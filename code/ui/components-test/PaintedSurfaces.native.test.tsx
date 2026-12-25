@@ -91,6 +91,39 @@ test('the spinner slots its caller host around the indicator', async () => {
   expect(outer.findAllByType('ActivityIndicator' as never)).toHaveLength(1)
 })
 
+test('the native card clips painted bands to its rounded corners', async () => {
+  const root = await mount(
+    <Card testID="card">
+      <Card.Header backgroundColor="color" />
+    </Card>
+  )
+  expect(flat(host(root, 'card')).overflow).toBe('hidden')
+})
+
+test('omitted start and end coordinates use the center of each horizontal edge', async () => {
+  const implicit = await gradient({ end: [1, 1] })
+  const explicit = await gradient({ start: [0.5, 0], end: [1, 1] })
+  expect(implicit.style).toEqual(explicit.style)
+})
+
+test('a gradient keeps a positioning context for its private paint', async () => {
+  const { frame } = await gradient({ position: 'static' })
+  expect(flat(frame).position).toBe('relative')
+})
+
+test('a pass-through gradient cannot paint an unrelated ancestor', async () => {
+  capabilities.linearBrush = false
+  const root = await mount(
+    <LinearGradient passThrough>
+      <View testID="content" />
+    </LinearGradient>
+  )
+  expect(host(root, 'content')).toBeTruthy()
+  expect(
+    root.findAll((n) => typeof n.type === 'string' && flat(n).position === 'absolute')
+  ).toHaveLength(0)
+})
+
 test('the card footer wraps actions when a row is too narrow', async () => {
   const root = await mount(
     <Card.Footer width={80} testID="footer">

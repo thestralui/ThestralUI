@@ -15,6 +15,7 @@ import {
 // supplies the default background, radius and section padding.
 const DrawnCard = styled(YStack, {
   displayName: 'Card',
+  overflow: 'hidden',
   position: 'relative',
   variants: {
     variant: {

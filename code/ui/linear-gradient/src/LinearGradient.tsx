@@ -46,6 +46,7 @@ export const LinearGradient = createStyledHOC(
       ...stackProps
     } = propsIn
     const theme = useTheme()
+    if (stackProps.passThrough) return <>{children}</>
     const colorTokens = getTokens().color
 
     let stops = locations
@@ -79,6 +80,7 @@ export const LinearGradient = createStyledHOC(
         {...(height && stackProps.bottom == null && { top: height.origin })}
         {...(width && stackProps.right == null && { left: width.origin })}
         {...stackProps}
+        {...(stackProps.position === 'static' && { position: 'relative' })}
         {...(height && { height: height.size })}
         {...(width && { width: width.size })}
       >

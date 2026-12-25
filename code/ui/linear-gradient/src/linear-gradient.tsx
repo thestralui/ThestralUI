@@ -44,8 +44,8 @@ export function LinearGradient({
     ? Array.isArray(start)
       ? start
       : [start.x, start.y]
-    : undefined
-  const normalizedEnd = end ? (Array.isArray(end) ? end : [end.x, end.y]) : undefined
+    : [0.5, 0]
+  const normalizedEnd = end ? (Array.isArray(end) ? end : [end.x, end.y]) : [0.5, 1]
 
   // Keep measuring even during an axis-aligned phase. A later diagonal
   // can reuse the same host without receiving another layout event.
