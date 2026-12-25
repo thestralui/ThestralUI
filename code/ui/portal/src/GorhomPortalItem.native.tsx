@@ -1,3 +1,4 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
 
@@ -10,7 +11,6 @@ import {
   cloneElement,
   isValidElement,
   useContext,
-  useEffect,
   useId,
   useRef,
   type ReactNode,
@@ -37,7 +37,7 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   const hostName = usePortalHostName(requestedHost)
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
-  const managed = useContext(ManagedHostsContext)?.names.has(hostName)
+  const managed = useContext(ManagedHostsContext)?.owners.get(hostName)?.at(-1)?.managed
 
   // use teleport if available - it preserves context so we can skip the Gorhom system
   if (
@@ -50,7 +50,13 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
     if (passThrough) {
       return children
     }
-    return <NativePortal hostName={hostName}>{children}</NativePortal>
+    return (
+      <NativePortal hostName={hostName}>
+        <ButtonNestingContext.Provider value={false}>
+          {children}
+        </ButtonNestingContext.Provider>
+      </NativePortal>
+    )
   }
 
   // fall back to Gorhom portal system
@@ -82,7 +88,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
 
   const { addPortal: addUpdatePortal, removePortal } = usePortal(hostName)
   const id = useId()
-  const name = _providedName || id
+  const name = _providedName ? `${_providedName}:${id}` : id
 
   const { name: themeName, layers } = usePortalThemeState()
   const layerKey = JSON.stringify(layers.map((layer) => layer.key))
@@ -119,7 +125,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     }
   }, [name, passThrough, removePortal, publish, handlePublish, handleOnUnmount])
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!passThrough) handlePublish('update')
   }, [
     children,
@@ -163,7 +169,9 @@ function HostedItem({
               {node}
             </Theme>
           ),
-          content
+          <ButtonNestingContext.Provider value={false}>
+            {content}
+          </ButtonNestingContext.Provider>
         )}
       </Theme>
     </MessageProvider>

@@ -1,3 +1,4 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
 import '@thestralui/polyfill-dev'
 
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
@@ -81,7 +82,9 @@ export const Portal = React.memo((propsIn: PortalProps) => {
           // provide computed z-index to children so nested portals can stack above
           (
             <ZIndexHardcodedContext.Provider value={zIndex}>
-              {children}
+              <ButtonNestingContext.Provider value={false}>
+                {children}
+              </ButtonNestingContext.Provider>
             </ZIndexHardcodedContext.Provider>
           ) as React.ReactNode
         )}

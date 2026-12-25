@@ -3229,7 +3229,7 @@
         "@thestralui/core": "workspace:*",
         "@thestralui/native": "workspace:*",
         "@thestralui/polyfill-dev": "workspace:*",
-        "@thestralui/start-transition": "workspace:*",
+        "@thestralui/stacks": "workspace:*",
         "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",

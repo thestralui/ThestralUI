@@ -45,3 +45,25 @@ test('an Android modal applies its surface contrast after show and releases it o
     await act(async () => tree.unmount())
   }
 })
+
+test('an Android modal portal extends behind both system bars', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree!: ReturnType<typeof create>
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <PortalProvider>
+            <Portal accessibilityViewIsModal open />
+          </PortalProvider>
+        </ThestralUIProvider>
+      )
+    })
+    expect(tree.root.findByType(Modal).props).toMatchObject({
+      statusBarTranslucent: true,
+      navigationBarTranslucent: true,
+    })
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

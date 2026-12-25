@@ -207,3 +207,133 @@ test('an iOS modal portal isolates the entire teleport destination from app sibl
     vi.unstubAllGlobals()
   }
 })
+
+test('the native portal wrapper applies caller styles', async () => {
+  await mount(
+    <Portal style={{ opacity: 0.47 }}>
+      <View testID="inside" />
+    </Portal>
+  )
+  let parent = host('inside').parent
+  while (parent && typeof parent.type !== 'string') parent = parent.parent
+  expect(Object.assign({}, ...[parent!.props.style].flat(Infinity))).toMatchObject({
+    opacity: 0.47,
+  })
+})
+
+test('pass-through stays at the original location even with teleport installed', async () => {
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: 'TeleportItem',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  try {
+    await mount(
+      <Portal passThrough>
+        <View testID="inline" />
+      </Portal>
+    )
+    expect(tree!.root.findAllByType('TeleportItem' as never)).toHaveLength(0)
+    expect(host('inline')).toBeDefined()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('independent native providers do not compete for the global root destination', async () => {
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: 'TeleportItem',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          {['one', 'two'].map((id) => (
+            <PortalProvider key={id}>
+              <Portal>
+                <View testID={id} />
+              </Portal>
+            </PortalProvider>
+          ))}
+        </ThestralUIProvider>
+      )
+    })
+    const hosts = tree!.root
+      .findAllByType('TeleportHost' as never)
+      .map((n) => n.props.name)
+    const items = tree!.root
+      .findAllByType('TeleportItem' as never)
+      .map((n) => n.props.hostName)
+    expect(new Set(hosts).size).toBe(2)
+    expect(items).toEqual(hosts)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('fallback item names and overlapping host lifetimes keep independent owners', async () => {
+  const scene = (second: boolean) => (
+    <>
+      <PortalHost
+        name="sidebar"
+        render={(children) => <View testID="first">{children}</View>}
+      />
+      {second && (
+        <PortalHost
+          name="sidebar"
+          render={(children) => <View testID="second">{children}</View>}
+        />
+      )}
+      <PortalItem name="same" hostName="sidebar">
+        <View testID="a" />
+      </PortalItem>
+      <PortalItem name="same" hostName="sidebar">
+        <View testID="b" />
+      </PortalItem>
+    </>
+  )
+  for (const second of [false, true, false]) {
+    await mount(scene(second))
+    for (const id of ['a', 'b']) {
+      const items = tree!.root.findAll(
+        (n) => typeof n.type === 'string' && n.props.testID === id
+      )
+      expect(items).toHaveLength(1)
+      expect(host(second ? 'second' : 'first').findAllByProps({ testID: id })).toContain(
+        items[0]
+      )
+    }
+  }
+})
+
+test('native teleport releases the nesting state of a button around a panel', async () => {
+  const { ButtonNestingContext } = await import('@thestralui/stacks')
+  const { useContext } = await import('react')
+  function Reading() {
+    return (
+      <View
+        testID="nested"
+        accessibilityLabel={String(useContext(ButtonNestingContext))}
+      />
+    )
+  }
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: 'TeleportItem',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  try {
+    await mount(
+      <ButtonNestingContext.Provider value={true}>
+        <Portal>
+          <Reading />
+        </Portal>
+      </ButtonNestingContext.Provider>
+    )
+    expect(host('nested').props.accessibilityLabel).toBe('false')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

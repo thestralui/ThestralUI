@@ -1,3 +1,4 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
 import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
 import * as ReactNative from 'react-native'
 import { StatusBar, useColorScheme } from 'react-native'
@@ -49,7 +50,8 @@ export const Portal = (propsIn: PortalProps) => {
   } = propsIn
 
   const visible = !hidden && !passThrough && propsIn.open !== false
-  const markModal = useContext(ManagedHostsContext)?.markModal
+  const hosts = useContext(ManagedHostsContext)
+  const markModal = hosts?.markModal
   const isolateHost = teleport && accessibilityViewIsModal && visible
   useLayoutEffect(() => {
     if (isolateHost) return markModal?.(hostName)
@@ -75,7 +77,11 @@ export const Portal = (propsIn: PortalProps) => {
 
   const content = (
     <ZIndexHardcodedContext.Provider value={zIndex}>
-      <ParentRequests.Provider value={requests}>{children}</ParentRequests.Provider>
+      <ParentRequests.Provider value={requests}>
+        <ButtonNestingContext.Provider value={false}>
+          {children}
+        </ButtonNestingContext.Provider>
+      </ParentRequests.Provider>
     </ZIndexHardcodedContext.Provider>
   )
   const contents = (
@@ -85,7 +91,7 @@ export const Portal = (propsIn: PortalProps) => {
       inset={0}
       maxWidth="100%"
       zIndex={zIndex}
-      passThrough={passThrough}
+      style={propsIn.style as React.ComponentProps<typeof View>['style']}
       accessibilityViewIsModal={accessibilityViewIsModal}
       onAccessibilityEscape={active ? dismiss : undefined}
       accessibilityElementsHidden={hidden}
@@ -109,7 +115,7 @@ export const Portal = (propsIn: PortalProps) => {
   )
 
   const modal =
-    hostName === 'root' &&
+    (hosts?.isRoot ?? hostName === 'root') &&
     accessibilityViewIsModal &&
     !passThrough &&
     !hidden &&
@@ -120,10 +126,13 @@ export const Portal = (propsIn: PortalProps) => {
   const [shown, setShown] = useState(false)
   // A portal may stay mounted between presentations. Each window needs its own onShow.
   if (!open && shown) setShown(false)
+  if (passThrough) return <>{children}</>
   if (modal) {
     return open ? (
       <ReactNative.Modal
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         visible
         onRequestClose={dismiss}
         onShow={() => setShown(true)}
@@ -140,11 +149,7 @@ export const Portal = (propsIn: PortalProps) => {
   }
 
   // fall back to Gorhom portal system (JS-based, needs context re-propagation)
-  return (
-    <GorhomPortalItem passThrough={passThrough} hostName={hostName}>
-      {contents}
-    </GorhomPortalItem>
-  )
+  return <GorhomPortalItem hostName={hostName}>{contents}</GorhomPortalItem>
 }
 
 // React Native registers a separate window for Android modals. Apply the surface

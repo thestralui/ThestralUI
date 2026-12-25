@@ -1,3 +1,4 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
 import { ThestralUIRoot, useThemeName } from '@thestralui/web'
 import { useCallback, useContext, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -39,7 +40,11 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   }
 
   return createPortal(
-    <ThestralUIRoot theme={theme}>{props.children}</ThestralUIRoot>,
+    <ThestralUIRoot theme={theme}>
+      <ButtonNestingContext.Provider value={false}>
+        {props.children}
+      </ButtonNestingContext.Provider>
+    </ThestralUIRoot>,
     actualNode
   )
 }
