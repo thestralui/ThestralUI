@@ -3,11 +3,9 @@ import { by, device, element, waitFor } from 'detox'
 import { runAdb, safeLaunchApp } from './utils/detox'
 import { androidDisplayScale } from './utils/touchTarget'
 
-async function frame(id: string) {
-  await waitFor(element(by.id(id)))
-    .toExist()
-    .withTimeout(30000)
-  const attrs = await element(by.id(id)).getAttributes()
+async function frame(id: string, matcher = by.id(id)) {
+  await waitFor(element(matcher)).toExist().withTimeout(30000)
+  const attrs = await element(matcher).getAttributes()
   if (!('frame' in attrs)) throw Error('Missing native frame for ' + id)
   return attrs.frame
 }
@@ -49,7 +47,12 @@ describe('control bounds on native hosts', () => {
   })
 
   it('presents a vertical system slider', async () => {
-    const slider = await frame('vertical-slider')
+    // UIKit mirrors the test ID from the host onto the actual UISlider.
+    // Read its screen frame so a tall wrapper cannot mask a horizontal track.
+    const slider = await frame(
+      'vertical-slider',
+      device.getPlatform() === 'ios' ? by.type('UISlider') : by.id('vertical-slider')
+    )
     expect(slider.height).toBeGreaterThan(slider.width)
   })
 
