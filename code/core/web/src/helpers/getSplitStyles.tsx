@@ -1208,11 +1208,14 @@ export const getSplitStyles: StyleSplitter = (
     // position (so a later styled override of its outputs still wins), but the
     // caller's value becomes authoritative for that variant key: any DEFAULT
     // variant's nested re-assignment of it is suppressed in emitVariantStyle
+    const authored = (styleProps as SplitStyleProps & { authoredProps?: object })
+      .authoredProps
     let callerKeys: Set<string> | undefined
     for (const key in baseVariantProps) {
       if (
         Object.hasOwn(processedProps, key) &&
-        processedProps[key] !== baseVariantProps[key]
+        (processedProps[key] !== baseVariantProps[key] ||
+          (authored && Object.hasOwn(authored, key)))
       ) {
         ;(callerKeys ||= new Set()).add(key)
       }

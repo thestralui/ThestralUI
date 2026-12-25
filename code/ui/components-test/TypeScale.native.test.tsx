@@ -62,3 +62,16 @@ test('a second text host resolves relative leading once', async () => {
   )
   expect(flat().lineHeight).toBe(30)
 })
+test('the numbered heading honors an explicit base size', async () => {
+  await mount(
+    <>
+      <Heading testID="base" size="8">
+        Heading
+      </Heading>
+      <H1 testID="target" size="8">
+        Title
+      </H1>
+    </>
+  )
+  expect(flat().fontSize).toBe(flat('base').fontSize)
+})

@@ -880,6 +880,7 @@ export function createComponent<
       canPlatformPseudo: componentState.platformPseudo,
       displayName,
       styledContext: styledContextValue,
+      authoredProps: propsIn,
       hasTextAncestor,
       prevStyle: isWeb ? undefined : stateRef.current.prevStyle,
     } as const
