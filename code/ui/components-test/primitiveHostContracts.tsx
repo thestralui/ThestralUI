@@ -652,6 +652,27 @@ test('a 160 point card uses the native switch only on the requested platform and
   expect(card.findByType('ActivityIndicator' as never).props.size).toBe('large')
 })
 
+test('Switch keeps intrinsic bounds and respects parent alignment and authored frames', async () => {
+  const root = await mount(
+    <View width={160} alignItems="center">
+      <Switch native />
+      <Switch native nativeProps={{ style: { alignSelf: 'flex-end', width: 90 } }} />
+    </View>
+  )
+  const [toggle, custom] = root.findAllByType((android ? input : 'Switch') as never)
+  const size = android ? { width: 52, height: 48 } : { width: 63, height: 28 }
+  await act(async () => {
+    for (const host of [toggle, custom]) {
+      if (android) host.props.onInputSize({ nativeEvent: size })
+      else host.props.onLayout({ nativeEvent: { layout: { ...size, x: 0, y: 0 } } })
+    }
+  })
+  const style = (node: typeof root) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  expect(style(toggle)).toMatchObject({ ...size, alignSelf: 'auto' })
+  expect(style(custom)).toMatchObject({ alignSelf: 'flex-end', width: 90 })
+})
+
 test.runIf(android)(
   'a linked Material spinner uses the circular progress host at both sizes',
   async () => {

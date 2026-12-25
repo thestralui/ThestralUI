@@ -584,7 +584,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private val stepper = MaterialStepperEdits()
   private var updating = false
   private var reportedHeight = PlatformLayout.zero
-  private var naturalWidth = PlatformLayout.zero
+  internal var naturalWidth = PlatformLayout.zero
+    private set
   private var reportedWidth = PlatformLayout.zero
   private val fill = LayoutParams.MATCH_PARENT
   private val wrap = LayoutParams.WRAP_CONTENT
@@ -894,6 +895,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     // upper bound so a short inline list wraps and a longer one can scroll.
     val height = if (child is ListView) MeasureSpec.makeMeasureSpec(resources.displayMetrics.heightPixels, MeasureSpec.AT_MOST) else free
     child.measure(if (child is MaterialSwitch || child is MaterialCheckBox) free else MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), height)
+    // The track's intrinsic width can differ from the initial React slot.
+    // Report the themed switch's own measurement, including its touch insets.
+    if (child is MaterialSwitch) naturalWidth = child.measuredWidth
   }
 
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {

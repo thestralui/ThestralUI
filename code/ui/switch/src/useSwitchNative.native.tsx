@@ -111,7 +111,18 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
             }}
           />
         ) : (
-          <NativeSwitch ref={switchRef} {...switchProps} onLayout={measure} />
+          <NativeSwitch
+            ref={switchRef}
+            {...switchProps}
+            onLayout={measure}
+            // RN forces flex-start to prevent a stretched UISwitch. Once UIKit
+            // has measured the control, its intrinsic bounds let the parent
+            // position it normally without expanding its touch target.
+            style={[
+              frame && { alignSelf: 'auto', width: frame.width, height: frame.height },
+              switchProps.style,
+            ]}
+          />
         )}
       </>
     )
