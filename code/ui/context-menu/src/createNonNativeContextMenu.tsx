@@ -38,6 +38,7 @@ type ContextMenuOpenChangeEvent = {
 
 type ContextMenuContextValue = {
   triggerId: string
+  setTriggerId: React.Dispatch<React.SetStateAction<string | undefined>>
   triggerRef: React.RefObject<ThestralUIElement | null>
   contentId: string
   open: boolean
@@ -124,6 +125,8 @@ export function createNonNativeContextMenu() {
       defaultProp: defaultOpen ?? false,
     })
     const triggerRef = React.useRef<ThestralUIElement>(null)
+    const defaultTriggerId = useId()
+    const [triggerId, setTriggerId] = React.useState<string>()
 
     const handleOpenChange = React.useCallback(
       (open: boolean, event?: ContextMenuOpenChangeEvent) => {
@@ -138,7 +141,8 @@ export function createNonNativeContextMenu() {
     return (
       <ContextMenuProvider
         scope={scope}
-        triggerId={useId()}
+        triggerId={triggerId ?? defaultTriggerId}
+        setTriggerId={setTriggerId}
         triggerRef={triggerRef}
         contentId={useId()}
         open={open}
@@ -181,6 +185,19 @@ export function createNonNativeContextMenu() {
       } = props
       delete triggerProps.action
       const context = useContextMenuContext(scope)
+      // A slotted child can own the ID that reaches the actual host.
+      const childId =
+        asChild && React.isValidElement<ViewProps>(children)
+          ? children.props.id
+          : undefined
+      const triggerId = childId ?? props.id
+      const { setTriggerId } = context
+      React.useLayoutEffect(() => {
+        if (triggerId == null) return
+        setTriggerId(triggerId)
+        return () =>
+          setTriggerId((current) => (current === triggerId ? undefined : current))
+      }, [triggerId, setTriggerId])
       const messages = useMessages()
       const pointRef = React.useRef<Point | null>(null)
       React.useLayoutEffect(() => {
@@ -311,6 +328,9 @@ export function createNonNativeContextMenu() {
             ref={composeRefs(forwardedRef, context.triggerRef)}
             style={isWeb ? { WebkitTouchCallout: 'none', ...(style as object) } : style}
             {...(isWeb && {
+              'aria-haspopup': 'menu',
+              'aria-expanded': context.open,
+              'aria-disabled': disabled || props['aria-disabled'],
               onContextMenu: disabled
                 ? props.onContextMenu
                 : composeEventHandlers(props.onContextMenu, (event: any) => {
@@ -367,6 +387,11 @@ export function createNonNativeContextMenu() {
                 },
               })}
             {...(!isWeb && {
+              accessibilityState: {
+                ...props.accessibilityState,
+                disabled: disabled || props.accessibilityState?.disabled,
+                expanded: context.open,
+              },
               onLongPress: disabled
                 ? props.onLongPress
                 : composeEventHandlers(props.onLongPress, (event: any) => {
@@ -428,7 +453,13 @@ export function createNonNativeContextMenu() {
       return (
         <Menu.Content
           id={context.contentId}
-          aria-labelledby={context.triggerId}
+          aria-labelledby={
+            contentProps['aria-label'] != null ||
+            contentProps.accessibilityLabel != null ||
+            contentProps.accessibilityLabelledBy != null
+              ? undefined
+              : context.triggerId
+          }
           scope={scope || CONTEXTMENU_CONTEXT}
           {...contentProps}
           ref={forwardedRef}

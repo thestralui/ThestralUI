@@ -31,3 +31,35 @@ test('cross-platform context menu preserves native trigger style (#4245)', async
     await act(async () => renderer!.unmount())
   }
 })
+
+test('drawn context menu communicates disabled and expanded states to the native reader', async () => {
+  let renderer: TestRenderer.ReactTestRenderer
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config}>
+      <ContextMenu open={open}>
+        <ContextMenu.Trigger
+          testID="state"
+          disabled={!open}
+          accessibilityState={{ busy: true }}
+        >
+          <View />
+        </ContextMenu.Trigger>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    renderer = TestRenderer.create(scene(false))
+  })
+  try {
+    const state = () =>
+      renderer!.root.find(
+        (node) => isNativeHost(node, 'View') && node.props.testID === 'state'
+      ).props.accessibilityState
+    expect(state()).toMatchObject({ disabled: true, expanded: false, busy: true })
+    await act(async () => renderer!.update(scene(true)))
+    expect(state()).toMatchObject({ expanded: true, busy: true })
+    expect(state().disabled).not.toBe(true)
+  } finally {
+    await act(async () => renderer!.unmount())
+  }
+})
