@@ -128,11 +128,14 @@ export function useTabsList(props: UseTabsListProps) {
 // useTab - an individual trigger
 // -------------------------------------------------------------------------------------------------
 
-/** the fields the primary-pointer check reads off a web press event */
+/** Pointer and cancellation fields used by headless tab handlers. */
 export type TabPressEvent = {
   nativeEvent?: unknown
   button?: number
   ctrlKey?: boolean
+  defaultPrevented?: boolean
+  isDefaultPrevented?: () => boolean
+  isCanceled?: boolean
 }
 
 export interface UseTabProps {
@@ -149,7 +152,11 @@ export interface UseTabProps {
   dir?: Direction
 }
 
-function inDisabledList(event: unknown) {
+function ignoreActivation(event: unknown) {
+  const press = event as TabPressEvent | undefined
+  if (press?.defaultPrevented || press?.isCanceled || press?.isDefaultPrevented?.()) {
+    return true
+  }
   const target = (event as { currentTarget?: Element } | undefined)?.currentTarget
   return (
     web && target?.closest?.('[role="tablist"]')?.getAttribute('aria-disabled') === 'true'
@@ -242,7 +249,7 @@ export function useTab(props: UseTabProps) {
         // ignore secondary and ctrl-clicks on web; native has no such notion
         const isPrimaryPointer =
           !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
-        if (canSelect && isPrimaryPointer && !inDisabledList(event)) {
+        if (canSelect && isPrimaryPointer && !ignoreActivation(event)) {
           requestSelection()
         }
       },
@@ -252,7 +259,7 @@ export function useTab(props: UseTabProps) {
           ref: (node: unknown) => syncTabStop(node as HTMLElement | null),
         }),
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
-          if (!('key' in event) || inDisabledList(event)) return
+          if (!('key' in event) || ignoreActivation(event)) return
           if (!disabled && keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             requestSelection()
@@ -260,7 +267,7 @@ export function useTab(props: UseTabProps) {
           }
         },
         onFocus: (event?: unknown) => {
-          if (canSelect && activationMode !== 'manual' && !inDisabledList(event)) {
+          if (canSelect && activationMode !== 'manual' && !ignoreActivation(event)) {
             requestSelection()
           }
         },

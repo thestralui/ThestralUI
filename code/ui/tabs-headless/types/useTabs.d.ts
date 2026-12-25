@@ -55,11 +55,14 @@ export declare function useTabsList(props: UseTabsListProps): {
         'data-disabled': "" | undefined;
     };
 };
-/** the fields the primary-pointer check reads off a web press event */
+/** Pointer and cancellation fields used by headless tab handlers. */
 export type TabPressEvent = {
     nativeEvent?: unknown;
     button?: number;
     ctrlKey?: boolean;
+    defaultPrevented?: boolean;
+    isDefaultPrevented?: () => boolean;
+    isCanceled?: boolean;
 };
 export interface UseTabProps {
     baseId: string;
