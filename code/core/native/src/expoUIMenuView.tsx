@@ -16,6 +16,8 @@ import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 
 type SwiftUIModule = {
   Button: ComponentType<any>
+  Image?: ComponentType<any>
+  Label?: ComponentType<any>
   ContextMenu: ComponentType<any> & {
     Trigger: ComponentType<any>
     Items: ComponentType<any>
@@ -50,6 +52,16 @@ export function createExpoUIMenuView({
     const { subactions, displayInline, state, attributes, image, title } = action
     const systemImage = typeof image === 'string' ? image : undefined
 
+    const { Image, Label } = swiftUI
+    const uri =
+      image && typeof image === 'object' && 'uri' in image ? image.uri : undefined
+    // SwiftUI.Image.uiImage synchronously reads a local file. Never send
+    // a network URL to that loader.
+    const icon =
+      Image && typeof uri === 'string' && uri.startsWith('file://') ? (
+        <Image uiImage={uri} />
+      ) : undefined
+    const customLabel = icon && Label ? <Label title={title} icon={icon} /> : undefined
     const effects: unknown[] = []
     if (attributes?.disabled) effects.push(modifiers.disabled(true))
     if (action.preventCloseOnSelect && modifiers.menuActionDismissBehavior)
@@ -67,7 +79,7 @@ export function createExpoUIMenuView({
       return (
         <Menu
           key={action.id}
-          label={title}
+          label={customLabel ?? title}
           systemImage={systemImage}
           modifiers={itemModifiers}
         >
@@ -82,26 +94,30 @@ export function createExpoUIMenuView({
       return (
         <Toggle
           key={action.id}
-          label={title}
+          label={customLabel ? undefined : title}
           systemImage={systemImage}
           isOn={state === 'on'}
           onIsOnChange={fire}
           modifiers={itemModifiers}
-        />
+        >
+          {customLabel}
+        </Toggle>
       )
     }
 
     return (
       <Button
         key={action.id}
-        label={title}
+        label={customLabel ? undefined : title}
         systemImage={
           state === 'mixed' ? 'minus' : state === 'on' ? 'checkmark' : systemImage
         }
         role={attributes?.destructive ? 'destructive' : undefined}
         modifiers={itemModifiers}
         onPress={fire}
-      />
+      >
+        {customLabel}
+      </Button>
     )
   }
 

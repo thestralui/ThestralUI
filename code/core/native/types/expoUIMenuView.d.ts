@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import type { ExpoMenuViewProps } from "./expoUIMenuAdapter.js";
 type SwiftUIModule = {
 	Button: ComponentType<any>;
+	Image?: ComponentType<any>;
+	Label?: ComponentType<any>;
 	ContextMenu: ComponentType<any> & {
 		Trigger: ComponentType<any>;
 		Items: ComponentType<any>;

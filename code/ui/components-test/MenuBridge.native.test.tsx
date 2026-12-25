@@ -126,3 +126,29 @@ test('the native wrapper receives the width and flex of its trigger', async () =
     flexGrow: 2,
   })
 })
+test('SwiftUI menu buttons host a configured local image alongside the title', async () => {
+  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const box = ({ children }: { children?: ReactNode }) => <>{children}</>
+  const image = vi.fn(() => null)
+  const swiftUI = {
+    Host: box,
+    RNHostView: box,
+    Button: box,
+    Menu: box,
+    Section: box,
+    Toggle: box,
+    ContextMenu: Object.assign(box, { Trigger: box, Items: box }),
+    Image: image,
+    Text: box,
+    Label: ({ icon }: { icon: ReactNode }) => <>{icon}</>,
+  }
+  const Bridge = createExpoUIMenuView({ swiftUI, modifiers: { disabled: (v) => v } })
+  await act(async () => {
+    tree = create(
+      <Bridge
+        actions={[{ id: 'local', title: 'Local', image: { uri: 'file:///icon.png' } }]}
+      />
+    )
+  })
+  expect(tree.root.findByType(image).props.uiImage).toBe('file:///icon.png')
+})
