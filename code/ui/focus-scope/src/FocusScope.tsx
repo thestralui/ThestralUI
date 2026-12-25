@@ -462,7 +462,7 @@ function focus(element?: FocusableTarget | null, select = false) {
       // only select if its not the same element, it supports selection and we need to select
       if (element !== previouslyFocusedElement && isSelectableInput(element) && select)
         element.select()
-    } catch (error) {
+    } catch {
       // In some cases focus might fail, ignore silently
     }
   }

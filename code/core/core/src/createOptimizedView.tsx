@@ -1,6 +1,6 @@
 export function createOptimizedView(
-  children: any,
-  viewProps: Record<string, any>,
-  baseViews: any,
-  isInText: boolean
+  _children: any,
+  _viewProps: Record<string, any>,
+  _baseViews: any,
+  _isInText: boolean
 ) {}

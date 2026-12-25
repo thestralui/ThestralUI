@@ -521,7 +521,7 @@ export function Popper(props: PopperProps) {
       (disableRTL ?? setupOptions.disableRTL)
         ? {
             ...platform,
-            isRTL(element) {
+            isRTL(_element) {
               return false
             },
           }

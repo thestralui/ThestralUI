@@ -9,7 +9,7 @@ import { styled } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
 
-import { ARROW_KEYS, PAGE_KEYS, SLIDER_NAME, useSliderContext } from './constants'
+import { ARROW_KEYS, PAGE_KEYS, useSliderContext } from './constants'
 import { SliderResponder } from './SliderResponder'
 import type { ScopedProps, SliderImplProps } from './types'
 

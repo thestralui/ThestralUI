@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const artifact = () => readFileSync(path.join(root, 'dist/thestralui-zero.css'), 'utf8')
+
 const receipt = () =>
   JSON.parse(
     readFileSync(path.join(root, '.thestralui/zero/vite-dist.graph.json'), 'utf8')

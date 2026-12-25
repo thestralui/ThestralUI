@@ -7,7 +7,7 @@
 
 import { beforeAll, describe, expect, test } from 'vitest'
 import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { StyleObjectPseudo } from '@thestralui/helpers'
+
 import { thestraluiToTailwind } from '@thestralui/to-tailwind'
 
 import { createThestralUI } from '@thestralui/web'

@@ -12,7 +12,7 @@
  * The usecase (SheetFit3pcNativeRepro) mirrors 3PunchConvo's create-thread sheet:
  * it auto-opens and focuses an input, which raises the keyboard.
  */
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, device, element, waitFor } from 'detox'
 import { safeLaunchApp } from './utils/detox'
 
 const isAndroid = () => device.getPlatform() === 'android'

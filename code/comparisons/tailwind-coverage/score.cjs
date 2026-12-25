@@ -36,29 +36,7 @@ const behavior = new Set([
   'animationFillMode',
   'animationPlayState',
 ])
-const thestraluiKey = (k) => {
-  if (/^(x|y|scale|scaleX|scaleY|rotate)$/.test(k) || k.startsWith('__transform_'))
-    return 'transform'
-  if (/^__(shadow|ring|insetRing|insetShadow)/.test(k)) return 'boxShadow'
-  if (k.startsWith('__gradient')) return 'backgroundImage'
-  if (k.startsWith('__filter_')) return 'filter'
-  if (k.startsWith('__textShadow')) return 'textShadowOffset'
-  const logical = {
-    blockSize: 'height',
-    inlineSize: 'width',
-    minBlockSize: 'minHeight',
-    maxBlockSize: 'maxHeight',
-    minInlineSize: 'minWidth',
-    maxInlineSize: 'maxWidth',
-    borderInlineStartWidth: 'borderStartWidth',
-    borderInlineEndWidth: 'borderEndWidth',
-    borderBlockStartWidth: 'borderTopWidth',
-    borderBlockEndWidth: 'borderBottomWidth',
-    borderInlineStartColor: 'borderStartColor',
-    borderInlineEndColor: 'borderEndColor',
-  }
-  return logical[k] || k
-}
+
 // react native 0.87 StyleSheetTypes.d.ts unions; a value outside them renders nothing
 const align = ['flex-start', 'flex-end', 'center', 'stretch', 'baseline']
 const rnEnums = {

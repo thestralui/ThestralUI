@@ -11,7 +11,6 @@ import {
   finalizeMetroZero,
   writeIslandRuntimeShims,
   ZERO_CSS_FILENAME,
-  ZERO_ISLAND_DIRNAME,
   type MetroZeroController,
 } from './zeroRuntime'
 

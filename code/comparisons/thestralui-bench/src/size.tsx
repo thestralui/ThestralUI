@@ -271,7 +271,7 @@ function App() {
     }
     return selected
   }, [requestedScenario])
-  const [results, setResults] = useState<Record<string, BenchResult>>({})
+  const [, setResults] = useState<Record<string, BenchResult>>({})
   const [currentIdx, setCurrentIdx] = useState(0)
   const [running, setRunning] = useState(false)
   const resultsRef = useRef<HTMLDivElement>(null)

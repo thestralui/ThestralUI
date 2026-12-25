@@ -821,7 +821,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     }, [hasntMeasured, disableAnimation, isHidden, frameSize, screenSize, open, position])
 
     const disableDrag = props.disableDrag ?? controller?.disableDrag
-    const themeName = useThemeName()
+    useThemeName()
 
     // the drag surface turns this into a PanResponder. it is built here because
     // the handlers close over the sheet's live drag state and the scroll bridge.

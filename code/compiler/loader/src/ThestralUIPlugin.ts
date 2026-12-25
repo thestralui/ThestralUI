@@ -462,7 +462,7 @@ export class ThestralUIPlugin {
             // Manually apply the plugin to the compiler
             definePlugin.apply(compiler)
           })
-        } catch (err) {
+        } catch {
           console.warn(
             `Invalid names provided to excludeReactNativeWebExports: ${excludeExports.join(
               ', '

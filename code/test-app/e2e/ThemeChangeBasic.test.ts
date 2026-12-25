@@ -7,7 +7,7 @@
  */
 
 import * as assert from 'assert'
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, element, expect, waitFor } from 'detox'
 import { safeLaunchApp } from './utils/detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { getDominantColor, isBlueish, isReddish, formatRGB } from './utils/colors'

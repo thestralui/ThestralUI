@@ -45,7 +45,7 @@ async function stopSampling(page: any) {
   })
 }
 
-function analyzeJumps(log: { t: number; x: number }[], threshold = 30) {
+function analyzeJumps(log: { t: number; x: number }[], _threshold = 30) {
   let maxDelta = 0
   for (let i = 1; i < log.length; i++) {
     const delta = Math.abs(log[i].x - log[i - 1].x)

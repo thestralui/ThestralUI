@@ -1490,7 +1490,7 @@ export function createAnimations<A extends AnimationsConfig>(
 
       // stable callback to mark a property as done (called from worklet via runOnJS)
       const markExitKeyDone = useEvent(
-        (key: string, cycleId: number, finished: boolean) => {
+        (key: string, cycleId: number, _finished: boolean) => {
           // ignore callbacks from stale cycles
           if (cycleId !== exitCycleIdRef.current) return
           // ignore if already completed

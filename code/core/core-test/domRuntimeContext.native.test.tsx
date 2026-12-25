@@ -26,7 +26,6 @@ import {
   DOMRuntimeTextInput,
   DOMRuntimeView,
   DOMText,
-  DOMView,
 } from '../web/src/dom/primitives.native'
 
 // vitest currently resolves skipProps' extensionless import to the web module.

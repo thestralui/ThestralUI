@@ -10,7 +10,6 @@ import { useRouter } from 'next/router'
 import { useMemo } from 'react'
 import { ThestralUIProvider } from 'thestralui'
 
-import Head from 'next/head'
 import config from '../thestralui.config'
 
 if (process.env.NODE_ENV === 'production') {
@@ -87,11 +86,11 @@ function AppContents(
 }
 
 function ContentInner({ Component, pageProps }: AppProps) {
-  const getLayout = (Component as any).getLayout || ((page) => page)
   const router = useRouter()
   const path = router.asPath
 
   return useMemo(() => {
+    const getLayout = (Component as any).getLayout || ((page) => page)
     return getLayout(<Component {...pageProps} />, pageProps, path)
-  }, [pageProps])
+  }, [Component, pageProps, path])
 }

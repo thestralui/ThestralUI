@@ -1,7 +1,7 @@
 import type { ThestralUIOptions, ThestralUIProjectInfo } from '@thestralui/static'
 import type { CLIResolvedOptions, CLIUserOptions } from '@thestralui/types'
 import chalk from 'chalk'
-import fs, { pathExists, readJSON } from 'fs-extra'
+import { pathExists, readJSON } from 'fs-extra'
 import { join } from 'node:path'
 
 export async function getOptions({

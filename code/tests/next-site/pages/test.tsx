@@ -1,6 +1,6 @@
 import type { Heading, TextProps } from 'thestralui'
 import { memo, useState, useEffect } from 'react'
-import { Circle, H1, useDidFinishSSR, AnimatePresence } from 'thestralui'
+import { H1, useDidFinishSSR, AnimatePresence } from 'thestralui'
 
 export default () => {
   return (
@@ -36,7 +36,7 @@ const AnimatedHeading = memo(
     Component,
     children,
     family,
-    index,
+    index: _index,
     ...rest
   }: {
     family: string

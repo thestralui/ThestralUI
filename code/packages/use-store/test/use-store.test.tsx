@@ -290,7 +290,7 @@ describe('basic tests', () => {
     const todoStore = createStore(TodoList, { id: 1001 })
     function Component() {
       // should change twice, first undefined, second not
-      const thirdItem = useGlobalStoreSelector(todoStore, (x) => x.items[2])
+      useGlobalStoreSelector(todoStore, (x) => x.items[2])
       renderCount++
       return <button type="button" title="add" onClick={() => todoStore.add()}></button>
     }

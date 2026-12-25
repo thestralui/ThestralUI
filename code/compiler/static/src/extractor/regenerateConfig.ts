@@ -82,7 +82,7 @@ export async function generateThestralUIThemes(
         const next = generatedOutput.generated
         const current = await FS.readFile(outPath, 'utf-8')
         return next !== current
-      } catch (err) {
+      } catch {
         // ok
       }
       return true

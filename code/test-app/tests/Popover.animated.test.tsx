@@ -39,7 +39,7 @@ test('basic popover with icon trigger', async ({ page }) => {
 
   const trigger = page.locator('#popover-bottom-trigger')
   const content = page.locator('#popover-bottom-content')
-  const input = page.locator('#popover-bottom-input')
+
   const closeButton = page.locator('#popover-bottom-close')
 
   // Check initial state

@@ -3,8 +3,6 @@ import type { TextStyle as NativeTextStyle } from '@thestralui/react-native-type
 import { getTransitionResolver } from '@thestralui/animation-helpers/transitionResolver'
 import { isAndroid, isClient, supportsDynamicColorIOS } from '@thestralui/constants'
 import {
-  StyleObjectIdentifier,
-  StyleObjectRules,
   needsDefaultAndroidTypeface,
   nonAnimatableStyleProps,
   stylePropsAll,
@@ -95,7 +93,6 @@ import {
   getRulesForIdentifier,
   insertStyleRules,
   shouldInsertStyleRules,
-  updateRules,
 } from './insertStyleRule'
 import { log } from './log'
 import { normalizeColor } from './normalizeColor'
@@ -104,7 +101,6 @@ import { resolveTextMetrics } from './nativeTextMetrics'
 import { isThestralUIElement } from './isThestralUIElement'
 import { parseNativeStyle } from './parseNativeStyle'
 import { parseNativeTransform } from './parseNativeTransform'
-import { isRemValue, resolveRem } from './resolveRem'
 import { containsAction } from './getPressLabel'
 import { resolveNativeUnits } from './resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
@@ -170,7 +166,6 @@ export type StyleSplitter = (
 
 type StylePass = any[]
 
-const passStyleState = 0
 const passClassName = 20
 const passShouldDoClasses = 21
 const passContainerValue = 22
@@ -846,7 +841,7 @@ function contributeProp(
   }
 
   let isVariant = !isValidStyleKeyInit && variants && keyInit in variants
-  const isStyleLikeKey = isValidStyleKeyInit || isVariant
+
   const isStyleProp = isValidStyleKeyInit || (isVariant && !noExpand)
 
   if (isStyleProp && asChildExceptStyleLike) {

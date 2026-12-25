@@ -242,10 +242,6 @@ function pendingCodes(site: SiteReport): string[] {
   return [...new Set(site.pending.map((flag) => flag.code))]
 }
 
-function assessmentVerdicts(site: SiteReport): string[] {
-  return [...new Set(site.assessments.map((assessment) => assessment.verdict))]
-}
-
 const { registry } = createModifierRegistry({
   mediaNames: codemodMediaNames,
   themeNames: new Set(['light', 'dark']),

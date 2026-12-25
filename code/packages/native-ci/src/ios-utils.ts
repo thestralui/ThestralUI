@@ -3,7 +3,7 @@
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
-import { dirname, isAbsolute, join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { execFileSync, execSync } from 'node:child_process'
 import { $ } from 'bun'
 import { isCI } from './runner'
@@ -175,7 +175,6 @@ export async function ensureAppInstalled(opts: {
   console.info(`App ${bundleId} not installed, building...`)
   await ensureIOSFolder()
 
-  const appPath = getIOSAppPath(projectRoot, 'ios.sim.debug')
   const fullAppPath = getIOSFullAppPath(projectRoot, 'ios.sim.debug')
 
   if (!isIOSAppBundleReady(fullAppPath)) {
@@ -388,7 +387,7 @@ export async function ensureIOSApp(config: string = 'ios.sim.debug'): Promise<vo
   try {
     const result = await generateFingerprint({ platform: 'ios', projectRoot })
     currentFingerprint = result.hash
-  } catch (err) {
+  } catch {
     // if fingerprint generation fails, skip rebuild (app exists)
     console.warn('Could not generate fingerprint, using existing app')
     console.info(`iOS app found at ${appPath}`)

@@ -23,13 +23,6 @@ async function getScale(page: Page, testId: string): Promise<number> {
   }, testId)
 }
 
-async function getBgColor(page: Page, testId: string): Promise<string> {
-  return page.evaluate((id) => {
-    const el = document.querySelector(`[data-testid="${id}"]`)
-    return el ? getComputedStyle(el).backgroundColor : ''
-  }, testId)
-}
-
 test.describe('Height Media Query Override', () => {
   test.beforeEach(async ({ page }) => {
     await setupPage(page, {

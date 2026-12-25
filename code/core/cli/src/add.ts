@@ -44,7 +44,7 @@ export const installGeneratedPackage = async (type: string, packagesPath?: strin
       execSync(
         `git clone -n --depth=1  --branch generated --filter=tree:0 git@github.com:thestralui/${repoName}.git`
       )
-    } catch (error) {
+    } catch {
       console.info('SSH failed - Attempting to c  lone with HTTPS')
       execSync(
         `git clone -n --depth=1 --branch generated --filter=tree:0 https://github.com/thestralui/${repoName}`
@@ -122,5 +122,3 @@ export const installGeneratedPackage = async (type: string, packagesPath?: strin
     console.info(marked.parse(readFileSync(readmePath).toString()))
   }
 }
-
-function cloneGeneratedBranch(repoName: string) {}

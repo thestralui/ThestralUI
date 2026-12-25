@@ -26,7 +26,7 @@ const num = (raw) => {
   return null
 }
 const camel = (p) => p.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-const sides = ['Top', 'Right', 'Bottom', 'Left']
+
 const targets = (prop) => {
   const c = camel(prop)
   if (prop === 'border-width') return (k) => /^border\w*Width$/.test(k)

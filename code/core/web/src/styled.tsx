@@ -25,7 +25,6 @@ import type {
   StyledDynamicProp,
   TamaDefer,
   ThestralUIComponent,
-  ThemeValueGet,
   VariantDefinitions,
   VariantStyleProps,
 } from './types'

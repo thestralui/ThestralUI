@@ -26,8 +26,7 @@
  */
 
 import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+
 import { fileURLToPath } from 'node:url'
 
 import * as config from '../core/config-default'
@@ -36,7 +35,7 @@ import { getSplitStyles } from '../core/web/src'
 import { defaultComponentState } from '../core/web/src/defaultComponentState'
 import { getStyleStaticConfig } from '../core/web/src/helpers/styleStaticConfig'
 import { isEqualShallow } from '../../code/packages/is-equal-shallow/src'
-import { createRandom, median, shuffle, summarize } from './benchmark-statistics'
+import { median } from './benchmark-statistics'
 
 if (process.env.NODE_ENV !== 'production') {
   throw new Error('run with NODE_ENV=production')
@@ -60,7 +59,7 @@ const StyledBox = styled(View, {
   backgroundColor: '$background',
 })
 
-const StyledText = styled(Text, {
+styled(Text, {
   fontSize: 14,
   color: '$color',
 })
@@ -403,9 +402,6 @@ for (const scenario of scenarios) {
 console.log('Key findings:')
 console.log('')
 for (const scenario of scenarios) {
-  const l0 = results.find(
-    (x) => x.scenario === scenario.name && x.level === 'L0-baseline'
-  )!
   const l1 = results.find(
     (x) => x.scenario === scenario.name && x.level === 'L1-instance'
   )!

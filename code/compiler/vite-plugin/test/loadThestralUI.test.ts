@@ -53,10 +53,7 @@ const fixtureRequire = createRequire(path.join(fixtureRoot, 'package.json'))
 const appPath = path.join(fixtureRoot, 'src/App.tsx')
 const resolutionPath = path.join(fixtureRoot, 'packages/workspace/src/resolution.ts')
 const configSpacePath = path.join(fixtureRoot, 'packages/workspace/src/config-space.ts')
-const nativeConfigPath = path.resolve(
-  import.meta.dirname,
-  '../../static-tests/tests/lib/thestralui.config.cjs'
-)
+
 const componentEntryPath = path.join(fixtureRoot, 'packages/components/src/index.ts')
 const evaluationFixturePackagePath = path.join(fixtureRoot, 'packages/evaluation-fixture')
 const evaluationFixtureRuntimeBasePath = path.join(

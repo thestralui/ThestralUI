@@ -9,7 +9,7 @@
 import { canUseDOM } from '@thestralui/react-native-web-internals'
 
 function isScreenReaderEnabled(): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     resolve(true)
   })
 }
@@ -20,7 +20,7 @@ const prefersReducedMotionMedia =
     : null
 
 function isReduceMotionEnabled(): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     resolve(prefersReducedMotionMedia ? prefersReducedMotionMedia.matches : true)
   })
 }
@@ -89,12 +89,12 @@ export const AccessibilityInfo = {
   /**
    * Set accessibility focus to a react component.
    */
-  setAccessibilityFocus: function (reactTag: number): void {},
+  setAccessibilityFocus: function (_reactTag: number): void {},
 
   /**
    * Post a string to be announced by the screen reader.
    */
-  announceForAccessibility: function (announcement: string): void {},
+  announceForAccessibility: function (_announcement: string): void {},
 
   /**
    * Remove an event handler.

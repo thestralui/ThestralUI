@@ -17,7 +17,7 @@ __ThestralUINativeStyle254()
 const __ThestralUINativeView = require('react-native').View
 const __ThestralUIStableView254 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeView,
-  (_theme, expressions) => [
+  (_theme, _expressions) => [
     __ThestralUINativeStyle254._ ?? __ThestralUINativeStyle254(),
     { backgroundColor: _theme['background']?.get() },
   ],
@@ -31,7 +31,7 @@ __ThestralUINativeStyle346()
 const __ThestralUINativeText = require('react-native').Text
 const __ThestralUIStableText346 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeText,
-  (_theme, expressions) => [
+  (_theme, _expressions) => [
     __ThestralUINativeStyle346._ ?? __ThestralUINativeStyle346(),
     { color: _theme['color']?.get() },
   ],

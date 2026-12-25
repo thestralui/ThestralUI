@@ -5,7 +5,6 @@ import {
   ProjectGraph,
   resolvedModuleId,
   type CandidateFactory,
-  type HostModuleInput,
 } from '@thestralui/compiler-core'
 import { createGeneratedProject, hostResolvedProjectFromInput } from '../fixture'
 

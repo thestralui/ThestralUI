@@ -20,7 +20,7 @@
 import { legacyPartComposite, programEligibility } from './programEligibility'
 import { defaultStateSelectors } from './lowerProgram'
 import { parseGroupModifier } from '../runtime/clauseIdentity'
-import { parseContainerModifier } from './modifierRegistry'
+import './modifierRegistry'
 import { nativeGroupSourceableStates, nativeSourceableStates } from './clauseSources'
 import type { ModifierKind, ModifierRegistryView } from '../ast/valueTypes'
 

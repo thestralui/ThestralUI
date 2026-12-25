@@ -27,7 +27,7 @@ export function getStoreDescriptors(storeInstance: any) {
   return descriptors
 }
 
-export function get<A>(_: A, b?: any): A extends new (props?: any) => infer B ? B : A {
+export function get<A>(_: A, _b?: any): A extends new (props?: any) => infer B ? B : A {
   return _ as any
 }
 

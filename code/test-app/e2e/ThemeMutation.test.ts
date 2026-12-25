@@ -13,7 +13,7 @@
  * updateTheme runtime mutations can confuse Metro's module cache on reload).
  */
 
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, device, element, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 

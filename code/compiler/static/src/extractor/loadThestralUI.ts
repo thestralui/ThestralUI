@@ -474,7 +474,7 @@ export async function getOptions({
 
   try {
     pkgJson = await fsExtra.readJSON(join(root, 'package.json'))
-  } catch (err) {
+  } catch {
     // ok
   }
 

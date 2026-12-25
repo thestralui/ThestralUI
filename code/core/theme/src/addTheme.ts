@@ -1,4 +1,4 @@
-import type { ThemeDefinition, ThemeParsed } from '@thestralui/web'
+import type { ThemeDefinition } from '@thestralui/web'
 
 import { _mutateTheme } from './_mutateTheme'
 

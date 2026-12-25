@@ -6,7 +6,7 @@ import {
   getComputedTranslateY,
   setupPage,
 } from './test-utils'
-import { getStyles, getHoverStyle, getPressStyle } from './utils'
+import { getStyles, getHoverStyle } from './utils'
 
 test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'StyleValidation', type: 'useCase' })
@@ -57,7 +57,7 @@ test('flexbox: column with stretch', async ({ page }) => {
   expect(s.alignItems).toBe('stretch')
   expect(s.gap).toBe('4px')
 
-  const child = await getStyles(page.locator('#sv-flex-col-child'))
+  await getStyles(page.locator('#sv-flex-col-child'))
   // stretch means child fills parent width
   const childBox = await page.locator('#sv-flex-col-child').boundingBox()
   const parentBox = await page.locator('#sv-flex-col').boundingBox()

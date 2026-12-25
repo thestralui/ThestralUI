@@ -7,7 +7,7 @@ import '@thestralui/polyfill-dev'
 
 import type { ReactNode } from 'react'
 import { NextThemeProvider, useRootTheme } from '@thestralui/next-theme'
-import { config } from '@my/ui'
+import '@my/ui'
 import { Provider } from 'app/provider'
 
 // Pages Router provider - uses next/script with beforeInteractive (no skipNextHead)

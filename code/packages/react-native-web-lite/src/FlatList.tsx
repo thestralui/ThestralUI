@@ -247,7 +247,7 @@ class FlatList<ItemT> extends React.PureComponent<Props<ItemT>> {
     renderItem: RenderItemType<ItemT> | null,
     columnWrapperStyle: ViewStyleProp | null,
     numColumns: number | null,
-    extraData: any
+    _extraData: any
   ) => {
     const cols = numColumnsOrDefault(numColumns)
 

@@ -20,8 +20,8 @@ import { useStable } from '../useStable/index'
  * API like `ReactNative.measure(hostRef, callback)` is added to React Native.
  */
 export function usePlatformMethods({
-  pointerEvents,
-  style,
+  pointerEvents: _pointerEvents,
+  style: _style,
 }: {
   style?: GenericStyleProp<unknown>
   pointerEvents?: any

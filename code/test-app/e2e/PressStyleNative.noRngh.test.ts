@@ -10,10 +10,10 @@
  * it) but enable it briefly around each interaction.
  */
 
-import { by, element, expect, waitFor } from 'detox'
-import * as fs from 'fs'
+import { by, element, waitFor } from 'detox'
+
 import * as assert from 'assert'
-import { PNG } from 'pngjs'
+
 import { remountDirectUseCase } from './utils/navigation'
 import { getDominantColor, isBlueish, formatRGB } from './utils/colors'
 import { safeLaunchApp, withSync } from './utils/detox'

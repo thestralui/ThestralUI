@@ -8,7 +8,7 @@
  */
 import { canUseDOM } from '../canUseDOM'
 
-const _requestIdleCallback = function (cb: Function, options?: object) {
+const _requestIdleCallback = function (cb: Function, _options?: object) {
   return setTimeout(() => {
     const start = Date.now()
     cb({

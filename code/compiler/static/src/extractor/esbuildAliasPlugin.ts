@@ -20,7 +20,7 @@ export const esbuildAliasPlugin = (config) => {
       if (!alias || !alias.length) {
         return
       }
-      const main = (k, args) => {
+      const main = (k, _args) => {
         const targetPath = config[k].replace(/\/$/, '')
         return {
           path: targetPath,

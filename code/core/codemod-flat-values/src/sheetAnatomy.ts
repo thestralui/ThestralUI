@@ -6,7 +6,6 @@ import {
   Node,
   SyntaxKind,
   type JsxAttribute,
-  type JsxElement,
   type JsxOpeningElement,
   type JsxSelfClosingElement,
   type SourceFile,

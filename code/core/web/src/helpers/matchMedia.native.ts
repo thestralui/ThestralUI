@@ -26,7 +26,7 @@ function matchMediaFallback(query: string): MediaQueryList {
     )
   }
   return {
-    match: (a, b) => false,
+    match: (_a, _b) => false,
     addListener: () => {},
     removeListener: () => {},
     matches: false,

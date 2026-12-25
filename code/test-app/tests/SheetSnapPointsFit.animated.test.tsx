@@ -284,7 +284,6 @@ test.describe('Sheet.ScrollView inside snapPointsMode="fit"', () => {
 
     // scroll the scrollview to bottom via evaluate
     const scrolled = await scrollview.evaluate((el) => {
-      const scroller = el.scrollHeight > el.clientHeight ? el : el.querySelector('*')
       // walk up/down to find a scrollable element
       let target: Element | null = el
       while (target && target.scrollHeight <= target.clientHeight) {

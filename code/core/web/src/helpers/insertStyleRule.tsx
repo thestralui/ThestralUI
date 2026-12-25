@@ -507,7 +507,7 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
       for (const rule of rules) {
         sheet.insertRule(rule, sheet.cssRules.length)
       }
-    } catch (err) {
+    } catch {
       if (!isProd && process.env.NODE_ENV === 'development') {
         const rule = rules[0] || ''
         const selectorEnd = rule.indexOf('{')

@@ -1322,7 +1322,7 @@ export function createThestralUIPlugins({
 
     async config(userConf) {
       // wait for config to load to know if we should extract
-      const options = await ensureLoaded()
+      await ensureLoaded()
 
       userConf.optimizeDeps ||= {}
       userConf.optimizeDeps.include ||= []

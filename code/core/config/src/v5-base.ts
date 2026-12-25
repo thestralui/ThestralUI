@@ -8,7 +8,7 @@ import { fonts } from './v5-fonts'
 import type { V5Fonts } from './v5-fonts'
 import { media } from './media'
 import type { Media as V5Media } from './media'
-import { selectionStyles, settings } from './settings'
+import { settings } from './settings'
 import type { Settings as V5Settings } from './settings'
 
 export { shorthands } from '@thestralui/shorthands/v4'

@@ -5,7 +5,7 @@ export const matchMedia =
 
 function matchMediaFallback(_: string): MediaQueryList {
   return {
-    match: (a, b) => false,
+    match: (_a, _b) => false,
     addListener() {},
     removeListener() {},
     matches: false,

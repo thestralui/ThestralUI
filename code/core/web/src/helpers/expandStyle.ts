@@ -3,7 +3,7 @@
  * Copyright (c) Nicolas Gallagher licensed under the MIT license.
  */
 
-import { isAndroid, isWeb } from '@thestralui/constants'
+import { isWeb } from '@thestralui/constants'
 
 import { getStyleCompat, type StyleCompat } from '../config'
 import type { PropMappedValue } from '../types'

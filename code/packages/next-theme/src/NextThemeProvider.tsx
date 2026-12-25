@@ -52,7 +52,7 @@ export const NextThemeProvider: React.FunctionComponent<ThemeProviderProps> = me
         if (updateStorage) {
           try {
             localStorage.setItem(storageKey, theme)
-          } catch (e) {
+          } catch {
             // Unsupported
           }
         }

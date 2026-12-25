@@ -60,11 +60,11 @@ export const Card = (props: any) => (
   />
 )
 
-export function TestVariantDefaultFalseOn(props: TestProps) {
+export function TestVariantDefaultFalseOn(_props: TestProps) {
   return <Test14Component data-testid="variant-default-false" fullbleed />
 }
 
-export function TestVariantDefaultFalseOff(props: TestProps) {
+export function TestVariantDefaultFalseOff(_props: TestProps) {
   return <Test14Component data-testid="variant-default-false" />
 }
 

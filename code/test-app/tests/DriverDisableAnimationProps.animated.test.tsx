@@ -19,7 +19,6 @@ test.describe('Driver disableAnimationProps className optimization', () => {
   ]
 
   // props that should be animated (kept as inline styles)
-  const ANIMATABLE = ['opacity']
 
   test.beforeEach(async ({ page }) => {
     const driver = (test.info().project?.metadata as any)?.animationDriver

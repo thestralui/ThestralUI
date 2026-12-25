@@ -36,7 +36,6 @@ import type {
   ThestralUIInternalConfig,
   ThemeParsed,
   TokensParsed,
-  Variable,
 } from './types'
 
 const isProd = process.env.NODE_ENV === 'production'

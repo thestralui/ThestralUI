@@ -1345,7 +1345,7 @@ function createMotionView(defaultTag: string) {
       }
     }
 
-    const [_, state] = useThemeWithState({})
+    const [, state] = useThemeWithState({})
 
     const styles = Array.isArray(style) ? style : [style]
 

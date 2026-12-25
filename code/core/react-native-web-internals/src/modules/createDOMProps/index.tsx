@@ -90,11 +90,9 @@ function flattenStyle(style: any): any {
   return result
 }
 
-let pointerEventsStyles
-
 export const stylesFromProps = new WeakMap<any, StyleObject[]>()
 
-export const createDOMProps = (elementType, props, options?) => {
+export const createDOMProps = (elementType, props, _options?) => {
   if (!props) {
     props = emptyObject
   }

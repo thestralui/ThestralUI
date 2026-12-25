@@ -3,7 +3,7 @@
  * and the composedResolver.
  */
 import { beforeAll, describe, expect, test } from 'vitest'
-import { createThestralUI, styled, View, getConfig } from '@thestralui/web'
+import { createThestralUI, styled, View } from '@thestralui/web'
 import { getDefaultThestralUIConfig } from '../../../config-default/src'
 import { composedResolver } from '../composedResolver'
 

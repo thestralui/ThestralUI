@@ -113,8 +113,6 @@ const AlertDialogTrigger = createStyledHOC(
  * AlertDialogPortal
  * -----------------------------------------------------------------------------------------------*/
 
-const PORTAL_NAME = 'AlertDialogPortal'
-
 type AlertDialogPortalProps = ScopedProps<DialogPortalProps>
 
 const AlertDialogPortal: React.FC<AlertDialogPortalProps> = function AlertDialogPortal(

@@ -1,8 +1,7 @@
 import chalk from 'chalk'
 import { execFileSync } from 'node:child_process'
 import { globSync } from 'glob'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 interface PackageInfo {
   name: string

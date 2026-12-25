@@ -621,7 +621,7 @@ const getJsEntryAliasPath = (entry) => {
   }
   return null
 }
-const cjsMainAliasPath = getJsEntryAliasPath(pkgMain)
+
 const esmAliasPaths = [
   getJsEntryAliasPath(pkgModule),
   getJsEntryAliasPath(pkgModuleJSX),
@@ -1586,7 +1586,7 @@ async function esbuildWriteIfChanged(
         const isMap = path.endsWith('.js.map')
 
         if (path.endsWith('.js') || isMap) {
-          const [_, extPlatform] =
+          const [, extPlatform] =
             path.match(/(web|native|ios|android)\.js(\.map)?$/) ?? []
 
           if (platform === 'native') {

@@ -74,53 +74,6 @@ function padToCanvas(png: PNG, W: number, H: number): PNG {
   return out
 }
 
-// crop a full-frame PNG to the bounding box of its non-background (non-white) content.
-// used for the native leg: capture the whole device frame, then crop to the rendered case
-// (soot's post-hoc approach — avoids needing the element rect from the device).
-function lumaCropToContent(
-  buf: Buffer,
-  opts: { tol?: number; pad?: number } = {}
-): Buffer {
-  const png = PNG.sync.read(buf)
-  const { width: W, height: H, data } = png
-  const tol = opts.tol ?? 14
-  let minX = W,
-    minY = H,
-    maxX = -1,
-    maxY = -1
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = (W * y + x) << 2
-      if (255 - data[i] > tol || 255 - data[i + 1] > tol || 255 - data[i + 2] > tol) {
-        if (x < minX) minX = x
-        if (x > maxX) maxX = x
-        if (y < minY) minY = y
-        if (y > maxY) maxY = y
-      }
-    }
-  }
-  if (maxX < 0) return buf // all white
-  const pad = opts.pad ?? 0
-  minX = Math.max(0, minX - pad)
-  minY = Math.max(0, minY - pad)
-  maxX = Math.min(W - 1, maxX + pad)
-  maxY = Math.min(H - 1, maxY + pad)
-  const cw = maxX - minX + 1
-  const ch = maxY - minY + 1
-  const out = new PNG({ width: cw, height: ch })
-  for (let y = 0; y < ch; y++) {
-    for (let x = 0; x < cw; x++) {
-      const si = (W * (minY + y) + (minX + x)) << 2
-      const di = (cw * y + x) << 2
-      out.data[di] = data[si]
-      out.data[di + 1] = data[si + 1]
-      out.data[di + 2] = data[si + 2]
-      out.data[di + 3] = data[si + 3]
-    }
-  }
-  return PNG.sync.write(out)
-}
-
 type DiffResult = {
   diffPixels: number
   totalPixels: number
