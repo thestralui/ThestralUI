@@ -268,14 +268,22 @@ test('custom Select shows the whole selected value and option and preserves expl
 test('a narrow button makes room for enlarged Arabic clusters and restores its inset', async () => {
   const title = 'احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق'
   const setScale = await mount(
-    <Button testID="arabic" width={80}>
-      {title}
-    </Button>
+    <>
+      <Button testID="arabic" width={80}>
+        {title}
+      </Button>
+      <Button testID="custom-padding" width={160} paddingInline={12}>
+        Custom
+      </Button>
+    </>
   )
   for (const scale of [1, 2, 1]) {
     await setScale(scale)
     const frame = style(host('arabic'))
-    const inset = scale === 2 ? 4 : 16
+    const inset = scale === 2 ? 0 : 16
+    const custom = style(host('custom-padding'))
+    expect(custom.paddingStart ?? custom.paddingLeft).toBe(12)
+    expect(custom.paddingEnd ?? custom.paddingRight).toBe(12)
     expect(frame.paddingStart ?? frame.paddingLeft).toBe(inset)
     expect(frame.paddingEnd ?? frame.paddingRight).toBe(inset)
     expect(frame.width).toBe(80)
