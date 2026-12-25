@@ -182,7 +182,10 @@ function startLayoutTween(
       delay,
       ease,
     })
-    control.startTime = startTime
+    // The document clock advances on paint. Wall time can be ahead on a
+    // busy frame, which would schedule this tween in its own future.
+    const frameTime = node.ownerDocument.timeline?.currentTime
+    control.startTime = typeof frameTime === 'number' ? frameTime : startTime
   } catch (error) {
     if (error instanceof TypeError) return
     throw error
@@ -193,7 +196,7 @@ function startLayoutTween(
       return
     }
     // Hand the current position and velocity to the next animation on interruption.
-    const elapsed = performance.now() - startTime - delay
+    const elapsed = control.time * 1000 - delay
     const sample = keyframes({ keyframes: frames, duration, ease })
     const previous = sample.next(elapsed - 10).value
     const current = sample.next(elapsed).value

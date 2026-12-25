@@ -458,7 +458,17 @@ export function createBaseMenu() {
           open={open}
           placement={placement}
           allowFlip={allowFlip}
-          stayInFrame={stayInFrame}
+          // Let the panel shrink on its chosen side before it can overlap
+          // the trigger. An explicit cross-axis setting still takes priority.
+          stayInFrame={
+            isWeb && resize && stayInFrame && typeof stayInFrame !== 'function'
+              ? {
+                  padding: 10,
+                  crossAxis: false,
+                  ...(stayInFrame === true ? {} : stayInFrame),
+                }
+              : stayInFrame
+          }
           resize={resize}
           offset={offset}
           {...rest}
