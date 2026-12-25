@@ -363,7 +363,7 @@ function FallbackButtonContent({
         </View>
       )
     }
-    if (solid) {
+    if (solid || title) {
       const FilledFrame = filledFrame ?? View
       return (
         <FilledFrame
@@ -372,10 +372,22 @@ function FallbackButtonContent({
           {...events}
           {...feedback}
           backgroundColor={
-            compact ? 'transparent' : (contact ?? events.backgroundColor ?? fill)
+            compact || !solid
+              ? (contact ?? 'transparent')
+              : (contact ?? events.backgroundColor ?? fill)
           }
           {...(compact && { borderWidth: 0 })}
         >
+          {!solid && (
+            <Glass
+              {...paint}
+              position="absolute"
+              inset={0}
+              pointerEvents="none"
+              accessible={false}
+              borderRadius={radius}
+            />
+          )}
           {compact ? (
             <CompactContent
               height={compactHeight}

@@ -195,6 +195,24 @@ test('single-choice drawn menu entries advertise radio semantics', async () => {
   expect(row.accessibilityState?.checked ?? row['aria-checked']).toBe(true)
 })
 
+test('a variant update preserves the drawn trigger host', async () => {
+  let update!: (filled: boolean) => void
+  scene = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { GlassButton } = await import('@thestralui/glass/same-style')
+    function Row() {
+      const [filled, set] = useState(false)
+      update = set
+      return (
+        <GlassButton testID="toggle" title="Continue" filled={filled} onPress={vi.fn()} />
+      )
+    }
+    return <Row />
+  })
+  const before = item('toggle')
+  await act(async () => update(true))
+  expect(item('toggle') === before).toBe(true)
+})
+
 test('the drawn menu caption yields room to its checkmark', async () => {
   const { style } = await drawn()
   const label = item('save').find(
