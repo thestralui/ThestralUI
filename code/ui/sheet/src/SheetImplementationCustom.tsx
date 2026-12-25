@@ -1093,7 +1093,9 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       // round: web onLayout reports sub-pixel heights (e.g. 499.99996) that jitter
       // frame to frame as the view transforms; the raw float would re-fire every
       // effect that depends on frameSize on each drag move.
-      setFrameSize(Math.round(next))
+      // Native measurements are already snapped to physical pixels. Rounding
+      // again in dp can enlarge the inferred percentage viewport.
+      setFrameSize(isWeb ? Math.round(next) : next)
     })
 
     const handleMaxContentViewLayout = React.useCallback(
@@ -1482,5 +1484,6 @@ function resolveSnapPoint(
 
 function getPercentPosition(point: string | number, screenSize: number) {
   const percent = Math.min(100, Math.max(0, Number(point))) / 100
-  return Number.isNaN(percent) ? null : Math.round(screenSize - percent * screenSize)
+  const offset = screenSize - percent * screenSize
+  return Number.isNaN(percent) ? null : isWeb ? Math.round(offset) : offset
 }
