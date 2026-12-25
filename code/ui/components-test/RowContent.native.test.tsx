@@ -85,6 +85,24 @@ test('the icon follows the authored button color and disabled foreground', async
   expect(icon(root).color).toEqual(style(label(root, 'Save')).color)
 })
 
+test('conditional Button icon size matches the active size rung', async () => {
+  const root = await mount(
+    <Button {...{ size: 'sm native:xl' }} icon={<Icon />}>
+      Save
+    </Button>
+  )
+  expect(icon(root).size).toBe(resolveSizing('xl')!.icon)
+})
+
+test('conditional ListItem icon size matches the active size rung', async () => {
+  const root = await mount(
+    <ListItem {...{ size: 'sm native:xl' }} icon={<Icon />}>
+      Save
+    </ListItem>
+  )
+  expect(icon(root).size).toBe(resolveSizing('xl')!.icon)
+})
+
 test('a narrow checked-only row protects its caption from the trailing accessory', async () => {
   expect((await rowLayout({ checked: true })).flexDirection).toBe('column')
 })

@@ -1,3 +1,4 @@
+import { useControlSize } from './useControlSize'
 // Styled Button = @thestralui/ui's button behavior and parts + the default v2-look
 // skin, assembled here in `thestralui`. @thestralui/ui deliberately ships no Button of
 // its own: no two buttons are alike, so it exposes `useButton` and the frame,
@@ -239,6 +240,7 @@ const ButtonComponent = createStyledHOC(
   ButtonFrame,
   function Button(props: ButtonOptions, ref) {
     const context = ButtonContext.useStyledContext()
+    const preset = useControlSize(props.size ?? context?.size)
     const button = useButton(props, {
       Text: ButtonText,
       // Give a lone title the available width. An intrinsic-width text node
@@ -247,7 +249,7 @@ const ButtonComponent = createStyledHOC(
         !props.icon && !props.iconAfter && typeof props.children === 'string'
           ? { flexGrow: 1, textAlign: 'center' }
           : undefined,
-      iconSize: buttonIconSize(props.size ?? context?.size ?? 'md'),
+      iconSize: buttonIconSize(preset),
     })
     // Build-time targeting removes this branch from the package. The platform
     // export also protects copied skins built without a ThestralUI target.
@@ -272,7 +274,6 @@ const ButtonComponent = createStyledHOC(
         typeof variant === 'string' && Object.hasOwn(buttonVariants, variant)
           ? buttonVariants[variant as keyof typeof buttonVariants]
           : undefined
-      const preset = props.size ?? context?.size
       const controlSize =
         preset === 'xs' || preset === 'sm' || preset === 'lg' || preset === 'xl'
           ? preset

@@ -1,3 +1,4 @@
+import { useControlSize } from './useControlSize'
 // Styled ListItem = @thestralui/ui's list-item behavior and parts + the default
 // v2-look skin (theme palette, border, cursor, hover/press color, the outlined
 // and active appearances, disabled dimming) and the sizing ladder.
@@ -180,7 +181,7 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = props.size ?? contextSize ?? 'md'
+    const size = useControlSize(props.size ?? contextSize)
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = props.iconSize ?? listItemIconPx(size, scaleIcon)
     const { props: listItemProps, nativeProps } = useListItem({
