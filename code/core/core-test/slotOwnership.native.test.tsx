@@ -77,6 +77,20 @@ test('data callbacks preserve every argument even for objects carrying a default
   expect.soft(child).toHaveBeenCalledWith(value, 12)
   expect(owner).toHaveBeenCalledWith(value, 12)
 })
+test('a responder owner may claim the contact or veto termination', () => {
+  const merged = mergeSlotStyleProps(
+    { onStartShouldSetResponder: () => true, onResponderTerminationRequest: () => false },
+    { onStartShouldSetResponder: () => false, onResponderTerminationRequest: () => true }
+  )
+  expect(merged.onStartShouldSetResponder({})).toBe(true)
+  expect(merged.onResponderTerminationRequest({})).toBe(false)
+  const reverse = mergeSlotStyleProps(
+    { onStartShouldSetResponder: () => false, onResponderTerminationRequest: () => true },
+    { onStartShouldSetResponder: () => true, onResponderTerminationRequest: () => false }
+  )
+  expect(reverse.onStartShouldSetResponder({})).toBe(true)
+  expect(reverse.onResponderTerminationRequest({})).toBe(false)
+})
 test('stable refs stay attached across a recreated child', async () => {
   const owner = vi.fn(),
     child = vi.fn()

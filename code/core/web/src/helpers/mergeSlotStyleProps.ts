@@ -102,6 +102,15 @@ export function mergeHostProps(
       const second = targetIsOverlay ? baseVal : overlayVal
       base[key] = (...args: unknown[]) => {
         const result = first(...args)
+        if (key === 'onResponderTerminationRequest')
+          return second(...args) !== false && result !== false
+        if (
+          /^on(?:Start|Move|Scroll|SelectionChange)ShouldSetResponder(?:Capture)?$/.test(
+            key
+          )
+        ) {
+          return Boolean(second(...args) || result)
+        }
         const event = args[0]
         if (
           event &&
