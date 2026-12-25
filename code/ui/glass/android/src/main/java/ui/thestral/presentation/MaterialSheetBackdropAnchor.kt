@@ -547,6 +547,15 @@ internal class MaterialSheetPane(content: View) {
 class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : ExpoView(context, appContext),
   ViewTreeObserver.OnPreDrawListener {
   private var bounds: MaterialSheetBackdropBounds? = null
+  private val onSnap by EventDispatcher<Map<String, Int>>()
+  private var detents: MaterialSheetDetents? = null
+  internal var snapFractions = emptyList<Double>()
+  internal var selectedDetent = 0
+  internal var snapRevision = 0
+    set(value) {
+      field = value
+      if (isAttachedToWindow) rootView.postInvalidateOnAnimation()
+    }
   private var pane: MaterialSheetPane? = null
   internal var paneTitle: String? = null
     set(value) {
@@ -614,6 +623,16 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
     val current = bounds ?: MaterialSheetBackdropBounds.find(rootView)?.also { bounds = it }
     if (current != null && insets != null &&
       current.fitPanel(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom, fitToContents)) return false
+    if (snapFractions.size > 3) {
+      if (detents == null) {
+        val panel = rootView.findViewById<View>(R.id.design_bottom_sheet)
+        if (panel != null) detents = MaterialSheetDetents(panel) { onSnap(mapOf("index" to it)) }
+      }
+      detents?.update(snapFractions, selectedDetent, snapRevision)
+    } else if (detents != null) {
+      detents?.detach()
+      detents = null
+    }
     val entrySettled = current?.checkEntry(didAppear, animatorsEnabled, fitToContents) ?: didAppear
     current?.configure(cancelable, dismissOnTouchOutside, disableDrag, hideable,
       if (allowBackgroundInteraction) appContext.currentActivity?.window?.decorView else null)
@@ -661,6 +680,8 @@ class MaterialSheetBackdropAnchor(context: Context, appContext: AppContext) : Ex
     keyboard.reset()
     peekEvents = null
     opening = null
+    detents?.detach()
+    detents = null
     bounds?.restore()
     bounds = null
     super.onDetachedFromWindow()
