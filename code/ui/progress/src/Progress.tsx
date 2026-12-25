@@ -211,7 +211,7 @@ const Progress = withStaticProperties(
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
-      const { direction, trackRef } = useProgressDirection(
+      const track = useProgressDirection(
         progressProps.direction,
         progressProps.style,
         forwardedRef
@@ -237,6 +237,7 @@ const Progress = withStaticProperties(
             '[ThestralUI] Progress native requires a standard indicator without asChild. Using drawn Progress.'
           )
       }
+      const { direction, trackRef } = track
       return (
         <ProgressProvider
           rtl={direction === 'rtl'}
