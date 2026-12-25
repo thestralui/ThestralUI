@@ -133,11 +133,11 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
-type Choice = { value: string; disabled: boolean; labelId?: string }
+type Choice = { value: string; disabled: boolean; labelId?: string; panelId?: string }
 const RegisterChoices = React.createContext<
   ((choices: Choice[]) => () => void) | undefined
 >(undefined)
-const NativeChoices = React.createContext<Choice[]>([])
+const MountedChoices = React.createContext<Choice[]>([])
 
 // A native strip owns all of its choices. A drawn strip may compose them
 // through arbitrary children, so register those as individual mounted tabs.
@@ -156,10 +156,10 @@ function useChoices(
   React.useLayoutEffect(() => {
     if (controlled || selected === undefined) {
       previous.current = undefined
-    } else if (mounted.some((item) => item.value === selected)) {
+    } else if (mounted.some((item) => !item.panelId && item.value === selected)) {
       previous.current = selected
     } else if (previous.current === selected) {
-      const next = mounted.find((item) => !item.disabled)
+      const next = mounted.find((item) => !item.panelId && !item.disabled)
       if (next) {
         previous.current = undefined
         select(next.value)
@@ -427,9 +427,10 @@ export const TabsTab = createStyledHOC(
     // Several lists can mirror one selection. Each drawn native tab needs
     // its own label target even when it controls the same panel.
     const instanceId = React.useId()
-    const labelId = isWeb
-      ? undefined
-      : (triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value))
+    const labelId =
+      triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value)
+    const choices = React.useContext(MountedChoices)
+    const panelId = choices.find((item) => item.value === value && item.panelId)?.panelId
     React.useLayoutEffect(
       () => register?.([{ value, disabled, labelId }]),
       [register, value, disabled, labelId]
@@ -538,7 +539,8 @@ export const TabsTab = createStyledHOC(
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
-          {...(!isWeb && { id: labelId })}
+          id={labelId}
+          {...(isWeb && { 'aria-controls': panelId })}
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
@@ -577,7 +579,7 @@ export const TabsContent = createStyledHOC(
     const props: TabsContentProps = propsIn
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
-    const choices = React.useContext(NativeChoices)
+    const choices = React.useContext(MountedChoices)
     const labelId = choices.find(
       (choice) => choice.value === value && choice.labelId
     )?.labelId
@@ -592,15 +594,27 @@ export const TabsContent = createStyledHOC(
       forceMount,
     })
 
+    const register = React.useContext(RegisterChoices)
+    const panelId = contentProps.id ?? contentProps.nativeID ?? headlessContentProps.id
+    React.useLayoutEffect(() => {
+      if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
+    }, [value, register, shouldMount, panelId])
+    const selectedTriggerId = choices.find(
+      (item) => item.value === context.value && item.labelId
+    )?.labelId
     const restoreFocus = React.useRef<Document | null>(null)
     React.useLayoutEffect(() => {
       const doc = restoreFocus.current
       if (!doc || isSelected) return
       restoreFocus.current = null
       if (doc.activeElement === doc.body && context.value) {
-        doc.getElementById(makeTriggerId(context.baseId, context.value))?.focus()
+        doc
+          .getElementById(
+            selectedTriggerId ?? makeTriggerId(context.baseId, context.value)
+          )
+          ?.focus()
       }
-    }, [isSelected, context.value, context.baseId])
+    }, [isSelected, context.value, context.baseId, selectedTriggerId])
     if (!shouldMount) {
       return null
     }
@@ -612,6 +626,7 @@ export const TabsContent = createStyledHOC(
         {...headlessContentProps}
         {...(labelId && { 'aria-labelledby': labelId })}
         {...contentProps}
+        {...(isWeb && { id: panelId })}
         {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
@@ -678,11 +693,7 @@ const TabsComponent = createStyledHOC(
         dir={tabDirection}
       >
         <RegisterChoices.Provider value={register}>
-          {isWeb ? (
-            frame
-          ) : (
-            <NativeChoices.Provider value={mounted}>{frame}</NativeChoices.Provider>
-          )}
+          <MountedChoices.Provider value={mounted}>{frame}</MountedChoices.Provider>
         </RegisterChoices.Provider>
       </TabsProvider>
     )

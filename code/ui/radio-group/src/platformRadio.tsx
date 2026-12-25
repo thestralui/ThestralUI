@@ -1,3 +1,4 @@
+import { View } from '@thestralui/core'
 import { LabelFrame } from '@thestralui/label'
 import type {
   RadioGroupContextValue,
@@ -13,10 +14,11 @@ export function renderPlatformRadioList(
 }
 
 export function renderPlatformRadio(
-  _props: RadioGroupItemProps,
-  { bubbleInput }: ReturnType<typeof useRadioGroupItem>,
+  props: RadioGroupItemProps,
+  { bubbleInput, frameAttrs }: ReturnType<typeof useRadioGroupItem>,
   _indicatorName: string
 ) {
+  const { children, ...inputProps } = props
   return (
     <LabelFrame
       display="inline-flex"
@@ -24,7 +26,8 @@ export function renderPlatformRadio(
       minHeight={24}
       className="t_press_target"
     >
-      {bubbleInput}
+      <View {...inputProps} ref={frameAttrs.ref} render={bubbleInput} />
+      {children}
     </LabelFrame>
   )
 }

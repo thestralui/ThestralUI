@@ -76,16 +76,18 @@ const DrawnRadioItem = styled(RadioItemControl, {
   },
 })
 
-// The platform owns the radio mark. Only caller layout belongs on its host.
-export const RadioGroupItem = nativeControlTarget.host
-  ? createStyledHOC(
-      DrawnRadioItem,
-      (props, ref) => (
-        <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />
-      ),
-      { disableTheme: true }
-    )
-  : DrawnRadioItem
+// Platform radios use the caller's layout before the drawn skin adds its
+// dimensions. The HTML label already reserves the full pointer target.
+export const RadioGroupItem =
+  nativeControlTarget.host || process.env.THESTRALUI_TARGET === 'web'
+    ? createStyledHOC(
+        DrawnRadioItem,
+        (props, ref) => (
+          <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />
+        ),
+        { disableTheme: true }
+      )
+    : DrawnRadioItem
 
 export const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {
   displayName: 'RadioGroupIndicator',

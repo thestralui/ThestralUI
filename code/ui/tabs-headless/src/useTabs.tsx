@@ -14,7 +14,7 @@ export type Direction = 'ltr' | 'rtl'
 // Native label references split on commas and whitespace. Encode percent
 // signs too, so an authored "%2C" cannot alias an actual comma.
 function tabIdPart(value: string) {
-  return web ? value : value.replace(/[%,\s]/g, encodeURIComponent)
+  return value.replace(/[%,\s]/g, encodeURIComponent)
 }
 
 export function makeTriggerId(baseId: string, value: string) {
@@ -191,15 +191,22 @@ function moveFocus(event: React.KeyboardEvent, dir?: Direction) {
   if (key !== next && key !== previous && key !== 'Home' && key !== 'End') return
   const tabs = enabledTabs(list)
   const index = tabs.findIndex((tab) => tab === event.currentTarget)
-  if (index < 0) return
-  const rtl = (dir ?? list.closest('[dir]')?.getAttribute('dir')) === 'rtl'
+  if (!tabs.length) return
+  // A disabled item can retain focus. Find its previous enabled sibling in
+  // document order before calculating the next stop.
+  const preceding =
+    index < 0
+      ? tabs.filter((tab) => tab.compareDocumentPosition(event.currentTarget) & 4).length
+      : index
+  const rtl =
+    (list.ownerDocument.defaultView?.getComputedStyle(list).direction ?? dir) === 'rtl'
   const delta = (key === next ? 1 : -1) * (!vertical && rtl ? -1 : 1)
   const target =
     key === 'Home'
       ? 0
       : key === 'End'
         ? tabs.length - 1
-        : (index + delta + tabs.length) % tabs.length
+        : (preceding + (index < 0 && delta > 0 ? 0 : delta) + tabs.length) % tabs.length
   event.preventDefault()
   tabs[target].focus()
 }
@@ -233,6 +240,20 @@ export function useTab(props: UseTabProps) {
   const triggerId = makeTriggerId(baseId, value)
   const contentId = makeContentId(baseId, value)
 
+  const pressing = React.useRef(false)
+  // A pointer press focuses before its cancelable click. Clear the intent
+  // after this browser turn if the press never moved focus.
+  const hostState: Record<string, unknown> = {}
+  if (web) {
+    hostState.onMouseDownCapture = () => {
+      pressing.current = true
+      window.setTimeout(() => {
+        pressing.current = false
+      }, 0)
+    }
+    if (disabled) hostState['aria-disabled'] = true
+  }
+
   return {
     isSelected,
     triggerId,
@@ -241,14 +262,21 @@ export function useTab(props: UseTabProps) {
       role: 'tab' as const,
       id: triggerId,
       'aria-selected': isSelected,
+      ...hostState,
       'aria-controls': contentId,
       'data-state': isSelected ? ('active' as const) : ('inactive' as const),
       'data-disabled': disabled ? ('' as const) : undefined,
       disabled,
       onPress: (event?: TabPressEvent) => {
         // ignore secondary and ctrl-clicks on web; native has no such notion
+        const modifiers = event as React.MouseEvent | undefined
         const isPrimaryPointer =
-          !web || ((event?.button ?? 0) === 0 && event?.ctrlKey !== true)
+          !web ||
+          ((event?.button ?? 0) === 0 &&
+            !event?.ctrlKey &&
+            !modifiers?.shiftKey &&
+            !modifiers?.altKey &&
+            !modifiers?.metaKey)
         if (canSelect && isPrimaryPointer && !ignoreActivation(event)) {
           requestSelection()
         }
@@ -260,13 +288,19 @@ export function useTab(props: UseTabProps) {
         }),
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
           if (!('key' in event) || ignoreActivation(event)) return
-          if (!disabled && keyboardNavigation) moveFocus(event, dir)
+          if (keyboardNavigation) moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
-            requestSelection()
+            // Enter already dispatches a cancelable click for a real anchor.
+            if (event.key === 'Enter' && event.currentTarget?.matches?.('a[href]')) return
+            if (!keyboardNavigation && event.currentTarget instanceof HTMLElement) {
+              // Dispatch the same cancelable press that pointer users receive.
+              event.currentTarget.click()
+            } else requestSelection()
             event.preventDefault()
           }
         },
         onFocus: (event?: unknown) => {
+          if (pressing.current) return
           if (canSelect && activationMode !== 'manual' && !ignoreActivation(event)) {
             requestSelection()
           }

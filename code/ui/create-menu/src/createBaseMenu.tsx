@@ -89,6 +89,8 @@ type MenuContextValue = {
 
 type MenuRootContextValue = {
   open: boolean
+  selecting?: boolean
+  setSelecting?: (selecting: boolean) => void
   onClose(): void
   isUsingKeyboardRef: React.RefObject<boolean>
   dir: Direction
@@ -418,6 +420,7 @@ export function createBaseMenu() {
       ...rest
     } = props
     const [content, setContent] = React.useState<MenuContentElement | null>(null)
+    const [selecting, setSelecting] = React.useState(false)
     const isUsingKeyboardRef = React.useRef(false)
     const handleOpenChange = useCallbackRef(onOpenChange)
 
@@ -474,6 +477,7 @@ export function createBaseMenu() {
                 [handleOpenChange]
               )}
               isUsingKeyboardRef={isUsingKeyboardRef}
+              {...(isWeb && { selecting, setSelecting })}
               dir={direction}
               modal={modal}
             >
@@ -575,7 +579,7 @@ export function createBaseMenu() {
     return (
       <PortalPrimitive
         stackZIndex
-        accessibilityViewIsModal={modal}
+        accessibilityViewIsModal={modal && !root.selecting}
         onRequestClose={open ? () => menu.onOpenChange(false) : undefined}
       >
         <PresenceContext.Provider value={presence}>
@@ -686,7 +690,7 @@ export function createBaseMenu() {
   >((props, forwardedRef) => {
     const scope = props.scope || MENU_CONTEXT
     const context = useMenuContext(scope)
-    const { modal } = useMenuRootContext(scope)
+    const { modal, selecting } = useMenuRootContext(scope)
     const ref = React.useRef<MenuRootContentTypeElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
 
@@ -700,8 +704,8 @@ export function createBaseMenu() {
         trapFocus={modal && context.open}
         // make sure to only disable pointer events when open
         // this avoids blocking interactions while animating out
-        disableOutsidePointerEvents={modal && context.open}
-        disableOutsideScroll={false}
+        disableOutsidePointerEvents={modal && context.open && !selecting}
+        disableOutsideScroll={isWeb && modal && context.open}
         // When focus is trapped, a `focusout` event may still happen.
         // We make sure we don't trigger our `onDismiss` in such case.
         onFocusOutside={composeEventHandlers(

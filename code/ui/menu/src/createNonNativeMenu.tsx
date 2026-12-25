@@ -104,23 +104,18 @@ const MenuTriggerGroup = createStyledHOC(
     })
     const activate = useEvent((entry: TriggerGroupEntry) => {
       const previous = active.current
-      if (!isWeb) {
-        const owner = previous?.openRef.current
-          ? previous
-          : [...entries.current.values()].find((item) => item.openRef.current)
-        if (owner && owner.openRef !== entry.openRef) {
-          // A controlled owner can reject a close. Check its committed state
-          // before transferring the anchor or requesting the next panel.
-          setHandoff(entry)
-          owner.onOpenChange(false)
-          return false
-        }
+      const owner = previous?.openRef.current
+        ? previous
+        : [...entries.current.values()].find((item) => item.openRef.current)
+      if (owner && owner.openRef !== entry.openRef) {
+        // Wait for the requested close to commit. A controlled owner can
+        // reject it, in which case its panel keeps exclusive ownership.
+        setHandoff(entry)
+        owner.onOpenChange(false)
+        return false
       }
       active.current = entry
       setTabStopId(entry.id)
-      if (previous && previous.openRef !== entry.openRef && previous.openRef.current) {
-        previous.onOpenChange(false)
-      }
       entry.activate()
       return true
     })
@@ -156,8 +151,7 @@ const MenuTriggerGroup = createStyledHOC(
       const next = ordered[(index + step + ordered.length) % ordered.length]
       next.ref.current?.focus?.()
       if (open) {
-        activate(next)
-        next.onOpenChange(true)
+        if (activate(next)) next.onOpenChange(true)
         requestAnimationFrame(() => {
           if (active.current === next && next.openRef.current) next.focusContent()
         })
@@ -658,8 +652,7 @@ export function createNonNativeMenu() {
               composeEventHandlers(props.onMouseEnter, () => {
                 if (group?.isOpen() && !triggerOpen) {
                   triggerElRef.current?.focus?.()
-                  openSelf()
-                  context.onOpenChange(true)
+                  if (openSelf()) context.onOpenChange(true)
                 }
               })?.(event)
             }}
@@ -696,8 +689,7 @@ export function createNonNativeMenu() {
                   toggleSelf()
                 }
                 if (event.key === 'ArrowDown') {
-                  openSelf()
-                  context.onOpenChange(true)
+                  if (openSelf()) context.onOpenChange(true)
                 }
                 // prevent keydown from scrolling window / first focused item to execute
                 // that keydown (inadvertently closing the menu)
