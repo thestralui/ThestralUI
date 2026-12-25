@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { getConfigMaybe, setConfig, setTokens } from './config'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
@@ -271,10 +272,19 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   // Merge built-in shorthands with user shorthands (user takes precedence)
   const shorthands = { ...builtinShorthands, ...userShorthands }
 
-  const cssState: GetCSSState = { lastIndex: -1, static: null }
+  // A shared config can serve several interleaved responses. With no React
+  // request cache replay the current rules instead of consuming another
+  // response's cursor. Static extraction and the browser keep their session.
+  const session: GetCSSState = { static: null }
+  const getState =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    typeof document === 'undefined' &&
+    (!process.env.IS_STATIC || process.env.IS_STATIC === 'false')
+      ? cache((): GetCSSState => ({ static: null }))
+      : () => session
 
   const getCSS: GetCSS = (opts = {}) => {
-    return getCSSHelper(themeConfig, opts, cssState)
+    return getCSSHelper(themeConfig, opts, getState())
   }
 
   const getNewCSS: GetCSS = (opts) => getCSS({ ...opts, sinceLastCall: true })
