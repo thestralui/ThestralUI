@@ -194,7 +194,7 @@ export function useHover(
       // The first movement can start an open delay that this leave cancels.
       // Give the next visit its own first movement without restarting the
       // delay on every move within the current visit.
-      if (move && event.currentTarget instanceof Element) {
+      if (move && isElement(event.currentTarget)) {
         event.currentTarget.addEventListener(
           'mousemove',
           onReferenceMouseEnter as EventListener,

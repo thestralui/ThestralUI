@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
 import { createAnimations } from '@thestralui/animations-css'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import {
   FloatingOverrideContext,
   PopupTriggerMap,
+  useHover,
   type Middleware,
 } from '@thestralui/floating'
 import {
@@ -21,6 +22,59 @@ const config = createThestralUI({
   animations: createAnimations({ move: 'transform 140ms linear' }),
 })
 afterEach(cleanup)
+
+function iframeDocument() {
+  const frame = render(<iframe title="embedded" />)
+  return frame.container.querySelector('iframe')!.contentDocument!
+}
+
+test('iframe trigger movement can open on each visit', () => {
+  const owner = iframeDocument()
+  const trigger = owner.createElement('span')
+  owner.body.appendChild(trigger)
+  const onOpenChange = vi.fn()
+  renderHook(() =>
+    useHover({
+      open: false,
+      elements: { domReference: trigger, floating: null },
+      dataRef: { current: {} },
+      onOpenChange,
+    } as never)
+  )
+  fireEvent.mouseMove(trigger)
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything(), 'hover')
+  fireEvent.mouseLeave(trigger, { relatedTarget: owner.body })
+  onOpenChange.mockClear()
+  fireEvent.mouseMove(trigger)
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything(), 'hover')
+})
+
+test('a scoped anchor registers and follows focus in its own iframe', () => {
+  const owner = iframeDocument()
+  const elements = new PopupTriggerMap()
+  const refs = { reference: { current: null }, setReference: vi.fn() }
+  const container = owner.body.appendChild(owner.createElement('div'))
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow
+        scope="iframe"
+        refs={refs as never}
+        update={() => {}}
+        triggerElements={elements}
+      >
+        <PopperAnchor scope="iframe" asChild>
+          <button type="button">Open</button>
+        </PopperAnchor>
+      </PopperProviderSlow>
+    </ThestralUIProvider>,
+    { container }
+  )
+  const trigger = view.getByRole('button')
+  expect(elements.hasElement(trigger)).toBe(true)
+  refs.setReference.mockClear()
+  fireEvent.focus(trigger)
+  expect(refs.setReference).toHaveBeenCalledWith(trigger)
+})
 
 test('scoped hover registration follows replacement anchor nodes', () => {
   const elements = new PopupTriggerMap()
@@ -170,8 +224,9 @@ test('clipped and missing web anchors hide content and release it when visible',
 
 test('turning resize off removes size middleware constraints, including late writes', () => {
   let middleware!: Middleware[]
-  const holder = document.createElement('div')
-  const frame = document.createElement('div')
+  const owner = iframeDocument()
+  const holder = owner.createElement('div')
+  const frame = owner.createElement('div')
   frame.style.maxWidth = '350px'
   holder.appendChild(frame)
   const refs = { floating: { current: holder } }

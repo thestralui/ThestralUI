@@ -43,7 +43,9 @@ export function isHTMLElement(value: unknown): value is HTMLElement {
 }
 
 export function isElement(value: unknown): value is Element {
-  return value instanceof Element
+  if (typeof Element === 'undefined') return false
+  const owner = (value as Node | null)?.ownerDocument?.defaultView
+  return value instanceof (owner?.Element ?? Element)
 }
 
 const TYPEABLE_SELECTOR =

@@ -50,6 +50,19 @@ const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
+// A portaled trigger and its floating content may belong to different windows.
+function isDomElement(node: unknown): node is Element {
+  if (!isWeb || typeof Element === 'undefined') return false
+  const owner = (node as Node | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.Element ?? Element)
+}
+
+function isHtmlElement(node: unknown): node is HTMLElement {
+  if (!isWeb || typeof HTMLElement === 'undefined') return false
+  const owner = (node as Node | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.HTMLElement ?? HTMLElement)
+}
+
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never
 type FlipProps = typeof flip extends (options: infer Opts) => void ? Opts : never
 
@@ -259,8 +272,9 @@ function thestraluiAutoUpdate(
   })
 
   // Positioning moves the floating node, so only observe the reference's position.
-  const releaseReference =
-    reference instanceof HTMLElement ? registerLayoutNode(reference, update) : undefined
+  const releaseReference = isHtmlElement(reference)
+    ? registerLayoutNode(reference, update)
+    : undefined
 
   // watch the floating element's SIZE (not position). when content changes
   // while open (e.g. a shared tooltip swapping labels), the floating rect
@@ -282,7 +296,7 @@ function thestraluiAutoUpdate(
     sizeObserver.observe(floating)
   }
 
-  const refAncestors = reference instanceof Element ? getOverflowAncestors(reference) : []
+  const refAncestors = isDomElement(reference) ? getOverflowAncestors(reference) : []
   const ancestors = new Set([...refAncestors, ...getOverflowAncestors(floating)])
   for (const node of ancestors) node.addEventListener('scroll', update, { passive: true })
   window.addEventListener('resize', update)
@@ -335,7 +349,7 @@ export function Popper(props: PopperProps) {
     ({ availableHeight, availableWidth, elements }) => {
       if (!resizeEnabled.current) return
       const frame = elements.floating.firstChild
-      if (!(frame instanceof HTMLElement)) return
+      if (!isHtmlElement(frame)) return
       if (resizeState.current?.frame !== frame) {
         const { maxHeight, maxWidth } = frame.style
         resizeState.current = { frame, maxHeight, maxWidth }
@@ -485,7 +499,7 @@ export const PopperAnchor = createStyledHOC(
     const registerTrigger = React.useCallback(
       (node: PopperAnchorRef | null) => {
         if (!isWeb || !scope || !context.triggerElements) return
-        if (node instanceof Element) context.triggerElements.add(triggerId, node)
+        if (isDomElement(node)) context.triggerElements.add(triggerId, node)
         else context.triggerElements.delete(triggerId)
       },
       [scope, triggerId, context.triggerElements]
@@ -547,7 +561,7 @@ export const PopperAnchor = createStyledHOC(
 
     function positionAnchor(currentTarget: EventTarget | null, sync: boolean) {
       const node = currentTarget ?? ref.current
-      if (!isWeb || !(node instanceof Element)) return false
+      if (!isDomElement(node)) return false
       if (sync) flushSync(() => refs.setReference(node))
       else refs.setReference(node)
       update()
