@@ -700,6 +700,31 @@ describe('getSplitStyles', () => {
     expect(style?.paddingTop).toBeUndefined()
   })
 
+  test('native selection and line limits only project from active, included styles', () => {
+    const projections = { userSelect: 'none', textOverflow: 'ellipsis' } as const
+    const Caption = styled(Text, {
+      variants: { format: { truncated: projections } },
+    })
+    const conditional = { format: 'sm:truncated' }
+    const active = getSplitStylesFor(conditional, Caption, { mediaState: { sm: true } })
+    expect(active.viewProps).toMatchObject({
+      selectable: false,
+      numberOfLines: 1,
+      ellipsizeMode: 'tail',
+    })
+    const inactive = getSplitStylesFor(conditional, Caption, {
+      mediaState: { sm: false },
+    })
+    for (const result of [
+      inactive,
+      getSplitStylesFor({ asChild: 'except-style', ...projections }, Text),
+    ]) {
+      expect(result.viewProps.selectable).toBeUndefined()
+      expect(result.viewProps.numberOfLines).toBeUndefined()
+      expect(result.viewProps.ellipsizeMode).toBeUndefined()
+    }
+  })
+
   test('an omitted selection style leaves native text available to an enclosing edit interaction', () => {
     const text = getSplitStylesFor({ userSelect: undefined }, Text, {
       resolveValues: 'value',

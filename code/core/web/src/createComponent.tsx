@@ -383,7 +383,12 @@ export function createComponent<
     let overriddenContextProps: GenericProps | null = null
 
     const componentContext = React.useContext(ComponentContext)
-    const hasTextAncestor = !!(isWeb && isText ? componentContext.inText : false)
+    const hasTextAncestor = !!(
+      isText &&
+      (isWeb
+        ? componentContext.inText
+        : isAndroid && baseViews?.TextAncestor && React.use(baseViews.TextAncestor))
+    )
 
     // on Android, skip RNGH GestureDetector inside native menus and use direct
     // press events instead. GestureDetector consumes touches before they reach the
@@ -802,6 +807,7 @@ export function createComponent<
       canPlatformPseudo: componentState.platformPseudo,
       displayName,
       styledContext: styledContextValue,
+      hasTextAncestor,
       prevStyle: isWeb ? undefined : stateRef.current.prevStyle,
     } as const
 
