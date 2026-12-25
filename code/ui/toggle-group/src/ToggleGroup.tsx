@@ -383,6 +383,7 @@ const ToggleGroupImpl = createStyledHOC(
     const content = (
       <ToggleGroupFrame
         role="group"
+        {...(dir && (isWeb ? { dir } : { direction: dir }))}
         ref={forwardedRef}
         data-disabled={disabled ? '' : undefined}
         orientation={orientation}
