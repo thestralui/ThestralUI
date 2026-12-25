@@ -421,6 +421,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       controlHint={accessibilityHint}
       controlSelected={selected}
       controlExpanded={expanded ?? accessibilityState?.expanded}
+      disabled={!enabled}
       controlDisabled={!enabled}
     />
   )

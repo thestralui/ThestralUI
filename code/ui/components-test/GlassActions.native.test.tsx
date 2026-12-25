@@ -50,6 +50,15 @@ async function material(props: Record<string, unknown> = {}, drawn = false) {
   return { ...scene, host, props: host.props, style: scene.style(host) }
 }
 
+test('disabled conditions tint the real action style', async () => {
+  const { style } = await button({
+    disabled: true,
+    title: 'Save',
+    opacity: '1 disabled:0.4',
+  })
+  expect(style.opacity).toBe(0.4)
+})
+
 test('drawn string button children are placed in a text host', async () => {
   const { find } = await button({ children: 'Continue', filled: true }, true)
   expect(find('Text').some((n) => n.children.includes('Continue'))).toBe(true)
