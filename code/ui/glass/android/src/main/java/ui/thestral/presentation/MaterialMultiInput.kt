@@ -120,9 +120,13 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   fun bind(config: InputConfiguration) {
     thumbLabels = config.thumbLabels
     metadata = config.thumbs
+    // Expo can pass a list of boxed JS doubles through its fast converter.
+    // Normalize before membership checks, including the in-flight contact.
+    val indices: List<Number> = config.disabledThumbs
+    val nextLocked = indices.mapTo(mutableSetOf()) { it.toInt() }
     // Once tracking has begun Material jumps directly to applying each
     // sample. End the old gesture before a new lock can bypass selection.
-    if (activeThumbIndex in config.disabledThumbs) {
+    if (activeThumbIndex in nextLocked) {
       if (contact != null) {
         val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         try { onTouchEvent(cancel) } finally { cancel.recycle() }
@@ -130,7 +134,7 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
       }
       setActiveThumbIndex(-1)
     }
-    locked = config.disabledThumbs.toSet()
+    locked = nextLocked
     val next = defaults.resolve(config, resources.displayMetrics.density)
     if (appearance != next) {
       appearance = next

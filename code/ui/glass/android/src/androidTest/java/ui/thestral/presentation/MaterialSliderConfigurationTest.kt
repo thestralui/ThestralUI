@@ -105,7 +105,7 @@ class MaterialSliderConfigurationTest {
 
   @Test fun keyboardEntryAndRebindingSkipLockedEndpointsInBothDirections() = onMain { context ->
     fun config(vararg locked: Int) = context.input("value" to "[20,50,80]",
-      "step" to 1.0, "disabledThumbs" to locked.toList())
+      "step" to 1.0, "disabledThumbs" to locked.map { it.toDouble() })
     fun enter(direction: Int, locked: Int) =
       MaterialMultiThumbSlider(context) { error("Focus must not edit a value") }.apply {
         bind(config(locked))
@@ -124,7 +124,7 @@ class MaterialSliderConfigurationTest {
   @Test fun lockedHandlesRejectDragsKeysAndReaderEditsBeforeTheFirstSample() = onMain { context ->
     val events = mutableListOf<String>()
     val range = MaterialMultiThumbSlider(context) { events.add(it) }
-    range.bind(context.input("value" to "[20,50,80]", "step" to 1.0, "disabledThumbs" to listOf(0, 1)))
+    range.bind(context.input("value" to "[20,50,80]", "step" to 1.0, "disabledThumbs" to listOf(0.0, 1.0)))
     range.layoutSlider()
     fun touch(action: Int, fraction: Float) {
       val x = range.trackSidePadding + fraction * range.trackWidth
@@ -164,7 +164,7 @@ class MaterialSliderConfigurationTest {
     // selection on MOVE. Locking it must also retire that in-flight gesture.
     touch(MotionEvent.ACTION_DOWN, 0.9f)
     assertEquals(2, range.activeThumbIndex)
-    range.bind(context.input("value" to "[20,50,90]", "step" to 1.0, "disabledThumbs" to listOf(2)))
+    range.bind(context.input("value" to "[20,50,90]", "step" to 1.0, "disabledThumbs" to listOf(2.0)))
     events.clear()
     touch(MotionEvent.ACTION_MOVE, 0.95f)
     touch(MotionEvent.ACTION_UP, 0.95f)
