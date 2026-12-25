@@ -15,6 +15,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.PopupWindow
 import android.widget.ScrollView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.doOnPreDraw
 import com.google.android.material.transition.platform.MaterialFade
@@ -197,9 +198,42 @@ internal class MaterialDialogWindow(
   private var originalFlags = 0
   private var originalWidth = WRAP_CONTENT
   private var originalHeight = WRAP_CONTENT
+  private var acceptsBack = false
+  private var acceptsOutside = false
+
+  // AlertDialog.cancel removes the decor before notifying its listener. Ask
+  // the owner first, so a refusal keeps the editor and an accepted dismissal
+  // animates the same window as a programmatic close.
+  private fun bindDismissalRequests(host: AlertDialog) {
+    fun request() {
+      if (dialog === host && !exiting && host.isShowing) onRequestClose()
+    }
+    host.onBackPressedDispatcher.addCallback(host, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() { if (acceptsBack) request() }
+    })
+    val decor = requireNotNull(host.window).decorView as ViewGroup
+    val panel = decor.findViewById<View>(android.R.id.content)
+    val bounds = Rect()
+    // Material's background is inset inside the decor. Hit-test the actual
+    // panel in decor coordinates, including touches beyond the window edges.
+    decor.setOnTouchListener { view, event ->
+      if (!acceptsOutside) return@setOnTouchListener false
+      panel.getDrawingRect(bounds)
+      decor.offsetDescendantRectToMyCoords(panel, bounds)
+      if (event.actionMasked != MotionEvent.ACTION_OUTSIDE &&
+        bounds.contains(event.x.toInt(), event.y.toInt())) return@setOnTouchListener false
+      if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+        view.performClick()
+        request()
+      }
+      true
+    }
+  }
 
   private fun configureDialog(host: AlertDialog, cancelable: Boolean, outside: Boolean, passthrough: Boolean) {
-    host.configureContentDismissal(cancelable, outside && !passthrough)
+    acceptsBack = cancelable
+    acceptsOutside = cancelable && outside && !passthrough
+    host.configureContentDismissal(cancelable, outside = false)
     val window = host.window ?: return
     val mask = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_DIM_BEHIND
     val flags = if (passthrough) WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else originalFlags
@@ -287,8 +321,7 @@ internal class MaterialDialogWindow(
     host.setOnCancelListener { if (dialog === host) onRequestClose() }
     host.setOnDismissListener {
       if (dialog === host) {
-        // Back or an outside tap can remove the window independently of JS.
-        // In that case there is no remaining decor to animate.
+        // A system teardown may have already removed the decor.
         transition(host, enter = false)
         awaitingResponse = true
       }
@@ -301,6 +334,7 @@ internal class MaterialDialogWindow(
     configureDialog(host, cancelable, outside, allowBackgroundInteraction)
     host.window?.setWindowAnimations(0)
     showMaterialAlert(host, activity.window.decorView)
+    bindDismissalRequests(host)
     host.window?.decorView?.doOnPreDraw {
       if (dialog === host && !exiting && host.isShowing) transition(host, enter = true)
     }
