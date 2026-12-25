@@ -22,7 +22,8 @@ import { fitButtonTitle } from './fitButtonTitle'
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
   role: 'button',
-  render: <button type="button" />,
+  render: 'button',
+  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
   tabIndex: 0,
   alignItems: 'center',
   flexDirection: 'row',
@@ -43,7 +44,6 @@ export const ButtonFrame = styled(View, {
         pointerEvents: 'none',
       },
       false: {
-        // @ts-ignore
         'aria-disabled': false,
       },
     },
@@ -307,7 +307,15 @@ export function useButton<Props extends ButtonBehaviorProps>(
       ? {
           disabled: true,
           tabIndex: -1,
-          render: render ?? <button type="button" disabled />,
+          render: render ?? (
+            <button
+              type="button"
+              disabled
+              aria-label={host['aria-label'] ?? host.accessibilityLabel}
+            >
+              {children}
+            </button>
+          ),
         }
       : render != null && { render }
 

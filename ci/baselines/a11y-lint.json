@@ -33,22 +33,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fafc4275f2203cc15784f8907a0edbc2fade65ea33ac504fce89c27822f8c136",
-      "path": "code/ui/button/src/Button.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Button merges caller content and accessible naming props into this empty host button template at render time.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6607e42a44827bf45b7be74ce9de28df169f31f33fbc913987ffa88348ae9889",
-      "path": "code/ui/button/src/Button.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Button merges caller content and accessible naming props into this empty host button template at render time.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8e472d5e52f0792430f559606d83ed172903e5fd94bed2f44fda4ba6b666958d",
       "path": "code/ui/select/src/SelectTrigger.tsx",
       "rule": "jsx-a11y/control-has-associated-label",
