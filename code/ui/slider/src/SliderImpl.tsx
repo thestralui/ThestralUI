@@ -113,16 +113,11 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       <SliderFrame
         ref={forwardedRef as any}
         {...sliderProps}
-        {...(!isWeb &&
-          context.onRangeLayout && {
-            onLayout: (event) => {
-              sliderProps.onLayout?.(event)
-              context.onRangeLayout?.(event)
-            },
-          })}
         data-orientation={sliderProps.orientation}
         {...(isWeb && {
           onKeyDown: (event) => {
+            sliderProps.onKeyDown?.(event)
+            if (event.defaultPrevented) return
             if (event.key === 'Home') {
               onHomeKeyDown(event)
               // Prevent scrolling to page start

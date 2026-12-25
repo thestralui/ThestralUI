@@ -248,7 +248,10 @@ const SliderHorizontal = createRefComponent<View, SliderHorizontalProps>(
           dir={direction}
           {...sliderProps}
           orientation="horizontal"
-          onLayout={measure}
+          onLayout={(event) => {
+            measure()
+            sliderProps.onLayout?.(event)
+          }}
           {...useSlideHandlers(
             props,
             sliderRef,
@@ -303,7 +306,10 @@ const SliderVertical = createRefComponent<View, SliderVerticalProps>(
           ref={composeRefs(forwardedRef, sliderRef) as any}
           {...sliderProps}
           orientation="vertical"
-          onLayout={measure}
+          onLayout={(event) => {
+            measure()
+            sliderProps.onLayout?.(event)
+          }}
           {...useSlideHandlers(props, sliderRef, state, 'vertical', [max, min])}
           onStepKeyDown={(event) => {
             const isBackKey = BACK_KEYS.ltr.includes(event.key)
@@ -714,6 +720,7 @@ const SliderThumb = createStyledHOC(
         aria-label={props['aria-label'] || props.accessibilityLabel || label}
         aria-valuetext={valueText}
         onLayout={(e) => {
+          thumbProps.onLayout?.(e)
           const { layout } = e.nativeEvent
           const main = layout[orientation.sizeProp]
           // With a compact skin, layout is the mark inside the larger
@@ -972,7 +979,7 @@ const SliderComponent = createRefComponent(
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         {...(isAndroid && { androidDrag })}
-        {...(iosRange && { iosRange, onRangeLayout: sliderProps.onLayout })}
+        {...(iosRange && { iosRange })}
         values={values}
         stepThumb={stepThumb}
         orientation={orientation}
