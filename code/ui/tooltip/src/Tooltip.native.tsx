@@ -1,5 +1,5 @@
 import { shouldRenderNativePlatform, withStaticProperties } from '@thestralui/helpers'
-import { controlLabel, createStyledContext, resolveControl } from '@thestralui/core'
+import { Text, controlLabel, createStyledContext, resolveControl } from '@thestralui/core'
 import { nativeControlView, controlText } from '@thestralui/native'
 import { Children, cloneElement, Fragment, isValidElement, type ReactNode } from 'react'
 import type { TooltipProps } from './Tooltip'
@@ -31,14 +31,23 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
       '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
     )
   }
-  if (!text) return <>{children}</>
-  const target = Children.map(children, (child) =>
-    isValidElement<{ accessibilityHint?: string }>(child)
-      ? cloneElement(child, {
-          accessibilityHint: child.props.accessibilityHint ?? text,
-        })
-      : child
-  )
+  function withHint(content: ReactNode): ReactNode {
+    return Children.map(content, (child) => {
+      if (typeof child === 'string' || typeof child === 'number')
+        return <Text accessibilityHint={text || undefined}>{child}</Text>
+      if (!isValidElement<{ children?: ReactNode; accessibilityHint?: string }>(child))
+        return child
+      if (child.type === Fragment)
+        return cloneElement(child, undefined, withHint(child.props.children))
+      return text
+        ? cloneElement(child, {
+            accessibilityHint: child.props.accessibilityHint ?? text,
+          })
+        : child
+    })
+  }
+  const target = withHint(children)
+  if (!text) return <>{target}</>
   return mode !== 'hint' && resolveControl('Tooltip').kind !== 'unavailable' ? (
     <Host text={text} testID={testID} style={native ? { maxWidth: '100%' } : undefined}>
       {target}

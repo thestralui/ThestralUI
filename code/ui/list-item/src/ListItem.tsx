@@ -269,21 +269,13 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   )
 
   const labels =
-    title || subTitle || labelChoice ? (
+    title != null || subTitle != null || labelChoice ? (
       <YStack flexGrow={1} flexShrink={1} minWidth={0}>
-        {typeof title === 'string' ? (
-          <ListItemTitle {...titleStyle} {...textProps}>
-            {title}
-          </ListItemTitle>
-        ) : (
-          title
-        )}
-        {typeof subTitle === 'string' ? (
-          <ListItemSubtitle {...textStyleProps} {...textProps}>
-            {subTitle}
-          </ListItemSubtitle>
-        ) : (
-          subTitle
+        {wrapChildrenInText(ListItemTitle, { children: title, textProps }, titleStyle)}
+        {wrapChildrenInText(
+          ListItemSubtitle,
+          { children: subTitle, textProps },
+          textStyleProps
         )}
         {wrappedChildren}
       </YStack>

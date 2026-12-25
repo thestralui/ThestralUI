@@ -1,9 +1,10 @@
-import { createStyledHOC, getTokenValue, styled } from '@thestralui/web'
+import { createStyledHOC, getTokenValue, styled, View, Text } from '@thestralui/web'
+import { wrapChildrenInText } from '@thestralui/text'
 import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '@thestralui/react-native-types'
 import type { ImageProps, ImageType } from './types'
 import { resolveSourceSet } from './resolveSourceSet'
-import { fitImage } from './fitImage'
+import { fitImage, isNativeImage } from './fitImage'
 
 type GetProps<T> = T extends ComponentType<infer P> ? P : never
 
@@ -252,6 +253,47 @@ export function createImage<C extends ComponentType<any>>(
       }
 
       fitImage?.(Component, finalProps)
+      // RN Image is a leaf. Keep custom loaders in control of their own
+      // children, and resolve the source against the actual frame first.
+      if (
+        isNativeImage?.(Component) &&
+        finalProps.children != null &&
+        typeof finalProps.children !== 'boolean'
+      ) {
+        const { children, style, w, h, ...loader } = finalProps
+        const {
+          width,
+          height,
+          objectFit,
+          objectPosition,
+          tintColor,
+          resizeMode,
+          ...frame
+        } = style
+        return (
+          <View width={width ?? w} height={height ?? h} style={frame}>
+            <StyledImage
+              {...loader}
+              ref={ref}
+              style={{
+                objectFit,
+                objectPosition,
+                tintColor,
+                resizeMode,
+                borderRadius: frame.borderRadius,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+              }}
+            />
+            {wrapChildrenInText(Text, { children })}
+          </View>
+        )
+      }
+      if (typeof finalProps.children === 'boolean' && isNativeImage?.(Component))
+        delete finalProps.children
       return <StyledImage ref={ref} {...finalProps} />
     }
   ) as unknown as ImageType & React.FC<CombinedProps>

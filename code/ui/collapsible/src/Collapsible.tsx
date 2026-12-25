@@ -106,6 +106,18 @@ _Collapsible.displayName = COLLAPSIBLE_NAME
  * CollapsibleTrigger
  * -----------------------------------------------------------------------------------------------*/
 
+function nativeContent(children: React.ReactNode): React.ReactNode {
+  if (process.env.THESTRALUI_TARGET !== 'native') return children
+  if (typeof children === 'string' || typeof children === 'number')
+    return <Text>{children}</Text>
+  if (
+    React.isValidElement<{ children?: React.ReactNode }>(children) &&
+    children.type === React.Fragment
+  )
+    return React.cloneElement(children, undefined, nativeContent(children.props.children))
+  return Array.isArray(children) ? React.Children.map(children, nativeContent) : children
+}
+
 const TRIGGER_NAME = 'CollapsibleTrigger'
 
 type CollapsibleTriggerProps = GetProps<typeof View> & Pick<YStackProps, 'onLayout'>
@@ -179,12 +191,7 @@ const CollapsibleTrigger = createStyledHOC(
             : composeEventHandlers(props.onPress, context.onOpenToggle)
         }
       >
-        {context.disclosure &&
-        (typeof content === 'string' || typeof content === 'number') ? (
-          <Text>{content}</Text>
-        ) : (
-          content
-        )}
+        {nativeContent(content)}
       </CollapsibleTriggerFrame>
     )
   }
@@ -244,7 +251,7 @@ const CollapsibleContent = createStyledHOC(
             ref={forwardedRef}
             {...contentProps}
           >
-            <ResetPresence>{children}</ResetPresence>
+            <ResetPresence>{nativeContent(children)}</ResetPresence>
           </CollapsibleContentFrame>
         ) : null}
       </AnimatePresence>

@@ -20,7 +20,7 @@ import {
 import { withStaticProperties } from '@thestralui/helpers'
 import { Portal } from '@thestralui/portal'
 import { XStack, YStack } from '@thestralui/stacks'
-import { SizableText } from '@thestralui/text'
+import { SizableText, wrapChildrenInText } from '@thestralui/text'
 import * as React from 'react'
 import type { SwipeDirection } from './types'
 import type { ExternalToast, ToastT, ToastToDismiss } from './ToastState'
@@ -1229,6 +1229,7 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
   const item = React.useContext(ToastItemContext)
   const ctx = useToastContext('Toast.Close')
   const messages = useMessages()
+  const mark = props.children ?? ctx.icons?.close ?? <DefaultCloseIcon />
 
   return (
     <ToastCloseFrame
@@ -1237,7 +1238,9 @@ const ToastClose = createStyledHOC(ToastCloseFrame, function ToastClose(props, r
       onPress={item?.handleClose}
       {...props}
     >
-      {props.children ?? ctx.icons?.close ?? <DefaultCloseIcon />}
+      {isWeb || props.asChild
+        ? mark
+        : wrapChildrenInText(SizableText, { children: mark })}
     </ToastCloseFrame>
   )
 })
@@ -1265,7 +1268,7 @@ function ToastIcon(_props: { children?: React.ReactNode }) {
 
   return (
     <View flexShrink={0} marginTop="0-5">
-      {icon}
+      {isWeb ? icon : wrapChildrenInText(SizableText, { children: icon })}
     </View>
   )
 }
