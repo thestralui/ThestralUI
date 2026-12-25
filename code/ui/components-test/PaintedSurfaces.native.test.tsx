@@ -137,6 +137,15 @@ test('a pass-through gradient cannot paint an unrelated ancestor', async () => {
   ).toHaveLength(0)
 })
 
+test('conditional paint reaches the spinner after native selection', async () => {
+  const { graphic } = await spinner({ color: '#ff0000 native:#00ff00' })
+  expect(graphic.props.color).toBe('#00ff00')
+})
+
+test('configured color aliases tint the spinner', async () => {
+  expect((await spinner({ ink: '#113355' })).graphic.props.color).toBe('#113355')
+})
+
 test('the card footer wraps actions when a row is too narrow', async () => {
   const root = await mount(
     <Card.Footer width={80} testID="footer">

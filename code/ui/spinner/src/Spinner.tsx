@@ -2,11 +2,9 @@ import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
   Slottable,
-  getTokens,
+  getConfig,
   useDidFinishSSR,
   useReducedMotion,
-  useTheme,
-  variableToString,
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
@@ -32,14 +30,13 @@ export type SpinnerProps = Omit<YStackProps, keyof SpinnerExtraProps> & SpinnerE
  */
 export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const { size = 'small', color: colorProp, ...stackProps } = props
-  const theme = useTheme()
-  // svg's default stroke is `none`, so an unset color has to land on something.
-  // react-native-web's ActivityIndicator picks this same blue
-  let color = (colorProp as string) || '#1976D2'
-  // svg attributes skip the style resolver, so theme keys and palette tokens resolve here
-  const token = theme[color] ?? getTokens().color[color]
-  if (token) {
-    color = variableToString(token)
+  const aliases: Readonly<Record<string, string>> = getConfig().shorthands
+  let color = colorProp
+  for (const key in stackProps) {
+    if (aliases[key] === 'color') {
+      color ??= Reflect.get(stackProps, key)
+      Reflect.deleteProperty(stackProps, key)
+    }
   }
 
   const hydrated = useDidFinishSSR()
@@ -68,6 +65,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
             : 'progressbar'
           : undefined
       }
+      color={color ?? '#1976D2'}
       alignItems="center"
       justifyContent="center"
       {...stackProps}
@@ -96,7 +94,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           r="14"
           fill="none"
           strokeWidth="4"
-          stroke={color}
+          stroke="currentColor"
           opacity={0.2}
         />
         <circle
@@ -105,7 +103,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
           r="14"
           fill="none"
           strokeWidth="4"
-          stroke={color}
+          stroke="currentColor"
           strokeDasharray={80}
           strokeDashoffset={60}
         />

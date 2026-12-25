@@ -3,15 +3,13 @@ import {
   createStyledHOC,
   Slottable,
   getNativeCapabilities,
-  getTokens,
+  getConfig,
   SystemProgress,
   resolveControl,
-  useTheme,
-  variableToString,
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
-import { ActivityIndicator, PixelRatio } from 'react-native'
+import { ActivityIndicator, PixelRatio, StyleSheet, type ViewStyle } from 'react-native'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'
@@ -20,14 +18,29 @@ type SpinnerExtraProps = {
 
 export type SpinnerProps = Omit<YStackProps, keyof SpinnerExtraProps> & SpinnerExtraProps
 
+// Resolve the indicator paint inside the selected theme using the same
+// conditional and token rules as the frame. This renderer adds no native view.
+function SpinnerTint({
+  style,
+  draw,
+}: {
+  style?: ViewStyle
+  draw: (color?: string) => React.ReactNode
+}) {
+  const paint = StyleSheet.flatten(style)?.backgroundColor
+  return draw(paint as string | undefined)
+}
+
 export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   const { size, color: colorProp, ...stackProps } = props
-  const theme = useTheme()
   if (resolveControl('Spinner').kind !== 'native') return null
-  let color = colorProp as string
-  const token = color ? (theme[color] ?? getTokens().color[color]) : undefined
-  if (token) {
-    color = variableToString(token)
+  const aliases: Readonly<Record<string, string>> = getConfig().shorthands
+  let color = colorProp
+  for (const key in stackProps) {
+    if (aliases[key] === 'color') {
+      color ??= Reflect.get(stackProps, key)
+      Reflect.deleteProperty(stackProps, key)
+    }
   }
   const { platform, modules } = getNativeCapabilities()
   const circular = size ?? 'small'
@@ -45,7 +58,6 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     circular,
     label: stackProps.accessibilityLabel ?? stackProps['aria-label'],
     value: null,
-    tint: color,
     style: {
       alignSelf: 'center',
       width: diameter,
@@ -74,18 +86,27 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
       }
       {...stackProps}
     >
-      {modules.ThestralComponents?.circularProgress ? (
-        <SystemProgress {...progress} />
-      ) : (
-        <ActivityIndicator
-          accessible={false}
-          size={size}
-          color={color ?? null}
-          style={{ maxWidth: '100%', maxHeight: '100%', flexShrink: 1 }}
-          animating
-          hidesWhenStopped={false}
-        />
-      )}
+      <YStack
+        backgroundColor={color ?? undefined}
+        render={
+          <SpinnerTint
+            draw={(resolved) =>
+              modules.ThestralComponents?.circularProgress ? (
+                <SystemProgress {...progress} tint={resolved} />
+              ) : (
+                <ActivityIndicator
+                  accessible={false}
+                  size={size}
+                  color={resolved ?? null}
+                  style={{ maxWidth: '100%', maxHeight: '100%', flexShrink: 1 }}
+                  animating
+                  hidesWhenStopped={false}
+                />
+              )
+            }
+          />
+        }
+      />
       {stackProps.asChild ? <Slottable>{props.children}</Slottable> : props.children}
     </YStack>
   )
