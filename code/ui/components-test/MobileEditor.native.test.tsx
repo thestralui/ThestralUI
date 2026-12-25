@@ -154,6 +154,11 @@ if (android)
     })
   })
 
+test('native field writes and aligns in the requested direction', async () => {
+  const input = await editor({ direction: 'rtl', textAlign: 'right' })
+  expect(flat(input)).toMatchObject({ writingDirection: 'rtl', textAlign: 'right' })
+})
+
 test('the editable control receives its hint', async () => {
   expect(await editor({ accessibilityHint: 'Enter your name' })).toMatchObject({
     accessibilityHint: 'Enter your name',

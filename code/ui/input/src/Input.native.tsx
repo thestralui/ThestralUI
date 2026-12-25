@@ -433,8 +433,12 @@ export const Input = createStyledHOC(
       onSelectionChange?.(e)
     }
 
+    const direction = rest.direction ?? rest.dir
     const finalProps: any = {
       ...rest,
+      ...((direction === 'rtl' || direction === 'ltr') && {
+        writingDirection: rest.writingDirection ?? direction,
+      }),
       defaultValue: draft.text ?? rest.defaultValue,
       accessibilityLabel:
         rest.accessibilityLabel ?? rest['aria-label'] ?? label ?? caption,
@@ -579,6 +583,9 @@ export const Input = createStyledHOC(
         clearButtonMode != null ||
         clearTextOnFocus != null ||
         props.accessibilityLiveRegion != null ||
+        direction != null ||
+        props.textAlign != null ||
+        props.writingDirection != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||
