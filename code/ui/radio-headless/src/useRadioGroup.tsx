@@ -186,6 +186,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   return {
     providerValue: {
       checked,
+      disabled: isDisabled,
     },
     checked,
     isFormControl,
@@ -281,12 +282,12 @@ type UseRadioGroupItemIndicatorParams = {
 }
 export function useRadioGroupItemIndicator(params: UseRadioGroupItemIndicatorParams) {
   const { radioGroupItemContext, disabled, ...rest } = params
-  const { checked } = useContext(radioGroupItemContext)
+  const { checked, disabled: itemDisabled } = useContext(radioGroupItemContext)
 
   return {
     checked,
     'data-state': getState(checked),
-    'data-disabled': disabled ? '' : undefined,
+    'data-disabled': disabled || itemDisabled ? '' : undefined,
     ...rest,
   }
 }

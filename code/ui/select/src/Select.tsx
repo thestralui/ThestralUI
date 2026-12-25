@@ -645,11 +645,12 @@ function SelectInner(
     (nextItemValue: string, details: SelectValueChangeDetails) => {
       const item = registry.getItem(nextItemValue)
       if (!item || item.disabled) return
-      const nextValue = toggleSelectedValue(mode, selectedValues, nextItemValue)
+      const previous = pendingSelection.current
+      const nextValue = toggleSelectedValue(mode, previous, nextItemValue)
       pendingSelection.current = selectedValuesFromSelection(nextValue)
       requestValueChange(nextValue, details)
       if (details.isCanceled) {
-        pendingSelection.current = selectedValues
+        pendingSelection.current = previous
         return
       }
       if (!multiple) {
@@ -690,7 +691,10 @@ function SelectInner(
         selected={selectedValues}
         multiple={multiple}
         onChoose={(choice) =>
-          changeNativeValue(toggleSelectedValue(mode, selectedValues, choice), undefined)
+          changeNativeValue(
+            toggleSelectedValue(mode, pendingSelection.current, choice),
+            undefined
+          )
         }
       >
         {children}

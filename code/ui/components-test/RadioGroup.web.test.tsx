@@ -97,3 +97,16 @@ test('a controlled native radio change does not feed clicks back into the owner'
   fireEvent.click(first)
   expect(change).toHaveBeenCalledExactlyOnceWith('one')
 })
+
+test.each(['group', 'item'])('the indicator inherits its %s disabled state', (source) => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <RadioGroup disabled={source === 'group'} value="a">
+        <RadioGroup.Item value="a" disabled={source === 'item'}>
+          <RadioGroup.Indicator data-testid="mark" />
+        </RadioGroup.Item>
+      </RadioGroup>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('mark')).toHaveAttribute('data-disabled', '')
+})

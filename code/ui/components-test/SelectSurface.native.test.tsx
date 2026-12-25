@@ -251,3 +251,21 @@ test('custom translated option labels are read from the mounted text', async () 
   )
   expect(input().props.configuration.options[0].label).toBe('Athènes')
 })
+
+test('two checkbox edits in one commit accumulate in a multiple select', async () => {
+  const change = vi.fn()
+  await mount(
+    <Select native multiple onValueChange={change}>
+      <Select.Item value="a">Alpha</Select.Item>
+      <Select.Item value="b">Beta</Select.Item>
+    </Select>
+  )
+  const choices = tree!.root.findAll(
+    (n) => typeof n.type === 'string' && n.props.configuration?.kind
+  )
+  await act(async () => {
+    choices[0].props.onInputChange({ nativeEvent: { value: 'true' } })
+    choices[1].props.onInputChange({ nativeEvent: { value: 'true' } })
+  })
+  expect(change.mock.calls.map((call) => call[0])).toEqual([['a'], ['a', 'b']])
+})
