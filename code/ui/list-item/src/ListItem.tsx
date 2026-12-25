@@ -139,10 +139,22 @@ export type ListItemBehaviorProps = TextParentStyles &
 export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<
   Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>,
   keyof ListItemConsumedProps
-> & {
-  children: ReactNode
-  color?: Props['color']
-}
+> &
+  Partial<
+    Pick<
+      ListItemFrameProps,
+      | 'role'
+      | 'tabIndex'
+      | 'onKeyDown'
+      | 'aria-checked'
+      | 'aria-labelledby'
+      | 'id'
+      | 'accessibilityState'
+    >
+  > & {
+    children: ReactNode
+    color?: Props['color']
+  }
 
 /**
  * ListItem behavior: theming the icon props and assembling title, subtitle, and
@@ -269,7 +281,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   )
 
   const labels =
-    title != null || subTitle != null || labelChoice ? (
+    title != null ||
+    subTitle != null ||
+    labelChoice ||
+    Children.toArray(children).some(isValidElement) ? (
       <YStack flexGrow={1} flexShrink={1} minWidth={0}>
         {wrapChildrenInText(ListItemTitle, { children: title, textProps }, titleStyle)}
         {wrapChildrenInText(

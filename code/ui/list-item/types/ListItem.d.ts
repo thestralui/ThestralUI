@@ -70,7 +70,7 @@ export type ListItemBehaviorProps = TextParentStyles & ListItemConsumedProps & {
  * Spelled out rather than cast, so a skin that spreads the result onto a frame
  * is type-checked on exactly what it will receive.
  */
-export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & {
+export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Props, keyof TextParentStyles | keyof typeof textParentProps>, keyof ListItemConsumedProps> & Partial<Pick<ListItemFrameProps, 'role' | 'tabIndex' | 'onKeyDown' | 'aria-checked' | 'aria-labelledby' | 'id' | 'accessibilityState'>> & {
     children: ReactNode;
     color?: Props['color'];
 };

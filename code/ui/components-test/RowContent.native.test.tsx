@@ -168,3 +168,19 @@ test('a local palette and the requested surface level compose', async () => {
   )
   expect(root.findByType('name-probe' as never).props.name).toContain('level2')
 })
+
+test('inserting a title does not remount an existing interactive child', async () => {
+  let mounts = 0
+  function Field() {
+    const [id] = useState(() => ++mounts)
+    return <View testID={'field-' + id} />
+  }
+  const scene = (title?: string) => (
+    <ListItem title={title}>
+      <Field />
+    </ListItem>
+  )
+  await mount(scene())
+  await mount(scene('Heading'))
+  expect(mounts).toBe(1)
+})
