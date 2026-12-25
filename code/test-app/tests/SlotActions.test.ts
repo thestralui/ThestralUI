@@ -73,4 +73,19 @@ test.describe('hybrid input', () => {
     await contact.click()
     expect(await page.evaluate(() => slots.log)).toEqual(['contact', 'contact'])
   })
+
+  test('a fresh mouse press also works without sourceCapabilities', async ({ page }) => {
+    const contact = page.locator('#contact')
+    await contact.tap()
+    expect(await page.evaluate(() => slots.log)).toEqual(['contact'])
+    await contact.evaluate((element) => {
+      const down = { bubbles: true, button: 0, buttons: 1 }
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', { ...down, pointerType: 'mouse' })
+      )
+      element.dispatchEvent(new MouseEvent('mousedown', down))
+      element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
+    })
+    expect(await page.evaluate(() => slots.log)).toEqual(['contact', 'contact'])
+  })
 })
