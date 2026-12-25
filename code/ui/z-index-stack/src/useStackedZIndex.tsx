@@ -1,12 +1,4 @@
-import {
-  useContext,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useContext, useLayoutEffect, useRef, useState } from 'react'
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
 import type { StackZIndexProp } from './types'
 
@@ -18,39 +10,15 @@ import {
   registerScopedZIndex,
 } from './scopedZIndices'
 
-// old stacking style
-const CurrentPortalZIndices: Record<string, number> = {}
-
-type StackingProps = Parameters<typeof useStackedZIndex>[0]
-
-function useGlobalZIndex(props: StackingProps) {
-  const { stackZIndex, zIndex: zIndexProp } = props
-  const id = useId()
-
-  const zIndex = useMemo(() => {
-    if (stackZIndex && stackZIndex !== 'global' && zIndexProp === undefined) {
-      const highest = Object.values(CurrentPortalZIndices).reduce(
-        (acc, cur) => Math.max(acc, cur),
-        0
-      )
-      return Math.max(stackZIndex === true ? 1 : stackZIndex, highest + 1)
-    }
-    return zIndexProp ?? 1000
-  }, [stackZIndex, zIndexProp])
-
-  useEffect(() => {
-    if (typeof stackZIndex === 'number') {
-      CurrentPortalZIndices[id] = stackZIndex
-      return () => {
-        delete CurrentPortalZIndices[id]
-      }
-    }
-  }, [stackZIndex, id])
-
-  return zIndex
+type StackingProps = {
+  zIndex?: number
+  stackZIndex?: StackZIndexProp
 }
 
-function useScopedZIndex(props: StackingProps) {
+// Both stacking modes reserve the final rendered rank only after commit.
+const legacy = !!process.env.THESTRALUI_STACK_Z_INDEX_GLOBAL
+
+export function useStackedZIndex(props: StackingProps) {
   const { stackZIndex, zIndex: zIndexProp } = props
   const registry = useContext(ZIndexRegistryContext)
   const depth = useContext(ZIndexStackContext)
@@ -61,8 +29,12 @@ function useScopedZIndex(props: StackingProps) {
   const hardcoded = useContext(ZIndexHardcodedContext)
   // A pin establishes the start of a branch, not a fixed value shared by
   // every descendant. All automatic children of a pin compete for slots.
-  const layer = hardcoded === undefined ? rootDepth : `pin:${hardcoded}`
-  const base = hardcoded ?? rootDepth * 5000
+  const layer = legacy
+    ? 'legacy'
+    : hardcoded === undefined
+      ? rootDepth
+      : `pin:${hardcoded}`
+  const base = legacy ? 0 : (hardcoded ?? rootDepth * 5000)
   const enabled = !!stackZIndex
   const offset = typeof stackZIndex === 'number' ? stackZIndex : 0
   const fixed = zIndexProp
@@ -73,7 +45,7 @@ function useScopedZIndex(props: StackingProps) {
 
   useLayoutEffect(() => {
     if (!enabled) return
-    const position = getLayerPath([...(path ?? []), order])
+    const position = getLayerPath(legacy ? [order] : [...(path ?? []), order])
     const entry = registerScopedZIndex(registry, layer, base, position, setSlot)
     registration.current = entry
     return () => {
@@ -90,12 +62,5 @@ function useScopedZIndex(props: StackingProps) {
     if (entry) entry.update(offset, fixed)
   }, [registry, layer, enabled, fixed, offset, path])
 
-  return enabled ? (fixed ?? slot + offset) : (zIndexProp ?? 1)
+  return enabled ? (fixed ?? slot + offset) : (zIndexProp ?? (legacy ? 1000 : 1))
 }
-
-export const useStackedZIndex: (props: {
-  zIndex?: number
-  stackZIndex?: StackZIndexProp
-}) => number = process.env.THESTRALUI_STACK_Z_INDEX_GLOBAL
-  ? useGlobalZIndex
-  : useScopedZIndex

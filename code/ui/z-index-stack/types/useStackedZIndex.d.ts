@@ -1,6 +1,8 @@
 import type { StackZIndexProp } from './types.js';
-export declare const useStackedZIndex: (props: {
+type StackingProps = {
     zIndex?: number;
     stackZIndex?: StackZIndexProp;
-}) => number;
+};
+export declare function useStackedZIndex(props: StackingProps): number;
+export {};
 //# sourceMappingURL=useStackedZIndex.d.ts.map
