@@ -22,7 +22,7 @@ import {
   getSurfaceFill,
   type SurfaceCardProps,
 } from '@thestralui/card/surface'
-import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
+import { type GetProps, type GetRef, getSetting, styled, Theme } from '@thestralui/core'
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
@@ -41,7 +41,12 @@ export const SurfaceFrame = styled(YStack, {
   } as const,
 }).resolve((props) =>
   props.filled && props.interactive
-    ? { backgroundColor: 'hover:background-hover press:background-press' }
+    ? {
+        backgroundColor:
+          getSetting('styleValueSyntax') === 'object'
+            ? { hover: 'background-hover', press: 'background-press' }
+            : 'hover:background-hover press:background-press',
+      }
     : undefined
 )
 

@@ -24,7 +24,7 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
-import { isWeb } from '@thestralui/core'
+import { getSetting, isWeb } from '@thestralui/core'
 
 // chrome facets — one property family each, static styles only.
 
@@ -62,13 +62,30 @@ export const rounded = {
 // inert until the matching chrome facet turns its property family on.
 
 export const interactive = {
-  true: {
-    borderColor:
-      'hover:border-color-hover press:border-color-press disabled:border-color-disabled',
-    scale: 'press:0.97',
-    outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
-    outlineWidth: 'focus-visible:2px',
-    outlineStyle: 'focus-visible:solid',
+  get true() {
+    return getSetting('styleValueSyntax') === 'object'
+      ? ({
+          borderColor: {
+            hover: 'border-color-hover',
+            press: 'border-color-press',
+            disabled: 'border-color-disabled',
+          },
+          scale: { press: 0.97 },
+          outlineColor: {
+            'focus-visible': 'outline-color',
+            disabled: 'border-color-disabled',
+          },
+          outlineWidth: { 'focus-visible': 2 },
+          outlineStyle: { 'focus-visible': 'solid' },
+        } as const)
+      : ({
+          borderColor:
+            'hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+          scale: 'press:0.97',
+          outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+          outlineWidth: 'focus-visible:2px',
+          outlineStyle: 'focus-visible:solid',
+        } as const)
   },
 } as const
 

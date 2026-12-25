@@ -2,7 +2,7 @@ import { render } from '@testing-library/react-native'
 import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Surface } from 'thestralui'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)
 
@@ -24,3 +24,23 @@ test.each(['hover', 'press'] as const)(
     expect(color('filled')).not.toEqual(color('resting'))
   }
 )
+
+test('interactive surfaces respect an object-only style configuration', () => {
+  vi.stubEnv('NODE_ENV', 'development')
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    const conf = createThestralUI({
+      ...defaultConfig,
+      settings: { ...defaultConfig.settings, styleValueSyntax: 'object' },
+    })
+    render(
+      <ThestralUIProvider config={conf}>
+        <Surface filled outlined interactive testID="surface" forceStyle="press" />
+      </ThestralUIProvider>
+    )
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('string syntax is disabled')
+  } finally {
+    warn.mockRestore()
+    vi.unstubAllEnvs()
+  }
+})

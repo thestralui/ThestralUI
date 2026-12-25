@@ -28,6 +28,25 @@ export declare const rounded: {
 };
 export declare const interactive: {
     readonly true: {
+        readonly borderColor: {
+            readonly hover: 'border-color-hover';
+            readonly press: 'border-color-press';
+            readonly disabled: 'border-color-disabled';
+        };
+        readonly scale: {
+            readonly press: 0.97;
+        };
+        readonly outlineColor: {
+            readonly 'focus-visible': 'outline-color';
+            readonly disabled: 'border-color-disabled';
+        };
+        readonly outlineWidth: {
+            readonly 'focus-visible': 2;
+        };
+        readonly outlineStyle: {
+            readonly 'focus-visible': 'solid';
+        };
+    } | {
         readonly borderColor: 'hover:border-color-hover press:border-color-press disabled:border-color-disabled';
         readonly scale: 'press:0.97';
         readonly outlineColor: 'focus-visible:outline-color disabled:border-color-disabled';
@@ -66,6 +85,25 @@ export declare const facets: {
     };
     readonly interactive: {
         readonly true: {
+            readonly borderColor: {
+                readonly hover: 'border-color-hover';
+                readonly press: 'border-color-press';
+                readonly disabled: 'border-color-disabled';
+            };
+            readonly scale: {
+                readonly press: 0.97;
+            };
+            readonly outlineColor: {
+                readonly 'focus-visible': 'outline-color';
+                readonly disabled: 'border-color-disabled';
+            };
+            readonly outlineWidth: {
+                readonly 'focus-visible': 2;
+            };
+            readonly outlineStyle: {
+                readonly 'focus-visible': 'solid';
+            };
+        } | {
             readonly borderColor: 'hover:border-color-hover press:border-color-press disabled:border-color-disabled';
             readonly scale: 'press:0.97';
             readonly outlineColor: 'focus-visible:outline-color disabled:border-color-disabled';
