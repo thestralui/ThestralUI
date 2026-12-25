@@ -338,8 +338,8 @@ export default () => (
         <FocusScope trapped loop focusOnIdle={100}>
           <YStack space="4" padding="4">
             <Dialog.Title>User Details</Dialog.Title>
-            <Input placeholder="Name" />
-            <Input placeholder="Email" />
+            <Input aria-label="Name" placeholder="Name" />
+            <Input aria-label="Email" placeholder="Email" />
             <XStack space="2">
               <Dialog.Close asChild>
                 <Button variant="outlined">Cancel</Button>

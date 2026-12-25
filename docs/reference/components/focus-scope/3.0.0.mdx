@@ -100,7 +100,7 @@ import { FocusScope } from '@thestralui/focus-scope'
 export default () => (
   <FocusScope noFocus>
     <XStack gap="4">
-      <Input placeholder="Cannot be focused" />
+      <Input aria-label="Cannot be focused" placeholder="Cannot be focused" />
       <Button>Cannot be focused either</Button>
     </XStack>
   </FocusScope>

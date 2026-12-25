@@ -28,7 +28,7 @@ A single-line text input:
 ```tsx
 import { Input } from 'thestralui'
 
-export default () => <Input placeholder="Enter text..." size="md" />
+export default () => <Input aria-label="Title" placeholder="Enter text..." size="md" />
 ```
 
 For multi-line text input, use `TextArea`:
@@ -36,7 +36,7 @@ For multi-line text input, use `TextArea`:
 ```tsx
 import { TextArea } from 'thestralui'
 
-export default () => <TextArea placeholder="Enter long text..." rows={4} />
+export default () => <TextArea aria-label="Description" placeholder="Enter long text..." rows={4} />
 ```
 
 ## Web-first API
@@ -49,22 +49,22 @@ Use the standard HTML `type` attribute. On native, these automatically map to th
 
 ```tsx
 // Password input
-<Input type="password" />
+<Input aria-label="Password" type="password" />
 
 // Email input (shows email keyboard on native)
-<Input type="email" />
+<Input aria-label="Email" type="email" />
 
 // Phone number (shows phone pad on native)
-<Input type="tel" />
+<Input aria-label="Phone number" type="tel" />
 
 // Number input (shows numeric keyboard on native)
-<Input type="number" />
+<Input aria-label="Quantity" type="number" />
 
 // URL input
-<Input type="url" />
+<Input aria-label="Website" type="url" />
 
 // Search input
-<Input type="search" />
+<Input aria-label="Search" type="search" />
 ```
 
 **Cross-platform mapping:**
@@ -83,11 +83,11 @@ Use the standard HTML `type` attribute. On native, these automatically map to th
 Use `enterKeyHint` to control the enter/return key label on virtual keyboards:
 
 ```tsx
-<Input enterKeyHint="search" />
-<Input enterKeyHint="send" />
-<Input enterKeyHint="done" />
-<Input enterKeyHint="go" />
-<Input enterKeyHint="next" />
+<Input aria-label="Search" enterKeyHint="search" />
+<Input aria-label="Message" enterKeyHint="send" />
+<Input aria-label="Display name" enterKeyHint="done" />
+<Input aria-label="Website" enterKeyHint="go" />
+<Input aria-label="First name" enterKeyHint="next" />
 ```
 
 On native, this automatically maps to `returnKeyType`.
@@ -98,6 +98,7 @@ Standard HTML form attributes work:
 
 ```tsx
 <Input
+  aria-label="Email"
   name="email"
   placeholder="Enter email"
   required
@@ -117,6 +118,7 @@ On web, handlers receive standard React events. On mobile, `onChange` and `onInp
 
 ```tsx
 <Input
+  aria-label="Message"
   onChange={(e) => console.log(e.target.value)}
   onFocus={(e) => console.log('focused')}
   onBlur={(e) => console.log('blurred')}
@@ -132,10 +134,10 @@ For convenience, `onChangeText` is still supported but deprecated:
 
 ```tsx
 // Deprecated - use onChange instead
-<Input onChangeText={(text) => setText(text)} />
+<Input aria-label="Message" onChangeText={(text) => setText(text)} />
 
 // Preferred
-<Input onChange={(e) => setText(e.target.value)} />
+<Input aria-label="Message" onChange={(e) => setText(e.target.value)} />
 ```
 
 ### Submit handling
@@ -144,6 +146,7 @@ To handle form submission on enter:
 
 ```tsx
 <Input
+  aria-label="Message"
   onSubmitEditing={(e) => {
     console.log('Submitted:', e.nativeEvent.text)
   }}
@@ -156,6 +159,7 @@ Input accepts all ThestralUI style props and supports the `size` prop for consis
 
 ```tsx
 <Input
+  aria-label="Name"
   size="md"
   borderWidth={2}
   borderColor="border-color hover:border-color-hover focus:border-color-focus"
@@ -174,20 +178,20 @@ Some props only apply on native platforms and have no web equivalent:
 **keyboardAppearance (iOS)**: Controls the keyboard color scheme on iOS:
 
 ```tsx
-<Input keyboardAppearance="dark" />
-<Input keyboardAppearance="light" />
-<Input keyboardAppearance="default" />
+<Input aria-label="Username" keyboardAppearance="dark" />
+<Input aria-label="Username" keyboardAppearance="light" />
+<Input aria-label="Username" keyboardAppearance="default" />
 ```
 
 **textContentType (iOS)**: Provides hints for iOS autofill:
 
 ```tsx
-<Input textContentType="emailAddress" />
-<Input textContentType="password" />
-<Input textContentType="newPassword" />
-<Input textContentType="oneTimeCode" />
-<Input textContentType="telephoneNumber" />
-<Input textContentType="username" />
+<Input aria-label="Email" textContentType="emailAddress" />
+<Input aria-label="Password" textContentType="password" />
+<Input aria-label="New password" textContentType="newPassword" />
+<Input aria-label="Verification code" textContentType="oneTimeCode" />
+<Input aria-label="Phone number" textContentType="telephoneNumber" />
+<Input aria-label="Username" textContentType="username" />
 ```
 
 For web autofill, use the standard `autoComplete` attribute instead.
@@ -202,12 +206,12 @@ Controls automatic spelling correction:
 
 ```tsx
 // Boolean values (work everywhere)
-<Input autoCorrect={false} />
-<Input autoCorrect={true} />
+<Input aria-label="Username" autoCorrect={false} />
+<Input aria-label="Message" autoCorrect={true} />
 
 // String values (web-style, converted on native)
-<Input autoCorrect="off" />
-<Input autoCorrect="on" />
+<Input aria-label="Username" autoCorrect="off" />
+<Input aria-label="Message" autoCorrect="on" />
 ```
 
 ### autoCapitalize
@@ -216,14 +220,14 @@ Controls automatic text capitalization. Native values provide more granular cont
 
 ```tsx
 // Native-style values (recommended - work everywhere)
-<Input autoCapitalize="none" />        // No capitalization
-<Input autoCapitalize="sentences" />   // Capitalize first letter of sentences
-<Input autoCapitalize="words" />       // Capitalize first letter of each word
-<Input autoCapitalize="characters" />  // Capitalize all characters
+<Input aria-label="Username" autoCapitalize="none" />        // No capitalization
+<Input aria-label="Message" autoCapitalize="sentences" />   // Capitalize first letter of sentences
+<Input aria-label="Full name" autoCapitalize="words" />       // Capitalize first letter of each word
+<Input aria-label="Country code" autoCapitalize="characters" />  // Capitalize all characters
 
 // Web-style values (mapped on native)
-<Input autoCapitalize="off" />  // Maps to "none" on native
-<Input autoCapitalize="on" />   // Maps to "sentences" on native
+<Input aria-label="Username" autoCapitalize="off" />  // Maps to "none" on native
+<Input aria-label="Message" autoCapitalize="on" />   // Maps to "sentences" on native
 ```
 
 ## Migration from v1

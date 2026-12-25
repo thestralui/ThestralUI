@@ -1028,7 +1028,7 @@ Use `noFocus` when a surface should temporarily reject all focus:
 
 ```tsx
 <FocusScope noFocus>
-  <Input placeholder="Cannot receive focus" />
+  <Input aria-label="Cannot receive focus" placeholder="Cannot receive focus" />
 </FocusScope>
 ```
 
@@ -1338,7 +1338,7 @@ not pass `activeStyle`, and a supplied `activeStyle` wins because it is applied
 last. Override the active color per-instance with `activeStyle`:
 
 ```tsx
-<Checkbox activeStyle={{ backgroundColor: 'blue-500' }} />
+<Checkbox aria-label="Accept terms" activeStyle={{ backgroundColor: 'blue-500' }} />
 <Tabs.Tab activeStyle={{ backgroundColor: 'blue-500' }} />
 ```
 

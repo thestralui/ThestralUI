@@ -29,7 +29,7 @@ import { Select } from 'thestralui' // or '@thestralui/select'
 
 export default () => (
   <Select defaultValue="">
-    <Select.Trigger>
+    <Select.Trigger aria-label="Search options">
       <Select.Value placeholder="Search..." />
     </Select.Trigger>
     {/* Optional: Control focus behavior */}
@@ -76,7 +76,7 @@ export function MySelect() {
 
   return (
     <Select value={value} onValueChange={setValue} renderValue={getLabel}>
-      <Select.Trigger>
+      <Select.Trigger aria-label="Fruit">
         <Select.Value placeholder="Select a fruit..." />
       </Select.Trigger>
 
@@ -322,7 +322,7 @@ import { Select } from 'thestralui' // or '@thestralui/select'
 
 export default () => (
   <Select defaultValue="">
-    <Select.Trigger>
+    <Select.Trigger aria-label="Search options">
       <Select.Value placeholder="Search..." />
     </Select.Trigger>
 
