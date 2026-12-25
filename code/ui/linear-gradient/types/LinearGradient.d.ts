@@ -1,7 +1,12 @@
 import type { ColorTokens, GetProps, ThemeTokens } from '@thestralui/core';
 import type { LinearGradientPoint } from './linear-gradient.js';
 export type LinearGradientExtraProps = {
-    colors?: (ColorTokens | ThemeTokens | (string & {}))[];
+    colors?: (ColorTokens | ThemeTokens | (string & {}) | {
+        dynamic: {
+            light: string;
+            dark: string;
+        };
+    })[];
     locations?: number[] | null;
     start?: LinearGradientPoint | null;
     end?: LinearGradientPoint | null;

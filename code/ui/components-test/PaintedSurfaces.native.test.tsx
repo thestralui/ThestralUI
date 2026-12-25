@@ -196,3 +196,31 @@ test('the private gradient paint ignores pointer events', async () => {
   const { paint, style } = await gradient({ pointerEvents: 'box-none' })
   expect(paint.props.pointerEvents ?? style.pointerEvents).toBe('none')
 })
+
+test('gradient stops follow the local theme before the paint is created', async () => {
+  const themed = await gradient({ theme: 'dark', colors: ['color', 'background'] })
+  const explicit = await gradient({
+    colors: [config.themes.dark.color.val, config.themes.dark.background.val],
+  })
+  expect(themed.style).toEqual(explicit.style)
+})
+
+test('native dynamic color stops resolve without object text or loss of dark paint', async () => {
+  const themed = await gradient({
+    theme: 'dark',
+    colors: [{ dynamic: { light: '#111111', dark: '#552233' } }, '#ffffff'],
+  })
+  const explicit = await gradient({ colors: ['#552233', '#ffffff'] })
+  expect(themed.style).toEqual(explicit.style)
+})
+
+test('a token introduced by the next theme repaints a mounted spinner', async () => {
+  await spinner({ color: 'signal' })
+  const { graphic } = await spinner({ color: 'signal' }, 'dark')
+  expect(graphic.props.color).toBe('#660011')
+})
+
+test('spinner token opacity modifiers resolve to a native color', async () => {
+  const { graphic } = await spinner({ color: 'color/50' })
+  expect(graphic.props.color).toMatch(/0\.5|\.5\)|80$/)
+})
