@@ -264,8 +264,9 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     case let button as UIButton where kind == "checkbox":
       let mixed = selected == "mixed"
       let checked = selected == "true"
+      let symbol = mixed ? "minus.square" : checked ? "checkmark.square.fill" : "square"
+      button.setImage(UIImage(systemName: symbol), for: .normal)
       button.isSelected = checked
-      button.configuration?.image = UIImage(systemName: mixed ? "minus.square" : checked ? "checkmark.square" : "square")
       button.accessibilityValue = config["accessibilityValue"] as? String ?? selected
     case let button as UIButton:
       // Reconcile UIKit's optimistic selection even if JS declined the edit.
@@ -517,7 +518,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       return list
     case "progress": return UIProgressView(progressViewStyle: .default)
     case "checkbox":
-      let button = UIButton(configuration: .plain())
+      let button = UIButton(type: .system)
       button.addTarget(self, action: #selector(didChange(_:)), for: .primaryActionTriggered)
       return button
     case "menu":
@@ -809,6 +810,14 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     NSLayoutConstraint.activate(constraints)
   }
 
+  override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+    let hit = super.hitTest(point, with: event)
+    if hit === self, kind == "checkbox", let button = widget as? UIButton, button.isEnabled {
+      return button
+    }
+    return hit
+  }
+
   override func layoutSubviews() {
     super.layoutSubviews()
     guard let widget, bounds.width > 0 else { return }
@@ -847,6 +856,13 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       let height = min(bounds.height, size.height)
       widget.frame = CGRect(x: 0, y: (bounds.height - height) / 2, width: bounds.width, height: height)
       wheelValue?.accessibilityFrameInContainerSpace = widget.frame.intersection(bounds)
+    case let button as UIButton where kind == "checkbox":
+      // Stretching the system button also stretches its selected background.
+      // Reserve the full tap target in the host and center the native image.
+      button.frame = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                            width: size.width, height: size.height)
+      size.width = max(size.width, PlatformLayout.minimumHitTarget)
+      size.height = max(size.height, PlatformLayout.minimumHitTarget)
     case let button as UIButton:
       // Ask for the title's ideal width independently of the last Yoga measurement.
       // A longer selection can grow, while an authored width may still wrap it.

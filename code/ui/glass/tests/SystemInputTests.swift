@@ -353,10 +353,18 @@ struct SystemInputTests {
     precondition(field.delegate?.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "9") == false)
     host.apply(["kind":"progress", "value":0.75])
     precondition((host.widget as? UIProgressView)?.progress == 0.75)
-    for value in ["mixed", "false", "true"] {
+    host.bounds = CGRect(x: 0, y: 0, width: 44, height: 44)
+    for (value, symbol) in [("mixed", "minus.square"), ("false", "square"), ("true", "checkmark.square.fill")] {
       host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
       let checkbox = host.widget as! UIButton
-      precondition(checkbox.isSelected == (value == "true") && checkbox.configuration?.image?.isSymbolImage == true)
+      host.layoutIfNeeded()
+      precondition(checkbox.buttonType == .system && checkbox.isSelected == (value == "true"))
+      precondition(checkbox.image(for: .normal) == UIImage(systemName: symbol))
+      precondition(checkbox.accessibilityLabel == "Mark" && checkbox.accessibilityValue == value)
+      precondition(checkbox.bounds.size == checkbox.sizeThatFits(host.bounds.size))
+      precondition(checkbox.center == CGPoint(x: 22, y: 22))
+      precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) === checkbox)
+      precondition(host.hitTest(CGPoint(x: -1, y: 1), with: nil) == nil)
       for target in checkbox.allTargets {
         for action in checkbox.actions(forTarget: target, forControlEvent: .primaryActionTriggered) ?? [] {
           _ = (target.base as? NSObject)?.perform(NSSelectorFromString(action), with: checkbox)
@@ -364,6 +372,8 @@ struct SystemInputTests {
       }
       precondition(event() as? Bool == (value != "true"))
     }
+    host.apply(["kind":"checkbox", "value":"true", "disabled":true])
+    precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) !== host.widget)
     let limited: [[String: Any]] = [["label":"One","value":"one"], ["label":"Two","value":"two","disabled":true]]
     for kind in ["menu", "inline", "segments"] {
       host.apply(["kind":kind, "value":"one", "options":limited])
