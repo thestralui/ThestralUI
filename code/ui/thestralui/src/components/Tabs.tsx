@@ -6,11 +6,12 @@ import {
   defaultSizing,
   createStyledHOC,
   Text,
+  style,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
 import { wrapChildrenInText } from '@thestralui/text'
-import { Tabs as TabsBehavior, useTabsContext } from '@thestralui/tabs'
+import { Tabs as TabsBehavior } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
 
@@ -94,14 +95,21 @@ const TabsTabText = styled(Text, {
   },
 })
 
+// The behavior resolves activeStyle inside activeTheme, after the skin's
+// resting palette. Native colors must be resolved there alongside the label.
+const activeSurface =
+  process.env.THESTRALUI_TARGET === 'native'
+    ? style({ backgroundColor: 'background' })
+    : undefined
+
 export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref) {
-  const { children, activeTheme, ...frameProps } = props
-  // Resolve the skin's fill and the title in the same theme. Waiting until
-  // the behavior frame would keep the parent fill on the selected tab.
-  const context = useTabsContext(props.__scopeTabs)
-  const theme = context.value === props.value ? activeTheme : null
+  const { children, ...frameProps } = props
   return (
-    <TabsTabFrame {...frameProps} theme={theme} ref={ref}>
+    <TabsTabFrame
+      activeStyle={props.activeTheme && !props.unstyled ? activeSurface : undefined}
+      {...frameProps}
+      ref={ref}
+    >
       {wrapChildrenInText(
         TabsTabText,
         { children },
