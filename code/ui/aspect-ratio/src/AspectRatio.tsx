@@ -11,7 +11,8 @@ import { useSyncExternalStore } from 'react'
 const Frame = styled(View, {
   displayName: 'AspectRatio',
   position: 'relative',
-  alignSelf: 'flex-start',
+  // Let a native parent position a fixed-width ratio using its own alignItems.
+  ...(isWeb && { alignSelf: 'flex-start' }),
   width: '100%',
   flexShrink: 0,
   overflow: 'hidden',

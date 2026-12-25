@@ -368,6 +368,12 @@ class MaterialComponentsTest {
     assertEquals(TextInputLayout.BOX_BACKGROUND_OUTLINE, field.boxBackgroundMode)
     assertEquals("Name", field.hint)
     assertEquals("Ada", field.placeholderText)
+    host.measure(
+      View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
+      View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY)
+    )
+    host.layout(0, 0, host.measuredWidth, host.measuredHeight)
+    assertTrue(kotlin.math.abs(field.top - (host.height - field.bottom)) <= 1)
     val editor = field.editText as TextInputEditText
     assertEquals("Full name", editor.contentDescription)
     host.applyConfig(TextFieldConfiguration().apply { placeholder = "Name" })

@@ -9,12 +9,19 @@ export declare const fieldLabel: {
 };
 export declare const floatsLabel: boolean;
 export declare const inlineLabelStyle: {
+    minHeight?: undefined;
+    hitSlop?: undefined;
     fontSize?: undefined;
     fontFamily?: undefined;
     color?: undefined;
 } | {
-    fontSize: number;
-    fontFamily: string;
-    color: import("react-native").NativeColorValue;
+    minHeight: number;
+    hitSlop: {
+        top: number;
+        bottom: number;
+    };
+    fontSize: 17;
+    fontFamily: "System";
+    color: any;
 };
 //# sourceMappingURL=fieldStyle.native.d.ts.map

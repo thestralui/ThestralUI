@@ -54,6 +54,7 @@ test('passes the ratio, token width and accessibility props to the native view',
       <View testID="content" />
     </AspectRatio>
   )
+  expect(style('frame').alignSelf).toBeUndefined()
   expect(style('frame')).toMatchObject({
     aspectRatio: 16 / 9,
     width: config.tokensParsed.size['4'].val,

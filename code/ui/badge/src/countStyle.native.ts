@@ -2,6 +2,7 @@ import { isAndroid, useThemeScheme } from '@thestralui/core'
 import { ListItemAccessoryContext } from '@thestralui/list-item'
 import { useContext } from 'react'
 
+const listBody = { family: 'System', size: 17, line: 22 } as const
 const sizes = { small: -2, medium: 0, large: 2 }
 
 export function useCountStyle(size: keyof typeof sizes, allowAccessory: boolean) {
@@ -18,10 +19,10 @@ export function useCountStyle(size: keyof typeof sizes, allowAccessory: boolean)
         paddingVertical: 0,
       },
       label: {
-        fontFamily: 'System',
-        fontSize: 17 + sizes[size],
+        fontFamily: listBody.family,
+        fontSize: listBody.size + sizes[size],
         fontWeight: '400',
-        lineHeight: `${22 + sizes[size]}px`,
+        lineHeight: `${listBody.line + sizes[size]}px`,
         color: dark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)',
       },
     } as const

@@ -14,7 +14,7 @@ export declare function useCountStyle(size: keyof typeof sizes, allowAccessory: 
         readonly borderRadius?: undefined;
     };
     readonly label: {
-        readonly fontFamily: 'System';
+        readonly fontFamily: "System";
         readonly fontSize: number;
         readonly fontWeight: '400';
         readonly lineHeight: `${number}px`;

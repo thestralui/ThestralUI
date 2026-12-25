@@ -437,3 +437,16 @@ test('rechecks a stable sizing callback after its external measurement changes',
   expect(ready.getFixedItemSize).toBe(fixedSize)
   expect(ready.getFixedItemSize(data[0], 0, '')).toBe(72)
 })
+
+test('the iOS list supplies a system viewport while rails and custom backgrounds stay independent', async () => {
+  const column = await render(<FastList {...rows} />)
+  expect(column.style.backgroundColor).toEqual(
+    require('react-native').PlatformColor?.('systemBackgroundColor')
+  )
+  const rail = await render(<FastList horizontal {...rows} />)
+  expect(rail.style.backgroundColor).toBeUndefined()
+  const overlay = await render(
+    <FastList {...rows} style={{ backgroundColor: 'transparent' }} />
+  )
+  expect(overlay.style.backgroundColor).toBe('transparent')
+})
