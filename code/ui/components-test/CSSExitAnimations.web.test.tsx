@@ -70,3 +70,36 @@ test('a short WAAPI animation that stalls cannot outlive the exit duration', asy
   await act(async () => animation.resolve())
   expect(complete).toHaveBeenCalledOnce()
 })
+
+test('an entering ancestor does not leave a stale opacity snapshot for child exits', async () => {
+  vi.useFakeTimers()
+  const config = createThestralUI({
+    ...getDefaultThestralUIConfig(),
+    animations: createAnimations({ quick: 'opacity 100ms linear' }),
+  })
+  const scene = (entering: boolean, visible: boolean) => (
+    <ThestralUIProvider config={config}>
+      <div className={entering ? 't_unmounted' : undefined}>
+        <AnimatePresence initial={false}>
+          {visible && (
+            <View
+              key="first"
+              transition="quick"
+              data-testid="child"
+              opacity="1 enter:0 exit:0"
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </ThestralUIProvider>
+  )
+  const page = render(scene(true, true))
+  const node = page.getByTestId('child')
+  expect(getComputedStyle(node).opacity).toBe('0')
+  page.rerender(scene(false, true))
+  await act(async () => vi.advanceTimersByTime(50))
+  expect(getComputedStyle(node).opacity).toBe('1')
+  page.rerender(scene(false, false))
+  expect(node.style.opacity).toBe('1')
+  await act(async () => vi.advanceTimersByTime(50))
+})

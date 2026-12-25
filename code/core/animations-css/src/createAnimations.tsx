@@ -321,13 +321,18 @@ export function createAnimations<A extends AnimationsConfig>(
         // The first mounted layout effect can run while an enter clause is still
         // active. Capture again after that concrete transition settles so a later
         // exit restarts from the mounted value, not the enter value.
-        if (justFinishedEntering) {
+        // A child with initial={false} can still inherit an ancestor's enter
+        // selector. Its own entering flag won't change when that class clears.
+        if (
+          justFinishedEntering ||
+          (!isEntering && node.parentElement?.closest('.t_unmounted'))
+        ) {
           waits.capture?.()
           waits.capture = waitForAnimations(node, capture)
         } else {
           capture()
         }
-      }, [isExiting, justFinishedEntering, exitCSSPropertiesSignature])
+      }, [isExiting, isEntering, justFinishedEntering, exitCSSPropertiesSignature])
 
       // use effectiveTransition computed by createComponent (single source of truth)
       const effectiveTransition = styleState?.effectiveTransition ?? props.transition
