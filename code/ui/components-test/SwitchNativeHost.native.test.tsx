@@ -106,12 +106,8 @@ test('explicit track and thumb colors reach the native switch', async () => {
     thumbColor: '#123456',
     trackColor: { false: '#000000', true: '#ffffff' },
   }
-  const root = await mount(<Switch native nativeProps={colors} />)
-  const host = root.find(
-    (node) =>
-      typeof node.type === 'string' &&
-      (String(node.type) === 'Switch' || String(node.type) === 'MaterialInputView')
-  )
+  await mount(<Switch native nativeProps={colors} />)
+  const host = platformHost()
   expect(host.props.configuration ?? host.props).toMatchObject(colors)
 })
 
@@ -123,11 +119,32 @@ if (android) {
         <Switch native dir="ltr" nativeProps={{ trackColor: { true: '#123456' } }} />
       </DirectionProvider>
     )
-    const switches = root.findAllByType('Switch' as never)
-    expect(
-      switches.map(
-        (node) => Object.assign({}, ...[node.props.style].flat(Infinity)).direction
-      )
-    ).toEqual(['rtl', 'ltr'])
+    const switches = root.findAllByType('MaterialInputView' as never)
+    expect(switches.map((node) => node.props.configuration)).toMatchObject([
+      { kind: 'toggle', direction: 'rtl', thumbColor: '#123456' },
+      { kind: 'toggle', direction: 'ltr', trackColor: { true: '#123456' } },
+    ])
+  })
+
+  test('adding and removing colors keeps the same measured Material switch', async () => {
+    const render = (thumbColor?: string) => (
+      <ThestralUIProvider config={config}>
+        <Switch native defaultChecked nativeProps={{ thumbColor }} />
+      </ThestralUIProvider>
+    )
+    await act(async () => {
+      tree = create(render())
+    })
+    const host = platformHost()
+    await act(async () =>
+      host.props.onInputSize({ nativeEvent: { width: 52, height: 48 } })
+    )
+    for (const color of ['#123456', undefined]) {
+      await act(async () => tree.update(render(color)))
+      expect(platformHost()).toBe(host)
+      expect(host.props.configuration).toMatchObject({ kind: 'toggle', value: 'true' })
+      expect(host.props.configuration.thumbColor).toBe(color)
+      expect(host.props.style[0]).toMatchObject({ width: 52, height: 48 })
+    }
   })
 }

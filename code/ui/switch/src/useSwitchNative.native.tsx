@@ -148,14 +148,23 @@ export function useSwitchNative(
     const android = renderNative === 'android'
     const labelledBy =
       switchProps['aria-labelledby'] ?? switchProps.accessibilityLabelledBy
-    // Fabric adds two points to UISwitch's measured width and pins the
-    // switch to the leading edge. Let UIKit center the alignment rectangle.
-    // Keep RN for its custom colors, linked labels and native prop extensions.
-    const systemToggle = android
-      ? switchProps.thumbColor == null && switchProps.trackColor == null
-      : !props.hasNativeOverrides &&
+    // The RN Android switch is a different shape. Keep the same Material
+    // control when a caller adds, changes or removes colors.
+    const systemToggle =
+      android ||
+      (!props.hasNativeOverrides &&
         !labelledBy &&
-        getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true
+        getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true)
+    const colors =
+      android && (switchProps.thumbColor != null || switchProps.trackColor != null)
+        ? { thumbColor: switchProps.thumbColor, trackColor: switchProps.trackColor }
+        : undefined
+    if (process.env.NODE_ENV !== 'production' && colors) {
+      // The current Material bridge ignores these configuration fields.
+      console.warn(
+        '[ThestralUI] Native Switch on Android uses Material track and thumb colors. Use the styled switch for custom colors.'
+      )
+    }
     const measure: NonNullable<typeof onLayout> = (event) => {
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)
@@ -197,6 +206,7 @@ export function useSwitchNative(
           <ControlInput
             key={id}
             component="Switch"
+            {...colors}
             direction={props.direction}
             hostProps={hostAttributes(switchProps)}
             pointerEvents={switchProps.pointerEvents}
@@ -219,9 +229,6 @@ export function useSwitchNative(
             // has measured the control, its intrinsic bounds let the parent
             // position it normally without expanding its touch target.
             style={[
-              // The tinted Android host receives Yoga direction instead
-              // of the Material configuration used by the standard switch.
-              android && props.direction && { direction: props.direction },
               frame && { alignSelf: 'auto', width: frame.width, height: frame.height },
               switchProps.style,
             ]}
