@@ -360,6 +360,28 @@ test('a controlled reset preserves the revision, binding and keyboard policy dur
 })
 
 if (process.env.TEST_NATIVE_PLATFORM === 'android') {
+  test('a shorter controlled value clamps both saved selection offsets before host replacement', async () => {
+    const scene = (value: string, rows = 1) => (
+      <Input native id="account" value={value} rows={rows} />
+    )
+    await render(scene('a🚂b'))
+    const { stepContext } = input().configuration
+    await act(async () => {
+      input().onInputFocus({ nativeEvent: { stepContext } })
+      input().onInputSelection({
+        nativeEvent: { stepContext, selection: { start: 1, end: 4 } },
+      })
+    })
+    await render(scene('xyz'))
+    expect(input().configuration).toMatchObject({ stepContext, value: 'xyz' })
+    await render(scene('xyzzy', 2))
+    await act(async () => {
+      text().onLayout({ nativeEvent: { layout: { width: 200, height: 64 } } })
+      text().onFocus({})
+    })
+    expect(fallback.setSelection).toHaveBeenCalledExactlyOnceWith(1, 3)
+  })
+
   test.each(['visible-password', 'decimal-pad', 'number-pad'] as const)(
     'Material keeps %s, touch height, selection and IME policies on the same editor',
     async (keyboardType) => {

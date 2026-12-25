@@ -559,6 +559,16 @@ export const Input = createStyledHOC(
     React.useLayoutEffect(() => {
       const { draft, host } = listener
       listener.mounted = true
+      // Material suppresses selection callbacks during controlled setText.
+      // Keep the handoff range in sync even if the text grows again before
+      // a multiline editor takes over.
+      if (isAndroid && draft.host === 'system' && draft.selection && rest.value != null) {
+        const length = String(rest.value).length
+        draft.selection = {
+          start: Math.min(draft.selection.start, length),
+          end: Math.min(draft.selection.end, length),
+        }
+      }
       if (hidden || disabled) {
         draft.focused = false
         listener.pendingFocus = false
@@ -574,7 +584,7 @@ export const Input = createStyledHOC(
       return () => {
         listener.mounted = false
       }
-    }, [listener, hidden, disabled, selection])
+    }, [listener, hidden, disabled, selection, rest.value])
 
     // Standalone labels use the supplied id. Field.Label and Form use the
     // association's control id, even when the editor has no explicit id.
