@@ -1500,7 +1500,7 @@ export const getSplitStyles: StyleSplitter = (
         processedProps['aria-valuetext'] != null)
     ) {
       const value = { ...viewProps.accessibilityValue }
-      for (const key of ['min', 'max', 'now', 'text']) {
+      for (const key of ['min', 'max', 'now', 'text'] as const) {
         const attribute = 'aria-value' + key
         if (processedProps[attribute] != null) value[key] = processedProps[attribute]
         delete viewProps[attribute]
