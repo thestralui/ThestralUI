@@ -175,7 +175,12 @@ export function createExpoUIMenuAdapter({
 
       function actionImage(element: ReactElement<MarkerProps>): unknown {
         const image = elementOfType(element.props.children, ItemImage)
-        if (image?.props.source) return image.props.source
+        if (image) {
+          const { source, src } = image.props
+          if (typeof src === 'string' && src) return { uri: src }
+          if (Array.isArray(source)) return source.find((candidate) => candidate != null)
+          if (source != null) return source
+        }
         const icon = elementOfType(element.props.children, ItemIcon)
         if (!icon) return undefined
         if (isAndroid) return icon.props.androidIconName

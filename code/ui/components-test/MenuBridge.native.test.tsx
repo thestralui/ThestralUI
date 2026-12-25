@@ -61,3 +61,22 @@ test('the Expo trigger receives its accessible name and hint', async () => {
     accessibilityHint: 'Edit this document',
   })
 })
+test('a menu image resolves src or the first supplied image candidate', async () => {
+  const { Menu, render } = menu()
+  const { actions } = await render(
+    <>
+      <Menu.Item key="a">
+        <Menu.ItemImage source={undefined} {...{ src: 'file:///a.png' }} />
+      </Menu.Item>
+      <Menu.Item key="b">
+        <Menu.ItemImage
+          source={[{ uri: 'file:///b.png' }, { uri: 'file:///b@2x.png' }]}
+        />
+      </Menu.Item>
+    </>
+  )
+  expect(actions.map((a) => a.image)).toEqual([
+    { uri: 'file:///a.png' },
+    { uri: 'file:///b.png' },
+  ])
+})
