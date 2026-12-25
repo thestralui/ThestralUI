@@ -47,7 +47,11 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
     style: { alignSelf: 'center', width: diameter, height: diameter },
   }
   return (
-    <YStack ref={ref} role="progressbar" {...stackProps}>
+    <YStack
+      ref={ref}
+      role={stackProps.accessibilityRole == null ? 'progressbar' : undefined}
+      {...stackProps}
+    >
       {modules.ThestralComponents?.circularProgress ? (
         <SystemProgress {...progress} />
       ) : (

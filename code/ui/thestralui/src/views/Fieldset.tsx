@@ -7,21 +7,52 @@ import {
   Text,
   useConfiguration,
 } from '@thestralui/core'
+import { isValidElement, type ReactNode } from 'react'
 import { YStack } from '@thestralui/stacks'
 import { wrapChildrenInText } from '@thestralui/text'
+
+function legendLabel(children: ReactNode): string | undefined {
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      const label = legendLabel(child)
+      if (label) return label
+    }
+  }
+  if (
+    isValidElement<{
+      render?: unknown
+      accessibilityLabel?: string
+      'aria-label'?: string
+      children?: ReactNode
+    }>(children) &&
+    children.props.render === 'legend'
+  ) {
+    const legend = children.props
+    const title = legend['aria-label'] ?? legend.accessibilityLabel ?? legend.children
+    if (typeof title === 'string' || typeof title === 'number') return String(title)
+  }
+}
 
 const FieldsetStack = createStyledHOC(YStack, function FieldsetStack(props, ref) {
   const parent = useConfiguration()
   const disabled = parent.fieldsetDisabled || !!props.disabled
+  const children = isWeb
+    ? props.children
+    : wrapChildrenInText(Text, { children: props.children })
   return (
     <ComponentContext.Provider {...parent} fieldsetDisabled={disabled}>
       <YStack
+        {...(!isWeb && {
+          role: props.accessibilityRole == null ? ('group' as const) : undefined,
+          accessibilityLabel:
+            props['aria-label'] ?? props.accessibilityLabel ?? legendLabel(children),
+        })}
         {...props}
         ref={ref}
         disabled={disabled}
         pointerEvents={!isWeb && disabled ? 'none' : props.pointerEvents}
       >
-        {isWeb ? props.children : wrapChildrenInText(Text, { children: props.children })}
+        {children}
       </YStack>
     </ComponentContext.Provider>
   )

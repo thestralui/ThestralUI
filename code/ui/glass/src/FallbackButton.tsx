@@ -207,7 +207,7 @@ function FallbackButtonContent({
     surface,
   }
   const layout = {
-    role: 'button',
+    role: props.accessibilityRole == null ? 'button' : undefined,
     ...(fadeMaterial && { needsOffscreenAlphaCompositing: true }),
     cursor: 'pointer',
     alignItems: 'center',

@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { H1, Spinner } from 'thestralui'
 import { Form } from '@thestralui/form'
 import { afterEach, expect, test, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig())
@@ -16,4 +17,15 @@ test('form callback refs can return cleanup functions', () => {
   screen.unmount()
   expect(cleanupRef).toHaveBeenCalledOnce()
   expect(attach).toHaveBeenCalledOnce()
+})
+
+test('an explicit accessibility role overrides a default heading or spinner role', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <H1 accessibilityRole="link">Title</H1>
+      <Spinner accessibilityRole="image" />
+    </ThestralUIProvider>
+  )
+  expect.soft(screen.getByText('Title').getAttribute('role')).toBe('link')
+  expect(screen.getByRole('img')).toBeTruthy()
 })

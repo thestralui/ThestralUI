@@ -95,7 +95,7 @@ export const FormTrigger = createStyledHOC(
 
     return (
       <FormTriggerFrame
-        role="button"
+        role={triggerProps.accessibilityRole == null ? 'button' : undefined}
         {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
         ref={forwardedRef}

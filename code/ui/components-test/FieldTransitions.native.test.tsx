@@ -784,3 +784,37 @@ test('async submit rejections are reported to the rendering boundary', async () 
   await send()
   expect(caught).toHaveBeenCalledExactlyOnceWith(error)
 })
+
+test('native fields report invalidity even without an authored error', async () => {
+  await mount(
+    <Field invalid>
+      <Editor />
+    </Field>
+  )
+  expect(control().ariaProps['aria-invalid']).toBe(true)
+})
+
+test('accessibility extraction leaves one-shot children available for rendering', async () => {
+  function* label() {
+    yield 'Order reference'
+  }
+  await mount(
+    <Field>
+      <Field.Label>{label()}</Field.Label>
+      <Editor />
+    </Field>
+  )
+  expect(JSON.stringify(tree!.toJSON())).toContain('Order reference')
+})
+
+test('native trigger honors an explicitly supplied accessibility role', async () => {
+  await mount(
+    <Form>
+      <Form.Trigger testID="go" accessibilityRole="link" />
+    </Form>
+  )
+  const host = tree!.root.find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'go'
+  )
+  expect(host.props.role ?? host.props.accessibilityRole).toBe('link')
+})

@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
 import { Fieldset } from 'thestralui'
 import { afterEach, expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
@@ -46,4 +46,19 @@ test('a false conditional horizontal override resets the row and alignment', () 
   const frame = style(screen.getByTestId('group'))
   expect(frame.flexDirection).toBe('column')
   expect(frame.alignItems).toBe('stretch')
+})
+
+test('a legend names its native group without collapsing nested controls', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <Fieldset testID="group">
+        <Text render="legend">Options</Text>
+        <View testID="control" role="button" />
+      </Fieldset>
+    </ThestralUIProvider>
+  )
+  const group = screen.getByTestId('group')
+  expect(group.props).toMatchObject({ role: 'group', accessibilityLabel: 'Options' })
+  expect(group.props.accessible).not.toBe(true)
+  expect(screen.getByTestId('control').props.role).toBe('button')
 })

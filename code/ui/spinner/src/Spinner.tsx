@@ -60,7 +60,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   return (
     <YStack
       ref={ref}
-      role="progressbar"
+      role={stackProps.accessibilityRole == null ? 'progressbar' : undefined}
       alignItems="center"
       justifyContent="center"
       {...stackProps}

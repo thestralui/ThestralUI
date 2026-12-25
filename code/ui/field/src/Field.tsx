@@ -139,23 +139,28 @@ type FieldRootContextValue = {
   onDisabledChange: () => void
 }
 
+function useFieldChildren(children: React.ReactNode) {
+  // A generator can be consumed only once. Give both accessibility extraction
+  // and React the same materialized children even when registration rerenders.
+  return React.useMemo(() => {
+    if (
+      children &&
+      typeof children === 'object' &&
+      !Array.isArray(children) &&
+      Symbol.iterator in children
+    )
+      return Array.from(children)
+    return children
+  }, [children])
+}
+
 function getText(children: React.ReactNode): string | undefined {
-  const text: string[] = []
-
-  React.Children.forEach(children, (child) => {
-    if (typeof child === 'string' || typeof child === 'number') {
-      text.push(String(child))
-      return
-    }
-    if (React.isValidElement<{ children?: React.ReactNode }>(child)) {
-      const nested = getText(child.props.children)
-      if (nested) {
-        text.push(nested)
-      }
-    }
-  })
-
-  return text.join(' ').trim() || undefined
+  if (typeof children === 'string' || typeof children === 'number')
+    return String(children).trim() || undefined
+  if (React.isValidElement<{ children?: React.ReactNode }>(children))
+    return getText(children.props.children)
+  if (Array.isArray(children))
+    return children.map(getText).filter(Boolean).join(' ') || undefined
 }
 
 function useAssociation(
@@ -395,11 +400,11 @@ function useControlContext(
       disabled,
       ariaProps: {
         id: association.controlId,
+        'aria-invalid': !disabled && root.state.valid === false ? true : undefined,
         ...(isWeb
           ? {
               'aria-labelledby': association.labelId,
               'aria-describedby': association.messageIds.join(' ') || undefined,
-              'aria-invalid': root.state.valid === false ? true : undefined,
             }
           : {
               accessibilityLabel: association.labelText,
@@ -1152,10 +1157,17 @@ export type FieldLabelProps = GetProps<typeof FieldLabelFrame>
 const FieldLabel = createStyledHOC(
   FieldLabelFrame,
   function FieldLabel(
-    { id: idProp, children, onPress, onMouseDown, ...labelProps }: FieldLabelProps,
+    {
+      id: idProp,
+      children: content,
+      onPress,
+      onMouseDown,
+      ...labelProps
+    }: FieldLabelProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-label-${generatedId}`
     const { text, onTextLayout } = useFieldText(
@@ -1237,10 +1249,11 @@ export type FieldDescriptionProps = GetProps<typeof FieldDescriptionFrame>
 const FieldDescription = createStyledHOC(
   FieldDescriptionFrame,
   function FieldDescription(
-    { id: idProp, children, ...descriptionProps }: FieldDescriptionProps,
+    { id: idProp, children: content, ...descriptionProps }: FieldDescriptionProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-description-${generatedId}`
     const { text, onTextLayout } = useFieldText(
@@ -1274,10 +1287,11 @@ export type FieldErrorProps = GetProps<typeof FieldErrorFrame> & {
 const FieldError = createStyledHOC(
   FieldErrorFrame,
   function FieldError(
-    { id: idProp, children, match, ...errorProps }: FieldErrorProps,
+    { id: idProp, children: content, match, ...errorProps }: FieldErrorProps,
     forwardedRef
   ) {
     const { root, association, itemDisabled } = usePartContexts()
+    const children = useFieldChildren(content)
     const generatedId = React.useId().replace(/:/g, '')
     const id = idProp ?? `field-error-${generatedId}`
     const disabled = root.state.disabled || itemDisabled
