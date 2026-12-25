@@ -1,7 +1,15 @@
 import { createRoot } from 'react-dom/client'
 import { ThestralUIProvider, View, styled } from 'thestralui'
 import config from './thestralui.config'
-import { useState, useLayoutEffect, useEffect, useRef, useMemo, useCallback } from 'react'
+import {
+  memo,
+  useState,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from 'react'
 import {
   ITEM_COUNT,
   HEAVY_COUNT,
@@ -15,85 +23,79 @@ const BEHAVIOR_VALIDATION =
 
 // ── scenario 1: simple (fully static — compiler CAN flatten) ──
 
-function SimpleItems({ seed }: { seed: number }) {
-  return useMemo(() => {
-    const arr = []
-    for (let i = 0; i < ITEM_COUNT; i++) {
-      // all props are static literals — compiler should flatten to div
-      arr.push(
-        <View
-          key={i}
-          data-bench-scenario-item="simple"
-          width={20}
-          height={20}
-          backgroundColor="rgb(99,102,241)"
-          borderRadius={3}
-          margin={1}
-        />
-      )
-    }
-    return <>{arr}</>
-  }, [seed])
-}
+const SimpleItems = memo(function SimpleItems(_props: { seed: number }) {
+  const arr = []
+  for (let i = 0; i < ITEM_COUNT; i++) {
+    // all props are static literals — compiler should flatten to div
+    arr.push(
+      <View
+        key={i}
+        data-bench-scenario-item="simple"
+        width={20}
+        height={20}
+        backgroundColor="rgb(99,102,241)"
+        borderRadius={3}
+        margin={1}
+      />
+    )
+  }
+  return <>{arr}</>
+})
 
 // ── scenario 2: rich (static borders and spacing) ──
 
-function RichItems({ seed }: { seed: number }) {
-  return useMemo(() => {
-    const arr = []
-    for (let i = 0; i < ITEM_COUNT; i++) {
-      arr.push(
-        <View
-          key={i}
-          data-bench-scenario-item="rich"
-          width={60}
-          height={40}
-          borderRadius={6}
-          padding={4}
-          borderWidth={1}
-          borderColor="rgba(0,0,0,0.1)"
-          backgroundColor="rgb(99,102,241)"
-          margin={1}
-        />
-      )
-    }
-    return <>{arr}</>
-  }, [seed])
-}
+const RichItems = memo(function RichItems(_props: { seed: number }) {
+  const arr = []
+  for (let i = 0; i < ITEM_COUNT; i++) {
+    arr.push(
+      <View
+        key={i}
+        data-bench-scenario-item="rich"
+        width={60}
+        height={40}
+        borderRadius={6}
+        padding={4}
+        borderWidth={1}
+        borderColor="rgba(0,0,0,0.1)"
+        backgroundColor="rgb(99,102,241)"
+        margin={1}
+      />
+    )
+  }
+  return <>{arr}</>
+})
 
 // ── scenario 3: group (nested row layout) ──
 
-function GroupItems({ seed }: { seed: number }) {
-  return useMemo(() => {
-    const arr = []
-    for (let i = 0; i < ITEM_COUNT; i++) {
-      arr.push(
+const GroupItems = memo(function GroupItems(_props: { seed: number }) {
+  const arr = []
+  for (let i = 0; i < ITEM_COUNT; i++) {
+    arr.push(
+      <View
+        key={i}
+        data-bench-scenario-item="group"
+        flexDirection="row"
+        alignItems="center"
+        gap={8}
+        padding={8}
+        borderRadius={8}
+        backgroundColor="rgb(245,245,245)"
+        margin={1}
+      >
         <View
-          key={i}
-          data-bench-scenario-item="group"
-          flexDirection="row"
-          alignItems="center"
-          gap={8}
-          padding={8}
-          borderRadius={8}
-          backgroundColor="rgb(245,245,245)"
-          margin={1}
-        >
-          <View
-            width={32}
-            height={32}
-            borderRadius={16}
-            backgroundColor="rgb(147,197,253)"
-          />
-          <View flex={1}>
-            <View height={10} borderRadius={4} backgroundColor="rgb(115,115,115)" />
-          </View>
+          width={32}
+          height={32}
+          borderRadius={16}
+          backgroundColor="rgb(147,197,253)"
+        />
+        <View flex={1}>
+          <View height={10} borderRadius={4} backgroundColor="rgb(115,115,115)" />
         </View>
-      )
-    }
-    return <>{arr}</>
-  }, [seed])
-}
+      </View>
+    )
+  }
+  return <>{arr}</>
+})
 
 // ── scenario 4: heavy (realistic card list, nested, mixed) ──
 
@@ -252,9 +254,7 @@ function BenchRunner({
   scenarioId: string
   onResult: (result: BenchResult) => void
 }) {
-  const [phase, setPhase] = useState<
-    'idle' | 'mounting' | 'mounted' | 'rerendering' | 'done'
-  >('idle')
+  const [phase, setPhase] = useState<'idle' | 'mounting' | 'rerendering' | 'done'>('idle')
   const [seed, setSeed] = useState(0)
   const startRef = useRef(0)
   const mountTimeRef = useRef(0)
@@ -263,8 +263,6 @@ function BenchRunner({
   useLayoutEffect(() => {
     if (phase === 'mounting') {
       mountTimeRef.current = performance.now() - startRef.current
-      setPhase('mounted')
-    } else if (phase === 'mounted') {
       const rerender = () => {
         startRef.current = performance.now()
         setPhase('rerendering')
@@ -287,7 +285,7 @@ function BenchRunner({
         finish()
       }
     }
-  }, [phase])
+  }, [phase, onResult])
 
   useEffect(() => {
     const t = setTimeout(() => {
