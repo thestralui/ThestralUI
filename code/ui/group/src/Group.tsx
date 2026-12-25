@@ -156,7 +156,8 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   if (context.disabled != null) {
-    groupProps.disabled = (children.props as any).disabled ?? context.disabled
+    groupProps.disabled =
+      (children.props as any).disabled ?? forwardedProps.disabled ?? context.disabled
   }
 
   // use mergeSlotStyleProps to properly compose event handlers
