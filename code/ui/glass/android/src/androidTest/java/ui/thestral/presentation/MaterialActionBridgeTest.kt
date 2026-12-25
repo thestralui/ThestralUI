@@ -248,6 +248,7 @@ class MaterialActionBridgeTest {
   }
 
   @Test fun talkBackReadsExternalCaptionOnTheFocusedChild() = mounted { f, scene ->
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
     scene.onActivity {
       val caption = TextView(f.themed).apply {
         text = "Book title"
@@ -257,11 +258,17 @@ class MaterialActionBridgeTest {
       f.frame.addView(caption, FrameLayout.LayoutParams(f.dp(200), f.dp(40)).apply { topMargin = f.dp(60) })
       f.host.configure(MaterialActionConfig().apply { title = "Read"; labelledBy = listOf("caption") })
     }
-    val runner = InstrumentationRegistry.getInstrumentation()
-    runner.waitForIdleSync()
-    val root = requireNotNull(runner.uiAutomation.rootInActiveWindow)
-    val node = root.findAccessibilityNodeInfosByText("Read").first { it.isClickable }
-    assertEquals("Book title", AccessibilityNodeInfoCompat.wrap(node).labeledByList.single().text.toString())
+    // ActivityScenario can resume before WindowManager publishes the active
+    // accessibility root. Wait for the real button, then inspect its relation.
+    val deadline = android.os.SystemClock.uptimeMillis() + 5000
+    fun action() = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText("Read")?.firstOrNull { it.isClickable }
+    var node = action()
+    while (node == null && android.os.SystemClock.uptimeMillis() < deadline) {
+      android.os.SystemClock.sleep(50)
+      node = action()
+    }
+    val focused = requireNotNull(node) { "Read button missing from the active accessibility window" }
+    assertEquals("Book title", AccessibilityNodeInfoCompat.wrap(focused).labeledByList.single().text.toString())
   }
 
   @Test fun talkBackSeesRangeMixedBusyAndInvokesOnlyCurrentActionsOnButtonsAndChips() = mounted { f, scene ->

@@ -116,6 +116,18 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
     menu.show(this, single, anchor.context) { onMenuDismiss(emptyMap()) }
   }
 
+  // Both widgets write their own checked state after the accessibility
+  // delegate returns. Override only that node, never the widget's click state.
+  internal fun applyAccessibilityCheck(info: AccessibilityNodeInfo) {
+    val state = config?.checked ?: return
+    info.isCheckable = true
+    AccessibilityNodeInfoCompat.wrap(info).setChecked(when (state) {
+      "mixed" -> AccessibilityNodeInfo.CHECKED_STATE_PARTIAL
+      "true" -> AccessibilityNodeInfo.CHECKED_STATE_TRUE
+      else -> AccessibilityNodeInfo.CHECKED_STATE_FALSE
+    })
+  }
+
   // Keep Material's node, provider and click handling. Read the current props
   // for every query so a recycled button cannot retain an old override.
   private inner class ActionDelegate(
@@ -152,15 +164,7 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
         value.text?.takeIf { it.isNotBlank() }?.let(descriptions::add)
           ?: value.now?.let { descriptions.add(java.text.NumberFormat.getNumberInstance().format(it)) }
       }
-      next.checked?.let { state ->
-        info.isCheckable = true
-        info.setChecked(when (state) {
-          "mixed" -> AccessibilityNodeInfo.CHECKED_STATE_PARTIAL
-          "true" -> AccessibilityNodeInfo.CHECKED_STATE_TRUE
-          else -> AccessibilityNodeInfo.CHECKED_STATE_FALSE
-        })
-        if (state == "mixed") descriptions.add(host.context.getString(ReactR.string.state_mixed_description))
-      }
+      if (next.checked == "mixed") descriptions.add(host.context.getString(ReactR.string.state_mixed_description))
       if (next.busy) descriptions.add(host.context.getString(ReactR.string.state_busy_description))
       next.expanded?.let { expanded ->
         descriptions.add(host.context.getString(if (expanded) ReactR.string.state_expanded_description

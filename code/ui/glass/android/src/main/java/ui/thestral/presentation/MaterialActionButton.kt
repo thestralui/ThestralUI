@@ -2,11 +2,13 @@ package ui.thestral.presentation
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.google.android.material.R as M
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import kotlin.math.roundToInt
 
@@ -65,11 +67,19 @@ internal class MaterialActionButton(
   override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
     super.onInitializeAccessibilityNodeInfo(info)
     roleClassName?.let { info.className = it }
+    (parent as? MaterialActionView)?.applyAccessibilityCheck(info)
   }
 
   override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
     super.onInitializeAccessibilityEvent(event)
     roleClassName?.let { event.className = it }
+  }
+}
+
+internal class MaterialActionChip(context: Context, attrs: AttributeSet?) : Chip(context, attrs) {
+  override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+    super.onInitializeAccessibilityNodeInfo(info)
+    (parent as? MaterialActionView)?.applyAccessibilityCheck(info)
   }
 }
 
