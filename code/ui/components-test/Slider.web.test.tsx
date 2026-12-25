@@ -140,4 +140,40 @@ describe('Slider measurement interval', () => {
     act(() => ref.current?.focus())
     expect(thumb).toHaveFocus()
   })
+
+  it('a press on a nested mark focuses its thumb and starts a thumb drag', async () => {
+    const { SliderProvider } = await import('../slider/src/constants')
+    const { SliderImpl } = await import('../slider/src/SliderImpl')
+    const start = vi.fn()
+    const thumbs = new Map()
+    const page = render(
+      <ThestralUIProvider config={conf}>
+        <SliderProvider thumbs={thumbs}>
+          <SliderImpl
+            orientation="horizontal"
+            onSlideStart={start}
+            onSlideMove={vi.fn()}
+            onSlideEnd={vi.fn()}
+            onHomeKeyDown={vi.fn()}
+            onEndKeyDown={vi.fn()}
+            onStepKeyDown={vi.fn()}
+          >
+            <button
+              type="button"
+              ref={(node) => {
+                if (node) thumbs.set(node, 0)
+              }}
+            >
+              <span>Mark</span>
+            </button>
+          </SliderImpl>
+        </SliderProvider>
+      </ThestralUIProvider>
+    )
+    const mark = page.getByText('Mark')
+    fireEvent.mouseDown(mark, { button: 0, clientX: 44, clientY: 4 })
+    fireEvent.mouseUp(mark)
+    expect(start).toHaveBeenCalledWith(expect.anything(), 'thumb')
+    expect(page.getByRole('button')).toHaveFocus()
+  })
 })
