@@ -42,10 +42,14 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
 
   if (renderNative === 'android' || renderNative === 'ios') {
     const { hitSlop, onLayout, ...switchProps } = {
-      value: checked,
-      onValueChange: setChecked,
       ...nativeProps,
       disabled,
+      value: checked,
+      onValueChange(next: boolean) {
+        if (disabled) return
+        setChecked(next)
+        nativeProps?.onValueChange?.(next)
+      },
     }
     if (resolveControl('Switch').kind !== 'native') return null
     const android = renderNative === 'android'

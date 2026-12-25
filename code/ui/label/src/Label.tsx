@@ -117,7 +117,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
               control.click()
               control.focus()
             }
-          } else if (htmlFor) {
+          } else if (htmlFor && !event.defaultPrevented) {
             focusFocusable(htmlFor)
           }
         }}
