@@ -15,17 +15,22 @@ import {
   createStyledContext,
   getConfig,
   isAndroid as runtimeIsAndroid,
+  isThestralUIElement,
   resolveSizing,
   splitStyleProps,
   styled,
   View,
 } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { Children, useId } from 'react'
+import { Children, createContext, useId } from 'react'
 
-import { getNativeListItemProps } from './nativeListItem'
+import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
+
+// A trailing accessory can use a different presentation from the same
+// component in the row title, leading image or outside the list.
+export const ListItemAccessoryContext = createContext(false)
 
 type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | null
 
@@ -172,11 +177,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const {
     children,
     checked,
-    native: _native,
+    native,
     dir,
-    systemImage: _systemImage,
-    accessory: _accessory,
-    separator: _separator,
+    systemImage,
+    accessory,
+    separator,
     icon,
     iconAfter,
     iconSize,
@@ -187,14 +192,19 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   } = listItemProps
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
   const host: GetProps<typeof ListItemFrame> = frameProps
+  const choiceFrame = useChoiceFrame(
+    checked !== undefined && !!(icon || iconAfter),
+    host,
+    propsIn,
+    !textProps?.ellipsis && !textProps?.numberOfLines
+  )
   const labelChoice =
     checked !== undefined &&
     !icon &&
     !iconAfter &&
     (children == null || (!title && !subTitle && Children.count(children) === 1))
-  const webChoice =
+  const webAction =
     process.env.THESTRALUI_TARGET === 'web' &&
-    checked !== undefined &&
     (host.onPress || host.onClick) &&
     [undefined, 'li', 'div', 'span'].some((tag) => tag === host.render) &&
     !host.asChild
@@ -210,6 +220,30 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   // the frame publishes size and color to every part below it, but an `icon`
   // prop is themed here, before the frame renders, so it reads them itself
   const context = ListItemContext.useStyledContext()
+  const row =
+    (icon || iconAfter) &&
+    (typeof title === 'string' || typeof children === 'string') &&
+    propsIn.size == null &&
+    context.size == null &&
+    host.height == null &&
+    host.maxHeight == null &&
+    context.variant == null &&
+    !('variant' in host && host.variant) &&
+    !host.asChild
+      ? accessoryRow
+      : undefined
+  const titleStyle = row
+    ? {
+        ...row.title,
+        ...(!host.disabled &&
+          !context.color &&
+          !propsIn.color &&
+          row.labelColor && {
+            color: row.labelColor,
+          }),
+        ...textStyleProps,
+      }
+    : textStyleProps
   const getThemedIcon = useGetThemedIcon({
     size: getThemedIconSize(
       toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
@@ -218,23 +252,70 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     color: propsIn.color ?? context.color,
   })
 
+  // A badge owns its named sizes and paired foreground and fill. Cloning it
+  // with a glyph's numeric size and tint loses that distinction at the slot.
+  const rowIcon = (element: IconProp) =>
+    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge'
+      ? element
+      : getThemedIcon(element)
+
   const wrappedChildren = wrapChildrenInText(
     ListItemText,
     { children, noTextWrap, textProps },
-    textStyleProps
+    titleStyle
   )
+
+  const labels =
+    title || subTitle || labelChoice ? (
+      <YStack flexGrow={1} flexShrink={1} minWidth={0}>
+        {typeof title === 'string' ? (
+          <ListItemTitle {...titleStyle} {...textProps}>
+            {title}
+          </ListItemTitle>
+        ) : (
+          title
+        )}
+        {typeof subTitle === 'string' ? (
+          <ListItemSubtitle {...textStyleProps} {...textProps}>
+            {subTitle}
+          </ListItemSubtitle>
+        ) : (
+          subTitle
+        )}
+        {wrappedChildren}
+      </YStack>
+    ) : (
+      wrappedChildren
+    )
 
   return {
     nativeProps:
       process.env.THESTRALUI_TARGET === 'web'
         ? undefined
-        : getNativeListItemProps(propsIn, host),
+        : getNativeListItemProps(
+            {
+              native,
+              systemImage,
+              accessory,
+              separator,
+              title,
+              subTitle,
+              children,
+              checked,
+              dir,
+              icon,
+              iconAfter,
+            },
+            host
+          ),
     props: {
+      ...row?.frame,
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
       }),
       ...frameProps,
+      ...choiceFrame?.frame,
       ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&
@@ -247,7 +328,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         'aria-checked': checked,
         accessibilityState: { ...host.accessibilityState, checked },
       }),
-      ...(webChoice && {
+      ...(webAction && {
+        ...(checked === undefined &&
+          !host.role &&
+          !host.accessibilityRole && { role: 'button' as const }),
         tabIndex: host.disabled ? -1 : (host.tabIndex ?? 0),
         ...(!host.disabled &&
           !host.onKeyDown &&
@@ -271,29 +355,13 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       color: propsIn.color,
       children: (
         <>
-          {icon ? getThemedIcon(icon) : null}
-          {title || subTitle || labelChoice ? (
-            <YStack flexGrow={1} flexShrink={1} minWidth={0}>
-              {typeof title === 'string' ? (
-                <ListItemTitle {...textStyleProps} {...textProps}>
-                  {title}
-                </ListItemTitle>
-              ) : (
-                title
-              )}
-              {typeof subTitle === 'string' ? (
-                <ListItemSubtitle {...textStyleProps} {...textProps}>
-                  {subTitle}
-                </ListItemSubtitle>
-              ) : (
-                subTitle
-              )}
-              {wrappedChildren}
-            </YStack>
-          ) : (
-            wrappedChildren
-          )}
-          {iconAfter ? getThemedIcon(iconAfter) : null}
+          {icon ? rowIcon(icon) : null}
+          {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
+          {iconAfter ? (
+            <ListItemAccessoryContext.Provider value>
+              {rowIcon(iconAfter)}
+            </ListItemAccessoryContext.Provider>
+          ) : null}
           {checked !== undefined && (
             <View
               aria-hidden

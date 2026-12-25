@@ -4,9 +4,12 @@ import android.content.Context
 import android.view.MotionEvent
 import android.view.View
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.allViews
 import androidx.core.view.children
+import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.facebook.react.R
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.uimanager.JSTouchDispatcher
 import com.facebook.react.uimanager.RootView
@@ -160,6 +163,10 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
   var dark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
     android.content.res.Configuration.UI_MODE_NIGHT_YES
   var open = true
+  var anchorID: String? = null
+  var anchorTag: Int? = null
+  var anchorRect: Map<String, Double>? = null
+  private var waitingForLayout = false
   var cancelable = true
   var dismissOnTouchOutside = true
   fun acknowledge() = presentation.acknowledge()
@@ -174,13 +181,36 @@ class MaterialDialogView(context: Context, appContext: AppContext) :
 
   fun update() {
     // Track the requested state even before a nested host joins its parent's window.
-    presentation.update(if (isAttachedToWindow) appContext.currentActivity else null,
-      open, dark, cancelable, dismissOnTouchOutside)
+    val activity = if (isAttachedToWindow) appContext.currentActivity else null
+    val anchored = anchorTag != null || anchorID != null || anchorRect != null
+    if (open && activity != null && anchored && !isLaidOut) {
+      // Fabric may attach this host before its trigger has a screen position.
+      if (!waitingForLayout) {
+        waitingForLayout = true
+        doOnPreDraw {
+          waitingForLayout = false
+          update()
+        }
+      }
+      return
+    }
+    val source = if (open && activity != null && anchored) {
+      val root = rootView
+      when {
+        anchorRect != null -> root
+        anchorTag != null -> root.findViewById<View>(requireNotNull(anchorTag))
+        else -> root.allViews.firstOrNull {
+          it.getTag(R.id.view_tag_native_id) == anchorID || it.getTag(R.id.react_test_id) == anchorID
+        }
+      }
+    } else null
+    presentation.update(activity, open, dark, cancelable, dismissOnTouchOutside, source, anchorRect)
   }
 
   override fun onDestroy(owner: LifecycleOwner) = presentation.detach()
 
   override fun onDetachedFromWindow() {
+    waitingForLayout = false
     binding?.lifecycle?.removeObserver(this)
     binding = null
     presentation.detach()

@@ -19,6 +19,9 @@ export type ExpoMenuAction = {
 
 export type ExpoMenuViewProps = {
   actions: ExpoMenuAction[]
+  open?: boolean
+  defaultOpen?: boolean
+  dir?: 'ltr' | 'rtl'
   title?: string
   shouldOpenOnLongPress?: boolean
   onPressAction?: (event: { nativeEvent: { event: string } }) => void
@@ -118,10 +121,16 @@ export function createExpoUIMenuAdapter({
 
     function Root({
       children,
+      open,
+      defaultOpen,
+      dir,
       onOpenChange,
       onOpenWillChange,
     }: {
       children?: ReactNode
+      open?: boolean
+      defaultOpen?: boolean
+      dir?: 'ltr' | 'rtl'
       onOpenChange?: (open: boolean) => void
       onOpenWillChange?: (open: boolean) => void
     }) {
@@ -299,6 +308,9 @@ export function createExpoUIMenuAdapter({
 
       return (
         <NativeMenuView
+          open={open}
+          defaultOpen={defaultOpen}
+          dir={dir}
           actions={actionsFrom(content.props.children)}
           title={label ? textFromNode(label.props.children) : undefined}
           shouldOpenOnLongPress={

@@ -54,6 +54,7 @@ class DialogField : Record {
 class MaterialDialogRequest : Record {
   @Field var title = ""
   @Field var message: String? = null
+  @Field var cancelable = true
   @Field var actions: List<DialogAction> = emptyList()
   @Field var fields: List<DialogField> = emptyList()
 }
@@ -127,7 +128,7 @@ internal fun presentMaterialDialog(
     panel.show()
     panel
   } else if (request.actions.size > 3) {
-    val builder = MaterialAlertDialogBuilder(context).setTitle(request.title)
+    val builder = MaterialAlertDialogBuilder(context).setTitle(request.title).setCancelable(request.cancelable)
     if (request.message != null || request.fields.isNotEmpty()) {
       body.setPadding(inset, zero, inset, zero)
       request.message?.let { message ->
@@ -159,6 +160,7 @@ internal fun presentMaterialDialog(
     alert
   } else {
     val builder = MaterialAlertDialogBuilder(context).setTitle(request.title).setMessage(request.message)
+      .setCancelable(request.cancelable)
     if (request.fields.isNotEmpty()) {
       body.setPadding(inset, zero, inset, zero)
       fields()

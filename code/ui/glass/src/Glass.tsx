@@ -3,6 +3,7 @@ import {
   getVariableValue,
   styled,
   useTheme,
+  useThemeScheme,
   withStaticProperties,
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
@@ -95,6 +96,11 @@ export const Glass: GlassComponent = withStaticProperties(
     ) => {
       useTintWarning(tint, opaqueTint)
       const mode = useGlassMode()
+      const scheme = useThemeScheme()
+      const fill =
+        scheme === 'dark' && glassStyle === 'regular'
+          ? 'rgba(0,0,0,0.6)'
+          : defaultTint[glassStyle]
       const filter =
         glassStyle === 'regular' ? mode : mode === regularBlur ? clearBlur : 'blur(8px)'
       return (
@@ -104,7 +110,7 @@ export const Glass: GlassComponent = withStaticProperties(
             rest,
             interactive && isGlassEnabled(rest) && hasGlassAction(rest, rest.children)
           )}
-          backgroundColor={mode === 'solid' ? surface : (tint ?? defaultTint[glassStyle])}
+          backgroundColor={mode === 'solid' ? surface : (tint ?? fill)}
           backdropFilter={mode === 'solid' ? undefined : filter}
         />
       )

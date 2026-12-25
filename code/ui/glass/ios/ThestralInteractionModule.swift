@@ -4,18 +4,23 @@ import UIKit
 public final class ThestralInteractionModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralInteraction")
+    Constant("contextMenuEvents") { true }
     View(InteractionMenuView.self) {
-      Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred")
+      Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Prop("menuOpen") { (view, open: Bool) in view.menuOpen = open }
+      Prop("menuLongPress") { (view, longPress: Bool) in view.menuLongPress = longPress }
       Prop("mode") { (view, mode: String?) in view.mode = mode }
       Prop("hasPreview") { (view, hasPreview: Bool) in view.hasPreview = hasPreview }
       Prop("canCommit") { (view, canCommit: Bool) in view.canCommit = canCommit }
       Prop("selectedText") { (view, text: String?) in view.selectedText = text }
-      Prop("menuItems") { (view, items: [[String: Any]]?) in view.menu.items = items ?? [] }
+      Prop("menuItems") { (view, items: [[String: Any]]?) in view.menu.items = items ?? []; view.setNeedsLayout() }
     }
   }
 }
 
 final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIEditMenuInteractionDelegate {
+  let onMenuRequest = EventDispatcher()
+  let onMenuDismiss = EventDispatcher()
   let onMenuDisplay = EventDispatcher()
   let onCommit = EventDispatcher()
   let onMenuAction = EventDispatcher()
@@ -24,11 +29,64 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   var hasPreview = false
   var canCommit = false
   var selectedText: String?
+  // UIKit's context menu has no public programmatic presentation API.
+  // Controlled menus anchor a UIEditMenuInteraction to the same trigger.
+  var menuOpen = false {
+    didSet {
+      if !menuOpen { dismissCommandMenu() }
+      setNeedsLayout()
+    }
+  }
+  var menuLongPress = false { didSet { updateCommandGesture() } }
+  private var commandID: NSString?
+  private lazy var commandTap = UITapGestureRecognizer(target: self, action: #selector(requestCommand(_:)))
+  private lazy var commandHold = UILongPressGestureRecognizer(target: self, action: #selector(requestCommand(_:)))
+
+  private func updateCommandGesture() {
+    commandTap.isEnabled = !menuLongPress
+    commandHold.isEnabled = menuLongPress
+  }
+
+  @objc private func requestCommand(_ gesture: UIGestureRecognizer) {
+    guard !menuOpen, gesture.state == (menuLongPress ? .began : .ended) else { return }
+    onMenuRequest()
+  }
+
+  private func dismissCommandMenu() {
+    guard commandID != nil else { return }
+    commandID = nil
+    edit.dismissMenu()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard mode == "command", menuOpen, commandID == nil, window != nil,
+          !bounds.isEmpty, !menu.items.isEmpty else { return }
+    let id = UUID().uuidString as NSString
+    commandID = id
+    becomeFirstResponder()
+    let anchor = CGPoint(x: bounds.midX, y: bounds.midY)
+    edit.presentEditMenu(with: UIEditMenuConfiguration(identifier: id, sourcePoint: anchor))
+  }
+
   var mode: String? {
     didSet {
       guard mode != oldValue else { return }
       if oldValue == "context" { removeInteraction(context) }
       if oldValue == "edit" { removeInteraction(edit); removeGestureRecognizer(hold) }
+      if oldValue == "command" {
+        dismissCommandMenu()
+        removeInteraction(edit)
+        removeGestureRecognizer(commandTap)
+        removeGestureRecognizer(commandHold)
+      }
+      if mode == "command" {
+        addInteraction(edit)
+        addGestureRecognizer(commandTap)
+        addGestureRecognizer(commandHold)
+        updateCommandGesture()
+        setNeedsLayout()
+      }
       if mode == "context" { addInteraction(context) }
       if mode == "edit" { addInteraction(edit); addGestureRecognizer(hold) }
     }
@@ -55,6 +113,12 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
     return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] _ in self?.actions() }
   }
 
+  func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+                              willEndFor configuration: UIContextMenuConfiguration,
+                              animator: UIContextMenuInteractionAnimating?) {
+    onMenuDismiss()
+  }
+
   private func sourcePreview() -> UITargetedPreview? {
     // Dismissal can follow removal of the trigger from its window.
     guard !hasPreview, window != nil, let source = InteractionPreview.liftTarget(in: self),
@@ -78,7 +142,7 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
     animator.addCompletion { [weak self] in self?.onCommit() }
   }
 
-  override var canBecomeFirstResponder: Bool { mode == "edit" || super.canBecomeFirstResponder }
+  override var canBecomeFirstResponder: Bool { mode == "edit" || mode == "command" || super.canBecomeFirstResponder }
 
   override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
     if mode == "edit" && action == #selector(copy(_:)) { return selectedText?.isEmpty == false }
@@ -96,7 +160,15 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   }
 
   func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration, suggestedActions: [UIMenuElement]) -> UIMenu? {
-    InteractionPreview.editMenu(suggested: suggestedActions, additional: actions())
+    if mode == "command" { return actions() }
+    return InteractionPreview.editMenu(suggested: suggestedActions, additional: actions())
+  }
+
+  func editMenuInteraction(_ interaction: UIEditMenuInteraction, willDismissMenuFor configuration: UIEditMenuConfiguration, animator: UIEditMenuInteractionAnimating) {
+    guard let commandID, commandID == configuration.identifier as? NSString else { return }
+    self.commandID = nil
+    menuOpen = false
+    onMenuDismiss()
   }
 
   func editMenuInteraction(_ interaction: UIEditMenuInteraction, targetRectFor configuration: UIEditMenuConfiguration) -> CGRect {
@@ -108,6 +180,9 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
     if window == nil {
       if mode == "context" { context.dismissMenu() }
       if mode == "edit" { edit.dismissMenu() }
+      if mode == "command" { dismissCommandMenu() }
+    } else if mode == "command" {
+      setNeedsLayout()
     }
   }
 }

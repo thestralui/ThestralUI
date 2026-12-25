@@ -53,6 +53,7 @@ export function useRadioGroup(params: UseRadioGroupParams) {
       name,
       native,
       accentColor,
+      orientation,
     },
     frameAttrs: {
       role: 'radiogroup' as any,
@@ -89,6 +90,7 @@ export type RadioGroupContextValue = {
   name?: string
   native?: boolean
   accentColor?: string
+  orientation?: 'horizontal' | 'vertical'
 }
 
 const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
@@ -117,6 +119,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     name,
     native,
     accentColor,
+    orientation,
   } = useContext(radioGroupContext)
 
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
@@ -203,6 +206,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
       />
     ),
     native,
+    orientation,
     frameAttrs: {
       'data-state': getState(checked),
       'data-disabled': isDisabled ? '' : undefined,

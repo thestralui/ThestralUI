@@ -36,6 +36,7 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/create-context": "workspace:*",
     "@thestralui/helpers": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*"
   },

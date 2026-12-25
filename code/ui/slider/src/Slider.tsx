@@ -758,6 +758,8 @@ const SliderComponent = createRefComponent(
       onSlideStart,
       ...sliderProps
     } = props
+    // The platform hook reads the original props. Keep native off the DOM track.
+    void native
     const sliderRef = React.useRef<View>(null)
     const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
@@ -788,9 +790,10 @@ const SliderComponent = createRefComponent(
       },
     })
 
-    // The platform hook consumes this option. Keep it off the drawn host.
-    void native
-    const platform = useSliderPlatform(props, values.length)
+    const platform = useSliderPlatform(
+      { native, onSlideStart, onSlideMove, onSlideEnd, children: sliderProps.children },
+      values.length
+    )
     const iosRange = !isWeb && platform === 'ios' && values.length > 1
 
     // The last partial interval has no additional tick. Clamping a rounded

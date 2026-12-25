@@ -148,6 +148,11 @@ test('list and footer actions stack at AX5 while labels and explicit sizing surv
     await setScale(scale)
     const enlarged = axScales.includes(scale)
     expect(style(host('header')).flexDirection).toBe('column')
+    if (enlarged) {
+      const row = style(host('list'))
+      expect(row.paddingStart ?? row.paddingLeft).toBe(4)
+      expect(row.paddingEnd ?? row.paddingRight).toBe(4)
+    }
     for (const id of ['list', 'composed', 'footer']) {
       expect(style(host(id)).flexDirection, id).toBe(enlarged ? 'column' : 'row')
     }
@@ -260,7 +265,80 @@ test('custom Select shows the whole selected value and option and preserves expl
   }
 })
 
-test('horizontal tabs wrap at AX5 while vertical tabs and caller dimensions stay intact', async () => {
+test('a narrow button makes room for enlarged Arabic clusters and restores its inset', async () => {
+  const title = 'احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق'
+  const setScale = await mount(
+    <>
+      <Button testID="arabic" width={80}>
+        {title}
+      </Button>
+      <Button testID="custom-padding" width={160} paddingInline={12}>
+        Custom
+      </Button>
+    </>
+  )
+  for (const scale of [1, 2, 1]) {
+    await setScale(scale)
+    const frame = style(host('arabic'))
+    const inset = scale === 2 ? 0 : 16
+    const custom = style(host('custom-padding'))
+    expect(custom.paddingStart ?? custom.paddingLeft).toBe(12)
+    expect(custom.paddingEnd ?? custom.paddingRight).toBe(12)
+    expect(frame.paddingStart ?? frame.paddingLeft).toBe(inset)
+    expect(frame.paddingEnd ?? frame.paddingRight).toBe(inset)
+    expect(frame.width).toBe(80)
+    expect(label(title).props.numberOfLines).toBeUndefined()
+  }
+})
+
+test('a height-limited centered iOS title remains readable and keeps its press target', async () => {
+  const title = 'احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق'
+  const onPress = vi.fn()
+  const onTextLayout = vi.fn()
+  const textProps = { testID: 'wrapped-text', onTextLayout }
+  const setScale = await mount(
+    <>
+      <Button testID="wrap-title" width={80} onPress={onPress} textProps={textProps}>
+        {title}
+      </Button>
+      <Button testID="explicit-limit" width={80} textProps={{ numberOfLines: 1 }}>
+        Short
+      </Button>
+    </>
+  )
+  const viewports = () =>
+    host('wrap-title').findAll((node) => (node.type as string) === 'ScrollView')
+  expect(label(title).props.onTextLayout).toBe(onTextLayout)
+  await setScale(ax5)
+  expect(viewports()).toHaveLength(0)
+  expect(label('Short').props.numberOfLines).toBe(1)
+  expect(label('Short').props.onTextLayout).toBeUndefined()
+  const layout = (x: number) =>
+    act(async () => {
+      label(title).props.onTextLayout({
+        nativeEvent: { lines: [{ x: 3 }, { x }] },
+      })
+    })
+  await layout(4)
+  expect(viewports()).toHaveLength(0)
+  await layout(0)
+  expect(onTextLayout).toHaveBeenCalledTimes(2)
+  if (process.env.TEST_NATIVE_PLATFORM === 'ios') {
+    expect(viewports()).toHaveLength(1)
+    expect(viewports()[0].props.disableScrollViewPanResponder).toBe(true)
+    expect(viewports()[0].props.alwaysBounceVertical).toBe(false)
+  } else {
+    expect(viewports()).toHaveLength(0)
+  }
+  expect(host('wrap-title').props.role).toBe('button')
+  await act(async () => host('wrap-title').props.onClick(pressEvent()))
+  expect(onPress).toHaveBeenCalledTimes(1)
+  await setScale(1)
+  expect(viewports()).toHaveLength(0)
+  expect(label(title).props.onTextLayout).toBe(onTextLayout)
+})
+
+test('horizontal tabs can wrap at every text size while vertical tabs and caller dimensions stay intact', async () => {
   const setScale = await mount(
     <>
       <Tabs defaultValue="plan">
@@ -282,7 +360,7 @@ test('horizontal tabs wrap at AX5 while vertical tabs and caller dimensions stay
   )
   for (const scale of [1, ax5, 1]) {
     await setScale(scale)
-    expect(style(host('tabs')).flexWrap === 'wrap').toBe(scale === ax5)
+    expect(style(host('tabs')).flexWrap).toBe('wrap')
     expect(style(host('vertical')).flexWrap).not.toBe('wrap')
     expect(style(host('draft')).maxWidth).toBe(160)
     if (scale === ax5) {
@@ -309,6 +387,26 @@ test('menu triggers wrap at AX1 through AX5 and respect explicit layout', async 
     expect(style(host('compact-menu')).flexWrap).toBe('nowrap')
     expect(menu.props.role).toBe('menubar')
   }
+})
+
+test('a selected toggle resolves its fill and label from the active palette on first paint', async () => {
+  await mount(
+    <ToggleGroup type="single" defaultValue="one">
+      <ToggleGroup.Item testID="selected" value="one">
+        <Text>Save</Text>
+      </ToggleGroup.Item>
+      <ToggleGroup.Item testID="other" value="two">
+        <Text>Details</Text>
+      </ToggleGroup.Item>
+    </ToggleGroup>
+  )
+  const background = style(host('selected')).backgroundColor
+  const foreground = style(label('Save')).color
+  expect(background).toBeTruthy()
+  expect(foreground).toBeTruthy()
+  expect(background).not.toBe('background')
+  expect(background).not.toBe(style(host('other')).backgroundColor)
+  expect(foreground).not.toBe(background)
 })
 
 test('a row of labeled toggles wraps at AX5 and keeps its selection when text size returns to standard', async () => {
@@ -343,16 +441,26 @@ test('a row of labeled toggles wraps at AX5 and keeps its selection when text si
     expect(style(host('vertical-toggles')).flexWrap).not.toBe('wrap')
     expect(style(host('bike'))).toMatchObject({ width: 90, height: 64 })
     const button = host('bus')
+    const minimum = process.env.TEST_NATIVE_PLATFORM === 'android' ? 48 : 44
+    expect(typeof style(button).width).not.toBe('number')
+    expect(typeof style(button).height).not.toBe('number')
+    expect(style(button)).toMatchObject({
+      minWidth: minimum,
+      minHeight: minimum,
+      maxWidth: '100%',
+    })
     if (enlarged) {
-      expect(typeof style(button).width).not.toBe('number')
-      expect(typeof style(button).height).not.toBe('number')
       await act(async () => button.props.onClick(pressEvent()))
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(['bus'])
-    } else {
-      expect(style(button)).toMatchObject({ width: 34, height: 34 })
     }
   }
   expect(host('bus').props['aria-pressed']).toBe(true)
+  expect(style(host('bus')).backgroundColor).not.toEqual(
+    style(host('bike')).backgroundColor
+  )
+  expect(style(label('Bus routes through the old port')).color).not.toEqual(
+    style(host('bus')).backgroundColor
+  )
 })
 
 test.each([
@@ -412,6 +520,10 @@ test.each([
       )
       expect(style(body).flexDirection).toBe(enlarged ? 'column' : 'row')
       expect(parentHost(close)).toBe(body)
+      const minimum = process.env.TEST_NATIVE_PLATFORM === 'android' ? 48 : 44
+      for (const target of [action, cancel, close]) {
+        expect(style(target)).toMatchObject({ minWidth: minimum, minHeight: minimum })
+      }
       expect(parentHost(action)).toBe(parentHost(cancel))
       expect(style(parentHost(action)).flexDirection).toBe(enlarged ? 'column' : 'row')
       if (enlarged) {

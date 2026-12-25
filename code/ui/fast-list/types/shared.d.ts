@@ -6,7 +6,7 @@ export type FastListRef = Pick<LegendListRef, 'scrollToOffset' | 'scrollToIndex'
 type ScrollHandler = (event: {
     nativeEvent: Pick<NativeScrollEvent, 'contentOffset' | 'contentSize' | 'layoutMeasurement'>;
 }) => void;
-export type FastListProps<Item> = Pick<LegendListProps<Item>, 'ListHeaderComponent' | 'ListFooterComponent' | 'onEndReached' | 'onEndReachedThreshold' | 'scrollEventThrottle' | 'estimatedItemSize' | 'getFixedItemSize' | 'getItemType' | 'extraData' | 'horizontal' | 'initialScrollAtEnd' | 'initialScrollIndex' | 'initialScrollOffset' | 'snapToIndices' | 'keyExtractor' | 'showsHorizontalScrollIndicator' | 'showsVerticalScrollIndicator'> & Pick<NativeListProps<Item>, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'onLoad' | 'keyboardShouldPersistTaps'> & {
+export type FastListProps<Item> = Pick<LegendListProps<Item>, 'ListHeaderComponent' | 'ListFooterComponent' | 'onEndReached' | 'onEndReachedThreshold' | 'scrollEventThrottle' | 'estimatedItemSize' | 'getFixedItemSize' | 'getItemType' | 'extraData' | 'horizontal' | 'initialScrollAtEnd' | 'initialScrollIndex' | 'initialScrollOffset' | 'snapToIndices' | 'keyExtractor' | 'showsHorizontalScrollIndicator' | 'showsVerticalScrollIndicator'> & Pick<NativeListProps<Item>, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'onLoad' | 'keyboardShouldPersistTaps' | 'contentInsetAdjustmentBehavior'> & {
     onScroll?: ScrollHandler;
     onScrollBeginDrag?: ScrollHandler;
     onScrollEndDrag?: ScrollHandler;

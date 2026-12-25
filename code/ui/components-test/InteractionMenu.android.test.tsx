@@ -5,6 +5,7 @@ import { SelectableText } from '@thestralui/glass/action'
 import { ContextMenu, EditMenu } from '@thestralui/glass/same-style'
 import { PortalProvider } from '@thestralui/portal'
 import TestRenderer, { act } from 'react-test-renderer'
+import { Label } from 'thestralui'
 import { expect, test, vi } from 'vitest'
 
 test.each(['context', 'edit'] as const)(
@@ -131,6 +132,43 @@ test('same-style · Android accepts exactly one preview or row activation per co
   } finally {
     await act(async () => tree?.unmount())
     vi.useRealTimers()
+  }
+})
+
+test('Android text hosts honor disabled selection and preserve Material tracking', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  let tree!: TestRenderer.ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = TestRenderer.create(
+        <ThestralUIProvider config={config}>
+          {[Label, Text].map((Line, index) => (
+            <Line
+              key={index}
+              fontSize={17.25}
+              style={{ fontFamily: 'sans-serif-medium' }}
+              render={<SelectableText userSelect="none">Fallback</SelectableText>}
+            >
+              Reading list
+            </Line>
+          ))}
+        </ThestralUIProvider>
+      )
+    })
+    const hosts = tree.root.findAllByType('MaterialSelectableTextView' as never)
+    expect(hosts).toHaveLength(2)
+    for (const { props } of hosts) {
+      expect(props).toMatchObject({
+        text: 'Reading list',
+        size: 17.25,
+        fontFamily: 'sans-serif-medium',
+        selectable: false,
+      })
+      expect(props.typography.spacing).toBeUndefined()
+      expect(props.typography.lineHeight).toBeUndefined()
+    }
+  } finally {
+    await act(async () => tree?.unmount())
   }
 })
 

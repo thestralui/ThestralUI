@@ -1,6 +1,15 @@
+import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle'
 import type { ThestralUIComponentStateRef } from './types'
 
-export const hooks: InternalHooks = {}
+export const hooks: InternalHooks = {
+  ...(process.env.THESTRALUI_TARGET === 'native' && {
+    textStyle: {
+      Context: NativeTextStyleContext,
+      useStyle: useNativeTextStyle,
+      compiled: new WeakSet<object>(),
+    },
+  }),
+}
 
 // internal hooks setup
 export function setupHooks(next: InternalHooks) {
@@ -8,6 +17,13 @@ export function setupHooks(next: InternalHooks) {
 }
 
 type InternalHooks = {
+  // Keep the context and its reader on the same runtime as compiled hosts.
+  textStyle?: {
+    Context: typeof NativeTextStyleContext
+    useStyle: typeof useNativeTextStyle
+    compiled: WeakSet<object>
+  }
+
   usePropsTransform?: (
     elementType: any,
     props: Record<string, any>,

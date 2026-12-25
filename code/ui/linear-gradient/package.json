@@ -34,8 +34,10 @@
   },
   "dependencies": {
     "@thestralui/core": "workspace:*",
+    "@thestralui/native": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/stacks": "workspace:*"
+    "@thestralui/stacks": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

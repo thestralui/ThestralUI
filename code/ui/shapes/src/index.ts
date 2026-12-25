@@ -1,3 +1,3 @@
-export * from './Square'
+export { Square, type SquareProps } from './Square'
 export * from './Circle'
 export * from './getShapeSize'

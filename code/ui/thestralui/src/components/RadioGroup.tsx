@@ -38,6 +38,8 @@ const RadioItemControl = nativeControlTarget.host
 
 export const RadioGroupItem = styled(RadioItemControl, {
   displayName: 'RadioGroupItem',
+  // Adjacent desktop radios need space for their expanded hit areas.
+  ...(process.env.THESTRALUI_TARGET === 'web' && { minWidth: 24, minHeight: 24 }),
   // selected swaps the whole item onto the brand theme, the same convention
   // Checkbox, Switch and ToggleGroup.Item use, so the four read as one family
   activeTheme: 'brand',

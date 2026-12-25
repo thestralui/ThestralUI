@@ -8,6 +8,9 @@ type ImageOptions = {
 export type NativeMenuProps = {
   children: React.ReactNode
   native?: boolean
+  open?: boolean
+  defaultOpen?: boolean
+  dir?: 'ltr' | 'rtl'
   onOpenChange?: (isOpen: boolean) => void
   /**
    * Callback function indicating that the menu intends to open or close. Passes a `willOpen` boolean argument indicating whether it is opening or closing.

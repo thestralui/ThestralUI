@@ -5,6 +5,8 @@ import { createContextScope } from '@thestralui/create-context'
 import { withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
 import React from 'react'
+import { controlGroupActions } from './controlGroup'
+import { buttonGroupGap } from './buttonGroupGap'
 import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
 interface GroupContextValue {
@@ -44,7 +46,13 @@ function createGroup(verticalDefault: boolean) {
 
       const vertical = orientation === 'vertical'
       const depth = useIndex()?.indexPath.length ?? 0
-      const indexedChildren = useIndexedChildren(React.Children.toArray(childrenProp))
+      const children = React.Children.toArray(childrenProp)
+      const indexedChildren = useIndexedChildren(children)
+      const materialGap = buttonGroupGap(children, GroupItem)
+      const actions =
+        !vertical && !props.asChild && props.gap == null && props.columnGap == null
+          ? controlGroupActions(children, GroupItem, disabled)
+          : undefined
 
       return (
         <GroupProvider
@@ -56,9 +64,13 @@ function createGroup(verticalDefault: boolean) {
           <GroupFrame
             ref={ref}
             flexDirection={vertical ? 'column' : 'row'}
+            flexWrap={vertical ? undefined : 'wrap'}
+            gap={materialGap}
+            // Keep the Material row intact so Android can center the group as a unit.
+            collapsable={materialGap == null ? undefined : false}
             {...restProps}
           >
-            {indexedChildren}
+            {actions ?? indexedChildren}
           </GroupFrame>
         </GroupProvider>
       )

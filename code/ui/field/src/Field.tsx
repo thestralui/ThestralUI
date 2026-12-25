@@ -1,7 +1,10 @@
 import type { GetProps } from '@thestralui/core'
 import {
   createStyledHOC,
+  getNativeCapabilities,
+  isIos,
   isWeb,
+  SystemLabel,
   styled,
   Text,
   useIsomorphicLayoutEffect,
@@ -14,6 +17,7 @@ import type { FormFieldRegistration } from '@thestralui/form'
 import { useFormRegistryContext } from '@thestralui/form'
 import { focusFocusable } from '@thestralui/focusable'
 import * as React from 'react'
+import { fieldLabel, fieldText, floatsLabel, inlineLabelStyle } from './fieldStyle'
 import {
   FieldControlContext,
   FieldStateContext,
@@ -59,6 +63,7 @@ export const FieldFrame = styled(View, {
 
 export const FieldLabelFrame = styled(Text, {
   displayName: 'FieldLabel',
+  ...fieldLabel,
   render: 'label',
   context: FieldStyledContext,
   variants: fieldStateVariants,
@@ -66,6 +71,7 @@ export const FieldLabelFrame = styled(Text, {
 
 export const FieldDescriptionFrame = styled(Text, {
   displayName: 'FieldDescription',
+  ...fieldText,
   render: 'p',
   context: FieldStyledContext,
   variants: fieldStateVariants,
@@ -73,6 +79,7 @@ export const FieldDescriptionFrame = styled(Text, {
 
 export const FieldErrorFrame = styled(Text, {
   displayName: 'FieldError',
+  ...fieldText,
   render: 'span',
   context: FieldStyledContext,
   variants: fieldStateVariants,
@@ -104,7 +111,10 @@ type AssociationContextValue = {
   messageIds: string[]
   messageTexts: string[]
   registerControlId: (id: string) => () => void
-  registerLabel: (id: string, text?: string) => () => void
+  registerLabel: (id: string, text?: string, plain?: boolean) => () => void
+  registerEditor: () => () => void
+  embeddedLabel?: string
+  horizontal: boolean
   registerMessage: (id: string, text?: string) => () => void
 }
 
@@ -146,10 +156,17 @@ function getText(children: React.ReactNode): string | undefined {
   return text.join(' ').trim() || undefined
 }
 
-function useAssociation(prefix: string, parent?: AssociationContextValue | null) {
+function useAssociation(
+  prefix: string,
+  horizontal: boolean,
+  parent?: AssociationContextValue | null
+) {
   const defaultControlId = `${prefix}-control`
   const [controls] = React.useState(() => new Map<symbol, string>())
-  const [labels] = React.useState(() => new Map<symbol, { id: string; text?: string }>())
+  const [labels] = React.useState(
+    () => new Map<symbol, { id: string; text?: string; plain?: boolean }>()
+  )
+  const [editors] = React.useState(() => new Map<symbol, boolean>())
   const [descriptions] = React.useState(
     () => new Map<symbol, { id: string; text?: string }>()
   )
@@ -170,9 +187,10 @@ function useAssociation(prefix: string, parent?: AssociationContextValue | null)
     [controls]
   )
   const registerLabel = React.useCallback(
-    (id: string, text?: string) => register(labels, { id, text }),
+    (id: string, text?: string, plain?: boolean) => register(labels, { id, text, plain }),
     [labels]
   )
+  const registerEditor = React.useCallback(() => register(editors, true), [editors])
   const registerMessage = React.useCallback(
     (id: string, text?: string) => register(descriptions, { id, text }),
     [descriptions]
@@ -195,6 +213,10 @@ function useAssociation(prefix: string, parent?: AssociationContextValue | null)
     ],
     registerControlId,
     registerLabel,
+    registerEditor,
+    horizontal,
+    embeddedLabel:
+      editors.size === 1 && labels.size === 1 && label?.plain ? label.text : undefined,
     registerMessage,
   } satisfies AssociationContextValue
 }
@@ -245,6 +267,19 @@ function associateParts(
     })
   }
   return visit(children)
+}
+
+// A native editor can own the label only when the association is unambiguous.
+// Custom labels keep their own content, press handlers and style.
+export function useFieldInputLabel(automatic: boolean) {
+  const association = React.useContext(AssociationContext)
+  const register = association?.registerEditor
+  useIsomorphicLayoutEffect(() => {
+    if (automatic) return register?.()
+  }, [automatic, register])
+  return automatic && (floatsLabel || association?.horizontal)
+    ? association?.embeddedLabel
+    : undefined
 }
 
 function getStyleState(state: FieldState, disabled = state.disabled): FieldStyleState {
@@ -443,7 +478,10 @@ const FieldComponent = createStyledHOC(
       validationMode: formValidationMode,
     } = form
     const reactId = React.useId().replace(/:/g, '')
-    const association = useAssociation(`field-${reactId}`)
+    const association = useAssociation(
+      `field-${reactId}`,
+      fieldProps.flexDirection === 'row'
+    )
     const fieldId = `field-${reactId}`
     const controlsRef = React.useRef(new Map<symbol, FieldControlRegistration>())
     const reportsDisabledRef = React.useRef(
@@ -1018,12 +1056,45 @@ const FieldLabel = createStyledHOC(
     )
     const disabled = root.state.disabled || itemDisabled
 
+    const plain =
+      typeof children === 'string' &&
+      !idProp &&
+      !forwardedRef &&
+      !onPress &&
+      !onMouseDown &&
+      // The styled wrapper passes this marker even for an unstyled label.
+      Object.keys(labelProps).every((key) => key === 'data-disable-theme')
     useIsomorphicLayoutEffect(() => {
-      return association.registerLabel(id, text)
-    }, [association.registerLabel, id, text])
+      return association.registerLabel(id, text, plain)
+    }, [association.registerLabel, id, text, plain])
+
+    if (floatsLabel && plain && association.embeddedLabel) return null
+    if (
+      isIos &&
+      plain &&
+      association.horizontal &&
+      association.embeddedLabel &&
+      getNativeCapabilities().modules.ThestralComponents?.plainLabels
+    ) {
+      return (
+        <View
+          id={id}
+          accessible
+          accessibilityLabel={text}
+          accessibilityState={{ disabled }}
+          hitSlop={{ top: 12, bottom: 12 }}
+          onPress={() => {
+            if (!disabled) focusFocusable(association.controlId)
+          }}
+        >
+          <SystemLabel text={children} accessible={false} />
+        </View>
+      )
+    }
 
     return (
       <FieldLabelFrame
+        {...(association.horizontal && association.embeddedLabel && inlineLabelStyle)}
         {...labelProps}
         onTextLayout={onTextLayout}
         {...getDataProps(root.state, disabled)}
@@ -1153,7 +1224,11 @@ const FieldItem = createStyledHOC(
     const root = React.useContext(FieldRootContext)
     const parentAssociation = React.useContext(AssociationContext)
     const reactId = React.useId().replace(/:/g, '')
-    const association = useAssociation(`field-item-${reactId}`, parentAssociation)
+    const association = useAssociation(
+      `field-item-${reactId}`,
+      itemProps.flexDirection === 'row',
+      parentAssociation
+    )
 
     if (!root || !parentAssociation) {
       throw new Error('Field.Item must be rendered inside <Field>.')

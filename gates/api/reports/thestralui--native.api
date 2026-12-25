@@ -93,6 +93,9 @@ PortalAccessor = export interface PortalAccessor {
 	readonly state: NativePortalState;
 	set(newState: NativePortalState): void;
 }
+PressBoundary = export declare function PressBoundary({ children }: PressBoundaryProps & {
+	ref?: Ref<unknown>;
+}): ReactNode;
 PressGestureConfig = export type PressGestureConfig = {
 	debugName?: string | null;
 	onPressIn?: (e: any) => void;

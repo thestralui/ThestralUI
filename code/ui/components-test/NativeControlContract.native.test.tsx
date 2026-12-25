@@ -34,6 +34,12 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'ExpoGlassEffect.GlassView',
     'drawn:ThestralMaterialControls.MaterialSurfaceView',
   ],
+  [['ControlGroup'], 'ThestralGlass.SystemControlGroupView', 'unavailable'],
+  [
+    ['SystemLabel'],
+    'ThestralComponents.SystemLabelView',
+    'ThestralMaterialControls.MaterialLabelView',
+  ],
   [['GlassGroup'], 'ExpoGlassEffect.GlassContainer', 'drawn:react-native.View'],
   [
     ['GlassBackdrop'],
@@ -226,6 +232,14 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'drawn:ThestralComponents.MaterialListItemView',
   ],
   [['Card'], 'drawn:react-native.View', 'ThestralComponents.MaterialCardHost'],
+  [['Empty'], 'ThestralComponents.SystemEmptyView', 'unavailable'],
+  [['Gradient'], 'react-native.View', 'ThestralComponents.MaterialGradientView'],
+  [
+    ['Shape'],
+    'ThestralComponents.SystemShapeView',
+    'ThestralComponents.MaterialShapeView',
+  ],
+  [['TextPlaceholder'], 'ThestralComponents.SystemTextPlaceholderView', 'unavailable'],
   [['Separator'], 'react-native.View', 'ThestralComponents.MaterialDividerView'],
   [['Tabs'], 'ThestralGlass.SystemInputView', 'ThestralComponents.MaterialTabsView'],
   [
@@ -474,6 +488,7 @@ test('a linked module with a missing native view fails before Expo can return an
 })
 
 test('iPhone keeps only the hint and iPad can install the pointer interaction', () => {
+  // Apps running the older pointer-only host must keep the hint after a JS update.
   expect(
     resolveControl('Tooltip', controlCapabilities('ios', 26, {}, false))
   ).toMatchObject({
@@ -485,5 +500,14 @@ test('iPhone keeps only the hint and iPad can install the pointer interaction', 
   ).toMatchObject({
     kind: 'native',
     view: 'TooltipView',
+  })
+  const registry = { ThestralGlass: { touchTooltips: true } }
+  expect(
+    resolveControl('Tooltip', controlCapabilities('ios', 26, registry, false))
+  ).toMatchObject({
+    kind: 'drawn',
+    module: 'ThestralGlass',
+    view: 'TooltipView',
+    reason: expect.stringContaining('iPhone'),
   })
 })

@@ -16,29 +16,32 @@ import {
   type NavigationTab,
   type TabRouter,
 } from '@thestralui/native-nav-theme/tabs'
-import { useEffect, useMemo, useState, type ComponentType } from 'react'
 import {
-  PixelRatio,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-  useColorScheme,
-} from 'react-native'
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+} from 'react'
+import { PixelRatio, Platform, Text, View } from 'react-native'
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Path, Svg } from 'react-native-svg'
 import { Sheet } from 'thestralui'
 
 import {
-  FixtureArtwork,
-  FixtureScrollBackground,
-  MaterialBookRow,
-  MaterialLabel,
-} from './FixtureArtwork'
+  books,
+  LibraryDocument,
+  readingTitles,
+  ReadingList,
+  useDocumentColors,
+} from './BookDocument'
+import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
 import type { navigationCases } from './roster'
 
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }
+const ReviewContext = createContext(false)
 const noop = () => {}
 const tabs: NavigationTab[] = [
   {
@@ -76,88 +79,41 @@ function Icon({ name, color }: { name: string; color: string }) {
   )
 }
 
-// These are the book covers and text of the sample document, independent
-// of the system colors and typography used by the surrounding controls.
-function useDocumentColors() {
-  const dark = useColorScheme() === 'dark'
-  if (Platform.OS === 'android')
-    return {
-      background: dark ? '#141218' : '#fef7ff',
-      text: dark ? '#cac4d0' : '#49454f',
-      border: dark ? '#49454f' : '#cac4d0',
-      books: dark
-        ? ['#d0bcff', '#efb8c8', '#ccc2dc', '#4f378b']
-        : ['#6750a4', '#7d5260', '#625b71', '#eaddff'],
-    }
-  return {
-    background: dark ? '#1c398e' : '#dbeafe',
-    text: dark ? '#bedbff' : '#1447e6',
-    border: dark ? '#1447e6' : '#8ec5ff',
-    books: ['#5381cc', '#e18a55', '#729e8c', '#9889c8'],
-  }
-}
-
 // Android's ViewGroup measures each child and each inset separately in pixels.
 const dp = (value: number) => PixelRatio.roundToNearestPixel(value)
 
 function Library({ name }: Props) {
+  const review = useContext(ReviewContext)
   const colors = useDocumentColors()
   return (
     <NavigationScrollContent>
-      <ScrollView
-        style={{
-          flex: 1,
-          backgroundColor:
-            FixtureScrollBackground ||
-            (Platform.OS === 'android' && name === 'NavigationSearchField')
-              ? 'transparent'
-              : colors.background,
-        }}
-        contentContainerStyle={{ padding: 24 }}
-        contentInsetAdjustmentBehavior="automatic"
-        showsVerticalScrollIndicator={false}
+      <LibraryDocument
         testID={`nav-content-${name}`}
+        transparent={Platform.OS === 'android' && name === 'NavigationSearchField'}
       >
-        {FixtureScrollBackground && (
-          <FixtureScrollBackground
-            color={colors.background}
-            style={{ position: 'absolute' }}
-          />
-        )}
-        {[
-          'Design',
-          'Travel',
-          'Architecture',
-          'History',
-          'Photography',
-          'Music',
-          'Art',
-          'Fiction',
-          'Science',
-          'Poetry',
-          'Nature',
-          'Technology',
-        ].map((title, index) =>
-          FixtureArtwork ? (
-            <FixtureArtwork
-              key={title}
-              kind="book"
-              text={title}
-              ink={colors.text}
-              bookColor={colors.books[index % colors.books.length]}
-              ruleColor={colors.border}
-              style={{ height: 75 }}
-            />
-          ) : MaterialBookRow ? (
-            <MaterialBookRow
-              key={title}
-              text={title}
-              bookColor={colors.books[index % colors.books.length]}
-              style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
-            />
-          ) : null
-        )}
-      </ScrollView>
+        {review
+          ? undefined
+          : books.map((title, index) =>
+              FixtureArtwork ? (
+                <FixtureArtwork
+                  key={title}
+                  kind="book"
+                  text={title}
+                  ink={colors.text}
+                  bookColor={colors.books[index % colors.books.length]}
+                  ruleColor={colors.border}
+                  style={{ height: 75 }}
+                />
+              ) : MaterialBookRow ? (
+                <MaterialBookRow
+                  key={title}
+                  text={title}
+                  bookColor={colors.books[index % colors.books.length]}
+                  style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
+                />
+              ) : null
+            )}
+      </LibraryDocument>
     </NavigationScrollContent>
   )
 }
@@ -386,19 +342,28 @@ function ReadingListLabel({
 }
 
 function SheetCase({ name }: Props) {
+  const review = useContext(ReviewContext)
   const colors = useDocumentColors()
   const { height } = useSafeAreaFrame()
   const { top, bottom } = useSafeAreaInsets()
   const fit = name === 'SheetFit'
-  // Screens measures detents against the edge-to-edge dialog. The reference
-  // expands below the status bar and halves the area above the navigation bar.
-  // Calculate in physical pixels since Screens truncates its final height.
-  const pixels = PixelRatio.getPixelSizeForLayoutSize
-  const frame = pixels(height)
-  const stops =
-    Platform.OS === 'android' && frame > 0
-      ? [(100 * pixels(height - top)) / frame, (50 * pixels(height - bottom)) / frame]
-      : [100, 50]
+  let stops = [100, 50]
+  if (Platform.OS === 'android') {
+    if (name === 'SheetMedium') {
+      // Material maps the middle of three stops to STATE_HALF_EXPANDED.
+      // With two stops, the lower one is a collapsed peek instead.
+      stops = [100, 50, 25]
+    } else if (height > 0) {
+      // The large example expands below the status bar. Screens truncates
+      // detents against the dialog decor, so use physical pixels for insets.
+      const pixels = PixelRatio.getPixelSizeForLayoutSize
+      const frame = pixels(height)
+      stops = [
+        (100 * pixels(height - top)) / frame,
+        (50 * pixels(height - bottom)) / frame,
+      ]
+    }
+  }
   return (
     <>
       <Library name={name} />
@@ -416,24 +381,27 @@ function SheetCase({ name }: Props) {
         <Sheet.Handle />
         <Sheet.Container>
           <Sheet.Background />
-          <View
-            style={
-              Platform.OS === 'android'
-                ? { padding: dp(28), gap: dp(20) }
-                : { padding: 28, paddingTop: 46, gap: 20 }
-            }
-            testID={`sheet-content-${name}`}
-          >
-            <ReadingListLabel heading title="Reading list" color={colors.text} />
-            {['The design of books', 'A field guide to maps', 'The art of letters'].map(
-              (title) => (
-                <ReadingListLabel key={title} title={title} color={colors.text} />
-              )
+          <ReadingList testID={`sheet-content-${name}`}>
+            {review ? undefined : (
+              <>
+                <ReadingListLabel heading title="Reading list" color={colors.text} />
+                {readingTitles.map((title) => (
+                  <ReadingListLabel key={title} title={title} color={colors.text} />
+                ))}
+              </>
             )}
-          </View>
+          </ReadingList>
         </Sheet.Container>
       </Sheet>
     </>
+  )
+}
+
+export function ReviewNavigation({ name }: { name: 'NavigationTabs' | 'SheetMedium' }) {
+  return (
+    <ReviewContext.Provider value>
+      <NavigationCases name={name} />
+    </ReviewContext.Provider>
   )
 }
 

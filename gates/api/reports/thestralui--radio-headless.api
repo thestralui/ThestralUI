@@ -9,6 +9,7 @@ RadioGroupContextValue = export type RadioGroupContextValue = {
     name?: string;
     native?: boolean;
     accentColor?: string;
+    orientation?: 'horizontal' | 'vertical';
 };
 RadioGroupItemContextValue = export type RadioGroupItemContextValue = {
     checked: boolean;
@@ -24,6 +25,7 @@ useRadioGroup = export declare function useRadioGroup(params: UseRadioGroupParam
         name: string | undefined;
         native: boolean | undefined;
         accentColor: string | undefined;
+        orientation: "horizontal" | "vertical";
     };
     frameAttrs: {
         role: any;
@@ -44,6 +46,7 @@ useRadioGroupItem = useRadioGroupItem: (params: UseRadioItemParams) => {
     isFormControl: boolean;
     bubbleInput: import("react").JSX.Element;
     native: boolean | undefined;
+    orientation: "horizontal" | "vertical" | undefined;
     frameAttrs: {
         'aria-label': string | undefined;
         'aria-labelledby': string | undefined;

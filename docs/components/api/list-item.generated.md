@@ -1,5 +1,18 @@
 # list-item public props
 
+## `@thestralui/list-item:ListItemAccessoryContext`, `@thestralui/list-item:ListItemAccessoryContext.Provider`, `@thestralui/ui:ListItemAccessoryContext`, `@thestralui/ui:ListItemAccessoryContext.Provider`, `thestralui:ListItemAccessoryContext`, `thestralui:ListItemAccessoryContext.Provider`
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `value` | `boolean` |
+
+## `@thestralui/list-item:ListItemAccessoryContext.Consumer`, `@thestralui/ui:ListItemAccessoryContext.Consumer`, `thestralui:ListItemAccessoryContext.Consumer`
+
+| Property | Type |
+| --- | --- |
+| `children` | `(value: boolean) => ReactNode` |
+
 ## `@thestralui/list-item:ListItemContext`, `@thestralui/ui:ListItemContext`, `thestralui:ListItemContext`
 
 | Property | Type |

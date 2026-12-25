@@ -1,6 +1,10 @@
 import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { act, render } from '@testing-library/react-native'
+import {
+  createThestralUI,
+  getNativeCapabilities,
+  ThestralUIProvider,
+} from '@thestralui/core'
+import { act, fireEvent, render } from '@testing-library/react-native'
 import { Anchor, YStack } from 'thestralui'
 import { Linking } from 'react-native'
 import { afterAll, expect, test, vi } from 'vitest'
@@ -67,6 +71,13 @@ test('the Android reader opens a telephone link once and leaves other actions in
   )
   const page = render(link(false))
   const phone = () => page.getByTestId('phone').props
+  expect(sheet.flatten(phone().style)).toMatchObject({
+    minHeight: 48,
+    paddingTop: 14,
+    paddingBottom: 14,
+    fontSize: 14,
+    textDecorationLine: 'underline',
+  })
   expect(phone().accessibilityActions).toContainEqual({ name: 'activate' })
   const event = (actionName: string) => ({ nativeEvent: { actionName } })
   act(() => phone().onAccessibilityAction(event('copy')))
@@ -102,3 +113,34 @@ test.each([14, 32])(
     }
   }
 )
+
+test('a plain Material link exposes one accessible press target and opens once', () => {
+  const controls = getNativeCapabilities().modules.ThestralMaterialControls
+  const previous = controls.plainLabels
+  controls.plainLabels = true
+  vi.mocked(Linking.openURL).mockClear()
+  try {
+    const page = render(
+      <ThestralUIProvider config={config}>
+        <Anchor testID="guide" href="https://example.org/guide">
+          Guide
+        </Anchor>
+      </ThestralUIProvider>
+    )
+    const link = page.getByTestId('guide')
+    expect(link.props.accessibilityLabel).toBe('Guide')
+    expect(
+      link.findByType('MaterialLabelView' as never).props.configuration
+    ).toMatchObject({
+      typography: 'link',
+      accessible: false,
+      text: 'Guide',
+    })
+    fireEvent.press(link)
+    expect(Linking.openURL).toHaveBeenCalledExactlyOnceWith('https://example.org/guide')
+    page.unmount()
+  } finally {
+    controls.plainLabels = previous
+    vi.mocked(Linking.openURL).mockClear()
+  }
+})

@@ -29,8 +29,20 @@ export function Overflow({ items, label }: OverflowProps) {
     <Host
       accessible={false}
       {...(android
-        ? { configuration: { label, systemImage: 'ellipsis', dark } }
-        : { controlLabel: label, systemImage: 'ellipsis', controlShape: 'circle' })}
+        ? {
+            configuration: {
+              label,
+              systemImage: 'ellipsis',
+              buttonVariant: 'plain',
+              dark,
+            },
+          }
+        : {
+            controlLabel: label,
+            systemImage: 'ellipsis',
+            controlShape: 'circle',
+            buttonVariant: 'plain',
+          })}
       style={{ width: size, height: size }}
       menuItems={android ? JSON.stringify(menuItems) : menuItems}
       onMenuAction={({ nativeEvent }: { nativeEvent: { id: string } }) =>

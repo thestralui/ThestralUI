@@ -42,9 +42,7 @@ export const TabsFrame = styled(View, {
 export const TabsListFrame = styled(Group, {
   displayName: 'TabsList',
   role: 'tablist',
-}).resolve(({ orientation }, { largeText }) =>
-  largeText && orientation === 'horizontal' ? { flexWrap: 'wrap' } : undefined
-)
+})
 
 export const TabsTabFrame = styled(View, {
   displayName: 'TabsTrigger',

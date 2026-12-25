@@ -62,6 +62,18 @@ Frame of the card, extends [YStack](/docs/components/stacks), adding:
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      default: 'false',
+      description: 'Use a Material card on Android or an inset grouped section on iOS.',
+    },
+    {
+      name: 'variant',
+      type: '"filled" | "outlined" | "elevated"',
+      default: 'filled',
+      description: 'Choose a filled surface, an outline or a raised surface.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

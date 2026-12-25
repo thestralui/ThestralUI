@@ -16,6 +16,7 @@ import {
   createThestralUI,
   ListItem,
   RadioGroup,
+  styled,
   Tabs,
   Text,
   ThestralUIProvider,
@@ -448,7 +449,7 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
         onCheckedChange={changed}
       />
       <Checkbox native={other} />
-      <RadioGroup native defaultValue="large" disabled onValueChange={changed}>
+      <RadioGroup native gap={8} defaultValue="large" disabled onValueChange={changed}>
         <RadioGroup.Item value="large" aria-label="Large" />
         <RadioGroup.Item value="small" aria-label="Small" />
       </RadioGroup>
@@ -469,6 +470,7 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
   })
   expect(controls[1].props.configuration).toMatchObject({
     kind: android ? 'radio' : 'inline',
+    ...(!android && { inlineIndicator: 'radio' }),
     value: 'true',
     disabled: true,
     label: android ? '' : 'Large',
@@ -478,6 +480,104 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
     await act(async () => control.props.onInputChange({ nativeEvent: { value: 'true' } }))
   }
   expect(changed).not.toHaveBeenCalled()
+})
+
+test('contiguous iOS radio rows share one list with a trailing checkmark', async () => {
+  const change = vi.fn()
+  const root = await mount(
+    <RadioGroup
+      native
+      gap={0}
+      width="100%"
+      aria-label="Time of day"
+      defaultValue="pm"
+      onValueChange={change}
+    >
+      <RadioGroup.Item value="am" aria-label="Morning" testID="morning" />
+      <RadioGroup.Item value="pm" accessibilityLabel="Afternoon" />
+      <RadioGroup.Item value="late" aria-label="Evening" disabled />
+    </RadioGroup>
+  )
+  const controls = root.findAllByType(input as never)
+  if (android) {
+    expect(controls).toHaveLength(3)
+    expect(controls[1].props.configuration).toMatchObject({
+      kind: 'radio',
+      value: 'true',
+    })
+    return
+  }
+  expect(controls).toHaveLength(1)
+  const [list] = controls
+  expect(list.props.configuration).toMatchObject({
+    kind: 'inline',
+    inlineIndicator: 'checkmark',
+    value: 'pm',
+    label: 'Time of day',
+    options: [
+      { value: 'am', label: 'Morning', testID: 'morning' },
+      { value: 'pm', label: 'Afternoon' },
+      { value: 'late', label: 'Evening', disabled: true },
+    ],
+  })
+  for (const value of ['pm', 'late', 'missing', 'am']) {
+    await act(async () => list.props.onInputChange({ nativeEvent: { value } }))
+  }
+  expect(change).toHaveBeenCalledExactlyOnceWith('am')
+  expect(list.props.configuration.value).toBe('am')
+})
+
+test('custom radio items keep the disabled state and label supplied by their skin', async () => {
+  const Unavailable = styled(RadioGroup.Item, {
+    disabled: true,
+    'aria-label': 'Unavailable',
+  })
+  const change = vi.fn()
+  const root = await mount(
+    <RadioGroup native onValueChange={change}>
+      <Unavailable value="closed" />
+      <RadioGroup.Item value="open" />
+    </RadioGroup>
+  )
+  const controls = root.findAllByType(input as never)
+  expect(controls).toHaveLength(2)
+  const [closed, open] = controls
+  expect(closed.props.configuration).toMatchObject({
+    accessibilityLabel: 'Unavailable',
+    disabled: true,
+  })
+  await act(async () => closed.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  expect(change).not.toHaveBeenCalled()
+  await act(async () => open.props.onInputChange({ nativeEvent: { value: 'true' } }))
+  expect(change).toHaveBeenCalledExactlyOnceWith('open')
+})
+
+test('native radio groups distinguish no selection from an empty value and reject disabled edits', async () => {
+  const change = vi.fn()
+  const choices = (disabled: boolean) => (
+    <RadioGroup native disabled={disabled} onValueChange={change}>
+      <RadioGroup.Item value="" aria-label="None" />
+      <RadioGroup.Item value="all" aria-label="All" />
+    </RadioGroup>
+  )
+  const root = await mount(choices(false))
+  const controls = root.findAllByType(input as never)
+  expect(controls).toHaveLength(android ? 2 : 1)
+  const [none] = controls
+  expect(none.props.configuration.value).toBe(android ? 'false' : false)
+  await act(async () =>
+    none.props.onInputChange({ nativeEvent: { value: android ? 'true' : '' } })
+  )
+  expect(change).toHaveBeenCalledExactlyOnceWith('')
+  expect(none.props.configuration.value).toBe(android ? 'true' : '')
+  await act(async () => tree!.update(scene(choices(true))))
+  const all = android ? controls[1] : none
+  expect(all.props.configuration.disabled).toBe(true)
+  await act(async () =>
+    all.props.onInputChange({ nativeEvent: { value: android ? 'true' : 'all' } })
+  )
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(none.props.configuration.value).toBe(android ? 'true' : '')
 })
 
 test('default compound tooltips keep the platform interaction and original label priority', async () => {
@@ -542,6 +642,7 @@ test('native check and radio activations reach press handlers and honor cancella
         <Checkbox.Indicator />
       </Checkbox>
       <RadioGroup native defaultValue="a" onValueChange={changed}>
+        <RadioGroup.Item value="a" onPress={press} />
         <RadioGroup.Item value="b" onPress={press}>
           <RadioGroup.Indicator />
         </RadioGroup.Item>
@@ -549,7 +650,7 @@ test('native check and radio activations reach press handlers and honor cancella
     </>
   )
   const controls = root.findAllByType(input as never)
-  expect(controls).toHaveLength(2)
+  expect(controls).toHaveLength(3)
   for (const control of controls) {
     const event = {
       nativeEvent: { value: 'true' },
@@ -688,4 +789,59 @@ test('a named tooltip trigger uses the matching native hint across a nested prov
   )
   expect(root.findByProps({ testID: 'named' }).props.accessibilityHint).toBe('Outer hint')
   expect(root.findByProps({ testID: 'local' }).props.accessibilityHint).toBe('Inner hint')
+})
+
+test.each(['horizontal', 'vertical'] as const)(
+  'platform radio controls follow the %s group axis',
+  async (orientation) => {
+    const root = await mount(
+      <View alignItems="center" testID="centered">
+        <RadioGroup native orientation={orientation} testID="axis" width="100%">
+          <RadioGroup.Item value="one" />
+          <RadioGroup.Item value="two" />
+        </RadioGroup>
+      </View>
+    )
+    const frame = root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'axis'
+    )
+    const style = Object.assign({}, ...[frame.props.style].flat(Infinity))
+    // A shrink-wrapped intermediate host would resolve this width against zero.
+    expect(rowFrame(frame).props.testID).toBe('centered')
+    expect(style.width).toBe('100%')
+    expect(style.flexDirection).toBe(orientation === 'horizontal' ? 'row' : 'column')
+    const controls = frame.findAllByType(input as never)
+    expect(controls).toHaveLength(!android && orientation === 'vertical' ? 1 : 2)
+    if (!android && orientation === 'horizontal') {
+      for (const control of controls) {
+        expect(Object.assign({}, ...[control.props.style].flat(Infinity))).toMatchObject({
+          flex: 1,
+          minWidth: 44,
+        })
+      }
+    }
+  }
+)
+
+test('native checkbox updates enabled state without replacing the checked value', async () => {
+  const change = vi.fn()
+  const checkbox = (disabled: boolean) => (
+    <Checkbox
+      native
+      checked
+      disabled={disabled}
+      aria-label="Save"
+      onCheckedChange={change}
+    />
+  )
+  const root = await mount(checkbox(true))
+  const control = root.findByType(input as never)
+  const uncheck = () => control.props.onInputChange({ nativeEvent: { value: 'false' } })
+  expect(control.props.configuration).toMatchObject({ disabled: true, value: 'true' })
+  await act(async () => uncheck())
+  expect(change).not.toHaveBeenCalled()
+  await act(async () => tree!.update(scene(checkbox(false))))
+  expect(control.props.configuration).toMatchObject({ disabled: false, value: 'true' })
+  await act(async () => uncheck())
+  expect(change).toHaveBeenCalledExactlyOnceWith(false)
 })

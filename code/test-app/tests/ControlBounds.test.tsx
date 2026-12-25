@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test'
+import { setupPage } from './test-utils'
+
+test.beforeEach(async ({ page }) => {
+  await setupPage(page, { name: 'ControlBoundsCase', type: 'useCase' })
+})
+
+for (const name of ['Native', 'Drawn']) {
+  test(`${name} radios own the bottom edge of their target`, async ({ page }) => {
+    const group = page.getByRole('radiogroup', { name })
+    const first = group.getByRole('radio', { name: 'Save' })
+    const target = name === 'Native' ? first.locator('..') : first
+    const box = (await target.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(24)
+    expect(box.width).toBeGreaterThanOrEqual(24)
+    await group.getByRole('radio', { name: 'Details' }).click()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 1)
+    await expect(first).toBeChecked()
+  })
+}
+
+test('Tab reaches a plain ListItem and Enter and Space activate it once each', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Change switch' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: /Save Details/ })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('output')).toHaveText('1')
+  await page.keyboard.press('Space')
+  await expect(page.locator('output')).toHaveText('2')
+})
+
+test('a controlled RTL switch moves left inside the track and back', async ({ page }) => {
+  const track = (await page.getByRole('switch', { name: 'Enabled' }).boundingBox())!
+  const knob = page.locator('#knob')
+  const before = (await knob.boundingBox())!
+  await page.getByRole('button', { name: 'Change switch' }).click()
+  await expect.poll(async () => (await knob.boundingBox())!.x).toBeLessThan(before.x)
+  expect((await knob.boundingBox())!.x).toBeGreaterThanOrEqual(track.x)
+  await page.getByRole('button', { name: 'Change switch' }).click()
+  await expect.poll(async () => (await knob.boundingBox())!.x).toBe(before.x)
+})
+
+test('a switch inherits HTML direction and honors an explicit override', async ({
+  page,
+}) => {
+  const inherited = page.locator('#inherited-knob')
+  const overridden = page.locator('#overridden-knob')
+  const initialRight = (await inherited.boundingBox())!.x
+  const initialLeft = (await overridden.boundingBox())!.x
+  await page.getByRole('button', { name: 'Change switch' }).click()
+  await expect
+    .poll(async () => (await inherited.boundingBox())!.x)
+    .toBeLessThan(initialRight)
+  await expect
+    .poll(async () => (await overridden.boundingBox())!.x)
+    .toBeGreaterThan(initialLeft)
+})
+
+test('the default slider reserves room for its thumb', async ({ page }) => {
+  const rail = (await page.locator('#rail').boundingBox())!
+  const thumb = (await page.getByRole('slider').boundingBox())!
+  expect(rail.height).toBeGreaterThanOrEqual(24)
+  expect(thumb.y).toBeGreaterThanOrEqual(rail.y)
+  expect(thumb.y + thumb.height).toBeLessThanOrEqual(rail.y + rail.height)
+})
+
+test('a long localized toggle label wraps inside its group with sizing disabled', async ({
+  page,
+}) => {
+  const action = page.getByRole('button', { name: /Benachrichtigung/ })
+  const group = page.getByRole('group').filter({ has: action })
+  const bounds = (await group.boundingBox())!
+  const label = (await action.getByText(/Benachrichtigung/).boundingBox())!
+  expect(label.x).toBeGreaterThanOrEqual(bounds.x)
+  expect(label.x + label.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+})

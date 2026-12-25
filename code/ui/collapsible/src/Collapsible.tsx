@@ -113,6 +113,8 @@ type CollapsibleTriggerProps = GetProps<typeof View> & Pick<YStackProps, 'onLayo
 const CollapsibleTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   render: 'button',
+  // Break only words that cannot fit. Also reaches nested heading labels.
+  wordBreak: 'web:break-word',
 })
 
 const CollapsibleTrigger = createStyledHOC(
@@ -211,6 +213,11 @@ const CollapsibleContent = createStyledHOC(
   (props: CollapsibleContentProps, forwardedRef) => {
     const {
       forceMount,
+      mode,
+      initial,
+      custom,
+      onExitComplete,
+      presenceAffectsLayout,
       children,
       // @ts-expect-error
       __scopeCollapsible,
@@ -219,7 +226,14 @@ const CollapsibleContent = createStyledHOC(
     const context = useCollapsibleContext(__scopeCollapsible)
 
     return (
-      <AnimatePresence {...contentProps}>
+      <AnimatePresence
+        mode={mode}
+        initial={initial}
+        custom={custom}
+        onExitComplete={onExitComplete}
+        presenceAffectsLayout={presenceAffectsLayout}
+        passThrough={contentProps.passThrough}
+      >
         {forceMount || context.open ? (
           <CollapsibleContentFrame
             id={context.contentId}

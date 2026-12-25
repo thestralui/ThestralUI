@@ -602,10 +602,14 @@ StyledHOCMergedProps = export type StyledHOCMergedProps<Props, CustomProps> = ke
 SystemCard = export declare function SystemCard(_props: SystemCardProps): ReactElement | null;
 SystemControlFrame = export declare function SystemControlFrame(_props: SystemControlFrameProps): ReactElement | null;
 SystemDisclosure = export declare function SystemDisclosure(_props: DisclosureProps): ReactElement | null;
+SystemEmpty = export declare function SystemEmpty(_props: SystemEmptyProps): ReactElement | null;
+SystemLabel = export declare function SystemLabel(_props: SystemLabelProps): ReactElement | null;
 SystemListItem = export declare function SystemListItem(_props: SystemListItemProps): ReactElement | null;
 SystemProgress = export declare function SystemProgress(_props: SystemProgressProps): ReactElement | null;
 SystemSeparator = export declare function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null;
+SystemShape = export declare function SystemShape(_props: SystemShapeProps): ReactElement | null;
 SystemTabs = export declare function SystemTabs(_props: SystemTabsProps): ReactElement | null;
+SystemTextPlaceholder = export declare function SystemTextPlaceholder(_props: SystemTextPlaceholderProps): ReactElement | null;
 TamaDefer = export type TamaDefer = {
     __tamaDefer: true;
 };
@@ -4892,6 +4896,10 @@ StyleFrontendConfig = export type StyleFrontendConfig = Omit<GrammarSourceConfig
     themes?: Readonly<Record<string, unknown>>;
 };
 ThestralUIProvider = ThestralUIProvider: FunctionComponent<any>
+androidMediaSize = export declare function androidMediaSize(_value: unknown, _frame: Record<string, unknown>): {
+    size: number;
+    origin: number;
+} | undefined;
 copyAuthoredThemeScheme = copyAuthoredThemeScheme: <T>(target: T, source: any) => T
 createFrontendHTML = export declare function createFrontendHTML(frontend: StyleFrontend): Record<FrontendHTMLTag, FrontendComponent>;
 createFrontendStyled = export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;

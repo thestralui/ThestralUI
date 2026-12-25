@@ -1,6 +1,9 @@
 package ui.thestral.presentation
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.accessibility.AccessibilityNodeInfo
@@ -9,6 +12,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import com.google.android.material.R as M
 import com.google.android.material.color.MaterialColors
@@ -39,6 +43,31 @@ class ListItemConfiguration : Record {
   @Field var heading = false
 }
 
+// Compose caches a tintable vector as an alpha mask, then applies the
+// Material color when drawing it. Tinting the vector before rasterization
+// instead quantizes the partially covered pixels along its edges twice.
+private class ListIcon(context: Context, private val ink: Int) : ImageView(context) {
+  private var source: Int? = null
+
+  fun icon(resource: Int) {
+    if (source == resource) return
+    source = resource
+    visibility = if (resource == 0) GONE else VISIBLE
+    if (resource == 0) {
+      setImageDrawable(null)
+      return
+    }
+    val vector = requireNotNull(context.getDrawable(resource)).mutate()
+    vector.setTintList(null)
+    val mask = vector.toBitmap(config = Bitmap.Config.ALPHA_8)
+    setImageDrawable(BitmapDrawable(resources, mask).apply {
+      paint.flags = Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG
+      isAutoMirrored = vector.isAutoMirrored
+      setTint(ink)
+    })
+  }
+}
+
 // Material Components for Views exposes the list's typography, palette,
 // divider and ripple separately. Keep the two text roles in a weighted
 // column so neither accessory can push the other beyond a narrow row.
@@ -46,13 +75,26 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
   private val density = resources.displayMetrics.density
   private val inset = (PlatformLayout.listItemInset * density).roundToInt()
   private val variant = MaterialColors.getColor(this, M.attr.colorOnSurfaceVariant)
-  private val content = LinearLayout(context).apply {
+  private val content = object : LinearLayout(context) {
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+      super.onLayout(changed, l, t, r, b)
+      // Compose ListItem rounds each slot's center to the nearest pixel.
+      // LinearLayout instead truncates an odd amount of remaining space.
+      for (index in 0 until childCount) {
+        val child = getChildAt(index)
+        if (child.visibility == VISIBLE) {
+          val center = ((height - child.height) / 2f).roundToInt()
+          child.offsetTopAndBottom(center - child.top)
+        }
+      }
+    }
+  }.apply {
     gravity = Gravity.CENTER_VERTICAL
     setPaddingRelative(inset, PlatformLayout.zero, inset, PlatformLayout.zero)
     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
   }
-  private val leading = ImageView(context)
-  private val trailing = ImageView(context)
+  private val leading = ListIcon(context, variant)
+  private val trailing = ListIcon(context, variant)
   private val headline = label(M.attr.textAppearanceBodyLarge, M.attr.colorOnSurface)
   private val supporting = label(M.attr.textAppearanceBodyMedium, M.attr.colorOnSurfaceVariant)
   private val divider = MaterialDivider(context)
@@ -81,16 +123,23 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
 
   private fun label(appearance: Int, color: Int) = MaterialTextView(context).apply {
     val attributes = context.obtainStyledAttributes(intArrayOf(appearance))
-    setTextAppearance(attributes.getResourceId(0, 0))
+    val role = attributes.getResourceId(0, 0)
     attributes.recycle()
+    setTextAppearance(role)
+    if (role == M.style.TextAppearance_Material3_BodyMedium) {
+      // Compose's medium body style uses 0.2sp tracking. Keep the fractional
+      // font size in physical pixels and respect custom text appearances.
+      textSize = PlatformLayout.bodyMediumSize.toFloat()
+      letterSpacing = 0.2f / PlatformLayout.bodyMediumSize
+    }
     setTextColor(MaterialColors.getColor(this, color))
+    // Compose ListItem uses a complete typescale line box for each role.
+    // TextView otherwise discards the last line's extra leading and adds
+    // font padding at the top and bottom of each individual label.
+    includeFontPadding = false
+    gravity = Gravity.CENTER_VERTICAL
+    minHeight = lineHeight
     setSingleLine(false)
-  }
-
-  private fun ImageView.icon(resource: Int) {
-    visibility = if (resource == 0) GONE else VISIBLE
-    setImageResource(resource)
-    setColorFilter(variant)
   }
 
   private val disclosureAction get() = when (expanded) {
@@ -163,6 +212,8 @@ private class MaterialListRow(context: Context) : FrameLayout(context) {
 }
 
 class MaterialListItemView(context: Context, appContext: AppContext) : MaterialControlHost(context, appContext) {
+  init { alignMaterialFrame() }
+
   private var appearance: Boolean? = null
   private val onActivate by EventDispatcher<Map<String, String>>()
   private val onInputSize by EventDispatcher<Map<String, Double>>()

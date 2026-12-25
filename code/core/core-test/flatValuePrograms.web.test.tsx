@@ -430,6 +430,23 @@ test('variant props accept the flat object spelling', () => {
   expect(fn.style?.paddingInline).toBe(12)
 })
 
+test('browser-supported system colors do not trigger token suggestions', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.stubEnv('NODE_ENV', 'development')
+  try {
+    for (const color of ['ActiveCaption', 'InfoText', 'MenuText']) {
+      const result = split({ backgroundColor: color })
+      expect(rulesFor(result, result.classNames.backgroundColor).join('')).toContain(
+        color
+      )
+    }
+    expect(warn).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllEnvs()
+    warn.mockRestore()
+  }
+})
+
 test('an unknown bare lookup miss stays literal on web and warns once', () => {
   const warnings: string[] = []
   const original = console.warn

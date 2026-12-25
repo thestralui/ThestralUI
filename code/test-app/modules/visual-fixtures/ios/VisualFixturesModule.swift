@@ -6,9 +6,6 @@ import UIKit
 public final class VisualFixturesModule: Module {
   public func definition() -> ModuleDefinition {
     Name("VisualFixtures")
-    View(FixtureScrollBackground.self) {
-      Prop("color") { (view, color: UIColor) in view.color = color }
-    }
     View(FixtureArtworkView.self) {
       Prop("kind") { (view, kind: String) in view.kind = kind }
       Prop("text") { (view, text: String) in view.label.text = text }
@@ -17,27 +14,6 @@ public final class VisualFixturesModule: Module {
       Prop("ruleColor") { (view, color: UIColor?) in view.rule.backgroundColor = color }
       OnViewDidUpdateProps { (view: FixtureArtworkView) in view.update() }
     }
-  }
-}
-
-// Fabric applies the ScrollView style to an outer view. UIKit samples the
-// UIScrollView itself when rendering scroll edges under translucent bars.
-private final class FixtureScrollBackground: ExpoView {
-  var color: UIColor? {
-    didSet { scroll?.backgroundColor = color }
-  }
-  private weak var scroll: UIScrollView?
-
-  override func didMoveToWindow() {
-    super.didMoveToWindow()
-    guard window != nil else {
-      scroll = nil
-      return
-    }
-    var ancestor = superview
-    while let view = ancestor, !(view is UIScrollView) { ancestor = view.superview }
-    scroll = ancestor as? UIScrollView
-    scroll?.backgroundColor = color
   }
 }
 

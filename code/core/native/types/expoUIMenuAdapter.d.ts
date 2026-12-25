@@ -15,6 +15,9 @@ export type ExpoMenuAction = {
 };
 export type ExpoMenuViewProps = {
 	actions: ExpoMenuAction[];
+	open?: boolean;
+	defaultOpen?: boolean;
+	dir?: "ltr" | "rtl";
 	title?: string;
 	shouldOpenOnLongPress?: boolean;
 	onPressAction?: (event: {

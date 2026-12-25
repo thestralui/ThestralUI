@@ -52,6 +52,12 @@ import { H2, Paragraph } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
+import {
+  dialogContentInset,
+  dialogDetent,
+  dialogSystemTitle,
+  dialogTitleStyle,
+} from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
 import { useNativeFocusReturn } from './useNativeFocusReturn'
 
@@ -521,6 +527,13 @@ type DialogContentExtraProps = ScopedProps<
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
+// Older skins may still pass transition styles at runtime. Keep them out of
+// the native window without adding them to the public Content API.
+type DialogContentInput = DialogContentProps & {
+  enterStyle?: unknown
+  exitStyle?: unknown
+}
+
 // The operating system owns the outer frame, focus and transitions.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
@@ -537,12 +550,12 @@ const systemOwnedContentProps = [
   'transition',
   'enterStyle',
   'exitStyle',
-] as const
+] as const satisfies readonly (keyof DialogContentInput)[]
 
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
-    const { scope, ...props }: DialogContentProps = propsIn
+    const { scope, ...props }: DialogContentInput = propsIn
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
@@ -566,7 +579,7 @@ const DialogContent = createStyledHOC(
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
-      if (ignored)
+      if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
           `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
         )
@@ -575,11 +588,15 @@ const DialogContent = createStyledHOC(
     if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
+      delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
+      const snapPoints = dialogDetent(frame.height)
+      if (snapPoints) delete frame.height
       return (
         <Theme name={theme}>
           <SystemPresentation
             kind="dialog"
+            snapPoints={snapPoints}
             open={!!context.open}
             onOpenChange={context.onOpenChange}
             dismissible={context.cancelable}
@@ -590,6 +607,7 @@ const DialogContent = createStyledHOC(
           >
             <YStack
               maxWidth="100%"
+              {...dialogContentInset}
               {...frame}
               ref={forwardedRef}
               id={context.contentId}
@@ -831,6 +849,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       onFocusOutside,
       onInteractOutside,
       context,
+      forceUnmount,
       onTransition,
       ...contentProps
     } = props
@@ -883,7 +902,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       <>
         <Dismissable
           disableOutsidePointerEvents={context.open && disableOutsidePointerEvents}
-          forceUnmount={!context.open}
+          forceUnmount={forceUnmount || !context.open}
           onEscapeKeyDown={onEscapeKeyDown}
           onPointerDownOutside={onPointerDownOutside}
           onFocusOutside={onFocusOutside}
@@ -895,7 +914,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
             enabled={context.open}
             trapped={trapFocus}
             onMountAutoFocus={onOpenAutoFocus}
-            forceUnmount={!context.open}
+            forceUnmount={forceUnmount || !context.open}
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             {contents}
@@ -941,7 +960,18 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
-    return <DialogTitleFrame id={context.titleId} {...titleProps} ref={forwardedRef} />
+    if (context.native && !forwardedRef) {
+      const label = dialogSystemTitle(titleProps, context.titleId)
+      if (label) return label
+    }
+    return (
+      <DialogTitleFrame
+        id={context.titleId}
+        {...(context.native && dialogTitleStyle)}
+        {...titleProps}
+        ref={forwardedRef}
+      />
+    )
   }
 )
 

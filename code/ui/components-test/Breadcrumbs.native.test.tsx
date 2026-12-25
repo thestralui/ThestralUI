@@ -58,12 +58,15 @@ test('exposes native link and current page state and hides RTL separators', () =
   const link = textHost(root, 'Home')
   expect(style(link).minHeight).toBeGreaterThanOrEqual(44)
   expect(style(link).minWidth).toBeGreaterThanOrEqual(44)
+  expect(style(link).paddingTop).toBeGreaterThan(0)
+  expect(style(link).paddingBottom).toBe(style(link).paddingTop)
   expect(link.props.accessibilityRole).toBe('link')
   expect(link.props.accessibilityLabel).toBe('Workspace home')
   fireEvent.press(link)
   expect(onPress).toHaveBeenCalledOnce()
   const current = textHost(root, 'Settings')
   expect(current.props.accessibilityState).toMatchObject({ selected: true })
+  expect(Number(style(current).fontWeight)).toBe(600)
   const separator = root.findAll(
     (node) => typeof node.type === 'string' && node.props.testID === 'symbol-left'
   )[0]
@@ -86,6 +89,7 @@ test('opens the native overflow and activates a hidden destination once', () => 
   expect(trigger.props).toMatchObject({
     accessible: false,
     controlLabel: 'More ancestors',
+    buttonVariant: 'plain',
     systemImage: 'ellipsis',
     style: { width: 44, height: 44 },
     menuItems: [

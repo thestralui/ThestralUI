@@ -14,12 +14,13 @@ export const getShapeSize = styled.dynamic<SizeTokens | number>((size, env) => {
       ? key
       : typeof key === 'string' && Object.hasOwn(env.tokens.size, key)
         ? env.tokens.size[key]
-        : key === true ||
-            (typeof key === 'string' && Object.hasOwn(env.sizing.sizes, key))
-          ? resolveSizing(key as ComponentSize | true, env)?.square
-          : typeof key === 'string' && /^(?:auto|(?:\d*\.)?\d+(?:px|rem|%))$/.test(key)
-            ? key
-            : undefined
+        : key === true
+          ? resolveSizing(true, env)?.height
+          : typeof key === 'string' && Object.hasOwn(env.sizing.sizes, key)
+            ? resolveSizing(key as ComponentSize, env)?.square
+            : typeof key === 'string' && /^(?:auto|(?:\d*\.)?\d+(?:px|rem|%))$/.test(key)
+              ? key
+              : undefined
   if (resolved == null) {
     if (process.env.NODE_ENV !== 'production' && typeof size === 'string')
       console.warn(`[ThestralUI] Unknown shape size "${size}".`)

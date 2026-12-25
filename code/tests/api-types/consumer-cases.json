@@ -55,6 +55,61 @@
       "accept": "Boolean(1)",
       "reject": "Symbol()"
     },
+    "SystemCard": {
+      "prop": "variant",
+      "accept": "'outlined'",
+      "reject": "'outline'"
+    },
+    "SystemControlFrame": {
+      "prop": "children",
+      "accept": "'Content'",
+      "reject": "Symbol()"
+    },
+    "SystemDisclosure": {
+      "prop": "component",
+      "accept": "'Accordion'",
+      "reject": "'Disclosure'"
+    },
+    "SystemEmpty": {
+      "prop": "configuration",
+      "accept": "{ title: 'No messages', actions: [{ title: 'Retry' }] }",
+      "reject": "{ title: 'No messages', actions: [{ title: 42 }] }"
+    },
+    "SystemLabel": {
+      "prop": "typography",
+      "accept": "'bodyLarge'",
+      "reject": "'headline'"
+    },
+    "SystemListItem": {
+      "prop": "accessory",
+      "accept": "'checkmark'",
+      "reject": "'checkbox'"
+    },
+    "SystemProgress": {
+      "prop": "value",
+      "accept": "0.75",
+      "reject": "'75%'"
+    },
+    "SystemSeparator": {
+      "prop": "vertical",
+      "accept": "true",
+      "reject": "'vertical'"
+    },
+    "SystemShape": {
+      "prop": "configuration",
+      "accept": "{ circle: true, dark: false }",
+      "reject": "{ circle: 'circle' }"
+    },
+    "SystemTabs": {
+      "prop": "options",
+      "accept": "[{ label: 'Home', value: 'home', disabled: false }]",
+      "reject": "[{ label: 'Home' }]"
+    },
+    "SystemTextPlaceholder": {
+      "prop": "configuration",
+      "accept": "{ label: 'Loading', dark: true }",
+      "reject": "{ label: 42 }"
+    },
     "ThestralUIProvider": {
       "prop": "children",
       "accept": "Boolean(1)",
@@ -661,6 +716,11 @@
       "accept": "2",
       "reject": "'two'"
     },
+    "SystemCard": {
+      "prop": "variant",
+      "accept": "'elevated'",
+      "reject": "'raised'"
+    },
     "SystemColorWell": {
       "prop": "value",
       "accept": "'#102030'",
@@ -671,15 +731,35 @@
       "accept": "new Date(0)",
       "reject": "'yesterday'"
     },
+    "SystemDisclosure": {
+      "prop": "component",
+      "accept": "'Collapsible'",
+      "reject": "'Card'"
+    },
+    "SystemListItem": {
+      "prop": "accessory",
+      "accept": "'disclosure'",
+      "reject": "'chevron'"
+    },
     "SystemPicker": {
       "prop": "presentation",
       "accept": "'wheel'",
       "reject": "'grid'"
     },
+    "SystemProgress": {
+      "prop": "value",
+      "accept": "null",
+      "reject": "'indeterminate'"
+    },
     "SystemSegmentedControl": {
       "prop": "iosSelectionStyle",
       "accept": "'highContrast'",
       "reject": "'outline'"
+    },
+    "SystemSeparator": {
+      "prop": "opaque",
+      "accept": "false",
+      "reject": "0"
     },
     "SystemSlider": {
       "prop": "value",
@@ -690,6 +770,11 @@
       "prop": "step",
       "accept": "2",
       "reject": "'two'"
+    },
+    "SystemTabs": {
+      "prop": "onValueChange",
+      "accept": "(value: string) => {}",
+      "reject": "(value: number) => {}"
     },
     "SystemTextField": {
       "prop": "value",
@@ -778,6 +863,11 @@
     }
   },
   "@thestralui/list-item": {
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
+    },
     "ListItemContext": {
       "prop": "children",
       "accept": "Boolean(1)",
@@ -2024,6 +2114,11 @@
       "prop": "variant",
       "accept": "\"outlined\"",
       "reject": "Symbol()"
+    },
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
     },
     "ListItemContext": {
       "prop": "children",
@@ -3354,6 +3449,11 @@
       "prop": "position",
       "accept": "\"unset\"",
       "reject": "Symbol()"
+    },
+    "ListItemAccessoryContext": {
+      "prop": "value",
+      "accept": "true",
+      "reject": "'true'"
     },
     "ListItemContext": {
       "prop": "children",

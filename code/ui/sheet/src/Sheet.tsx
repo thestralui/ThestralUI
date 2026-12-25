@@ -171,6 +171,7 @@ export const SheetOverlay = createStyledHOC(
     const { scope, ...props }: SheetViewProps = propsIn
     const context = useSheetContext(scope)
     const registerOverlay = useContext(SheetOverlayLayerContext)
+    const messages = useMessages()
     const didWarn = useRef(false)
 
     useIsomorphicLayoutEffect(() => {
@@ -194,6 +195,10 @@ export const SheetOverlay = createStyledHOC(
 
     return (
       <SheetOverlayFrame
+        {...(!isWeb &&
+          context.dismissOnOverlayPress && {
+            'aria-label': props.accessibilityLabel ?? messages['sheet.close'],
+          })}
         {...props}
         ref={ref}
         onPress={composeEventHandlers(

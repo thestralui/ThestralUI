@@ -2,7 +2,7 @@ import './nativeDialogContracts'
 import { resolveControl } from '@thestralui/constants'
 import { expect, test } from 'vitest'
 
-test('Android Popover uses the Material dialog window independently of the sheet host', () => {
+test('Android Popover shares the Material window host with Dialog independently of Sheet', () => {
   const dialog = resolveControl('Dialog')
   expect(dialog).toMatchObject({
     kind: 'native',

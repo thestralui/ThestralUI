@@ -1,3 +1,4 @@
+import { androidMediaSize } from '@thestralui/web/internal-runtime'
 import type { ColorTokens, GetProps, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -69,8 +70,17 @@ export const LinearGradient = createStyledHOC(
       }
     }
 
+    const height = androidMediaSize(stackProps.height, stackProps)
+    const width = androidMediaSize(stackProps.width, stackProps)
     return (
-      <LinearGradientFrame ref={ref as any} {...stackProps}>
+      <LinearGradientFrame
+        ref={ref as any}
+        {...(height && stackProps.bottom == null && { top: height.origin })}
+        {...(width && stackProps.right == null && { left: width.origin })}
+        {...stackProps}
+        {...(height && { height: height.size })}
+        {...(width && { width: width.size })}
+      >
         <GradientBackground
           start={start}
           end={end}

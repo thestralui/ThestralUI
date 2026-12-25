@@ -46,6 +46,7 @@ export declare const FieldItemFrame: import("@thestralui/core").ThestralUICompon
     touched?: boolean | undefined;
     valid?: boolean | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
+export declare function useFieldInputLabel(automatic: boolean): string | undefined;
 type FieldExtraProps = {
     name?: string;
     disabled?: boolean;

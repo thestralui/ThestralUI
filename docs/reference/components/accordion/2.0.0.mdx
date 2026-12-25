@@ -71,7 +71,7 @@ Contains all the parts of an accordion.
     {
       name: 'native',
       required: false,
-      type: 'NativeValue<"mobile" | "ios" | "android">',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
       default: 'false',
       description: 'Use SwiftUI disclosure rows on iOS and drawn Material 3 rows on Android for vertical accordions.',
     },
@@ -231,6 +231,11 @@ Contains all the parts of a collapsible section.
 
 <PropsTable
   data={[
+    {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      description: 'Set the reading direction for this item.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -281,6 +286,11 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
 
 <PropsTable
   data={[
+    {
+      name: 'onLayout',
+      type: 'OnLayout',
+      description: 'Called when the header first lays out or its layout changes.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -313,6 +323,11 @@ Toggles the collapsed state of its associated item. It should be nested inside o
 
 <PropsTable
   data={[
+    {
+      name: 'onLayout',
+      type: 'OnLayout',
+      description: 'Called when the trigger first lays out or its layout changes.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

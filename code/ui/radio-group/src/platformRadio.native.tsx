@@ -3,12 +3,101 @@ import {
   getNativeCapabilities,
   isThestralUIElement,
 } from '@thestralui/core'
-import type { useRadioGroupItem } from '@thestralui/radio-headless'
-import type { RadioGroupItemProps } from './RadioGroup'
+import type {
+  RadioGroupContextValue,
+  useRadioGroupItem,
+} from '@thestralui/radio-headless'
+import { Children } from 'react'
+import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
+
+// Contiguous choices share a single-selection list and its trailing checkmark.
+// Keep individual hosts for spaced items and items with their own refs or behavior.
+export function renderPlatformRadioList(
+  props: RadioGroupProps,
+  group: RadioGroupContextValue
+) {
+  // A styled group passes resolved layout on style. An unstyled group may
+  // supply the same props directly. Leave composite styles to the frame.
+  const style = props.style as
+    | { gap?: number; rowGap?: number; flexDirection?: string }
+    | undefined
+  if (
+    getNativeCapabilities().platform !== 'ios' ||
+    group.orientation !== 'vertical' ||
+    Array.isArray(style) ||
+    (props.rowGap ?? style?.rowGap ?? props.gap ?? style?.gap ?? 0) !== 0 ||
+    (props.flexDirection ?? style?.flexDirection ?? 'column') !== 'column' ||
+    props.asChild
+  )
+    return null
+  const options: { label: string; value: string; disabled?: boolean; testID?: string }[] =
+    []
+  let separate = false
+  Children.forEach(props.children, (child) => {
+    if (child == null || separate) return
+    if (
+      !isThestralUIElement(child) ||
+      child.type.staticConfig.displayName !== 'RadioGroupItem'
+    ) {
+      separate = true
+      return
+    }
+    // styled() inherits the item's display name. Let custom skins render so
+    // their defaults and variants run before the individual host is chosen.
+    const config = child.type.staticConfig
+    const defaults = config.defaultProps
+    if (
+      !config.isHOC ||
+      config.parentStaticConfig?.isStyledHOC ||
+      defaults?.disabled != null ||
+      defaults?.onPress ||
+      defaults?.onLongPress ||
+      defaults?.['aria-label'] != null ||
+      defaults?.accessibilityLabel != null ||
+      defaults?.id != null ||
+      defaults?.testID != null
+    ) {
+      separate = true
+      return
+    }
+    const item: RadioGroupItemProps = child.props
+    for (const key in item) {
+      if (
+        key !== 'value' &&
+        key !== 'aria-label' &&
+        key !== 'accessibilityLabel' &&
+        key !== 'disabled' &&
+        key !== 'testID'
+      ) {
+        separate = true
+        return
+      }
+    }
+    options.push({
+      value: item.value,
+      label: item['aria-label'] ?? item.accessibilityLabel ?? item.value,
+      disabled: item.disabled,
+      testID: item.testID,
+    })
+  })
+  if (separate || options.length < 2) return null
+  return (
+    <ControlInput
+      component="RadioGroup"
+      label={props['aria-label'] ?? props.accessibilityLabel}
+      options={options}
+      value={group.value ?? false}
+      disabled={group.disabled}
+      onChange={(value) => {
+        if (typeof value === 'string' && value !== group.value) group.onChange?.(value)
+      }}
+    />
+  )
+}
 
 export function renderPlatformRadio(
   props: RadioGroupItemProps,
-  { frameAttrs, checked }: ReturnType<typeof useRadioGroupItem>,
+  { frameAttrs, checked, orientation }: ReturnType<typeof useRadioGroupItem>,
   indicatorName: string
 ) {
   const { children, activeStyle, activeTheme, value } = props
@@ -32,13 +121,19 @@ export function renderPlatformRadio(
     return null
   }
   const label = props['aria-label'] ?? props.accessibilityLabel ?? value
+  const android = getNativeCapabilities().platform === 'android'
   return (
     <ControlInput
       component="RadioGroup"
       ref={frameAttrs.ref}
       testID={props.testID}
       onLayout={props.onLayout}
-      label={getNativeCapabilities().platform === 'android' ? '' : label}
+      label={android ? '' : label}
+      // The inline iOS control normally stretches across a column. In a
+      // horizontal group, share the main axis between the labels instead.
+      style={
+        !android && orientation === 'horizontal' ? { flex: 1, minWidth: 44 } : undefined
+      }
       accessibilityLabel={label}
       value={checked}
       disabled={frameAttrs.disabled}

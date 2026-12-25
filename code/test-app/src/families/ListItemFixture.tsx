@@ -1,5 +1,11 @@
 import { Check, ChevronRight } from '@thestralui/local-icons'
-import { ListItem, Separator, YGroup } from 'thestralui'
+import { useContext, type ComponentProps } from 'react'
+import { ListItem, ListItemAccessoryContext, Separator, YGroup } from 'thestralui'
+
+function RowChevron(props: ComponentProps<typeof ChevronRight>) {
+  const isAccessory = useContext(ListItemAccessoryContext)
+  return <ChevronRight {...props} aria-hidden={isAccessory} />
+}
 
 export function ListItemFixture() {
   return (
@@ -7,7 +13,7 @@ export function ListItemFixture() {
       <ListItem
         role="listitem"
         icon={Check}
-        iconAfter={ChevronRight}
+        iconAfter={RowChevron}
         title="Record one"
         subTitle={<ListItem.Subtitle>Review available</ListItem.Subtitle>}
         bg="background hover:background-hover"

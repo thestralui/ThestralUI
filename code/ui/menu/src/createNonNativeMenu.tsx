@@ -37,6 +37,7 @@ import {
 } from '@thestralui/web'
 import * as React from 'react'
 import { useId } from 'react'
+import { useMenuBarDirection } from './useMenuBarDirection'
 
 type Direction = 'ltr' | 'rtl'
 
@@ -82,7 +83,8 @@ const MenuBarFrame = View.resolve((_, { largeText }) => ({
 
 const MenuTriggerGroup = createStyledHOC(
   View,
-  ({ children, dir = 'ltr', ...props }: MenuTriggerGroupProps, forwardedRef) => {
+  ({ children, dir: dirProp, ...props }: MenuTriggerGroupProps, forwardedRef) => {
+    const { dir, frameProps } = useMenuBarDirection(dirProp, forwardedRef)
     const entries = React.useRef(new Map<string, TriggerGroupEntry>())
     const active = React.useRef<TriggerGroupEntry | null>(null)
     const [tabStopId, setTabStopId] = React.useState<string | null>(null)
@@ -154,13 +156,7 @@ const MenuTriggerGroup = createStyledHOC(
     )
     return (
       <TriggerGroupContext.Provider value={value}>
-        <MenuBarFrame
-          flexDirection="row"
-          role="menubar"
-          {...props}
-          {...(isWeb && { dir })}
-          ref={forwardedRef}
-        >
+        <MenuBarFrame flexDirection="row" role="menubar" {...props} {...frameProps}>
           {children}
         </MenuBarFrame>
       </TriggerGroupContext.Provider>
@@ -283,6 +279,7 @@ interface MenuProps extends BaseMenuTypes.MenuProps {
  * -----------------------------------------------------------------------------------------------*/
 
 interface MenuTriggerProps extends ViewProps {
+  action?: 'press' | 'longPress'
   /** @deprecated misspelled, use `onKeyDown` (this alias is honored when `onKeyDown` is absent) */
   onKeydown?(event: React.KeyboardEvent): void
 }
@@ -493,6 +490,7 @@ export function createNonNativeMenu() {
         onKeyDown = onKeydown,
         ...triggerProps
       } = props
+      delete triggerProps.action
       const context = useMenuContext(scope)
       const group = React.useContext(TriggerGroupContext)
       const popperCtx = usePopperContextSlow(scope || DROPDOWN_MENU_CONTEXT)
@@ -576,6 +574,7 @@ export function createNonNativeMenu() {
           scope={scope || DROPDOWN_MENU_CONTEXT}
         >
           <Comp
+            {...(group && { minWidth: 0, maxWidth: '100%', flexShrink: 1 })}
             role={group ? 'menuitem' : 'button'}
             tabIndex={group ? (group.tabStopId === triggerId ? 0 : -1) : undefined}
             id={context.triggerId}

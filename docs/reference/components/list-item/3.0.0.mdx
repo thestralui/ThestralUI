@@ -252,11 +252,42 @@ ListItem extends View, inheriting all the
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      default: 'false',
+      description: 'Use a UIKit table row on iOS or a Material list row on Android for text content.',
+    },
+    {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      description: 'Override the reading direction of the row.',
+    },
+    {
+      name: 'systemImage',
+      type: 'string',
+      description: 'Name of the leading system symbol on a native row.',
+    },
+    {
+      name: 'accessory',
+      type: '"none" | "checkmark" | "disclosure" | "detail"',
+      description: 'Trailing native accessory. Checked rows show a checkmark by default.',
+    },
+    {
+      name: 'separator',
+      type: 'boolean',
+      default: 'true',
+      description: 'Show the divider below the native row.',
+    },
+    {
+      name: 'onLayout',
+      type: '((event: any) => void)',
+      description: 'Called when the row first lays out or its layout changes.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
     { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    { name: 'native', type: 'boolean', description: 'Use the platform selection control for the item on native.' },
     {
       name: 'onHoverIn',
       required: false,

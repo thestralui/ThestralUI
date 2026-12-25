@@ -1,0 +1,2 @@
+export declare function platformGradient(props: object, colors: readonly string[], locations?: readonly number[] | null, start?: readonly number[], end?: readonly number[]): import("react").JSX.Element | null;
+//# sourceMappingURL=platformGradient.native.d.ts.map

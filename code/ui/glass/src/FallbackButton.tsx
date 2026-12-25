@@ -95,6 +95,7 @@ function FallbackButtonContent({
   menu,
   menuTrigger,
   menuSelection: _selection,
+  onMenuOpenChange: _menuOpenChange,
   title,
   contentSizeCategory: _category,
   materialAppearance: _appearance,
@@ -186,7 +187,14 @@ function FallbackButtonContent({
   const compact =
     solid && title && shape !== 'circle' && compactHeight && compactHeight > 0
   const content = children ?? (
-    <Text {...typography.text} color={color}>
+    <Text
+      {...typography.text}
+      color={color}
+      flexShrink={1}
+      minWidth={0}
+      overflowWrap="anywhere"
+      textAlign="center"
+    >
       {title ?? props['aria-label'] ?? props.accessibilityLabel}
     </Text>
   )

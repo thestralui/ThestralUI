@@ -303,12 +303,18 @@ struct SystemInputTests {
     host.apply(["kind":"stepper","min":5.0,"max":5.0,"value":5.0])
     precondition(!stepper.isEnabled && stepper.accessibilityValue == "5")
 
+    host.bounds = CGRect(x: 0, y: 0, width: 100, height: 44)
     host.apply(["kind":"toggle","value":true,"disabled":true])
+    host.layoutIfNeeded()
     let toggle = host.widget as! UISwitch
     precondition(toggle.isOn && !toggle.isEnabled && toggle.onImage == nil && toggle.offImage == nil)
+    precondition(host.hitTest(CGPoint(x: 2, y: 2), with: nil) !== toggle)
     toggle.dispatchValueChanged()
     precondition(events.isEmpty)
-    host.apply(["kind":"toggle","value":true,"disabled":false])
+    host.apply(["kind":"toggle","value":true,"disabled":false,"label":"Alerts","testID":"alerts"])
+    precondition(toggle.accessibilityLabel == "Alerts" && toggle.accessibilityIdentifier == "alerts")
+    precondition(host.hitTest(CGPoint(x: 2, y: 2), with: nil) === toggle)
+    precondition(host.hitTest(CGPoint(x: -2, y: 2), with: nil) == nil)
     var activated: [Bool] = []
     toggle.addAction(UIAction { [weak toggle] _ in
       if let toggle { activated.append(toggle.isOn) }
@@ -348,15 +354,45 @@ struct SystemInputTests {
     }
     precondition(event() as? String == "Edited")
 
+    host.apply(["kind":"text", "value":"Edited", "placeholder":"Title", "label":"Reminder", "inlineLabel":true])
+    precondition(host.widget === field && field.borderStyle == .none)
+    precondition(field.text == "Edited" && field.placeholder == "Title" && field.accessibilityLabel == "Reminder")
     host.apply(["kind":"text", "value":"Read only", "readOnly":true, "keyboardType":"decimal-pad", "textContentType":"password"])
+    precondition(host.widget === field && field.borderStyle == .roundedRect)
     precondition(field.keyboardType == .decimalPad && field.textContentType == .password && field.isEnabled)
     precondition(field.delegate?.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 0), replacementString: "9") == false)
     host.apply(["kind":"progress", "value":0.75])
     precondition((host.widget as? UIProgressView)?.progress == 0.75)
-    for value in ["mixed", "false", "true"] {
+    host.bounds = CGRect(x: 0, y: 0, width: 44, height: 44)
+    let referenceHost = UIView(frame: host.frame)
+    let referenceCheck = UIButton(type: .system)
+    window.addSubview(referenceHost)
+    let scale = referenceHost.traitCollection.displayScale
+    func pixelOrigin(_ frame: CGRect) -> CGPoint {
+      CGPoint(x: (frame.minX * scale).rounded(), y: (frame.minY * scale).rounded())
+    }
+    referenceHost.addSubview(referenceCheck)
+    referenceCheck.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      referenceCheck.centerXAnchor.constraint(equalTo: referenceHost.centerXAnchor),
+      referenceCheck.centerYAnchor.constraint(equalTo: referenceHost.centerYAnchor),
+    ])
+    for (value, symbol) in [("mixed", "minus.square"), ("false", "square"), ("true", "checkmark.square.fill")] {
       host.apply(["kind":"checkbox", "value":value, "label":"Mark"])
       let checkbox = host.widget as! UIButton
-      precondition(checkbox.isSelected == (value == "true") && checkbox.configuration?.image?.isSymbolImage == true)
+      host.layoutIfNeeded()
+      precondition(checkbox.buttonType == .system && checkbox.isSelected == (value == "true"))
+      precondition(checkbox.image(for: .normal) == UIImage(systemName: symbol))
+      precondition(checkbox.accessibilityLabel == "Mark" && checkbox.accessibilityValue == value)
+      precondition(checkbox.bounds.size == checkbox.sizeThatFits(host.bounds.size))
+      referenceCheck.setImage(UIImage(systemName: symbol), for: .normal)
+      referenceCheck.isSelected = value == "true"
+      referenceHost.layoutIfNeeded()
+      precondition(scale > 0 && checkbox.frame.size == referenceCheck.frame.size &&
+                   pixelOrigin(checkbox.frame) == pixelOrigin(referenceCheck.frame),
+                   "Checkbox \(checkbox.frame) differs from UIKit \(referenceCheck.frame)")
+      precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) === checkbox)
+      precondition(host.hitTest(CGPoint(x: -1, y: 1), with: nil) == nil)
       for target in checkbox.allTargets {
         for action in checkbox.actions(forTarget: target, forControlEvent: .primaryActionTriggered) ?? [] {
           _ = (target.base as? NSObject)?.perform(NSSelectorFromString(action), with: checkbox)
@@ -364,6 +400,9 @@ struct SystemInputTests {
       }
       precondition(event() as? Bool == (value != "true"))
     }
+    referenceHost.removeFromSuperview()
+    host.apply(["kind":"checkbox", "value":"true", "disabled":true])
+    precondition(host.hitTest(CGPoint(x: 1, y: 1), with: nil) !== host.widget)
     let limited: [[String: Any]] = [["label":"One","value":"one"], ["label":"Two","value":"two","disabled":true]]
     for kind in ["menu", "inline", "segments"] {
       host.apply(["kind":kind, "value":"one", "options":limited])

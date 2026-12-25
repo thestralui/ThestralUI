@@ -1,7 +1,17 @@
-import { createStyledHOC, styled, resolveControl } from '@thestralui/core'
+import {
+  createStyledHOC,
+  getNativeCapabilities,
+  isAndroid,
+  styled,
+  resolveControl,
+  useThemeScheme,
+  View,
+} from '@thestralui/core'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import type { SizableTextProps } from '@thestralui/text'
 import { SizableText } from '@thestralui/text'
-import { Linking, Platform, type AccessibilityActionEvent } from 'react-native'
+import { plainSystemLabel, useInlineText } from '@thestralui/text/internal-runtime'
+import { Linking, type AccessibilityActionEvent } from 'react-native'
 
 export interface AnchorExtraProps {
   href?: string
@@ -13,6 +23,10 @@ export type AnchorProps = SizableTextProps & AnchorExtraProps
 
 const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
+  ...nativeControlTarget.minimumFrame,
+  size: isAndroid ? 14 : 17,
+  textDecorationLine: isAndroid ? 'underline' : 'none',
+  paddingVertical: isAndroid ? 14 : 12,
   className: 'tm-anchor',
   render: 'a',
   role: 'link',
@@ -21,6 +35,13 @@ const AnchorFrame = styled(SizableText, {
 export const Anchor = createStyledHOC(
   AnchorFrame,
   ({ href, target: _target, rel: _rel, ...props }: AnchorProps, ref) => {
+    const inline = useInlineText()
+    const dark = useThemeScheme() === 'dark'
+    const linkColor = isAndroid
+      ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
+          ?.systemLink ?? (dark ? '#d0bcff' : '#6750a4'))
+      : (require('react-native').PlatformColor?.('systemBlueColor') ??
+        (dark ? '#0091ff' : '#0088ff'))
     const activate: NonNullable<AnchorProps['onPress']> = (event) => {
       props.onPress?.(event)
       if (
@@ -34,14 +55,38 @@ export const Anchor = createStyledHOC(
     // to a text host. Leave an explicit activation handler in control.
     const actions = props.accessibilityActions ?? []
     const reader =
-      Platform.OS === 'android' &&
+      isAndroid &&
       !props.disabled &&
       !props.accessibilityState?.disabled &&
       !props['aria-disabled'] &&
       (href !== undefined || props.onPress) &&
       !actions.some((action) => action.name === 'activate')
+    const link =
+      href &&
+      !inline &&
+      !ref &&
+      typeof props.children === 'string' &&
+      plainSystemLabel(props, 'link', href)
+    if (link) {
+      // Inline links have intrinsic line boxes. Grow the finger target without
+      // inserting a button's padding between consecutive lines of text.
+      return (
+        <View
+          role="link"
+          accessible={props.accessible}
+          accessibilityLabel={props.accessibilityLabel ?? String(props.children)}
+          testID={props.testID}
+          nativeID={props.nativeID}
+          hitSlop={isAndroid ? 14 : 12}
+          onPress={activate}
+        >
+          {link}
+        </View>
+      )
+    }
     return (
       <AnchorFrame
+        color={linkColor}
         {...props}
         onPress={activate}
         {...(reader && {
@@ -55,5 +100,6 @@ export const Anchor = createStyledHOC(
         ref={ref as any}
       />
     )
-  }
+  },
+  { disableTheme: true }
 )

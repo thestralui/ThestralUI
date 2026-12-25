@@ -111,6 +111,8 @@ class ThestralMaterialControlsModule : Module() {
   private val messages = MaterialMessages()
   override fun definition() = ModuleDefinition {
     Name("ThestralMaterialControls")
+    Constant("commandMenus") { true }
+    Constant("anchoredPopovers") { true }
     AsyncFunction("showToast") { request: MaterialToast, promise: expo.modules.kotlin.Promise ->
       messages.show(appContext.currentActivity, request, promise)
     }.runOnQueue(Queues.MAIN)
@@ -124,6 +126,9 @@ class ThestralMaterialControlsModule : Module() {
       Events("onRequestClose", "onDismiss", "onViewport")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
+      Prop("anchorID") { view: MaterialDialogView, value: String? -> view.anchorID = value }
+      Prop("anchorTag") { view: MaterialDialogView, value: Int? -> view.anchorTag = value }
+      Prop("anchorRect") { view: MaterialDialogView, value: Map<String, Double>? -> view.anchorRect = value }
       Prop("revision") { view: MaterialDialogView, _: Int -> view.acknowledge() }
       Prop("cancelable") { view: MaterialDialogView, value: Boolean -> view.cancelable = value }
       Prop("dismissOnTouchOutside") { view: MaterialDialogView, value: Boolean -> view.dismissOnTouchOutside = value }
@@ -179,6 +184,11 @@ class ThestralMaterialControlsModule : Module() {
       Prop("elevated") { view: MaterialSurfaceView, value: Boolean -> view.elevated = value }
       OnViewDidUpdateProps { view: MaterialSurfaceView -> view.updateSurface() }
     }
+    Constant("plainLabels") { true }
+    View(MaterialLabelView::class) {
+      Events("onIntrinsicSize")
+      Prop("configuration") { view: MaterialLabelView, config: MaterialLabelConfiguration -> view.configure(config) }
+    }
     View(MaterialSelectableTextView::class) {
       Events("onIntrinsicSize")
       Prop("text") { view: MaterialSelectableTextView, text: String -> view.text = text }
@@ -198,10 +208,12 @@ class ThestralMaterialControlsModule : Module() {
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }
     View(MaterialInteractionView::class) {
-      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred")
-      Prop("mode") { view: MaterialInteractionView, mode: String -> view.edit = mode == "edit" }
+      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Prop("mode") { view: MaterialInteractionView, mode: String -> view.mode = mode }
+      Prop("menuOpen") { view: MaterialInteractionView, open: Boolean -> view.menuOpen = open }
       Prop("selectedText") { view: MaterialInteractionView, text: String? -> view.selectedText = text }
       Prop("menuItems") { view: MaterialInteractionView, items: String? -> view.menu.items = items }
+      OnViewDidUpdateProps { view: MaterialInteractionView -> view.updateCommand() }
       GroupView<MaterialInteractionView> {}
     }
     View(MaterialNavigationView::class) {

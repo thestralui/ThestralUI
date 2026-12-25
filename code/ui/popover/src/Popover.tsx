@@ -22,6 +22,7 @@ import {
   shouldRenderNativePlatform,
   useCreateShallowSetState,
   useEvent,
+  useMessages,
   View,
 } from '@thestralui/core'
 import {
@@ -59,7 +60,7 @@ import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
-import { ResponsivePopover } from './ResponsivePopover'
+import { popoverContentInset, ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
 
 // adapted from radix-ui popover
@@ -416,6 +417,18 @@ const PopoverTriggerComponent = createRefComponent<
   const triggerElRef = React.useRef<ThestralUIElement>(null)
   const composedTriggerRef = useComposedRefs(forwardedRef, triggerElRef)
 
+  // A default-open presentation has no press event to identify its source.
+  // The first mounted trigger supplies the initial anchor until one is activated.
+  const { triggerRef } = triggerContext
+  React.useLayoutEffect(() => {
+    if (isWeb) return
+    const trigger = triggerElRef.current
+    triggerRef.current ??= trigger
+    return () => {
+      if (triggerRef.current === trigger) triggerRef.current = null
+    }
+  }, [triggerRef])
+
   const { registerTrigger, unregisterTrigger } = triggerContext
   React.useEffect(() => {
     registerTrigger(triggerId, setOpen)
@@ -567,7 +580,7 @@ export const PopoverContent = createStyledHOC(
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
-      if (ignored)
+      if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
           `[ThestralUI] Popover.Content ignores ${ignored} in a native presentation. Use disableDismissable and onOpenChange for dismissal, or omit native for custom focus and positioning.`
         )
@@ -588,7 +601,7 @@ export const PopoverContent = createStyledHOC(
           dismissible={!context.disableDismissable}
         >
           {(open || !isFullyHidden || forceMount || context.keepChildrenMounted) && (
-            <YStack {...contentImplProps} ref={composedRefs} />
+            <YStack {...popoverContentInset} {...contentImplProps} ref={composedRefs} />
           )}
         </SystemPresentation>
       )
@@ -608,7 +621,7 @@ export const PopoverContent = createStyledHOC(
           label={props['aria-label']}
           keepMounted={Boolean(forceMount || context.keepChildrenMounted)}
         >
-          <YStack {...contentImplProps} ref={composedRefs} />
+          <YStack {...popoverContentInset} {...contentImplProps} ref={composedRefs} />
         </ResponsivePopover>
       )
     }
@@ -786,6 +799,7 @@ function PopoverPortal({
 }) {
   'use no memo'
 
+  const messages = useMessages()
   let content = children
 
   // native without teleport
@@ -809,6 +823,7 @@ function PopoverPortal({
         <YStack
           position="absolute"
           inset={0}
+          {...(!isWeb && { 'aria-label': messages['popover.close'] })}
           onPress={composeEventHandlers(onPress as any, context.onOpenToggle)}
         />
       )}
@@ -1201,15 +1216,18 @@ const PopoverInner = createRefComponent<
   const triggerRef = React.useRef<ThestralUIElement>(null)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)
 
-  // 'lazy' mounts the content in a transition after hydration. it must read as
-  // not mounted during the server and hydration renders so both match
+  // Defer closed content until hydration. An open popup already has to mount,
+  // so use the persistent presence tree immediately. Switching presence trees
+  // mid-measurement can leave Floating UI positioning a detached, zero-width node.
   const [lazyMounted, setLazyMounted] = React.useState(false)
   React.useEffect(() => {
     if (keepChildrenMountedProp !== 'lazy') return
     React.startTransition(() => setLazyMounted(true))
   }, [keepChildrenMountedProp])
   const keepChildrenMounted =
-    keepChildrenMountedProp === 'lazy' ? lazyMounted : Boolean(keepChildrenMountedProp)
+    keepChildrenMountedProp === 'lazy'
+      ? open || lazyMounted
+      : Boolean(keepChildrenMountedProp)
 
   const isAdapted = useAdaptIsActive(adaptScope)
 

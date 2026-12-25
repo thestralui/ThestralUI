@@ -12,7 +12,7 @@ test('Material breadcrumb overflow has a named 48 dp target and dispatches the c
         maxItems={3}
         overflowLabel="More ancestors"
         items={[
-          { label: 'Home' },
+          { label: 'Home', href: '/home' },
           { label: 'Archive' },
           { label: 'Library', accessibilityLabel: 'Shared library', onPress },
           { label: 'Examples' },
@@ -20,10 +20,22 @@ test('Material breadcrumb overflow has a named 48 dp target and dispatches the c
       />
     </ThestralUIProvider>
   )
+  const link = app.UNSAFE_root.find(
+    (node) => typeof node.type === 'string' && node.children.includes('Home')
+  )
+  expect(Object.assign({}, ...[link.props.style].flat(Infinity))).toMatchObject({
+    minHeight: 48,
+    paddingTop: 14,
+    paddingBottom: 14,
+  })
   const trigger = app.UNSAFE_root.findByType('MaterialActionView' as never)
   expect(trigger.props).toMatchObject({
     accessible: false,
-    configuration: { label: 'More ancestors', systemImage: 'ellipsis' },
+    configuration: {
+      label: 'More ancestors',
+      systemImage: 'ellipsis',
+      buttonVariant: 'plain',
+    },
     style: { width: 48, height: 48 },
   })
   const items = JSON.parse(trigger.props.menuItems)

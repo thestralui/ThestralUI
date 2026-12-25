@@ -369,14 +369,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "78772ea5edb3fb9382149c0d63a001f9449e340b1738be210d791069e00ff503",
-      "path": "docs/components/inventory.json",
-      "rule": "T-06-missing-test",
-      "owner": "thestral-ui",
-      "reason": "No existing component suite or launched test-app case imports and uses this packed binding: @thestralui/adapt:ProvideAdaptContext.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "e1034587ffe7d15cd94dfe8354cc547681afa63a694fd4bfaaf577ad6d7ab3b8",
       "path": "docs/components/inventory.json",
       "rule": "T-06-missing-test",
@@ -393,14 +385,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2ef9a6e69d51c6b97f9e9c04098161c61c632ddedf317ba4952c6f0c3635e9bf",
-      "path": "docs/components/inventory.json",
-      "rule": "T-06-missing-test",
-      "owner": "thestral-ui",
-      "reason": "No existing component suite or launched test-app case imports and uses this packed binding: @thestralui/ui:ProvideAdaptContext.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "327db580f9314b6db4cf0f2dec514d4dfde72a5045e8bff3e051f9ece8082f3d",
       "path": "docs/components/inventory.json",
       "rule": "T-06-missing-test",
@@ -414,14 +398,6 @@
       "rule": "T-06-missing-test",
       "owner": "thestral-ui",
       "reason": "No existing component suite or launched test-app case imports and uses this packed binding: thestralui:AdaptContext.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4bba18cfb3c4fa0d8b80875aae81dc44b3b0c3fb3485e6cf8b16c161b523d769",
-      "path": "docs/components/inventory.json",
-      "rule": "T-06-missing-test",
-      "owner": "thestral-ui",
-      "reason": "No existing component suite or launched test-app case imports and uses this packed binding: thestralui:ProvideAdaptContext.",
       "expires": "2027-03-01"
     },
     {
@@ -1518,22 +1494,6 @@
       "rule": "S-39-site-type",
       "owner": "thestral-ui",
       "reason": "The hand-authored website type differs from the packed declaration: API reference.theme.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e7f463595c348829a9ad8ea9f6950bad4787bcc6e80cb7f21d88169a217d336d",
-      "path": "docs/reference/components/button/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: API reference.icon.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "add8f50f53db895d4a94a2921dc7249b85441c8cc6496e17f4bd79d6434b34a0",
-      "path": "docs/reference/components/button/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: API reference.iconAfter.",
       "expires": "2027-03-01"
     },
     {

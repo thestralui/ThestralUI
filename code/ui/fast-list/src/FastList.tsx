@@ -36,7 +36,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
     renderItem,
     ...list
   } = useListDefaults(props)
-  // Native scroll physics and keyboard options have no DOM attributes.
+  // Native scroll options have no DOM attributes.
   delete list.bounces
   delete list.accessibilityPageIndex
   delete list.autoHeightPageIndex
@@ -49,6 +49,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   delete list.decelerationRate
   delete list.disableIntervalMomentum
   delete list.keyboardShouldPersistTaps
+  delete list.contentInsetAdjustmentBehavior
   const direction = useDirection(dir)
   const autoHeight =
     props.horizontal === true &&

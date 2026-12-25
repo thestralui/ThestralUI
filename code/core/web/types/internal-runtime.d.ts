@@ -55,4 +55,5 @@ export type FrontendHTMLTag = TagName;
  * keep their own config objects and `createComponent` never mutates one.
  */
 export declare function createFrontendHTML(frontend: StyleFrontend): Record<FrontendHTMLTag, FrontendComponent>;
+export { androidMediaSize } from './helpers/androidMediaSize.js';
 //# sourceMappingURL=internal-runtime.d.ts.map

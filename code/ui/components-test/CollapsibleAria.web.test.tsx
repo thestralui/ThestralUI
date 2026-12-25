@@ -140,3 +140,42 @@ test('two opens in the same batch keep one multiple-selection value', () => {
   })
   expect(change.mock.calls.at(-1)?.[0]).toEqual(['twice'])
 })
+
+test('disclosures keep presence options off their DOM content frames', () => {
+  const log = vi.spyOn(console, 'error')
+  const options = {
+    mode: 'wait' as const,
+    initial: false,
+    custom: { direction: 1 },
+    onExitComplete: vi.fn(),
+    presenceAffectsLayout: true,
+  }
+  try {
+    const view = render(
+      <ThestralUIProvider config={config}>
+        <Collapsible open>
+          <Collapsible.Content {...options} testID="plain">
+            Body
+          </Collapsible.Content>
+        </Collapsible>
+        <Accordion type="single" defaultValue="section">
+          <Accordion.Item value="section">
+            <Accordion.Trigger>Section</Accordion.Trigger>
+            <Accordion.Content {...options} testID="section">
+              Body
+            </Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
+      </ThestralUIProvider>
+    )
+    for (const id of ['plain', 'section']) {
+      const panel = view.getByTestId(id)
+      for (const name of Object.keys(options)) expect(panel).not.toHaveAttribute(name)
+    }
+    expect(log.mock.calls.flat().join(' ')).not.toMatch(
+      /initial|presenceAffectsLayout|onExitComplete/
+    )
+  } finally {
+    log.mockRestore()
+  }
+})

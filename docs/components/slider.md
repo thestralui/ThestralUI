@@ -20,7 +20,7 @@ Drag to set values, vertically or horizontally
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/slider/3.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Pass `native` to use a UIKit `UISlider` on iOS or a Material `Slider` on Android.
 With two or more values, Android uses a single Material `RangeSlider`. UIKit has no

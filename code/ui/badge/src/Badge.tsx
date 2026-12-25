@@ -1,5 +1,7 @@
 import {
   createStyledHOC,
+  getNativeCapabilities,
+  SystemLabel,
   isWeb,
   styled,
   Text,
@@ -7,6 +9,8 @@ import {
   type GetProps,
   useMessages,
 } from '@thestralui/core'
+import { useCountStyle } from './countStyle'
+import { swiftUIBadge } from './swiftUIBadge'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
@@ -68,7 +72,7 @@ export const Badge = createStyledHOC(
   (
     {
       variant = 'solid',
-      size = 'medium',
+      size: requestedSize,
       count,
       overflowLabel,
       dot = false,
@@ -82,7 +86,25 @@ export const Badge = createStyledHOC(
     ref
   ) => {
     const messages = useMessages()
+    // Icon slots supply a numeric glyph size. Badge owns a distinct set of
+    // named sizes, so an inherited pixel size must not index this table.
+    const size = typeof requestedSize === 'string' ? requestedSize : 'medium'
     const { font, padding, diameter } = sizes[size]
+    const foreground = props.color
+    const defaultAppearance =
+      !props.placement &&
+      props.backgroundColor == null &&
+      (!('bg' in props) || props.bg == null) &&
+      foreground == null &&
+      props.style == null
+    const countStyle = useCountStyle(size, defaultAppearance)
+    const numbered = !dot && count != null && variant === 'solid' && props.theme == null
+    const materialCount =
+      numbered &&
+      defaultAppearance &&
+      size === 'medium' &&
+      !isWeb &&
+      getNativeCapabilities().modules.ThestralMaterialControls?.plainLabels
     const label =
       ariaLabel ??
       accessibilityLabel ??
@@ -97,6 +119,23 @@ export const Badge = createStyledHOC(
           ? (overflowLabel ?? messages['badge.overflow'])
           : count
 
+    if (
+      props.asChild === true &&
+      numbered &&
+      defaultAppearance &&
+      size === 'medium' &&
+      !isWeb &&
+      getNativeCapabilities().platform === 'ios'
+    ) {
+      const row = swiftUIBadge(
+        children,
+        String(content),
+        label ?? String(count),
+        props.testID
+      )
+      if (row) return row
+    }
+
     return (
       <BadgeFrame
         ref={ref}
@@ -104,6 +143,7 @@ export const Badge = createStyledHOC(
         {...(dot
           ? { width: diameter, height: diameter }
           : { paddingHorizontal: padding, paddingVertical: '0.5' })}
+        {...(numbered && countStyle.frame)}
         {...(isWeb
           ? {
               role: live ? 'status' : undefined,
@@ -126,11 +166,15 @@ export const Badge = createStyledHOC(
             })}
         {...props}
       >
-        {dot ? null : (
+        {dot ? null : materialCount ? (
+          <SystemLabel typography="badge" text={String(content)} />
+        ) : (
           <Label
             color={variant === 'solid' ? 'background' : 'color'}
             fontSize={font}
             lineHeight={font}
+            {...(numbered && countStyle.label)}
+            {...(foreground != null && { color: foreground })}
           >
             {content}
           </Label>

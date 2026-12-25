@@ -20,7 +20,7 @@ A vertically stacked set of interactive headings with content
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/accordion/2.0.0.mdx).
 
-## Native controls
+### Native controls
 
 Set `native` on a vertical `Accordion` to use SwiftUI’s `DisclosureGroup` on iOS. Android has no system disclosure control, so the trigger uses a drawn Material 3 row with a ripple and an expand or collapse icon. React keeps the content and the single or multiple selection state. The heading stays enabled when single selection prevents closing the open item.
 

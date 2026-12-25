@@ -1,6 +1,11 @@
 import './primitiveHostContracts'
+import { AlertDialog } from '@thestralui/alert-dialog'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { getNativeCapabilities } from '@thestralui/constants'
+import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { getBurnt } from '@thestralui/native'
+import { Alert } from 'react-native'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
 
@@ -40,3 +45,48 @@ test('an unlinked iOS toast host fails immediately and a linked host updates and
     burnt.set(saved)
   }
 })
+
+test.each(['1', null])(
+  'iOS AlertDialog presents from the app window and closes on %s',
+  async (action) => {
+    const presentation = getNativeCapabilities().modules.ThestralPresentation
+    const previous = presentation.alert
+    const alert = vi.fn().mockResolvedValue({ action, values: {} })
+    presentation.alert = alert
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    const change = vi.fn()
+    const remove = vi.fn()
+    let tree: ReactTestRenderer | undefined
+    try {
+      await act(async () => {
+        tree = create(
+          <ThestralUIProvider config={config}>
+            <AlertDialog native defaultOpen onOpenChange={change}>
+              <AlertDialog.Content>
+                <AlertDialog.Title>Remove trip?</AlertDialog.Title>
+                <AlertDialog.Description>This cannot be undone.</AlertDialog.Description>
+                <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                <AlertDialog.Destructive onPress={remove}>Delete</AlertDialog.Destructive>
+              </AlertDialog.Content>
+            </AlertDialog>
+          </ThestralUIProvider>
+        )
+      })
+      expect(Alert.alert).not.toHaveBeenCalled()
+      expect(alert).toHaveBeenCalledExactlyOnceWith({
+        title: 'Remove trip?',
+        message: 'This cannot be undone.',
+        cancelable: true,
+        actions: [
+          { id: '0', title: 'Cancel', role: 'cancel' },
+          { id: '1', title: 'Delete', role: 'destructive' },
+        ],
+      })
+      expect(remove).toHaveBeenCalledTimes(action ? 1 : 0)
+      expect(change).toHaveBeenCalledExactlyOnceWith(false)
+    } finally {
+      await act(async () => tree?.unmount())
+      presentation.alert = previous
+    }
+  }
+)

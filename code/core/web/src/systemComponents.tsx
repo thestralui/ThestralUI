@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode, Ref } from 'react'
+import type { GestureResponderEvent } from '@thestralui/react-native-types'
 
 // Native view props are shared with the platform implementation. On web the
 // public components render their usual DOM trees and never mount these views.
@@ -44,6 +45,25 @@ export type SystemListItemProps = Interactive & {
   checked?: boolean
   separator?: boolean
 }
+export type SystemEmptyProps = Frame & {
+  accessible?: boolean
+  configuration: {
+    title: string
+    description?: string
+    symbol?: string
+    symbolSize?: number
+    dark?: boolean
+    actions?: readonly { title: string; disabled?: boolean; testID?: string }[]
+  }
+  onInputSize?: (event: { nativeEvent: { height: number } }) => void
+  onActivate?: (event: GestureResponderEvent & { nativeEvent: { index: number } }) => void
+}
+export type SystemShapeProps = Frame & {
+  configuration: { circle: boolean; dark?: boolean }
+}
+export type SystemTextPlaceholderProps = Frame & {
+  configuration: { label: string; dark?: boolean }
+}
 export type SystemProgressProps = Frame & {
   value: number | null
   label?: string
@@ -69,6 +89,17 @@ export function SystemDisclosure(_props: DisclosureProps): ReactElement | null {
   return null
 }
 export function SystemListItem(_props: SystemListItemProps): ReactElement | null {
+  return null
+}
+export function SystemEmpty(_props: SystemEmptyProps): ReactElement | null {
+  return null
+}
+export function SystemShape(_props: SystemShapeProps): ReactElement | null {
+  return null
+}
+export function SystemTextPlaceholder(
+  _props: SystemTextPlaceholderProps
+): ReactElement | null {
   return null
 }
 export function SystemSeparator(_props: SystemSeparatorProps): ReactElement | null {

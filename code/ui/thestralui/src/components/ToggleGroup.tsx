@@ -10,8 +10,8 @@ import {
   type ComponentSize,
   createRefComponent,
   type GetProps,
-  isWeb,
   resolveSizing,
+  style,
   styled,
   type ThestralUIElement,
   withStaticProperties,
@@ -23,11 +23,18 @@ export type ToggleGroupSize = ComponentSize | boolean
 
 export const ToggleGroupItem = styled(UiToggleGroup.Item, {
   displayName: 'ToggleGroupItem',
+  minWidth: 0,
+  maxWidth: '100%',
   ...nativeControlTarget.minimumFrame,
   // "on" swaps the item onto the brand theme rather than recoloring its
   // background, so the fill, the border and the icon (icons read theme.color,
   // they do not inherit CSS color) move together. Checkbox and Switch do the same.
   activeTheme: 'brand',
+  // The skin's outer theme has already resolved the resting surface when
+  // the behavior applies the active theme. Resolve its fill there as well.
+  ...(process.env.THESTRALUI_TARGET === 'native' && {
+    activeStyle: style({ backgroundColor: 'background' }),
+  }),
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
   borderColor:
@@ -42,19 +49,15 @@ export const ToggleGroupItem = styled(UiToggleGroup.Item, {
     size: styled.dynamic<ToggleGroupSize>((value, env) => {
       const sizing = resolveSizing(value, env)
       if (!sizing) return
-      const dimension = sizing.height + 2
+      const dimension = Math.max(nativeControlTarget.minimum, sizing.height + 2)
       const borderRadius = sizing.radius
-      if (!isWeb && !env.largeText)
-        return { width: dimension, height: dimension, borderRadius }
       // Keep a 24px icon inside the two borders. Wider labels can grow.
       const iconInset = Math.max(0, (sizing.height - 24) / 2)
       return {
         minWidth: dimension,
         minHeight: dimension,
         borderRadius,
-        ...(env.largeText
-          ? { maxWidth: '100%' }
-          : { paddingInline: iconInset < 8 ? iconInset : '2' }),
+        paddingInline: iconInset < 8 ? iconInset : '2',
       }
     }),
   } as const,

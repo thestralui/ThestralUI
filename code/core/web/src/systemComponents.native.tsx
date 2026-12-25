@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { loadGlassModules } from '@thestralui/native'
-import { useReducer, useState } from 'react'
+import { type ComponentType, useReducer, useState } from 'react'
 import { PixelRatio, processColor, StyleSheet } from 'react-native'
 import { View, type ViewProps } from './views/View'
 import { useThemeScheme } from './hooks/useThemeName'
@@ -9,10 +9,13 @@ import type {
   DisclosureProps,
   SystemCardProps,
   SystemControlFrameProps,
+  SystemEmptyProps,
   SystemListItemProps,
   SystemProgressProps,
   SystemSeparatorProps,
+  SystemShapeProps,
   SystemTabsProps,
+  SystemTextPlaceholderProps,
 } from './systemComponents'
 
 const {
@@ -24,6 +27,16 @@ const {
   NativeCard,
   NativeTabs,
   NativeSegments,
+} = loadGlassModules()
+
+export const {
+  SystemEmpty,
+  SystemShape,
+  SystemTextPlaceholder,
+}: {
+  SystemEmpty: ComponentType<SystemEmptyProps>
+  SystemShape: ComponentType<SystemShapeProps>
+  SystemTextPlaceholder: ComponentType<SystemTextPlaceholderProps>
 } = loadGlassModules()
 
 // Yoga must lay out the inset content box. Padding on an Expo view alone
@@ -176,7 +189,10 @@ export function SystemSeparator({
   const frame = vertical
     ? { alignSelf: 'stretch' as const, width: thickness }
     : { ...fill, flexShrink: 1, height: thickness }
-  if (!android()) {
+  if (
+    !android() &&
+    (opaque || !getNativeCapabilities().modules.ThestralComponents?.swiftDivider)
+  ) {
     // PlatformColor only exists in React Native, not the static evaluation host.
     const { PlatformColor } = require('react-native') as typeof import('react-native')
     return (
@@ -221,25 +237,45 @@ export function SystemCard({ variant, style, ...props }: SystemCardProps) {
       borderBottomRightRadius: 10,
       borderCurve: 'continuous' as const,
     }
+    const backgroundColor = PlatformColor('secondarySystemGroupedBackgroundColor')
+    const elevated = variant === 'elevated'
     return (
       <SystemControlFrame
         {...props}
         style={[
           style,
           corners,
-          { backgroundColor: PlatformColor('secondarySystemGroupedBackgroundColor') },
+          { backgroundColor: elevated ? 'transparent' : backgroundColor },
           variant === 'outlined' && {
             borderWidth: StyleSheet.hairlineWidth,
             borderColor: PlatformColor('separatorColor'),
           },
-          variant === 'elevated' && {
+          elevated && {
             shadowColor: 'black',
             shadowOpacity: 0.18,
             shadowOffset: { width: 0, height: 2 },
             shadowRadius: 6,
           },
         ]}
-      />
+      >
+        {/* Fabric sets a circular shadowPath for opaque views, even with a
+            continuous border curve. Let UIKit shadow the actual fill instead. */}
+        {elevated && (
+          <SystemControlFrame
+            style={{
+              ...corners,
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              backgroundColor,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {props.children}
+      </SystemControlFrame>
     )
   }
   return (

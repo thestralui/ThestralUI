@@ -23,6 +23,13 @@
       "code/test-app/e2e/CompilerTernaryActive.test.ts": [
         "CompilerTernaryActive > compiler bailout and explicit runtime path match colors in both states"
       ],
+      "code/test-app/e2e/ControlBounds.test.ts": [
+        "control bounds on native hosts > expands a long toggle and reserves two separate activation regions",
+        "control bounds on native hosts > keeps the label in a narrow choice and fits a localized row in its slot",
+        "control bounds on native hosts > keeps the system checkbox disabled",
+        "control bounds on native hosts > lays out system radio controls side by side",
+        "control bounds on native hosts > presents a vertical system slider"
+      ],
       "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
@@ -57,6 +64,18 @@
         "MenuRadioGroup > should keep the last selected value across multiple native selections",
         "MenuRadioGroup > should render the menu radio group case",
         "MenuRadioGroup > should update state when selecting a native radio menu item"
+      ],
+      "code/test-app/e2e/NarrowControlLabels.test.ts": [
+        "native button title layout > keeps every line of arabic inside the label",
+        "native button title layout > keeps every line of hindi inside the label",
+        "native button title layout > keeps every line of transform inside the label"
+      ],
+      "code/test-app/e2e/NativeHostProps.test.ts": [
+        "native image and editor host props > decodes both srcSet frames and mounts the editor after an elevation reset"
+      ],
+      "code/test-app/e2e/NativeMenuControlled.test.ts": [
+        "Native controlled menus > opens the context from a separate control and dismisses after selection",
+        "Native controlled menus > opens the menu from a separate control and dismisses after selection"
       ],
       "code/test-app/e2e/NativeMixedDriver.test.ts": [
         "animations-react-native mixed driver node > animates height to both targets without a Fabric driver error"
@@ -275,6 +294,13 @@
       "code/test-app/e2e/CompilerTernaryActive.test.ts": [
         "CompilerTernaryActive > compiler bailout and explicit runtime path match colors in both states"
       ],
+      "code/test-app/e2e/ControlBounds.test.ts": [
+        "control bounds on native hosts > expands a long toggle and reserves two separate activation regions",
+        "control bounds on native hosts > keeps the label in a narrow choice and fits a localized row in its slot",
+        "control bounds on native hosts > keeps the system checkbox disabled",
+        "control bounds on native hosts > lays out system radio controls side by side",
+        "control bounds on native hosts > presents a vertical system slider"
+      ],
       "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts": [
         "DialogSheetAdaptHandoff > keeps the adapted Dialog content instance alive when close is interrupted by reopen",
         "DialogSheetAdaptHandoff > live-publishes adapted Dialog prop updates without remounting content",
@@ -309,6 +335,18 @@
         "MenuRadioGroup > should keep the last selected value across multiple native selections",
         "MenuRadioGroup > should render the menu radio group case",
         "MenuRadioGroup > should update state when selecting a native radio menu item"
+      ],
+      "code/test-app/e2e/NarrowControlLabels.test.ts": [
+        "native button title layout > keeps every line of arabic inside the label",
+        "native button title layout > keeps every line of hindi inside the label",
+        "native button title layout > keeps every line of transform inside the label"
+      ],
+      "code/test-app/e2e/NativeHostProps.test.ts": [
+        "native image and editor host props > decodes both srcSet frames and mounts the editor after an elevation reset"
+      ],
+      "code/test-app/e2e/NativeMenuControlled.test.ts": [
+        "Native controlled menus > opens the context from a separate control and dismisses after selection",
+        "Native controlled menus > opens the menu from a separate control and dismisses after selection"
       ],
       "code/test-app/e2e/NativeMixedDriver.test.ts": [
         "animations-react-native mixed driver node > animates height to both targets without a Fabric driver error"
@@ -1782,6 +1820,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -1827,6 +1866,15 @@
         "ContextMenu with a controlled open > a right click does not open it when the caller pins open to false",
         "ContextMenu with a controlled open > a right click opens it through onOpenChange",
         "ContextMenu with a controlled open > the caller can open it without a right click"
+      ],
+      "code/test-app/tests/ControlBounds.test.tsx": [
+        "Drawn radios own the bottom edge of their target",
+        "Native radios own the bottom edge of their target",
+        "Tab reaches a plain ListItem and Enter and Space activate it once each",
+        "a controlled RTL switch moves left inside the track and back",
+        "a long localized toggle label wraps inside its group with sizing disabled",
+        "a switch inherits HTML direction and honors an explicit override",
+        "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
@@ -2209,6 +2257,10 @@
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
       ],
+      "code/test-app/tests/NarrowControlLabels.test.tsx": [
+        "actions and every line of text fit an 80px container",
+        "tabs wrap at the available width and return to one row without losing selection"
+      ],
       "code/test-app/tests/NativeComponentsFit.test.tsx": [
         "component bounds stay inside narrow cards, including 120 px progress tracks",
         "layout props size and position the public frame inside a 160 px card"
@@ -2286,6 +2338,14 @@
         "onLayout stress test > list expand should trigger efficient updates",
         "onLayout stress test > rapid successive resizes",
         "onLayout stress test > resize should trigger batch updates efficiently"
+      ],
+      "code/test-app/tests/OverlayLayout.test.tsx": [
+        "Select keeps RTL end adornments, symmetric multiple insets and a compact native field",
+        "a menubar inherits HTML direction for both layout and arrow keys",
+        "alert labels consume native-only text props before browser style validation",
+        "an inherited RTL menubar contains its trigger and separates adjacent actions",
+        "keeps the edge overlay and its actions on screen",
+        "keeps the lazy overlay and its actions on screen"
       ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -2918,6 +2978,39 @@
       ]
     },
     "chromium": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/starters/monorepos/expo-next/apps/next/tests/field-notes.spec.ts": [
         "edits a note with the keyboard and switches themes",
         "server-rendered notes > renders the list and its design tokens before hydration"
@@ -3222,39 +3315,6 @@
       "registry/ci/blank-web/tests/smoke.spec.ts": [
         "installed Button renders and responds to press",
         "native symbol names keep the web label and React icons without custom tags"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "default": {
@@ -3345,6 +3405,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -3390,6 +3451,15 @@
         "ContextMenu with a controlled open > a right click does not open it when the caller pins open to false",
         "ContextMenu with a controlled open > a right click opens it through onOpenChange",
         "ContextMenu with a controlled open > the caller can open it without a right click"
+      ],
+      "code/test-app/tests/ControlBounds.test.tsx": [
+        "Drawn radios own the bottom edge of their target",
+        "Native radios own the bottom edge of their target",
+        "Tab reaches a plain ListItem and Enter and Space activate it once each",
+        "a controlled RTL switch moves left inside the track and back",
+        "a long localized toggle label wraps inside its group with sizing disabled",
+        "a switch inherits HTML direction and honors an explicit override",
+        "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
@@ -3772,6 +3842,10 @@
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
       ],
+      "code/test-app/tests/NarrowControlLabels.test.tsx": [
+        "actions and every line of text fit an 80px container",
+        "tabs wrap at the available width and return to one row without losing selection"
+      ],
       "code/test-app/tests/NativeComponentsFit.test.tsx": [
         "component bounds stay inside narrow cards, including 120 px progress tracks",
         "layout props size and position the public frame inside a 160 px card"
@@ -3849,6 +3923,14 @@
         "onLayout stress test > list expand should trigger efficient updates",
         "onLayout stress test > rapid successive resizes",
         "onLayout stress test > resize should trigger batch updates efficiently"
+      ],
+      "code/test-app/tests/OverlayLayout.test.tsx": [
+        "Select keeps RTL end adornments, symmetric multiple insets and a compact native field",
+        "a menubar inherits HTML direction for both layout and arrow keys",
+        "alert labels consume native-only text props before browser style validation",
+        "an inherited RTL menubar contains its trigger and separates adjacent actions",
+        "keeps the edge overlay and its actions on screen",
+        "keeps the lazy overlay and its actions on screen"
       ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -4481,6 +4563,39 @@
       ]
     },
     "firefox": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/test-app/tests/AccentAndColorThemes.test.tsx": [
         "<Button theme=\"accent\"> has different background than base button",
         "<Button theme=\"accent\"> uses the brand tint",
@@ -4568,6 +4683,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -4613,6 +4729,15 @@
         "ContextMenu with a controlled open > a right click does not open it when the caller pins open to false",
         "ContextMenu with a controlled open > a right click opens it through onOpenChange",
         "ContextMenu with a controlled open > the caller can open it without a right click"
+      ],
+      "code/test-app/tests/ControlBounds.test.tsx": [
+        "Drawn radios own the bottom edge of their target",
+        "Native radios own the bottom edge of their target",
+        "Tab reaches a plain ListItem and Enter and Space activate it once each",
+        "a controlled RTL switch moves left inside the track and back",
+        "a long localized toggle label wraps inside its group with sizing disabled",
+        "a switch inherits HTML direction and honors an explicit override",
+        "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
@@ -4995,6 +5120,10 @@
         "Multi-driver group hover transitions > group hover with css driver uses CSS transitions",
         "Multi-driver group hover transitions > group hover with motion driver animates child"
       ],
+      "code/test-app/tests/NarrowControlLabels.test.tsx": [
+        "actions and every line of text fit an 80px container",
+        "tabs wrap at the available width and return to one row without losing selection"
+      ],
       "code/test-app/tests/NativeComponentsFit.test.tsx": [
         "component bounds stay inside narrow cards, including 120 px progress tracks",
         "layout props size and position the public frame inside a 160 px card"
@@ -5072,6 +5201,14 @@
         "onLayout stress test > list expand should trigger efficient updates",
         "onLayout stress test > rapid successive resizes",
         "onLayout stress test > resize should trigger batch updates efficiently"
+      ],
+      "code/test-app/tests/OverlayLayout.test.tsx": [
+        "Select keeps RTL end adornments, symmetric multiple insets and a compact native field",
+        "a menubar inherits HTML direction for both layout and arrow keys",
+        "alert labels consume native-only text props before browser style validation",
+        "an inherited RTL menubar contains its trigger and separates adjacent actions",
+        "keeps the edge overlay and its actions on screen",
+        "keeps the lazy overlay and its actions on screen"
       ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
@@ -5879,39 +6016,6 @@
         "Tooltip-dark-phone",
         "Tooltip-light-desktop",
         "Tooltip-light-phone"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "initial-html": {
@@ -6047,6 +6151,39 @@
       ]
     },
     "webkit": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/test-app/tests/RemoveScroll.test.tsx": [
         "edge cases > no scroll jump when scrollY is 0",
         "edge cases > scroll position stable across multiple open/close cycles",
@@ -6235,39 +6372,6 @@
         "Tooltip-dark-phone",
         "Tooltip-light-desktop",
         "Tooltip-light-phone"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "webkit-programs": {
@@ -7412,6 +7516,7 @@
         "aspectRatio colon values pass through; other parse failures warn in dev",
         "bare tokens reach conditional border-family splitting intact",
         "bare tokens resolve in conditional flat values",
+        "browser-supported system colors do not trigger token suggestions",
         "caller longhands override styled-base shorthands and same-key defaults",
         "clause-free strings are base-only programs resolving config-first",
         "composite shadows resolve embedded color tokens without category warnings",
@@ -11401,10 +11506,18 @@
         "keeps the action independent and dismisses without submitting the surrounding form",
         "updates the live message and lets the caller choose its urgency"
       ],
+      "code/ui/components-test/AlertDialogHostProps.web.test.tsx": [
+        "an alert with a mounted description resolves the ID before validation (forceUnmount=false)",
+        "an alert with a mounted description resolves the ID before validation (forceUnmount=true)"
+      ],
+      "code/ui/components-test/Anchor.native.test.tsx": [
+        "a native link uses the light link tint and accepts explicit text styling"
+      ],
       "code/ui/components-test/AndroidLink.android.test.tsx": [
         "Android preserves physical Material symbol directions in an Arabic row",
         "Android uses a Material vertical chevron in a 14 dp slot",
         "Android uses a Material vertical chevron in a 32 dp slot",
+        "a plain Material link exposes one accessible press target and opens once",
         "the Android reader opens a telephone link once and leaves other actions intact"
       ],
       "code/ui/components-test/AnimatePresence.web.test.tsx": [
@@ -11446,7 +11559,14 @@
         "exposes alt text and treats an unlabelled avatar as decorative",
         "hides the fallback when a cached image loads before passive effects"
       ],
+      "code/ui/components-test/Badge.android.test.tsx": [
+        "a dark count pairs a compact Material error surface with on-error ink",
+        "a trailing Material count keeps its circular error surface and label",
+        "native count labels preserve the full count and opt out for authored appearance"
+      ],
       "code/ui/components-test/Badge.native.test.tsx": [
+        "SwiftUI lists receive the badge on the original row and retain its modifiers",
+        "an iOS row count uses secondary text only in the trailing accessory",
         "exposes the full native count and distinguishes named and decorative dots",
         "resolves each appearance from its enclosing native theme",
         "sizes dots with the configured tokens and uses logical native overlay edges"
@@ -11456,6 +11576,10 @@
         "localizes the overflow label and keeps the exact count accessible",
         "pins overlays to the logical start and end edges",
         "updates the visible count at the overflow boundary and exposes the exact count"
+      ],
+      "code/ui/components-test/BodyText.native.test.tsx": [
+        "plain labels use system type and text keeps app-supplied metrics",
+        "plain platform labels preserve authored text, inline spans and accessible links"
       ],
       "code/ui/components-test/Breadcrumbs.android.test.tsx": [
         "Material breadcrumb overflow has a named 48 dp target and dispatches the chosen ancestor"
@@ -11505,10 +11629,15 @@
         "passes accessible names and label targets to native HTML checkboxes",
         "retains checked state when switching between a button and a native input"
       ],
+      "code/ui/components-test/Chip.android.test.tsx": [
+        "a Material filter keeps its disclosure in the chip and updates selected state"
+      ],
       "code/ui/components-test/Chip.native.test.tsx": [
         "exposes separate accessible native controls for selection and removal",
+        "fits the decorative remove symbol to the Chip skin",
         "keeps a trailing disclosure symbol inside one native chip action",
-        "updates single selection and wraps native tags without grouping their touch targets"
+        "updates single selection and wraps native tags without grouping their touch targets",
+        "uses one compact UIKit filter and preserves a separate removable action"
       ],
       "code/ui/components-test/Chip.web.test.tsx": [
         "disables selection and removal when the group is disabled",
@@ -11520,7 +11649,8 @@
       ],
       "code/ui/components-test/CollapsibleAria.web.test.tsx": [
         "Collapsible aria-controls > accordion items only reference content that is mounted",
-        "Collapsible aria-controls > points at the rendered content and is dropped while closed"
+        "Collapsible aria-controls > points at the rendered content and is dropped while closed",
+        "disclosures keep presence options off their DOM content frames"
       ],
       "code/ui/components-test/CombinedFormScreen.native.test.tsx": [
         "saves a weekly digest through the native settings controls"
@@ -11535,6 +11665,16 @@
       "code/ui/components-test/ContextMenuTriggerStyle.native.test.tsx": [
         "cross-platform context menu preserves native trigger style (#4245)"
       ],
+      "code/ui/components-test/ControlGroup.native.test.tsx": [
+        "a ControlGroup activates ordinary actions without retaining a selection"
+      ],
+      "code/ui/components-test/ControlLabelFit.native.test.tsx": [
+        "a lone button title uses the full content box for Save",
+        "a lone button title uses the full content box for احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق",
+        "a lone button title uses the full content box for टीम के सभी सदस्यों के लिए सूचनाओं की सेटिंग में किए गए बदलाव सहेजें",
+        "an explicit tab theme also applies while the tab is inactive",
+        "the active theme supplies both the selected tab surface and its title"
+      ],
       "code/ui/components-test/ControlSymbol.native.test.tsx": [
         "check decoration delegates the requested size and theme ink to checkmark",
         "close decoration delegates the requested size and theme ink to xmark",
@@ -11545,6 +11685,10 @@
         "plus decoration delegates the requested size and theme ink to plus",
         "right decoration delegates the requested size and theme ink to chevron.right",
         "up decoration delegates the requested size and theme ink to chevron.up"
+      ],
+      "code/ui/components-test/CoreSystemControls.native.test.tsx": [
+        "core system controls preserve a nested checklist and forward native actions",
+        "core system hosts forward label, shape, placeholder and empty state configuration"
       ],
       "code/ui/components-test/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
@@ -11563,6 +11707,12 @@
       "code/ui/components-test/DismissablePointerDown.web.test.tsx": [
         "handles the first outside pointerdown after a layer opens during pointerdown"
       ],
+      "code/ui/components-test/EditorAndLabel.android.test.tsx": [
+        "Material input leaves room for a scaled line and the field insets",
+        "linked labels and anchors own their full Android target in a dark field",
+        "native TextArea resets elevation before forwarding to AndroidTextInput",
+        "the Android layout contains the editor at double text size"
+      ],
       "code/ui/components-test/ElementLayout.web.test.tsx": [
         "a controller disabled during a position sample skips its queued geometry",
         "disposing a disabled layout controller releases its scope id",
@@ -11577,20 +11727,31 @@
       "code/ui/components-test/Empty.web.test.tsx": [
         "a list item exposes a labelled group, heading, description and action"
       ],
+      "code/ui/components-test/EmptyAppearance.android.test.tsx": [
+        "Android empty states keep the Material heading and body scale"
+      ],
+      "code/ui/components-test/EmptyAppearance.native.test.tsx": [
+        "iOS uses a prominent title and secondary caption and symbol without overriding authored colors"
+      ],
       "code/ui/components-test/EnsureFlexed.web.test.tsx": [
         "the sizing text in EnsureFlexed is hidden from assistive technology"
+      ],
+      "code/ui/components-test/ExpoContextMenu.android.test.tsx": [
+        "Compose context menus use Material roles and close the entire submenu on selection",
+        "a linked ExpoUI installation keeps its configured context menu host"
       ],
       "code/ui/components-test/FastList.native.test.tsx": [
         "a retained rail keeps its reading host while rechecking the native preference",
         "checks virtualized fixed extents on demand, including beyond the initial sample",
         "discarded reader events and pending queries cannot change a remounted rail",
-        "forwards caller sizing, separator, indicator and refresh choices",
+        "forwards caller sizing, separator, inset, indicator and refresh choices",
         "keeps every horizontal item mounted while the screen reader is active",
         "lets measured ticket pages own their resting offsets after a data or viewport change",
         "measures natural horizontal items without constraining them to the provisional lane width",
         "measures unusable fixed extents and adopts a measured size on resize",
         "rechecks a stable sizing callback after its external measurement changes",
         "resolves sizing, separators and indicators through the active theme",
+        "the iOS list supplies a system viewport while rails and custom backgrounds stay independent",
         "the shared reader listener set returns to its baseline on 50 disconnects",
         "uses the configured vertical separator and leaves horizontal chip rails clear",
         "uses the native RTL direction while preserving data order and accepts a local direction"
@@ -11968,16 +12129,18 @@
         "an explicit tint retains its theme token and alpha in light",
         "an unstyled prominent action uses the theme primary fill and its paired foreground",
         "browsers without backdrop-filter get the solid surface",
-        "clear has a translucent white fill over an unamplified backdrop",
         "clear keeps its white fill in a colored light theme",
+        "clear preserves dark theme foreground contrast over an unamplified backdrop",
         "clear saturates its blurred backdrop beneath the highlight",
         "compact filled buttons draw only the authored outline around their optical surface",
         "interactive Glass keeps feedback, edges and label on one target with 'omitted' opacity",
         "interactive Glass keeps feedback, edges and label on one target with 'undefined' opacity",
         "prefers-reduced-transparency renders the solid surface and follows changes",
         "reduced transparency draws the dark theme background",
-        "regular has a translucent white fill over an unamplified backdrop",
+        "regular glass follows the default dark text palette",
+        "regular glass follows the default light text palette",
         "regular keeps its white fill in a colored light theme",
+        "regular preserves dark theme foreground contrast over an unamplified backdrop",
         "regular saturates its blurred backdrop beneath the highlight",
         "web Glass blurs the backdrop and tints it with the surface token",
         "web Glass blurs the backdrop behind its children",
@@ -11992,11 +12155,13 @@
         "a disabled native button has no activation callback",
         "a filter chip keeps both symbols on one compact native control without a forced fill",
         "a missing UIKit bridge fails on first button render and never draws a substitute",
+        "a native Button uses UIKit height inside its touch target unless sized explicitly",
         "a new titled control leaves room for UIKit to supply its first measured size",
         "a photo action can keep a dark native material within a light page",
         "a pre-glass iOS runtime keeps the title and press on its native UIButton",
         "a regular titled button passes its symbol ink to its single native control",
         "a roundedRectangle button delegates content, shape, action and accessibility to one native control",
+        "a selected glass title and its backing resolve in the same palette",
         "a system button exposes its current value on the control that receives focus",
         "a title stays inside the native button when a custom typography provider is present",
         "an opaque action uses one filled system button with its requested ink",
@@ -12275,10 +12440,13 @@
         "self-test rejects a component that sends the ref to a wrapper",
         "the HTML checkbox exposes mixed state and submits its owner’s accepted value",
         "the HTML checkbox uses the referenced label and excludes indicator children",
+        "the Surface mobile option leaves web facets and markup unchanged",
         "the gradient paints below unpositioned children inside its own stacking context"
       ],
       "code/ui/components-test/Image.android.test.tsx": [
-        "Android image styles override packaged dimensions on entry and resize"
+        "Android image styles override packaged dimensions on entry and resize",
+        "Android passes srcSet dimensions to the loader and resolves relative frames by density",
+        "contained native photos keep the loader and receive Android fit geometry on load"
       ],
       "code/ui/components-test/Image.native.test.tsx": [
         "Image keeps layout dimensions out of native source metadata",
@@ -12303,6 +12471,7 @@
         "lets Enter confirm an IME candidate before submitting the completed text"
       ],
       "code/ui/components-test/InteractionMenu.android.test.tsx": [
+        "Android text hosts honor disabled selection and preserve Material tracking",
         "same-style · Android accepts exactly one preview or row activation per context menu",
         "same-style · Android discards a queued preview press when the selected record changes",
         "same-style · Android exposes custom Edit actions without a selection and never invents Copy",
@@ -12354,12 +12523,22 @@
       "code/ui/components-test/ListItem.native.test.tsx": [
         "ListItem native composition > a choice publishes checked=false and one noninteractive platform accessory",
         "ListItem native composition > a choice publishes checked=true and one noninteractive platform accessory",
+        "ListItem native composition > a narrow native choice stacks its custom icon, labels and accessory until it has room",
+        "ListItem native composition > an oversized row can scroll the full accessibility-size label without losing its action",
+        "ListItem native composition > iOS custom accessories keep the system title and row insets unless authored",
         "ListItem native composition > passes root text styles and shorthands to wrapped text",
-        "ListItem native composition > re-provides size and color to child icons"
+        "ListItem native composition > re-provides size and color to child icons",
+        "ListItem native composition > scrolling Android rows keep both labels unless the caller supplies a name"
       ],
       "code/ui/components-test/ListItemSelection.web.test.tsx": [
+        "ordinary list actions accept Enter and Space and leave static and disabled rows out of tab order",
         "presentation rows keep their resting paint while actionable rows retain pointer feedback",
         "selectable menu rows reserve one accessory and change their visible and accessible check together"
+      ],
+      "code/ui/components-test/MaterialContextMenu.android.test.tsx": [
+        "a missing ExpoUI peer leaves long press and selection with Android",
+        "a press trigger still requests and dismisses a command popup",
+        "custom adapters retain their own context menu"
       ],
       "code/ui/components-test/MaterialPresentation.android.test.tsx": [
         "Android uses a native dialog for confirmation, cancellation and text fields above a sheet",
@@ -12404,6 +12583,13 @@
         "a reading preview resolves text and line independently and retains native scaling",
         "a smaller preview preserves larger system type and unavailable hosts keep the original roles",
         "outlined marks share the existing choice inset without changing its total"
+      ],
+      "code/ui/components-test/MediaAlignment.android.test.tsx": [
+        "fractional pixel density leaves absolute media aligned by its parent"
+      ],
+      "code/ui/components-test/MenuHostProps.web.test.tsx": [
+        "menu metadata is consumed before the trigger, label, submenu and image reach HTML",
+        "menubars inherit direction and allow an explicit override"
       ],
       "code/ui/components-test/MenuLifecycle.android.test.tsx": [
         "same-style · Android applies every rapid submenu toggle before the next render",
@@ -12515,14 +12701,20 @@
       "code/ui/components-test/NativeComponentRows.native.test.tsx": [
         "ListItem uses a single native row with leading image, secondary text and action",
         "Progress preserves fractions, theme colors, custom spoken values and indeterminate state",
+        "Surface delegates a complete rounded panel to the requested platform card",
         "a customized indicator retains its content on the drawn progress path",
+        "a horizontal iOS field uses a plain editor with its visible caption",
+        "a plain field label floats once in the Material editor and stays separate on iOS",
+        "an explicit input label or multiple editors preserve a separate caption",
         "custom row content stays interactive in the documented fallback",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",
         "native controls lay out the inset content inside the caller’s frame",
         "native horizontal separators share the available row width with siblings",
         "omitted and platform-excluded native props preserve drawn content",
+        "the dark field uses its theme foreground on each native text host",
         "the iOS inset-grouped section and drawn Card render the selected variant",
+        "the thin native progress track exposes its label without laying out visible text",
         "unsupported native editor options keep selection and submit callbacks"
       ],
       "code/ui/components-test/NativeCompoundControls.native.test.tsx": [
@@ -12532,13 +12724,19 @@
         "an associated label checks a mixed native checkbox",
         "both disclosure triggers apply only caller-supplied layout around the native row",
         "changing the native mode or adding an indicator preserves an uncontrolled checkbox selection",
+        "contiguous iOS radio rows share one list with a trailing checkmark",
+        "custom radio items keep the disabled state and label supplied by their skin",
         "default compound tooltips keep the platform interaction and original label priority",
         "disclosures render the platform header and leave expansion and content in React",
         "drawn native checkbox fallbacks distinguish checked, mixed and empty states with symbols",
         "native Tabs keeps content in React, ignores disabled edits and accepts a valid selection",
         "native check and radio activations reach press handlers and honor cancellation",
         "native checkbox and radio honor the platform selector, preserve mixed state and reject disabled edits",
+        "native checkbox updates enabled state without replacing the checked value",
+        "native radio groups distinguish no selection from an empty value and reject disabled edits",
         "native tooltips use the platform interaction, keep a custom hint and respect platform selection",
+        "platform radio controls follow the horizontal group axis",
+        "platform radio controls follow the vertical group axis",
         "rows respect layout direction and resize after native font measurements",
         "unsupported native interactions warn and preserve the authored React controls",
         "without native, compound controls keep the React hosts and the spoken hint"
@@ -12563,15 +12761,18 @@
         "android uses the registered platform host for 'CommandScope'",
         "android uses the registered platform host for 'ContextMenu'",
         "android uses the registered platform host for 'ContextMenuRoot'",
+        "android uses the registered platform host for 'ControlGroup'",
         "android uses the registered platform host for 'ControlSymbol'",
         "android uses the registered platform host for 'Dialog'",
         "android uses the registered platform host for 'EditMenu'",
+        "android uses the registered platform host for 'Empty'",
         "android uses the registered platform host for 'Gauge'",
         "android uses the registered platform host for 'GaugeGroup'",
         "android uses the registered platform host for 'Glass'",
         "android uses the registered platform host for 'GlassBackdrop'",
         "android uses the registered platform host for 'GlassButton'",
         "android uses the registered platform host for 'GlassGroup'",
+        "android uses the registered platform host for 'Gradient'",
         "android uses the registered platform host for 'Input'",
         "android uses the registered platform host for 'ListItem'",
         "android uses the registered platform host for 'LivePhoto'",
@@ -12603,6 +12804,7 @@
         "android uses the registered platform host for 'Select'",
         "android uses the registered platform host for 'SelectableText'",
         "android uses the registered platform host for 'Separator'",
+        "android uses the registered platform host for 'Shape'",
         "android uses the registered platform host for 'ShareSheet'",
         "android uses the registered platform host for 'Sheet'",
         "android uses the registered platform host for 'SheetBackdrop'",
@@ -12616,6 +12818,7 @@
         "android uses the registered platform host for 'SystemColorWell'",
         "android uses the registered platform host for 'SystemDatePicker'",
         "android uses the registered platform host for 'SystemFilterChip'",
+        "android uses the registered platform host for 'SystemLabel'",
         "android uses the registered platform host for 'SystemPicker'",
         "android uses the registered platform host for 'SystemSegmentedControl'",
         "android uses the registered platform host for 'SystemServiceButton'",
@@ -12627,6 +12830,7 @@
         "android uses the registered platform host for 'SystemWindowTint'",
         "android uses the registered platform host for 'Tabs'",
         "android uses the registered platform host for 'TextArea'",
+        "android uses the registered platform host for 'TextPlaceholder'",
         "android uses the registered platform host for 'Toast'",
         "android uses the registered platform host for 'ToggleGroup'",
         "android uses the registered platform host for 'ToggleGroupMultiple'",
@@ -12651,15 +12855,18 @@
         "ios-compat uses the registered platform host for 'CommandScope'",
         "ios-compat uses the registered platform host for 'ContextMenu'",
         "ios-compat uses the registered platform host for 'ContextMenuRoot'",
+        "ios-compat uses the registered platform host for 'ControlGroup'",
         "ios-compat uses the registered platform host for 'ControlSymbol'",
         "ios-compat uses the registered platform host for 'Dialog'",
         "ios-compat uses the registered platform host for 'EditMenu'",
+        "ios-compat uses the registered platform host for 'Empty'",
         "ios-compat uses the registered platform host for 'Gauge'",
         "ios-compat uses the registered platform host for 'GaugeGroup'",
         "ios-compat uses the registered platform host for 'Glass'",
         "ios-compat uses the registered platform host for 'GlassBackdrop'",
         "ios-compat uses the registered platform host for 'GlassButton'",
         "ios-compat uses the registered platform host for 'GlassGroup'",
+        "ios-compat uses the registered platform host for 'Gradient'",
         "ios-compat uses the registered platform host for 'Input'",
         "ios-compat uses the registered platform host for 'ListItem'",
         "ios-compat uses the registered platform host for 'LivePhoto'",
@@ -12691,6 +12898,7 @@
         "ios-compat uses the registered platform host for 'Select'",
         "ios-compat uses the registered platform host for 'SelectableText'",
         "ios-compat uses the registered platform host for 'Separator'",
+        "ios-compat uses the registered platform host for 'Shape'",
         "ios-compat uses the registered platform host for 'ShareSheet'",
         "ios-compat uses the registered platform host for 'Sheet'",
         "ios-compat uses the registered platform host for 'SheetBackdrop'",
@@ -12704,6 +12912,7 @@
         "ios-compat uses the registered platform host for 'SystemColorWell'",
         "ios-compat uses the registered platform host for 'SystemDatePicker'",
         "ios-compat uses the registered platform host for 'SystemFilterChip'",
+        "ios-compat uses the registered platform host for 'SystemLabel'",
         "ios-compat uses the registered platform host for 'SystemPicker'",
         "ios-compat uses the registered platform host for 'SystemSegmentedControl'",
         "ios-compat uses the registered platform host for 'SystemServiceButton'",
@@ -12715,6 +12924,7 @@
         "ios-compat uses the registered platform host for 'SystemWindowTint'",
         "ios-compat uses the registered platform host for 'Tabs'",
         "ios-compat uses the registered platform host for 'TextArea'",
+        "ios-compat uses the registered platform host for 'TextPlaceholder'",
         "ios-compat uses the registered platform host for 'Toast'",
         "ios-compat uses the registered platform host for 'ToggleGroup'",
         "ios-compat uses the registered platform host for 'ToggleGroupMultiple'",
@@ -12738,15 +12948,18 @@
         "ios-glass uses the registered platform host for 'CommandScope'",
         "ios-glass uses the registered platform host for 'ContextMenu'",
         "ios-glass uses the registered platform host for 'ContextMenuRoot'",
+        "ios-glass uses the registered platform host for 'ControlGroup'",
         "ios-glass uses the registered platform host for 'ControlSymbol'",
         "ios-glass uses the registered platform host for 'Dialog'",
         "ios-glass uses the registered platform host for 'EditMenu'",
+        "ios-glass uses the registered platform host for 'Empty'",
         "ios-glass uses the registered platform host for 'Gauge'",
         "ios-glass uses the registered platform host for 'GaugeGroup'",
         "ios-glass uses the registered platform host for 'Glass'",
         "ios-glass uses the registered platform host for 'GlassBackdrop'",
         "ios-glass uses the registered platform host for 'GlassButton'",
         "ios-glass uses the registered platform host for 'GlassGroup'",
+        "ios-glass uses the registered platform host for 'Gradient'",
         "ios-glass uses the registered platform host for 'Input'",
         "ios-glass uses the registered platform host for 'ListItem'",
         "ios-glass uses the registered platform host for 'LivePhoto'",
@@ -12778,6 +12991,7 @@
         "ios-glass uses the registered platform host for 'Select'",
         "ios-glass uses the registered platform host for 'SelectableText'",
         "ios-glass uses the registered platform host for 'Separator'",
+        "ios-glass uses the registered platform host for 'Shape'",
         "ios-glass uses the registered platform host for 'ShareSheet'",
         "ios-glass uses the registered platform host for 'Sheet'",
         "ios-glass uses the registered platform host for 'SheetBackdrop'",
@@ -12791,6 +13005,7 @@
         "ios-glass uses the registered platform host for 'SystemColorWell'",
         "ios-glass uses the registered platform host for 'SystemDatePicker'",
         "ios-glass uses the registered platform host for 'SystemFilterChip'",
+        "ios-glass uses the registered platform host for 'SystemLabel'",
         "ios-glass uses the registered platform host for 'SystemPicker'",
         "ios-glass uses the registered platform host for 'SystemSegmentedControl'",
         "ios-glass uses the registered platform host for 'SystemServiceButton'",
@@ -12802,6 +13017,7 @@
         "ios-glass uses the registered platform host for 'SystemWindowTint'",
         "ios-glass uses the registered platform host for 'Tabs'",
         "ios-glass uses the registered platform host for 'TextArea'",
+        "ios-glass uses the registered platform host for 'TextPlaceholder'",
         "ios-glass uses the registered platform host for 'Toast'",
         "ios-glass uses the registered platform host for 'ToggleGroup'",
         "ios-glass uses the registered platform host for 'ToggleGroupMultiple'",
@@ -12863,39 +13079,54 @@
         "tabs.select-details",
         "toast.reading-order"
       ],
+      "code/ui/components-test/NativeDecoration.native.test.tsx": [
+        "foreground paths follow the scheme and leave authored fills and child content intact",
+        "foreground shapes honor a live color override and a custom root palette",
+        "single line text placeholders keep their accessible label and respect custom sizes"
+      ],
       "code/ui/components-test/NativeDialog.android.test.tsx": [
-        "Android Popover uses the Material dialog window independently of the sheet host",
+        "Android Popover shares the Material window host with Dialog independently of Sheet",
+        "Dialog content survives an initial one-pixel viewport",
         "Dialog native=ios keeps the drawn overlay and content",
         "Dialog native=undefined keeps the drawn overlay and content",
         "Dialog uses one bounded system window from a 160 px card",
+        "Popover content survives an initial one-pixel viewport",
         "Popover native=ios keeps its in-app content",
         "Popover native=undefined keeps its in-app content",
         "Popover uses one bounded system window from a 160 px card",
         "a controlled dismissal can be declined without losing the editor or returning focus",
+        "a default-open popover anchors to the mounted trigger before the first press",
         "a nested native dialog dismisses independently while its parent remains locked",
         "a nested open cancelled before the first viewport releases its presence exactly once",
         "dialog portals target their own window, including named hosts and nested dialogs",
         "mobile presentations warn for unsupported content props and accept stock frames",
         "native content keeps the accessible title and its trigger relationship",
+        "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native non-modal requests warn and use the registered modal presentation",
+        "native popovers inset their content inside rounded corners and allow full-bleed artwork",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles"
       ],
       "code/ui/components-test/NativeDialog.native.test.tsx": [
+        "Dialog content survives an initial one-pixel viewport",
         "Dialog native=android keeps the drawn overlay and content",
         "Dialog native=undefined keeps the drawn overlay and content",
         "Dialog uses one bounded system window from a 160 px card",
+        "Popover content survives an initial one-pixel viewport",
         "Popover native=android keeps its in-app content",
         "Popover native=undefined keeps its in-app content",
         "Popover uses one bounded system window from a 160 px card",
         "a controlled dismissal can be declined without losing the editor or returning focus",
+        "a default-open popover anchors to the mounted trigger before the first press",
         "a nested native dialog dismisses independently while its parent remains locked",
         "a nested open cancelled before the first viewport releases its presence exactly once",
         "dialog portals target their own window, including named hosts and nested dialogs",
         "iOS Dialog and Popover use the same UIKit presentation host as Sheet",
         "mobile presentations warn for unsupported content props and accept stock frames",
         "native content keeps the accessible title and its trigger relationship",
+        "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
         "native non-modal requests warn and use the registered modal presentation",
+        "native popovers inset their content inside rounded corners and allow full-bleed artwork",
         "teleport uses distinct root names for the presenter and each modal window",
         "the dialog surface follows local themes and preserves authored frame styles"
       ],
@@ -13086,6 +13317,9 @@
         "at maximum zoom, shifting a pin away from zoom preserves every adjacent venue",
         "replacing a second finger without moving the first starts a new pinch span"
       ],
+      "code/ui/components-test/Portal.android.test.tsx": [
+        "an Android modal applies its surface contrast after show and releases it on close"
+      ],
       "code/ui/components-test/Portal.native.test.tsx": [
         "a deferred removal cannot delete a replacement in the same native host",
         "ignores deferred fallback publications from a disconnected item",
@@ -13195,6 +13429,7 @@
         "explicit keyboard handlers own activation on a role pressable",
         "native names, roles and states reach the web host, with explicit ARIA taking priority",
         "native tab bar and toggle roles expose their web equivalents",
+        "native web selects fall back to the selected text and preserve authored names",
         "public buttons and pressable list items preserve native names and label references"
       ],
       "code/ui/components-test/PressableFamilies.native.test.tsx": [
@@ -13208,7 +13443,10 @@
       ],
       "code/ui/components-test/PrimitiveGlassHosts.native.test.tsx": [
         "Button routes only requested platforms to one system action and keeps its native width inside the card",
+        "Group spaces native Material buttons and preserves custom and drawn layouts",
+        "Switch keeps intrinsic bounds and respects parent alignment and authored frames",
         "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a linked Material spinner uses the circular progress host at both sizes",
         "a queued choice delivered to the latest callback cannot edit a replacement Select",
         "a single unlabelled Select.Group keeps both options in the UIKit pop-up",
         "a tooltip uses the platform interaction and exposes a spoken hint",
@@ -13233,8 +13471,13 @@
         "Android reads custom toast text and descriptions without posting blank messages",
         "Android warns only when a plain title requests a non-system duration",
         "Button routes only requested platforms to one system action and keeps its native width inside the card",
+        "Group spaces native Material buttons and preserves custom and drawn layouts",
+        "Material AlertDialog preserves the dark theme, action roles and dismissal policy",
+        "Material AlertDialog preserves the light theme, action roles and dismissal policy",
         "Material Snackbar keeps the description, routes the current action once and ignores stale dismissals",
+        "Switch keeps intrinsic bounds and respects parent alignment and authored frames",
         "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a linked Material spinner uses the circular progress host at both sizes",
         "a narrow toast root requests Android messages only when opted in, including a title by itself",
         "a queued choice delivered to the latest callback cannot edit a replacement Select",
         "a tooltip uses the platform interaction and exposes a spoken hint",
@@ -13254,11 +13497,16 @@
       ],
       "code/ui/components-test/PrimitiveHosts.native.test.tsx": [
         "Button routes only requested platforms to one system action and keeps its native width inside the card",
+        "Group spaces native Material buttons and preserves custom and drawn layouts",
+        "Switch keeps intrinsic bounds and respects parent alignment and authored frames",
         "a 160 point card uses the native switch only on the requested platform and keeps the OS spinner",
+        "a linked Material spinner uses the circular progress host at both sizes",
         "a queued choice delivered to the latest callback cannot edit a replacement Select",
         "a single unlabelled Select.Group keeps both options in the UIKit pop-up",
         "a tooltip uses the platform interaction and exposes a spoken hint",
         "an unlinked iOS toast host fails immediately and a linked host updates and dismisses by id",
+        "iOS AlertDialog presents from the app window and closes on 1",
+        "iOS AlertDialog presents from the app window and closes on null",
         "multiple Select shows labels with one accessible checkbox and one toggle per tap",
         "native AlertDialog flattens nested text, preserves cancel order and completes only once",
         "native Button keeps its label for custom icons and accepts an explicit symbol override",
@@ -13274,8 +13522,12 @@
         "styled Select reads nested groups and disabled items, accepts native edits and constrains the picker to 160",
         "the native primitive contracts ran in the iOS compatibility startup configuration"
       ],
+      "code/ui/components-test/PullToRefresh.native.test.tsx": [
+        "a failed refresh reports only to the app, clears the busy state and allows retry"
+      ],
       "code/ui/components-test/RadioGroup.web.test.tsx": [
         "RadioGroup indicator > does not forward theme interaction props to the DOM",
+        "a controlled native radio change does not feed clicks back into the owner",
         "a quick RTL arrow press checks the newly focused radio in the form",
         "passes accessible names to the native HTML radio inputs"
       ],
@@ -13290,7 +13542,7 @@
         "native=ios keeps the authored slider and toggle group parts",
         "native=undefined keeps the authored slider and toggle group parts",
         "one native slider and one native group stay inside a 160px card and reconcile edits",
-        "vertical Material tracks and groups use the native axis, and UIKit reports its horizontal fallback"
+        "vertical sliders use the native axis on Material and a rotated UISlider on UIKit"
       ],
       "code/ui/components-test/RangeAndSegments.native.test.tsx": [
         "UIKit has system hosts for single values and declares both multi-value exceptions",
@@ -13306,7 +13558,7 @@
         "native=false keeps the authored slider and toggle group parts",
         "native=undefined keeps the authored slider and toggle group parts",
         "one native slider and one native group stay inside a 160px card and reconcile edits",
-        "vertical Material tracks and groups use the native axis, and UIKit reports its horizontal fallback"
+        "vertical sliders use the native axis on Material and a rotated UISlider on UIKit"
       ],
       "code/ui/components-test/ReaderFocus.android.test.tsx": [
         "Material reveal includes only mounted related choices with native context support set to false",
@@ -13466,7 +13718,8 @@
       "code/ui/components-test/SheetFirstOpen.native.test.tsx": [
         "a fitted sheet caps its entire surface and lets the body shrink around a fixed header",
         "a layout listener preserves sheet scroll measurements as the body empties and grows",
-        "native modal Sheet first open > animates in even when the driver drops completion callbacks"
+        "native modal Sheet first open > animates in even when the driver drops completion callbacks",
+        "percent sheets keep the physical-pixel frame height when deriving snap positions"
       ],
       "code/ui/components-test/SheetGestureState.native.test.tsx": [
         "Sheet gesture state > native setup keeps the sheet scroll view on rngh 2, which has no LegacyScrollView",
@@ -13659,6 +13912,12 @@
         "one adjustment preserves the origin and step precision (+0, 1e-7)",
         "one adjustment preserves the origin and step precision (0.25, 0.5)",
         "the native value describes a fractional position and preserves authored units"
+      ],
+      "code/ui/components-test/SpecificTokens.web.test.tsx": [
+        "the public UI entry points resolve category-qualified tokens"
+      ],
+      "code/ui/components-test/Spinner.android.test.tsx": [
+        "a circular indicator measures its ring and two insets in physical pixels"
       ],
       "code/ui/components-test/StateOwnership.native.test.tsx": [
         "'Accordion' native state ownership > commits the request when its initial state comes from a default",
@@ -13884,9 +14143,12 @@
         "T-14 rejects a shrunken native target including asymmetric hitSlop"
       ],
       "code/ui/components-test/TrailingActionsReflow.native.test.tsx": [
+        "a height-limited centered iOS title remains readable and keeps its press target",
+        "a narrow button makes room for enlarged Arabic clusters and restores its inset",
         "a row of labeled toggles wraps at AX5 and keeps its selection when text size returns to standard",
+        "a selected toggle resolves its fill and label from the active palette on first paint",
         "custom Select shows the whole selected value and option and preserves explicit truncation",
-        "horizontal tabs wrap at AX5 while vertical tabs and caller dimensions stay intact",
+        "horizontal tabs can wrap at every text size while vertical tabs and caller dimensions stay intact",
         "independent providers share the platform listener and release it after the last unmount",
         "list and footer actions stack at AX5 while labels and explicit sizing survive the change",
         "menu triggers wrap at AX1 through AX5 and respect explicit layout",
@@ -13902,6 +14164,15 @@
       ],
       "code/ui/components-test/TypographyText.web.test.tsx": [
         "a web text root uses the app body role while nested text inherits its parent"
+      ],
+      "code/ui/components-test/UIKitControlOwnership.native.test.tsx": [
+        "a plain native dialog title remains a heading and supplies the dialog label",
+        "a visible context menu keeps the row that opened it through dismissal and selection",
+        "iOS aligns its own switch and activity indicator while retaining a controlled change handler",
+        "long presses use a context interaction, while arbitrary tap targets remain with the registered adapter",
+        "ordinary menus attach actions to the visible button, preserving selection and close events",
+        "reordered or repeated empty-state slots retain their authored layout",
+        "the standard empty state keeps actions and yields to custom slot content"
       ],
       "code/ui/components-test/V6DefaultSize.native.test.tsx": [
         "v6 default component size on native > an enlarged field grows above its target and an unsized field keeps its authored frame",
@@ -13968,6 +14239,8 @@
         "v6 web fonts > heading reaches every native text host"
       ],
       "code/ui/components-test/v6DefaultSize.web.test.tsx": [
+        "childless polymorphic buttons leave void hosts empty and retain their names",
+        "true sized shapes and the default avatar use the configured control height",
         "v6 default component size on web > keeps Tailwind numeric tokens",
         "v6 default component size on web > renders usable Button and Input geometry around the default type"
       ],

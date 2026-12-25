@@ -16,7 +16,14 @@
 // Generics-only: never references the color scale (colorN) directly, so it
 // restyles under any re-bound level. Single definition; the registry item is
 // generated from this file.
+import { CardFrame } from '@thestralui/card'
+import {
+  getSurfaceCardProps,
+  getSurfaceFill,
+  type SurfaceCardProps,
+} from '@thestralui/card/surface'
 import { type GetProps, type GetRef, styled, Theme } from '@thestralui/core'
+import { BodyTextProvider } from '@thestralui/text/internal-runtime'
 import { YStack } from '@thestralui/stacks'
 import { forwardRef } from 'react'
 
@@ -42,15 +49,29 @@ export type SurfaceProps = Omit<
   level?: 1 | 2 | 3 | 4
   /** add the default component radius without depending on config shorthands. */
   rounded?: boolean
+  /** Use platform styling for a filled mobile panel. Rounded panels use the card shape. */
+  native?: SurfaceCardProps['native']
 }
 
 export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
-  function Surface({ level, rounded, ...props }, ref) {
-    const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
+  function Surface({ level, rounded, native, ...props }, ref) {
+    const fill = getSurfaceFill({ ...props, native, rounded })
+    const card = native && getSurfaceCardProps({ ...props, native, rounded })
+    const frame = card ? (
+      <CardFrame {...card} ref={ref} />
+    ) : (
+      <SurfaceFrame
+        ref={ref}
+        roundedFacet={rounded}
+        // Keep the Material fill and its body together for native pixel alignment.
+        {...(fill && { backgroundColor: fill, collapsable: false })}
+        {...props}
+      />
+    )
     const raised = level && level !== 1 ? (`level${level}` as const) : undefined
     return (
       <Theme name={raised} passThrough={!raised}>
-        {frame}
+        {fill && !raised ? <BodyTextProvider surface>{frame}</BodyTextProvider> : frame}
       </Theme>
     )
   }

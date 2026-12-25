@@ -2,6 +2,7 @@ declare const _default: {
     'menu.open': string;
     'menu.copy': string;
     'menu.label': string;
+    'menu.close': string;
     'dialog.close': string;
     'alertDialog.action': string;
     'alertDialog.destructive': string;
@@ -18,6 +19,8 @@ declare const _default: {
     'toast.shortcut': string;
     'toast.alt': string;
     'select.valueSeparator': string;
+    'popover.close': string;
+    'sheet.close': string;
     'sheet.handle': string;
     'slider.minimum': string;
     'slider.maximum': string;

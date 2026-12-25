@@ -2,6 +2,7 @@ package ui.thestral.presentation
 
 import android.content.Context
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.os.Build
 import android.view.inputmethod.EditorInfo
@@ -34,7 +35,10 @@ class TextFieldConfiguration : Record {
 }
 
 class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  init { alignMaterialFrame() }
+
   override val shouldUseAndroidLayout = true
+
   private val onInputChange by EventDispatcher<Map<String, String>>()
   private var config: TextFieldConfiguration? = null
   private lateinit var editor: TextInputEditText
@@ -106,6 +110,10 @@ class MaterialTextFieldView(context: Context, appContext: AppContext) : ExpoView
       field.isEnabled = !next.disabled
       editor.isCursorVisible = !next.caretHidden && !next.readOnly
       val floatingLabel = next.floatingLabel?.takeIf { it.isNotBlank() }
+      // A floating hint adds intrinsic space above the outline. Center that
+      // measured layout in the larger label slot, and restore ordinary top
+      // placement when this host is reused for a plain TextInputEditText.
+      gravity = if (floatingLabel == null) Gravity.TOP else Gravity.CENTER_VERTICAL
       if (floatingLabel == null) {
         if (field.isHintEnabled) {
           field.isHintEnabled = false

@@ -11,6 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `interactive?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `key?` | `Key \| null \| undefined` |
 | `level?` | `1 \| 3 \| 2 \| 4 \| undefined` |
+| `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `outlined?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `ref?` | `Ref<any> \| undefined` |
 | `rounded?` | `boolean \| undefined` |

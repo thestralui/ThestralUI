@@ -25,6 +25,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
   ChipFixture: () => require('../families/ChipFixture').ChipFixture,
   ContextMenuFixture: () => require('../families/ContextMenuFixture').ContextMenuFixture,
   CoreInputFixture: () => require('../families/CoreInputFixture').CoreInputFixture,
+  CoreSystemControlsFixture: () =>
+    require('../families/CoreSystemControlsFixture').CoreSystemControlsFixture,
   DialogFixture: () => require('../families/DialogFixture').DialogFixture,
   EmptyFixture: () => require('../families/EmptyFixture').EmptyFixture,
   FieldFixture: () => require('../families/FieldFixture').FieldFixture,
@@ -76,6 +78,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
   FieldModesCase: () => require('./KeyboardContractsCase').FieldModesCase,
   BrowserInteractionsCase: () =>
     require('./BrowserInteractionsCase').BrowserInteractionsCase,
+  ControlBoundsCase: () => require('./ControlBoundsCase').ControlBoundsCase,
   CombinedFormScreen: () => require('./CombinedFormScreen').CombinedFormScreen,
   ...nativeCrossPlatformLoaders,
   MenuTriggerGroupCase: () => require('./MenuTriggerGroupCase').MenuTriggerGroupCase,
@@ -280,9 +283,11 @@ const loaders: Record<string, () => ComponentType<any>> = {
   OnLayoutScaleCase: () => require('./OnLayoutScaleCase').OnLayoutScaleCase,
   OnLayoutStressCase: () => require('./OnLayoutStressCase').OnLayoutStressCase,
   NewInputEvents: () => require('./NewInputEvents').NewInputEvents,
+  OverlayLayoutCase: () => require('./OverlayLayoutCase').OverlayLayoutCase,
   OverlayStyled: () => require('./OverlayStyled').OverlayStyled,
   PlaceholderTextColor: () => require('./PlaceholderTextColor').PlaceholderTextColor,
   PointerEventsCase: () => require('./PointerEventsCase').PointerEventsCase,
+  NarrowControlLabels: () => require('./NarrowControlLabels').NarrowControlLabels,
   NativeComponentsFit: () => require('./NativeComponentsFit').NativeComponentsFit,
   ProgressFirstPaint: () => require('./ProgressFirstPaint').ProgressFirstPaint,
   PopoverAdaptSheetUnmountCase: () =>

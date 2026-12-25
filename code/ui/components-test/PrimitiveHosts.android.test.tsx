@@ -1,4 +1,5 @@
 import './primitiveHostContracts'
+import { AlertDialog } from '@thestralui/alert-dialog'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { Text, ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { Toast, toast } from '@thestralui/toast'
@@ -6,6 +7,64 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { expect, test, vi } from 'vitest'
 import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+
+test.each(['light', 'dark'] as const)(
+  'Material AlertDialog preserves the %s theme, action roles and dismissal policy',
+  async (theme) => {
+    const material = getNativeCapabilities().modules.ThestralMaterial
+    const previous = {
+      dialog: material.dialog,
+      dialogCancellation: material.dialogCancellation,
+    }
+    const dialog = vi.fn().mockResolvedValue({ action: theme === 'dark' ? '1' : null })
+    Object.assign(material, { dialog, dialogCancellation: true })
+    const change = vi.fn()
+    const remove = vi.fn()
+    const cancel = vi.fn()
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    let tree: ReactTestRenderer | undefined
+    try {
+      await act(async () => {
+        tree = create(
+          <ThestralUIProvider config={config} defaultTheme={theme}>
+            <AlertDialog
+              native
+              defaultOpen
+              cancelable={theme === 'light'}
+              onOpenChange={change}
+            >
+              <AlertDialog.Content>
+                <AlertDialog.Title>Remove trip?</AlertDialog.Title>
+                <AlertDialog.Description>This cannot be undone.</AlertDialog.Description>
+                <AlertDialog.Cancel onPress={cancel}>Cancel</AlertDialog.Cancel>
+                <AlertDialog.Destructive onPress={remove}>Delete</AlertDialog.Destructive>
+              </AlertDialog.Content>
+            </AlertDialog>
+          </ThestralUIProvider>
+        )
+      })
+      expect(dialog).toHaveBeenCalledExactlyOnceWith(
+        {
+          title: 'Remove trip?',
+          message: 'This cannot be undone.',
+          cancelable: theme === 'light',
+          actions: [
+            { id: '0', title: 'Cancel', role: 'cancel' },
+            { id: '1', title: 'Delete', role: 'destructive' },
+          ],
+        },
+        false,
+        theme === 'dark'
+      )
+      expect(change).toHaveBeenCalledExactlyOnceWith(false)
+      expect(cancel).not.toHaveBeenCalled()
+      expect(remove).toHaveBeenCalledTimes(theme === 'dark' ? 1 : 0)
+    } finally {
+      await act(async () => tree?.unmount())
+      Object.assign(material, previous)
+    }
+  }
+)
 
 test('Material Snackbar keeps the description, routes the current action once and ignores stale dismissals', async () => {
   const material = getNativeCapabilities().modules.ThestralMaterialControls

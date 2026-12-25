@@ -12,9 +12,10 @@ export const BubbleInput = (props: BubbleInputProps) => {
   const ref = React.useRef<HTMLInputElement>(null)
   const previous = React.useRef(checked)
 
-  // Bubble checked change to parents (e.g form change event)
+  // Only the hidden form proxy needs a synthetic click. A visible radio
+  // receives real input events and is controlled directly by React.
   React.useEffect(() => {
-    if (previous.current === checked) return
+    if (!isHidden || previous.current === checked) return
     previous.current = checked
     const input = ref.current!
     const setChecked = Object.getOwnPropertyDescriptor(
@@ -25,14 +26,13 @@ export const BubbleInput = (props: BubbleInputProps) => {
       setChecked.call(input, checked)
       input.dispatchEvent(new Event('click', { bubbles }))
     }
-  }, [checked, bubbles])
+  }, [checked, bubbles, isHidden])
 
   return (
     <input
       type="radio"
-      defaultChecked={checked}
       {...inputProps}
-      tabIndex={-1}
+      {...(isHidden ? { defaultChecked: checked, tabIndex: -1 } : { checked })}
       ref={ref}
       aria-hidden={isHidden}
       style={{

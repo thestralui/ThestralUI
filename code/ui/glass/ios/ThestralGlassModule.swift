@@ -1,11 +1,15 @@
 import ExpoModulesCore
 import UIKit
+import SwiftUI
 
 public final class ThestralGlassModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralGlass")
 
     Constant("liquidGlassActive") { liquidGlassActive }
+    Constant("buttonMenus") { true }
+    Constant("alignedSwitch") { true }
+    Constant("touchTooltips") { true }
 
     AsyncFunction("resolveMenuItems") { (request: String, items: [[String: Any]]) in
       MainActor.assumeIsolated { NativeMenu.resolve(request, items: items) }
@@ -13,7 +17,7 @@ public final class ThestralGlassModule: Module {
 
     View(SystemMaterialGroupView.self) {}
     View(TooltipView.self) {
-      Prop("text") { (view, text: String?) in view.tip.defaultToolTip = text ?? "" }
+      Prop("text") { (view, text: String?) in view.text = text ?? "" }
     }
     View(SystemMaterialView.self) {
       Prop("glassEffectStyle") { (view, style: String?) in
@@ -26,9 +30,12 @@ public final class ThestralGlassModule: Module {
     }
 
     View(GlassButtonView.self) {
-      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay")
+      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay", "onMenuDismiss")
       Prop("measureInitialSize") { (view: GlassButtonView, pending: Bool) in
         view.measureInitialSize = pending
+      }
+      Prop("usesIntrinsicHeight") { (view: GlassButtonView, enabled: Bool) in
+        view.usesIntrinsicHeight = enabled
       }
       Prop("preferredWidthInLayout") { (view: GlassButtonView, width: Double?) in
         view.preferredWidthInLayout = width.map { CGFloat($0) }
@@ -91,6 +98,15 @@ public final class ThestralGlassModule: Module {
       OnViewDidUpdateProps { (view: GlassButtonView) in view.applyConfiguration() }
     }
 
+    Constant("controlGroups") {
+      if #available(iOS 16.0, *) { return true }
+      return false
+    }
+    View(SystemControlGroupView.self) {
+      Events("onGroupSize", "onGroupAction")
+      Prop("actions") { (view, actions: [[String: Any]]) in view.update(actions) }
+    }
+
     View(SystemInputView.self) {
       Events("onInputChange", "onInputSize")
       Prop("configuration") { (view, config: [String: Any]) in view.input.apply(config) }
@@ -129,11 +145,52 @@ public final class ThestralGlassModule: Module {
   }
 }
 
-final class TooltipView: ExpoView {
-  let tip = UIToolTipInteraction(defaultToolTip: "")
+final class TooltipView: ExpoView, UIGestureRecognizerDelegate {
+  private let tip = UIToolTipInteraction(defaultToolTip: "")
+  private lazy var hold = UILongPressGestureRecognizer(target: self, action: #selector(pressed))
+  private var callout: UIView?
+  var text = "" {
+    didSet {
+      tip.defaultToolTip = text
+      if oldValue != text { dismiss() }
+    }
+  }
+
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     addInteraction(tip)
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    dismiss()
+    hold.view?.removeGestureRecognizer(hold)
+    guard let window, traitCollection.userInterfaceIdiom == .phone else { return }
+    // React Native cancels the trigger's press only for a recognizer outside
+    // its root. Scope this window recognizer to touches inside our own trigger.
+    hold.delegate = self
+    hold.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+    window.addGestureRecognizer(hold)
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    !text.isEmpty && touch.view?.isDescendant(of: self) == true
+  }
+
+  @objc private func pressed() {
+    switch hold.state {
+    case .began:
+      callout = TooltipCallout.show(text, from: self)
+    case .ended, .cancelled, .failed:
+      dismiss()
+    default:
+      break
+    }
+  }
+
+  private func dismiss() {
+    callout?.removeFromSuperview()
+    callout = nil
   }
 }
 
@@ -175,6 +232,7 @@ final class GlassButtonView: ExpoView {
   let onControlAction = EventDispatcher()
   let onIntrinsicSize = EventDispatcher()
   let onMenuDisplay = EventDispatcher()
+  let onMenuDismiss = EventDispatcher()
   let onMenuAction = EventDispatcher()
   let onMenuDeferred = EventDispatcher()
   let menu = NativeMenu()
@@ -195,6 +253,7 @@ final class GlassButtonView: ExpoView {
   private var previousSymbol: SymbolState?
   var controlSize: String?
   var buttonVariant: String?
+  var usesIntrinsicHeight = false
   var compact = false
   var placement: String?
   var prominent = false
@@ -220,6 +279,7 @@ final class GlassButtonView: ExpoView {
     isAccessibilityElement = false
     button.addTarget(self, action: #selector(activate), for: .primaryActionTriggered)
     button.addTarget(self, action: #selector(displayMenu), for: .menuActionTriggered)
+    button.menuDidClose = { [weak self] in self?.onMenuDismiss() }
     addSubview(button)
     if #available(iOS 17.0, *) {
       registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) {
@@ -238,7 +298,8 @@ final class GlassButtonView: ExpoView {
 
   func applyConfiguration() {
     var config = button.glassConfiguration(prominent: prominent, filled: filled, filterChip: filterChip, variant: buttonVariant,
-      tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory)
+      tint: controlTint, foreground: foreground ?? systemImageColor, typography: typography, category: typographyCategory,
+      selectedTitle: button.isSelected && title?.isEmpty == false && foreground != nil)
     switch controlSize {
     case "xs": config.buttonSize = .mini
     case "sm": config.buttonSize = .small
@@ -299,11 +360,16 @@ final class GlassButtonView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     let natural = button.sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude))
-    let height = compact || filterChip ? min(bounds.height, natural.height) : bounds.height
+    let height = compact || filterChip || usesIntrinsicHeight ? min(bounds.height, natural.height) : bounds.height
     let width = shape == "circle" ? min(bounds.width, height) : bounds.width
     button.expandsHitTarget = height < bounds.height || width < bounds.width
-    button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,
-                          height: shape == "circle" ? width : height)
+    if usesIntrinsicHeight {
+      button.frame = centeredControlFrame(CGSize(width: width, height: height),
+                                         intrinsicWidth: button.intrinsicContentSize.width)
+    } else {
+      button.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width,
+                            height: shape == "circle" ? width : height)
+    }
     let size = button.glassContentSize(availableWidth: bounds.width, circle: shape == "circle",
                                       preferredWidthInLayout: preferredWidthInLayout)
     if size != lastSize && window != nil {
@@ -360,5 +426,49 @@ final class PageIndicatorView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     control.frame = bounds
+  }
+}
+
+// SwiftUI owns the presentation and accessibility of adjacent push actions.
+// Unlike a segmented picker, a ControlGroup does not retain a selection.
+final class SystemControlGroupView: ExpoView {
+  let onGroupSize = EventDispatcher()
+  let onGroupAction = EventDispatcher()
+  private var content: UIView?
+  private var size: CGSize = .zero
+
+  func update(_ entries: [[String: Any]]) {
+    guard #available(iOS 16.0, *) else { return }
+    let configuration = UIHostingConfiguration { [weak self] in
+      SwiftUI.ControlGroup {
+        ForEach(entries.indices, id: \.self) { index in
+          let item = entries[index]
+          SwiftUI.Button(item["title"] as? String ?? "") { [weak self] in
+            self?.onGroupAction(["index": index])
+          }
+          .disabled(item["disabled"] as? Bool ?? false)
+        }
+      }
+    }.margins(.all, .zero)
+    if let host = content as? UIContentView {
+      host.configuration = configuration
+    } else {
+      let host = configuration.makeContentView()
+      content = host
+      addSubview(host)
+    }
+    setNeedsLayout()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let content else { return }
+    let fit = content.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+    let measured = CGSize(width: ceil(fit.width), height: ceil(fit.height))
+    if window != nil, measured != size {
+      size = measured
+      onGroupSize(["width": size.width, "height": size.height])
+    }
+    content.frame = centeredControlFrame(CGSize(width: min(bounds.width, fit.width), height: fit.height))
   }
 }

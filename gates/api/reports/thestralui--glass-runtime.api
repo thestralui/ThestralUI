@@ -117,6 +117,8 @@ GlassButtonProps = export type GlassButtonProps = Omit<GlassProps, 'interactive'
     menu?: readonly MenuItem[];
     menuTrigger?: 'press' | 'longPress';
     menuSelection?: 'single';
+    /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+    onMenuOpenChange?: (open: boolean) => void;
     onPress?: () => void;
 };
 MenuItem = export type MenuItem = {
@@ -553,7 +555,7 @@ systemColorTokens = export declare function systemColorTokens(scheme: 'light' | 
     systemLink: string;
 };
 useMaterialSelectionReveal = export declare function useMaterialSelectionReveal(_value?: string, _related?: readonly RefObject<ThestralUIElement | null>[]): RefObject<ThestralUIElement | null> | undefined;
-usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>): undefined;
+usePullToRefresh = export declare function usePullToRefresh(_reload?: () => Promise<void>, _onRefreshError?: (error: unknown) => void): undefined;
 useSystemPreferences = useSystemPreferences: () => {
     boldText: boolean;
     buttonShapes: boolean;

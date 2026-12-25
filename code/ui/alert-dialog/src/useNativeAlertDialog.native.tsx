@@ -4,7 +4,7 @@ import {
   resolveControl,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
-import { isThestralUIElement, useMessages } from '@thestralui/core'
+import { isThestralUIElement, useMessages, useThemeScheme } from '@thestralui/core'
 import type { DialogProps } from '@thestralui/dialog'
 import * as React from 'react'
 import { Alert } from 'react-native'
@@ -13,7 +13,7 @@ import type { AlertDialogPartStaticConfig } from './alertDialogPart'
 import { ALERT_DIALOG_PART } from './alertDialogPart'
 
 /**
- * Pass statically readable titles and buttons to Alert.alert. Opaque content
+ * Pass statically readable titles and buttons to the platform presenter. Opaque content
  * falls through to a native dialog so React can render the translation.
  */
 export const useNativeAlertDialog = (
@@ -32,6 +32,7 @@ export const useNativeAlertDialog = (
       mounted.current = false
     }
   }, [])
+  const dark = useThemeScheme() === 'dark'
 
   let opaque = false
   let triggerElement: any = null
@@ -114,7 +115,8 @@ export const useNativeAlertDialog = (
   const valid = !!(title || description) && !opaque
   useIsomorphicLayoutEffect(() => {
     if (!open || !native || !valid || active.current) return
-    if (resolveControl('AlertDialog').kind !== 'native') return
+    const control = resolveControl('AlertDialog')
+    if (control.kind !== 'native') return
     active.current = true
     setPresenting(true)
     let completed = false
@@ -132,7 +134,41 @@ export const useNativeAlertDialog = (
     }))
     if (!actions.length)
       actions.push({ text: messages['alertDialog.ok'], onPress: finish })
-    if (getNativeCapabilities().platform === 'android' && actions.length > 1) {
+    const cancelable = props.cancelable !== false
+    const { modules, platform } = getNativeCapabilities()
+    // Present from the current UIKit controller so the alert dims the
+    // underlying controls, including the button that opened it.
+    const uiKit = control.module === 'ThestralPresentation' && modules[control.module]
+    const material = control.module === 'ThestralMaterial' && modules[control.module]
+    // Older binaries cannot lock the Material window. Preserve their Back
+    // and outside-tap contract by using RN's native alert for that case.
+    if (uiKit || (material && (cancelable || material.dialogCancellation))) {
+      const request = {
+        title,
+        message: description || undefined,
+        cancelable,
+        actions: actions.map(({ text, style }, index) => ({
+          id: String(index),
+          title: text,
+          role: style === 'default' ? undefined : style,
+        })),
+      }
+      const result = uiKit ? uiKit.alert(request) : material.dialog(request, false, dark)
+      void result.then(
+        (result: { action: string | null }) => {
+          const index = request.actions.findIndex(({ id }) => id === result.action)
+          if (index === -1) finish()
+          else actions[index].onPress()
+        },
+        () => {
+          finish()
+          if (process.env.NODE_ENV !== 'production')
+            console.warn('AlertDialog could not present a native alert in this window.')
+        }
+      )
+      return
+    }
+    if (platform === 'android' && actions.length > 1) {
       // RN maps the last button to positive and the penultimate to negative.
       const cancel = actions.findIndex((action) => action.style === 'cancel')
       if (cancel >= 0) {
@@ -141,7 +177,7 @@ export const useNativeAlertDialog = (
       }
     }
     Alert.alert(title, description, actions, {
-      cancelable: props.cancelable !== false,
+      cancelable,
       onDismiss: finish,
     })
   }, [native, open, valid])

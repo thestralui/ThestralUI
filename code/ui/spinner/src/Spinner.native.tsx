@@ -1,14 +1,16 @@
 import type { ColorTokens, ThemeTokens } from '@thestralui/core'
 import {
   createStyledHOC,
+  getNativeCapabilities,
   getTokens,
+  SystemProgress,
   resolveControl,
   useTheme,
   variableToString,
 } from '@thestralui/core'
 import type { YStackProps } from '@thestralui/stacks'
 import { YStack } from '@thestralui/stacks'
-import { ActivityIndicator } from 'react-native'
+import { ActivityIndicator, PixelRatio } from 'react-native'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'
@@ -26,9 +28,36 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
   if (token) {
     color = variableToString(token)
   }
+  const { platform, modules } = getNativeCapabilities()
+  const circular = size ?? 'small'
+  // Material rounds its ring and each inset independently before layout.
+  // Rounding their sum can leave a one-pixel overflow on fractional densities.
+  const large = circular === 'large'
+  const diameter =
+    platform === 'android'
+      ? PixelRatio.roundToNearestPixel(large ? 40 : 20) +
+        2 * PixelRatio.roundToNearestPixel(large ? 4 : 2)
+      : large
+        ? 37
+        : 20
+  const progress = {
+    circular,
+    value: null,
+    tint: color,
+    style: { alignSelf: 'center', width: diameter, height: diameter },
+  }
   return (
     <YStack ref={ref} role="progressbar" {...stackProps}>
-      <ActivityIndicator size={size} color={color} animating hidesWhenStopped={false} />
+      {modules.ThestralComponents?.circularProgress ? (
+        <SystemProgress {...progress} />
+      ) : (
+        <ActivityIndicator
+          size={size}
+          color={color ?? null}
+          animating
+          hidesWhenStopped={false}
+        />
+      )}
       {props.children}
     </YStack>
   )

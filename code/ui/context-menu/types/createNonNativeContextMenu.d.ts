@@ -20,6 +20,7 @@ interface ContextMenuProps extends BaseMenuTypes.MenuProps {
     modal?: boolean;
 }
 interface ContextMenuTriggerProps extends ViewProps {
+    action?: 'press' | 'longPress';
     disabled?: boolean;
 }
 type ContextMenuPortalProps = React.ComponentPropsWithoutRef<BaseMenu['Portal']>;

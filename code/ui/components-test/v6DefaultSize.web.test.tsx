@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom'
 
 import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, createThestralUI, resolveSizing } from '@thestralui/core'
 import { render } from '@testing-library/react'
-import { Button, Input } from 'thestralui'
+import { Avatar, Button, Circle, Input, Square } from 'thestralui'
 import { describe, expect, test } from 'vitest'
 import { tokenValue } from './renderedToken'
 
@@ -73,4 +73,31 @@ describe('v6 default component size on web', () => {
       inputLineHeight: 20,
     })
   })
+})
+
+test('childless polymorphic buttons leave void hosts empty and retain their names', () => {
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Button render="area" aria-label="Map" />
+      <Button render="input" aria-label="Submit" />
+      <Button render="img" aria-label="Preview" />
+    </ThestralUIProvider>
+  )
+  for (const name of ['Map', 'Submit', 'Preview']) {
+    expect(view.getByLabelText(name)).toBeEmptyDOMElement()
+  }
+})
+
+test('true sized shapes and the default avatar use the configured control height', () => {
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Circle size testID="circle" />
+      <Square size testID="square" />
+      <Avatar testID="avatar" />
+    </ThestralUIProvider>
+  )
+  const side = resolveSizing(true).height + 'px'
+  for (const id of ['circle', 'square', 'avatar']) {
+    expect(view.getByTestId(id)).toHaveStyle({ width: side, height: side })
+  }
 })

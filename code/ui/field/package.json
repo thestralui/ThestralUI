@@ -37,7 +37,8 @@
   "dependencies": {
     "@thestralui/core": "workspace:*",
     "@thestralui/focusable": "workspace:*",
-    "@thestralui/form": "workspace:*"
+    "@thestralui/form": "workspace:*",
+    "@thestralui/helpers-thestralui": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -270,6 +270,47 @@ test('a custom close caption names its host and a custom glyph uses the localize
   }
 })
 
+test('native web selects fall back to the selected text and preserve authored names', async () => {
+  const options = (
+    <>
+      <Select.Item value="rail">
+        <Select.ItemText>Train</Select.ItemText>
+      </Select.Item>
+      <Select.Item value="walk">
+        <Select.ItemText>On foot</Select.ItemText>
+      </Select.Item>
+    </>
+  )
+  const page = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Select native="web" defaultValue="rail">
+        <Select.Group>{options}</Select.Group>
+      </Select>
+      <Select native="web" multiple defaultValue={['rail', 'walk']}>
+        <Select.Group>{options}</Select.Group>
+      </Select>
+      <label htmlFor="journey">Journey</label>
+      <Select native="web" id="journey" defaultValue="rail">
+        <Select.Group>{options}</Select.Group>
+      </Select>
+      <Select native="web" defaultValue="rail">
+        <Select.Group aria-label="Transport">{options}</Select.Group>
+      </Select>
+      <Select native="web" defaultValue="rail">
+        <Select.Trigger aria-label="Return trip" />
+        <Select.Group>{options}</Select.Group>
+      </Select>
+    </ThestralUIProvider>
+  )
+  expect(page.getByRole('listbox')).toHaveAccessibleName('Train On foot')
+  for (const name of ['Journey', 'Transport', 'Return trip']) {
+    expect(page.getByRole('combobox', { name })).toBeVisible()
+  }
+  const field = page.getByRole('combobox', { name: 'Train' })
+  fireEvent.change(field, { target: { value: 'walk' } })
+  expect(await page.findByRole('combobox', { name: 'On foot' })).toBe(field)
+})
+
 test('a select trigger uses its contents, explicit label, or associated HTML label', () => {
   const page = render(
     <ThestralUIProvider config={config} defaultTheme="light">

@@ -39,7 +39,7 @@ const inputHosts = {
   SliderRange: nativeControlView<HostProps>('SliderRange'),
   ToggleGroup: nativeControlView<HostProps>('ToggleGroup'),
   ToggleGroupMultiple: nativeControlView<HostProps>('ToggleGroupMultiple'),
-  Switch: nativeControlView<HostProps>('Switch'),
+  Switch: nativeControlView<HostProps>('SystemToggle'),
   Checkbox: nativeControlView<HostProps>('Checkbox'),
   RadioGroup: nativeControlView<HostProps>('RadioGroup'),
 } satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
@@ -174,9 +174,15 @@ export function ControlInput({
     value: android || checkbox ? String(value) : value,
     ...(radio &&
       !android && {
-        inlineIndicator: 'radio',
-        options: [{ label: props.label ?? '', value: 'true', disabled }],
-        value: value ? 'true' : '',
+        // A single-choice list marks just the chosen row. Keep the visible
+        // radio circle when each option owns a separate control.
+        inlineIndicator: options ? 'checkmark' : 'radio',
+        // A whole inline list carries the group's string selection. A single
+        // independently mounted radio exposes a boolean checked state.
+        ...(!options && {
+          options: [{ label: props.label ?? '', value: 'true', disabled }],
+          value: value ? 'true' : '',
+        }),
       }),
   }
   // A compact title can be shorter than the platform tap target. Keep the
@@ -198,7 +204,9 @@ export function ControlInput({
   return (
     <Host
       ref={ref}
-      testID={!android && (radio || checkbox) ? undefined : testID}
+      testID={
+        !android && (radio || checkbox || component === 'Switch') ? undefined : testID
+      }
       onLayout={onLayout}
       pointerEvents={pointerEvents}
       configuration={configuration}

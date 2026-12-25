@@ -171,3 +171,30 @@ test('a layout listener preserves sheet scroll measurements as the body empties 
   await act(async () => content.props.onLayout(layout(0)))
   expect(bridge.hasScrollableContent).toBe(false)
 })
+
+test('percent sheets keep the physical-pixel frame height when deriving snap positions', async () => {
+  await act(async () => {
+    rendered = TestRenderer.create(
+      <ThestralUIProvider config={conf}>
+        <Sheet open snapPoints={[55, 25]}>
+          <Sheet.Container />
+        </Sheet>
+      </ThestralUIProvider>
+    )
+  })
+  const frame = 1320 / 2.625
+  await act(async () => {
+    for (const node of rendered!.root.findAll(
+      (n) => typeof n.props.onLayout === 'function'
+    )) {
+      node.props.onLayout({
+        nativeEvent: { layout: { width: 411, height: frame, x: 0, y: 0 } },
+      })
+    }
+  })
+  await act(async () => {
+    vi.advanceTimersByTime(2000)
+  })
+  const snap = setValueCalls.at(-1)!.value
+  expect(snap + frame).toBeCloseTo(2400 / 2.625, 3)
+})

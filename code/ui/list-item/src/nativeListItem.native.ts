@@ -1,9 +1,33 @@
+import { createElement, useState, type ReactNode } from 'react'
+import { Dimensions } from 'react-native'
+import { ScrollView } from '@thestralui/scroll-view'
 import {
   getNativeCapabilities,
+  isAndroid,
+  isIos,
+  useConfiguration,
   shouldRenderNativePlatform,
   type GetProps,
 } from '@thestralui/web'
 import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './ListItem'
+
+// A custom accessory cannot be hosted by UIListContentConfiguration. Keep
+// the system body line and vertical content insets when React owns the row.
+const body = { family: 'System', size: 17, line: 22 } as const
+export const accessoryRow = isIos
+  ? {
+      frame: { minHeight: 44, paddingBlock: 15 },
+      title: {
+        fontFamily: body.family,
+        fontSize: body.size,
+        lineHeight: body.line / body.size,
+      },
+      labelColor:
+        (require('react-native') as typeof import('react-native')).PlatformColor?.(
+          'labelColor'
+        ) ?? 'color',
+    }
+  : undefined
 
 export function getNativeListItemProps(
   props: ListItemBehaviorProps,
@@ -63,7 +87,7 @@ export function getNativeListItemProps(
         subtitle: subTitle == null ? undefined : String(subTitle),
         image: missingImage ? undefined : systemImage,
         accessory: accessory ?? (checked ? 'checkmark' : 'none'),
-        separator: separator ?? true,
+        separator: separator ?? platform === 'ios',
         checked,
         frame,
         disabled: !!disabled,
@@ -73,4 +97,98 @@ export function getNativeListItemProps(
         onPress: onPress ?? onClick,
       }
     : undefined
+}
+
+// A custom leading icon cannot be expressed by the stock system row.
+// Reserve both insets, two gaps and the two icon slots before allocating
+// at least one short label's width. Wrapping the row as flex lines can
+// leave the accessory outside Yoga's measured height.
+const choiceRowWidth = 2 * 16 + 2 * 8 + 16 + 20 + 48
+
+type RowFrame = GetProps<typeof ListItemFrame> & Pick<ListItemBehaviorProps, 'onLayout'>
+
+function scrollLabels(labels: ReactNode) {
+  return createElement(
+    ScrollView,
+    {
+      alwaysBounceVertical: false,
+      disableScrollViewPanResponder: true,
+      keyboardShouldPersistTaps: 'always',
+      nestedScrollEnabled: true,
+      scrollsToTop: false,
+      style: { flexGrow: 0, flexShrink: 1 },
+    },
+    labels
+  )
+}
+
+export function useChoiceFrame(
+  customChoice: boolean,
+  host: RowFrame,
+  { title, subTitle, children }: ListItemBehaviorProps,
+  canWrap: boolean
+):
+  | {
+      frame: Pick<
+        RowFrame,
+        | 'flexDirection'
+        | 'alignItems'
+        | 'paddingInline'
+        | 'maxHeight'
+        | 'onLayout'
+        | 'accessibilityLabel'
+      >
+      wrapLabels?: (labels: ReactNode) => ReactNode
+    }
+  | undefined {
+  const { largeText } = useConfiguration()
+  const [narrow, setNarrow] = useState(false)
+  const [limit, setLimit] = useState<number>()
+  const canScroll =
+    largeText &&
+    canWrap &&
+    typeof title === 'string' &&
+    (subTitle == null || typeof subTitle === 'string') &&
+    children == null &&
+    host.height == null &&
+    host.maxHeight == null
+  if (!customChoice && !canScroll) return
+  const measure: NonNullable<ListItemBehaviorProps['onLayout']> = (event) => {
+    const { width, height } = event.nativeEvent.layout
+    if (customChoice) setNarrow(width < choiceRowWidth)
+    if (canScroll) {
+      // A large paragraph can outgrow the slot Yoga measured for the row.
+      // Measure the full stack in a native viewport only when the row already
+      // consumes a screen. Leave ordinary rows in the surrounding list.
+      const viewport = Dimensions.get('window').height
+      setLimit(height >= viewport - 0.5 ? viewport : undefined)
+    }
+    host.onLayout?.(event)
+  }
+  const scroll = !!(canScroll && limit)
+  // Android stops deriving the row's name at the nested scroll container.
+  const nameFromLabels =
+    isAndroid &&
+    scroll &&
+    (host.onPress || host.onClick || host.onLongPress) &&
+    host.accessibilityLabel == null &&
+    host['aria-label'] == null &&
+    host.accessibilityLabelledBy == null &&
+    host['aria-labelledby'] == null
+  return {
+    frame: {
+      onLayout: measure,
+      ...(scroll && { maxHeight: limit }),
+      ...(nameFromLabels && {
+        accessibilityLabel: [title, subTitle].filter(Boolean).join(', '),
+      }),
+      ...(customChoice &&
+        narrow && {
+          flexDirection: host.flexDirection ?? 'column',
+          alignItems: host.alignItems ?? 'stretch',
+          paddingInline: host.paddingInline ?? '1',
+        }),
+    },
+    wrapLabels: scroll ? scrollLabels : undefined,
+  }
 }

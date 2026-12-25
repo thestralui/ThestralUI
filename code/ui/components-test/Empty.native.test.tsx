@@ -90,12 +90,15 @@ test('native slots inherit size and respond to light, dark and nested themes', (
   }
   const titleSize = style('title').fontSize
   const descriptionSize = style('description').fontSize
+  expect(titleSize).toBeGreaterThan(descriptionSize)
+  expect(style('title').lineHeight).toBe(titleSize + 6)
   expect(color(style('empty').backgroundColor, 'light')).toBe(themes.light.background)
   expect(color(style('title').color, 'light')).toBe(themes.light.color)
   view.rerender(example('dark', 'xl'))
   expect(color(style('empty').backgroundColor, 'dark')).toBe(themes.dark.background)
   expect(color(style('description').color, 'dark')).toBe(themes.dark.color)
   expect(style('title').fontSize).toBeGreaterThan(titleSize)
+  expect(style('title').lineHeight).toBe(style('title').fontSize + 6)
   expect(style('description').fontSize).toBeGreaterThan(descriptionSize)
   view.rerender(example('dark', 'xl', true))
   expect(color(style('empty').backgroundColor, 'dark')).toBe(themes.dark_blue.background)

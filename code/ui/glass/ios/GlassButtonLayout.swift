@@ -3,6 +3,15 @@ import UIKit
 /// UIKit keeps scroll content beneath the navigation bar. Give assistive input
 /// the exposed part of the button when the bar intercepts its usual activation point.
 final class GlassControlButton: UIButton {
+  var menuDidClose: (() -> Void)?
+
+  override func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+                                       willEndFor configuration: UIContextMenuConfiguration,
+                                       animator: UIContextMenuInteractionAnimating?) {
+    super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+    menuDidClose?()
+  }
+
   func setGlassConfiguration(_ base: UIButton.Configuration) {
     configuration = base
     titleLabel?.adjustsFontForContentSizeCategory = true

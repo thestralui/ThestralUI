@@ -22,6 +22,7 @@ export declare function useRadioGroup(params: UseRadioGroupParams): {
         name: string | undefined;
         native: boolean | undefined;
         accentColor: string | undefined;
+        orientation: "horizontal" | "vertical";
     };
     frameAttrs: {
         role: any;
@@ -54,6 +55,7 @@ export type RadioGroupContextValue = {
     name?: string;
     native?: boolean;
     accentColor?: string;
+    orientation?: 'horizontal' | 'vertical';
 };
 type RadioEvent<K extends 'onKeyDown' | 'onFocus'> = Parameters<NonNullable<ViewProps[K]>>[0] | Parameters<NonNullable<PressableProps[K]>>[0];
 export declare const useRadioGroupItem: (params: UseRadioItemParams) => {
@@ -64,6 +66,7 @@ export declare const useRadioGroupItem: (params: UseRadioItemParams) => {
     isFormControl: boolean;
     bubbleInput: import("react").JSX.Element;
     native: boolean | undefined;
+    orientation: "horizontal" | "vertical" | undefined;
     frameAttrs: {
         'aria-label': string | undefined;
         'aria-labelledby': string | undefined;
