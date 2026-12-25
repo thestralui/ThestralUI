@@ -7,8 +7,6 @@ import { ThemeName } from '../types'
 import { LanguageClasses } from './FontLanguage'
 import { getThemedChildren, Theme } from './Theme'
 
-let defaultFontClass = ''
-
 /**
  * Applies default font class and CSS variable inheritance via display:contents.
  * Used by ThestralUIProvider at the root and by portals to re-establish font scope.
@@ -28,14 +26,8 @@ export function ThestralUIRoot({
   ref?: React.Ref<HTMLSpanElement>
   style?: React.CSSProperties
 }) {
-  // cache the font class name
-  if (!defaultFontClass) {
-    const config = getConfig()
-    const defaultFont = config.defaultFont
-    if (defaultFont) {
-      defaultFontClass = `font_${defaultFont}`
-    }
-  }
+  const defaultFont = getConfig().defaultFont
+  const defaultFontClass = defaultFont ? `font_${defaultFont}` : ''
 
   const hydrated = useDidFinishSSR()
   const documentTheme = getSetting('addThemeClassName')

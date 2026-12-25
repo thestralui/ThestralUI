@@ -3,6 +3,8 @@
 import { isTouchable, isWeb } from '@thestralui/constants'
 import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
 
-export const useIsTouchDevice = () => {
-  return !isWeb ? true : useDidFinishSSR() ? isTouchable : false
+function useWebTouchDevice() {
+  return useDidFinishSSR() ? isTouchable : false
 }
+
+export const useIsTouchDevice: () => boolean = isWeb ? useWebTouchDevice : () => true

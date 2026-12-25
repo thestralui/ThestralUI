@@ -42,9 +42,16 @@ export function ThestralUIProvider({
     }
   }, [])
 
+  const { top, right, bottom, left } = insets ?? {}
   const memoizedInsets = React.useMemo(
-    () => insets,
-    [insets?.top, insets?.right, insets?.bottom, insets?.left]
+    () =>
+      top === undefined ||
+      right === undefined ||
+      bottom === undefined ||
+      left === undefined
+        ? undefined
+        : { top, right, bottom, left },
+    [top, right, bottom, left]
   )
 
   const largeText = useAccessibleLayout()

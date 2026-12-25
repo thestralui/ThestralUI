@@ -193,14 +193,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6b511c0ab423d4f65b508f92035378954b0ab88e8bc7487c19ac1061fd7929ae",
-      "path": "code/core/web/src/views/ThemeProvider.tsx",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `_isRoot={useId}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c6e56b4ba005521f07f1aa622cc663218d11c3d45090ac11de2b642f42486f9e",
       "path": "code/test-app/src/usecases/CompilerTernaryActive.native.tsx",
       "rule": "@ts-nocheck",

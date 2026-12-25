@@ -30,18 +30,15 @@ export const ThemeProvider = (props: ThemeProviderProps) => {
   const addThemeClassName = props.isSubtreeRoot ? false : getSetting('addThemeClassName')
 
   // ensure theme is attached to root body node as well to work with modals by default
-  if (process.env.THESTRALUI_TARGET === 'web') {
-    useIsomorphicLayoutEffect(() => {
-      if (addThemeClassName === false) return
-      const cn = `${THEME_CLASSNAME_PREFIX}${props.defaultTheme}`
-      const target =
-        addThemeClassName === 'html' ? document.documentElement : document.body
-      target.classList.add(cn)
-      return () => {
-        target.classList.remove(cn)
-      }
-    }, [props.defaultTheme, addThemeClassName])
-  }
+  useIsomorphicLayoutEffect(() => {
+    if (process.env.THESTRALUI_TARGET !== 'web' || addThemeClassName === false) return
+    const cn = `${THEME_CLASSNAME_PREFIX}${props.defaultTheme}`
+    const target = addThemeClassName === 'html' ? document.documentElement : document.body
+    target.classList.add(cn)
+    return () => {
+      target.classList.remove(cn)
+    }
+  }, [props.defaultTheme, addThemeClassName])
 
   // we completely disable the className here if its set to any value, 'root', 'body', or false
   // because in all cases we are putting the classname elsewhere
@@ -54,8 +51,7 @@ export const ThemeProvider = (props: ThemeProviderProps) => {
       className={props.className}
       name={name}
       forceClassName={forceClassName}
-      // @ts-expect-error
-      _isRoot={useId}
+      {...{ _isRoot: useId }}
     >
       {props.children}
     </Theme>
