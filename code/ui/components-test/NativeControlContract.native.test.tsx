@@ -234,7 +234,7 @@ const registrations: [readonly NativeControl[], string, string][] = [
     'ThestralMaterialControls.MaterialTooltipView',
   ],
   [['Anchor'], 'react-native.Linking', 'react-native.Linking'],
-  [['Portal'], 'react-native.Modal', 'react-native.Modal'],
+  [['Portal'], 'drawn:react-native.View', 'react-native.Modal'],
   [['PullToRefresh'], 'react-native.RefreshControl', 'react-native.RefreshControl'],
 ]
 const contracts = registrations.flatMap(([names, ios, android]) =>

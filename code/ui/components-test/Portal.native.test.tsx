@@ -3,6 +3,7 @@ import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { getPortal } from '@thestralui/native'
 import { Portal, PortalProvider } from '@thestralui/portal'
 import * as React from 'react'
+import { Modal } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, describe, expect, test } from 'vitest'
 
@@ -44,6 +45,16 @@ function zIndicesOf(tree: TestRenderer.ReactTestRenderer) {
         .filter((z): z is number => typeof z === 'number')
     })
 }
+
+test('iOS modal portal content stays in the root host without a Modal window', async () => {
+  const tree = await renderNative(
+    <Portal accessibilityViewIsModal>
+      <View testID="in-root" />
+    </Portal>
+  )
+  expect(tree.root.findAllByProps({ testID: 'in-root' }).length).toBeGreaterThan(0)
+  expect(tree.root.findAllByType(Modal)).toHaveLength(0)
+})
 
 describe('native Portal zIndex', () => {
   test('clamps an out-of-range zIndex instead of letting it wrap negative', async () => {
