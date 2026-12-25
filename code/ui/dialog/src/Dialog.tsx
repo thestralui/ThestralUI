@@ -172,6 +172,7 @@ const DialogTrigger = createStyledHOC(
       <ButtonNestingContext.Provider value={props.asChild ? isInsideButton : true}>
         <DialogTriggerFrame
           render={isInsideButton ? 'span' : 'button'}
+          {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
           aria-haspopup="dialog"
           aria-expanded={context.open}
           aria-controls={context.contentId}
@@ -1159,6 +1160,7 @@ const DialogClose = createStyledHOC(
           !closeProps['aria-labelledby'] &&
           getPressLabelProps(closeProps.children, messages['dialog.close']))}
         render={isInsideButton ? 'span' : 'button'}
+        {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
         {...closeProps}
         ref={forwardedRef}
         onPress={composeEventHandlers(props.onPress as any, () => {
