@@ -14,15 +14,15 @@ ThestralUIWebElement = export type ThestralUIWebElement<T extends HTMLElement = 
 getWebElement = export declare function getWebElement(): never;
 useNativeInputRef = export declare function useNativeInputRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<TextInput | null>;
-    composedRef: (node: TextInput | null) => void;
+    composedRef: (node: TextInput | null) => (() => void) | undefined;
 };
 useNativeRef = export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 useWebRef = export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 [. types] types/index.d.ts
 ThestralUIElement = export type ThestralUIElement = (HTMLElement & ThestralUIElementMethods) | View;
@@ -38,13 +38,13 @@ ThestralUIWebElement = export type ThestralUIWebElement<T extends HTMLElement = 
 getWebElement = export declare function getWebElement<T extends HTMLElement = HTMLElement>(element: ThestralUIElement | null | undefined): T;
 useNativeInputRef = export declare function useNativeInputRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<TextInput | null>;
-    composedRef: (node: TextInput | null) => void;
+    composedRef: (node: TextInput | null) => (() => void) | undefined;
 };
 useNativeRef = export declare function useNativeRef(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<import("@thestralui/react-native-types").ViewInstance | null>;
-    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => void;
+    composedRef: (node: import("@thestralui/react-native-types").ViewInstance | null) => (() => void) | undefined;
 };
 useWebRef = export declare function useWebRef<T extends ThestralUIElement | HTMLElement>(forwardedRef?: React.ForwardedRef<any>): {
     ref: React.RefObject<T | null>;
-    composedRef: (node: T | null) => void;
+    composedRef: (node: T | null) => (() => void) | undefined;
 };

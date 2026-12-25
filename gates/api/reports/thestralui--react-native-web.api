@@ -1,5 +1,400 @@
 # @thestralui/react-native-web
 
+[. react-native types] types/index.native.d.ts
+ActivityIndicator = ActivityIndicator: typeof Native.ActivityIndicator
+Animated = import AnimatedImplementation from "./AnimatedImplementation";
+export type { CompositeAnimation, Numeric } from "./AnimatedImplementation";
+export type { DecayAnimationConfig } from "./animations/DecayAnimation";
+export type { SpringAnimationConfig } from "./animations/SpringAnimation";
+export type { TimingAnimationConfig } from "./animations/TimingAnimation";
+export { default as FlatList } from "./components/AnimatedFlatList";
+export { default as Image } from "./components/AnimatedImage";
+export { default as ScrollView } from "./components/AnimatedScrollView";
+export { default as SectionList } from "./components/AnimatedSectionList";
+export { default as Text } from "./components/AnimatedText";
+export { default as View } from "./components/AnimatedView";
+export { default as Color } from "./nodes/AnimatedColor";
+export { AnimatedEvent as Event } from "./AnimatedEvent";
+export { default as Interpolation } from "./nodes/AnimatedInterpolation";
+export { default as Node } from "./nodes/AnimatedNode";
+export { default as Value } from "./nodes/AnimatedValue";
+export { default as ValueXY } from "./nodes/AnimatedValueXY";
+/** @deprecated Use Animated.Interpolation instead */
+export type { default as AnimatedInterpolation } from "./nodes/AnimatedInterpolation";
+/** @deprecated Use Animated.Color instead */
+export type { default as AnimatedColor } from "./nodes/AnimatedColor";
+export type { AnimatedValueConfig as AnimatedConfig } from "./nodes/AnimatedValue";
+export type { default as AnimatedNode } from "./nodes/AnimatedNode";
+export type { default as AnimatedAddition } from "./nodes/AnimatedAddition";
+export type { default as AnimatedDiffClamp } from "./nodes/AnimatedDiffClamp";
+export type { default as AnimatedDivision } from "./nodes/AnimatedDivision";
+export type { InterpolationConfigType as InterpolationConfig } from "./nodes/AnimatedInterpolation";
+export type { default as AnimatedModulo } from "./nodes/AnimatedModulo";
+export type { default as AnimatedMultiplication } from "./nodes/AnimatedMultiplication";
+export type { default as AnimatedSubtraction } from "./nodes/AnimatedSubtraction";
+export type { WithAnimatedValue, AnimatedProps } from "./createAnimatedComponent";
+export type { AnimatedComponentType as AnimatedComponent } from "./createAnimatedComponent";
+/**
+ * Creates a new Animated value composed from two Animated values added
+ * together.
+ *
+ * See https://reactnative.dev/docs/animated#add
+ */
+export declare const add: typeof AnimatedImplementation.add;
+export declare type add = typeof add;
+/**
+ * Imperative API to attach an animated value to an event on a view. Prefer
+ * using `Animated.event` with `useNativeDrive: true` if possible.
+ *
+ * See https://reactnative.dev/docs/animated#attachnativeevent
+ */
+export declare const attachNativeEvent: typeof AnimatedImplementation.attachNativeEvent;
+export declare type attachNativeEvent = typeof attachNativeEvent;
+/**
+ * Make any React component Animatable. Used to create `Animated.View`, etc.
+ *
+ * See https://reactnative.dev/docs/animated#createanimatedcomponent
+ */
+export declare const createAnimatedComponent: typeof AnimatedImplementation.createAnimatedComponent;
+export declare type createAnimatedComponent = typeof createAnimatedComponent;
+/**
+ * Animates a value from an initial velocity to zero based on a decay
+ * coefficient.
+ *
+ * See https://reactnative.dev/docs/animated#decay
+ */
+export declare const decay: typeof AnimatedImplementation.decay;
+export declare type decay = typeof decay;
+/**
+ * Starts an animation after the given delay.
+ *
+ * See https://reactnative.dev/docs/animated#delay
+ */
+export declare const delay: typeof AnimatedImplementation.delay;
+export declare type delay = typeof delay;
+/**
+ * Create a new Animated value that is limited between 2 values. It uses the
+ * difference between the last value so even if the value is far from the
+ * bounds it will start changing when the value starts getting closer again.
+ *
+ * See https://reactnative.dev/docs/animated#diffclamp
+ */
+export declare const diffClamp: typeof AnimatedImplementation.diffClamp;
+export declare type diffClamp = typeof diffClamp;
+/**
+ * Creates a new Animated value composed by dividing the first Animated value
+ * by the second Animated value.
+ *
+ * See https://reactnative.dev/docs/animated#divide
+ */
+export declare const divide: typeof AnimatedImplementation.divide;
+export declare type divide = typeof divide;
+/**
+ * Takes an array of mappings and extracts values from each arg accordingly,
+ * then calls `setValue` on the mapped outputs.
+ *
+ * See https://reactnative.dev/docs/animated#event
+ */
+export declare const event: typeof AnimatedImplementation.event;
+export declare type event = typeof event;
+/**
+ * Advanced imperative API for snooping on animated events that are passed in
+ * through props. Use values directly where possible.
+ *
+ * See https://reactnative.dev/docs/animated#forkevent
+ */
+export declare const forkEvent: typeof AnimatedImplementation.forkEvent;
+export declare type forkEvent = typeof forkEvent;
+/**
+ * Loops a given animation continuously, so that each time it reaches the
+ * end, it resets and begins again from the start.
+ *
+ * See https://reactnative.dev/docs/animated#loop
+ */
+export declare const loop: typeof AnimatedImplementation.loop;
+export declare type loop = typeof loop;
+/**
+ * Creates a new Animated value that is the (non-negative) modulo of the
+ * provided Animated value.
+ *
+ * See https://reactnative.dev/docs/animated#modulo
+ */
+export declare const modulo: typeof AnimatedImplementation.modulo;
+export declare type modulo = typeof modulo;
+/**
+ * Creates a new Animated value composed from two Animated values multiplied
+ * together.
+ *
+ * See https://reactnative.dev/docs/animated#multiply
+ */
+export declare const multiply: typeof AnimatedImplementation.multiply;
+export declare type multiply = typeof multiply;
+/**
+ * Starts an array of animations all at the same time. By default, if one
+ * of the animations is stopped, they will all be stopped. You can override
+ * this with the `stopTogether` flag.
+ *
+ * See https://reactnative.dev/docs/animated#parallel
+ */
+export declare const parallel: typeof AnimatedImplementation.parallel;
+export declare type parallel = typeof parallel;
+/**
+ * Starts an array of animations in order, waiting for each to complete
+ * before starting the next. If the current running animation is stopped, no
+ * following animations will be started.
+ *
+ * See https://reactnative.dev/docs/animated#sequence
+ */
+export declare const sequence: typeof AnimatedImplementation.sequence;
+export declare type sequence = typeof sequence;
+/**
+ * Animates a value according to an analytical spring model based on
+ * damped harmonic oscillation.
+ *
+ * See https://reactnative.dev/docs/animated#spring
+ */
+export declare const spring: typeof AnimatedImplementation.spring;
+export declare type spring = typeof spring;
+/**
+ * Array of animations may run in parallel (overlap), but are started in
+ * sequence with successive delays. Nice for doing trailing effects.
+ *
+ * See https://reactnative.dev/docs/animated#stagger
+ */
+export declare const stagger: typeof AnimatedImplementation.stagger;
+export declare type stagger = typeof stagger;
+/**
+ * Creates a new Animated value composed by subtracting the second Animated
+ * value from the first Animated value.
+ *
+ * See https://reactnative.dev/docs/animated#subtract
+ */
+export declare const subtract: typeof AnimatedImplementation.subtract;
+export declare type subtract = typeof subtract;
+/**
+ * Animates a value along a timed easing curve. The Easing module has tons of
+ * predefined curves, or you can use your own function.
+ *
+ * See https://reactnative.dev/docs/animated#timing
+ */
+export declare const timing: typeof AnimatedImplementation.timing;
+export declare type timing = typeof timing;
+export declare const unforkEvent: typeof AnimatedImplementation.unforkEvent;
+export declare type unforkEvent = typeof unforkEvent;
+
+Dimensions = declare class Dimensions {
+  /**
+   * Returns the current dimensions for `'window'` or `'screen'`. On Android,
+   * `'window'` dimensions exclude the status bar and navigation bar.
+   *
+   * NOTE: `useWindowDimensions` is the preferred API for React components.
+   *
+   * Although dimensions are available immediately, they may change (e.g. due to
+   * device rotation) so any rendering logic or styles that depend on these
+   * constants should try to call this function on every render, rather than
+   * caching the value.
+   *
+   * Example: `const {height, width} = Dimensions.get('window');`
+   *
+   * @param {string} dim Name of dimension as defined when calling `set`.
+   * @returns {DisplayMetrics? | DisplayMetricsAndroid?} Value for the dimension.
+   */
+  static get(dim: string): DisplayMetrics | DisplayMetricsAndroid;
+  /**
+   * This should only be called from native code by sending the
+   * didUpdateDimensions event.
+   *
+   * @param {DimensionsPayload} dims Simple string-keyed object of dimensions to set
+   */
+  static set(dims: Readonly<DimensionsPayload>): void;
+  /**
+   * Add an event handler. Supported events:
+   *
+   * - `change`: Fires when a property within the `Dimensions` object changes,
+   *   such as on device rotation or foldable device state changes. The argument
+   *   to the event handler is a `DimensionsPayload` object with `window` and
+   *   `screen` properties whose values are the same as the return values of
+   *   `Dimensions.get('window')` and `Dimensions.get('screen')`, respectively.
+   */
+  static addEventListener(type: "change", handler: Function): EventSubscription;
+}
+DisplayMetrics = export type DisplayMetrics = {
+    fontScale: number;
+    height: number;
+    scale: number;
+    width: number;
+};
+Image = Image: typeof Native.Image
+Keyboard = $$Keyboard: typeof Keyboard
+declare type $$Keyboard = typeof $$Keyboard;
+Linking = $$Linking: typeof Linking
+declare type $$Linking = typeof $$Linking;
+PanResponder = PanResponder: (() => null) & {
+    create: (options: Native.PanResponderCallbacks) => Native.PanResponderInstance;
+}
+Platform = $$Platform: PlatformType
+declare type $$Platform = typeof $$Platform;
+PressResponderConfig = export type PressResponderConfig = Pick<Native.PressabilityConfig, 'cancelable' | 'disabled' | 'delayLongPress' | 'onLongPress' | 'onPress' | 'onPressMove'> & {
+    delayPressStart?: number;
+    delayPressEnd?: number;
+    onPressStart?: Native.PressabilityConfig['onPressIn'];
+    onPressEnd?: Native.PressabilityConfig['onPressOut'];
+    onPressChange?: (active: boolean) => void;
+};
+Pressable = Pressable: typeof Native.Pressable
+ResponderConfig = export type ResponderConfig = {
+    onResponderEnd?: ((e: ResponderEvent) => void) | null;
+    onResponderGrant?: ((e: ResponderEvent) => void | boolean) | null;
+    onResponderMove?: ((e: ResponderEvent) => void) | null;
+    onResponderRelease?: ((e: ResponderEvent) => void) | null;
+    onResponderReject?: ((e: ResponderEvent) => void) | null;
+    onResponderStart?: ((e: ResponderEvent) => void) | null;
+    onResponderTerminate?: ((e: ResponderEvent) => void) | null;
+    onResponderTerminationRequest?: ((e: ResponderEvent) => boolean) | null;
+    onStartShouldSetResponder?: ((e: ResponderEvent) => boolean) | null;
+    onStartShouldSetResponderCapture?: ((e: ResponderEvent) => boolean) | null;
+    onMoveShouldSetResponder?: ((e: ResponderEvent) => boolean) | null;
+    onMoveShouldSetResponderCapture?: ((e: ResponderEvent) => boolean) | null;
+    onScrollShouldSetResponder?: ((e: ResponderEvent) => boolean) | null;
+    onScrollShouldSetResponderCapture?: ((e: ResponderEvent) => boolean) | null;
+    onSelectionChangeShouldSetResponder?: ((e: ResponderEvent) => boolean) | null;
+    onSelectionChangeShouldSetResponderCapture?: ((e: ResponderEvent) => boolean) | null;
+};
+ResponderEvent = export type ResponderEvent = {
+    bubbles: boolean;
+    cancelable: boolean;
+    currentTarget: any;
+    defaultPrevented: boolean | null;
+    dispatchConfig: {
+        registrationName?: string;
+        phasedRegistrationNames?: {
+            bubbled: string;
+            captured: string;
+        };
+    };
+    eventPhase: number | null;
+    isDefaultPrevented: () => boolean;
+    isPropagationStopped: () => boolean;
+    isTrusted: boolean | null;
+    preventDefault: () => void;
+    stopPropagation: () => void;
+    nativeEvent: TouchEvent;
+    persist: () => void;
+    target: any | null;
+    timeStamp: number;
+    touchHistory: TouchHistory;
+};
+ScrollView = ScrollView: typeof Native.ScrollView
+StyleSheet = import type { ____Styles_Internal } from "./StyleSheetTypes";
+import composeStyles from "../../src/private/styles/composeStyles";
+import flattenStyle from "./flattenStyle";
+type AbsoluteFillStyle = Readonly<{
+  position: "absolute";
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}>;
+/**
+ * This is defined as the width of a thin line on the platform. It can be
+ * used as the thickness of a border or division between two elements.
+ * Example:
+ * ```
+ *   {
+ *     borderBottomColor: '#bbb',
+ *     borderBottomWidth: StyleSheet.hairlineWidth
+ *   }
+ * ```
+ *
+ * This constant will always be a round number of pixels (so a line defined
+ * by it look crisp) and will try to match the standard width of a thin line
+ * on the underlying platform. However, you should not rely on it being a
+ * constant size, because on different platforms and screen densities its
+ * value may be calculated differently.
+ */
+export declare const hairlineWidth: number;
+export declare type hairlineWidth = typeof hairlineWidth;
+/**
+ * A very common pattern is to create overlays with position absolute and zero positioning,
+ * so `absoluteFill` can be used for convenience and to reduce duplication of these repeated
+ * styles.
+ */
+export declare const absoluteFill: AbsoluteFillStyle;
+export declare type absoluteFill = typeof absoluteFill;
+/**
+ * Combines two styles such that style2 will override any styles in style1.
+ * If either style is falsy, the other one is returned without allocating
+ * an array, saving allocations and maintaining reference equality for
+ * PureComponent checks.
+ */
+export declare const compose: typeof composeStyles;
+export declare type compose = typeof compose;
+/**
+ * Flattens an array of style objects, into one aggregated style object.
+ *
+ * Example:
+ * ```
+ * const styles = StyleSheet.create({
+ *   listItem: {
+ *     flex: 1,
+ *     fontSize: 16,
+ *     color: 'white'
+ *   },
+ *   selectedListItem: {
+ *     color: 'green'
+ *   }
+ * });
+ *
+ * StyleSheet.flatten([styles.listItem, styles.selectedListItem])
+ * // returns { flex: 1, fontSize: 16, color: 'green' }
+ * ```
+ */
+export declare const flatten: typeof flattenStyle;
+export declare type flatten = typeof flatten;
+/**
+ * WARNING: EXPERIMENTAL. Breaking changes will probably happen a lot and will
+ * not be reliably announced. The whole thing might be deleted, who knows? Use
+ * at your own risk.
+ *
+ * Sets a function to use to pre-process a style property value. This is used
+ * internally to process color and transform values. You should not use this
+ * unless you really know what you are doing and have exhausted other options.
+ */
+export declare const setStyleAttributePreprocessor: <T>(property: string, process: (nextProp: T) => unknown) => void;
+export declare type setStyleAttributePreprocessor = typeof setStyleAttributePreprocessor;
+/**
+ * An identity function for creating style sheets.
+ */
+export declare const create: <S extends ____Styles_Internal>(obj: S & ____Styles_Internal) => Readonly<S>;
+export declare type create = typeof create;
+
+Switch = Switch: typeof Native.Switch
+Text = export type Text = BaseText;
+Text: ThestralUIComponent<WithChildren<TextProps>, Text, WithChildren<TextNonStyleProps>, TextStylePropsBase>
+TextInput = TextInput: typeof Native.TextInput
+TouchHistory = export type TouchHistory = {
+    indexOfSingleActiveTouch: number;
+    mostRecentTimeStamp: number;
+    numberActiveTouches: number;
+    touchBank: Array<TouchRecord>;
+};
+View = export type View = BaseView;
+View: ThestralUIComponent<WithChildren<ViewProps>, View, WithChildren<StackNonStyleProps>, StackStyleBase>
+canUseDOM = canUseDOM: boolean
+getBoundingClientRect = getBoundingClientRect: (node: HTMLElement | null) => void | DOMRect
+getLowestCommonAncestor = export declare function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any;
+getResponderConfigIfDefined = export declare function getResponderConfigIfDefined(props: ResponderSystem.ResponderConfig): ResponderSystem.ResponderConfig;
+getResponderPaths = export declare function getResponderPaths(domEvent: any): {
+    idPath: Array<number>;
+    nodePath: Array<any>;
+};
+hasTargetTouches = export declare function hasTargetTouches(target: any, touches: any): boolean;
+hasValidSelection = export declare function hasValidSelection(domEvent: any): boolean;
+isPrimaryPointerDown = export declare function isPrimaryPointerDown(domEvent: any): boolean;
+isSelectionValid = export declare function isSelectionValid(doc?: Document): boolean;
+setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
+usePressEvents = export declare function usePressEvents(_: any, config?: any): any;
+useResponderEvents = export declare function useResponderEvents(hostRef: any, configIn?: ResponderSystem.ResponderConfig): void;
 [. types] types/index.d.ts
 ActivityIndicator = ActivityIndicator: () => null
 Animated = Animated: {

@@ -67,6 +67,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `children?` | `ReactNode` |
 | `disabled?` | `boolean \| undefined` |
 | `iosRange?` | `boolean \| undefined` |
+| `label?` | `string \| undefined` |
 | `max?` | `number \| undefined` |
 | `min?` | `number \| undefined` |
 | `onRangeLayout?` | `OnLayout` |

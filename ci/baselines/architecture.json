@@ -585,23 +585,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "210d92e5e0e4f3aad33871133e32567f7cea3f219268e72caf97c33d66ed9d6d",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.setTimeout",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3ebf7c067ffe7934e0a639bb9887b61605c2e37df28742e0cb3d7a1435a75855",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The cross-platform menu shares browser typeahead, pointer timers and keyboard focus callbacks with native render paths. Split the callbacks and verify native adapter and browser interaction behavior. Site: native DOM access: window.clearTimeout",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "77e54ff052a34555dfe855f361bf8cfcebaf5013bb799e2f56451f99f7a823b2",
       "path": "code/ui/create-menu/src/createBaseMenu.tsx",
       "rule": "S-11",
       "owner": "thestral-ui",
