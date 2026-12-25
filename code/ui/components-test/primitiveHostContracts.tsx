@@ -912,3 +912,20 @@ if (!android) {
     ).toHaveLength(1)
   })
 }
+
+if (!android) {
+  test('the iOS editor applies the requested truncation mode', async () => {
+    const root = await mount(
+      <>
+        <Input native lineBreakModeIOS="middle" />
+        <Input native />
+      </>
+    )
+    const editors = root.findAllByType('TextInput' as never)
+    expect(editors).toHaveLength(1)
+    expect(editors[0].props.lineBreakModeIOS).toBe('middle')
+    expect(
+      root.findAllByType((android ? 'MaterialTextFieldView' : input) as never)
+    ).toHaveLength(1)
+  })
+}
