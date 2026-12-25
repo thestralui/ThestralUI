@@ -113,78 +113,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c8e202eeabad8251d48f9964fff4d758288d0674add8d3cc3605648f35986612",
-      "path": "code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.Image",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "35b6fe9b6ff1e4d4f5e2e44f768637832cea0d9db47f215f90c4d4b9df2614ab",
-      "path": "code/core/react-native-web-internals/src/modules/isSelectionValid/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.Node",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eab33695715128e19ab8cddb30b1f5b7de28005a66654f93bb113e4f20766bec",
-      "path": "code/core/react-native-web-internals/src/modules/isSelectionValid/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.getSelection",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f42092eee9b51189c05e845db3f8cccfc313d1b0f40d1c66cfaf1c2eca8b1e28",
-      "path": "code/core/react-native-web-internals/src/modules/isSelectionValid/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: window.Node",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7c64f8ddf3e437be075ed3911201b81b549c1953ffd63e76a59c53e275d41b25",
-      "path": "code/core/react-native-web-internals/src/modules/modality/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.visibilityState",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0e51daa09041b4470f50dc55584110d697c27d4ae7c01b0999cf0876dc997016",
-      "path": "code/core/react-native-web-internals/src/modules/TextInputState/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "84714028dec4e5398de7337550236f495eff1aa7ba6caa90d44996f75d6eb530",
-      "path": "code/core/react-native-web-internals/src/modules/TextInputState/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ec664254b3d111ac35bac522b27acab4b45390cb89adaff85658660e77a5a267",
-      "path": "code/core/react-native-web-internals/src/modules/TextInputState/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.activeElement",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8e26ea92b6cea75ff32f52eaf9dc2d7e93ee2566c0b074b3fb68ebf002b5cae1",
-      "path": "code/core/react-native-web-internals/src/modules/useHover/index.tsx",
-      "rule": "S-11",
-      "owner": "thestral-ui",
-      "reason": "The RN Web compatibility layer implements browser style, focus or responder behavior. Its package exposes a native condition. Separate the native entry without changing the public adapter contract. Site: native DOM access: document.createEvent",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "290e3d26d3cd47da0583b3f16f9012065bb0bbd5def90e31cc125eda3612ee1e",
       "path": "code/ui/checkbox-headless/src/BubbleInput.tsx",
       "rule": "S-11",
@@ -598,14 +526,6 @@
       "rule": "S-17",
       "owner": "thestral-ui",
       "reason": "The public @thestralui/cubic-bezier-animator entry reaches requestAnimationFrame in code/core/cubic-bezier-animator/src/index.tsx. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2f451060f253fc403ee50584f0ddba42f483bb76e8018088bc40daa8ed03ecfe",
-      "path": "code/core/react-native-web-internals/src/index.tsx",
-      "rule": "S-17",
-      "owner": "thestral-ui",
-      "reason": "The public @thestralui/react-native-web-internals entry reaches useRef in code/core/react-native-use-pressable/src/index.ts. Splitting client bindings from server-consumable helpers requires an RSC compatibility review.",
       "expires": "2027-03-01"
     }
   ]

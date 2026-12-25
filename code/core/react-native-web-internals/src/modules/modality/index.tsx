@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -105,7 +107,7 @@ function onKeyDown(event) {
 }
 
 function onVisibilityChange() {
-  if (document.visibilityState !== 'hidden') {
+  if (typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
     restoreModality()
   }
 }

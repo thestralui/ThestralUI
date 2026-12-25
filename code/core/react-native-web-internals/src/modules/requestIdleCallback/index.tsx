@@ -6,6 +6,7 @@
  *
  * @flow
  */
+import { getIdleCallbacks } from '../browserCapabilities'
 import { canUseDOM } from '../canUseDOM'
 
 const _requestIdleCallback = function (cb: Function, _options?: object) {
@@ -24,12 +25,7 @@ const _cancelIdleCallback = function (id) {
   clearTimeout(id)
 }
 
-const isSupported = canUseDOM && typeof window.requestIdleCallback !== 'undefined'
+const idle = canUseDOM ? getIdleCallbacks() : undefined
 
-export const requestIdleCallback = isSupported
-  ? window.requestIdleCallback
-  : _requestIdleCallback
-
-export const cancelIdleCallback = isSupported
-  ? window.cancelIdleCallback
-  : _cancelIdleCallback
+export const requestIdleCallback = idle ? idle.request : _requestIdleCallback
+export const cancelIdleCallback = idle ? idle.cancel : _cancelIdleCallback

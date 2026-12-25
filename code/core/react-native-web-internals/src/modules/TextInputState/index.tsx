@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Copyright (c) Nicolas Gallagher.
  * Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -26,7 +28,10 @@ export const TextInputState = {
    * If no text field is focused it returns null
    */
   currentlyFocusedField(): object | null {
-    if (document.activeElement !== this._currentlyFocusedNode) {
+    if (
+      typeof document === 'undefined' ||
+      document.activeElement !== this._currentlyFocusedNode
+    ) {
       this._currentlyFocusedNode = null
     }
     return this._currentlyFocusedNode
@@ -38,7 +43,7 @@ export const TextInputState = {
    * noop if the text field was already focused
    */
   focusTextInput(textFieldNode: object | null) {
-    if (textFieldNode !== null) {
+    if (textFieldNode !== null && typeof document !== 'undefined') {
       this._currentlyFocusedNode = textFieldNode
       if (document.activeElement !== textFieldNode) {
         UIManager.focus(textFieldNode)
@@ -52,7 +57,7 @@ export const TextInputState = {
    * noop if it wasn't focused
    */
   blurTextInput(textFieldNode: object | null) {
-    if (textFieldNode !== null) {
+    if (textFieldNode !== null && typeof document !== 'undefined') {
       this._currentlyFocusedNode = null
       if (document.activeElement === textFieldNode) {
         UIManager.blur(textFieldNode)

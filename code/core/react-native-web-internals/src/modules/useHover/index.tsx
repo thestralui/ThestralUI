@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -46,6 +48,7 @@ function dispatchCustomEvent(
     }
   }
 ) {
+  if (typeof document === 'undefined') return
   const event = document.createEvent('CustomEvent')
   const { bubbles = true, cancelable = true, detail } = payload || emptyObject
   event.initCustomEvent(type, bubbles, cancelable, detail)

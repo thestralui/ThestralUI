@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -118,6 +120,10 @@ export const ImageLoader = {
   },
   load(uri: string, onLoad: Function, onError: Function): number {
     id += 1
+    if (typeof window === 'undefined' || typeof window.Image !== 'function') {
+      queueMicrotask(() => onError(new Error('Image loading requires a browser')))
+      return id
+    }
     const image = new window.Image()
     image.onerror = onError as OnErrorEventHandler
     image.onload = (e) => {

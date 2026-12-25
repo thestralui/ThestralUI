@@ -7,6 +7,7 @@
  * @flow
  */
 
+import { supportsTextDecoration } from '../../modules/browserCapabilities'
 import { canUseDOM } from '../../modules/canUseDOM'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 
@@ -27,12 +28,7 @@ type Style = {
 
 const emptyObject = {}
 
-const supportsCSS3TextDecoration =
-  !canUseDOM ||
-  (window.CSS != null &&
-    window.CSS.supports != null &&
-    (window.CSS.supports('text-decoration-line', 'none') ||
-      window.CSS.supports('-webkit-text-decoration-line', 'none')))
+const supportsCSS3TextDecoration = !canUseDOM || supportsTextDecoration()
 
 const ignoredProps: Record<string, boolean> = {
   elevation: true,
