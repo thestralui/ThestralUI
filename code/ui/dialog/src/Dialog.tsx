@@ -624,6 +624,17 @@ const DialogContent = createStyledHOC(
         reporter.onEnterComplete()
     }, [context.open, context.native, isAdapted, props.transition, reporter])
     const onTransitionProp = props.onTransition
+    const [interactiveExit, setInteractiveExit] = React.useState(false)
+    const onWindowTransition = React.useCallback<OnTransition>(
+      (event) => {
+        // A swipe can begin and reverse while the controlled dialog stays open.
+        if (event.phase === 'start')
+          setInteractiveExit(event.cause === 'exit' && context.open)
+        else if (event.finished === false) setInteractiveExit(false)
+        onTransitionProp?.(event)
+      },
+      [context.open, onTransitionProp]
+    )
     const onTransition = React.useCallback<OnTransition>(
       (event) => {
         if (event.phase === 'end' && event.cause === 'enter') {
@@ -647,7 +658,8 @@ const DialogContent = createStyledHOC(
 
     if (!isWeb && context.native && !isAdapted) {
       if (!presence.shouldRender) return null
-      const { theme, onTransition: onWindowTransition, ...frame } = props
+      const { theme, ...frame } = props
+      delete frame.onTransition
       delete frame.forceUnmount
       for (const key of systemOwnedContentProps) delete frame[key]
       const modal = context.modal && !context.disableRemoveScroll
@@ -675,7 +687,11 @@ const DialogContent = createStyledHOC(
               nativeDialogName(frame.children)
             }
           >
-            <Animate type="presence" present={context.open} keepChildrenMounted>
+            <Animate
+              type="presence"
+              present={context.open && !interactiveExit}
+              keepChildrenMounted
+            >
               <YStack
                 maxWidth="100%"
                 {...dialogContentInset}

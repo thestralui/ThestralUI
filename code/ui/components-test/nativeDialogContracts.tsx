@@ -707,26 +707,35 @@ test('dialog content receives native transitions including cancellation and reta
   })
   const app = await mount(scene(true), motion)
   const host = app.hosts()[0]
-  const events = [
-    { phase: 'start', cause: 'enter' },
-    { phase: 'end', cause: 'enter', finished: false },
-    { phase: 'start', cause: 'exit' },
-    { phase: 'end', cause: 'exit', finished: true },
-  ]
-  await act(async () =>
-    host.props.onTransition({ nativeEvent: { ...events[0], target: 42 } })
-  )
+  const send = (phase: 'start' | 'end', cause: 'enter' | 'exit', finished?: boolean) =>
+    act(async () =>
+      host.props.onTransition({ nativeEvent: { phase, cause, finished, target: 42 } })
+    )
+  const opacity = () =>
+    Object.assign({}, ...[app.byId('motion')[0].props.style].flat(Infinity)).opacity
+  // An interactive exit begins before the controlled owner closes. A cancelled
+  // swipe restores the same visible body without another open notification.
+  await send('start', 'enter')
+  await send('end', 'enter', true)
+  await send('start', 'exit')
+  expect(opacity()).toBe(0.3)
+  await send('end', 'exit', false)
+  expect(opacity()).not.toBe(0.3)
   await app.update(scene(false))
-  const content = app.byId('motion')[0]
-  expect(Object.assign({}, ...[content.props.style].flat(Infinity))).toMatchObject({
-    opacity: 0.3,
-  })
+  expect(opacity()).toBe(0.3)
+  await send('start', 'exit')
+  await send('end', 'exit', true)
   await act(async () => {
-    for (const event of events.slice(1))
-      host.props.onTransition({ nativeEvent: { ...event, target: 42 } })
     if (android) host.props.onDismiss()
     else host.props.onRemoved({ nativeEvent: { interactive: false } })
   })
-  expect(transition.mock.calls.map(([event]) => event)).toEqual(events)
+  expect(transition.mock.calls.map(([event]) => event)).toEqual([
+    { phase: 'start', cause: 'enter' },
+    { phase: 'end', cause: 'enter', finished: true },
+    { phase: 'start', cause: 'exit' },
+    { phase: 'end', cause: 'exit', finished: false },
+    { phase: 'start', cause: 'exit' },
+    { phase: 'end', cause: 'exit', finished: true },
+  ])
   expect(app.hosts()).toHaveLength(0)
 })
