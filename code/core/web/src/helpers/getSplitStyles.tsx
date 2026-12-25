@@ -1299,6 +1299,14 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
   pass[passSourceLayer] = sourceLayerProps
+  if (
+    process.env.THESTRALUI_TARGET === 'native' &&
+    isText &&
+    typeof processedProps.fontFamily === 'string'
+  ) {
+    const family = processedProps.fontFamily.replace(/^\$/, '')
+    if (Object.hasOwn(conf.fontsParsed, family)) styleState.fontFamily = family
+  }
   for (const key in processedProps) {
     if (appliesBaseStyle && baseVariantProps && Object.hasOwn(baseVariantProps, key)) {
       continue

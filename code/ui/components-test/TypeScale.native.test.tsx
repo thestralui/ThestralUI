@@ -179,3 +179,54 @@ test('underlining and striking through combine', async () => {
   )
   expect(flat().textDecorationLine).toBe('underline line-through')
 })
+test('explicit line limits survive ellipsis in either order', async () => {
+  await mount(
+    <>
+      <Text testID="first" numberOfLines={3} ellipsis>
+        Read
+      </Text>
+      <Text testID="second" ellipsis numberOfLines={3}>
+        Read
+      </Text>
+    </>
+  )
+  for (const id of ['first', 'second']) expect(host(id).props.numberOfLines).toBe(3)
+})
+test('a larger paragraph font removes stale default leading', async () => {
+  await mount(
+    <Paragraph fontSize={48} testID="target">
+      Read
+    </Paragraph>
+  )
+  expect(flat().lineHeight ?? 48).toBeGreaterThanOrEqual(48)
+})
+test('metric tokens use the authored family regardless of key order', async () => {
+  await mount(
+    <Text
+      fontSize={'alias' as never}
+      lineHeight={'alias' as never}
+      fontFamily="other"
+      testID="target"
+    >
+      Read
+    </Text>
+  )
+  expect(flat()).toMatchObject({ fontSize: 29, lineHeight: 38 })
+})
+test('a partial custom face cannot inherit unrelated body leading', async () => {
+  await mount(
+    <Paragraph fontFamily="partial" testID="target">
+      Read
+    </Paragraph>
+  )
+  expect(flat().fontSize).toBe(30)
+  expect(flat().lineHeight).toBeUndefined()
+})
+test('a responsive size uses the requested family scale', async () => {
+  await mount(
+    <SizableText size={'4 native:8' as never} fontFamily="other" testID="target">
+      Read
+    </SizableText>
+  )
+  expect(flat()).toMatchObject({ fontSize: 38, lineHeight: 48 })
+})
