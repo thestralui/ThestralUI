@@ -43,22 +43,33 @@ class MaterialEditorBridgeTest {
     }
   }
 
-  private fun withEditor(afterKeyboard: (Fixture.() -> Unit)? = null, test: Fixture.() -> Unit) {
+  private fun withEditor(test: Fixture.() -> Unit) = withEditorSteps(test)
+
+  // Each step runs on the same activity after the preceding IME request's
+  // delayed callback has had a chance to run on the view's message queue.
+  private fun withEditorSteps(vararg steps: Fixture.() -> Unit) {
     ActivityScenario.launch(Activity::class.java).use { scenario ->
       lateinit var fixture: Fixture
+      val windowFocus = CountDownLatch(1)
       scenario.onActivity { activity ->
         fixture = Fixture(activity)
         activity.setContentView(fixture.container)
         fixture.container.requestFocus()
         fixture.configure("a🚂b")
+        if (steps.size > 1) {
+          fixture.container.viewTreeObserver.addOnWindowFocusChangeListener { if (it) windowFocus.countDown() }
+          if (fixture.container.hasWindowFocus()) windowFocus.countDown()
+        }
       }
       InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-      scenario.onActivity { fixture.test() }
-      if (afterKeyboard != null) {
-        val ready = CountDownLatch(1)
-        scenario.onActivity { fixture.field.postDelayed({ ready.countDown() }, 250) }
-        assertTrue(ready.await(5, TimeUnit.SECONDS))
-        scenario.onActivity { fixture.afterKeyboard() }
+      if (steps.size > 1) assertTrue("Activity window gained focus", windowFocus.await(10, TimeUnit.SECONDS))
+      for ((index, step) in steps.withIndex()) {
+        if (index > 0) {
+          val ready = CountDownLatch(1)
+          scenario.onActivity { fixture.field.postDelayed({ ready.countDown() }, 250) }
+          assertTrue(ready.await(5, TimeUnit.SECONDS))
+        }
+        scenario.onActivity { fixture.step() }
       }
     }
   }
@@ -160,23 +171,41 @@ class MaterialEditorBridgeTest {
     }
   }
 
-  @Test fun customKeypadAllowsFocusButBlocksTheSystemRequest() =
-    withEditor(afterKeyboard = { assertEquals(0, keyboardShows) }) {
+  @Test fun customKeypadAllowsFocusButBlocksTheSystemRequest() = withEditorSteps(
+    {
       configure("custom") { showSoftInputOnFocus = false }
       host.focusEditor("first")
       assertTrue(field.hasFocus())
       assertFalse(field.showSoftInputOnFocus)
-    }
+    },
+    { assertEquals(0, keyboardShows) }
+  )
 
-  @Test fun withdrawnKeyboardRequestCannotReviveWhenTheFieldBecomesEditableAgain() =
-    withEditor(afterKeyboard = { assertEquals(0, keyboardShows) }) {
+  @Test fun withdrawnKeyboardRequestCannotReviveWhenTheFieldBecomesEditableAgain() = withEditorSteps(
+    {
       host.focusEditor("first")
       assertTrue(field.hasFocus())
+    },
+    {
+      assertEquals("An uninterrupted focus request must show the keyboard", 1, keyboardShows)
+      keyboardShows = 0
+      val original = field
+      host.focusEditor("first")
       configure("sample") { readOnly = true }
       assertFalse(field.showSoftInputOnFocus)
       configure("sample")
       assertTrue(field.showSoftInputOnFocus)
+      // Changing selectability can drop focus. Restore it directly so the
+      // old request cannot pass merely because its view lost focus, and do
+      // not schedule another MaterialEditor keyboard request.
+      assertTrue(field === original)
+      assertTrue(field.requestFocus())
+    },
+    {
+      assertTrue(field.hasFocus() && field.hasWindowFocus())
+      assertEquals("The withdrawn request must stay cancelled", 0, keyboardShows)
     }
+  )
 
   @Test fun controlledReplacementClampsBothSelectionEnds() = withEditor {
     host.focusEditor("first")
