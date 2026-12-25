@@ -169,6 +169,19 @@ export function createImage<C extends ComponentType<any>>(
     if (rest.srcSet) resolveSourceSet?.(Component, finalProps)
     fitImage?.(Component, finalProps)
     if (isNativeImage?.(Component)) {
+      // React Native treats every non-null alt, even an empty string, as
+      // an instruction to make the image accessible.
+      const label =
+        finalProps['aria-label'] ?? finalProps.accessibilityLabel ?? finalProps.alt
+      if (finalProps.alt === '') {
+        delete finalProps.alt
+        if (!label) finalProps.accessible ??= false
+      }
+      if (label) {
+        finalProps.accessibilityLabel = label
+        finalProps.accessibilityRole ??= 'image'
+        finalProps.accessible ??= true
+      }
       const { children, style, ...loader } = finalProps
       const Loader =
         isAndroid && IntrinsicImage && (loader.resizeMode ?? style.resizeMode) === 'none'
