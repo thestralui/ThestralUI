@@ -2,10 +2,7 @@ export * from '@thestralui/react-native-use-responder-events';
 export * from '@thestralui/react-native-use-pressable';
 export { View, Text } from '@thestralui/web';
 export * from './Dimensions.js';
-export declare const Platform: {
-    OS: string;
-    select(obj: any): any;
-};
+export { Platform } from './Platform.js';
 export declare const StyleSheet: {
     create(obj: any): any;
 };
