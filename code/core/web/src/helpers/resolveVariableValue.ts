@@ -1,7 +1,7 @@
 import type { ResolveVariableAs, Variable } from '../types'
 
 export function isVariable(v: Variable | any): v is Variable {
-  return v && typeof v === 'object' && 'isVar' in v
+  return v != null && typeof v === 'object' && v.isVar === true
 }
 
 export function resolveVariableValue(

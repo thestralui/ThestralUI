@@ -39,7 +39,14 @@ export const createVariables = <A extends DeepTokenObject>(
       parentPath && parentPath !== 't-color' ? `${parentPath}-${niceKey}` : `c-${niceKey}`
 
     // Handle px() helper objects
-    if (val && typeof val === 'object' && 'needsPx' in val && 'val' in val) {
+    if (
+      val &&
+      typeof val === 'object' &&
+      'needsPx' in val &&
+      typeof val.needsPx === 'boolean' &&
+      'val' in val &&
+      typeof val.val === 'number'
+    ) {
       const finalValue = createVariable({
         val: val.val,
         name,

@@ -156,7 +156,12 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
       fontProperty && state.context?.language
         ? getStyleFonts(state)
         : state.conf.fontsParsed
-    if (property === 'fontFamily') {
+    const explicit = qualifiedToken(tokens, lookupName)
+    if (explicit) {
+      // Explicit scale references also occur inside gradients and shadows.
+      // Keep the recipe's property from changing their category.
+      value = explicit
+    } else if (property === 'fontFamily') {
       value = fonts[lookupName]?.family
     } else {
       const fontKey =
@@ -171,7 +176,7 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
         const font =
           fonts[state.fontFamily || state.conf.defaultFontToken] ||
           fonts[state.conf.defaultFontToken]
-        value = qualifiedToken(tokens, lookupName) ?? font?.[fontKey]?.[lookupName]
+        value = font?.[fontKey]?.[lookupName]
       } else {
         const category = grammar.tokenCategory(property)
         const dot = lookupName.indexOf('.')

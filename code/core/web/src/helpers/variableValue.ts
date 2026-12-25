@@ -28,7 +28,9 @@ export function qualifiedToken(
 ): Variable | undefined {
   const dot = name.indexOf('.')
   if (dot <= 0) return
-  const scale = tokens[name.slice(0, dot)]
+  const category = name.slice(0, dot)
+  if (!Object.hasOwn(tokens, category)) return
+  const scale = tokens[category]
   const key = name.slice(dot + 1)
   return scale && Object.hasOwn(scale, key) ? scale[key] : undefined
 }
@@ -37,6 +39,8 @@ export const findVariableToken = (
   tokensParsed: TokensParsed,
   name: string
 ): Variable | undefined => {
+  const explicit = qualifiedToken(tokensParsed, name)
+  if (explicit) return explicit
   if (!isProd && process.env.NODE_ENV === 'development') {
     let found: Variable | undefined
     let foundCategory: string | undefined

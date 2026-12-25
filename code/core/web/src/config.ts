@@ -30,7 +30,9 @@ Haven't called createThestralUI yet. ${MISSING_THEME_MESSAGE}
 // this handles vite ssr bundling where multiple copies of thestralui may exist
 const getConfigFromGlobalOrLocal = (): ThestralUIInternalConfig | null => {
   if (conf) {
-    return conf
+    // A second initialized copy can publish a newer config during reload.
+    // Its token removals must be visible to already-mounted consumers too.
+    return globalThis.__thestraluiConfig ?? conf
   }
 
   // fall back to globalthis (for vite ssr bundling scenarios)
