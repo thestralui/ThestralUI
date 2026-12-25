@@ -1163,6 +1163,9 @@ export function createBaseMenu() {
           <View
             className={`is_${ITEM_NAME} ${className || ''}`.trim()}
             role="menuitem"
+            {...(!isWeb &&
+              textValue &&
+              !itemProps.accessibilityLabel && { 'aria-label': textValue })}
             minHeight={menuTarget}
             minWidth={menuTarget}
             justifyContent="center"
@@ -1910,22 +1913,45 @@ export function createBaseMenu() {
   const Anchor = MenuAnchor
   const Portal = MenuPortal
   const Content = MenuContent
+  const GroupLabel = React.createContext<((name: string | undefined) => void) | null>(
+    null
+  )
   const Group = createStyledHOC(View, (props: MenuGroupProps, ref) => {
-    return <View role="group" {...props} ref={ref} />
-  })
-  Group.displayName = 'MenuGroup'
-  const Label = createStyledHOC(
-    Text,
-    ({ textValue: _nativeText, ...props }: MenuLabelProps, ref) => {
-      return (
-        <Text
-          {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+    const [label, setLabel] = React.useState<string>()
+    return (
+      <GroupLabel.Provider value={setLabel}>
+        <View
+          role="group"
+          {...(!isWeb && label && !props.accessibilityLabel && { 'aria-label': label })}
           {...props}
           ref={ref}
         />
-      )
-    }
-  )
+      </GroupLabel.Provider>
+    )
+  })
+  Group.displayName = 'MenuGroup'
+  const Label = createStyledHOC(Text, ({ textValue, ...props }: MenuLabelProps, ref) => {
+    const publish = React.useContext(GroupLabel)
+    const label =
+      textValue ??
+      props['aria-label'] ??
+      props.accessibilityLabel ??
+      React.Children.toArray(props.children)
+        .filter((node) => typeof node === 'string' || typeof node === 'number')
+        .join('')
+    React.useLayoutEffect(() => {
+      if (isWeb || !publish || !label) return
+      publish(label)
+      return () => publish(undefined)
+    }, [publish, label])
+    return (
+      <Text
+        {...(!isWeb && { flexShrink: 1, minWidth: 0, color: 'color' })}
+        {...props}
+        ref={ref}
+      />
+    )
+  })
   Label.displayName = 'MenuLabel'
   const Item = MenuItem
   const CheckboxItem = MenuCheckboxItem

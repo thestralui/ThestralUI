@@ -316,3 +316,45 @@ test('a screen reader can invoke the native context-menu action', async () => {
   )
   expect(open.mock.calls[0][0]).toBe(true)
 })
+
+test('textValue names an icon-only action', async () => {
+  await rows(
+    <Menu.Item key="pin" testID="pin" textValue="Pin">
+      <View />
+    </Menu.Item>
+  )
+  expect(host('pin').props['aria-label']).toBe('Pin')
+})
+test('an inline label names its group and respects an explicit override', async () => {
+  await rows(
+    <>
+      <Menu.Group testID="edit">
+        <Menu.Label>Edit</Menu.Label>
+      </Menu.Group>
+      <Menu.Group testID="file" aria-label="File actions">
+        <Menu.Label>File</Menu.Label>
+      </Menu.Group>
+    </>
+  )
+  expect(host('edit').props['aria-label']).toBe('Edit')
+  expect(host('file').props['aria-label']).toBe('File actions')
+})
+test('escape dismisses a drawn panel with screen-reader focus', async () => {
+  const change = vi.fn()
+  await mount(
+    <Menu native={false} open onOpenChange={change}>
+      <Menu.Content testID="panel" />
+    </Menu>
+  )
+  await act(async () => host('panel').props.onAccessibilityEscape())
+  expect(change).toHaveBeenCalledExactlyOnceWith(false)
+})
+test('each menu item has minimum native tap dimensions', async () => {
+  await rows(
+    <Menu.Item key="one" testID="one">
+      One
+    </Menu.Item>
+  )
+  for (const key of ['minWidth', 'minHeight'])
+    expect(style('one')[key]).toBeGreaterThanOrEqual(44)
+})
