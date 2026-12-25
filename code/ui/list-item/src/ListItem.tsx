@@ -192,9 +192,8 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     !icon &&
     !iconAfter &&
     (children == null || (!title && !subTitle && Children.count(children) === 1))
-  const webChoice =
+  const webAction =
     process.env.THESTRALUI_TARGET === 'web' &&
-    checked !== undefined &&
     (host.onPress || host.onClick) &&
     [undefined, 'li', 'div', 'span'].some((tag) => tag === host.render) &&
     !host.asChild
@@ -230,6 +229,9 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         ? undefined
         : getNativeListItemProps(propsIn, host),
     props: {
+      // A choice with a custom icon cannot use the system row. Let the
+      // accessory and labels reflow before fixed slots squeeze text to zero.
+      ...(checked !== undefined && (icon || iconAfter) && { flexWrap: 'wrap' as const }),
       ...(labelChoice && {
         flexDirection: 'row' as const,
         alignItems: 'center' as const,
@@ -247,7 +249,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         'aria-checked': checked,
         accessibilityState: { ...host.accessibilityState, checked },
       }),
-      ...(webChoice && {
+      ...(webAction && {
+        ...(checked === undefined &&
+          !host.role &&
+          !host.accessibilityRole && { role: 'button' as const }),
         tabIndex: host.disabled ? -1 : (host.tabIndex ?? 0),
         ...(!host.disabled &&
           !host.onKeyDown &&

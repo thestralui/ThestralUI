@@ -2,7 +2,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createFont, createThestralUI } from '@thestralui/core'
 import { ListItem } from 'thestralui'
 import TestRenderer, { act } from 'react-test-renderer'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { isNativeHost } from './nativeRendererHost'
 
 const baseConfig = getDefaultThestralUIConfig('native')
@@ -145,6 +145,40 @@ describe('ListItem native composition', () => {
       await act(async () => rendered.unmount())
     }
   )
+
+  test('a narrow native choice with a custom icon can wrap its labels and accessory', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const rendered = await renderListItem(
+        <ListItem
+          native
+          testID="narrow"
+          width={80}
+          title="Save"
+          subTitle="Details"
+          icon={() => <View width={16} height={16} />}
+          checked={false}
+          onPress={() => {}}
+        />
+      )
+      const row = rendered.root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'narrow'
+      )
+      const accessory = row.find(
+        (node) => typeof node.type === 'string' && node.props['aria-hidden'] === true
+      )
+      expect(flattenStyle(row.props.style)).toMatchObject({ width: 80, flexWrap: 'wrap' })
+      expect(flattenStyle(accessory.props.style)).toMatchObject({
+        width: 20,
+        flexShrink: 0,
+        pointerEvents: 'none',
+      })
+      expect(accessory.props.accessible).toBe(false)
+      await act(async () => rendered.unmount())
+    } finally {
+      warn.mockRestore()
+    }
+  })
 
   test('re-provides size and color to child icons', async () => {
     const iconProps: any[] = []
