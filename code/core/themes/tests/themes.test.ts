@@ -39,6 +39,23 @@ describe('v6 themes', () => {
     expect(themes.light['outline-color']).toBe(tokens.color['mauve-600'])
   })
 
+  test('raised controls keep readable borders, hover text and selected text', () => {
+    for (const [name, theme] of Object.entries(themes)) {
+      const parent = name.replace(/_level[234]$/, '') as keyof typeof themes
+      for (const surface of [theme.background, themes[parent].background]) {
+        expect(contrast(theme['border-color'], surface), name).toBeGreaterThanOrEqual(3)
+      }
+      expect(
+        contrast(theme['color-hover'], theme['background-hover']),
+        name
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrast(theme.color, theme['background-active']),
+        name
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   test('disabled strokes contrast with the surface and the ground around a raised control', () => {
     for (const [name, theme] of Object.entries(themes)) {
       const parent = name.replace(/_level[234]$/, '') as keyof typeof themes
@@ -313,6 +330,26 @@ describe('v6 themes', () => {
 })
 
 describe('v5 compat themes', () => {
+  test('component aliases keep legible text and focus outlines on their own surface', async () => {
+    for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
+      const aliases: Record<string, typeof pack.themes.light_white> = pack.themes
+      for (const [name, theme] of Object.entries(aliases)) {
+        const parent = aliases[name.slice(0, name.lastIndexOf('_'))]
+        const placeholder = theme.placeholderColor ?? parent?.placeholderColor
+        expect(contrast(theme.color, theme.background), name).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(placeholder, theme.background), name).toBeGreaterThanOrEqual(4.5)
+        expect(
+          contrast(theme.outlineColor, theme.background),
+          name
+        ).toBeGreaterThanOrEqual(3)
+        expect(
+          contrast(theme.borderColor, theme.background),
+          name
+        ).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
   test('white descendants have legible strokes on their explicit and system surfaces', async () => {
     for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
       // The frozen packs also publish component aliases outside their ThemeNames union.

@@ -474,7 +474,8 @@ function readable(
   theme: ResolvedPaletteTheme,
   colors: Record<string, string>,
   bold: boolean,
-  lightTint: boolean
+  lightTint: boolean,
+  selectedFrom?: string
 ): ResolvedPaletteTheme {
   const pairs: [keyof ResolvedPaletteTheme, (keyof ResolvedPaletteTheme)[]][] = [
     ['accent-background', ['accent-color']],
@@ -501,32 +502,26 @@ function readable(
         theme[key] = mirrored
     }
   }
-  // Keep press feedback darker than the resting tint without crossing
-  // the contrast floor for ordinary text. Some light ramps skip directly
-  // from a readable resting color to a much darker press color.
-  if (lightTint) {
-    const ink = valueOf(theme.color, true)
-    const press = valueOf(theme['background-press'], true)
-    if (ink !== null && press !== null && contrast(ink, press) < MIN_TEXT_CONTRAST) {
-      const start = channels(
-        colors[theme['background-press']] ?? theme['background-press'],
-        true
+  // Keep the largest visible state change that still leaves the text
+  // readable. A ramp may jump straight past the contrast limit, so walk
+  // from the requested color back toward the safe end of the interval.
+  function limitShift(from: string, toward: string, against: string, minimum: number) {
+    const ink = valueOf(against, true)
+    const fill = valueOf(from, true)
+    if (ink === null || fill === null || contrast(ink, fill) >= minimum) return from
+    const start = channels(colors[from] ?? from, true)
+    const end = channels(colors[toward] ?? toward, true)
+    if (!start || !end) return from
+    for (let step = 1; step < 32; step++) {
+      const rgb = start.map((channel, i) =>
+        Math.round(channel + ((end[i]! - channel) * step) / 32)
       )
-      const end = channels(colors[theme.background] ?? theme.background, true)
-      if (start && end) {
-        for (let step = 1; step < 32; step++) {
-          const rgb = start.map((channel, i) =>
-            Math.round(channel + ((end[i]! - channel) * step) / 32)
-          )
-          const candidate = '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
-          if (contrast(ink, luminance(candidate)!) >= MIN_TEXT_CONTRAST) {
-            theme['background-press'] = candidate
-            break
-          }
-        }
-      }
+      const candidate = '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
+      if (contrast(ink, luminance(candidate)!) >= minimum) return candidate
     }
+    return from
   }
+
   // Move muted text and strokes toward the text on the same ramp,
   // stopping at the first legible shade so their emphasis stays distinct.
   const background = valueOf(theme.background)
@@ -562,6 +557,43 @@ function readable(
       }
     }
   }
+
+  // Hover, focus and selection share a lift. A selected theme pins every
+  // state to that same lift, even when nested under another selected level.
+  const lift = limitShift(
+    theme['background-active'],
+    selectedFrom ?? theme.background,
+    theme.color,
+    MIN_TEXT_CONTRAST
+  )
+  theme['background-active'] = lift
+  theme['background-hover'] = lift
+  theme['background-focus'] = lift
+  if (selectedFrom) {
+    theme.background = lift
+    theme['background-press'] = lift
+  } else if (lightTint) {
+    theme['background-press'] = limitShift(
+      theme['background-press'],
+      theme.background,
+      theme.color,
+      MIN_TEXT_CONTRAST
+    )
+  }
+
+  // Move the edge toward its text on the same ramp, stopping as soon
+  // as the control is distinct from the surface.
+  theme['border-color'] = limitShift(
+    theme['border-color'],
+    theme.color,
+    theme.background,
+    MIN_OUTLINE_CONTRAST
+  )
+  if (selectedFrom) {
+    theme['border-color-hover'] = theme['border-color']
+    theme['border-color-press'] = theme['border-color']
+    theme['border-color-focus'] = theme['border-color']
+  }
   return theme
 }
 
@@ -589,7 +621,8 @@ export function getTheme({
     },
     themeTokens.color,
     recipe.treatment === 'bold',
-    recipe.treatment === 'tint' && recipe.scheme === 'light' && !recipe.active
+    recipe.treatment === 'tint' && recipe.scheme === 'light' && !recipe.active,
+    recipe.active ? fromShades(recipe.palette, resting).background : undefined
   ) as Record<keyof Ramp | SemanticThemeKey | ShadowName, ThemeInputValue<typeof tokens>>
 }
 
