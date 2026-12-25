@@ -1,3 +1,5 @@
+'use client'
+
 export * from './createBaseMenu'
 export * from './createNativeMenu/createNativeMenu'
 export * from './createNativeMenu/withNativeMenu'

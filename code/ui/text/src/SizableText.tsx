@@ -1,3 +1,5 @@
+'use client'
+
 import { getFontSized, type GetFontSizedInput } from '@thestralui/get-font-sized'
 import type { GetProps } from '@thestralui/web'
 import { Text, styled } from '@thestralui/web'

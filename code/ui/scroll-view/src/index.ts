@@ -1,3 +1,5 @@
+'use client'
+
 export * from './ScrollView'
 export type {
   ScrollViewMethods,

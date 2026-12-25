@@ -1,3 +1,5 @@
+'use client'
+
 import { View } from '@thestralui/core'
 import { hasPortalRelay, PortalRelay } from './PortalRelay'
 // from https://github.com/gorhom/react-native-portal

@@ -1,3 +1,5 @@
+'use client'
+
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { createStyledContext, type UniversalAnimatedNumber } from '@thestralui/core'
 import React from 'react'

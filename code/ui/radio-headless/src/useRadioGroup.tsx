@@ -1,3 +1,5 @@
+'use client'
+
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'

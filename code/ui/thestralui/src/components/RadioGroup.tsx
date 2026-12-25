@@ -1,3 +1,5 @@
+'use client'
+
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,

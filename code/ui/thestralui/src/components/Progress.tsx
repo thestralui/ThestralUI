@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Progress = the unstyled @thestralui/ui Progress behavior (the clip + the
 // size-derived track height + the indeterminate/complete/loading state machine)
 // + the default v2-look skin (theme background on the track and indicator, pill

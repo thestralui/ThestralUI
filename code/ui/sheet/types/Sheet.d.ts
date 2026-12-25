@@ -4,7 +4,7 @@ import type { ViewInstance as RNView } from '@thestralui/react-native-types';
 import { useAnimatedPosition } from './SheetContext.js';
 import { SheetScrollView } from './SheetScrollView.js';
 import type { SheetProps } from './types.js';
-export * from './types.js';
+export type * from './types.js';
 export declare const SheetHandle: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & Omit<{}, "scope"> & {
     scope?: import("./types.js").SheetScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{

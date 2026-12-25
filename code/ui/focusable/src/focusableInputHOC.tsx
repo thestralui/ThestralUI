@@ -1,3 +1,5 @@
+'use client'
+
 import { composeRefs } from '@thestralui/compose-refs'
 import { useEvent } from '@thestralui/web'
 import React from 'react'

@@ -1,3 +1,5 @@
+'use client'
+
 // styled Sheet = the unstyled @thestralui/ui Sheet behavior primitive + the
 // default v2-look skin, layered here in `thestralui`. Single skin definition; the
 // shadcn registry item is generated from this file.

@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Separator = the unstyled @thestralui/ui Separator behavior (orientation +
 // layout + the collapsed 1px rule, transparent by default) + the default v2-look
 // skin (theme line color). Single skin definition; the shadcn registry item is

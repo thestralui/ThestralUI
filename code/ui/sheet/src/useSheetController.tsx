@@ -1,3 +1,5 @@
+'use client'
+
 import type React from 'react'
 import { createStyledContext, type StyledContext } from '@thestralui/core'
 

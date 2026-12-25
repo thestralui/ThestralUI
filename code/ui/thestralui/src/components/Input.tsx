@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Input/TextArea = the unstyled @thestralui/ui Input/TextArea behavior
 // primitives + the default v2-look skin (theme palette, border, background, font
 // family, hover/focus color styling, and the size table), layered here in

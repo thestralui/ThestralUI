@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useId, useRef } from 'react'
 import { useEvent } from '@thestralui/core'
 import type { ReactNode } from 'react'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useAdaptContext, useAdaptTarget, useAdaptTargetScope } from '@thestralui/adapt'
 import React from 'react'
 import type { ThestralUIChangeEventDetails } from '@thestralui/core'

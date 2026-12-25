@@ -1,3 +1,5 @@
+'use client'
+
 // Standalone mobile captions use the platform body appearance. An associated
 // or interactive label keeps the same hit target as its control.
 import {

@@ -1,3 +1,5 @@
+'use client'
+
 export * from './Input'
 export * from './TextArea'
 export type { InputExtraProps, InputRef, InputTextContentType } from './types'

@@ -1,3 +1,5 @@
+'use client'
+
 // @thestralui/toast — the unstyled composable + imperative toast API. Most apps
 // should import the styled version from `thestralui` instead; this package is the
 // behavior layer the skin is built on.
