@@ -337,12 +337,7 @@ function useControlContext(
       disabled,
       isItem,
       registerControl,
-      root.name,
-      root.onBlur,
-      root.onChange,
-      root.onDisabledChange,
-      root.onFocus,
-      root.state,
+      root,
     ]
   )
 }
@@ -1185,7 +1180,7 @@ const FieldItem = createStyledHOC(
                 disabled={disabled}
                 ref={forwardedRef}
               >
-                {children}
+                {linkedChildren}
               </FieldItemFrame>
             </FieldStyledContext.Provider>
           </FieldControlContext.Provider>

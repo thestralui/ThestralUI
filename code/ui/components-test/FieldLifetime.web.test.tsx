@@ -17,10 +17,11 @@ afterEach(cleanup)
 const controls = new Map<string, ReturnType<typeof useFieldControl>>()
 function Editor({ name, read }: { name: string; read?: () => unknown }) {
   const control = useFieldControl()
+  const { registerControl } = control
   const ref = useRef<HTMLInputElement>(null)
   useLayoutEffect(
-    () => control.registerControl({ controlRef: ref, getValue: read }),
-    [control.registerControl, read]
+    () => registerControl({ controlRef: ref, getValue: read }),
+    [registerControl, read]
   )
   useLayoutEffect(() => {
     controls.set(name, control)
@@ -53,6 +54,23 @@ test('Field SSR links the real label, description and active error before regist
       ?.split(' ')
       .map((id) => doc.getElementById(id)?.textContent)
   ).toEqual(['Private', 'Invalid'])
+})
+test('Field.Item SSR points to the ID rendered on the item label', () => {
+  const html = renderToString(
+    wrap(
+      <Field>
+        <Field.Item>
+          <Field.Label>Office</Field.Label>
+          <Editor name="office" />
+        </Field.Item>
+      </Field>
+    )
+  )
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  expect(
+    doc.getElementById(doc.querySelector('input')!.getAttribute('aria-labelledby')!)
+      ?.textContent
+  ).toBe('Office')
 })
 test('named Field style context exposes the live invalid variant', () => {
   const ErrorText = styled(Field.Error, {

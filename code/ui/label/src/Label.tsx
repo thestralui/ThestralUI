@@ -45,49 +45,47 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const backupId = React.useId()
   const id = idProp ?? backupId
 
-  if (isWeb) {
-    useIsomorphicLayoutEffect(() => {
-      if (!htmlFor) return
-      const doc = ref.current?.ownerDocument ?? document
-      let owned: HTMLElement | null = null
-      function detach() {
-        if (!owned) return
-        const rest = owned
-          .getAttribute('aria-labelledby')
-          ?.split(/\s+/)
-          .filter((token) => token && token !== id)
-        if (rest?.length) owned.setAttribute('aria-labelledby', rest.join(' '))
-        else owned.removeAttribute('aria-labelledby')
-        owned = null
+  useIsomorphicLayoutEffect(() => {
+    if (!isWeb || !htmlFor) return
+    const doc = ref.current?.ownerDocument ?? document
+    let owned: HTMLElement | null = null
+    function detach() {
+      if (!owned) return
+      const rest = owned
+        .getAttribute('aria-labelledby')
+        ?.split(/\s+/)
+        .filter((token) => token && token !== id)
+      if (rest?.length) owned.setAttribute('aria-labelledby', rest.join(' '))
+      else owned.removeAttribute('aria-labelledby')
+      owned = null
+    }
+    function associate() {
+      const target = ref.current ? doc.getElementById(htmlFor!) : null
+      if (target === controlRef.current && target?.isConnected) return
+      detach()
+      controlRef.current = target
+      if (!target) return
+      const ids =
+        target.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
+      if (!ids.includes(id)) {
+        target.setAttribute('aria-labelledby', [id, ...ids].join(' '))
+        owned = target
       }
-      function associate() {
-        const target = doc.getElementById(htmlFor!)
-        if (target === controlRef.current && target?.isConnected) return
-        detach()
-        controlRef.current = target
-        if (!target || !ref.current) return
-        const ids =
-          target.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
-        if (!ids.includes(id)) {
-          target.setAttribute('aria-labelledby', [id, ...ids].join(' '))
-          owned = target
-        }
-      }
-      associate()
-      const observer = new MutationObserver(associate)
-      observer.observe(doc, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['id'],
-      })
-      return () => {
-        observer.disconnect()
-        detach()
-        controlRef.current = null
-      }
-    }, [id, htmlFor])
-  }
+    }
+    associate()
+    const observer = new MutationObserver(associate)
+    observer.observe(doc, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['id'],
+    })
+    return () => {
+      observer.disconnect()
+      detach()
+      controlRef.current = null
+    }
+  }, [id, htmlFor])
 
   return (
     <LabelProvider id={id} controlRef={controlRef}>
