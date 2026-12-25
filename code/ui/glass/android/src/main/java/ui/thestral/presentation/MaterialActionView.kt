@@ -393,6 +393,9 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
 
   override fun onDetachedFromWindow() {
     tracking = false
+    // Notify the owning row before clearing pending loads. A detached
+    // Fabric host can reattach with the same menu snapshot.
+    menu.dismiss()
     menu.close()
     super.onDetachedFromWindow()
   }

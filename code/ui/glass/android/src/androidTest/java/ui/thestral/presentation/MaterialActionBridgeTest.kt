@@ -87,6 +87,20 @@ class MaterialActionBridgeTest {
     }
   }
 
+  @Test fun detachingARowRetiresItsPopupExactlyOnceBeforeReuse() = mounted { f, scene ->
+    scene.onActivity {
+      var dismissals = 0
+      f.host.menu.items = """[{"id":"row-1","title":"First item"}]"""
+      f.host.menu.show(f.host, false, f.themed) { dismissals++ }
+      assertTrue(f.host.menu.showing)
+      f.frame.removeView(f.host)
+      assertFalse(f.host.menu.showing)
+      assertEquals(1, dismissals)
+      f.host.menu.dismiss()
+      assertEquals(1, dismissals)
+    }
+  }
+
   @Test fun surfacesFitAsymmetricCornersAndRestoreTintAfterTransparencyChanges() = mounted { f, scene ->
     scene.onActivity {
       val surface = MaterialSurfaceView(f.themed, f.app)

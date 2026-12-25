@@ -76,10 +76,10 @@ test('native menu display and dismissal update TalkBack expansion without changi
 })
 
 test('replacing the passage retires the old Android selection and its Copy fallback', () => {
-  const passage = (text: string) => (
+  const passage = (text: string, editor = 'first') => (
     <ThestralUIProvider config={config}>
       <EditMenu testID="passage" selectedText={text} items={[]}>
-        <Text>{text}</Text>
+        <Text key={editor}>{text}</Text>
       </EditMenu>
     </ThestralUIProvider>
   )
@@ -93,6 +93,10 @@ test('replacing the passage retires the old Android selection and its Copy fallb
   })
   app.rerender(passage('Second station'))
   expect(host()).not.toBe(first)
+  expect(host().props.selectedText).toBe('Second station')
+  const previous = host()
+  app.rerender(passage('Second station', 'replacement'))
+  expect(host()).not.toBe(previous)
   expect(host().props.selectedText).toBe('Second station')
 })
 
