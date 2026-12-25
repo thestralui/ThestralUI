@@ -203,11 +203,20 @@ const FormComponent = createStyledHOC(
     )
 
     const getValues = React.useCallback(() => {
-      const entries: [string, unknown][] = []
+      const groups = new Map<string, unknown[]>()
       for (const field of registryRef.current.values()) {
-        if (field.name) entries.push([field.name, field.getValue()])
+        const name = field.name
+        if (!name) continue
+        const values = groups.get(name)
+        if (values) values.push(field.getValue())
+        else groups.set(name, [field.getValue()])
       }
-      return Object.fromEntries(entries)
+      return Object.fromEntries(
+        Array.from(groups, ([name, values]) => [
+          name,
+          values.length === 1 ? values[0] : values,
+        ])
+      )
     }, [])
 
     const clearErrors = React.useCallback((name?: string) => {
@@ -330,18 +339,8 @@ const FormComponent = createStyledHOC(
       actionsRef,
       () => ({
         validate(fieldName?: string) {
-          if (fieldName) {
-            for (const field of registryRef.current.values()) {
-              if (field.name === fieldName) {
-                field.validate()
-                return
-              }
-            }
-            return
-          }
-
           for (const field of registryRef.current.values()) {
-            field.validate()
+            if (!fieldName || field.name === fieldName) field.validate()
           }
         },
       }),

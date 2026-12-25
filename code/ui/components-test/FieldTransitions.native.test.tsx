@@ -705,3 +705,50 @@ test('function-valued data remains opaque during registration, change and blur',
   expect(updated).not.toHaveBeenCalled()
   expect(state().value).toBe(updated)
 })
+
+test('replacing an explicit editor uses a fresh default ID', async () => {
+  const app = (first: boolean) => (
+    <Field>
+      <Editor
+        key={String(first)}
+        automaticID={!first}
+        id={first ? 'explicit' : 'replacement'}
+      />
+    </Field>
+  )
+  await mount(app(true))
+  await mount(app(false))
+  expect(control('replacement').ariaProps.id).not.toBe('explicit')
+})
+
+test('multiple native Field labels contribute to one accessible name', async () => {
+  await mount(
+    <Field>
+      <Field.Label>Billing</Field.Label>
+      <Field.Label>City</Field.Label>
+      <Editor />
+    </Field>
+  )
+  expect(control().ariaProps.accessibilityLabel).toBe('Billing City')
+})
+
+test('repeated names validate every member and preserve each submitted value', async () => {
+  const actions = createRef<Form.Actions>()
+  const first = vi.fn(() => null),
+    last = vi.fn(() => null)
+  await mount(
+    <Form actionsRef={actions} onSubmit={submit}>
+      <Field name="street" validate={first}>
+        <Editor id="first" value="North" />
+      </Field>
+      <Field name="street" validate={last}>
+        <Editor id="last" value="South" />
+      </Field>
+    </Form>
+  )
+  await act(async () => actions.current!.validate('street'))
+  expect(first).toHaveBeenCalledOnce()
+  expect(last).toHaveBeenCalledOnce()
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ street: ['North', 'South'] })
+})
