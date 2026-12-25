@@ -40,7 +40,9 @@ export function mutateThemes({
 }) {
   const allThemesProxied: Record<string, ThemeParsed> = {}
   const allThemesRaw: Record<string, ThemeParsed> = {}
-  if (isServer) return { themes: allThemesProxied, themesRaw: allThemesRaw, cssRules: [] }
+  // An empty named batch still removes the themes previously published by it.
+  if (isServer || (!themes.length && !(typeof batch === 'string' && batch)))
+    return { themes: allThemesProxied, themesRaw: allThemesRaw, cssRules: [] }
   const change = getConfig().themeConfig.prepareThemes(
     themes,
     false,

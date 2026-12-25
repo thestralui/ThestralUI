@@ -1,6 +1,7 @@
 import {
   createStyledHOC,
   isWeb,
+  getVariableValue,
   html,
   styled,
   type GetProps,
@@ -16,16 +17,22 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
     typeof size === 'object' || typeof size === 'number'
       ? size
       : size === true
-        ? env.tokens.space['4']
-        : (env.tokens.space[String(size).replace(/^\$/, '')] ??
+        ? (env.tokens.space.true ??
+          env.tokens.space['4'] ??
+          Object.values(env.tokens.space).find(
+            (token) => Number(getVariableValue(token)) > 0
+          ))
+        : (env.tokens.space[String(size).replace(/^\$?(?:space\.)?/, '')] ??
           (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:%|px|rem|em|[dls]?v[hw]|cq[whib])$|^(?:calc|clamp)\(/.test(
             String(size)
           )
             ? size
             : undefined))
+  const length = getVariableValue(sizePx)
+  const dimension = typeof length === 'number' && length < 0 ? 0 : sizePx
   return {
-    width: sizePx,
-    height: sizePx,
+    width: dimension,
+    height: dimension,
   }
 })
 

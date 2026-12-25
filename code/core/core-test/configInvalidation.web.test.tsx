@@ -265,3 +265,17 @@ test('a literal miss recorded before a theme mutation resolves after it', () => 
   })
   expect(String(after.style?.backgroundColor)).not.toBe('specialBg')
 })
+
+test('previews and anonymous empty batches do not publish a theme change', () => {
+  const current = getConfig()
+  const before = getConfigRevisionState(current).revision
+  const preview = mutateThemes({
+    themes: [{ name: 'staged', theme: { background: 'red' } }],
+    avoidUpdate: true,
+  })
+  expect(preview.themes.staged).toBeDefined()
+  expect(getConfigRevisionState(current).revision).toBe(before)
+  expect(current.themes.staged).toBeUndefined()
+  mutateThemes({ themes: [] })
+  expect(getConfigRevisionState(current).revision).toBe(before)
+})

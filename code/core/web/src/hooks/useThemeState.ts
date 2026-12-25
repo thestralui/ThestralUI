@@ -104,7 +104,11 @@ export const useThemeState = (
   }
 
   const id = useId()
-  const propsKey = `${props.deopt ? '!' : ''}${props.passThrough ? '/' : ''}${props._outerTheme ? props._outerTheme + '/' : ''}${props.name || ''}${props.forceClassName || ''}${props._themeUpdate?.key || ''}`
+  // Theme names can contain the same characters as modifiers. Keep each
+  // string boundary explicit without serializing a new array for every host.
+  const outer = props._outerTheme || ''
+  const name = props.name || ''
+  const propsKey = `${props.deopt ? '!' : ''}${props.passThrough ? '/' : ''}${props.forceClassName ? '+' : ''}${outer.length}:${outer}${name.length}:${name}${props._themeUpdate?.key || ''}`
 
   const providesTheme = !disable && (cascadeOnChange || !!props.name)
   const ref = useRef<ThemeStateRef>(null as any)

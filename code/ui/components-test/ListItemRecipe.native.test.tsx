@@ -54,3 +54,19 @@ test('empty translated text creates no flex item and keeps zero as text', () => 
   expect(view.UNSAFE_root.findAll((node) => String(node.type) === 'Text')).toHaveLength(1)
   expect(view.getByText('0')).toBeTruthy()
 })
+
+test('the color shorthand reaches list icons and context descendants as well as captions', () => {
+  const icon = ({ color }: { color?: string }) => (
+    <Text testID="glyph" color={color}>
+      icon
+    </Text>
+  )
+  const view = mount(
+    <ListItem title="Title" {...{ col: '#ab1234' }} icon={icon}>
+      <ListItem.Text>More</ListItem.Text>
+    </ListItem>
+  )
+  expect(flat(view.getByText('Title')).color).toBe('#ab1234')
+  expect(flat(view.getByTestId('glyph')).color).toBe('#ab1234')
+  expect(flat(view.getByText('More')).color).toBe('#ab1234')
+})
