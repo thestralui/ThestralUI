@@ -57,3 +57,18 @@ test('a wrapped content slot still supplies its hint', async () => {
   )
   expect(target().accessibilityHint).toBe('Print report')
 })
+test('a passive wrapper delegates the hint to the actual control', async () => {
+  await mount(
+    <Tooltip>
+      <Tooltip.Trigger>
+        <>
+          <View>
+            <View role="button" testID="control" />
+          </View>
+        </>
+      </Tooltip.Trigger>
+      <Tooltip.Content>Print report</Tooltip.Content>
+    </Tooltip>
+  )
+  expect(target().accessibilityHint).toBe('Print report')
+})

@@ -51,7 +51,23 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
         }>(child)
       )
         return child
-      if (child.type === Fragment)
+      const props = child.props as {
+        accessible?: boolean
+        role?: string
+        accessibilityRole?: string
+        onPress?: unknown
+      }
+      if (
+        child.type === Fragment ||
+        (child.props.children &&
+          !props.accessible &&
+          !props.role &&
+          !props.accessibilityRole &&
+          !props.onPress &&
+          !child.props['aria-label'] &&
+          !child.props.accessibilityLabel &&
+          Children.toArray(child.props.children).every((part) => isValidElement(part)))
+      )
         return cloneElement(child, undefined, withHint(child.props.children))
       return text
         ? cloneElement(child, {
