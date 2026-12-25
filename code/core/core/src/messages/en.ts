@@ -1,5 +1,7 @@
 export default {
   'menu.open': 'Open',
+  'menu.loading': 'Loading…',
+  'menu.error': 'Unable to load menu.',
   'menu.copy': 'Copy',
   'menu.label': 'Menu',
   'menu.close': 'Dismiss menu',

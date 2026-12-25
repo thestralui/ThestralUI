@@ -1,5 +1,7 @@
 declare const _default: {
     'menu.open': string;
+    'menu.loading': string;
+    'menu.error': string;
     'menu.copy': string;
     'menu.label': string;
     'menu.close': string;

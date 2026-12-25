@@ -184,7 +184,10 @@ const SystemButton = styled(
             nativeMenu.onMenuDisplay(event)
             onMenuOpenChange?.(true)
           },
-          onMenuDismiss: onMenuOpenChange && (() => onMenuOpenChange(false)),
+          onMenuDismiss: () => {
+            nativeMenu.onMenuDismiss()
+            onMenuOpenChange?.(false)
+          },
         })}
         accessible={false}
         measureInitialSize={measureInitialSize}
@@ -366,9 +369,7 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
   return (
     <SystemButton
       key={
-        isAndroid && menu?.length
-          ? JSON.stringify([testID, rest.nativeID, enabled])
-          : testID
+        menu?.length ? JSON.stringify([testID, rest.nativeID, rest.id, enabled]) : testID
       }
       {...rest}
       ref={ref}

@@ -14,6 +14,7 @@ export declare function useNativeMenu(items?: readonly MenuItem[], onCommit?: ()
     onCommit?: (() => void) | undefined;
     menuItems: string | MenuWireItem[];
     onMenuDisplay: ({ nativeEvent: { id } }: MenuEvent) => void;
+    onMenuDismiss: () => void;
     onMenuAction: ({ nativeEvent: { id } }: MenuEvent) => void | undefined;
     onMenuDeferred: ({ nativeEvent: { id, request } }: DeferredEvent) => Promise<void>;
 };

@@ -1,0 +1,139 @@
+import { useState, createElement } from 'react'
+import { act } from 'react-test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+import { loadGlass, loadSameStyle, pressControl } from './glassNativeFixture'
+import type { GlassButtonProps } from '@thestralui/glass/action'
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+let scene: Awaited<ReturnType<typeof loadGlass>> | undefined
+afterEach(async () => {
+  await act(async () => scene?.tree.unmount())
+  scene = undefined
+})
+const action = {
+  id: 'save',
+  title: 'Save changes to this document',
+  onPress: vi.fn(),
+  state: 'on',
+  systemImage: 'bookmark',
+} as const
+const item = (id: string) =>
+  scene!.tree.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+async function drawn(props: GlassButtonProps = {}) {
+  let change!: (next: GlassButtonProps) => void
+  scene = await loadSameStyle({}, 'light', 'regular', async () => {
+    const { PortalProvider } = await import('@thestralui/portal')
+    const { GlassButton } = await import('@thestralui/glass/same-style')
+    function Row() {
+      const [extra, set] = useState<GlassButtonProps>(props)
+      change = set
+      return <GlassButton title="Choices" testID="trigger" menu={[action]} {...extra} />
+    }
+    return (
+      <PortalProvider shouldAddRootHost>
+        <Row />
+      </PortalProvider>
+    )
+  })
+  await pressControl(item('trigger'))
+  return {
+    update: async (next: GlassButtonProps) => {
+      await act(async () => change(next))
+    },
+    ...scene,
+  }
+}
+async function presented() {
+  const onPress = vi.fn()
+  let change!: (next: boolean) => void
+  scene = await loadGlass(
+    { NativeButton: 'GlassButtonView' },
+    'light',
+    'regular',
+    async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      function Row() {
+        const [disabled, set] = useState(false)
+        change = set
+        return (
+          <GlassButton
+            testID="native-menu"
+            title="Choices"
+            menu={[{ id: 'action', title: 'Action', onPress }]}
+            disabled={disabled}
+          />
+        )
+      }
+      return <Row />
+    }
+  )
+  const events = scene.tree.root.find(
+    (n) => typeof n.type === 'string' && n.props.onMenuDisplay
+  ).props
+  const menu = android ? JSON.parse(events.menuItems) : events.menuItems
+  const event = { nativeEvent: { id: menu[0].id } }
+  events.onMenuDisplay(event)
+  return {
+    onPress,
+    events,
+    event,
+    disable: async () => {
+      await act(async () => change(true))
+    },
+  }
+}
+
+test('dismissed presentations cannot call even the current menu snapshot', async () => {
+  const { onPress, events, event } = await presented()
+  events.onMenuDismiss?.()
+  events.onMenuAction(event)
+  expect(onPress).not.toHaveBeenCalled()
+  events.onMenuDisplay(event)
+  events.onMenuAction(event)
+  expect(onPress).toHaveBeenCalledOnce()
+})
+
+test('a deferred-only menu announces pending and failed loading', async () => {
+  let fail!: (error: Error) => void
+  const { find } = await drawn({
+    menu: [
+      {
+        id: 'wait',
+        type: 'deferred',
+        load: () =>
+          new Promise((_, reject) => {
+            fail = reject
+          }),
+      },
+    ],
+  })
+  expect(find('Text').some((n) => n.children.includes('Loading…'))).toBe(true)
+  await act(async () => fail(new Error('failed')))
+  expect(find('Text').some((n) => n.children.includes('Unable to load menu.'))).toBe(true)
+})
+
+if (!android)
+  test('disabling an open iOS action retires the presented callbacks', async () => {
+    const { onPress, events, event, disable } = await presented()
+    await disable()
+    events.onMenuAction(event)
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+test('drawn commands render their requested symbol', async () => {
+  await drawn()
+  expect(item('save').findAll((n) => n.props.name === 'bookmark').length).toBeGreaterThan(
+    0
+  )
+})
+
+test('a reinserted submenu starts closed', async () => {
+  const menu = [
+    { type: 'submenu', id: 'sub', title: 'Submenu', items: [action] },
+  ] as const
+  const { update } = await drawn({ menu })
+  await pressControl(item('sub'))
+  expect(item('sub').props.accessibilityState?.expanded).toBe(true)
+  await update({ menu: [action] })
+  await update({ menu })
+  expect(item('sub').props.accessibilityState?.expanded).toBe(false)
+})

@@ -1,10 +1,10 @@
 import { useDrawnControl } from './drawnDesign'
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+import { ControlSymbol, SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { presentationPalette, systemColorPalettes } from './systemColorPalette'
 import { minimumControlSize } from './presentationMetrics'
 import { useControlTypography } from './useControlTypography'
 import { PresentationButton } from './PresentationButton'
-import { isAndroid, Text, useThemeScheme, View } from '@thestralui/core'
+import { isAndroid, Text, useThemeScheme, View, useMessages } from '@thestralui/core'
 import { Popover } from '@thestralui/popover'
 import { ScrollView } from '@thestralui/scroll-view'
 import { useMenuSymbolSize } from './useCompactPresentation'
@@ -30,10 +30,11 @@ function DeferredRows({
 }) {
   // Returning to a previous loader starts a new request. Its last successful
   // actions may no longer be available while this request is pending.
+  const messages = useMessages()
   const request = useMemo(() => ({ load: item.load }), [item.load])
   const [result, setResult] = useState<{
     request: typeof request
-    rows: readonly MenuItem[]
+    rows?: readonly MenuItem[]
   }>()
   useEffect(() => {
     let active = true
@@ -45,16 +46,26 @@ function DeferredRows({
           if (active) setResult({ request, rows })
         },
         () => {
-          if (active) setResult(undefined)
+          if (active) setResult({ request })
         }
       )
     return () => {
       active = false
     }
   }, [request])
-  return result?.request === request ? (
+  if (result?.request !== request)
+    return (
+      <Text padding="3" accessibilityLiveRegion="polite">
+        {messages['menu.loading']}
+      </Text>
+    )
+  return result.rows?.length ? (
     <MenuRows items={result.rows} onDismiss={onDismiss} />
-  ) : null
+  ) : (
+    <Text padding="3" role="alert">
+      {messages['menu.error']}
+    </Text>
+  )
 }
 
 function MenuRows({ items, onDismiss }: MenuProps) {
@@ -65,6 +76,11 @@ function MenuRows({ items, onDismiss }: MenuProps) {
   const vertical = isAndroid && row.token.lineHeight >= minimumControlSize ? '2' : '3'
   const header = useControlTypography('label')
   const [expanded, setExpanded] = useState<string>()
+  if (
+    expanded != null &&
+    !items.some((item) => item.type === 'submenu' && item.id === expanded)
+  )
+    setExpanded(undefined)
   const scheme = useThemeScheme() ?? 'light'
   // A deferred group can disappear or replace its actions while the menu stays open.
   // A revoked row may later return as the same immutable object. An Android
@@ -119,6 +135,7 @@ function MenuRows({ items, onDismiss }: MenuProps) {
               })}
               onPress={() => disclose('activate')}
             >
+              {item.systemImage && <SystemSymbol name={item.systemImage} size={mark} />}
               <Text
                 {...row.text}
                 flexShrink={isAndroid ? 1 : undefined}
@@ -181,6 +198,7 @@ function MenuRows({ items, onDismiss }: MenuProps) {
           if (isCurrent() && !item.disabled && onDismiss()) item.onPress()
         }}
       >
+        {item.systemImage && <SystemSymbol name={item.systemImage} size={mark} />}
         <Text
           {...row.text}
           flexShrink={isAndroid ? 1 : undefined}
