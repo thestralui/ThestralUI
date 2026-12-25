@@ -49,22 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c6e56b4ba005521f07f1aa622cc663218d11c3d45090ac11de2b642f42486f9e",
-      "path": "code/test-app/src/usecases/CompilerTernaryActive.native.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The native compiler fixture records generated output. Revalidate its generated types before removing the file-wide directive.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3615061fea8fa2b7db47872e604d9512eeb3f8c90fba62fbdebaae3db62190e5",
-      "path": "code/test-app/src/usecases/NativeRegistryCorrectnessCase.native.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The native compiler fixture records generated output. Revalidate its generated types before removing the file-wide directive.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ea97c3ed24e82ac94d197dd82c76d4437e3282995c4d7d4de83851576c422327",
       "path": "code/packages/react-native-web-lite/src/FlatList.tsx",
       "rule": "@ts-nocheck",
