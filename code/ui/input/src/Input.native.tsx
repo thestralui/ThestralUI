@@ -341,7 +341,7 @@ export const Input = createStyledHOC(
     const multiline = secureTextEntry
       ? false
       : (multilineProp ?? (render === 'textarea' || (rows && rows > 1)))
-    const numberOfLines = secureTextEntry ? undefined : (numberOfLinesProp ?? rows)
+    const numberOfLines = multiline ? (rows ?? numberOfLinesProp) : undefined
 
     // convert web-style autoCorrect string to native boolean
     const autoCorrect =
@@ -628,6 +628,8 @@ export const Input = createStyledHOC(
         selectTextOnFocus != null ||
         readOnlyProp ||
         keyboardAppearance != null ||
+        allowFontScaling != null ||
+        maxFontSizeMultiplier != null ||
         props.asChild ||
         multiline ||
         returnKeyType != null ||

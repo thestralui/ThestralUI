@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Input } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/input'
 import { Input as SkinnedInput } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -379,6 +379,36 @@ if (!android)
     })
   })
 
+test('multiline false suppresses the row budget', async () => {
+  const root = await mount(<TextArea native multiline={false} rows={5} />)
+  const node = root.find(
+    (n) => typeof n.type === 'string' && [system, 'TextInput'].includes(n.type)
+  )
+  expect(flat(node.props).height ?? 0).toBeLessThan(80)
+})
+
+if (android)
+  test('rows and native numberOfLines choose the same line count', async () => {
+    const root = await mount(<TextArea native rows={4} numberOfLines={2} />)
+    expect(root.findByType('TextInput' as never).props.numberOfLines).toBe(4)
+  })
+
+test('row sizing resolves a prefixed line-height token', async () => {
+  const props = await editor({ rows: 3, lineHeight: '$lg' })
+  expect(flat(props).height).toBe(84)
+})
+
+test('row sizing follows the selected font size', async () => {
+  const props = await editor({ rows: 3, fontSize: 'xl' })
+  expect(flat(props).height).toBe(84)
+})
+
+test('explicit native font scaling limits are preserved', async () => {
+  expect(
+    await editor({ allowFontScaling: true, maxFontSizeMultiplier: 1.5 })
+  ).toMatchObject({ allowFontScaling: true, maxFontSizeMultiplier: 1.5 })
+})
+
 test('the decorated field follows the provider scheme', async () => {
   const props = await editor()
   expect(android ? props.configuration.dark : props.configuration.scheme).toBe(
@@ -405,6 +435,11 @@ test('native keypress and keydown listeners receive the typed key', async () => 
 test('decorated native width stays capped by the parent', async () => {
   const input = await editor({ style: { width: 1000 } })
   expect(flat(input).maxWidth).toBe('100%')
+})
+
+test('the other mobile platform does not activate native decoration', async () => {
+  const root = await mount(<Input native={android ? 'ios' : 'android'} />)
+  expect(root.findAllByType(system as never)).toHaveLength(0)
 })
 
 test('the configured selection range reaches the native editor', async () => {
