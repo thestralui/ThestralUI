@@ -20,7 +20,7 @@ const MaterialFrame = materialFrame(
     // Yoga owns the foreground. The card underneath it needs room to cast
     // its own elevation shadow outside the bounds of the content.
     return (
-      <View {...props} style={[style, { overflow: 'visible' }]}>
+      <View {...props} style={[{ overflow: 'visible' }, style]}>
         <Surface
           pointerEvents="none"
           style={StyleSheet.absoluteFill}

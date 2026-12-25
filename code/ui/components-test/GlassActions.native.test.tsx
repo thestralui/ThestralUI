@@ -83,6 +83,12 @@ test('compact fill and title share the same padded center', async () => {
   expect(scene!.style(layer)).toMatchObject({ left: 12, right: 4 })
 })
 
+if (android)
+  test('Android material respects caller foreground clipping', async () => {
+    const { style } = await material({ overflow: 'hidden' })
+    expect(style.overflow).toBe('hidden')
+  })
+
 test('a decorative child cannot displace the spoken glass title', async () => {
   const { props } = await button(
     { title: 'Download', children: createElement('icon'), filled: true },
