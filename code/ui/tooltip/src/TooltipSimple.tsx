@@ -21,9 +21,8 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
     'use no memo'
 
     const { isGrouped } = useDelayGroupContext()
-    const child = React.Children.only(children)
 
-    if (label == null || label === false || label === '') {
+    if (disabled || !children || label == null || label === false || label === '') {
       return children
     }
 
@@ -34,18 +33,9 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
         // ensure tooltips appear above dialogs and other portaled content
         zIndex={1_000_000}
         {...tooltipProps}
-        {...(disabled ? { open: false } : null)}
       >
-        <Tooltip.Trigger
-          scope={tooltipProps.scope}
-          {...((typeof label === 'string' || typeof label === 'number') && {
-            'aria-label': String(label),
-          })}
-          asChild="except-style"
-        >
-          {ref && React.isValidElement(child)
-            ? React.cloneElement(child, { ref } as any)
-            : child}
+        <Tooltip.Trigger scope={tooltipProps.scope} asChild="except-style" ref={ref}>
+          {React.Children.only(children)}
         </Tooltip.Trigger>
 
         <Tooltip.Content

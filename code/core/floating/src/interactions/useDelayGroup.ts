@@ -92,6 +92,7 @@ export function useDelayGroup(
   const { open } = context
   const onOpenChange = useEvent(context.onOpenChange)
   const previousId = React.useRef(id)
+  const wasOpen = React.useRef(false)
   const { currentId, releaseId, setCurrentId } = groupContext
   React.useEffect(() => {
     if (id == null || !releaseId) return
@@ -100,12 +101,16 @@ export function useDelayGroup(
 
   React.useEffect(() => {
     const previous = previousId.current
+    const opening = process.env.THESTRALUI_TARGET === 'web' && open && !wasOpen.current
+    wasOpen.current = open
     previousId.current = id
     if (id == null) return
     if (!open) {
       if (currentId === id) setCurrentId(null)
     } else if (currentId != null && currentId !== id) {
-      if (currentId === previous) setCurrentId(id)
+      // A newly committed tooltip can still see the previous owner in this
+      // effect. Let its claim land before dismissing the outgoing member.
+      if (opening || currentId === previous) setCurrentId(id)
       else onOpenChange(false)
     }
   }, [currentId, id, open, setCurrentId, onOpenChange])

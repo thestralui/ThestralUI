@@ -171,3 +171,30 @@ test.each(['tooltip', 'dialog'] as const)(
     }
   }
 )
+
+test('a scoped trigger ignores the compatibility mouse entry following a tap', async () => {
+  vi.useFakeTimers()
+  const changed = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Tooltip scope="routes" onOpenChange={changed} delay={0}>
+        <Tooltip.Trigger asChild scope="routes">
+          <button type="button">Route</button>
+        </Tooltip.Trigger>
+        <Tooltip.Content scope="routes">Show route details</Tooltip.Content>
+      </Tooltip>
+    </ThestralUIProvider>
+  )
+  const button = view.getByRole('button')
+  fireEvent.pointerOver(button, { pointerType: 'touch' })
+  fireEvent.pointerDown(button, { pointerType: 'touch' })
+  fireEvent.pointerUp(button, { pointerType: 'touch' })
+  fireEvent.mouseOver(button)
+  await tick(50)
+  expect(changed).not.toHaveBeenCalled()
+  fireEvent.mouseOut(button)
+  fireEvent.pointerOver(button, { pointerType: 'mouse' })
+  fireEvent.mouseOver(button)
+  await tick(50)
+  expect(changed).toHaveBeenCalledExactlyOnceWith(true)
+})

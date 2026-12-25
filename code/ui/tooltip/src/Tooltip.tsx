@@ -66,7 +66,6 @@ const TooltipContent = createStyledHOC(
     return (
       <PopoverContent
         scope={props.scope || TOOLTIP_SCOPE}
-        alwaysDisable={ALWAYS_DISABLE_TOOLTIP}
         backgroundColor="background"
         alignItems="center"
         pointerEvents="none"
@@ -75,6 +74,10 @@ const TooltipContent = createStyledHOC(
         borderRadius="2"
         {...(zIndexFromContext !== undefined && { zIndex: zIndexFromContext })}
         {...props}
+        alwaysDisable={{
+          ...(props.enableRemoveScroll ? { focus: true } : ALWAYS_DISABLE_TOOLTIP),
+          ...props.alwaysDisable,
+        }}
         {...(preventAnimation &&
           (isInstant
             ? { transition: null, 'data-instant': '' }
@@ -204,6 +207,12 @@ function TooltipComponent(props: TooltipProps) {
 
   if (!open && isInstant) setIsInstant(false)
 
+  // Group ownership follows a committed opening. A controlled owner can
+  // reject the request without disturbing a different member's active hint.
+  React.useLayoutEffect(() => {
+    if (open) setCurrentId(id)
+  }, [id, open, setCurrentId])
+
   const onOpenChange = useEvent((openVal: boolean) => {
     if (openVal) {
       if (currentId != null && currentId !== id) {
@@ -211,7 +220,6 @@ function TooltipComponent(props: TooltipProps) {
       } else {
         setIsInstant(false)
       }
-      setCurrentId(id)
     } else {
       setIsInstant(false)
     }
@@ -240,7 +248,7 @@ function TooltipComponent(props: TooltipProps) {
     closeReasonRef,
     disable: false,
     disableFocus: false,
-    hoverable: true,
+    hoverable: { mouseOnly: true },
     role: 'tooltip',
     focus,
     groupId: id,

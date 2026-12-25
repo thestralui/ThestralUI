@@ -692,7 +692,10 @@ export const PopperAnchor = createStyledHOC(
     }
 
     const isScopedWeb = isWeb && scope
-    const pointerEntry = React.useRef<{ defaultPrevented?: boolean } | null>(null)
+    const pointerEntry = React.useRef<{
+      defaultPrevented?: boolean
+      pointerType?: string
+    } | null>(null)
     const composedRefs = useComposedRefs(
       forwardedRef,
       ref,
@@ -737,6 +740,9 @@ export const PopperAnchor = createStyledHOC(
             const pointer = pointerEntry.current
             pointerEntry.current = null
             interactionProps.onMouseEnter?.(e)
+            // Firefox dispatches a compatibility mouse entry after a tap
+            // without the sourceCapabilities flag available in Chromium.
+            if (pointer?.pointerType === 'touch') return
             if (isAnchorEventPrevented(e) || (pointer && isAnchorEventPrevented(pointer)))
               return
             const anchorProps = rest as ViewProps
