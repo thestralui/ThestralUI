@@ -33,11 +33,19 @@ test('interactive surfaces respect an object-only style configuration', () => {
       ...defaultConfig,
       settings: { ...defaultConfig.settings, styleValueSyntax: 'object' },
     })
-    render(
-      <ThestralUIProvider config={conf}>
+    const page = render(
+      <ThestralUIProvider config={conf} defaultTheme="light">
         <Surface filled outlined interactive testID="surface" forceStyle="press" />
       </ThestralUIProvider>
     )
+    const pressed = Object.assign(
+      {},
+      ...[page.getByTestId('surface').props.style].flat(Infinity)
+    )
+    expect(pressed.backgroundColor?.dynamic?.light ?? pressed.backgroundColor).toBe(
+      conf.themes.light['background-press'].val
+    )
+    expect(pressed.transform).toContainEqual({ scale: 0.97 })
     expect(warn.mock.calls.flat().join(' ')).not.toContain('string syntax is disabled')
   } finally {
     warn.mockRestore()

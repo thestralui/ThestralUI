@@ -11,6 +11,7 @@ for (const syntax of ['object', 'string'] as const) {
     async (scheme) => {
       const config = createThestralUI({
         ...defaultConfig,
+        shorthands: { ...defaultConfig.shorthands, edgeInk: 'borderColor' },
         settings: { ...defaultConfig.settings, styleValueSyntax: syntax },
       })
       a11y.contrastInitial = Promise.resolve(false)
@@ -30,6 +31,13 @@ for (const syntax of ['object', 'string'] as const) {
             borderColor={override}
             testID="custom"
           />
+          <Surface
+            outlined
+            interactive
+            forceStyle="press"
+            testID="shorthand"
+            {...{ edgeInk: override }}
+          />
         </ThestralUIProvider>
       )
       const ink = (id: string) => {
@@ -47,6 +55,7 @@ for (const syntax of ['object', 'string'] as const) {
       expect.soft(ink('hover')).toBe(ink('base'))
       expect.soft(ink('press')).toBe(ink('base'))
       expect(ink('custom')).toBe('#abcdef')
+      expect(ink('shorthand')).toBe('#abcdef')
       await act(async () => {
         a11y.contrastEvents.get(a11y.contrastEvent)!(false)
       })
