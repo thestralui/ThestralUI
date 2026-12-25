@@ -465,14 +465,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0ad488055316f6c08b2dad5e90605fd2ac9e703ece3413fedaebd987b93cb26f",
-      "path": "code/compiler/static-tests/tests/babel.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(output?.js).toContain('data-testid={`a-${x}`}') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f8efbc5d71ddf846d29f7eae9d52e5e1762b4d328c63b0b816d69bb514d9d957",
       "path": "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
       "rule": "eslint(no-loop-func)",
@@ -497,27 +489,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f224b8b6e6886328f4581d3df5f3a0ad06e8510bc27dbc8b068e8f9f3ce698da",
-      "path": "code/compiler/static-tests/tests/dynamicDomain.native.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "' return <View className={`h-4 ${sizes[index % 2]}`} />', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0149e770ca631355890b23d276f3236e99fd13f9f0cf5fdb63862cb881d7d509",
       "path": "code/compiler/static-tests/tests/dynamicPartial.native.test.tsx",
       "rule": "eslint(no-new-func)",
       "owner": "thestral-ui",
       "reason": "new Function('require', 'module', 'exports', executable.code)( — The existing dynamic evaluator needs a compatibility fixture before its runtime code generation is replaced.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ba32fbee816770b8fe2c2b6dbd9f5034e4633a35d47f3b61c9883770cb2caada",
-      "path": "code/compiler/static-tests/tests/e3-lowerer.web.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(output.code).toContain(\"backgroundColor={`${tone && 'red'}`}\") — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
       "expires": "2027-03-01"
     },
     {
@@ -558,78 +534,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "export function TestVariantDefaultFalseOff(props: TestProps) { — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "53fd67bc4a515b080eb1c51e737eaf49087e66e6d0e0814c706cb7797d5003d7",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "'<View className={`w-11 transition-all duration-200 ${dynamicClassName}`} />', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6e7542a9264c482d809c55f3ffea5614adc35c9de9fcf71f89c0bdbc64f7ca0a",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "'[`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.length]}`]' — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6f691a28f294b97c9ea2376142960d40e508a01f1062b1984526059f75a6e6a3",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "'<View className={`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.len — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b7db5e9269193b2f1674d266a8e39b0d4a8d3b9c482254d829a78918480a32f1",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(output.line).toBe('<View className={`w-6 ${dyn}`} />') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c80a872da65dc3a0a8e7e47a46e14ca2f335024b8ca0c6952ecb7693316c1ea8",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "const output = await compile('<View className={`w-6 ${dyn}`} />') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dc213add4e8a6ab37fa90fb94398b31e8a2e3193a65bee7f7ffee0c6515abbdf",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "'<><View className={base} /><View className={`w-6 ${toggled}`} /></>', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea6e93e8750c674b8ec02557a631a5c3f02b47c32706a1b67c96e9283db9f092",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "const output = await compile('<View className={`w-6 ${colors[seed % 2]}`} />') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f212dd54a0af336955d662e38d8cafbf54bebd3cb1a256df9ef842fa70299999",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "\"<View className={`w-6 ${seed % 2 ? 'bg-[red]' : 'bg-[blue]'}`} />\" — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe9937ce7dfeb3f1171b94ab86115d4aaa0acd273bfbed94ef31e4caf3011070",
-      "path": "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "'<View className={`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.len — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
       "expires": "2027-03-01"
     },
     {
@@ -1366,102 +1270,6 @@
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "type JsxElement, — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "01905acb725636fdcd66c7e379efc40f4a1f47b207b8466e897399779fdd11b8",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(output).toContain('exit:${going < 0 ? 100 : -100}px') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1009c60bb3820ec2bc240da7dcea6b5bd6a18ba8fdcf18174edad0b8481eef0b",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(written).toContain('lineHeight: `${oldHeight}px`') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "38106d7f3a63f8c33d9a9f2f22b18db5abda600de21999bff8b0ea7564bbb347",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(programs(site)).toEqual({ backgroundColor: '${GREEN} disabled:${GREY}' }) — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "464a1422def27ddf01465bbae0c631ddb6dd986145f2a4c857199ae75fb0191f",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "color: '${active ? \"red10\" : \"blue10\"} hover:green10', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4dc85dd0238d24e80b4760b8f487564d6346af8cb9b995beb4e7233356ccee8d",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(written).toContain('lh={`${oldHeight}px`}') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5b3dc17195c90778fd90bf05a25dad24864c835238b639663e3a2b119f640349",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(programs(site).color).toBe('${`accent${n}`} hover:red') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "840f365aea7199961a6970812c1a52b25371b083ed3ab68c94087dddf7fdec1b",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(site.after).toBe('color={`${active ? \"red10\" : \"blue10\"}`}') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "939201a195af836f82f772ec4d2ba00e0c62477b5021548807c301bdfaddde8d",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "x: 'enter:${going > 0 ? 80 : -80}px', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aa4a57baf0b968e0db8666d77a74fcad2dcb64acdf55aa5eccbdeb251a467645",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(programs(site)).toEqual({ x: 'exit:${going < 0 ? 100 : -100}px' }) — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c197a1e4599db9ed1d860e3215453fa1f8b547e9d48f9cb14562e0d64941b3a0",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "expect(written).toContain('Text.resolve(() => ({ lineHeight: `${oldHeight}px` }))') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fee6acc65d2742e822296151dbdb9e4e2dbc935acfe8a8018e4ab4d17bc36fba",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "transform: '${transform} hover:scale(2)', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ff01aef0a3d50cbc45885de097ffb0a6cb81fd230b16d6a6804cf5131e4f86c4",
-      "path": "code/core/codemod-flat-values/test/index.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "color: '${active ? \"red10\" : \"blue10\"}', — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
       "expires": "2027-03-01"
     },
     {
@@ -4846,22 +4654,6 @@
       "rule": "eslint(no-useless-assignment)",
       "owner": "thestral-ui",
       "reason": "process.env.THESTRALUI_TARGET === 'web' ? (salutation = 'Hi') : (salutation = 'Hello') — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3cb68aab71ea78349664b92eb6463525395c868c9279698cb3e81e2ea3457330",
-      "path": "code/packages/build/__tests__/integration.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "originalSource.replace('Hello, ${name}!', 'Changed, ${name}!') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eda99eecddbe925e27f84e5ce736318f3ddf418d408f4403d7fc8f6aa218fe54",
-      "path": "code/packages/build/__tests__/integration.test.ts",
-      "rule": "eslint(no-template-curly-in-string)",
-      "owner": "thestral-ui",
-      "reason": "originalSource.replace('Hello, ${name}!', 'Changed, ${name}!') — Confirm whether the placeholder is generated source or an intended interpolation before editing the literal.",
       "expires": "2027-03-01"
     },
     {

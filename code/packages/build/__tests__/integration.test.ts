@@ -589,7 +589,7 @@ describe('thestralui-build integration test', () => {
       writeFileSync(simplePackageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`)
       writeFileSync(
         srcFilePath,
-        originalSource.replace('Hello, ${name}!', 'Changed, ${name}!')
+        originalSource.replace(`Hello, \${name}!`, `Changed, \${name}!`)
       )
 
       let failed = false
