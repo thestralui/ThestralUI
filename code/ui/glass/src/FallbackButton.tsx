@@ -11,6 +11,7 @@ import {
   View,
   getTokenValue,
   isAndroid,
+  isWeb,
   useTheme,
   type Token,
 } from '@thestralui/core'
@@ -363,7 +364,7 @@ function FallbackButtonContent({
         </View>
       )
     }
-    if (solid || (title && children == null)) {
+    if (solid || (!isWeb && title && children == null)) {
       const FilledFrame = filledFrame ?? View
       return (
         <FilledFrame
