@@ -1,4 +1,5 @@
 import React from 'react'
+import * as ReactNative from 'react-native'
 import {
   Dimensions,
   Keyboard,
@@ -30,13 +31,17 @@ function createKeyboardFrameStore(beforeAnimation: boolean) {
           // Interactive moves have zero duration and already track the finger.
           if (event.duration > 0) Keyboard.scheduleLayoutAnimation?.(event)
         }
-        const move = (event: KeyboardEvent) => {
-          animate(event)
+        const sync = (event: KeyboardEvent) => {
           const { height, screenY } = event.endCoordinates
           if (height <= 0 || screenY >= Dimensions.get('screen').height) hide()
           else show(event)
         }
+        const move = (event: KeyboardEvent) => {
+          animate(event)
+          sync(event)
+        }
         subscriptions.push(
+          Keyboard.addListener('keyboardDidChangeFrame', sync),
           Keyboard.addListener('keyboardWillShow', move),
           Keyboard.addListener('keyboardWillChangeFrame', move),
           Keyboard.addListener('keyboardWillHide', (event) => {
@@ -44,6 +49,20 @@ function createKeyboardFrameStore(beforeAnimation: boolean) {
             hide()
           })
         )
+      }
+      if (Platform.OS === 'android') {
+        const refresh = () => {
+          frame = Keyboard.metrics?.() ?? undefined
+          notify()
+        }
+        const resize = Dimensions.addEventListener?.('change', refresh)
+        const resume =
+          'AppState' in ReactNative &&
+          ReactNative.AppState?.addEventListener?.('change', (state) => {
+            if (state === 'active') refresh()
+          })
+        if (resize) subscriptions.push(resize)
+        if (resume) subscriptions.push(resume)
       }
       return () => subscriptions.forEach((subscription) => subscription.remove())
     },

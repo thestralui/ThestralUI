@@ -44,6 +44,8 @@ function emit(name: KeyboardEventName, screenY: number, duration: number) {
   const event = {
     duration,
     easing: 'keyboard' as const,
+    isEventFromThisApp: true,
+    startCoordinates: coordinates(800),
     endCoordinates: coordinates(screenY),
   }
   act(() => {
@@ -63,5 +65,34 @@ test('animated keyboard moves coordinate layout and interactive updates remain i
   expect(Keyboard.scheduleLayoutAnimation).toHaveBeenCalledOnce()
   const hide = emit('keyboardWillHide', 800, 250)
   expect(Keyboard.scheduleLayoutAnimation).toHaveBeenCalledWith(hide)
+  expect(hook.result.current).toBeUndefined()
+})
+
+test('iOS applies the final keyboard frame after a resize', () => {
+  const hook = renderHook(() => useKeyboardFrame())
+  emit('keyboardWillChangeFrame', 520, 250)
+  emit('keyboardDidChangeFrame', 590, 0)
+  expect(hook.result.current?.screenY).toBe(590)
+  emit('keyboardDidChangeFrame', 800, 0)
+  expect(hook.result.current).toBeUndefined()
+})
+test('Android refreshes stale keyboard metrics on resume and window changes', () => {
+  platform.os = 'android'
+  const hook = renderHook(() => useKeyboardFrame())
+  emit('keyboardDidShow', 500, 0)
+  vi.mocked(Keyboard.metrics).mockReturnValue(coordinates(610))
+  act(() => {
+    for (const [key, handler] of vi.mocked(Dimensions.addEventListener).mock.calls) {
+      if (key === 'change')
+        handler({ window: Dimensions.get('window'), screen: Dimensions.get('screen') })
+    }
+  })
+  expect(hook.result.current?.screenY).toBe(610)
+  vi.mocked(Keyboard.metrics).mockReturnValue(undefined)
+  act(() => {
+    for (const [key, handler] of vi.mocked(AppState.addEventListener).mock.calls) {
+      if (key === 'change') handler('active')
+    }
+  })
   expect(hook.result.current).toBeUndefined()
 })
