@@ -73,8 +73,8 @@ interface ToastContextValue {
   rootRef?: React.Ref<ThestralUIElement>
   toasts: ToastT[]
   heights: HeightsMap
-  setToastHeight: (toastId: string | number, height: number) => void
-  removeToastHeight: (toastId: string | number) => void
+  setToastHeight: (key: string, height: number) => void
+  removeToastHeight: (key: string) => void
   expanded: boolean
   setExpanded: React.Dispatch<React.SetStateAction<boolean>>
   pauseOnExpand: boolean
@@ -283,21 +283,16 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
 
     // Round + skip small changes to prevent cascading re-renders from
     // sub-pixel onLayout jitter during font loading or CSS transitions
-    const setToastHeight = React.useCallback(
-      (toastId: string | number, height: number) => {
-        const key = toastKey(toastId)
-        const rounded = Math.round(height)
-        setHeights((prev) => {
-          const existing = prev[key]
-          if (existing != null && Math.abs(existing - rounded) <= 2) return prev
-          return { ...prev, [key]: rounded }
-        })
-      },
-      []
-    )
+    const setToastHeight = React.useCallback((key: string, height: number) => {
+      const rounded = Math.round(height)
+      setHeights((prev) => {
+        const existing = prev[key]
+        if (existing != null && Math.abs(existing - rounded) <= 2) return prev
+        return { ...prev, [key]: rounded }
+      })
+    }, [])
 
-    const removeToastHeight = React.useCallback((toastId: string | number) => {
-      const key = toastKey(toastId)
+    const removeToastHeight = React.useCallback((key: string) => {
       setHeights((prev) => {
         if (!(key in prev)) return prev
         const next = { ...prev }
@@ -344,7 +339,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
             ? items.filter((item) => item.id !== toast.id)
             : items
         )
-        removeToastHeight(toast.id)
+        removeToastHeight(toastKey(toast.id))
         return
       }
       if (toast.toasterId !== toasterId) return
@@ -954,11 +949,15 @@ const ToastItemInner = createStyledHOC(
     }>({ remaining: duration }).current
 
     // Expanded accessibility text needs the measured height on either platform.
-    const measureExpanded = isWeb || ctx.accessibleLayout
+    // Manual items are outside the observer's ordering. Their supplied
+    // index identifies the preceding card even when no list is present.
+    const manual = !ctx.toasts.some((item) => item.id === toast.id)
+    const heightKey = manual ? `manual:${index}` : toastKey(toast.id)
+    const measureExpanded = manual || isWeb || ctx.accessibleLayout
     let expandedOffset = 0
     if (measureExpanded) {
-      for (let i = 0; i < index && i < ctx.toasts.length; i++) {
-        const height = ctx.heights[toastKey(ctx.toasts[i].id)]
+      for (let i = 0; i < index && (manual || i < ctx.toasts.length); i++) {
+        const height = ctx.heights[manual ? `manual:${i}` : toastKey(ctx.toasts[i].id)]
         if (height !== 0) expandedOffset += (height ?? ctx.toastHeight) + ctx.gap
       }
     } else {
@@ -974,7 +973,7 @@ const ToastItemInner = createStyledHOC(
       !isFront && frontToast ? ctx.heights[toastKey(frontToast.id)] : undefined
     const currentHeight = ctx.expanded
       ? isWeb && !ctx.accessibleLayout
-        ? ctx.heights[toastKey(toast.id)] || undefined
+        ? ctx.heights[heightKey] || undefined
         : undefined
       : collapsedHeight
     const lastLayout = React.useRef({
@@ -1087,15 +1086,15 @@ const ToastItemInner = createStyledHOC(
         if (removed) return
         if ((!measureExpanded || !expanded) && index !== 0) return
         const { height } = event.nativeEvent.layout
-        setToastHeight(toast.id, height)
+        setToastHeight(heightKey, height)
       },
-      [toast.id, setToastHeight, index, expanded, measureExpanded, removed, onLayout]
+      [heightKey, setToastHeight, index, expanded, measureExpanded, removed, onLayout]
     )
 
     // remove height on unmount
     React.useEffect(() => {
-      return () => removeToastHeight(toast.id)
-    }, [toast.id, removeToastHeight])
+      return () => removeToastHeight(heightKey)
+    }, [heightKey, removeToastHeight])
 
     const handleClose = useEvent(() => {
       if (!dismissible || removed) return
