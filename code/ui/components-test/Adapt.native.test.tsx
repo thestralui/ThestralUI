@@ -71,12 +71,13 @@ describe('Adapt native live slot contents', () => {
     const unmounts: string[] = []
 
     function Marker({ label }: { label: string }) {
+      const [initialLabel] = React.useState(label)
       React.useEffect(() => {
-        mounts.push(label)
+        mounts.push(initialLabel)
         return () => {
-          unmounts.push(label)
+          unmounts.push(initialLabel)
         }
-      }, [label])
+      }, [initialLabel])
 
       return <>{label}</>
     }
