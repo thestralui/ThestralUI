@@ -6,6 +6,7 @@
  */
 
 import {
+  getNativeMenuAdapter,
   requireNativeMenu,
   NativeMenuContext,
   unstable_claimExternalPressOwnership,
@@ -512,8 +513,14 @@ export const createNativeMenu = (
       result.push(child)
     })
 
-    // iOS DropdownMenu displays items in reverse order
-    if (isIos && shouldReverseOnIos && !isContextMenu) {
+    // Legacy DropdownMenu adapters enumerate bottom-up. Expo's SwiftUI and
+    // UIKit menus both expect the actions in declaration order.
+    if (
+      isIos &&
+      shouldReverseOnIos &&
+      !isContextMenu &&
+      getNativeMenuAdapter()?.name !== 'expo-ui'
+    ) {
       result.reverse()
     }
 

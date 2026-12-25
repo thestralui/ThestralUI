@@ -182,7 +182,7 @@ class MaterialControlsTest {
         assertFalse(host.onInterceptTouchEvent(down))
         host.menu.items = """[{"id":"1/a","title":"Saved"}]"""
         assertTrue(host.onInterceptTouchEvent(down))
-        host.edit = true
+        host.mode = "edit"
         host.selectedText = "Central Station"
         assertFalse(host.onInterceptTouchEvent(down))
         assertTrue(text.isTextSelectable)
@@ -190,7 +190,7 @@ class MaterialControlsTest {
         host.selectedText = null
         assertTrue(host.onInterceptTouchEvent(down))
         assertEquals(null, text.customSelectionActionModeCallback)
-        host.edit = false
+        host.mode = "context"
         host.removeAllViews()
         val touch = mutableListOf<Int>()
         val action = MaterialButton(react.materialTheme()).apply {
@@ -207,6 +207,16 @@ class MaterialControlsTest {
           up.recycle()
         }
         assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), touch)
+        host.mode = "command"
+        assertTrue(host.isClickable)
+        assertFalse(host.isLongClickable)
+        assertTrue(host.onInterceptTouchEvent(down))
+        host.menuOpen = true
+        host.updateCommand()
+        assertFalse("A detached trigger cannot present a popup", host.menu.showing)
+        host.mode = "context"
+        assertFalse(host.isClickable)
+        assertTrue(host.isLongClickable)
       } finally {
         down.recycle()
       }

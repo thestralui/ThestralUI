@@ -35,6 +35,7 @@ internal class MaterialMenuSession(
 ) {
   var items: String? = null
   private var popup: PopupMenu? = null
+  val showing get() = popup != null
   private val loaders = mutableSetOf<String>()
   companion object {
     private val pending = mutableMapOf<String, (JSONArray) -> Unit>()
@@ -44,15 +45,16 @@ internal class MaterialMenuSession(
   }
 
   fun close() {
-    popup?.dismiss()
+    val previous = popup
     popup = null
+    previous?.dismiss()
     loaders.forEach { pending.remove(it) }
     loaders.clear()
   }
 
-  fun show(anchor: View, single: Boolean) {
+  fun show(anchor: View, single: Boolean, theme: Context = anchor.context, onDismiss: (() -> Unit)? = null) {
     close()
-    val popupMenu = PopupMenu(anchor.context, anchor)
+    val popupMenu = PopupMenu(theme, anchor)
     popup = popupMenu
     populate(popupMenu.menu, single)
     popupMenu.setForceShowIcon(true)
@@ -60,6 +62,7 @@ internal class MaterialMenuSession(
       if (popup === popupMenu) {
         popup = null
         close()
+        onDismiss?.invoke()
       }
     }
     popupMenu.show()
@@ -247,6 +250,8 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
 }
 
 class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  private val onMenuRequest by EventDispatcher<Map<String, String>>()
+  private val onMenuDismiss by EventDispatcher<Map<String, String>>()
   private val onMenuAction by EventDispatcher<Map<String, String>>()
   private val onMenuDisplay by EventDispatcher<Map<String, String>>()
   private val onMenuDeferred by EventDispatcher<Map<String, String>>()
@@ -259,13 +264,36 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
     { id, request -> onMenuDeferred(mapOf("id" to id, "request" to request)) }
   )
   private val contextActions = OnCreateContextMenuListener { target, _, _ -> menu.populate(target) }
-  var edit = false
+  private val edit get() = mode == "edit"
+  private val command get() = mode == "command"
+  var mode = "context"
     set(value) {
+      if (field == value) return
+      menu.close()
       field = value
       // TextView asks its ancestors for a context menu before it attempts
       // native word selection. An edit trigger must let that request pass.
-      setOnCreateContextMenuListener(if (value) null else contextActions)
+      setOnCreateContextMenuListener(if (edit || command) null else contextActions)
+      setOnClickListener(if (command) OnClickListener { onMenuRequest(emptyMap()) } else null)
+      isClickable = command
+      isLongClickable = !command
     }
+  var menuOpen = false
+
+  // React owns the open request. Wait for Yoga to position the anchor before
+  // measuring the popup, including for a menu that starts out open.
+  fun updateCommand() {
+    if (!command) return
+    if (!menuOpen || !hasActions()) {
+      menu.close()
+    } else if (isAttachedToWindow && width > 0 && height > 0 && !menu.showing) {
+      val theme = (appContext.currentActivity ?: context).materialTheme()
+      menu.show(this, false, theme) {
+        menuOpen = false
+        onMenuDismiss(emptyMap())
+      }
+    }
+  }
   var selectedText: String? = null
   private var active: ActionMode? = null
   private var editor: TextView? = null
@@ -330,6 +358,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    if (command) return super.dispatchTouchEvent(event)
     if (event.actionMasked == MotionEvent.ACTION_DOWN) {
       if (edit) bindEditor()
       childTap = (!edit || editor == null) && hasActions() && hasTapTarget(this, event.x, event.y)
@@ -341,6 +370,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+    if (command) return true
     if (edit && event.actionMasked == MotionEvent.ACTION_DOWN) bindEditor()
     if (childTap || (edit && editor != null) || !hasActions())
       return super.onInterceptTouchEvent(event)
@@ -359,6 +389,12 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
 
   override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
     bindEditor()
+    updateCommand()
+  }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    updateCommand()
   }
 
   private fun bindEditor() {

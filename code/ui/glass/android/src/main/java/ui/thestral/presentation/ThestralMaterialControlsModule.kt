@@ -111,6 +111,7 @@ class ThestralMaterialControlsModule : Module() {
   private val messages = MaterialMessages()
   override fun definition() = ModuleDefinition {
     Name("ThestralMaterialControls")
+    Constant("commandMenus") { true }
     AsyncFunction("showToast") { request: MaterialToast, promise: expo.modules.kotlin.Promise ->
       messages.show(appContext.currentActivity, request, promise)
     }.runOnQueue(Queues.MAIN)
@@ -198,10 +199,12 @@ class ThestralMaterialControlsModule : Module() {
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }
     View(MaterialInteractionView::class) {
-      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred")
-      Prop("mode") { view: MaterialInteractionView, mode: String -> view.edit = mode == "edit" }
+      Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Prop("mode") { view: MaterialInteractionView, mode: String -> view.mode = mode }
+      Prop("menuOpen") { view: MaterialInteractionView, open: Boolean -> view.menuOpen = open }
       Prop("selectedText") { view: MaterialInteractionView, text: String? -> view.selectedText = text }
       Prop("menuItems") { view: MaterialInteractionView, items: String? -> view.menu.items = items }
+      OnViewDidUpdateProps { view: MaterialInteractionView -> view.updateCommand() }
       GroupView<MaterialInteractionView> {}
     }
     View(MaterialNavigationView::class) {

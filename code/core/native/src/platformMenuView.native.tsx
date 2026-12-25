@@ -6,10 +6,23 @@ import { nativeControlView } from './nativeControlView'
 
 const Interaction = nativeControlView('ContextMenu')
 
-function menuItems(actions: ExpoMenuAction[]): Record<string, unknown>[] {
-  return actions
-    .filter((action) => !action.attributes?.hidden)
-    .map((action) => ({
+function menuItems(
+  actions: ExpoMenuAction[],
+  material: boolean
+): Record<string, unknown>[] | null {
+  const items: Record<string, unknown>[] = []
+  for (const action of actions) {
+    if (action.attributes?.hidden) continue
+    // Keep Compose for image sources and inline sections. The platform
+    // popup understands symbol names, but cannot render these decorations.
+    if (
+      material &&
+      (action.displayInline || (action.image != null && typeof action.image !== 'string'))
+    )
+      return null
+    const children = action.subactions && menuItems(action.subactions, material)
+    if (children === null) return null
+    items.push({
       id: action.id,
       title: action.title,
       type: action.subactions ? (action.displayInline ? 'section' : 'submenu') : 'action',
@@ -17,30 +30,33 @@ function menuItems(actions: ExpoMenuAction[]): Record<string, unknown>[] {
       state: action.state,
       disabled: action.attributes?.disabled,
       destructive: action.attributes?.destructive,
-      items: action.subactions && menuItems(action.subactions),
-    }))
+      items: children,
+    })
+  }
+  return items
 }
 
 function CommandMenu({
   open,
   defaultOpen,
   dir,
-  actions,
+  items,
+  material,
   title,
   shouldOpenOnLongPress,
   onOpenMenu,
   onCloseMenu,
   onPressAction,
   children,
-}: ExpoMenuViewProps) {
+}: ExpoMenuViewProps & { items: Record<string, unknown>[]; material: boolean }) {
   const [internal, setInternal] = useState(defaultOpen)
-  const items = menuItems(actions)
+  const commands = title ? [{ id: 'title', title, type: 'section', items }] : items
   return (
     <Interaction
       mode="command"
       menuOpen={open ?? internal ?? false}
-      menuLongPress={Boolean(shouldOpenOnLongPress)}
-      menuItems={title ? [{ id: 'title', title, type: 'section', items }] : items}
+      {...(!material && { menuLongPress: Boolean(shouldOpenOnLongPress) })}
+      menuItems={material ? JSON.stringify(commands) : commands}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
       onMenuRequest={() => {
         setInternal(true)
@@ -64,7 +80,10 @@ type MenuHandle = { show(): void }
 export function platformMenuView(
   MenuView: ComponentType<ExpoMenuViewProps & { ref?: React.Ref<MenuHandle> }>
 ): ComponentType<ExpoMenuViewProps> {
-  const ios = getNativeCapabilities().platform === 'ios'
+  const { platform, modules } = getNativeCapabilities()
+  const ios = platform === 'ios'
+  const material =
+    platform === 'android' && modules.ThestralMaterialControls?.commandMenus === true
 
   function ExpoTrigger({
     width,
@@ -123,12 +142,15 @@ export function platformMenuView(
 
   return function PlatformMenu(props) {
     const [width, setWidth] = useState<number>()
-    const command = ios && (props.open !== undefined || !!props.defaultOpen)
+    const command = ios
+      ? props.open !== undefined || !!props.defaultOpen
+      : material && !props.shouldOpenOnLongPress
+    const items = command ? menuItems(props.actions, material) : null
     // Expo hosts the label in another native view hierarchy, so that label
-    // owns its press there. UIKit commands use the enclosing boundary.
+    // owns its press there. Platform commands use the enclosing boundary.
     return (
       <PressBoundary
-        enabled={command}
+        enabled={!!items}
         style={{
           maxWidth: '100%',
           alignSelf: 'stretch',
@@ -138,7 +160,11 @@ export function platformMenuView(
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
-        {command ? <CommandMenu {...props} /> : <ExpoTrigger {...props} width={width} />}
+        {items ? (
+          <CommandMenu {...props} items={items} material={material} />
+        ) : (
+          <ExpoTrigger {...props} width={width} />
+        )}
       </PressBoundary>
     )
   }

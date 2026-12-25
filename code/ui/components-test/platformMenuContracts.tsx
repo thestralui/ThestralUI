@@ -1,4 +1,5 @@
 import { createNativeMenu } from '@thestralui/create-menu'
+import { getNativeCapabilities } from '@thestralui/constants'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
 import { DirectionProvider } from '@thestralui/use-direction'
 import { useImperativeHandle, useState, type Ref } from 'react'
@@ -13,6 +14,68 @@ vi.mock('../../core/native/src/nativeControlView', () => ({
 }))
 
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+
+test('platform commands keep authored order, symbols and selection on the native host', async () => {
+  const material = getNativeCapabilities().modules.ThestralMaterialControls
+  if (android) {
+    const previous = material.commandMenus
+    material.commandMenus = true
+    onTestFinished(() => {
+      material.commandMenus = previous
+    })
+  }
+  const MenuView = platformMenuView(ExpoMenu)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+  const { Menu } = createNativeMenu('Menu')
+  const changed = vi.fn()
+  const checked = vi.fn()
+  let tree!: ReactTestRenderer
+  onTestFinished(async () => {
+    await act(async () => tree?.unmount())
+  })
+  await act(async () => {
+    tree = create(
+      <Menu defaultOpen onOpenChange={changed}>
+        <Menu.Trigger>
+          <View testID="trip" />
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item key="inspect">
+            <Menu.ItemIcon ios={{ name: 'info.circle' }} />
+            <Menu.ItemTitle>View details</Menu.ItemTitle>
+          </Menu.Item>
+          <Menu.CheckboxItem key="pinned" checked onCheckedChange={checked}>
+            <Menu.ItemTitle>Pinned</Menu.ItemTitle>
+          </Menu.CheckboxItem>
+          <Menu.Item key="archive" disabled>
+            <Menu.ItemTitle>Archive</Menu.ItemTitle>
+            <Menu.ItemIcon ios={{ name: 'archivebox' }} />
+          </Menu.Item>
+          <Menu.Item key="delete" destructive>
+            <Menu.ItemTitle>Delete</Menu.ItemTitle>
+            <Menu.ItemIcon ios={{ name: 'trash' }} />
+          </Menu.Item>
+        </Menu.Content>
+      </Menu>
+    )
+  })
+  const host = () => tree.root.findByProps({ mode: 'command' }).props
+  const wire = host().menuItems
+  expect(android ? JSON.parse(wire) : wire).toMatchObject([
+    { id: 'inspect', title: 'View details', systemImage: 'info.circle' },
+    { id: 'pinned', title: 'Pinned', state: 'on' },
+    { id: 'archive', title: 'Archive', systemImage: 'archivebox', disabled: true },
+    { id: 'delete', title: 'Delete', systemImage: 'trash', destructive: true },
+  ])
+  expect(host().menuOpen).toBe(true)
+  await act(async () => host().onMenuAction({ nativeEvent: { id: 'pinned' } }))
+  expect(checked).toHaveBeenCalledExactlyOnceWith(false)
+  await act(async () => host().onMenuDismiss())
+  expect(host().menuOpen).toBe(false)
+  await act(async () => host().onMenuRequest())
+  expect(host().menuOpen).toBe(true)
+  expect(changed.mock.calls).toEqual([[false], [true]])
+})
 
 function ExpoMenu({
   ref,
