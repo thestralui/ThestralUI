@@ -4,7 +4,7 @@
  */
 import { beforeAll, describe, expect, test } from 'vitest'
 import { createThestralUI, styled, View } from '@thestralui/web'
-import { getDefaultThestralUIConfig } from '../../../config-default/src'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { composedResolver } from '../composedResolver'
 
 beforeAll(() => {

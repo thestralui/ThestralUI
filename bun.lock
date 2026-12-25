@@ -1199,6 +1199,7 @@
         "@thestralui/config-default": "workspace:*",
         "@thestralui/fake-react-native": "workspace:*",
         "@thestralui/react-native-web-lite": "workspace:*",
+        "@thestralui/static": "workspace:*",
         "@thestralui/to-tailwind": "workspace:*",
         "@thestralui/web": "workspace:*",
         "react": "19.3.0",

@@ -705,62 +705,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bd16d579c7e5670cdfe1a17857adb66a9e10ec0827bd977538c777e6262e83e3",
-      "path": "code/core/tailwind/src/__tests__/candidate.test.ts",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "candidate.test.ts loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aa0819efa8204372f291a68db9b32cba0416f88b856ca9d24ce718d273593341",
-      "path": "code/core/tailwind/src/__tests__/filters.native.test.tsx",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "filters.native.test.tsx loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3f7b04d18759a33053fad4c4f0cec7367b329d19be7f3b3c6be20b8b6e712a68",
-      "path": "code/core/tailwind/src/__tests__/fixtures/compilerTooling.ts",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "The negative runtime-graph fixture deliberately imports the built compiler host so the native bundle audit can prove it rejects compiler tooling.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bca95be2aa04900a2bc023be2504d883253543465d5dd248ec97ecb1b69dc487",
-      "path": "code/core/tailwind/src/__tests__/frontend.native.test.tsx",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "frontend.native.test.tsx loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b3fb1dd72e00803c57293558ad7ac196e9ae7d7e112a1378f22267a65032cc7b",
-      "path": "code/core/tailwind/src/__tests__/frontend.web.test.tsx",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "frontend.web.test.tsx loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a51f14f191a9578a15c82630967caa030b3b838a8c9e43f8c84919b4a30dd4ec",
-      "path": "code/core/tailwind/src/__tests__/html.native.test.tsx",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "html.native.test.tsx loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "11ec9b0398bb0a818ea57aa304721f0d060c1f3041aa169df876704082a8e751",
-      "path": "code/core/tailwind/src/__tests__/resolveVariantProps.test.ts",
-      "rule": "S-12",
-      "owner": "thestral-ui",
-      "reason": "resolveVariantProps.test.ts loads the default config from TypeScript source so the Tailwind tests exercise the web/native animation variants. Its published legacy CJS main does not select the same native graph.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f39c9389776812642264b5f74f22e70b580cd9150be5eb2e89431d08de836e9c",
       "path": "code/core/web/src/stylePropParity.test-d.ts",
       "rule": "S-12",
