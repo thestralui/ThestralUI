@@ -3,6 +3,7 @@ import { Dimensions } from 'react-native'
 import { ScrollView } from '@thestralui/scroll-view'
 import {
   getNativeCapabilities,
+  isAndroid,
   useConfiguration,
   shouldRenderNativePlatform,
   type GetProps,
@@ -105,12 +106,18 @@ function scrollLabels(labels: ReactNode) {
 export function useChoiceFrame(
   customChoice: boolean,
   host: RowFrame,
-  autoLabels: boolean
+  { title, subTitle, children }: ListItemBehaviorProps,
+  canWrap: boolean
 ):
   | {
       frame: Pick<
         RowFrame,
-        'flexDirection' | 'alignItems' | 'paddingInline' | 'maxHeight' | 'onLayout'
+        | 'flexDirection'
+        | 'alignItems'
+        | 'paddingInline'
+        | 'maxHeight'
+        | 'onLayout'
+        | 'accessibilityLabel'
       >
       wrapLabels?: (labels: ReactNode) => ReactNode
     }
@@ -119,7 +126,13 @@ export function useChoiceFrame(
   const [narrow, setNarrow] = useState(false)
   const [limit, setLimit] = useState<number>()
   const canScroll =
-    largeText && autoLabels && host.height == null && host.maxHeight == null
+    largeText &&
+    canWrap &&
+    typeof title === 'string' &&
+    (subTitle == null || typeof subTitle === 'string') &&
+    children == null &&
+    host.height == null &&
+    host.maxHeight == null
   if (!customChoice && !canScroll) return
   const measure: NonNullable<ListItemBehaviorProps['onLayout']> = (event) => {
     const { width, height } = event.nativeEvent.layout
@@ -134,10 +147,22 @@ export function useChoiceFrame(
     host.onLayout?.(event)
   }
   const scroll = !!(canScroll && limit)
+  // Android stops deriving the row's name at the nested scroll container.
+  const nameFromLabels =
+    isAndroid &&
+    scroll &&
+    (host.onPress || host.onClick || host.onLongPress) &&
+    host.accessibilityLabel == null &&
+    host['aria-label'] == null &&
+    host.accessibilityLabelledBy == null &&
+    host['aria-labelledby'] == null
   return {
     frame: {
       onLayout: measure,
       ...(scroll && { maxHeight: limit }),
+      ...(nameFromLabels && {
+        accessibilityLabel: [title, subTitle].filter(Boolean).join(', '),
+      }),
       ...(customChoice &&
         narrow && {
           flexDirection: host.flexDirection ?? 'column',

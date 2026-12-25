@@ -190,11 +190,8 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const choiceFrame = useChoiceFrame(
     checked !== undefined && !!(icon || iconAfter),
     host,
-    typeof title === 'string' &&
-      (subTitle == null || typeof subTitle === 'string') &&
-      children == null &&
-      !textProps?.ellipsis &&
-      !textProps?.numberOfLines
+    propsIn,
+    !textProps?.ellipsis && !textProps?.numberOfLines
   )
   const labelChoice =
     checked !== undefined &&

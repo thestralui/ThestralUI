@@ -3,8 +3,8 @@ import { type GetProps } from '@thestralui/web';
 import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './ListItem.js';
 export declare function getNativeListItemProps(props: ListItemBehaviorProps, host: GetProps<typeof ListItemFrame>): ReturnType<typeof useListItem>['nativeProps'];
 type RowFrame = GetProps<typeof ListItemFrame> & Pick<ListItemBehaviorProps, 'onLayout'>;
-export declare function useChoiceFrame(customChoice: boolean, host: RowFrame, autoLabels: boolean): {
-    frame: Pick<RowFrame, 'flexDirection' | 'alignItems' | 'paddingInline' | 'maxHeight' | 'onLayout'>;
+export declare function useChoiceFrame(customChoice: boolean, host: RowFrame, { title, subTitle, children }: ListItemBehaviorProps, canWrap: boolean): {
+    frame: Pick<RowFrame, 'flexDirection' | 'alignItems' | 'paddingInline' | 'maxHeight' | 'onLayout' | 'accessibilityLabel'>;
     wrapLabels?: (labels: ReactNode) => ReactNode;
 } | undefined;
 export {};

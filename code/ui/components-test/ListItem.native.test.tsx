@@ -257,6 +257,70 @@ describe('ListItem native composition', () => {
     }
   })
 
+  test('scrolling Android rows keep both labels unless the caller supplies a name', async () => {
+    const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
+      width: 412,
+      height: 800,
+      scale: 2,
+      fontScale: 2,
+    })
+    const title = 'Änderungen der Benachrichtigungseinstellungen speichern'
+    const common = { title, subTitle: 'Details', onPress: vi.fn() }
+    const rendered = await renderListItem(
+      <ComponentContext.Provider largeText>
+        <ListItem {...common} testID="derived" />
+        <ListItem {...common} testID="named" accessibilityLabel="Settings" />
+        <ListItem {...common} testID="aria-named" aria-label="Custom" />
+        <ListItem {...common} testID="reference" accessibilityLabelledBy="heading" />
+        <ListItem {...common} testID="aria-reference" aria-labelledby="heading" />
+        <ListItem {...common} testID="static" onPress={undefined} />
+      </ComponentContext.Provider>
+    )
+    try {
+      const host = (id: string) =>
+        rendered.root.find(
+          (node) => typeof node.type === 'string' && node.props.testID === id
+        )
+      const name = (id: string) => {
+        const props = host(id).props
+        return props.accessibilityLabel ?? props['aria-label']
+      }
+      // A plain pressable already derives its name from the inline text.
+      expect(name('derived')).toBe(`${title} Details`)
+      await act(async () => {
+        for (const id of [
+          'derived',
+          'named',
+          'aria-named',
+          'reference',
+          'aria-reference',
+          'static',
+        ]) {
+          host(id).props.onLayout({
+            nativeEvent: { layout: { width: 80, height: 1080 } },
+          })
+        }
+      })
+      expect(name('derived')).toBe(
+        process.env.TEST_NATIVE_PLATFORM === 'android' ? `${title}, Details` : undefined
+      )
+      expect(name('named')).toBe('Settings')
+      expect(name('aria-named')).toBe('Custom')
+      expect(name('reference')).toBeUndefined()
+      expect(name('aria-reference')).toBeUndefined()
+      expect(name('static')).toBeUndefined()
+      await act(async () =>
+        host('derived').props.onLayout({
+          nativeEvent: { layout: { width: 320, height: 280 } },
+        })
+      )
+      expect(name('derived')).toBe(`${title} Details`)
+    } finally {
+      viewport.mockRestore()
+      await act(async () => rendered.unmount())
+    }
+  })
+
   test('re-provides size and color to child icons', async () => {
     const iconProps: any[] = []
 
