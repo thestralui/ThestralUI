@@ -90,6 +90,25 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       [onSlideEnd, props.onResponderRelease]
     )
 
+    // Slot the authored frame itself. The responder only owns its contents.
+    const rail =
+      sliderProps.asChild &&
+      React.isValidElement<{ children?: React.ReactNode }>(children)
+        ? children
+        : undefined
+    const responder = (
+      <SliderResponder
+        disabled={context.disabled}
+        {...(androidDrag && {
+          isLocked: () => androidDrag.locked.size === context.values.length,
+        })}
+        onResponderGrant={handleResponderGrant}
+        onResponderMove={handleResponderMove}
+        onResponderRelease={handleResponderRelease}
+      >
+        {rail ? rail.props.children : children}
+      </SliderResponder>
+    )
     return (
       <SliderFrame
         ref={forwardedRef as any}
@@ -120,17 +139,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
           },
         })}
       >
-        <SliderResponder
-          disabled={context.disabled}
-          {...(androidDrag && {
-            isLocked: () => androidDrag.locked.size === context.values.length,
-          })}
-          onResponderGrant={handleResponderGrant}
-          onResponderMove={handleResponderMove}
-          onResponderRelease={handleResponderRelease}
-        >
-          {children}
-        </SliderResponder>
+        {rail ? React.cloneElement(rail, undefined, responder) : responder}
       </SliderFrame>
     )
   }
