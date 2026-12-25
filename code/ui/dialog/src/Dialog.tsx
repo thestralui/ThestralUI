@@ -1275,7 +1275,15 @@ const Dialog = withStaticProperties(
         onOpenChange={(next) => {
           if (next || cancelable) setOpen(next)
         }}
-        state={context}
+        state={{
+          ...context,
+          overlay: {
+            panel: DialogContent,
+            children,
+            labelledBy: context.titlePresent ? titleId : undefined,
+            describedBy: context.descriptionPresent ? descriptionId : undefined,
+          },
+        }}
       >
         <DialogProvider scope={scope} {...context}>
           {children}

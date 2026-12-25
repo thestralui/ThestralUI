@@ -1185,6 +1185,7 @@ export const Popover = withStaticProperties(
       <AdaptParent
         scope={adaptScope}
         adaptChildren={props.children}
+        state={{ overlay: { panel: PopoverContent, children: props.children } }}
         open={open}
         onOpenChange={(next) => {
           if (next || !props.disableDismissable) handleOpenChange(next, 'press')

@@ -1,3 +1,4 @@
+import { useAdaptedOverlay } from './useAdaptedOverlay'
 import { getNativeCapabilities, guardDrawnControl } from '@thestralui/constants'
 import { ProvideAdaptContext, useAdaptContext } from '@thestralui/adapt'
 import { AnimatePresence } from '@thestralui/animate-presence'
@@ -131,6 +132,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
     const state = useSheetOpenState(props)
     const isListboxTarget = useSheetListboxTarget()
+    const adapted = useAdaptedOverlay()
 
     const providerProps = useSheetProviderProps(props, state)
     const {
@@ -1235,11 +1237,20 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
                 <AnimatedView
                   ref={ref}
-                  role={isWeb && modal ? 'dialog' : undefined}
+                  id={adapted?.id}
+                  role={adapted?.role ?? (isWeb && modal ? 'dialog' : undefined)}
                   aria-hidden={isWeb && hideFromReader ? true : undefined}
                   aria-modal={isWeb && modal ? true : undefined}
-                  aria-label={isWeb && modal ? ariaLabel : undefined}
-                  aria-labelledby={isWeb && modal ? ariaLabelledby : undefined}
+                  aria-label={
+                    (isWeb && modal ? ariaLabel : undefined) ??
+                    adapted?.['aria-label'] ??
+                    adapted?.accessibilityLabel
+                  }
+                  aria-labelledby={
+                    (isWeb && modal ? ariaLabelledby : undefined) ??
+                    adapted?.['aria-labelledby']
+                  }
+                  aria-describedby={adapted?.['aria-describedby']}
                   {...(!isWeb && {
                     accessibilityElementsHidden: hideInlineContent || undefined,
                     importantForAccessibility: hideInlineContent
