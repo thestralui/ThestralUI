@@ -250,7 +250,7 @@ export function MaterialSheet({
   // Screens hosts the editor in its own dialog. Its keyboard
   // can cover the content even when the activity did not resize. The native
   // measurement starts below the grabber and ends at the keyboard edge.
-  const avoidKeyboard = !fit && !!moveOnKeyboardChange
+  const avoidKeyboard = !!moveOnKeyboardChange
   const visibleContentHeight =
     avoidKeyboard && keyboardViewport > 0
       ? Math.min(detentHeight, keyboardViewport)
@@ -323,7 +323,10 @@ export function MaterialSheet({
             ? {
                 width: initialWidth,
                 paddingBottom: dragHandleHeight,
-                maxHeight: maxFitHeight,
+                maxHeight:
+                  avoidKeyboard && keyboardViewport > 0
+                    ? Math.min(maxFitHeight, keyboardViewport + dragHandleHeight)
+                    : maxFitHeight,
               }
             : // With no measured parent, a flex child gets zero height. Start at
               // the actual peek, then follow the host as the user drags it.
