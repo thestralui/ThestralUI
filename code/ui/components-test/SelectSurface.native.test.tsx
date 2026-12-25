@@ -1,3 +1,4 @@
+import { styled } from '@thestralui/core'
 import { Select as Styled } from 'thestralui/select'
 import { Adapt } from '@thestralui/adapt'
 import { View } from '@thestralui/core'
@@ -204,4 +205,26 @@ test('closing the adapted list restores screen-reader focus to its trigger', asy
     expect.objectContaining({ testID: 'toggle' }),
     'focus'
   )
+})
+test('native options and triggers survive styled names and app components', async () => {
+  const Choice = styled(Select.Item, { displayName: 'CityChoice' })
+  function More() {
+    return <Select.Item value="b">Berlin</Select.Item>
+  }
+  function Opener() {
+    return <Select.Trigger aria-label="City" />
+  }
+  await mount(
+    <Select native>
+      <Opener />
+      <Select.Group>
+        <Choice value="a">Athens</Choice>
+        <More />
+      </Select.Group>
+    </Select>
+  )
+  expect(input().props.configuration).toMatchObject({
+    label: 'City',
+    options: [{ label: 'Athens' }, { label: 'Berlin' }],
+  })
 })

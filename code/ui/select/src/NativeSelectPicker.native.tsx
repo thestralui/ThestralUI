@@ -9,7 +9,15 @@ import {
   View,
 } from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
-import { Children, isValidElement, type ReactNode } from 'react'
+import { PartSource } from './nativeSelectParts'
+import {
+  Children,
+  isValidElement,
+  useState,
+  useCallback,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { getSelectLabelText } from './selectionController'
 import type { NativeSelectPickerProps } from './NativeSelectPicker'
 
@@ -39,13 +47,21 @@ type Content = {
 }
 
 function partName(part: React.ReactElement) {
-  const type = part.type as {
+  type Part = {
     displayName?: string
-    staticConfig?: { componentName?: string; displayName?: string }
+    staticConfig?: { componentName?: string; displayName?: string; Component?: Part }
   }
-  return (
-    type.staticConfig?.componentName ?? type.staticConfig?.displayName ?? type.displayName
-  )
+  let type = part.type as Part
+  while (type) {
+    const name =
+      type.staticConfig?.componentName ??
+      type.staticConfig?.displayName ??
+      type.displayName
+    if (name?.startsWith('Select')) return name
+    const base = type.staticConfig?.Component
+    if (!base || base === type) return name
+    type = base
+  }
 }
 
 function itemLabel(children: ReactNode): string {
@@ -72,6 +88,24 @@ export function NativeSelectPicker({
 }: NativeSelectPickerProps) {
   const messages = useMessages()
   const caption = useNativeControlLabel(id)
+  const [published, setPublished] = useState(
+    () => new Map<ReactElement, Map<string, ReactElement>>()
+  )
+  const register = useCallback(
+    (source: ReactElement, key: string, part: ReactElement | null) => {
+      setPublished((previous) => {
+        const next = new Map(previous)
+        const parts = new Map(previous.get(source))
+        if (part) parts.set(key, part)
+        else parts.delete(key)
+        if (parts.size) next.set(source, parts)
+        else next.delete(source)
+        return next
+      })
+    },
+    []
+  )
+  const sources: ReactNode[] = []
   const options: Choice[] = []
   let selectedTitle: string | undefined
   let label: string | undefined
@@ -140,6 +174,18 @@ export function NativeSelectPicker({
         })
         return
       }
+      if (
+        !name?.startsWith('Select') &&
+        typeof part.type === 'function' &&
+        !('staticConfig' in part.type) &&
+        !props.children
+      ) {
+        sources.push(
+          <PartSource key={sources.length} source={part} register={register} />
+        )
+        read(Array.from(published.get(part)?.values() ?? []), group)
+        return
+      }
       read(props.children, group)
     })
   }
@@ -149,7 +195,7 @@ export function NativeSelectPicker({
   )
   label ??= referenced ?? caption
   if (process.env.NODE_ENV !== 'production') {
-    if (!options.length)
+    if (!options.length && !sources.length)
       console.warn(
         'A native Select needs Select.Item children. An empty menu is disabled.'
       )
@@ -160,9 +206,10 @@ export function NativeSelectPicker({
   }
   if (multiple) {
     // An unlinked checkbox must not leave its sibling label active on its own.
-    if (!options.length || !controlHost('Checkbox')) return null
+    if (!options.length || !controlHost('Checkbox')) return <>{sources}</>
     return (
       <>
+        {sources}
         {options.map((option) => {
           const unavailable = disabled || option.disabled
           const choose = unavailable ? undefined : () => onChoose(option.value)
@@ -226,20 +273,23 @@ export function NativeSelectPicker({
         ? title
         : label
   return (
-    <ControlInput
-      component="Select"
-      onLayout={onLayout}
-      style={triggerStyle}
-      {...(!isIos && { accessibilityLabel: spoken })}
-      value={selected[0] ?? ''}
-      options={options}
-      direction={dir}
-      labelledBy={labelledBy}
-      label={label ?? placeholder}
-      placeholder={placeholder}
-      testID={testID}
-      disabled={disabled || !options.some((option) => !option.disabled)}
-      onChange={(value) => onChoose(String(value))}
-    />
+    <>
+      {sources}
+      <ControlInput
+        component="Select"
+        onLayout={onLayout}
+        style={triggerStyle}
+        {...(!isIos && { accessibilityLabel: spoken })}
+        value={selected[0] ?? ''}
+        options={options}
+        direction={dir}
+        labelledBy={labelledBy}
+        label={label ?? placeholder}
+        placeholder={placeholder}
+        testID={testID}
+        disabled={disabled || !options.some((option) => !option.disabled)}
+        onChange={(value) => onChoose(String(value))}
+      />
+    </>
   )
 }

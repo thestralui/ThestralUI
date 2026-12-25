@@ -1,0 +1,44 @@
+import { isWeb } from '@thestralui/constants'
+import React, {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  type ReactElement,
+} from 'react'
+
+type Publish = (key: string, part: ReactElement | null) => void
+const Source = createContext<Publish | null>(null)
+
+// An app component must run under React so its hooks and context are live.
+// The source may render several choices, or none after a conditional change.
+export const PartSource = memo(function PartSource({
+  source,
+  register,
+}: {
+  source: ReactElement
+  register: (source: ReactElement, key: string, part: ReactElement | null) => void
+}) {
+  const publish = useCallback<Publish>(
+    (key, part) => register(source, key, part),
+    [source, register]
+  )
+  return <Source.Provider value={publish}>{source}</Source.Provider>
+})
+
+export function collectiblePart<P extends object>(Part: React.FC<P>): React.FC<P> {
+  if (isWeb) return Part
+  function Collectible(props: P) {
+    const publish = useContext(Source)
+    const key = useId()
+    useLayoutEffect(() => {
+      if (!publish) return
+      publish(key, React.createElement(Part, props))
+      return () => publish(key, null)
+    }, [publish, key, props])
+    return publish ? null : <Part {...props} />
+  }
+  return Object.assign(Collectible, Part)
+}

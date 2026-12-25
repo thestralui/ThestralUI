@@ -32,6 +32,7 @@ import {
 } from './context'
 import { SelectContent } from './SelectContent'
 import { NativeSelectValue, SelectInlineImpl, useNativeSelectLabel } from './SelectImpl'
+import { collectiblePart } from './nativeSelectParts'
 import { NativeSelectPicker } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
@@ -452,14 +453,14 @@ export const Select = withStaticProperties(SelectRoot, {
   Content: SelectContent,
   Group: SelectGroup,
   Icon: SelectIcon,
-  Item: SelectItem,
+  Item: collectiblePart(SelectItem),
   ItemIndicator: SelectItemIndicator,
   ItemText: SelectItemText,
   Label: SelectLabel,
   ScrollDownButton: SelectScrollDownButton,
   ScrollUpButton: SelectScrollUpButton,
   Separator: SelectSeparator,
-  Trigger: SelectTrigger,
+  Trigger: collectiblePart(SelectTrigger),
   Value: SelectValue,
   Viewport: SelectViewport,
   Indicator: SelectIndicator,
