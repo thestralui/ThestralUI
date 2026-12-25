@@ -51,7 +51,7 @@ test('menu metadata is consumed before the trigger, label, submenu and image rea
             />
           </ContextMenu.Item>
           <ContextMenu.Sub>
-            <ContextMenu.SubTrigger destructive={false} testID="sub">
+            <ContextMenu.SubTrigger key="sub" destructive={false} testID="sub">
               <ContextMenu.ItemTitle>More</ContextMenu.ItemTitle>
             </ContextMenu.SubTrigger>
             <ContextMenu.SubContent />

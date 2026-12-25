@@ -575,7 +575,7 @@ const DialogContent = createStyledHOC(
 
     if (!isWeb && context.native) {
       if (!presence.shouldRender) return null
-      const { theme, ...frame } = props
+      const { theme, forceUnmount: _forceUnmount, ...frame } = props
       for (const key of systemOwnedContentProps) delete frame[key]
       return (
         <Theme name={theme}>
@@ -832,6 +832,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       onFocusOutside,
       onInteractOutside,
       context,
+      forceUnmount,
       onTransition,
       ...contentProps
     } = props
@@ -884,7 +885,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
       <>
         <Dismissable
           disableOutsidePointerEvents={context.open && disableOutsidePointerEvents}
-          forceUnmount={!context.open}
+          forceUnmount={forceUnmount || !context.open}
           onEscapeKeyDown={onEscapeKeyDown}
           onPointerDownOutside={onPointerDownOutside}
           onFocusOutside={onFocusOutside}
@@ -896,7 +897,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
             enabled={context.open}
             trapped={trapFocus}
             onMountAutoFocus={onOpenAutoFocus}
-            forceUnmount={!context.open}
+            forceUnmount={forceUnmount || !context.open}
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             {contents}

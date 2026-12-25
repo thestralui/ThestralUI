@@ -6,7 +6,7 @@ import { createStyledHOC } from '@thestralui/core'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb } from '@thestralui/constants'
 import type { ThestralUIElement } from '@thestralui/core'
-import { Slottable, View, createStyledContext, styled } from '@thestralui/core'
+import { Slottable, Text, View, createStyledContext, styled } from '@thestralui/core'
 import type {
   DialogCloseProps,
   DialogContentProps,
@@ -227,7 +227,7 @@ const TITLE_NAME = 'AlertDialogTitle'
 
 type AlertDialogTitleProps = ScopedProps<DialogTitleProps>
 
-const AlertDialogTitleFrame = styled(View, {
+const AlertDialogTitleFrame = styled(Text, {
   displayName: TITLE_NAME,
 })
 markAlertDialogPart(AlertDialogTitleFrame, 'title')
@@ -236,6 +236,7 @@ const AlertDialogTitle = createStyledHOC(
   AlertDialogTitleFrame,
   function AlertDialogTitle(props: AlertDialogTitleProps, forwardedRef) {
     const { scope, ...titleProps } = props
+    if (isWeb && 'textAlignVertical' in titleProps) delete titleProps.textAlignVertical
     return (
       <DialogTitle
         scope={getAlertDialogScope(scope)}
@@ -254,7 +255,7 @@ const DESCRIPTION_NAME = 'AlertDialogDescription'
 
 type AlertDialogDescriptionProps = ScopedProps<DialogDescriptionProps>
 
-const AlertDialogDescriptionFrame = styled(View, {
+const AlertDialogDescriptionFrame = styled(Text, {
   displayName: DESCRIPTION_NAME,
 })
 markAlertDialogPart(AlertDialogDescriptionFrame, 'description')
@@ -263,6 +264,8 @@ const AlertDialogDescription = createStyledHOC(
   AlertDialogDescriptionFrame,
   function AlertDialogDescription(props: AlertDialogDescriptionProps, forwardedRef) {
     const { scope, ...descriptionProps } = props
+    if (isWeb && 'textAlignVertical' in descriptionProps)
+      delete descriptionProps.textAlignVertical
     return (
       <DialogDescription
         scope={getAlertDialogScope(scope)}
@@ -358,11 +361,13 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) =
   if (process.env.NODE_ENV === 'development') {
     React.useEffect(() => {
       if (!isWeb) return
-      const hasDescription = document.getElementById(
-        // @ts-ignore
-        contentRef.current?.getAttribute('aria-describedby')
-      )
-      if (!hasDescription) {
+      // Dialog registers mounted labels in a layout effect. Check the association
+      // after that update commits, including a caller-supplied list of IDs.
+      const frame = requestAnimationFrame(() => {
+        const node = contentRef.current
+        if (!(node instanceof HTMLElement) || !node.isConnected) return
+        const ids = node.getAttribute('aria-describedby')?.trim().split(/\s+/)
+        if (ids?.some((id) => node.ownerDocument.getElementById(id))) return
         console.warn(`\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
   
         You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
@@ -370,7 +375,8 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) =
         Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
         
         For more information, see https://github.com/roopism/thestralUI`)
-      }
+      })
+      return () => cancelAnimationFrame(frame)
     }, [contentRef])
   }
 
