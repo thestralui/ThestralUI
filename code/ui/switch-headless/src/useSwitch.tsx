@@ -7,7 +7,7 @@ import * as React from 'react'
 import type {
   GestureResponderEvent,
   PressableProps,
-  ViewInstance as View,
+  ViewInstance,
   ViewProps,
 } from '@thestralui/react-native-types'
 
@@ -81,10 +81,13 @@ const BubbleInput = (props: BubbleInputProps) => {
   )
 }
 
-export function useSwitch<R extends View | HTMLButtonElement, P extends SwitchProps>(
+export function useSwitch<
+  View extends ViewInstance | HTMLButtonElement,
+  P extends SwitchProps,
+>(
   props: P,
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
-  ref: React.Ref<R>
+  ref: React.Ref<View>
 ) {
   if (process.env.THESTRALUI_TARGET === 'native') {
     return {
@@ -103,7 +106,7 @@ export function useSwitch<R extends View | HTMLButtonElement, P extends SwitchPr
     const hasConsumerStoppedPropagationRef = React.useRef(false)
 
     const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
-    const composedRefs = useComposedRefs<R>(ref, setButton as React.RefCallback<R>)
+    const composedRefs = useComposedRefs<View>(ref, setButton as any)
     // We set this to true by default so that events bubble to forms without JS (SSR)
     const isFormControl = isWeb
       ? button
