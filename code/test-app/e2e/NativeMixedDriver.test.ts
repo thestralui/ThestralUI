@@ -31,7 +31,9 @@ async function waitForHeight(target: number) {
       Date.now() - startedAt < POLL_DEADLINE_MS,
       `timed out waiting for height ${target}, last height ${current}`
     )
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50)
+    })
     current = await height()
   }
 }

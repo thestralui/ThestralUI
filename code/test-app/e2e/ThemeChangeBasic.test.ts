@@ -59,7 +59,9 @@ describe('ThemeChangeBasic', () => {
       .withTimeout(5000)
 
     // small delay for any potential visual updates
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
 
     // take screenshot of blue state
     const blueScreenshot = await element(
@@ -102,7 +104,9 @@ describe('ThemeChangeBasic', () => {
       .withTimeout(5000)
 
     // verify blue color
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
     const blueScreenshot = await element(
       by.id('theme-change-basic-square')
     ).takeScreenshot('theme-blue-toggle')
@@ -119,7 +123,9 @@ describe('ThemeChangeBasic', () => {
       .withTimeout(5000)
 
     // verify red color
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
     const redScreenshot = await element(
       by.id('theme-change-basic-square')
     ).takeScreenshot('theme-red-toggle')

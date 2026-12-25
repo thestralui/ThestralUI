@@ -65,7 +65,10 @@ function screenshot(): Buffer {
   execFileSync('xcrun', ['simctl', 'io', UDID, 'screenshot', SHOT])
   return readFileSync(SHOT)
 }
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 
 // the native #cfm-root self-measures (measureInWindow) and POSTs its on-screen rect here on each
 // render, so we crop the screenshot to the EXACT element (matching the web #cfm-root crop) instead

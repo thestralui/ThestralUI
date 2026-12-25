@@ -138,7 +138,9 @@ async function waitForMetro(port: number, timeout = 60_000) {
       const res = await fetch(`http://localhost:${port}/status`)
       if (res.ok) return true
     } catch {}
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
   }
   return false
 }
@@ -182,7 +184,10 @@ function deepLink(udid: string, scenario: Scenario) {
   execFileSync('xcrun', ['simctl', 'openurl', udid, url])
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 
 function snapshotText(out: string) {
   try {

@@ -59,7 +59,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
       .withTimeout(3000)
 
     // wait for animation
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // should be at position 0 (top snap)
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
@@ -78,7 +80,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // verify starting state
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
@@ -93,7 +97,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // swipe DOWN on scrollview - should drag sheet, NOT scroll
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.5)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // EXPECTED: sheet moved to position 1, scroll stayed at 0
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
@@ -122,7 +128,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // verify starting state - at top, scroll at 0
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
@@ -134,7 +142,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // swipe UP on scrollview - should scroll content
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.5)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // EXPECTED: sheet stays at position 0, content scrolled
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
@@ -167,11 +177,15 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // first drag down to position 1
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.4)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
       'Sheet position: 1'
     )
@@ -184,7 +198,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // now drag UP back to position 0
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'fast', 0.6)
-    await new Promise((r) => setTimeout(r, 500)) // extra wait for scroll reset
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    }) // extra wait for scroll reset
 
     // EXPECTED: sheet back at position 0, scroll should still be 0 (no simultaneous scroll)
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
@@ -213,11 +229,15 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // first scroll down (swipe up)
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.5)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // verify we scrolled
     await expect(element(by.id('sheet-scrollable-drag-item-0'))).not.toBeVisible()
@@ -229,7 +249,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // now swipe DOWN - should scroll back first
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.6)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
 
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
     const scrollAttr = await element(
@@ -254,11 +276,15 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // first scroll down a bit
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.3)
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
 
     const scrollBefore = await element(
       by.id('sheet-scrollable-drag-scroll-y')
@@ -267,7 +293,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // long swipe down - should scroll to 0 then drag sheet
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.8)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
     const scrollAttr = await element(
@@ -297,7 +325,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // verify starting state
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
@@ -306,7 +336,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // 1. swipe down to position 1
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.4)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
       'Sheet position: 1'
     )
@@ -314,7 +346,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // 2. swipe up back to position 0
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.5)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
       'Sheet position: 0'
     )
@@ -322,7 +356,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // 3. now scroll up (content should scroll since at top)
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.3)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
     const scrollAfter = await element(
       by.id('sheet-scrollable-drag-scroll-y')
     ).getAttributes()
@@ -339,7 +375,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
 
     // 4. swipe down - should scroll back first, then drag sheet
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.7)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     const finalPos = await element(
       by.id('sheet-scrollable-drag-position')
@@ -373,11 +411,15 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // first drag down to position 1
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.4)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
       'Sheet position: 1'
     )
@@ -398,7 +440,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // drag UP - sheet moves to position 0
     // scroll events may fire but are locked to 0
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'fast', 0.5)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
 
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
     const scrollAttr = await element(
@@ -454,11 +498,15 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // first drag down to position 1
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('down', 'slow', 0.4)
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
       'Sheet position: 1'
     )
@@ -472,7 +520,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // Using 'slow' speed to give more time for handoff detection
     await element(by.id('sheet-scrollable-drag-scrollview')).swipe('up', 'slow', 0.9)
     // shorter wait - maybe scroll resets over time?
-    await new Promise((r) => setTimeout(r, 100))
+    await new Promise((r) => {
+      setTimeout(r, 100)
+    })
 
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
     const scrollAttr = await element(
@@ -519,7 +569,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     await waitFor(element(by.id('sheet-scrollable-drag-frame')))
       .toBeVisible()
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 400))
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    })
 
     // verify at position 0 (top snap)
     await expect(element(by.id('sheet-scrollable-drag-position'))).toHaveText(
@@ -533,7 +585,9 @@ describe('SheetScrollableDrag - RNGH Integration', () => {
     // the resist() function applies rubber band effect visually
     // the sheet should spring back to top position
     await element(by.id('sheet-scrollable-drag-handle')).swipe('up', 'fast', 0.5)
-    await new Promise((r) => setTimeout(r, 400)) // wait for spring animation
+    await new Promise((r) => {
+      setTimeout(r, 400)
+    }) // wait for spring animation
 
     const posAttr = await element(by.id('sheet-scrollable-drag-position')).getAttributes()
     const scrollAttr = await element(

@@ -870,7 +870,9 @@ async function withPackageBuildLock(run) {
         await FSE.remove(packageBuildLock)
         continue
       }
-      await new Promise((resolve) => setTimeout(resolve, 25))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 25)
+      })
     }
   }
 

@@ -25,7 +25,9 @@ async function cdpMouseMove(
       modifiers: 0,
     })
     if (delayMs > 0 && i < steps) {
-      await new Promise((r) => setTimeout(r, delayMs))
+      await new Promise((r) => {
+        setTimeout(r, delayMs)
+      })
     }
   }
 }

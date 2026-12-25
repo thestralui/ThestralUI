@@ -23,7 +23,9 @@ async function waitForServer(port: string, timeoutMs = 120_000) {
       const text = await res.text()
       if (res.ok && text.includes('id="root"')) return
     } catch {}
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
   }
   throw new Error(`Server on port ${port} did not start within ${timeoutMs}ms`)
 }

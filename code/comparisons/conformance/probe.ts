@@ -29,7 +29,9 @@ async function waitForServer(url: string, timeoutMs = 60_000) {
     try {
       if ((await fetch(url)).ok) return
     } catch {}
-    await new Promise((r) => setTimeout(r, 250))
+    await new Promise((r) => {
+      setTimeout(r, 250)
+    })
   }
   throw new Error(`server did not start: ${url}`)
 }

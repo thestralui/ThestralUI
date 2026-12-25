@@ -181,7 +181,9 @@ export const generateThemesAndLog = async (options: ThestralUIOptions, force = f
   if (!options.themeBuilder) return
   try {
     waiting = true
-    await new Promise((res) => setTimeout(res, 30))
+    await new Promise((res) => {
+      setTimeout(res, 30)
+    })
     const didGenerate = await generateThestralUIThemes(options, force)
 
     // only logs when changed

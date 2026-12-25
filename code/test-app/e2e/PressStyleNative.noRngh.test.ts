@@ -52,7 +52,9 @@ describe('PressStyleNative (no RNGH)', () => {
         .withTimeout(5000)
 
       await withSync(() => element(by.id('color-test-pressable')).tap())
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
 
       await waitFor(element(by.id('simple-press-in-count')))
         .toHaveText('In: 1')
@@ -64,14 +66,18 @@ describe('PressStyleNative (no RNGH)', () => {
 
     it('should not be stuck in pressed state after tap', async () => {
       await withSync(() => element(by.id('color-test-pressable')).tap())
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
       await waitFor(element(by.id('simple-is-pressed')))
         .toHaveText('Pressed: NO')
         .withTimeout(5000)
     })
 
     it('should show blue background at rest', async () => {
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300)
+      })
       const restScreenshot = await element(by.id('color-test-pressable')).takeScreenshot(
         'color-test-rest-norngh'
       )
@@ -100,7 +106,9 @@ describe('PressStyleNative (no RNGH)', () => {
         )
       )
 
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
 
       await waitFor(element(by.id('simple-press-in-count')))
         .toHaveText('In: 1')
@@ -127,7 +135,9 @@ describe('PressStyleNative (no RNGH)', () => {
         )
       )
 
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
 
       const afterScreenshot = await element(by.id('color-test-pressable')).takeScreenshot(
         'color-test-after-drag-norngh'
@@ -147,7 +157,9 @@ describe('PressStyleNative (no RNGH)', () => {
         .withTimeout(5000)
 
       await withSync(() => element(by.id('animated-color-test-pressable')).tap())
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
 
       await waitFor(element(by.id('animated-press-in-count')))
         .toHaveText('In: 1')
@@ -159,14 +171,18 @@ describe('PressStyleNative (no RNGH)', () => {
 
     it('should not be stuck in pressed state after tap (animated)', async () => {
       await withSync(() => element(by.id('animated-color-test-pressable')).tap())
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500)
+      })
       await waitFor(element(by.id('animated-is-pressed')))
         .toHaveText('Pressed: NO')
         .withTimeout(5000)
     })
 
     it('should show blue background at rest (animated)', async () => {
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300)
+      })
       const restScreenshot = await element(
         by.id('animated-color-test-pressable')
       ).takeScreenshot('animated-color-test-rest-norngh')

@@ -68,7 +68,9 @@ describe('setMediaShouldUpdate sibling isolation', () => {
     // let the enter state machine settle (disableClassName defers noClass
     // until unmounted flips false, behind a double requestAnimationFrame)
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 60)
+      })
     })
     expect(getByTestId('media-reader').style.backgroundColor).toBe('blue')
 

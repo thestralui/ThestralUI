@@ -15,7 +15,9 @@ async function waitFor(url: string) {
     try {
       if ((await fetch(url)).ok) return
     } catch {}
-    await new Promise((r) => setTimeout(r, 250))
+    await new Promise((r) => {
+      setTimeout(r, 250)
+    })
   }
 }
 try {

@@ -37,7 +37,9 @@ async function pressDownDragOffAndRelease(cellId: string) {
     0.1 // startY near top of cell — maximizes in-cell travel distance
   )
   // give React + animation driver time to settle
-  await new Promise((r) => setTimeout(r, 500))
+  await new Promise((r) => {
+    setTimeout(r, 500)
+  })
 }
 
 async function assertChildReturnedToDefault(cellId: string) {

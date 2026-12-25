@@ -48,7 +48,9 @@ async function waitForServer(url: string, timeoutMs = 60_000) {
       const r = await fetch(url)
       if (r.ok) return
     } catch {}
-    await new Promise((r) => setTimeout(r, 250))
+    await new Promise((r) => {
+      setTimeout(r, 250)
+    })
   }
   throw new Error(`server did not start: ${url}`)
 }
@@ -188,7 +190,9 @@ async function sideBySide(
 function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return Promise.race([
     p,
-    new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`timeout: ${label}`)), ms)),
+    new Promise<T>((_, rej) => {
+      setTimeout(() => rej(new Error(`timeout: ${label}`)), ms)
+    }),
   ])
 }
 

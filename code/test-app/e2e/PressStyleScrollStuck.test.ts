@@ -47,7 +47,9 @@ describe('PressStyleScrollStuck', () => {
 
   it('fires one pressIn/pressOut pair per tap', async () => {
     await element(by.id('pill-Bellator')).tap()
-    await new Promise((r) => setTimeout(r, 150))
+    await new Promise((r) => {
+      setTimeout(r, 150)
+    })
     await expect(element(by.id('pill-count-Bellator'))).toHaveText('Bellator: 1')
   })
 
@@ -75,7 +77,9 @@ describe('PressStyleScrollStuck', () => {
       'fast',
       0
     )
-    await new Promise((r) => setTimeout(r, 500))
+    await new Promise((r) => {
+      setTimeout(r, 500)
+    })
 
     await expect(element(by.id('pill-count-Bellator'))).toHaveText('Bellator: 1')
     // the regression signal: without the orphan-pressOut fix this stays at 0

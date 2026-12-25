@@ -19,7 +19,9 @@ const awaitText = async (id: string, expected: string) => {
     if (text === expected) return
     if (Date.now() > deadline)
       throw new Error(`${id} stayed "${text}", expected "${expected}"`)
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500)
+    })
   }
 }
 

@@ -19,7 +19,10 @@ Error.stackTraceLimit = Number.POSITIVE_INFINITY
 //   logLevel: 'debug',
 // })
 
-const sleep = (x = 100) => new Promise((res) => setTimeout(res, x))
+const sleep = (x = 100) =>
+  new Promise((res) => {
+    setTimeout(res, x)
+  })
 type Todo = { text: string; done: boolean }
 
 class TodoList extends Store<{

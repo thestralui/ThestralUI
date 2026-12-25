@@ -332,7 +332,9 @@ describe('media subscriptions are keyed by the media key a component reads', () 
     // let the enter state machine settle (disableClassName defers noClass until
     // unmounted flips false, behind a double requestAnimationFrame)
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 60)
+      })
     })
 
     const statsBefore = readStats()
@@ -401,7 +403,9 @@ describe('non-media updates never reach a media subscriber', () => {
     )
 
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 60)
+      })
     })
 
     const mediaBefore = { ...mediaCount }

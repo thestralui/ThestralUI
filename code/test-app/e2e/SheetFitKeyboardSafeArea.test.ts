@@ -16,7 +16,10 @@ import { by, device, element, expect, waitFor } from 'detox'
 import { safeLaunchApp } from './utils/detox'
 
 const isAndroid = () => device.getPlatform() === 'android'
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 
 describe('SheetFitKeyboardSafeArea', () => {
   beforeAll(async () => {

@@ -722,7 +722,9 @@ async function runCommand(
       void (async () => {
         const childExited =
           child.exitCode === null && child.signalCode === null
-            ? new Promise<void>((resolveExit) => child.once('exit', () => resolveExit()))
+            ? new Promise<void>((resolveExit) => {
+                child.once('exit', () => resolveExit())
+              })
             : Promise.resolve()
         child.kill(signal)
         await childExited

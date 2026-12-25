@@ -3,7 +3,10 @@ import { safeLaunchApp, withSync } from './utils/detox'
 import { remountDirectUseCase } from './utils/navigation'
 
 const isAndroid = () => device.getPlatform() === 'android'
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 
 describe('SheetKeyboardFitContent', () => {
   beforeAll(async () => {

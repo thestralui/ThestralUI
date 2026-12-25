@@ -1166,7 +1166,9 @@ test('compiled factories release transient scope arrays', async () => {
     listeners: 0,
   })
   // weak references keep their targets alive until the current job ends.
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0)
+  })
   collectGarbage()
   expect(arrays.filter((array) => array.deref())).toHaveLength(0)
   // the factory remains usable after its previous scopes have been collected.

@@ -32,7 +32,9 @@ async function waitForURL(url: string, child?: ChildProcess) {
       if (response.ok) return
     } catch {}
 
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100)
+    })
   }
 
   throw new Error(`Timed out waiting for ${url}\n${formatChildLogs(child)}`)

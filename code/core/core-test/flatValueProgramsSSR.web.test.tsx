@@ -201,7 +201,9 @@ describe('flat value program SSR', () => {
           <div>revision diagnostic</div>
         </ThestralUIProvider>
       )
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
     expect(
@@ -274,7 +276,9 @@ describe('flat value program SSR', () => {
 
     await act(async () => {
       root = hydrateRoot(container, clientTree)
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
     expect(consoleError).not.toHaveBeenCalled()
@@ -301,7 +305,9 @@ describe('flat value program SSR', () => {
           <Text data-testid="late" {...lateProps} />
         </ThestralUIProvider>
       )
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
     expect(container.querySelector('[data-testid="late"]')).not.toBeNull()
