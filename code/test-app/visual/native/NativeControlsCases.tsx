@@ -50,6 +50,7 @@ import { LinearGradient } from 'thestralui/linear-gradient'
 import { AndroidCenter } from './AndroidCenter'
 import { DialogPortals, SliderFlick, WiringCases } from './WiringCases'
 import { wiringCases } from './wiringRoster'
+import { ReviewCases, reviewRoute } from './ReviewCases.native'
 import { NavigationCases } from './NavigationCases'
 import { InputCases } from './InputCases'
 import { FixtureArtwork, MaterialLabel } from './FixtureArtwork'
@@ -712,6 +713,7 @@ export function NativeControlsCases() {
   const [component, setComponent] = useState(() =>
     componentRoutes.find((row) => row === initial)
   )
+  const [review, setReview] = useState(() => reviewRoute(initial))
   const explicitStatusBar = initial === popupWithStatusBar
   const [name, setName] = useState<(typeof captureCases)[number] | undefined>(() => {
     if (explicitStatusBar) return 'PopUpButton'
@@ -728,12 +730,23 @@ export function NativeControlsCases() {
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({ url }) => {
       const key = /^thestralui-test-app:\/\/controls\/(\w+)$/.exec(url)?.[1]
+      setReview(reviewRoute(key))
       setComponent(componentRoutes.find((row) => row === key))
       setName(captureCases.find((row) => row === key))
     })
     void AccessibilityInfo.isReduceMotionEnabled().then(setMotion)
     return () => sub.remove()
   }, [])
+  if (review) {
+    return (
+      <>
+        {Platform.OS === 'android' && (
+          <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
+        )}
+        <ReviewCases key={review} name={review} />
+      </>
+    )
+  }
   if (component) {
     return (
       <View
