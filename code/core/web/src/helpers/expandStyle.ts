@@ -102,6 +102,8 @@ export function expandStyle(
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {
+    if (key === 'flex' && styleCompat !== 'react-native')
+      return expandFlex(value, styleCompat)
     // native-only value transforms
     switch (key) {
       case 'objectFit': {

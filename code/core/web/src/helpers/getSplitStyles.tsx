@@ -932,7 +932,11 @@ function contributeProp(
     (process.env.THESTRALUI_TARGET === 'native' && isAndroid && keyInit === 'elevation')
   if (isHostStyleKey || isStyledContextProp) {
     if (process.env.THESTRALUI_TARGET === 'native' && valInit === 'unset') {
-      const expanded = expandStyle(keyInit, valInit, conf.settings.styleCompat || 'web')
+      const expanded = expandStyle(
+        keyInit,
+        valInit,
+        conf.settings.styleCompat || 'react-native'
+      )
       clearDirectStyle(styleState, keyInit)
       if (expanded) {
         for (let index = 0; index < expanded.length; index++) {
@@ -1638,6 +1642,7 @@ export const getSplitStyles: StyleSplitter = (
   if (effectiveTransition != null) result.effectiveTransition = effectiveTransition
   if (conditionalStates) result.programStates = conditionalStates
   if (usesSafeArea) result.usesSafeArea = true
+  if ((styleState as DirectState).flatUsesWindow) windowDependentStyles.add(result)
   if ((styleState as DirectState).flatDynamicThemeAccess) result.dynamicThemeAccess = true
 
   if (styleState.flatEnterKeys || styleState.flatExitKeys) {
@@ -2020,6 +2025,13 @@ function mergeStyle(
         styleState.conf
       )
     }
+    if (
+      process.env.THESTRALUI_TARGET === 'native' &&
+      typeof out === 'string' &&
+      /\d(?:[dls]?v[wh]|vmin|vmax|rem)\b/i.test(out)
+    ) {
+      ;(styleState as DirectState).flatUsesWindow = true
+    }
     if (process.env.THESTRALUI_TARGET === 'native' && key === 'lineHeight') {
       // resolved variant records retain the font Variable as their original value.
       styleState.nativeLineHeight =
@@ -2169,7 +2181,10 @@ type HOCClassNames = [
   slots: Map<string, AtomicSlotEntry[]> | undefined,
 ]
 
+export const windowDependentStyles = new WeakSet<GetStyleResult>()
+
 type DirectState = GetStyleState & {
+  flatUsesWindow?: boolean
   // set while a plain style prop value contributes, so its record stays inline
   flatInlineStyleProp?: boolean
   flatConditions?: Map<string, Condition>
@@ -2855,7 +2870,8 @@ function emitValue(
   if (raw === 'safe') {
     const expanded = grammar.expandSafeArea(
       property,
-      state.props.direction ?? state.style?.direction
+      state.props.direction ?? state.style?.direction,
+      state.context?.insets
     )
     if (expanded) {
       state.flatUsesSafeArea = true
@@ -3180,7 +3196,7 @@ function emitValue(
 
   const expanded =
     process.env.THESTRALUI_TARGET === 'native' && !state.styleProps.noExpand
-      ? expandStyle(property, value, state.conf.settings.styleCompat || 'web')
+      ? expandStyle(property, value, state.conf.settings.styleCompat || 'react-native')
       : null
   if (!expanded) {
     emitProperty(state, property, value, cursor, originalValue, contextOnly)

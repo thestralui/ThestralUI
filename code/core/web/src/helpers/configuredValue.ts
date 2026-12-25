@@ -101,7 +101,12 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
       }
     }
 
-    const safeArea = grammar.safeAreaVariable(name)
+    const safeArea =
+      process.env.THESTRALUI_TARGET === 'native' && name.startsWith('safe-area-')
+        ? (state.context?.insets?.[
+            name.slice(10) as 'top' | 'bottom' | 'left' | 'right'
+          ] ?? grammar.safeAreaVariable(name))
+        : grammar.safeAreaVariable(name)
     if (safeArea !== undefined) {
       state.flatUsesSafeArea = true
       return safeArea

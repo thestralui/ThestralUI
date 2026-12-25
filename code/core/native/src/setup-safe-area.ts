@@ -25,6 +25,7 @@
 import { useLayoutEffect } from 'react'
 import {
   initialWindowMetrics,
+  SafeAreaInsetsContext,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
@@ -52,7 +53,11 @@ function setup() {
 
   safeArea.set({
     enabled: true,
-    useSafeAreaInsets: useTrackedSafeAreaInsets,
+    // Style readers can observe the nearest sheet without publishing its
+    // metrics to other roots or introducing a mandatory peer dependency.
+    useSafeAreaInsets: Object.assign(useTrackedSafeAreaInsets, {
+      context: SafeAreaInsetsContext,
+    }),
     useSafeAreaFrame,
     initialMetrics: initialWindowMetrics,
   })

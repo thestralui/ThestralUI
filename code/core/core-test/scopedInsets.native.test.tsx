@@ -1,0 +1,30 @@
+import { render } from '@testing-library/react-native'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { StyleSheet } from 'react-native'
+import {
+  SafeAreaFrameContext,
+  SafeAreaInsetsContext,
+} from 'react-native-safe-area-context'
+import { expect, test } from 'vitest'
+import '../native/src/setup-safe-area'
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+test('a nested native safe area overrides root metrics without changing its siblings', () => {
+  const insets = { top: 21, bottom: 17, left: 2, right: 3 }
+  const frame = { x: 0, y: 0, width: 390, height: 844 }
+  const screen = render(
+    <SafeAreaFrameContext value={frame}>
+      <SafeAreaInsetsContext value={insets}>
+        <ThestralUIProvider config={config}>
+          <View testID="window" paddingTop="safe" />
+          <SafeAreaInsetsContext value={{ ...insets, top: 0 }}>
+            <View testID="sheet" paddingTop="safe" marginTop="safe-area-top" />
+          </SafeAreaInsetsContext>
+        </ThestralUIProvider>
+      </SafeAreaInsetsContext>
+    </SafeAreaFrameContext>
+  )
+  const read = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style)
+  expect(read('window').paddingTop).toBe(21)
+  expect(read('sheet')).toMatchObject({ paddingTop: 0, marginTop: 0 })
+})

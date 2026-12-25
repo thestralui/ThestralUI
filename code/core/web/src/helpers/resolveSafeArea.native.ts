@@ -83,8 +83,10 @@ function getInsetForEdge(edge: Edge): number {
 
 export function expandSafeAreaValue(
   key: string,
-  direction?: unknown
+  direction?: unknown,
+  insets?: Record<Edge, number> | null
 ): Array<[string, number]> | undefined {
+  const inset = (edge: Edge) => insets?.[edge] ?? getInsetForEdge(edge)
   const edges = propEdges[key]
   if (!edges) return undefined
   if (typeof edges === 'string') {
@@ -93,11 +95,11 @@ export function expandSafeAreaValue(
       (direction === 'rtl' || (direction !== 'ltr' && I18nManager?.isRTL))
     const edge =
       flip && edges === 'left' ? 'right' : flip && edges === 'right' ? 'left' : edges
-    return [[key, getInsetForEdge(edge)]]
+    return [[key, inset(edge)]]
   }
   const base = baseKeyForExpansion[key]
   if (base === '') {
-    return edges.map((e) => [e, getInsetForEdge(e)])
+    return edges.map((e) => [e, inset(e)])
   }
-  return edges.map((e) => [`${base}${edgeToPascal[e]}`, getInsetForEdge(e)])
+  return edges.map((e) => [`${base}${edgeToPascal[e]}`, inset(e)])
 }

@@ -40,7 +40,8 @@ function safeAreaEdges(key: string): [string, Edge[]] | undefined {
 // returns undefined if key isn't safe-area-aware.
 export function expandSafeAreaValue(
   key: string,
-  _direction?: unknown
+  _direction?: unknown,
+  _insets?: Record<Edge, number> | null
 ): Array<[string, string]> | undefined {
   const match = safeAreaEdges(key)
   if (!match) return

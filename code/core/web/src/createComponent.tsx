@@ -325,15 +325,19 @@ export function createComponent<
       // it would beat the frame's authored position (an absolute background
       // collapsing to relative)
       if (
-        isWeb &&
+        (isWeb
+          ? config.settings.defaultPosition === 'relative'
+          : config.settings.defaultPosition === 'static') &&
         !staticConfig.isText &&
         !staticConfig.isStyledHOC &&
-        config.settings.defaultPosition === 'relative' &&
         nextStyleStaticConfig.baseStyle?.position === undefined
       ) {
         resolvedStyleStaticConfig = {
           ...nextStyleStaticConfig,
-          baseStyle: { position: 'relative', ...nextStyleStaticConfig.baseStyle },
+          baseStyle: {
+            position: config.settings.defaultPosition,
+            ...nextStyleStaticConfig.baseStyle,
+          },
         }
       }
     }
