@@ -1,5 +1,3 @@
-'use client'
-
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,6 +6,8 @@
  *
  * @flow
  */
+
+'use client'
 
 import {
   createMeasure,
@@ -22,9 +22,13 @@ import { useStable } from '../useStable/index'
  * API like `ReactNative.measure(hostRef, callback)` is added to React Native.
  */
 export function usePlatformMethods({
-  pointerEvents: _pointerEvents,
-  style: _style,
+  pointerEvents,
+  style,
 }: {
+  style?: GenericStyleProp<unknown>
+  pointerEvents?: any
+}): (hostNode: any) => void
+export function usePlatformMethods(_props: {
   style?: GenericStyleProp<unknown>
   pointerEvents?: any
 }): (hostNode: any) => void {

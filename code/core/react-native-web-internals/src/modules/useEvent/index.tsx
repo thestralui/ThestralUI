@@ -1,5 +1,3 @@
-'use client'
-
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -8,6 +6,8 @@
  *
  * @flow
  */
+
+'use client'
 
 import { createEventHandle } from '../createEventHandle/index'
 import { useLayoutEffectImpl as useLayoutEffect } from '../useLayoutEffect/index'

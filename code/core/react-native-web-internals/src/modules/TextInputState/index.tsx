@@ -1,5 +1,3 @@
-'use client'
-
 /**
  * Copyright (c) Nicolas Gallagher.
  * Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -9,6 +7,8 @@
  *
  * @flow
  */
+
+'use client'
 
 import { UIManager } from '../UIManager'
 

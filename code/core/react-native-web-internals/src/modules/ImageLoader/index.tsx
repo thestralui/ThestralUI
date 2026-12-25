@@ -1,5 +1,3 @@
-'use client'
-
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,6 +6,8 @@
  *
  * @flow
  */
+
+'use client'
 
 const dataUriPattern = /^data:/
 

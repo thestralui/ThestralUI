@@ -1,5 +1,3 @@
-'use client'
-
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -8,6 +6,8 @@
  *
  * @flow
  */
+
+'use client'
 
 import { getModality } from '../modality/index'
 import { useEvent } from '../useEvent/index'
