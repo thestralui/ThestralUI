@@ -1937,30 +1937,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0388b85a688a2e009ef23b880e4c0d07f32aa5a0540d03c776d3a5ad8da4412e",
-      "path": "code/ui/react-native-web/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-web . View.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2b37f8f541be68e14d4cb4a3e7d81db69413d4f2b7ad90fba448a3324206c7d0",
-      "path": "code/ui/react-native-web/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-web . Text.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "328ce5574577520ce1b73efb232584f905369a53ffe56582abbeada5cb2b8a7c",
-      "path": "code/ui/react-native-web/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-web . PressResponderConfig resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "479bbfd60b63f884c9805bf863687cde6a1d69ec1fc41ac609335c548be235d9",
       "path": "code/core/react-native-web-internals/types/index.d.ts",
       "rule": "any-component-prop",

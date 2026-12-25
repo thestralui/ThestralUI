@@ -16681,30 +16681,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0a48f86d3e2c7f5e851a0d7c60cdbef820b31902a2d1202f9b906c49143b33de",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Type 'number' is not assignable to type 'Timeout'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3ae2ddc75942ee6dba347c92641c7fb3ab285ca7707ee295506eb4dc1b4590bd",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'intent' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "af5e451bd5a5cf5ae5e4c2320fa8c387f6bfbae39c8b11a9a91ee38bddb6b7c0",
-      "path": "code/ui/create-menu/src/createBaseMenu.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'event' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4b926a94fb55a2228d356a1275f4c9d0ac12844649613e3b1521b22901859f3f",
       "path": "code/ui/linear-gradient/src/linear-gradient.tsx",
       "rule": "TS7006",
