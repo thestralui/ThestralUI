@@ -138,22 +138,23 @@ const AccordionImplSingle = createRefComponent<
     ...accordionSingleProps
   } = props
 
-  const [value, setValue] = useControllableState({
+  const [value, setValue] = useControllableState<string | null>({
     prop: valueProp,
-    defaultProp: defaultValue || '',
+    defaultProp: defaultValue ?? null,
     onChange(next) {
-      onValueChange?.(next)
-      control?.(next ? [next] : [])
+      onValueChange?.(next ?? '')
+      control?.(next !== null ? [next] : [])
     },
   })
 
   return (
     <AccordionValueProvider
       scope={props.__scopeAccordion}
-      value={value ? [value] : []}
+      value={value !== null ? [value] : []}
       onItemOpen={setValue}
       onItemClose={React.useCallback(
-        (item) => collapsible && setValue((current) => (current === item ? '' : current)),
+        (item) =>
+          collapsible && setValue((current) => (current === item ? null : current)),
         [setValue, collapsible]
       )}
     >
@@ -409,7 +410,7 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
-  const open = (value && valueContext.value.includes(value)) || false
+  const open = valueContext.value.includes(value)
   const disabled = accordionContext.disabled || props.disabled
 
   return (
