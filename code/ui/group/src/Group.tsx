@@ -19,6 +19,8 @@ interface GroupContextValue {
   depth: number
   separated: boolean
   itemIndices: number[]
+  lines: ReadonlyMap<number, number>
+  reportLine?: (index: number, line: number) => void
   vertical: boolean
   reversed: boolean
   disabled?: boolean
@@ -82,6 +84,12 @@ function createGroup(verticalDefault: boolean) {
       const vertical = direction === 'column' || direction === 'column-reverse'
       const reversed = direction === 'column-reverse' || direction === 'row-reverse'
       const depth = useIndex()?.indexPath.length ?? 0
+      const [lines, setLines] = React.useState(() => new Map<number, number>())
+      const reportLine = React.useCallback((index: number, line: number) => {
+        setLines((current) =>
+          current.get(index) === line ? current : new Map(current).set(index, line)
+        )
+      }, [])
       const children = flattenSlots(childrenProp)
       const indexedChildren = useIndexedChildren(children)
       const itemIndices = children.flatMap((child, index) =>
@@ -109,6 +117,12 @@ function createGroup(verticalDefault: boolean) {
         <GroupProvider
           depth={depth}
           itemIndices={itemIndices}
+          lines={lines}
+          reportLine={
+            (props.flexWrap ?? (vertical ? 'nowrap' : 'wrap')) === 'nowrap'
+              ? undefined
+              : reportLine
+          }
           separated={separated}
           vertical={vertical}
           reversed={reversed}
@@ -164,15 +178,18 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   const index = treeIndex.indexPath[context.depth]
-  const placed = context.itemIndices.includes(index)
+  const line = context.reportLine ? context.lines.get(index) : undefined
+  const row =
+    line === undefined
+      ? context.itemIndices
+      : context.itemIndices.filter((key) => context.lines.get(key) === line)
+  const placed = row.includes(index)
   const isFirst =
-    forcePlacement === 'first' ||
-    (!forcePlacement && index === (placed ? context.itemIndices[0] : 0))
+    forcePlacement === 'first' || (!forcePlacement && index === (placed ? row[0] : 0))
   const isLast =
     forcePlacement === 'last' ||
     (!forcePlacement &&
-      index ===
-        (placed ? context.itemIndices.at(-1) : treeIndex.maxIndexPath[context.depth]))
+      index === (placed ? row.at(-1) : treeIndex.maxIndexPath[context.depth]))
 
   // zero out border radius on connecting sides
   const radiusStyles = context.separated
@@ -200,6 +217,16 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   // use mergeSlotStyleProps to properly compose event handlers
+  if (context.reportLine && isThestralUIElement(children)) {
+    const onLayout = groupProps.onLayout
+    groupProps.onLayout = (event: {
+      nativeEvent: { layout: { x: number; y: number } }
+    }) => {
+      const { x, y } = event.nativeEvent.layout
+      context.reportLine?.(index, context.vertical ? x : y)
+      onLayout?.(event)
+    }
+  }
   const mergedProps = mergeSlotStyleProps(groupProps, children.props as any)
 
   return React.cloneElement(children, mergedProps)
