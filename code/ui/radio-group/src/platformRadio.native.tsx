@@ -131,9 +131,13 @@ export function renderPlatformRadio(
       label={android ? '' : label}
       // The inline iOS control normally stretches across a column. In a
       // horizontal group, share the main axis between the labels instead.
-      style={
-        !android && orientation === 'horizontal' ? { flex: 1, minWidth: 44 } : undefined
-      }
+      layoutProps={props}
+      style={[
+        !android &&
+          orientation === 'horizontal' &&
+          props.flex == null && { flex: 1, minWidth: 44 },
+        props.style,
+      ]}
       accessibilityLabel={label}
       value={checked}
       disabled={frameAttrs.disabled}

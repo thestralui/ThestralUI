@@ -43,6 +43,8 @@ export type InputProps = {
   ref?: Ref<any>
   onLayout?: (event: any) => void
   style?: unknown
+  /** Public frame constraints. Never include these in the native configuration. */
+  layoutProps?: object
   /** Host-only accessibility and responder props must stay out of the serialized configuration. */
   hostProps?: ViewProps
   pointerEvents?: ViewProps['pointerEvents']
