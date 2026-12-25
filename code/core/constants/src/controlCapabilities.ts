@@ -73,6 +73,7 @@ const host = globalThis as typeof globalThis & {
   }
 }
 let startup: Runtime | undefined
+let unlinked: Runtime | undefined
 function runtime(): Runtime {
   if (startup) return startup
   // A DOM renderer has no native view managers, even when an Expo web
@@ -91,12 +92,15 @@ function runtime(): Runtime {
   }
   const runtimes = (host[runtimeKey] ??= new WeakMap<object, Runtime>())
   const registry = host.expo?.modules
+  // Media listeners can run while Expo is still installing. Keep diagnostics
+  // for an unlinked host, but only pin a snapshot to a real registry.
+  if (!registry && unlinked) return unlinked
   const existing = registry && runtimes.get(registry)
   if (existing) return (startup = existing)
   const { platform, version, isPad } = readPlatform()
   const getViewConfig = host.expo?.getViewConfig?.bind(host.expo)
   const views = new Map<string, boolean>()
-  startup = {
+  const state: Runtime = {
     capabilities: controlCapabilities(platform, version, registry, isPad),
     // Expo's view-manager loader can return a wrapper even when the view is
     // absent from a linked module. Check the native registration once per view.
@@ -107,11 +111,12 @@ function runtime(): Runtime {
           return views.get(key)!
         }
       : undefined,
-    reported: new Set(),
-    listeners: new Set(),
+    reported: unlinked?.reported ?? new Set(),
+    listeners: unlinked?.listeners ?? new Set(),
   }
-  if (registry) runtimes.set(registry, startup)
-  return startup
+  if (!registry) return (unlinked = state)
+  runtimes.set(registry, state)
+  return (startup = state)
 }
 export function getNativeCapabilities(): ControlCapabilities {
   return runtime().capabilities

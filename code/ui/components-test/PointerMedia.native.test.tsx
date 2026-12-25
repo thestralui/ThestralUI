@@ -58,6 +58,10 @@ test('media configured before Expo starts subscribes once the registry is ready'
     const query = new NativeMediaQueryList('(hover:hover)')
     expect(query.matches).toBe(false)
     query.addListener(change)
+    await Promise.resolve()
+    vi.stubGlobal('expo', {})
+    expect(query.matches).toBe(false)
+    expect(addListener).not.toHaveBeenCalled()
     vi.stubGlobal('expo', {
       modules: {
         ThestralMaterialControls: controls,
@@ -67,6 +71,7 @@ test('media configured before Expo starts subscribes once the registry is ready'
         },
       },
     })
+    expect(query.matches).toBe(true)
     await Promise.resolve()
     expect(addListener).toHaveBeenCalledOnce()
     expect(change).toHaveBeenCalled()
