@@ -86,6 +86,125 @@ final class EditorBridgeTests: XCTestCase {
     field.unmarkText()
   }
 
+  @MainActor func testSpecialKeyboardsAndIndependentSpellingOnTheSameResponder() throws {
+    let (window, host, field) = try mountedEditor()
+    defer { window.isHidden = true }
+    host.focusEditor("one")
+    let keyboards: [(String, UIKeyboardType)] = [
+      ("ascii-capable", .asciiCapable), ("numbers-and-punctuation", .numbersAndPunctuation),
+      ("name-phone-pad", .namePhonePad), ("twitter", .twitter), ("web-search", .webSearch),
+      ("ascii-capable-number-pad", .asciiCapableNumberPad)
+    ]
+    for (key, type) in keyboards {
+      host.apply(["kind": "text", "stepContext": "one", "keyboardType": key,
+                  "autoCorrect": false, "spellCheck": true])
+      XCTAssertTrue(field === host.widget && field.isFirstResponder)
+      XCTAssertEqual(field.keyboardType, type)
+      XCTAssertEqual(field.autocorrectionType, .no)
+      XCTAssertEqual(field.spellCheckingType, .yes)
+    }
+    host.apply(["kind": "text", "stepContext": "one", "autoCorrect": true, "spellCheck": false])
+    XCTAssertEqual(field.spellCheckingType, .no)
+    host.apply(["kind": "text", "stepContext": "one", "autoCorrect": false])
+    XCTAssertEqual(field.spellCheckingType, .default)
+  }
+
+  @MainActor func testChangingTheKeyboardReloadsTheActiveInputView() async throws {
+    let (window, host, field) = try mountedEditor()
+    defer { window.isHidden = true }
+    field.inputView = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 120))
+    host.focusEditor("one")
+    let replacement = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 140))
+    field.inputView = replacement
+    host.apply(["kind": "text", "stepContext": "one", "keyboardType": "number-pad"])
+    let shown = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      MainActor.assumeIsolated { replacement.window != nil }
+    }, object: nil)
+    await fulfillment(of: [shown], timeout: 3)
+    XCTAssertTrue(field.isFirstResponder)
+  }
+
+  @MainActor func testWithdrawalBeforeWindowAttachmentCancelsOnlyAutomaticFocus() async throws {
+    let (window, host, _) = try mountedEditor()
+    defer { window.isHidden = true }
+    let pending = SystemInputContent(frame: host.bounds)
+    pending.apply(["kind": "text", "stepContext": "pending", "autoFocus": true])
+    host.superview?.addSubview(pending)
+    let field = try XCTUnwrap(pending.widget as? UITextField)
+    pending.apply(["kind": "text", "stepContext": "pending", "autoFocus": false])
+    await withCheckedContinuation { continuation in DispatchQueue.main.async { continuation.resume() } }
+    XCTAssertFalse(field.isFirstResponder)
+    pending.focusEditor("pending")
+    XCTAssertTrue(field.isFirstResponder)
+  }
+
+  @MainActor func testSelectionOnFocusAlsoWorksForCopyOnlyValues() throws {
+    let (window, host, field) = try mountedEditor()
+    defer { window.isHidden = true }
+    for locked in [true, false] {
+      host.apply(["kind": "text", "stepContext": "one", "value": "a🚂b",
+                  "selectTextOnFocus": true, "readOnly": locked])
+      host.focusEditor("one")
+      XCTAssertEqual(field.text(in: try XCTUnwrap(field.selectedTextRange)), "a🚂b")
+      host.blurEditor("one")
+    }
+  }
+
+  @MainActor func testMarkedTextReplaysOnlyTheLatestResetAndReportsUtf16Edits() throws {
+    let (window, host, field) = try mountedEditor()
+    defer { window.isHidden = true }
+    var events: [[String: Any]] = []
+    host.editorEvent = { events.append($0) }
+    host.focusEditor("one")
+    host.selectEditor("one", start: 1, end: 3)
+    XCTAssertTrue(host.textField(field, shouldChangeCharactersIn: NSRange(location: 1, length: 2), replacementString: "に"))
+    XCTAssertEqual(events.first?["range"] as? [String: Int], ["start": 1, "end": 3])
+    XCTAssertEqual(events.first?["data"] as? String, "に")
+    XCTAssertEqual(events.first?["type"] as? String, "beforeinput")
+    field.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0))
+    field.setMarkedText("日本", selectedRange: NSRange(location: 2, length: 0))
+    let draft = field.text
+    for value in ["first", ""] {
+      host.apply(["kind": "text", "stepContext": "one", "value": value, "textEventCount": 10])
+      XCTAssertEqual(field.text, draft)
+    }
+    field.unmarkText()
+    XCTAssertEqual(field.text, "")
+    XCTAssertTrue(events.allSatisfy { $0["stepContext"] as? String == "one" })
+    XCTAssertEqual(events.compactMap { $0["type"] as? String }.filter { $0 != "beforeinput" },
+                   ["compositionstart", "compositionupdate", "compositionupdate", "compositionend"])
+    XCTAssertEqual(events.last?["data"] as? String, "日本")
+  }
+
+  @MainActor func testEditorAdoptsScaledBodyAndCustomFontsAndRemeasures() throws {
+    let (window, host, field) = try mountedEditor()
+    defer { window.isHidden = true }
+    XCTAssertTrue(field.adjustsFontForContentSizeCategory)
+    XCTAssertEqual(field.font?.pointSize, UIFont.preferredFont(forTextStyle: .body, compatibleWith: window.traitCollection).pointSize)
+    let original = try XCTUnwrap(field.font).pointSize
+    var measured: CGSize?
+    host.measured = { measured = $0 }
+    host.apply(["kind": "text", "stepContext": "one", "value": "abc",
+                "typography": ["family": "system", "size": 40, "textStyle": "body"]])
+    host.layoutIfNeeded()
+    XCTAssertGreaterThan(try XCTUnwrap(field.font).pointSize, original)
+    XCTAssertGreaterThan(try XCTUnwrap(measured).height, 36)
+  }
+
+  @MainActor func testResponderAndHostUseTheSceneIdentifierAndScreenOrigin() throws {
+    let (window, host, _) = try mountedEditor()
+    defer { window.isHidden = true }
+    host.focusEditor("one")
+    let scene = try XCTUnwrap(window.windowScene)
+    let owner = try XCTUnwrap(UIWindow.keyboardOwner())
+    XCTAssertEqual(owner.windowScene?.session.persistentIdentifier, scene.session.persistentIdentifier)
+    let metrics = try XCTUnwrap(host.window?.keyboardWindowMetrics)
+    XCTAssertEqual(metrics["windowID"] as? String, scene.session.persistentIdentifier)
+    let origin = window.convert(window.bounds.origin, to: scene.screen.coordinateSpace)
+    XCTAssertEqual(metrics["x"] as? CGFloat, origin.x)
+    XCTAssertEqual(metrics["y"] as? CGFloat, origin.y)
+  }
+
   @MainActor private func mountedEditor() throws -> (UIWindow, SystemInputContent, UITextField) {
     let window: UIWindow
     if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {

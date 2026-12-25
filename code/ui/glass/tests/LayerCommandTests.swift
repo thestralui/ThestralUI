@@ -158,6 +158,42 @@ final class LayerCommandTests: XCTestCase {
     XCTAssertFalse(host.keyCommands?.contains { $0.input == UIKeyCommand.inputEscape } == true)
   }
 
+  @MainActor func testDrawnKeyboardTargetsReportOnlyTheirOwnKeysAndForwardShortcuts() throws {
+    let (window, host) = makeWindow()
+    defer { window.isHidden = true }
+    var events: [[String: Any]] = []
+    let tab = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 44))
+    let other = UIView(frame: CGRect(x: 80, y: 0, width: 80, height: 44))
+    host.view.addSubview(tab)
+    host.view.addSubview(other)
+    let target = try XCTUnwrap(KeyboardTarget(host: tab, tag: 42, binding: 7, axis: "horizontal", observe: true) { events.append($0) })
+    let next = try XCTUnwrap(KeyboardTarget(host: other, tag: 43, binding: 8, axis: "vertical", observe: false) { events.append($0) })
+    XCTAssertNil(KeyboardTarget(host: UITextField(), tag: 1, binding: 1, axis: "both", observe: true) { _ in })
+    XCTAssertTrue(tab.hitTest(CGPoint(x: 10, y: 10), with: nil) === tab)
+    XCTAssertFalse(target.isAccessibilityElement)
+    target.focusTarget()
+    XCTAssertTrue(target.isFirstResponder)
+    XCTAssertFalse(target.dispatch("k", modifiers: [.command, .shift]))
+    XCTAssertEqual(events.first?["focusedTag"] as? Int, 42)
+    XCTAssertEqual(events.first?["binding"] as? Int, 7)
+    XCTAssertEqual(events.first?["key"] as? String, "k")
+    XCTAssertEqual(events.first?["shiftKey"] as? Bool, true)
+    XCTAssertEqual(events.first?["metaKey"] as? Bool, true)
+    XCTAssertTrue(target.dispatch(UIKeyCommand.inputRightArrow, modifiers: []))
+    XCTAssertEqual(events.last?["key"] as? String, "ArrowRight")
+    next.focusTarget()
+    XCTAssertTrue(next.isFirstResponder)
+    XCTAssertFalse(target.dispatch(UIKeyCommand.inputRightArrow, modifiers: []))
+    XCTAssertFalse(next.dispatch(UIKeyCommand.inputRightArrow, modifiers: []))
+    XCTAssertFalse(next.dispatch(UIKeyCommand.inputUpArrow, modifiers: [.control]))
+    XCTAssertTrue(next.dispatch(UIKeyCommand.inputDownArrow, modifiers: []))
+    XCTAssertEqual(events.count, 3)
+    XCTAssertEqual(events.last?["focusedTag"] as? Int, 43)
+    XCTAssertEqual(events.last?["key"] as? String, "ArrowDown")
+    next.removeFromSuperview()
+    XCTAssertFalse(next.dispatch(UIKeyCommand.inputDownArrow, modifiers: []))
+  }
+
   @MainActor private func makeWindow() -> (UIWindow, UIViewController) {
     let window: UIWindow
     if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {

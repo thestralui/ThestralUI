@@ -16,6 +16,7 @@ import * as React from 'react'
 
 import { useSelectContext, useSelectItemParentContext } from './context'
 import { isWeb } from './constants'
+import { VoiceOverTrigger } from './NativeSelectPicker'
 import { useSelectFocusReturn } from './useSelectFocusReturn'
 import type { SelectOpenChangeDetails, SelectScopedProps } from './types'
 
@@ -181,7 +182,16 @@ export const SelectTrigger = createStyledHOC(
             accessibilityRole: 'button' as const,
             accessibilityState: { expanded: context.open, disabled },
           })}
-        render="button"
+        render={
+          VoiceOverTrigger && !triggerProps.asChild ? (
+            <VoiceOverTrigger
+              registry={itemParentContext.registry}
+              selection={context.selectedValues}
+            />
+          ) : (
+            'button'
+          )
+        }
         type="button"
         tabIndex={isWeb && disabled ? -1 : undefined}
         id={itemParentContext.id}

@@ -34,6 +34,7 @@ export declare function createMenuModel(items: readonly MenuItem[], snapshot: st
     snapshot: string;
     items: MenuWireItem[];
     select: (id: string) => void | undefined;
+    cancelLoads: () => void;
     load(id: string, request: string): Promise<MenuWireItem[]>;
 };
 //# sourceMappingURL=menuModel.d.ts.map

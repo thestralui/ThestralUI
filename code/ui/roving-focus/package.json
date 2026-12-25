@@ -40,7 +40,8 @@
     "@thestralui/helpers": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/use-direction": "workspace:*",
-    "@thestralui/use-event": "workspace:*"
+    "@thestralui/use-event": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

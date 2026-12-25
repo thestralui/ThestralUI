@@ -25,6 +25,7 @@ const Group = styled(YStack, { displayName: 'GlassGroup' })
 const LiquidFrame = materialFrame(
   function Liquid({
     materialColor,
+    materialCorners,
     solidColor,
     opaqueTint,
     materialAppearance,
@@ -37,7 +38,14 @@ const LiquidFrame = materialFrame(
     )
     if (process.env.NODE_ENV !== 'production' && !reduced)
       warnIfOpaqueGlassTint(materialColor, tintColor, opaqueTint)
-    return <GlassView {...props} tintColor={tintColor} colorScheme={materialAppearance} />
+    return (
+      <GlassView
+        {...props}
+        {...(hosts.usesSystemMaterial && { materialCorners })}
+        tintColor={tintColor}
+        colorScheme={materialAppearance}
+      />
+    )
   },
   [
     'materialColor',
@@ -49,6 +57,8 @@ const LiquidFrame = materialFrame(
     'nativePressFeedback',
   ],
   false,
+  true,
+  undefined,
   true
 )
 

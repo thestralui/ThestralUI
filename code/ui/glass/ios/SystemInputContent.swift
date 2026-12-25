@@ -38,6 +38,48 @@ private final class NamedColorWell: UIColorWell {
 }
 
 private final class SystemTextEditor: UITextField {
+  var selectOnFocus = false
+  var pendingValue: String?
+  var markedChanged: ((SystemTextEditor) -> Void)?
+  var composition: (text: String, range: NSRange)?
+  private(set) var updatingMarkedText = false
+
+  override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+    updatingMarkedText = true
+    super.setMarkedText(markedText, selectedRange: selectedRange)
+    updatingMarkedText = false
+    markedChanged?(self)
+  }
+
+  override func unmarkText() {
+    super.unmarkText()
+    markedChanged?(self)
+  }
+
+  func reconcile(_ value: String) {
+    pendingValue = nil
+    guard text != value else { return }
+    if markedTextRange != nil { pendingValue = value }
+    else { text = value }
+  }
+
+  static func keyboard(_ name: String?) -> UIKeyboardType {
+    switch name {
+    case "ascii-capable": return .asciiCapable
+    case "numbers-and-punctuation": return .numbersAndPunctuation
+    case "name-phone-pad": return .namePhonePad
+    case "twitter": return .twitter
+    case "web-search": return .webSearch
+    case "ascii-capable-number-pad": return .asciiCapableNumberPad
+    case "decimal-pad", "numeric": return .decimalPad
+    case "number-pad": return .numberPad
+    case "email-address": return .emailAddress
+    case "phone-pad": return .phonePad
+    case "url": return .URL
+    default: return .default
+    }
+  }
+
   var readOnly = false {
     didSet {
       guard readOnly != oldValue else { return }
@@ -97,12 +139,26 @@ private final class ChoiceWheelValue: UIAccessibilityElement {
   override func accessibilityDecrement() { wheel?.accessibilityDecrement() }
 }
 
+private final class ChoiceCell: UICollectionViewListCell {
+  var caption: (() -> String?)?
+  override var accessibilityLabel: String? {
+    get { caption?() ?? super.accessibilityLabel }
+    set { super.accessibilityLabel = newValue }
+  }
+}
+
 /// Contains the system widget. UIKit owns tracking, accessibility, and any picker it presents.
 final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDelegate,
   UICollectionViewDataSource, UICollectionViewDelegate, UITextFieldDelegate {
+  var slide: (([String: Any]) -> Void)?
+  private var slideID: String?
+  private var radioLabelID: String?
+  private var radioLabel: String?
+  private var radioPosition: String?
   var changed: ((Any) -> Void)?
   var focusChanged: ((String, Bool) -> Void)?
   var selectionChanged: ((String, Int, Int) -> Void)?
+  var editorEvent: (([String: Any]) -> Void)?
   var measured: ((CGSize) -> Void)?
   private(set) var widget: UIView?
   private var endCategoryObservation: (() -> Void)?
@@ -122,7 +178,8 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   private var stepContext: String?
   private var textEventCount = 0
   private var radioIndicators = false
-  private var focusOnMount = false
+  private enum FocusRequest { case automatic, explicit }
+  private var focusOnMount: FocusRequest?
   private var applying = false
   private var lastSize = CGSize.zero
 
@@ -137,7 +194,22 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     let choicesChanged = rebuilt || options != nextOptions
     let oldSelection = selected
     let nextRadio = config["inlineIndicator"] as? String == "radio"
-    let indicatorChanged = radioIndicators != nextRadio
+    let nextLabelID = config["labelledBy"] as? String
+    let nextLabel = config["accessibilityLabel"] as? String
+    let radioIndex = config["radioIndex"] as? Int
+    let radioCount = config["radioCount"] as? Int
+    let nextPosition: String?
+    if let index = radioIndex, let count = radioCount, index >= 0, index < count, count > 1 {
+      nextPosition = "\((index + 1).formatted()) / \(count.formatted())"
+    } else { nextPosition = nil }
+    let indicatorChanged = radioIndicators != nextRadio || nextLabelID != radioLabelID ||
+      nextLabel != radioLabel || nextPosition != radioPosition
+    radioLabelID = nextLabelID
+    radioLabel = nextLabel
+    radioPosition = nextPosition
+    let nextSlideID = config["slideID"] as? String
+    if slideID != nextSlideID { sliderTouchValue = nil }
+    slideID = nextSlideID
     radioIndicators = nextRadio
     let nextTypography = ControlTypography(config["typography"] as? [String: Any])
     let typeChanged = typography != nextTypography
@@ -157,7 +229,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       stepperValue?.removeFromSuperview()
       stepperValue = nil
       widget?.removeFromSuperview()
-      focusOnMount = false
+      focusOnMount = nil
       widget = makeWidget()
       if let wheel = widget as? ChoiceWheel {
         let value = ChoiceWheelValue(accessibilityContainer: self)
@@ -212,29 +284,23 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
     let index = options.firstIndex { $0.value == selected }
     switch widget {
-    case let field as UITextField:
+    case let field as SystemTextEditor:
       let border: UITextField.BorderStyle = config["inlineLabel"] as? Bool == true ? .none : .roundedRect
       if field.borderStyle != border { field.borderStyle = border }
       let acknowledged = (config["textEventCount"] as? NSNumber)?.intValue ?? textEventCount
-      if acknowledged >= textEventCount, field.markedTextRange == nil, field.text != selected {
-        field.text = selected
-      }
+      if acknowledged >= textEventCount { field.reconcile(selected ?? "") }
+      field.selectOnFocus = config["selectTextOnFocus"] as? Bool == true
       field.placeholder = config["placeholder"] as? String
       let secure = config["secureTextEntry"] as? Bool == true
       if field.isSecureTextEntry != secure { field.isSecureTextEntry = secure }
       if !enabled {
-        focusOnMount = false
+        focusOnMount = nil
         if field.isFirstResponder { field.resignFirstResponder() }
       }
-      (field as? SystemTextEditor)?.readOnly = config["readOnly"] as? Bool == true
-      switch config["keyboardType"] as? String {
-      case "decimal-pad": field.keyboardType = .decimalPad
-      case "number-pad", "numeric": field.keyboardType = .numberPad
-      case "email-address": field.keyboardType = .emailAddress
-      case "phone-pad": field.keyboardType = .phonePad
-      case "url": field.keyboardType = .URL
-      default: field.keyboardType = .default
-      }
+      field.readOnly = config["readOnly"] as? Bool == true
+      let keyboard = SystemTextEditor.keyboard(config["keyboardType"] as? String)
+      let keyboardChanged = field.keyboardType != keyboard
+      if keyboardChanged { field.keyboardType = keyboard }
       switch config["textContentType"] as? String {
       case "password": field.textContentType = .password
       case "newPassword": field.textContentType = .newPassword
@@ -248,7 +314,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       }
       field.tintColor = config["caretHidden"] as? Bool == true ? .clear : nil
       field.autocorrectionType = config["autoCorrect"] as? Bool == false ? .no : .default
-      field.spellCheckingType = config["autoCorrect"] as? Bool == false ? .no : .default
+      field.spellCheckingType = (config["spellCheck"] as? Bool).map { $0 ? .yes : .no } ?? .default
       switch config["returnKeyType"] as? String {
       case "default": field.returnKeyType = .default
       case "search": field.returnKeyType = .search
@@ -257,8 +323,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       case "next": field.returnKeyType = .next
       default: field.returnKeyType = .done
       }
+      if keyboardChanged && field.isFirstResponder { field.reloadInputViews() }
+      if focusOnMount == .automatic && config["autoFocus"] as? Bool != true {
+        focusOnMount = nil
+      }
       if rebuilt && enabled && config["autoFocus"] as? Bool == true {
-        focusOnMount = true
+        focusOnMount = .automatic
         focusFieldIfNeeded()
       }
     case let wheel as ChoiceWheel:
@@ -283,7 +353,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       let checked = selected == "true"
       let symbol = mixed ? "minus.square" : checked ? "checkmark.square.fill" : "square"
       button.setImage(UIImage(systemName: symbol), for: .normal)
+      // The system button paints its filled background from UIControl.State.
+      // VoiceOver gets the localized value without repeating "selected".
       button.isSelected = checked
+      button.accessibilityTraits.remove(.selected)
       button.accessibilityValue = config["accessibilityValue"] as? String ?? selected
     case let button as UIButton:
       // Reconcile UIKit's optimistic selection even if JS declined the edit.
@@ -445,23 +518,23 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   }
 
   private func focusFieldIfNeeded() {
-    guard focusOnMount, window != nil, let field = widget as? UITextField else { return }
+    guard focusOnMount != nil, window != nil, let field = widget as? UITextField else { return }
     DispatchQueue.main.async { [weak self, weak field] in
-      guard let self, self.focusOnMount, let field, self.widget === field, field.window != nil else { return }
-      self.focusOnMount = false
+      guard let self, self.focusOnMount != nil, let field, self.widget === field, field.window != nil else { return }
+      self.focusOnMount = nil
       if field.isEnabled { field.becomeFirstResponder() }
     }
   }
 
   func focusEditor(_ binding: String) {
     guard binding == stepContext, let field = widget as? UITextField, field.isEnabled else { return }
-    focusOnMount = field.window == nil
-    if !focusOnMount { field.becomeFirstResponder() }
+    focusOnMount = field.window == nil ? .explicit : nil
+    if focusOnMount == nil { field.becomeFirstResponder() }
   }
 
   func blurEditor(_ binding: String) {
     guard binding == stepContext, let field = widget as? UITextField else { return }
-    focusOnMount = false
+    focusOnMount = nil
     field.resignFirstResponder()
   }
 
@@ -478,12 +551,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
 
   func textFieldDidBeginEditing(_ textField: UITextField) {
     guard widget === textField, let stepContext else { return }
+    if let field = textField as? SystemTextEditor, field.selectOnFocus, field.markedTextRange == nil {
+      field.selectAll(nil)
+    }
     focusChanged?(stepContext, true)
     textFieldDidChangeSelection(textField)
   }
 
   func textFieldDidEndEditing(_ textField: UITextField) {
     guard widget === textField, let stepContext else { return }
+    if let field = textField as? SystemTextEditor { updateComposition(field) }
     focusChanged?(stepContext, false)
   }
 
@@ -496,7 +573,35 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   }
 
   func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-    (textField as? SystemTextEditor)?.readOnly != true
+    guard textField === widget, textField.isEnabled, (textField as? SystemTextEditor)?.readOnly != true else { return false }
+    editEvent("beforeinput", range: range, data: string)
+    return true
+  }
+
+  private func editEvent(_ type: String, range: NSRange, data: String) {
+    guard let stepContext, !applying else { return }
+    editorEvent?(["type": type, "stepContext": stepContext, "data": data,
+                  "range": ["start": range.location, "end": NSMaxRange(range)]])
+  }
+
+  private func updateComposition(_ field: SystemTextEditor) {
+    guard widget === field, !field.updatingMarkedText, !applying else { return }
+    let previous = field.composition
+    if let marked = field.markedTextRange {
+      let range = NSRange(location: field.offset(from: field.beginningOfDocument, to: marked.start),
+                          length: field.offset(from: marked.start, to: marked.end))
+      let data = field.text(in: marked) ?? ""
+      guard previous?.text != data || previous?.range != range else { return }
+      field.composition = (data, range)
+      if previous == nil { editEvent("compositionstart", range: range, data: data) }
+      editEvent("compositionupdate", range: range, data: data)
+    } else {
+      if let previous {
+        field.composition = nil
+        editEvent("compositionend", range: previous.range, data: previous.text)
+      }
+      if let pending = field.pendingValue { field.reconcile(pending) }
+    }
   }
 
   func textFieldShouldReturn(_ textField: UITextField) -> Bool {
@@ -523,7 +628,12 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
 
   private func applyTypography() {
     stepperValue?.font = stepperValueFont
-    if let button = widget as? UIButton {
+    if let field = widget as? UITextField {
+      let traits = controlTypographyTraits()
+      field.font = typography?.buttonFont(for: traits) ?? UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+      field.adjustsFontForContentSizeCategory = true
+      field.invalidateIntrinsicContentSize()
+    } else if let button = widget as? UIButton {
       button.configuration?.titleTextAttributesTransformer = typography.map { token in
         UIConfigurationTextAttributesTransformer { [weak button] original in
           var attributes = original
@@ -574,7 +684,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       list.isScrollEnabled = false
       list.dataSource = self
       list.delegate = self
-      list.register(UICollectionViewListCell.self, forCellWithReuseIdentifier: "choice")
+      list.register(ChoiceCell.self, forCellWithReuseIdentifier: "choice")
       return list
     case "progress": return UIProgressView(progressViewStyle: .default)
     case "checkbox":
@@ -589,6 +699,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       return button
     case "text":
       let field = SystemTextEditor()
+      field.markedChanged = { [weak self] field in self?.updateComposition(field) }
       field.delegate = self
       field.addTarget(self, action: #selector(didChange(_:)), for: .editingChanged)
       return field
@@ -633,12 +744,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       guard !applying, field.isEnabled, !field.readOnly else { return }
       textEventCount += 1
       emit(field.text ?? "")
+      updateComposition(field)
     case let segments as UISegmentedControl where options.indices.contains(segments.selectedSegmentIndex):
       emit(options[segments.selectedSegmentIndex].value)
     case let date as UIDatePicker: emit(date.date.timeIntervalSince1970 * 1000)
     case let slider as UISlider:
       guard !applying, slider.isUserInteractionEnabled else { return }
-      if sliderTouchValue != nil { sliderTouchValue = slider.value }
+      if sliderTouchValue != nil {
+        sliderTouchValue = slider.value
+        reportSlide("move", slider)
+      }
       pendingSliderValue = nil
       if sliderID != nil { sliderEventCount += 1 }
       let fraction = Double(slider.value)
@@ -658,14 +773,25 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     }
   }
 
+  private func reportSlide(_ phase: String, _ slider: UISlider) {
+    guard let slideID, slider.isEnabled else { return }
+    let fraction = Double(slider.value)
+    let position = normalizedSliderRange.map {
+      $0.lowerBound * (1 - fraction) + $0.upperBound * fraction
+    } ?? fraction
+    slide?(["phase": phase, "position": position, "slideID": slideID])
+  }
+
   @objc private func sliderBegan(_ slider: UISlider) {
     guard slider === widget else { return }
     sliderTouchValue = slider.value
+    reportSlide("start", slider)
   }
 
   @objc private func sliderEnded(_ slider: UISlider) {
     guard slider === widget else { return }
     let last = sliderTouchValue
+    if last != nil { reportSlide("end", slider) }
     sliderTouchValue = nil
     if let last, last != slider.value {
       // A release can move the thumb without a final valueChanged action.
@@ -822,7 +948,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
   func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { options.count }
 
   func collectionView(_ collectionView: UICollectionView, cellForItemAt path: IndexPath) -> UICollectionViewCell {
-    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! UICollectionViewListCell
+    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "choice", for: path) as! ChoiceCell
     let option = options[path.item]
     var content = cell.defaultContentConfiguration()
     if let typography {
@@ -835,12 +961,34 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
     if !collectionView.isUserInteractionEnabled || option.disabled { content.textProperties.color = .tertiaryLabel }
     cell.contentConfiguration = content
     cell.accessibilityIdentifier = option.id
+    cell.caption = nil
     cell.accessibilityLabel = option.label
+    cell.accessibilityValue = nil
+    if radioIndicators {
+      cell.caption = { [weak self] in self?.radioCaption() ?? self?.radioLabel }
+      cell.accessibilityValue = radioPosition
+    }
     let chosen = option.value == selected
     cell.accessories = radioIndicators ? [.multiselect(displayed: .always)] : chosen ? [.checkmark()] : []
     cell.accessibilityTraits = chosen ? [.button, .selected] : [.button]
     if !collectionView.isUserInteractionEnabled || option.disabled { cell.accessibilityTraits.insert(.notEnabled) }
     return cell
+  }
+
+  // Fabric keeps nativeId separate from the test identifier. Resolve the
+  // caption against this window, including labels mounted after the cell.
+  private func radioCaption() -> String? {
+    guard let id = radioLabelID, let window else { return nil }
+    func lookup(_ view: UIView) -> String? {
+      if view.responds(to: NSSelectorFromString("nativeId")), view.value(forKey: "nativeId") as? String == id {
+        return view.accessibilityLabel ?? (view as? UILabel)?.text
+      }
+      for child in view.subviews {
+        if let label = lookup(child) { return label }
+      }
+      return nil
+    }
+    return lookup(window)
   }
 
   private func updateListSelection(_ list: UICollectionView, index: Int?) {
@@ -939,7 +1087,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       widget.frame = CGRect(x: bounds.midX - width / 2, y: bounds.midY - size.height / 2,
                             width: width, height: size.height)
     }
-    let intrinsicHeight = widget is UISegmentedControl || widget is UIButton || widget is UIPickerView || widget is UICollectionView || widget is UIColorWell || widget is UIProgressView
+    let intrinsicHeight = widget is UITextField || widget is UISegmentedControl || widget is UIButton || widget is UIPickerView || widget is UICollectionView || widget is UIColorWell || widget is UIProgressView
     let minimum = intrinsicHeight ? PlatformLayout.minimumFittingDimension : PlatformLayout.minimumHitTarget
     let reported = CGSize(width: max(minimum, ceil(size.width)), height: max(minimum, ceil(size.height)))
     if reported != lastSize, window != nil {

@@ -1803,3 +1803,150 @@ test('Material card tone follows the local appearance independently of its backd
     await act(async () => screen.tree.unmount())
   }
 })
+
+test('Material cards receive a live fallback, tint and fitted physical corners', async () => {
+  const screen = await loadGlass(undefined, 'light', 'regular', (Glass) => (
+    <Glass
+      width={100}
+      height={30}
+      direction="rtl"
+      borderTopStartRadius={40}
+      borderBottomEndRadius={10}
+      tint="ink"
+      opaqueTint="The poster is behind the title"
+      surface="background"
+    />
+  ))
+  try {
+    const card = screen.find('MaterialSurfaceView')[0]
+    expect(card.props).toMatchObject({
+      tintColor: 0xff141315 | 0,
+      surfaceColor: -1,
+      reduced: false,
+      materialCorners: [0, 30, 0, 7.5],
+    })
+    await act(async () => a11y.change(true))
+    expect(card.props.reduced).toBe(true)
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('Android sends the tint to the blur drawable and keeps controls as direct children', async () => {
+  const screen = await loadSameStyle(blur, 'light', 'regular', (Glass, View) => (
+    <Glass tint="ink" opaqueTint="Opaque artwork">
+      <View testID="tap" />
+    </Glass>
+  ))
+  try {
+    const effect = screen.find('BlurView')[0]
+    expect(effect.props.overlayColor).toBe(0xff141315 | 0)
+    expect(hostChildren(effect).map((child) => child.props.testID)).toEqual(['tap'])
+    await act(async () => a11y.change(true))
+    expect(effect.props.overlayColor).toBeUndefined()
+  } finally {
+    await act(async () => screen.tree.unmount())
+  }
+})
+
+test('default and variant Material buttons receive size, typography, shape, inks, and press policy', async () => {
+  const scene = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    const props = {
+      title: 'Read',
+      shape: 'roundedRectangle',
+      size: 'xs',
+      typographyRole: 'footnote',
+      compactHeight: 26,
+      compactWidth: 70,
+      foregroundColor: 'ink',
+      disabledForegroundColor: 'background',
+      highlightedTint: 'ink',
+      delayPressIn: 32,
+      delayPressOut: 85,
+      pressRetentionOffset: { left: 4, right: 8, top: 12, bottom: 10 },
+    } as const
+    return (
+      <>
+        <GlassButton {...props} />
+        <GlassButton {...props} disabled buttonVariant="filled" />
+      </>
+    )
+  })
+  try {
+    const buttons = scene.find('MaterialActionView')
+    expect(buttons).toHaveLength(2)
+    for (const button of buttons) {
+      expect(button.props.configuration).toMatchObject({
+        controlShape: 'roundedRectangle',
+        controlSize: 'xs',
+        typography: { textStyle: 'footnote' },
+        compactHeight: 26,
+        compactWidth: 70,
+        foregroundColor: 0xff141315 | 0,
+        disabledForegroundColor: -1,
+        highlightedTint: 0xff141315 | 0,
+        delayPressIn: 32,
+        delayPressOut: 85,
+        pressRetentionOffset: { left: 4, right: 8, top: 12, bottom: 10 },
+      })
+    }
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test('TalkBack actions and value belong to the named Material child on chips and buttons', async () => {
+  const action = vi.fn()
+  const scene = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    const props = {
+      title: 'Read',
+      accessibilityState: { selected: false, busy: false },
+      accessibilityValue: { min: 0, max: 10, now: 1 },
+      accessibilityActions: [{ name: 'mark', label: 'Bookmark' }],
+      onAccessibilityAction: action,
+    }
+    return (
+      <>
+        <GlassButton
+          {...props}
+          aria-labelledby="title"
+          aria-valuenow={4}
+          aria-selected
+          aria-checked="mixed"
+          aria-busy
+        />
+        <GlassButton
+          {...props}
+          filterChip
+          accessibilityLabelledBy="title"
+          aria-valuenow={4}
+          aria-selected
+          aria-checked="mixed"
+          aria-busy
+        />
+      </>
+    )
+  })
+  try {
+    const buttons = scene.find('MaterialActionView')
+    expect(buttons).toHaveLength(2)
+    for (const button of buttons) {
+      expect(button.props.configuration).toMatchObject({
+        labelledBy: ['title'],
+        value: { min: 0, max: 10, now: 4 },
+        selected: true,
+        checked: 'mixed',
+        busy: true,
+        actions: [{ name: 'mark', label: 'Bookmark' }],
+      })
+      expect(button.props.accessibilityActions).toBeUndefined()
+      const event = { nativeEvent: { actionName: 'mark' } }
+      button.props.onControlAction(event)
+      expect(action).toHaveBeenCalledWith(event)
+    }
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})

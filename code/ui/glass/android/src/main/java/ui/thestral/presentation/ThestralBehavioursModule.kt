@@ -22,6 +22,7 @@ import androidx.core.view.ViewCompat
 import com.facebook.react.uimanager.RootView
 import com.google.android.material.behavior.SwipeDismissBehavior
 import expo.modules.kotlin.AppContext
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
@@ -32,8 +33,29 @@ import kotlin.math.roundToInt
 private data class LocalCard(val value: String, val source: CardInteractionView)
 
 class ThestralBehavioursModule : Module() {
+  private val keyboardTargets = mutableMapOf<Int, KeyboardTarget>()
+
   override fun definition() = ModuleDefinition {
     Name("ThestralBehaviours")
+    Events("onKeyboardTarget")
+    AsyncFunction("registerKeyboardTarget") { view: View, id: Int, axis: String, observe: Boolean ->
+      keyboardTargets.remove(id)?.release()
+      keyboardTargets[id] = KeyboardTarget(view, appContext.currentActivity?.window, id, axis, observe) {
+        sendEvent("onKeyboardTarget", it)
+      }
+    }.runOnQueue(Queues.MAIN)
+    AsyncFunction("releaseKeyboardTarget") { id: Int -> keyboardTargets.remove(id)?.release() }.runOnQueue(Queues.MAIN)
+    AsyncFunction("focusKeyboardTarget") { id: Int -> keyboardTargets[id]?.focus() }.runOnQueue(Queues.MAIN)
+    OnDestroy {
+      android.os.Handler(android.os.Looper.getMainLooper()).post {
+        keyboardTargets.values.forEach { it.release() }
+        keyboardTargets.clear()
+      }
+    }
+    AsyncFunction("activeKeyboardWindow") {
+      appContext.currentActivity?.window?.decorView?.keyboardWindowId()
+    }.runOnQueue(Queues.MAIN)
+    AsyncFunction("keyboardWindow") { view: View -> view.keyboardWindowMetrics() }.runOnQueue(Queues.MAIN)
     View(CommandScopeView::class) {
       Events("onInvoke")
       Prop("commands") { view: CommandScopeView, commands: List<KeyboardCommand> -> view.commands = commands }

@@ -95,6 +95,9 @@ function MountedPresentation({
   onPositionChange,
   anchorRef,
   anchorID,
+  placement,
+  modal,
+  disableRemoveScroll,
   anchorRect,
   snapPoints,
   fitHeight,
@@ -103,7 +106,11 @@ function MountedPresentation({
   disableDrag = false,
   children,
   ref,
-}: SystemPresentationProps) {
+}: SystemPresentationProps & {
+  placement?: string
+  modal?: boolean
+  disableRemoveScroll?: boolean
+}) {
   const capabilities = getNativeCapabilities()
   const entry = useContext(SheetNativeSystemContext)
   const android = capabilities.platform === 'android'
@@ -149,6 +156,10 @@ function MountedPresentation({
     }
   }, [anchorRef, needsAnchor, open])
   const removed = useRef(false)
+  const closed = useRef(false)
+  useLayoutEffect(() => {
+    if (open) closed.current = false
+  }, [open])
   useEffect(() => {
     if (removed.current) {
       removed.current = false
@@ -172,6 +183,10 @@ function MountedPresentation({
   }
 
   function onRemoved(interactive: boolean) {
+    // A lower presentation can finish asynchronously after its child. Keep
+    // duplicate removal acknowledgements local to this closed window.
+    if (!open && closed.current) return
+    closed.current = !open
     removed.current = true
     if (interactive && (dismissible || dismissOnOverlayPress)) onOpenChange(false)
     // Even a rejected dismissal needs an acknowledgement. The OS window
@@ -241,10 +256,12 @@ function MountedPresentation({
           dark={dark}
           style={{ position: 'absolute', width }}
           open={open && (!needsAnchor || anchorTag !== undefined)}
+          placement={placement?.split('-')[0]}
           anchorID={anchorID}
           anchorTag={anchorTag}
           anchorRect={anchorRect}
           revision={revision}
+          acceptsInput={!popup}
           cancelable={dismissible}
           dismissOnTouchOutside={dismissOnOverlayPress}
           onRequestClose={() => {
@@ -275,14 +292,22 @@ function MountedPresentation({
           appearance={kind === 'dialog' ? scheme : (appearance ?? undefined)}
           fitWidth={(fitPopoverWidth && intrinsicWidth) || measuredWidth}
           showsGrabber={showsGrabber}
+          allowBackgroundInteraction={
+            kind === 'sheet' && (!modal || !!disableRemoveScroll)
+          }
           dismissOnOverlayPress={dismissOnOverlayPress}
           open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
           snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
-          fitHeight={fitHeight ?? measuredHeight ?? (kind === 'dialog' ? undefined : 0)}
+          fitHeight={
+            fitHeight ??
+            measuredHeight ??
+            (kind === 'dialog' && children != null ? undefined : 0)
+          }
           dismissible={dismissible}
           disableDrag={disableDrag}
+          placement={placement?.split('-')[0]}
           anchorID={anchorID}
           anchorTag={anchorTag}
           anchorRect={anchorRect}

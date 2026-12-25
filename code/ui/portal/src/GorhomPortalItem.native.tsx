@@ -12,10 +12,12 @@ import {
   useContext,
   useEffect,
   useId,
+  useState,
   useRef,
   type ReactNode,
 } from 'react'
 import { usePortal } from './GorhomPortal'
+import { hasPortalRelay, PortalRelay } from './PortalRelay'
 import {
   ManagedHostsContext,
   PortalRendererContext,
@@ -37,7 +39,15 @@ export const GorhomPortalItem = (props: PortalItemProps) => {
   const hostName = usePortalHostName(requestedHost)
   const teleport =
     useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
-  const managed = useContext(ManagedHostsContext)?.names.has(hostName)
+  const hosts = useContext(ManagedHostsContext)
+  const managed = hosts?.names.has(hostName)
+  if (!teleport && !hosts && hasPortalRelay()) {
+    return (
+      <PortalRelay portalName={hostName} passThrough={passThrough}>
+        {children}
+      </PortalRelay>
+    )
+  }
 
   // use teleport if available - it preserves context so we can skip the Gorhom system
   if (
@@ -87,9 +97,16 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
   const { name: themeName, layers } = usePortalThemeState()
   const layerKey = JSON.stringify(layers.map((layer) => layer.key))
   const messages = useMessages()
-  const themedChildren = (
+  const relay = hasPortalRelay()
+  const fill = hostName === usePortalHostName()
+  const [forwarded, setForwarded] = useState<Record<string, unknown>>({})
+  const relayProps = { portalName: id, passThrough: !!passThrough, fill }
+  const themedChildren = relay ? (
+    <RelayDestination relay={relayProps} forward={setForwarded} />
+  ) : (
     <HostedItem payload={{ messages, themeName, layers, children }} />
   )
+  const disconnected = !!passThrough && !relay
 
   const connection = useRef<{ id: symbol; publish?: (id: symbol) => void } | null>(null)
   const publish = useEvent((id: symbol) => addUpdatePortal(name, themedChildren, id))
@@ -107,7 +124,7 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
   })
 
   useIsomorphicLayoutEffect(() => {
-    if (passThrough) return
+    if (disconnected) return
     const owner: NonNullable<typeof connection.current> = { id: Symbol(name), publish }
     connection.current = owner
     handlePublish('mount')
@@ -117,11 +134,12 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
       connection.current = null
       handleOnUnmount(() => removePortal(name, owner.id))
     }
-  }, [name, passThrough, removePortal, publish, handlePublish, handleOnUnmount])
+  }, [name, disconnected, removePortal, publish, handlePublish, handleOnUnmount])
 
   useEffect(() => {
-    if (!passThrough) handlePublish('update')
+    if (!disconnected) handlePublish('update')
   }, [
+    disconnected,
     children,
     themeName,
     layerKey,
@@ -132,7 +150,41 @@ const GorhomPortalItemFallback = (props: PortalItemProps) => {
     handlePublish,
   ])
 
+  if (relay) {
+    const decorate = !passThrough && Object.keys(forwarded).length
+    const content = Children.map(children, (child) =>
+      decorate && isValidElement(child) ? cloneElement(child, forwarded) : child
+    )
+    return <PortalRelay {...relayProps}>{content}</PortalRelay>
+  }
   return passThrough ? children : null
+}
+
+// The host still owns render hooks and forwarded props. Only a lightweight
+// destination is registered there, so passThrough never changes React owners.
+function RelayDestination({
+  relay,
+  forward,
+  ...props
+}: {
+  relay: { portalName: string; passThrough: boolean; fill: boolean }
+  forward: (value: Record<string, unknown>) => void
+  [key: string]: unknown
+}) {
+  const previous = useRef<Record<string, unknown> | null>(null)
+  useIsomorphicLayoutEffect(() => {
+    const keys = Object.keys(props)
+    const last = previous.current
+    if (
+      last &&
+      keys.length === Object.keys(last).length &&
+      keys.every((key) => Object.is(last[key], props[key]))
+    )
+      return
+    previous.current = props
+    forward(props)
+  })
+  return <PortalRelay {...relay} destination />
 }
 
 // The host clones its registered node with forwardProps. Apply those props

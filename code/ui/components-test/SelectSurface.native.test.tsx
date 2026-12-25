@@ -251,3 +251,36 @@ test('custom translated option labels are read from the mounted text', async () 
   )
   expect(input().props.configuration.options[0].label).toBe('Athènes')
 })
+
+test('the iPhone combobox keeps its button host, name and current choice through state changes', async () => {
+  const choose = vi.fn()
+  const control = (value: string, open: boolean, disabled = false) => (
+    <Select value={value} open={open} onOpenChange={choose}>
+      <Select.Trigger testID="choice-rotor" aria-label="City" disabled={disabled}>
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Item value="a">
+        <Select.ItemText>Venice</Select.ItemText>
+      </Select.Item>
+      <Select.Item value="b">
+        <Select.ItemText>Berlin</Select.ItemText>
+      </Select.Item>
+    </Select>
+  )
+  await mount(control('a', false))
+  const button = host('choice-rotor')
+  expect(button.type).toBe('SelectTriggerView')
+  expect(button.props).toMatchObject({
+    role: 'combobox',
+    accessibilityRole: 'button',
+    accessibilityLabel: 'City',
+    accessibilityValue: { text: 'Venice' },
+    accessibilityState: { expanded: false, disabled: false },
+  })
+  await mount(control('b', true, true))
+  expect(host('choice-rotor')).toBe(button)
+  expect(button.props).toMatchObject({
+    accessibilityValue: { text: 'Berlin' },
+    accessibilityState: { expanded: true, disabled: true },
+  })
+})

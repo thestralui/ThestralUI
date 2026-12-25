@@ -3345,6 +3345,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
         "@thestralui/use-event": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3520,6 +3521,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-debounce": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -4054,6 +4056,8 @@
     },
   },
   "patchedDependencies": {
+    "@react-native-menu/menu@1.2.2": "patches/react-native-menu@1.2.2.patch",
+    "burnt@0.13.0": "patches/burnt@0.13.0.patch",
     "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
     "expo-modules-core@58.0.22": "patches/expo-modules-core@58.0.22.patch",
     "react-native-screens@4.30.0": "patches/react-native-screens@4.30.0.patch",

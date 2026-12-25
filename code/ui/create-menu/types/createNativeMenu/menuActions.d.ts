@@ -3,7 +3,7 @@ export type Action = {
     id: string;
     title: string;
     image?: unknown;
-    state?: 'on' | 'off';
+    state?: 'on' | 'off' | 'mixed';
     attributes?: {
         hidden?: boolean;
         disabled?: boolean;
@@ -17,6 +17,7 @@ export type MenuProps = {
     actions: Action[];
     children?: ReactNode;
     dir?: 'ltr' | 'rtl';
+    colorScheme?: 'light' | 'dark';
     shouldOpenOnLongPress?: boolean;
     open?: boolean;
     defaultOpen?: boolean;

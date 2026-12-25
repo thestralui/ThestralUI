@@ -7,6 +7,7 @@ import {
   View,
 } from '@thestralui/core'
 import { Dialog, type DialogProps } from '@thestralui/dialog'
+import { Input } from '@thestralui/input'
 import { getPortal } from '@thestralui/native'
 import { Popover } from '@thestralui/popover'
 import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
@@ -604,3 +605,32 @@ test.each(['Dialog', 'Popover'])(
     }
   }
 )
+
+test.each(['top-start', 'bottom', 'left-end', 'right'] as const)(
+  'the requested %s placement reaches the native anchor host',
+  async (placement) => {
+    const app = await mount(
+      <Popover native defaultOpen anchorID="opener" placement={placement}>
+        <Popover.Content>
+          <View />
+        </Popover.Content>
+      </Popover>
+    )
+    expect(app.hosts()[0].props.placement).toBe(placement.split('-')[0])
+  }
+)
+
+test('a native dialog accepts late editors without changing its window owner', async () => {
+  const scene = (editing: boolean) => (
+    <Dialog native open>
+      <Dialog.Content>{editing && <Input testID="late-editor" />}</Dialog.Content>
+    </Dialog>
+  )
+  const app = await mount(scene(false))
+  const owner = app.hosts()[0]
+  await app.update(scene(true))
+  expect(app.hosts()[0]).toBe(owner)
+  expect(app.byId('late-editor')).toHaveLength(1)
+  if (android) expect(owner.props.acceptsInput).toBe(true)
+  else expect(owner.props.fitHeight).toBeUndefined()
+})

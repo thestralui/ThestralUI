@@ -215,3 +215,75 @@ extension UIButton {
     return configuration
   }
 }
+
+extension UIButton {
+  func pressedConfiguration(_ idle: Configuration, tint: UIColor?) -> Configuration {
+    var result = idle
+    if let tint {
+      result.baseBackgroundColor = tint
+      result.background.backgroundColor = tint
+      result.background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in tint }
+    }
+    // A translucent material transmits the current appearance's surface.
+    // Compare the composited ink, including alpha, with that same backing.
+    typealias RGB = (CGFloat, CGFloat, CGFloat)
+    func composite(_ color: UIColor?, over base: RGB) -> RGB {
+      var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+      guard let color, color.resolvedColor(with: traitCollection).getRed(&r, green: &g, blue: &b, alpha: &a) else { return base }
+      return (r * a + base.0 * (1 - a), g * a + base.1 * (1 - a), b * a + base.2 * (1 - a))
+    }
+    func luminance(_ rgb: RGB) -> CGFloat {
+      func linear(_ value: CGFloat) -> CGFloat {
+        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+      }
+      return 0.2126 * linear(rgb.0) + 0.7152 * linear(rgb.1) + 0.0722 * linear(rgb.2)
+    }
+    let plate = composite(tint ?? idle.baseBackgroundColor, over: composite(.systemBackground, over: (1, 1, 1)))
+    let backing = luminance(plate) + 0.05
+    let requested = luminance(composite(idle.baseForegroundColor, over: plate)) + 0.05
+    let contrast = max(backing, requested) / min(backing, requested)
+    let ink: UIColor = (contrast >= 4.5 ? idle.baseForegroundColor : nil) ?? (backing / 0.05 >= 1.05 / backing ? .black : .white)
+    result.baseForegroundColor = ink
+    result.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+      var next = idle.titleTextAttributesTransformer?(attributes) ?? attributes
+      next.uiKit.foregroundColor = ink
+      return next
+    }
+    result.imageColorTransformer = UIConfigurationColorTransformer { _ in ink }
+    return result
+  }
+}
+
+extension UIVisualEffectView {
+  // Clockwise radii are fitted by the style resolver. UIKit can resize the
+  // material a frame before the next JS layout, so also fit its current bounds.
+  func applyMaterialCorners(_ values: [Double]) {
+    guard values.count == 4, !bounds.isEmpty, values.contains(where: { $0 > 0 }) else {
+      layer.mask = nil
+      return
+    }
+    let radii = values.map { $0.isFinite ? max(CGFloat.zero, CGFloat($0)) : .zero }
+    let horizontal = max(radii[0] + radii[1], radii[2] + radii[3])
+    let vertical = max(radii[0] + radii[3], radii[1] + radii[2])
+    let factor = min(1, horizontal > 0 ? bounds.width / horizontal : 1, vertical > 0 ? bounds.height / vertical : 1)
+    let r = radii.map { $0 * factor }
+    let path = UIBezierPath()
+    path.move(to: CGPoint(x: r[0], y: .zero))
+    let w = bounds.width, h = bounds.height
+    func corner(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ start: CGFloat) {
+      if radius > 0 {
+        path.addArc(withCenter: CGPoint(x: x, y: y), radius: radius,
+                    startAngle: start, endAngle: start + .pi / 2, clockwise: true)
+      } else { path.addLine(to: CGPoint(x: x, y: y)) }
+    }
+    corner(w - r[1], r[1], r[1], -.pi / 2)
+    corner(w - r[2], h - r[2], r[2], .zero)
+    corner(r[3], h - r[3], r[3], .pi / 2)
+    corner(r[0], r[0], r[0], .pi)
+    path.close()
+    let shape = layer.mask as? CAShapeLayer ?? CAShapeLayer()
+    shape.frame = bounds
+    shape.path = path.cgPath
+    layer.mask = shape
+  }
+}

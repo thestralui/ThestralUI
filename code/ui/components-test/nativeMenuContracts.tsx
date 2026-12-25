@@ -556,3 +556,50 @@ test('a rejected popup reopens on the committed item and retires the old selecti
   accepted.onMenuAction(action(items(accepted.menuItems)[0].id))
   expect(change.mock.calls).toEqual([['tram'], ['walk']])
 })
+
+test('nested loads keep their slot and cannot populate a reopened menu', async () => {
+  const results = captureDeferredResponses()
+  const pending = Promise.withResolvers<readonly MenuItem[]>()
+  const oldAction = vi.fn()
+  const freshAction = vi.fn()
+  const nested = vi
+    .fn()
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce([{ id: 'new', title: 'New', onPress: freshAction }])
+  const { host } = await mount(
+    <PullDownButton
+      title="Trips"
+      items={[
+        { id: 'first', type: 'deferred', load: () => [] },
+        {
+          id: 'stops',
+          type: 'submenu',
+          title: 'Stops',
+          items: [{ id: 'more', type: 'deferred', load: nested }],
+        },
+        { id: 'end', title: 'Done', onPress: vi.fn() },
+      ]}
+    />
+  )
+  const current = host(button).props
+  const [first, submenu, last] = items(current.menuItems)
+  expect(last.title).toBe('Done')
+  const slot = submenu.items![0].id
+  current.onMenuDisplay(action(first.id))
+  await current.onMenuDeferred(request(first.id, 'root'))
+  expect(nested).not.toHaveBeenCalled()
+  const late = current.onMenuDeferred(request(slot, 'old'))
+  current.onMenuDismiss()
+  current.onMenuDisplay(action(first.id))
+  await current.onMenuDeferred(request(slot, 'current'))
+  pending.resolve([{ id: 'old', title: 'Old', onPress: oldAction }])
+  await late
+  expect(results.mock.calls.map(([key]) => key)).toEqual(['root', 'current', 'old'])
+  const [fresh] = items(results.mock.calls[1][1])
+  expect(fresh.id).toBe(slot + '/current/new')
+  expect(items(results.mock.calls[2][1])).toEqual([])
+  current.onMenuAction(action(slot + '/old/old'))
+  current.onMenuAction(action(fresh.id))
+  expect(oldAction).not.toHaveBeenCalled()
+  expect(freshAction).toHaveBeenCalledOnce()
+})

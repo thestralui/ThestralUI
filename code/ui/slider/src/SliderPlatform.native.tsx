@@ -13,13 +13,8 @@ import type { Direction, SliderProps, SliderTrackProps } from './types'
 
 export const iosRangeThumbSize = 28
 
-export function useSliderPlatform(props: SliderProps, count: number) {
+export function useSliderPlatform(props: SliderProps) {
   const platform = shouldRenderNativePlatform(props.native)
-  const { onSlideStart, onSlideMove, onSlideEnd } = props
-  const range = count > 1
-  const iosRange = platform === 'ios' && range
-  const systemSlider = !!platform && !iosRange
-  const unsupportedGestures = !!(onSlideStart || onSlideMove || onSlideEnd)
   const customParts =
     process.env.NODE_ENV !== 'production' &&
     !!platform &&
@@ -35,13 +30,7 @@ export function useSliderPlatform(props: SliderProps, count: number) {
         '[ThestralUI] Native Slider uses platform styling. Omit native for custom tracks and thumbs.'
       )
     }
-    if (!systemSlider) return
-    if (unsupportedGestures) {
-      console.warn(
-        '[ThestralUI] Native Slider delivers onValueChange. Omit native for onSlideStart, onSlideMove and onSlideEnd.'
-      )
-    }
-  }, [systemSlider, unsupportedGestures, customParts])
+  }, [customParts])
 
   return platform
 }
@@ -230,6 +219,15 @@ export function renderSystemSlider({
       }
       orientation={platform === 'android' ? orientation : 'horizontal'}
       direction={direction}
+      onSlide={
+        sliderProps.onSlideStart || sliderProps.onSlideMove || sliderProps.onSlideEnd
+          ? (event, phase, position) => {
+              if (phase === 'start') sliderProps.onSlideStart?.(event, position, 'thumb')
+              if (phase === 'move') sliderProps.onSlideMove?.(event, position)
+              if (phase === 'end') sliderProps.onSlideEnd?.(event, position)
+            }
+          : undefined
+      }
       onChange={(next, propose) => {
         if (!range) {
           const requested = Number(next)

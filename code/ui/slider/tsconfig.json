@@ -38,6 +38,9 @@
       "path": "../../core/use-direction"
     },
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../stacks"
     }
   ],

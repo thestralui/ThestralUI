@@ -11,7 +11,7 @@ import expo.modules.kotlin.Promise
 
 /** Android's notification service displays title-only messages. */
 internal val MaterialToast.isPlain: Boolean
-  get() = !loading && action.isNullOrBlank() && description.isNullOrBlank()
+  get() = !loading && action.isNullOrBlank() && cancel.isNullOrBlank() && description.isNullOrBlank()
 
 internal class PlainToasts {
   private val active = mutableMapOf<String, Message>()
@@ -25,6 +25,7 @@ internal class PlainToasts {
   ) : Runnable, View.OnAttachStateChangeListener {
     private var visible = false
     private var settled = false
+    private var cancelled = false
 
     // A queued toast may never appear. Once visible, only its actual removal
     // can end it, including when accessibility extends its display time.
@@ -38,6 +39,7 @@ internal class PlainToasts {
     }
 
     fun cancel() {
+      cancelled = true
       toast.cancel()
       // Android sends no hidden callback if cancelled before display.
       if (!visible) hidden()
@@ -50,7 +52,7 @@ internal class PlainToasts {
       if (active[id] === this) active.remove(id)
       handler.removeCallbacks(this)
       view?.removeOnAttachStateChangeListener(this)
-      promise.resolve("dismissed")
+      promise.resolve(if (visible && !cancelled) "timeout" else "dismissed")
     }
 
     override fun onViewAttachedToWindow(v: View) = shown()

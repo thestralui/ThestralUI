@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
+import type { SelectItemRegistry } from './selectionController'
 import type { SelectDirection } from './types'
 
 export type NativeSelectPickerProps = {
@@ -14,3 +15,10 @@ export type NativeSelectPickerProps = {
 export function NativeSelectPicker(_props: NativeSelectPickerProps) {
   return null
 }
+
+export type VoiceOverTriggerProps = {
+  registry: SelectItemRegistry
+  selection: readonly string[]
+}
+
+export const VoiceOverTrigger: ComponentType<VoiceOverTriggerProps> | null = null

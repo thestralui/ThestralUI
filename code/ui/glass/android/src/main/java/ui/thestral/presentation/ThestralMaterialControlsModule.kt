@@ -126,6 +126,8 @@ class ThestralMaterialControlsModule : Module() {
       Events("onRequestClose", "onDismiss", "onViewport")
       Prop("dark") { view: MaterialDialogView, value: Boolean -> view.dark = value }
       Prop("open") { view: MaterialDialogView, value: Boolean -> view.open = value }
+      Prop("placement") { view: MaterialDialogView, value: String? -> view.placement = value }
+      Prop("acceptsInput") { view: MaterialDialogView, value: Boolean? -> view.acceptsInput = value != false }
       Prop("anchorID") { view: MaterialDialogView, value: String? -> view.anchorID = value }
       Prop("anchorTag") { view: MaterialDialogView, value: Int? -> view.anchorTag = value }
       Prop("anchorRect") { view: MaterialDialogView, value: Map<String, Double>? -> view.anchorRect = value }
@@ -179,7 +181,16 @@ class ThestralMaterialControlsModule : Module() {
       Prop("dark") { view: MaterialBackdropView, dark: Boolean -> view.setAppearance(dark) }
       GroupView<MaterialBackdropView> {}
     }
+    Constant("tintedBlur") { true }
+    View(MaterialBlurView::class) {
+      Prop("overlayColor") { view: MaterialBlurView, color: Int? -> view.overlayColor = color }
+      GroupView<MaterialBlurView> {}
+    }
     View(MaterialSurfaceView::class) {
+      Prop("tintColor") { view: MaterialSurfaceView, color: Int? -> view.tintColor = color }
+      Prop("surfaceColor") { view: MaterialSurfaceView, color: Int? -> view.surfaceColor = color }
+      Prop("materialCorners") { view: MaterialSurfaceView, values: List<Double>? -> view.materialCorners = values }
+      Prop("reduced") { view: MaterialSurfaceView, value: Boolean -> view.reduced = value }
       Prop("dark") { view: MaterialSurfaceView, dark: Boolean -> view.dark = dark }
       Prop("elevated") { view: MaterialSurfaceView, value: Boolean -> view.elevated = value }
       OnViewDidUpdateProps { view: MaterialSurfaceView -> view.updateSurface() }
@@ -203,12 +214,13 @@ class ThestralMaterialControlsModule : Module() {
       OnViewDidUpdateProps { view: MaterialSelectableTextView -> view.update() }
     }
     View(MaterialActionView::class) {
-      Events("onActivate", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDismiss", "onMenuDeferred")
+      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDisplay", "onMenuDismiss", "onMenuDeferred")
       Prop("configuration") { view: MaterialActionView, config: MaterialActionConfig -> view.configure(config) }
       Prop("menuItems") { view: MaterialActionView, items: String? -> view.menu.items = items }
     }
     View(MaterialInteractionView::class) {
       Events("onMenuAction", "onMenuDisplay", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Prop("colorScheme") { view: MaterialInteractionView, scheme: String? -> view.colorScheme = scheme }
       Prop("mode") { view: MaterialInteractionView, mode: String -> view.mode = mode }
       Prop("menuOpen") { view: MaterialInteractionView, open: Boolean -> view.menuOpen = open }
       Prop("selectedText") { view: MaterialInteractionView, text: String? -> view.selectedText = text }

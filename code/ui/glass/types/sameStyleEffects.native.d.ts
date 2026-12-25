@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { type ComponentType } from 'react';
 type Effects = {
     BlurView?: ComponentType<any>;
     BlurTargetView?: ComponentType<any>;

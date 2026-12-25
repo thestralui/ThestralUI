@@ -32,6 +32,7 @@ const MAX_INT32_Z_INDEX = 2147483647
 type CloseRequest = () => void
 const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 const LayerScope = nativeControlView('CommandScope')
+const RetainedWindow = nativeControlView('PresentationPortal')
 
 export const Portal = (propsIn: PortalProps) => {
   const hostName = usePortalHostName()
@@ -115,10 +116,47 @@ export const Portal = (propsIn: PortalProps) => {
     getNativeCapabilities().platform === 'android' &&
     resolveControl('Portal').kind === 'native' &&
     'Modal' in ReactNative
-  const open = modal && propsIn.open !== false
+  const capability = getNativeCapabilities()
+  // A nested sheet temporarily removes reader modality from its parent.
+  // Keep the same owner and window while the child is using it.
+  const retained =
+    hostName === 'root' &&
+    !passThrough &&
+    capability.platform === 'android' &&
+    capability.modules.ThestralMaterial?.retainedPortals &&
+    (accessibilityViewIsModal ||
+      (accessibilityViewIsModal != null &&
+        propsIn.hidden != null &&
+        propsIn.onRequestClose))
+  const open = retained
+    ? !propsIn.hidden && propsIn.open !== false
+    : modal && propsIn.open !== false
   const [shown, setShown] = useState(false)
+  const [viewport, setViewport] = useState<{ width: number; height: number }>()
   // A portal may stay mounted between presentations. Each window needs its own onShow.
   if (!open && shown) setShown(false)
+  if (retained) {
+    return (
+      <RetainedWindow
+        open={open}
+        readerHidden={!open || !!hidden}
+        style={{ position: 'absolute', ...(viewport ?? { inset: 0 }) }}
+        pointerEvents="box-none"
+        onViewport={({
+          nativeEvent,
+        }: {
+          nativeEvent: { width: number; height: number }
+        }) => {
+          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
+          setShown(true)
+        }}
+        onRequestClose={dismiss}
+      >
+        {shown && open && <ModalStatusBar />}
+        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
+      </RetainedWindow>
+    )
+  }
   if (modal) {
     return open ? (
       <ReactNative.Modal

@@ -26,22 +26,31 @@ import { warnIfOpaqueGlassTint } from './warnIfOpaqueGlassTint'
 import { BlurTargetContext } from './sameStyleBackdrop.native'
 import { useReduceTransparency } from './materialTransparency.native'
 import { materialFrame } from './materialFrame.native'
+import { materialARGB, useMaterialColor } from './nativeAppearance'
 import { loadStyleEffects } from './sameStyleEffects.native'
 import { getNativeCapabilities } from '@thestralui/constants'
 import type { GlassProps } from './types'
 
 const BlurFrame = materialFrame(
-  function Blur({ materialColor, children, ...props }) {
+  function Blur({ materialColor, blurOverlay, children, ...props }) {
+    const tint = useMaterialColor(blurOverlay)
+    const scheme = useThemeScheme()
+    const high = useHighContrast()
     const { BlurView } = loadStyleEffects()
     if (!BlurView) return null
     return (
-      <BlurView {...props}>
+      <BlurView
+        {...props}
+        {...(blurOverlay != null && {
+          overlayColor: materialARGB(materialTint(tint, scheme ?? 'light', high)),
+        })}
+      >
         {materialColor != null && <FallbackTint backgroundColor={materialColor} />}
         {children}
       </BlurView>
     )
   },
-  ['tint', 'intensity', 'materialColor', 'blurTarget', 'blurMethod'],
+  ['tint', 'intensity', 'materialColor', 'blurOverlay', 'blurTarget', 'blurMethod'],
   true
 )
 export const SolidFrame = materialFrame(NativeView, [])
@@ -137,6 +146,7 @@ function FallbackGlassContent({
         {...outline}
         {...withPressFeedback(rest, responds)}
         {...(isAndroid && {
+          blurOverlay: opaque ? undefined : tint,
           blurTarget: opaque ? undefined : (target ?? undefined),
           blurMethod: opaque ? 'none' : 'dimezisBlurViewSdk31Plus',
         })}
