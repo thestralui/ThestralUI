@@ -58,11 +58,13 @@ export const Anchor = createStyledHOC(
     // to a text host. Leave an explicit activation handler in control.
     const actions = props.accessibilityActions ?? []
     const actionable = href !== undefined || !!props.onPress
+    const ariaDisabled: unknown = props['aria-disabled']
     const interactive =
       isAndroid &&
       !props.disabled &&
       !props.accessibilityState?.disabled &&
-      !props['aria-disabled'] &&
+      ariaDisabled !== true &&
+      ariaDisabled !== 'true' &&
       actionable
     const reader = interactive && !actions.some((action) => action.name === 'activate')
     const link =

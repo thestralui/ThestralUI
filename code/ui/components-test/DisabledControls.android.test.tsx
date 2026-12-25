@@ -180,7 +180,15 @@ test('disabled fieldsets block form triggers and drawn actions', async () => {
 test('disabled caption targets remain registered and inert until unmounted', async () => {
   const warn = vi.spyOn(console, 'warn')
   const edit = vi.fn()
-  const ids = ['email', 'send', 'alerts', 'subscribed', 'region']
+  const ids = [
+    'email',
+    'send',
+    'alerts',
+    'subscribed',
+    'region',
+    'system-region',
+    'system-regions',
+  ]
   try {
     vi.stubEnv('NODE_ENV', 'development')
     await render(
@@ -193,6 +201,12 @@ test('disabled caption targets remain registered and inert until unmounted', asy
         </RadioGroup>
         <Select id="region" onOpenChange={edit}>
           <Select.Trigger />
+        </Select>
+        <Select native id="system-region" onOpenChange={edit}>
+          <Select.Item value="a">North</Select.Item>
+        </Select>
+        <Select native multiple id="system-regions" onValueChange={edit}>
+          <Select.Item value="a">North</Select.Item>
         </Select>
       </Fieldset>
     )

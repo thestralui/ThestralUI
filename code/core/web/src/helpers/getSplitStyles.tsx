@@ -675,6 +675,11 @@ function contributeProp(
   }
 
   if (process.env.THESTRALUI_TARGET === 'native') {
+    // React Native passes this directly to accessibilityState.disabled.
+    if (keyInit === 'aria-disabled' && typeof valInit === 'string') {
+      viewProps['aria-disabled'] = valInit === 'true'
+      return
+    }
     // React Native maps aria-live on View. Its Android Text host accepts only
     // accessibilityLiveRegion, so translate before the text reaches that host.
     if (isAndroid && isText && keyInit === 'aria-live') {

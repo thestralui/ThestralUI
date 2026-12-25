@@ -163,3 +163,25 @@ test('a pass-through link exposes no Android activation action', () => {
     expect(host.props.onResponderGrant).toBeUndefined()
   }
 })
+
+test('a false ARIA string keeps Android reader activation available', () => {
+  const press = vi.fn()
+  const scene = (disabled: 'true' | 'false') => {
+    const attributes: Record<string, string> = { 'aria-disabled': disabled }
+    return (
+      <ThestralUIProvider config={config}>
+        <Anchor testID="reader" onPress={press} {...attributes}>
+          Details
+        </Anchor>
+      </ThestralUIProvider>
+    )
+  }
+  const page = render(scene('false'))
+  const host = () => page.getByTestId('reader').props
+  expect(host().accessibilityActions).toContainEqual({ name: 'activate' })
+  expect(host()['aria-disabled'] ?? host().accessibilityState?.disabled).toBe(false)
+  act(() => host().onAccessibilityAction({ nativeEvent: { actionName: 'activate' } }))
+  expect(press).toHaveBeenCalledOnce()
+  page.rerender(scene('true'))
+  expect(host().accessibilityActions ?? []).not.toContainEqual({ name: 'activate' })
+})
