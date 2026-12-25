@@ -739,7 +739,9 @@ function SystemEditor({
         selectTextOnFocus: props.selectTextOnFocus,
         secureTextEntry: props.secureTextEntry,
         caretHidden: props.caretHidden,
-        keyboardType: props.keyboardType,
+        // React Native's numeric alias selects the iOS decimal keypad.
+        keyboardType:
+          !android && props.keyboardType === 'numeric' ? 'decimal-pad' : props.keyboardType,
         textContentType: props.textContentType,
         autoComplete:
           android &&
