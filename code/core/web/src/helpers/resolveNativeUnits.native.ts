@@ -199,13 +199,13 @@ export function resolveClamp(val: string, ctx: UnitContext): number {
   const args = splitClampArgs(inner)
   if (args.length < 3) return 0
 
-  const min = resolveSingleUnit(args[0], ctx)
-  const max = resolveSingleUnit(args[2], ctx)
+  const min = evaluateCalc(args[0], ctx)
+  const max = evaluateCalc(args[2], ctx)
   const pref = evaluateCalc(args[1], ctx)
 
-  const lower = Math.min(min, max)
-  const upper = Math.max(min, max)
-  return Math.min(Math.max(pref, lower), upper)
+  // CSS clamp(MIN, VAL, MAX) gives the minimum precedence when the
+  // constraints conflict, even if the maximum is the smaller value.
+  return Math.max(min, Math.min(pref, max))
 }
 
 function splitClampArgs(inner: string): string[] {
