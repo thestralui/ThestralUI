@@ -44,20 +44,56 @@ function notifyAnimatedNumber(instance: CSSAnimatedNumberInstance, value: number
   for (const listener of instance.listeners) listener(value)
 }
 
-// Claim the transition host only for a committed style. Other styles follow live values.
+// Child insertion effects run first. Preserve render order when choosing the
+// transition host, but register only committed styles. Abandoned renders merely
+// leave gaps in the order and never claim an animated number.
+let nextStyleOrder = 0
+type StyleConsumer = { order: number; render: () => void }
+const styleConsumers = new WeakMap<CSSAnimatedNumberInstance, StyleConsumer[]>()
+
+function createStyleConsumer(render: () => void): StyleConsumer {
+  return { order: nextStyleOrder++, render }
+}
+
 function subscribeStyles(
   instances: CSSAnimatedNumberInstance[],
-  token: object,
-  listener: () => void
+  consumer: StyleConsumer
 ) {
-  for (const instance of instances) {
-    instance.styleHost ??= token
-    if (instance.styleHost !== token) instance.listeners.add(listener)
+  const unique = new Set(instances)
+  for (const instance of unique) {
+    const styles = styleConsumers.get(instance) ?? []
+    styleConsumers.set(instance, styles)
+    const host = styles[0]
+    if (!host || consumer.order < host.order) {
+      if (host) instance.listeners.add(host.render)
+      instance.styleHost = consumer
+    } else {
+      instance.listeners.add(consumer.render)
+    }
+    styles.push(consumer)
+    styles.sort((a, b) => a.order - b.order)
   }
+
   return () => {
-    for (const instance of instances) {
-      instance.listeners.delete(listener)
-      if (instance.styleHost === token) instance.styleHost = null
+    for (const instance of unique) {
+      const styles = styleConsumers.get(instance)
+      if (!styles) continue
+      styles.splice(styles.indexOf(consumer), 1)
+      instance.listeners.delete(consumer.render)
+      if (!styles.length) styleConsumers.delete(instance)
+      if (instance.styleHost !== consumer) continue
+      const successor = styles[0]
+      instance.styleHost = successor ?? null
+      if (successor) {
+        instance.listeners.delete(successor.render)
+        // A promoted linked style may still be showing an intermediate value.
+        // React forbids scheduling a render inside an insertion effect.
+        if (instance.raf !== null) {
+          queueMicrotask(() => {
+            if (instance.styleHost === successor) successor.render()
+          })
+        }
+      }
     }
   }
 }
@@ -66,8 +102,8 @@ function useAnimatedNumberStyles(
   values: CSSAnimatedNumber[],
   getStyle: (...current: number[]) => any
 ) {
-  const [token] = React.useState(() => ({}))
   const [, renderLinkedValue] = React.useReducer((value) => value + 1, 0)
+  const [consumer] = React.useState(() => createStyleConsumer(renderLinkedValue))
   const next = values.map((value) => value.getInstance())
   const [previous, setPrevious] = React.useState(next)
   const instances =
@@ -76,13 +112,13 @@ function useAnimatedNumberStyles(
       : next
   if (instances !== previous) setPrevious(instances)
   React.useInsertionEffect(
-    () => subscribeStyles(instances, token, renderLinkedValue),
-    [instances, token]
+    () => subscribeStyles(instances, consumer),
+    [instances, consumer]
   )
 
   return getStyle(
     ...instances.map((instance) =>
-      !instance.styleHost || instance.styleHost === token
+      !instance.styleHost || instance.styleHost === consumer
         ? instance.target
         : instance.current
     )
@@ -183,7 +219,11 @@ function createAnimatedNumber(
       instance.cancel()
       const from = instance.current
       instance.target = next
-      if (instance.styleHost) instance.renderTarget()
+      if (instance.styleHost) {
+        instance.renderTarget()
+        // The host can be a memoized descendant of the number's creator.
+        styleConsumers.get(instance)?.[0]?.render()
+      }
 
       if (
         !hasRAF ||
