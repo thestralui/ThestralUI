@@ -79,14 +79,18 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
-const SelectNative = styled(SizableText, {
-  displayName: 'SelectNative',
+const selectNativeBase = {
   render: 'select',
   backgroundColor: 'background hover:background-hover disabled:background/45',
   borderColor: 'border-color disabled:border-color-disabled',
   borderWidth: 1,
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
+} as const
+
+const SelectNative = styled(SizableText, {
+  ...selectNativeBase,
+  displayName: 'SelectNative',
   backgroundImage: `linear-gradient(45deg, ${chevronStops}), linear-gradient(-45deg, ${chevronStops})`,
   backgroundRepeat: 'no-repeat',
   backgroundSize: '5px 5px',
@@ -94,7 +98,8 @@ const SelectNative = styled(SizableText, {
 })
 
 // A multiple select is a listbox. It has no collapsed disclosure arrow.
-const SelectNativeMultiple = styled(SelectNative, {
+const SelectNativeMultiple = styled(SizableText, {
+  ...selectNativeBase,
   displayName: 'SelectNativeMultiple',
   backgroundImage: 'none',
   ...selectSizing((rung) => ({
