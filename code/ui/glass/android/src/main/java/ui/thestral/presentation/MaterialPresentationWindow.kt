@@ -100,6 +100,17 @@ internal fun selectShareText(view: View, value: String): Boolean {
 class MaterialPresentationWindow(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val onRequestClose by EventDispatcher<Map<String, String>>()
   private val onViewport by EventDispatcher<Map<String, Double>>()
+  // The existing share host is edge-to-edge. A retained Portal replaces
+  // React Native Modal and must use its original system-bar insets.
+  var open: Boolean? = null
+    set(value) {
+      if ((field == null) != (value == null)) {
+        windowHost.statusBarTranslucent = value == null
+        windowHost.navigationBarTranslucent = value == null
+      }
+      field = value
+    }
+  var readerHidden = false
   private val reactContext = context as ThemedReactContext
   val windowHost = ReactModalHostView(reactContext).apply {
     transparent = true
@@ -110,6 +121,7 @@ class MaterialPresentationWindow(context: Context, appContext: AppContext) : Exp
     onShowListener = android.content.DialogInterface.OnShowListener {
       val content = dialog?.findViewById<ViewGroup>(android.R.id.content) ?: return@OnShowListener
       attachPresentationContent(content)
+      content.setPortalReaderHidden(readerHidden)
       content.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
         if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
           publishViewport(right - left, bottom - top)
@@ -119,19 +131,37 @@ class MaterialPresentationWindow(context: Context, appContext: AppContext) : Exp
     }
   }
 
-  init {
-    addView(windowHost, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-  }
-
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    windowHost.id = id
-    windowHost.showOrUpdate()
+    updateWindow()
   }
+
+  fun updateWindow() = updateRetainedWindow(windowHost, open != false, readerHidden)
 
   private fun publishViewport(width: Int, height: Int) {
     if (width < 1 || height < 1) return
     val density = resources.displayMetrics.density.toDouble()
     onViewport(mapOf("width" to width / density, "height" to height / density))
   }
+}
+
+private fun View.setPortalReaderHidden(hidden: Boolean) {
+  importantForAccessibility = if (hidden) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+}
+
+internal fun ViewGroup.updateRetainedWindow(windowHost: ReactModalHostView, open: Boolean, readerHidden: Boolean) {
+  if (!isAttachedToWindow) return
+  if (!open) {
+    // Detaching the modal host dismisses its Dialog. Its existing
+    // DialogRootViewGroup and all Fabric children stay owned by this view.
+    if (windowHost.parent === this) removeView(windowHost)
+    return
+  }
+  if (windowHost.parent == null) {
+    windowHost.id = id
+    addView(windowHost, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+  }
+  windowHost.showOrUpdate()
+  windowHost.dialog?.findViewById<ViewGroup>(android.R.id.content)?.setPortalReaderHidden(readerHidden)
 }

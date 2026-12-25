@@ -240,3 +240,67 @@ test('a deferred removal cannot delete a replacement in the same native host', a
   await act(async () => removals[0]())
   expect(count()).toBeGreaterThan(0)
 })
+
+test('a linked pass-through change moves one native child without replacing the registration', async () => {
+  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const capabilities = getNativeCapabilities()
+  const module =
+    capabilities.modules[
+      capabilities.platform === 'ios' ? 'ThestralPresentation' : 'ThestralMaterial'
+    ]
+  const previous = module.portalRelay
+  module.portalRelay = true
+  let mounted = 0
+  let registrations = 0
+  function Editor({ testID }: { testID?: string }) {
+    React.useEffect(() => {
+      mounted++
+    }, [])
+    return <View testID={testID} />
+  }
+  const show = (passThrough: boolean) => (
+    <ThestralUIProvider config={conf}>
+      <PortalProvider shouldAddRootHost={false}>
+        <PortalHost name="editor" forwardProps={{ testID: 'forwarded' }} />
+        <PortalItem
+          hostName="editor"
+          passThrough={passThrough}
+          handleOnMount={(publish) => {
+            registrations++
+            publish()
+          }}
+        >
+          <Editor />
+        </PortalItem>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  try {
+    await act(async () => {
+      rendered = TestRenderer.create(show(false))
+    })
+    const source = () =>
+      rendered!.root.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.type.includes('PortalRelayView') &&
+          !node.props.destination
+      )
+    const initial = source()
+    expect(initial.findByType(Editor).props.testID).toBe('forwarded')
+    const update = (inline: boolean) => act(async () => rendered!.update(show(inline)))
+    for (const inline of [true, false]) {
+      await update(inline)
+      expect(source()).toBe(initial)
+      expect(source().props.passThrough).toBe(inline)
+      expect(initial.findByType(Editor).props.testID).toBe(
+        inline ? undefined : 'forwarded'
+      )
+    }
+    expect(mounted).toBe(1)
+    expect(registrations).toBe(1)
+  } finally {
+    module.portalRelay = previous
+  }
+})

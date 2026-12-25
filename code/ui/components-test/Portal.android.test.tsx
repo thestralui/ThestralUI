@@ -45,3 +45,62 @@ test('an Android modal applies its surface contrast after show and releases it o
     await act(async () => tree.unmount())
   }
 })
+
+test('a retained Android sheet keeps one Fabric body while hidden, nested and reopened', async () => {
+  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { useEffect } = await import('react')
+  const module = getNativeCapabilities().modules.ThestralMaterial
+  const previous = module.retainedPortals
+  module.retainedPortals = true
+  const mounted = vi.fn()
+  function Form() {
+    useEffect(() => {
+      mounted()
+    }, [])
+    return null
+  }
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const scene = (open: boolean, nested = false) => (
+    <ThestralUIProvider config={config}>
+      <PortalProvider>
+        <Portal
+          hidden={!open}
+          accessibilityViewIsModal={open && !nested}
+          accessibilityElementsHidden={!open || nested}
+          onRequestClose={() => {}}
+        >
+          <Form />
+        </Portal>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  let tree!: ReturnType<typeof create>
+  try {
+    await act(async () => {
+      tree = create(scene(false))
+    })
+    const host = () =>
+      tree.root.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.type.includes('MaterialPresentationWindow')
+      )
+    const initial = host()
+    const update = (open: boolean, nested: boolean) =>
+      act(async () => tree.update(scene(open, nested)))
+    for (const [open, nested] of [
+      [true, false],
+      [true, true],
+      [false, false],
+      [true, false],
+    ]) {
+      await update(open, nested)
+      expect(host()).toBe(initial)
+      expect(host().props).toMatchObject({ open, readerHidden: !open || nested })
+    }
+    expect(mounted).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => tree?.unmount())
+    module.retainedPortals = previous
+  }
+})

@@ -74,9 +74,9 @@ class MaterialMessagesTest {
       scenario.onActivity { activity ->
         assertTrue(result.events.isEmpty())
         activity.setContentView(View(activity))
-        assertEquals(listOf("dismissed"), result.events)
+        assertEquals(listOf("timeout"), result.events)
         plain.close()
-        assertEquals(listOf("dismissed"), result.events)
+        assertEquals(listOf("timeout"), result.events)
       }
     }
   }
@@ -281,6 +281,48 @@ class MaterialMessagesTest {
       runner.waitForIdleSync()
       result.awaitDismissal()
       assertEquals(listOf("action"), result.events)
+    }
+  }
+
+  @Test fun snackbarTimeoutIsDistinctFromManualDismissal() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      val result = Result()
+      scenario.onActivity { activity ->
+        messages.show(activity, MaterialToast().apply {
+          title = "Saved"
+          description = "Finished upload"
+          duration = 100
+        }, result)
+      }
+      result.awaitDismissal()
+      assertEquals(listOf("timeout"), result.events)
+    }
+  }
+
+  @Test fun bothAuthoredChoicesAreVisibleAndResolveTheirOwnToken() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      val messages = MaterialMessages()
+      for ((label, token) in listOf("Replace" to "action", "Keep" to "cancel")) {
+        val result = Result()
+        scenario.onActivity { activity ->
+          messages.show(activity, MaterialToast().apply {
+            title = "Conflict"
+            action = "Replace"
+            cancel = "Keep"
+          }, result)
+        }
+        awaitWindowFrame(scenario)
+        scenario.onActivity { activity ->
+          val decor = focusedMaterialWindow(activity.window.decorView)
+          val choices = decor.allViews.filterIsInstance<TextView>()
+            .filter { it.isShown && it.isClickable }.associateBy { it.text.toString() }
+          assertTrue(choices.keys.containsAll(listOf("Replace", "Keep")))
+          assertTrue(requireNotNull(choices[label]).performClick())
+        }
+        result.awaitDismissal()
+        assertEquals(listOf(token), result.events)
+      }
     }
   }
 }

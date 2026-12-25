@@ -1,0 +1,142 @@
+import UIKit
+import XCTest
+#if canImport(ThestralGlass)
+@testable import ThestralGlass
+#endif
+
+final class PresentationBridgeTests: XCTestCase {
+  @MainActor private func makeWindow() -> (UIWindow, UIViewController) {
+    let root = UIViewController()
+    let window: UIWindow
+    if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+      window = UIWindow(windowScene: scene)
+    } else {
+      window = UIWindow(frame: UIScreen.main.bounds)
+    }
+    window.rootViewController = root
+    window.makeKeyAndVisible()
+    return (window, root)
+  }
+
+  @MainActor private func dialog(in root: UIViewController, height: CGFloat?) -> PresentationContentView {
+    let owner = PresentationContentView(appContext: nil)
+    owner.prefersFormSheet = true
+    owner.points = PresentationDetents([["type": "fit"]])
+    owner.fitHeight = height
+    owner.skipNextAnimation = true
+    owner.wantsOpen = true
+    root.view.addSubview(owner)
+    owner.commitProps()
+    return owner
+  }
+
+  @MainActor private func waitFor(_ predicate: () -> Bool) async {
+    for _ in 0..<250 {
+      if predicate() { return }
+      try? await Task.sleep(nanoseconds: 20_000_000)
+    }
+    XCTFail("The expected UIKit presentation state was never committed")
+  }
+
+  @MainActor func testPendingFitWaitsForARealMeasurementIncludingZeroAndHonorsCancellation() async {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let owner = dialog(in: root, height: nil)
+    await Task.yield()
+    await Task.yield()
+    XCTAssertNil(root.presentedViewController)
+    owner.wantsOpen = false
+    owner.commitProps()
+    await Task.yield()
+    await Task.yield()
+    owner.fitHeight = 148
+    owner.commitProps()
+    await Task.yield()
+    XCTAssertNil(root.presentedViewController)
+    owner.fitHeight = nil
+    owner.wantsOpen = true
+    owner.commitProps()
+    await Task.yield()
+    await Task.yield()
+    XCTAssertNil(root.presentedViewController)
+    owner.fitHeight = 0
+    owner.commitProps()
+    await waitFor { root.presentedViewController is PresentationContentController }
+    owner.wantsOpen = false
+    owner.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
+  @MainActor func testClosingTheLowerOwnerDoesNotDismissOrDisableTheUpperWindow() async throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    let lower = dialog(in: root, height: 230)
+    await waitFor { root.presentedViewController?.viewIfLoaded?.window != nil }
+    let first = try XCTUnwrap(root.presentedViewController)
+    let upper = dialog(in: root, height: 180)
+    await waitFor { first.presentedViewController?.viewIfLoaded?.window != nil }
+    let second = try XCTUnwrap(first.presentedViewController)
+    let field = UITextField(frame: CGRect(x: 20, y: 20, width: 200, height: 44))
+    second.view.addSubview(field)
+    lower.wantsOpen = false
+    lower.commitProps()
+    await waitFor { (second as? PresentationContentController)?.afterRemoval != nil }
+    XCTAssertTrue(first.presentedViewController === second)
+    XCTAssertFalse(second.isBeingDismissed)
+    XCTAssertTrue(field.becomeFirstResponder())
+    field.insertText("still active")
+    XCTAssertEqual(field.text, "still active")
+    upper.wantsOpen = false
+    upper.commitProps()
+    await waitFor { root.presentedViewController == nil }
+  }
+
+  @MainActor func testEachRequestedSidePointsItsArrowBackAtTheTrigger() {
+    XCTAssertEqual(SystemPresentations.arrow(for: "top"), .down)
+    XCTAssertEqual(SystemPresentations.arrow(for: "bottom"), .up)
+    XCTAssertEqual(SystemPresentations.arrow(for: "left"), .right)
+    XCTAssertEqual(SystemPresentations.arrow(for: "right"), .left)
+    XCTAssertEqual(SystemPresentations.arrow(for: nil), .any)
+  }
+
+  @MainActor func testTheSameOwnedEditorMovesBetweenTargetsAndBackInline() throws {
+    let (window, root) = makeWindow()
+    defer { window.isHidden = true }
+    func endpoint(_ destination: Bool) -> PortalRelayView {
+      let view = PortalRelayView(appContext: nil)
+      view.portalName = "body"
+      view.destination = destination
+      view.frame = root.view.bounds
+      root.view.addSubview(view)
+      return view
+    }
+    let source = endpoint(false)
+    let first = endpoint(true)
+    let body = UIScrollView(frame: root.view.bounds)
+    body.contentSize = CGSize(width: body.bounds.width, height: 2000)
+    let field = UITextField(frame: CGRect(x: 10, y: 80, width: 140, height: 44))
+    field.text = "Typed text"
+    body.addSubview(field)
+    source.mountChildComponentView(body, index: 0)
+    XCTAssertTrue(body.superview === first)
+    body.contentOffset.y = 55
+    XCTAssertTrue(field.becomeFirstResponder())
+    let range = NSRange(location: 1, length: 3)
+    let start = try XCTUnwrap(field.position(from: field.beginningOfDocument, offset: range.location))
+    let end = try XCTUnwrap(field.position(from: start, offset: range.length))
+    field.selectedTextRange = field.textRange(from: start, to: end)
+    let second = endpoint(true)
+    first.removeFromSuperview()
+    XCTAssertTrue(body.superview === second)
+    source.passThrough = true
+    source.connect()
+    XCTAssertTrue(body.superview === source)
+    XCTAssertTrue(field.isFirstResponder)
+    XCTAssertEqual(body.contentOffset.y, 55)
+    XCTAssertEqual(field.text, "Typed text")
+    let selected = try XCTUnwrap(field.selectedTextRange)
+    XCTAssertEqual(field.text(in: selected), "ype")
+    source.unmountChildComponentView(body, index: 0)
+    XCTAssertNil(body.superview)
+  }
+}

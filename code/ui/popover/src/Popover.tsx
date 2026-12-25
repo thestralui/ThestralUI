@@ -78,6 +78,8 @@ type ScopedPopoverProps<P> = Omit<P, 'scope'> & {
 
 const needsRepropagation = needsPortalRepropagation()
 
+const NativePopoverPlacement = React.createContext<PopoverProps['placement']>(undefined)
+
 const openPopovers = new Set<React.Dispatch<React.SetStateAction<boolean>>>()
 
 export const hasOpenPopovers = () => {
@@ -562,6 +564,11 @@ export const PopoverContent = createStyledHOC(
     } = props
 
     const appearance = useThemeScheme()
+    const parentPlacement = React.useContext(NativePopoverPlacement)
+    const placement =
+      'placement' in props && typeof props.placement === 'string'
+        ? props.placement
+        : parentPlacement
     const context = usePopoverContext(scope)
     const adaptContext = useAdaptContext(context.adaptScope)
     const zIndexFromContext = React.useContext(PopoverZIndexContext)
@@ -598,6 +605,7 @@ export const PopoverContent = createStyledHOC(
     }, [ignored])
 
     if (!isWeb && context.native && !context.breakpointActive) {
+      Reflect.deleteProperty(contentImplProps, 'placement')
       // The system owns the presentation transition. Keep the inner frame
       // fully visible through entry, dismissal and interactive cancellation.
       for (const key of Object.keys(contentImplProps)) {
@@ -619,6 +627,7 @@ export const PopoverContent = createStyledHOC(
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}
           onDismiss={() => setIsFullyHidden(true)}
+          {...{ placement }}
           anchorID={context.anchorID}
           anchorRef={
             context.hasCustomAnchor ? context.customAnchorRef : context.triggerRef
@@ -638,6 +647,7 @@ export const PopoverContent = createStyledHOC(
         <ResponsivePopover
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}
+          placement={placement}
           anchorID={context.anchorID}
           anchorRef={
             (context.hasCustomAnchor && context.customAnchorRef) || context.triggerRef
@@ -1383,7 +1393,9 @@ const PopoverInner = createRefComponent<
         hoverable={hoverable}
         closeReasonRef={closeReasonRef}
       >
-        {children}
+        <NativePopoverPlacement.Provider value={restProps.placement}>
+          {children}
+        </NativePopoverPlacement.Provider>
       </PopoverContextProvider>
     </Popper>
   )

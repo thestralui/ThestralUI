@@ -1,11 +1,14 @@
 package ui.thestral.presentation
 
+import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
@@ -226,5 +229,41 @@ class MaterialContentDialogTest {
         scenario.onActivity { parent.dismiss() }
       }
     }
+  }
+
+  @Test fun aLateEditorCanConnectToTheDialogInputMethod() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      lateinit var body: FrameLayout
+      lateinit var window: MaterialDialogWindow
+      scenario.onActivity { activity ->
+        body = FrameLayout(activity).apply { minimumHeight = 120 }
+        window = MaterialDialogWindow(body, {}, {}) { _, _ -> }
+        window.update(activity, open = true, dark = false, cancelable = true, outside = true)
+      }
+      try {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        scenario.onActivity { activity ->
+          val flags = (body.rootView.layoutParams as WindowManager.LayoutParams).flags
+          assertEquals(0, flags and WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+          val field = EditText(activity)
+          body.addView(field)
+          assertTrue(field.requestFocus())
+          assertTrue(field.onCreateInputConnection(android.view.inputmethod.EditorInfo()) != null)
+        }
+      } finally {
+        scenario.onActivity { window.detach() }
+      }
+    }
+  }
+
+  @Test fun requestedSideOffsetsTheWholeContentAndClampsToTheVisibleWindow() {
+    val source = Rect(130, 140, 170, 180)
+    val frame = Rect(20, 35, 285, 295)
+    assertEquals(100 to 80, popupOrigin("top", source, frame, 100, 60))
+    assertEquals(100 to 180, popupOrigin("bottom", source, frame, 100, 60))
+    assertEquals(30 to 130, popupOrigin("left", source, frame, 100, 60))
+    assertEquals(170 to 130, popupOrigin("right", source, frame, 100, 60))
+    assertEquals(20 to 35, popupOrigin("top", Rect(0, 0, 30, 30), frame, 100, 60))
+    assertEquals(185 to 235, popupOrigin("right", Rect(245, 270, 285, 295), frame, 100, 60))
   }
 }

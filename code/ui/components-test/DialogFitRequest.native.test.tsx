@@ -37,3 +37,70 @@ test('a fitted dialog requests presentation immediately but distinguishes pendin
     await act(async () => tree?.unmount())
   }
 })
+
+test('an empty fitted dialog commits an explicit zero instead of waiting for missing content', async () => {
+  const { SystemPresentation } = await import('../sheet/src/system-presentation.native')
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <SystemPresentation
+            kind="dialog"
+            open
+            onOpenChange={() => {}}
+            onDismiss={() => {}}
+          >
+            {null}
+          </SystemPresentation>
+        </ThestralUIProvider>
+      )
+    })
+    const host = tree.root.find((node) => isNativeHost(node, 'PresentationContentView'))
+    expect(host.props).toMatchObject({ open: true, fitHeight: 0 })
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('each presentation owner accepts one physical removal per window lifetime', async () => {
+  const { SystemPresentation } = await import('../sheet/src/system-presentation.native')
+  const removals: string[] = []
+  const scene = (lowerOpen: boolean, upperOpen: boolean) => (
+    <ThestralUIProvider config={config}>
+      {['lower', 'upper'].map((name) => (
+        <SystemPresentation
+          key={name}
+          kind="dialog"
+          open={name === 'upper' ? upperOpen : lowerOpen}
+          fitHeight={140}
+          onOpenChange={() => {}}
+          onDismiss={() => removals.push(name)}
+        >
+          <View testID={name} />
+        </SystemPresentation>
+      ))}
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(true, true))
+    })
+    const [lower, upper] = tree.root.findAll((node) =>
+      isNativeHost(node, 'PresentationContentView')
+    )
+    const removed = { nativeEvent: { interactive: false } }
+    await act(async () => tree.update(scene(false, true)))
+    expect(lower.props.open).toBe(false)
+    expect(upper.props.open).toBe(true)
+    expect(removals).toEqual([])
+    await act(async () => tree.update(scene(false, false)))
+    await act(async () => upper.props.onRemoved(removed))
+    await act(async () => lower.props.onRemoved(removed))
+    await act(async () => lower.props.onRemoved(removed))
+    expect(removals).toEqual(['upper', 'lower'])
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

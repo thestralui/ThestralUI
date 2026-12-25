@@ -8,6 +8,7 @@ import {
 import { controlText, getBurnt } from '@thestralui/native'
 import { ToastState, type ToastT } from './ToastState'
 import type { NativeToastQueue } from './dispatchNativeToast'
+import type { CreateNativeToastOptions } from './types'
 import { createNativeToast } from './createNativeToast'
 
 let nextToast = 0
@@ -16,6 +17,7 @@ type ActiveToast = {
   toast: ToastT
   timer?: ReturnType<typeof setTimeout>
   close?: () => void
+  drag?: { remove(): void }
 }
 
 // Burnt presents one window for the whole application, across Toast roots.
@@ -54,6 +56,7 @@ export function createNativeToastQueue(): NativeToastQueue {
     if (!current) return
     active.delete(id)
     clearTimeout(current.timer)
+    current.drag?.remove()
     current.close?.()
     ToastState.retire(current.toast)
     if (notify) current.toast.onDismiss?.(current.toast)
@@ -84,7 +87,7 @@ export function createNativeToastQueue(): NativeToastQueue {
       const duration =
         toast.duration ?? (type === 'loading' ? Infinity : options.duration)
       const current: ActiveToast = { toast }
-      const complete = (selected?: typeof action) => {
+      const complete = (selected?: typeof action, timeout = false) => {
         if (active.get(id) !== current) return
         if (selected?.onClick) {
           let prevented = false
@@ -108,10 +111,12 @@ export function createNativeToastQueue(): NativeToastQueue {
           }
         }
         active.delete(id)
+        clearTimeout(current.timer)
+        current.drag?.remove()
         if (burntOwner === current) burntOwner = undefined
-        if (!toast.promise || selected) ToastState.retire(toast)
-        if (selected) toast.onDismiss?.(toast)
-        else toast.onAutoClose?.(toast)
+        if (!toast.promise || selected || !timeout) ToastState.retire(toast)
+        if (timeout) toast.onAutoClose?.(toast)
+        else toast.onDismiss?.(toast)
       }
       if (ios) {
         // Burnt owns one transient alert window. Never dismiss a replacement
@@ -156,27 +161,38 @@ export function createNativeToastQueue(): NativeToastQueue {
               () => complete()
             )
         } else {
+          const presentationID = `toast-${++nextToast}`
+          current.drag = getNativeCapabilities().modules.Burnt?.addListener?.(
+            'onToastDragDismiss',
+            (event: { presentationID: string }) => {
+              if (event.presentationID === presentationID) complete()
+            }
+          )
+          const burntOptions: CreateNativeToastOptions['burntOptions'] & {
+            presentationID: string
+          } = {
+            preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
+            haptic:
+              type === 'error' || type === 'success' || type === 'warning'
+                ? type
+                : 'none',
+            ...options.burntOptions,
+            ...toast.burntOptions,
+            presentationID,
+            shouldDismissByDrag:
+              toast.dismissible === false
+                ? false
+                : (toast.burntOptions?.shouldDismissByDrag ??
+                  options.burntOptions?.shouldDismissByDrag ??
+                  toast.dismissible),
+          }
           const present = () =>
             createNativeToast(message, {
               message: description || undefined,
               // Burnt accepts a finite number of seconds. Keep a loading
               // notice until explicitly dismissed or replaced by its result.
               duration: Number.isFinite(duration) ? duration : 2_147_483_647,
-              burntOptions: {
-                preset: type === 'error' ? 'error' : type === 'success' ? 'done' : 'none',
-                haptic:
-                  type === 'error' || type === 'success' || type === 'warning'
-                    ? type
-                    : 'none',
-                ...options.burntOptions,
-                ...toast.burntOptions,
-                shouldDismissByDrag:
-                  toast.dismissible === false
-                    ? false
-                    : (toast.burntOptions?.shouldDismissByDrag ??
-                      options.burntOptions?.shouldDismissByDrag ??
-                      toast.dismissible),
-              },
+              burntOptions,
             })
           burntOwner = current
           current.close = () => {
@@ -186,12 +202,13 @@ export function createNativeToastQueue(): NativeToastQueue {
           }
           const shown = () => {
             if (active.get(id) === current && Number.isFinite(duration)) {
-              current.timer = setTimeout(complete, duration)
+              current.timer = setTimeout(() => complete(undefined, true), duration)
             }
           }
           const failed = (error: unknown) => {
             if (active.get(id) !== current) return
             active.delete(id)
+            current.drag?.remove()
             if (burntOwner === current) burntOwner = undefined
             ToastState.retire(toast)
             // A rejection arrives outside the caller's stack. Report it
@@ -216,11 +233,6 @@ export function createNativeToastQueue(): NativeToastQueue {
           )
         }
         active.set(id, current)
-        if (process.env.NODE_ENV !== 'production' && action && cancel) {
-          console.warn(
-            '[ThestralUI] Android Snackbar supports one action. Using action instead of cancel.'
-          )
-        }
         const selected = action ?? cancel
         if (
           process.env.NODE_ENV !== 'production' &&
@@ -244,10 +256,15 @@ export function createNativeToastQueue(): NativeToastQueue {
             // Snackbar.LENGTH_INDEFINITE. Infinity cannot cross an integer bridge.
             duration: Number.isFinite(duration) ? duration : -2,
             ...(type === 'loading' && { loading: true }),
-            action: selected?.label,
+            action: action?.label,
+            cancel: cancel?.label,
           })
           .then(
-            (result: string) => complete(result === 'action' ? selected : undefined),
+            (result: string) =>
+              complete(
+                result === 'action' ? action : result === 'cancel' ? cancel : undefined,
+                result === 'timeout'
+              ),
             (error: unknown) => {
               if (active.get(id) !== current) return
               active.delete(id)
