@@ -3202,9 +3202,15 @@ export function createThestralUICompilerHost(
         const pressable = input.element.entries.some(
           (entry) => entry.kind === 'prop' && /^on[A-Z]/.test(entry.name)
         )
+        // Native projections can change the author's prop name. Retain
+        // selectable when the style pass consumes userSelect on Text.
+        const hostDefaults = Object.keys(staticDefaultProps)
+        if (component.staticConfig.isText && !hostDefaults.includes('selectable')) {
+          hostDefaults.push('selectable')
+        }
         const defaultViewProps = component.domTag
           ? []
-          : Object.keys(staticDefaultProps).filter(
+          : hostDefaults.filter(
               (name) =>
                 name !== 'style' &&
                 split.viewProps &&
