@@ -24,12 +24,13 @@ function inputValues(query: string) {
     queried = true
     connectInput?.()
   }
-  const flags: InputCapabilities =
-    input ??
+  const flags: InputCapabilities = input ??
     (starting
       ? undefined
-      : getNativeCapabilities().modules.ThestralBehaviours?.inputCapabilities?.()) ??
-    { hover: false, touch: true }
+      : getNativeCapabilities().modules.ThestralBehaviours?.inputCapabilities?.()) ?? {
+      hover: false,
+      touch: true,
+    }
   return {
     hover: flags.hover ? 'hover' : 'none',
     pointer: flags.touch ? 'coarse' : flags.hover ? 'fine' : 'none',
@@ -42,8 +43,7 @@ function subscribeInput(notify: Listener) {
     let active = true
     let subscription: { remove(): void } | undefined
     const publish = (next: InputCapabilities) => {
-      if (!active || (next.touch === input?.touch && next.hover === input?.hover))
-        return
+      if (!active || (next.touch === input?.touch && next.hover === input?.hover)) return
       input = next
       inputListeners.forEach((listener) => listener())
     }
