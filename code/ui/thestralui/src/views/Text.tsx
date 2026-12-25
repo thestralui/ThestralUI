@@ -1,4 +1,18 @@
-import { Text as ThestralUIText, styled } from '@thestralui/core'
-import { bodyText } from '@thestralui/text'
+import {
+  Text as ThestralUIText,
+  createStyledHOC,
+  isAndroid,
+  styled,
+  useThemeScheme,
+  type TextProps,
+} from '@thestralui/core'
+import { getBodyTextColor } from '@thestralui/text'
 
-export const Text = styled(ThestralUIText, { ...bodyText })
+const TextFrame = styled(ThestralUIText, { color: 'color' })
+
+export const Text = isAndroid
+  ? createStyledHOC(TextFrame, (props: TextProps, ref) => {
+      const dark = useThemeScheme() === 'dark'
+      return <TextFrame color={getBodyTextColor(dark)} {...props} ref={ref} />
+    })
+  : TextFrame
