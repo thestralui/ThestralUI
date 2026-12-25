@@ -195,3 +195,31 @@ test('an extra large UIKit action uses a larger title without overriding explici
     await act(async () => tree.unmount())
   }
 })
+
+test('Android passes each symbol replacement effect to the Material action', async () => {
+  mockGlassPlatform('android')
+  vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
+  const effects = ['bounce', 'pulse', 'replace', undefined] as const
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        {effects.map((effect) => (
+          <GlassButton
+            key={effect ?? 'default'}
+            title="Save"
+            systemImage="star.fill"
+            symbolEffect={effect}
+          />
+        ))}
+      </>
+    )
+  })
+  try {
+    expect(
+      find('MaterialActionView').map((row) => row.props.configuration.symbolEffect)
+    ).toEqual(effects)
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

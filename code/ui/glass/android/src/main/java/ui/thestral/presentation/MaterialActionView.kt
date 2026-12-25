@@ -71,6 +71,7 @@ class MaterialActionConfig : Record {
   @Field var checked: String? = null
   @Field var busy = false
   @Field var systemImageSize: Double? = null
+  @Field var symbolEffect: MaterialSymbolEffect? = null
   @Field var systemImage: String? = null
   @Field var leadingSystemImage: String? = null
   @Field var focusable: Boolean = true
@@ -266,8 +267,8 @@ class MaterialActionView(context: Context, appContext: AppContext) : MaterialCon
       }
       if (control.isCloseIconVisible != showDisclosure) control.isCloseIconVisible = showDisclosure
       control.isChecked = next.selected
-    } else if (control is MaterialButton) {
-      if (icon == 0 || (next.single && !iconOnly)) control.icon = null else control.setIconResource(icon)
+    } else if (control is MaterialActionButton) {
+      control.updateSymbol(if (next.single && !iconOnly) 0 else icon, next.symbolEffect)
       if (!iconOnly) control.iconGravity = when (next.imagePlacement) {
         "trailing" -> MaterialButton.ICON_GRAVITY_TEXT_END
         "top" -> MaterialButton.ICON_GRAVITY_TEXT_TOP

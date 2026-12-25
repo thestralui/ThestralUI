@@ -87,6 +87,32 @@ class MaterialActionBridgeTest {
     }
   }
 
+  @Test fun iconReplacementsAnimateInPlaceAndRespectReducedMotion() = mounted { f, scene ->
+    val converter = object : ConverterContext {
+      override val applicationContext = f.activity.applicationContext
+      override val runtime = null
+    }
+    scene.onActivity {
+      fun apply(icon: String, effect: String) = f.host.configure(recordFromMap<MaterialActionConfig>(
+        mapOf("title" to "Save", "systemImage" to icon, "symbolEffect" to effect), converter))
+      apply("star", "bounce")
+      val button = f.child as MaterialActionButton
+      assertFalse(button.animatingSymbol)
+      for ((name, effect) in listOf("heart" to "bounce", "star" to "pulse", "heart" to "replace")) {
+        apply(name, effect)
+        assertSame(button, f.child)
+        assertTrue(button.animatingSymbol)
+        apply(name, effect)
+        assertTrue(button.animatingSymbol)
+      }
+      button.updateSymbol(materialIcon("star"), MaterialSymbolEffect.REPLACE, motion = false)
+      assertFalse(button.animatingSymbol)
+      assertEquals(255, requireNotNull(button.icon).alpha)
+      button.updateSymbol(materialIcon("heart"), null)
+      assertFalse(button.animatingSymbol)
+    }
+  }
+
   @Test fun detachingARowRetiresItsPopupExactlyOnceBeforeReuse() = mounted { f, scene ->
     scene.onActivity {
       var dismissals = 0
