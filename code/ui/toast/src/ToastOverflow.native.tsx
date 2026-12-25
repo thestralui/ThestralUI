@@ -1,5 +1,5 @@
-import { useRef, type ComponentRef } from 'react'
-import { ScrollView } from 'react-native'
+import { useRef } from 'react'
+import { ScrollView } from '@thestralui/scroll-view'
 import type { ToastOverflowProps } from './ToastOverflow'
 
 export function ToastOverflow({
@@ -8,7 +8,7 @@ export function ToastOverflow({
   available,
   bottom,
 }: ToastOverflowProps) {
-  const ref = useRef<ComponentRef<typeof ScrollView>>(null)
+  const ref = useRef<ScrollView>(null)
   return (
     <ScrollView
       ref={ref}

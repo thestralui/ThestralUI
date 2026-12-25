@@ -41,6 +41,7 @@
     "@thestralui/helpers": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/portal": "workspace:*",
+    "@thestralui/scroll-view": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/text": "workspace:*"
   },
