@@ -26,6 +26,7 @@ export type ExpoMenuViewProps = {
   dir?: 'ltr' | 'rtl'
   title?: string
   shouldOpenOnLongPress?: boolean
+  preview?: ReactNode
   onPressAction?: (event: { nativeEvent: { event: string } }) => void
   onOpenMenu?: () => void
   onCloseMenu?: () => void
@@ -76,8 +77,7 @@ function elementOfType(
 
 const warnedUnsupported = new Set<string>()
 
-// @expo/ui's MenuAction carries no subtitle, and its MenuView has no preview or
-// auxiliary view. these are decorations on a menu that is otherwise complete, so
+// The community MenuAction has no subtitle or auxiliary view. these are decorations on a menu that is otherwise complete, so
 // drop them and warn once. throwing took down the whole app for an optional
 // embellishment. apps cannot avoid this without forking their markup per adapter.
 function warnUnsupported(feature: string) {
@@ -142,9 +142,9 @@ export function createExpoUIMenuAdapter({
       const preview = elementOfType(children, Preview)
       const auxiliary = elementOfType(children, Auxiliary)
 
-      if (preview || auxiliary) {
-        warnUnsupported('context-menu previews or auxiliary views')
-      }
+      if (auxiliary) warnUnsupported('context-menu auxiliary views')
+      if (preview && isAndroid) warnUnsupported('context-menu previews on Android')
+      const previewContent = preview?.props.children
       // Content can be conditional. Keep the trigger in place without a
       // recognizer while there is no panel or the trigger is disabled.
       if (!trigger) return null
@@ -366,6 +366,12 @@ export function createExpoUIMenuAdapter({
       return (
         <NativeMenuView
           open={open}
+          preview={
+            !isAndroid &&
+            (typeof previewContent === 'function'
+              ? React.createElement(previewContent as ComponentType)
+              : previewContent)
+          }
           defaultOpen={defaultOpen}
           dir={dir}
           actions={actionsFrom(content.props.children)}

@@ -88,3 +88,37 @@ test('legacy iOS dropdowns enumerate inline groups like their sibling commands',
   expect(rows.map((r) => r.title)).toEqual(['Last', '', 'First'])
   expect(rows[1].subactions!.map((r) => r.title)).toEqual(['B', 'A'])
 })
+test('asChild passes through both handlers and both layers of style to Zeego', async () => {
+  const original = vi.fn(),
+    trigger = vi.fn()
+  const adapter = createExpoUIMenuAdapter({ MenuView: () => null })
+  const Root = vi.fn((_props: { children?: ReactNode }) => null)
+  registerNativeMenuAdapter({
+    ...adapter,
+    name: 'zeego',
+    Menu: { ...adapter.Menu, Root },
+  })
+  const { Menu } = createNativeMenu('Menu')
+  await act(async () => {
+    tree = create(
+      <Menu>
+        <Menu.Trigger asChild {...{ style: { width: 120 }, onTouchStart: trigger }}>
+          <View style={{ height: 44 }} onTouchStart={original} />
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item key="save">Save</Menu.Item>
+        </Menu.Content>
+      </Menu>
+    )
+  })
+  const marker = Children.toArray(Root.mock.lastCall![0].children)[0]
+  if (!isValidElement<{ onTouchStart: () => void; style: unknown }>(marker))
+    throw Error('No trigger')
+  marker.props.onTouchStart()
+  expect(original).toHaveBeenCalledOnce()
+  expect(trigger).toHaveBeenCalledOnce()
+  expect(Object.assign({}, ...[marker.props.style].flat(Infinity))).toMatchObject({
+    width: 120,
+    height: 44,
+  })
+})

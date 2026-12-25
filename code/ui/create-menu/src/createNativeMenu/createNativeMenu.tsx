@@ -415,21 +415,41 @@ export const createNativeMenu = (
         const release = () => triggerBoundaryHandlers?.release(debugName)
         const { children: triggerChildren, ...triggerProps } = props
 
+        const forwarded: Record<string, any> = {
+          ...triggerProps,
+          key: child.key,
+          onTouchStart: composeHandlers(claim, props.onTouchStart),
+          onTouchEnd: composeHandlers(props.onTouchEnd, release),
+          onTouchCancel: composeHandlers(props.onTouchCancel, release),
+          onResponderGrant: composeHandlers(claim, props.onResponderGrant),
+          onResponderRelease: composeHandlers(props.onResponderRelease, release),
+          onResponderTerminate: composeHandlers(props.onResponderTerminate, release),
+          onPressIn: composeHandlers(claim, props.onPressIn),
+          onPressOut: composeHandlers(props.onPressOut, release),
+        }
+        if (
+          getNativeMenuAdapter()?.name === 'zeego' &&
+          props.asChild &&
+          React.isValidElement<Record<string, any>>(triggerChildren)
+        ) {
+          const own = triggerChildren.props
+          // Zeego passes these props to cloneElement, which replaces the
+          // child's props. Merge the two layers before handing them off.
+          forwarded.style = [own.style, props.style]
+          for (const key of Object.keys(forwarded)) {
+            if (
+              /^on[A-Z]/.test(key) &&
+              typeof own[key] === 'function' &&
+              typeof forwarded[key] === 'function'
+            ) {
+              forwarded[key] = composeHandlers(forwarded[key], own[key])
+            }
+          }
+        }
         result.push(
           React.createElement(
             menu.Trigger,
-            {
-              ...triggerProps,
-              key: child.key,
-              onTouchStart: composeHandlers(claim, props.onTouchStart),
-              onTouchEnd: composeHandlers(props.onTouchEnd, release),
-              onTouchCancel: composeHandlers(props.onTouchCancel, release),
-              onResponderGrant: composeHandlers(claim, props.onResponderGrant),
-              onResponderRelease: composeHandlers(props.onResponderRelease, release),
-              onResponderTerminate: composeHandlers(props.onResponderTerminate, release),
-              onPressIn: composeHandlers(claim, props.onPressIn),
-              onPressOut: composeHandlers(props.onPressOut, release),
-            } as any,
+            forwarded as MenuTriggerProps,
             triggerChildren
           )
         )
@@ -746,8 +766,14 @@ export const createNativeMenu = (
 
     // Only a user-driven presentation can be owned by UIKit's trigger.
     const trigger = isIos && open === undefined && !defaultOpen && menuTrigger(children)
+    const hasPreview =
+      isContextMenu &&
+      React.Children.toArray(children).some(
+        (child) => React.isValidElement(child) && partName(child.type).endsWith('Preview')
+      )
     const activeMenu =
       (trigger &&
+        !hasPreview &&
         uiKitMenu(
           trigger.children,
           trigger.action === 'longPress' || (trigger.action !== 'press' && isContextMenu)

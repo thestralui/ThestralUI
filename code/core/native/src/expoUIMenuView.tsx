@@ -19,6 +19,7 @@ type SwiftUIModule = {
   ContextMenu: ComponentType<any> & {
     Trigger: ComponentType<any>
     Items: ComponentType<any>
+    Preview?: ComponentType<any>
   }
   Host: ComponentType<any>
   Menu: ComponentType<any>
@@ -109,6 +110,7 @@ export function createExpoUIMenuView({
     onPressAction,
     shouldOpenOnLongPress,
     title,
+    preview,
     children,
   }: ExpoMenuViewProps) {
     const items = actions.map((action) => renderAction(action, onPressAction))
@@ -126,6 +128,13 @@ export function createExpoUIMenuView({
           <ContextMenu>
             <ContextMenu.Trigger>{trigger}</ContextMenu.Trigger>
             <ContextMenu.Items>{body}</ContextMenu.Items>
+            {preview && ContextMenu.Preview && (
+              <ContextMenu.Preview>
+                <RNHostView matchContents>
+                  <>{preview}</>
+                </RNHostView>
+              </ContextMenu.Preview>
+            )}
           </ContextMenu>
         ) : (
           <Menu label={trigger}>{body}</Menu>

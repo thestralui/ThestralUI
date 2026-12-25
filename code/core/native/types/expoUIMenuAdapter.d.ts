@@ -21,6 +21,7 @@ export type ExpoMenuViewProps = {
 	dir?: "ltr" | "rtl";
 	title?: string;
 	shouldOpenOnLongPress?: boolean;
+	preview?: ReactNode;
 	onPressAction?: (event: {
 		nativeEvent: {
 			event: string;

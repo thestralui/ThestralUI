@@ -80,3 +80,31 @@ test('a menu image resolves src or the first supplied image candidate', async ()
     { uri: 'file:///b.png' },
   ])
 })
+test('ContextMenu renders the requested React Native preview in the SwiftUI preview slot', async () => {
+  const { Menu, render } = menu('ContextMenu')
+  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const props = await render(
+    <Menu.Item key="a">A</Menu.Item>,
+    {},
+    <View />,
+    <Menu.Preview>
+      <View testID="preview" />
+    </Menu.Preview>
+  )
+  const box = ({ children }: { children?: ReactNode }) => <>{children}</>
+  const Preview = ({ children }: { children?: ReactNode }) => <>{children}</>
+  const Bridge = createExpoUIMenuView({
+    swiftUI: {
+      Host: box,
+      RNHostView: box,
+      Button: box,
+      Menu: box,
+      Section: box,
+      Toggle: box,
+      ContextMenu: Object.assign(box, { Trigger: box, Items: box, Preview }),
+    },
+    modifiers: { disabled: (v) => v },
+  })
+  await act(async () => tree.update(<Bridge {...props} />))
+  expect(tree.root.findByType(Preview).findByType(View).props.testID).toBe('preview')
+})

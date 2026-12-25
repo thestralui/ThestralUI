@@ -5,6 +5,7 @@ type SwiftUIModule = {
 	ContextMenu: ComponentType<any> & {
 		Trigger: ComponentType<any>;
 		Items: ComponentType<any>;
+		Preview?: ComponentType<any>;
 	};
 	Host: ComponentType<any>;
 	Menu: ComponentType<any>;
