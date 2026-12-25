@@ -1,0 +1,75 @@
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { Anchor, Label, Checkbox, Paragraph } from 'thestralui'
+import { Select } from '@thestralui/select'
+import { registerFocusable } from '@thestralui/focusable'
+import { PortalProvider } from '@thestralui/portal'
+import { Linking } from 'react-native'
+import { wrapChildrenInText } from '@thestralui/text'
+import { createRef, isValidElement } from 'react'
+import { defaultConfig } from '@thestralui/config/v6'
+import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { afterEach, test, expect, vi } from 'vitest'
+vi.hoisted(() => {
+  require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
+const android = process.env.TEST_NATIVE_PLATFORM === 'android'
+let tree: ReactTestRenderer | undefined
+afterEach(async () => {
+  await act(async () => tree?.unmount())
+  tree = undefined
+})
+async function mount(child: React.ReactNode) {
+  const app = (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      {child}
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    if (tree) tree.update(app)
+    else tree = create(app)
+  })
+  return tree!.root
+}
+function host(id = 'target') {
+  return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+function flat(id = 'target') {
+  return Object.assign({}, ...[host(id).props.style].flat(Infinity))
+}
+
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  Platform: require('react-native').Platform,
+  Linking: { openURL: vi.fn().mockResolvedValue(undefined) },
+}))
+const config = createThestralUI(defaultConfig)
+test('split captions assign one identity and ref across fragments', () => {
+  const ref = createRef()
+  const runs = wrapChildrenInText(Text, {
+    children: ['First', <View key="icon" />, <>Middle</>, 'End'],
+    textProps: { id: 'caption', nativeID: 'single', ref, color: 'red' } as never,
+  })
+  const props = (
+    runs.flatMap((n) =>
+      isValidElement<{ children?: React.ReactNode }>(n) && Array.isArray(n.props.children)
+        ? n.props.children
+        : n
+    ) as React.ReactElement<Record<string, unknown>>[]
+  )
+    .filter((n) => n.type === Text)
+    .map((n) => n.props)
+  expect(props.map((p) => p.color)).toEqual(['red', 'red', 'red'])
+  for (const key of ['ref', 'id', 'nativeID'])
+    expect(props.filter((p) => p[key] != null)).toHaveLength(1)
+})
+test('zero spacing replaces the wrapper default', () => {
+  const [run] = wrapChildrenInText(
+    Text,
+    { children: 'No gap', letterSpacing: 0 },
+    { letterSpacing: 4 }
+  )
+  expect(isValidElement<{ letterSpacing: number }>(run) && run.props.letterSpacing).toBe(
+    0
+  )
+})
