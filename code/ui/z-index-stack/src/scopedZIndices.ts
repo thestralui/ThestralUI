@@ -19,13 +19,12 @@ export function registerScopedZIndex(
   const layer = (registry[depth] ??= { ranks: new Map(), highest: -Infinity })
   const id = Symbol()
   const base = depth * 5000
-  const ceiling = base + 5000
   // Only removing or lowering the top rank invalidates the cached maximum.
   // Appending N overlays at one depth takes N constant-time allocations.
   if (layer.highest === undefined) {
     layer.highest = -Infinity
     for (const rank of layer.ranks.values()) {
-      if (rank < ceiling && rank > layer.highest) layer.highest = rank
+      if (rank > layer.highest) layer.highest = rank
     }
   }
   const slot = (layer.highest === -Infinity ? base : layer.highest) + 1
@@ -36,7 +35,7 @@ export function registerScopedZIndex(
       const previous = layer.ranks.get(id)
       layer.ranks.set(id, value)
       if (layer.highest === undefined) return
-      if (value < ceiling && value >= layer.highest) layer.highest = value
+      if (value >= layer.highest) layer.highest = value
       else if (previous === layer.highest) layer.highest = undefined
     },
     remove() {

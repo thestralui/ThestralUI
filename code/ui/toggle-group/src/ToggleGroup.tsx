@@ -155,8 +155,18 @@ const ToggleGroup = withStaticProperties(
       }
 
       if (type === 'multiple') {
-        const multipleProps = toggleGroupProps as ToggleGroupImplMultipleProps
-        return <ToggleGroupImplMultiple {...multipleProps} ref={forwardedRef} />
+        const { value, defaultValue, ...rest } =
+          toggleGroupProps as ToggleGroupImplMultipleProps
+        return (
+          <ToggleGroupImplMultiple
+            {...rest}
+            value={typeof value === 'string' ? [value] : value}
+            defaultValue={
+              typeof defaultValue === 'string' ? [defaultValue] : defaultValue
+            }
+            ref={forwardedRef}
+          />
+        )
       }
 
       throw new Error(`Missing prop \`type\` expected on \`${TOGGLE_GROUP_NAME}\``)
