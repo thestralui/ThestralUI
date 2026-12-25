@@ -13,6 +13,7 @@ import {
   useThemeScheme,
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
+import { isKnownColorName } from '@thestralui/normalize-css-color'
 import type { ViewStyle } from '@thestralui/react-native-types'
 
 import type { LinearGradientPoint } from './linear-gradient'
@@ -145,7 +146,18 @@ function GradientPaint({
       }) || []
 
   if (process.env.NODE_ENV !== 'production') {
-    if (colors.some((color) => !normalizeColor(color))) {
+    if (
+      colors.some((color) => {
+        if (!normalizeColor(color)) return true
+        // normalizeColor preserves unknown strings. Check names separately
+        // without treating CSS variables and color functions as token names.
+        if (typeof color !== 'string' || !/^[a-z][a-z0-9-]*$/i.test(color)) return false
+        if (isWeb && typeof CSS !== 'undefined' && CSS.supports)
+          return !CSS.supports('color', color)
+        const name = color.toLowerCase()
+        return !(isWeb && name === 'currentcolor') && !isKnownColorName(name)
+      })
+    ) {
       console.error(
         `LinearGradient: "colors" prop contains invalid color tokens: ${colors} fallback to default colors: ["#000", "#fff"]`
       )

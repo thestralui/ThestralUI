@@ -86,3 +86,15 @@ import { Collapsible } from '@thestralui/collapsible'
   </Collapsible.Trigger>
 </Collapsible>
 ;<Accordion.Trigger>{({ open }) => (open ? 'Hide' : 'Show')}</Accordion.Trigger>
+
+import { createSwitch } from '@thestralui/switch'
+import { styled, View } from '@thestralui/core'
+const BrandedSwitch = createSwitch({
+  Frame: styled(View, {
+    variants: { trackIntent: { danger: { opacity: 0.8 } } } as const,
+  }),
+  Thumb: styled(View, { variants: { dotIntent: { quiet: { opacity: 0.5 } } } as const }),
+})
+;<BrandedSwitch trackIntent="danger" checked>
+  <BrandedSwitch.Thumb dotIntent="quiet" />
+</BrandedSwitch>

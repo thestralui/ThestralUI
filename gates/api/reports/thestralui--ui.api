@@ -4548,34 +4548,8 @@ createStyledHOC = export declare function createStyledHOC<Props, Ref, NonStyledP
     __tama: [Props, Ref, NonStyledProps, BaseStyles, VariantProps, ParentStaticProperties];
     staticConfig: StaticConfig;
 }, render: (props: Omit<NoInfer<Props extends TamaDefer ? GetFinalProps<NonStyledProps, BaseStyles, VariantProps> : Props>, keyof CustomProps> & CustomProps, ref: ReactRef<NoInfer<Ref>> | null) => ReactNode, options?: StyledHOCOptions): ThestralUIComponent<Props extends TamaDefer ? string extends keyof NonStyledProps ? StyledHOCMergedProps<GetFinalProps<NonStyledProps, BaseStyles, VariantProps>, CustomProps> : TamaDefer : StyledHOCMergedProps<Props, CustomProps>, Ref, StyledHOCMergedProps<NonStyledProps, CustomProps>, BaseStyles, keyof CustomProps extends never ? VariantProps : Omit<VariantProps, keyof CustomProps>, ParentStaticProperties>;
-createSwitch = export declare function createSwitch(createProps: {
-    Frame?: SwitchFrameComponent;
-    Thumb?: SwitchThumbFrameComponent;
-    /**
-     * theme the whole control swaps onto while checked, so the track fill and the
-     * thumb move together. the `activeTheme` prop overrides it per instance.
-     */
-    activeTheme?: ThemeProps['name'];
-}): import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps> & import("@thestralui/switch-headless").SwitchExtraProps & {
-    dir?: 'ltr' | 'rtl';
-    native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
-    nativeProps?: import("@thestralui/react-native-types").SwitchProps;
-} & import("./types.js").SwitchFrameActiveStyleProps & SwitchSharedProps, import("@thestralui/core").StackStyleBase, Omit<{
-    active?: boolean | undefined;
-    frameWidth?: number | undefined;
-    size?: string | number | boolean | undefined;
-}, "dir" | "native" | "nativeProps" | "size" | keyof import("@thestralui/switch-headless").SwitchExtraProps | keyof import("./types.js").SwitchFrameActiveStyleProps>, import("@thestralui/core").StaticConfigPublic>, {
-    Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-        active?: boolean | undefined;
-        frameWidth?: number | undefined;
-        size?: string | number | boolean | undefined;
-    }, import("@thestralui/core").StaticConfigPublic>;
-    Thumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "activeStyle" | "size"> & SwitchSharedProps & SwitchThumbActiveStyleProps, import("@thestralui/core").StackStyleBase, Omit<{
-        active?: boolean | undefined;
-        frameWidth?: number | undefined;
-        size?: string | number | boolean | undefined;
-    }, "activeStyle" | "size">, import("@thestralui/core").StaticConfigPublic>;
-}>;
+createSwitch = declare function createSwitchWithVariants<Track extends SwitchFrameComponent = SwitchFrameComponent, Mark extends SwitchThumbFrameComponent = SwitchThumbFrameComponent>(createProps: SwitchFactoryProps<Track, Mark>): CustomSwitch<SkinVariants<Track>, SkinVariants<Mark>>;
+declare function createSwitchWithVariants(createProps: SwitchFactoryProps): typeof Switch;
 createTokens = export declare function createTokens<T extends CreateTokens>(tokens: T): MakeTokens<T>;
 createVariable = createVariable: <A extends string | number | Variable = any>(props: VariableIn<A>, skipHash?: boolean) => Variable<A>
 cssShorthandLonghands = cssShorthandLonghands: {

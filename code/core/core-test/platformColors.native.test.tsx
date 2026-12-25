@@ -44,7 +44,11 @@ describe('native opaque theme colors', () => {
       '12'
     )
     expect(variableToString(12)).toBe('12')
-    expect(variableToString(0)).toBe('')
+    expect(variableToString(0)).toBe('0')
+    expect(variableToString(createVariable({ key: 'zero', name: 'zero', val: 0 }))).toBe(
+      '0'
+    )
+    expect(variableToString(null)).toBe('')
     expect(variableToString(undefined)).toBe('')
     expect(getVariable('red', 'color')).toBe('red')
   })

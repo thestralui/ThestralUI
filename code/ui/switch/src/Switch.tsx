@@ -42,15 +42,20 @@ export const SwitchFrame = styled(View, {
   tabIndex: 0,
 })
 
-export function createSwitch(createProps: {
-  Frame?: SwitchFrameComponent
-  Thumb?: SwitchThumbFrameComponent
+type SwitchFactoryProps<
+  Track extends SwitchFrameComponent = SwitchFrameComponent,
+  Mark extends SwitchThumbFrameComponent = SwitchThumbFrameComponent,
+> = {
+  Frame?: Track
+  Thumb?: Mark
   /**
    * theme the whole control swaps onto while checked, so the track fill and the
    * thumb move together. the `activeTheme` prop overrides it per instance.
    */
   activeTheme?: ThemeProps['name']
-}) {
+}
+
+function createSwitch(createProps: SwitchFactoryProps) {
   const frame = (createProps.Frame ?? SwitchFrame) as typeof SwitchFrame
   const thumb = (createProps.Thumb ?? SwitchThumbFrame) as typeof SwitchThumbFrame
   // A custom styled component may also be used outside this switch.
@@ -256,3 +261,54 @@ export const Switch = createSwitch({
 })
 
 export const SwitchThumb = Switch.Thumb
+
+// Styled frames contribute their variants to the control that renders them.
+// Keep the built-in track and thumb independent of any consumer's skin.
+type SkinVariants<Frame> = Frame extends {
+  __tama: [unknown, unknown, unknown, unknown, infer Variants, unknown]
+}
+  ? Omit<Variants, keyof (typeof SwitchFrame)['__tama'][4] | 'disabled'>
+  : {}
+
+type WithFrameVariants<Control, Extra> = Control extends {
+  __tama: [
+    infer Props,
+    infer Ref,
+    infer Native,
+    infer Styles extends object,
+    infer Variants,
+    infer Statics,
+  ]
+}
+  ? import('@thestralui/core').ThestralUIComponent<
+      Props,
+      Ref,
+      Native,
+      Styles,
+      Variants & Extra,
+      Statics
+    >
+  : Control
+
+type CustomSwitch<Track, Mark> = keyof Track | keyof Mark extends never
+  ? typeof Switch
+  : import('@thestralui/core').Combined<
+      WithFrameVariants<typeof Switch, Track>,
+      {
+        Frame: typeof Switch.Frame
+        Thumb: WithFrameVariants<typeof SwitchThumb, Mark>
+      }
+    >
+
+function createSwitchWithVariants<
+  Track extends SwitchFrameComponent = SwitchFrameComponent,
+  Mark extends SwitchThumbFrameComponent = SwitchThumbFrameComponent,
+>(
+  createProps: SwitchFactoryProps<Track, Mark>
+): CustomSwitch<SkinVariants<Track>, SkinVariants<Mark>>
+function createSwitchWithVariants(createProps: SwitchFactoryProps): typeof Switch
+function createSwitchWithVariants(createProps: SwitchFactoryProps) {
+  return createSwitch(createProps)
+}
+
+export { createSwitchWithVariants as createSwitch }

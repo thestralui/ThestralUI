@@ -39,3 +39,17 @@ test('omitting colors draws the documented black to white gradient', () => {
   expect(background('explicit')).toContain('linear-gradient(')
   expect(background('default')).toBe(background('explicit'))
 })
+
+test('unknown gradient names use the fallback without rejecting valid CSS colors', () => {
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <LinearGradient data-testid="invalid" colors={['notacolor', '#123456']} />
+      <LinearGradient data-testid="valid" colors={['tomato', 'currentColor']} />
+      <LinearGradient data-testid="fallback" />
+    </ThestralUIProvider>
+  )
+  const background = (id: string) =>
+    getComputedStyle(view.getByTestId(id).firstElementChild!).backgroundImage
+  expect(background('invalid')).toEqual(background('fallback'))
+  expect(background('valid')).not.toEqual(background('fallback'))
+})

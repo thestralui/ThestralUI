@@ -150,22 +150,11 @@ export function useSwitchNative(
     // Fabric adds two points to UISwitch's measured width and pins the
     // switch to the leading edge. Let UIKit center the alignment rectangle.
     // Keep RN for its custom colors, linked labels and native prop extensions.
-    const systemToggle =
-      android ||
-      (!props.hasNativeOverrides &&
+    const systemToggle = android
+      ? switchProps.thumbColor == null && switchProps.trackColor == null
+      : !props.hasNativeOverrides &&
         !labelledBy &&
-        getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true)
-    if (
-      android &&
-      process.env.NODE_ENV !== 'production' &&
-      (switchProps.thumbColor != null ||
-        switchProps.trackColor != null ||
-        switchProps.ios_backgroundColor != null)
-    ) {
-      console.warn(
-        '[ThestralUI] Native Switch on Android uses Material track and thumb colors. Use the styled switch for custom colors.'
-      )
-    }
+        getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true
     const measure: NonNullable<typeof onLayout> = (event) => {
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)

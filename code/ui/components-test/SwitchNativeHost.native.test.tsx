@@ -99,3 +99,17 @@ test('the OS control retains its external label reference', async () => {
     'sound'
   )
 })
+
+test('explicit track and thumb colors reach the native switch', async () => {
+  const colors = {
+    thumbColor: '#123456',
+    trackColor: { false: '#000000', true: '#ffffff' },
+  }
+  const root = await mount(<Switch native nativeProps={colors} />)
+  const host = root.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      (String(node.type) === 'Switch' || String(node.type) === 'MaterialInputView')
+  )
+  expect(host.props.configuration ?? host.props).toMatchObject(colors)
+})

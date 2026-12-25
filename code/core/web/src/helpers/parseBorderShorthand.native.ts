@@ -1,5 +1,5 @@
 import type { PropMappedValue } from '../types'
-import { classifyBorderComponents } from './borderComponents'
+import { classifyBorderComponents, nativeBorderComponents } from './borderComponents'
 
 // native width props want numbers: px and unitless become numbers, the CSS
 // width keywords map to their user-agent px values, anything else passes as-is
@@ -24,7 +24,7 @@ export function parseBorderShorthand(value: string): PropMappedValue | undefined
     ]
   }
 
-  const { width, style, color } = classifyBorderComponents(value)
+  const { width, style, color } = nativeBorderComponents(classifyBorderComponents(value))
 
   const result: PropMappedValue = []
 
@@ -36,7 +36,6 @@ export function parseBorderShorthand(value: string): PropMappedValue | undefined
     result.push(['borderBottomWidth', nativeWidth])
     result.push(['borderLeftWidth', nativeWidth])
   }
-  // borderStyle is supported as-is on native
   if (style !== undefined) {
     result.push(['borderStyle', style])
   }

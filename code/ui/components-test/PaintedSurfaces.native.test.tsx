@@ -349,3 +349,18 @@ test('a spinner centers its glyph in a tall frame unless the caller overrides it
       .justifyContent
   ).toBe('flex-end')
 })
+
+test('a nonempty invalid gradient name falls back to the default brush', async () => {
+  const errors = vi.spyOn(console, 'error')
+  try {
+    const invalid = await gradient({
+      colors: ['notacolor', 'tomato'],
+      locations: [0.2, 0.9],
+    })
+    const standard = await gradient({ colors: ['#000', '#fff'] })
+    expect(invalid.style).toEqual(standard.style)
+    expect(errors.mock.calls.flat().join(' ')).toContain('invalid color tokens')
+  } finally {
+    errors.mockRestore()
+  }
+})
