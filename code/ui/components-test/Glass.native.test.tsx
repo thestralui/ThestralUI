@@ -917,7 +917,8 @@ test.each(materials)(
     })
     expect(tintLayers(inner)).toHaveLength(1)
     expect(style(tintLayers(inner)[0])).toMatchObject({
-      backgroundColor: white,
+      backgroundColor:
+        theme === 'dark' && glassStyle === 'regular' ? 'rgba(0,0,0,0.6)' : white,
       pointerEvents: 'none',
     })
     await act(async () => tree.unmount())

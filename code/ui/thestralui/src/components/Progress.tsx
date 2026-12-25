@@ -12,7 +12,7 @@ import {
 
 export const ProgressIndicator = styled(UiProgressIndicator, {
   displayName: 'ProgressIndicator',
-  backgroundColor: 'background',
+  backgroundColor: 'color',
 })
 
 const ProgressFrame = styled(UiProgress, {

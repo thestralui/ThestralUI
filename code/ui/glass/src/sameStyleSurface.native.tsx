@@ -120,7 +120,11 @@ function FallbackGlassContent({
     : undefined
   const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
   if (!reduce && (!isAndroid || target) && loadStyleEffects().BlurView) {
-    const overlay = isAndroid ? undefined : (tint ?? defaultTint[glassStyle])
+    const baseTint =
+      scheme === 'dark' && glassStyle === 'regular'
+        ? 'rgba(0,0,0,0.6)'
+        : defaultTint[glassStyle]
+    const overlay = isAndroid ? undefined : (tint ?? baseTint)
     return (
       <BlurFrame
         ref={ref}
