@@ -678,8 +678,8 @@ export const PopoverContent = createStyledHOC(
             trapFocus={trapFocus ?? open}
             disableOutsidePointerEvents
             onCloseAutoFocus={
-              props.onCloseAutoFocus === false
-                ? undefined
+              !isWeb || props.onCloseAutoFocus === false
+                ? props.onCloseAutoFocus
                 : composeEventHandlers(props.onCloseAutoFocus, (event) => {
                     if (event.isCanceled) return
                     event.cancel()
@@ -934,14 +934,17 @@ const PopoverContentImpl = createRefComponent<
   } = props
 
   const { disableDismissable } = context
-  const nativeTarget = React.useRef<PopoverContentImplElement>(null)
-  const nativeRef = useComposedRefs(forwardedRef, nativeTarget)
+  // A lazy Animate subtree can attach its panel after the opening effect.
+  // Observe the mounted host so that focus follows the panel in either order.
+  const [nativeTarget, setNativeTarget] =
+    React.useState<PopoverContentImplElement | null>(null)
+  const nativeRef = useComposedRefs(forwardedRef, setNativeTarget)
   usePopoverFocus(
-    !!open && !context.breakpointActive && !disableFocusScope,
+    !!open && !context.breakpointActive && !disableFocusScope && !alwaysDisable?.focus,
     nativeTarget,
     context.triggerRef,
     onOpenAutoFocus,
-    onCloseAutoFocus !== false
+    onCloseAutoFocus
   )
   const keepChildrenMounted = context.keepChildrenMounted || forceMount
 

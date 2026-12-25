@@ -160,3 +160,46 @@ test('the drawn popover moves reader focus inside its modal portal and back on c
   await act(async () => tree.update(scene(false)))
   expect(focus).toHaveBeenLastCalledWith(nodes.get('launcher'), 'focus')
 })
+
+test.each(['lazy', 'disabled', 'no return', 'cancel return'] as const)(
+  'drawn popover respects %s focus behavior',
+  async (mode) => {
+    const onClose = vi.fn((event: { cancel(): void }) => event.cancel())
+    const scene = (open: boolean) =>
+      wrap(
+        <Popover native={false} scope="options" open={open}>
+          <Popover.Trigger scope="options" testID="launcher">
+            <View />
+          </Popover.Trigger>
+          <Popover.Content
+            scope="options"
+            testID="panel"
+            accessible
+            accessibilityLabel="More actions"
+            lazyMount={mode === 'lazy'}
+            alwaysDisable={{ focus: mode === 'disabled' }}
+            onCloseAutoFocus={
+              mode === 'no return'
+                ? false
+                : mode === 'cancel return'
+                  ? onClose
+                  : undefined
+            }
+          >
+            <View />
+          </Popover.Content>
+        </Popover>
+      )
+    await act(async () => {
+      tree = create(scene(true), { createNodeMock })
+    })
+    if (mode === 'disabled') expect(focus).not.toHaveBeenCalled()
+    else expect(focus).toHaveBeenCalledExactlyOnceWith(nodes.get('panel'), 'focus')
+    focus.mockClear()
+    await act(async () => tree.update(scene(false)))
+    if (mode === 'lazy')
+      expect(focus).toHaveBeenCalledExactlyOnceWith(nodes.get('launcher'), 'focus')
+    else expect(focus).not.toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalledTimes(mode === 'cancel return' ? 1 : 0)
+  }
+)

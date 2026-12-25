@@ -5,26 +5,29 @@ import { AccessibilityInfo, type View } from 'react-native'
 
 export function usePopoverFocus(
   open: boolean,
-  target: RefObject<unknown>,
+  target: unknown,
   trigger: RefObject<unknown>,
   onOpenAutoFocus: FocusScopeProps['onMountAutoFocus'],
-  restore: boolean
+  onCloseAutoFocus: FocusScopeProps['onUnmountAutoFocus'] | false
 ) {
   const beforeFocus = useEvent(onOpenAutoFocus)
   const restoreFocus = useEvent(() => {
-    if (restore && trigger.current)
+    if (onCloseAutoFocus === false) return
+    const event = createChangeEventDetails<'focus-out', Event>('focus-out')
+    onCloseAutoFocus?.(event)
+    if (!event.isCanceled && trigger.current)
       AccessibilityInfo?.sendAccessibilityEvent?.(
         trigger.current as React.ComponentRef<typeof View>,
         'focus'
       )
   })
   useEffect(() => {
-    if (!open) return
+    if (!open || !target) return
     const event = createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
     beforeFocus?.(event)
-    if (!event.isCanceled && target.current)
+    if (!event.isCanceled)
       AccessibilityInfo?.sendAccessibilityEvent?.(
-        target.current as React.ComponentRef<typeof View>,
+        target as React.ComponentRef<typeof View>,
         'focus'
       )
     return restoreFocus
