@@ -68,7 +68,16 @@ const SystemButton = styled(
     // Group.Item supplies a pair of square corners on each shared edge.
     // The system button can only round all four corners together. Let the
     // host draw this frame and keep the native control for touch and focus.
-    const buttonVariant = joined ? 'plain' : props.buttonVariant
+    const buttonVariant = joined
+      ? 'plain'
+      : (props.buttonVariant ??
+        (isAndroid && !props.filterChip
+          ? props.filled
+            ? 'filled'
+            : props.prominent
+              ? 'tinted'
+              : undefined
+          : undefined))
     if (joined) {
       Object.assign(frame, {
         overflow: 'hidden',

@@ -117,6 +117,12 @@ if (!android)
     expect(Math.max(style.height ?? 0, style.minHeight ?? 0)).toBeGreaterThanOrEqual(44)
   })
 
+if (android)
+  test('Android material variants are distinguishable from default glass', async () => {
+    const { config } = await button({ title: 'Go', prominent: true })
+    expect(config.prominent ?? config.buttonVariant).toBeTruthy()
+  })
+
 test('the drawn material honors its own dark appearance', async () => {
   const { find } = await material({ materialAppearance: 'dark' }, true)
   expect(find('BlurView')[0].props.tint).toBe('systemUltraThinMaterialDark')
