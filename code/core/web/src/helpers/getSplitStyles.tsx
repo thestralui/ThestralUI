@@ -2303,6 +2303,7 @@ type DirectState = GetStyleState & {
   flatDynamicColors?: Record<string, Record<string, any>>
   flatDynamicThemeAccess?: boolean
   flatTextShadow?: Record<string, any>
+  flatConditionalTextShadows?: Map<Condition, Record<string, any>>
   flatWebShadow?: any[]
   // native style stability: inline-compared during the style loop
   flatPrevStyle?: Record<string, any> | null
@@ -2962,21 +2963,42 @@ function emitWebTextShadow(
   state: DirectState,
   property: string,
   value: any,
+  cursor: Condition | null,
   originalValue: any,
   contextOnly: boolean
 ) {
-  const shadow = (state.flatTextShadow ||= {})
-  shadow[property] = value
-  const offset = shadow.textShadowOffset || { width: 0, height: 0 }
-  if (!shadow.textShadowColor) return
-  emitProperty(
-    state,
-    'textShadow',
-    webShadow(offset, shadow.textShadowRadius, shadow.textShadowColor),
-    null,
-    originalValue,
-    contextOnly
-  )
+  const base = (state.flatTextShadow ||= {})
+  const emit = (condition: Condition | null, parts: Record<string, any>) => {
+    const color = parts.textShadowColor ?? base.textShadowColor
+    if (!color) return
+    emitProperty(
+      state,
+      'textShadow',
+      webShadow(
+        parts.textShadowOffset ?? base.textShadowOffset,
+        parts.textShadowRadius ?? base.textShadowRadius,
+        color
+      ),
+      condition,
+      originalValue,
+      contextOnly
+    )
+  }
+  if (cursor) {
+    const shadows = (state.flatConditionalTextShadows ||= new Map())
+    const parts = shadows.get(cursor) ?? {}
+    shadows.set(cursor, parts)
+    parts[property] = value
+    emit(cursor, parts)
+  } else {
+    // A later base offset or radius also applies to existing conditional
+    // colors, but a conditional part must never leak into the base shadow.
+    base[property] = value
+    emit(null, base)
+    state.flatConditionalTextShadows?.forEach((parts, condition) =>
+      emit(condition, parts)
+    )
+  }
 }
 
 function emitValue(
@@ -3097,6 +3119,7 @@ function emitValue(
             state as DirectState,
             property,
             value,
+            cursor,
             originalValue,
             contextOnly
           )

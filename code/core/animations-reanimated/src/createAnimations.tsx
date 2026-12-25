@@ -2114,10 +2114,22 @@ export function createAnimations<A extends AnimationsConfig>(
           const mapperState = mapperStateRef.value
           const config = configRef.value
           if (config.disableAnimation || config.isHydrating) {
-            // the empty return wipes reanimated's per-key history, so ours
-            // resets with it
-            updateMapperState(mapperStateRef, {}, {})
-            return {}
+            // On web Reanimated merges every update into its last DOM style.
+            // Returning {} would repaint stale dimensions over React's new
+            // static values (for example height: auto after an accordion opens).
+            const released: Record<string, unknown> = {}
+            const owned: Record<string, boolean> = {}
+            if (isWeb && !config.isHydrating) {
+              const { statics } = emitterSnapshotRef.value ?? renderSnapshotRef.value
+              const previous = { ...mapperState.emitted, ...mapperState.ownedStatics }
+              for (const key in previous) {
+                const property = key.startsWith('transform:') ? 'transform' : key
+                released[property] = statics[property] ?? ''
+                if (property in statics) owned[property] = true
+              }
+            }
+            updateMapperState(mapperStateRef, {}, owned)
+            return released
           }
 
           const previouslyEmitted = mapperState.emitted
@@ -2151,7 +2163,9 @@ export function createAnimations<A extends AnimationsConfig>(
           // Include static values from emitter (for hover/press style changes).
           // a render snapshot only refreshes keys an emitter already wrote.
           for (const key in staticValues) {
-            if (!emitterSnapshot && !previouslyOwned[key]) continue
+            const becameStatic =
+              isWeb && previouslyEmitted[key] && !(key in animatedValues)
+            if (!emitterSnapshot && !previouslyOwned[key] && !becameStatic) continue
             ownedStatics[key] = true
             result[key] = staticValues[key]
           }

@@ -34,7 +34,7 @@ test('an x program writes its axis variable and ships the composing rule', () =>
   expect(axisClass).toBeTruthy()
   expect(rulesFor(result, axisClass)).toEqual([
     `.${axisClass}{--t-x:0px}`,
-    `@media (hover: hover) {.${axisClass}:where(:hover){--t-x:4px}}`,
+    `@media (hover: hover) {.${axisClass}:where(:hover):where(:not(:disabled,[aria-disabled=true])){--t-x:4px}}`,
   ])
 
   // the composing rule is its own class, keyed under the property it composes
@@ -89,10 +89,10 @@ test('scale then scaleX replaces only its axis through the forward merge', () =>
   const y = result.classNames['--t-scale-y']
   // the later scaleX owns X; the uniform scale still owns Y
   expect(rulesFor(result, x)[1]).toBe(
-    `@media (hover: hover) {.${x}:where(:hover){--t-scale-x:3}}`
+    `@media (hover: hover) {.${x}:where(:hover):where(:not(:disabled,[aria-disabled=true])){--t-scale-x:3}}`
   )
   expect(rulesFor(result, y)[1]).toBe(
-    `@media (hover: hover) {.${y}:where(:hover){--t-scale-y:2}}`
+    `@media (hover: hover) {.${y}:where(:hover):where(:not(:disabled,[aria-disabled=true])){--t-scale-y:2}}`
   )
 })
 
@@ -101,7 +101,7 @@ test('rotate lowers to the individual property with no composition', () => {
   const rotateClass = result.classNames.rotate
   expect(rulesFor(result, rotateClass)).toEqual([
     `.${rotateClass}{rotate:0deg}`,
-    `@media (hover: hover) {.${rotateClass}:where(:hover){rotate:45deg}}`,
+    `@media (hover: hover) {.${rotateClass}:where(:hover):where(:not(:disabled,[aria-disabled=true])){rotate:45deg}}`,
   ])
   expect(result.classNames.translate).toBeUndefined()
 })
@@ -133,7 +133,7 @@ test('a scaleX program merges over an earlier plain uniform scale', () => {
   expect(x).toBeTruthy()
   expect(rulesFor(result, x)[0]).toBe(`.${x}{--t-scale-x:1}`)
   expect(rulesFor(result, x)[1]).toBe(
-    `@media (hover: hover) {.${x}:where(:hover){--t-scale-x:3}}`
+    `@media (hover: hover) {.${x}:where(:hover):where(:not(:disabled,[aria-disabled=true])){--t-scale-x:3}}`
   )
   const y = result.classNames['--t-scale-y']
   expect(rulesFor(result, y)[0]).toBe(`.${y}{--t-scale-y:2}`)
@@ -184,7 +184,9 @@ test('a raw transform value is one ordinary program', () => {
   expect(className).toBeTruthy()
   const rules = rulesFor(result, className)
   expect(rules[0]).toBe(`.${className}{transform:skewX(10deg)}`)
-  expect(rules[1]).toContain(':where(:hover){transform:skewX(20deg)}')
+  expect(rules[1]).toContain(
+    ':where(:hover):where(:not(:disabled,[aria-disabled=true])){transform:skewX(20deg)}'
+  )
 })
 
 test('a legacy part prop beside a transform program drops with a diagnostic', () => {

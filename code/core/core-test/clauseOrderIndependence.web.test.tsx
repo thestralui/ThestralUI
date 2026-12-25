@@ -31,7 +31,7 @@ describe('clause order inside a value', () => {
     expect(shape(cssFor({ bg: 'red hover:blue sm:green' }))).toEqual([
       '._b{background-color:red}',
       '@media (max-width: 800px) {._b{background-color:green}}',
-      '@media (hover: hover) {._b:where(:hover){background-color:blue}}',
+      '@media (hover: hover) {._b:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:blue}}',
     ])
   })
 
