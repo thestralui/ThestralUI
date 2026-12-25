@@ -472,7 +472,7 @@ export const Input = createStyledHOC(
           )
         }
         return resolveControl('TextArea').kind === 'native' ? (
-          <NativeTextInput
+          <StyledInput
             ref={composedRef}
             {...finalProps}
             accessibilityLabel={finalProps.accessibilityLabel ?? label}

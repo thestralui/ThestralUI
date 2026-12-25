@@ -42,3 +42,8 @@ test('fractional step base keeps the decimal keyboard', async () => {
   const input = await editor({ type: 'number', step: 1, min: 0.5 })
   expect(input.configuration?.keyboardType ?? input.keyboardType).toBe('decimal-pad')
 })
+
+test('a multiline editor resolves flat geometry and line height', async () => {
+  const input = await editor({ rows: 4, width: 120, lineHeight: '20px' })
+  expect(flat(input)).toMatchObject({ width: 120, height: 80 })
+})
