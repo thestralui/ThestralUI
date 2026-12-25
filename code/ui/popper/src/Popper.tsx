@@ -134,10 +134,11 @@ export const PopperProvider = ({
   children,
   ...context
 }: PopperContextValue & { scope?: string; children?: React.ReactNode }) => {
-  // single ref holds all unstable functions — updated every render so the
-  // stable wrappers below always forward to the latest version
+  // Stable wrappers should only expose callbacks from a committed render.
   const fns = React.useRef(context)
-  fns.current = context
+  React.useInsertionEffect(() => {
+    fns.current = context
+  })
 
   // Stable wrapper identities let the provider reuse its context value when only
   // the underlying callbacks change.

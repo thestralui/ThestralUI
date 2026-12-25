@@ -399,23 +399,17 @@ function PortalHostNonNative(props: PortalHostProps) {
   const { name, forwardProps, render = defaultRenderer } = props
   const state = usePortalState(name)
   if (forwardProps) {
+    // The host must preserve each portaled node's own children.
+    const restForwardProps = { ...forwardProps }
+    delete restForwardProps.children
     return render(
-      state.map((item) => {
-        let next = item.node
-
-        // REMOVE children, can cause gnarly bugs (ask me how i know)
-        const { children, ...restForwardProps } = forwardProps
-
-        if (forwardProps) {
-          return React.Children.map(next, (child) => {
-            return React.isValidElement(child)
-              ? React.cloneElement(child, { key: child.key, ...restForwardProps })
-              : child
-          })
-        }
-
-        return next
-      })
+      state.map((item) =>
+        React.Children.map(item.node, (child) =>
+          React.isValidElement(child)
+            ? React.cloneElement(child, { key: child.key, ...restForwardProps })
+            : child
+        )
+      )
     )
   }
 

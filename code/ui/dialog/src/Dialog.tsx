@@ -375,14 +375,17 @@ function useDialogAnimationReporter(
   const openRef = React.useRef(context.open)
   const pendingTransitionRef = React.useRef<boolean | null>(context.open ? true : null)
 
-  if (openRef.current !== context.open) {
-    openRef.current = context.open
-    pendingTransitionRef.current = context.open
-  }
+  // Commit the new transition before child layout effects can report completion.
+  React.useInsertionEffect(() => {
+    if (openRef.current !== context.open) {
+      openRef.current = context.open
+      pendingTransitionRef.current = context.open
+    }
+  }, [context.open])
 
   return React.useMemo(() => {
     function reportComplete(open: boolean) {
-      // A transition is pending only for the most recently rendered open state.
+      // A transition is pending only for the most recently committed open state.
       if (pendingTransitionRef.current !== open) return
       pendingTransitionRef.current = null
       onAnimationComplete({ open })
@@ -642,7 +645,7 @@ const DialogContent = createStyledHOC(
         }
         onTransitionProp?.(event)
       },
-      [reporter.onEnterComplete, onTransitionProp]
+      [reporter, onTransitionProp]
     )
     const presence = useDialogPartPresence(context, isAdapted, context.forceMount)
     const ignored =
@@ -1192,26 +1195,24 @@ type TitleWarningProps = {
 }
 
 const TitleWarning: React.FC<TitleWarningProps> = ({ titleId, contentRef }) => {
-  if (process.env.NODE_ENV === 'development') {
-    const titleWarningContext = useWarningContext(TITLE_WARNING_NAME)
+  const titleWarningContext = useWarningContext(TITLE_WARNING_NAME)
 
-    const MESSAGE = `\`${titleWarningContext.contentName}\` wants a \`${titleWarningContext.titleName}\` to be accessible. If you want to hide the \`${titleWarningContext.titleName}\`, wrap it with <VisuallyHidden />.`
+  const MESSAGE = `\`${titleWarningContext.contentName}\` wants a \`${titleWarningContext.titleName}\` to be accessible. If you want to hide the \`${titleWarningContext.titleName}\`, wrap it with <VisuallyHidden />.`
 
-    React.useEffect(() => {
-      if (!isWeb) return
-      if (titleId && !document.getElementById(titleId)) {
-        // an explicit accessible name on Content names the dialog without a Title
-        const contentNode = contentRef.current
-        const hasName =
-          contentNode instanceof HTMLElement &&
-          (contentNode.getAttribute('aria-label') ||
-            contentNode.getAttribute('aria-labelledby'))
-        if (!hasName) {
-          console.warn(MESSAGE)
-        }
+  React.useEffect(() => {
+    if (!isWeb) return
+    if (titleId && !document.getElementById(titleId)) {
+      // an explicit accessible name on Content names the dialog without a Title
+      const contentNode = contentRef.current
+      const hasName =
+        contentNode instanceof HTMLElement &&
+        (contentNode.getAttribute('aria-label') ||
+          contentNode.getAttribute('aria-labelledby'))
+      if (!hasName) {
+        console.warn(MESSAGE)
       }
-    }, [MESSAGE, contentRef, titleId])
-  }
+    }
+  }, [MESSAGE, contentRef, titleId])
 
   return null
 }
@@ -1227,26 +1228,24 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({
   contentRef,
   descriptionId,
 }) => {
-  if (process.env.NODE_ENV === 'development') {
-    const descriptionWarningContext = useWarningContext(DESCRIPTION_WARNING_NAME)
-    const MESSAGE = `Warning: Missing \`Description\` or \`aria-describedby={undefined}\` for {${descriptionWarningContext.contentName}}.`
+  const descriptionWarningContext = useWarningContext(DESCRIPTION_WARNING_NAME)
+  const MESSAGE = `Warning: Missing \`Description\` or \`aria-describedby={undefined}\` for {${descriptionWarningContext.contentName}}.`
 
-    React.useEffect(() => {
-      if (!isWeb) return
-      const contentNode = contentRef.current
-      if (!(contentNode instanceof HTMLElement)) {
-        return
+  React.useEffect(() => {
+    if (!isWeb) return
+    const contentNode = contentRef.current
+    if (!(contentNode instanceof HTMLElement)) {
+      return
+    }
+    const describedById = contentNode.getAttribute('aria-describedby')
+    // if we have an id and the user hasn't set aria-describedby={undefined}
+    if (descriptionId && describedById) {
+      const hasDescription = document.getElementById(descriptionId)
+      if (!hasDescription) {
+        console.warn(MESSAGE)
       }
-      const describedById = contentNode.getAttribute('aria-describedby')
-      // if we have an id and the user hasn't set aria-describedby={undefined}
-      if (descriptionId && describedById) {
-        const hasDescription = document.getElementById(descriptionId)
-        if (!hasDescription) {
-          console.warn(MESSAGE)
-        }
-      }
-    }, [MESSAGE, contentRef, descriptionId])
-  }
+    }
+  }, [MESSAGE, contentRef, descriptionId])
 
   return null
 }
