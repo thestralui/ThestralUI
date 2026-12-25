@@ -200,7 +200,7 @@ describe('ListItem native composition', () => {
     }
   })
 
-  test('an oversized iOS row can scroll the full accessibility-size label without losing its action', async () => {
+  test('an oversized row can scroll the full accessibility-size label without losing its action', async () => {
     const onLayout = vi.fn()
     const onPress = vi.fn()
     const viewport = vi.spyOn(Dimensions, 'get').mockReturnValue({
@@ -231,30 +231,26 @@ describe('ListItem native composition', () => {
         act(async () =>
           row().props.onLayout({ nativeEvent: { layout: { width, height } } })
         )
-      await layout(80, 120)
+      await layout(80, 760)
       expect(scrolls()).toHaveLength(0)
-      await layout(80, 1351)
-      if (process.env.TEST_NATIVE_PLATFORM === 'ios') {
+      await layout(80, 1080)
+      expect(scrolls()).toHaveLength(1)
+      expect(scrolls()[0].props.disableScrollViewPanResponder).toBe(true)
+      expect(scrolls()[0].props.nestedScrollEnabled).toBe(true)
+      expect(flattenStyle(row().props.style).maxHeight).toBe(874)
+      for (const width of [80, 160, 240]) {
+        await layout(width, 874)
         expect(scrolls()).toHaveLength(1)
-        expect(scrolls()[0].props.disableScrollViewPanResponder).toBe(true)
-        expect(flattenStyle(row().props.style).maxHeight).toBe(874)
-        await layout(80, 874)
-        expect(scrolls()).toHaveLength(1)
-        await layout(160, 874)
-        expect(scrolls()).toHaveLength(1)
-        await layout(240, 874)
-        expect(scrolls()).toHaveLength(1)
-      } else {
-        expect(scrolls()).toHaveLength(0)
+        expect(onLayout).toHaveBeenLastCalledWith({
+          nativeEvent: { layout: { width, height: 874 } },
+        })
       }
       await act(async () => row().props.onClick(pressEvent()))
       expect(onPress).toHaveBeenCalledTimes(1)
       await layout(320, 280)
       expect(scrolls()).toHaveLength(0)
       expect(flattenStyle(row().props.style).maxHeight).toBeUndefined()
-      expect(onLayout).toHaveBeenCalledTimes(
-        process.env.TEST_NATIVE_PLATFORM === 'ios' ? 6 : 3
-      )
+      expect(onLayout).toHaveBeenCalledTimes(6)
     } finally {
       viewport.mockRestore()
       await act(async () => rendered.unmount())

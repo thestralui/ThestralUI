@@ -3,7 +3,6 @@ import { Dimensions } from 'react-native'
 import { ScrollView } from '@thestralui/scroll-view'
 import {
   getNativeCapabilities,
-  isIos,
   useConfiguration,
   shouldRenderNativePlatform,
   type GetProps,
@@ -95,6 +94,7 @@ function scrollLabels(labels: ReactNode) {
       alwaysBounceVertical: false,
       disableScrollViewPanResponder: true,
       keyboardShouldPersistTaps: 'always',
+      nestedScrollEnabled: true,
       scrollsToTop: false,
       style: { flexGrow: 0, flexShrink: 1 },
     },
@@ -118,16 +118,16 @@ export function useChoiceFrame(
   const { largeText } = useConfiguration()
   const [narrow, setNarrow] = useState(false)
   const [limit, setLimit] = useState<number>()
-  const canScroll = isIos && largeText && autoLabels && !host.height && !host.maxHeight
+  const canScroll =
+    largeText && autoLabels && host.height == null && host.maxHeight == null
   if (!customChoice && !canScroll) return
   const measure: NonNullable<ListItemBehaviorProps['onLayout']> = (event) => {
     const { width, height } = event.nativeEvent.layout
-    const compact = width < choiceRowWidth
-    setNarrow(compact)
+    if (customChoice) setNarrow(width < choiceRowWidth)
     if (canScroll) {
-      // TextKit clips a paragraph to its first constrained measurement.
-      // Measure the full stack in a native viewport only if the row already
-      // consumes a screen. Leave regular rows in the surrounding list.
+      // A large paragraph can outgrow the slot Yoga measured for the row.
+      // Measure the full stack in a native viewport only when the row already
+      // consumes a screen. Leave ordinary rows in the surrounding list.
       const viewport = Dimensions.get('window').height
       setLimit(height >= viewport - 0.5 ? viewport : undefined)
     }
