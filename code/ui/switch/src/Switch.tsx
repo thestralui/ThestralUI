@@ -119,7 +119,7 @@ export function createSwitch(createProps: {
         defaultChecked,
         onCheckedChange,
         activeStyle,
-        activeTheme,
+        activeTheme = createProps.activeTheme,
         ...props
       } = _props
       const disabled =
@@ -212,7 +212,7 @@ export function createSwitch(createProps: {
               // the track and the thumb swap onto one theme while checked, so
               // the fill and the knob move together. the key stays present with
               // a null value so toggling never re-parents the frame.
-              theme={checked ? (activeTheme ?? createProps.activeTheme ?? null) : null}
+              theme={checked ? (activeTheme ?? null) : null}
               {...(isWeb && { type: 'button' })}
               direction={direction}
               size={size}

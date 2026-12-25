@@ -1,0 +1,1 @@
+import './SwitchTheme.native.test'
