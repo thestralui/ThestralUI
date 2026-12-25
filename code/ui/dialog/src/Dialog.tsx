@@ -1111,7 +1111,7 @@ function countDialogLabels(count: number, present: boolean) {
 }
 
 const Dialog = withStaticProperties(
-  createRefComponent<ThestralUIElement, DialogProps>(function Dialog(props) {
+  function Dialog(props: DialogProps) {
     const {
       scope = '',
       children,
@@ -1211,7 +1211,7 @@ const Dialog = withStaticProperties(
         </DialogProvider>
       </AdaptParent>
     )
-  }),
+  },
   {
     Trigger: DialogTrigger,
     Portal: DialogPortal,

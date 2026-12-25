@@ -134,12 +134,12 @@ const TooltipZIndexContext = React.createContext<number | undefined>(undefined)
 
 export const TooltipGroup = ({
   children,
-  delay,
+  delay = 0,
   preventAnimation = false,
   timeoutMs,
 }: {
   children?: any
-  delay: Delay
+  delay?: Delay
   preventAnimation?: boolean
   timeoutMs?: number
 }) => {
@@ -161,11 +161,7 @@ export const closeOpenTooltips = () => {
   setOpens.forEach((x) => x(false))
 }
 
-const TooltipComponent = createRefComponent(function Tooltip(
-  props: TooltipProps,
-  // no real ref here but React complaining need to see why see SandboxCustomStyledAnimatedTooltip.ts
-  ref
-) {
+function TooltipComponent(props: TooltipProps) {
   // hooks inside useFloatingFn confuse the React Compiler
   'use no memo'
 
@@ -294,7 +290,7 @@ const TooltipComponent = createRefComponent(function Tooltip(
   }
 
   return wrappedContent
-})
+}
 
 const TooltipTrigger = createRefComponent(function TooltipTrigger(
   props: ScopedProps<PopoverTriggerProps>,

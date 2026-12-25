@@ -277,6 +277,7 @@ interface MenuRadioGroupProps extends MenuGroupProps {
 
 // type MenuRadioItemElement = React.ElementRef<typeof MenuItem>
 interface MenuRadioItemProps extends MenuItemProps {
+  hidden?: boolean
   value: string
 }
 
@@ -1299,6 +1300,7 @@ export function createBaseMenu() {
       const { value, scope = MENU_CONTEXT, className, ...radioItemProps } = props
       const context = useRadioGroupContext(scope)
       const checked = value === context.value
+      if (radioItemProps.hidden) return null
       return (
         <ItemIndicatorProvider scope={scope} checked={checked}>
           <MenuItem
