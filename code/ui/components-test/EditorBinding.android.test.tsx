@@ -1,0 +1,1 @@
+import './EditorBinding.native.test'

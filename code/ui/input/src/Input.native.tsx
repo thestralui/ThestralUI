@@ -163,7 +163,11 @@ export const Input = createStyledHOC(
     const readOnly = readOnlyProp || editable === false
     // The platform and multiline hosts can replace one another. Keep the
     // draft with the logical editor, outside either host's lifetime.
-    const draft = React.useMemo<{ text?: string }>(() => ({}), [id, name, rest.testID])
+    const bindingKey = JSON.stringify([id, name, rest.testID])
+    const draft = React.useMemo<{ key: string; text?: string }>(
+      () => ({ key: bindingKey }),
+      [bindingKey]
+    )
     const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
@@ -260,11 +264,9 @@ export const Input = createStyledHOC(
     // Register focusable
     React.useEffect(() => {
       if (!id || disabled || hidden) return
-      return registerFocusable(id, {
-        focusAndSelect: () => ref.current?.focus(),
-        focus: () => ref.current?.focus(),
-      })
-    }, [id, disabled, hidden])
+      const focus = () => ref.current?.focus?.()
+      return registerFocusable(id, { focusAndSelect: focus, focus })
+    }, [id, disabled, hidden, ref])
 
     if (hidden) return null
 
@@ -445,6 +447,7 @@ export const Input = createStyledHOC(
       }
       return (
         <SystemEditor
+          key={draft.key}
           {...finalProps}
           label={label}
           fontScale={fontScale}
@@ -468,6 +471,14 @@ function SystemEditor({
   label?: string
 }) {
   const scheme = useColorScheme()
+  const binding = React.useId()
+  const mounted = React.useRef(false)
+  React.useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const [value, setValue] = React.useState(props.defaultValue ?? '')
   const [revision, reconcile] = React.useReducer((n: number) => n + 1, 0)
   const android = getNativeCapabilities().platform === 'android'
@@ -492,6 +503,7 @@ function SystemEditor({
       ]}
       configuration={{
         kind: 'text',
+        ...(!android && { stepContext: binding }),
         revision,
         value: props.value ?? value,
         testID: props.testID,
@@ -515,7 +527,16 @@ function SystemEditor({
             : props.autoComplete,
         ...(android && { dark: scheme === 'dark' }),
       }}
-      onInputChange={({ nativeEvent }: { nativeEvent: { value: string } }) => {
+      onInputChange={({
+        nativeEvent,
+      }: {
+        nativeEvent: { value: string; stepContext?: string }
+      }) => {
+        if (
+          !mounted.current ||
+          (nativeEvent.stepContext != null && nativeEvent.stepContext !== binding)
+        )
+          return
         if (props.disabled || props.readOnly) return
         setValue(nativeEvent.value)
         props.onChangeText?.(nativeEvent.value)

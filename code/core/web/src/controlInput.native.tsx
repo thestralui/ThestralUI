@@ -80,7 +80,11 @@ export function ControlInput({
     onChange: InputProps['onChange']
   } | null>(null)
   const queued =
-    android && (component === 'SliderRange' || component === 'ToggleGroupMultiple')
+    android &&
+    (component === 'SliderRange' ||
+      component === 'ToggleGroupMultiple' ||
+      component === 'Switch' ||
+      component === 'Slider')
   const field = JSON.stringify([
     component,
     testID,
@@ -135,7 +139,7 @@ export function ControlInput({
         // Material may have already emitted the rest of the gesture before
         // receiving this commit. A veto or a different field ends the chain.
         const previous =
-          prior?.field === field && prior.proposed === value
+          prior?.field === field && prior.proposed === String(value)
             ? prior.previous
             : new Map<string, string>()
         previous.set(token, String(value))
@@ -248,7 +252,14 @@ export function ControlInput({
             live.previous.delete(key)
           }
           live.previous.set(source, String(event.value))
-          live.proposed = undefined
+          // Material reports scalar edits as strings. Match the accepted
+          // owner value, keeping the raw previousValue for the next sample.
+          live.proposed =
+            component === 'Switch'
+              ? String(event.value)
+              : component === 'Slider'
+                ? String(Number(event.value))
+                : undefined
           reconcile()
           if (!disabled)
             live.onChange?.(event.value, (next) => {

@@ -108,6 +108,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
         )}
         {systemToggle ? (
           <ControlInput
+            key={id}
             component="Switch"
             ref={switchRef}
             disabled={disabled}
