@@ -156,6 +156,7 @@ export function createImage<C extends ComponentType<any>>(
         // web only props - filter out on native
         decoding,
         elementTiming,
+        fetchPriority,
         fetchpriority,
         isMap,
         loading,
