@@ -226,27 +226,29 @@ export function createImage<C extends ComponentType<any>>(
         finalProps[objectPositionPropName] = objectPosition
       }
 
-      // Normalize onLoad event
+      // Overlay the browser fields without copying or mutating the native
+      // synthetic event. Keep its payload, currentTarget and event methods.
+      // Custom hosts may call either callback without an event.
+      const normalizedEvent = (event: any, type: string, target?: object) =>
+        Object.create(event && typeof event === 'object' ? event : null, {
+          type: { value: type, enumerable: true },
+          ...(target && { target: { value: target, enumerable: true } }),
+        })
+
       if (onLoad) {
         finalProps.onLoad = (e: any) => {
           const source = e?.nativeEvent?.source || e?.source || {}
-          onLoad({
-            target: {
+          onLoad(
+            normalizedEvent(e, 'load', {
               naturalHeight: source?.height,
               naturalWidth: source?.width,
-            },
-            type: 'load',
-          } as any)
+            })
+          )
         }
       }
 
-      // Normalize onError event
       if (onError) {
-        finalProps.onError = () => {
-          onError({
-            type: 'error',
-          } as any)
-        }
+        finalProps.onError = (event: unknown) => onError(normalizedEvent(event, 'error'))
       }
 
       fitImage?.(Component, finalProps)

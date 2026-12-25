@@ -293,6 +293,7 @@ export function createComponent<
   let resolvedDefaultProps: Record<string, any> | undefined
   let resolvedStyleRevision = -1
   let resolvedStyleStaticConfig: StyleStaticConfig | undefined
+  let animatedHosts: WeakMap<AnimationDriverLike, React.ComponentType<any>> | undefined
 
   const { Component, isText, isHOC } = staticConfig
 
@@ -693,7 +694,23 @@ export function createComponent<
       animationDriver && isAnimated && animationDriver.needsCustomComponent
 
     if (isAnimatedCustomComponent) {
-      elementType = animationDriver[isText ? 'Text' : 'View'] || elementType
+      if (
+        process.env.THESTRALUI_TARGET === 'native' &&
+        Component &&
+        !isHOC &&
+        typeof Component !== 'string'
+      ) {
+        // A View or Text substitution cannot display a photo or preserve an
+        // editor. Create the animated host once per driver and component.
+        let host = animatedHosts?.get(animationDriver)
+        if (!host && animationDriver.createAnimatedComponent) {
+          host = animationDriver.createAnimatedComponent(Component)
+          ;(animatedHosts ||= new WeakMap()).set(animationDriver, host)
+        }
+        elementType = host ?? Component
+      } else {
+        elementType = animationDriver[isText ? 'Text' : 'View'] || elementType
+      }
     }
 
     // internal use only. it says "a theme is already mounted above you, don't
