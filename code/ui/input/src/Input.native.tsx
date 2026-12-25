@@ -34,7 +34,12 @@ export type InputExtraProps = Omit<
   children?: React.ReactNode
   onChange?: (event: { target: { value: string }; type: 'change' }) => void
   onInput?: (event: { target: { value: string }; type: 'input' }) => void
-  onKeyDown?: (event: { key: string; type: 'keydown' }) => void
+  onKeyDown?: (event: {
+    key: string
+    type: 'keydown'
+    readonly defaultPrevented: boolean
+    preventDefault(): void
+  }) => void
 }
 
 const Field = nativeControlView('Input')
@@ -243,9 +248,12 @@ export const Input = createStyledHOC(
       }
     }
 
-    // Determine multiline
-    const multiline = multilineProp ?? (render === 'textarea' || (rows && rows > 1))
-    const numberOfLines = numberOfLinesProp ?? rows
+    // React Native cannot mask a multiline editor. Keep private text in a
+    // single-line password host even when requested through TextArea.
+    const multiline = secureTextEntry
+      ? false
+      : (multilineProp ?? (render === 'textarea' || (rows && rows > 1)))
+    const numberOfLines = secureTextEntry ? undefined : (numberOfLinesProp ?? rows)
 
     // convert web-style autoCorrect string to native boolean
     const autoCorrect =
@@ -270,11 +278,18 @@ export const Input = createStyledHOC(
       return registerFocusable(id, { focusAndSelect: focus, focus })
     }, [id, disabled, hidden, ref])
 
+    // Some keyboards report a key press and a submit for the same Enter.
+    // Keep the decision only for this editor and its next submit.
+    const pending = React.useMemo<{ enterCanceled?: boolean }>(
+      () => ({}),
+      [draft, hidden, disabled, multiline]
+    )
     if (hidden) return null
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
       if (disabled || readOnly) return
+      pending.enterCanceled = undefined
       if (rest.value === undefined) draft.text = text
       onChangeText?.(text)
       if (onChange) {
@@ -285,23 +300,32 @@ export const Input = createStyledHOC(
       }
     }
 
-    // Handle onKeyDown via onKeyPress + onSubmitEditing
-    const handleKeyPress = (e: any) => {
-      // call user's onKeyPress first
-      onKeyPressProp?.(e)
-      // then handle web onKeyDown compat
-      if (onKeyDown) {
-        const { key } = e.nativeEvent
-        if (typeof key === 'string' && key) {
-          onKeyDown({ key, type: 'keydown' })
-        }
+    const dispatchKey = (e: any, key: string) => {
+      const event = {
+        key,
+        type: 'keydown' as const,
+        defaultPrevented: !!e.defaultPrevented,
+        preventDefault() {
+          event.defaultPrevented = true
+          e.preventDefault?.()
+        },
       }
+      onKeyDown?.(event)
+      return event.defaultPrevented
+    }
+    const handleKeyPress = (e: any) => {
+      onKeyPressProp?.(e)
+      pending.enterCanceled = undefined
+      const key = e.nativeEvent.key
+      if (typeof key !== 'string' || !key) return
+      const canceled = dispatchKey(e, key)
+      if (key === 'Enter') pending.enterCanceled = canceled
     }
 
     const handleSubmitEditing = (e: any) => {
-      if (onKeyDown) {
-        onKeyDown({ key: 'Enter', type: 'keydown' })
-      }
+      const canceled = pending.enterCanceled
+      pending.enterCanceled = undefined
+      if (disabled || e.defaultPrevented || (canceled ?? dispatchKey(e, 'Enter'))) return
       onSubmitEditing?.(e)
     }
 

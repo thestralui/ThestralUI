@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { Input } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/input'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { View, ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { fireEvent, render } from '@testing-library/react'
@@ -124,3 +124,73 @@ it('lets Enter confirm an IME candidate before submitting the completed text', (
   expect(submit).toHaveBeenCalledWith({ nativeEvent: { text: '東京' } })
   expect(keyDown).toHaveBeenCalledTimes(3)
 })
+
+describe('secure web fields', () => {
+  it('renders a password input for TextArea and multiline Input without exposing a textarea', () => {
+    const { container } = render(
+      <ThestralUIProvider config={conf}>
+        <TextArea type="password" defaultValue="first" />
+        <Input multiline type="password" defaultValue="second" />
+        <Input rows={4} secureTextEntry defaultValue="third" />
+      </ThestralUIProvider>
+    )
+    expect(container.querySelector('textarea')).toBeNull()
+    const passwords = container.querySelectorAll<HTMLInputElement>(
+      'input[type="password"]'
+    )
+    expect(Array.from(passwords, (node) => node.value)).toEqual([
+      'first',
+      'second',
+      'third',
+    ])
+    for (const node of passwords) expect(node.hasAttribute('rows')).toBe(false)
+  })
+
+  it('masks the legacy secureTextEntry flag and keeps explicitly hidden fields invisible', () => {
+    const { container, rerender } = render(
+      <InputTest secureTextEntry defaultValue="private" />
+    )
+    expect(container.querySelector('input')).toHaveAttribute('type', 'password')
+    rerender(<InputTest type="hidden" secureTextEntry multiline defaultValue="private" />)
+    expect(container.querySelector('input')).toHaveAttribute('type', 'hidden')
+    expect(container.querySelector('textarea')).toBeNull()
+  })
+
+  it('restores an ordinary textarea when password mode ends', () => {
+    const { container, rerender } = render(<InputTest multiline secureTextEntry />)
+    expect(container.querySelector('input')).toHaveAttribute('type', 'password')
+    rerender(<InputTest multiline secureTextEntry={false} />)
+    expect(container.querySelector('textarea')).toBeTruthy()
+  })
+})
+
+it.each(['onKeyDown', 'onKeyDownCapture'] as const)(
+  'respects Enter cancellation in %s before calling onSubmitEditing',
+  (handler) => {
+    const submit = vi.fn()
+    const cancel = vi.fn((event: React.KeyboardEvent) => event.preventDefault())
+    const props = { [handler]: cancel }
+    const { container } = render(<InputTest {...props} onSubmitEditing={submit} />)
+    expect(fireEvent.keyDown(container.querySelector('input')!, { key: 'Enter' })).toBe(
+      false
+    )
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(submit).not.toHaveBeenCalled()
+  }
+)
+
+it.each(['number', 'email', 'date'])(
+  'skips unsupported selection on %s and reapplies the range when changing to text',
+  (type) => {
+    const selection = { start: 1, end: 3 }
+    const value =
+      type === 'date' ? '2026-12-10' : type === 'email' ? 'test@example.com' : '1234'
+    const { container, rerender } = render(
+      <InputTest type={type} defaultValue={value} selection={selection} />
+    )
+    expect(container.querySelector('input')?.selectionStart).toBeNull()
+    rerender(<InputTest type="text" defaultValue={value} selection={selection} />)
+    const input = container.querySelector('input')!
+    expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3])
+  }
+)

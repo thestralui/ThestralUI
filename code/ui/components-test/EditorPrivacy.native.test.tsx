@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Input } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/input'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -126,3 +126,55 @@ if (android) {
     expect(drawn.props.inputMode).not.toBe('tel')
   })
 }
+
+test('private multiline requests never use an editor that displays the password', async () => {
+  const root = await render(
+    <>
+      <TextArea type="password" />
+      <TextArea native type="password" />
+      <Input rows={3} secureTextEntry />
+      <TextArea testID="public" />
+    </>
+  )
+  const hosts = root.findAllByType('TextInput' as never)
+  expect(hosts.find((host) => host.props.testID === 'public')?.props.multiline).toBe(true)
+  const privateFields = hosts.filter((host) => host.props.testID !== 'public')
+  expect(privateFields).toHaveLength(2)
+  for (const field of privateFields) {
+    expect(field.props.secureTextEntry).toBe(true)
+    expect(field.props.multiline).toBe(false)
+    expect(field.props.numberOfLines).toBeUndefined()
+  }
+  expect(root.findByType(system as never).props.configuration.secureTextEntry).toBe(true)
+})
+
+test('a canceled Enter cannot submit through a mobile keyboard action', async () => {
+  const submit = vi.fn()
+  const key = vi.fn().mockImplementationOnce((event) => event.preventDefault())
+  const root = await render(<Input native onKeyDown={key} onSubmitEditing={submit} />)
+  const editor = root.findByType('TextInput' as never)
+  const event = { nativeEvent: { text: 'draft' }, preventDefault: vi.fn() }
+  editor.props.onSubmitEditing(event)
+  expect(submit).not.toHaveBeenCalled()
+  expect(event.preventDefault).toHaveBeenCalledOnce()
+  editor.props.onSubmitEditing({ nativeEvent: { text: 'final' } })
+  expect(submit).toHaveBeenCalledExactlyOnceWith({ nativeEvent: { text: 'final' } })
+  expect(key).toHaveBeenCalledTimes(2)
+})
+
+test('Enter reported by both native key press and submit runs the key handler once', async () => {
+  const submit = vi.fn()
+  const key = vi.fn().mockImplementationOnce((event) => event.preventDefault())
+  const root = await render(<Input native onKeyDown={key} onSubmitEditing={submit} />)
+  const editor = root.findByType('TextInput' as never)
+  const enter = () => {
+    editor.props.onKeyPress({ nativeEvent: { key: 'Enter' } })
+    editor.props.onSubmitEditing({ nativeEvent: { text: 'draft' } })
+  }
+  enter()
+  expect(submit).not.toHaveBeenCalled()
+  expect(key).toHaveBeenCalledOnce()
+  enter()
+  expect(submit).toHaveBeenCalledOnce()
+  expect(key).toHaveBeenCalledTimes(2)
+})

@@ -18,6 +18,8 @@ export declare const TextArea: import("@thestralui/web").ThestralUIComponent<imp
     onKeyDown?: (event: {
         key: string;
         type: 'keydown';
+        readonly defaultPrevented: boolean;
+        preventDefault(): void;
     }) => void;
 }, import("@thestralui/web").TextStylePropsBase, Omit<{
     disabled?: boolean | undefined;
