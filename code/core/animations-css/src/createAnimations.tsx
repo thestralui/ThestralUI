@@ -360,39 +360,15 @@ export function createAnimations<A extends AnimationsConfig>(
         return (transition ??= toCSSTransition(resolved) ?? '')
       }
 
+      // Set up the CSS transition once per exit. A media change may add or
+      // remove properties mid-flight without starting a new presence cycle.
       useIsomorphicLayoutEffect(() => {
         const host = stateRef.current.host
-        if (!sendExitComplete || !isExiting || !host) return
+        if (!sendExitComplete || !isExiting || !host || !hasKeys) return
         const node = host as HTMLElement
 
         // capture current cycle id for this effect
         const cycleId = exitCycleIdRef.current
-
-        // emit exit start once per cycle
-        if (!exitStartedRef.current) {
-          exitStartedRef.current = true
-          emit('start', 'exit')
-        }
-
-        // helper to complete exit with guards. the exit 'end' event fires
-        // immediately before presence safeToRemove so users can observe exit
-        // completion without reaching into presence internals.
-        const completeExit = (finished = true) => {
-          if (cycleId !== exitCycleIdRef.current) return
-          if (exitCompletedRef.current) return
-          exitCompletedRef.current = true
-          if (exitStartedRef.current) {
-            exitStartedRef.current = false
-            emit('end', 'exit', finished)
-          }
-          sendExitCompleteRef.current?.()
-        }
-
-        // if no properties animate (`transition="none"`), complete immediately
-        if (!hasKeys) {
-          completeExit()
-          return
-        }
 
         // React can apply the exit class in the same render batch as the
         // transition. Restart from the last mounted computed values so normal
@@ -439,16 +415,7 @@ export function createAnimations<A extends AnimationsConfig>(
           })
         }
 
-        // Browser transitions own their completion. Only concurrent effects
-        // are limited to the configured exit duration.
-        const cancelWait = waitForAnimations(
-          node,
-          completeExit,
-          getMaxDurationMs(resolved)
-        )
-
         return () => {
-          cancelWait()
           if (rafId !== undefined) cancelAnimationFrame(rafId)
           clearCSSProperties(node, exitCSSProperties)
           if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
@@ -459,6 +426,47 @@ export function createAnimations<A extends AnimationsConfig>(
           // override lets React's value take effect again.
           node.style.transition = ''
         }
+      }, [isExiting])
+
+      // Refresh only the completion wait when the set of transitions changes.
+      // In particular, leave the running opacity and its timeline untouched.
+      useIsomorphicLayoutEffect(() => {
+        const host = stateRef.current.host
+        if (!sendExitComplete || !isExiting || !host) return
+        const node = host as HTMLElement
+
+        // capture current cycle id for this effect
+        const cycleId = exitCycleIdRef.current
+
+        // emit exit start once per cycle
+        if (!exitStartedRef.current) {
+          exitStartedRef.current = true
+          emit('start', 'exit')
+        }
+
+        // helper to complete exit with guards. the exit 'end' event fires
+        // immediately before presence safeToRemove so users can observe exit
+        // completion without reaching into presence internals.
+        const completeExit = (finished = true) => {
+          if (cycleId !== exitCycleIdRef.current) return
+          if (exitCompletedRef.current) return
+          exitCompletedRef.current = true
+          if (exitStartedRef.current) {
+            exitStartedRef.current = false
+            emit('end', 'exit', finished)
+          }
+          sendExitCompleteRef.current?.()
+        }
+
+        // if no properties animate (`transition="none"`), complete immediately
+        if (!hasKeys) {
+          completeExit()
+          return
+        }
+
+        // Browser transitions own their completion. Only concurrent effects
+        // are limited to the configured exit duration.
+        return waitForAnimations(node, completeExit, getMaxDurationMs(resolved))
       }, [isExiting, exitCSSPropertiesSignature])
 
       // signature of the animatable style, so the update effect can detect

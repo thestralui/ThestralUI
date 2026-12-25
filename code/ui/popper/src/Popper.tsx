@@ -343,8 +343,10 @@ export function Popper(props: PopperProps) {
     children,
     strategy = 'absolute',
     placement = 'bottom',
-    stayInFrame = !isWeb,
-    allowFlip,
+    stayInFrame = true,
+    // Shift alone can put an edge popup directly over its trigger. Prefer
+    // the opposite side when it fits, before clamping to the viewport.
+    allowFlip = isWeb && !!stayInFrame,
     offset,
     disableRTL,
     passThrough,
@@ -363,6 +365,8 @@ export function Popper(props: PopperProps) {
     frame: HTMLElement
     maxHeight: string
     maxWidth: string
+    appliedWidth?: string
+    appliedHeight?: string
   } | null>(null)
   const resizeEnabled = React.useRef(false)
   useIsomorphicLayoutEffect(() => {
@@ -372,7 +376,9 @@ export function Popper(props: PopperProps) {
       const previous = resizeState.current
       if (!previous) return
       const { frame, maxHeight, maxWidth } = previous
-      Object.assign(frame.style, { maxHeight, maxWidth })
+      if (frame.style.maxWidth === previous.appliedWidth) frame.style.maxWidth = maxWidth
+      if (frame.style.maxHeight === previous.appliedHeight)
+        frame.style.maxHeight = maxHeight
       resizeState.current = null
     }
   }, [!!resize, passThrough])
@@ -385,10 +391,25 @@ export function Popper(props: PopperProps) {
         const { maxHeight, maxWidth } = frame.style
         resizeState.current = { frame, maxHeight, maxWidth }
       }
-      Object.assign(frame.style, {
-        maxHeight: `${availableHeight}px`,
-        maxWidth: `${availableWidth}px`,
-      })
+      // Read the authored limits without our last write, including class
+      // and media rules. Remember inline changes made while the popup is open.
+      const saved = resizeState.current
+      if (frame.style.maxWidth === saved.appliedWidth)
+        frame.style.maxWidth = saved.maxWidth
+      else saved.maxWidth = frame.style.maxWidth
+      if (frame.style.maxHeight === saved.appliedHeight)
+        frame.style.maxHeight = saved.maxHeight
+      else saved.maxHeight = frame.style.maxHeight
+      const style = frame.ownerDocument.defaultView?.getComputedStyle(frame)
+      const cap = (limit: string | undefined, available: number) => {
+        const space = `${Math.max(0, available)}px`
+        return limit && limit !== 'none' ? `min(${limit}, ${space})` : space
+      }
+      const maxWidth = cap(style?.maxWidth, availableWidth)
+      const maxHeight = cap(style?.maxHeight, availableHeight)
+      Object.assign(frame.style, { maxWidth, maxHeight })
+      saved.appliedWidth = frame.style.maxWidth
+      saved.appliedHeight = frame.style.maxHeight
     }
   )
   const isOpen = passThrough ? false : (open ?? true)
@@ -465,12 +486,14 @@ export function Popper(props: PopperProps) {
           ? sizeMiddleware(
               typeof resize === 'function'
                 ? (state) => ({
-                    padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+                    padding:
+                      typeof stayInFrame === 'object' ? (stayInFrame.padding ?? 10) : 10,
                     ...resize(state),
                     apply: applyResize,
                   })
                 : {
-                    padding: typeof stayInFrame === 'object' ? stayInFrame.padding : 10,
+                    padding:
+                      typeof stayInFrame === 'object' ? (stayInFrame.padding ?? 10) : 10,
                     ...(typeof resize === 'object' && resize),
                     apply: applyResize,
                   },
@@ -884,6 +907,17 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
         (context.middlewareData?.hide?.referenceHidden ||
           context.elements?.reference === null))
 
+    // An anchored panel can receive mount autofocus in the same commit
+    // that registers it with Floating UI, before computePosition resolves.
+    // Do not let a panel still waiting at the first paint stay interactive.
+    const [awaitedLayout, setAwaitedLayout] = React.useState(false)
+    useIsomorphicLayoutEffect(() => {
+      if (!isWeb || !hide || !context.open || awaitedLayout) return
+      const frame = requestAnimationFrame(() => setAwaitedLayout(true))
+      return () => cancelAnimationFrame(frame)
+    }, [hide, context.open, awaitedLayout])
+    const unanchored = !refs.reference?.current && !context.elements?.reference
+
     const disableAnimationProp =
       // if they want to animate also when re-positioning allow it
       animatePos === 'even-when-repositioning'
@@ -925,7 +959,11 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       opacity: hide ? 0 : 1,
       ...(hide && {
         pointerEvents: 'none' as const,
-        ...(!isWeb && { 'aria-hidden': true }),
+        // Inert removes a clipped web panel and its entire subtree from
+        // hit testing, focus and the browser accessibility tree. Explicitly
+        // remove an unanchored panel's ARIA relationships as well.
+        ...((!isWeb || unanchored) && { 'aria-hidden': true }),
+        ...(isWeb && (unanchored || awaitedLayout || positioned) && { inert: true }),
       }),
       // when animatePosition is controlled by the user, always emit these keys with
       // safe no-op values (transition: 'none') so the inner View's hook count
