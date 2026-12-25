@@ -20,7 +20,7 @@ Two-state buttons that can be toggled on or off
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/toggle-group/2.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Pass `native` to use `UISegmentedControl` on iOS or a Material
 `MaterialButtonToggleGroup` on Android for `type="single"`. With `type="multiple"`,

@@ -185,6 +185,9 @@ test('native controls report their own missing host on render', async () => {
 })
 
 test('production multiple Select leaves no labels or press targets without its native checkboxes', async () => {
+  // The first production failure is replayed to later listeners on the same registry.
+  vi.resetModules()
+  vi.stubGlobal('expo', { modules: {} })
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   let tree: ReturnType<typeof create> | undefined
   try {
@@ -214,6 +217,8 @@ test('production multiple Select leaves no labels or press targets without its n
     await act(async () => tree?.unmount())
     report.mockRestore()
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+    vi.resetModules()
   }
 })
 

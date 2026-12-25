@@ -20,7 +20,7 @@ Render a loading indicator
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/spinner/2.0.0.mdx).
 
-## Native behavior
+### Native behavior
 
 Spinner already uses a system control on mobile, with no `native` prop required. ActivityIndicator hosts UIActivityIndicatorView on iOS and an indeterminate ProgressBar on Android. The same indicator stays mounted with reduced motion enabled so the system controls its animation. The web SVG stops turning under reduced motion.
 

@@ -20,7 +20,7 @@ Flexible form fields in styled and unstyled forms
 
 Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/inputs/2.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Use `<Input native placeholder="Name" />` for a single-line UIKit `UITextField` with a rounded rectangle or an Android Material 3 outlined `TextInputLayout` containing a `TextInputEditText`. On Android, `label` floats above the outline while editing. On iOS it supplies an accessibility label when a more specific label is absent. Use `placeholder` for the in-field prompt.
 

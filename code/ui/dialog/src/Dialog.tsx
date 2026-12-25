@@ -527,6 +527,13 @@ type DialogContentExtraProps = ScopedProps<
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
+// Older skins may still pass transition styles at runtime. Keep them out of
+// the native window without adding them to the public Content API.
+type DialogContentInput = DialogContentProps & {
+  enterStyle?: unknown
+  exitStyle?: unknown
+}
+
 // The operating system owns the outer frame, focus and transitions.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
@@ -543,12 +550,12 @@ const systemOwnedContentProps = [
   'transition',
   'enterStyle',
   'exitStyle',
-] as const
+] as const satisfies readonly (keyof DialogContentInput)[]
 
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
-    const { scope, ...props }: DialogContentProps = propsIn
+    const { scope, ...props }: DialogContentInput = propsIn
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
@@ -573,7 +580,7 @@ const DialogContent = createStyledHOC(
         ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
         : ''
     React.useEffect(() => {
-      if (ignored)
+      if (process.env.NODE_ENV !== 'production' && ignored)
         console.warn(
           `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus, window shape and transitions.`
         )

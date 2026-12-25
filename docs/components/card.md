@@ -20,7 +20,7 @@ Sizable, themeable cards with a flexible API
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/card/3.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Set `native` for an Android Material 3 `MaterialCardView`. Choose `variant="filled"` (the default), `"elevated"` or `"outlined"`. The Material theme supplies the shape, elevation and surface colors. React still lays out the children, including headers and footers.
 

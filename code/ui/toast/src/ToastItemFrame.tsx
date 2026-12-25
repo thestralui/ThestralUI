@@ -9,7 +9,7 @@
  * also the shadcn registry source.
  */
 
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+import { CloseMark } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { styled } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { XStack, YStack } from '@thestralui/stacks'
@@ -78,4 +78,4 @@ export const ToastActionFrame = styled(XStack, {
  * DefaultCloseIcon - dependency-free glyph (inherits color; the skin sets it).
  * -----------------------------------------------------------------------------------------------*/
 
-export const DefaultCloseIcon = () => <ControlSymbol name="close" />
+export const DefaultCloseIcon = () => <CloseMark />

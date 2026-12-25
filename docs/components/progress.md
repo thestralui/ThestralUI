@@ -20,7 +20,7 @@ Show percent completion with a progress bar
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/progress/3.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Use `<Progress native value={60} />` for UIKit’s `UIProgressView` on iOS and Material 3’s `LinearProgressIndicator` on Android. The track fills the available width inside the frame’s padding, including in cards narrower than 180 points. Set width, margins and flex on `Progress` to position that frame. On iOS, the track sits in a 24-point accessibility frame. Both platforms use their theme’s colors. Pass theme tokens or literal colors to `tintColor` and `trackColor` to override them.
 

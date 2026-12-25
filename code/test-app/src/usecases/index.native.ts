@@ -11,6 +11,8 @@ const loaders: Record<string, () => ComponentType<any>> = {
     require('../../visual/native/NativeControlsCases').NativeControlsCases,
   NativeVisualCases: () => require('../../visual/native/VisualCases').NativeVisualCases,
   AlertDialogFixture: () => require('../families/AlertDialogFixture').AlertDialogFixture,
+  CoreSystemControlsFixture: () =>
+    require('../families/CoreSystemControlsFixture').CoreSystemControlsFixture,
   KeyboardAvoidingViewFixture: () =>
     require('../families/KeyboardAvoidingViewFixture').KeyboardAvoidingViewFixture,
   GlassActionsFixture: () =>

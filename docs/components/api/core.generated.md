@@ -34,3 +34,102 @@
 | --- | --- |
 | `children` | `ReactNode` |
 | `disable` | `boolean` |
+
+## `@thestralui/core:SystemCard`
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `variant` | `"filled" \| "outlined" \| "elevated"` |
+
+## `@thestralui/core:SystemControlFrame`
+
+| Property | Type |
+| --- | --- |
+| `children?` | `ReactNode` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+
+## `@thestralui/core:SystemDisclosure`
+
+| Property | Type |
+| --- | --- |
+| `direction?` | `"ltr" \| "rtl" \| undefined` |
+| `disabled?` | `boolean \| undefined` |
+| `locked?` | `boolean \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `onPress?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `component` | `"Accordion" \| "Collapsible"` |
+| `expanded` | `boolean` |
+| `label` | `string` |
+
+## `@thestralui/core:SystemListItem`
+
+| Property | Type |
+| --- | --- |
+| `accessory?` | `"none" \| "checkmark" \| "disclosure" \| "detail" \| undefined` |
+| `checked?` | `boolean \| undefined` |
+| `direction?` | `"ltr" \| "rtl" \| undefined` |
+| `disabled?` | `boolean \| undefined` |
+| `image?` | `string \| undefined` |
+| `label?` | `string \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `onPress?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `separator?` | `boolean \| undefined` |
+| `style?` | `unknown` |
+| `subtitle?` | `string \| undefined` |
+| `testID?` | `string \| undefined` |
+| `title` | `string` |
+
+## `@thestralui/core:SystemProgress`
+
+| Property | Type |
+| --- | --- |
+| `label?` | `string \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `tint?` | `string \| undefined` |
+| `track?` | `string \| undefined` |
+| `valueLabel?` | `string \| undefined` |
+| `value` | `number \| null` |
+
+## `@thestralui/core:SystemSeparator`
+
+| Property | Type |
+| --- | --- |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `opaque?` | `boolean \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `vertical?` | `boolean \| undefined` |
+
+## `@thestralui/core:SystemTabs`
+
+| Property | Type |
+| --- | --- |
+| `direction?` | `"ltr" \| "rtl" \| undefined` |
+| `disabled?` | `boolean \| undefined` |
+| `fullWidth?` | `boolean \| undefined` |
+| `iosSelectionStyle?` | `"standard" \| "highContrast" \| undefined` |
+| `onLayout?` | `((event: any) => void) \| undefined` |
+| `ref?` | `Ref<any> \| undefined` |
+| `style?` | `unknown` |
+| `testID?` | `string \| undefined` |
+| `typography?` | `object \| undefined` |
+| `label` | `string` |
+| `onValueChange` | `(value: string) => void` |
+| `options` | `readonly { label: string; value: string; disabled?: boolean \| undefined; testID?: string \| undefined; }[]` |
+| `value` | `string` |

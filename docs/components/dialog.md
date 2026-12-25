@@ -20,7 +20,7 @@ Show a modal with configurable layout and accessible actions
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/dialog/3.0.0.mdx).
 
-## Native presentation
+### Native presentation
 
 `<Dialog native>` hosts the React children of `Dialog.Content` in a UIKit page
 sheet on compact iOS screens, a form sheet at regular widths, or a Material 3

@@ -20,7 +20,7 @@ A toggle between two states
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/switch/3.0.0.mdx).
 
-## Native behavior
+### Native behavior
 
 Use `<Switch native>` for UISwitch on iOS and Material 3 MaterialSwitch on Android, the same toggle as SystemToggle. Use `native="android"`, `native="ios"` or an array to opt in selectively. Other platforms and an omitted prop keep the styled track and thumb. Supply the accessible name on Switch and the value through `checked` or `defaultChecked`. Android uses the Material palette for the track and thumb. React Native color overrides apply to UISwitch only.
 

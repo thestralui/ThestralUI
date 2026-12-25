@@ -336,7 +336,7 @@ Button extends View, inheriting all the
     {
       name: 'native',
       required: false,
-      type: "NativeValue<'mobile' | 'ios' | 'android'>",
+      type: 'NativeValue<"android" | "ios" | "mobile">',
       description: 'Use a configured UIButton on iOS or a MaterialButton on Android. Web keeps its HTML button.',
     },
     {
@@ -348,7 +348,7 @@ Button extends View, inheriting all the
     {
       name: 'variant',
       required: false,
-      type: '"filled" | "tinted" | "bordered" | "plain" | "text" | "destructive" | "glass" | "outlined" | "quiet" | "soft"',
+      type: 'FlatStyleValue<NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted">>',
       description:
         'Selects the appearance of the button. Conditional variants fall back to the filled style on mobile in native mode.',
     },
@@ -380,14 +380,14 @@ Button extends View, inheriting all the
     {
       name: 'icon',
       required: false,
-      type: 'React.ReactNode | React.ComponentType<{ color?: string, size?: number }>',
-      description: `Any React element or a component. Appears before the text. A component receives 'color' and 'size'.`,
+      type: '"left" | "right" | Element | "check" | "close" | "down" | "minus" | "more" | "plus" | "up" | FunctionComponent<{ color?: any; size?: any; }> | ((props: { color?: any; size?: any; }) => ReactNode) | null',
+      description: `Icon before the text. Pass a React element or a component that receives color and size. Native buttons also accept a system symbol name.`,
     },
     {
       name: 'iconAfter',
       required: false,
-      type: 'React.ReactNode | React.ComponentType<{ color?: string, size?: number }>',
-      description: `Any React element or a component. Appears after the text. A component receives 'color' and 'size'.`,
+      type: '"left" | "right" | Element | "check" | "close" | "down" | "minus" | "more" | "plus" | "up" | FunctionComponent<{ color?: any; size?: any; }> | ((props: { color?: any; size?: any; }) => ReactNode) | null',
+      description: `Icon after the text. Pass a React element or a component that receives color and size. Native buttons also accept a system symbol name.`,
     },
     {
       name: 'iconSize',

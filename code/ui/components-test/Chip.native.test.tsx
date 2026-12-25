@@ -1,6 +1,6 @@
 import { Chip, TagGroup } from '@thestralui/chip'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, createThestralUI, isAndroid } from '@thestralui/core'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import type { ReactElement } from 'react'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
@@ -149,4 +149,25 @@ it('uses one compact UIKit filter and preserves a separate removable action', as
   expect(change).toHaveBeenCalledExactlyOnceWith(['favorites'])
   expect(filter.props.controlSelected).toBe(true)
   expect(control('Clear recent').props.accessibilityRole).toBe('button')
+})
+
+it('fits the decorative remove symbol to the Chip skin', async () => {
+  await mount(
+    <Chip removeLabel="Remove mint" onRemove={vi.fn()}>
+      Mint
+    </Chip>
+  )
+  const mark = control('Remove mint').find(
+    (node) => typeof node.type === 'string' && node.props.testID === 'symbol-close'
+  )
+  if (isAndroid) {
+    expect(mark.props.symbolName).toBeUndefined()
+    expect(mark.children).toHaveLength(2)
+  } else {
+    expect(mark.props).toMatchObject({
+      symbolName: 'xmark',
+      pointSize: 14,
+      fitToFrame: true,
+    })
+  }
 })

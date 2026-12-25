@@ -1,5 +1,11 @@
-import { Modal } from 'react-native'
-import { getNativeCapabilities, resolveControl, View } from '@thestralui/core'
+import { useState } from 'react'
+import { Modal, StatusBar, useColorScheme } from 'react-native'
+import {
+  getNativeCapabilities,
+  resolveControl,
+  useThemeScheme,
+  View,
+} from '@thestralui/core'
 import { getPortal, NativePortal } from '@thestralui/native'
 import { useStackedZIndex } from '@thestralui/z-index-stack'
 import { GorhomPortalItem } from './GorhomPortalItem'
@@ -40,23 +46,29 @@ export const Portal = (propsIn: PortalProps) => {
     </View>
   )
 
-  if (
+  const modal =
     hostName === 'root' &&
     accessibilityViewIsModal &&
     !passThrough &&
     !hidden &&
     getNativeCapabilities().platform === 'android' &&
     resolveControl('Portal').kind === 'native'
-  ) {
-    return (
+  const open = modal && propsIn.open !== false
+  const [shown, setShown] = useState(false)
+  // A portal may stay mounted between presentations. Each window needs its own onShow.
+  if (!open && shown) setShown(false)
+  if (modal) {
+    return open ? (
       <Modal
         transparent
-        visible={propsIn.open !== false}
+        visible
         onRequestClose={propsIn.onRequestClose}
+        onShow={() => setShown(true)}
       >
+        {shown && <ModalStatusBar />}
         {contents}
       </Modal>
-    )
+    ) : null
   }
   const portalState = getPortal().state
 
@@ -71,4 +83,12 @@ export const Portal = (propsIn: PortalProps) => {
       {contents}
     </GorhomPortalItem>
   )
+}
+
+// React Native registers a separate window for Android modals. Apply the surface
+// contrast once that window exists and pop the entry when the modal closes.
+function ModalStatusBar() {
+  const deviceScheme = useColorScheme()
+  const scheme = useThemeScheme() ?? deviceScheme
+  return <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
 }

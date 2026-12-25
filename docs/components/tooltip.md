@@ -20,7 +20,7 @@ Show a short description for a trigger and provide a spoken hint.
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/tooltip/3.0.0.mdx).
 
-## Native controls
+### Native controls
 
 On iPhone, press and hold the trigger to show an iOS-style callout. ThestralUI draws the callout because iOS has no [system tooltip](https://developer.apple.com/documentation/uikit/uitooltipinteraction) for touch. Lifting your finger dismisses it without activating the trigger. A regular tap still activates the trigger.
 
