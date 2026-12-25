@@ -145,15 +145,6 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     )
   }
 
-  // if config already exists (e.g., from another copy of thestralui in vite ssr), reuse it
-  const existingConfig = getConfigMaybe()
-
-  if (existingConfig) {
-    // merge it and re-run since this new instance may add config
-    // or maybe a test case
-    configIn = { ...existingConfig, ...configIn }
-  }
-
   // ensure variables
   const tokensParsed = createParsedTokens(configIn.tokens)
   const tokens = tokensParsed
@@ -248,7 +239,7 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     const fontDeclarations = createFontCSS(fontsParsed, registerFontVariables)
     const cssRuleSets = buildCSSRuleSets(declarations, fontDeclarations, defaultFontToken)
 
-    const themesIn = configIn.themes as ThemesLikeObject
+    const themesIn = (configIn.themes ?? {}) as ThemesLikeObject
     const dedupedThemes =
       foundThemes ?? getThemesDeduped(themesIn, tokensParsed, configIn.variables)
     const themes = proxyThemesToParents(dedupedThemes, Object.keys(themesIn))
@@ -364,7 +355,13 @@ function getThemesDeduped(
 
     // dont force referential equality but may need something more consistent than JSON.stringify
     const scheme = getAuthoredThemeScheme(rawTheme)
-    const key = JSON.stringify(rawTheme) + scheme
+    // A base palette also owns its scheme-specific config variables. Sparse
+    // children instead inherit those variables from their own parent.
+    const variant =
+      variables && !themeName.includes('_')
+        ? (scheme ?? (themeName.startsWith('dark') ? 'dark' : 'light'))
+        : ''
+    const key = JSON.stringify([rawTheme, scheme, variant])
 
     // if existing, avoid
     const e = existing.get(key)
