@@ -15,6 +15,7 @@ import {
   isWeb,
   shouldRenderNativePlatform,
   useConfiguration,
+  useMessages,
   styled,
   View,
   withStaticProperties,
@@ -121,6 +122,7 @@ const CheckboxComponent = createStyledHOC(
       [checked, setChecked],
       forwardedRef
     )
+    const messages = useMessages()
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
 
@@ -166,6 +168,11 @@ const CheckboxComponent = createStyledHOC(
       )
     }
     if (mobile && !custom) {
+      const state = isIndeterminate(checked)
+        ? 'checkbox.mixed'
+        : checked
+          ? 'checkbox.checked'
+          : 'checkbox.unchecked'
       return (
         <ControlInput
           component="Checkbox"
@@ -184,6 +191,13 @@ const CheckboxComponent = createStyledHOC(
           layoutProps={props}
           style={props.style}
           label={props['aria-label'] ?? checkboxProps.accessibilityLabel}
+          accessibilityValue={
+            platform === 'ios'
+              ? (props['aria-valuetext'] ??
+                props.accessibilityValue?.text ??
+                messages[state])
+              : undefined
+          }
           disabled={props.disabled}
           value={isIndeterminate(checked) ? 'mixed' : checked === true}
           onPress={props.onPress}

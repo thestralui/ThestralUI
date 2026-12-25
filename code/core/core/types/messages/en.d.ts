@@ -23,6 +23,7 @@ declare const _default: {
     'toast.alt': string;
     'checkbox.checked': string;
     'checkbox.unchecked': string;
+    'checkbox.mixed': string;
     'select.valueSeparator': string;
     'popover.close': string;
     'sheet.close': string;

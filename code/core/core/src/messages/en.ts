@@ -23,6 +23,7 @@ export default {
   'toast.alt': 'alt',
   'checkbox.checked': 'Checked',
   'checkbox.unchecked': 'Unchecked',
+  'checkbox.mixed': 'Partially checked',
   'select.valueSeparator': ', ',
   'popover.close': 'Dismiss popover',
   'sheet.close': 'Dismiss sheet',
