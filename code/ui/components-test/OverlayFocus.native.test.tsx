@@ -34,11 +34,13 @@ afterEach(async () => {
 // CASE focus-owner
 test('an outer explicit focus scope remains readable inside another controller', async () => {
   const useOuter = createFocusScopeControllerScope()
-  let enabled: boolean | undefined
   function Read() {
     const scope = useOuter(undefined)
-    enabled = useFocusScopeControllerContext('Read', scope.__scopeFocusScope).enabled
-    return null
+    const enabled = useFocusScopeControllerContext(
+      'Read',
+      scope.__scopeFocusScope
+    ).enabled
+    return <View testID="scope" accessibilityState={{ selected: enabled }} />
   }
   function Test() {
     const scope = useOuter(undefined)
@@ -51,13 +53,15 @@ test('an outer explicit focus scope remains readable inside another controller',
     )
   }
   await mount(<Test />)
-  expect(enabled).toBe(true)
+  expect(
+    tree!.root.findByProps({ testID: 'scope' }).props.accessibilityState.selected
+  ).toBe(true)
 })
 test('the public focus scope hook forwards a host ref on native', async () => {
   const ref = createRef<React.ComponentRef<typeof View>>()
   function Example() {
-    const props = useFocusScope({ enabled: true }, ref as never)
-    return <View ref={props.ref as never} testID="panel" />
+    const attrs = useFocusScope({ enabled: true }, ref as never)
+    return <View {...(attrs as React.ComponentProps<typeof View>)} testID="panel" />
   }
   await mount(<Example />)
   expect(ref.current).toMatchObject({ id: 'panel' })

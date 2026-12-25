@@ -66,10 +66,13 @@ test('hosts forward props through the theme wrappers without replacing content',
   expect(host('forwarded')).toBeDefined()
 })
 test('the native fallback carries local theme updates across a portal', async () => {
-  let color: unknown
   function Read() {
-    color = useTheme().background?.val
-    return null
+    return (
+      <View
+        testID="theme-color"
+        accessibilityLabel={String(useTheme().background?.val)}
+      />
+    )
   }
   const layer = createThemeUpdateState({
     values: { background: '#0b2545' },
@@ -81,20 +84,23 @@ test('the native fallback carries local theme updates across a portal', async ()
       </Portal>
     </Theme>
   )
-  expect(color).toBe('#0b2545')
+  expect(host('theme-color').props.accessibilityLabel).toBe('#0b2545')
 })
 test('a floating child stacks above the resolved parent portal level', async () => {
-  let level = 0
   function Read() {
-    level = useStackedZIndex({ stackZIndex: true })
-    return null
+    return (
+      <View
+        testID="stack-level"
+        accessibilityLabel={String(useStackedZIndex({ stackZIndex: true }))}
+      />
+    )
   }
   await mount(
     <Portal zIndex={11000}>
       <Read />
     </Portal>
   )
-  expect(level).toBeGreaterThan(11000)
+  expect(Number(host('stack-level').props.accessibilityLabel)).toBeGreaterThan(11000)
 })
 test('an independent dialog above a sheet uses a higher portal level', async () => {
   await mount(

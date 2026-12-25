@@ -3,12 +3,11 @@ import { expect, test, vi } from 'vitest'
 vi.hoisted(() => vi.stubEnv('THESTRALUI_STACK_Z_INDEX_GLOBAL', '1'))
 import { useStackedZIndex } from '../z-index-stack/src/useStackedZIndex'
 test('legacy automatic, global and offset layers each reserve their rendered priority', async () => {
-  const levels: number[] = []
   function Layer({ index }: { index: number }) {
-    levels[index] = useStackedZIndex({
+    const level = useStackedZIndex({
       stackZIndex: ([true, true, 'global', 2, true] as const)[index],
     })
-    return null
+    return String(level)
   }
   let tree!: ReactTestRenderer
   try {
@@ -21,7 +20,7 @@ test('legacy automatic, global and offset layers each reserve their rendered pri
         </>
       )
     })
-    expect(levels).toEqual([1, 2, 3, 6, 7])
+    expect(tree.toJSON()).toEqual(['1', '2', '3', '6', '7'])
   } finally {
     await act(async () => tree?.unmount())
   }
