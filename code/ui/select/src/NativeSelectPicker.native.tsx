@@ -64,6 +64,17 @@ function partName(part: React.ReactElement) {
   }
 }
 
+// A translated label may be a component with no inspectable text until
+// React renders it. Strip the compound item's context-dependent wrappers.
+function labelContent(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    if (!isValidElement<Content>(child)) return child
+    const name = partName(child)
+    if (name === 'SelectItemIndicator') return null
+    if (name === 'SelectItemText') return labelContent(child.props.children)
+    return child
+  })
+}
 function itemLabel(children: ReactNode): string {
   let label = ''
   Children.forEach(children, (part) => {
@@ -104,6 +115,9 @@ export function NativeSelectPicker({
       })
     },
     []
+  )
+  const [measured, setMeasured] = useState(
+    () => new Map<string, { source: ReactElement; title: string }>()
   )
   const sources: ReactNode[] = []
   const options: Choice[] = []
@@ -155,8 +169,35 @@ export function NativeSelectPicker({
       if (name === 'SelectValue' && props.placeholder)
         placeholder = getSelectLabelText(props.placeholder)
       if (name === 'SelectItem' && typeof props.value === 'string') {
-        const title = props.textValue || itemLabel(props.children) || accessibleName
-        if (process.env.NODE_ENV !== 'production' && !title)
+        const value = props.value
+        let title = props.textValue || itemLabel(props.children) || accessibleName
+        if (!title && props.children != null) {
+          const prior = measured.get(value)
+          if (prior?.source === part) title = prior.title
+          sources.push(
+            <Text
+              key={'label-' + value}
+              position="absolute"
+              opacity={0}
+              aria-hidden
+              pointerEvents="none"
+              onTextLayout={(event) => {
+                const text = event.nativeEvent.lines
+                  .map((line) => line.text)
+                  .join('')
+                  .trim()
+                setMeasured((previous) => {
+                  const current = previous.get(value)
+                  if (current?.source === part && current.title === text) return previous
+                  return new Map(previous).set(value, { source: part, title: text })
+                })
+              }}
+            >
+              {labelContent(props.children)}
+            </Text>
+          )
+        }
+        if (process.env.NODE_ENV !== 'production' && !title && !props.children)
           console.warn(
             'A native Select.Item without a text label uses its value. Set textValue for custom content.'
           )

@@ -28,9 +28,9 @@ export const PartSource = memo(function PartSource({
   return <Source.Provider value={publish}>{source}</Source.Provider>
 })
 
-export function collectiblePart<P extends object>(Part: React.FC<P>): React.FC<P> {
+export function collectiblePart<T extends React.ComponentType<any>>(Part: T): T {
   if (isWeb) return Part
-  function Collectible(props: P) {
+  function Collectible(props: React.ComponentProps<T>) {
     const publish = useContext(Source)
     const key = useId()
     useLayoutEffect(() => {

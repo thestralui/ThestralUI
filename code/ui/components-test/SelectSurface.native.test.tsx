@@ -228,3 +228,22 @@ test('native options and triggers survive styled names and app components', asyn
     options: [{ label: 'Athens' }, { label: 'Berlin' }],
   })
 })
+test('custom translated option labels are read from the mounted text', async () => {
+  function Translation() {
+    return <>Athènes</>
+  }
+  await mount(
+    <Select native>
+      <Select.Item value="el">
+        <Select.ItemText>
+          <Translation />
+        </Select.ItemText>
+      </Select.Item>
+    </Select>
+  )
+  const probe = tree!.root.find((n) => typeof n.type === 'string' && n.props.onTextLayout)
+  await act(async () =>
+    probe.props.onTextLayout({ nativeEvent: { lines: [{ text: 'Athènes' }] } })
+  )
+  expect(input().props.configuration.options[0].label).toBe('Athènes')
+})
