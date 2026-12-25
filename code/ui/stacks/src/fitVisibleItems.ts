@@ -31,11 +31,16 @@ export function fitVisibleItems(
       : empty
   }
 
+  // Carry the lost low bits into the next addition. A long row can
+  // accumulate more than one rounding error even with uniform sizes.
   let used = 0
+  let correction = 0
   for (let index = 0; index < minimum.length; index++) {
     const size = minimum[index]
     if (!measured(size)) return empty
-    const next = used + (index ? gap : 0) + size
+    const advance = size + (index ? gap : 0) - correction
+    const next = used + advance
+    correction = next - used - advance
     if (overflows(next, viewport)) {
       return index ? { count: index, extra: Math.max(0, viewport - used) / index } : empty
     }
@@ -112,6 +117,7 @@ export function fitTabPages(
   const cells: TabPage[] = []
   let first = 0
   let used = 0
+  let correction = 0
   let offset = 0
   const finish = () => {
     const extra = Math.max(0, available - used) / (cells.length - first)
@@ -121,21 +127,31 @@ export function fitTabPages(
     }
     first = cells.length
     used = 0
+    correction = 0
     offset += offset === 0 ? viewport : viewport - gap
   }
   for (const size of minimum) {
     if (!measured(size) || overflows(size, available)) return
-    if (used && overflows(used + gap + size, available)) finish()
+    let advance = size + (used ? gap : 0) - correction
+    if (used && overflows(used + advance, available)) {
+      finish()
+      advance = size
+    }
     cells.push({ width: size, offset })
-    used += (used ? gap : 0) + size
+    const next = used + advance
+    correction = next - used - advance
+    used = next
   }
   if (first === 0) return
   // At the end, retain as many previous tabs as fit at their existing widths.
   // A short last label should not span a tablet by itself.
   for (let i = first - 1; i >= 0; i--) {
     const advance = cells[i].width + gap
-    if (overflows(used + advance, available)) break
-    used += advance
+    const corrected = advance - correction
+    const next = used + corrected
+    if (overflows(next, available)) break
+    correction = next - used - corrected
+    used = next
     offset -= advance
   }
   finish()

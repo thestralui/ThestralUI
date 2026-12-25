@@ -145,3 +145,15 @@ test('both repeated and individually measured decimal sizes fit at the boundary'
 test('a rejected negative gap cannot add space to a measured edge', () => {
   expect(fitItemEdge(320, [100, 101], -4, 'start')).toBe(0)
 })
+
+test('long rows keep the last whole cell without accepting a real shortfall', () => {
+  const sizes = Array<number>(12).fill(37.1)
+  expect(fitVisibleItems(445.2, sizes)).toEqual({ count: 12, extra: 0 })
+  expect(fitVisibleItems(445.19999, sizes).count).toBe(11)
+})
+
+test('long fractional tab rows only paginate at a real overflow', () => {
+  const sizes = Array<number>(12).fill(37.1)
+  expect(fitTabPages(445.2, sizes, 0)).toBeUndefined()
+  expect(fitTabPages(445.19999, sizes, 0)).toHaveLength(12)
+})
