@@ -13,6 +13,10 @@ import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test, vi } from 'vitest'
 import { isNativeHost } from './nativeRendererHost'
 
+vi.hoisted(() => {
+  require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
+})
+
 const baseConfig = getDefaultThestralUIConfig('native')
 const testFont = createFont({
   family: 'System',
