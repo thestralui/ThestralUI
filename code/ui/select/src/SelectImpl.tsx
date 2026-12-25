@@ -50,7 +50,7 @@ export const SelectInlineImpl = (
 
   const selectContext = useSelectContext(scope)
   const selectItemParentContext = useSelectItemParentContext(scope)
-  const { setActiveIndex, selectedIndex, activeIndexRef } = selectContext
+  const { setActiveIndex, selectedIndex, activeIndexRef, mode } = selectContext
 
   const { requestOpenChange, registry, lastPointerRef, activeIndexSubscribe } =
     selectItemParentContext
@@ -259,6 +259,15 @@ export const SelectInlineImpl = (
   const getItemProps = React.useCallback(
     (props: React.HTMLProps<HTMLElement> = {}) => ({
       ...props,
+      onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+        // Multiple selection uses Space to toggle the focused member after
+        // a search. In single selection it continues a multiword query.
+        if (mode === 'single' && event.key === ' ' && dataRef.current.typing) {
+          event.preventDefault()
+          return
+        }
+        props.onKeyDown?.(event)
+      },
       onFocus: composeEventHandlers(props.onFocus, onItemFocus, allHandlers),
       onClick: composeEventHandlers(
         props.onClick,
@@ -268,7 +277,7 @@ export const SelectInlineImpl = (
         allHandlers
       ),
     }),
-    [onItemFocus]
+    [mode, onItemFocus]
   )
 
   const interactionsContext = React.useMemo(

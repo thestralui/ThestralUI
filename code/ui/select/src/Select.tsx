@@ -758,6 +758,13 @@ function SelectInner(
   const registeredItemCount = registry.getItems().length
   React.useEffect(() => {
     if (open) {
+      // A selection or list update is not a new opening. A live keyboard
+      // destination must stay active until the user moves it.
+      const active = activeIndexRef.current
+      if (isWeb && active != null) {
+        const item = registry.getItems()[active]
+        if (item && !item.disabled) return
+      }
       const nextIndex = getInitialActiveIndex(registry, pendingSelection.current)
       if (nextIndex >= 0) {
         setActiveIndex(nextIndex, activeChangeDetails('list-navigation', nextIndex))

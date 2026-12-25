@@ -1,9 +1,9 @@
+import { isWeb } from './constants'
 import { AdaptPortalContents, useAdaptIsActive } from '@thestralui/adapt'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { createStyledHOC, splitStyleProps, styled, View } from '@thestralui/core'
-import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
 import { VIEWPORT_NAME } from './constants'
 import { useSelectContext, useSelectItemParentContext } from './context'
@@ -119,7 +119,7 @@ export const SelectViewport = createStyledHOC(
     }, [context.open, registeredItemCount])
 
     if (itemContext.shouldRenderWebNative) {
-      return <YStack position="relative">{children}</YStack>
+      return <>{children}</>
     }
 
     if (isAdapted) {
@@ -184,7 +184,10 @@ export const SelectViewport = createStyledHOC(
         )}
       </>
     )
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )
 
 const selectViewportCSS = `
