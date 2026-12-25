@@ -11507,6 +11507,7 @@
       ],
       "code/ui/components-test/Chip.native.test.tsx": [
         "exposes separate accessible native controls for selection and removal",
+        "fits the decorative remove symbol to the Chip skin",
         "keeps a trailing disclosure symbol inside one native chip action",
         "updates single selection and wraps native tags without grouping their touch targets"
       ],
@@ -13085,6 +13086,9 @@
         "an Android cluster cannot open its retired place chooser after zooming out",
         "at maximum zoom, shifting a pin away from zoom preserves every adjacent venue",
         "replacing a second finger without moving the first starts a new pinch span"
+      ],
+      "code/ui/components-test/Portal.android.test.tsx": [
+        "an Android modal applies its surface contrast after show and releases it on close"
       ],
       "code/ui/components-test/Portal.native.test.tsx": [
         "a deferred removal cannot delete a replacement in the same native host",

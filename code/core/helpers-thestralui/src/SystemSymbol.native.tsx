@@ -13,13 +13,15 @@ export function SystemSymbol({
   effect,
   trigger,
   testID,
-}: SystemSymbolProps & { testID?: string }) {
+  fitToFrame,
+}: SystemSymbolProps & { testID?: string; fitToFrame?: boolean }) {
   const android = getNativeCapabilities().platform === 'android'
   return (
     <SymbolHost
       testID={testID}
       symbolName={name}
       pointSize={size}
+      {...(fitToFrame && { fitToFrame })}
       ink={android && typeof color === 'string' ? processColor(color) : color}
       weight={weight}
       effect={effect}

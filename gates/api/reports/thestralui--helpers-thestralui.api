@@ -3472,6 +3472,7 @@ webOnlyStylePropsView = webOnlyStylePropsView: {
 withStaticProperties = withStaticProperties: <A extends Function, B extends Record<string, any>>(component: A, staticProps: B) => Combined<A, B>
 [./ControlSymbol types] types/ControlSymbol.d.ts
 ControlSymbol = export declare function DrawnControlSymbol({ name, size, color, }: ControlSymbolProps): import("react").JSX.Element;
+SkinSymbol = export declare function DrawnControlSymbol({ name, size, color, }: ControlSymbolProps): import("react").JSX.Element;
 SymbolEffect = export type SymbolEffect = 'bounce' | 'pulse' | 'replace';
 SystemSymbol = export declare function SystemSymbol({ children }: SystemSymbolProps & {
     testID?: string;
