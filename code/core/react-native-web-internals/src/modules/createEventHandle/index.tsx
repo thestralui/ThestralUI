@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -35,8 +34,8 @@ function supportsPassiveEvents(): boolean {
           return false
         },
       })
-      window.addEventListener('test', null, options)
-      window.removeEventListener('test', null, options)
+      window.addEventListener('test', emptyFunction, options)
+      window.removeEventListener('test', emptyFunction, options)
     } catch {
       // Browsers without event listener options retain the default support flag.
     }
@@ -46,7 +45,7 @@ function supportsPassiveEvents(): boolean {
 
 const canUsePassiveEvents = supportsPassiveEvents()
 
-function getOptions(options: EventOptions | null): EventOptions | boolean {
+function getOptions(options?: EventOptions | null): EventOptions | boolean {
   if (options == null) {
     return false
   }
@@ -58,10 +57,10 @@ function getOptions(options: EventOptions | null): EventOptions | boolean {
  * large amount of code ReactDOM uses to do this. Ideally we wouldn't use a synthetic
  * event wrapper at all.
  */
-function isPropagationStopped() {
+function isPropagationStopped(this: Event) {
   return this.cancelBubble
 }
-function isDefaultPrevented() {
+function isDefaultPrevented(this: Event) {
   return this.defaultPrevented
 }
 function normalizeEvent(event: any) {
@@ -86,9 +85,9 @@ export function createEventHandle(
       throw new Error('createEventHandle: called on an invalid target.')
     }
 
-    const element = target as any
+    const element = target
     if (listener != null) {
-      const compatListener = (e) => listener(normalizeEvent(e))
+      const compatListener = (e: Event) => listener(normalizeEvent(e))
       element.addEventListener(type, compatListener, opts)
       return function removeListener() {
         if (element != null) {

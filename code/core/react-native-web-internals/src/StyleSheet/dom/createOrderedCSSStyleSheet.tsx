@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -51,7 +50,7 @@ export function createOrderedCSSStyleSheet(
    * Hydrate approximate record from any existing rules in the sheet.
    */
   if (sheet != null) {
-    let group
+    let group: number
     slice.call(sheet.cssRules).forEach((cssRule, i) => {
       const cssText = cssRule.cssText
       // Create record of existing selectors and rules
@@ -68,7 +67,7 @@ export function createOrderedCSSStyleSheet(
     })
   }
 
-  function sheetInsert(sheet, group, text) {
+  function sheetInsert(sheet: CSSStyleSheet, group: number, text: string) {
     const orderedGroups = getOrderedGroups(groups)
     const groupIndex = orderedGroups.indexOf(group)
     const nextGroupIndex = groupIndex + 1
@@ -106,7 +105,7 @@ export function createOrderedCSSStyleSheet(
           const rules = groups[group].rules
           // Sorting provides deterministic order of styles in group for
           // build-time extraction of the style sheet.
-          const marker = rules.shift()
+          const marker = rules.shift()!
           rules.sort()
           rules.unshift(marker)
           return rules.join('\n')
@@ -159,12 +158,12 @@ export function createOrderedCSSStyleSheet(
  * Helper functions
  */
 
-function encodeGroupRule(group) {
+function encodeGroupRule(group: number) {
   return `[stylesheet-group="${group}"]{}`
 }
 
 const groupPattern = /["']/g
-function decodeGroupRule(cssRule) {
+function decodeGroupRule(cssRule: CSSStyleRule) {
   return Number(cssRule.selectorText.split(groupPattern)[1])
 }
 
@@ -177,14 +176,13 @@ function getOrderedGroups(obj: {
 }
 
 const selectorPattern = /\s*([,])\s*/g
-function getSelectorText(cssText) {
+function getSelectorText(cssText: string) {
   const selector = cssText.split('{')[0].trim()
   return selector !== '' ? selector.replace(selectorPattern, '$1') : null
 }
 
-function insertRuleAt(root, cssText: string, position: number): boolean {
+function insertRuleAt(root: CSSStyleSheet, cssText: string, position: number): boolean {
   try {
-    // @ts-ignore : Flow is missing CSSOM types needed to type 'root'.
     root.insertRule(cssText, position)
     return true
   } catch {

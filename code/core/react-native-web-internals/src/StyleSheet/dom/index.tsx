@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -19,7 +18,7 @@ type Sheet = {
 
 const defaultId = 'react-native-stylesheet'
 const roots = new WeakMap<Node, number>()
-const sheets = []
+const sheets: OrderedCSSStyleSheet[] = []
 
 const initialRules = [
   // minimal top-level reset
@@ -31,7 +30,7 @@ const initialRules = [
 ]
 
 export function createSheet(root?: HTMLElement, id = defaultId): Sheet {
-  let sheet
+  let sheet: OrderedCSSStyleSheet
 
   function createSheet() {
     if (sheet) return

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -10,7 +9,7 @@
 
 import { propsToAriaRole } from './propsToAriaRole'
 
-const roleComponents = {
+const roleComponents: Record<string, string | undefined> = {
   article: 'article',
   banner: 'header',
   blockquote: 'blockquote',
@@ -35,15 +34,24 @@ const emptyObject = {}
 export const propsToAccessibilityComponent = (
   props: object = emptyObject
 ): void | string => {
+  const {
+    accessibilityRole,
+    accessibilityLevel,
+    'aria-level': ariaLevel,
+  }: {
+    accessibilityRole?: string
+    accessibilityLevel?: string | number
+    'aria-level'?: string | number
+  } = props
   // special-case for "label" role which doesn't map to an ARIA role
-  if (props.accessibilityRole === 'label') {
+  if (accessibilityRole === 'label') {
     return 'label'
   }
 
   const role = propsToAriaRole(props)
   if (role) {
     if (role === 'heading') {
-      const level = props.accessibilityLevel || props['aria-level']
+      const level = accessibilityLevel || ariaLevel
       if (level != null) {
         return `h${level}`
       }

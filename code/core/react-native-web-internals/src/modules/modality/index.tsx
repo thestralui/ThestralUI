@@ -20,7 +20,7 @@ let modality = 'keyboard'
 let previousModality
 let previousActiveModality
 let isEmulatingMouseEvents = false
-const listeners = new Set()
+const listeners = new Set<Parameters<typeof addModalityListener>[0]>()
 
 const KEYBOARD = 'keyboard'
 const MOUSE = 'mouse'
@@ -197,9 +197,8 @@ if (canUseDOM) {
 }
 
 function callListeners() {
-  const value = { activeModality, modality }
+  const value = { activeModality: getActiveModality(), modality: getModality() }
   listeners.forEach((listener) => {
-    // @ts-ignore
     listener(value)
   })
 }

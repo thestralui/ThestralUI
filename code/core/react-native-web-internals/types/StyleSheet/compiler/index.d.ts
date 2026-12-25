@@ -14,7 +14,7 @@ type Rule = string;
 type Rules = Array<Rule>;
 type RulesData = [Rules, number];
 type CompiledStyle = {
-    [K in string]: string | Array<string>;
+    [K in string]: string | Array<string> | boolean;
 };
 type CompilerOutput = [CompiledStyle, Array<RulesData>];
 export declare function atomic(style: Style): CompilerOutput;

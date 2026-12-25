@@ -7,26 +7,27 @@
 
 import { render } from '@testing-library/react'
 import * as React from 'react'
+import { describe, expect, test, vi } from 'vitest'
 
-import mergeRefs from '..'
+import { mergeRefs } from '..'
 
 describe('modules/mergeRefs', () => {
   test('merges refs of different types', () => {
-    const ref = React.createRef(null)
-    let functionRefValue = null
-    let hookRef
+    const ref = React.createRef<HTMLDivElement>()
+    const functionRef = vi.fn()
+    const hookRefValue = vi.fn()
     function Component() {
-      const functionRef = (x) => {
-        functionRefValue = x
-      }
-      hookRef = React.useRef(null)
+      const hookRef = React.useRef<HTMLDivElement>(null)
+      React.useLayoutEffect(() => {
+        hookRefValue(hookRef.current)
+      }, [])
       return <div ref={mergeRefs(ref, hookRef, functionRef)} />
     }
 
     render(<Component />)
 
     expect(ref.current).toBeInstanceOf(HTMLDivElement)
-    expect(hookRef.current).toBeInstanceOf(HTMLDivElement)
-    expect(functionRefValue).toBeInstanceOf(HTMLDivElement)
+    expect(hookRefValue).toHaveBeenCalledWith(ref.current)
+    expect(functionRef).toHaveBeenCalledWith(ref.current)
   })
 })

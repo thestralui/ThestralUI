@@ -74,11 +74,10 @@ const requests = {}
 
 export const ImageLoader = {
   abort(requestId: number) {
-    let image = requests[`${requestId}`]
+    const image = requests[`${requestId}`]
     if (image) {
       image.onerror = null
       image.onload = null
-      image = null
       delete requests[`${requestId}`]
     }
   },
@@ -120,8 +119,7 @@ export const ImageLoader = {
   load(uri: string, onLoad: Function, onError: Function): number {
     id += 1
     const image = new window.Image()
-    // @ts-ignore
-    image.onerror = onError
+    image.onerror = onError as OnErrorEventHandler
     image.onload = (e) => {
       // avoid blocking the main thread
       const onDecode = () => onLoad({ nativeEvent: e })

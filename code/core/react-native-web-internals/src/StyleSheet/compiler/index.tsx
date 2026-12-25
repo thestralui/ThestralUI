@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -25,13 +24,13 @@ type Rules = Array<Rule>
 type RulesData = [Rules, number]
 
 type CompiledStyle = {
-  [K in string]: string | Array<string>
+  [K in string]: string | Array<string> | boolean
 }
 
 type CompilerOutput = [CompiledStyle, Array<RulesData>]
 
-const cache = new Map()
-const emptyObject = {}
+const cache = new Map<string, [string, RulesData]>()
+const emptyObject: Style = {}
 
 const classicGroup = 1
 const atomicGroup = 2.2
@@ -119,9 +118,9 @@ const PROPERTIES_VALUE = ['clear', 'float', 'textAlign']
 
 export function atomic(style: Style): CompilerOutput {
   const compiledStyle: CompiledStyle = { $$css: true }
-  const compiledRules = []
+  const compiledRules: RulesData[] = []
 
-  function atomicCompile(prop, value) {
+  function atomicCompile(prop: string, value: Value) {
     const valueString = stringifyValueWithProperty(value, prop)
     const cacheKey = prop + valueString
     const cachedResult = cache.get(cacheKey)
@@ -133,7 +132,7 @@ export function atomic(style: Style): CompilerOutput {
       identifier = createIdentifier('r', prop, value)
       const order = customGroup[prop] || atomicGroup
       const rules = createAtomicRules(identifier, prop, value)
-      const orderedRules = [rules, order]
+      const orderedRules: RulesData = [rules, order]
       compiledRules.push(orderedRules)
       cache.set(cacheKey, [identifier, orderedRules])
     }
@@ -166,7 +165,7 @@ export function atomic(style: Style): CompilerOutput {
         // BiDi flip transitionProperty value
         if (prop === 'transitionProperty') {
           const values = Array.isArray(value) ? value : [value]
-          const polyfillIndices = []
+          const polyfillIndices: number[] = []
 
           for (let i = 0; i < values.length; i++) {
             const val = values[i]
@@ -211,8 +210,8 @@ export function atomic(style: Style): CompilerOutput {
  * No support for 'placeholderTextColor', 'scrollbarWidth', or 'pointerEvents'.
  */
 export function classic(style: Style, name: string): CompilerOutput {
-  const compiledStyle = { $$css: true }
-  const compiledRules = []
+  const compiledStyle: CompiledStyle = { $$css: true }
+  const compiledRules: Rules = []
 
   const { animationKeyframes, ...rest } = style
   const identifier = createIdentifier('css', name, style)
@@ -241,8 +240,8 @@ export function inline(
   [K in string]: unknown
 } {
   const style = originalStyle || emptyObject
-  const frozenProps = {}
-  const nextStyle = {}
+  const frozenProps: Record<string, boolean> = {}
+  const nextStyle: Style = {}
 
   for (const originalProp in style) {
     const originalValue = style[originalProp]
@@ -268,7 +267,6 @@ export function inline(
     }
     // BiDi flip transitionProperty value
     if (originalProp === 'transitionProperty') {
-      // @ts-ignore
       const originalValues = Array.isArray(originalValue)
         ? originalValue
         : [originalValue]
@@ -314,8 +312,8 @@ export function stringifyValueWithProperty(
  * Create the Atomic CSS rules needed for a given StyleSheet rule.
  * Translates StyleSheet declarations to CSS.
  */
-function createAtomicRules(identifier: string, property, value): Rules {
-  const rules = []
+function createAtomicRules(identifier: string, property: string, value: Value): Rules {
+  const rules: Rules = []
   const selector = `.${identifier}`
 
   // Handle non-standard properties and object values that require multiple
@@ -388,7 +386,7 @@ function createAtomicRules(identifier: string, property, value): Rules {
 /**
  * Creates a CSS declaration block from a StyleSheet object.
  */
-function createDeclarationBlock(style: Style): string {
+function createDeclarationBlock(style: Partial<Style>): string {
   const domStyle = createReactDOMStyle(style)
 
   const declarationsString = Object.keys(domStyle)
@@ -426,7 +424,7 @@ function createIdentifier(prefix: string, name: string, value: Value): string {
 /**
  * Create individual CSS keyframes rules.
  */
-function createKeyframes(keyframes: object): [string, Rules] {
+function createKeyframes(keyframes: Record<string, Style>): [string, Rules] {
   const prefixes = ['-webkit-', '']
   const identifier = createIdentifier('r', 'animation', keyframes)
 
@@ -450,13 +448,13 @@ function createKeyframes(keyframes: object): [string, Rules] {
 /**
  * Create CSS keyframes rules and names from a StyleSheet keyframes object.
  */
-function processKeyframesValue(keyframesValue) {
+function processKeyframesValue(keyframesValue: Value): [string[], Rules] {
   if (typeof keyframesValue === 'number') {
     throw new Error(`Invalid CSS keyframes type: ${typeof keyframesValue}`)
   }
 
-  const animationNames = []
-  const rules = []
+  const animationNames: string[] = []
+  const rules: Rules = []
   const value = Array.isArray(keyframesValue) ? keyframesValue : [keyframesValue]
 
   value.forEach((keyframes) => {

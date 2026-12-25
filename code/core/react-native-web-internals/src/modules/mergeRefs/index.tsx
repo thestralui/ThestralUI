@@ -22,7 +22,6 @@ export function mergeRefs(
         return
       }
       if (typeof ref === 'object') {
-        // @ts-ignore
         ref.current = node
         return
       }

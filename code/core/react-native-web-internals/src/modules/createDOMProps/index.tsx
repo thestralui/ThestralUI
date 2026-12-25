@@ -42,6 +42,7 @@ const reactNativeOnlyProps: Record<string, boolean> = {
   onSelectionChangeShouldSetResponderCapture: true,
   onStartShouldSetResponder: true,
   onStartShouldSetResponderCapture: true,
+  pointerEvents: true,
   refreshControl: true,
   removeClippedSubviews: true,
   scrollEnabled: true,
@@ -92,7 +93,11 @@ function flattenStyle(style: any): any {
 
 export const stylesFromProps = new WeakMap<any, StyleObject[]>()
 
-export const createDOMProps = (elementType, props, _options?) => {
+export const createDOMProps: (elementType: any, props: any, options?: any) => any = (
+  elementType,
+  props,
+  _options
+) => {
   if (!props) {
     props = emptyObject
   }
@@ -146,7 +151,6 @@ export const createDOMProps = (elementType, props, _options?) => {
     accessibilityValueText,
     dataSet,
     nativeID,
-    pointerEvents,
     style,
     testID,
     id,
