@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { expect, test, vi } from 'vitest'
-import { media } from '../../core/config/src/media'
+import { media } from '@thestralui/config/v6-base'
 import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/mediaQueryList.native'
 
 test('native pointer and touch media follow device changes at a constant viewport', () => {
