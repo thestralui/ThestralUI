@@ -94,7 +94,7 @@ function isEventComposing(nativeEvent) {
   return nativeEvent.isComposing || nativeEvent.keyCode === 229
 }
 
-let focusTimeout: number | null = null
+let focusTimeout: ReturnType<typeof setTimeout> | null = null
 
 const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps>(
   (props, forwardedRef) => {
@@ -281,7 +281,6 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
           if (focusTimeout != null) {
             clearTimeout(focusTimeout)
           }
-          //@ts-ignore
           focusTimeout = setTimeout(() => {
             if (hostNode != null) {
               hostNode.select()
@@ -415,15 +414,17 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
 
     const setRef = useMergeRefs(hostRef, platformMethodsRef, imperativeRef, forwardedRef)
 
-    supportedProps.ref = setRef
-
     const langDirection = props.lang != null ? getLocaleDirection(props.lang) : null
     const componentDirection = props.dir || langDirection
     const writingDirection = componentDirection || contextDirection
 
-    const element = useCreateElement(component, supportedProps, {
-      writingDirection,
-    })
+    const element = useCreateElement(
+      component,
+      { ...supportedProps, ref: setRef },
+      {
+        writingDirection,
+      }
+    )
 
     return element
   }
@@ -436,8 +437,7 @@ function warn(...args) {
 }
 
 TextInput.displayName = 'TextInput'
-//@ts-ignore
-TextInput.State = TextInputState
+Object.assign(TextInput, { State: TextInputState })
 
 const styles = StyleSheet.create({
   textinput$raw: {

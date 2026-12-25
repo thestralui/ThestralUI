@@ -8,7 +8,7 @@
  * @flow
  */
 
-import type { ComponentType, FunctionComponent, ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import React from 'react'
 import { StyleSheet } from '@thestralui/react-native-web-internals'
 import { invariant } from '@thestralui/react-native-web-internals'
@@ -18,7 +18,7 @@ import { AppContainer } from './AppContainer'
 
 export function renderApplication<Props extends object>(
   RootComponent: ComponentType<Props>,
-  WrapperComponent: FunctionComponent<any> | null = null,
+  WrapperComponent: ComponentType<any> | null = null,
   callback: () => void = () => {},
   options: {
     hydrate: boolean
@@ -38,19 +38,19 @@ export function renderApplication<Props extends object>(
 
   invariant(rootTag, 'Expect to have a valid rootTag, instead got ', rootTag)
 
-  // @ts-ignore
   return renderFn(
     <AppContainer WrapperComponent={WrapperComponent} ref={callback} rootTag={rootTag}>
       <RootComponent {...initialProps} />
     </AppContainer>,
-    rootTag
+    rootTag,
+    undefined
   )
 }
 
 export function getApplication(
   RootComponent: ComponentType<object>,
   initialProps: object,
-  WrapperComponent?: FunctionComponent<any> | null
+  WrapperComponent?: ComponentType<any> | null
 ): {
   element: ReactNode
   getStyleElement: (object: object) => ReactNode
@@ -60,15 +60,12 @@ export function getApplication(
       <RootComponent {...initialProps} />
     </AppContainer>
   )
-  // Don't escape CSS text
   const getStyleElement = (props) => {
     const sheet = StyleSheet.getSheet()
     return (
-      <style
-        {...props}
-        dangerouslySetInnerHTML={{ __html: sheet.textContent }}
-        id={sheet.id}
-      />
+      <style {...props} id={sheet.id}>
+        {sheet.textContent}
+      </style>
     )
   }
   return { element, getStyleElement }

@@ -304,7 +304,6 @@ const PanResponder = {
       },
 
       onResponderReject(event: PressEvent): void {
-        // @ts-ignore
         clearInteractionHandle(interactionState, onPanReject, event, gestureState)
       },
 
@@ -334,18 +333,15 @@ const PanResponder = {
       onResponderEnd(event: PressEvent): void {
         const { numberActiveTouches } = event.touchHistory
         gestureState.numberActiveTouches = numberActiveTouches
-        // @ts-ignore
         clearInteractionHandle(interactionState, onPanEnd, event, gestureState)
       },
 
       onResponderRelease(event: PressEvent): void {
-        // @ts-ignore
         clearInteractionHandle(interactionState, onPanRelease, event, gestureState)
         PanResponder._initializeGestureState(gestureState)
       },
 
       onResponderTerminate(event: PressEvent): void {
-        // @ts-ignore
         clearInteractionHandle(interactionState, onPanTerminate, event, gestureState)
         PanResponder._initializeGestureState(gestureState)
       },
@@ -369,7 +365,7 @@ function clearInteractionHandle(
   interactionState: {
     handle: number | null
   },
-  callback: ActiveCallback | PassiveCallback | null,
+  callback: ActiveCallback | PassiveCallback | null | undefined,
   event: PressEvent,
   gestureState: GestureState
 ) {

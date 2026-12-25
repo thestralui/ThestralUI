@@ -19,7 +19,7 @@ import {
   insertStyleRules,
   useDidFinishSSR,
 } from '@thestralui/web'
-import React, { useInsertionEffect, useMemo } from 'react'
+import React, { useInsertionEffect, useState } from 'react'
 
 // SSR safe create element
 export const useCreateElement = (component, props, options?) => {
@@ -28,11 +28,9 @@ export const useCreateElement = (component, props, options?) => {
   const isHydrated = useDidFinishSSR()
 
   // only for ssr
-  const styleTags = useMemo(() => {
-    return isHydrated || !styles ? null : getStyleTags(styles)
-  }, [
-    // never changes
-  ])
+  const [styleTags] = useState(() =>
+    isHydrated || !styles ? null : getStyleTags(styles)
+  )
 
   // after that we insert
   useInsertionEffect(() => {

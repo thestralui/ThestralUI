@@ -7,10 +7,10 @@
  * @noflow
  */
 
-export function hydrate(_element, _root) {}
+export function hydrate(_element: any, _root: any) {}
 
-export function render(_element, _root) {}
+export function render(_element: any, _root: any) {}
 
-export function hydrateLegacy(_element, _root, _callback) {}
+export function hydrateLegacy(_element: any, _root: any, _callback: any) {}
 
-export function renderLegacy(_element, _root, _callback) {}
+export function renderLegacy(_element: any, _root: any, _callback: any) {}

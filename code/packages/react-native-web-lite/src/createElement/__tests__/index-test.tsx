@@ -8,7 +8,7 @@
 import { render } from '@testing-library/react'
 import React from 'react'
 
-import createElement from '..'
+import { createElement } from '..'
 
 function getAttribute(container, attribute) {
   return container.firstChild.getAttribute(attribute)
@@ -20,15 +20,12 @@ function getProperty(container, prop) {
 
 describe('exports/createElement/index.js', () => {
   test('renders different DOM elements', () => {
-    let { container } = render(createElement('span'))
+    let { container } = render(createElement('span', {}))
     expect(container.firstChild).toMatchSnapshot()
-    ;({ container } = render(createElement('main')))
+    ;({ container } = render(createElement('main', {})))
     expect(container.firstChild).toMatchSnapshot()
-    ;({ container } = render(
-      createElement('svg', {
-        children: createElement('image', { href: '#href' }),
-      })
-    ))
+    const svgProps = { children: createElement('image', { href: '#href' }) }
+    ;({ container } = render(createElement('svg', svgProps)))
     expect(container.firstChild).toMatchSnapshot()
   })
 

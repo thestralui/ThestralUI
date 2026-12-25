@@ -25,23 +25,27 @@ function isReduceMotionEnabled(): Promise<unknown> {
   })
 }
 
-function addChangeListener(fn) {
+function addChangeListener(fn: (event: MediaQueryListEvent) => void) {
   if (prefersReducedMotionMedia != null) {
-    prefersReducedMotionMedia.addEventListener != null
-      ? prefersReducedMotionMedia.addEventListener('change', fn)
-      : prefersReducedMotionMedia.addListener(fn)
+    if (prefersReducedMotionMedia.addEventListener != null) {
+      prefersReducedMotionMedia.addEventListener('change', fn)
+    } else {
+      prefersReducedMotionMedia.addListener(fn)
+    }
   }
 }
 
-function removeChangeListener(fn) {
+function removeChangeListener(fn: (event: MediaQueryListEvent) => void) {
   if (prefersReducedMotionMedia != null) {
-    prefersReducedMotionMedia.removeEventListener != null
-      ? prefersReducedMotionMedia.removeEventListener('change', fn)
-      : prefersReducedMotionMedia.removeListener(fn)
+    if (prefersReducedMotionMedia.removeEventListener != null) {
+      prefersReducedMotionMedia.removeEventListener('change', fn)
+    } else {
+      prefersReducedMotionMedia.removeListener(fn)
+    }
   }
 }
 
-const handlers = {}
+const handlers = new WeakMap<Function, (event: MediaQueryListEvent) => void>()
 
 export const AccessibilityInfo = {
   /**
@@ -73,12 +77,11 @@ export const AccessibilityInfo = {
       if (!prefersReducedMotionMedia) {
         return
       }
-      const listener = (event) => {
+      const listener = (event: MediaQueryListEvent) => {
         handler(event.matches)
       }
       addChangeListener(listener)
-      // @ts-ignore
-      handlers[handler] = listener
+      handlers.set(handler, listener)
     }
 
     return {
@@ -101,12 +104,12 @@ export const AccessibilityInfo = {
    */
   removeEventListener: function (eventName: string, handler: Function): void {
     if (eventName === 'reduceMotionChanged') {
-      // @ts-ignore
-      const listener = handlers[handler]
+      const listener = handlers.get(handler)
       if (!listener || !prefersReducedMotionMedia) {
         return
       }
       removeChangeListener(listener)
+      handlers.delete(handler)
     }
     return
   },

@@ -27,8 +27,20 @@ const ERRORED = 'ERRORED'
 const LOADED = 'LOADED'
 const LOADING = 'LOADING'
 const IDLE = 'IDLE'
+type ImageState = typeof IDLE | typeof LOADING | typeof LOADED | typeof ERRORED
+type RequestEvent = 'start' | 'load' | 'error'
 
-let _filterId = 0
+function imageState(_state: ImageState, event: RequestEvent): ImageState {
+  switch (event) {
+    case 'start':
+      return LOADING
+    case 'load':
+      return LOADED
+    case 'error':
+      return ERRORED
+  }
+}
+
 const svgDataUriPattern = /^(data:image\/svg\+xml;utf8,)(.*)/
 
 function createTintColorSVG(tintColor, id) {
@@ -42,7 +54,6 @@ function createTintColorSVG(tintColor, id) {
       }}
     >
       <defs>
-        {/* @ts-ignore */}
         <filter id={`tint-${id}`} suppressHydrationWarning={true}>
           <feFlood floodColor={`${tintColor}`} key={tintColor} />
           <feComposite in2="SourceAlpha" operator="atop" />
@@ -180,8 +191,8 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     }
   }
 
-  const [state, updateState] = React.useState(() => {
-    const uri = resolveAssetUri(source)
+  const [state, dispatch] = React.useReducer(imageState, source, (initialSource) => {
+    const uri = resolveAssetUri(initialSource)
     if (uri != null) {
       const isLoaded = ImageLoader.has(uri)
       if (isLoaded) {
@@ -191,17 +202,17 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     return IDLE
   })
 
-  const [layout, updateLayout] = React.useState({})
+  const [layout, updateLayout] = React.useState<{ width: number; height: number }>()
   const hasTextAncestor = React.useContext(TextAncestorContext)
-  const hiddenImageRef = React.useRef(null)
-  const filterRef = React.useRef(_filterId++)
-  const requestRef = React.useRef(null)
+  const [imageNode, setImageNode] = React.useState<HTMLImageElement | null>(null)
+  const filterId = React.useId()
+  const requestRef = React.useRef<number | null>(null)
   const shouldDisplaySource =
     state === LOADED || (state === LOADING && defaultSource == null)
   const [flatStyle, _resizeMode, filter, tintColor] = getFlatStyle(
     {},
     blurRadius,
-    filterRef.current
+    filterId
   )
 
   const resizeMode = props.resizeMode || _resizeMode || 'cover'
@@ -217,18 +228,15 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
         alt: accessibilityLabel || '',
         style: styles.accessibilityImage$raw,
         draggable: draggable || false,
-        ref: hiddenImageRef,
+        ref: setImageNode,
         src: displayImageUri,
       })
     : null
 
   function getBackgroundSize(): string | undefined {
-    if (
-      hiddenImageRef.current != null &&
-      (resizeMode === 'center' || resizeMode === 'repeat')
-    ) {
-      const { naturalHeight, naturalWidth } = hiddenImageRef.current
-      const { height, width } = layout as any
+    if (imageNode && layout && (resizeMode === 'center' || resizeMode === 'repeat')) {
+      const { naturalHeight, naturalWidth } = imageNode
+      const { height, width } = layout
       if (naturalHeight && naturalWidth && height && width) {
         const scaleFactor = Math.min(1, width / naturalWidth, height / naturalHeight)
         const x = Math.ceil(scaleFactor * naturalWidth)
@@ -241,7 +249,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
   function handleLayout(e) {
     if (resizeMode === 'center' || resizeMode === 'repeat' || onLayout) {
       const { layout } = e.nativeEvent
-      onLayout && onLayout(e)
+      if (onLayout) onLayout(e)
       updateLayout(layout)
     }
   }
@@ -252,27 +260,24 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     abortPendingRequest()
 
     if (uri != null) {
-      updateState(LOADING)
+      dispatch('start')
       if (onLoadStart) {
-        // @ts-ignore
-        onLoadStart()
+        onLoadStart(undefined)
       }
 
-      // @ts-ignore
       requestRef.current = ImageLoader.load(
         uri,
         function load(e) {
-          updateState(LOADED)
+          dispatch('load')
           if (onLoad) {
             onLoad(e)
           }
           if (onLoadEnd) {
-            // @ts-ignore
-            onLoadEnd()
+            onLoadEnd(undefined)
           }
         },
         function error() {
-          updateState(ERRORED)
+          dispatch('error')
           if (onError) {
             onError({
               nativeEvent: {
@@ -281,8 +286,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
             })
           }
           if (onLoadEnd) {
-            // @ts-ignore
-            onLoadEnd()
+            onLoadEnd(undefined)
           }
         }
       )
@@ -296,8 +300,18 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     }
 
     return abortPendingRequest
-  }, [uri, requestRef, updateState, onError, onLoad, onLoadEnd, onLoadStart])
+  }, [uri, requestRef, dispatch, onError, onLoad, onLoadEnd, onLoadStart])
 
+  const imageLayer: React.ComponentProps<typeof View> &
+    Pick<React.HTMLAttributes<HTMLDivElement>, 'suppressHydrationWarning'> = {
+    style: [
+      ...[].concat(styles.image),
+      resizeModeStyles[resizeMode],
+      { backgroundImage, filter },
+      backgroundSize != null && { backgroundSize },
+    ],
+    suppressHydrationWarning: true,
+  }
   return (
     <View
       {...rest}
@@ -313,18 +327,9 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
         flatStyle,
       ]}
     >
-      <View
-        style={[
-          ...[].concat(styles.image),
-          resizeModeStyles[resizeMode],
-          { backgroundImage, filter },
-          backgroundSize != null && { backgroundSize },
-        ]}
-        // @ts-ignore
-        suppressHydrationWarning={true}
-      />
+      <View {...imageLayer} />
       {hiddenImage}
-      {createTintColorSVG(tintColor, filterRef.current)}
+      {createTintColorSVG(tintColor, filterId)}
     </View>
   )
 })
@@ -333,20 +338,17 @@ Image.displayName = 'Image'
 
 const ImageWithStatics = Image
 
-// @ts-ignore
-ImageWithStatics.getSize = function (uri, success, failure) {
-  ImageLoader.getSize(uri, success, failure)
-}
-
-// @ts-ignore
-ImageWithStatics.prefetch = function (uri) {
-  return ImageLoader.prefetch(uri)
-}
-
-// @ts-ignore
-ImageWithStatics.queryCache = function (uris) {
-  return ImageLoader.queryCache(uris)
-}
+Object.assign(ImageWithStatics, {
+  getSize(uri, success, failure) {
+    ImageLoader.getSize(uri, success, failure)
+  },
+  prefetch(uri) {
+    return ImageLoader.prefetch(uri)
+  },
+  queryCache(uris) {
+    return ImageLoader.queryCache(uris)
+  },
+} satisfies ImageStatics)
 
 const styles = StyleSheet.create({
   root: {

@@ -17,7 +17,6 @@ import type { ViewProps } from './View'
 import { keyExtractor as defaultKeyExtractor } from './vendor/react-native/VirtualizeUtils'
 import { View } from './View'
 
-type ScrollViewNativeComponent = any
 type ViewStyleProp = ViewProps['style']
 
 type RequiredProps<ItemT> = {

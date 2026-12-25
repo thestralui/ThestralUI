@@ -33,9 +33,10 @@ export function ModalAnimation(props) {
     onShow = props.onShow,
     visible = props.visible
 
-  var _React$useState = React.useState(false),
-    isRendering = _React$useState[0],
-    setIsRendering = _React$useState[1]
+  const [isRendering, dispatch] = React.useReducer(
+    (_rendering, event) => event === 'show',
+    false
+  )
 
   var wasVisible = React.useRef(false)
   var isAnimated = animationType && animationType !== 'none'
@@ -52,7 +53,7 @@ export function ModalAnimation(props) {
           onShow()
         }
       } else {
-        setIsRendering(false)
+        dispatch('dismiss')
 
         if (onDismiss) {
           onDismiss()
@@ -63,7 +64,7 @@ export function ModalAnimation(props) {
   )
   React.useEffect(() => {
     if (visible) {
-      setIsRendering(true)
+      dispatch('show')
     }
 
     if (visible !== wasVisible.current && !isAnimated) {
@@ -73,13 +74,13 @@ export function ModalAnimation(props) {
 
     wasVisible.current = visible
   }, [isAnimated, visible, animationEndCallback])
-  return isRendering || visible
-    ? createElement('div', {
-        style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
-        onAnimationEnd: animationEndCallback,
-        children,
-      })
-    : null
+  if (!isRendering && !visible) return null
+  const containerProps = {
+    style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
+    onAnimationEnd: animationEndCallback,
+    children,
+  }
+  return createElement('div', containerProps)
 }
 
 var styles = StyleSheet.create({

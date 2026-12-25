@@ -80,15 +80,13 @@ function TouchableWithoutFeedbackImpl(props, forwardedRef) {
 
   const element = React.Children.only(props.children)
   const children = [element.props.children]
-  const supportedProps = pickProps(props)
-  // @ts-ignore
-  supportedProps.accessibilityDisabled = disabled
-  // @ts-ignore
-  supportedProps.focusable = !disabled && focusable !== false
-  // @ts-ignore
-  supportedProps.ref = useMergeRefs(forwardedRef, hostRef, element.ref)
-
-  const elementProps = Object.assign(supportedProps, pressEventHandlers)
+  const elementProps = {
+    ...pickProps(props),
+    accessibilityDisabled: disabled,
+    focusable: !disabled && focusable !== false,
+    ref: useMergeRefs(forwardedRef, hostRef, element.ref),
+    ...pressEventHandlers,
+  }
 
   return React.cloneElement(element, elementProps, ...children)
 }
