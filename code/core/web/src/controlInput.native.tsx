@@ -190,7 +190,10 @@ export function ControlInput({
         // A whole inline list carries the group's string selection. A single
         // independently mounted radio exposes a boolean checked state.
         ...(!options && {
-          options: [{ label: props.label ?? '', value: 'true', disabled }],
+          // UIKit puts the configuration ID on the list. The single cell
+          // is the accessible action and must own that ID instead.
+          testID: undefined,
+          options: [{ label: props.label ?? '', value: 'true', disabled, testID }],
           value: value ? 'true' : '',
         }),
       }),

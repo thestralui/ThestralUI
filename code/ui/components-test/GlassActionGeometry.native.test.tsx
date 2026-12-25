@@ -148,3 +148,27 @@ test('a spaced Material group keeps each outlined button’s native contour', as
     await act(async () => tree.unmount())
   }
 })
+
+test('an extra large UIKit action uses a larger title without overriding explicit roles', async () => {
+  mockGlassPlatform('ios')
+  vi.stubGlobal('expo', { modules: { ThestralGlass: {} } })
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { GlassButton } = await import('@thestralui/glass/action')
+    return (
+      <>
+        <GlassButton title="Large" size="lg" />
+        <GlassButton title="Extra large" size="xl" />
+        <GlassButton title="Custom" size="xl" typographyRole="body" />
+      </>
+    )
+  })
+  try {
+    const [large, extra, custom] = find('GlassButtonView')
+    expect(extra.props.typography?.size).toBeGreaterThan(custom.props.typography.size)
+    expect(large.props.typography?.size ?? custom.props.typography.size).toBeLessThan(
+      extra.props.typography.size
+    )
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

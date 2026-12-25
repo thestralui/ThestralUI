@@ -31,3 +31,20 @@ test('a disabled radio rejects a label press', () => {
   act(() => focusFocusable('locked'))
   expect(onValueChange).not.toHaveBeenCalled()
 })
+
+test.each([false, true])(
+  'focus-only requests target the checkbox without activating it, system=%s',
+  (native) => {
+    const focus = vi.fn(),
+      change = vi.fn()
+    render(
+      <ThestralUIProvider config={config}>
+        <Checkbox native={native} id="updates" onCheckedChange={change} />
+      </ThestralUIProvider>,
+      { createNodeMock: () => ({ focus }) }
+    )
+    act(() => focusFocusable('updates', false))
+    expect(focus).toHaveBeenCalledOnce()
+    expect(change).not.toHaveBeenCalled()
+  }
+)

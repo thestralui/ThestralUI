@@ -43,7 +43,12 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-native-web": "*"
+    "react-native": "*"
   },
-  "module:jsx": "dist/jsx"
+  "module:jsx": "dist/jsx",
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
 }

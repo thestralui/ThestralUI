@@ -14,6 +14,7 @@ import {
   isThestralUIElement,
   isWeb,
   shouldRenderNativePlatform,
+  useComposedRefs,
   useConfiguration,
   useMessages,
   styled,
@@ -118,10 +119,11 @@ const CheckboxComponent = createStyledHOC(
       onChange: onCheckedChange,
     })
 
+    const target = React.useRef<React.ComponentRef<typeof CheckboxFrame>>(null)
     const { checkboxProps, checkboxRef, bubbleInput } = useCheckbox(
       props,
       [checked, setChecked],
-      forwardedRef
+      useComposedRefs(forwardedRef, target)
     )
     const messages = useMessages()
     const platform = shouldRenderNativePlatform(native)
@@ -135,7 +137,7 @@ const CheckboxComponent = createStyledHOC(
         activate: () => {
           setChecked((value) => (isIndeterminate(value) ? true : !value))
         },
-        focus: () => {},
+        focus: () => target.current?.focus?.(),
       }
       return registerFocusable(props.id, control)
     }, [props.id, props.disabled, setChecked])

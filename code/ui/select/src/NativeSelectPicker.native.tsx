@@ -1,3 +1,4 @@
+import { Adapt } from '@thestralui/adapt'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { isIos } from '@thestralui/constants'
 import {
@@ -82,7 +83,18 @@ function itemLabel(children: ReactNode): string {
       label += getSelectLabelText(part)
       return
     }
-    if (partName(part) !== 'SelectItemIndicator') label += itemLabel(part.props.children)
+    const kind = partName(part)
+    if (kind === 'SelectItemIndicator') return
+    const text = itemLabel(part.props.children)
+    if (
+      kind === 'SelectItemText' &&
+      label &&
+      text &&
+      !/\s$/.test(label) &&
+      !/^\s/.test(text)
+    )
+      label += ' '
+    label += text
   })
   return label
 }
@@ -132,7 +144,7 @@ export function NativeSelectPicker({
   let groupID = 0
   function read(parts: ReactNode, group?: Group) {
     Children.forEach(parts, (part) => {
-      if (!isValidElement<Content>(part)) return
+      if (!isValidElement<Content>(part) || part.type === Adapt) return
       const { props } = part
       const name = partName(part)
       const unavailable = props.disabled ?? props['aria-disabled']

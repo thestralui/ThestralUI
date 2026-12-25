@@ -243,3 +243,12 @@ test('the drawn menu caption yields room to its checkmark', async () => {
   )
   expect(style(label).flexShrink).toBe(1)
 })
+
+test('the drawn inline choice title preserves its dotted underline', async () => {
+  const { find, style } = await drawn({ titleUnderline: 'dotted' })
+  const label = find('Text').find((n) => n.children.includes('Choices'))!
+  expect(style(label)).toMatchObject({
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'dotted',
+  })
+})

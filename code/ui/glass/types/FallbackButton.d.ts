@@ -1,7 +1,7 @@
 import { View } from '@thestralui/core';
 import type { GlassButtonProps, GlassProps } from './types.js';
 export declare function FallbackButton(props: Parameters<typeof FallbackButtonContent>[0]): import("react").JSX.Element | null;
-declare function FallbackButtonContent({ filledFrame, filterChip: _filterChip, materialIconFrame: MaterialIconFrame, typographyRole, size: titleSize, menu, menuTrigger, menuSelection, onMenuOpenChange: _menuOpenChange, title, contentSizeCategory: _category, materialAppearance: _appearance, highlightedTint, systemImage: _symbol, systemImageSize: _symbolSize, systemImageColor, symbolEffect: _symbolEffect, compactHeight, compactWidth, matchRowHeight, imagePlacement, foregroundColor, disabledForegroundColor, shape, prominent, filled, children, tint, opaqueTint, surface, ...props }: GlassButtonProps & {
+declare function FallbackButtonContent({ filledFrame, filterChip: _filterChip, materialIconFrame: MaterialIconFrame, typographyRole, size: titleSize, menu, menuTrigger, menuSelection, onMenuOpenChange: _menuOpenChange, title, titleUnderline, contentSizeCategory: _category, materialAppearance: _appearance, highlightedTint, systemImage: _symbol, systemImageSize: _symbolSize, systemImageColor, symbolEffect: _symbolEffect, compactHeight, compactWidth, matchRowHeight, imagePlacement, foregroundColor, disabledForegroundColor, shape, prominent, filled, children, tint, opaqueTint, surface, ...props }: GlassButtonProps & {
     materialIconFrame?: React.ComponentType<GlassProps & {
         pressedInk?: GlassProps['tint'];
     }>;

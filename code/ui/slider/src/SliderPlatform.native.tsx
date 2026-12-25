@@ -1,5 +1,6 @@
 import {
   ControlInput,
+  isThestralUIElement,
   type MessageCatalog,
   shouldRenderNativePlatform,
   useThemeScheme,
@@ -46,27 +47,36 @@ export function useSliderPlatform(props: SliderProps, count: number) {
   return platform
 }
 
-function thumbNames(children: React.ReactNode, SliderThumb: React.ElementType) {
+function thumbOptions(children: React.ReactNode, SliderThumb: React.ElementType) {
   const labels: (string | undefined)[] = []
+  const locks = new Set<number>()
   function collect(parts: React.ReactNode) {
     React.Children.forEach(parts, (child) => {
       if (
         !React.isValidElement<{
           children?: React.ReactNode
           index?: number
+          disabled?: boolean
           'aria-label'?: string
           accessibilityLabel?: string
         }>(child)
       )
         return
       if (child.type === React.Fragment) collect(child.props.children)
-      else if (child.type === SliderThumb || child.props.index !== undefined)
-        labels[child.props.index ?? 0] =
-          child.props['aria-label'] ?? child.props.accessibilityLabel
+      else if (
+        child.type === SliderThumb ||
+        child.props.index !== undefined ||
+        (isThestralUIElement(child) &&
+          child.type.staticConfig.displayName === 'SliderThumb')
+      ) {
+        const index = child.props.index ?? 0
+        labels[index] = child.props['aria-label'] ?? child.props.accessibilityLabel
+        if (child.props.disabled) locks.add(index)
+      }
     })
   }
   collect(children)
-  return labels
+  return { labels, locks }
 }
 
 export function IOSRangeParts({
@@ -82,7 +92,7 @@ export function IOSRangeParts({
 }): React.ReactElement | null {
   const dark = useThemeScheme() === 'dark'
   const { orientation } = useSliderContext(scope)
-  const labels = thumbNames(children, SliderThumb)
+  const { labels, locks } = thumbOptions(children, SliderThumb)
   return (
     <>
       <SliderTrack
@@ -102,6 +112,7 @@ export function IOSRangeParts({
           __scopeSlider={scope}
           index={index}
           aria-label={labels[index]}
+          disabled={locks.has(index)}
           size={iosRangeThumbSize}
           width={iosRangeThumbSize}
           height={iosRangeThumbSize}
@@ -198,7 +209,8 @@ export function renderSystemSlider({
   setValues(values: number[]): void
 }): React.ReactElement | null {
   const range = values.length > 1
-  const names = range ? thumbNames(sliderProps.children, SliderThumb) : undefined
+  const { labels, locks } = thumbOptions(sliderProps.children, SliderThumb)
+  const names = range ? labels : undefined
   const { name, value, orientation = 'horizontal' } = sliderProps
   // Coalesce samples at the same step within this binding. The owner's
   // rendered value can lag the drag, including when the thumb returns to it.
@@ -214,7 +226,7 @@ export function renderSystemSlider({
         platform === 'ios' && orientation === 'vertical' ? undefined : sliderProps
       }
       style={sliderProps.style}
-      disabled={disabled}
+      disabled={disabled || values.every((_, index) => locks.has(index))}
       value={range ? JSON.stringify(values) : (values[0] ?? min)}
       min={min}
       max={lastTick}
@@ -260,7 +272,9 @@ export function renderSystemSlider({
         // Material already filters unchanged native edits. A queued edit
         // back to the rendered range still supersedes the previous one.
         if (
-          snapped.every((x, i) => !i || x >= snapped[i - 1]) &&
+          snapped.every(
+            (x, i) => (!locks.has(i) || x === values[i]) && (!i || x >= snapped[i - 1])
+          ) &&
           hasMinStepsBetweenValues(snapped, minStepsBetweenThumbs, step)
         ) {
           propose?.(JSON.stringify(snapped))

@@ -6,7 +6,7 @@ export function TooltipSimple({
   label,
   ...props
 }: TooltipSimpleProps) {
-  if (disabled || !label) return <>{children}</>
+  if (disabled || label == null || label === false || label === '') return <>{children}</>
   return (
     <Tooltip {...props}>
       <Tooltip.Trigger>{children}</Tooltip.Trigger>

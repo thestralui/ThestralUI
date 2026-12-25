@@ -443,7 +443,11 @@ export function SelectRoot<
   return (
     <AdaptParent
       scope={adaptScope}
-      adaptChildren={props.children}
+      // System pickers consume the option model directly. Their Adapt
+      // subtree is never mounted and cannot register a sheet target.
+      adaptChildren={
+        !isWeb && shouldRenderNativePlatform(props.native) ? undefined : props.children
+      }
       open={open}
       state={
         process.env.THESTRALUI_TARGET === 'native' && isIos ? selectAdaptState : undefined

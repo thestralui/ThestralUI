@@ -3561,8 +3561,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
-        "react-native-web": "*",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/stacks": {
       "name": "@thestralui/stacks",

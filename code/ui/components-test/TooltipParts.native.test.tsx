@@ -73,3 +73,14 @@ test('a passive wrapper delegates the hint to the actual control', async () => {
   )
   expect(target().accessibilityHint).toBe('Print report')
 })
+
+import { TooltipSimple } from '@thestralui/tooltip'
+
+test('the number zero supplies a tooltip just like any other count', async () => {
+  await mount(
+    <TooltipSimple label={0}>
+      <View testID="control" />
+    </TooltipSimple>
+  )
+  expect(target().accessibilityHint).toBe('0')
+})

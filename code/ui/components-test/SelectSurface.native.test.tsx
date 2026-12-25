@@ -269,3 +269,42 @@ test('two checkbox edits in one commit accumulate in a multiple select', async (
   })
   expect(change.mock.calls.map((call) => call[0])).toEqual([['a'], ['a', 'b']])
 })
+
+test('a system picker ignores Adapt without reporting a missing target', async () => {
+  const error = vi.spyOn(console, 'error')
+  try {
+    vi.stubEnv('NODE_ENV', 'development')
+    await mount(
+      <Select native>
+        <Adapt when>
+          <View />
+        </Adapt>
+        <Select.Item value="a">Alpha</Select.Item>
+      </Select>
+    )
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10)
+      })
+    })
+    expect(input().props.configuration.options).toHaveLength(1)
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(
+      /no target|target registered|useAdaptTarget/i
+    )
+  } finally {
+    vi.unstubAllEnvs()
+    error.mockRestore()
+  }
+})
+
+test('separate text parts in a native choice stay separated while inline text stays joined', async () => {
+  await mount(
+    <Select native>
+      <Select.Item value="a">
+        <Select.ItemText>New{<>ark</>}</Select.ItemText>
+        <Select.ItemText>Airport</Select.ItemText>
+      </Select.Item>
+    </Select>
+  )
+  expect(input().props.configuration.options[0].label).toBe('Newark Airport')
+})
