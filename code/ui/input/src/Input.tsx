@@ -80,7 +80,9 @@ export const Input = createStyledHOC(
       if (nativeProps.has(key)) delete hostProps[key as keyof typeof hostProps]
     }
 
-    const { ref, composedRef } = useWebRef<HTMLInputElement>(_forwardedRef)
+    const { ref, composedRef } = useWebRef<HTMLInputElement | HTMLTextAreaElement>(
+      _forwardedRef
+    )
     // convert native-style values to web equivalents
     if (typeof autoCorrect === 'boolean')
       hostProps.autoCorrect = autoCorrect ? 'on' : 'off'
@@ -107,14 +109,16 @@ export const Input = createStyledHOC(
 
       node.addEventListener('select', handleSelectionChange)
       return () => node.removeEventListener('select', handleSelectionChange)
-    }, [onSelectionChange, hostProps.render])
+    }, [onSelectionChange, ref, hostProps.render])
 
     // Sync selection prop
+    const start = selection?.start
+    const end = selection?.end ?? start
     React.useEffect(() => {
-      if (selection && ref.current) {
-        ref.current.setSelectionRange(selection.start, selection.end ?? selection.start)
+      if (start !== undefined && end !== undefined) {
+        ref.current?.setSelectionRange(start, end)
       }
-    }, [selection?.start, selection?.end, hostProps.render])
+    }, [ref, start, end, hostProps.render])
 
     if (onSubmitEditing) {
       hostProps.onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

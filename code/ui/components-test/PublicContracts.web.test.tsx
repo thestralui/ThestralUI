@@ -46,13 +46,19 @@ test('ordinary frame and thumb functions render and toggle without a staticConfi
 })
 
 test('rows switches Input to a textarea and keeps selection on its new host', () => {
-  const page = render(<Input rows={1} defaultValue="Hello" />, { wrapper })
+  const onSelectionChange = vi.fn()
+  const editor = { defaultValue: 'Hello', selection: { start: 2 }, onSelectionChange }
+  const page = render(<Input rows={1} {...editor} />, { wrapper })
   expect(page.getByRole('textbox').tagName).toBe('INPUT')
-  page.rerender(<Input rows={3} selection={{ start: 2 }} defaultValue="Hello" />)
+  page.rerender(<Input rows={3} {...editor} />)
   const field = page.getByRole('textbox') as HTMLTextAreaElement
   expect(field.tagName).toBe('TEXTAREA')
   expect(field.rows).toBe(3)
   expect(field.selectionStart).toBe(2)
+  fireEvent.select(field)
+  expect(onSelectionChange).toHaveBeenCalledWith({
+    nativeEvent: { selection: { start: 2, end: 2 } },
+  })
 })
 
 test('Collection.Slot forwards names, styles and composed events', () => {
