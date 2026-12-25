@@ -10,7 +10,7 @@ export declare const TextArea: import("@thestralui/web").ThestralUIComponent<imp
     textAlign?: import("@thestralui/web").FlatStyleValue<"auto" | "center" | "end" | "justify" | "left" | "right" | "start" | "unset" | undefined>;
     textTransform?: import("@thestralui/web").FlatStyleValue<"capitalize" | "lowercase" | "none" | "unset" | "uppercase" | undefined>;
     color?: import("@thestralui/web").FlatStyleValue<import("@thestralui/web").GetThemeValueForKey<"color"> | undefined>;
-}> & Omit<import("./InputNativeProps.js").InputNativeProps, "onKeyPress" | "onScroll" | ("autoCapitalize" | "autoCorrect" | "spellCheck")> & {
+}> & Omit<import("./InputNativeProps.js").InputNativeProps, "autoCapitalize" | "autoCorrect" | "spellCheck"> & {
     native?: import('@thestralui/web').NativeValue<'mobile' | 'ios' | 'android'>;
     label?: string;
     autoCorrect?: boolean | 'on' | 'off';

@@ -15,7 +15,7 @@ export declare const Input: import("@thestralui/core").ThestralUIComponent<impor
     textAlign?: import("@thestralui/core").FlatStyleValue<"auto" | "center" | "end" | "justify" | "left" | "right" | "start" | "unset" | undefined>;
     textTransform?: import("@thestralui/core").FlatStyleValue<"capitalize" | "lowercase" | "none" | "unset" | "uppercase" | undefined>;
     color?: import("@thestralui/core").FlatStyleValue<import("@thestralui/core").GetThemeValueForKey<"color"> | undefined>;
-}> & Omit<import("./InputNativeProps.js").InputNativeProps, "onKeyPress" | "onScroll" | ("autoCapitalize" | "autoCorrect" | "spellCheck")> & {
+}> & Omit<import("./InputNativeProps.js").InputNativeProps, "autoCapitalize" | "autoCorrect" | "spellCheck"> & {
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     label?: string;
     autoCorrect?: boolean | 'on' | 'off';
