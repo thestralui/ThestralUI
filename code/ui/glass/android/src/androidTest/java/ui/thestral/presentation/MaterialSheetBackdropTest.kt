@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.ScrollView
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.doOnPreDraw
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -301,11 +302,21 @@ class MaterialSheetBackdropTest {
       lateinit var dialog: BottomSheetDialog
       lateinit var scrim: FrameLayout
       val dim = WindowManager.LayoutParams.FLAG_DIM_BEHIND
+      val layouts = CountDownLatch(2)
+      val actions = mutableListOf<Int>()
       scenario.onActivity { activity ->
-        page = ScrollView(activity).apply {
-          addView(View(activity), FrameLayout.LayoutParams.MATCH_PARENT, resources.displayMetrics.heightPixels * 3)
+        page = object : ScrollView(activity) {
+          override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            actions.add(event.actionMasked)
+            return super.dispatchTouchEvent(event)
+          }
+        }.apply {
+          // ScrollView measures its child with UNSPECIFIED height. A bare
+          // View needs intrinsic height to create an actual scroll range.
+          addView(View(activity).apply { minimumHeight = resources.displayMetrics.heightPixels * 3 })
         }
         activity.setContentView(page)
+        page.doOnPreDraw { layouts.countDown() }
         val context = ContextThemeWrapper(activity, R.style.Theme_Material3_DayNight_NoActionBar)
         dialog = BottomSheetDialog(context)
         dialog.setContentView(TextView(context).apply { text = "Quick settings" })
@@ -319,9 +330,11 @@ class MaterialSheetBackdropTest {
         }
         val fill = CoordinatorLayout.LayoutParams.MATCH_PARENT
         parent.addView(scrim, parent.indexOfChild(panel), CoordinatorLayout.LayoutParams(fill, fill))
+        scrim.doOnPreDraw { layouts.countDown() }
         requireNotNull(dialog.window).clearFlags(dim)
       }
       try {
+        assertTrue("Both the page and the dialog must lay out", layouts.await(5, TimeUnit.SECONDS))
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         scenario.onActivity { activity ->
           val window = requireNotNull(dialog.window)
@@ -330,15 +343,20 @@ class MaterialSheetBackdropTest {
           bounds.update()
           assertEquals(0, window.attributes.flags and dim)
           assertEquals(Color.TRANSPARENT, (scrim.background as ColorDrawable).color)
+          assertTrue("The underlying page must have scrollable content", page.canScrollVertically(1))
+          assertTrue("The exposed backdrop must have bounds", scrim.width > 0 && scrim.height > 0)
           val now = android.os.SystemClock.uptimeMillis()
           fun touch(action: Int, step: Int, y: Float) {
             val event = MotionEvent.obtain(now, now + step * 30L, action, scrim.width / 2f, scrim.height * y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
             try { assertTrue(scrim.dispatchTouchEvent(event)) } finally { event.recycle() }
           }
           touch(MotionEvent.ACTION_DOWN, 0, 0.75f)
           touch(MotionEvent.ACTION_MOVE, 1, 0.60f)
           touch(MotionEvent.ACTION_MOVE, 2, 0.45f)
           touch(MotionEvent.ACTION_UP, 3, 0.35f)
+          assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE,
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), actions)
           assertTrue("The original page received a full scroll gesture", page.scrollY > 0)
           assertTrue(dialog.isShowing)
           bounds.configure(true, true, false, true)
