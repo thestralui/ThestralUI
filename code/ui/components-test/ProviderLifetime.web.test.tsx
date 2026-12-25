@@ -78,6 +78,7 @@ test('provider resolves omitted config and initializes each selected driver', ()
   try {
     Object.assign(config, { animations: main })
     const view = render(
+      // @ts-expect-error Exercise legacy JavaScript callers after configuration.
       <ThestralUIProvider>
         <Probe />
       </ThestralUIProvider>

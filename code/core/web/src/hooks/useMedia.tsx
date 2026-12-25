@@ -56,6 +56,8 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   // installs a listener but its initial update doesn't publish anything.
   publishedState = null
   updateMediaListeners()
+  // The first explicit publish may follow an intervening render-only update.
+  publishedState = null
 }
 
 function unlisten() {

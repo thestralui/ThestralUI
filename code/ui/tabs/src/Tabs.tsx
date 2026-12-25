@@ -446,11 +446,11 @@ export const TabsContent = createStyledHOC(
         {...headlessContentProps}
         {...contentProps}
         {...(isWeb && {
-          onFocusCapture: (event: React.FocusEvent<HTMLElement>) => {
-            restoreFocus.current = event.currentTarget.ownerDocument
+          onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
+            restoreFocus.current = (event.currentTarget as HTMLElement).ownerDocument
             ;(contentProps as any).onFocusCapture?.(event)
           },
-          onBlurCapture: (event: React.FocusEvent<HTMLElement>) => {
+          onBlurCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
             restoreFocus.current = null
             ;(contentProps as any).onBlurCapture?.(event)
           },
