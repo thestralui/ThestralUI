@@ -23,7 +23,7 @@ import { XStack, YStack } from '@thestralui/stacks'
 import { SizableText, wrapChildrenInText } from '@thestralui/text'
 import * as React from 'react'
 import type { SwipeDirection } from './types'
-import type { ExternalToast, ToastT, ToastToDismiss } from './ToastState'
+import type { ExternalToast, ToastT, ToastUpdate } from './ToastState'
 import { ToastInsetObserver } from './ToastInsetObserver'
 import { ToastState } from './ToastState'
 import type { BurntToastOptions } from './types'
@@ -326,13 +326,31 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       () => (native ? createNativeToastQueue() : null),
       [native]
     )
-    React.useEffect(() => () => queue?.dispose(), [queue])
-    const receiveToast = useEvent((toast: ToastT | ToastToDismiss) => {
+    const lastChannel = React.useRef(toasterId)
+    React.useLayoutEffect(() => {
+      if (lastChannel.current !== toasterId) {
+        lastChannel.current = toasterId
+        setToasts([])
+        setHeights({})
+      }
+      return () => queue?.dispose()
+    }, [queue, toasterId])
+    const receiveToast = useEvent((toast: ToastUpdate) => {
       if ('dismiss' in toast) {
         queue?.dismiss(toast.id)
         setToasts((toasts) =>
           toasts.map((t) => (t.id === toast.id && !t.delete ? { ...t, delete: true } : t))
         )
+        return
+      }
+      if ('move' in toast) {
+        queue?.dismiss(toast.id, false)
+        setToasts((items) =>
+          items.some((item) => item.id === toast.id)
+            ? items.filter((item) => item.id !== toast.id)
+            : items
+        )
+        removeToastHeight(toast.id)
         return
       }
       if (toast.toasterId !== toasterId) return

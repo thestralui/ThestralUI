@@ -46,7 +46,7 @@ function dispatchNativeToast(
 
 export interface NativeToastQueue {
   dispatch: typeof dispatchNativeToast
-  dismiss(id: ToastT['id']): void
+  dismiss(id: ToastT['id'], notify?: boolean): void
   dispose(): void
 }
 

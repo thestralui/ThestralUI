@@ -44,6 +44,10 @@ export interface ToastToDismiss {
   dismiss: true
 }
 
+// Internal observer event. A route change retires the old card without
+// firing its dismissal handlers or scheduling an exit animation.
+export type ToastUpdate = ToastT | ToastToDismiss | { id: ToastT['id']; move: true }
+
 export type ExternalToast = Omit<
   ToastT,
   'id' | 'title' | 'type' | 'delete' | 'promise'
@@ -68,7 +72,7 @@ type TitleT = React.ReactNode | (() => React.ReactNode)
  * Follows the pattern from Sonner for a clean, decoupled architecture.
  */
 class Observer {
-  subscribers: Array<(toast: ToastT | ToastToDismiss) => void> = []
+  subscribers: Array<(toast: ToastUpdate) => void> = []
   toasts: ToastT[] = []
   dismissedToasts: Set<string | number> = new Set()
 
@@ -76,7 +80,7 @@ class Observer {
    * Subscribe to toast state changes.
    * Returns an unsubscribe function.
    */
-  subscribe = (subscriber: (toast: ToastT | ToastToDismiss) => void) => {
+  subscribe = (subscriber: (toast: ToastUpdate) => void) => {
     this.subscribers.push(subscriber)
 
     return () => {
@@ -131,7 +135,17 @@ class Observer {
       // update existing toast
       this.toasts = this.toasts.map((toast) => {
         if (toast.id === id) {
-          const next = { ...toast, ...data, id, title, dismissible }
+          // A move is a new notification in another channel. Do not carry
+          // commands, private content, or lifecycle callbacks across channels.
+          const previous =
+            'toasterId' in data && data.toasterId !== toast.toasterId ? undefined : toast
+          // Android dismisses by global ID and Burnt closes the current
+          // window. All old queues must release their commands *before* a
+          // destination mounts the replacement, regardless of subscriber order.
+          if (!previous) {
+            this.subscribers.forEach((subscriber) => subscriber({ id, move: true }))
+          }
+          const next = { ...previous, ...data, id, title, dismissible }
           // A new explicit duration belongs to this update. In particular,
           // Infinity is no longer inherited from a promise's loading state.
           if (toast.promise && !data.promise && data.duration != null) delete next.promise
@@ -240,12 +254,18 @@ class Observer {
 
     const p = Promise.resolve(promise instanceof Function ? promise() : promise)
 
+    // Moving the ID strips the promise from its new owner. Check again
+    // after async formatters, which can outlive the original channel.
+    const ownsNotice = () =>
+      id === undefined ||
+      this.toasts.some((toast) => toast.id === id && toast.promise === promise)
     let shouldDismiss = id !== undefined
     let result: ['resolve', ToastData] | ['reject', unknown]
 
     const originalPromise = p
       .then(async (response) => {
         result = ['resolve', response]
+        if (!ownsNotice()) return
 
         // check if response is an HTTP error
         if (isHttpResponse(response) && !response.ok) {
@@ -259,7 +279,8 @@ class Observer {
               ? await data.description(`HTTP error! status: ${response.status}`)
               : data.description
 
-          this.create({ id, type: 'error', title: errorMsg, description })
+          if (ownsNotice())
+            this.create({ id, type: 'error', title: errorMsg, description })
         } else if (data.success !== undefined) {
           shouldDismiss = false
           const successMsg =
@@ -271,11 +292,13 @@ class Observer {
               ? await data.description(response)
               : data.description
 
-          this.create({ id, type: 'success', title: successMsg, description })
+          if (ownsNotice())
+            this.create({ id, type: 'success', title: successMsg, description })
         }
       })
       .catch(async (error) => {
         result = ['reject', error]
+        if (!ownsNotice()) return
 
         if (data.error !== undefined) {
           shouldDismiss = false
@@ -286,11 +309,12 @@ class Observer {
               ? await data.description(error)
               : data.description
 
-          this.create({ id, type: 'error', title: errorMsg, description })
+          if (ownsNotice())
+            this.create({ id, type: 'error', title: errorMsg, description })
         }
       })
       .finally(() => {
-        if (shouldDismiss) {
+        if (shouldDismiss && ownsNotice()) {
           // toast is still in load state, dismiss it
           this.dismiss(id)
           id = undefined
