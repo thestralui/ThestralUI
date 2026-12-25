@@ -46,32 +46,45 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const id = idProp ?? backupId
 
   if (isWeb) {
-    // layout effect, not effect: write aria-labelledby onto the htmlFor target
-    // synchronously before browser paint so assistive tech never sees the
-    // labeled control with no aria-labelledby. SSR HTML still ships without it
-    // (Label can't know which sibling input it points at on the server) — for
-    // SSR-correct a11y, pass aria-labelledby directly to the input.
     useIsomorphicLayoutEffect(() => {
-      if (htmlFor) {
-        const element = document.getElementById(htmlFor)
-        const label = ref.current
-        if (label && element) {
-          const getAriaLabel = () => element.getAttribute('aria-labelledby')
-          const ariaLabelledBy = [id, getAriaLabel()].filter(Boolean).join(' ')
-          element.setAttribute('aria-labelledby', ariaLabelledBy)
-          controlRef.current = element
-          return () => {
-            // we re-read the attribute on cleanup because the value in the
-            // closure may have changed since the effect ran.
-            if (!id) return
-            const ariaLabelledBy = getAriaLabel()?.replace(id, '')
-            if (ariaLabelledBy === '') {
-              element.removeAttribute('aria-labelledby')
-            } else if (ariaLabelledBy) {
-              element.setAttribute('aria-labelledby', ariaLabelledBy)
-            }
-          }
+      if (!htmlFor) return
+      const doc = ref.current?.ownerDocument ?? document
+      let owned: HTMLElement | null = null
+      function detach() {
+        if (!owned) return
+        const rest = owned
+          .getAttribute('aria-labelledby')
+          ?.split(/\s+/)
+          .filter((token) => token && token !== id)
+        if (rest?.length) owned.setAttribute('aria-labelledby', rest.join(' '))
+        else owned.removeAttribute('aria-labelledby')
+        owned = null
+      }
+      function associate() {
+        const target = doc.getElementById(htmlFor!)
+        if (target === controlRef.current && target?.isConnected) return
+        detach()
+        controlRef.current = target
+        if (!target || !ref.current) return
+        const ids =
+          target.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
+        if (!ids.includes(id)) {
+          target.setAttribute('aria-labelledby', [id, ...ids].join(' '))
+          owned = target
         }
+      }
+      associate()
+      const observer = new MutationObserver(associate)
+      observer.observe(doc, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['id'],
+      })
+      return () => {
+        observer.disconnect()
+        detach()
+        controlRef.current = null
       }
     }, [id, htmlFor])
   }
@@ -97,7 +110,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
           if (isWeb) {
             const control = controlRef.current
             if (
-              control &&
+              control?.isConnected &&
               !htmlFor &&
               !event.defaultPrevented &&
               event.isTrusted === true &&
@@ -120,7 +133,11 @@ export const useLabelContext = (element?: HTMLElement | null) => {
   const { controlRef } = context
 
   React.useEffect(() => {
-    if (element) controlRef.current = element
+    if (!element) return
+    controlRef.current = element
+    return () => {
+      if (controlRef.current === element) controlRef.current = null
+    }
   }, [element, controlRef])
 
   return context.id
