@@ -76,7 +76,7 @@ export function createSwitch(createProps: {
       const [thumbWidth, setThumbWidth] = React.useState(
         typeof initialWidth === 'number' ? initialWidth : 0
       )
-      const distance = (frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
+      const distance = Math.max(0, frameWidth - thumbWidth) * (styledContext.rtl ? -1 : 1)
       const x = initialChecked ? (active ? 0 : -distance) : active ? distance : 0
 
       return (
