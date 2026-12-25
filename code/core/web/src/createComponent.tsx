@@ -1722,7 +1722,11 @@ export function createComponent<
           if (process.env.THESTRALUI_TARGET === 'native') {
             updateNativeStyleLink(stateRef.current, x)
           }
-          const current = stateRef.current.composedForwardedRef
+          // During a host replacement the next ref has already rendered.
+          // Detach from the ref that actually received the previous host.
+          const current = x
+            ? stateRef.current.composedForwardedRef
+            : stateRef.current.attachedForwardedRef
           stateRef.current.attachedForwardedRef = x ? current : undefined
           setRef<ThestralUIElement>(current, x as ThestralUIElement)
         },
@@ -2281,11 +2285,16 @@ export function createComponent<
           getWebEvents(viewPropsIn, stateRef.current, viewPropsIn, webStyleEvents)
         )
       } else {
+        // An interactive material owns its platform feedback. Forward
+        // callbacks without painting a second press effect above it.
+        const ownsFeedback =
+          React.isValidElement<{ interactive?: boolean }>(children) &&
+          children.props.interactive
         Object.assign(viewProps, {
           onPress,
           onLongPress,
-          onPressIn: events?.onPressIn ?? onPressIn,
-          onPressOut: events?.onPressOut ?? onPressOut,
+          onPressIn: ownsFeedback ? onPressIn : (events?.onPressIn ?? onPressIn),
+          onPressOut: ownsFeedback ? onPressOut : (events?.onPressOut ?? onPressOut),
           onFocus: events?.onFocus ?? onFocus,
           onBlur: events?.onBlur ?? onBlur,
           onHoverIn,
