@@ -524,6 +524,14 @@ function contributeProp(
         const key = disableExpandShorthands
           ? authoredKey
           : shorthands[authoredKey] || authoredKey
+        if (
+          process.env.THESTRALUI_TARGET === 'native' &&
+          isText &&
+          key === 'textOverflow'
+        ) {
+          contributeProp(pass, key, value)
+          continue
+        }
         const nativeFontSource =
           process.env.THESTRALUI_TARGET === 'native' && key === 'fontFamily'
             ? styleOriginalValues.get(style)?.fontFamily
@@ -657,6 +665,29 @@ function contributeProp(
       viewProps.accessibilityLiveRegion = valInit === 'off' ? 'none' : valInit
       return
     }
+    // Project text-only style clauses through the same active condition
+    // selection as native variants, including object-form conditions.
+    if (isText && keyInit === 'textOverflow') {
+      if (asChildExceptStyleLike) return
+      const parent = pass[passParentCursor] as Condition | null
+      let active: unknown
+      let priority = -1
+      const choose = (value: unknown, cursor: unknown) => {
+        const score = cursor ? (cursor as Condition)[conditionValue] : 0
+        if (cursor && (!(score & conditionResolvedFlag) || !(score & 1))) return
+        if (score >= priority) {
+          active = value
+          priority = score
+        }
+      }
+      if (!walkConditionalValue(styleState, keyInit, valInit, parent, choose))
+        choose(valInit, parent)
+      if (active === 'ellipsis') {
+        viewProps.numberOfLines ??= 1
+        viewProps.ellipsizeMode ??= 'tail'
+      }
+      return
+    }
     // These styles project to host props before the normal style cascade.
     // Apply the same slot and condition filters here.
     if (keyInit === 'userSelect' || keyInit === 'textOverflow') {
@@ -676,15 +707,7 @@ function contributeProp(
       return
     }
     if (!isValidStyleKeyInit) {
-      if (keyInit === 'textOverflow') {
-        // map textOverflow="ellipsis" on Text to numberOfLines + ellipsizeMode.
-        // any other value (e.g. "clip") is a no-op on native (default behavior).
-        if (isText && valInit === 'ellipsis') {
-          viewProps.numberOfLines ??= 1
-          viewProps.ellipsizeMode ??= 'tail'
-        }
-        return
-      } else if (keyInit.startsWith('data-')) {
+      if (keyInit === 'textOverflow' || keyInit.startsWith('data-')) {
         return
       }
     }

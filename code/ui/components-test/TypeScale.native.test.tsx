@@ -75,3 +75,17 @@ test('the numbered heading honors an explicit base size', async () => {
   )
   expect(flat().fontSize).toBe(flat('base').fontSize)
 })
+test('overflow works through style objects and active conditions', async () => {
+  await mount(
+    <>
+      <Text testID="style" style={{ textOverflow: 'ellipsis' } as never}>
+        Read
+      </Text>
+      <Text testID="target" textOverflow={'clip native:ellipsis' as never}>
+        Read
+      </Text>
+    </>
+  )
+  for (const id of ['style', 'target'])
+    expect(host(id).props).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' })
+})
