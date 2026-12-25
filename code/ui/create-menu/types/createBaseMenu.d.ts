@@ -139,8 +139,7 @@ export interface MenuSubProps extends PopperPrimitive.PopperProps {
     open?: boolean;
     onOpenChange?(open: boolean): void;
 }
-interface MenuSubTriggerProps extends Omit<MenuItemImplProps, 'onSelect'> {
-    onSelect?: (event: Event) => void;
+interface MenuSubTriggerProps extends MenuItemImplProps {
 }
 export type MenuSubContentElement = MenuContentImplElement;
 export interface MenuSubContentProps extends Omit<MenuContentImplProps, keyof MenuContentImplPrivateProps | 'onCloseAutoFocus' | 'onEntryFocus' | 'side' | 'align'> {

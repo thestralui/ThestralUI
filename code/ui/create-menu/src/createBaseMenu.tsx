@@ -349,9 +349,7 @@ export interface MenuSubProps extends PopperPrimitive.PopperProps {
  * -----------------------------------------------------------------------------------------------*/
 
 type MenuSubTriggerElement = MenuItemImplElement
-interface MenuSubTriggerProps extends Omit<MenuItemImplProps, 'onSelect'> {
-  onSelect?: (event: Event) => void
-}
+interface MenuSubTriggerProps extends MenuItemImplProps {}
 
 /* -------------------------------------------------------------------------------------------------
  * MenuSubContent
@@ -1610,7 +1608,9 @@ export function createBaseMenu() {
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const openTimerRef = React.useRef<number | null>(null)
     const { pointerGraceTimerRef, onPointerGraceIntentChange } = contentContext
-    const { onSelect, ...triggerProps } = props
+    const { onSelect, ...triggerProps } = props as typeof props & {
+      onSelect?: (event: Event) => void
+    }
     function select() {
       if (!onSelect) return true
       const event = new Event(ITEM_SELECT, { cancelable: true })
