@@ -453,7 +453,6 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
       'name-phone-pad',
       'twitter',
       'web-search',
-      'ascii-capable-number-pad',
     ] as const) {
       await render(
         <Input
