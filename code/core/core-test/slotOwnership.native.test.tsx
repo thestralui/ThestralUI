@@ -52,6 +52,15 @@ test('a slotted style piece retains the other style layer', async () => {
     height: 24,
   })
 })
+test('a pressable callback still receives each state', () => {
+  const merged = mergeSlotStyleProps(
+    { style: { width: 42 } },
+    { style: ({ pressed }: { pressed: boolean }) => ({ opacity: pressed ? 0.5 : 1 }) }
+  )
+  expect(
+    Object.assign({}, ...[merged.style({ pressed: true })].flat(Infinity))
+  ).toMatchObject({ width: 42, opacity: 0.5 })
+})
 test('a child can opt out of slop at an exact cell boundary', () => {
   const merged = mergeSlotStyleProps(
     { hitSlop: { top: 6 } },

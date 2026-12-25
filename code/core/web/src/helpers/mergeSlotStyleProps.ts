@@ -53,6 +53,14 @@ export function mergeHostProps(
       if (baseVal == null || overlayVal == null) {
         base.style = overlayVal ?? baseVal
       } else if (
+        process.env.THESTRALUI_TARGET === 'native' &&
+        (typeof baseVal === 'function' || typeof overlayVal === 'function')
+      ) {
+        base.style = (state: unknown) => [
+          typeof baseVal === 'function' ? baseVal(state) : baseVal,
+          typeof overlayVal === 'function' ? overlayVal(state) : overlayVal,
+        ]
+      } else if (
         isStylePiece(baseVal) ||
         isStylePiece(overlayVal) ||
         Array.isArray(baseVal) ||
