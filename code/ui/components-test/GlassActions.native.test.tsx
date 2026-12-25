@@ -30,11 +30,11 @@ async function button(props: Record<string, unknown> = {}, drawn = false) {
         n.props.configuration?.testID === 'target')
   )
   return {
+    ...scene,
     host,
     props: host.props,
     config: host.props.configuration ?? host.props,
     style: scene.style(host),
-    ...scene,
   }
 }
 async function material(props: Record<string, unknown> = {}, drawn = false) {
@@ -47,7 +47,7 @@ async function material(props: Record<string, unknown> = {}, drawn = false) {
   const host = scene.tree.root.find(
     (n) => typeof n.type === 'string' && n.props.testID === 'outer'
   )
-  return { host, props: host.props, style: scene.style(host), ...scene }
+  return { ...scene, host, props: host.props, style: scene.style(host) }
 }
 
 test('drawn string button children are placed in a text host', async () => {
@@ -56,13 +56,15 @@ test('drawn string button children are placed in a text host', async () => {
 })
 
 test('a children-only native button keeps its title', async () => {
-  const { config } = await button({
-    title: 'Save',
-    title: undefined,
-    children: 'Continue',
-  })
+  const { config } = await button({ title: undefined, children: 'Continue' })
   expect(config).toMatchObject({ title: 'Continue' })
 })
+
+if (android)
+  test('negative string tab indices remove Android hardware focus', async () => {
+    const { config } = await button({ title: 'Save', tabIndex: '-1' })
+    expect(config).toMatchObject({ focusable: false })
+  })
 
 test('a decorative child cannot displace the spoken glass title', async () => {
   const { props } = await button(

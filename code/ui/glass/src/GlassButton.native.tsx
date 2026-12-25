@@ -398,12 +398,12 @@ export const GlassButton = createStyledHOC(Frame, (props: GlassButtonProps, ref)
       }
       controlLabel={
         label ??
-        (!isAndroid && props.accessible !== false && props.tabIndex !== -1
+        (!isAndroid && props.accessible !== false && Number(props.tabIndex) !== -1
           ? title
           : undefined)
       }
-      controlAccessible={props.accessible ?? props.tabIndex !== -1}
-      controlFocusable={props.tabIndex !== -1}
+      controlAccessible={props.accessible ?? Number(props.tabIndex) !== -1}
+      controlFocusable={Number(props.tabIndex) !== -1}
       controlID={testID}
       controlHint={accessibilityHint}
       controlSelected={selected}
