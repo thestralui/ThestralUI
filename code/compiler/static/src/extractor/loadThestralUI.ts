@@ -1,5 +1,5 @@
 import { compileFunction } from 'node:vm'
-import { basename, dirname, extname, join, relative, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { Color, colorLog } from '@thestralui/cli-color'
 import type {
@@ -504,19 +504,7 @@ export async function getOptions({
   }
 }
 
-export function resolveWebOrNativeSpecificEntry(entry: string, platform?: string) {
-  const workspaceRoot = resolve()
-  const resolved = nodeRequire.resolve(entry, { paths: [workspaceRoot] })
-  const ext = extname(resolved)
-  const fileName = basename(resolved).replace(ext, '')
-  const target = platform || process.env.THESTRALUI_TARGET || 'web'
-  const specificExt = target === 'web' ? 'web' : 'native'
-  const specificFile = join(dirname(resolved), fileName + '.' + specificExt + ext)
-  if (fsExtra.existsSync(specificFile)) {
-    return specificFile
-  }
-  return entry
-}
+export { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry'
 
 const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
 let hasWarnedOnce = false

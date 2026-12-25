@@ -1870,6 +1870,7 @@ export function createThestralUIPlugins({
         zeroDevIslands = Promise.all(
           islands.resolved.islands.map((island) =>
             buildIsland({
+              createPlugins: createThestralUIPlugins,
               island,
               controller: islands,
               root: config.root,
@@ -2019,6 +2020,7 @@ export function createThestralUIPlugins({
       const islandOutputHashes: Record<string, string> = {}
       for (const island of zero.resolved.islands) {
         const built = await buildIsland({
+          createPlugins: createThestralUIPlugins,
           island,
           controller: zero,
           root: config.root,
