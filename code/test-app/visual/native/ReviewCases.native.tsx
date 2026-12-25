@@ -285,6 +285,7 @@ function GlassExample() {
           width: '100%',
           height: 354,
           borderRadius: 24,
+          borderCurve: 'continuous',
           overflow: 'hidden',
           alignItems: 'center',
           justifyContent: 'center',
