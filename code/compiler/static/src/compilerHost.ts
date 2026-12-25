@@ -1183,7 +1183,7 @@ function nativeDOMProps(input: LoweringCandidateInput, tag: TagName) {
     }
     if (entry.name === 'tabIndex') {
       consume(entry)
-      add('focusable', `(${value}) === 0`)
+      add('focusable', `((${value}) ?? -1) >= 0`)
       continue
     }
     if (entry.name === 'readOnly') {

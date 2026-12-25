@@ -460,3 +460,20 @@ test('compiled native mouse and scroll handlers coexist with runtime hover state
     if (name === 'onMouseLeave') expect(styleValue(styledHost(), 'opacity')).toBe(1)
   }
 })
+
+test('compiled and runtime tags allow positive tabIndex to receive focus', async () => {
+  const compiled = await executeCompiled(`
+    import { html } from '@thestralui/core'
+    export const Fixture = ({ index }) => <html.div data-testid="row" tabIndex={index} />
+  `)
+  process.env.THESTRALUI_TARGET = 'native'
+  const Fixture = compiled.Fixture as ReactModule.ComponentType<{ index: number }>
+  for (const index of [3, 0, -1]) {
+    const direct = render(<html.div data-testid="row" tabIndex={index} />)
+    const transformed = render(<Fixture index={index} />)
+    for (const tree of [direct, transformed]) {
+      expect(findPrimitive(tree, 'View', 'row').props.focusable).toBe(index >= 0)
+      act(() => tree.unmount())
+    }
+  }
+})
