@@ -150,7 +150,10 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
   const scene = (height: '50%' | '75%' | 156, custom = false) => (
     <Dialog native defaultOpen>
       <Dialog.Content height={height} testID="panel">
-        <Dialog.Title testID="title" {...(custom && { fontSize: 21 })}>
+        <Dialog.Title
+          testID="title"
+          {...(custom && { fontSize: 21, color: '#123456' as const })}
+        >
           Details
         </Dialog.Title>
       </Dialog.Content>
@@ -163,8 +166,11 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
     fontSize: android ? 24 : 17,
     lineHeight: android ? 32 : 22,
     fontWeight: 400,
-    ...(!android && { fontFamily: 'System' }),
-    ...(!android && { textAlign: 'center' }),
+    ...(!android && {
+      fontFamily: 'System',
+      textAlign: 'center',
+      color: { semantic: ['labelColor'] },
+    }),
   })
   for (const value of [50, 75] as const) {
     if (value === 75) await app.update(scene('75%'))
@@ -180,7 +186,7 @@ test('native dialogs use platform titles and resolve iOS percentage heights agai
     }
   }
   await app.update(scene(156, true))
-  expect(style('title').fontSize).toBe(21)
+  expect(style('title')).toMatchObject({ fontSize: 21, color: '#123456' })
   expect(style('panel').height).toBe(156)
   if (!android) expect(app.hosts()[0].props.snapPoints).toEqual([{ type: 'fit' }])
 })

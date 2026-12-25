@@ -14,5 +14,6 @@ export declare const dialogTitleStyle: {
     readonly fontWeight: '400';
     readonly letterSpacing: 0;
     readonly textAlign?: "center" | undefined;
+    readonly color?: import("react-native").NativeColorValue | undefined;
 };
 //# sourceMappingURL=dialogPresentation.native.d.ts.map

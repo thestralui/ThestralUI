@@ -1,4 +1,5 @@
 import { isAndroid, isIos } from '@thestralui/constants'
+import { PlatformColor } from 'react-native'
 
 // UIKit already insets its scrolling body. Material owns the window, but
 // leaves all spacing inside a custom dialog view to the application.
@@ -24,5 +25,5 @@ export const dialogTitleStyle = {
   lineHeight: title.line / title.size,
   fontWeight: '400',
   letterSpacing: 0,
-  ...(!isAndroid && { textAlign: 'center' as const }),
+  ...(isIos && { textAlign: 'center' as const, color: PlatformColor('labelColor') }),
 } as const
