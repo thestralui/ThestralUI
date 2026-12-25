@@ -5,9 +5,15 @@ import type { ResponsivePopoverProps } from './responsivePopoverTypes'
 
 // PopupWindow supplies its own background inset. Older Android hosts use a
 // rounded dialog, which needs the same child inset as a Material dialog.
-const anchored =
-  getNativeCapabilities().modules.ThestralMaterialControls?.anchoredPopovers
-export const popoverContentInset = { padding: isAndroid ? (anchored ? 0 : 24) : 20 }
+export const popoverContentInset = {
+  // The host registry is only available when the first control renders.
+  get padding() {
+    if (!isAndroid) return 20
+    return getNativeCapabilities().modules.ThestralMaterialControls?.anchoredPopovers
+      ? 0
+      : 24
+  },
+}
 
 export function ResponsivePopover({
   open,
