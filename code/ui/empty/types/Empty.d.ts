@@ -3,9 +3,10 @@ export type EmptySize = ComponentSize | boolean;
 declare const EmptyFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     size?: EmptySize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
-declare const EmptyIcon: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
+declare const EmptyIconFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     size?: EmptySize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
+declare const EmptyIcon: typeof EmptyIconFrame;
 declare const EmptyTitle: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
     size?: EmptySize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;

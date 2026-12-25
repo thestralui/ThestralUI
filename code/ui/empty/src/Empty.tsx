@@ -1,8 +1,17 @@
-import { emptyTitle, titleWeight, emptyIcon, emptyActions } from './emptyStyle'
+import {
+  emptyTitle,
+  emptyDescription,
+  emptyGap,
+  titleWeight,
+  emptyIcon,
+  emptyIconChild,
+  emptyActions,
+} from './emptyStyle'
 import { isWeb } from '@thestralui/constants'
 import {
   type ComponentSize,
   createStyledContext,
+  createStyledHOC,
   type GetProps,
   resolveSizing,
   styled,
@@ -29,12 +38,16 @@ const EmptyFrame = styled(View, {
     size: styled.dynamic<EmptySize>((value, env) => {
       const size = resolveSizing(value, env)
       if (!size) return
-      return { padding: size.paddingInline, gap: size.gap, borderRadius: size.radius }
+      return {
+        padding: size.paddingInline,
+        gap: emptyGap(size),
+        borderRadius: size.radius,
+      }
     }),
   },
 })
 
-const EmptyIcon = styled(View, {
+const EmptyIconFrame = styled(View, {
   displayName: 'EmptyIcon',
   ...emptyIcon,
   context: EmptyContext,
@@ -56,6 +69,15 @@ const EmptyIcon = styled(View, {
   },
 })
 
+const EmptyIcon: typeof EmptyIconFrame = createStyledHOC(EmptyIconFrame, (props, ref) => {
+  const { children, ...frame } = props as GetProps<typeof EmptyIconFrame>
+  return (
+    <EmptyIconFrame {...frame} ref={ref}>
+      {emptyIconChild(children)}
+    </EmptyIconFrame>
+  )
+})
+
 const textStyles = {
   context: EmptyContext,
   textAlign: 'center',
@@ -69,7 +91,7 @@ const textStyles = {
     size: styled.dynamic<EmptySize>((value, env) => {
       const size = resolveSizing(value, env)
       if (!size) return
-      return { fontSize: size.fontSize, lineHeight: size.lineHeight }
+      return emptyDescription(size, env.theme)
     }),
   },
 } as const
@@ -83,7 +105,7 @@ const EmptyTitle = styled(Text, {
   variants: {
     size: styled.dynamic<EmptySize>((value, env) => {
       const size = resolveSizing(value, env)
-      if (size) return emptyTitle(size)
+      if (size) return emptyTitle(size, env.theme)
     }),
   },
 })
