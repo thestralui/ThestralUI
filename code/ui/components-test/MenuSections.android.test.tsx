@@ -1,3 +1,4 @@
+import { Menu as Compound } from '@thestralui/menu'
 import { createNativeMenu } from '@thestralui/create-menu'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
 import { createRef, type ReactNode } from 'react'
@@ -27,6 +28,7 @@ const Menu = createComposeMenu(
     DropdownMenuItem: Item,
     HorizontalDivider: divider,
     Host: box,
+    Column: box,
     RNHostView: box,
     Text,
     useMaterialColors: () => ({ error: 'error' }),
@@ -35,7 +37,15 @@ const Menu = createComposeMenu(
     systemLabel: '#123456',
     systemSecondaryLabel: 'secondary',
     systemSecondarySurface: 'surface',
-  })
+  }),
+  {
+    toggleable: (value: boolean, onPress: () => void, options: object) => ({
+      value,
+      onPress,
+      ...options,
+    }),
+    selectableGroup: () => ({ group: true }),
+  } as unknown as Parameters<typeof createComposeMenu>[2]
 )
 test('section boundaries produce a single interior divider', async () => {
   await act(async () => {
@@ -106,4 +116,76 @@ test('Android extracts the drawable instead of the iOS symbol', async () => {
     )
   })
   expect(host.mock.lastCall![0].actions[0].image).toBe('btn_star')
+})
+test('checkable and exclusive Material choices expose their roles as well as the checkmark', async () => {
+  const { Menu: Native } = createNativeMenu('Menu')
+  const host = vi.fn((props: ExpoMenuViewProps) => <Menu {...props} />)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: host }))
+  await act(async () => {
+    tree = create(
+      <Native>
+        <Native.Trigger>
+          <View />
+        </Native.Trigger>
+        <Native.Content>
+          <Compound.CheckboxItem key="one" checked>
+            Pin
+          </Compound.CheckboxItem>
+          <Compound.RadioGroup value="a">
+            <Compound.RadioItem key="a" value="a">
+              A
+            </Compound.RadioItem>
+            <Compound.RadioItem key="b" value="b">
+              B
+            </Compound.RadioItem>
+          </Compound.RadioGroup>
+        </Native.Content>
+      </Native>
+    )
+  })
+  expect(
+    tree.root.findAllByType(Item).map((row) => row.props.modifiers?.[0])
+  ).toMatchObject([
+    { value: true, role: 'checkbox' },
+    { value: true, role: 'radioButton' },
+    { value: false, role: 'radioButton' },
+  ])
+})
+test('labels stay with the following actions through nested Material menus', async () => {
+  const { Menu: Native } = createNativeMenu('Menu')
+  const host = vi.fn((props: ExpoMenuViewProps) => <Menu {...props} />)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: host }))
+  await act(async () => {
+    tree = create(
+      <Native>
+        <Native.Trigger>
+          <View />
+        </Native.Trigger>
+        <Native.Content>
+          <Native.Label>Actions</Native.Label>
+          <Native.Group>
+            <Native.Label>File</Native.Label>
+            <Native.Item key="new" textValue="New" />
+          </Native.Group>
+          <Native.Sub>
+            <Native.SubTrigger key="more" textValue="More" />
+            <Native.SubContent>
+              <Native.Item key="a" textValue="A" />
+              <Native.Label>Recent</Native.Label>
+              <Native.Item key="b" textValue="B" />
+            </Native.SubContent>
+          </Native.Sub>
+        </Native.Content>
+      </Native>
+    )
+  })
+  expect(tree.root.findAllByType(Text).map((t) => t.props.children)).toEqual([
+    'Actions',
+    'File',
+    'New',
+    'More',
+    'A',
+    'Recent',
+    'B',
+  ])
 })

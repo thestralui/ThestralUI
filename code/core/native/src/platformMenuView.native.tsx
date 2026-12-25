@@ -91,8 +91,10 @@ export function androidMenuView(
       const controls = modules.ThestralMaterialControls
       Host ??=
         modules.ExpoUI && typeof controls?.systemColors === 'function'
-          ? createComposeMenu(require('@expo/ui/jetpack-compose'), (dark) =>
-              controls.systemColors(dark)
+          ? createComposeMenu(
+              require('@expo/ui/jetpack-compose'),
+              (dark) => controls.systemColors(dark),
+              require('@expo/ui/jetpack-compose/modifiers')
             )
           : load()
     } catch {

@@ -508,6 +508,7 @@ export const createNativeMenu = (
             {
               ...rest,
               key: child.key,
+              ...(getNativeMenuAdapter()?.name !== 'zeego' && { radio: true }),
               ...choiceProps(rest, itemValue === radioContext.value ? 'on' : 'off', () =>
                 radioContext.onValueChange?.(itemValue)
               ),

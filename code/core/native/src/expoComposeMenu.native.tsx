@@ -25,9 +25,14 @@ type ComposeMenuProps = ExpoMenuViewProps & { ref?: React.Ref<{ show(): void }> 
 // and DropdownMenuItem's labelLarge typography, including in nested menus.
 export function createComposeMenu(
   compose: typeof import('@expo/ui/jetpack-compose'),
-  systemColors: (dark: boolean) => MenuColors
+  systemColors: (dark: boolean) => MenuColors,
+  modifiers?: Pick<
+    typeof import('@expo/ui/jetpack-compose/modifiers'),
+    'toggleable' | 'selectableGroup'
+  >
 ): React.ComponentType<ComposeMenuProps> {
   const {
+    Column,
     DropdownMenu,
     DropdownMenuItem,
     HorizontalDivider,
@@ -72,10 +77,27 @@ export function createComposeMenu(
     }
     const children = subactions && rows(subactions, colors, selectChild)
     if (children?.length && action.displayInline) {
-      return <>{children}</>
+      const content = (
+        <>
+          {action.title && (
+            <Text style={{ typography: 'labelMedium' }}>{action.title}</Text>
+          )}
+          {children}
+        </>
+      )
+      return modifiers && subactions?.some((child) => child.radio) ? (
+        <Column modifiers={[modifiers.selectableGroup()]}>{content}</Column>
+      ) : (
+        content
+      )
     }
     // Material 3 uses onSurface at 38% opacity for disabled menu content.
     const disabled = colors.systemLabel + '61'
+    function activate() {
+      if (attributes?.disabled) return
+      if (children?.length) setExpanded(true)
+      else select(action.id, action.preventCloseOnSelect)
+    }
     const row = (
       <DropdownMenuItem
         enabled={!attributes?.disabled}
@@ -89,11 +111,16 @@ export function createComposeMenu(
           disabledLeadingIconColor: disabled,
           disabledTrailingIconColor: disabled,
         }}
-        onClick={() => {
-          if (attributes?.disabled) return
-          if (children?.length) setExpanded(true)
-          else select(action.id, action.preventCloseOnSelect)
-        }}
+        onClick={activate}
+        modifiers={
+          state && modifiers && !attributes?.disabled
+            ? [
+                modifiers.toggleable(state === 'on', activate, {
+                  role: action.radio ? 'radioButton' : 'checkbox',
+                }),
+              ]
+            : undefined
+        }
       >
         <DropdownMenuItem.Text>
           <Text style={{ typography: 'labelLarge' }}>{action.title}</Text>
@@ -129,6 +156,7 @@ export function createComposeMenu(
   return function ComposeMenu({
     ref,
     actions,
+    title,
     children,
     onOpenMenu,
     onCloseMenu,
@@ -195,7 +223,10 @@ export function createComposeMenu(
               </PressBoundary>
             </RNHostView>
           </DropdownMenu.Trigger>
-          <DropdownMenu.Items>{rows(actions, colors, select)}</DropdownMenu.Items>
+          <DropdownMenu.Items>
+            {title && <Text style={{ typography: 'labelMedium' }}>{title}</Text>}
+            {rows(actions, colors, select)}
+          </DropdownMenu.Items>
         </DropdownMenu>
       </Host>
     )

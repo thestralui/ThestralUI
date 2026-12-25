@@ -11,6 +11,7 @@ export type ExpoMenuAction = {
 		hierarchicalColor?: string;
 		paletteColors?: string[];
 	};
+	radio?: boolean;
 	state?: "on" | "off" | "mixed";
 	preventCloseOnSelect?: boolean;
 	attributes?: {

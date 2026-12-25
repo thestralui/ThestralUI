@@ -15,6 +15,7 @@ export type ExpoMenuAction = {
     hierarchicalColor?: string
     paletteColors?: string[]
   }
+  radio?: boolean
   state?: 'on' | 'off' | 'mixed'
   preventCloseOnSelect?: boolean
   attributes?: {
@@ -130,6 +131,12 @@ export function createExpoUIMenuAdapter({
     const Preview = marker('Preview')
     const Auxiliary = marker('Auxiliary')
 
+    function leadingLabel(children: ReactNode) {
+      const first = React.Children.toArray(children)[0]
+      return React.isValidElement<MarkerProps>(first) && isMarkerType(first.type, Label)
+        ? first
+        : null
+    }
     function Root({
       children,
       open,
@@ -191,7 +198,7 @@ export function createExpoUIMenuAdapter({
         }
         const icon = elementOfType(element.props.children, ItemIcon)
         if (!icon) return undefined
-        if (isAndroid) return icon.props.androidIconName
+        if (isAndroid && icon.props.androidIconName) return icon.props.androidIconName
         const ios = icon.props.ios
         if (
           typeof ios === 'object' &&
@@ -229,9 +236,13 @@ export function createExpoUIMenuAdapter({
           : undefined
       }
 
-      function actionsFrom(childrenToParse: ReactNode): ExpoMenuAction[] {
+      function actionsFrom(
+        childrenToParse: ReactNode,
+        outerLabel = false
+      ): ExpoMenuAction[] {
         const actions: ExpoMenuAction[] = []
         let section: ExpoMenuAction[] | null = null
+        let sectionTitle = ''
 
         function append(action: ExpoMenuAction) {
           if (section) {
@@ -248,16 +259,29 @@ export function createExpoUIMenuAdapter({
           }
           actions.push({
             id: actionId(),
-            title: '',
+            title: sectionTitle,
             subactions: section,
             displayInline: true,
           })
           section = []
+          sectionTitle = ''
         }
 
         for (const child of React.Children.toArray(childrenToParse)) {
           if (!React.isValidElement<MarkerProps>(child)) continue
 
+          if (isMarkerType(child.type, Label)) {
+            if (outerLabel && !actions.length && !section) {
+              outerLabel = false
+              continue
+            }
+            if (section) flushSection()
+            else section = []
+            sectionTitle = String(
+              child.props.textValue ?? textFromNode(child.props.children)
+            )
+            continue
+          }
           if (isMarkerType(child.type, Separator)) {
             if (!section) section = actions.splice(0)
             flushSection()
@@ -265,9 +289,9 @@ export function createExpoUIMenuAdapter({
           }
 
           if (isMarkerType(child.type, Group)) {
-            const subactions = actionsFrom(child.props.children)
+            const subactions = actionsFrom(child.props.children, true)
             if (!subactions.some((action) => !action.attributes?.hidden)) continue
-            const label = elementOfType(child.props.children, Label)
+            const label = leadingLabel(child.props.children)
             append({
               id: actionId(child),
               title: label
@@ -329,6 +353,7 @@ export function createExpoUIMenuAdapter({
               title: itemTitle(child),
               ...artwork(child),
               state,
+              ...(child.props.radio === true && { radio: true }),
               ...selection,
               attributes: attributes(child),
             })
@@ -353,7 +378,7 @@ export function createExpoUIMenuAdapter({
         return actions
       }
 
-      const label = elementOfType(content.props.children, Label)
+      const label = leadingLabel(content.props.children)
       const triggerAction = trigger.props.action
       const child = trigger.props.children
       const forwarded: Record<string, unknown> = {}
@@ -411,7 +436,7 @@ export function createExpoUIMenuAdapter({
           }
           defaultOpen={defaultOpen}
           dir={dir}
-          actions={actionsFrom(content.props.children)}
+          actions={actionsFrom(content.props.children, true)}
           title={
             label
               ? String(label.props.textValue ?? textFromNode(label.props.children))
