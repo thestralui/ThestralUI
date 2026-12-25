@@ -9,6 +9,7 @@
  * returns null when RNGH is not set up.
  */
 
+import { useEvent } from '@thestralui/core'
 import { getGestureHandler } from '@thestralui/native'
 import * as React from 'react'
 import type { PanResponderGestureState } from 'react-native'
@@ -132,15 +133,10 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
   const gestureRef = React.useRef<any>(null)
 
-  // store callbacks in refs for stable closures
-  const onDragMoveRef = React.useRef(options.onDragMove)
-  const onDragStartRef = React.useRef(options.onDragStart)
-  const onDismissRef = React.useRef(options.onDismiss)
-  const onCancelRef = React.useRef(options.onCancel)
-  onDragMoveRef.current = options.onDragMove
-  onDragStartRef.current = options.onDragStart
-  onDismissRef.current = options.onDismiss
-  onCancelRef.current = options.onCancel
+  const onDragMove = useEvent(options.onDragMove)
+  const onDragStart = useEvent(options.onDragStart)
+  const onDismiss = useEvent(options.onDismiss)
+  const onCancel = useEvent(options.onCancel)
 
   // check once — RNGH availability is set at app init and never changes
   const rnghEnabled = getGestureHandler().isEnabled
@@ -168,7 +164,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
     pan
       .onStart(() => {
         setIsDragging(true)
-        onDragStartRef.current?.()
+        onDragStart?.()
       })
       .onChange((event: any) => {
         const { offsetX, offsetY } = computeOffset(
@@ -176,12 +172,12 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
           event.translationX,
           event.translationY
         )
-        onDragMoveRef.current(offsetX, offsetY)
+        onDragMove(offsetX, offsetY)
       })
       .onEnd((event: any, success: boolean) => {
         if (success === false) {
           setIsDragging(false)
-          onCancelRef.current()
+          onCancel()
           return
         }
         const dx = event.translationX
@@ -199,9 +195,9 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
         setIsDragging(false)
 
         if (shouldDismiss && exitDirection) {
-          onDismissRef.current(exitDirection, relevantVelocity)
+          onDismiss(exitDirection, relevantVelocity)
         } else {
-          onCancelRef.current()
+          onCancel()
         }
       })
       .onFinalize(() => {
@@ -209,7 +205,18 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       })
 
     return pan
-  }, [disabled, direction, threshold, activation, isHorizontal, rnghEnabled])
+  }, [
+    disabled,
+    direction,
+    threshold,
+    activation,
+    isHorizontal,
+    rnghEnabled,
+    onDragMove,
+    onDragStart,
+    onDismiss,
+    onCancel,
+  ])
 
   // PanResponder fallback (null if RNGH is used)
   const panResponder = React.useMemo(() => {
@@ -226,12 +233,12 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
       onPanResponderGrant: () => {
         setIsDragging(true)
-        onDragStartRef.current?.()
+        onDragStart?.()
       },
 
       onPanResponderMove: (_e, g: PanResponderGestureState) => {
         const { offsetX, offsetY } = computeOffset(direction, g.dx, g.dy)
-        onDragMoveRef.current(offsetX, offsetY)
+        onDragMove(offsetX, offsetY)
       },
 
       onPanResponderRelease: (_e, g: PanResponderGestureState) => {
@@ -247,18 +254,29 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
         setIsDragging(false)
 
         if (shouldDismiss && exitDirection) {
-          onDismissRef.current(exitDirection, relevantVelocity)
+          onDismiss(exitDirection, relevantVelocity)
         } else {
-          onCancelRef.current()
+          onCancel()
         }
       },
 
       onPanResponderTerminate: () => {
         setIsDragging(false)
-        onCancelRef.current()
+        onCancel()
       },
     })
-  }, [disabled, direction, threshold, activation, isHorizontal, rnghEnabled])
+  }, [
+    disabled,
+    direction,
+    threshold,
+    activation,
+    isHorizontal,
+    rnghEnabled,
+    onDragMove,
+    onDragStart,
+    onDismiss,
+    onCancel,
+  ])
 
   return {
     isDragging,
