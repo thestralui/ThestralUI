@@ -43,6 +43,18 @@
       "require": "./dist/cjs/index.cjs",
       "default": "./dist/esm/index.mjs"
     },
+    "./react-native-web": {
+      "react-native": {
+        "types": "./types/react-native-web.native.d.ts",
+        "default": "./dist/esm/react-native-web.native.js"
+      },
+      "types": "./types/react-native-web.d.ts",
+      "browser": "./dist/esm/react-native-web.mjs",
+      "module": "./dist/esm/react-native-web.mjs",
+      "import": "./dist/esm/react-native-web.mjs",
+      "require": "./dist/cjs/react-native-web.cjs",
+      "default": "./dist/esm/react-native-web.mjs"
+    },
     "./dom": {
       "react-native": {
         "types": "./types/dom.native.d.ts",
@@ -361,6 +373,7 @@
     "@thestralui/radio-group": "workspace:*",
     "@thestralui/react-native-media-driver": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
+    "@thestralui/react-native-web": "workspace:*",
     "@thestralui/roving-focus": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",
     "@thestralui/select": "workspace:*",

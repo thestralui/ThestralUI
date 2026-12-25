@@ -3731,6 +3731,7 @@
         "@thestralui/radio-group": "workspace:*",
         "@thestralui/react-native-media-driver": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
+        "@thestralui/react-native-web": "workspace:*",
         "@thestralui/roving-focus": "workspace:*",
         "@thestralui/scroll-view": "workspace:*",
         "@thestralui/select": "workspace:*",
