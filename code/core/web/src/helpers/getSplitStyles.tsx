@@ -2668,17 +2668,24 @@ function emitProperty(
   if (!ownsSourceLayer(state, property, cursor !== null)) return
   const direct = state as DirectState
   const condition = cursor ? cursor[conditionValue] : 0
+  const theme = cursor ? cursor[conditionTheme] : ''
+  // A compound clause still depends on its non-scheme conditions. Aggregate
+  // only standalone scheme clauses and let the normal cascade handle others.
+  const dynamic =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    theme &&
+    supportsDynamicColorIOS &&
+    cursor![conditionKey] === theme &&
+    (state.styleProps as SplitStyleProps & { followsSystemScheme?: boolean })
+      .followsSystemScheme !== false &&
+    getSetting('fastSchemeChange') &&
+    isColorStyleKey(property)
+  if (process.env.THESTRALUI_TARGET === 'native' && theme && !dynamic)
+    direct.flatDynamicThemeAccess = true
   if (
     condition &&
     (!(condition & 2) ||
-      (!(condition & 1) &&
-        !(canGenerateCSS && state.flatShouldDoClasses) &&
-        !(
-          process.env.THESTRALUI_TARGET === 'native' &&
-          cursor![conditionTheme] &&
-          supportsDynamicColorIOS &&
-          isColorStyleKey(property)
-        )))
+      (!(condition & 1) && !(canGenerateCSS && state.flatShouldDoClasses) && !dynamic))
   ) {
     return
   }
@@ -2705,35 +2712,31 @@ function emitProperty(
   if (condition & 4) (state.flatEnterKeys ||= new Set()).add(property)
   if (condition & conditionExitFlag) (state.flatExitKeys ||= new Set()).add(property)
 
-  const theme = cursor ? cursor[conditionTheme] : ''
-  if (process.env.THESTRALUI_TARGET === 'native' && theme) {
-    if (supportsDynamicColorIOS && isColorStyleKey(property)) {
-      const colors = (direct.flatDynamicColors ||= {})
-      let schemes = colors[property]
-      if (!schemes) {
-        schemes = colors[property] = {}
-        const base = direct.flatSlots?.get(property)?.find((entry) => !entry[2])?.[1]
-        if (base !== undefined) {
-          schemes.light = extractValueFromDynamic(base, 'light')
-          schemes.dark = extractValueFromDynamic(base, 'dark')
-        }
+  if (dynamic) {
+    const colors = (direct.flatDynamicColors ||= {})
+    let schemes = colors[property]
+    if (!schemes) {
+      schemes = colors[property] = {}
+      const base = direct.flatSlots?.get(property)?.find((entry) => !entry[2])?.[1]
+      if (base !== undefined) {
+        schemes.light = extractValueFromDynamic(base, 'light')
+        schemes.dark = extractValueFromDynamic(base, 'dark')
       }
-      schemes[theme] = extractValueFromDynamic(value, theme)
-      streamWriteInline(
-        state,
-        property,
-        { dynamic: { ...schemes } },
-        cursor,
-        originalValue,
-        true,
-        // a DynamicColorIOS aggregate applies on every scheme: force the
-        // active bit by addition — the packed condition exceeds Int32, so a
-        // bitwise write would corrupt it
-        condition & 1 ? condition : condition + 1
-      )
-      return
     }
-    direct.flatDynamicThemeAccess = true
+    schemes[theme] = extractValueFromDynamic(value, theme)
+    streamWriteInline(
+      state,
+      property,
+      { dynamic: { ...schemes } },
+      cursor,
+      originalValue,
+      true,
+      // a DynamicColorIOS aggregate applies on every scheme: force the
+      // active bit by addition — the packed condition exceeds Int32, so a
+      // bitwise write would corrupt it
+      condition & 1 ? condition : condition + 1
+    )
+    return
   }
 
   if (contextOnly) {

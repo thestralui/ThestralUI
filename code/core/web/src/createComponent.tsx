@@ -6,6 +6,7 @@ import {
   isClient,
   isNativeDesktop,
   isServer,
+  supportsDynamicColorIOS,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
 import { NativeMenuContext } from '@thestralui/native'
@@ -77,7 +78,12 @@ import type {
   UseThemeWithStateProps,
 } from './types'
 import { Slot } from './views/Slot'
-import { getThemeProviderScope, ThemeStateContext } from './hooks/useThemeState'
+import {
+  getThemeProviderScope,
+  isThemeDeoptimized,
+  ThemeStateContext,
+} from './hooks/useThemeState'
+import { doesRootSchemeMatchSystem } from './hooks/doesRootSchemeMatchSystem'
 import { ThemeDebug } from './views/ThemeDebug'
 import { themeClassName, getThemedChildren } from './views/Theme'
 import type { ViewProps } from './views/View'
@@ -883,6 +889,17 @@ export function createComponent<
       displayName,
       styledContext: styledContextValue,
       authoredProps: propsIn,
+      // An iOS dynamic pair follows the system, even when the application
+      // pins a different scheme. Match the theme token optimization here.
+      followsSystemScheme:
+        process.env.THESTRALUI_TARGET === 'native' &&
+        supportsDynamicColorIOS &&
+        !!themeState?.scheme &&
+        !willBeAnimated &&
+        !themeState.inverses &&
+        !themeState.schemeAuthored &&
+        !isThemeDeoptimized(themeState) &&
+        doesRootSchemeMatchSystem(themeState.rootScheme),
       hasTextAncestor,
       prevStyle: isWeb ? undefined : stateRef.current.prevStyle,
     } as const
