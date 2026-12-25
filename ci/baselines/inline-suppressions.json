@@ -89,14 +89,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "71d5de89a4ce273be495f04783d1b3139b9073db966457a56f5d9703d759de04",
-      "path": "code/core/use-did-finish-ssr/src/index.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `return !done ? undefined : typeof value === 'function' ? value() : value`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9e5e07d1d4fecaaa39b4f9d2592f1b434a94282484e43fe8956a802681413da6",
       "path": "code/core/use-escape-keydown/src/index.ts",
       "rule": "@ts-expect-error",
