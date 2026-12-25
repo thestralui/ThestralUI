@@ -251,7 +251,11 @@ const CollapsibleContent = createStyledHOC(
             ref={forwardedRef}
             {...contentProps}
           >
-            <ResetPresence>{nativeContent(children)}</ResetPresence>
+            {contentProps.asChild ? (
+              nativeContent(children)
+            ) : (
+              <ResetPresence>{nativeContent(children)}</ResetPresence>
+            )}
           </CollapsibleContentFrame>
         ) : null}
       </AnimatePresence>
