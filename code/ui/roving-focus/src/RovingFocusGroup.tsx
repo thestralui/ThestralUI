@@ -110,7 +110,6 @@ const RovingFocusGroupImpl = createRefComponent<
         {...groupProps}
         ref={forwardedRef}
         outlineStyle="none"
-        // @ts-ignore
         onMouseDown={composeEventHandlers(props.onMouseDown, () => {
           isClickFocusRef.current = true
         })}
@@ -142,7 +141,6 @@ const RovingFocusGroupImpl = createRefComponent<
 
           isClickFocusRef.current = false
         })}
-        // @ts-ignore
         onBlur={composeEventHandlers((props as any).onBlur, () =>
           setIsTabbingBackOut(false)
         )}

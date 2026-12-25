@@ -143,7 +143,6 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
       <LabelFrame
         key={isWeb ? undefined : htmlFor}
         id={id}
-        // @ts-ignore
         htmlFor={htmlFor}
         {...labelProps}
         {...(!isWeb &&
