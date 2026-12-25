@@ -20,7 +20,7 @@ import type { RovingFocusGroupProps } from '@thestralui/roving-focus'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
 import { wrapChildrenInText } from '@thestralui/text'
 import { useCallbackRef } from '@thestralui/use-callback-ref'
-import { useDirection } from '@thestralui/use-direction'
+import { DirectionProvider, useDirection } from '@thestralui/use-direction'
 import type { ThestralUIElement, TextProps } from '@thestralui/web'
 import {
   type GetRef,
@@ -449,37 +449,41 @@ export function createBaseMenu() {
     }
 
     return (
-      <PopperPrimitive.Popper
-        scope={scope}
-        open={open}
-        placement={placement}
-        dir={direction}
-        allowFlip={allowFlip}
-        stayInFrame={stayInFrame}
-        resize={resize}
-        offset={offset}
-        {...rest}
-      >
-        <MenuProvider
+      <DirectionProvider dir={direction}>
+        <PopperPrimitive.Popper
           scope={scope}
           open={open}
-          onOpenChange={handleOpenChange}
-          content={content}
-          onContentChange={setContent}
+          placement={placement}
+          allowFlip={allowFlip}
+          stayInFrame={stayInFrame}
+          resize={resize}
+          offset={offset}
+          {...rest}
         >
-          <MenuRootProvider
+          <MenuProvider
             scope={scope}
             open={open}
-            onClose={React.useCallback(() => handleOpenChange(false), [handleOpenChange])}
-            isUsingKeyboardRef={isUsingKeyboardRef}
-            dir={direction}
-            modal={modal}
+            onOpenChange={handleOpenChange}
+            content={content}
+            onContentChange={setContent}
           >
-            {/** this provider is just to avoid crashing when using useSubMenuContext() inside MenuPortal */}
-            <MenuSubProvider scope={scope}>{children}</MenuSubProvider>
-          </MenuRootProvider>
-        </MenuProvider>
-      </PopperPrimitive.Popper>
+            <MenuRootProvider
+              scope={scope}
+              open={open}
+              onClose={React.useCallback(
+                () => handleOpenChange(false),
+                [handleOpenChange]
+              )}
+              isUsingKeyboardRef={isUsingKeyboardRef}
+              dir={direction}
+              modal={modal}
+            >
+              {/** this provider is just to avoid crashing when using useSubMenuContext() inside MenuPortal */}
+              <MenuSubProvider scope={scope}>{children}</MenuSubProvider>
+            </MenuRootProvider>
+          </MenuProvider>
+        </PopperPrimitive.Popper>
+      </DirectionProvider>
     )
   }
 
@@ -1561,7 +1565,6 @@ export function createBaseMenu() {
       <PopperPrimitive.Popper
         open={open}
         placement={placement}
-        dir={rootContext.dir}
         allowFlip={allowFlip}
         stayInFrame={stayInFrame}
         {...rest}

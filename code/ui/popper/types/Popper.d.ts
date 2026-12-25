@@ -102,7 +102,6 @@ export type PopperProps = {
      */
     offset?: OffsetOptions;
     disableRTL?: boolean;
-    dir?: 'rtl' | 'ltr';
     passThrough?: boolean;
 };
 export type PopperSetupOptions = {

@@ -206,7 +206,6 @@ export type PopperProps = {
   offset?: OffsetOptions
 
   disableRTL?: boolean
-  dir?: 'rtl' | 'ltr'
 
   passThrough?: boolean
 }
@@ -321,7 +320,6 @@ export function Popper(props: PopperProps) {
     allowFlip,
     offset,
     disableRTL,
-    dir,
     resize,
     passThrough,
     open,
@@ -450,7 +448,7 @@ export function Popper(props: PopperProps) {
 
   // The native Floating UI platform has no isRTL hook. Resolve logical
   // alignment here, leaving vertical start/end on side placements unchanged.
-  const direction = useDirection(dir)
+  const direction = useDirection()
   const mirror = !isWeb && direction === 'rtl' && !(disableRTL ?? setupOptions.disableRTL)
   const physicalPlacement =
     mirror && /^(bottom|top)-/.test(placement)
