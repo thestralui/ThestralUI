@@ -44,7 +44,7 @@ test('a linked ExpoUI installation keeps its configured context menu host', asyn
 test('Compose context menus use Material roles and close the entire submenu on selection', async () => {
   const { createComposeMenu } =
     await import('../../core/native/src/expoComposeMenu.native')
-  const { Pressable } = await import('react-native')
+  const { pressEvent } = await import('@thestralui/fake-react-native/pressEvent')
   const container = ({ children }: { children?: React.ReactNode }) => <>{children}</>
   const DropdownMenu = Object.assign(
     ({ children }: { children?: React.ReactNode }) => <>{children}</>,
@@ -96,9 +96,22 @@ test('Compose context menus use Material roles and close the entire submenu on s
       />
     )
   })
-  const trigger = tree.root.findByType(Pressable)
-  expect(trigger.props.onPress).toBeUndefined()
-  await act(async () => trigger.props.onLongPress())
+  const trigger = tree.root.findAll((node) => !!node.props.onStartShouldSetResponder)[0]
+  vi.useFakeTimers()
+  try {
+    await act(async () => {
+      trigger.props.onResponderGrant(pressEvent())
+      trigger.props.onResponderRelease(pressEvent())
+    })
+    expect(onOpenMenu).not.toHaveBeenCalled()
+    await act(async () => {
+      trigger.props.onResponderGrant(pressEvent())
+      vi.advanceTimersByTime(600)
+      trigger.props.onResponderRelease(pressEvent())
+    })
+  } finally {
+    vi.useRealTimers()
+  }
   expect(onOpenMenu).toHaveBeenCalledOnce()
   const [menu, submenu] = tree.root.findAllByType(DropdownMenu)
   expect(menu.props).toMatchObject({ expanded: true, color: 'container' })

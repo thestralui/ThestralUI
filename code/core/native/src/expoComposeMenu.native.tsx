@@ -1,5 +1,6 @@
 import React, { useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Pressable, View, useColorScheme, type ImageSourcePropType } from 'react-native'
+import { useColorScheme, usePressability, type ImageSourcePropType } from 'react-native'
+import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 
 type MenuColors = {
@@ -140,36 +141,38 @@ export function createComposeMenu(
       dismiss()
     }
     useImperativeHandle(ref, () => ({ show }))
+    const handlers = usePressability({
+      onLongPress: shouldOpenOnLongPress ? show : undefined,
+      onPress: shouldOpenOnLongPress ? undefined : show,
+      android_disableSound: true,
+    })
     return (
-      <View>
-        <Host matchContents>
-          <DropdownMenu
-            expanded={expanded}
-            onDismissRequest={dismiss}
-            properties={popupProperties}
-            color={colors.systemSecondarySurface}
-          >
-            <DropdownMenu.Trigger>
-              <RNHostView matchContents>
-                <Pressable
-                  onPress={shouldOpenOnLongPress ? undefined : show}
-                  onLongPress={shouldOpenOnLongPress ? show : undefined}
-                  android_disableSound
-                  accessible={false}
-                  focusable={false}
-                >
-                  {children}
-                </Pressable>
-              </RNHostView>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Items>
-              {actions.map((action) => (
-                <Item key={action.id} action={action} colors={colors} select={select} />
-              ))}
-            </DropdownMenu.Items>
-          </DropdownMenu>
-        </Host>
-      </View>
+      <Host matchContents>
+        <DropdownMenu
+          expanded={expanded}
+          onDismissRequest={dismiss}
+          properties={popupProperties}
+          color={colors.systemSecondarySurface}
+        >
+          <DropdownMenu.Trigger>
+            <RNHostView matchContents>
+              <PressBoundary
+                enabled={false}
+                accessible={false}
+                focusable={false}
+                {...handlers}
+              >
+                {children}
+              </PressBoundary>
+            </RNHostView>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Items>
+            {actions.map((action) => (
+              <Item key={action.id} action={action} colors={colors} select={select} />
+            ))}
+          </DropdownMenu.Items>
+        </DropdownMenu>
+      </Host>
     )
   }
 }
