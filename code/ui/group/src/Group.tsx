@@ -20,6 +20,7 @@ interface GroupContextValue {
   separated: boolean
   itemIndices: number[]
   vertical: boolean
+  reversed: boolean
   disabled?: boolean
 }
 
@@ -76,7 +77,10 @@ function createGroup(verticalDefault: boolean) {
         ...restProps
       } = props
 
-      const vertical = orientation === 'vertical'
+      const direction =
+        props.flexDirection ?? (orientation === 'vertical' ? 'column' : 'row')
+      const vertical = direction === 'column' || direction === 'column-reverse'
+      const reversed = direction === 'column-reverse' || direction === 'row-reverse'
       const depth = useIndex()?.indexPath.length ?? 0
       const children = flattenSlots(childrenProp)
       const indexedChildren = useIndexedChildren(children)
@@ -93,7 +97,11 @@ function createGroup(verticalDefault: boolean) {
       const axisGap = vertical ? props.rowGap : props.columnGap
       const separated = materialGap != null && !!(axisGap ?? props.gap ?? materialGap)
       const actions =
-        !vertical && !props.asChild && props.gap == null && props.columnGap == null
+        !vertical &&
+        !reversed &&
+        !props.asChild &&
+        props.gap == null &&
+        props.columnGap == null
           ? controlGroupActions(children, GroupItem, disabled)
           : undefined
 
@@ -103,6 +111,7 @@ function createGroup(verticalDefault: boolean) {
           itemIndices={itemIndices}
           separated={separated}
           vertical={vertical}
+          reversed={reversed}
           disabled={disabled}
           scope={__scopeGroup}
         >
@@ -168,7 +177,7 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   // zero out border radius on connecting sides
   const radiusStyles = context.separated
     ? {}
-    : getZeroedRadius(isFirst, isLast, context.vertical)
+    : getZeroedRadius(isFirst, isLast, context.vertical, context.reversed)
 
   // start with forwarded props (from parent Slot via asChild)
   // then merge in group-specific props (radius styles, disabled)
@@ -218,7 +227,7 @@ export const useGroupItem = (
 
   const radiusStyles = context.separated
     ? {}
-    : getZeroedRadius(isFirst, isLast, context.vertical)
+    : getZeroedRadius(isFirst, isLast, context.vertical, context.reversed)
 
   return {
     disabled: childrenProps.disabled ?? context.disabled,
@@ -237,7 +246,14 @@ export const XGroup = createGroup(false)
  * the connecting border is dropped on every item but the first, so two bordered
  * children sharing an edge draw one line between them instead of two
  */
-function getZeroedRadius(isFirst: boolean, isLast: boolean, vertical: boolean) {
+function getZeroedRadius(
+  first: boolean,
+  last: boolean,
+  vertical: boolean,
+  reversed: boolean
+) {
+  const isFirst = reversed ? last : first
+  const isLast = reversed ? first : last
   if (vertical) {
     // vertical: zero bottom radius of non-last items, zero top radius of non-first items
     return {
