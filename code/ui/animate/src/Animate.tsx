@@ -1,6 +1,41 @@
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
 import { AnimatePresence } from '@thestralui/animate-presence'
-import { startTransition, useEffect, useState } from 'react'
+import {
+  Fragment,
+  cloneElement,
+  isValidElement,
+  startTransition,
+  useEffect,
+  useState,
+} from 'react'
+
+// A retained child may not subscribe to animations at all. Keep its key and
+// owner stable, and block input on the host for the whole inactive cycle.
+function retainedChildren(children: React.ReactNode, active: boolean): React.ReactNode {
+  if (active) return children
+  if (Array.isArray(children))
+    return children.map((child) => retainedChildren(child, false))
+  const child = children
+  if (!isValidElement<Record<string, unknown>>(child)) return child
+  if (child.type === Fragment)
+    return cloneElement(
+      child,
+      undefined,
+      retainedChildren(child.props.children as React.ReactNode, active)
+    )
+  return cloneElement(
+    child,
+    process.env.THESTRALUI_TARGET === 'native'
+      ? {
+          pointerEvents: 'none',
+          focusable: false,
+          accessible: false,
+          accessibilityElementsHidden: true,
+          importantForAccessibility: 'no-hide-descendants',
+        }
+      : { inert: true }
+  )
+}
 
 type BaseProps = {
   children: React.ReactNode
@@ -60,7 +95,11 @@ export function Animate({
       present={!keepChildrenMounted || present}
       presenceAffectsLayout={props.presenceAffectsLayout ?? !keepChildrenMounted}
     >
-      {passThrough || (mounted && (present || keepChildrenMounted)) ? children : null}
+      {keepChildrenMounted && (passThrough || mounted)
+        ? retainedChildren(children, present || !!passThrough)
+        : passThrough || (mounted && present)
+          ? children
+          : null}
     </AnimatePresence>
   )
 }
