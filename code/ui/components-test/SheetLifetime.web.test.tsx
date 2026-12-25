@@ -250,7 +250,7 @@ test('a fitted modal closed before its first layout unmounts and can reopen', as
   expect(view.getByTestId('venue-hours')).toBeTruthy()
 })
 
-test('a row below a partial sheet cannot receive focus until it comes into view', () => {
+function captureSheetObserver() {
   let report!: (entries: Partial<IntersectionObserverEntry>[]) => void
   const rows = new Set<Element>()
   vi.stubGlobal(
@@ -270,6 +270,14 @@ test('a row below a partial sheet cannot receive focus until it comes into view'
       }
     }
   )
+  return {
+    rows,
+    report: (entries: Partial<IntersectionObserverEntry>[]) => report(entries),
+  }
+}
+
+test('a row below a partial sheet cannot receive focus until it comes into view', () => {
+  const { rows, report } = captureSheetObserver()
   function Layout() {
     const { setFrameSize } = useSheetContext()
     useLayoutEffect(() => {
@@ -297,9 +305,48 @@ test('a row below a partial sheet cannot receive focus until it comes into view'
   }
   report([hidden])
   expect(end.hasAttribute('inert')).toBe(true)
-  report([{ ...hidden, isIntersecting: true }])
+  report([
+    {
+      ...hidden,
+      isIntersecting: true,
+      boundingClientRect: DOMRect.fromRect({ y: 100, width: 40, height: 40 }),
+    },
+  ])
   expect(end.hasAttribute('inert')).toBe(false)
   report([hidden])
   view.rerender(scene(0))
+  expect(end.hasAttribute('inert')).toBe(false)
+})
+
+test('a visible row wrapper cannot expose nested controls below the partial stop', async () => {
+  const { observeSheetRows } = await import('../sheet/src/observeSheetRows')
+  const { rows, report } = captureSheetObserver()
+  const frame = document.createElement('section')
+  frame.innerHTML = '<div><button>Start</button><div><button>End</button></div></div>'
+  const end = frame.querySelectorAll('button')[1]
+  const stop = observeSheetRows(frame)
+  try {
+    expect(rows.has(end)).toBe(true)
+    const below = {
+      target: end,
+      isIntersecting: false,
+      boundingClientRect: DOMRect.fromRect({ y: 360, width: 44, height: 44 }),
+      rootBounds: DOMRect.fromRect({ width: 280, height: 240 }),
+    }
+    report([below])
+    expect(end.hasAttribute('inert')).toBe(true)
+    const wrapper = end.parentElement!
+    wrapper.remove()
+    await Promise.resolve()
+    expect(rows.has(end)).toBe(false)
+    expect(end.hasAttribute('inert')).toBe(false)
+    frame.firstElementChild!.append(wrapper)
+    await Promise.resolve()
+    expect(rows.has(end)).toBe(true)
+    report([below])
+    expect(end.hasAttribute('inert')).toBe(true)
+  } finally {
+    stop()
+  }
   expect(end.hasAttribute('inert')).toBe(false)
 })

@@ -6,11 +6,13 @@ export function observeSheetRows(frame: Element) {
   function restore(row: Element) {
     if (hidden.delete(row)) row.removeAttribute('inert')
   }
+  let active = true
   const observer = new IntersectionObserver(
     (entries) => {
-      for (const { target, rootBounds, boundingClientRect, isIntersecting } of entries) {
+      if (!active) return
+      for (const { target, rootBounds, boundingClientRect } of entries) {
+        if (!frame.contains(target)) continue
         const covered =
-          !isIntersecting &&
           rootBounds &&
           boundingClientRect.height > 0 &&
           boundingClientRect.top >= rootBounds.bottom
@@ -21,23 +23,34 @@ export function observeSheetRows(frame: Element) {
         }
       }
     },
-    { root: frame }
+    // Edge contact counts as an intersection even when no pixels are visible.
+    { root: frame, threshold: [0, Number.EPSILON] }
   )
-  for (const child of Array.from(frame.children)) observer.observe(child)
+  // A single visible wrapper can contain both visible and covered rows.
+  // Track nested content, including complete lists inserted after opening.
+  function observe(row: Element) {
+    observer.observe(row)
+  }
+  function release(row: Element) {
+    observer.unobserve(row)
+    restore(row)
+  }
+  function visit(node: Node, apply: (row: Element) => void) {
+    if (node.nodeType !== 1) return
+    const row = node as Element
+    apply(row)
+    row.querySelectorAll('*').forEach(apply)
+  }
+  frame.querySelectorAll('*').forEach(observe)
   const changes = new MutationObserver((records) => {
     for (const { addedNodes, removedNodes } of records) {
-      removedNodes.forEach((node) => {
-        if (node.nodeType !== 1) return
-        observer.unobserve(node as Element)
-        restore(node as Element)
-      })
-      addedNodes.forEach((node) => {
-        if (node.nodeType === 1) observer.observe(node as Element)
-      })
+      removedNodes.forEach((node) => visit(node, release))
+      addedNodes.forEach((node) => visit(node, observe))
     }
   })
-  changes.observe(frame, { childList: true })
+  changes.observe(frame, { childList: true, subtree: true })
   return () => {
+    active = false
     changes.disconnect()
     observer.disconnect()
     hidden.forEach(restore)
