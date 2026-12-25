@@ -182,6 +182,7 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
 
 <PropsTable
   data={[
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the image host to measure it after layout.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -212,9 +213,9 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
     },
     {
       name: 'objectFit',
-      type: "'cover' | 'contain' | 'fill' | 'none' | 'scale-down'",
+      type: 'FlatStyleValue<ObjectFit | undefined>',
       description:
-        'How the image should be resized to fit its container. Maps to CSS object-fit on web and resizeMode on native.',
+        'Choose cover, contain, fill, none or scale-down. A conditional value such as cover sm:contain changes how the image fits at a breakpoint.',
     },
     {
       name: 'objectPosition',
@@ -243,6 +244,7 @@ The table also includes the inherited press options, which apply to native touch
 
 <PropsTable
   data={[
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'On web, the ref points to the image element even when the image has overlay content.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -306,6 +308,7 @@ The table also includes the inherited press options, which apply to native touch
 
 <PropsTable
   data={[
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'The ref and the accessible name belong to the image host, so an overlay does not capture focus intended for the image.' },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
@@ -356,7 +359,7 @@ The table also includes the inherited press options, which apply to native touch
     },
     {
       name: 'role',
-      type: '"group" | "grid" | "article" | "button" | "dialog" | "figure" | "form" | "img" | "link" | "main" | "menu" | "meter" | "option" | "summary" | "table" | "alert" | "alertdialog" | "application" | "banner" | "cell" | "checkbox" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "directory" | "document" | "feed" | "heading" | "list" | "listitem" | "log" | "marquee" | "math" | "menubar" | "menuitem" | "menuitemcheckbox" | "navigation" | "none" | "note" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "switch" | "tab" | "tablist" | "tabpanel" | "term" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem"',
+      type: 'Role',
       description:
         "Set to 'presentation' or 'none' for decorative images, or 'img' (default).",
     },
