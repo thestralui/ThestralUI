@@ -88,9 +88,7 @@ export const Badge = createStyledHOC(
     // named sizes, so an inherited pixel size must not index this table.
     const size = typeof requestedSize === 'string' ? requestedSize : 'medium'
     const { font, padding, diameter } = sizes[size]
-    // Numeric icon sizes arrive with a matching icon tint. Counts have their
-    // own paired foreground and fill, even inside that icon slot.
-    const foreground = typeof requestedSize === 'number' ? undefined : props.color
+    const foreground = props.color
     const defaultAppearance =
       !props.placement &&
       props.backgroundColor == null &&

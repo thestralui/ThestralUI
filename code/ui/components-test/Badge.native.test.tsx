@@ -175,6 +175,10 @@ test('an iOS row count uses secondary text only in the trailing accessory', asyn
       <ListItem title="Saved" iconAfter={<Badge testID="accessory" count={3} />} />
       <ListItem title="Unread" icon={<Badge testID="leading" count={2} />} />
       <ListItem
+        title="Custom"
+        iconAfter={<Badge testID="rowColor" count={3} color="#aabbcc" />}
+      />
+      <ListItem
         title="Inbox"
         iconAfter={<Badge testID="overlay" count={8} placement="top-end" />}
       />
@@ -205,5 +209,6 @@ test('an iOS row count uses secondary text only in the trailing accessory', asyn
     expect(style(host(id)).backgroundColor).toBe('#ff383c')
     expect(style(label(id)).fontSize).toBe(13)
   }
+  expect(style(label('rowColor')).color).toBe('#aabbcc')
   expect(style(host('custom')).borderTopWidth).toBe(1)
 })

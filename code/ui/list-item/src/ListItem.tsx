@@ -15,6 +15,7 @@ import {
   createStyledContext,
   getConfig,
   isAndroid as runtimeIsAndroid,
+  isThestralUIElement,
   resolveSizing,
   splitStyleProps,
   styled,
@@ -251,6 +252,13 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     color: propsIn.color ?? context.color,
   })
 
+  // A badge owns its named sizes and paired foreground and fill. Cloning it
+  // with a glyph's numeric size and tint loses that distinction at the slot.
+  const rowIcon = (element: IconProp) =>
+    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge'
+      ? element
+      : getThemedIcon(element)
+
   const wrappedChildren = wrapChildrenInText(
     ListItemText,
     { children, noTextWrap, textProps },
@@ -347,11 +355,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       color: propsIn.color,
       children: (
         <>
-          {icon ? getThemedIcon(icon) : null}
+          {icon ? rowIcon(icon) : null}
           {choiceFrame?.wrapLabels ? choiceFrame.wrapLabels(labels) : labels}
           {iconAfter ? (
             <ListItemAccessoryContext.Provider value>
-              {getThemedIcon(iconAfter)}
+              {rowIcon(iconAfter)}
             </ListItemAccessoryContext.Provider>
           ) : null}
           {checked !== undefined && (

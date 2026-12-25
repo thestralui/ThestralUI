@@ -61,6 +61,11 @@ test('native count labels preserve the full count and opt out for authored appea
       <ThestralUIProvider config={createThestralUI(defaultConfig)} defaultTheme="light">
         <Badge testID="overflow" count={155} overflowLabel="Many" />
         <Badge testID="custom" count={34} backgroundColor="#345678" color="#abcdef" />
+        <ListItem
+          title="Custom"
+          iconAfter={<Badge testID="rowColor" count={3} color="#aabbcc" />}
+        />
+        <ListItem title="Default" iconAfter={<Badge testID="rowDefault" count={3} />} />
         <Badge testID="large" count={7} size="large" />
         <Badge testID="placed" count={8} placement="top-end" />
       </ThestralUIProvider>
@@ -79,6 +84,11 @@ test('native count labels preserve the full count and opt out for authored appea
     const label = (id: string) => app.getByTestId(id).findByType('Text' as never)
     expect(style(app.getByTestId('custom')).backgroundColor).toBe('#345678')
     expect(style(label('custom')).color).toBe('#abcdef')
+    expect(style(label('rowColor')).color).toBe('#aabbcc')
+    expect(
+      app.getByTestId('rowDefault').findByType('MaterialLabelView' as never).props
+        .configuration.text
+    ).toBe('3')
     expect(style(label('large')).fontSize).toBe(13)
     expect(style(app.getByTestId('placed'))).toMatchObject({
       position: 'absolute',
