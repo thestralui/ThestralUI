@@ -15,7 +15,14 @@ import { PortalProvider } from '@thestralui/portal'
 import { Slider } from '@thestralui/slider'
 import { Spinner } from '@thestralui/spinner'
 import { Alert } from 'react-native'
-import { StrictMode, useLayoutEffect, useRef, type ReactNode } from 'react'
+import {
+  createRef,
+  useImperativeHandle,
+  StrictMode,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Map } from '../glass/src/SystemServices.native'
@@ -139,15 +146,19 @@ test('opaque translated alert parts render through the native modal', async () =
   expect(root.findByType(Translation).children).toEqual(['Réserver'])
 })
 test('Field uses rendered translation text and localized required validation', async () => {
-  let control!: ReturnType<typeof useFieldControl>
-  let state!: ReturnType<typeof useFieldState>
+  const editor = createRef<{
+    control: ReturnType<typeof useFieldControl>
+    state: ReturnType<typeof useFieldState>
+  }>()
   function Editor() {
-    control = useFieldControl()
-    state = useFieldState()
+    const control = useFieldControl()
+    const state = useFieldState()
     const ref = useRef(null)
+    useImperativeHandle(editor, () => ({ control, state }), [control, state])
+    const register = control.registerControl
     useLayoutEffect(
-      () => control.registerControl({ controlRef: ref, required: true, value: 'Paris' }),
-      [control.registerControl]
+      () => register({ controlRef: ref, required: true, value: 'Paris' }),
+      [register]
     )
     return null
   }
@@ -172,13 +183,13 @@ test('Field uses rendered translation text and localized required validation', a
       nativeEvent: { lines: [{ text: 'Votre ' }, { text: 'ville' }] },
     })
   })
-  expect(control.ariaProps).toMatchObject({
+  expect(editor.current!.control.ariaProps).toMatchObject({
     accessibilityLabel: 'Ville',
     accessibilityHint: 'Votre ville',
   })
   expect(layout).toHaveBeenCalledOnce()
-  await act(async () => control.onChange(''))
-  expect(state.error).toBe('Requis')
+  await act(async () => editor.current!.control.onChange(''))
+  expect(editor.current!.state.error).toBe('Requis')
 })
 test('map cluster names use the active catalog with the map label and count', async () => {
   const root = await mount(

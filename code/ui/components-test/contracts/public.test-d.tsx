@@ -1,4 +1,4 @@
-import { createRef } from 'react'
+import { createRef, type ComponentProps } from 'react'
 import { Anchor, Surface, Tabs, Dialog as StyledDialog } from 'thestralui'
 import {
   ThestralUIProvider,
@@ -22,12 +22,10 @@ import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
 const host = createRef<ThestralUIElement>()
 const wrongHost = createRef<{ unrelated: string }>()
 ;<Surface ref={host} />
-// @ts-expect-error a surface ref must accept the stack host
-;<Surface ref={wrongHost} />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
 ;<Slot onPress={() => {}} accessibilityLabel="Add" style={{ opacity: 0.5 }}>
-  <button />
+  <button type="button" />
 </Slot>
 ;<Image style={{ tintColor: 'red', resizeMode: 'cover', overlayColor: 'black' }} />
 ;<Menu.ItemImage source={{ uri: 'file:///icon.png' }} ios={{ lazy: true }} />
@@ -48,25 +46,25 @@ const wrongHost = createRef<{ unrelated: string }>()
   onTextLayout={(e) => e.nativeEvent.lines}
 />
 ;<TooltipGroup />
-// @ts-expect-error the dialog root owns no host
-;<Dialog ref={host} />
-// @ts-expect-error the styled root has the same hostless contract
-;<StyledDialog ref={host} />
-// @ts-expect-error the tooltip root owns no host
-;<Tooltip ref={host} />
-// @ts-expect-error the provider needs an initialized configuration
-;<ThestralUIProvider />
-// @ts-expect-error arbitrary scroll disabling is not a sheet option
-;<Sheet handleDisableScroll />
-// @ts-expect-error popover content does not support freezing
-;<Popover.Content freezeContentsWhenHidden />
+type Reject<T extends false> = T
+type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 
-function useControlBindings() {
+export type InvalidPublicBindings = [
+  Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
+  Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof StyledDialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof Tooltip>, 'ref'>>,
+  Reject<{} extends ComponentProps<typeof ThestralUIProvider> ? true : false>,
+  Reject<Includes<ComponentProps<typeof Sheet>, 'handleDisableScroll'>>,
+  Reject<Includes<ComponentProps<typeof Popover.Content>, 'freezeContentsWhenHidden'>>,
+]
+
+export function useControlBindings() {
   focusFocusable('search', true)
   useFocusable({ props: {}, ref: () => {} })
   const buttonRef = createRef<HTMLButtonElement>()
-  const result = useSwitch({}, [false, () => {}], buttonRef)
-  return <button ref={result.switchRef} />
+  const { switchRef } = useSwitch({}, [false, () => {}], buttonRef)
+  return <button type="button" ref={switchRef} />
 }
 
 const tokens = createTokens({
@@ -74,7 +72,7 @@ const tokens = createTokens({
   space: { 1: '10%' },
   custom: { x: 1, y: 'y' },
 })
-const relative: string = tokens.size.sm.val
-const absolute: number = tokens.size.md.val
-const gap: string = tokens.space['1'].val
-const custom: number = tokens.custom.x.val
+export const relative: string = tokens.size.sm.val
+export const absolute: number = tokens.size.md.val
+export const gap: string = tokens.space['1'].val
+export const custom: number = tokens.custom.x.val

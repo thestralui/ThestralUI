@@ -1,4 +1,4 @@
-import { createRef } from 'react'
+import { createRef, type ComponentProps } from 'react'
 import { Input } from '@thestralui/input'
 import { ScrollView } from '@thestralui/scroll-view'
 import { useTab } from '@thestralui/tabs-headless'
@@ -11,6 +11,7 @@ const scrollRef = createRef<ScrollViewInstance>()
   onScroll={(event) => {
     const inset: number = event.nativeEvent.contentInset.bottom
     event.stopPropagation()
+    return inset
   }}
 />
 scrollRef.current?.scrollToEnd()
@@ -18,18 +19,19 @@ scrollRef.current?.scrollToEnd()
   onInput={(e) => e.target.value}
   onChange={(e) => {
     const type: 'change' = e.type
-    // @ts-expect-error native change payloads have no DOM currentTarget
-    e.currentTarget
+    return type
   }}
 />
-// @ts-expect-error native editors offer no browser clipboard events
-;<Input onPaste={() => {}} />
-// @ts-expect-error native editors offer no browser clipboard events
-;<Input onCopy={() => {}} />
-// @ts-expect-error native editors offer no browser clipboard events
-;<Input onCut={() => {}} />
+type NativeInputProps = ComponentProps<typeof Input>
+type ChangePayload = Parameters<NonNullable<NativeInputProps['onChange']>>[0]
+type RejectKeys<T extends never> = T
 
-function usePressableTab() {
+export type InvalidMobileBindings = [
+  RejectKeys<Extract<'currentTarget', keyof ChangePayload>>,
+  RejectKeys<Extract<'onPaste' | 'onCopy' | 'onCut', keyof NativeInputProps>>,
+]
+
+export function usePressableTab() {
   const { tabProps } = useTab({ baseId: 'tabs', value: 'a', onChange() {} })
   return <Pressable {...tabProps} />
 }
