@@ -1,4 +1,11 @@
-import { styled, View, type SpaceTokens } from '@thestralui/core'
+import {
+  createStyledHOC,
+  isWeb,
+  styled,
+  View,
+  type GetProps,
+  type SpaceTokens,
+} from '@thestralui/core'
 
 const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env) => {
   if (size === false) return { width: 0, height: 0 }
@@ -21,9 +28,8 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
   }
 })
 
-export const Spacer = styled(View, {
+const SpacerFrame = styled(View, {
   displayName: 'Spacer',
-  pointerEvents: 'none',
   render: 'span',
   flexShrink: 0,
 
@@ -42,4 +48,15 @@ export const Spacer = styled(View, {
   defaultVariants: {
     size: true,
   },
+})
+
+export const Spacer = createStyledHOC(SpacerFrame, function Spacer(propsIn, ref) {
+  const props: GetProps<typeof SpacerFrame> = propsIn
+  return (
+    <SpacerFrame
+      pointerEvents={props.children == null ? 'none' : isWeb ? 'auto' : 'box-none'}
+      {...props}
+      ref={ref}
+    />
+  )
 })
