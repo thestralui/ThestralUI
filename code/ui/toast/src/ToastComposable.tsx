@@ -829,7 +829,12 @@ function DefaultToastContent({
         {contentText(parts.Title, toast.title)}
         {contentText(parts.Description, toast.description)}
         {(cancel || action) && (
-          <XStack flexDirection={direction} gap="2" marginTop="2">
+          <XStack
+            flexDirection={direction}
+            flexWrap={ctx.accessibleLayout ? undefined : 'wrap'}
+            gap="2"
+            marginTop="2"
+          >
             {cancel}
             {action}
           </XStack>
