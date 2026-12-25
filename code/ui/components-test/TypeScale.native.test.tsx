@@ -145,7 +145,7 @@ if (android)
         Read
       </Text>
     )
-    expect(host().props.selectionColor).toBeTruthy()
+    expect(host().props.selectionColor).toBe('#112233')
   })
 test('native text selection follows its active condition', async () => {
   await mount(

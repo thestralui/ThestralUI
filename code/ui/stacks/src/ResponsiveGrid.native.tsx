@@ -1,4 +1,4 @@
-import { stylePieceSymbol, useStyle, type StylePiece } from '@thestralui/core'
+import { View } from '@thestralui/core'
 import {
   Children,
   Fragment,
@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { StyleSheet, View as NativeView, type ViewProps } from 'react-native'
 import type { ResponsiveGridProps } from './gridProps'
 import { YStack } from './Stacks'
 
@@ -40,31 +41,29 @@ function tracks(children: ReactNode, width: number | '100%'): ReactNode {
   })
 }
 
-export function ResponsiveGrid({
-  minColumnWidth = 220,
-  gap,
+// Read the same style Yoga receives, after the frame has resolved responsive
+// values, token lengths, shorthands and inline style precedence.
+function GridFrame({
+  minimum,
+  hostRender,
   children,
   onLayout,
   ...props
-}: ResponsiveGridProps) {
+}: ViewProps & {
+  minimum: number
+  hostRender?: ResponsiveGridProps['render']
+}) {
   const [width, setWidth] = useState(0)
-  const minimum = Math.max(1, minColumnWidth)
-  const supplied = props.style
-  const piece =
-    supplied && typeof supplied === 'object' && stylePieceSymbol in supplied
-      ? (supplied as StylePiece)
-      : undefined
-  const resolved = useStyle(piece)
-  const layers: unknown[] = [resolved ?? supplied]
-  const layout: Record<string, unknown> = Object.assign(
-    {},
-    props,
-    ...layers.flat(Infinity)
-  )
-  const number = (value: unknown) =>
-    typeof value === 'number' && Number.isFinite(value) ? value : 0
-  const fallback = Math.max(0, number(layout.gap ?? gap ?? 16))
-  const spacing = Math.max(0, number(layout.columnGap ?? fallback))
+  const layout = StyleSheet.flatten(props.style) ?? {}
+  const number = (value: unknown) => {
+    if (typeof value === 'number' && Number.isFinite(value)) return value
+    if (typeof value === 'string' && value.endsWith('%')) {
+      const percent = Number(value.slice(0, -1))
+      if (Number.isFinite(percent)) return (percent * width) / 100
+    }
+    return 0
+  }
+  const spacing = Math.max(0, number(layout.columnGap ?? layout.gap))
   const padding = layout.paddingHorizontal ?? layout.paddingInline ?? layout.padding
   const insets =
     number(layout.paddingStart ?? layout.paddingLeft ?? padding) +
@@ -74,18 +73,40 @@ export function ResponsiveGrid({
   const available = Math.max(0, width - insets)
   const columns = Math.max(1, Math.floor((available + spacing) / (minimum + spacing)))
   const cellWidth = width ? (available - spacing * (columns - 1)) / columns : '100%'
+  const Host: React.ElementType = hostRender ? View : NativeView
   return (
-    <YStack
-      flexDirection="row"
-      flexWrap="wrap"
-      gap={fallback}
+    <Host
       {...props}
-      onLayout={(event) => {
+      {...(hostRender && { render: hostRender })}
+      onLayout={(event: Parameters<NonNullable<ViewProps['onLayout']>>[0]) => {
         setWidth(event.nativeEvent.layout.width)
         onLayout?.(event)
       }}
     >
-      {props.asChild || props.passThrough ? children : tracks(children, cellWidth)}
-    </YStack>
+      {tracks(children, cellWidth)}
+    </Host>
+  )
+}
+
+export function ResponsiveGrid({
+  minColumnWidth = 220,
+  gap = 16,
+  render,
+  ...props
+}: ResponsiveGridProps) {
+  return (
+    <YStack
+      flexDirection="row"
+      flexWrap="wrap"
+      gap={Math.max(0, gap)}
+      {...props}
+      render={
+        props.asChild || props.passThrough ? (
+          render
+        ) : (
+          <GridFrame minimum={Math.max(1, minColumnWidth)} hostRender={render} />
+        )
+      }
+    />
   )
 }

@@ -24,7 +24,8 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
 } else {
   test('an unfilled panel casts a rectangular shadow on iOS', () => {
     const p = panel()
-    expect(p.boxShadow ?? p.backgroundColor).toBeTruthy()
+    expect(p.boxShadow).toMatchObject([{ offsetX: 0, offsetY: 2, blurRadius: 8 }])
+    expect(p.shadowOpacity).toBe(0)
   })
 }
 

@@ -2120,12 +2120,16 @@ function mergeStyle(
         styleState.conf
       )
     }
-    if (
-      process.env.THESTRALUI_TARGET === 'native' &&
-      typeof out === 'string' &&
-      /\d(?:[dls]?v[wh]|vmin|vmax|rem)\b/i.test(out)
-    ) {
-      ;(styleState as DirectState).flatUsesWindow = true
+    if (process.env.THESTRALUI_TARGET === 'native' && typeof out === 'string') {
+      if (/\d(?:[dls]?v[wh]|vmin|vmax|rem)\b/i.test(out)) {
+        ;(styleState as DirectState).flatUsesWindow = true
+      }
+      // Leading is resolved after the font size, but its container dependency
+      // must be registered here alongside the other native lengths.
+      if (/cq[iwhb]/i.test(out) || (out.includes('%') && /(?:calc|clamp)\(/i.test(out))) {
+        ;(styleState.flatGroupKeys ||= new Set()).add('@')
+        ;(styleState.flatGroupMedia ||= new Set()).add('@')
+      }
     }
     if (process.env.THESTRALUI_TARGET === 'native' && key === 'lineHeight') {
       // resolved variant records retain the font Variable as their original value.
@@ -2136,10 +2140,6 @@ function mergeStyle(
           ? `${out}px`
           : out
     } else if (process.env.THESTRALUI_TARGET === 'native' && typeof out === 'string') {
-      if (/cq[iwhb]/i.test(out) || (out.includes('%') && /(?:calc|clamp)\(/i.test(out))) {
-        ;(styleState.flatGroupKeys ||= new Set()).add('@')
-        ;(styleState.flatGroupMedia ||= new Set()).add('@')
-      }
       out = resolveNativeUnits(key, out, styleState)
     }
     if (

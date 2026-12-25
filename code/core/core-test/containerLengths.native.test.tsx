@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createThestralUI, Text, ThestralUIProvider, View } from '@thestralui/core'
 import { expect, test } from 'vitest'
 import { resolveNativeUnits } from '../web/src/helpers/resolveNativeUnits.native'
 
@@ -66,6 +66,12 @@ test('height-only resizes update query lengths', () => {
     <ThestralUIProvider config={config}>
       <View container testID="panel">
         <View testID="card" height="50cqh" />
+        <Text testID="caption" fontSize="20cqh">
+          Caption
+        </Text>
+        <Text testID="leading" lineHeight="25cqb">
+          Line
+        </Text>
       </View>
     </ThestralUIProvider>
   )
@@ -77,6 +83,12 @@ test('height-only resizes update query lengths', () => {
     expect(Object.assign({}, ...[host('card').props.style].flat(Infinity)).height).toBe(
       height / 2
     )
+    expect(
+      Object.assign({}, ...[host('caption').props.style].flat(Infinity)).fontSize
+    ).toBe(height / 5)
+    expect(
+      Object.assign({}, ...[host('leading').props.style].flat(Infinity)).lineHeight
+    ).toBe(height / 4)
   }
 })
 test('query lengths use the content box after padding and borders', () => {

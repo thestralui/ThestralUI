@@ -88,3 +88,11 @@ test('positioning and touch targets do not acquire an intervening host', async (
   expect(cells()).toHaveLength(0)
   expect(style(hosts().find((n) => n.props.testID === 'press')!).width).toBe(340 / 3)
 })
+test('conditional gaps and padding size the same tracks as the resolved grid frame', async () => {
+  const { frame, cells } = await grid({
+    columnGap: { default: 20, native: 12 },
+    paddingHorizontal: { default: 20, native: 9 },
+  })
+  expect(style(frame!).columnGap).toBe(12)
+  expect(style(cells()[0]).width).toBe(110)
+})

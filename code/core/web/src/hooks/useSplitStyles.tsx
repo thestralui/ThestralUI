@@ -33,15 +33,14 @@ export const useSplitStyles: StyleSplitter = (
 ) => {
   'use no memo'
 
-  let res = getSplitStyles(a, b, c, d, e, f, g, h, i, j, k, l, m, n)
-
-  const insets = useLocalInsets(!!res?.usesSafeArea && !h?.insets)
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    if (insets && h) {
-      res = getSplitStyles(a, b, c, d, e, f, g, { ...h, insets }, i, j, k, l, m, n)
-    }
-    if (res && (insets || h?.insets)) res.usesSafeArea = undefined
-  }
+  // React.use reads the nearest context only if a safe declaration actually
+  // requests it. Replaying the split would also replay getters and variants.
+  const context =
+    process.env.THESTRALUI_TARGET === 'native' && h && !h.insets
+      ? Object.create(h, { insets: { get: useLocalInsets } })
+      : h
+  const res = getSplitStyles(a, b, c, d, e, f, g, context, i, j, k, l, m, n)
+  if (res?.usesSafeArea && context?.insets) res.usesSafeArea = undefined
   useWindowStyles(!!res && windowDependentStyles.has(res))
   useNativePressSemantics(res?.viewProps, b, e.disabled)
 

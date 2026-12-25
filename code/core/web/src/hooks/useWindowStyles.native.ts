@@ -16,8 +16,7 @@ export function useWindowStyles(enabled: boolean) {
   useSyncExternalStore(enabled ? subscribe : noop, enabled ? current : empty, empty)
 }
 
-export function useLocalInsets(enabled: boolean) {
-  if (!enabled) return
+export function useLocalInsets() {
   const area = getSafeArea().state
   const hook = area.enabled && area.useSafeAreaInsets
   if (hook && 'context' in hook && hook.context)
