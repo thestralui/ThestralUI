@@ -470,17 +470,16 @@ export const PopperAnchor = createStyledHOC(
     const ref = React.useRef<PopperAnchorRef>(null)
     const triggerId = React.useId()
 
-    // register this trigger element with the shared trigger map
-    // so useHover can detect cursor moves between sibling triggers
-    React.useEffect(() => {
-      if (!scope || !context.triggerElements || !ref.current) return
-      if (!(ref.current instanceof Element)) return
-      const el = ref.current as Element
-      context.triggerElements.add(triggerId, el)
-      return () => {
-        context.triggerElements?.delete(triggerId)
-      }
-    }, [scope, triggerId, context.triggerElements])
+    // Track the actual host lifetime, including an asChild replacement
+    // that does not remount PopperAnchor.
+    const registerTrigger = React.useCallback(
+      (node: PopperAnchorRef | null) => {
+        if (!isWeb || !scope || !context.triggerElements) return
+        if (node instanceof Element) context.triggerElements.add(triggerId, node)
+        else context.triggerElements.delete(triggerId)
+      },
+      [scope, triggerId, context.triggerElements]
+    )
 
     React.useEffect(() => {
       if (virtualRef) {
@@ -539,6 +538,7 @@ export const PopperAnchor = createStyledHOC(
     const composedRefs = useComposedRefs(
       forwardedRef,
       ref,
+      registerTrigger,
       // scoped web anchors select their reference on hover or focus.
       isScopedWeb ? followRemount : safeSetReference
     )
@@ -690,13 +690,16 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       }
     }, [])
 
+    // React Native Floating UI has no isPositioned flag. Its measurement
+    // middleware supplies readiness, independently of the coordinates.
+    const positioned = isPositioned ?? context.hasFloating
     const [needsMeasure, setNeedsMeasure] = React.useState(animatePos)
 
     useIsomorphicLayoutEffect(() => {
-      if (needsMeasure && x && y) {
+      if (needsMeasure && positioned) {
         setNeedsMeasure(false)
       }
-    }, [needsMeasure, animatePos, x, y])
+    }, [needsMeasure, positioned])
 
     // track whether we've ever been positioned. floating-ui resets isPositioned
     // to false when open changes to false (e.g. hoverable safePolygon briefly
@@ -704,12 +707,12 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // position jumps when the popover reopens at the new trigger.
     const hasBeenPositioned = React.useRef(false)
     const lastGoodPosition = React.useRef({ x: 0, y: 0 })
-    if (x !== 0 || y !== 0) {
+    if (positioned || x !== 0 || y !== 0) {
       // always track the latest computed position so that when a new reference
       // is set while closed (e.g. content → gap → different trigger), the
       // effectiveX/Y fallback uses the fresh position, not the stale one
       lastGoodPosition.current = { x, y }
-      if (isPositioned) {
+      if (positioned) {
         hasBeenPositioned.current = true
       }
     }
@@ -720,7 +723,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
     // 2. trigger switch: reference element changes, floating-ui briefly
     //    provides x=0,y=0 while isPositioned is still true, causing the
     //    animation driver to animate toward (0,0) for 2-3 frames
-    const brieflyZero = hasBeenPositioned.current && x === 0 && y === 0
+    const brieflyZero = !positioned && hasBeenPositioned.current && x === 0 && y === 0
     const effectiveX = brieflyZero ? lastGoodPosition.current.x : x
     const effectiveY = brieflyZero ? lastGoodPosition.current.y : y
 
@@ -731,7 +734,7 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       // if they want to animate also when re-positioning allow it
       animatePos === 'even-when-repositioning'
         ? needsMeasure
-        : (!hasBeenPositioned.current && !isPositioned) || needsMeasure
+        : (!hasBeenPositioned.current && !positioned) || needsMeasure
 
     const [disableAnimation, setDisableAnimation] = React.useState(disableAnimationProp)
 
