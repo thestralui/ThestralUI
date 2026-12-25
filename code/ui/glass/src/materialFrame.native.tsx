@@ -26,6 +26,7 @@ type NativeBounds = { offsetWidth?: number; offsetHeight?: number }
 type MaterialProps = GetProps<typeof View> &
   RefProp<ThestralUIElement> & {
     materialColor?: GlassProps['tint']
+    solidColor?: GlassProps['surface']
     opaqueTint?: string
     glassEffectStyle?: GlassProps['glassStyle']
     isInteractive?: boolean

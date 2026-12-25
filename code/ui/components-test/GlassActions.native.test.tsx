@@ -128,6 +128,13 @@ test('compact fill and title share the same padded center', async () => {
   expect(scene!.style(layer)).toMatchObject({ left: 12, right: 4 })
 })
 
+if (!android)
+  test('an older iPhone keeps the solid fallback color', async () => {
+    a11y.initial = true
+    const { props, style } = await material({ surface: '#123456' })
+    expect(style.backgroundColor ?? props.surfaceColor ?? props.tintColor).toBe('#123456')
+  })
+
 if (android)
   test('Android material respects caller foreground clipping', async () => {
     const { style } = await material({ overflow: 'hidden' })

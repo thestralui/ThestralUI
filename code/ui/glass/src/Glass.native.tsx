@@ -14,6 +14,7 @@ import { materialFrame } from './materialFrame.native'
 import { hasGlassAction, isGlassEnabled } from './material'
 import { loadGlassModules } from './nativeModules'
 import { nativeGlassLayout, useMaterialColor } from './nativeAppearance'
+import { useReduceTransparency } from './materialTransparency.native'
 import type { GlassComponent, GlassGroupProps, GlassProps } from './types'
 
 const { GlassView, GlassContainer } = loadGlassModules()
@@ -21,14 +22,24 @@ const Frame = styled(YStack, { displayName: 'Glass' })
 const Group = styled(YStack, { displayName: 'GlassGroup' })
 
 const LiquidFrame = materialFrame(
-  function Liquid({ materialColor, opaqueTint, materialAppearance, ...props }) {
-    const tintColor = useMaterialColor(materialColor)
-    if (process.env.NODE_ENV !== 'production')
+  function Liquid({
+    materialColor,
+    solidColor,
+    opaqueTint,
+    materialAppearance,
+    ...props
+  }) {
+    const reduced = useReduceTransparency()
+    const tintColor = useMaterialColor(
+      reduced && solidColor != null ? solidColor : materialColor
+    )
+    if (process.env.NODE_ENV !== 'production' && !reduced)
       warnIfOpaqueGlassTint(materialColor, tintColor, opaqueTint)
     return <GlassView {...props} tintColor={tintColor} colorScheme={materialAppearance} />
   },
   [
     'materialColor',
+    'solidColor',
     'materialAppearance',
     'opaqueTint',
     'glassEffectStyle',
@@ -80,12 +91,12 @@ export const Glass: GlassComponent = withStaticProperties(
     const {
       glassStyle = 'regular',
       tint,
+      surface,
       opaqueTint,
       interactive = false,
       children,
       ...rest
     } = props
-    delete rest.surface
     return (
       <LiquidFrame
         {...rest}
@@ -95,6 +106,7 @@ export const Glass: GlassComponent = withStaticProperties(
           interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
         }
         materialColor={tint}
+        solidColor={surface}
         opaqueTint={opaqueTint}
       >
         {children}
