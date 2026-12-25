@@ -25,6 +25,7 @@ import { observeClippedText } from './helpers/clippedText'
 import { containsAction, getPressLabel } from './helpers/getPressLabel'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
+import { webPressKeys } from './helpers/webPressKeys'
 import { applyNativePressTarget } from './helpers/pressTarget'
 import { isThestralUIElement } from './helpers/isThestralUIElement'
 import { NativeTextBinding } from './helpers/NativeTextBinding'
@@ -2053,6 +2054,7 @@ export function createComponent<
           role &&
           /^(button|checkbox|combobox|link|radio|switch|tab)$/.test(role)))
 
+    let keyRole: string | undefined
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
         applyNativePressTarget(
@@ -2084,36 +2086,38 @@ export function createComponent<
         }
       } else {
         viewProps['data-pressable'] = ''
-        const host = asChild ? children : elementType
+        const host = asChild
+          ? children
+          : isAnimatedCustomComponent
+            ? BaseComponent
+            : elementType
         const tag = host?.type ?? host
+        const hostProps = host?.props
+        const actionRole = hostProps?.role ?? role
+        const link = tag === 'a' && (hostProps?.href ?? viewProps.href) == null
         if (
-          (!role || role === 'button' || role === 'tab') &&
-          !host?.props?.role &&
-          (tag === 'div' || tag === 'span') &&
+          (!actionRole || /^(button|tab|checkbox|switch|radio|link)$/.test(actionRole)) &&
+          (tag === 'div' ||
+            tag === 'span' ||
+            tag === 'li' ||
+            tag === 'fieldset' ||
+            tag === 'img' ||
+            link) &&
           pressAction &&
-          (children != null || viewProps['aria-label'])
+          (children != null ||
+            viewProps['aria-label'] ||
+            viewProps['aria-labelledby'] ||
+            viewProps.alt)
         ) {
-          viewProps.role = role === 'tab' ? 'tab' : 'button'
-          viewProps.tabIndex ??= disabled ? -1 : 0
+          viewProps.role = actionRole ?? (link ? 'link' : 'button')
+          viewProps.tabIndex ??= hostProps?.tabIndex ?? (disabled ? -1 : 0)
           const ownsKeys =
-            role &&
+            actionRole &&
             (viewProps.onKeyDown ||
               viewProps.onKeyUp ||
-              host?.props?.onKeyDown ||
-              host?.props?.onKeyUp)
-          if (!disabled && !ownsKeys)
-            viewProps.onKeyDown = composeEventHandlers(
-              viewProps.onKeyDown,
-              (event: React.KeyboardEvent<HTMLElement>) => {
-                if (
-                  event.target === event.currentTarget &&
-                  (event.key === 'Enter' || event.key === ' ')
-                ) {
-                  event.preventDefault()
-                  event.currentTarget.click()
-                }
-              }
-            )
+              hostProps?.onKeyDown ||
+              hostProps?.onKeyUp)
+          if (!disabled && !ownsKeys) keyRole = viewProps.role
         }
       }
     }
@@ -2376,6 +2380,10 @@ export function createComponent<
     )
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`hooks`
+
+    if (process.env.THESTRALUI_TARGET === 'web' && keyRole) {
+      webPressKeys(viewProps, keyRole, events?.onPressIn, events?.onPressOut)
+    }
 
     if (asChild && !isHOC) {
       elementType = Slot

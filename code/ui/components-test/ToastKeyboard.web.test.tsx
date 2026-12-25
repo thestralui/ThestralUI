@@ -8,7 +8,50 @@ const config = createThestralUI(getDefaultThestralUIConfig('web'))
 afterEach(() => {
   cleanup()
   toast.dismiss()
+  vi.useRealTimers()
 })
+
+test.each(['pointer', 'keyboard'])(
+  'releasing a drag respects the origin of %s focus',
+  (origin) => {
+    vi.useFakeTimers()
+    const onAutoClose = vi.fn()
+    const page = render(
+      <ThestralUIProvider config={config}>
+        <Toast duration={1000} reducedMotion>
+          <Toast.Viewport portalToRoot={false}>
+            <Toast.List />
+          </Toast.Viewport>
+        </Toast>
+      </ThestralUIProvider>
+    )
+    act(() => {
+      toast('Notice', { onAutoClose })
+    })
+    const card = page.getByRole('status')
+    const viewport = page.getByRole('region')
+    const advance = (ms: number) =>
+      act(() => {
+        vi.advanceTimersByTime(ms)
+      })
+    advance(400)
+    if (origin === 'keyboard') act(() => card.focus())
+    fireEvent.pointerDown(viewport, { pointerId: 1 })
+    if (origin === 'pointer') act(() => card.focus())
+    advance(1000)
+    expect(onAutoClose).not.toHaveBeenCalled()
+    fireEvent.pointerUp(viewport, { pointerId: 1 })
+    if (origin === 'keyboard') {
+      advance(1000)
+      expect(onAutoClose).not.toHaveBeenCalled()
+      act(() => card.blur())
+    }
+    advance(599)
+    expect(onAutoClose).not.toHaveBeenCalled()
+    advance(1)
+    expect(onAutoClose).toHaveBeenCalledOnce()
+  }
+)
 
 test('a caller key handler can observe Escape without disabling dismissal', () => {
   const onKeyDown = vi.fn()

@@ -1,7 +1,6 @@
 import { createCollection } from '@thestralui/collection'
 import { isWeb } from '@thestralui/constants'
 import {
-  Slot,
   View,
   createChangeEventDetails,
   createStyledContext,
@@ -70,7 +69,21 @@ const RovingFocusGroupImpl = createRefComponent<
   })
   const [isTabbingBackOut, setIsTabbingBackOut] = React.useState(false)
   const getItems = useCollection(__scopeRovingFocusGroup || ROVING_FOCUS_GROUP_CONTEXT)
-  const isClickFocusRef = React.useRef(false)
+  const focusedItem = React.useRef<HTMLElement | null>(null)
+  const restoreMissingItem = useEvent(() => {
+    const previous = focusedItem.current
+    if (!previous || previous.isConnected) return
+    focusedItem.current = null
+    const doc = previous.ownerDocument
+    if (doc.activeElement && doc.activeElement !== doc.body) return
+    focusFirst(getItems().filter((item) => item.focusable))
+  })
+  React.useLayoutEffect(() => {
+    // A group owner can choose a more specific neighbor in its own removal
+    // cleanup. Run the fallback only once those callbacks have had their turn.
+    if (focusedItem.current && !focusedItem.current.isConnected)
+      queueMicrotask(restoreMissingItem)
+  })
   const pendingFocusDetailsRef = React.useRef<RovingFocusChangeDetails | null>(null)
   // Only expose the entry stop once it can forward focus to registered items.
   const [focusableItemsCount, changeFocusableCount] = React.useReducer(
@@ -81,8 +94,6 @@ const RovingFocusGroupImpl = createRefComponent<
     changeFocusableCount(0)
   }, [])
 
-  const Comp = (asChild ? Slot : View) as typeof View
-
   return (
     <RovingFocusProvider
       scope={__scopeRovingFocusGroup}
@@ -91,6 +102,7 @@ const RovingFocusGroupImpl = createRefComponent<
       loop={loop}
       currentTabStopId={currentTabStopId}
       onItemFocus={useEvent((tabStopId, event) => {
+        focusedItem.current = event.currentTarget as HTMLElement
         if (tabStopId === currentTabStopId) return
         const details =
           pendingFocusDetailsRef.current ??
@@ -104,27 +116,15 @@ const RovingFocusGroupImpl = createRefComponent<
       onItemShiftTab={useEvent(() => flushSync(() => setIsTabbingBackOut(true)))}
       changeFocusableCount={changeFocusableCount}
     >
-      <Comp
+      <View
+        asChild={asChild}
         tabIndex={isTabbingBackOut || !focusableItemsCount ? -1 : 0}
         data-orientation={orientation}
         {...groupProps}
         ref={forwardedRef}
         outlineStyle="none"
-        // @ts-ignore
-        onMouseDown={composeEventHandlers(props.onMouseDown, () => {
-          isClickFocusRef.current = true
-        })}
         onFocus={composeEventHandlers(props.onFocus, (event) => {
-          // We normally wouldn't need this check, because we already check
-          // that the focus is on the current target and not bubbling to it.
-          // We do this because Safari doesn't focus buttons when clicked, and
-          // instead, the wrapper will get focused and not through a bubbling event.
-          const isKeyboardFocus = !isClickFocusRef.current
-          if (
-            event.target === event.currentTarget &&
-            isKeyboardFocus &&
-            !isTabbingBackOut
-          ) {
+          if (event.target === event.currentTarget && !isTabbingBackOut) {
             const details = createChangeEventDetails(
               'trigger-focus',
               event,
@@ -136,16 +136,21 @@ const RovingFocusGroupImpl = createRefComponent<
               const items = getItems().filter((item) => item.focusable)
               const activeItem = items.find((item) => item.active)
               const currentItem = items.find((item) => item.id === currentTabStopId)
-              focusFirst([activeItem, currentItem, ...items])
+              // The browser has already scrolled to the group if appropriate.
+              // Preserve programmatic preventScroll and its focus indication.
+              focusFirst([activeItem, currentItem, ...items], { preventScroll: true })
             }
           }
-
-          isClickFocusRef.current = false
         })}
-        // @ts-ignore
-        onBlur={composeEventHandlers((props as any).onBlur, () =>
+        onBlur={composeEventHandlers(props.onBlur, (event) => {
           setIsTabbingBackOut(false)
-        )}
+          const group = event.currentTarget as HTMLElement
+          if (group.contains(event.relatedTarget as Node | null)) return
+          if (event.relatedTarget) focusedItem.current = null
+          if (currentTabStopId != null) {
+            setCurrentTabStopId(null, createChangeEventDetails('focus-out', event, group))
+          }
+        })}
       />
     </RovingFocusProvider>
   )
@@ -181,9 +186,17 @@ const RovingFocusGroupItem = createRefComponent<
   const id = tabStopId || autoId
   const context = useRovingFocusContext(__scopeRovingFocusGroup)
   const isCurrentTabStop = context.currentTabStopId === id
+  const tabIndex = focusable && isCurrentTabStop ? 0 : -1
+  // The group owns the final tab stop even if a slotted child declares one.
+  if (
+    itemProps.asChild &&
+    React.isValidElement<{ tabIndex?: number }>(itemProps.children) &&
+    itemProps.children.props.tabIndex != null
+  ) {
+    itemProps.children = React.cloneElement(itemProps.children, { tabIndex })
+  }
   const collectionScope = __scopeRovingFocusGroup || ROVING_FOCUS_GROUP_CONTEXT
   const getItems = useCollection(collectionScope)
-  const skipNextFocusRequestRef = React.useRef(false)
   const pendingMove = React.useRef<HTMLElement | null>(null)
 
   const { changeFocusableCount } = context
@@ -203,7 +216,7 @@ const RovingFocusGroupItem = createRefComponent<
       active={active}
     >
       <View
-        tabIndex={focusable && isCurrentTabStop ? 0 : -1}
+        tabIndex={tabIndex}
         data-orientation={context.orientation}
         {...itemProps}
         ref={forwardedRef}
@@ -211,26 +224,25 @@ const RovingFocusGroupItem = createRefComponent<
           // We prevent focusing non-focusable items on `mousedown`.
           // Even though the item has tabIndex={-1}, that only means take it out of the tab order.
           if (!focusable) event.preventDefault()
-          // Safari doesn't focus a button when clicked so we run our logic on mousedown also
-          else {
-            skipNextFocusRequestRef.current = true
-            queueMicrotask(() => {
-              skipNextFocusRequestRef.current = false
-            })
-            context.onItemFocus(id, event)
+          // Safari may not focus a button on click. Request real focus
+          // instead of reporting a mousedown as if focus had moved.
+          else if (event.button === 0 && event.currentTarget.matches('button')) {
+            event.currentTarget.focus({ preventScroll: true })
           }
         })}
         onFocus={composeEventHandlers(props.onFocus, (event) => {
-          if (skipNextFocusRequestRef.current) {
-            skipNextFocusRequestRef.current = false
-            return
-          }
           context.onItemFocus(id, event)
         })}
         {...(isWeb && {
           onKeyDown: composeEventHandlers(
             (props as React.ComponentProps<'span'>).onKeyDown,
             (event) => {
+              if (
+                event.nativeEvent.isComposing ||
+                (event.target as HTMLElement).isContentEditable ||
+                (event.target as HTMLElement).closest('input,textarea,select')
+              )
+                return
               if (event.key === 'Tab' && event.shiftKey) {
                 context.onItemShiftTab()
                 return
@@ -238,19 +250,27 @@ const RovingFocusGroupItem = createRefComponent<
 
               if (event.target !== event.currentTarget) return
 
-              const focusIntent = getFocusIntent(event, context.orientation, context.dir)
+              if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
+              const tabList = event.currentTarget.closest('[role="tablist"]')
+              const direction =
+                tabList?.ownerDocument.defaultView?.getComputedStyle(tabList).direction
+              const focusIntent = getFocusIntent(
+                event,
+                context.orientation,
+                direction === 'rtl' || direction === 'ltr' ? direction : context.dir
+              )
 
               if (focusIntent !== undefined) {
                 event.preventDefault()
-                const candidates = getItems().filter((item) => item.focusable)
+                const ordered = getItems()
                 const origin = pendingMove.current ?? event.currentTarget
 
-                if (focusIntent === 'last' || focusIntent === 'prev') candidates.reverse()
+                if (focusIntent === 'last' || focusIntent === 'prev') ordered.reverse()
                 if (focusIntent === 'prev' || focusIntent === 'next') {
                   const next =
-                    candidates.findIndex((item) => item.ref.current === origin) + 1
-                  const before = candidates.splice(0, next)
-                  if (context.loop) candidates.push(...before)
+                    ordered.findIndex((item) => item.ref.current === origin) + 1
+                  const before = ordered.splice(0, next)
+                  if (context.loop) ordered.push(...before)
                 }
 
                 /**
@@ -262,6 +282,7 @@ const RovingFocusGroupItem = createRefComponent<
                   event,
                   event.currentTarget
                 )
+                const candidates = ordered.filter((item) => item.focusable)
                 const destination = candidates[0]?.ref.current
                 if (!destination) return
                 pendingMove.current = destination
@@ -269,9 +290,16 @@ const RovingFocusGroupItem = createRefComponent<
                   if (pendingMove.current === destination) pendingMove.current = null
                   // drop a move that is stale: when the timer runs late, the user
                   // may already have tabbed away, and focus must not jump back
-                  if (origin.ownerDocument.activeElement !== origin) return
+                  if (activeElement(origin) !== origin) return
+                  // Props may have disabled or removed a candidate in the same
+                  // keydown. Keep the original direction but recheck eligibility.
+                  const live = new Set(
+                    getItems()
+                      .filter((item) => item.focusable)
+                      .map((item) => item.ref.current)
+                  )
                   context.pendingFocusDetails.current = details
-                  focusFirst(candidates)
+                  focusFirst(candidates.filter((item) => live.has(item.ref.current)))
                   context.pendingFocusDetails.current = null
                 })
               }
@@ -388,17 +416,28 @@ function getFocusIntent(
 
 const keyboardFocus: FocusOptions & { focusVisible: boolean } = { focusVisible: true }
 
+function activeElement(node: HTMLElement) {
+  return (node.getRootNode() as Document | ShadowRoot).activeElement
+}
+
 function focusFirst(
-  candidates: ({ ref: React.RefObject<HTMLElement | null> } | undefined)[]
+  candidates: ({ ref: React.RefObject<HTMLElement | null> } | undefined)[],
+  options: FocusOptions = keyboardFocus
 ) {
-  const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement
   for (const item of candidates) {
     const candidate = item?.ref.current
-    if (!candidate) continue
-    // if focus is already where we want to go, we don't want to keep going through the candidates
-    if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return
-    candidate.focus(keyboardFocus)
-    if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
+    if (
+      !candidate ||
+      !candidate.isConnected ||
+      candidate.closest(
+        '[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],:disabled'
+      )
+    )
+      continue
+    const previous = activeElement(candidate)
+    if (candidate === previous) return
+    candidate.focus(options)
+    if (activeElement(candidate) !== previous) return
   }
 }
 
