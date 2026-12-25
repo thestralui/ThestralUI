@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom'
+import { renderToString } from 'react-dom/server'
 
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
@@ -372,4 +373,29 @@ test('compact filled buttons draw only the authored outline around their optical
   view.rerender(scene(true))
   expect(declared(button, 'border-top-width')).toContain('0px')
   expect(declared(fill, 'border-top-width')).toContain('1px')
+})
+
+test('server glass starts opaque until the transparency preference is known', () => {
+  const html = renderToString(
+    <ThestralUIProvider config={conf} disableInjectCSS>
+      <Glass disableClassName data-testid="surface" />
+    </ThestralUIProvider>
+  )
+  expect(html).toContain('data-testid="surface"')
+  expect(html).not.toMatch(/backdrop-filter|blur\(/)
+  const container = document.createElement('div')
+  container.innerHTML = html
+  const classes = container.querySelector('[data-testid=surface]')!.className
+  env.reduced = true
+  const solid = renderGlass()
+  expect(
+    solid
+      .getByTestId('glass')
+      .className.split(' ')
+      .filter((key) => key.startsWith('_b-'))
+      .every((key) => classes.includes(key))
+  ).toBe(true)
+  expect(declared(solid.getByTestId('glass'), 'background-color')).toContain(
+    'var(--background)'
+  )
 })

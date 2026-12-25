@@ -56,8 +56,8 @@ function getMode() {
     : 'solid'
 }
 
-// the server renders the blur; a client that cannot blur or reduces transparency swaps to the solid surface
-const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => regularBlur)
+// Default to opaque until the client can read reduced-transparency preferences.
+const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => 'solid')
 
 const useTintWarning: (tint: GlassProps['tint'], reason?: string) => void =
   process.env.NODE_ENV === 'production'

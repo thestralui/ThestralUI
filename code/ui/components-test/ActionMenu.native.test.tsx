@@ -69,6 +69,13 @@ test('UIButton keeps its primary and long-press actions distinct and only loads 
       nativeEvent: { id: hold.props.menuItems[1].id, request: 'two' },
     })
     expect(resolveMenuItems).toHaveBeenLastCalledWith('two', [])
+    resolveMenuItems.mockRejectedValueOnce(new Error('presentation ended'))
+    await expect(
+      hold.props.onMenuDeferred({
+        nativeEvent: { id: hold.props.menuItems[1].id, request: 'dismissed' },
+      })
+    ).resolves.toBeUndefined()
+    expect(resolveMenuItems).toHaveBeenLastCalledWith('dismissed', [])
   } finally {
     await act(async () => tree.unmount())
     vi.unstubAllGlobals()

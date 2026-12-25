@@ -21,7 +21,8 @@ type TriggerProps = {
 
 export function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]) {
   if (!useDrawnControl('PullDownButton', 'MenuFallback')) return null
-  return <MenuFallbackContent {...props} />
+  const { testID, nativeID, id } = props.button
+  return <MenuFallbackContent key={JSON.stringify([testID, nativeID, id])} {...props} />
 }
 
 function MenuFallbackContent({
