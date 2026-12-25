@@ -29,6 +29,7 @@ import {
   Platform,
   StatusBar,
   StyleSheet,
+  type LayoutChangeEvent,
   type ViewStyle,
 } from 'react-native'
 
@@ -227,7 +228,7 @@ const KeyboardViewport = forwardRef<
       ref={ref}
       collapsable={false}
       style={frame}
-      onLayout={(event) => {
+      onLayout={(event: LayoutChangeEvent) => {
         localHeight.current = event.nativeEvent.layout.height
         onLayout?.(event)
         measure()
