@@ -36,7 +36,10 @@ test('importing a mobile compatibility utility does not initialize any native co
     const compat = await import('@thestralui/react-native-web')
     expect(compat.Platform).toBe(native.Platform)
     expect([...reads]).toEqual([])
-    const Photo = compat.Image as typeof image
+    const Photo = compat.Image
+    // The test compiler sees the browser declaration. Check the mobile
+    // static on the export that the native resolver actually returned.
+    if (!('getSize' in Photo)) throw new Error('The mobile Image must expose getSize')
     expect(Photo.getSize).toBe(getSize)
     expect([...reads]).toEqual(['Image'])
     await act(async () => {
