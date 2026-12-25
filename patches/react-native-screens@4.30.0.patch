@@ -84,3 +84,184 @@ diff --git a/ios/RNSScreenStack.mm b/ios/RNSScreenStack.mm
          [self addSubview:controller.view];
  #if !TARGET_OS_TV
          _controller.interactivePopGestureRecognizer.delegate = self;
+diff --git a/src/fabric/gamma/modals/form-sheet/FormSheetHostNativeComponent.ts b/src/fabric/gamma/modals/form-sheet/FormSheetHostNativeComponent.ts
+--- a/src/fabric/gamma/modals/form-sheet/FormSheetHostNativeComponent.ts
++++ b/src/fabric/gamma/modals/form-sheet/FormSheetHostNativeComponent.ts
+@@ -19,4 +19,5 @@
+   // General
+   isOpen?: CT.WithDefault<boolean, false>;
++  skipNextAnimation?: CT.WithDefault<boolean, false>;
+   detents?: CT.Double[] | undefined;
+   prefersGrabberVisible?: CT.WithDefault<boolean, false>;
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHostViewManager.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHostViewManager.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHostViewManager.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHostViewManager.kt
+@@ -64,3 +64,10 @@
+     ) {
+         view.isOpen = value
++    }
++
++    override fun setSkipNextAnimation(
++        view: FormSheetHost,
++        value: Boolean,
++    ) {
++        view.skipNextAnimation = value
+     }
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHost.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHost.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHost.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetHost.kt
+@@ -20,3 +20,5 @@
+     internal var isOpen = false
++
++    internal var skipNextAnimation = false
+-
++
+     internal var prefersGrabberVisible = false
+@@ -91,4 +93,5 @@
+             FormSheetConfig(
+                 isOpen = this.isOpen,
++                skipNextAnimation = this.skipNextAnimation,
+                 detents = this.detents,
+                 prefersGrabberVisible = this.prefersGrabberVisible,
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetConfig.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetConfig.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetConfig.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetConfig.kt
+@@ -3,4 +3,5 @@
+ internal data class FormSheetConfig(
+     val isOpen: Boolean = false,
++    val skipNextAnimation: Boolean = false,
+     val detents: List<Double> = emptyList(),
+     val prefersGrabberVisible: Boolean = false,
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetDialogManager.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetDialogManager.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetDialogManager.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetDialogManager.kt
+@@ -106,4 +106,4 @@
+         if (oldConfig.isOpen != newConfig.isOpen) {
+-            presentationManager.updatePresentationState(newConfig.isOpen)
++            presentationManager.updatePresentationState(newConfig.isOpen, newConfig.skipNextAnimation)
+         }
+     }
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetPresentationManager.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetPresentationManager.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetPresentationManager.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetPresentationManager.kt
+@@ -18,4 +18,4 @@
+     private var state = FormSheetPresentationState.DISMISSED
+-    private var targetIsOpen = false
++    private val target = FormSheetRequest()
+-
++
+     private val animatorFactory = FormSheetAnimatorFactory(dimmingManager)
+@@ -36,11 +36,11 @@
+     }
+-
++
+-    internal fun updatePresentationState(isOpen: Boolean) {
+-        targetIsOpen = isOpen
++    internal fun updatePresentationState(isOpen: Boolean, skipNextAnimation: Boolean = false) {
++        target.update(isOpen, skipNextAnimation)
+         resolvePresentationState()
+     }
+-
++
+     private fun resolvePresentationState() {
+-        if (targetIsOpen) {
++        if (target.isOpen) {
+             presentIfNeeded()
+         } else {
+@@ -56,8 +56,9 @@
+         state = FormSheetPresentationState.PRESENTING
++        val enter = target.takeEntry(::startEnterAnimation, ::showImmediately)
+         appearanceEventEmitter?.emitOnWillAppear()
+         dialog.setOnShowListener {
+             dialog.setOnShowListener(null)
+             dimmingManager.onDialogShow()
+-            startEnterAnimation()
++            enter()
+         }
+         dialog.show()
+@@ -84,2 +85,9 @@
+         startExitAnimation()
++    }
++
++    private fun showImmediately() {
++        // An earlier exit leaves the sheet translated and the backdrop transparent.
++        bottomSheetView?.translationY = 0f
++        dimmingManager.dimmingViewAlpha = dimmingManager.maxAlpha
++        onPresentationComplete()
+     }
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequest.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequest.kt
+new file mode 100644
+--- /dev/null
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequest.kt
+@@ -0,0 +1,20 @@
++package com.swmansion.rnscreens.gamma.modals.formsheet
++
++// The request can wait for an in-flight dismissal. Bind its entry behavior
++// when presentation starts, before the asynchronous dialog onShow callback.
++internal class FormSheetRequest {
++    var isOpen = false
++        private set
++    private var skip = false
++
++    fun update(isOpen: Boolean, skipNextAnimation: Boolean) {
++        this.isOpen = isOpen
++        skip = isOpen && skipNextAnimation
++    }
++
++    fun takeEntry(animate: () -> Unit, showImmediately: () -> Unit): () -> Unit {
++        if (!skip) return animate
++        skip = false
++        return showImmediately
++    }
++}
+diff --git a/android/build.gradle b/android/build.gradle
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -224,3 +224,4 @@
+ dependencies {
++    testImplementation 'junit:junit:4.13.2'
+     implementation 'com.facebook.react:react-native:+'
+     implementation 'androidx.appcompat:appcompat:1.7.1'
+diff --git a/android/src/test/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequestTest.kt b/android/src/test/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequestTest.kt
+new file mode 100644
+--- /dev/null
++++ b/android/src/test/java/com/swmansion/rnscreens/gamma/modals/formsheet/FormSheetRequestTest.kt
+@@ -0,0 +1,38 @@
++package com.swmansion.rnscreens.gamma.modals.formsheet
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++class FormSheetRequestTest {
++    @Test
++    fun onlyTheHandedOffPresentationSkipsEntry() {
++        val request = FormSheetRequest()
++        val events = mutableListOf<String>()
++        fun entry() = request.takeEntry(
++            animate = { events.add("animate") },
++            showImmediately = { events.add("complete") },
++        )
++
++        request.update(isOpen = true, skipNextAnimation = true)
++        val onShow = entry()
++        request.update(isOpen = false, skipNextAnimation = false)
++        onShow()
++        assertEquals(listOf("complete"), events)
++
++        request.update(isOpen = true, skipNextAnimation = true)
++        entry()()
++        entry()()
++        assertEquals(listOf("complete", "complete", "animate"), events)
++    }
++
++    @Test
++    fun cancelingAQueuedHandoffDoesNotSuppressTheNextEntry() {
++        val request = FormSheetRequest()
++        request.update(isOpen = true, skipNextAnimation = true)
++        request.update(isOpen = false, skipNextAnimation = false)
++        request.update(isOpen = true, skipNextAnimation = false)
++        var animations = 0
++        request.takeEntry({ animations++ }, { error("unexpected skip") })()
++        assertEquals(1, animations)
++    }
++}

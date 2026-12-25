@@ -12,6 +12,7 @@ public final class ThestralPresentationModule: Module {
       Prop("kind") { (view, kind: String?) in view.isPopover = kind == "popover" }
       Prop("prefersFormSheet") { (view, prefer: Bool?) in view.prefersFormSheet = prefer ?? false }
       Prop("open") { (view, open: Bool) in view.wantsOpen = open }
+      Prop("skipNextAnimation") { (view, skip: Bool?) in view.skipNextAnimation = skip ?? false }
       Prop("revision") { (view, _: Int) in view.awaitingResponse = false }
       Prop("appearance") { (view, scheme: String?) in
         view.content.overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
@@ -29,7 +30,7 @@ public final class ThestralPresentationModule: Module {
       Prop("fitWidth") { (view, width: CGFloat?) in view.fitWidth = width ?? .zero }
       Prop("showsGrabber") { (view, visible: Bool?) in view.showsGrabber = visible }
       Prop("fitHeight") { (view, height: CGFloat?) in view.fitHeight = height ?? .zero }
-      OnViewDidUpdateProps { view in view.scheduleUpdate() }
+      OnViewDidUpdateProps { view in view.commitProps() }
     }
     AsyncFunction("share") { (request: [String: Any], promise: Promise) in
       self.start("share", request: request, promise: promise)
@@ -229,6 +230,8 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
   var isPopover = false
   var prefersFormSheet = false { didSet { observeDialogRequest() } }
   var wantsOpen = false { didSet { observeDialogRequest() } }
+  var skipNextAnimation = false
+  private var entry = SheetEntryAnimation()
   var awaitingResponse = false
   var position = 0
   var points = PresentationDetents([])
@@ -270,7 +273,12 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     scheduleUpdate()
   }
 
-  func scheduleUpdate() {
+  func commitProps() {
+    entry.update(open: wantsOpen, skipNextAnimation: skipNextAnimation)
+    scheduleUpdate()
+  }
+
+  private func scheduleUpdate() {
     guard !scheduled else { return }
     scheduled = true
     DispatchQueue.main.async { [self] in
@@ -342,7 +350,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
     content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
-    presenter.present(content, animated: true) { [self] in
+    presenter.present(content, animated: entry.consumeAnimated()) { [self] in
       guard phase == .presenting else { return }
       phase = .presented
       scheduleUpdate()

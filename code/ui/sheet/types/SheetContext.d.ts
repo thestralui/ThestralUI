@@ -7,7 +7,10 @@ export declare const SheetProvider: React.Provider<SheetContextValue> & React.Pr
     scope?: string;
 }>, useSheetContext: (scope?: string) => SheetContextValue;
 export declare const SheetOverlayLayerContext: React.Context<React.EffectCallback | null>;
-export declare const SheetNativeSystemContext: React.Context<boolean>;
+export declare const SheetNativeSystemContext: React.Context<{
+    open: boolean;
+    skipNextAnimation: boolean;
+} | null>;
 export declare const NativeGrabberContext: React.Context<React.Dispatch<React.SetStateAction<number>> | null>;
 export declare const useNativeGrabber: (onlyShowContainer?: boolean) => void;
 export type SheetAnimatedPositionContextValue = {

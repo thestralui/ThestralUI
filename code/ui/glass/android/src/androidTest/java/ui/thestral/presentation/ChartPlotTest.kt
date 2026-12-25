@@ -26,7 +26,7 @@ class ChartPlotTest {
         val plot = ChartPlot(activity)
         val data = ChartConfig().apply {
           points = listOf("Noon", "Dusk").map { name ->
-            ChartPoint().apply { label = name; valueLabel = "47%" }
+            ChartPoint().apply { label = name; valueLabel = "47%"; spokenValue = "47% at $name" }
           }
         }
         activity.setContentView(pane)
@@ -49,7 +49,7 @@ class ChartPlotTest {
               assertEquals("sample $id at $offset", height, bounds.height())
               assertEquals(height > 0, sample.isVisibleToUser)
               assertEquals(height > 0, sample.isImportantForAccessibility)
-              assertEquals("${data.points[id].label}, 47%", sample.contentDescription)
+              assertEquals("47% at ${data.points[id].label}", sample.contentDescription)
             }
           }
         }
@@ -188,7 +188,7 @@ class ChartPlotTest {
       assertTrue(counts.all { it > 0 })
       val helper = plot.accessibilityNodeProvider!!
       val left = helper.createAccessibilityNodeInfo(0)!!
-      assertEquals("Hour 1, 3 visits", left.contentDescription)
+      assertEquals("Hour 1 3 visits", left.contentDescription)
       val first = android.graphics.Rect().also { left.getBoundsInParent(it) }
       config.direction = "rtl"
       plot.configure(config)

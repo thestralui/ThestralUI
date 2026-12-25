@@ -1,6 +1,24 @@
 import UIKit
 import LinkPresentation
 
+// The presenter can be unavailable for several prop commits. Only a new
+// opening may arm a handoff, even if the owner rejects a later dismissal.
+struct SheetEntryAnimation {
+  private var open = false
+  private var skip = false
+
+  mutating func update(open: Bool, skipNextAnimation: Bool) {
+    guard self.open != open else { return }
+    self.open = open
+    skip = open && skipNextAnimation
+  }
+
+  mutating func consumeAnimated() -> Bool {
+    defer { skip = false }
+    return !skip
+  }
+}
+
 enum ContentPresentationPhase {
   case hidden, pendingDialog, presenting, presented, dismissing, awaitingDialogOwner
 

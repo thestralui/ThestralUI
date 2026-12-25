@@ -173,6 +173,46 @@ class MaterialPlatformContractTest {
     }
   }
 
+  @Test fun pickerAndStepperExposeCatalogSpeechWithoutChangingVisibleTitles() {
+    ActivityScenario.launch(Activity::class.java).use { scenario ->
+      scenario.onActivity { context ->
+        val host = app(context)
+        val react = requireNotNull(host.reactContext) as ReactApplicationContext
+        val input = MaterialInputView(com.facebook.react.uimanager.ThemedReactContext(react, context, null, 1), host)
+        context.setContentView(input)
+        fun picker(name: String, spoken: String?) = input.applyConfig(InputConfiguration().apply {
+          kind = "picker"
+          presentation = "dropdown"
+          label = name
+          accessibilityLabel = spoken
+          value = "tokyo"
+          options = listOf(InputChoice().apply { label = "東京"; value = "tokyo" })
+        })
+        picker("都市", "都市・東京")
+        val button = input.getChildAt(0) as MaterialButton
+        assertEquals("東京", button.text.toString())
+        assertEquals("都市・東京", button.createAccessibilityNodeInfo().contentDescription)
+        picker("", null)
+        assertEquals("東京", button.createAccessibilityNodeInfo().contentDescription)
+
+        fun stepper(decrease: String?, increase: String?) = input.applyConfig(InputConfiguration().apply {
+          kind = "stepper"
+          value = "2"
+          label = "Voyageurs"
+          decreaseLabel = decrease
+          increaseLabel = increase
+        })
+        stepper("Retirer un voyageur", "Ajouter un voyageur")
+        val buttons = input.allViews.filterIsInstance<MaterialButton>().toList()
+        assertEquals(listOf("Retirer un voyageur", "Ajouter un voyageur"),
+          buttons.map { it.createAccessibilityNodeInfo().contentDescription })
+        stepper(null, null)
+        assertEquals(listOf(R.string.thestral_stepper_decrease, R.string.thestral_stepper_increase)
+          .map { context.getString(it, "Voyageurs") }, buttons.map { it.contentDescription })
+      }
+    }
+  }
+
   @Test fun nativeToggleIsAMaterialSwitchThatFitsANarrowCard() {
     val runner = InstrumentationRegistry.getInstrumentation()
     runner.runOnMainSync {

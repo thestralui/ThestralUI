@@ -1,6 +1,45 @@
+import { useState } from 'react'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { hostChildren, loadGlass, mockGlassPlatform } from './glassNativeFixture'
+
+test('a symbol replacement sends both images to the same iPhone button', async () => {
+  const { tree, find } = await loadGlass(
+    { NativeButton: 'GlassButtonView' },
+    'light',
+    'regular',
+    async () => {
+      const { GlassButton } = await import('@thestralui/glass/action')
+      function Bookmark() {
+        const [saved, setSaved] = useState(false)
+        return (
+          <GlassButton
+            aria-label="Save"
+            systemImage={saved ? 'bookmark.fill' : 'bookmark'}
+            symbolEffect="replace"
+            onPress={() => setSaved(true)}
+          />
+        )
+      }
+      return <Bookmark />
+    }
+  )
+  try {
+    const [control] = find('GlassButtonView')
+    expect(control.props).toMatchObject({
+      systemImage: 'bookmark',
+      symbolEffect: 'replace',
+    })
+    await act(async () => control.props.onActivate())
+    expect(find('GlassButtonView')[0]).toBe(control)
+    expect(control.props).toMatchObject({
+      systemImage: 'bookmark.fill',
+      symbolEffect: 'replace',
+    })
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
 
 test('a regular titled button passes its symbol ink to its single native control', async () => {
   const { tree, find } = await loadGlass(

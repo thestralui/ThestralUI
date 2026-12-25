@@ -1,12 +1,13 @@
 import {
   ControlInput,
+  type MessageCatalog,
   shouldRenderNativePlatform,
   useThemeScheme,
   View,
 } from '@thestralui/core'
 import * as React from 'react'
 import { useSliderContext } from './constants'
-import { hasMinStepsBetweenValues } from './helpers'
+import { getLabel, hasMinStepsBetweenValues } from './helpers'
 import type { Slider } from './Slider'
 import type { Direction, SliderProps, SliderTrackProps } from './types'
 
@@ -45,19 +46,7 @@ export function useSliderPlatform(props: SliderProps, count: number) {
   return platform
 }
 
-export function IOSRangeParts({
-  scope,
-  count,
-  children,
-  parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb },
-}: {
-  scope?: string
-  count: number
-  children?: React.ReactNode
-  parts: typeof Slider
-}): React.ReactElement | null {
-  const dark = useThemeScheme() === 'dark'
-  const { orientation } = useSliderContext(scope)
+function thumbNames(children: React.ReactNode, SliderThumb: React.ElementType) {
   const labels: (string | undefined)[] = []
   function collect(parts: React.ReactNode) {
     React.Children.forEach(parts, (child) => {
@@ -77,6 +66,23 @@ export function IOSRangeParts({
     })
   }
   collect(children)
+  return labels
+}
+
+export function IOSRangeParts({
+  scope,
+  count,
+  children,
+  parts: { Track: SliderTrack, TrackActive: SliderActive, Thumb: SliderThumb },
+}: {
+  scope?: string
+  count: number
+  children?: React.ReactNode
+  parts: typeof Slider
+}): React.ReactElement | null {
+  const dark = useThemeScheme() === 'dark'
+  const { orientation } = useSliderContext(scope)
+  const labels = thumbNames(children, SliderThumb)
   return (
     <>
       <SliderTrack
@@ -155,6 +161,8 @@ function VerticalUISlider({
 
 export function renderSystemSlider({
   sliderProps,
+  SliderThumb,
+  messages,
   composedRefs,
   values,
   disabled,
@@ -169,6 +177,8 @@ export function renderSystemSlider({
   setValues,
 }: {
   sliderProps: SliderProps
+  SliderThumb: React.ElementType
+  messages: MessageCatalog
   composedRefs: React.ComponentProps<typeof ControlInput>['ref']
   values: number[]
   disabled: boolean
@@ -183,6 +193,7 @@ export function renderSystemSlider({
   setValues(values: number[]): void
 }): React.ReactElement | null {
   const range = values.length > 1
+  const names = range ? thumbNames(sliderProps.children, SliderThumb) : undefined
   const { name, value, orientation = 'horizontal' } = sliderProps
   const { width, height, style } = sliderProps
   // Coalesce samples at the same step within this binding. The owner's
@@ -207,6 +218,14 @@ export function renderSystemSlider({
       max={lastTick}
       step={step}
       minStepsBetweenThumbs={range ? minStepsBetweenThumbs : undefined}
+      thumbLabels={
+        names &&
+        values.map((_, index) =>
+          names[index]?.trim()
+            ? names[index]
+            : (getLabel(index, values.length, messages) ?? '')
+        )
+      }
       orientation={platform === 'android' ? orientation : 'horizontal'}
       direction={direction}
       onChange={(next, propose) => {

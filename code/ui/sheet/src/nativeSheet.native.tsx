@@ -84,9 +84,12 @@ export function setupNativeSheet(
       openRef.current = open
       const [handles, registerGrabber] = useState(0)
       const [dismissed, setDismissed] = useState(!open)
-      const [previousOpen, setPreviousOpen] = useState(open)
-      if (previousOpen !== open) {
-        setPreviousOpen(open)
+      // Adapt signals the handoff for one render. Keep that decision with
+      // this opening while UIKit waits for fit or Screens mounts its frame.
+      const skipNextAnimation = open && !!state.controller?.skipNextAnimation
+      const [entry, setEntry] = useState({ open, skipNextAnimation })
+      if (entry.open !== open) {
+        setEntry({ open, skipNextAnimation })
         if (open) setDismissed(false)
       }
       const { snapPoints, snapPointsMode } = sheetState
@@ -172,7 +175,7 @@ export function setupNativeSheet(
         ...rendererProps
       } = props
       return (
-        <SheetNativeSystemContext.Provider value>
+        <SheetNativeSystemContext.Provider value={entry}>
           <NativeGrabberContext.Provider value={registerGrabber}>
             <SheetProvider
               {...sheetState}

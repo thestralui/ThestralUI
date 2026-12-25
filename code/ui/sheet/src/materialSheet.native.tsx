@@ -17,6 +17,7 @@ import { DeviceInfo, Dimensions, UIManager, useWindowDimensions } from 'react-na
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import type { NativeSheetRenderer, NativeSheetRendererProps } from './types'
 import { MATERIAL_TOUCH_TARGET } from './constants'
+import { SheetNativeSystemContext } from './SheetContext'
 import { SafeAreaFrameContext, useSafeAreaInsets } from './useSafeAreaInsets.native'
 
 // A standalone Material FormSheet measures its React content for a fit detent,
@@ -74,7 +75,10 @@ export function MaterialSheet({
   children,
   ref,
   'aria-label': label,
-}: NativeSheetRendererProps & { Host: React.ComponentType<FormSheetProps> }) {
+}: NativeSheetRendererProps & {
+  Host: React.ComponentType<FormSheetProps & { skipNextAnimation?: boolean }>
+}) {
+  const entry = useContext(SheetNativeSystemContext)
   const { height, width, scale } = useWindowDimensions()
   const dragHandleHeight = showsGrabber ? MATERIAL_TOUCH_TARGET : 0
   const frame = useContext(SafeAreaFrameContext)
@@ -131,6 +135,7 @@ export function MaterialSheet({
     [contentRef]
   )
   const [didAppear, setDidAppear] = useState(false)
+  const [appearedEntry, setAppearedEntry] = useState<typeof entry>(null)
   const [peekInset, setPeekInset] = useState<number>()
   const [keyboardViewport, setKeyboardViewport] = useState(0)
   const layout = getNativeCapabilities().modules.ThestralMaterial?.sheetLayout as
@@ -243,6 +248,12 @@ export function MaterialSheet({
     <Host
       key={generation}
       isOpen={open && frameState === 'mounted'}
+      skipNextAnimation={
+        open &&
+        frameState === 'mounted' &&
+        !!entry?.skipNextAnimation &&
+        appearedEntry !== entry
+      }
       detents={
         fit ? detents : detents.map((p) => (p.index === position ? fraction : p.value))
       }
@@ -255,7 +266,11 @@ export function MaterialSheet({
             )
       }
       prefersGrabberVisible={showsGrabber}
-      onDidAppear={() => setDidAppear(true)}
+      onDidAppear={() => {
+        // A refused swipe can remount the native host for the same logical open.
+        setAppearedEntry(entry)
+        setDidAppear(true)
+      }}
       onNativeDismiss={() => {
         if (!openRef.current || nativeDismissal.current) return
         nativeDismissal.current = 'requested'

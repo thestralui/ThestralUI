@@ -1,7 +1,14 @@
 import './primitiveHostContracts'
 import { AlertDialog } from '@thestralui/alert-dialog'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { Text, ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import {
+  MessageProvider,
+  Text,
+  ThestralUIProvider,
+  View,
+  createThestralUI,
+} from '@thestralui/core'
+import { Select } from '@thestralui/select'
 import { Toast, toast } from '@thestralui/toast'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { getNativeCapabilities } from '@thestralui/constants'
@@ -340,5 +347,45 @@ test('Android forwards indefinite loading messages and warns when a snackbar has
   } finally {
     warn.mockRestore()
     Object.assign(material, original)
+  }
+})
+
+test('a Material Select speaks the current choice with only the authored label and catalog separator', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const picker = (label: string | undefined, value: string, separator: string) => (
+    <ThestralUIProvider config={config}>
+      <MessageProvider messages={{ 'select.valueSeparator': separator }}>
+        <Select native value={value}>
+          <Select.Trigger accessibilityLabel={label}>
+            <Select.Value placeholder="選択" />
+          </Select.Trigger>
+          <Select.Item value="x" textValue="京都">
+            Other text
+          </Select.Item>
+          <Select.Item value="y">東京</Select.Item>
+        </Select>
+      </MessageProvider>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  await act(async () => {
+    tree = create(picker(undefined, 'x', '、'))
+  })
+  try {
+    const current = () =>
+      tree.root.findByType('MaterialInputView' as never).props.configuration
+    expect(current().accessibilityLabel).toBe('京都')
+    await act(async () => tree.update(picker('都市', 'x', '、')))
+    expect(current()).toMatchObject({
+      accessibilityLabel: '都市、京都',
+      label: '都市',
+      value: 'x',
+    })
+    await act(async () => tree.update(picker('都市', 'y', '・')))
+    expect(current().accessibilityLabel).toBe('都市・東京')
+    await act(async () => tree.update(picker('  ', '', '・')))
+    expect(current().accessibilityLabel).toBe('選択')
+  } finally {
+    await act(async () => tree.unmount())
   }
 })

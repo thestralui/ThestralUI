@@ -25,6 +25,7 @@
 | `step?` | `number \| undefined` |
 | `style?` | `unknown` |
 | `testID?` | `string \| undefined` |
+| `thumbLabels?` | `readonly string[] \| undefined` |
 | `component` | `"Select" \| "Slider" \| "SliderRange" \| "ToggleGroup" \| "ToggleGroupMultiple" \| "Switch" \| "Checkbox" \| "RadioGroup"` |
 | `value` | `InputValue` |
 

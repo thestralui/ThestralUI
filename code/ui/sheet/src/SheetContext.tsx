@@ -16,7 +16,10 @@ export const SheetOverlayLayerContext = React.createContext<React.EffectCallback
 // Sheet.useAnimatedPosition. mark that implementation separately so the hook
 // can explain how to opt back into the custom Sheet instead of claiming the
 // caller is outside Sheet entirely.
-export const SheetNativeSystemContext = React.createContext(false)
+export const SheetNativeSystemContext = React.createContext<{
+  open: boolean
+  skipNextAnimation: boolean
+} | null>(null)
 export const NativeGrabberContext = React.createContext<React.Dispatch<
   React.SetStateAction<number>
 > | null>(null)

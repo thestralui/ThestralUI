@@ -9,8 +9,17 @@ import {
 } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { ScrollView } from '@thestralui/scroll-view'
-import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react'
 import { findNodeHandle, useWindowDimensions, useColorScheme } from 'react-native'
+import { SheetNativeSystemContext } from './SheetContext'
 import type { SystemPresentationProps } from './system-presentation'
 
 export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
@@ -55,6 +64,7 @@ function MountedPresentation({
   ref,
 }: SystemPresentationProps) {
   const capabilities = getNativeCapabilities()
+  const entry = useContext(SheetNativeSystemContext)
   const android = capabilities.platform === 'android'
   const popup =
     android &&
@@ -186,6 +196,7 @@ function MountedPresentation({
           pointerEvents="box-none"
           kind={kind === 'dialog' ? 'sheet' : kind}
           prefersFormSheet={kind === 'dialog'}
+          skipNextAnimation={kind === 'sheet' && open && !!entry?.skipNextAnimation}
           appearance={kind === 'dialog' ? scheme : undefined}
           fitWidth={measuredWidth}
           showsGrabber={showsGrabber}

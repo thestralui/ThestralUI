@@ -1,4 +1,4 @@
-import { ControlInput, shouldRenderNativePlatform } from '@thestralui/core';
+import { ControlInput, type MessageCatalog, shouldRenderNativePlatform } from '@thestralui/core';
 import * as React from 'react';
 import type { Slider } from './Slider.js';
 import type { Direction, SliderProps } from './types.js';
@@ -10,8 +10,10 @@ export declare function IOSRangeParts({ scope, count, children, parts: { Track: 
     children?: React.ReactNode;
     parts: typeof Slider;
 }): React.ReactElement | null;
-export declare function renderSystemSlider({ sliderProps, composedRefs, values, disabled, min, lastTick, step, minStepsBetweenThumbs, direction, platform, snappedValue, updateValues, setValues, }: {
+export declare function renderSystemSlider({ sliderProps, SliderThumb, messages, composedRefs, values, disabled, min, lastTick, step, minStepsBetweenThumbs, direction, platform, snappedValue, updateValues, setValues, }: {
     sliderProps: SliderProps;
+    SliderThumb: React.ElementType;
+    messages: MessageCatalog;
     composedRefs: React.ComponentProps<typeof ControlInput>['ref'];
     values: number[];
     disabled: boolean;
