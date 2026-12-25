@@ -123,3 +123,13 @@ test('a returned promise handle can directly dismiss the loading notice', async 
   await result.unwrap()
   expect(toast.getToasts().some((t) => t.id === Number(result))).toBe(false)
 })
+
+test('an empty custom ID is normalized before rendering and can dismiss its own toast', () => {
+  const content = vi.fn((id: string | number) => <>{id}</>)
+  const id = toast.custom(content, { id: '' })
+  expect(id).toEqual(expect.any(Number))
+  expect(content).toHaveBeenCalledWith(id)
+  expect(toast.getToasts().map((item) => item.id)).toContain(id)
+  toast.dismiss(id)
+  expect(toast.getToasts()).toHaveLength(0)
+})

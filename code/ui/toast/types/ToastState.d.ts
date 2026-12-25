@@ -63,6 +63,7 @@ declare class Observer {
      */
     subscribe: (subscriber: (toast: ToastUpdate) => void) => () => void;
     private nextId;
+    private resolveId;
     create: (data: ExternalToast & {
         title?: TitleT;
         type?: ToastType;
