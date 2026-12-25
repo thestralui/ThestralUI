@@ -2,13 +2,11 @@ import type { FlatStyleValue, ThestralUIElement, ViewProps } from '@thestralui/w
 import type { ImageResizeMode, ImageSourcePropType, Image as RNImage, ImageAndroid as RNImageAndroid, ImageProps as RNImageProps } from '@thestralui/react-native-types';
 type RNImageType = typeof RNImage;
 type KeyofViewProps = keyof ViewProps;
-type ImageHandler<Key extends 'onLoad' | 'onError'> = {
-    handle(event: Parameters<NonNullable<RNImageProps[Key]>>[0] | React.SyntheticEvent<HTMLImageElement>): void;
-}['handle'];
+type ImageEvent<Key extends 'onLoad' | 'onError'> = Parameters<NonNullable<RNImageProps[Key]>>[0] | React.SyntheticEvent<HTMLImageElement>;
 export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
     ref?: React.Ref<ThestralUIElement>;
-    onLoad?: ImageHandler<'onLoad'>;
-    onError?: ImageHandler<'onError'>;
+    onLoad?(event: ImageEvent<'onLoad'>): void;
+    onError?(event: ImageEvent<'onError'>): void;
     style?: ViewProps['style'] | RNImageProps['style'];
 } & Omit<RNImageProps, KeyofViewProps | 'src' | 'source' | 'resizeMode' | 'style' | 'onLoad' | 'onError'> & {
     /**

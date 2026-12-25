@@ -116,7 +116,7 @@ export declare function createMenu(): import("@thestralui/web").Combined<React.F
     } & Partial<Omit<import("@thestralui/create-menu").NativeMenuItemCommonProps, "ref" | keyof import("@thestralui/web").StackNonStyleProps | keyof import("@thestralui/web").StackStyleBase>>>;
     readonly ItemImage: React.FC<Omit<import("@thestralui/web").ViewProps, "objectFit" | "onError" | "onLoad" | "style"> & {
         ref?: React.Ref<import("@thestralui/web").ThestralUIElement>;
-        onLoad?: (event: Readonly<{
+        onLoad?(event: Readonly<{
             bubbles: boolean | undefined;
             cancelable: boolean | undefined;
             currentTarget: number | import("@thestralui/react-native-types").HostInstance;
@@ -135,8 +135,8 @@ export declare function createMenu(): import("@thestralui/web").Combined<React.F
             target: (number | undefined) | import("@thestralui/react-native-types").HostInstance;
             timeStamp: number;
             type: string | undefined;
-        }> | React.SyntheticEvent<HTMLImageElement, Event>) => void;
-        onError?: (event: Readonly<{
+        }> | React.SyntheticEvent<HTMLImageElement, Event>): void;
+        onError?(event: Readonly<{
             bubbles: boolean | undefined;
             cancelable: boolean | undefined;
             currentTarget: number | import("@thestralui/react-native-types").HostInstance;
@@ -155,7 +155,7 @@ export declare function createMenu(): import("@thestralui/web").Combined<React.F
             target: (number | undefined) | import("@thestralui/react-native-types").HostInstance;
             timeStamp: number;
             type: string | undefined;
-        }> | React.SyntheticEvent<HTMLImageElement, Event>) => void;
+        }> | React.SyntheticEvent<HTMLImageElement, Event>): void;
         style?: import("@thestralui/web").ViewProps['style'] | import("@thestralui/react-native-types").ImageProps['style'];
     } & Omit<import("@thestralui/react-native-types").ImageProps, "onError" | "onLoad" | "resizeMode" | "source" | "src" | keyof import("@thestralui/web").StackNonStyleProps | keyof import("@thestralui/web").StackStyleBase> & {
         src?: string | number;
