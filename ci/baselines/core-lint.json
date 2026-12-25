@@ -81,22 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
-      "path": "code/core/use-event/src/useGet.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "return React.useCallback( — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "76761a393b90da723ceb095cf585cf60b16f816902bd7ff95ac2decd51d22b1c",
-      "path": "code/core/use-event/src/useGet.ts",
-      "rule": "react(use-memo)",
-      "owner": "thestral-ui",
-      "reason": "forwardToFunction — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "567bd7f7216a2c76c471198beb99404a1fe1dc0a6add32d2e39c581d6b0add90",
       "path": "code/packages/next-theme/src/NextThemeProvider.tsx",
       "rule": "react(immutability)",
