@@ -2,6 +2,7 @@ import {
   createRefComponent,
   createChangeEventDetails,
   useEvent,
+  useComposedRefs,
   useMessages,
   getNativeCapabilities,
 } from '@thestralui/core'
@@ -18,6 +19,10 @@ export function dispatchDiscreteCustomEvent<E extends CustomEvent>(
   _target: E['target'],
   _event: E
 ) {}
+
+export function debugDismissableLayers(): HTMLElement[] {
+  return []
+}
 
 export function getDismissableLayerCount(): number {
   return 0
@@ -39,7 +44,7 @@ export function useDismissableLayersAbove(
   return 0
 }
 
-export const Dismissable = createRefComponent((props: DismissableProps, _ref) => {
+export const Dismissable = createRefComponent((props: DismissableProps, forwardedRef) => {
   const messages = useMessages()
   const escape = useEvent(() => {
     const details = createChangeEventDetails<'escape-key', React.KeyboardEvent>(
@@ -67,15 +72,7 @@ export const Dismissable = createRefComponent((props: DismissableProps, _ref) =>
     )
     return () => subscription.remove()
   }, [active, escape])
-  const child = props.children
-  const content =
-    active &&
-    React.isValidElement<{ onAccessibilityEscape?: () => void }>(child) &&
-    child.type !== React.Fragment
-      ? React.cloneElement(child, {
-          onAccessibilityEscape: child.props.onAccessibilityEscape ?? escape,
-        })
-      : child
+  const content = useLayerChild(props.children, forwardedRef, active ? escape : undefined)
   return (
     <LayerScope
       layer="inline"
@@ -87,8 +84,26 @@ export const Dismissable = createRefComponent((props: DismissableProps, _ref) =>
   )
 })
 
+function useLayerChild(
+  children: React.ReactNode,
+  forwardedRef: React.Ref<unknown> | undefined,
+  escape?: () => void
+) {
+  const child =
+    React.isValidElement<{
+      ref?: React.Ref<unknown>
+      onAccessibilityEscape?: () => void
+    }>(children) && children.type !== React.Fragment
+      ? children
+      : null
+  const ref = useComposedRefs(child?.props.ref, forwardedRef)
+  if (!child || (!forwardedRef && !escape)) return children
+  return React.cloneElement(child, {
+    ...(forwardedRef && { ref }),
+    ...(escape && { onAccessibilityEscape: child.props.onAccessibilityEscape ?? escape }),
+  })
+}
+
 export const DismissableBranch = createRefComponent(
-  (props: DismissableBranchProps, _ref) => {
-    return props.children as any
-  }
+  (props: DismissableBranchProps, ref) => useLayerChild(props.children, ref)
 )

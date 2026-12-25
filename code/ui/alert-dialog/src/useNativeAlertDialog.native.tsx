@@ -304,6 +304,7 @@ export const useNativeAlertDialog = (
         if (
           !React.isValidElement<{
             children?: React.ReactNode
+            accessibilityState?: { expanded?: boolean }
             __native?: boolean
             __onPress?: () => void
           }>(child)
@@ -315,6 +316,7 @@ export const useNativeAlertDialog = (
         if (part === 'trigger')
           return React.cloneElement(child, {
             __native: true,
+            accessibilityState: { ...child.props.accessibilityState, expanded: !!open },
             __onPress: () => {
               if (valid) setOpen(true)
             },

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps.js';
 export declare function dispatchDiscreteCustomEvent<E extends CustomEvent>(_target: E['target'], _event: E): void;
+export declare function debugDismissableLayers(): HTMLElement[];
 export declare function getDismissableLayerCount(): number;
 export declare function useHasDismissableLayers(): boolean;
 export declare function useIsInsideDismissable(_ref: React.RefObject<HTMLElement | null>): boolean;

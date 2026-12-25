@@ -32,7 +32,10 @@ export const Slot = memo(
     const childRef = isValidElement<{ ref?: React.Ref<unknown> }>(children)
       ? children.props.ref
       : undefined
-    const ref = useComposedRefs(forwardedRef, childRef)
+    const ref = useComposedRefs(
+      forwardedRef,
+      childRef === forwardedRef ? undefined : childRef
+    )
     if (
       isValidElement<{ children?: ReactNode }>(children) &&
       (children.type === Fragment || children.type === Theme)

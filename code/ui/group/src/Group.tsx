@@ -46,10 +46,39 @@ export type GroupExtraProps = {
 
 export type GroupProps = GetProps<typeof GroupFrame> & GroupExtraProps
 
+function isGroupScopeProvider(type: React.ReactElement['type']) {
+  return (
+    typeof type !== 'string' &&
+    'isGroupScopeProvider' in type &&
+    type.isGroupScopeProvider === true
+  )
+}
+
+function hasGroupItem(child: React.ReactNode): boolean {
+  if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false
+  return child.type === GroupItem
+    ? React.Children.toArray(child.props.children).length > 0
+    : isGroupScopeProvider(child.type) && hasGroupItem(child.props.children)
+}
+
 function flattenSlots(children: React.ReactNode): React.ReactNode[] {
   return React.Children.toArray(children).flatMap((child) => {
     if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return [child]
     if (child.type === React.Fragment) return flattenSlots(child.props.children)
+    if (isGroupScopeProvider(child.type)) {
+      return flattenSlots(child.props.children).map((leaf, index) =>
+        React.cloneElement(
+          child,
+          {
+            key:
+              child.key +
+              ':' +
+              (React.isValidElement(leaf) ? (leaf.key ?? index) : index),
+          },
+          leaf
+        )
+      )
+    }
     if (child.type !== GroupItem) return [child]
     const content = child.props.children
     if (
@@ -101,11 +130,7 @@ function createGroup(verticalDefault: boolean) {
       const children = flattenSlots(childrenProp)
       const indexedChildren = useIndexedChildren(children)
       const itemIndices = children.flatMap((child, index) =>
-        React.isValidElement<{ children?: React.ReactNode }>(child) &&
-        child.type === GroupItem &&
-        React.Children.toArray(child.props.children).length
-          ? [index]
-          : []
+        hasGroupItem(child) ? [index] : []
       )
       const materialGap = buttonGroupGap(children, GroupItem)
       // Material spaces native buttons apart. Only connected controls

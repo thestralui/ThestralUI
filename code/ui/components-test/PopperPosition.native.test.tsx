@@ -146,3 +146,31 @@ test('native content waits for the current anchor measurement on switch and reop
     await act(async () => scene?.unmount())
   }
 })
+
+test('a stable virtual ref follows point replacements without acquiring the real host', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('native'))
+  const virtual = { current: { x: 25 } }
+  const setReference = vi.fn()
+  const refs = { setReference }
+  const update = vi.fn()
+  const scene = () => (
+    <ThestralUIProvider config={config}>
+      <PopperProviderSlow refs={refs as never} update={update}>
+        <PopperAnchor virtualRef={virtual} />
+      </PopperProviderSlow>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(), { createNodeMock: () => ({ host: true }) })
+    })
+    expect(setReference).toHaveBeenLastCalledWith(virtual.current)
+    virtual.current = { x: 90 }
+    await act(async () => tree.update(scene()))
+    expect(setReference).toHaveBeenLastCalledWith(virtual.current)
+    expect(setReference).not.toHaveBeenCalledWith({ host: true })
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})

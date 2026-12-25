@@ -51,6 +51,10 @@ export const ListItemContext = createStyledContext<{
   color: undefined,
 })
 
+// The provider changes context without inserting a layout node. A Group can
+// index each item inside one Apply block independently.
+Object.assign(ListItemContext.Provider, { isGroupScopeProvider: true })
+
 // structural layout and the disabled pointer-event block. Sizing (padding,
 // font) lives in a skin — see thestralui's components/ListItem.tsx
 export const ListItemFrame = styled(View, {

@@ -537,13 +537,20 @@ export const PopperAnchor = createStyledHOC(
       [scope, triggerId, context.triggerElements]
     )
 
-    React.useEffect(() => {
-      if (virtualRef) {
-        refs.setReference(virtualRef.current)
-        // recompute position after setting virtual reference
-        update()
+    // Ref objects are stable even when callers replace their virtual point.
+    // Read after refs attach and never install a physical host over the point.
+    const lastVirtual = React.useRef<{ refs: typeof refs; node: unknown } | null>(null)
+    useIsomorphicLayoutEffect(() => {
+      if (!virtualRef) {
+        lastVirtual.current = null
+        return
       }
-    }, [virtualRef, refs, update])
+      const node = virtualRef.current
+      if (lastVirtual.current?.refs === refs && lastVirtual.current?.node === node) return
+      lastVirtual.current = { refs, node }
+      refs.setReference(node)
+      update()
+    })
 
     const refProps =
       getReferenceProps?.({
@@ -606,7 +613,7 @@ export const PopperAnchor = createStyledHOC(
       forwardedRef,
       ref,
       registerTrigger,
-      scope ? followRemount : safeSetReference
+      virtualRef ? undefined : scope ? followRemount : safeSetReference
     )
 
     return (

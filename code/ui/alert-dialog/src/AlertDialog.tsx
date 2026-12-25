@@ -77,6 +77,8 @@ const AlertDialogTrigger = createStyledHOC(
       const { __native, onPress, __onPress, ...rest } = props as any
       return (
         <NativeAlertDialogTriggerFrame
+          role="button"
+          aria-haspopup="dialog"
           {...rest}
           ref={forwardedRef}
           onPress={composeEventHandlers(onPress, __onPress)}
