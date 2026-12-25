@@ -15,7 +15,7 @@ import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core'
 import { View, createStyledContext, styled } from '@thestralui/core'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
-import { H1 } from '@thestralui/text'
+import { H1, wrapChildrenInText } from '@thestralui/text'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
@@ -458,18 +458,20 @@ const AccordionHeader = createRefComponent<AccordionHeaderElement, AccordionHead
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     // A native row needs a full-width layout host, including the drawn Android trigger.
-    if (accordionContext.native) {
+    if (!isWeb) {
       // The native trigger owns typography. Keep the header's layout, events and
       // accessibility props on the View that replaces the heading.
-      delete headerProps.size
-      delete headerProps.unstyled
+      const { children, size, unstyled, ...layout } = headerProps
       return (
         <View
           role="heading"
+          accessible={false}
           aria-level={1}
-          {...(headerProps as GetProps<typeof View>)}
+          {...(layout as GetProps<typeof View>)}
           ref={forwardedRef}
-        />
+        >
+          {wrapChildrenInText(H1, { children }, { size, unstyled })}
+        </View>
       )
     }
     return (

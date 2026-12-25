@@ -62,6 +62,7 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import * as React from 'react'
 import { popoverContentInset, ResponsivePopover } from './ResponsivePopover'
 import { useFloatingContext } from './useFloatingContext'
+import { usePopoverFocus } from './usePopoverFocus'
 
 // adapted from radix-ui popover
 
@@ -816,6 +817,13 @@ function PopoverPortal({
       stackZIndex
       zIndex={zIndex}
       hidden={!visuallyActive}
+      {...(!isWeb && {
+        accessibilityViewIsModal: open && !passThrough,
+        accessibilityElementsHidden: !open,
+        onRequestClose: () => {
+          if (!context.disableDismissable) context.onOpenChange(false, 'press')
+        },
+      })}
     >
       {/* forceClassName avoids forced re-mount renders for some reason... see the HeadMenu as you change tints a few times */}
       {/* without this you'll see the site menu re-rendering. It must be something in wrapping children in Theme */}
@@ -926,6 +934,15 @@ const PopoverContentImpl = createRefComponent<
   } = props
 
   const { disableDismissable } = context
+  const nativeTarget = React.useRef<PopoverContentImplElement>(null)
+  const nativeRef = useComposedRefs(forwardedRef, nativeTarget)
+  usePopoverFocus(
+    !!open && !context.breakpointActive && !disableFocusScope,
+    nativeTarget,
+    context.triggerRef,
+    onOpenAutoFocus,
+    onCloseAutoFocus !== false
+  )
   const keepChildrenMounted = context.keepChildrenMounted || forceMount
 
   const handleExitComplete = React.useCallback(() => {
@@ -1007,7 +1024,7 @@ const PopoverContentImpl = createRefComponent<
         key={context.contentId}
         data-state={getState(open)}
         id={context.contentId}
-        ref={forwardedRef}
+        ref={isWeb ? forwardedRef : nativeRef}
         passThrough={context.breakpointActive}
         {...contentProps}
       >

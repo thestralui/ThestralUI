@@ -80,6 +80,10 @@ const ToggleGroupItem = createStyledHOC(
         // order. off that path nothing else makes the toggle focusable.
         {...(context.rovingFocus ? null : { tabIndex: disabled ? -1 : 0 })}
         {...itemProps}
+        {...(!isWeb && {
+          'aria-selected': active,
+          accessibilityState: { ...itemProps.accessibilityState, selected: active },
+        })}
         active={active}
         disabled={disabled}
         onActiveChange={() => valueContext.toggle(value)}

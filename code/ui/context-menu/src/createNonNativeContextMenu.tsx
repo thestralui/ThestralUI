@@ -212,12 +212,13 @@ export function createNonNativeContextMenu() {
               return { width: 0, height: 0, top: 0, left: 0, ...pointRef.current }
             },
             ...(!isWeb && {
+              nativeTrigger: context.triggerRef,
               measure: measureAnchor,
               measureInWindow: measureAnchor,
             }),
           },
         }),
-        [measureAnchor, pointRef.current?.x, pointRef.current?.y]
+        [measureAnchor, context.triggerRef, pointRef.current?.x, pointRef.current?.y]
       )
       const longPressTimerRef = React.useRef(0)
       const clearLongPress = React.useCallback(

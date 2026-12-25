@@ -262,6 +262,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
     } = props
 
     const native = !!shouldRenderNativePlatform(requestedNative)
+    const messages = useMessages()
     const accessibleLayout = !!useConfiguration().largeText
     const systemReducedMotion = useReducedMotion()
     const reducedMotion = reducedMotionProp ?? systemReducedMotion
@@ -337,6 +338,7 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
       if (toast.toasterId !== toasterId) return
       if (queue) {
         const handled = queue.dispatch(toast, {
+          closeLabel: messages['toast.close'],
           duration,
           ...(process.env.NODE_ENV !== 'production' && {
             usesDefaultDuration: props.duration == null,

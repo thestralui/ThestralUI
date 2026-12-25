@@ -76,7 +76,15 @@ export function createNativeToastQueue(): NativeToastQueue {
         active.set(id, current)
         if (action || cancel) {
           Alert.alert(title, description, [
-            { text: cancel?.label, style: 'cancel', onPress: () => complete(cancel) },
+            ...(cancel || options.closeLabel
+              ? [
+                  {
+                    text: cancel?.label ?? options.closeLabel,
+                    style: 'cancel' as const,
+                    onPress: () => complete(cancel),
+                  },
+                ]
+              : []),
             ...(action ? [{ text: action.label, onPress: () => complete(action) }] : []),
           ])
         } else {

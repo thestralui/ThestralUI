@@ -41,6 +41,7 @@ import {
 import * as React from 'react'
 import { useId } from 'react'
 import { MenuDismissLayer } from './MenuDismissLayer'
+import { useMenuFocus } from './useMenuFocus'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -730,6 +731,11 @@ export function createBaseMenu() {
     const rootContext = useMenuRootContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
     const getItems = useCollection(scope)
+    useMenuFocus(
+      context.open && rootContext.open,
+      getItems,
+      popperContext.refs?.reference
+    )
     const [currentItemId, setCurrentItemId] = React.useState<string | null>(null)
     const contentRef = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(

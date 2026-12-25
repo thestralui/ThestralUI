@@ -126,7 +126,9 @@ function createCollection<ItemElement extends ThestralUIElement, ItemData = {}>(
 
     const getItems = React.useCallback(() => {
       if (!isWeb) {
-        return []
+        // Native hosts have no querySelectorAll. Item layout effects register
+        // siblings in commit order, including each submenu's own collection.
+        return Array.from(context.itemMap.values())
       }
 
       const collectionNode = context.collectionRef.current as HTMLElement

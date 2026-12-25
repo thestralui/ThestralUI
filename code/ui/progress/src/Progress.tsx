@@ -201,7 +201,7 @@ const Progress = withStaticProperties(
       } = props
 
       const max = isValidMaxNumber(maxProp) ? maxProp : DEFAULT_MAX
-      const value = isValidValueNumber(valueProp, max) ? Math.round(valueProp) : null
+      const value = isValidValueNumber(valueProp, max) ? valueProp : null
 
       // only needed for native where we can't use percentage-based transforms
       const [width, setWidth] = useState(0)
@@ -229,6 +229,7 @@ const Progress = withStaticProperties(
       return (
         <ProgressProvider scope={__scopeProgress} value={value} max={max} width={width}>
           <ProgressFrame
+            {...(!isWeb && { accessible: true })}
             aria-valuemax={max}
             aria-valuemin={0}
             aria-valuenow={isNumber(value) ? value : undefined}
