@@ -78,7 +78,7 @@ export function useObserve<A>(fn: () => A): A {
   }, [fn])
 
   React.useEffect(() => {
-    let dispose
+    let dispose: (() => void) | undefined
     const unsub = subscribeToStores([...state.storeInfos], () => {
       dispose?.()
       const fn = selector.current
@@ -92,7 +92,8 @@ export function useObserve<A>(fn: () => A): A {
         if (process.env.NODE_ENV === 'development') {
           logUpdate!(fn, nextStoreInfos, '(fn)', '(fn)')
         }
-        dispose = next.value
+        const cleanup = next.value
+        dispose = () => cleanup()
         return
       }
 

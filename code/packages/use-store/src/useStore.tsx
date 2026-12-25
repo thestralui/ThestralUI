@@ -44,7 +44,9 @@ export function createStore<A, B extends object>(
 // TODO selector support with types...
 
 export function useGlobalStore<A, B extends object>(instance: A, debug?: boolean): A {
-  const store: { constructor: Function; props?: B } = instance[UNWRAP_PROXY]
+  // createStore exposes the backing instance only through the proxy symbol.
+  const proxy = instance as A & { [UNWRAP_PROXY]: { constructor: Function; props?: B } }
+  const store = proxy[UNWRAP_PROXY]
   const uid = getStoreUid(store.constructor, store.props)
   const info = cache.get(uid)
   if (!info) {
