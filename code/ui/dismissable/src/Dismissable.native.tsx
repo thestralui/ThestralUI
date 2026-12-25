@@ -5,7 +5,7 @@ import {
   getNativeCapabilities,
 } from '@thestralui/core'
 import React from 'react'
-import { BackHandler } from 'react-native'
+import * as ReactNative from 'react-native'
 
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps'
 
@@ -45,11 +45,21 @@ export const Dismissable = createRefComponent((props: DismissableProps, _ref) =>
   })
   const active = !props.forceUnmount && !!(props.onDismiss || props.onEscapeKeyDown)
   React.useEffect(() => {
-    if (!active || getNativeCapabilities().platform !== 'android') return
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      escape()
-      return true
-    })
+    // Modal windows deliver Back through onRequestClose. Some embedded
+    // renderers provide that path without a global activity BackHandler.
+    if (
+      !active ||
+      getNativeCapabilities().platform !== 'android' ||
+      !('BackHandler' in ReactNative)
+    )
+      return
+    const subscription = ReactNative.BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        escape()
+        return true
+      }
+    )
     return () => subscription.remove()
   }, [active, escape])
   const child = props.children

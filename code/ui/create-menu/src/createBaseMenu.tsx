@@ -942,6 +942,7 @@ export function createBaseMenu() {
             onUnmountAutoFocus={onCloseAutoFocus}
           >
             <DismissableLayer
+              forceUnmount={!isWeb && !(context.open && rootContext.open)}
               disableOutsidePointerEvents={disableOutsidePointerEvents}
               onEscapeKeyDown={onEscapeKeyDown}
               onPointerDownOutside={onPointerDownOutside}
