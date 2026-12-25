@@ -107,6 +107,7 @@ const TabsTabText = styled(Text, {
 
 // The behavior resolves activeStyle inside activeTheme, after the skin's
 // resting palette. Native colors must be resolved there alongside the label.
+const selectedIndicator = style({ borderBottomWidth: 2, borderBottomColor: 'color' })
 const activeSurface =
   process.env.THESTRALUI_TARGET === 'native'
     ? style({ backgroundColor: 'background' })
@@ -117,7 +118,9 @@ export const TabsTab = createStyledHOC(TabsTabFrame, function TabsTab(props, ref
   const { disabled: listDisabled } = ListState.useStyledContext()
   return (
     <TabsTabFrame
-      activeStyle={props.activeTheme && !props.unstyled ? activeSurface : undefined}
+      activeStyle={
+        props.unstyled ? undefined : props.activeTheme ? activeSurface : selectedIndicator
+      }
       {...frameProps}
       disabled={listDisabled || frameProps.disabled}
       ref={ref}
