@@ -1,8 +1,9 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
 import { createRefComponent } from '@thestralui/compose-refs'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { GetProps, StylePiece, ThestralUIElement } from '@thestralui/web'
-import { styled, View } from '@thestralui/web'
+import { isWeb, styled, View } from '@thestralui/web'
 import * as React from 'react'
 import { context } from './context'
 
@@ -22,6 +23,7 @@ const NAME = 'Toggle'
 export const ToggleFrame = styled(View, {
   displayName: NAME,
   render: 'button',
+  ...(isWeb && { type: 'button' }),
   context,
   alignItems: 'center',
   justifyContent: 'center',
@@ -80,7 +82,17 @@ export const Toggle = createRefComponent<ThestralUIElement, ToggleProps>(
             setActive((prev) => !prev)
           }
         })}
-      />
+      >
+        {isWeb &&
+        !buttonProps.asChild &&
+        (buttonProps.render == null || buttonProps.render === 'button') ? (
+          <ButtonNestingContext.Provider value>
+            {buttonProps.children}
+          </ButtonNestingContext.Provider>
+        ) : (
+          buttonProps.children
+        )}
+      </ToggleFrame>
     )
   }
 )

@@ -13,10 +13,11 @@ import {
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
 import { AnimatePresence, ResetPresence } from '@thestralui/animate-presence'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
+import { ButtonNestingContext } from '@thestralui/stacks'
 import type { YStackProps } from '@thestralui/stacks'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { GetProps, ViewProps, ThestralUIElement } from '@thestralui/web'
-import { View, createStyledContext, isAndroid, styled } from '@thestralui/web'
+import { View, createStyledContext, isAndroid, isWeb, styled } from '@thestralui/web'
 import * as React from 'react'
 
 /* -------------------------------------------------------------------------------------------------
@@ -144,6 +145,7 @@ type CollapsibleTriggerProps = Omit<GetProps<typeof View>, 'children'> &
 const CollapsibleTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   render: 'button',
+  ...(isWeb && { type: 'button' }),
   // Break only words that cannot fit. Also reaches nested heading labels.
   wordBreak: 'web:break-word',
 })
@@ -232,7 +234,13 @@ const CollapsibleTrigger = createStyledHOC(
             : composeEventHandlers(props.onPress, context.onOpenToggle)
         }
       >
-        {nativeContent(content, true)}
+        {isWeb &&
+        !props.asChild &&
+        (props.render == null || props.render === 'button') ? (
+          <ButtonNestingContext.Provider value>{content}</ButtonNestingContext.Provider>
+        ) : (
+          nativeContent(content, true)
+        )}
       </CollapsibleTriggerFrame>
     )
   }

@@ -326,6 +326,14 @@ export function useButton<Props extends ButtonBehaviorProps>(
         {renderIcon(iconAfter)}
       </ButtonNestingContext.Provider>
     )
+  const webLink =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    !isNested &&
+    (slot?.type === 'a' ||
+      render === 'a' ||
+      (isValidElement(render) && render.type === 'a') ||
+      (render == null && 'href' in frameProps && frameProps.href != null))
+
   const resolvedProps = {
     ...(process.env.THESTRALUI_TARGET === 'native' &&
       children == null &&
@@ -344,6 +352,7 @@ export function useButton<Props extends ButtonBehaviorProps>(
       'aria-disabled': !!disabled,
     }),
     ...interactionProps,
+    ...(webLink && { render: render ?? 'a', role: host.role ?? 'link' }),
     children: slot
       ? slot.props.children != null || icon || iconAfter
         ? cloneElement(slot, undefined, content)

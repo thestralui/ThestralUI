@@ -2615,6 +2615,11 @@ export function createComponent<
           viewProps.render = renderProp
         }
 
+        if (process.env.THESTRALUI_TARGET === 'web' && elementType === 'a' && disabled) {
+          // aria-disabled does not suppress activation via the keyboard,
+          // context menu or a link opened in a new tab.
+          delete viewProps.href
+        }
         content = React.createElement(elementType, viewProps, content || hostChildren)
         if (
           process.env.THESTRALUI_TARGET === 'native' &&

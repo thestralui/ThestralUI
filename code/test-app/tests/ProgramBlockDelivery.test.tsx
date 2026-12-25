@@ -76,26 +76,31 @@ test('the shared program is one class, carrying one block, after both arrivals',
   const shared = await page.evaluate(() => {
     const early = document.querySelector('[data-testid="early-shared"]')!
     const late = document.querySelector('[data-testid="late-shared"]')!
-    const rules = Array.from(document.styleSheets).flatMap((sheet) => {
-      try {
-        return Array.from(sheet.cssRules)
-      } catch {
-        return []
+    // Walk nested @media/@layer blocks. An ancestor or a :has() guard
+    // can mention .is_View without assigning that class a background.
+    const rules: CSSStyleRule[] = []
+    const collect = (list: CSSRuleList) => {
+      for (const rule of Array.from(list)) {
+        if (rule instanceof CSSStyleRule) rules.push(rule)
+        else if (rule instanceof CSSGroupingRule) collect(rule.cssRules)
       }
-    })
+    }
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        collect(sheet.cssRules)
+      } catch {
+        // Cross-origin sheets do not expose their CSSOM.
+      }
+    }
+    const targets = (rule: CSSStyleRule, name: string) =>
+      rule.selectorText.split(/[.:\s]/)[1] === name && rule.selectorText.startsWith('.')
     const classOf = (element: Element) =>
       Array.from(element.classList).filter((name) =>
-        rules.some(
-          (rule) =>
-            rule.cssText.includes(`.${name}`) &&
-            rule.cssText.includes('background-color:')
-        )
+        rules.some((rule) => targets(rule, name) && rule.style.backgroundColor)
       )
     const background = classOf(early)
-    // count how many rules in the document target that class, across every
-    // sheet, so a re-inserted duplicate block would show up as extra rules
     const ruleCount = rules.filter((rule) =>
-      background.some((name) => rule.cssText.includes(`.${name}`))
+      background.some((name) => targets(rule, name))
     ).length
     return { background, lateBackground: classOf(late), ruleCount }
   })

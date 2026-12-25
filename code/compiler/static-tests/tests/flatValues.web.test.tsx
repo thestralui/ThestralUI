@@ -128,7 +128,9 @@ test('a clause-bearing string flattens to a plain element with a program class',
   expect(compilerClass).toBeTruthy()
   expect(output?.js).not.toContain('<View')
   expect(output?.styles).toContain('background-color:red')
-  expect(output?.styles).toMatch(/_b-\d+:where\(:hover\)\{background-color:blue\}/)
+  expect(output?.styles).toMatch(
+    /_b-\d+:where\(:hover\):where\(:not\(:disabled,\[aria-disabled=true\]\)\)\{background-color:blue\}/
+  )
 
   const config = hostCore.getConfig()
   const themeName = Object.keys(config.themes)[0] ?? ''
