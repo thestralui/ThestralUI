@@ -61,3 +61,21 @@ test('nested calc operands retain grouping and precedence', () => {
     resolveNativeUnits('width', 'calc(2 * calc(40px + 8px) + 3px)', state(240, 160))
   ).toBe(99)
 })
+test('height-only resizes update query lengths', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <View container testID="panel">
+        <View testID="card" height="50cqh" />
+      </View>
+    </ThestralUIProvider>
+  )
+  const host = (id: string) => screen.root.findAllByProps({ testID: id }).at(-1)!
+  for (const height of [80, 160]) {
+    fireEvent(host('panel'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 240, height } },
+    })
+    expect(Object.assign({}, ...[host('card').props.style].flat(Infinity)).height).toBe(
+      height / 2
+    )
+  }
+})
