@@ -155,7 +155,10 @@ async function main() {
   // warm up: load the app + first case (bundle may already be built)
   lastRect = null
   deepLink(selected[0].name)
-  for (let i = 0; i < 60 && !lastRect; i++) await sleep(250)
+  for (let i = 0; i < 60; i++) {
+    if (lastRect) break
+    await sleep(250)
+  }
 
   const results: {
     name: string
@@ -172,7 +175,10 @@ async function main() {
     // remount the case and wait for the app to report #cfm-root's exact rect
     lastRect = null
     deepLink(c.name)
-    for (let i = 0; i < 40 && !lastRect; i++) await sleep(150)
+    for (let i = 0; i < 40; i++) {
+      if (lastRect) break
+      await sleep(150)
+    }
     const dir = join(OUT, c.name)
     mkdirSync(dir, { recursive: true })
     const oracle = readFileSync(oraclePath)

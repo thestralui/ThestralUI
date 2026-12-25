@@ -1,70 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "5d1ea651a7bd3fbd94f66e16e90507a070078c7e48b48a1dc99562e7fea49321",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "eslint(no-unmodified-loop-condition)",
-      "owner": "thestral-ui",
-      "reason": "for (let i = 0; i < 60 && !lastRect; i++) await sleep(250) — Verify the loop’s exit and bounds before moving invariant conditions outside it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "abc630499b1d2f1a1a8610cd4d006d4bc505e1aa360f753978e29d86b0109316",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "eslint(no-unmodified-loop-condition)",
-      "owner": "thestral-ui",
-      "reason": "for (let i = 0; i < 40 && !lastRect; i++) await sleep(150) — Verify the loop’s exit and bounds before moving invariant conditions outside it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "62874be83a7cd921890ff600d17ea2b255e2b3f207d4c8bc003509ec3c7ced2d",
-      "path": "code/comparisons/tailwind-coverage/rivals.cjs",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "} else for (const [k, v] of Object.entries(d)) (keys.add(k), (values[k] = v)) — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fe0d6bcd9c73e099722fed6c9cd7e1c46678107205ab1567c7be0a5c9f8d797f",
-      "path": "code/comparisons/tailwind-coverage/rivals.cjs",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": "const { compile: twCompile, __unstable__loadDesignSystem } = require('@tailwindcss/node' — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3cf3db50981e7cbbab9048ebaddab5abfa062ae95ff35a99c11116ee86231ed3",
-      "path": "code/comparisons/tailwind-coverage/score.cjs",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "if (props.length > 1) (fams.add('borderStyle'), fams.add('outlineStyle')) — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "40307400dffd086b46506f9b9afd31ac67e7ef94b9c9a88d8e0706d287b7411d",
-      "path": "code/comparisons/tailwind-coverage/score.cjs",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": "if (keys.includes('numberOfLines')) (fams.add('overflow'), fams.add('display')) — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e516ac7429aeaf24e6c31c98b790847cc59f3983ade6e22aa3716eff7341a283",
-      "path": "code/comparisons/tailwind-coverage/score.cjs",
-      "rule": "eslint(no-unused-expressions)",
-      "owner": "thestral-ui",
-      "reason": ";(r.examples.invalidValue ||= []).length < 40 && — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d69bfad4cd0509d93f4bccc9c7fb374dbce007d83ad8d7c9e542b9badf84d7fd",
-      "path": "code/comparisons/tailwind-coverage/values.cjs",
-      "rule": "eslint(no-useless-assignment)",
-      "owner": "thestral-ui",
-      "reason": "if ((m = v.match(/^-?[\\d.]+$/))) return +v — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "564e77bed63d83d577a19b168f5478d891e9c842f114a95bbad0d966418efa1b",
       "path": "code/comparisons/thestralui-bench/src/index.tsx",
       "rule": "react-hooks(exhaustive-deps)",
@@ -281,75 +217,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0d16596c185ef7dc8ecf43fcc44454166af3dcc10fd8f4fc87604f47b23d6182",
-      "path": "code/core/dom/bench/native-element-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "`bun ${Bun.version} — ${ELEMENTS.toLocaleString()} elements per sample, ` + — Confirm the host-supplied global or add an explicit dependency at this call site.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2f0408999769cd5ec9405165783509185c31529d6488d97a198c53647e1976db",
-      "path": "code/core/dom/bench/native-element-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "return (Bun.nanoseconds() - started) / ELEMENTS — Confirm the host-supplied global or add an explicit dependency at this call site.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b8a5bd2c700391f0893e020f5305f8a2e5dff81a6fb5c708ef28e8b1ba6198a9",
-      "path": "code/core/dom/bench/native-element-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "Bun.gc(true) — Confirm the host-supplied global or add an explicit dependency at this call site.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cc8b0c8b0511f67c5bc982c430a886ee0a807aeb0c903ac8b5a348ffda022f94",
-      "path": "code/core/dom/bench/native-element-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "Bun.gc(true) — Confirm the host-supplied global or add an explicit dependency at this call site.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d49b60a5a9800fa12a65544780c762dd1a5e325826a4b3e6e53621a5c36a591f",
-      "path": "code/core/dom/bench/native-element-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "const started = Bun.nanoseconds() — Confirm the host-supplied global or add an explicit dependency at this call site.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8e3c2ed40acdc36fa49fef2c552c89556d1ceba6655aff1ed90c43314a1b6b36",
-      "path": "code/core/language-service/src/check.ts",
-      "rule": "eslint(no-loop-func)",
-      "owner": "thestral-ui",
-      "reason": "projectMarkers.some((marker) => existsSync(join(directory, marker))) || — Verify closure behavior across successive iterations before changing the captured value.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "29762ed547397494f37cffeb355ab1d124fd554a9e5047985a65d425b58a03e6",
-      "path": "code/core/react-native-use-responder-events/src/utils.ts",
-      "rule": "eslint(no-useless-assignment)",
-      "owner": "thestral-ui",
-      "reason": "pathBLength = pathALength — Confirm the overwritten value and its initializer have no required side effects before deleting the assignment.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "cd07c23da1b1e7bd2aa708102dbd00673d76c34518f8b3d6b0ac773efbd916a7",
       "path": "code/core/shorthands/src/v5.ts",
       "rule": "eslint(no-unused-vars)",
       "owner": "thestral-ui",
       "reason": "type NonDefinedShorthandValues = Exclude<keyof TextStyle, Shorthands[ShorthandKeys]> — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e5c97284c2a9c0012acd46f5fa68555004907dc2223a367381df7ab6ebf04187",
-      "path": "code/core/style-grammar/bench/parse-cost.mjs",
-      "rule": "eslint(no-undef)",
-      "owner": "thestral-ui",
-      "reason": "console.log(`Bun ${Bun.version} ${process.platform}/${process.arch}`) — Confirm the host-supplied global or add an explicit dependency at this call site.",
       "expires": "2027-03-01"
     },
     {
@@ -1254,14 +1126,6 @@
       "rule": "eslint(no-unused-expressions)",
       "owner": "thestral-ui",
       "reason": "fullySpecifiedModuleSpecifier && (source.value = fullySpecifiedModuleSpecifier) — Confirm the expression’s observable getter, timing, or callback behavior before rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0a62e7a3fd2607f208c6d68237429af187de7e636280f257f9cf2a8b2ba938c0",
-      "path": "code/packages/native-ci/src/detox.ts",
-      "rule": "eslint(no-control-regex)",
-      "owner": "thestral-ui",
-      "reason": "const ANSI_PATTERN = /\\x1b\\[[0-9;]*m/g — This expression matches a control byte for terminal escape handling; validate terminal output before replacing it.",
       "expires": "2027-03-01"
     },
     {

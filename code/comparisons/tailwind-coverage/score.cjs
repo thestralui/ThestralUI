@@ -221,7 +221,8 @@ for (const [lib, get] of Object.entries(libs)) {
     const wrong = badValue(out.values)
     if (wrong) {
       r.invalidValue = (r.invalidValue || 0) + 1
-      ;(r.examples.invalidValue ||= []).length < 40 &&
+      r.examples.invalidValue ||= []
+      if (r.examples.invalidValue.length < 40)
         r.examples.invalidValue.push(`${c} -> ${wrong.join(': ')}`)
       continue
     }
@@ -235,9 +236,15 @@ for (const [lib, get] of Object.entries(libs)) {
       continue
     }
     const fams = new Set(keys.map((k) => family(runtimeFamily[k] || k)))
-    if (keys.includes('numberOfLines')) (fams.add('overflow'), fams.add('display'))
+    if (keys.includes('numberOfLines')) {
+      fams.add('overflow')
+      fams.add('display')
+    }
     // the default solid line needs no key when the class also sets a width
-    if (props.length > 1) (fams.add('borderStyle'), fams.add('outlineStyle'))
+    if (props.length > 1) {
+      fams.add('borderStyle')
+      fams.add('outlineStyle')
+    }
     const missing = props.filter((p) => rnFamilies.has(family(p)) && !fams.has(family(p)))
     if (missing.length) {
       r.dropped++

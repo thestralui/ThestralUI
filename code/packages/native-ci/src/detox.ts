@@ -154,7 +154,7 @@ const REAL_FAILURE_SIGNATURES: RegExp[] = [
   /AssertionError:/,
   /(?<!Runtime)Error: (?!.*timed out after)/,
 ]
-const ANSI_PATTERN = /\x1b\[[0-9;]*m/g
+const ANSI_PATTERN = new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g')
 interface DetoxFailureClassification {
   /** every spec file with a FAIL line */
   failedFiles: string[]

@@ -3,7 +3,7 @@ const { compileFunction } = require('node:vm')
 // writes out/rivals.json: { registry, css: {class: cssProps}, cssText, nativewind, uniwind },
 // where each library maps a class to the { keys, vars, values } its runtime receives
 const fs = require('fs')
-const { compile: twCompile, __unstable__loadDesignSystem } = require('@tailwindcss/node')
+const { compile: twCompile } = require('@tailwindcss/node')
 const tw = require('tailwindcss')
 const { compile: rnCss } = require('react-native-css/compiler')
 const path = require('path')
@@ -60,7 +60,12 @@ const { compileNativeCSS } = require(harness)
           const k = Array.isArray(d[1]) ? d[1].join('.') : d[1]
           keys.add(k)
           if (typeof d[0] !== 'object') values[k] = d[0]
-        } else for (const [k, v] of Object.entries(d)) (keys.add(k), (values[k] = v))
+        } else {
+          for (const [k, v] of Object.entries(d)) {
+            keys.add(k)
+            values[k] = v
+          }
+        }
       }
       for (const v of rule.v || []) vars.add(v[0])
     }

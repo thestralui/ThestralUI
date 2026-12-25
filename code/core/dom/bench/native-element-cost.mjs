@@ -69,9 +69,9 @@ const cases = {
 }
 
 const run = (fn, propsList) => {
-  const started = Bun.nanoseconds()
+  const started = globalThis.Bun.nanoseconds()
   for (let i = 0; i < ELEMENTS; i++) fn(propsList[i])
-  return (Bun.nanoseconds() - started) / ELEMENTS
+  return (globalThis.Bun.nanoseconds() - started) / ELEMENTS
 }
 
 const stats = (values) => {
@@ -93,11 +93,11 @@ const stats = (values) => {
  * primitive that copies keeps two.
  */
 const heapPerElement = (fn, propsList) => {
-  Bun.gc(true)
+  globalThis.Bun.gc(true)
   const before = heapStats()
   const out = new Array(ELEMENTS)
   for (let i = 0; i < ELEMENTS; i++) out[i] = fn(propsList[i])
-  Bun.gc(true)
+  globalThis.Bun.gc(true)
   const after = heapStats()
   // the elements have to survive that collection for the counts to mean anything
   if (out.length !== ELEMENTS) throw new Error('unreachable')
@@ -108,7 +108,7 @@ const heapPerElement = (fn, propsList) => {
 }
 
 console.info(
-  `bun ${Bun.version} — ${ELEMENTS.toLocaleString()} elements per sample, ` +
+  `bun ${globalThis.Bun.version} — ${ELEMENTS.toLocaleString()} elements per sample, ` +
     `${SAMPLES} timed samples after ${WARMUP} warmup\n`
 )
 console.info(

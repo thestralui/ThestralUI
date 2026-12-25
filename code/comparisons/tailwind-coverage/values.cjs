@@ -22,7 +22,7 @@ const num = (raw) => {
   if ((m = v.match(/^calc\(\s*(-?[\d.]+)(rem|px)\s*\*\s*-1\s*\)$/)))
     return -+m[1] * (m[2] === 'rem' ? 16 : 1)
   if ((m = v.match(/^(-?[\d.]+)(rem|px)$/))) return +m[1] * (m[2] === 'rem' ? 16 : 1)
-  if ((m = v.match(/^-?[\d.]+$/))) return +v
+  if (/^-?[\d.]+$/.test(v)) return +v
   return null
 }
 const camel = (p) => p.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
