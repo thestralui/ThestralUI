@@ -3,6 +3,7 @@ import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Input, TextArea } from '@thestralui/input'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
+import { createRef, createElement } from 'react'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
@@ -41,6 +42,15 @@ afterEach(async () => {
 test('fractional step base keeps the decimal keyboard', async () => {
   const input = await editor({ type: 'number', step: 1, min: 0.5 })
   expect(input.configuration?.keyboardType ?? input.keyboardType).toBe('decimal-pad')
+})
+
+test('asChild uses the supplied editor host', async () => {
+  const root = await mount(
+    <Input native asChild>
+      {createElement('custom-editor')}
+    </Input>
+  )
+  expect(root.findAllByType('custom-editor' as never)).toHaveLength(1)
 })
 
 test('a multiline editor resolves flat geometry and line height', async () => {

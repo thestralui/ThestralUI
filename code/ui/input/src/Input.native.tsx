@@ -452,6 +452,7 @@ export const Input = createStyledHOC(
       // The system decoration exposes text changes but no range, key or
       // submit events. Keep the actual React Native editor for these APIs.
       const requiresEditor =
+        props.asChild ||
         multiline ||
         returnKeyType != null ||
         selection != null ||
