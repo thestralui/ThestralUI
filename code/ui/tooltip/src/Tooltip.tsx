@@ -218,21 +218,18 @@ function TooltipComponent(props: TooltipProps) {
     setOpen(openVal)
   })
 
-  // Auto close when document scroll
+  // Manual dismissal is independent of the optional scroll listener.
   React.useEffect(() => {
     if (!open) return
-    if (disableAutoCloseOnScroll) return
-    if (typeof document === 'undefined') return
-    const closeIt = () => {
-      setOpen(false)
-    }
     setOpens.add(setOpen)
-    document.documentElement.addEventListener('scroll', closeIt)
+    const owner = triggerRef.current?.ownerDocument ?? document
+    const closeIt = () => setOpen(false)
+    if (!disableAutoCloseOnScroll) owner.addEventListener('scroll', closeIt, true)
     return () => {
       setOpens.delete(setOpen)
-      document.documentElement.removeEventListener('scroll', closeIt)
+      owner.removeEventListener('scroll', closeIt, true)
     }
-  }, [open, disableAutoCloseOnScroll])
+  }, [open, disableAutoCloseOnScroll, setOpen])
 
   // use the shared floating context from popover — gives us multi-trigger
   // hover coordination (onHoverReference/onLeaveReference + grace period)

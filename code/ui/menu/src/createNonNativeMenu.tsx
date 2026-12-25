@@ -888,6 +888,7 @@ export function createNonNativeMenu() {
    * -----------------------------------------------------------------------------------------------*/
 
   const MenuScrollView = styled(ScrollView, {
+    ...(isWeb && { 'data-thestralui-menu-scroll': '' }),
     flexShrink: 1,
     alignSelf: 'stretch',
     maxHeight: 'web:var(--thestralui-menu-content-available-height)',

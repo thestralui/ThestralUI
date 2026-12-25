@@ -1598,6 +1598,7 @@ export function createBaseMenu() {
         placement={placement}
         allowFlip={allowFlip}
         stayInFrame={stayInFrame}
+        {...(isWeb && { resize: true })}
         {...rest}
         scope={scope}
       >
@@ -1918,6 +1919,9 @@ export function createBaseMenu() {
             <MenuContentImpl
               id={subContext.contentId}
               aria-labelledby={subContext.triggerId}
+              // A measured submenu can be shorter than its list of actions,
+              // even when the caller did not supply a separate ScrollView.
+              {...(isWeb && { overflowY: 'auto' as const })}
               {...subContentProps}
               ref={composedRefs}
               data-side={dataSide}

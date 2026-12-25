@@ -3335,6 +3335,9 @@
     "code/ui/remove-scroll": {
       "name": "@thestralui/remove-scroll",
       "version": "3.3.3",
+      "dependencies": {
+        "@thestralui/web": "workspace:*",
+      },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",

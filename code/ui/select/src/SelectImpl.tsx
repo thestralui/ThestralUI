@@ -154,16 +154,25 @@ export const SelectInlineImpl = (
     )
   }, [refs])
 
-  // the list is placed once per open, not kept in sync: the inner middleware
-  // scrolls the list to align the selected item, so recomputing on a page
-  // scroll would yank the list out from under the user's own scroll. the list
-  // is absolutely positioned, so it rides along with page scroll on its own.
+  // Page scrolling moves both absolute coordinates together. An inner
+  // scroller moves just the reference. Preserve the user's own list scroll.
   useIsomorphicLayoutEffect(() => {
     if (!open) return
+    const trigger = refs.reference.current as HTMLElement | null
+    const doc = trigger?.ownerDocument ?? document
+    const win = doc.defaultView
+    function onScroll(event: Event) {
+      if (event.target !== doc && trigger && (event.target as Node)?.contains?.(trigger))
+        update()
+    }
     update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [update, open])
+    win?.addEventListener('resize', update)
+    doc.addEventListener('scroll', onScroll, true)
+    return () => {
+      win?.removeEventListener('resize', update)
+      doc.removeEventListener('scroll', onScroll, true)
+    }
+  }, [update, open, refs])
 
   const navigate = useEvent(
     (index: number | null, reason: 'keyboard' | 'list-navigation') => {
