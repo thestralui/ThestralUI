@@ -1,7 +1,7 @@
 // shared utilities for interaction hooks, ported from floating-ui/react
 
-export function getDocument(node: Element | null | undefined): Document {
-  return node?.ownerDocument || document
+export function getDocument(node: Element | null | undefined) {
+  return node?.ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
 }
 
 export function contains(parent?: Element | null, child?: Element | null): boolean {
@@ -20,7 +20,7 @@ export function contains(parent?: Element | null, child?: Element | null): boole
 }
 
 function isShadowRoot(node: Node): node is ShadowRoot {
-  return node instanceof ShadowRoot
+  return typeof ShadowRoot !== 'undefined' && node instanceof ShadowRoot
 }
 
 export function getTarget(event: Event): EventTarget | null {
@@ -30,8 +30,8 @@ export function getTarget(event: Event): EventTarget | null {
   return (event as Event).target
 }
 
-export function activeElement(doc: Document): Element | null {
-  let el = doc.activeElement
+export function activeElement(doc: Document | undefined): Element | null {
+  let el = doc?.activeElement ?? null
   while (el?.shadowRoot?.activeElement != null) {
     el = el.shadowRoot.activeElement
   }
@@ -39,7 +39,7 @@ export function activeElement(doc: Document): Element | null {
 }
 
 export function isHTMLElement(value: unknown): value is HTMLElement {
-  return value instanceof HTMLElement
+  return typeof HTMLElement !== 'undefined' && value instanceof HTMLElement
 }
 
 export function isElement(value: unknown): value is Element {
@@ -107,7 +107,9 @@ export function isMouseLikePointerType(
   return values.includes(pointerType)
 }
 
-export function clearTimeoutIfSet(timeoutRef: { current: number }): void {
+export function clearTimeoutIfSet(timeoutRef: {
+  current: number | ReturnType<typeof setTimeout>
+}): void {
   if (timeoutRef.current !== -1) {
     clearTimeout(timeoutRef.current)
     timeoutRef.current = -1
@@ -157,7 +159,7 @@ export function enqueueFocus(
   options: { preventScroll?: boolean; cancelPrevious?: boolean; sync?: boolean } = {}
 ): void {
   const { preventScroll = false, cancelPrevious = true, sync = false } = options
-  cancelPrevious && cancelAnimationFrame(rafId)
+  if (cancelPrevious) cancelAnimationFrame(rafId)
   const exec = () => el?.focus({ preventScroll })
   if (sync) {
     exec()

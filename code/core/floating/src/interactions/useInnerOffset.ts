@@ -1,5 +1,7 @@
+'use client'
+
 import * as React from 'react'
-import * as ReactDOM from 'react-dom'
+import { flushSync } from '../flushSync'
 import { useEvent } from '@thestralui/use-event'
 import type {
   ElementProps,
@@ -43,7 +45,7 @@ export function useInnerOffset(
 
       if ((!isAtTop && dY > 0) || (!isAtBottom && dY < 0)) {
         e.preventDefault()
-        ReactDOM.flushSync(() => {
+        flushSync(() => {
           onChange((d: number) => d + Math[method](dY, remainingScroll * sign))
         })
       } else if (/firefox/i.test(navigator.userAgent)) {
@@ -99,7 +101,7 @@ export function useInnerOffset(
             (overflowRef.current.bottom < -0.5 && scrollDiff < -1) ||
             (overflowRef.current.top < -0.5 && scrollDiff > 1)
           ) {
-            ReactDOM.flushSync(() => onChange((d: number) => d + scrollDiff))
+            flushSync(() => onChange((d: number) => d + scrollDiff))
           }
         }
 

@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useEvent } from '@thestralui/use-event'
@@ -122,13 +124,21 @@ export function useListNavigation(
 
   // latest-value refs
   const disabledIndicesRef = useRef(disabledIndices)
-  disabledIndicesRef.current = disabledIndices
   const latestOpenRef = useRef(open)
-  latestOpenRef.current = open
   const scrollItemIntoViewRef = useRef(scrollItemIntoView)
-  scrollItemIntoViewRef.current = scrollItemIntoView
   const selectedIndexRef = useRef(selectedIndex)
-  selectedIndexRef.current = selectedIndex
+
+  // read at event time so the item props stay stable across the floating
+  // element mounting; consumers hold them in context beside every item
+  const floatingRef = useRef(elements.floating)
+
+  React.useInsertionEffect(() => {
+    disabledIndicesRef.current = disabledIndices
+    latestOpenRef.current = open
+    scrollItemIntoViewRef.current = scrollItemIntoView
+    selectedIndexRef.current = selectedIndex
+    floatingRef.current = elements.floating
+  })
 
   // stable callback via useEvent
   const stableOnNavigate = useEvent(unstable_onNavigate)
@@ -524,11 +534,6 @@ export function useListNavigation(
     selectedIndex,
     virtual,
   ])
-
-  // read at event time so the item props stay stable across the floating
-  // element mounting; consumers hold them in context beside every item
-  const floatingRef = useRef(elements.floating)
-  floatingRef.current = elements.floating
 
   const item = useMemo(() => {
     function syncCurrentTarget(currentTarget: HTMLElement | null) {

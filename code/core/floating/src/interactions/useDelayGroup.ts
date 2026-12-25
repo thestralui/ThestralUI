@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { useEvent } from '@thestralui/use-event'
 import type { Delay, FloatingInteractionContext } from './types'

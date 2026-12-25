@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react'
+'use client'
+
+import { useMemo } from 'react'
 import type { HTMLProps } from 'react'
 import type { ElementProps } from './types'
 
@@ -11,12 +13,28 @@ type PropGetter = (userProps?: Record<string, any>) => Record<string, any>
 // the getters are memoized on the hook outputs so a consumer can hold the
 // result in context: every interaction hook memoizes its props, so a render
 // that changes none of them keeps the same getters
+function createPropGetter(key: keyof ElementProps) {
+  // The interaction list can grow or shrink. Use the same per-slot equality
+  // as React dependencies without passing a variable-length hook dependency list.
+  let previous: Array<ElementProps[keyof ElementProps] | undefined> = []
+  let getter: PropGetter | undefined
+  return (list: Array<ElementProps | void>) => {
+    const outputs = list.map((props) => props?.[key])
+    if (
+      !getter ||
+      outputs.length !== previous.length ||
+      outputs.some((value, index) => !Object.is(value, previous[index]))
+    ) {
+      previous = outputs
+      getter = (props) => mergeProps(outputs, props, key === 'item')
+    }
+    return getter
+  }
+}
+
 function usePropGetter(list: Array<ElementProps | void>, key: keyof ElementProps) {
-  const outputs = list.map((props) => props?.[key])
-  return useCallback<PropGetter>(
-    (props) => mergeProps(outputs, props, key === 'item'),
-    outputs
-  )
+  const resolve = useMemo(() => createPropGetter(key), [key])
+  return resolve(list)
 }
 
 export function useInteractions(propsList: Array<ElementProps | void>) {

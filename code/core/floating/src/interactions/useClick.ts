@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useRef } from 'react'
 import { isHTMLElement, isMouseLikePointerType, isTypeableElement } from './utils'
 import type { ElementProps, FloatingInteractionContext, UseClickProps } from './types'
