@@ -192,3 +192,17 @@ test('action labels can shrink alongside an indicator', async () => {
   )
   expect(style('title').flexShrink).toBe(1)
 })
+
+test('submenus preserve caller style arrays', async () => {
+  await rows(
+    <Menu.Sub open>
+      <Menu.SubContent testID="sub" style={[{ padding: 11 }, { padding: 13 }]} />
+    </Menu.Sub>
+  )
+  expect(style('sub')).toMatchObject({
+    paddingTop: 13,
+    paddingRight: 13,
+    paddingBottom: 13,
+    paddingLeft: 13,
+  })
+})

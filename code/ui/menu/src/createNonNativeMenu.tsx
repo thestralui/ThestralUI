@@ -772,9 +772,7 @@ export function createNonNativeMenu() {
             const isRightClick = originalEvent.button === 2 || ctrlLeftClick
             if (!context.modal || isRightClick) hasInteractedOutsideRef.current = true
           })}
-          style={
-            isWeb ? { ...(props.style as object), ...menuContentVariables } : props.style
-          }
+          style={isWeb ? [props.style, menuContentVariables] : props.style}
         />
       )
     }
@@ -826,7 +824,7 @@ export function createNonNativeMenu() {
           scope={scope || DROPDOWN_MENU_CONTEXT}
           {...subContentProps}
           ref={forwardedRef}
-          style={isWeb ? { ...(props.style as object), ...menuContentVariables } : null}
+          style={isWeb ? [props.style, menuContentVariables] : props.style}
         />
       )
     }
