@@ -27,6 +27,7 @@ export type ExpoMenuViewProps = {
   title?: string
   shouldOpenOnLongPress?: boolean
   preview?: ReactNode
+  triggerStyle?: import('react-native').ViewProps['style']
   onPressAction?: (event: { nativeEvent: { event: string } }) => void
   onOpenMenu?: () => void
   onCloseMenu?: () => void
@@ -359,6 +360,19 @@ export function createExpoUIMenuAdapter({
               : value
         }
       }
+      const layout: Record<string, unknown> = {}
+      for (const key of [
+        'width',
+        'minWidth',
+        'maxWidth',
+        'flex',
+        'flexBasis',
+        'flexGrow',
+        'flexShrink',
+        'alignSelf',
+      ]) {
+        if (trigger.props[key] != null) layout[key] = trigger.props[key]
+      }
       const opener = React.isValidElement<MarkerProps>(child)
         ? React.cloneElement(child, forwarded)
         : child
@@ -366,6 +380,10 @@ export function createExpoUIMenuAdapter({
       return (
         <NativeMenuView
           open={open}
+          triggerStyle={[
+            layout,
+            trigger.props.style as import('react-native').ViewProps['style'],
+          ]}
           preview={
             !isAndroid &&
             (typeof previewContent === 'function'

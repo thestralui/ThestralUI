@@ -22,6 +22,7 @@ export type ExpoMenuViewProps = {
 	title?: string;
 	shouldOpenOnLongPress?: boolean;
 	preview?: ReactNode;
+	triggerStyle?: import("react-native").ViewProps["style"];
 	onPressAction?: (event: {
 		nativeEvent: {
 			event: string;

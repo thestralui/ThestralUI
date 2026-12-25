@@ -108,3 +108,21 @@ test('ContextMenu renders the requested React Native preview in the SwiftUI prev
   await act(async () => tree.update(<Bridge {...props} />))
   expect(tree.root.findByType(Preview).findByType(View).props.testID).toBe('preview')
 })
+test('the native wrapper receives the width and flex of its trigger', async () => {
+  const { Menu, render } = menu()
+  const props = await render(<Menu.Item key="a">A</Menu.Item>, {
+    width: 180,
+    style: { flexGrow: 2 },
+  })
+  const { platformMenuView } =
+    await import('../../core/native/src/platformMenuView.native')
+  const PlatformMenu = platformMenuView(() => null)
+  await act(async () => tree.update(<PlatformMenu {...props} />))
+  const frame = tree.root.findAll(
+    (n) => typeof n.type === 'string' && n.props.onLayout
+  )[0]
+  expect(Object.assign({}, ...[frame.props.style].flat(Infinity))).toMatchObject({
+    width: 180,
+    flexGrow: 2,
+  })
+})
