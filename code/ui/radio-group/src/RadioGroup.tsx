@@ -135,16 +135,20 @@ const RadioGroupComponent = createStyledHOC(
       accentColor,
     })
 
+    const frame = (
+      <RadioGroupFrame orientation={orientation} {...frameAttrs} ref={ref} {...rest} />
+    )
+    // Only the web keyboard handler needs a wrapper. A bare View here would
+    // shrink to zero around percentage-width groups in centered containers.
     return (
       <RadioGroupContext.Provider value={providerValue}>
-        <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
-          <RadioGroupFrame
-            orientation={orientation}
-            {...frameAttrs}
-            ref={ref}
-            {...rest}
-          />
-        </RovingFocusGroup>
+        {isWeb ? (
+          <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
+            {frame}
+          </RovingFocusGroup>
+        ) : (
+          frame
+        )}
       </RadioGroupContext.Provider>
     )
   }

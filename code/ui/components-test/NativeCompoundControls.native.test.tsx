@@ -675,15 +675,20 @@ test.each(['horizontal', 'vertical'] as const)(
   'platform radio controls follow the %s group axis',
   async (orientation) => {
     const root = await mount(
-      <RadioGroup native orientation={orientation} testID="axis">
-        <RadioGroup.Item value="one" />
-        <RadioGroup.Item value="two" />
-      </RadioGroup>
+      <View alignItems="center" testID="centered">
+        <RadioGroup native orientation={orientation} testID="axis" width="100%">
+          <RadioGroup.Item value="one" />
+          <RadioGroup.Item value="two" />
+        </RadioGroup>
+      </View>
     )
     const frame = root.find(
       (node) => typeof node.type === 'string' && node.props.testID === 'axis'
     )
     const style = Object.assign({}, ...[frame.props.style].flat(Infinity))
+    // A shrink-wrapped intermediate host would resolve this width against zero.
+    expect(rowFrame(frame).props.testID).toBe('centered')
+    expect(style.width).toBe('100%')
     expect(style.flexDirection).toBe(orientation === 'horizontal' ? 'row' : 'column')
     const controls = frame.findAllByType(input as never)
     expect(controls).toHaveLength(2)
