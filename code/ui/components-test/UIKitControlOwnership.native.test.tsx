@@ -93,6 +93,48 @@ test('ordinary menus attach actions to the visible button, preserving selection 
   expect(open.mock.calls).toEqual([[true], [false]])
 })
 
+test('reloading a managed button submenu refreshes its actions without reopening the root', () => {
+  const open = vi.fn()
+  const first = vi.fn()
+  const updated = vi.fn()
+  const scene = (select: () => void) => (
+    <ThestralUIProvider config={config}>
+      <Menu native onOpenChange={open}>
+        <Menu.Trigger asChild>
+          <GlassButton title="Files" />
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.Sub key="more" defaultOpen={false}>
+            <Menu.SubTrigger key="trigger">More</Menu.SubTrigger>
+            <Menu.SubContent>
+              <Menu.Item key="save" onSelect={select}>
+                Save
+              </Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu>
+    </ThestralUIProvider>
+  )
+  const app = render(scene(first))
+  const host = () => app.root.findByType('InteractionMenuView' as never).props
+  expect(host().mode).toBe('command')
+  act(() => host().onMenuRequest())
+  act(() => host().onMenuDisplay())
+  act(() => host().onSubmenuChange({ nativeEvent: { path: ['more'] } }))
+  expect(host().submenuPath).toEqual(['more'])
+  app.rerender(scene(updated))
+  act(() => host().onMenuDisplay())
+  act(() => host().onMenuAction({ nativeEvent: { id: 'save' } }))
+  act(() => host().onMenuDismiss())
+  expect(first).not.toHaveBeenCalled()
+  expect(updated).toHaveBeenCalledOnce()
+  expect(open.mock.calls).toEqual([[true], [false]])
+  act(() => host().onMenuRequest())
+  act(() => host().onMenuDisplay())
+  expect(open.mock.calls).toEqual([[true], [false], [true]])
+})
+
 test('long presses use a context interaction, while arbitrary tap targets remain with the registered adapter', () => {
   const select = vi.fn()
   const open = vi.fn()

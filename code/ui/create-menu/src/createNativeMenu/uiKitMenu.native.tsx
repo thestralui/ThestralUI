@@ -35,6 +35,7 @@ function UIKitMenu({
   const presented = useRef<{ select: typeof select; close: typeof onCloseMenu } | null>(
     null
   )
+  const showing = useRef(false)
   const { entries, enabled } = menuActions(
     actions,
     shouldOpenOnLongPress || submenuPath ? undefined : select
@@ -52,10 +53,15 @@ function UIKitMenu({
           menuItems={menu}
           style={{ maxWidth: '100%', flexShrink: 1 }}
           onMenuDisplay={() => {
+            // UIEditMenuInteraction reloads its actions on each level change.
+            // The new rows belong to the same root presentation.
             presented.current = { select, close: onCloseMenu }
+            if (showing.current) return
+            showing.current = true
             onOpenMenu?.()
           }}
           onMenuDismiss={() => {
+            showing.current = false
             setExpanded(false)
             presented.current?.close?.()
           }}
