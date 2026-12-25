@@ -8,8 +8,9 @@ import {
   createStyledHOC,
   createRefComponent,
   createStyledContext,
-  styled,
+  isWeb,
   shouldRenderNativePlatform,
+  styled,
   type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
@@ -133,7 +134,7 @@ const SliderRoot = createRefComponent<
         {...props}
         // A native control with no explicit size keeps its platform geometry.
         size={
-          shouldRenderNativePlatform(props.native)
+          !isWeb && shouldRenderNativePlatform(props.native)
             ? props.size
             : sliderThumbSize[size].width
         }
