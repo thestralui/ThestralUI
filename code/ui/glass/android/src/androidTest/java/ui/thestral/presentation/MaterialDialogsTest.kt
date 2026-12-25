@@ -17,6 +17,28 @@ import org.junit.Test
 class MaterialDialogsTest {
   private val runner = InstrumentationRegistry.getInstrumentation()
 
+  @Suppress("DEPRECATION")
+  @Test fun lockedAlertsRequireAnExplicitChoice() {
+    ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
+      val results = mutableListOf<String?>()
+      scenario.onActivity { activity ->
+        val request = MaterialDialogRequest().apply {
+          title = "Save changes?"
+          cancelable = false
+          actions = listOf(DialogAction().apply { id = "save"; title = "Save" })
+        }
+        val dialog = presentMaterialDialog(activity, request, false, false) { _, action, _ ->
+          results.add(action)
+        } as AlertDialog
+        dialog.onBackPressed()
+        assertTrue(dialog.isShowing)
+        assertTrue(dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick())
+      }
+      runner.waitForIdleSync()
+      assertEquals(listOf("save"), results)
+    }
+  }
+
   @Test fun materialAlertReturnsTheEditedValueWithTheChosenAction() {
     ActivityScenario.launch(FragmentActivity::class.java).use { scenario ->
       val results = mutableListOf<Pair<String?, Map<String, String>>>()

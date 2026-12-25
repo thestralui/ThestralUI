@@ -499,7 +499,14 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   Spinner: { ios: rn('ActivityIndicator'), android: rn('ActivityIndicator'), web },
   TextArea: { ios: rn('TextInput'), android: rn('TextInput'), web },
   Input: { ios: input.ios, android: material('MaterialTextFieldView'), web },
-  AlertDialog: { ios: rn('Alert'), android: rn('Alert'), web },
+  AlertDialog: {
+    ios: rn('Alert'),
+    android: ({ modules }) =>
+      typeof modules.ThestralMaterial?.dialog === 'function'
+        ? { ...native('ThestralMaterial'), method: 'dialog' }
+        : rn('Alert'),
+    web,
+  },
   Toast: {
     ios: drawn(native('Burnt'), 'UIKit has no transient toast control.'),
     android: { ...native('ThestralMaterialControls'), method: 'showToast' },
