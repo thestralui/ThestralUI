@@ -21,7 +21,7 @@ import {
   styled,
   View,
 } from '@thestralui/web'
-import type { FunctionComponent, JSX, ReactNode } from 'react'
+import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, cloneElement, createContext, isValidElement, useId } from 'react'
 
 import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
@@ -175,7 +175,12 @@ const toIconFontKey = (size: IconSizeInput): IconSizeInput => {
 }
 
 export function useListItem<Props extends ListItemBehaviorProps>(
-  propsIn: Props
+  propsIn: Props,
+  {
+    Title = ListItemTitle,
+    Subtitle = ListItemSubtitle,
+    Text = ListItemText,
+  }: { Title?: ElementType; Subtitle?: ElementType; Text?: ElementType } = {}
 ): {
   props: UseListItemProps<Props>
   nativeProps?: React.ComponentProps<typeof SystemListItem> & {
@@ -214,7 +219,13 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     checked !== undefined &&
     !icon &&
     !iconAfter &&
-    (children == null || (!title && !subTitle && Children.count(children) === 1))
+    (children == null ||
+      (title == null &&
+        subTitle == null &&
+        (Children.count(children) === 1 ||
+          Children.toArray(children).every(
+            (child) => typeof child === 'string' || typeof child === 'number'
+          ))))
   const webAction =
     process.env.THESTRALUI_TARGET === 'web' &&
     (host.onPress || host.onClick) &&
@@ -275,7 +286,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const target =
     host.asChild && isValidElement<{ children?: ReactNode }>(children) ? children : null
   const wrappedChildren = wrapChildrenInText(
-    ListItemText,
+    Text,
     { children: target ? target.props.children : children, noTextWrap, textProps },
     titleStyle
   )
@@ -286,12 +297,8 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     labelChoice ||
     Children.toArray(children).some(isValidElement) ? (
       <YStack flexGrow={1} flexShrink={1} minWidth={0}>
-        {wrapChildrenInText(ListItemTitle, { children: title, textProps }, titleStyle)}
-        {wrapChildrenInText(
-          ListItemSubtitle,
-          { children: subTitle, textProps },
-          textStyleProps
-        )}
+        {wrapChildrenInText(Title, { children: title, textProps }, titleStyle)}
+        {wrapChildrenInText(Subtitle, { children: subTitle, textProps }, textStyleProps)}
         {wrappedChildren}
       </YStack>
     ) : (

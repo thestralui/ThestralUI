@@ -202,3 +202,30 @@ test('inserting a title does not remount an existing interactive child', async (
   await mount(scene('Heading'))
   expect(mounts).toBe(1)
 })
+
+test('drawn actions yield horizontal space to adjacent controls', async () => {
+  const root = await mount(<Button testID="action">Localized action label</Button>)
+  expect(style(host(root, 'action')).flexShrink).toBe(1)
+})
+
+test('a named list icon size reads the icon scale', async () => {
+  const root = await mount(<ListItem icon={<Icon />} iconSize="xl" title="Save" />)
+  expect(icon(root).size).toBe(resolveSizing('xl')!.icon)
+})
+
+test('generated list captions follow the styled title and subtitle scale', async () => {
+  const root = await mount(<ListItem title="Heading" subTitle="Description" size="xl" />)
+  expect(style(label(root, 'Heading')).fontSize).toBeGreaterThan(
+    style(label(root, 'Description')).fontSize
+  )
+})
+
+test('equivalent adjacent string runs use the same checked label layout', async () => {
+  const renderTitle = async (children: React.ReactNode) => {
+    const root = await mount(<ListItem checked>{children}</ListItem>)
+    let parent = label(root, 'Some text').parent
+    while (parent && typeof parent.type !== 'string') parent = parent.parent
+    return style(parent!).flexGrow
+  }
+  expect(await renderTitle(['Some ', 'text'])).toEqual(await renderTitle('Some text'))
+})

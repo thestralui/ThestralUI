@@ -183,12 +183,15 @@ const ListItemComponent = createStyledHOC(
     const contextSize = ListItemContext.useStyledContext()?.size
     const size = useControlSize(props.size ?? contextSize)
     const scaleIcon = props.scaleIcon ?? 1
-    const iconSize = props.iconSize ?? listItemIconPx(size, scaleIcon)
-    const { props: listItemProps, nativeProps } = useListItem({
-      ...props,
-      iconSize,
-      scaleIcon: props.iconSize == null ? 1 : scaleIcon,
-    })
+    const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
+    const { props: listItemProps, nativeProps } = useListItem(
+      {
+        ...props,
+        iconSize,
+        scaleIcon: 1,
+      },
+      { Title: ListItemTitle, Subtitle: ListItemSubtitle, Text: ListItemText }
+    )
     if (nativeProps) {
       const { frame, ...row } = nativeProps
       return (

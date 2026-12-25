@@ -2,7 +2,7 @@ import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
 import type { ColorTokens, GetProps, NativeValue, SystemListItem } from '@thestralui/web';
 import { View } from '@thestralui/web';
-import type { FunctionComponent, JSX, ReactNode } from 'react';
+import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react';
 export declare const ListItemAccessoryContext: import("react").Context<boolean>;
 type IconProp = JSX.Element | FunctionComponent<{
     color?: any;
@@ -74,7 +74,11 @@ export type UseListItemProps<Props extends ListItemBehaviorProps> = Omit<Omit<Pr
     children: ReactNode;
     color?: Props['color'];
 };
-export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props): {
+export declare function useListItem<Props extends ListItemBehaviorProps>(propsIn: Props, { Title, Subtitle, Text, }?: {
+    Title?: ElementType;
+    Subtitle?: ElementType;
+    Text?: ElementType;
+}): {
     props: UseListItemProps<Props>;
     nativeProps?: React.ComponentProps<typeof SystemListItem> & {
         frame: GetProps<typeof View>;

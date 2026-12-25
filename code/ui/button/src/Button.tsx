@@ -27,6 +27,7 @@ export const ButtonFrame = styled(View, {
   alignItems: 'center',
   flexDirection: 'row',
   flexWrap: 'nowrap',
+  flexShrink: 1,
   justifyContent: 'center',
 
   variants: {
