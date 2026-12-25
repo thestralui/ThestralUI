@@ -329,6 +329,11 @@ export function createNonNativeContextMenu() {
             ref={composeRefs(forwardedRef, context.triggerRef)}
             style={isWeb ? { WebkitTouchCallout: 'none', ...(style as object) } : style}
             {...(isWeb && {
+              // A generic span cannot report expanded state. Leave custom hosts in charge of their role.
+              ...(!asChild &&
+                !props.render &&
+                !props.role &&
+                !('accessibilityRole' in props) && { role: 'group' as const }),
               'aria-haspopup': 'menu',
               'aria-expanded': context.open,
               'aria-disabled': disabled || props['aria-disabled'],

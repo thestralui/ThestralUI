@@ -86,6 +86,7 @@ test('context menu states follow the disabled and open props on the trigger', ()
     </ThestralUIProvider>
   )
   const page = render(scene(false))
+  expect(page.getByTestId('state').getAttribute('role')).toBe('group')
   const states = () =>
     ['aria-disabled', 'aria-haspopup', 'aria-expanded'].map((key) =>
       page.getByTestId('state').getAttribute(key)
@@ -93,6 +94,25 @@ test('context menu states follow the disabled and open props on the trigger', ()
   expect(states()).toEqual(['true', 'menu', 'false'])
   page.rerender(scene(true))
   expect(states()).toEqual([null, 'menu', 'true'])
+})
+
+test('a context trigger keeps the role of an explicit or slotted control', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <ContextMenu>
+        <ContextMenu.Trigger role="button" testID="explicit">
+          Details
+        </ContextMenu.Trigger>
+      </ContextMenu>
+      <ContextMenu>
+        <ContextMenu.Trigger asChild>
+          <button type="button">Actions</button>
+        </ContextMenu.Trigger>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('explicit').getAttribute('role')).toBe('button')
+  expect(page.getByRole('button', { name: 'Actions' }).tagName).toBe('BUTTON')
 })
 
 test('a drawn context menu follows the actual trigger ID and honors an explicit content label', () => {
