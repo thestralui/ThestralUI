@@ -1,4 +1,4 @@
-import { mergeSlotStyleProps } from './mergeSlotStyleProps'
+import { mergeHostProps } from './mergeSlotStyleProps'
 
 /**
  * Merges props from a render element with viewProps from ThestralUI.
@@ -11,7 +11,7 @@ export function mergeRenderElementProps(
   children: any
 ): Record<string, any> {
   // elementProps as base, viewProps as overlay (viewProps wins)
-  const merged = mergeSlotStyleProps({ ...elementProps }, viewProps)
+  const merged = mergeHostProps({ ...elementProps }, viewProps, false)
   merged.children = children
   return merged
 }

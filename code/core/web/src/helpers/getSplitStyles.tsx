@@ -735,6 +735,7 @@ function contributeProp(
           isInput ||
           elementType === 'button' ||
           elementType === 'form' ||
+          elementType === 'fieldset' ||
           elementType === 'input' ||
           elementType === 'select' ||
           elementType === 'textarea'

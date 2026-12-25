@@ -91,9 +91,12 @@ function mergeSlotProps(child: any, slotProps: Record<string, any>) {
   // reactivate it or replace the disabled state exposed to a screen reader.
   if (disabled) {
     merged.disabled = true
-    merged.onPress = merged.onLongPress = merged.onPressIn = merged.onPressOut = undefined
+    merged.onPress = merged.onPressIn = merged.onPressOut = undefined
+    if ('onLongPress' in merged) merged.onLongPress = undefined
     merged.onClick = undefined
-    if (!isWeb) {
+    if (isWeb) {
+      merged['aria-disabled'] = true
+    } else {
       merged.accessibilityState = { ...merged.accessibilityState, disabled: true }
       merged.onAccessibilityTap = undefined
     }

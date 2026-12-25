@@ -7,4 +7,5 @@
  * @returns Merged props object (mutates and returns base for perf)
  */
 export declare function mergeSlotStyleProps(base: Record<string, any>, overlay: Record<string, any>): Record<string, any>;
+export declare function mergeHostProps(base: Record<string, any>, overlay: Record<string, any>, targetIsOverlay: boolean): Record<string, any>;
 //# sourceMappingURL=mergeSlotStyleProps.d.ts.map

@@ -8,25 +8,22 @@ import {
 } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 
-const NativeFieldsetStack = createStyledHOC(
-  YStack,
-  function NativeFieldsetStack(props, ref) {
-    const parent = useConfiguration()
-    const disabled = parent.fieldsetDisabled || !!props.disabled
-    return (
-      <ComponentContext.Provider {...parent} fieldsetDisabled={disabled}>
-        <YStack
-          {...props}
-          ref={ref}
-          disabled={disabled}
-          pointerEvents={disabled ? 'none' : props.pointerEvents}
-        />
-      </ComponentContext.Provider>
-    )
-  }
-)
+const FieldsetStack = createStyledHOC(YStack, function FieldsetStack(props, ref) {
+  const parent = useConfiguration()
+  const disabled = parent.fieldsetDisabled || !!props.disabled
+  return (
+    <ComponentContext.Provider {...parent} fieldsetDisabled={disabled}>
+      <YStack
+        {...props}
+        ref={ref}
+        disabled={disabled}
+        pointerEvents={!isWeb && disabled ? 'none' : props.pointerEvents}
+      />
+    </ComponentContext.Provider>
+  )
+})
 
-export const Fieldset = styled(isWeb ? YStack : NativeFieldsetStack, {
+export const Fieldset = styled(FieldsetStack, {
   displayName: 'Fieldset',
   className: 'tm-fieldset',
   render: 'fieldset',
