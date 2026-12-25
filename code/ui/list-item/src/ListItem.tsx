@@ -16,6 +16,7 @@ import {
   getConfig,
   isAndroid as runtimeIsAndroid,
   isThestralUIElement,
+  useTheme,
   resolveSizing,
   splitStyleProps,
   styled,
@@ -174,6 +175,23 @@ const toIconFontKey = (size: IconSizeInput): IconSizeInput => {
   return resolveSizing(size as ComponentSize)?.fontSize ?? size
 }
 
+function RowIcon({
+  icon,
+  color,
+  size,
+}: {
+  icon: IconProp
+  color?: string
+  size: number
+}) {
+  const theme = useTheme()
+  const getIcon = useGetThemedIcon({
+    size,
+    color: color ? (theme[color]?.get?.() ?? color) : theme.color?.val,
+  })
+  return getIcon(icon)
+}
+
 export function useListItem<Props extends ListItemBehaviorProps>(
   propsIn: Props,
   {
@@ -267,20 +285,23 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         ...textStyleProps,
       }
     : textStyleProps
-  const getThemedIcon = useGetThemedIcon({
-    size: getThemedIconSize(
-      toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
-      scaleIcon
-    ),
-    color: propsIn.color ?? context.color,
-  })
+  const resolvedIconSize = getThemedIconSize(
+    toIconFontKey(iconSize ?? propsIn.size ?? context.size ?? true),
+    scaleIcon
+  )
 
   // A badge owns its named sizes and paired foreground and fill. Cloning it
   // with a glyph's numeric size and tint loses that distinction at the slot.
   const rowIcon = (element: IconProp) =>
-    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge'
-      ? element
-      : getThemedIcon(element)
+    isThestralUIElement(element) && element.type.staticConfig.displayName === 'Badge' ? (
+      element
+    ) : (
+      <RowIcon
+        icon={element}
+        size={resolvedIconSize}
+        color={propsIn.color ?? context.color}
+      />
+    )
 
   // Slot needs the authored host. Place the row's decorations inside it.
   const target =

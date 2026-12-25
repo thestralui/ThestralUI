@@ -229,3 +229,24 @@ test('equivalent adjacent string runs use the same checked label layout', async 
   }
   expect(await renderTitle(['Some ', 'text'])).toEqual(await renderTitle('Some text'))
 })
+
+test('prop icons receive the list item theme', async () => {
+  function Ink() {
+    return createElement('ink-probe', { ink: useTheme().color.val })
+  }
+  const root = await mount(
+    <ListItem theme="dark" title="Settings" icon={<Icon />}>
+      <Ink />
+    </ListItem>
+  )
+  expect(icon(root).color).toEqual(root.findByType('ink-probe' as never).props.ink)
+})
+
+test('pass-through surfaces do not install a relative theme', async () => {
+  const root = await mount(
+    <Surface passThrough level={2}>
+      <Name />
+    </Surface>
+  )
+  expect(root.findByType('name-probe' as never).props.name).toBe('light')
+})

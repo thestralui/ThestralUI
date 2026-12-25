@@ -55,6 +55,7 @@ export type SurfaceProps = Omit<
 
 export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
   function Surface({ level, rounded, native, ...props }, ref) {
+    if (props.passThrough) return props.children
     const fill = getSurfaceFill({ ...props, native, rounded })
     const card = native && getSurfaceCardProps({ ...props, native, rounded })
     const frame = card ? (
