@@ -120,3 +120,14 @@ test('a native menu documents unsupported visibility and custom display props on
     warn.mockRestore()
   }
 })
+function host(id: string) {
+  return tree!.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
+}
+test('drawn mobile triggers expose a button role to the native renderer', async () => {
+  await mount(
+    <Select>
+      <Select.Trigger testID="toggle" />
+    </Select>
+  )
+  expect(host('toggle').props.role).toBe('button')
+})

@@ -172,7 +172,7 @@ export const SelectTrigger = createStyledHOC(
             ? labelId
             : undefined
         }
-        role="combobox"
+        role={isWeb ? 'combobox' : 'button'}
         aria-haspopup="listbox"
         aria-expanded={context.open}
         aria-controls={context.open ? context.sheetViewportId : undefined}
