@@ -20,12 +20,20 @@ test.each(['load', 'error'])(
       const view = render(
         <Image
           source="/image.jpg"
+          aria-label="Book cover"
           onLoadStart={(...args) => calls.push(['start', ...args])}
           onLoad={(...args) => calls.push(['load', ...args])}
           onError={(...args) => calls.push(['error', ...args])}
           onLoadEnd={(...args) => calls.push(['end', ...args])}
         />
       )
+      if (outcome === 'load') {
+        expect(view.container.querySelector('img')?.getAttribute('alt')).toBe(
+          'Book cover'
+        )
+      } else {
+        expect(view.container.querySelector('img')).toBeNull()
+      }
       view.unmount()
       const result =
         outcome === 'load'
