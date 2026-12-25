@@ -1,0 +1,1 @@
+import './SwitchTouch.native.test'

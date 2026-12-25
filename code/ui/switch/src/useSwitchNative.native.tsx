@@ -11,7 +11,7 @@ import {
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
 import * as React from 'react'
-import { findNodeHandle, Switch as NativeSwitch } from 'react-native'
+import { findNodeHandle, StyleSheet, Switch as NativeSwitch } from 'react-native'
 import type {
   LayoutRectangle,
   SwitchChangeEvent,
@@ -168,15 +168,25 @@ export function useSwitchNative(
       setFrame(event.nativeEvent.layout)
       onLayout?.(event)
     }
+    const { transform, transformOrigin, pointerEvents } =
+      StyleSheet.flatten(switchProps.style) ?? {}
+    const events = switchProps.pointerEvents ?? pointerEvents
+    const acceptsTouches = events !== 'none' && events !== 'box-none'
     return (
       <>
-        {frame && !disabled && (!systemToggle || hitSlop != null) && (
+        {frame && acceptsTouches && !disabled && (!systemToggle || hitSlop != null) && (
           <View
             position="absolute"
             left={0}
             top={0}
-            x={frame.x - origin.x}
-            y={frame.y - origin.y}
+            style={{
+              transformOrigin,
+              transform: [
+                { translateX: frame.x - origin.x },
+                { translateY: frame.y - origin.y },
+                ...(Array.isArray(transform) ? transform : []),
+              ],
+            }}
             width={frame.width}
             height={frame.height}
             hitSlop={hitSlop}
