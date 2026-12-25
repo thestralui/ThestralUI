@@ -447,7 +447,9 @@ Platform = Platform: {
 PressResponderConfig = export type PressResponderConfig = any;
 Pressable = Pressable: {
     (): null;
-    (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & RefAttributes<HTMLElement>): ReactElement;
+    (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & {
+        onPress?: (event: SyntheticEvent<HTMLElement>) => void;
+    } & RefAttributes<HTMLElement>): ReactElement;
 }
 ResponderConfig = export type ResponderConfig = {
     onResponderEnd?: ((e: ResponderEvent) => void) | null;
