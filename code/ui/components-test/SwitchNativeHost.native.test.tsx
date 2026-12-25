@@ -13,6 +13,10 @@ vi.hoisted(() => {
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Switch: 'Switch',
+  processColor: (value: unknown) =>
+    typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value)
+      ? 0xff000000 + Number.parseInt(value.slice(1), 16)
+      : value,
   findNodeHandle: () => 42,
 }))
 const config = createThestralUI(defaultConfig)
@@ -108,10 +112,32 @@ test('explicit track and thumb colors reach the native switch', async () => {
   }
   await mount(<Switch native nativeProps={colors} />)
   const host = platformHost()
-  expect(host.props.configuration ?? host.props).toMatchObject(colors)
+  if (android) {
+    expect(host.props.configuration).toMatchObject({
+      thumbColor: 0xff123456 | 0,
+      trackColor: { false: 0xff000000 | 0, true: 0xffffffff | 0 },
+    })
+  } else {
+    expect(host.props).toMatchObject(colors)
+  }
 })
 
 if (android) {
+  test('platform resources keep their fallback order and partial switch colors omit absent values', async () => {
+    const paths = ['?attr/colorPrimary', '@android:color/white']
+    const resource = { resource_paths: paths } as never
+    await mount(
+      <Switch
+        native
+        nativeProps={{ thumbColor: resource, trackColor: { false: resource } }}
+      />
+    )
+    const config = platformHost().props.configuration
+    expect(config.switchColorResources).toEqual({ thumb: paths, false: paths })
+    expect(config).not.toHaveProperty('thumbColor')
+    expect(config).not.toHaveProperty('trackColor')
+  })
+
   test('custom switch colors preserve local direction and explicit overrides', async () => {
     const root = await mount(
       <DirectionProvider dir="rtl">
@@ -121,8 +147,8 @@ if (android) {
     )
     const switches = root.findAllByType('MaterialInputView' as never)
     expect(switches.map((node) => node.props.configuration)).toMatchObject([
-      { kind: 'toggle', direction: 'rtl', thumbColor: '#123456' },
-      { kind: 'toggle', direction: 'ltr', trackColor: { true: '#123456' } },
+      { kind: 'toggle', direction: 'rtl', thumbColor: 0xff123456 | 0 },
+      { kind: 'toggle', direction: 'ltr', trackColor: { true: 0xff123456 | 0 } },
     ])
   })
 
@@ -144,7 +170,7 @@ if (android) {
       await act(async () => mounted.update(render(color)))
       expect(platformHost()).toBe(host)
       expect(host.props.configuration).toMatchObject({ kind: 'toggle', value: 'true' })
-      expect(host.props.configuration.thumbColor).toBe(color)
+      expect(host.props.configuration.thumbColor).toBe(color ? 0xff123456 | 0 : undefined)
       expect(host.props.style[0]).toMatchObject({ width: 52, height: 48 })
     }
   })

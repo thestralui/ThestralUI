@@ -20,6 +20,10 @@ import android.text.style.TypefaceSpan
 import android.util.TypedValue
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.widget.TextViewCompat
+import com.facebook.react.bridge.ColorPropConverter
+import com.facebook.react.bridge.JavaOnlyArray
+import com.facebook.react.bridge.JavaOnlyMap
+import com.facebook.react.bridge.JSApplicationCausedNativeException
 import com.facebook.react.common.assets.ReactFontManager
 import com.facebook.react.uimanager.PointerEvents
 import com.facebook.react.uimanager.ReactPointerEventsView
@@ -513,6 +517,9 @@ class InputConfiguration : Record {
   @Field var labelledBy: String? = null
   @Field var slideID: String? = null
   @Field var accentColor: Int? = null
+  @Field var thumbColor: Int? = null
+  @Field var trackColor: Map<String, Int>? = null
+  @Field var switchColorResources: Map<String, List<String>>? = null
   @Field var radioGroupID: String? = null
   @Field var radioIndex = -1
   @Field var radioCount = 0
@@ -643,7 +650,7 @@ private fun ColorStateList?.withEnabledTints(checked: Int?, unchecked: Int?): Co
       3 -> unchecked
       else -> null
     }
-    override ?: this?.getColorForState(inputStates[index], defaultColor) ?: Color.TRANSPARENT
+    override ?: this?.let { it.getColorForState(inputStates[index], it.defaultColor) } ?: Color.TRANSPARENT
   }
   return ColorStateList(inputStates, colors)
 }
@@ -684,6 +691,8 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private lateinit var themed: Context
   private var control: View? = null
   private var radioTint: ColorStateList? = null
+  private var switchThumbTint: ColorStateList? = null
+  private var switchTrackTint: ColorStateList? = null
   private val dialogs = MaterialInputDialogHost(this) { emitEdit(it, dialog = true) }
   private var dropdown: PopupMenu? = null
   private val datePresentation = MaterialDatePresentation(this)
@@ -740,6 +749,10 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         removeAllViews()
         themed = (appContext.currentActivity ?: context).materialTheme(config.dark)
         control = makeControl().also {
+          if (it is MaterialSwitch) {
+            switchThumbTint = it.thumbTintList
+            switchTrackTint = it.trackTintList
+          }
           if (next.kind !in listOf("segments", "multiSegments", "stepper")) {
             it.inputIdentifier(next.testID)
           }
@@ -750,9 +763,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
       if (!rebuild && control is MaterialSwitch && previous?.dark != next.dark) {
         themed = (appContext.currentActivity ?: context).materialTheme(next.dark)
         val palette = MaterialSwitch(themed)
+        switchThumbTint = palette.thumbTintList
+        switchTrackTint = palette.trackTintList
         (control as MaterialSwitch).apply {
-          thumbTintList = palette.thumbTintList
-          trackTintList = palette.trackTintList
           thumbIconTintList = palette.thumbIconTintList
           trackDecorationTintList = palette.trackDecorationTintList
         }
@@ -929,6 +942,18 @@ class MaterialInputView(context: Context, appContext: AppContext) :
   private fun numericRange(step: Double? = config.step) =
     MaterialInputRange(minimum(), config.max ?: 100.0, step)
 
+  // Resolve PlatformColor against the current Material theme, including
+  // when its resources change but the same switch keeps keyboard focus.
+  private fun switchResource(key: String): Int? {
+    val paths = config.switchColorResources?.get(key) ?: return null
+    val color = JavaOnlyMap.of("resource_paths", JavaOnlyArray.from(paths))
+    return try {
+      ColorPropConverter.getColor(color, themed)
+    } catch (_: JSApplicationCausedNativeException) {
+      null
+    }
+  }
+
   private fun updateControl() {
     val view = control ?: return
     val enabled = !config.disabled
@@ -975,6 +1000,13 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         view.isChecked = config.value == "true"
       }
       is MaterialSwitch -> {
+        val thumb = config.thumbColor ?: switchResource("thumb")
+        val checked = config.trackColor?.get("true") ?: switchResource("true")
+        val unchecked = config.trackColor?.get("false") ?: switchResource("false")
+        val thumbTint = switchThumbTint.withEnabledTints(thumb, thumb)
+        val trackTint = switchTrackTint.withEnabledTints(checked, unchecked)
+        if (view.thumbTintList !== thumbTint) view.thumbTintList = thumbTint
+        if (view.trackTintList !== trackTint) view.trackTintList = trackTint
         view.inputIdentifier(config.testID, labelledBy = config.labelledBy)
         view.isChecked = config.value == "true"
       }

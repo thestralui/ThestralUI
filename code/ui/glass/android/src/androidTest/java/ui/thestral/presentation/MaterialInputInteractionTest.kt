@@ -1,12 +1,18 @@
 package ui.thestral.presentation
 
 import android.app.Activity
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.view.View
 import android.view.KeyEvent
 import androidx.test.core.app.ActivityScenario
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsForTests
 import com.facebook.react.uimanager.ThemedReactContext
+import com.google.android.material.materialswitch.MaterialSwitch
+import expo.modules.kotlin.records.recordFromMap
+import expo.modules.kotlin.types.ConverterContext
 import expo.modules.core.ModuleRegistry
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.ModulesProvider
@@ -31,6 +37,60 @@ class MaterialInputInteractionTest {
         val app = AppContext(provider, ModuleRegistry(emptyList(), emptyList()), WeakReference(react))
         val host = MaterialInputView(ThemedReactContext(react, activity, null, 1), app)
         test(activity, host)
+      }
+    }
+  }
+
+  @Test fun materialSwitchRetainsItsGeometryAndRestoresTheCurrentThemeAfterOverrides() = withInput { activity, host ->
+    val converter = object : ConverterContext {
+      override val applicationContext = activity.applicationContext
+      override val runtime = null
+    }
+    fun bind(dark: Boolean, checked: Boolean, disabled: Boolean, colors: Map<String, Any>) {
+      host.applyConfig(recordFromMap<InputConfiguration>(mapOf(
+        "kind" to "toggle", "dark" to dark, "value" to checked.toString(),
+        "disabled" to disabled, "direction" to "rtl"
+      ) + colors, converter))
+    }
+    fun measure(view: View): Pair<Int, Int> {
+      val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+      view.measure(free, free)
+      return view.measuredWidth to view.measuredHeight
+    }
+    bind(false, false, false, emptyMap())
+    val toggle = host.getChildAt(0) as MaterialSwitch
+    val thumb = toggle.thumbDrawable
+    val track = toggle.trackDrawable
+    val size = measure(toggle)
+    for (dark in listOf(false, true, false)) {
+      val palette = MaterialSwitch(activity.materialTheme(dark))
+      for (disabled in listOf(false, true)) for (checked in listOf(false, true)) {
+        val states = intArrayOf(if (!disabled) android.R.attr.state_enabled else -android.R.attr.state_enabled,
+          if (checked) android.R.attr.state_checked else -android.R.attr.state_checked)
+        fun tint(list: ColorStateList?) = requireNotNull(list).let { it.getColorForState(states, it.defaultColor) }
+        val baseThumb = tint(palette.thumbTintList)
+        val baseTrack = tint(palette.trackTintList)
+        fun verify(colors: Map<String, Any>, expectedThumb: Int, expectedTrack: Int) {
+          bind(dark, checked, disabled, colors)
+          assertTrue(toggle === host.getChildAt(0))
+          assertEquals(checked, toggle.isChecked)
+          assertEquals(!disabled, toggle.isEnabled)
+          assertEquals(View.LAYOUT_DIRECTION_RTL, host.layoutDirection)
+          assertTrue(thumb === toggle.thumbDrawable)
+          assertTrue(track === toggle.trackDrawable)
+          assertEquals(size, measure(toggle))
+          assertEquals(if (disabled) baseThumb else expectedThumb, tint(toggle.thumbTintList))
+          assertEquals(if (disabled) baseTrack else expectedTrack, tint(toggle.trackTintList))
+        }
+        verify(mapOf("thumbColor" to Color.RED.toDouble(), "trackColor" to mapOf(
+          "true" to Color.BLUE.toDouble(), "false" to Color.GREEN.toDouble())),
+          Color.RED, if (checked) Color.BLUE else Color.GREEN)
+        verify(mapOf("trackColor" to mapOf("true" to Color.MAGENTA.toDouble())),
+          baseThumb, if (checked) Color.MAGENTA else baseTrack)
+        verify(mapOf("switchColorResources" to mapOf(
+          "thumb" to listOf("@android:color/white"), "false" to listOf("@android:color/black"))),
+          Color.WHITE, if (checked) baseTrack else Color.BLACK)
+        verify(emptyMap(), baseThumb, baseTrack)
       }
     }
   }
