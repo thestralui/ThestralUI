@@ -197,6 +197,11 @@ test('the private gradient paint ignores pointer events', async () => {
   expect(paint.props.pointerEvents ?? style.pointerEvents).toBe('none')
 })
 
+test('an explicit spinner theme controls theme token lookup', async () => {
+  const { graphic } = await spinner({ theme: 'dark', color: 'color' })
+  expect(graphic.props.color).toBe(config.themes.dark.color.val)
+})
+
 test('gradient stops follow the local theme before the paint is created', async () => {
   const themed = await gradient({ theme: 'dark', colors: ['color', 'background'] })
   const explicit = await gradient({
@@ -224,3 +229,25 @@ test('spinner token opacity modifiers resolve to a native color', async () => {
   const { graphic } = await spinner({ color: 'color/50' })
   expect(graphic.props.color).toMatch(/0\.5|\.5\)|80$/)
 })
+
+test('native Button creates a system action on the chosen platform', async () => {
+  const root = await mount(<Button native>Save</Button>)
+  expect(
+    root.findAll(
+      (n) =>
+        typeof n.type === 'string' &&
+        (n.props.configuration?.title === 'Save' ||
+          (n.props.title === 'Save' && n.props.onIntrinsicSize))
+    )
+  ).toHaveLength(1)
+})
+
+if (android)
+  test('a native Android card mounts a Material card host', async () => {
+    const root = await mount(
+      <Card native>
+        <View />
+      </Card>
+    )
+    expect(root.findAllByType('MaterialCardHost' as never)).toHaveLength(1)
+  })
