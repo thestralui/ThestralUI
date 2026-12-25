@@ -4,6 +4,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   createThestralUI,
   Slot,
+  styled,
   Slottable,
   ThestralUIProvider,
   View,
@@ -147,4 +148,18 @@ test('a child cannot re-enable a disabled slotted owner or run its own activatio
     disabled: true,
     selected: true,
   })
+})
+
+test('a native render callback can forward a press handler without duplicating it', async () => {
+  const Action = styled(Pressable, { displayName: 'Action' })
+  const press = vi.fn()
+  const target = await render(
+    <Action
+      testID="target"
+      onPress={press}
+      render={(props) => <Pressable {...props} />}
+    />
+  )
+  target.props.onPress({})
+  expect(press).toHaveBeenCalledOnce()
 })

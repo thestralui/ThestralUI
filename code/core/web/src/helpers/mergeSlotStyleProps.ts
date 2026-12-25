@@ -38,7 +38,9 @@ export function mergeHostProps(
     const baseVal = base[key]
     const overlayVal = overlay[key]
 
-    if (overlayVal === undefined) continue
+    // A render callback can spread the supplied props back onto its target.
+    // Those values already belong to the owner and must be composed only once.
+    if (overlayVal === undefined || (!targetIsOverlay && baseVal === overlayVal)) continue
 
     if (key === 'style') {
       if (baseVal == null || overlayVal == null) {

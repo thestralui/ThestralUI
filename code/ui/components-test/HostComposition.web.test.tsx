@@ -132,3 +132,16 @@ test('drawn alert content attaches the dialog role to its slotted host', () => {
   )
   expect(view.getByRole('alertdialog').tagName).toBe('SECTION')
 })
+
+test('a browser render callback can spread the owner props without a second click', () => {
+  const press = vi.fn()
+  const view = render(
+    scene(
+      <View onPress={press} render={(props) => <button {...props} type="button" />}>
+        Save
+      </View>
+    )
+  )
+  fireEvent.click(view.getByRole('button'))
+  expect(press).toHaveBeenCalledOnce()
+})
