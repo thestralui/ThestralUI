@@ -82,7 +82,15 @@ function MountedPresentation({
   const overlayRoot = useRef<ThestralUIElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(0)
   const [viewport, setViewport] = useState<{ width: number; height: number }>()
-  const [measuredHeight, setMeasuredHeight] = useState(0)
+  const [measuredHeight, setMeasuredHeight] = useState<number>()
+  // UIKit clamps an unmeasured fit detent to one point. Mount the body for
+  // layout immediately, but present it only after its first size callback.
+  const waitingForBody =
+    kind === 'dialog' &&
+    children != null &&
+    (!snapPoints || snapPoints[position]?.type === 'fit') &&
+    fitHeight == null &&
+    measuredHeight == null
   const [revision, acknowledge] = useReducer((value: number) => value + 1, 0)
   const [anchorTag, setAnchorTag] = useState<number | null>()
   const needsAnchor = !anchorID && !anchorRect && !!anchorRef
@@ -199,11 +207,11 @@ function MountedPresentation({
           fitWidth={measuredWidth}
           showsGrabber={showsGrabber}
           dismissOnOverlayPress={dismissOnOverlayPress}
-          open={open && (!needsAnchor || anchorTag !== undefined)}
+          open={open && !waitingForBody && (!needsAnchor || anchorTag !== undefined)}
           revision={revision}
           snapPoints={snapPoints ?? (kind === 'dialog' ? [{ type: 'fit' }] : undefined)}
           position={Math.max(0, position)}
-          fitHeight={fitHeight ?? measuredHeight}
+          fitHeight={fitHeight ?? measuredHeight ?? 0}
           dismissible={dismissible}
           disableDrag={disableDrag}
           anchorID={anchorID}
