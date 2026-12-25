@@ -3,8 +3,79 @@ import {
   getNativeCapabilities,
   isThestralUIElement,
 } from '@thestralui/core'
-import type { useRadioGroupItem } from '@thestralui/radio-headless'
-import type { RadioGroupItemProps } from './RadioGroup'
+import type {
+  RadioGroupContextValue,
+  useRadioGroupItem,
+} from '@thestralui/radio-headless'
+import { Children } from 'react'
+import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
+
+// A UIKit list hides the separators on both sides of its selected row. Keep
+// individual hosts for spaced items and items with their own refs or behavior.
+export function renderPlatformRadioList(
+  props: RadioGroupProps,
+  group: RadioGroupContextValue
+) {
+  // A styled group passes resolved layout on style. An unstyled group may
+  // supply the same props directly. Leave composite styles to the frame.
+  const style = props.style as
+    | { gap?: number; rowGap?: number; flexDirection?: string }
+    | undefined
+  if (
+    getNativeCapabilities().platform !== 'ios' ||
+    group.orientation !== 'vertical' ||
+    Array.isArray(style) ||
+    (props.rowGap ?? style?.rowGap ?? props.gap ?? style?.gap ?? 0) !== 0 ||
+    (props.flexDirection ?? style?.flexDirection ?? 'column') !== 'column' ||
+    props.asChild
+  )
+    return null
+  const options: { label: string; value: string; disabled?: boolean; testID?: string }[] =
+    []
+  let separate = false
+  Children.forEach(props.children, (child) => {
+    if (child == null || separate) return
+    if (
+      !isThestralUIElement(child) ||
+      child.type.staticConfig.displayName !== 'RadioGroupItem'
+    ) {
+      separate = true
+      return
+    }
+    const item: RadioGroupItemProps = child.props
+    for (const key in item) {
+      if (
+        key !== 'value' &&
+        key !== 'aria-label' &&
+        key !== 'accessibilityLabel' &&
+        key !== 'disabled' &&
+        key !== 'testID'
+      ) {
+        separate = true
+        return
+      }
+    }
+    options.push({
+      value: item.value,
+      label: item['aria-label'] ?? item.accessibilityLabel ?? item.value,
+      disabled: item.disabled,
+      testID: item.testID,
+    })
+  })
+  if (separate || options.length < 2) return null
+  return (
+    <ControlInput
+      component="RadioGroup"
+      label={props['aria-label'] ?? props.accessibilityLabel}
+      options={options}
+      value={group.value ?? false}
+      disabled={group.disabled}
+      onChange={(value) => {
+        if (typeof value === 'string' && value !== group.value) group.onChange?.(value)
+      }}
+    />
+  )
+}
 
 export function renderPlatformRadio(
   props: RadioGroupItemProps,

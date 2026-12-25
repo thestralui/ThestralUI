@@ -1,6 +1,16 @@
 import { LabelFrame } from '@thestralui/label'
-import type { useRadioGroupItem } from '@thestralui/radio-headless'
-import type { RadioGroupItemProps } from './RadioGroup'
+import type {
+  RadioGroupContextValue,
+  useRadioGroupItem,
+} from '@thestralui/radio-headless'
+import type { RadioGroupItemProps, RadioGroupProps } from './RadioGroup'
+
+export function renderPlatformRadioList(
+  _props: RadioGroupProps,
+  _group: RadioGroupContextValue
+) {
+  return null
+}
 
 export function renderPlatformRadio(
   _props: RadioGroupItemProps,

@@ -175,8 +175,12 @@ export function ControlInput({
     ...(radio &&
       !android && {
         inlineIndicator: 'radio',
-        options: [{ label: props.label ?? '', value: 'true', disabled }],
-        value: value ? 'true' : '',
+        // A whole inline list carries the group's string selection. A single
+        // independently mounted radio exposes a boolean checked state.
+        ...(!options && {
+          options: [{ label: props.label ?? '', value: 'true', disabled }],
+          value: value ? 'true' : '',
+        }),
       }),
   }
   // A compact title can be shorter than the platform tap target. Keep the

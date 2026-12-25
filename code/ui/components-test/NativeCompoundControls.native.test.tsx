@@ -448,7 +448,7 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
         onCheckedChange={changed}
       />
       <Checkbox native={other} />
-      <RadioGroup native defaultValue="large" disabled onValueChange={changed}>
+      <RadioGroup native gap={8} defaultValue="large" disabled onValueChange={changed}>
         <RadioGroup.Item value="large" aria-label="Large" />
         <RadioGroup.Item value="small" aria-label="Small" />
       </RadioGroup>
@@ -478,6 +478,51 @@ test('native checkbox and radio honor the platform selector, preserve mixed stat
     await act(async () => control.props.onInputChange({ nativeEvent: { value: 'true' } }))
   }
   expect(changed).not.toHaveBeenCalled()
+})
+
+test('contiguous iOS radio rows share the UIKit list and its selection', async () => {
+  const change = vi.fn()
+  const root = await mount(
+    <RadioGroup
+      native
+      gap={0}
+      width="100%"
+      aria-label="Time of day"
+      defaultValue="pm"
+      onValueChange={change}
+    >
+      <RadioGroup.Item value="am" aria-label="Morning" testID="morning" />
+      <RadioGroup.Item value="pm" accessibilityLabel="Afternoon" />
+      <RadioGroup.Item value="late" aria-label="Evening" disabled />
+    </RadioGroup>
+  )
+  const controls = root.findAllByType(input as never)
+  if (android) {
+    expect(controls).toHaveLength(3)
+    expect(controls[1].props.configuration).toMatchObject({
+      kind: 'radio',
+      value: 'true',
+    })
+    return
+  }
+  expect(controls).toHaveLength(1)
+  const [list] = controls
+  expect(list.props.configuration).toMatchObject({
+    kind: 'inline',
+    inlineIndicator: 'radio',
+    value: 'pm',
+    label: 'Time of day',
+    options: [
+      { value: 'am', label: 'Morning', testID: 'morning' },
+      { value: 'pm', label: 'Afternoon' },
+      { value: 'late', label: 'Evening', disabled: true },
+    ],
+  })
+  for (const value of ['pm', 'late', 'missing', 'am']) {
+    await act(async () => list.props.onInputChange({ nativeEvent: { value } }))
+  }
+  expect(change).toHaveBeenCalledExactlyOnceWith('am')
+  expect(list.props.configuration.value).toBe('am')
 })
 
 test('default compound tooltips keep the platform interaction and original label priority', async () => {
@@ -542,6 +587,7 @@ test('native check and radio activations reach press handlers and honor cancella
         <Checkbox.Indicator />
       </Checkbox>
       <RadioGroup native defaultValue="a" onValueChange={changed}>
+        <RadioGroup.Item value="a" onPress={press} />
         <RadioGroup.Item value="b" onPress={press}>
           <RadioGroup.Indicator />
         </RadioGroup.Item>
@@ -549,7 +595,7 @@ test('native check and radio activations reach press handlers and honor cancella
     </>
   )
   const controls = root.findAllByType(input as never)
-  expect(controls).toHaveLength(2)
+  expect(controls).toHaveLength(3)
   for (const control of controls) {
     const event = {
       nativeEvent: { value: 'true' },
@@ -691,7 +737,7 @@ test.each(['horizontal', 'vertical'] as const)(
     expect(style.width).toBe('100%')
     expect(style.flexDirection).toBe(orientation === 'horizontal' ? 'row' : 'column')
     const controls = frame.findAllByType(input as never)
-    expect(controls).toHaveLength(2)
+    expect(controls).toHaveLength(!android && orientation === 'vertical' ? 1 : 2)
     if (!android && orientation === 'horizontal') {
       for (const control of controls) {
         expect(Object.assign({}, ...[control.props.style].flat(Infinity))).toMatchObject({

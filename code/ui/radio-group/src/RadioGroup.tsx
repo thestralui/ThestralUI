@@ -19,7 +19,7 @@ import {
 } from '@thestralui/radio-headless'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
 import React from 'react'
-import { renderPlatformRadio } from './platformRadio'
+import { renderPlatformRadio, renderPlatformRadioList } from './platformRadio'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -135,8 +135,13 @@ const RadioGroupComponent = createStyledHOC(
       accentColor,
     })
 
+    const list = providerValue.native
+      ? renderPlatformRadioList(props, providerValue)
+      : null
     const frame = (
-      <RadioGroupFrame orientation={orientation} {...frameAttrs} ref={ref} {...rest} />
+      <RadioGroupFrame orientation={orientation} {...frameAttrs} ref={ref} {...rest}>
+        {list ?? rest.children}
+      </RadioGroupFrame>
     )
     // Only the web keyboard handler needs a wrapper. A bare View here would
     // shrink to zero around percentage-width groups in centered containers.
