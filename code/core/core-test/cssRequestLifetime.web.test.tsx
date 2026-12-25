@@ -2,7 +2,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { AsyncResource } from 'node:async_hooks'
 import { expect, test } from 'vitest'
-import { createThestralUI } from '../web/src'
+import { createThestralUI, withCSSRequest } from '../web/src'
 import { getAllRules, updateRules } from '../web/src/helpers/insertStyleRule'
 import { mutateThemes } from '../theme/src/_mutateTheme'
 
@@ -40,4 +40,64 @@ test('server mutation ignores a named batch without a document', () => {
       batch: 'preview',
     })
   ).toEqual({ themes: {}, themesRaw: {}, cssRules: [] })
+})
+
+test('parallel React DOM streams keep independent rules and incremental extraction across awaits', async () => {
+  const config = createThestralUI(getDefaultThestralUIConfig('web'))
+  const { renderToReadableStream } = await import('react-dom/server')
+  const extract = () => config.getNewCSS({ exclude: 'design-system' })
+  function Rule({ name }: { name: string }) {
+    updateRules(name, ['.' + name + ' { color: green }'])
+    return <span>{name}</span>
+  }
+
+  updateRules('parent', ['.parent {}'])
+  const stream = (name: string) =>
+    withCSSRequest(async () => {
+      const response = await renderToReadableStream(<Rule name={name} />)
+      await response.allReady
+      await new Response(response).text()
+      const css = extract()
+      expect(extract()).toBe('')
+      updateRules('late', ['.late {}'])
+      expect(extract()).toBe('.late {}')
+      return css
+    })
+  expect(await Promise.all([stream('one'), stream('two')])).toEqual([
+    '.one { color: green }',
+    '.two { color: green }',
+  ])
+  expect(getAllRules().join('')).not.toContain('.late')
+})
+
+test('synchronous SSR requests discard abandoned and nested rules before a sibling render', () => {
+  expect(() =>
+    withCSSRequest(() => {
+      updateRules('aborted', ['.aborted {}'])
+      throw new Error('abort render')
+    })
+  ).toThrow('abort render')
+  withCSSRequest(() => {
+    expect(getAllRules()).toEqual([])
+    updateRules('outer', ['.outer {}'])
+    withCSSRequest(() => {
+      updateRules('nested', ['.nested {}'])
+      expect(getAllRules()).toEqual(['.nested {}'])
+    })
+    expect(getAllRules()).toEqual(['.outer {}'])
+  })
+})
+
+test('unscoped writes inherited from startup cannot join sibling buffers or accumulate across turns', async () => {
+  updateRules('startup', ['.startup {}'])
+  const a = new AsyncResource('request')
+  const b = new AsyncResource('request')
+  a.runInAsyncScope(() => updateRules('a', ['.a {}']))
+  b.runInAsyncScope(() => {
+    updateRules('b', ['.b {}'])
+    expect(getAllRules()).toEqual(['.b {}'])
+  })
+  expect(getAllRules()).toEqual(['.startup {}'])
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  expect(getAllRules()).toEqual([])
 })
