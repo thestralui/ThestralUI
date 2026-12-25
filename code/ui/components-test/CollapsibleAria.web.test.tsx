@@ -4,8 +4,8 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Accordion } from '@thestralui/accordion'
 import { Collapsible } from '@thestralui/collapsible'
-import { fireEvent, render } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { act, fireEvent, render } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 
@@ -55,4 +55,85 @@ describe('Collapsible aria-controls', () => {
     expect(rendered.container.querySelectorAll('[aria-controls]')).toHaveLength(1)
     expectControlsResolve(rendered.container)
   })
+})
+
+test('scoped HeightAnimator belongs to its own item and does not mount a nested closed panel', () => {
+  const scoped = { __scopeAccordion: 'details' }
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <Accordion type="single" value={open ? 'a' : ''} {...scoped}>
+        <Accordion.Item value="a" {...scoped} __scopeCollapsible="unrelated">
+          <Accordion.Trigger {...scoped}>Open details</Accordion.Trigger>
+          <Accordion.HeightAnimator
+            data-testid="panel"
+            padding={10}
+            borderWidth={2}
+            disableClassName
+          >
+            <Accordion.Content {...scoped}>
+              <Accordion type="single">
+                <Accordion.Item value="b">
+                  <Accordion.Content>inner body</Accordion.Content>
+                </Accordion.Item>
+              </Accordion>
+            </Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const page = render(scene(true))
+  expect(page.getByText('Open details')).toHaveAttribute('aria-expanded', 'true')
+  expect(page.queryByText('inner body')).toBeNull()
+  page.rerender(scene(false))
+  expect(page.getByTestId('panel')).not.toBeVisible()
+  expect(page.container.querySelector('[role="region"]')).toBeNull()
+})
+
+test('opening a panel uses its unscaled layout height', () => {
+  const original = HTMLElement.prototype.getBoundingClientRect
+  const previous = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get: () => 124,
+  })
+  HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 100, 62)
+  try {
+    const page = render(
+      <ThestralUIProvider config={config} disableInjectCSS>
+        <Accordion type="single">
+          <Accordion.Item value="item">
+            <Accordion.Trigger>Open height test</Accordion.Trigger>
+            <Accordion.HeightAnimator data-testid="measure" disableClassName>
+              <Accordion.Content>measured</Accordion.Content>
+            </Accordion.HeightAnimator>
+          </Accordion.Item>
+        </Accordion>
+      </ThestralUIProvider>
+    )
+    fireEvent.click(page.getByText('Open height test'))
+    expect(getComputedStyle(page.getByTestId('measure')).minHeight).toBe('124px')
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = original
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', previous)
+  }
+})
+
+test('two opens in the same batch keep one multiple-selection value', () => {
+  const change = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <Accordion type="multiple" onValueChange={change}>
+        <Accordion.Item value="twice">
+          <Accordion.Trigger>Open twice</Accordion.Trigger>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const trigger = page.getByText('Open twice')
+  act(() => {
+    trigger.click()
+    trigger.click()
+  })
+  expect(change.mock.calls.at(-1)?.[0]).toEqual(['twice'])
 })
