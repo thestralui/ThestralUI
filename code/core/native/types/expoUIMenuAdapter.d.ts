@@ -20,10 +20,19 @@ export type ExpoMenuAction = {
 		hidden?: boolean;
 	};
 	subactions?: ExpoMenuAction[];
+	open?: boolean;
+	defaultOpen?: boolean;
+	onOpenChange?: (open: boolean) => void;
 	displayInline?: boolean;
 };
 export type ExpoMenuViewProps = {
 	actions: ExpoMenuAction[];
+	submenuPath?: string[];
+	onSubmenuChange?: (event: {
+		nativeEvent: {
+			path: string[];
+		};
+	}) => void;
 	open?: boolean;
 	defaultOpen?: boolean;
 	dir?: "ltr" | "rtl";

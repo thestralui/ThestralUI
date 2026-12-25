@@ -9,13 +9,15 @@ import {
   isThestralUIElement,
   shouldRenderNativePlatform,
 } from '@thestralui/web'
-import { cloneElement, isValidElement, useRef, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useRef, useState, type ReactNode } from 'react'
 import { menuActions, type MenuProps } from './menuActions'
 
 const Interaction = nativeControlView('ContextMenu')
 
 function UIKitMenu({
   actions,
+  submenuPath,
+  onSubmenuChange,
   title,
   children,
   dir,
@@ -24,6 +26,7 @@ function UIKitMenu({
   onCloseMenu,
   onPressAction,
 }: MenuProps) {
+  const [expanded, setExpanded] = useState(false)
   function select(id: string) {
     if (enabled.has(id)) onPressAction?.({ nativeEvent: { event: id } })
   }
@@ -34,21 +37,28 @@ function UIKitMenu({
   )
   const { entries, enabled } = menuActions(
     actions,
-    shouldOpenOnLongPress ? undefined : select
+    shouldOpenOnLongPress || submenuPath ? undefined : select
   )
   const menu = title ? [{ id: 'title', title, type: 'section', items: entries }] : entries
   return (
     <PressBoundary style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}>
-      {shouldOpenOnLongPress ? (
+      {shouldOpenOnLongPress || submenuPath ? (
         <Interaction
-          mode="context"
+          mode={shouldOpenOnLongPress ? 'context' : 'command'}
+          submenuPath={submenuPath}
+          onSubmenuChange={onSubmenuChange}
+          menuOpen={expanded}
+          onMenuRequest={() => setExpanded(true)}
           menuItems={menu}
           style={{ maxWidth: '100%', flexShrink: 1 }}
           onMenuDisplay={() => {
             presented.current = { select, close: onCloseMenu }
             onOpenMenu?.()
           }}
-          onMenuDismiss={() => presented.current?.close?.()}
+          onMenuDismiss={() => {
+            setExpanded(false)
+            presented.current?.close?.()
+          }}
           onMenuAction={({ nativeEvent }: { nativeEvent: { id: string } }) =>
             presented.current?.select(nativeEvent.id)
           }

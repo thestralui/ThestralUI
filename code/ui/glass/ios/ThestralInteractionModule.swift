@@ -6,7 +6,9 @@ public final class ThestralInteractionModule: Module {
     Name("ThestralInteraction")
     Constant("contextMenuEvents") { true }
     View(InteractionMenuView.self) {
-      Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
+      Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred", "onMenuRequest", "onMenuDismiss", "onSubmenuChange")
+      Prop("submenuPath") { (view, path: [String]?) in view.submenuPath = path }
+      OnViewDidUpdateProps { (view: InteractionMenuView) in view.refreshLevel() }
       Prop("menuOpen") { (view, open: Bool) in view.menuOpen = open }
       Prop("menuLongPress") { (view, longPress: Bool) in view.menuLongPress = longPress }
       Prop("colorScheme") { (view, scheme: String?) in view.applyColorScheme(scheme) }
@@ -14,7 +16,7 @@ public final class ThestralInteractionModule: Module {
       Prop("hasPreview") { (view, hasPreview: Bool) in view.hasPreview = hasPreview }
       Prop("canCommit") { (view, canCommit: Bool) in view.canCommit = canCommit }
       Prop("selectedText") { (view, text: String?) in view.selectedText = text }
-      Prop("menuItems") { (view, items: [[String: Any]]?) in view.menu.items = items ?? []; view.setNeedsLayout() }
+      Prop("menuItems") { (view, items: [[String: Any]]?) in view.menu.items = items ?? []; view.itemsUpdated() }
     }
   }
 }
@@ -26,7 +28,27 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   let onCommit = EventDispatcher()
   let onMenuAction = EventDispatcher()
   let onMenuDeferred = EventDispatcher()
+  let onSubmenuChange = EventDispatcher()
   let menu = NativeMenu()
+  var submenuPath: [String]? {
+    didSet { if oldValue != submenuPath { needsRefresh = true } }
+  }
+  private var needsRefresh = false
+  private var displayingContext = false
+
+  func itemsUpdated() {
+    if submenuPath != nil { needsRefresh = true }
+    setNeedsLayout()
+  }
+
+  func refreshLevel() {
+    guard needsRefresh else { return }
+    needsRefresh = false
+    if commandID != nil { edit.reloadVisibleMenu() }
+    if displayingContext {
+      context.updateVisibleMenu { [weak self] original in self?.level() ?? original }
+    }
+  }
   func applyColorScheme(_ scheme: String?) {
     overrideUserInterfaceStyle = scheme == "dark" ? .dark : scheme == "light" ? .light : .unspecified
   }
@@ -102,7 +124,13 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
 
   private func actions() -> UIMenu {
     if let id = menu.items.first?["id"] as? String { onMenuDisplay(["id": id]) }
-    return menu.makeMenu(onAction: { [weak self] id in self?.onMenuAction(["id": id]) },
+    return level()
+  }
+
+  private func level() -> UIMenu {
+    menu.makeMenu(submenuPath: submenuPath,
+                  navigate: { [weak self] path in self?.onSubmenuChange(["path": path]) },
+                  onAction: { [weak self] id in self?.onMenuAction(["id": id]) },
                   onDeferred: { [weak self] id, request in self?.onMenuDeferred(["id": id, "request": request]) })
   }
 
@@ -114,6 +142,7 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
 
   func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
     guard !menu.items.isEmpty else { return nil }
+    displayingContext = true
     let preview: UIContextMenuContentPreviewProvider? = hasPreview ? { [weak self] in self?.previewController() } : nil
     return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] _ in self?.actions() }
   }
@@ -121,6 +150,7 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
                               willEndFor configuration: UIContextMenuConfiguration,
                               animator: UIContextMenuInteractionAnimating?) {
+    displayingContext = false
     onMenuDismiss()
   }
 

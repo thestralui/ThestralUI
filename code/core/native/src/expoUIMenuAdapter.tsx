@@ -24,11 +24,16 @@ export type ExpoMenuAction = {
     hidden?: boolean
   }
   subactions?: ExpoMenuAction[]
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   displayInline?: boolean
 }
 
 export type ExpoMenuViewProps = {
   actions: ExpoMenuAction[]
+  submenuPath?: string[]
+  onSubmenuChange?: (event: { nativeEvent: { path: string[] } }) => void
   open?: boolean
   defaultOpen?: boolean
   dir?: 'ltr' | 'rtl'
@@ -108,6 +113,52 @@ function textFromNode(node: ReactNode): string {
   return React.Children.toArray(node.props.children).map(textFromNode).join('')
 }
 
+// Sections are inline. Only a real submenu consumes an ID from the path.
+// A controlled row proposes a move and waits for its owner to commit it.
+function submenuNavigation(
+  actions: ExpoMenuAction[],
+  state: Map<string, boolean>,
+  update: (next: Map<string, boolean>) => void
+) {
+  function find(nodes: ExpoMenuAction[], id?: string): ExpoMenuAction | undefined {
+    for (const item of nodes) {
+      if (!item.subactions || item.attributes?.disabled || item.attributes?.hidden)
+        continue
+      if (item.displayInline) {
+        const nested = find(item.subactions, id)
+        if (nested) return nested
+      } else if (
+        id === undefined
+          ? (item.open ?? state.get(item.id) ?? item.defaultOpen)
+          : item.id === id
+      ) {
+        return item
+      }
+    }
+  }
+  const path: string[] = []
+  let level = actions
+  let parent: ExpoMenuAction | undefined
+  for (let item = find(level); item; item = find(level)) {
+    path.push(item.id)
+    parent = item
+    level = item.subactions!
+  }
+  return {
+    submenuPath: path,
+    onSubmenuChange: ({ nativeEvent }: { nativeEvent: { path: string[] } }) => {
+      const next = nativeEvent.path
+      const enter = next.length === path.length + 1
+      if (!enter && next.length !== path.length - 1) return
+      if (next.some((id, index) => index < path.length && path[index] !== id)) return
+      const item = enter ? find(level, next[path.length]) : parent
+      if (!item) return
+      if (item.open === undefined) update(new Map(state).set(item.id, enter))
+      item.onOpenChange?.(enter)
+    },
+  }
+}
+
 export function createExpoUIMenuAdapter({
   MenuView,
 }: ExpoUIMenuAdapterOptions): NativeMenuAdapter {
@@ -155,6 +206,7 @@ export function createExpoUIMenuAdapter({
       onOpenChange?: (open: boolean) => void
       onOpenWillChange?: (open: boolean) => void
     }) {
+      const [submenus, setSubmenus] = React.useState(() => new Map<string, boolean>())
       const trigger = elementOfType(children, Trigger)
       const content = elementOfType(children, Content)
       const preview = elementOfType(children, Preview)
@@ -168,6 +220,7 @@ export function createExpoUIMenuAdapter({
       if (!trigger) return null
       if (!content || trigger.props.disabled) return <>{trigger.props.children}</>
 
+      let tracksSubmenus = false
       let nextId = 0
       const handlers = new Map<string, () => void>()
 
@@ -313,8 +366,17 @@ export function createExpoUIMenuAdapter({
             if (!subTrigger || !subContent) continue
             const subactions = actionsFrom(subContent.props.children)
             if (!subactions.some((action) => !action.attributes?.hidden)) continue
+            const { open, defaultOpen, onOpenChange } = child.props
+            const state: Pick<ExpoMenuAction, 'open' | 'defaultOpen' | 'onOpenChange'> =
+              {}
+            if (typeof open === 'boolean') state.open = open
+            if (typeof defaultOpen === 'boolean') state.defaultOpen = defaultOpen
+            if (typeof onOpenChange === 'function')
+              state.onOpenChange = (value) => onOpenChange(value)
+            if (Object.keys(state).length) tracksSubmenus = true
             append({
-              id: actionId(child),
+              id: actionId(child.key?.toString().startsWith('.$') ? child : subTrigger),
+              ...state,
               title: itemTitle(subTrigger),
               ...artwork(subTrigger),
               attributes: attributes(subTrigger),
@@ -425,8 +487,14 @@ export function createExpoUIMenuAdapter({
         ? React.cloneElement(child, forwarded)
         : child
 
+      const actions = actionsFrom(content.props.children, true)
+      const navigation = tracksSubmenus
+        ? submenuNavigation(actions, submenus, setSubmenus)
+        : undefined
+
       return (
         <NativeMenuView
+          {...navigation}
           open={open}
           triggerStyle={[
             layout,
@@ -441,7 +509,7 @@ export function createExpoUIMenuAdapter({
           defaultOpen={defaultOpen}
           dir={dir}
           colorScheme={colorScheme}
-          actions={actionsFrom(content.props.children, true)}
+          actions={actions}
           title={
             label
               ? String(label.props.textValue ?? textFromNode(label.props.children))

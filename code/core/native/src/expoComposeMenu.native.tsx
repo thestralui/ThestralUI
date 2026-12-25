@@ -68,7 +68,12 @@ export function createComposeMenu(
     colors: MenuColors & { error: string }
     select: (id: string, keepOpen?: boolean) => void
   }) {
-    const [expanded, setExpanded] = useState(false)
+    const [internal, setInternal] = useState(action.defaultOpen ?? false)
+    const expanded = action.open ?? internal
+    function setExpanded(value: boolean) {
+      if (action.open === undefined) setInternal(value)
+      if (value !== expanded) action.onOpenChange?.(value)
+    }
     const { attributes, image, subactions, state } = action
     if (attributes?.hidden) return null
     function selectChild(id: string, keepOpen?: boolean) {

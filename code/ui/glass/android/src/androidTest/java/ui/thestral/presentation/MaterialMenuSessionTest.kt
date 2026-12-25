@@ -65,6 +65,32 @@ class MaterialMenuSessionTest {
     assertFalse(requireNotNull(sub.subMenu).getItem(0).isEnabled)
   }
 
+  @Test fun submenuPathEntersAndReturnsByStableIDAcrossSections() = runner.runOnMainSync {
+    val context = runner.targetContext.materialTheme()
+    val requests = mutableListOf<List<String>>()
+    val actions = mutableListOf<String>()
+    val session = MaterialMenuSession({}, { actions.add(it) }, { _, _ -> })
+    session.onSubmenuChange = { requests.add(it) }
+    session.items = """[{"id":"section","type":"section","items":[
+      {"id":"more","type":"submenu","title":"More","items":[
+        {"id":"places","type":"submenu","title":"Places","items":[
+          {"id":"save","title":"Save","state":"on"}]}]}]}]"""
+    fun level(vararg path: String): android.view.Menu {
+      session.submenuPath = path.toList()
+      return PopupMenu(context, View(context)).menu.apply { session.populate(this, context = context) }
+    }
+    val more = level("more")
+    assertEquals("Places", more.getItem(1).title)
+    more.performIdentifierAction(more.getItem(1).itemId, 0)
+    val places = level("more", "places")
+    assertTrue(places.getItem(1).isChecked)
+    places.performIdentifierAction(places.getItem(0).itemId, 0)
+    places.performIdentifierAction(places.getItem(1).itemId, 0)
+    assertEquals(listOf(listOf("more", "places"), listOf("more")), requests)
+    assertEquals(listOf("save"), actions)
+    assertEquals("Places", level("more", "stale").getItem(1).title)
+  }
+
   @Test fun changingPalettePreservesTheOpenPopupUntilUserDismissal() {
     ActivityScenario.launch(Activity::class.java).use { scene ->
       var dismissed = 0

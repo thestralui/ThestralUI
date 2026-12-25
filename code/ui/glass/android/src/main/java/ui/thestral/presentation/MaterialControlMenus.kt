@@ -13,6 +13,7 @@ import android.view.ActionMode
 import android.view.ContextThemeWrapper
 import android.view.GestureDetector
 import android.view.Menu
+import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
@@ -32,12 +33,14 @@ import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import java.util.UUID
 import org.json.JSONArray
+import org.json.JSONObject
 
 // Only windows added by this presentation use this context. Keep the native
 // list and its keyboard selection, scroll position and submenu stack alive
 // across a palette change. PopupMenu has no public list or updateTheme API.
 private class MenuContext(base: Context) : ContextThemeWrapper(base, base.resources.newTheme().apply { setTo(base.theme) }) {
   private val lists = mutableSetOf<ListView>()
+  var navigate: ((Int) -> Boolean)? = null
   private val windows by lazy {
     val original = baseContext.getSystemService(WINDOW_SERVICE) as WindowManager
     object : WindowManager by original {
@@ -45,6 +48,18 @@ private class MenuContext(base: Context) : ContextThemeWrapper(base, base.resour
         original.addView(view, params)
         view.allViews.filterIsInstance<ListView>().forEach { list ->
           lists.add(list)
+          // PopupMenu normally closes after every item click. Route managed
+          // navigation without closing, while leaving leaf actions to AppCompat.
+          navigate?.let { move ->
+            val originalClick = list.onItemClickListener
+            list.setOnItemClickListener { parent, child, position, id ->
+              if (!move(position)) originalClick?.onItemClick(parent, child, position, id)
+            }
+            list.setOnKeyListener { _, key, event ->
+              (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE) &&
+                event.action == KeyEvent.ACTION_DOWN && move(-1)
+            }
+          }
           list.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) {}
             override fun onViewDetachedFromWindow(view: View) { lists.remove(list) }
@@ -82,6 +97,33 @@ internal class MaterialMenuSession(
   private val deferred: (String, String) -> Unit
 ) {
   var items: String? = null
+  var submenuPath: List<String>? = null
+  var onSubmenuChange: ((List<String>) -> Unit)? = null
+  private var displayedPath: List<String>? = null
+  private var displayedItems: String? = null
+  private val destinations = mutableMapOf<Int, List<String>>()
+  private var levelPath = emptyList<String>()
+
+  private fun navigate(menu: Menu, position: Int): Boolean {
+    val path = if (position < 0) {
+      if (levelPath.isEmpty()) return false
+      levelPath.dropLast(1)
+    } else {
+      if (position >= menu.size()) return false
+      destinations[menu.getItem(position).itemId] ?: return false
+    }
+    onSubmenuChange?.invoke(path)
+    return true
+  }
+
+  fun refreshLevel() {
+    val current = popup ?: return
+    if (submenuPath == displayedPath && (submenuPath == null || items == displayedItems)) return
+    clearRows()
+    current.menu.clear()
+    populate(current.menu, context = palette, notify = false)
+  }
+
   private var popup: PopupMenu? = null
   private var palette: MenuContext? = null
   private val destructive = mutableMapOf<MenuItem, String>()
@@ -113,10 +155,15 @@ internal class MaterialMenuSession(
     val previous = popup
     popup = null
     previous?.dismiss()
+    clearRows()
+    palette = null
+  }
+
+  private fun clearRows() {
+    destinations.clear()
     loaders.forEach { pending.remove(it) }
     loaders.clear()
     destructive.clear()
-    palette = null
   }
 
   fun show(anchor: View, single: Boolean, theme: Context = anchor.context, onDismiss: (() -> Unit)? = null) {
@@ -125,6 +172,7 @@ internal class MaterialMenuSession(
     palette = context
     val popupMenu = PopupMenu(context, anchor, android.view.Gravity.START)
     popup = popupMenu
+    if (submenuPath != null) context.navigate = { position -> navigate(popupMenu.menu, position) }
     populate(popupMenu.menu, single, context)
     popupMenu.setOnDismissListener {
       if (popup === popupMenu) {
@@ -136,10 +184,48 @@ internal class MaterialMenuSession(
     popupMenu.show()
   }
 
-  fun populate(menu: Menu, single: Boolean = false, context: Context? = palette) {
-    val source = JSONArray(items ?: "[]")
-    source.optJSONObject(0)?.let { display(it.getString("id")) }
-    append(menu, source, single, context, Level())
+  private fun branch(nodes: JSONArray, id: String): JSONObject? {
+    for (index in 0 until nodes.length()) {
+      val item = nodes.getJSONObject(index)
+      if (item.optBoolean("disabled")) continue
+      when (item.optString("type")) {
+        "section", "group" -> branch(item.getJSONArray("items"), id)?.let { return it }
+        "submenu" -> if (item.getString("id") == id) return item
+      }
+    }
+    return null
+  }
+
+  private fun navigationItem(item: MenuItem, path: List<String>) {
+    if (!item.isEnabled) return
+    destinations[item.itemId] = path
+    item.setOnMenuItemClickListener {
+      onSubmenuChange?.invoke(path)
+      true
+    }
+  }
+
+  fun populate(menu: Menu, single: Boolean = false, context: Context? = palette, notify: Boolean = true) {
+    var source = JSONArray(items ?: "[]")
+    if (notify) source.optJSONObject(0)?.let { display(it.getString("id")) }
+    displayedPath = submenuPath
+    displayedItems = items
+    levelPath = emptyList()
+    var title = ""
+    for (id in submenuPath.orEmpty()) {
+      val row = branch(source, id) ?: break
+      levelPath = levelPath + id
+      title = row.optString("title")
+      source = row.getJSONArray("items")
+    }
+    val level = Level()
+    if (levelPath.isNotEmpty()) {
+      val back = menu.add(Menu.NONE, View.generateViewId(), level.order++, title)
+      back.setIcon(R.drawable.thestral_arrow_back)
+      if (context != null) MenuItemCompat.setContentDescription(back, context.getString(androidx.appcompat.R.string.abc_action_bar_up_description))
+      navigationItem(back, levelPath.dropLast(1))
+    }
+    append(menu, source, single, context, level)
   }
 
   // Android keeps equal-order items in insertion order. Allocate one slot
@@ -165,6 +251,13 @@ internal class MaterialMenuSession(
           level.group++
         }
         "submenu" -> {
+          if (submenuPath != null) {
+            val row = menu.add(group, itemID, order, title)
+            row.isEnabled = !entry.optBoolean("disabled")
+            if (symbol != 0) row.setIcon(symbol)
+            navigationItem(row, levelPath + id)
+            continue
+          }
           val submenu = menu.addSubMenu(group, itemID, order, title)
           if (symbol != 0) submenu.setIcon(symbol)
           submenu.item.isEnabled = !entry.optBoolean("disabled")
@@ -219,6 +312,7 @@ internal class MaterialMenuSession(
 }
 
 class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  private val onSubmenuChange by EventDispatcher<Map<String, List<String>>>()
   private val onMenuRequest by EventDispatcher<Map<String, String>>()
   private val onMenuDismiss by EventDispatcher<Map<String, String>>()
   private val onMenuAction by EventDispatcher<Map<String, String>>()
@@ -232,6 +326,17 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
     },
     { id, request -> onMenuDeferred(mapOf("id" to id, "request" to request)) }
   )
+  var menuLongPress = false
+    set(value) {
+      field = value
+      if (command) updateTrigger()
+    }
+  private fun updateTrigger() {
+    setOnClickListener(if (command && !menuLongPress) OnClickListener { onMenuRequest(emptyMap()) } else null)
+    isClickable = command && !menuLongPress
+    isLongClickable = !command || menuLongPress
+  }
+
   private val contextActions = OnCreateContextMenuListener { target, _, _ -> menu.populate(target, context = context) }
   private val edit get() = mode == "edit"
   private val command get() = mode == "command"
@@ -244,9 +349,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
       // TextView asks its ancestors for a context menu before it attempts
       // native word selection. An edit trigger must let that request pass.
       setOnCreateContextMenuListener(if (edit || command) null else contextActions)
-      setOnClickListener(if (command) OnClickListener { onMenuRequest(emptyMap()) } else null)
-      isClickable = command
-      isLongClickable = !command
+      updateTrigger()
     }
   var menuOpen = false
   var colorScheme: String? = null
@@ -273,6 +376,7 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
       displayedDark = dark
       if (menu.showing) {
         if (changed) menu.retheme(theme)
+        menu.refreshLevel()
         return
       }
       menu.show(this, false, theme) {
@@ -350,8 +454,10 @@ class MaterialInteractionView(context: Context, appContext: AppContext) : ExpoVi
   init {
     alignMaterialFrame()
     setOnCreateContextMenuListener(contextActions)
+    menu.onSubmenuChange = { onSubmenuChange(mapOf("path" to it)) }
     setOnLongClickListener {
-      if (!edit) false else startActionMode(callback, ActionMode.TYPE_FLOATING) != null
+      if (command && menuLongPress) { onMenuRequest(emptyMap()); true }
+      else edit && startActionMode(callback, ActionMode.TYPE_FLOATING) != null
     }
   }
 
