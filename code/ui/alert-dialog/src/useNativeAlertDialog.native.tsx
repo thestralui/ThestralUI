@@ -126,12 +126,14 @@ export const useNativeAlertDialog = (
     }))
     if (!actions.length) actions.push({ text: 'OK', onPress: finish })
     const cancelable = props.cancelable !== false
-    const material =
-      control.module === 'ThestralMaterial' &&
-      getNativeCapabilities().modules[control.module]
+    const { modules, platform } = getNativeCapabilities()
+    // Present from the current UIKit controller so the alert dims the
+    // underlying controls, including the button that opened it.
+    const uiKit = control.module === 'ThestralPresentation' && modules[control.module]
+    const material = control.module === 'ThestralMaterial' && modules[control.module]
     // Older binaries cannot lock the Material window. Preserve their Back
     // and outside-tap contract by using RN's native alert for that case.
-    if (material && (cancelable || material.dialogCancellation)) {
+    if (uiKit || (material && (cancelable || material.dialogCancellation))) {
       const request = {
         title,
         message: description || undefined,
@@ -142,7 +144,8 @@ export const useNativeAlertDialog = (
           role: style === 'default' ? undefined : style,
         })),
       }
-      void material.dialog(request, false, dark).then(
+      const result = uiKit ? uiKit.alert(request) : material.dialog(request, false, dark)
+      void result.then(
         (result: { action: string | null }) => {
           const index = request.actions.findIndex(({ id }) => id === result.action)
           if (index === -1) finish()
@@ -151,14 +154,14 @@ export const useNativeAlertDialog = (
         () => {
           finish()
           if (process.env.NODE_ENV !== 'production')
-            console.warn('AlertDialog could not present a Material alert in this window.')
+            console.warn('AlertDialog could not present a native alert in this window.')
         }
       )
       return () => {
         completed = true
       }
     }
-    if (getNativeCapabilities().platform === 'android' && actions.length > 1) {
+    if (platform === 'android' && actions.length > 1) {
       // RN maps the last button to positive and the penultimate to negative.
       const cancel = actions.findIndex((action) => action.style === 'cancel')
       if (cancel >= 0) {

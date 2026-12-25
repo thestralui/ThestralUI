@@ -500,7 +500,10 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
   TextArea: { ios: rn('TextInput'), android: rn('TextInput'), web },
   Input: { ios: input.ios, android: material('MaterialTextFieldView'), web },
   AlertDialog: {
-    ios: rn('Alert'),
+    ios: ({ modules }) =>
+      typeof modules.ThestralPresentation?.alert === 'function'
+        ? { ...native('ThestralPresentation'), method: 'alert' }
+        : rn('Alert'),
     android: ({ modules }) =>
       typeof modules.ThestralMaterial?.dialog === 'function'
         ? { ...native('ThestralMaterial'), method: 'dialog' }
