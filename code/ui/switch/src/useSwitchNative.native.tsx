@@ -1,5 +1,6 @@
 import {
   ControlInput,
+  getNativeCapabilities,
   shouldRenderNativePlatform,
   View,
   resolveControl,
@@ -44,6 +45,14 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
     const android = renderNative === 'android'
     const labelledBy =
       switchProps['aria-labelledby'] ?? switchProps.accessibilityLabelledBy
+    // Fabric adds two points to UISwitch's measured width and pins the
+    // switch to the leading edge. Let UIKit center the alignment rectangle.
+    // Keep RN for its custom colors, linked labels and native prop extensions.
+    const systemToggle =
+      android ||
+      (!props.hasNativeOverrides &&
+        !labelledBy &&
+        getNativeCapabilities().modules.ThestralGlass?.alignedSwitch === true)
     if (
       android &&
       process.env.NODE_ENV !== 'production' &&
@@ -61,7 +70,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
     }
     return (
       <>
-        {frame && !inactive && (!android || hitSlop != null) && (
+        {frame && !inactive && (!systemToggle || hitSlop != null) && (
           <View
             position="absolute"
             left={0}
@@ -91,7 +100,7 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
             }}
           />
         )}
-        {android ? (
+        {systemToggle ? (
           <ControlInput
             component="Switch"
             ref={switchRef}
@@ -104,9 +113,11 @@ export function useSwitchNative(props: UseSwitchNativeProps): React.ReactNode | 
             style={switchProps.style}
             onChange={(value) => {
               const next = value === true || value === 'true'
-              const target = findNodeHandle(switchRef.current)
-              if (target != null)
-                switchProps.onChange?.({ nativeEvent: { target, value: next } } as any)
+              if (switchProps.onChange) {
+                const target = findNodeHandle(switchRef.current)
+                if (target != null)
+                  switchProps.onChange({ nativeEvent: { target, value: next } } as any)
+              }
               switchProps.onValueChange?.(next)
             }}
           />

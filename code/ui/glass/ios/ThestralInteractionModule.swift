@@ -4,6 +4,7 @@ import UIKit
 public final class ThestralInteractionModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ThestralInteraction")
+    Constant("contextMenuEvents") { true }
     View(InteractionMenuView.self) {
       Events("onMenuDisplay", "onCommit", "onMenuAction", "onMenuDeferred", "onMenuRequest", "onMenuDismiss")
       Prop("menuOpen") { (view, open: Bool) in view.menuOpen = open }
@@ -110,6 +111,12 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
     guard !menu.items.isEmpty else { return nil }
     let preview: UIContextMenuContentPreviewProvider? = hasPreview ? { [weak self] in self?.previewController() } : nil
     return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] _ in self?.actions() }
+  }
+
+  func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
+                              willEndFor configuration: UIContextMenuConfiguration,
+                              animator: UIContextMenuInteractionAnimating?) {
+    onMenuDismiss()
   }
 
   private func sourcePreview() -> UITargetedPreview? {

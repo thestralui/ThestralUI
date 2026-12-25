@@ -120,5 +120,7 @@ export type GlassButtonProps = Omit<
   menu?: readonly MenuItem[]
   menuTrigger?: 'press' | 'longPress'
   menuSelection?: 'single'
+  /** UIKit reports both presentation and dismissal, including dismissal without a selection. */
+  onMenuOpenChange?: (open: boolean) => void
   onPress?: () => void
 }

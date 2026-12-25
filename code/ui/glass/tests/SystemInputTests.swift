@@ -303,12 +303,18 @@ struct SystemInputTests {
     host.apply(["kind":"stepper","min":5.0,"max":5.0,"value":5.0])
     precondition(!stepper.isEnabled && stepper.accessibilityValue == "5")
 
+    host.bounds = CGRect(x: 0, y: 0, width: 100, height: 44)
     host.apply(["kind":"toggle","value":true,"disabled":true])
+    host.layoutIfNeeded()
     let toggle = host.widget as! UISwitch
     precondition(toggle.isOn && !toggle.isEnabled && toggle.onImage == nil && toggle.offImage == nil)
+    precondition(host.hitTest(CGPoint(x: 2, y: 2), with: nil) !== toggle)
     toggle.dispatchValueChanged()
     precondition(events.isEmpty)
-    host.apply(["kind":"toggle","value":true,"disabled":false])
+    host.apply(["kind":"toggle","value":true,"disabled":false,"label":"Alerts","testID":"alerts"])
+    precondition(toggle.accessibilityLabel == "Alerts" && toggle.accessibilityIdentifier == "alerts")
+    precondition(host.hitTest(CGPoint(x: 2, y: 2), with: nil) === toggle)
+    precondition(host.hitTest(CGPoint(x: -2, y: 2), with: nil) == nil)
     var activated: [Bool] = []
     toggle.addAction(UIAction { [weak toggle] _ in
       if let toggle { activated.append(toggle.isOn) }

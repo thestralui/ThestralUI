@@ -813,6 +813,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
     let hit = super.hitTest(point, with: event)
+    if hit === self, let toggle = widget as? UISwitch, toggle.isEnabled { return toggle }
     if hit === self, kind == "checkbox", let button = widget as? UIButton, button.isEnabled {
       return button
     }

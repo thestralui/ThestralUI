@@ -21,11 +21,14 @@ extension UIView {
     let scale = traitCollection.displayScale
     // Yoga stores dimensions as Float. UIKit can move the title by a pixel
     // if an integral pixel width comes back as a slightly smaller fraction.
-    // Restore only dimensions indistinguishable in Yoga's representation.
+    // Yoga subtracts two absolute Float coordinates after rounding the edges.
+    // This can lose more precision than a single conversion of the width.
+    let extent = window?.bounds.size ?? .zero
+    let precision = CGFloat(Float(max(extent.width, extent.height, bounds.width, bounds.height)).ulp)
     func dimension(_ value: CGFloat) -> CGFloat {
       guard scale > 0 else { return value }
       let snapped = (value * scale).rounded() / scale
-      return Float(snapped) == Float(value) ? snapped : value
+      return abs(snapped - value) <= precision ? snapped : value
     }
     let size = CGSize(width: dimension(size.width), height: dimension(size.height))
     func origin(_ midpoint: CGFloat, _ length: CGFloat) -> CGFloat {

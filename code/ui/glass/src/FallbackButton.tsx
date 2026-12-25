@@ -95,6 +95,7 @@ function FallbackButtonContent({
   menu,
   menuTrigger,
   menuSelection: _selection,
+  onMenuOpenChange: _menuOpenChange,
   title,
   contentSizeCategory: _category,
   materialAppearance: _appearance,

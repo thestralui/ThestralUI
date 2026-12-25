@@ -4,29 +4,9 @@ import {
   nativeControlView,
 } from '@thestralui/native'
 import { getNativeCapabilities } from '@thestralui/web'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 
-type Action = {
-  id: string
-  title: string
-  image?: unknown
-  state?: 'on' | 'off'
-  attributes?: { hidden?: boolean; disabled?: boolean; destructive?: boolean }
-  subactions?: Action[]
-  displayInline?: boolean
-}
-
-type MenuProps = {
-  actions: Action[]
-  children?: ReactNode
-  dir?: 'ltr' | 'rtl'
-  shouldOpenOnLongPress?: boolean
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenMenu?: () => void
-  onCloseMenu?: () => void
-  onPressAction?: (event: { nativeEvent: { event: string } }) => void
-}
+import { menuActions, type MenuProps } from './menuActions'
 
 const Interaction = nativeControlView('ContextMenu')
 
@@ -47,25 +27,7 @@ function MaterialContextMenu({
   // imperative open needs the anchor's separate PopupMenu presentation.
   const expanded = open ?? internal
   const command = !shouldOpenOnLongPress || (expanded && !holding)
-  const enabled = new Set<string>()
-  function items(entries: Action[], locked = false): object[] {
-    return entries
-      .filter((item) => !item.attributes?.hidden)
-      .map((item) => {
-        const disabled = locked || !!item.attributes?.disabled
-        if (!disabled && !item.subactions) enabled.add(item.id)
-        return {
-          id: item.id,
-          title: item.title,
-          type: item.subactions ? (item.displayInline ? 'section' : 'submenu') : 'action',
-          items: item.subactions && items(item.subactions, disabled),
-          state: item.state,
-          systemImage: typeof item.image === 'string' ? item.image : undefined,
-          disabled,
-          destructive: item.attributes?.destructive,
-        }
-      })
-  }
+  const { entries, enabled } = menuActions(actions)
   function dismiss() {
     setHolding(false)
     setInternal(false)
@@ -76,7 +38,7 @@ function MaterialContextMenu({
       mode={command ? 'command' : 'context'}
       menuOpen={command && expanded}
       style={{ maxWidth: '100%', flexShrink: 1, direction: dir }}
-      menuItems={JSON.stringify(items(actions))}
+      menuItems={JSON.stringify(entries)}
       onMenuRequest={() => {
         setInternal(true)
         onOpenMenu?.()

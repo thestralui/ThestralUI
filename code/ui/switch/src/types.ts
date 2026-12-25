@@ -41,6 +41,7 @@ export type SwitchThumbComponent = (props: any) => any
 
 export type UseSwitchNativeProps = {
   id?: string
+  hasNativeOverrides?: boolean
   disabled?: boolean
   native?: NativeValue<'mobile' | 'ios' | 'android'>
   nativeProps?: NativeSwitchProps

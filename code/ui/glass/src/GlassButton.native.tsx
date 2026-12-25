@@ -29,6 +29,7 @@ const SystemButton = styled(
     labelColor,
     symbolColor,
     menu,
+    onMenuOpenChange,
     accessibilityValue,
     accessibilityActions,
     onAccessibilityAction,
@@ -102,7 +103,14 @@ const SystemButton = styled(
     return (
       <Host
         {...props}
-        {...(menu?.length ? nativeMenu : {})}
+        {...(menu?.length && {
+          ...nativeMenu,
+          onMenuDisplay: (event: Parameters<typeof nativeMenu.onMenuDisplay>[0]) => {
+            nativeMenu.onMenuDisplay(event)
+            onMenuOpenChange?.(true)
+          },
+          onMenuDismiss: onMenuOpenChange && (() => onMenuOpenChange(false)),
+        })}
         accessible={false}
         measureInitialSize={measureInitialSize}
         // UIKit anchors menus to the visible button, including when its
@@ -180,6 +188,7 @@ const SystemButton = styled(
       'menu',
       'menuTrigger',
       'menuSelection',
+      'onMenuOpenChange',
     ]),
   }
 )

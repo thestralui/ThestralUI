@@ -114,6 +114,15 @@ struct GlassButtonLayoutTests {
       return pixelOrigin(label.convert(label.bounds, to: button))
     }
     precondition(titleOrigin(action) == titleOrigin(stock))
+    // Yoga rounds absolute edges to the display grid before subtracting
+    // those Float coordinates. A centered child loses a different number
+    // of bits than a width converted in isolation.
+    let edge = Float(host.bounds.midX + window.bounds.width / 2)
+    let yogaWidth = CGFloat(Float(CGFloat(edge) + stock.intrinsicContentSize.width) - edge)
+    bridge.bounds.size.width = yogaWidth
+    action.frame = bridge.centeredControlFrame(CGSize(width: yogaWidth, height: stock.intrinsicContentSize.height))
+    action.layoutIfNeeded()
+    precondition(action.bounds.size == stock.bounds.size && titleOrigin(action) == titleOrigin(stock))
     bridge.removeFromSuperview()
     stock.removeFromSuperview()
     host.addSubview(bookmark)

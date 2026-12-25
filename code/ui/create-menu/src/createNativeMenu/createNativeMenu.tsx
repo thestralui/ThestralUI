@@ -17,6 +17,7 @@ import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
 import { materialContextMenu } from './materialContextMenu'
+import { uiKitMenu } from './uiKitMenu'
 import type {
   ContextMenuPreviewProps,
   NativeContextMenuAuxiliaryProps,
@@ -169,6 +170,18 @@ function isPortalLike(displayName: string): boolean {
 
 function isTriggerLike(displayName: string): boolean {
   return displayName === 'Trigger' || displayName.includes('(Trigger)')
+}
+
+function menuTrigger(children: React.ReactNode): MenuTriggerProps | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (!React.isValidElement<MenuTriggerProps>(child)) continue
+    const name = (child.type as { displayName?: string }).displayName ?? ''
+    if (isTriggerLike(name)) return child.props
+    if (isPortalLike(name) || name.includes('ScrollView')) {
+      const trigger = menuTrigger(child.props.children)
+      if (trigger) return trigger
+    }
+  }
 }
 
 function composeHandlers<T extends (...args: any[]) => void>(first?: T, second?: T) {
@@ -642,13 +655,22 @@ export const createNativeMenu = (
       rootProps.onOpenWillChange = handleOpenWillChange
     }
 
+    // Only a user-driven presentation can be owned by UIKit's trigger.
+    const trigger = isIos && open === undefined && !defaultOpen && menuTrigger(children)
+    const activeMenu =
+      (trigger &&
+        uiKitMenu(
+          trigger.children,
+          trigger.action === 'longPress' || (trigger.action !== 'press' && isContextMenu)
+        )) ||
+      z.menu
     const content = (
-      <z.menu.Root {...rootProps}>
+      <activeMenu.Root {...rootProps}>
         {transformChildren(z.menu, z.componentMap, children, false, {
           claim: claimTriggerBoundary,
           release: releaseTriggerBoundary,
         })}
-      </z.menu.Root>
+      </activeMenu.Root>
     )
 
     if (isAndroid) {

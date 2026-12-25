@@ -126,6 +126,7 @@ export function createSwitch(createProps: {
       )
       const nativeSwitch = useSwitchNative({
         id: props.id,
+        hasNativeOverrides: nativeProps != null,
         disabled: props.disabled,
         native,
         nativeProps:

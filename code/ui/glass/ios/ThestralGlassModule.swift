@@ -7,6 +7,8 @@ public final class ThestralGlassModule: Module {
     Name("ThestralGlass")
 
     Constant("liquidGlassActive") { liquidGlassActive }
+    Constant("buttonMenus") { true }
+    Constant("alignedSwitch") { true }
 
     AsyncFunction("resolveMenuItems") { (request: String, items: [[String: Any]]) in
       MainActor.assumeIsolated { NativeMenu.resolve(request, items: items) }
@@ -27,7 +29,7 @@ public final class ThestralGlassModule: Module {
     }
 
     View(GlassButtonView.self) {
-      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay")
+      Events("onActivate", "onControlAction", "onIntrinsicSize", "onMenuAction", "onMenuDeferred", "onMenuDisplay", "onMenuDismiss")
       Prop("measureInitialSize") { (view: GlassButtonView, pending: Bool) in
         view.measureInitialSize = pending
       }
@@ -188,6 +190,7 @@ final class GlassButtonView: ExpoView {
   let onControlAction = EventDispatcher()
   let onIntrinsicSize = EventDispatcher()
   let onMenuDisplay = EventDispatcher()
+  let onMenuDismiss = EventDispatcher()
   let onMenuAction = EventDispatcher()
   let onMenuDeferred = EventDispatcher()
   let menu = NativeMenu()
@@ -234,6 +237,7 @@ final class GlassButtonView: ExpoView {
     isAccessibilityElement = false
     button.addTarget(self, action: #selector(activate), for: .primaryActionTriggered)
     button.addTarget(self, action: #selector(displayMenu), for: .menuActionTriggered)
+    button.menuDidClose = { [weak self] in self?.onMenuDismiss() }
     addSubview(button)
     if #available(iOS 17.0, *) {
       registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) {

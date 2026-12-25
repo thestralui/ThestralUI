@@ -39,7 +39,7 @@ const inputHosts = {
   SliderRange: nativeControlView<HostProps>('SliderRange'),
   ToggleGroup: nativeControlView<HostProps>('ToggleGroup'),
   ToggleGroupMultiple: nativeControlView<HostProps>('ToggleGroupMultiple'),
-  Switch: nativeControlView<HostProps>('Switch'),
+  Switch: nativeControlView<HostProps>('SystemToggle'),
   Checkbox: nativeControlView<HostProps>('Checkbox'),
   RadioGroup: nativeControlView<HostProps>('RadioGroup'),
 } satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
@@ -202,7 +202,9 @@ export function ControlInput({
   return (
     <Host
       ref={ref}
-      testID={!android && (radio || checkbox) ? undefined : testID}
+      testID={
+        !android && (radio || checkbox || component === 'Switch') ? undefined : testID
+      }
       onLayout={onLayout}
       pointerEvents={pointerEvents}
       configuration={configuration}
