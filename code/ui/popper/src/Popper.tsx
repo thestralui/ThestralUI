@@ -822,7 +822,10 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       ...(isWeb ? { left: 0 } : { start: 0, direction: 'ltr' as const }),
       position: strategy,
       opacity: hide ? 0 : 1,
-      ...(hide && { pointerEvents: 'none' as const }),
+      ...(hide && {
+        pointerEvents: 'none' as const,
+        ...(!isWeb && { 'aria-hidden': true }),
+      }),
       // when animatePosition is controlled by the user, always emit these keys with
       // safe no-op values (transition: 'none') so the inner View's hook count
       // stays stable across animatePos toggles. animatePresence must always be

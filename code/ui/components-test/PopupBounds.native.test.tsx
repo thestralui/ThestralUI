@@ -77,3 +77,11 @@ test('app RTL applies to grouped controls, logical floating placement and the ph
   await show()
   expect(options.placement).toBe('bottom-start')
 })
+test('an unmeasured floating subtree cannot receive reader focus', async () => {
+  await show()
+  expect(frame()['aria-hidden'] ?? frame().accessibilityElementsHidden).toBe(true)
+  expect(
+    frame().pointerEvents ??
+      Object.assign({}, ...[frame().style].flat(Infinity)).pointerEvents
+  ).toBe('none')
+})
