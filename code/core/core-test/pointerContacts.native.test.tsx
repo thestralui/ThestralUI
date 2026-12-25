@@ -15,15 +15,17 @@ afterEach(async () => {
 })
 async function binding(props: Record<string, unknown>) {
   const host = {} as Host
-  let events: Record<string, (event: unknown) => void> = {}
+  const received = vi.fn<(handlers: Record<string, (event: unknown) => void>) => void>()
+  const listeners = () => received.mock.lastCall![0]
   function Receiver({ handlers }: { handlers: Record<string, unknown> }) {
-    events = Object.fromEntries(
+    const events = Object.fromEntries(
       Object.entries(handlers).filter(
         (pair): pair is [string, (event: unknown) => void] =>
           pair[0].startsWith('onTouch') && typeof pair[1] === 'function'
       )
     )
     usePointerEvents(handlers, events)
+    received(events)
     return null
   }
   let tree!: ReactTestRenderer
@@ -31,7 +33,7 @@ async function binding(props: Record<string, unknown>) {
     tree = create(<Receiver handlers={props} />)
     trees.push(tree)
   })
-  events.onLayout?.({ nativeEvent: { layout: { width: 100, height: 50 } } })
+  listeners().onLayout?.({ nativeEvent: { layout: { width: 100, height: 50 } } })
   return {
     host,
     update: async (handlers: Record<string, unknown>) => {
@@ -50,7 +52,7 @@ async function binding(props: Record<string, unknown>) {
         target: host,
         currentTarget: host,
       })
-      events['onTouch' + name]?.(event)
+      listeners()['onTouch' + name]?.(event)
     },
   }
 }

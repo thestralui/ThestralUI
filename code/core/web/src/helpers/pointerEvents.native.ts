@@ -84,142 +84,166 @@ export function usePointerEvents(props: any, viewProps: any) {
     onGotPointerCapture ||
     onLostPointerCapture
   )
-  const ref = useRef<{
-    contacts: Map<number, Contact>
-    width: number
-    height: number
-  } | null>(null)
+  const ref = useRef<ReturnType<typeof createPointerBindings> | null>(null)
   useEffect(() => {
-    if (!enabled) return
-    const { contacts } = ref.current!
-    return () => {
-      for (const id of contacts.keys()) endTouch(contacts, id)
-    }
+    if (enabled) return ref.current?.clear
   }, [enabled])
   if (!enabled) return
-  const bag = (ref.current ??= { contacts: new Map(), width: 0, height: 0 })
-  const { contacts } = bag
-  function inside(event: any) {
-    const { currentTarget, target, nativeEvent: touch } = event
-    let { locationX: x, locationY: y } = touch
-    // React Native reports location relative to the deepest touched child.
-    // Fabric measures the receiving parent in the same root as pageX/Y.
-    if (
-      currentTarget !== target &&
-      Number.isFinite(touch.pageX) &&
-      Number.isFinite(touch.pageY)
-    ) {
-      currentTarget?.measure?.(
-        (
-          _x: number,
-          _y: number,
-          width: number,
-          height: number,
-          left: number,
-          top: number
-        ) => {
-          if (width > 0 && height > 0 && Number.isFinite(left) && Number.isFinite(top)) {
-            x = touch.pageX - left
-            y = touch.pageY - top
+  const bindings = (ref.current ??= createPointerBindings())
+  bindings.attach(props, viewProps)
+}
+
+// A host owns one set of active contacts across renders. The current render
+// supplies the handlers, while layout and capture live for the host lifetime.
+function createPointerBindings() {
+  const contacts = new Map<number, Contact>()
+  let width = 0
+  let height = 0
+  function clear() {
+    for (const id of contacts.keys()) endTouch(contacts, id)
+  }
+  function attach(props: any, viewProps: any) {
+    const {
+      onPointerDown,
+      onPointerUp,
+      onPointerMove,
+      onPointerCancel,
+      onPointerEnter,
+      onPointerLeave,
+      onGotPointerCapture,
+      onLostPointerCapture,
+    } = props
+    function inside(event: any) {
+      const { currentTarget, target, nativeEvent: touch } = event
+      let { locationX: x, locationY: y } = touch
+      // React Native reports location relative to the deepest touched child.
+      // Fabric measures the receiving parent in the same root as pageX/Y.
+      if (
+        currentTarget !== target &&
+        Number.isFinite(touch.pageX) &&
+        Number.isFinite(touch.pageY)
+      ) {
+        currentTarget?.measure?.(
+          (
+            _x: number,
+            _y: number,
+            width: number,
+            height: number,
+            left: number,
+            top: number
+          ) => {
+            if (
+              width > 0 &&
+              height > 0 &&
+              Number.isFinite(left) &&
+              Number.isFinite(top)
+            ) {
+              x = touch.pageX - left
+              y = touch.pageY - top
+            }
           }
+        )
+      }
+      return x >= 0 && x <= width && y >= 0 && y <= height
+    }
+    const targetOf = (e: any) =>
+      e.target && typeof e.target === 'object' ? e.target : e.currentTarget
+    function normalize(e: any, phase: 'start' | 'move' | 'end') {
+      const touch = e.nativeEvent
+      const pointerId = touch.identifier ?? 0
+      // RN synthetic events have prototype methods that operate on the source event.
+      const event = Object.assign(Object.create(Object.getPrototypeOf(e)), e, {
+        clientX: touch.pageX,
+        clientY: touch.pageY,
+        pageX: touch.pageX,
+        pageY: touch.pageY,
+        offsetX: touch.locationX,
+        offsetY: touch.locationY,
+        pointerId,
+        pointerType: touch.pointerType ?? touch.touchType ?? 'touch',
+        isPrimary: touch.isPrimary ?? contacts.get(pointerId)?.primary ?? true,
+        button: touch.button ?? (phase === 'move' ? -1 : 0),
+        buttons: touch.buttons ?? (phase === 'end' ? 0 : 1),
+        nativeEvent: touch,
+        target: targetOf(e),
+        currentTarget: e.currentTarget,
+      })
+      for (const key of [
+        'stopPropagation',
+        'preventDefault',
+        'isPropagationStopped',
+        'isDefaultPrevented',
+        'persist',
+      ]) {
+        if (typeof e[key] === 'function') event[key] = e[key].bind(e)
+      }
+      return event
+    }
+    viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => {
+      const id = e.nativeEvent.identifier ?? 0
+      endTouch(contacts, id)
+      const contact: Contact = {
+        primary: contacts.size === 0,
+        inside: inside(e),
+        hosts: new Set(),
+        notify(captured, host) {
+          const handler = captured ? onGotPointerCapture : onLostPointerCapture
+          if (handler)
+            handler(
+              Object.assign(Object.create(event), {
+                target: host,
+                currentTarget: host,
+                type: captured ? 'gotpointercapture' : 'lostpointercapture',
+              })
+            )
+        },
+      }
+      contacts.set(id, contact)
+      const event = normalize(e, 'start')
+      beginTouch(e.currentTarget, id, contact)
+      if (event.target !== e.currentTarget) beginTouch(event.target, id, contact)
+      if (contact.inside) onPointerEnter?.(event)
+      onPointerDown?.(event)
+    })
+    const finish =
+      (
+        original: ((e: any) => void) | undefined,
+        handler: ((e: any) => void) | undefined
+      ) =>
+      (e: any) => {
+        const id = e.nativeEvent.identifier ?? 0
+        try {
+          original?.(e)
+          if (e.defaultPrevented || e.isCanceled) return
+          const event = normalize(e, 'end')
+          handler?.(event)
+          if (contacts.get(id)?.inside) onPointerLeave?.(event)
+        } finally {
+          endTouch(contacts, id)
         }
-      )
-    }
-    return x >= 0 && x <= bag.width && y >= 0 && y <= bag.height
-  }
-  const targetOf = (e: any) =>
-    e.target && typeof e.target === 'object' ? e.target : e.currentTarget
-  function normalize(e: any, phase: 'start' | 'move' | 'end') {
-    const touch = e.nativeEvent
-    const pointerId = touch.identifier ?? 0
-    // RN synthetic events have prototype methods that operate on the source event.
-    const event = Object.assign(Object.create(Object.getPrototypeOf(e)), e, {
-      clientX: touch.pageX,
-      clientY: touch.pageY,
-      pageX: touch.pageX,
-      pageY: touch.pageY,
-      offsetX: touch.locationX,
-      offsetY: touch.locationY,
-      pointerId,
-      pointerType: touch.pointerType ?? touch.touchType ?? 'touch',
-      isPrimary: touch.isPrimary ?? contacts.get(pointerId)?.primary ?? true,
-      button: touch.button ?? (phase === 'move' ? -1 : 0),
-      buttons: touch.buttons ?? (phase === 'end' ? 0 : 1),
-      nativeEvent: touch,
-      target: targetOf(e),
-      currentTarget: e.currentTarget,
-    })
-    for (const key of [
-      'stopPropagation',
-      'preventDefault',
-      'isPropagationStopped',
-      'isDefaultPrevented',
-      'persist',
-    ]) {
-      if (typeof e[key] === 'function') event[key] = e[key].bind(e)
-    }
-    return event
-  }
-  viewProps.onTouchStart = composeEventHandlers(viewProps.onTouchStart, (e: any) => {
-    const id = e.nativeEvent.identifier ?? 0
-    endTouch(contacts, id)
-    const contact: Contact = {
-      primary: contacts.size === 0,
-      inside: inside(e),
-      hosts: new Set(),
-      notify(captured, host) {
-        const handler = captured ? onGotPointerCapture : onLostPointerCapture
-        if (handler)
-          handler(
-            Object.assign(Object.create(event), {
-              target: host,
-              currentTarget: host,
-              type: captured ? 'gotpointercapture' : 'lostpointercapture',
-            })
-          )
-      },
-    }
-    contacts.set(id, contact)
-    const event = normalize(e, 'start')
-    beginTouch(e.currentTarget, id, contact)
-    if (event.target !== e.currentTarget) beginTouch(event.target, id, contact)
-    if (contact.inside) onPointerEnter?.(event)
-    onPointerDown?.(event)
-  })
-  const finish =
-    (original: ((e: any) => void) | undefined, handler: ((e: any) => void) | undefined) =>
-    (e: any) => {
-      const id = e.nativeEvent.identifier ?? 0
-      try {
-        original?.(e)
-        if (e.defaultPrevented || e.isCanceled) return
-        const event = normalize(e, 'end')
-        handler?.(event)
-        if (contacts.get(id)?.inside) onPointerLeave?.(event)
-      } finally {
-        endTouch(contacts, id)
       }
+    viewProps.onTouchEnd = finish(viewProps.onTouchEnd, onPointerUp)
+    viewProps.onTouchCancel = finish(viewProps.onTouchCancel, onPointerCancel)
+    if (onPointerEnter || onPointerLeave || onPointerMove) {
+      viewProps.onLayout = composeEventHandlers(viewProps.onLayout, (e: any) => {
+        width = e.nativeEvent.layout.width
+        height = e.nativeEvent.layout.height
+      })
+      viewProps.onTouchMove = composeEventHandlers(viewProps.onTouchMove, (e: any) => {
+        const id = e.nativeEvent.identifier ?? 0
+        const contact = contacts.get(id)
+        const owner = owners.get(id)?.host
+        const within = inside(e)
+        const event = normalize(e, 'move')
+        if (!owner && contact && contact.inside !== within) {
+          contact.inside = within
+          if (within) onPointerEnter?.(event)
+          else onPointerLeave?.(event)
+        }
+        if (within || owner === e.currentTarget || owner === event.target)
+          onPointerMove?.(event)
+      })
     }
-  viewProps.onTouchEnd = finish(viewProps.onTouchEnd, onPointerUp)
-  viewProps.onTouchCancel = finish(viewProps.onTouchCancel, onPointerCancel)
-  if (onPointerEnter || onPointerLeave || onPointerMove) {
-    viewProps.onLayout = composeEventHandlers(viewProps.onLayout, (e: any) => {
-      bag.width = e.nativeEvent.layout.width
-      bag.height = e.nativeEvent.layout.height
-    })
-    viewProps.onTouchMove = composeEventHandlers(viewProps.onTouchMove, (e: any) => {
-      const id = e.nativeEvent.identifier ?? 0
-      const contact = contacts.get(id)
-      const owner = owners.get(id)?.host
-      const within = inside(e)
-      const event = normalize(e, 'move')
-      if (!owner && contact && contact.inside !== within) {
-        contact.inside = within
-        if (within) onPointerEnter?.(event)
-        else onPointerLeave?.(event)
-      }
-      if (within || owner === e.currentTarget || owner === event.target)
-        onPointerMove?.(event)
-    })
   }
+  return { attach, clear }
 }
