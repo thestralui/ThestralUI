@@ -770,7 +770,7 @@ export function createBaseMenu() {
       contentRef,
       context.onContentChange
     )
-    const timerRef = React.useRef<NodeJS.Timeout>(0 as unknown as NodeJS.Timeout)
+    const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const searchRef = React.useRef('')
     const pointerGraceTimerRef = React.useRef(0)
     const pointerGraceIntentRef = React.useRef<GraceIntent | null>(null)
@@ -948,7 +948,7 @@ export function createBaseMenu() {
         searchRef={searchRef}
         onItemEnter={preventGraceExit}
         onItemLeave={React.useCallback(
-          (event) => {
+          (event: React.PointerEvent) => {
             if (isPointerMovingToSubmenu(event)) return
             if (isWeb) contentRef.current?.focus()
             setCurrentItemId(null)
@@ -957,7 +957,7 @@ export function createBaseMenu() {
         )}
         onTriggerLeave={preventGraceExit}
         pointerGraceTimerRef={pointerGraceTimerRef}
-        onPointerGraceIntentChange={React.useCallback((intent) => {
+        onPointerGraceIntentChange={React.useCallback((intent: GraceIntent | null) => {
           pointerGraceIntentRef.current = intent
         }, [])}
       >
