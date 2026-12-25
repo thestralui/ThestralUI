@@ -379,6 +379,8 @@ type AccordionItemContextValue = {
   open?: boolean
   disabled?: boolean
   triggerId: string
+  labelId: string
+  setLabelId: (id: string | undefined) => void
 }
 const { Provider: AccordionItemProvider, useStyledContext: useAccordionItemContext } =
   createStyledContext<AccordionItemContextValue>(undefined, ITEM_NAME)
@@ -412,6 +414,7 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
+  const [labelId, setLabelId] = React.useState<string>()
   const open = valueContext.value.includes(value)
   const disabled = accordionContext.disabled || props.disabled
 
@@ -421,6 +424,8 @@ const AccordionItem = createRefComponent<
       open={open}
       disabled={disabled}
       triggerId={triggerId}
+      labelId={labelId ?? triggerId}
+      setLabelId={setLabelId}
     >
       <Collapsible
         __disclosureComponent="Accordion"
@@ -523,6 +528,21 @@ const AccordionTrigger = createStyledHOC(
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     const collapsibleContext = useAccordionCollapsibleContext(__scopeAccordion)
+    // Android resolves the panel name by the ID of the rendered trigger.
+    // A slotted child owns its ID. Keep the animation key independent of it.
+    const slot =
+      !isWeb &&
+      triggerProps.asChild &&
+      React.isValidElement<{ id?: string; nativeID?: string }>(triggerProps.children)
+        ? triggerProps.children.props
+        : undefined
+    const labelId = slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID
+    const { setLabelId } = itemContext
+    useIsomorphicLayoutEffect(() => {
+      if (isWeb || labelId == null) return
+      setLabelId(labelId)
+      return () => setLabelId(undefined)
+    }, [labelId, setLabelId])
 
     return (
       <Collection.ItemSlot scope={__scopeAccordion || ACCORDION_CONTEXT}>
@@ -533,8 +553,12 @@ const AccordionTrigger = createStyledHOC(
             (itemContext.open && !collapsibleContext.collapsible) || undefined
           }
           data-orientation={accordionContext.orientation}
-          id={itemContext.triggerId}
           {...triggerProps}
+          id={
+            isWeb
+              ? (triggerProps.id ?? itemContext.triggerId)
+              : (labelId ?? itemContext.triggerId)
+          }
           ref={forwardedRef}
         />
       </Collection.ItemSlot>
@@ -595,7 +619,7 @@ const AccordionContent = createStyledHOC(
     return (
       <AccordionContentFrame
         role="region"
-        aria-labelledby={itemContext.triggerId}
+        aria-labelledby={itemContext.labelId}
         data-orientation={accordionContext.orientation}
         // @ts-ignore
         __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}

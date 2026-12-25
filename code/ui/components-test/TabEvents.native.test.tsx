@@ -46,3 +46,45 @@ test('drawn native tabs keep focus and blur callbacks', () => {
   expect(focus).toHaveBeenCalledOnce()
   expect(blur).toHaveBeenCalledOnce()
 })
+
+test('focus before measurement reaches the indicator once the tab is laid out', () => {
+  const interaction = vi.fn()
+  const page = mount(
+    <Tabs defaultValue="a">
+      <Tabs.List>
+        <Tabs.Tab value="b" testID="tab" onInteraction={interaction} />
+      </Tabs.List>
+    </Tabs>
+  )
+  const tab = page.getByTestId('tab')
+  const layout = { x: 10, y: 0, width: 100, height: 40 }
+  act(() => tab.props.onFocus({}))
+  act(() => tab.props.onLayout({ nativeEvent: { layout } }))
+  expect(interaction.mock.calls).toEqual([['focus', layout]])
+  act(() => tab.props.onBlur({}))
+  page.unmount()
+  expect(interaction.mock.calls).toEqual([
+    ['focus', layout],
+    ['focus', null],
+  ])
+})
+
+test('removing a focused tab clears the indicator without a blur event', () => {
+  const interaction = vi.fn()
+  const page = mount(
+    <Tabs defaultValue="a">
+      <Tabs.List>
+        <Tabs.Tab value="b" testID="tab" onInteraction={interaction} />
+      </Tabs.List>
+    </Tabs>
+  )
+  const tab = page.getByTestId('tab')
+  const layout = { x: 10, y: 0, width: 100, height: 40 }
+  act(() => tab.props.onLayout({ nativeEvent: { layout } }))
+  act(() => tab.props.onFocus({}))
+  page.unmount()
+  expect(interaction.mock.calls).toEqual([
+    ['focus', layout],
+    ['focus', null],
+  ])
+})

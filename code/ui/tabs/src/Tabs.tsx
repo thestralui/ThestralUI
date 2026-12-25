@@ -374,6 +374,21 @@ export const TabsTab = createStyledHOC(
     const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : undefined)
     const subscribed = !!onInteraction
     const emitInteraction = useEvent(onInteraction)
+    // Focus can arrive before the first layout, and a removed host need not
+    // send blur or mouseleave. Keep each interaction until its own end.
+    const active = React.useRef({ focus: false, hover: false })
+    React.useLayoutEffect(() => {
+      if (!layout || !subscribed) return
+      if (active.current.focus) emitInteraction('focus', layout)
+      if (active.current.hover) emitInteraction('hover', layout)
+    }, [layout, subscribed, emitInteraction])
+    React.useLayoutEffect(() => {
+      const current = active.current
+      return () => {
+        if (current.focus) emitInteraction('focus', null)
+        if (current.hover) emitInteraction('hover', null)
+      }
+    }, [emitInteraction])
 
     const register = React.useContext(RegisterChoices)
     // Several lists can mirror one selection. Each drawn native tab needs
@@ -458,11 +473,13 @@ export const TabsTab = createStyledHOC(
                 })
           }
           onMouseEnter={composeEventHandlers(onMouseEnter, () => {
+            active.current.hover = true
             if (layout) {
               emitInteraction('hover', layout)
             }
           })}
           onMouseLeave={composeEventHandlers(onMouseLeave, () => {
+            active.current.hover = false
             emitInteraction('hover', null)
           })}
           {...tabProps}
@@ -480,12 +497,14 @@ export const TabsTab = createStyledHOC(
           onFocus={composeEventHandlers(
             onFocus,
             composeEventHandlers(() => {
+              active.current.focus = true
               if (layout) {
                 emitInteraction('focus', layout)
               }
             }, tabProps.onFocus)
           )}
           onBlur={composeEventHandlers(onBlur, () => {
+            active.current.focus = false
             emitInteraction('focus', null)
           })}
         >
