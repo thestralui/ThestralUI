@@ -88,6 +88,8 @@ export const CardFrame = (
   isWeb
     ? styled(DrawnCard, {
         displayName: 'Card',
+        // Keep the header and footer above the background inside this card.
+        isolation: 'isolate',
         variants: { native: {} },
       })
     : NativeCardFrame

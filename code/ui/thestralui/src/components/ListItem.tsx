@@ -94,7 +94,7 @@ const outlined = {
 function rowFeedback(active: unknown) {
   const color = (value: unknown) => (value ? 'background' : 'background-hover')
   if (!active || typeof active !== 'object') {
-    return 'hover:' + color(active) + ' press:background-press'
+    return `hover:${color(active)} press:background-press` as const
   }
   const branches = active as Record<string, boolean>
   let feedback = 'hover:' + color(branches.default)
@@ -103,7 +103,7 @@ function rowFeedback(active: unknown) {
       feedback += ' ' + key + ':hover:' + color(branches[key])
     }
   }
-  return feedback + ' press:background-press'
+  return `${feedback} press:background-press` as const
 }
 
 export const ListItemFrame = styled(ListItemBehaviorFrame, {

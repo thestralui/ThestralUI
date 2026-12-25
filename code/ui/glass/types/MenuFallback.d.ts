@@ -10,9 +10,7 @@ type TriggerProps = {
     onAccessibilityAction?: GlassButtonProps['onAccessibilityAction'];
     onPress?: () => void;
     onLongPress?: () => void;
-    onContextMenu?: (event: {
-        preventDefault: () => void;
-    }) => void;
+    onContextMenu?: GlassButtonProps['onContextMenu'];
 };
 export declare function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]): import("react").JSX.Element | null;
 declare function MenuFallbackContent({ button, children, }: {

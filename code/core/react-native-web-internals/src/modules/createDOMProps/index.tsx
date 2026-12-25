@@ -368,6 +368,11 @@ export const createDOMProps = (elementType, props, options?) => {
     role === 'checkbox' ||
     role === 'link' ||
     role === 'radio' ||
+    role === 'tab' ||
+    role === 'option' ||
+    role === 'menuitem' ||
+    role === 'menuitemcheckbox' ||
+    role === 'menuitemradio' ||
     role === 'textbox' ||
     role === 'switch'
   ) {

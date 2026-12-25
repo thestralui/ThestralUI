@@ -267,10 +267,22 @@ export function useListItem<Props extends ListItemBehaviorProps>(
           Children.toArray(children).every(
             (child) => typeof child === 'string' || typeof child === 'number'
           ))))
+  const webHost =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    isValidElement<React.HTMLAttributes<HTMLElement>>(host.render)
+      ? host.render
+      : undefined
+  const webTag = webHost?.type ?? host.render
+  const web = process.env.THESTRALUI_TARGET === 'web'
+  const webRole = web
+    ? (host.role ?? host.accessibilityRole ?? webHost?.props.role)
+    : undefined
+  const nativeAction = web && (webTag === 'button' || webTag === 'a')
+  const splitWebChoice = web && checked !== undefined && !webRole && !!(icon || iconAfter)
   const webAction =
     process.env.THESTRALUI_TARGET === 'web' &&
     (host.onPress || host.onClick) &&
-    [undefined, 'li', 'div', 'span'].some((tag) => tag === host.render) &&
+    [undefined, 'li', 'div', 'span'].some((tag) => tag === webTag) &&
     !host.asChild
   const fallbackId = useId()
   const nameFromContents =
@@ -279,7 +291,9 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     !host['aria-label'] &&
     !host.accessibilityLabel &&
     !host['aria-labelledby'] &&
-    !host.accessibilityLabelledBy
+    !host.accessibilityLabelledBy &&
+    !webHost?.props['aria-label'] &&
+    !webHost?.props['aria-labelledby']
 
   // the frame publishes size and color to every part below it, but an `icon`
   // prop is themed here, before the frame renders, so it reads them itself
@@ -336,11 +350,21 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     subTitle != null ||
     labelChoice ||
     separateChoice ||
+    splitWebChoice ||
     Children.toArray(children).some(isValidElement) ? (
       <YStack
         flexGrow={1}
         flexShrink={1}
         minWidth={0}
+        {...(splitWebChoice && {
+          role: 'checkbox' as const,
+          'aria-checked': checked,
+          'aria-readonly': readOnly || undefined,
+          tabIndex: readOnly || host.disabled ? -1 : 0,
+          onPress: host.onPress,
+          onClick: host.onClick,
+          onLongPress: host.onLongPress,
+        })}
         {...(separateChoice && {
           accessible: true,
           role: host.role ?? (host.accessibilityRole ? undefined : ('checkbox' as const)),
@@ -440,6 +464,10 @@ export function useListItem<Props extends ListItemBehaviorProps>(
       }),
       ...frameProps,
       ...choiceFrame?.frame,
+      ...(process.env.THESTRALUI_TARGET === 'web' &&
+        (host.disabled ||
+          host.accessibilityState?.disabled ||
+          host['aria-disabled'] === true) && { inert: true, 'aria-disabled': true }),
       ...(dir && { dir }),
       ...(process.env.THESTRALUI_TARGET === 'native' &&
         !host.role &&
@@ -451,32 +479,48 @@ export function useListItem<Props extends ListItemBehaviorProps>(
         accessible: false,
         importantForAccessibility: 'no' as const,
       }),
-      ...(checked !== undefined &&
-        !separateChoice && {
-          ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
-          'aria-checked': checked,
-          accessibilityState: { ...host.accessibilityState, checked },
+      ...(nativeAction &&
+        !webRole && {
+          role: webTag === 'button' ? ('button' as const) : ('link' as const),
         }),
-      ...(webAction && {
-        ...(checked === undefined &&
-          !host.role &&
-          !host.accessibilityRole && { role: 'button' as const }),
-        tabIndex: host.disabled ? -1 : (host.tabIndex ?? 0),
-        ...(!host.disabled &&
-          !host.onKeyDown &&
-          !host.onKeyUp && {
-            onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-              if (
-                event.currentTarget === event.target &&
-                !event.nativeEvent.isComposing &&
-                (event.key === 'Enter' || event.key === ' ')
-              ) {
-                event.preventDefault()
-                if (!event.repeat) event.currentTarget.click()
-              }
-            },
-          }),
-      }),
+      ...(splitWebChoice && { role: 'group' as const }),
+      ...(checked !== undefined &&
+        !separateChoice &&
+        !splitWebChoice &&
+        (web &&
+        (webRole === 'button' || (nativeAction && webTag === 'button' && !webRole))
+          ? { 'aria-pressed': checked }
+          : {
+              ...(!host.role && !host.accessibilityRole && { role: 'checkbox' as const }),
+              'aria-checked': checked,
+              ...(web && readOnly && { 'aria-readonly': true }),
+              accessibilityState: { ...host.accessibilityState, checked },
+            })),
+      ...(webAction &&
+        !splitWebChoice && {
+          ...(checked === undefined && !webRole && { role: 'button' as const }),
+          tabIndex: host.disabled ? -1 : (host.tabIndex ?? 0),
+          ...(!host.disabled &&
+            (!host.onKeyUp || checked !== undefined) && {
+              onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+                host.onKeyDown?.(event)
+                if (
+                  !event.defaultPrevented &&
+                  !event.altKey &&
+                  !event.ctrlKey &&
+                  !event.metaKey &&
+                  !event.shiftKey &&
+                  !event.currentTarget.isContentEditable &&
+                  event.currentTarget === event.target &&
+                  !event.nativeEvent.isComposing &&
+                  (event.key === 'Enter' || event.key === ' ')
+                ) {
+                  event.preventDefault()
+                  if (!event.repeat) event.currentTarget.click()
+                }
+              },
+            }),
+        }),
       ...(nameFromContents && {
         id: host.id ?? fallbackId,
         'aria-labelledby': host.id ?? fallbackId,

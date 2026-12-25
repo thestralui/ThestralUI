@@ -1522,6 +1522,12 @@ export function createComponent<
 
     // these can ultimately be for DOM or custom animated views, so the type is loose
     let viewProps = nonThestralUIProps
+    if (
+      process.env.THESTRALUI_TARGET === 'web' &&
+      (viewProps.role === 'none' || viewProps.role === 'presentation')
+    ) {
+      delete viewProps['aria-orientation']
+    }
 
     if (props.forceStyle) {
       viewProps.forceStyle = props.forceStyle

@@ -1420,6 +1420,7 @@ export function createBaseMenu() {
       return (
         <RadioGroupProvider scope={scope} value={value} onValueChange={handleValueChange}>
           <View
+            {...(isWeb && { role: 'group' as const })}
             className={`is_${RADIO_GROUP_NAME} ${className || ''}`.trim()}
             {...groupProps}
             ref={forwardedRef}

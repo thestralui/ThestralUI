@@ -17,7 +17,7 @@ type TriggerProps = {
   onAccessibilityAction?: GlassButtonProps['onAccessibilityAction']
   onPress?: () => void
   onLongPress?: () => void
-  onContextMenu?: (event: { preventDefault: () => void }) => void
+  onContextMenu?: GlassButtonProps['onContextMenu']
 }
 
 export function MenuFallback(props: Parameters<typeof MenuFallbackContent>[0]) {
@@ -118,10 +118,17 @@ function MenuFallbackContent({
         onContextMenu:
           enabled && longPress
             ? (event) => {
+                if (isWeb) {
+                  button.onContextMenu?.(event)
+                  if (event.defaultPrevented) return
+                }
                 event.preventDefault()
+                if (isWeb) event.stopPropagation()
                 show()
               }
-            : undefined,
+            : isWeb
+              ? button.onContextMenu
+              : undefined,
       })}
       {enabled && open && button.menu && (
         <DrawnMenu
