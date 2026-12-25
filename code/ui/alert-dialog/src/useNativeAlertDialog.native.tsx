@@ -154,9 +154,13 @@ export const useNativeAlertDialog = (
               this.defaultPrevented = true
             },
           }
-          target?.onPress?.(event)
-          if (!event.defaultPrevented) owner.onPress?.(event)
-          setOpen(false)
+          try {
+            target?.onPress?.(event)
+            if (!event.defaultPrevented) owner.onPress?.(event)
+          } finally {
+            // The platform already dismissed this alert before dispatching.
+            setOpen(false)
+          }
         }
         buttons.push({
           style,

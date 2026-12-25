@@ -117,3 +117,24 @@ test('description paragraphs are separated while inline pieces remain together',
   )
   expect(calls()[0][1]).toBe('Line 1\nLine 2')
 })
+test('a throwing action cannot strand an already dismissed alert in open state', async () => {
+  const onOpenChange = vi.fn()
+  await mount(
+    <>
+      <AlertUI.Title>Check</AlertUI.Title>
+      <AlertUI.Action
+        onPress={(event) => {
+          event.preventDefault()
+          throw Error('app failure')
+        }}
+      >
+        Confirm
+      </AlertUI.Action>
+    </>,
+    { onOpenChange }
+  )
+  await act(async () => {
+    expect(() => calls()[0][2]![0].onPress!()).toThrow('app failure')
+  })
+  expect(onOpenChange).toHaveBeenCalledWith(false)
+})
