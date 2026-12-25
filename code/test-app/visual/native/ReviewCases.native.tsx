@@ -125,8 +125,19 @@ function Details({ name }: { name: ReviewName }) {
   const centeredTitle = ios
     ? { transform: [{ translateY: StyleSheet.hairlineWidth / 2 }] }
     : undefined
-  const trigger = (
-    <Button native variant="filled" width="100%" height={ios ? 34 : 48}>
+  // The presentation samples this button through its translucent background.
+  // Let UIKit center the intrinsic face inside the larger touch target.
+  const trigger = ios ? (
+    <GlassButton
+      buttonVariant="filled"
+      title="Save"
+      size="md"
+      compactHeight={34}
+      width="100%"
+      height={44}
+    />
+  ) : (
+    <Button native variant="filled" width="100%" height={48}>
       Save
     </Button>
   )
