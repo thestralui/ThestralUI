@@ -57,6 +57,21 @@ function SelectExample() {
 export function OverlayLayoutCase() {
   const params = new URLSearchParams(window.location.search)
   const mode = params.get('mode')
+  if (mode === 'dom-menu') {
+    return (
+      <div dir="rtl">
+        <Menu.TriggerGroup testID="bar">
+          {['File', 'Edit', 'View'].map((title) => (
+            <Menu key={title}>
+              <Menu.Trigger asChild>
+                <Button>{title}</Button>
+              </Menu.Trigger>
+            </Menu>
+          ))}
+        </Menu.TriggerGroup>
+      </div>
+    )
+  }
   const dir = mode === 'edge' ? 'ltr' : 'rtl'
   return (
     <DirectionProvider dir={dir}>

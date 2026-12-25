@@ -19,7 +19,6 @@ import {
 import { usePopperContextSlow } from '@thestralui/popper'
 import { needsPortalRepropagation } from '@thestralui/portal'
 import { ScrollView, type ScrollViewProps } from '@thestralui/scroll-view'
-import { useDirection } from '@thestralui/use-direction'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import {
   composeEventHandlers,
@@ -37,6 +36,7 @@ import {
 } from '@thestralui/web'
 import * as React from 'react'
 import { useId } from 'react'
+import { useMenuBarDirection } from './useMenuBarDirection'
 
 type Direction = 'ltr' | 'rtl'
 
@@ -83,7 +83,7 @@ const MenuBarFrame = View.resolve((_, { largeText }) => ({
 const MenuTriggerGroup = createStyledHOC(
   View,
   ({ children, dir: dirProp, ...props }: MenuTriggerGroupProps, forwardedRef) => {
-    const dir = useDirection(dirProp)
+    const { dir, frameProps } = useMenuBarDirection(dirProp, forwardedRef)
     const entries = React.useRef(new Map<string, TriggerGroupEntry>())
     const active = React.useRef<TriggerGroupEntry | null>(null)
     const [tabStopId, setTabStopId] = React.useState<string | null>(null)
@@ -155,13 +155,7 @@ const MenuTriggerGroup = createStyledHOC(
     )
     return (
       <TriggerGroupContext.Provider value={value}>
-        <MenuBarFrame
-          flexDirection="row"
-          role="menubar"
-          {...props}
-          {...(isWeb && { dir })}
-          ref={forwardedRef}
-        >
+        <MenuBarFrame flexDirection="row" role="menubar" {...props} {...frameProps}>
           {children}
         </MenuBarFrame>
       </TriggerGroupContext.Provider>

@@ -4,7 +4,8 @@ import { setupPage } from './test-utils'
 async function open(page: Page, mode: string) {
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
-      if (new URLSearchParams(location.search).get('mode') !== 'edge') {
+      const mode = new URLSearchParams(location.search).get('mode')
+      if (mode !== 'edge' && mode !== 'dom-menu') {
         document.documentElement.dir = 'rtl'
       }
     })
@@ -15,6 +16,20 @@ async function open(page: Page, mode: string) {
     searchParams: { mode },
   })
 }
+
+test('a menubar inherits HTML direction for both layout and arrow keys', async ({
+  page,
+}) => {
+  await open(page, 'dom-menu')
+  const bar = page.getByTestId('bar')
+  const file = bar.getByRole('menuitem', { name: 'File' })
+  const edit = bar.getByRole('menuitem', { name: 'Edit' })
+  await expect(bar).toHaveCSS('direction', 'rtl')
+  expect((await file.boundingBox())!.x).toBeGreaterThan((await edit.boundingBox())!.x)
+  await file.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(edit).toBeFocused()
+})
 
 test('an inherited RTL menubar contains its trigger and separates adjacent actions', async ({
   page,
