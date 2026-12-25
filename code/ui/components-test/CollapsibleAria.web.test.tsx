@@ -5,7 +5,7 @@ import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Accordion } from '@thestralui/accordion'
 import { Collapsible } from '@thestralui/collapsible'
 import { fireEvent, render } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 
@@ -55,4 +55,43 @@ describe('Collapsible aria-controls', () => {
     expect(rendered.container.querySelectorAll('[aria-controls]')).toHaveLength(1)
     expectControlsResolve(rendered.container)
   })
+})
+
+test('disclosures keep presence options off their DOM content frames', () => {
+  const log = vi.spyOn(console, 'error')
+  const options = {
+    mode: 'wait' as const,
+    initial: false,
+    custom: { direction: 1 },
+    onExitComplete: vi.fn(),
+    presenceAffectsLayout: true,
+  }
+  try {
+    const view = render(
+      <ThestralUIProvider config={config}>
+        <Collapsible open>
+          <Collapsible.Content {...options} testID="plain">
+            Body
+          </Collapsible.Content>
+        </Collapsible>
+        <Accordion type="single" defaultValue="section">
+          <Accordion.Item value="section">
+            <Accordion.Trigger>Section</Accordion.Trigger>
+            <Accordion.Content {...options} testID="section">
+              Body
+            </Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
+      </ThestralUIProvider>
+    )
+    for (const id of ['plain', 'section']) {
+      const panel = view.getByTestId(id)
+      for (const name of Object.keys(options)) expect(panel).not.toHaveAttribute(name)
+    }
+    expect(log.mock.calls.flat().join(' ')).not.toMatch(
+      /initial|presenceAffectsLayout|onExitComplete/
+    )
+  } finally {
+    log.mockRestore()
+  }
 })
