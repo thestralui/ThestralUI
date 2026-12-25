@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createThestralUI, styled, ThestralUIProvider, View } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { Sheet } from '@thestralui/sheet'
 import { getSafeArea } from '@thestralui/native'
@@ -102,6 +102,65 @@ test('a styled sheet clips custom content to its top corners', async () => {
     borderTopRightRadius: style('paint').borderTopRightRadius,
   })
 })
+
+test('the system sheet owns the clipping of its unstyled content', async () => {
+  const { Sheet: StyledSheet } = await import('thestralui')
+  await mount(
+    <StyledSheet native modal defaultOpen snapPoints={[100, 50]} defaultPosition={1}>
+      <StyledSheet.Container testID="body">
+        <StyledSheet.Background />
+        <View />
+      </StyledSheet.Container>
+    </StyledSheet>
+  )
+  const presenter = tree!.root.findByType('PresentationContentView' as never)
+  expect(presenter.props).toMatchObject({ kind: 'sheet', open: true, position: 1 })
+  const body = style('body')
+  expect(body.overflow).not.toBe('hidden')
+  expect(body.borderTopLeftRadius).toBeUndefined()
+  expect(body.borderTopRightRadius).toBeUndefined()
+})
+
+test.each([false, true])(
+  'sheet containers keep explicit and extended styles (native %s)',
+  async (native) => {
+    const { Sheet: StyledSheet } = await import('thestralui')
+    const CustomBody = styled(StyledSheet.Container, {
+      borderTopLeftRadius: 23,
+      borderTopRightRadius: 21,
+      overflow: 'visible',
+    })
+    await mount(
+      <StyledSheet native={native} modal={native} open>
+        <CustomBody testID="body">
+          <View />
+        </CustomBody>
+      </StyledSheet>
+    )
+    expect(style('body')).toMatchObject({
+      borderTopLeftRadius: 23,
+      borderTopRightRadius: 21,
+      overflow: 'visible',
+    })
+    await mount(
+      <StyledSheet native={native} modal={native} open>
+        <StyledSheet.Container
+          testID="body"
+          borderTopLeftRadius="6"
+          borderTopRightRadius="6"
+          overflow="hidden"
+        >
+          <View />
+        </StyledSheet.Container>
+      </StyledSheet>
+    )
+    expect(style('body')).toMatchObject({
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+      overflow: 'hidden',
+    })
+  }
+)
 
 test('a partial detent bounds the accessible body and restores the full frame on expansion', async () => {
   const scene = (position: number) => (
