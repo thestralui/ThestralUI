@@ -157,7 +157,7 @@ export function NativeSelectPicker({
         onLayout = props.onLayout
         const [layout] = splitStyleProps(props, {
           expandShorthands: true,
-          filter: (key) =>
+          filter: (key: string) =>
             /^(width|height|minWidth|maxWidth|minHeight|maxHeight|alignSelf|flex|margin)/.test(
               key
             ),
