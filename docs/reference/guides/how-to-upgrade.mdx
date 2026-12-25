@@ -734,7 +734,7 @@ Examples:
 
 ```tsx
 // before
-<Button themeInverse />
+<Button themeInverse>Save</Button>
 <Theme inverse>
   <Card />
 </Theme>
@@ -742,7 +742,7 @@ Examples:
 
 ```tsx
 // after
-<Button theme="inverse" />
+<Button theme="inverse">Save</Button>
 <Theme name="inverse">
   <Card />
 </Theme>
@@ -828,13 +828,13 @@ resolves to the component's default size.
 ```tsx
 // before
 <XStack gap="$true" p="$true" />
-<Button size="$true" />
+<Button size="$true">Save</Button>
 ```
 
 ```tsx
 // after
 <XStack gap="4" p="4" />
-<Button size />
+<Button size>Save</Button>
 ```
 
 The codemod does not edit token definitions or custom variants, so search
@@ -876,8 +876,8 @@ from the ladder; add rungs by spreading `defaultSizing` (see
 ```tsx
 import { Button } from 'thestralui'
 
-<Button size="sm" />
-<Button size="lg" icon={Check} />
+<Button size="sm">Save</Button>
+<Button size="lg" icon={Check}>Save</Button>
 ```
 
 Token keys and numbers no longer size controls: `size` on a control only takes
@@ -904,8 +904,8 @@ applies to every styled component and every `createStyledContext` provider, not
 only `size`. To deliberately turn a default variant off, pass `null`:
 
 ```tsx
-<Button size={maybeSize} />   // undefined falls back to md
-<Button size={null} />        // no size rung applied
+<Button size={maybeSize}>Save</Button>   // undefined falls back to md
+<Button size={null}>Save</Button>        // no size rung applied
 ```
 
 ### Smaller size-related removals

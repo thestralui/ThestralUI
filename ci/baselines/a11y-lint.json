@@ -129,22 +129,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4a1e8c0eea841d4c6ac148b2d935f15fc90c74af8d05a68287c7080b11298b90",
-      "path": "docs/reference/components/form/1.3.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/form/1.3.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "75e9e251fe2b8527b1b3b8e3c60a9b6bc92be247aa55b0bcaac2f40da786cc13",
-      "path": "docs/reference/components/form/2.0.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/form/2.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0f65a6255efc11b68a45ea289e32056c684a3b65aa38f599f15fc99a311ddb0d",
       "path": "docs/reference/components/inputs/1.0.0.mdx",
       "rule": "local/form-control-has-label",
@@ -174,14 +158,6 @@
       "rule": "local/form-control-has-label",
       "owner": "thestral-ui",
       "reason": "Published docs/components/inputs/2.0.0 example uses TextArea without a statically verified name. Review the rendered control and associate its intended label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6e0dbbe64803fd2a3c4a2a51e676d85ad8b2a742caba28a64b9b77b2d7ac1fd7",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/menu/2.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
       "expires": "2027-03-01"
     },
     {
@@ -502,14 +478,6 @@
       "rule": "local/form-control-has-label",
       "owner": "thestral-ui",
       "reason": "Published docs/components/new-inputs/2.0.0 example uses Input without a statically verified name. Review the rendered control and associate its intended label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "60796fbcc8ce0e8c450d66bcd1c08ef0b71a5aafcf4316a31c1276494370e6b3",
-      "path": "docs/reference/components/portal/2.0.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/portal/2.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
       "expires": "2027-03-01"
     },
     {
@@ -849,115 +817,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "45fbb44992789aa271e7b7ef487c27420722f1b4ac8e1e94849703542a800913",
-      "path": "docs/reference/components/tooltip/2.0.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/tooltip/2.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc2afaa70aec665200bbc294e31d80374ecd0bbce498d2e52b6d048d3e4a22da",
-      "path": "docs/reference/components/tooltip/3.0.0.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/components/tooltip/3.0.0 example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "50a96e6321029d9ea61070e6285b28f10a34e8c797efc261394fc9be9d9d0f9c",
       "path": "docs/reference/core/style-pieces.mdx",
       "rule": "local/form-control-has-label",
       "owner": "thestral-ui",
       "reason": "Published docs/core/style-pieces example uses Checkbox without a statically verified name. Review the rendered control and associate its intended label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "effe7659f82a6f1f24fa0a6799877f4a08cfe12a97a49c7a7bbf0163335779ff",
-      "path": "docs/reference/core/styled.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/styled example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "21d1590536e6c3a21a1bb3f81512462e768ef2029767c91bc3d6876dfd9b7d5a",
-      "path": "docs/reference/core/tokens.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/tokens example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "69bd7092d3ef85ff4402e7c6c97d8480b2c6101e0a43afa732cb94d74dd80f05",
-      "path": "docs/reference/core/tokens.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/core/tokens example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9b2a399d31f3df14f3725f036b6cefa160e58ecd2747620577b3a3d56be7414a",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b49be227a0c0792db15dbad0e0e7b77fc4f41b6a3229b79aff0ada57e57d7c05",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9ed2f9a58083698831228d68b9730db10ea5e9d86da04e5aaca3a844d95ebaa6",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d0cc94582b5bf3f4e7cad40d9a8de042b7f4af5cced0b5d711cac5cb7c5c6a58",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9cc23612e783ae2289841ada0f1d147996872e613b9b800930784a178c19bd52",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9b8ea50625529a33424a0bd8c09687d561733360835450241a8145a92c579038",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5fd0526972caa06d7f3bc9c40db4a08a6136ff7f613ca31d96a54b94416e0d1d",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bae4f1332153b0bf1cca6be76c376de1a2c380ef028417a4e67ccecdcdae7783",
-      "path": "docs/reference/guides/how-to-upgrade.mdx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "Published docs/guides/how-to-upgrade example retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
       "expires": "2027-03-01"
     },
     {
