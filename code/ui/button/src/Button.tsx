@@ -12,6 +12,7 @@ import type {
 import { splitStyleProps, styled, Text, View } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
 import { cloneElement, isValidElement, useContext, useEffect } from 'react'
+import { fitButtonTitle } from './fitButtonTitle'
 
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
@@ -300,7 +301,13 @@ export function useButton<Props extends ButtonBehaviorProps>(
     children == null && !icon && !iconAfter ? null : (
       <ButtonNestingContext.Provider value={true}>
         {renderIcon(icon)}
-        {wrappedChildren}
+        {process.env.THESTRALUI_TARGET === 'native' &&
+        !icon &&
+        !iconAfter &&
+        !isNested &&
+        !slot
+          ? fitButtonTitle(wrappedChildren)
+          : wrappedChildren}
         {renderIcon(iconAfter)}
       </ButtonNestingContext.Provider>
     )

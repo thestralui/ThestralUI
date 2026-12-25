@@ -291,6 +291,53 @@ test('a narrow button makes room for enlarged Arabic clusters and restores its i
   }
 })
 
+test('a height-limited centered iOS title remains readable and keeps its press target', async () => {
+  const title = 'احفظ التغييرات التي أجريتها على إعدادات الإشعارات لجميع أعضاء الفريق'
+  const onPress = vi.fn()
+  const onTextLayout = vi.fn()
+  const textProps = { testID: 'wrapped-text', onTextLayout }
+  const setScale = await mount(
+    <>
+      <Button testID="wrap-title" width={80} onPress={onPress} textProps={textProps}>
+        {title}
+      </Button>
+      <Button testID="explicit-limit" width={80} textProps={{ numberOfLines: 1 }}>
+        Short
+      </Button>
+    </>
+  )
+  const viewports = () =>
+    host('wrap-title').findAll((node) => (node.type as string) === 'ScrollView')
+  expect(label(title).props.onTextLayout).toBe(onTextLayout)
+  await setScale(ax5)
+  expect(viewports()).toHaveLength(0)
+  expect(label('Short').props.numberOfLines).toBe(1)
+  expect(label('Short').props.onTextLayout).toBeUndefined()
+  const layout = (x: number) =>
+    act(async () => {
+      label(title).props.onTextLayout({
+        nativeEvent: { lines: [{ x: 3 }, { x }] },
+      })
+    })
+  await layout(4)
+  expect(viewports()).toHaveLength(0)
+  await layout(0)
+  expect(onTextLayout).toHaveBeenCalledTimes(2)
+  if (process.env.TEST_NATIVE_PLATFORM === 'ios') {
+    expect(viewports()).toHaveLength(1)
+    expect(viewports()[0].props.disableScrollViewPanResponder).toBe(true)
+    expect(viewports()[0].props.alwaysBounceVertical).toBe(false)
+  } else {
+    expect(viewports()).toHaveLength(0)
+  }
+  expect(host('wrap-title').props.role).toBe('button')
+  await act(async () => host('wrap-title').props.onClick(pressEvent()))
+  expect(onPress).toHaveBeenCalledTimes(1)
+  await setScale(1)
+  expect(viewports()).toHaveLength(0)
+  expect(label(title).props.onTextLayout).toBe(onTextLayout)
+})
+
 test('horizontal tabs can wrap at every text size while vertical tabs and caller dimensions stay intact', async () => {
   const setScale = await mount(
     <>

@@ -36,6 +36,7 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/helpers-thestralui": "workspace:*",
+    "@thestralui/scroll-view": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/text": "workspace:*",
     "@thestralui/font-size": "workspace:*",

@@ -17,6 +17,9 @@
       "path": "../../core/web"
     },
     {
+      "path": "../scroll-view"
+    },
+    {
       "path": "../stacks"
     },
     {
