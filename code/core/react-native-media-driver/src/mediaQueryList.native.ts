@@ -11,10 +11,17 @@ const inputListeners = new Set<Listener>()
 let input: InputCapabilities | undefined
 let stopInput: (() => void) | undefined
 
+// Android can configure media before Expo has installed its host. Do not
+// freeze an empty native control snapshot during that first module evaluation.
+function inputBridge() {
+  if (!(globalThis as { expo?: unknown }).expo) return
+  return getNativeCapabilities().modules.ThestralBehaviours
+}
+
 function inputValues(query: string) {
   if (!inputQuery.test(query)) return
   const flags: InputCapabilities = input ??
-    getNativeCapabilities().modules.ThestralBehaviours?.inputCapabilities?.() ?? {
+    inputBridge()?.inputCapabilities?.() ?? {
       hover: false,
       touch: true,
     }
@@ -27,24 +34,27 @@ function inputValues(query: string) {
 function subscribeInput(notify: Listener) {
   inputListeners.add(notify)
   if (inputListeners.size === 1) {
-    const bridge = getNativeCapabilities().modules.ThestralBehaviours
-    if (bridge?.inputCapabilities) {
-      let active = true
-      const subscription = bridge.addListener(
-        'onInputCapabilities',
-        (next: InputCapabilities) => {
-          if (!active || (next.touch === input?.touch && next.hover === input?.hover))
-            return
-          input = next
-          inputListeners.forEach((listener) => listener())
-        }
-      )
-      input = bridge.inputCapabilities()
-      stopInput = () => {
-        active = false
-        subscription.remove()
-        input = undefined
+    let active = true
+    let subscription: { remove(): void } | undefined
+    const connect = () => {
+      if (!active) return
+      const bridge = inputBridge()
+      if (!bridge?.inputCapabilities) return
+      const publish = (next: InputCapabilities) => {
+        if (!active || (next.touch === input?.touch && next.hover === input?.hover))
+          return
+        input = next
+        inputListeners.forEach((listener) => listener())
       }
+      subscription = bridge.addListener('onInputCapabilities', publish)
+      publish(bridge.inputCapabilities())
+    }
+    if (inputBridge()) connect()
+    else queueMicrotask(connect)
+    stopInput = () => {
+      active = false
+      subscription?.remove()
+      input = undefined
     }
   }
   return () => {

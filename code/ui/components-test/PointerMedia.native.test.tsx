@@ -44,3 +44,41 @@ test('native pointer and touch media follow device changes at a constant viewpor
     delete bridge.addListener
   }
 })
+
+test('media configured before Expo starts subscribes once the registry is ready', async () => {
+  vi.resetModules()
+  vi.stubGlobal('expo', undefined)
+  const remove = vi.fn()
+  const change = vi.fn()
+  const addListener = vi.fn(() => ({ remove }))
+  const controls = {}
+  try {
+    const { NativeMediaQueryList } =
+      await import('../../core/react-native-media-driver/src/mediaQueryList.native')
+    const query = new NativeMediaQueryList('(hover:hover)')
+    expect(query.matches).toBe(false)
+    query.addListener(change)
+    vi.stubGlobal('expo', {
+      modules: {
+        ThestralMaterialControls: controls,
+        ThestralBehaviours: {
+          addListener,
+          inputCapabilities: () => ({ hover: true, touch: true }),
+        },
+      },
+    })
+    await Promise.resolve()
+    expect(addListener).toHaveBeenCalledOnce()
+    expect(change).toHaveBeenCalled()
+    expect(query.matches).toBe(true)
+    const runtime = await import('@thestralui/constants')
+    expect(runtime.getNativeCapabilities().modules.ThestralMaterialControls).toBe(
+      controls
+    )
+    query.removeListener(change)
+    expect(remove).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  }
+})
