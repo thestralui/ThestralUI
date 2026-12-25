@@ -339,6 +339,7 @@ final class PresentationContentView: ExpoView, UIPopoverPresentationControllerDe
       }
       origin = popover.sourceView
     }
+    content.prepareBackground(dialog: prefersFormSheet, popover: isPopover)
     configure()
     phase = .presenting
     presenter.present(content, animated: true) { [self] in
@@ -508,6 +509,13 @@ final class PresentationContentController: UIViewController {
     body.clipsToBounds = true
     _ = SystemPresentations.constrainBody(body, in: view, keyboardTop: view.keyboardLayoutGuide.topAnchor)
     touches.attach(to: view)
+  }
+
+  // Cover the controller, including the area below Fabric's safe-area body.
+  // Ordinary sheets and anchored popovers keep UIKit's own glass material.
+  func prepareBackground(dialog: Bool, popover: Bool) {
+    let filled = !liquidGlassActive || dialog || (popover && !isAnchoredPopover)
+    view.backgroundColor = filled ? .systemBackground : nil
   }
 
   var isAnchoredPopover: Bool {

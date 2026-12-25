@@ -7,6 +7,13 @@ struct SheetEscapeTests {
     var reportedSizes: [CGSize] = []
     let sheet = PresentationContentController(onSize: { reportedSizes.append($0) }, onDismissRequest: { requests += 1 })
     sheet.loadViewIfNeeded()
+    let sheetBackground = sheet.view.backgroundColor
+    sheet.prepareBackground(dialog: true, popover: false)
+    precondition(sheet.view.backgroundColor == .systemBackground)
+    sheet.prepareBackground(dialog: false, popover: true)
+    precondition(sheet.view.backgroundColor == .systemBackground)
+    sheet.prepareBackground(dialog: false, popover: false)
+    precondition(sheet.view.backgroundColor == sheetBackground)
     let fullWindow = CGSize(width: 1024, height: 1366)
     let reducedSheet = CGSize(width: 936, height: 489)
     for size in [fullWindow, reducedSheet] {
