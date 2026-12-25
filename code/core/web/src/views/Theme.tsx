@@ -188,10 +188,19 @@ function scopeHosts(
 // Opaque hosts and explicit Theme boundaries need a CSS scope of their own.
 export function getThemedChildren(
   children: React.ReactNode,
-  state: ThemeState,
-  props: ThemeComponentPropsOnly,
+  state: ThemeState | { languageClassName: string },
+  props: ThemeComponentPropsOnly = {},
   isRoot = false
 ) {
+  // A language boundary only scopes CSS. Establishing a Text component here
+  // would make descendants inherit a text ancestor and require a provider.
+  if ('languageClassName' in state) {
+    return (
+      <span className={state.languageClassName} style={{ display: 'contents' }}>
+        {children}
+      </span>
+    )
+  }
   const active = !props.passThrough && !props.disable
   const classes =
     active && (state.isNew || props.forceClassName)

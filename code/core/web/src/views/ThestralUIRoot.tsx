@@ -3,7 +3,7 @@ import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
 import { getConfig, getSetting } from '../config'
 import { ThemeName } from '../types'
 import { LanguageClasses } from './FontLanguage'
-import { Theme } from './Theme'
+import { getThemedChildren, Theme } from './Theme'
 
 let defaultFontClass = ''
 
@@ -61,16 +61,11 @@ export function ThestralUIRoot({
 
   return (
     <Theme passThrough={passThrough} contain forceClassName name={theme}>
-      {Object.keys(languages).length ? (
-        <span
-          className={Object.values(languages).join(' ')}
-          style={{ display: 'contents' }}
-        >
-          {contents}
-        </span>
-      ) : (
-        contents
-      )}
+      {Object.keys(languages).length
+        ? getThemedChildren(contents, {
+            languageClassName: Object.values(languages).join(' '),
+          })
+        : contents}
     </Theme>
   )
 }
