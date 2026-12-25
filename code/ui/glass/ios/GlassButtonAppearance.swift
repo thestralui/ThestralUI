@@ -167,16 +167,18 @@ extension UIButton {
     }
     if let tint { configuration.baseBackgroundColor = tint }
     if let foreground { configuration.baseForegroundColor = foreground }
-    // UIKit otherwise replaces the matched title and surface with its inverse
-    // selection colors. Let the control retain its selected accessibility state.
-    if selectedTitle, tint != nil, foreground != nil {
-      configuration.automaticallyUpdateForSelection = false
-    }
-    if let typography {
+    // Glass can still invert the title after selection updates are disabled.
+    // Apply paired title ink at the same stage as the final font attributes.
+    let titleColor = selectedTitle && tint != nil ? foreground : nil
+    if titleColor != nil { configuration.automaticallyUpdateForSelection = false }
+    if typography != nil || titleColor != nil {
       configuration.titleTextAttributesTransformer = .init { [weak self] attributes in
         guard let self else { return attributes }
         var result = attributes
-        typography.apply(to: &result, using: typography.buttonFont(for: controlTypographyTraits(category: category)))
+        if let typography {
+          typography.apply(to: &result, using: typography.buttonFont(for: controlTypographyTraits(category: category)))
+        }
+        if let titleColor { result.uiKit.foregroundColor = titleColor }
         return result
       }
     }
