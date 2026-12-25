@@ -22,6 +22,7 @@ import {
 } from '@thestralui/core'
 import { clamp, composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { YStack } from '@thestralui/stacks'
+import { useKeyboardTarget } from '@thestralui/web/internal-runtime'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
@@ -642,6 +643,29 @@ const SliderThumb = createStyledHOC(
         activeIndex.current = undefined
       }
     }, [adjustable, index])
+
+    useKeyboardTarget(
+      isAndroid && adjustable ? thumb : null,
+      context.orientation ?? 'horizontal',
+      false,
+      (key) => {
+        if (
+          activeIndex.current !== index ||
+          key.shiftKey ||
+          key.metaKey ||
+          key.ctrlKey ||
+          key.altKey
+        )
+          return
+        if (context.orientation === 'horizontal') {
+          if (key.key === 'ArrowLeft') context.stepThumb(index, -orientation.direction)
+          if (key.key === 'ArrowRight') context.stepThumb(index, orientation.direction)
+        } else {
+          if (key.key === 'ArrowUp') context.stepThumb(index, 1)
+          if (key.key === 'ArrowDown') context.stepThumb(index, -1)
+        }
+      }
+    )
 
     if (value === undefined) return null
 

@@ -3345,6 +3345,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
         "@thestralui/use-event": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -3520,6 +3521,7 @@
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-debounce": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

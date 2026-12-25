@@ -182,3 +182,5 @@ export {
   registerNativeControlLabel,
   useNativeControlLabel,
 } from './helpers/nativeControlLabels'
+
+export { useKeyboardTarget, type TargetKey } from './helpers/keyboardTarget'

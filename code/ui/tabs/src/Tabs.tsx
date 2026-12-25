@@ -495,6 +495,7 @@ export const TabsTab = createStyledHOC(
         __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
         asChild
         tabIndex={disabled ? -1 : 0}
+        onKeyDown={isWeb ? undefined : onKeyDown}
         active={isSelected}
       >
         <TabsTabFrame
@@ -527,7 +528,9 @@ export const TabsTab = createStyledHOC(
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
           onPress={composeEventHandlers(onPress, tabProps.onPress as any)}
-          onKeyDown={composeEventHandlers(onKeyDown, tabProps.onKeyDown)}
+          onKeyDown={
+            isWeb ? composeEventHandlers(onKeyDown, tabProps.onKeyDown) : undefined
+          }
           // emit the focus interaction before activating, matching the order
           // the indicator animations were built against
           onFocus={composeEventHandlers(

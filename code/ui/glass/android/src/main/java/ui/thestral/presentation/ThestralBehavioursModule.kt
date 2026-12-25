@@ -33,8 +33,25 @@ import kotlin.math.roundToInt
 private data class LocalCard(val value: String, val source: CardInteractionView)
 
 class ThestralBehavioursModule : Module() {
+  private val keyboardTargets = mutableMapOf<Int, KeyboardTarget>()
+
   override fun definition() = ModuleDefinition {
     Name("ThestralBehaviours")
+    Events("onKeyboardTarget")
+    AsyncFunction("registerKeyboardTarget") { view: View, id: Int, axis: String, observe: Boolean ->
+      keyboardTargets.remove(id)?.release()
+      keyboardTargets[id] = KeyboardTarget(view, appContext.currentActivity?.window, id, axis, observe) {
+        sendEvent("onKeyboardTarget", it)
+      }
+    }.runOnQueue(Queues.MAIN)
+    AsyncFunction("releaseKeyboardTarget") { id: Int -> keyboardTargets.remove(id)?.release() }.runOnQueue(Queues.MAIN)
+    AsyncFunction("focusKeyboardTarget") { id: Int -> keyboardTargets[id]?.focus() }.runOnQueue(Queues.MAIN)
+    OnDestroy {
+      android.os.Handler(android.os.Looper.getMainLooper()).post {
+        keyboardTargets.values.forEach { it.release() }
+        keyboardTargets.clear()
+      }
+    }
     AsyncFunction("activeKeyboardWindow") {
       appContext.currentActivity?.window?.decorView?.keyboardWindowId()
     }.runOnQueue(Queues.MAIN)

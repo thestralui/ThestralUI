@@ -29,6 +29,9 @@
       "path": "../../core/use-event"
     },
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../collection"
     }
   ],

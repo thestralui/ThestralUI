@@ -44,6 +44,7 @@ internal class KeyboardScope(
   private val invoke: (String) -> Unit
 ) {
   private var binding: KeyboardScopes? = null
+  var focusedKeyDown: ((KeyEvent) -> Boolean)? = null
 
   fun attach(activityWindow: Window?) {
     // React Native Modal and Material sheets have their own Window.Callback.
@@ -93,6 +94,13 @@ private class KeyboardScopes(private val window: Window, private val original: W
         if (handlingEscape) return true
       }
     }
+    if (event.action == KeyEvent.ACTION_DOWN) {
+      val focused = window.currentFocus
+      for (scope in scopes.asReversed()) {
+        if (scope.view === focused && scope.view.isShown && scope.view.isEnabled &&
+            scope.view.hasWindowFocus() && scope.focusedKeyDown?.invoke(event) == true) return true
+      }
+    }
     return original.dispatchKeyEvent(event)
   }
 
@@ -138,4 +146,76 @@ class CommandScopeView(context: Context, appContext: AppContext) : ExpoView(cont
 
   override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean =
     keyCode != KeyEvent.KEYCODE_ESCAPE && scope.handle(event)
+}
+
+// Keep the existing React focus and accessibility host. Multiple targets
+// share the same window callback with modal and application shortcuts.
+internal class KeyboardTarget(
+  private val view: View,
+  private val activityWindow: Window?,
+  private val binding: Int,
+  private val axis: String,
+  private val observe: Boolean,
+  private val emit: (Map<String, Any>) -> Unit
+) : View.OnAttachStateChangeListener {
+  private val scope = KeyboardScope(view, { emptyList() }) {}
+  private val wasFocusable = view.isFocusable
+
+  init {
+    if (!view.onCheckIsTextEditor()) {
+      view.isFocusable = true
+      scope.focusedKeyDown = ::dispatch
+      view.addOnAttachStateChangeListener(this)
+      if (view.isAttachedToWindow) scope.attach(activityWindow)
+    }
+  }
+
+  override fun onViewAttachedToWindow(v: View) = scope.attach(activityWindow)
+  override fun onViewDetachedFromWindow(v: View) = scope.detach()
+
+  fun release() {
+    view.removeOnAttachStateChangeListener(this)
+    scope.detach()
+    if (scope.focusedKeyDown != null) view.isFocusable = wasFocusable
+    scope.focusedKeyDown = null
+  }
+
+  fun focus() {
+    if (scope.focusedKeyDown != null && view.isShown && view.isEnabled && view.hasWindowFocus()) view.requestFocus()
+  }
+
+  fun dispatch(event: KeyEvent): Boolean {
+    if (event.action != KeyEvent.ACTION_DOWN || !view.isFocused || !view.isEnabled ||
+        !view.isShown || view.onCheckIsTextEditor() || scope.focusedKeyDown == null) return false
+    val key = when (event.keyCode) {
+      KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
+      KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
+      KeyEvent.KEYCODE_DPAD_UP -> "ArrowUp"
+      KeyEvent.KEYCODE_DPAD_DOWN -> "ArrowDown"
+      KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> "Enter"
+      KeyEvent.KEYCODE_TAB -> "Tab"
+      KeyEvent.KEYCODE_ESCAPE -> "Escape"
+      KeyEvent.KEYCODE_DEL -> "Backspace"
+      else -> {
+        // Control and Meta can turn a printable shortcut into a control
+        // character. Decode its underlying key with only Shift applied.
+        val code = event.getUnicodeChar(if (event.isShiftPressed) KeyEvent.META_SHIFT_ON else 0)
+        if (code <= 0 || !Character.isValidCodePoint(code)) return false
+        String(Character.toChars(code))
+      }
+    }
+    val arrow = when (key) {
+      "ArrowLeft", "ArrowRight" -> axis != "vertical"
+      "ArrowUp", "ArrowDown" -> axis != "horizontal"
+      else -> false
+    }
+    val move = arrow && event.hasNoModifiers()
+    if (observe || move) {
+      emit(mapOf("binding" to binding, "focusedTag" to view.id, "key" to key,
+        "shiftKey" to event.isShiftPressed, "altKey" to event.isAltPressed,
+        "ctrlKey" to event.isCtrlPressed, "metaKey" to event.isMetaPressed,
+        "repeat" to (event.repeatCount > 0)))
+    }
+    return move
+  }
 }

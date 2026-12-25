@@ -2,11 +2,25 @@ import ExpoModulesCore
 import UIKit
 
 public final class ThestralBehavioursModule: Module {
+  private var keyboardTargets: [Int: KeyboardTarget] = [:]
   private var registrations: [Int: SystemUndoRegistration] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("ThestralBehaviours")
-    Events("onUndoReplay")
+    Events("onUndoReplay", "onKeyboardTarget")
+    AsyncFunction("registerKeyboardTarget") { (tag: Int, id: Int, axis: String, observe: Bool) in
+      self.keyboardTargets.removeValue(forKey: id)?.removeFromSuperview()
+      guard let host = self.appContext?.findView(withTag: tag, ofType: UIView.self) else { return }
+      self.keyboardTargets[id] = KeyboardTarget(host: host, tag: tag, binding: id, axis: axis, observe: observe) { [weak self] event in
+        self?.sendEvent("onKeyboardTarget", event)
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("releaseKeyboardTarget") { (id: Int) in
+      self.keyboardTargets.removeValue(forKey: id)?.removeFromSuperview()
+    }.runOnQueue(.main)
+    AsyncFunction("focusKeyboardTarget") { (id: Int) in
+      self.keyboardTargets[id]?.focusTarget()
+    }.runOnQueue(.main)
     AsyncFunction("activeKeyboardWindow") { () -> String? in
       UIWindow.keyboardOwner()?.windowScene?.session.persistentIdentifier
     }.runOnQueue(.main)
@@ -35,6 +49,8 @@ public final class ThestralBehavioursModule: Module {
       DispatchQueue.main.async {
         for registration in self.registrations.values { registration.clear() }
         self.registrations.removeAll()
+        for target in self.keyboardTargets.values { target.removeFromSuperview() }
+        self.keyboardTargets.removeAll()
       }
     }
     AsyncFunction("clearUndo") { (owner: Int) in
