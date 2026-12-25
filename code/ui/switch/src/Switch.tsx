@@ -2,6 +2,7 @@ import { guardDrawnControl } from '@thestralui/core'
 import type { GetProps } from '@thestralui/core'
 import {
   useComposedRefs,
+  useConfiguration,
   composeEventHandlers,
   createStyledHOC,
   getVariableValue,
@@ -114,6 +115,11 @@ export function createSwitch(createProps: {
         activeTheme,
         ...props
       } = _props
+      const disabled =
+        useConfiguration().fieldsetDisabled ||
+        props.disabled ||
+        props.accessibilityState?.disabled ||
+        props['aria-disabled'] === true
       const [checked, setChecked] = useControllableState({
         prop: checkedProp,
         defaultProp: defaultChecked || false,
@@ -128,7 +134,7 @@ export function createSwitch(createProps: {
       const measureRef = useComposedRefs(frame, trackRef)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
-        props as any,
+        { ...props, disabled } as any,
         [checked, setChecked],
         // @ts-ignore TODO thestralui react 19 type error
         forwardedRef
@@ -136,7 +142,7 @@ export function createSwitch(createProps: {
       const nativeSwitch = useSwitchNative({
         id: props.id,
         hasNativeOverrides: nativeProps != null,
-        disabled: props.disabled,
+        disabled,
         native,
         nativeProps:
           process.env.THESTRALUI_TARGET === 'native' && native
@@ -165,7 +171,6 @@ export function createSwitch(createProps: {
         )
       )
         return null
-      const disabled = props.disabled
       const size = styledContext.size ?? props.size ?? true
 
       const handleLayout = (event: LayoutChangeEvent) => {

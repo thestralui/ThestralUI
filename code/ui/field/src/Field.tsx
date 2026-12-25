@@ -9,6 +9,7 @@ import {
   Text,
   useIsomorphicLayoutEffect,
   useMessages,
+  useConfiguration,
   View,
   withStaticProperties,
 } from '@thestralui/core'
@@ -130,7 +131,7 @@ type FieldRootContextValue = {
   rootDisabled: boolean
   registerControl: (
     registration: FieldControlRegistration,
-    reportDisabled?: boolean
+    controlDisabled?: () => boolean
   ) => () => void
   onFocus: (id: string) => void
   onBlur: (id: string, value?: unknown) => void
@@ -333,7 +334,10 @@ function useControlContext(
           return registrationDisabledRef.current || registration.disabled
         },
       }
-      const unregisterControl = registerWithRoot(nextRegistration, !isItem)
+      const unregisterControl = registerWithRoot(
+        nextRegistration,
+        isItem ? undefined : () => !!registration.disabled
+      )
 
       return () => {
         unregisterControl()
@@ -461,7 +465,7 @@ const FieldComponent = createStyledHOC(
   function Field(
     {
       name: nameProp,
-      disabled: disabledProp = false,
+      disabled: ownDisabled = false,
       invalid = false,
       validate,
       validationMode: validationModeProp,
@@ -472,6 +476,7 @@ const FieldComponent = createStyledHOC(
     forwardedRef
   ) {
     const messages = useMessages()
+    const disabledProp = useConfiguration().fieldsetDisabled || ownDisabled
     const form = useFormRegistryContext()
     const {
       clearErrors: clearFormErrors,
@@ -490,7 +495,7 @@ const FieldComponent = createStyledHOC(
     const fieldId = `field-${reactId}`
     const controlsRef = React.useRef(new Map<symbol, FieldControlRegistration>())
     const reportsDisabledRef = React.useRef(
-      new WeakMap<FieldControlRegistration, boolean>()
+      new WeakMap<FieldControlRegistration, () => boolean>()
     )
     const activeControlRef = React.useRef<FieldControlRegistration | undefined>(undefined)
     const activeValidationControlRef = React.useRef<FieldControlRegistration | undefined>(
@@ -625,9 +630,9 @@ const FieldComponent = createStyledHOC(
     const syncControlDisabled = React.useCallback(() => {
       let nextDisabled = false
       for (const registration of controlsRef.current.values()) {
-        if (reportsDisabledRef.current.get(registration)) {
-          nextDisabled = Boolean(registration.disabled)
-        }
+        // Never feed the inherited disabled state back into the parent.
+        const ownDisabled = reportsDisabledRef.current.get(registration)
+        if (ownDisabled) nextDisabled = ownDisabled()
       }
       setControlDisabled(nextDisabled)
     }, [])
@@ -798,10 +803,10 @@ const FieldComponent = createStyledHOC(
     )
 
     const registerControl = React.useCallback(
-      (registration: FieldControlRegistration, reportDisabled = true) => {
+      (registration: FieldControlRegistration, controlDisabled?: () => boolean) => {
         const source = Symbol()
         controlsRef.current.set(source, registration)
-        reportsDisabledRef.current.set(registration, reportDisabled)
+        if (controlDisabled) reportsDisabledRef.current.set(registration, controlDisabled)
         activeControlRef.current = getActiveControl()
         formControlRef.current = activeControlRef.current?.controlRef.current ?? null
         const value = getRegistrationValue(registration)
@@ -983,7 +988,7 @@ const FieldComponent = createStyledHOC(
         },
         getValue: readField,
         validate() {
-          return validateValue(readField(), true)
+          if (!disabledRef.current) return validateValue(readField(), true)
         },
       }),
       [association.controlId, readField, getRepresentativeControl, validateValue]

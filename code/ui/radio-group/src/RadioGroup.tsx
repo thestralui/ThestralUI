@@ -5,6 +5,7 @@ import {
   isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
+  useConfiguration,
   View,
   withStaticProperties,
 } from '@thestralui/core'
@@ -114,7 +115,7 @@ const RadioGroupComponent = createStyledHOC(
       defaultValue,
       onValueChange,
       required = false,
-      disabled = false,
+      disabled: ownDisabled = false,
       name,
       native,
       accentColor,
@@ -122,6 +123,7 @@ const RadioGroupComponent = createStyledHOC(
       ...rest
     } = props
 
+    const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { providerValue, frameAttrs, rovingFocusGroupAttrs } = useRadioGroup({
       // A conditional style value cannot drive keyboard navigation.
       orientation: orientation === 'horizontal' ? 'horizontal' : 'vertical',

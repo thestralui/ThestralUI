@@ -17,12 +17,14 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
     switchProps: {
         role: import("@thestralui/react-native-types").Role;
         'aria-checked': boolean;
+        'aria-disabled': boolean;
         onPress(): void;
     };
     switchRef: React.Ref<View>;
     bubbleInput: null;
 } | {
     switchProps: {
+        'aria-disabled'?: undefined;
         role: "switch";
         'aria-checked': boolean;
         'aria-required'?: boolean | undefined;
@@ -81,7 +83,7 @@ export declare function useSwitch<View extends ViewInstance | HTMLButtonElement,
             }>;
         }>> | undefined;
     };
-    switchRef: (node: View) => void;
+    switchRef: (node: View) => (() => void) | undefined;
     /**
      * insert as a sibling of your switch (should not be inside the switch)
      */

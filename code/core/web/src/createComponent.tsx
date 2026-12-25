@@ -1103,11 +1103,12 @@ export function createComponent<
               sr.nativeMediaQueued = true
               queueMicrotask(() => {
                 sr.nativeMediaQueued = false
-                if (!sr.nativeLink) return
-                sr.nativePushedStates!.clear()
+                if (!sr.nativeLink || !sr.nativePushedStates || !sr.nativeStyleUpdate)
+                  return
+                sr.nativePushedStates.clear()
                 // the same state name must recompute under the new media values
                 sr.nativeActiveState = undefined
-                if (!sr.nativeStyleUpdate!(sr.nativeThemeState || themeState)) {
+                if (!sr.nativeStyleUpdate(sr.nativeThemeState || themeState)) {
                   // couldn't commit natively after all: fall back to the
                   // re-render this update path had skipped
                   onMiss?.()

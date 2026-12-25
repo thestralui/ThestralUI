@@ -4,6 +4,7 @@ import type { ComponentContextI, ThestralUIElement } from '../types'
 
 // Owned by the presenter, outside the public provider configuration.
 type ComponentContextValue = ComponentContextI & {
+  fieldsetDisabled?: boolean
   nativeOverlayRoot?: React.RefObject<ThestralUIElement | null>
 }
 

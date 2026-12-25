@@ -4,6 +4,7 @@ import {
   createStyledHOC,
   isWeb,
   styled,
+  useConfiguration,
   View,
 } from '@thestralui/core'
 import { focusFocusable } from '@thestralui/focusable'
@@ -86,6 +87,7 @@ export const FormTrigger = createStyledHOC(
   (props: FormTriggerProps, forwardedRef) => {
     const { scope, children, onPress, ...triggerProps } = props
     const context = useFormContext(scope)
+    const disabled = useConfiguration().fieldsetDisabled || triggerProps.disabled
 
     return (
       <FormTriggerFrame
@@ -93,7 +95,10 @@ export const FormTrigger = createStyledHOC(
         {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
         ref={forwardedRef}
-        onPress={composeEventHandlers(onPress, context.onSubmit as any)}
+        {...(disabled && { disabled: true, 'aria-disabled': true })}
+        onPress={
+          disabled ? undefined : composeEventHandlers(onPress, context.onSubmit as any)
+        }
       >
         {children}
       </FormTriggerFrame>

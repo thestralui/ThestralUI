@@ -287,7 +287,7 @@ export const TabsTab = createStyledHOC(
     const { disabled: listDisabled, groupScope } = React.useContext(TabsListContext)
     // interaction logic needs one boolean; a conditional flat value (clause
     // string or object) can't drive focus/activation, so only literal true counts
-    const disabled = (disabledProp ?? listDisabled) === true
+    const disabled = listDisabled || disabledProp === true
     // the list is a Group, so this drops the connecting border and the interior
     // corners on every tab but the first
     const groupItemProps = useGroupItem({ disabled }, undefined, groupScope)

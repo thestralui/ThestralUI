@@ -6,6 +6,7 @@ import {
   type FieldControlRegistration,
   type FieldValidator,
 } from '@thestralui/field'
+import { Fieldset } from 'thestralui'
 import { Form, useFormContext } from '@thestralui/form'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -35,14 +36,21 @@ function Editor({
   })
   return null
 }
-async function render(child: ReactNode, validate?: FieldValidator, disabled = false) {
+async function render(
+  child: ReactNode,
+  validate?: FieldValidator,
+  disabled = false,
+  locked = false
+) {
   const submit = vi.fn()
   const app = (
     <ThestralUIProvider config={config}>
       <Form onSubmit={submit}>
-        <Field name="answer" validate={validate} disabled={disabled}>
-          {child}
-        </Field>
+        <Fieldset disabled={locked}>
+          <Field name="answer" validate={validate} disabled={disabled}>
+            {child}
+          </Field>
+        </Fieldset>
       </Form>
     </ThestralUIProvider>
   )
@@ -156,4 +164,27 @@ test('an async schema submits only after accepting the current draft', async () 
     release()
   })
   expect(submit).toHaveBeenCalledOnce()
+})
+
+test('a field can be re-enabled without re-registering its editor', async () => {
+  const editor = <Editor id="title" value="present" />
+  await render(editor, undefined, true)
+  expect(controls.get('title')!.disabled).toBe(true)
+  const submit = await render(editor)
+  expect(controls.get('title')!.disabled).toBe(false)
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ answer: 'present' })
+})
+
+test('disabled fieldsets exclude their required registrations from validation and submission', async () => {
+  const validate = vi.fn(() => 'invalid')
+  const submit = await render(
+    <Editor id="title" required value="" />,
+    validate,
+    false,
+    true
+  )
+  await send()
+  expect(validate).not.toHaveBeenCalled()
+  expect(submit.mock.calls[0][0]).toEqual({})
 })

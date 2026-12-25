@@ -107,6 +107,9 @@ export const useNativeAlertDialog = (
         const text = textFor(child) || messages[`alertDialog.${part}`]
         const owner = child.props as {
           asChild?: boolean | string
+          disabled?: boolean
+          'aria-disabled'?: boolean | 'true' | 'false'
+          accessibilityState?: { disabled?: boolean }
           children?: React.ReactNode
           onPress?: (event: object) => void
         }
@@ -114,6 +117,18 @@ export const useNativeAlertDialog = (
           owner.asChild && React.isValidElement<typeof owner>(owner.children)
             ? owner.children.props
             : undefined
+        // Alert.alert has no per-button disabled state. Never register an
+        // unavailable command with any of the native alert presenters.
+        if (
+          [owner, target].some(
+            (button) =>
+              button?.disabled ||
+              button?.accessibilityState?.disabled ||
+              button?.['aria-disabled'] === true ||
+              button?.['aria-disabled'] === 'true'
+          )
+        )
+          return false
         const onPress = () => {
           const event = {
             native: true,

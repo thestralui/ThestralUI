@@ -1,5 +1,5 @@
 import { isIos } from '@thestralui/constants'
-import { ControlInput, Text, useMessages, View } from '@thestralui/core'
+import { ControlInput, Text, useConfiguration, useMessages, View } from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { getSelectLabelText } from './selectionController'
@@ -64,7 +64,7 @@ export function NativeSelectPicker({
   let label: string | undefined
   let placeholder: string | undefined
   let testID = id
-  let disabled = false
+  let disabled = !!useConfiguration().fieldsetDisabled
   let groupID = 0
   function read(parts: ReactNode, group?: Group) {
     Children.forEach(parts, (part) => {
@@ -90,7 +90,7 @@ export function NativeSelectPicker({
       if (name === 'SelectTrigger') {
         label = accessibleName
         testID = props.testID ?? testID
-        disabled = !!unavailable
+        disabled ||= !!unavailable
       }
       if (name === 'SelectValue' && props.placeholder)
         placeholder = getSelectLabelText(props.placeholder)

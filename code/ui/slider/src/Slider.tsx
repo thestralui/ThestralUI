@@ -16,6 +16,7 @@ import {
   resolveTextMetrics,
   styled,
   useCreateShallowSetState,
+  useConfiguration,
   useEvent,
   useMessages,
 } from '@thestralui/core'
@@ -809,6 +810,7 @@ const SliderComponent = createRefComponent(
           )
         : max
     const disabled =
+      useConfiguration().fieldsetDisabled ||
       disabledProp ||
       !values.length ||
       !(lastTick > min) ||

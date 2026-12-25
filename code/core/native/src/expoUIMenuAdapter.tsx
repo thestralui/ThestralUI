@@ -146,6 +146,9 @@ export function createExpoUIMenuAdapter({
         throw new Error('ThestralUI native menus require one Trigger and one Content')
       }
 
+      // A native recognizer around a disabled trigger still opens its menu.
+      if (trigger.props.disabled) return <>{trigger.props.children}</>
+
       let nextId = 0
       const handlers = new Map<string, () => void>()
 

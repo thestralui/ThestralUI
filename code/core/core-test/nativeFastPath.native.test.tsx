@@ -1251,3 +1251,32 @@ test('a native animation media change keeps measured clipped radii', async () =>
     setMediaState(previous)
   }
 })
+
+test('a queued breakpoint cannot commit after the host disables native styles', async () => {
+  const previous = getMedia()
+  const tree = render(<Harness extraProps={{ minHeight: 'sm:70' }} />, {
+    createNodeMock: () => ({}),
+  })
+  await flush()
+  expect(mock.links).toHaveLength(1)
+  const pending: VoidFunction[] = []
+  const queue = globalThis.queueMicrotask
+  try {
+    globalThis.queueMicrotask = (task) => {
+      pending.push(task)
+    }
+    setMediaState({ ...previous, sm: !previous.sm })
+    updateMediaListeners()
+    expect(pending.length).toBeGreaterThan(0)
+    tree.rerender(
+      <Harness extraProps={{ minHeight: 'sm:70', disableNativeStyle: true }} />
+    )
+    expect(() => {
+      for (const task of pending) task()
+    }).not.toThrow()
+  } finally {
+    globalThis.queueMicrotask = queue
+    setMediaState(previous)
+    updateMediaListeners()
+  }
+})

@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import type { TextInputInstance } from '@thestralui/react-native-types'
 import {
+  useConfiguration,
   getNativeCapabilities,
   resolveControl,
   shouldRenderNativePlatform,
@@ -64,7 +65,7 @@ export const Input = createStyledHOC(
       type,
       native,
       label,
-      disabled,
+      disabled: ownDisabled,
       readOnly,
       id,
       rows,
@@ -156,6 +157,7 @@ export const Input = createStyledHOC(
       ...rest
     } = props
 
+    const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
 
@@ -247,6 +249,7 @@ export const Input = createStyledHOC(
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
+      if (disabled) return
       onChangeText?.(text)
       if (onChange) {
         onChange({ target: { value: text }, type: 'change' })

@@ -1,4 +1,8 @@
-import { shouldRenderNativePlatform, type NativeValue } from '@thestralui/core'
+import {
+  shouldRenderNativePlatform,
+  useConfiguration,
+  type NativeValue,
+} from '@thestralui/core'
 import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { ButtonNestingContext } from '@thestralui/stacks'
@@ -211,7 +215,7 @@ export function useButton<Props extends ButtonBehaviorProps>(
 
   const {
     children,
-    disabled,
+    disabled: ownDisabled,
     icon,
     iconAfter,
     iconSize,
@@ -221,6 +225,7 @@ export function useButton<Props extends ButtonBehaviorProps>(
     scaleIcon,
     ...frameProps
   } = buttonProps
+  const disabled = useConfiguration().fieldsetDisabled || ownDisabled
   const { noTextWrap, textProps, ...textStyleProps } = wrappedTextProps
 
   useIconNameWarning(propsIn, isNested)

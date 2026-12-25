@@ -105,7 +105,7 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
       ) : null,
     checkboxRef: composedRefs,
     checkboxProps: {
-      ...(!isWeb && { accessible: true }),
+      ...(!isWeb && { accessible: true, disabled, 'aria-disabled': disabled }),
       role: 'checkbox',
       'aria-labelledby': labelledBy,
       'aria-checked': isIndeterminate(checked) ? 'mixed' : checked,

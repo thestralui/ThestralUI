@@ -14,6 +14,7 @@ import {
   isThestralUIElement,
   isWeb,
   shouldRenderNativePlatform,
+  useConfiguration,
   styled,
   View,
   withStaticProperties,
@@ -106,6 +107,7 @@ const CheckboxComponent = createStyledHOC(
       activeTheme,
       ...props
     } = propsIn
+    if (useConfiguration().fieldsetDisabled) props.disabled = true
 
     const [checked = false, setChecked] = useControllableState({
       prop: checkedProp,

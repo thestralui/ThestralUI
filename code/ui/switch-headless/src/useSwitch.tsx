@@ -89,12 +89,18 @@ export function useSwitch<
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
   ref: React.Ref<View>
 ) {
+  const disabled =
+    props.disabled ||
+    props.accessibilityState?.disabled ||
+    props['aria-disabled'] === true
   if (process.env.THESTRALUI_TARGET === 'native') {
     return {
       switchProps: {
         role: props.role ?? 'switch',
         'aria-checked': checked,
+        'aria-disabled': disabled,
         onPress() {
+          if (disabled) return
           setChecked((prevChecked) => !prevChecked)
         },
       } satisfies SwitchBaseProps,
@@ -102,7 +108,7 @@ export function useSwitch<
       bubbleInput: null,
     }
   } else {
-    const { disabled, name, value, required } = props
+    const { name, value, required } = props
     const hasConsumerStoppedPropagationRef = React.useRef(false)
 
     const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
@@ -130,16 +136,18 @@ export function useSwitch<
             }
           : {}),
         'aria-labelledby': ariaLabelledBy,
-        onPress: composeEventHandlers(props.onPress, (event: GestureResponderEvent) => {
-          setChecked((prevChecked) => !prevChecked)
-          if (isWeb && isFormControl) {
-            hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
-            // if switch is in a form, stop propagation from the button so that we only propagate
-            // one click event (from the input). We propagate changes from an input so that native
-            // form validation works and form events reflect switch updates.
-            if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
-          }
-        }),
+        onPress: disabled
+          ? undefined
+          : composeEventHandlers(props.onPress, (event: GestureResponderEvent) => {
+              setChecked((prevChecked) => !prevChecked)
+              if (isWeb && isFormControl) {
+                hasConsumerStoppedPropagationRef.current = event.isPropagationStopped()
+                // if switch is in a form, stop propagation from the button so that we only propagate
+                // one click event (from the input). We propagate changes from an input so that native
+                // form validation works and form events reflect switch updates.
+                if (!hasConsumerStoppedPropagationRef.current) event.stopPropagation()
+              }
+            }),
       } satisfies SwitchBaseProps,
       switchRef: composedRefs,
       /**
