@@ -5,6 +5,7 @@ export default {
   'menu.copy': 'Copy',
   'menu.label': 'Menu',
   'menu.close': 'Dismiss menu',
+  'anchor.error': 'Unable to open this link.',
   'dialog.close': 'Dialog Close',
   'alertDialog.action': 'Confirm',
   'alertDialog.destructive': 'Delete',

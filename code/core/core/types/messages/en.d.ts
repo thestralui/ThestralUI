@@ -5,6 +5,7 @@ declare const _default: {
     'menu.copy': string;
     'menu.label': string;
     'menu.close': string;
+    'anchor.error': string;
     'dialog.close': string;
     'alertDialog.action': string;
     'alertDialog.destructive': string;

@@ -3,7 +3,7 @@ import { Anchor, Label, Checkbox, Paragraph } from 'thestralui'
 import { Select } from '@thestralui/select'
 import { registerFocusable } from '@thestralui/focusable'
 import { PortalProvider } from '@thestralui/portal'
-import { Linking } from 'react-native'
+import { Alert, Linking } from 'react-native'
 import { wrapChildrenInText } from '@thestralui/text'
 import { createRef, isValidElement } from 'react'
 import { defaultConfig } from '@thestralui/config/v6'
@@ -41,6 +41,7 @@ function flat(id = 'target') {
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Platform: require('react-native').Platform,
+  Alert: { alert: vi.fn() },
   Linking: { openURL: vi.fn().mockResolvedValue(undefined) },
 }))
 const config = createThestralUI(defaultConfig)
@@ -201,22 +202,17 @@ if (android)
     expect(onPress).toHaveBeenCalledOnce()
   })
 test('an unsuccessful native link reports the failure without exposing its destination', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  try {
-    await mount(
-      <Anchor testID="target" href="#internal">
-        More
-      </Anchor>
-    )
-    vi.mocked(Linking.openURL).mockRejectedValueOnce(new Error('Unsupported #internal'))
-    warn.mockClear()
-    await act(async () => {
-      host().props.onResponderGrant(pressEvent())
-      host().props.onResponderRelease(pressEvent())
-    })
-    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/Anchor.*open/i))
-    expect(JSON.stringify(warn.mock.calls)).not.toContain('#internal')
-  } finally {
-    warn.mockRestore()
-  }
+  await mount(
+    <Anchor testID="target" href="#internal">
+      More
+    </Anchor>
+  )
+  vi.mocked(Linking.openURL).mockRejectedValueOnce(new Error('Unsupported #internal'))
+  vi.mocked(Alert.alert).mockClear()
+  await act(async () => {
+    host().props.onResponderGrant(pressEvent())
+    host().props.onResponderRelease(pressEvent())
+  })
+  expect(Alert.alert).toHaveBeenCalledWith('Unable to open this link.')
+  expect(JSON.stringify(vi.mocked(Alert.alert).mock.calls)).not.toContain('#internal')
 })
