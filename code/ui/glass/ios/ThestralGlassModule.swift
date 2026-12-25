@@ -9,6 +9,7 @@ public final class ThestralGlassModule: Module {
     Constant("liquidGlassActive") { liquidGlassActive }
     Constant("buttonMenus") { true }
     Constant("alignedSwitch") { true }
+    Constant("touchTooltips") { true }
 
     AsyncFunction("resolveMenuItems") { (request: String, items: [[String: Any]]) in
       MainActor.assumeIsolated { NativeMenu.resolve(request, items: items) }
@@ -16,7 +17,7 @@ public final class ThestralGlassModule: Module {
 
     View(SystemMaterialGroupView.self) {}
     View(TooltipView.self) {
-      Prop("text") { (view, text: String?) in view.tip.defaultToolTip = text ?? "" }
+      Prop("text") { (view, text: String?) in view.text = text ?? "" }
     }
     View(SystemMaterialView.self) {
       Prop("glassEffectStyle") { (view, style: String?) in
@@ -144,11 +145,52 @@ public final class ThestralGlassModule: Module {
   }
 }
 
-final class TooltipView: ExpoView {
-  let tip = UIToolTipInteraction(defaultToolTip: "")
+final class TooltipView: ExpoView, UIGestureRecognizerDelegate {
+  private let tip = UIToolTipInteraction(defaultToolTip: "")
+  private lazy var hold = UILongPressGestureRecognizer(target: self, action: #selector(pressed))
+  private var callout: UIView?
+  var text = "" {
+    didSet {
+      tip.defaultToolTip = text
+      if oldValue != text { dismiss() }
+    }
+  }
+
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     addInteraction(tip)
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    dismiss()
+    hold.view?.removeGestureRecognizer(hold)
+    guard let window, traitCollection.userInterfaceIdiom == .phone else { return }
+    // React Native cancels the trigger's press only for a recognizer outside
+    // its root. Scope this window recognizer to touches inside our own trigger.
+    hold.delegate = self
+    hold.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+    window.addGestureRecognizer(hold)
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    !text.isEmpty && touch.view?.isDescendant(of: self) == true
+  }
+
+  @objc private func pressed() {
+    switch hold.state {
+    case .began:
+      callout = TooltipCallout.show(text, from: self)
+    case .ended, .cancelled, .failed:
+      dismiss()
+    default:
+      break
+    }
+  }
+
+  private func dismiss() {
+    callout?.removeFromSuperview()
+    callout = nil
   }
 }
 

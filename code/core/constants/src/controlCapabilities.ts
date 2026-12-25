@@ -596,10 +596,12 @@ export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
     web,
   },
   Tooltip: {
-    ios: ({ isPad }) =>
-      isPad === false
-        ? unavailable('iPhone has no touch tooltip. Keep the accessibility hint.')
-        : ios('TooltipView'),
+    ios: ({ isPad, modules }) => {
+      if (isPad !== false) return ios('TooltipView')
+      return modules.ThestralGlass?.touchTooltips === true
+        ? drawn(ios('TooltipView'), 'UIKit has no touch tooltip on iPhone.')
+        : unavailable('This iPhone build only supports an accessibility hint.')
+    },
     android: control('MaterialTooltipView'),
     web,
   },
