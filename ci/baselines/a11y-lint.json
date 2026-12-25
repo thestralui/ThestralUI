@@ -1,36 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "90fefb131d6f94987febf94029e95a2af9a1342285c49016348734abcd0fcde1",
-      "path": "code/test-app/src/usecases/AdaptFirstCommitCase.tsx",
-      "rule": "local/form-control-has-label",
-      "owner": "thestral-ui",
-      "reason": "AdaptFirstCommitCase test-app fixture uses Select.Trigger without a statically verified name. Review the rendered control and associate its intended label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e46566bf36c16ff94630dc56153efc58b30f5fa5655e38a2a2fcfd1b4670469b",
-      "path": "code/test-app/src/usecases/RenderPropCase.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "RenderPropCase test-app fixture retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "864655fd416ee61f68b0467c1b53b0824c1ac6fcfcd4a8134e6eed549901aabd",
-      "path": "code/test-app/src/usecases/RenderPropCase.tsx",
-      "rule": "jsx-a11y/control-has-associated-label",
-      "owner": "thestral-ui",
-      "reason": "RenderPropCase test-app fixture retains this existing control-has-associated-label finding for review with its surrounding content. A control must be associated with a text label.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "25a9051a75a57c3976c3011828e4ea50fa4395025a89c8c2cc9ccb6bb1eb5ad3",
-      "path": "code/test-app/src/usecases/SelectAndroidOnPress.tsx",
-      "rule": "local/form-control-has-label",
-      "owner": "thestral-ui",
-      "reason": "SelectAndroidOnPress test-app fixture uses Select.Trigger without a statically verified name. Review the rendered control and associate its intended label.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

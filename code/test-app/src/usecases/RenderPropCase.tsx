@@ -108,7 +108,9 @@ export function RenderPropCase() {
         data-testid="jsx-element-render"
         backgroundColor="blue-500"
         padding="3"
-        render={<a href="/test-link" data-jsx-element="true" />}
+        render={
+          <a href="/test-link" aria-label="Linked sample" data-jsx-element="true" />
+        }
       >
         <Text>Linked sample</Text>
       </View>
@@ -117,7 +119,9 @@ export function RenderPropCase() {
         data-testid="jsx-element-button"
         backgroundColor="green-500"
         padding="3"
-        render={<button type="submit" data-jsx-button="true" />}
+        render={
+          <button type="submit" aria-label="Submit sample" data-jsx-button="true" />
+        }
       >
         <Text>Submit sample</Text>
       </View>

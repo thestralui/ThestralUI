@@ -30,7 +30,11 @@ export function SelectAndroidOnPress() {
         disablePreventBodyScroll
         zIndex={200000}
       >
-        <Select.Trigger testID="select-android-trigger" maxWidth={280}>
+        <Select.Trigger
+          testID="select-android-trigger"
+          aria-label={options[choice.value] ?? 'Select a fruit...'}
+          maxWidth={280}
+        >
           <Select.Value placeholder="Select a fruit..." />
           <Select.Icon />
         </Select.Trigger>
