@@ -38,8 +38,8 @@
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/react-native-use-pressable": "workspace:*",
     "@thestralui/react-native-use-responder-events": "workspace:*",
-    "@thestralui/web": "workspace:*",
-    "react-native-web": "~0.21.4"
+    "@thestralui/react-native-web-lite": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
