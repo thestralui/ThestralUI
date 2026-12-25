@@ -1,3 +1,3 @@
-export { default } from "@thestralui/normalize-css-color";
+export default function normalizeColor(color: string): number | null;
 
 //# sourceMappingURL=normalizeColor.d.ts.map
