@@ -1,5 +1,5 @@
 import { composeRefs } from '@thestralui/compose-refs'
-import { composeEventHandlers } from '@thestralui/helpers'
+import { isStylePiece } from '../style'
 import { mergeHitSlop } from './pressTarget'
 
 const isEventHandler = /^on[A-Z]/
@@ -46,6 +46,8 @@ export function mergeHostProps(
       if (baseVal == null || overlayVal == null) {
         base.style = overlayVal ?? baseVal
       } else if (
+        isStylePiece(baseVal) ||
+        isStylePiece(overlayVal) ||
         Array.isArray(baseVal) ||
         Array.isArray(overlayVal) ||
         (process.env.THESTRALUI_TARGET === 'native' &&
@@ -60,7 +62,16 @@ export function mergeHostProps(
       key === 'hitSlop' &&
       baseVal != null
     ) {
-      base.hitSlop = mergeHitSlop(baseVal, overlayVal)
+      base.hitSlop =
+        overlayVal === 0 && overlay.pressRetentionOffset === 0
+          ? 0
+          : mergeHitSlop(baseVal, overlayVal)
+    } else if (
+      (key === 'accessibilityState' || key === 'accessibilityValue') &&
+      baseVal &&
+      overlayVal
+    ) {
+      base[key] = { ...baseVal, ...overlayVal }
     } else if (key === 'className') {
       base.className =
         baseVal && overlayVal ? `${baseVal} ${overlayVal}` : overlayVal || baseVal
@@ -72,9 +83,21 @@ export function mergeHostProps(
       typeof baseVal === 'function' &&
       typeof overlayVal === 'function'
     ) {
-      base[key] = targetIsOverlay
-        ? composeEventHandlers(overlayVal, baseVal)
-        : composeEventHandlers(baseVal, overlayVal)
+      const first = targetIsOverlay ? overlayVal : baseVal
+      const second = targetIsOverlay ? baseVal : overlayVal
+      base[key] = (...args: unknown[]) => {
+        const result = first(...args)
+        const event = args[0]
+        if (
+          event &&
+          typeof event === 'object' &&
+          ('preventDefault' in event || 'nativeEvent' in event) &&
+          (('defaultPrevented' in event && event.defaultPrevented) ||
+            ('isCanceled' in event && event.isCanceled))
+        )
+          return result
+        return second(...args)
+      }
     } else {
       // overlay wins for regular props
       base[key] = overlayVal

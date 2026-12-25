@@ -1920,7 +1920,7 @@ export function createComponent<
     const shouldAttach =
       !isExiting &&
       !disabled &&
-      !asChild &&
+      (!asChild || !isWeb) &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-setup`
@@ -2221,7 +2221,7 @@ export function createComponent<
         : pressDebugDetail || null
     }
     const pressGesture = useEvents(
-      events,
+      asChild ? null : events,
       viewProps,
       stateRef,
       staticConfig,
@@ -2244,7 +2244,18 @@ export function createComponent<
           getWebEvents(viewPropsIn, stateRef.current, viewPropsIn, webStyleEvents)
         )
       } else {
-        Object.assign(viewProps, { onPress, onLongPress })
+        Object.assign(viewProps, {
+          onPress,
+          onLongPress,
+          onPressIn: events?.onPressIn ?? onPressIn,
+          onPressOut: events?.onPressOut ?? onPressOut,
+          onFocus: events?.onFocus ?? onFocus,
+          onBlur: events?.onBlur ?? onBlur,
+          onHoverIn,
+          onHoverOut,
+          onMouseEnter,
+          onMouseLeave,
+        })
       }
     }
 
@@ -2270,6 +2281,7 @@ export function createComponent<
           : themeState
         : (themeState.parentScope ?? themeState.parentId!)
     const plainHost =
+      !propsIn.asChild &&
       !asChild &&
       (isWeb
         ? typeof elementType === 'string'
@@ -2323,7 +2335,9 @@ export function createComponent<
       isPassthrough
     )
 
-    if (isPassthrough) {
+    if (isPassthrough && propsIn.asChild) {
+      content = <Slot>{rawChildren}</Slot>
+    } else if (isPassthrough) {
       content =
         childrenFromHooks ||
         React.createElement(BaseComponent, passthroughProps, hostChildren)

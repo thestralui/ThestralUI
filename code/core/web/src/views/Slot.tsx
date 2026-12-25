@@ -1,10 +1,19 @@
 import { createRefComponent } from '@thestralui/compose-refs'
 // via radix
 
-import { composeRefs } from '@thestralui/compose-refs'
+import { useComposedRefs } from '@thestralui/compose-refs'
+import { Theme } from './Theme'
+import { hooks } from '../setupHooks'
 import { isWeb } from '@thestralui/constants'
 import type { ReactNode } from 'react'
-import { Children, cloneElement, isValidElement, memo } from 'react'
+import {
+  Children,
+  Fragment,
+  cloneElement,
+  createElement,
+  isValidElement,
+  memo,
+} from 'react'
 import type { ViewNonStyleProps } from './View'
 import { mergeSlotStyleProps } from '../helpers/mergeSlotStyleProps'
 
@@ -17,7 +26,7 @@ interface SlotProps extends ViewNonStyleProps {
 }
 
 export const Slot = memo(
-  createRefComponent<any, SlotProps>(function Slot(props, forwardedRef) {
+  createRefComponent<any, SlotProps>(function SlotImpl(props, forwardedRef) {
     const { children: supplied, ...slotProps } = props
     let children = supplied
     if (!isValidElement(supplied) || supplied.type === Slottable) {
@@ -41,10 +50,33 @@ export const Slot = memo(
       }
     }
 
+    if (typeof children === 'number' || typeof children === 'string') {
+      children = createElement(
+        isWeb ? 'span' : hooks.getBaseViews?.().Text,
+        null,
+        children
+      )
+    }
+    const childRef = isValidElement<{ ref?: React.Ref<unknown> }>(children)
+      ? children.props.ref
+      : undefined
+    const ref = useComposedRefs(forwardedRef, childRef)
+    if (
+      isValidElement<{ children?: ReactNode }>(children) &&
+      (children.type === Fragment || children.type === Theme)
+    ) {
+      return cloneElement(
+        children,
+        undefined,
+        <Slot {...slotProps} ref={forwardedRef}>
+          {children.props.children}
+        </Slot>
+      )
+    }
     if (isValidElement(children)) {
       const mergedProps = mergeSlotProps(children, slotProps)
       if (!(children.type as { avoidForwardRef?: boolean }).avoidForwardRef) {
-        mergedProps.ref = composeRefs(forwardedRef, (children as any).props.ref)
+        mergedProps.ref = ref
       }
       return cloneElement(children, mergedProps)
     }
