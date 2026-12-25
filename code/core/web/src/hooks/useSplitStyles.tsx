@@ -35,14 +35,14 @@ export const useSplitStyles: StyleSplitter = (
 
   let res = getSplitStyles(a, b, c, d, e, f, g, h, i, j, k, l, m, n)
 
+  const insets = useLocalInsets(!!res?.usesSafeArea && !h?.insets)
   if (process.env.THESTRALUI_TARGET === 'native') {
-    const insets = useLocalInsets(!!res?.usesSafeArea && !h?.insets)
     if (insets && h) {
       res = getSplitStyles(a, b, c, d, e, f, g, { ...h, insets }, i, j, k, l, m, n)
     }
     if (res && (insets || h?.insets)) res.usesSafeArea = undefined
-    useWindowStyles(!!res && windowDependentStyles.has(res))
   }
+  useWindowStyles(!!res && windowDependentStyles.has(res))
   useNativePressSemantics(res?.viewProps, b, e.disabled)
 
   if (process.env.THESTRALUI_TARGET === 'native' && res) {
