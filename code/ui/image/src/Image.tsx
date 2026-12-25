@@ -59,5 +59,9 @@ Image.getSize = func
 Image.getSizeWithHeaders = func
 Image.prefetch = func
 Image.prefetchWithMetadata = func
-Image.abortPrefetch = func
+Image.abortPrefetch = () => {
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn('[ThestralUI] Image.abortPrefetch is only supported on Android.')
+  }
+}
 Image.queryCache = func

@@ -48,3 +48,18 @@ test.each(['onLoad', 'onError'] as const)(
     if (callback === 'onLoad') expect(received.target.naturalWidth).toBe(200)
   }
 )
+
+test('an empty src does not create an empty native URI', () => {
+  expect(mount({ src: '' }).source).toBeUndefined()
+  expect(mount({ src: '', source: { uri: 'backup' } }).source).toEqual({ uri: 'backup' })
+})
+
+test('iOS diagnoses calls to Android-only prefetch cancellation', () => {
+  const warn = vi.spyOn(console, 'warn')
+  try {
+    Image.abortPrefetch(42)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Android'))
+  } finally {
+    warn.mockRestore()
+  }
+})

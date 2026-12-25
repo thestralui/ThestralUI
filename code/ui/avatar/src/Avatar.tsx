@@ -27,8 +27,8 @@ type ImageLoadingStatus = 'idle' | 'loading' | 'loaded' | 'error'
 type AvatarContextValue = {
   // mirrors the frame's own size prop; nothing reads it for shape math anymore
   size: AvatarProps['size'] | true
-  imageLoadingStatus: ImageLoadingStatus
-  onImageLoadingStatusChange(status: ImageLoadingStatus): void
+  hasLoadedImage: boolean
+  setLoadedCount: React.Dispatch<React.SetStateAction<number>>
 }
 
 const [AvatarProvider, useAvatarContext] =
@@ -78,8 +78,13 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
 
     // Keep the original request (including native headers and cache policy).
     // Old handlers cannot settle a later request, even when its URL is reused.
-    const request = React.useMemo(() => ({ uri, srcSet, sizes }), [uri, srcSet, sizes])
-    const initialStatus = hasSource ? 'idle' : 'error'
+    // Native source lists are value descriptions, commonly recreated inline.
+    const sourceKey = Array.isArray(uri) ? JSON.stringify(uri) : uri
+    const request = React.useMemo(
+      () => ({ sourceKey, srcSet, sizes }),
+      [sourceKey, srcSet, sizes]
+    )
+    const initialStatus = hasSource ? 'loading' : 'error'
     const [image, setImage] = React.useState<{
       request: typeof request
       status: ImageLoadingStatus
@@ -91,15 +96,17 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
       setImage((current) => (current.request === request ? { request, status } : current))
     }
 
-    const report = context.onImageLoadingStatusChange
+    // A failed or unmounted sibling cannot release another image's fallback.
+    const { setLoadedCount } = context
     React.useLayoutEffect(() => {
-      report(status)
-      return () => report('idle')
-    }, [report, status])
+      if (status !== 'loaded') return
+      setLoadedCount((count) => count + 1)
+      return () => setLoadedCount((count) => count - 1)
+    }, [setLoadedCount, status])
     const notify = useEvent(onLoadingStatusChange)
     React.useEffect(() => {
       notify(status)
-    }, [notify, status])
+    }, [notify, status, request])
 
     if (!hasSource) return null
 
@@ -122,7 +129,7 @@ const AvatarImage = createRefComponent<ThestralUIElement, AvatarImageProps>(
           left={0}
           right={0}
           bottom={0}
-          objectFit="cover"
+          objectFit={imageProps.resizeMode == null ? 'cover' : undefined}
           // fill the frame. previously the image was sized to
           // getShapeSize(context.size) — but that resolves a numeric `size`
           // (e.g. <Avatar size={16} />) as a size-TOKEN index (tokens.size[16]),
@@ -184,7 +191,7 @@ const AvatarFallback = createStyledHOC(
       }
     }, [delay])
 
-    if (!canRender || context.imageLoadingStatus === 'loaded') return null
+    if ((delay !== undefined && !canRender) || context.hasLoadedImage) return null
     const { children } = fallbackProps as AvatarFallbackProps
     // A one-line monogram may need to shrink to fit the fixed frame at
     // large accessibility sizes. Respect explicit text layout choices.
@@ -241,14 +248,13 @@ const Avatar = withStaticProperties(
   createRefComponent<ThestralUIElement, AvatarProps>(
     (props: ScopedProps<AvatarProps>, forwardedRef) => {
       const { __scopeAvatar, size = true, ...avatarProps } = props
-      const [imageLoadingStatus, setImageLoadingStatus] =
-        React.useState<ImageLoadingStatus>('idle')
+      const [loadedCount, setLoadedCount] = React.useState(0)
       return (
         <AvatarProvider
           size={size}
           scope={__scopeAvatar}
-          imageLoadingStatus={imageLoadingStatus}
-          onImageLoadingStatusChange={setImageLoadingStatus}
+          hasLoadedImage={loadedCount > 0}
+          setLoadedCount={setLoadedCount}
         >
           <AvatarFrame size={size} {...avatarProps} ref={forwardedRef} />
         </AvatarProvider>

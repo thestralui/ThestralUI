@@ -68,7 +68,7 @@ const defaultTransformSource = (props: {
   height?: any
 }) => {
   const { src, source } = props
-  return typeof src === 'string' ? { uri: src } : (src ?? source)
+  return typeof src === 'string' ? (src ? { uri: src } : source) : (src ?? source)
 }
 
 type ImageAdapterProps<P> = Omit<ImageProps, 'source'> &
