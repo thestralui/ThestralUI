@@ -316,7 +316,7 @@ export function Popper(props: PopperProps) {
     children,
     strategy = 'absolute',
     placement = 'bottom',
-    stayInFrame,
+    stayInFrame = !isWeb,
     allowFlip,
     offset,
     disableRTL,
@@ -834,8 +834,22 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       ? {} // omit x/y when hiding - prevents motion driver from animating from origin
       : { x: effectiveX || 0, y: effectiveY || 0 }
 
+    // Native Floating UI measures a new host only once. A lazy child can
+    // change the frame without replacing its host or moving the anchor.
+    const measured = React.useRef<{ width: number; height: number } | null>(null)
+    const onFrameLayout = useEvent(
+      (event: { nativeEvent: { layout: { width: number; height: number } } }) => {
+        const { width, height } = event.nativeEvent.layout
+        const previous = measured.current
+        if (previous && previous.width === width && previous.height === height) return
+        measured.current = { width, height }
+        update?.()
+      }
+    )
+
     const frameProps = {
       ref: safeSetFloating,
+      ...(!isWeb && context.open && { onLayout: onFrameLayout }),
       ...positionProps,
       top: 0,
       ...(isWeb ? { left: 0 } : { start: 0, direction: 'ltr' as const }),
