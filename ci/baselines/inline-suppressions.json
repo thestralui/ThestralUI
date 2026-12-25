@@ -127,30 +127,6 @@
       "owner": "thestral-ui",
       "reason": "The existing type directive applies to `const rnwStyle = StyleSheet.getSheet()`. Verify the accepted type and its callers before removing it.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df7c56dc96d62ebcd198a7a073be6162d71073ed79ced6019b2e4fc16f997e31",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `// also motion driver at least though i suspect all drivers?`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "99be4bd4f84ae463e9354ff07026c7f3ae4b0432b3d0a929030e11aff583628d",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `disableClassName`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0c11947f5921051db41734f70ddcc64d802b8ea932b6a79c42b81cdbf2945953",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `{contents}`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
     }
   ]
 }
