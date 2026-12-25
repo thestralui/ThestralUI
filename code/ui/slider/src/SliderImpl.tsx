@@ -48,10 +48,11 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
+    const { onResponderGrant, onResponderMove, onResponderRelease } = props
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
-        props.onResponderGrant?.(event)
+        onResponderGrant?.(event)
         // Both Fabric and DOM events may target a mark inside a thumb.
         // Find the registered host before choosing a drag or a track jump.
         let target = event.target
@@ -75,24 +76,24 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
 
         onSlideStart(event, isStartingOnThumb ? 'thumb' : 'track')
       },
-      [context, onSlideStart, props.onResponderGrant]
+      [context, onSlideStart, onResponderGrant]
     )
 
     const handleResponderMove = React.useCallback(
       (event: any) => {
-        props.onResponderMove?.(event)
+        onResponderMove?.(event)
         event.stopPropagation()
         onSlideMove(event)
       },
-      [onSlideMove, props.onResponderMove]
+      [onSlideMove, onResponderMove]
     )
 
     const handleResponderRelease = React.useCallback(
       (event: any) => {
-        props.onResponderRelease?.(event)
+        onResponderRelease?.(event)
         onSlideEnd(event)
       },
-      [onSlideEnd, props.onResponderRelease]
+      [onSlideEnd, onResponderRelease]
     )
 
     // Slot the authored frame itself. The responder only owns its contents.

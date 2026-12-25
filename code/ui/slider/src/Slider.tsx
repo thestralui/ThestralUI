@@ -928,9 +928,8 @@ const SliderComponent = createRefComponent(
 
     if (isWeb) {
       React.useEffect(() => {
-        // @ts-ignore
-        const node = sliderRef.current as HTMLElement
-        if (!node) return
+        const node = sliderRef.current
+        if (!(node instanceof HTMLElement)) return
         const preventDefault = (e: TouchEvent) => {
           e.preventDefault()
         }
