@@ -1,8 +1,10 @@
-import { useRef } from 'react'
-import { describe, test } from 'vitest'
+import { useRef, type ComponentProps, type ElementType, type JSX } from 'react'
+import { describe, expectTypeOf, test } from 'vitest'
 
 import { Text, View, styled } from '../index'
 import type { TailwindViewElement } from '../types'
+
+type JSXProps<C extends ElementType> = JSX.LibraryManagedAttributes<C, ComponentProps<C>>
 
 /**
  * The `styled.test-d.ts` cases check props by calling components as functions, which
@@ -23,27 +25,12 @@ describe('tailwind components in JSX', () => {
   })
 
   test('thestralui inline style props are rejected in JSX', () => {
-    return (
-      <View
-        // @ts-expect-error padding belongs to @thestralui/core authoring
-        padding={4}
-      />
-    )
+    expectTypeOf<JSXProps<typeof View>>().not.toHaveProperty('padding')
   })
 
   test('inline state and media clauses are rejected in JSX', () => {
-    return (
-      <>
-        <View
-          // @ts-expect-error state clauses belong to @thestralui/core authoring
-          backgroundColor="hover:red"
-        />
-        <View
-          // @ts-expect-error media clauses belong to @thestralui/core authoring
-          padding="sm:4px"
-        />
-      </>
-    )
+    expectTypeOf<{ backgroundColor: 'hover:red' }>().not.toExtend<JSXProps<typeof View>>()
+    expectTypeOf<{ padding: 'sm:4px' }>().not.toExtend<JSXProps<typeof View>>()
   })
 
   test('a class-first styled component keeps finite variant props in JSX', () => {
@@ -53,12 +40,7 @@ describe('tailwind components in JSX', () => {
       },
     })
 
-    return (
-      <>
-        <Frame tone="danger" className="rounded-lg" />
-        {/* @ts-expect-error 'quiet' is not one of the declared tone matchers */}
-        <Frame tone="quiet" />
-      </>
-    )
+    expectTypeOf<'quiet'>().not.toExtend<JSXProps<typeof Frame>['tone']>()
+    return <Frame tone="danger" className="rounded-lg" />
   })
 })
