@@ -1,3 +1,4 @@
+import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { createRefComponent, useThemeScheme } from '@thestralui/core'
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -77,6 +78,10 @@ export function setupNativeSheet(
   nativeSheets[platform] = createRefComponent<View, SheetProps>(
     function NativeSheet(props, ref) {
       // a native request cannot replace a controlled parent's accepted value.
+      const labelledBy = props['aria-labelledby']
+      const referenced = useNativeControlLabel(
+        labelledBy ? 'aria-labelledby:' + labelledBy : undefined
+      )
       const state = useSheetOpenState(props, 'prop-wins')
       const { maxContentSize, ...sheetState } = useSheetState(props, state)
       const { open, setOpen, onNativeDismiss } = state
@@ -184,6 +189,7 @@ export function setupNativeSheet(
             >
               <Renderer
                 {...rendererProps}
+                aria-label={props['aria-label'] ?? referenced}
                 showsGrabber={props.showsGrabber ?? (handles > 0 ? true : undefined)}
                 ref={ref}
                 unmountChildrenWhenHidden={unmountChildrenWhenHidden}
@@ -216,6 +222,7 @@ function IOSSheet({
     <SystemPresentation
       {...props}
       kind="sheet"
+      label={props['aria-label']}
       appearance={useThemeScheme()}
       dismissible={dismissOnSnapToBottom ?? !disableDrag}
       disableDrag={disableDrag}

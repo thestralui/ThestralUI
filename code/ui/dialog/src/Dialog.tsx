@@ -1,3 +1,4 @@
+import { controlText } from '@thestralui/native'
 import { guardDrawnControl } from '@thestralui/constants'
 import {
   Adapt,
@@ -595,6 +596,16 @@ const systemOwnedContentProps = [
   'exitStyle',
 ] as const satisfies readonly (keyof DialogContentInput)[]
 
+function nativeDialogName(children: React.ReactNode): string | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) continue
+    if (child.type === DialogTitle) return controlText(child.props.children) || undefined
+    if (child.type === Dialog) continue
+    const nested = nativeDialogName(child.props.children)
+    if (nested) return nested
+  }
+}
+
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
@@ -653,7 +664,11 @@ const DialogContent = createStyledHOC(
             dismissOnOverlayPress={context.cancelable}
             onDismiss={presence.onExitComplete}
             onAppear={reporter.onEnterComplete}
-            label={props['aria-label'] ?? props.accessibilityLabel}
+            label={
+              props['aria-label'] ??
+              props.accessibilityLabel ??
+              nativeDialogName(frame.children)
+            }
           >
             <YStack
               maxWidth="100%"

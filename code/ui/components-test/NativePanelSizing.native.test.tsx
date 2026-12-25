@@ -150,3 +150,37 @@ test('a requested dark scheme reaches sheets and popovers over a light device', 
   )
   expect(host().props.appearance).toBe('dark')
 })
+
+test('a native sheet passes its accessible name into the system content root', async () => {
+  await mount(
+    <Sheet native open aria-label="Details">
+      <Sheet.Container>
+        <View />
+      </Sheet.Container>
+    </Sheet>
+  )
+  expect(
+    host().findAll(
+      (n) => typeof n.type === 'string' && n.props.accessibilityLabel === 'Details'
+    )
+  ).toHaveLength(1)
+})
+test('a native dialog title names its presentation without grouping the actions', async () => {
+  await mount(
+    <Dialog native open>
+      <Dialog.Portal>
+        <Dialog.Content>
+          <Dialog.Title>Send invitation</Dialog.Title>
+          <View testID="button" role="button" />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  expect(
+    host().findAll(
+      (n) =>
+        typeof n.type === 'string' && n.props.accessibilityLabel === 'Send invitation'
+    )
+  ).not.toHaveLength(0)
+  expect(item('button')).toBeDefined()
+})
