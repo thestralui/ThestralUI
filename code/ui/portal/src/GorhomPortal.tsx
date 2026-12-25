@@ -4,6 +4,7 @@
 
 import { getPortal, NativePortalHost, NativePortalProvider } from '@thestralui/native'
 import { startTransition } from '@thestralui/start-transition'
+import { StackZIndexRoot } from '@thestralui/z-index-stack'
 import type { ReactNode } from 'react'
 import React, {
   createContext,
@@ -195,7 +196,7 @@ const PortalProviderComponent = ({
 
   const portalState = getPortal().state
 
-  const content = (
+  const body = (
     <PortalDispatchContext.Provider value={transitionDispatch}>
       <PortalStateContext.Provider value={state}>
         {children}
@@ -203,6 +204,8 @@ const PortalProviderComponent = ({
       </PortalStateContext.Provider>
     </PortalDispatchContext.Provider>
   )
+
+  const content = shouldAddRootHost ? <StackZIndexRoot>{body}</StackZIndexRoot> : body
 
   if (process.env.THESTRALUI_TARGET === 'web' && shouldAddRootHost) {
     return <WebPortalProvider rootHostName={rootHostName}>{content}</WebPortalProvider>

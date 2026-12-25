@@ -1,8 +1,16 @@
-import { useContext, useEffect, useId, useMemo } from 'react'
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { ZIndexHardcodedContext, ZIndexStackContext } from './context'
 import type { StackZIndexProp } from './types'
 
-import { ZIndicesByContext, registerScopedZIndex } from './scopedZIndices'
+import { ZIndexRegistryContext, registerScopedZIndex } from './scopedZIndices'
 
 // old stacking style
 const CurrentPortalZIndices: Record<string, number> = {}
@@ -38,45 +46,37 @@ function useGlobalZIndex(props: StackingProps) {
 
 function useScopedZIndex(props: StackingProps) {
   const { stackZIndex, zIndex: zIndexProp } = props
-  const id = useId()
-  const stackingContextLevel = useContext(ZIndexStackContext)
-  const stackLayer = stackZIndex === 'global' ? 0 : stackingContextLevel
+  const registry = useContext(ZIndexRegistryContext)
+  const depth = useContext(ZIndexStackContext)
+  const layer = stackZIndex === 'global' ? 0 : depth
   const hardcoded = useContext(ZIndexHardcodedContext)
+  const enabled = !!stackZIndex
+  const offset = typeof stackZIndex === 'number' ? stackZIndex : 0
+  const fixed = zIndexProp ?? (hardcoded ? hardcoded + 1 : undefined)
 
-  const zIndex = useMemo(() => {
-    if (typeof zIndexProp === 'number') {
-      return zIndexProp
+  // Server and hydrating renders must agree before consulting live registrations.
+  const [slot, setSlot] = useState(layer * 5000 + 1)
+  const registration = useRef<ReturnType<typeof registerScopedZIndex> | null>(null)
+
+  useLayoutEffect(() => {
+    if (!enabled) return
+    const entry = registerScopedZIndex(registry, layer)
+    registration.current = entry
+    setSlot(entry.slot)
+    return () => {
+      registration.current = null
+      entry.remove()
     }
+  }, [registry, layer, enabled])
 
-    if (stackZIndex) {
-      if (hardcoded) {
-        return hardcoded + 1
-      }
+  // Value changes retain the slot. A new lifetime, including Activity restore,
+  // gets a new one after any siblings that remained visible.
+  useLayoutEffect(() => {
+    const entry = registration.current
+    if (entry) entry.update(fixed ?? entry.slot + offset)
+  }, [registry, layer, enabled, fixed, offset])
 
-      const baseForLayer = stackLayer * 5000
-      let highest: number | undefined
-      for (const value of ZIndicesByContext[stackLayer]?.values() ?? []) {
-        if (value < baseForLayer + 5000 && (highest === undefined || value > highest)) {
-          highest = value
-        }
-      }
-      return (
-        (highest ?? baseForLayer) +
-        1 +
-        (typeof stackZIndex === 'number' ? stackZIndex : 0)
-      )
-    }
-
-    return 1
-  }, [stackLayer, zIndexProp, stackZIndex, hardcoded])
-
-  useEffect(() => {
-    if (stackZIndex) {
-      return registerScopedZIndex(stackLayer, id, zIndex)
-    }
-  }, [id, stackLayer, stackZIndex, zIndex])
-
-  return zIndex
+  return enabled ? (fixed ?? slot + offset) : (zIndexProp ?? 1)
 }
 
 export const useStackedZIndex: (props: {
