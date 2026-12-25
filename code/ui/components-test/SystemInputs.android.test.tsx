@@ -1,3 +1,4 @@
+import { MessageProvider } from '@thestralui/core'
 import { createElement, useLayoutEffect, useState } from 'react'
 import {
   act,
@@ -1858,6 +1859,39 @@ test('an unrelated old slider event cannot consume a live movement after an owne
     expect(change).not.toHaveBeenCalled()
     await act(async () => last())
     expect(change.mock.calls).toEqual([[4]])
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
+test('the Material stepper receives separate catalog commands without changing its field label', async () => {
+  const field = (label: string) => (
+    <MessageProvider
+      messages={{
+        'stepper.decreaseNative': 'Réduire {label}',
+        'stepper.increaseNative': 'Ajouter {label}',
+      }}
+    >
+      <SystemStepper label={label} value={2} onValueChange={vi.fn()} />
+    </MessageProvider>
+  )
+  let tree!: ReactTestRenderer
+  await act(async () => {
+    tree = create(field('voyageurs'))
+  })
+  try {
+    const current = () =>
+      tree.root.find((node) => String(node.type) === 'MaterialInput').props.configuration
+    expect(current()).toMatchObject({
+      label: 'voyageurs',
+      decreaseLabel: 'Réduire voyageurs',
+      increaseLabel: 'Ajouter voyageurs',
+    })
+    await act(async () => tree.update(field('billets $&')))
+    expect(current()).toMatchObject({
+      decreaseLabel: 'Réduire billets $&',
+      increaseLabel: 'Ajouter billets $&',
+    })
   } finally {
     await act(async () => tree.unmount())
   }

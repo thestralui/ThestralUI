@@ -1,6 +1,6 @@
 import './rangeAndSegmentContracts'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, MessageProvider, ThestralUIProvider } from '@thestralui/core'
 import { Slider } from '@thestralui/slider'
 import { ToggleGroup } from '@thestralui/toggle-group'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -107,3 +107,39 @@ test.each([
     }
   }
 )
+
+test('Material range thumb names follow indices, including unnamed and missing parts', async () => {
+  const field = (value: number[], last: string) => (
+    <ThestralUIProvider config={config}>
+      <MessageProvider
+        messages={{
+          'slider.minimum': 'Bas',
+          'slider.maximum': 'Haut',
+          'slider.value': '{index} sur {total}',
+        }}
+      >
+        <Slider native aria-label="Budget" value={value}>
+          <>
+            <Slider.Thumb index={value.length - 1} aria-label={last} />
+            <Slider.Thumb index={0} accessibilityLabel="Départ" />
+          </>
+        </Slider>
+      </MessageProvider>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  await act(async () => {
+    tree = create(field([10, 90], ''))
+  })
+  try {
+    const current = () =>
+      tree.root.findByType('MaterialInputView' as never).props.configuration
+    expect(current()).toMatchObject({ label: 'Budget', thumbLabels: ['Départ', 'Haut'] })
+    await act(async () => tree.update(field([10, 40, 90], 'Fin')))
+    expect(current().thumbLabels).toEqual(['Départ', '2 sur 3', 'Fin'])
+    await act(async () => tree.update(field([10, 40, 90], 'Arrivée')))
+    expect(current().thumbLabels).toEqual(['Départ', '2 sur 3', 'Arrivée'])
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})

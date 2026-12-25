@@ -1,9 +1,15 @@
 package ui.thestral.presentation
 
 import android.content.Context
+import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.LinearLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.RangeSlider
@@ -15,6 +21,45 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   RangeSlider(context) {
   private lateinit var range: MaterialInputRange
   private var cancelling = false
+  private var thumbLabels: List<String> = emptyList()
+  private var reader: ThumbProvider? = null
+  // Capture Material's helper before inputIdentifier wraps the host delegate.
+  private val focusHelper = ViewCompat.getAccessibilityDelegate(this) as? ExploreByTouchHelper
+
+  override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider? {
+    val original = super.getAccessibilityNodeProvider() ?: return null
+    if (!::range.isInitialized) return original
+    return reader?.takeIf { it.original === original } ?: ThumbProvider(original).also { reader = it }
+  }
+
+  // Retain Material's bounds, range, gestures and actions. Give TalkBack a
+  // separate name and state so it still reads the live value while dragging.
+  private inner class ThumbProvider(val original: AccessibilityNodeProvider) : AccessibilityNodeProvider() {
+    override fun createAccessibilityNodeInfo(id: Int): AccessibilityNodeInfo? {
+      if (id == HOST_VIEW_ID) return original.createAccessibilityNodeInfo(id)
+      val position = values.getOrNull(id) ?: return null
+      val node = original.createAccessibilityNodeInfo(id) ?: return null
+      thumbDescription(thumbLabels, id)?.let { label ->
+        node.contentDescription = label
+        AccessibilityNodeInfoCompat.wrap(node).stateDescription = materialNumberText(range.amount(position))
+      }
+      return node
+    }
+
+    override fun findFocus(focus: Int): AccessibilityNodeInfo? {
+      val helper = focusHelper ?: return original.findFocus(focus)
+      val id = if (focus == AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) helper.accessibilityFocusedVirtualViewId
+        else helper.keyboardFocusedVirtualViewId
+      return createAccessibilityNodeInfo(id)
+    }
+
+    override fun performAction(id: Int, action: Int, args: Bundle?) =
+      (id == HOST_VIEW_ID || id in values.indices) && original.performAction(id, action, args)
+
+    override fun addExtraDataToAccessibilityNodeInfo(id: Int, node: AccessibilityNodeInfo, key: String, args: Bundle?) {
+      original.addExtraDataToAccessibilityNodeInfo(id, node, key, args)
+    }
+  }
 
   init {
     setLabelFormatter { materialNumberText(range.amount(it)) }
@@ -26,6 +71,7 @@ internal class MaterialMultiThumbSlider(context: Context, emit: MaterialMultiThu
   }
 
   fun bind(config: InputConfiguration) {
+    thumbLabels = config.thumbLabels
     val min = config.min ?: 0.0
     range = MaterialInputRange(min, config.max ?: 100.0, config.step).sliderTrack()
     val positions = JSONArray(config.value)

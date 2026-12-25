@@ -22,6 +22,53 @@ import {
 
 const blur = { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }
 
+test('Chart speaks localized samples independently of the plotted labels', async () => {
+  const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
+    const { MessageProvider } = await import('@thestralui/core')
+    const { Chart } = await import('@thestralui/glass/native')
+    return (
+      <MessageProvider messages={{ 'chart.dataPoint': '{value} um {label}' }}>
+        <Chart
+          label="Besuche"
+          xAxisLabel="Uhrzeit"
+          yAxisLabel="Anzahl"
+          mark="bar"
+          locale="de-DE"
+          height={184}
+          data={[
+            { label: '10 Uhr', value: 12.5 },
+            { label: '11 Uhr', value: NaN },
+            { label: '12 Uhr', value: 16, valueLabel: '16 Besuche' },
+          ]}
+        />
+      </MessageProvider>
+    )
+  })
+  try {
+    const [plot] = find('MaterialChartView')
+    expect(plot.props.configuration).toMatchObject({
+      xAxisLabel: 'Uhrzeit',
+      yAxisLabel: 'Anzahl',
+      points: [
+        {
+          label: '10 Uhr',
+          value: 12.5,
+          valueLabel: '12,5',
+          spokenValue: '12,5 um 10 Uhr',
+        },
+        {
+          label: '12 Uhr',
+          value: 16,
+          valueLabel: '16 Besuche',
+          spokenValue: '16 Besuche um 12 Uhr',
+        },
+      ],
+    })
+  } finally {
+    await act(async () => tree.unmount())
+  }
+})
+
 test.each([
   { sdk: 30, backdrop: false },
   { sdk: 30, backdrop: true },

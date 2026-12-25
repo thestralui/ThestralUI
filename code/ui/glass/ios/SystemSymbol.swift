@@ -37,6 +37,24 @@ extension UIImageView {
   }
 }
 
+extension UIButton {
+  func applySymbolChange(_ effect: String?, image: UIImage?, update: () -> Void) {
+    // Setting the configuration replaces the old symbol synchronously. Start
+    // the transition with that symbol still in the image view.
+    if #available(iOS 17, *), effect == "replace", let image {
+      layoutIfNeeded()
+      if let imageView, imageView.image != nil {
+        imageView.playSymbolChange(effect, image: image)
+      }
+    }
+    update()
+    if #available(iOS 17, *), let effect, effect != "replace" {
+      layoutIfNeeded()
+      imageView?.playSymbolChange(effect, image: image)
+    }
+  }
+}
+
 @available(iOS 17.0, *)
 extension UIImageView {
   func playSymbolChange(_ effect: String?, image: UIImage?) {

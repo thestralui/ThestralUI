@@ -1,5 +1,5 @@
 import { isIos } from '@thestralui/constants'
-import { ControlInput, Text, View } from '@thestralui/core'
+import { ControlInput, Text, useMessages, View } from '@thestralui/core'
 import { controlHost } from '@thestralui/native'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { getSelectLabelText } from './selectionController'
@@ -58,7 +58,9 @@ export function NativeSelectPicker({
   id,
   dir,
 }: NativeSelectPickerProps) {
+  const messages = useMessages()
   const options: Choice[] = []
+  let selectedTitle: string | undefined
   let label: string | undefined
   let placeholder: string | undefined
   let testID = id
@@ -98,6 +100,7 @@ export function NativeSelectPicker({
           console.warn(
             'A native Select.Item without a text label uses its value. Set textValue for custom content.'
           )
+        if (props.value === (selected[0] ?? '')) selectedTitle ??= title || props.value
         options.push({
           value: props.value,
           label: title || props.value,
@@ -174,9 +177,19 @@ export function NativeSelectPicker({
       </>
     )
   }
+  // The placeholder can stand in for the visible title, but isn't an
+  // authored field name. Never announce it alongside a selected option.
+  const title = selectedTitle ?? placeholder
+  const spoken =
+    label?.trim() && title?.trim()
+      ? label + messages['select.valueSeparator'] + title
+      : title?.trim()
+        ? title
+        : label
   return (
     <ControlInput
       component="Select"
+      {...(!isIos && { accessibilityLabel: spoken })}
       value={selected[0] ?? ''}
       options={options}
       direction={dir}

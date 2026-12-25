@@ -23,6 +23,7 @@ export type InputProps = {
     max?: number;
     step?: number;
     minStepsBetweenThumbs?: number;
+    thumbLabels?: readonly string[];
     orientation?: 'horizontal' | 'vertical';
     fullWidth?: boolean;
     allowDeselect?: boolean;

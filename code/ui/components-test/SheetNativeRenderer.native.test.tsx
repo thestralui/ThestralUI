@@ -1,4 +1,5 @@
 import * as systemPresentation from '../sheet/src/system-presentation'
+import { Adapt, AdaptParent } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { useEffect } from 'react'
@@ -65,6 +66,49 @@ test('the default iOS renderer mounts UIKit with only its content and native han
       .findAllByProps({ testID: 'native-sheet-content' })
       .filter((node) => typeof node.type === 'string')
   ).toHaveLength(1)
+})
+
+test('a UIKit handoff survives deferred fit measurement and skips only that opening', async () => {
+  const scene = (active: boolean, open = true) => (
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <AdaptParent scope="UIKitHandoff" open={open}>
+        <Adapt when={active}>
+          <Sheet native snapPointsMode="fit">
+            <Sheet.Container testID="handoff-fit" />
+          </Sheet>
+        </Adapt>
+      </AdaptParent>
+    </ThestralUIProvider>
+  )
+  await act(async () => {
+    rendered.push(TestRenderer.create(scene(true), { createNodeMock: () => ({}) }))
+  })
+  const tree = rendered[0]
+  const host = () => tree.root.findByType('PresentationContentView' as never)
+  const measure = () =>
+    act(async () => {
+      const frame = host()
+        .findAllByProps({ testID: 'handoff-fit' })
+        .find((node) => typeof node.type === 'string')!
+      frame.props.onLayout({ nativeEvent: { layout: { width: 320, height: 160 } } })
+    })
+  const removed = () =>
+    act(async () => host().props.onRemoved({ nativeEvent: { interactive: false } }))
+
+  await measure()
+  expect(host().props).toMatchObject({ open: true, skipNextAnimation: false })
+  await act(async () => tree.update(scene(false)))
+  expect(host().props.open).toBe(false)
+  await removed()
+  expect(tree.root.findAllByType('PresentationContentView' as never)).toHaveLength(0)
+  await act(async () => tree.update(scene(true)))
+  expect(host().props).toMatchObject({ open: false, skipNextAnimation: false })
+  await measure()
+  expect(host().props).toMatchObject({ open: true, skipNextAnimation: true })
+  await act(async () => tree.update(scene(true, false)))
+  await removed()
+  await act(async () => tree.update(scene(true)))
+  expect(host().props).toMatchObject({ open: true, skipNextAnimation: false })
 })
 
 test.each([213, 0])(

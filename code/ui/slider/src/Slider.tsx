@@ -790,6 +790,7 @@ const SliderComponent = createRefComponent(
       },
     })
 
+    const messages = useMessages()
     const platform = useSliderPlatform(
       { native, onSlideStart, onSlideMove, onSlideEnd, children: sliderProps.children },
       values.length
@@ -926,6 +927,8 @@ const SliderComponent = createRefComponent(
     if (!isWeb && platform && !iosRange) {
       return renderSystemSlider({
         sliderProps: props,
+        SliderThumb,
+        messages,
         composedRefs,
         values,
         disabled,

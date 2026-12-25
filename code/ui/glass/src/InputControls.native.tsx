@@ -1,7 +1,8 @@
 import { useControlTypography } from './useControlTypography'
-import { useThemeScheme } from '@thestralui/core'
+import { useMessages, useThemeScheme } from '@thestralui/core'
 import { useContext, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { NativeSyntheticEvent, StyleProp, ViewStyle } from 'react-native'
+import { formatControlMessage } from './formatControlMessage'
 import { inputRange } from './inputControlModel'
 import type {
   SystemColorWellProps,
@@ -42,6 +43,8 @@ type Configuration = Common & {
   max?: number
   step?: number
   showValue?: boolean
+  increaseLabel?: string
+  decreaseLabel?: string
   androidValueText?: string
   androidFitContent?: boolean
   androidInlineColumns?: SystemPickerProps['androidInlineColumns']
@@ -313,6 +316,7 @@ function NumericInput({
   kind: 'stepper' | 'slider'
   props: SystemSliderProps
 }) {
+  const messages = useMessages()
   const { onValueChange, step, androidValueText, ...rest } = props
   const range = inputRange(
     props.value,
@@ -324,6 +328,14 @@ function NumericInput({
     <InputHost
       {...rest}
       {...range}
+      {...(kind === 'stepper' && {
+        increaseLabel: formatControlMessage(messages['stepper.increaseNative'], {
+          label: props.label,
+        }),
+        decreaseLabel: formatControlMessage(messages['stepper.decreaseNative'], {
+          label: props.label,
+        }),
+      })}
       value={String(range.value)}
       androidValueText={range.value === props.value ? androidValueText : undefined}
       kind={kind}

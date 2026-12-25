@@ -325,18 +325,17 @@ final class GlassButtonView: ExpoView {
     if shape == "roundedRectangle" { config.cornerStyle = .medium }
     else if shape == "capsule" || shape == "circle" { config.cornerStyle = .capsule }
     let symbolState = SymbolState(name: symbol ?? leadingSymbol, trigger: button.isSelected ? "selected" : "normal")
-    let effect = symbolState.change(from: previousSymbol, effect: symbolEffect, reduceMotion: UIAccessibility.isReduceMotionEnabled,
-                                    crossFade: UIAccessibility.prefersCrossFadeTransitions)
+    var imageViewEffect = symbolState.change(from: previousSymbol, effect: symbolEffect, reduceMotion: UIAccessibility.isReduceMotionEnabled,
+                                              crossFade: UIAccessibility.prefersCrossFadeTransitions)
     previousSymbol = symbolState
     #if compiler(>=6.2)
-    if #available(iOS 26, *), effect == "replace" {
+    if #available(iOS 26, *), imageViewEffect == "replace" {
       config.symbolContentTransition = UISymbolContentTransition(.replace)
+      imageViewEffect = nil
     }
     #endif
-    button.setGlassConfiguration(config)
-    if #available(iOS 17, *), let effect, effect != "replace" {
-      button.layoutIfNeeded()
-      button.imageView?.playSymbolChange(effect, image: config.image)
+    button.applySymbolChange(imageViewEffect, image: config.image) {
+      button.setGlassConfiguration(config)
     }
     button.showsMenuAsPrimaryAction = !menu.items.isEmpty && menuTrigger != "longPress"
     button.changesSelectionAsPrimaryAction = !menu.items.isEmpty && menuSelection == "single"

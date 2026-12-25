@@ -31,6 +31,10 @@ class ChartPoint : Record {
   @Field var label = ""
   @Field var value = 0.0
   @Field var valueLabel = ""
+  @Field var spokenValue: String? = null
+
+  fun description(): String = spokenValue?.takeIf(String::isNotBlank)
+    ?: listOf(label, valueLabel).filter(String::isNotBlank).joinToString(" ")
 }
 
 @OptimizedRecord
@@ -136,11 +140,7 @@ class ChartPlot(context: Context) : View(context) {
     override fun getVisibleVirtualViews(ids: MutableList<Int>) { ids.addAll(config.points.indices) }
     override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
       val point = config.points.getOrNull(id)
-      node.contentDescription = point?.let {
-        val x = listOfNotNull(config.xAxisLabel, it.label).filter(String::isNotBlank).joinToString(" ")
-        val y = listOfNotNull(config.yAxisLabel, it.valueLabel).filter(String::isNotBlank).joinToString(" ")
-        "$x, $y"
-      } ?: ""
+      node.contentDescription = point?.description().orEmpty()
       val center = x(id)
       val local = if (point == null) Rect() else Rect(floor(center - slot / 2).toInt(), 0, ceil(center + slot / 2).toInt(), height)
       node.setBoundsInParent(local)

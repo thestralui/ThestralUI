@@ -488,6 +488,9 @@ class InputConfiguration : Record {
   @Field var stepContext: String? = null
   @Field var showValue = true
   @Field var androidValueText: String? = null
+  @Field var thumbLabels: List<String> = emptyList()
+  @Field var decreaseLabel: String? = null
+  @Field var increaseLabel: String? = null
   @Field var revision = 0
   @Field var disabled = false
   @Field var dark = android.content.res.Resources.getSystem().configuration.uiMode and
@@ -653,6 +656,7 @@ class MaterialInputView(context: Context, appContext: AppContext) :
     // A service can cache the virtual slider thumb and stepper buttons
     // independently. Refresh the field only after all children are bound.
     if (previous != null && (previous.disabled != next.disabled || previous.androidValueText != next.androidValueText ||
+      previous.thumbLabels != next.thumbLabels ||
       (control is MaterialWheel && previous.value != next.value)) &&
       isAttachedToWindow &&
       context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true) {
@@ -830,7 +834,9 @@ class MaterialInputView(context: Context, appContext: AppContext) :
           else -> config.options.getOrNull(index)?.label ?: config.placeholder ?: config.label
         }
         view.text = title
-        view.contentDescription = "${config.label}, $title"
+        view.contentDescription = if (config.kind == "picker" && config.presentation == "dropdown") {
+          pickerDescription(config.accessibilityLabel, config.label, title)
+        } else "${config.label}, $title"
         view.isEnabled = enabled && (config.kind != "picker" || config.options.isNotEmpty())
         if (config.kind == "color") {
           val color = runCatching { Color.parseColor(config.value) }.getOrDefault(Color.TRANSPARENT)
@@ -856,6 +862,11 @@ class MaterialInputView(context: Context, appContext: AppContext) :
           // The value may be painted by a separate field. Expose the committed
           // value at the focused action without changing either action's name.
           ViewCompat.setStateDescription(button, formatted)
+          button.contentDescription = stepperDescription(direction, config.decreaseLabel, config.increaseLabel) {
+            val command = if (direction < 0) ui.thestral.presentation.R.string.thestral_stepper_decrease
+              else ui.thestral.presentation.R.string.thestral_stepper_increase
+            view.resources.getString(command, config.label)
+          }
           button.setOnClickListener {
             if (ownsAction(button) && !config.disabled) {
               stepper.add(direction)
@@ -865,8 +876,6 @@ class MaterialInputView(context: Context, appContext: AppContext) :
         }
         bind(dec, -1)
         bind(inc, 1)
-        dec.contentDescription = view.resources.getString(ui.thestral.presentation.R.string.thestral_stepper_decrease, config.label)
-        inc.contentDescription = view.resources.getString(ui.thestral.presentation.R.string.thestral_stepper_increase, config.label)
         (view.getChildAt(1) as TextView).apply {
           config.typography?.applyTo(this)
           visibility = if (config.showValue) View.VISIBLE else View.GONE

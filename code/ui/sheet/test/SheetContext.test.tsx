@@ -12,7 +12,9 @@ describe('Sheet.useAnimatedPosition', () => {
   test('explains how to leave the native iOS system sheet', () => {
     expect(() =>
       renderToString(
-        <SheetNativeSystemContext.Provider value>
+        <SheetNativeSystemContext.Provider
+          value={{ open: true, skipNextAnimation: false }}
+        >
           <AnimatedPositionProbe />
         </SheetNativeSystemContext.Provider>
       )

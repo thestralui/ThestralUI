@@ -3,7 +3,9 @@ package ui.thestral.presentation
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS
 import android.widget.FrameLayout
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.R as Material
 import com.google.android.material.button.MaterialButton
@@ -35,6 +37,36 @@ class MaterialMultiInputTest {
     assertTrue(control.width > 0 && control.left >= 0 && control.right <= card.width)
     assertTrue(control.height > 0 && control.top >= 0 && control.bottom <= card.height)
     card.removeView(control)
+  }
+
+  @Test fun virtualThumbsKeepDistinctNamesValuesAndActionsAcrossRebinding() = onMain { context ->
+    val config = InputConfiguration().apply {
+      value = "[0.5,0.5,3.5]"
+      min = 0.0
+      max = 4.0
+      step = 0.5
+      thumbLabels = listOf("Départ", "2 sur 3", "Arrivée")
+    }
+    val range = MaterialMultiThumbSlider(context) { error("Naming thumbs cannot edit a value") }
+    range.inputIdentifier("budget")
+    range.contentDescription = "Budget"
+    range.bind(config)
+    checkCard(range)
+    val nodes = requireNotNull(range.accessibilityNodeProvider)
+    for (index in config.thumbLabels.indices) {
+      val thumb = requireNotNull(nodes.createAccessibilityNodeInfo(index))
+      assertEquals(config.thumbLabels[index], thumb.contentDescription)
+      assertEquals(materialNumberText(if (index == 2) 3.5 else 0.5),
+        AccessibilityNodeInfoCompat.wrap(thumb).stateDescription)
+      assertTrue(thumb.rangeInfo != null)
+      assertTrue(thumb.actionList.contains(ACTION_SET_PROGRESS))
+    }
+    config.value = "[1,2]"
+    config.thumbLabels = listOf("Bas", "Haut")
+    range.bind(config)
+    assertEquals("Haut", requireNotNull(nodes.createAccessibilityNodeInfo(1)).contentDescription)
+    assertTrue(nodes.createAccessibilityNodeInfo(2) == null)
+    assertFalse(nodes.performAction(2, ACTION_SET_PROGRESS.id, null))
   }
 
   @Test fun fractionalRangeSharesOneTrackAndKeepsTheSeparationInTicks() = onMain { context ->
