@@ -171,6 +171,15 @@ const CheckboxComponent = createStyledHOC(
           ref={checkboxRef}
           testID={props.testID}
           onLayout={props.onLayout}
+          hostProps={Object.fromEntries(
+            Object.entries({ ...props, 'aria-required': props.required }).filter(
+              ([key]) =>
+                /^(onFocus|onBlur|accessibilityHint|accessibilityState|accessibilityLanguage|accessibilityLabelledBy|aria-required|aria-labelledby|aria-describedby|focusable)$/.test(
+                  key
+                )
+            )
+          )}
+          labelledBy={checkboxProps['aria-labelledby']}
           layoutProps={props}
           style={props.style}
           label={props['aria-label'] ?? checkboxProps.accessibilityLabel}
