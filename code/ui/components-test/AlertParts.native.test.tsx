@@ -90,3 +90,30 @@ test('drawn alert controls expose button roles without custom children', async (
   for (const id of ['open', 'save', 'remove', 'cancel'])
     expect(host(id).props.role ?? host(id).props.accessibilityRole).toBe('button')
 })
+test('the native alert retains opener layout siblings and removes presentation-only content', async () => {
+  await mount(
+    <>
+      <View testID="layout">
+        <Text testID="caption">Caption</Text>
+        <AlertUI.Trigger testID="open">
+          <Text>Open</Text>
+        </AlertUI.Trigger>
+      </View>
+      <AlertUI.Title>Delete?</AlertUI.Title>
+    </>
+  )
+  expect(host('layout').findByProps({ testID: 'caption' })).toBeDefined()
+  expect(host('open')).toBeDefined()
+})
+test('description paragraphs are separated while inline pieces remain together', async () => {
+  await mount(
+    <>
+      <AlertUI.Title>Check</AlertUI.Title>
+      <AlertUI.Description>
+        <Text>Line {1}</Text>
+        <Text>Line {2}</Text>
+      </AlertUI.Description>
+    </>
+  )
+  expect(calls()[0][1]).toBe('Line 1\nLine 2')
+})

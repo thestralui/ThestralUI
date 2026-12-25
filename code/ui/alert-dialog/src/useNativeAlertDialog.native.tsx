@@ -36,7 +36,7 @@ export const useNativeAlertDialog = (
   const dark = useThemeScheme() === 'dark'
 
   let opaque = false
-  let triggerElement: any = null
+  let hasTrigger = false
   let title = ''
   let description = ''
   const buttons: {
@@ -90,9 +90,7 @@ export const useNativeAlertDialog = (
       : undefined
     switch (part) {
       case 'trigger': {
-        triggerElement = React.cloneElement(child as any, {
-          __native: true,
-        })
+        hasTrigger = true
         return false
       }
       case 'title': {
@@ -100,7 +98,18 @@ export const useNativeAlertDialog = (
         return false
       }
       case 'description': {
-        description = textFor(child)
+        const parts = React.Children.toArray(
+          (child.props as { children?: React.ReactNode }).children
+        )
+        const paragraphs =
+          parts.length > 1 &&
+          parts.every(
+            (part) => isThestralUIElement(part) && part.type.staticConfig.isText
+          )
+        const content = paragraphs
+          ? parts.map((part) => textFor(part as React.ReactElement)).join('\n')
+          : textFor(child)
+        description = [description, content].filter(Boolean).join('\n')
         return false
       }
       case 'action':
@@ -249,15 +258,32 @@ export const useNativeAlertDialog = (
   }, [native, open, valid, retry])
 
   if ((native && valid) || presenting) {
-    return triggerElement ? (
-      React.cloneElement(triggerElement, {
-        __onPress: () => {
-          if (valid) setOpen(true)
-        },
+    function keepLayout(children: React.ReactNode): React.ReactNode {
+      return React.Children.map(children, (child) => {
+        if (
+          !React.isValidElement<{
+            children?: React.ReactNode
+            __native?: boolean
+            __onPress?: () => void
+          }>(child)
+        )
+          return child
+        const part = isThestralUIElement(child)
+          ? (child.type.staticConfig as AlertDialogPartStaticConfig)[ALERT_DIALOG_PART]
+          : undefined
+        if (part === 'trigger')
+          return React.cloneElement(child, {
+            __native: true,
+            __onPress: () => {
+              if (valid) setOpen(true)
+            },
+          })
+        if (part || child.type === portal) return null
+        if (!child.props.children) return child
+        return React.cloneElement(child, undefined, keepLayout(child.props.children))
       })
-    ) : (
-      <></>
-    )
+    }
+    return <>{hasTrigger && keepLayout(props.children)}</>
   }
   return null
 }
