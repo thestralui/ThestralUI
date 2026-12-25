@@ -2809,46 +2809,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e51d0c78089e82a938fca8aa249714aad916ea0029779a43a8fcf40aaedc5490",
-      "path": "code/core/use-constant/src/index.ts",
-      "rule": "react-hooks(exhaustive-deps)",
-      "owner": "thestral-ui",
-      "reason": "return React.useMemo(() => fn(), []) — Changing the dependency array can change subscription lifetime or callback identity; verify the rerender behavior first.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "270c0619310cdb2965f021fdcba52c121c22fd1c05352bbe84a1fc8bc54c3cb1",
-      "path": "code/core/use-constant/src/index.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "const ref = React.useRef<ResultBox<T>>(undefined) — The server implementation uses useMemo for RSC compatibility. Keep both server and client lifetimes covered when splitting the hook.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b87ea1f7e0bed7dd81296d809a5cd649ace7d901a4a60bebd12c7e9c24d599c9",
-      "path": "code/core/use-constant/src/index.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": "return React.useMemo(() => fn(), []) — The server implementation uses useMemo for RSC compatibility. Keep both server and client lifetimes covered when splitting the hook.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "033c9b2896bb6f9333cd1fd54f749ef22d859256ca36e0558aeb62b9c0491730",
-      "path": "code/core/use-constant/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return ref.current.v — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "18ca7c343f3eebcebd60d133825c14680ebfc66bf63e4d57db4247a37b287d26",
-      "path": "code/core/use-constant/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (!ref.current) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f18c83dac032a69eb3664818588b0fa11bb4d1a65851c2594239a3a79734780a",
       "path": "code/core/use-event/src/useGet.ts",
       "rule": "react-hooks(exhaustive-deps)",
@@ -2862,22 +2822,6 @@
       "rule": "react(use-memo)",
       "owner": "thestral-ui",
       "reason": "forwardToFunction — The dependency representation prevents compiler analysis. Preserve its invalidation and identity behavior when rewriting it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c72a0e14c932aab082ed02d927de671a462f38249aea996bf8aed90a8ee7e669",
-      "path": "code/core/use-force-update/src/index.ts",
-      "rule": "eslint(no-unused-vars)",
-      "owner": "thestral-ui",
-      "reason": ": (React.useReducer((x) => Math.random(), 0)[1] as () => void) — Review removal against module initialization, destructured prop filtering and exported signatures.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d9493c573895a39dea91c8ea2bfd534a060b268623503f6fa09fc15faf2cc870",
-      "path": "code/core/use-force-update/src/index.ts",
-      "rule": "react-hooks(rules-of-hooks)",
-      "owner": "thestral-ui",
-      "reason": ": (React.useReducer((x) => Math.random(), 0)[1] as () => void) — The server and client provide different force-update implementations. Test both rendering environments before replacing the platform guard.",
       "expires": "2027-03-01"
     },
     {
