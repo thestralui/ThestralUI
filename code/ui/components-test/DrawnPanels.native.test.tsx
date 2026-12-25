@@ -216,3 +216,17 @@ test('the native dialog viewport keeps the card inside all four system edges', a
     paddingRight: 12,
   })
 })
+test('a slotted popover attaches the panel ref and props to the supplied view', async () => {
+  const ref = createRef<React.ComponentRef<typeof View>>()
+  await mount(
+    <Popover open>
+      <Popover.Content asChild ref={ref} aria-label="Panel">
+        <View testID="slot" />
+      </Popover.Content>
+    </Popover>
+  )
+  expect(ref.current).toMatchObject({ id: 'slot' })
+  expect(host('slot').props.accessibilityLabel ?? host('slot').props['aria-label']).toBe(
+    'Panel'
+  )
+})
