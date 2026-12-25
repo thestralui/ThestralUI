@@ -136,6 +136,12 @@ if (!android)
   })
 
 if (android)
+  test('Android material leaves room for its own elevation by default', async () => {
+    const { style } = await material()
+    expect(style.overflow).toBe('visible')
+  })
+
+if (android)
   test('Android material respects caller foreground clipping', async () => {
     const { style } = await material({ overflow: 'hidden' })
     expect(style.overflow).toBe('hidden')

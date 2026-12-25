@@ -65,7 +65,8 @@ export function materialFrame(
   Host: ComponentType<any>,
   inlineProps: string[],
   trackSquare = false,
-  liquid = false
+  liquid = false,
+  defaultOverflow?: 'visible' | 'hidden'
 ) {
   // Expo BlurView only exposes its inner effect. Its outer frame may acquire a radius later.
   function Surface({
@@ -156,7 +157,13 @@ export function materialFrame(
           corners,
           // UIKit clips the content to its glass corner configuration. Clipping
           // the host as well cuts away the effect's exterior shadow.
-          { overflow: liquid ? 'visible' : 'hidden' },
+          {
+            overflow: defaultOverflow
+              ? (nativeStyle.overflow ?? defaultOverflow)
+              : liquid
+                ? 'visible'
+                : 'hidden',
+          },
         ]}
       >
         {renderInsetTitle
