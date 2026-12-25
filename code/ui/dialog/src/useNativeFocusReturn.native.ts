@@ -1,4 +1,8 @@
-import { createChangeEventDetails, useEvent } from '@thestralui/core'
+import {
+  createChangeEventDetails,
+  getNativeCapabilities,
+  useEvent,
+} from '@thestralui/core'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { ThestralUIElement } from '@thestralui/core'
 import { useEffect, useRef } from 'react'
@@ -23,11 +27,19 @@ export function useNativeFocusReturn(
     if (wasOpen.current && !open) {
       const target = previous.current ?? trigger.current
       previous.current = null
-      if (target)
-        AccessibilityInfo?.sendAccessibilityEvent?.(
-          target as React.ComponentRef<typeof View>,
-          'focus'
-        )
+      if (target) {
+        const { platform, modules } = getNativeCapabilities()
+        const material = platform === 'android' && modules.ThestralMaterial
+        const node = target as React.ComponentRef<typeof View>
+        const tag = material?.requestReaderFocus ? ReactNative.findNodeHandle(node) : null
+        if (tag != null) {
+          // The Material bridge moves TalkBack's cursor. Plain focus events
+          // only move the Android keyboard target.
+          void material.requestReaderFocus(tag).catch(() => {})
+        } else {
+          AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
+        }
+      }
     }
     wasOpen.current = !!open
   }, [open, trigger])
