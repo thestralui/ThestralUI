@@ -1,0 +1,39 @@
+import { fireEvent, render } from '@testing-library/react-native'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { expect, test } from 'vitest'
+import { resolveNativeUnits } from '../web/src/helpers/resolveNativeUnits.native'
+
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
+function scene(name: string, width?: '50%') {
+  return (
+    <ThestralUIProvider config={config}>
+      <View container={name} width={width} testID="outer">
+        <View testID="leaf" width="50cqw" />
+        <View container testID="inner" width="25cqw" />
+      </View>
+    </ThestralUIProvider>
+  )
+}
+function setup(width?: '50%') {
+  const screen = render(scene('cards', width))
+  const host = (id: string) => screen.root.findAllByProps({ testID: id }).at(-1)!
+  const size = (id: string) =>
+    Object.assign({}, ...[host(id).props.style].flat(Infinity)).width
+  const layout = (w: number) =>
+    fireEvent(host('outer'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: w, height: 50 } },
+    })
+  return { size, layout, screen }
+}
+test('an unmeasured percentage-sized parent seeds a finite query length', () => {
+  const { size } = setup('50%')
+  expect(Number.isFinite(size('leaf'))).toBe(true)
+})
+const state = (width: number, height: number) => ({
+  flatGroupContext: { '@': { state: { layout: { width, height } } } },
+})
+test('measured zero axes stay zero', () => {
+  expect(resolveNativeUnits('width', '100cqi', state(0, 0))).toBe(0)
+  expect(resolveNativeUnits('height', '100cqb', state(0, 0))).toBe(0)
+})

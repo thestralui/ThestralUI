@@ -53,7 +53,7 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
   let containerHeight = groupLayout?.height
 
   // First-frame seed if unmeasured
-  if (containerWidth === undefined || containerWidth === 0) {
+  if (!Number.isFinite(containerWidth)) {
     const maxWidth =
       typeof styleState?.style?.maxWidth === 'number'
         ? styleState.style.maxWidth
@@ -61,7 +61,7 @@ function getUnitContext(key: string, styleState?: any): UnitContext {
     containerWidth = Math.min(window.width, maxWidth ?? Infinity)
   }
 
-  if (containerHeight === undefined || containerHeight === 0) {
+  if (!Number.isFinite(containerHeight)) {
     containerHeight = window.height
   }
 
