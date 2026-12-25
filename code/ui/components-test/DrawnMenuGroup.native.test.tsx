@@ -6,6 +6,10 @@ import { type ReactNode, useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
+vi.hoisted(() => {
+  vi.stubEnv('TEST_NATIVE_PLATFORM', process.env.TEST_NATIVE_PLATFORM ?? 'ios')
+})
+
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let tree: ReactTestRenderer
 
@@ -95,3 +99,27 @@ test('an independent menu inside a drawn panel does not close the enclosing menu
   expect(inner).toHaveBeenCalledExactlyOnceWith(true)
   expect(outer).toHaveBeenCalledExactlyOnceWith(true)
 })
+
+test.each([true, false, undefined])(
+  'a grouped drawn menu respects modal=%s at its portal',
+  async (modal) => {
+    await mount(
+      <Menu.TriggerGroup>
+        <Menu native={false} modal={modal}>
+          <Menu.Trigger testID="activate" />
+          <Menu.Portal>
+            <Menu.Content />
+          </Menu.Portal>
+        </Menu>
+      </Menu.TriggerGroup>
+    )
+    await press('activate')
+    const portal = tree.root.findAll(
+      (node) =>
+        node.props.onRequestClose &&
+        typeof node.props.accessibilityViewIsModal === 'boolean'
+    )
+    expect(portal.length).toBeGreaterThan(0)
+    expect(portal[0].props.accessibilityViewIsModal).toBe(modal ?? false)
+  }
+)

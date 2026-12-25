@@ -474,7 +474,8 @@ export function createNonNativeMenu() {
         doc.removeEventListener('pointerdown', dismiss)
       }
     }, [open, setOpen, triggers.activeGroupRef])
-    const effectiveModal = outerGroup || activeGroup ? false : modal
+    const effectiveModal =
+      outerGroup || activeGroup ? !isWeb && props.modal === true : modal
 
     return (
       <MenuProvider
