@@ -54,6 +54,10 @@ export function nativeGlassLayout(style: ViewStyle, button = false): ViewStyle {
       /^(background|experimental_background|shadow|boxShadow|elevation|filter|backdropFilter)/.test(
         property
       ) ||
+      (!button &&
+        property.startsWith('outline') &&
+        !frame.outlineStyle &&
+        !frame.outlineColor) ||
       (button &&
         (property.startsWith('padding') ||
           property.startsWith('border') ||
