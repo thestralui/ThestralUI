@@ -13,12 +13,14 @@ const themes = {
 const nativeConfig = createThestralUI({ themes })
 const inferredColor: OpaqueColorValue = nativeConfig.themes.light.color.val
 const inferredModernColor: NativeColorValue = nativeConfig.themes.light.modern.val
-// @ts-expect-error unrelated objects are not native colors
-const invalidThemes: CreateThestralUIProps = { themes: { light: { color: {} } } }
+// Opaque native colors do not admit arbitrary objects.
+type MustBeFalse<T extends false> = T
+export type RejectEmptyColor = MustBeFalse<
+  { themes: { light: { color: {} } } } extends CreateThestralUIProps ? true : false
+>
 
 void inferredColor
 void inferredModernColor
-void invalidThemes
 
 const plugin: PluginOption = thestraluiPlugin({
   components: ['@fixture/components/static'],
