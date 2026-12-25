@@ -2,6 +2,7 @@ import {
   controlLabel,
   createStyledHOC,
   createRefComponent,
+  useComposedRefs,
   guardDrawnControl,
   type NativeValue,
   shouldRenderNativePlatform,
@@ -9,7 +10,6 @@ import {
   SystemDisclosure,
   Text,
 } from '@thestralui/core'
-import { useComposedRefs } from '@thestralui/compose-refs'
 import type { AnimatePresenceProps } from '@thestralui/animate-presence'
 import { AnimatePresence, ResetPresence } from '@thestralui/animate-presence'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
