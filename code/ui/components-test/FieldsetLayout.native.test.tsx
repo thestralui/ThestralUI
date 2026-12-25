@@ -34,3 +34,16 @@ test('native horizontal fieldsets can wrap wide localized controls', () => {
     flexWrap: 'wrap',
   })
 })
+
+test('a false conditional horizontal override resets the row and alignment', () => {
+  const screen = render(
+    <ThestralUIProvider config={config}>
+      <Fieldset horizontal={{ default: true, native: false }} testID="group">
+        <View />
+      </Fieldset>
+    </ThestralUIProvider>
+  )
+  const frame = style(screen.getByTestId('group'))
+  expect(frame.flexDirection).toBe('column')
+  expect(frame.alignItems).toBe('stretch')
+})

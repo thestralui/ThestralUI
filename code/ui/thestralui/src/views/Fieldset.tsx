@@ -43,6 +43,11 @@ export const Fieldset = styled(FieldsetStack, {
         flexWrap: 'wrap',
         alignItems: 'center',
       },
+      false: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        flexWrap: 'nowrap',
+      },
     },
   } as const,
 })
