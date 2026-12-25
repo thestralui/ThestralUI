@@ -1,5 +1,11 @@
 import type { GetProps } from '@thestralui/core'
-import { createStyledHOC, mergeSlotStyleProps, styled } from '@thestralui/core'
+import {
+  createStyledHOC,
+  isThestralUIElement,
+  mergeSlotStyleProps,
+  styled,
+  Text,
+} from '@thestralui/core'
 import type { Scope } from '@thestralui/create-context'
 import { createContextScope } from '@thestralui/create-context'
 import { withStaticProperties } from '@thestralui/helpers'
@@ -131,7 +137,12 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   }
 
   if (!React.isValidElement(children)) {
-    return children as any
+    if (
+      process.env.THESTRALUI_TARGET === 'native' &&
+      (typeof children === 'string' || typeof children === 'number')
+    )
+      return <Text>{children}</Text>
+    return children
   }
 
   const isFirst =
@@ -152,7 +163,14 @@ function GroupItem(props: ScopedProps<GroupItemProps & Record<string, any>>) {
   // child's own props win via mergeSlotStyleProps
   const groupProps: Record<string, any> = {
     ...forwardedProps,
-    ...radiusStyles,
+    ...(isThestralUIElement(children)
+      ? radiusStyles
+      : {
+          style: mergeSlotStyleProps(
+            { style: radiusStyles },
+            { style: forwardedProps.style }
+          ).style,
+        }),
   }
 
   if (context.disabled != null) {

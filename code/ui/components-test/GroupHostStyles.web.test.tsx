@@ -1,0 +1,23 @@
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { render } from '@testing-library/react'
+import { test, expect } from 'vitest'
+import { XGroup } from '@thestralui/group'
+const config = createThestralUI(getDefaultThestralUIConfig())
+
+test('raw DOM controls receive connecting edges through style', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <XGroup>
+        <XGroup.Item>
+          <button>First</button>
+        </XGroup.Item>
+        <XGroup.Item>
+          <button>Last</button>
+        </XGroup.Item>
+      </XGroup>
+    </ThestralUIProvider>
+  )
+  expect(page.getByText('Last').style.borderLeftWidth).toBe('0px')
+  expect(page.getByText('First').style.borderTopRightRadius).toMatch(/^0(px)?$/)
+})
