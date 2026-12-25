@@ -1,5 +1,6 @@
 import { guardDrawnControl } from '@thestralui/constants'
-import { createStyledHOC } from '@thestralui/core'
+import { createStyledHOC, getPressLabelProps, useMessages } from '@thestralui/core'
+import { useControllableState } from '@thestralui/use-controllable-state'
 // forked from radix-ui
 // https://github.com/radix-ui/primitives/blob/main/packages/react/alert-dialog/src/AlertDialog.tsx
 
@@ -290,9 +291,12 @@ const AlertDialogAction = createStyledHOC(
   AlertDialogActionFrame,
   function AlertDialogAction(props: AlertDialogActionProps, forwardedRef) {
     const { scope, ...actionProps } = props
+    const messages = useMessages()
+    const label = getPressLabelProps(props.children, messages['alertDialog.action'])
     return (
       <DialogClose
         scope={getAlertDialogScope(scope)}
+        {...label}
         {...actionProps}
         ref={forwardedRef}
       />
@@ -317,9 +321,18 @@ const AlertDialogCancel = createStyledHOC(
   AlertDialogCancelFrame,
   function AlertDialogCancel(props: AlertDialogCancelProps, forwardedRef) {
     const { scope, ...cancelProps } = props
+    const messages = useMessages()
+    const label = getPressLabelProps(props.children, messages['alertDialog.cancel'])
     const { cancelRef } = useAlertDialogContentContext(scope)
     const ref = useComposedRefs(forwardedRef, cancelRef)
-    return <DialogClose scope={getAlertDialogScope(scope)} {...cancelProps} ref={ref} />
+    return (
+      <DialogClose
+        scope={getAlertDialogScope(scope)}
+        {...label}
+        {...cancelProps}
+        ref={ref}
+      />
+    )
   }
 )
 
@@ -340,10 +353,17 @@ const AlertDialogDestructive = createStyledHOC(
   AlertDialogDestructiveFrame,
   function AlertDialogDestructive(props: AlertDialogDestructiveProps, forwardedRef) {
     const { scope, ...destructiveProps } = props
+    const messages = useMessages()
+    const label = getPressLabelProps(props.children, messages['alertDialog.destructive'])
     const { destructiveRef } = useAlertDialogContentContext(scope)
     const ref = useComposedRefs(forwardedRef, destructiveRef)
     return (
-      <DialogClose scope={getAlertDialogScope(scope)} {...destructiveProps} ref={ref} />
+      <DialogClose
+        scope={getAlertDialogScope(scope)}
+        {...label}
+        {...destructiveProps}
+        ref={ref}
+      />
     )
   }
 )
@@ -381,8 +401,28 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
   const { scope, native, ...alertDialogProps } = props
   const dialogScope = getAlertDialogScope(scope)
 
-  const nativeAlert = useNativeAlertDialog(props)
-  if (native && !isWeb) return nativeAlert
+  // Both presentations share one owner. A prop change must never restore a
+  // separate copy of defaultOpen when the previous presentation has closed.
+  const [open, onOpenChange] = useControllableState({
+    prop: props.open,
+    defaultProp: props.defaultOpen ?? false,
+    onChange: props.onOpenChange,
+  })
+  const nativeAlert = useNativeAlertDialog({ ...props, open, onOpenChange })
+  if (nativeAlert) return nativeAlert
+  // Opaque translated parts need React to render them. Keep a native modal
+  // window for these children instead of silently dropping their content.
+  if (native && !isWeb)
+    return (
+      <Dialog
+        scope={dialogScope}
+        {...alertDialogProps}
+        native
+        modal
+        open={open}
+        onOpenChange={onOpenChange}
+      />
+    )
 
   if (
     !isWeb &&
@@ -393,7 +433,15 @@ const AlertDialogInner: React.FC<AlertDialogProps> = (props) => {
     )
   )
     return null
-  return <Dialog scope={dialogScope} {...alertDialogProps} modal />
+  return (
+    <Dialog
+      scope={dialogScope}
+      {...alertDialogProps}
+      open={open}
+      onOpenChange={onOpenChange}
+      modal
+    />
+  )
 }
 
 const AlertDialog = withStaticProperties(AlertDialogInner, {
