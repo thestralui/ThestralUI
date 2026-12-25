@@ -480,6 +480,15 @@ const DialogOverlay = createStyledHOC(
           // clause releases the full-screen overlay during that frozen frame.
           pointerEvents={context.open && context.modal ? 'auto exit:none' : 'none'}
           {...overlayProps}
+          {...(!isWeb &&
+            context.open &&
+            context.modal &&
+            context.cancelable !== false && {
+              accessible: false,
+              onPress: composeEventHandlers(overlayProps.onPress, () =>
+                context.onOpenChange(false)
+              ),
+            })}
           ref={forwardedRef}
         />
       </Animate>

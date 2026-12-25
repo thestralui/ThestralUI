@@ -138,3 +138,39 @@ test('a hover-only trigger still opens on a touch device', async () => {
   await press('open')
   expect(change).toHaveBeenCalledWith(true, 'press')
 })
+test('drawn native overlays dismiss once, unless cancellation is disabled', async () => {
+  const close = vi.fn()
+  const dialog = (cancelable: boolean) => (
+    <Dialog open cancelable={cancelable} onOpenChange={close}>
+      <Dialog.Portal>
+        <Dialog.Overlay testID="overlay" />
+        <Dialog.Content>
+          <View />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
+  )
+  await mount(dialog(true))
+  await press('overlay')
+  expect(close).toHaveBeenCalledExactlyOnceWith(false)
+  await mount(dialog(false))
+  expect(
+    tree!.root.findAll((n) => n.props.testID === 'overlay' && n.props.onPress)
+  ).toHaveLength(0)
+})
+test('hoverable mobile popovers keep their named dismissal backdrop', async () => {
+  const change = vi.fn()
+  await mount(
+    <Popover open hoverable onOpenChange={change}>
+      <Popover.Content>
+        <View />
+      </Popover.Content>
+    </Popover>
+  )
+  const dismiss = tree!.root
+    .findAll((n) => n.props['aria-label'] && n.props.onPress)
+    .at(-1)
+  expect(dismiss).toBeDefined()
+  await act(async () => dismiss!.props.onPress({ preventDefault() {} }))
+  expect(change).toHaveBeenCalledWith(false, 'press')
+})

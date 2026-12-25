@@ -843,7 +843,7 @@ function PopoverPortal({
     >
       {/* forceClassName avoids forced re-mount renders for some reason... see the HeadMenu as you change tints a few times */}
       {/* without this you'll see the site menu re-rendering. It must be something in wrapping children in Theme */}
-      {!!open && !context.breakpointActive && !context.hoverable && (
+      {!!open && !context.breakpointActive && (!isWeb || !context.hoverable) && (
         <YStack
           position="absolute"
           inset={0}
