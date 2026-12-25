@@ -188,7 +188,7 @@ test('measures natural horizontal items without constraining them to the provisi
   expect(list.renderItem({ item: 'Reserved width', index: 1 })).toBe('Reserved width')
 })
 
-test('forwards caller sizing, separator, indicator and refresh choices', async () => {
+test('forwards caller sizing, separator, inset, indicator and refresh choices', async () => {
   const refresh = vi.fn()
   const separator = () => null
   const fixedSize = () => 48
@@ -198,6 +198,7 @@ test('forwards caller sizing, separator, indicator and refresh choices', async (
       estimatedItemSize={46}
       getFixedItemSize={fixedSize}
       ItemSeparatorComponent={separator}
+      contentInsetAdjustmentBehavior="automatic"
       indicatorStyle="white"
       onRefresh={refresh}
       refreshing
@@ -207,6 +208,7 @@ test('forwards caller sizing, separator, indicator and refresh choices', async (
     estimatedItemSize: 46,
     getFixedItemSize: fixedSize,
     ItemSeparatorComponent: separator,
+    contentInsetAdjustmentBehavior: 'automatic',
     indicatorStyle: 'white',
     refreshing: true,
   })
