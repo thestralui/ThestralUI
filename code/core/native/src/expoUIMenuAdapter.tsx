@@ -196,6 +196,7 @@ export function createExpoUIMenuAdapter({
         if (image) {
           const { source, src } = image.props
           if (typeof src === 'string' && src) return { uri: src }
+          if (typeof src === 'number') return src
           if (Array.isArray(source)) return source.find((candidate) => candidate != null)
           if (source != null) return source
         }

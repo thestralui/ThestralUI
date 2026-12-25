@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
 import React from 'react'
+import { Image as NativeImage } from 'react-native'
 
 import type { ExpoMenuAction, ExpoMenuViewProps } from './expoUIMenuAdapter'
 
@@ -60,8 +61,10 @@ export function createExpoUIMenuView({
     // SwiftUI.Label provides the spoken title. Do not read its icon twice.
     const decoration =
       title && modifiers.accessibilityHidden ? [modifiers.accessibilityHidden(true)] : []
+    const source =
+      typeof image === 'number' ? NativeImage.resolveAssetSource(image) : image
     const uri =
-      image && typeof image === 'object' && 'uri' in image ? image.uri : undefined
+      source && typeof source === 'object' && 'uri' in source ? source.uri : undefined
     // SwiftUI.Image.uiImage synchronously reads a local file. Never send
     // a network URL to that loader.
     const icon =

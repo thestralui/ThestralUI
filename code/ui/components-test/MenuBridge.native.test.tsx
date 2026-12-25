@@ -1,7 +1,7 @@
 import { createNativeMenu } from '@thestralui/create-menu'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
 import { isValidElement, type ReactNode } from 'react'
-import { View } from 'react-native'
+import { Image, View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
@@ -152,6 +152,52 @@ test('SwiftUI menu buttons host a configured local image alongside the title', a
   })
   expect(tree.root.findByType(image).props.uiImage).toBe('file:///icon.png')
 })
+test('bundled menu artwork reaches the SwiftUI label from either source prop', async () => {
+  const { Menu, render } = menu()
+  const { actions } = await render(
+    <>
+      <Menu.Item key="src">
+        <Menu.ItemImage source={undefined} {...{ src: 4 }} />
+      </Menu.Item>
+      <Menu.Item key="source">
+        <Menu.ItemImage source={7} />
+      </Menu.Item>
+    </>
+  )
+  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const box = ({ children }: { children?: ReactNode }) => <>{children}</>
+  const icon = vi.fn(() => null)
+  const previous = Object.getOwnPropertyDescriptor(Image, 'resolveAssetSource')
+  Object.defineProperty(Image, 'resolveAssetSource', {
+    configurable: true,
+    value: (id: number) => ({ uri: `file:///assets/${id}.png` }),
+  })
+  try {
+    const Bridge = createExpoUIMenuView({
+      swiftUI: {
+        Host: box,
+        RNHostView: box,
+        Button: box,
+        Menu: box,
+        Section: box,
+        Toggle: box,
+        ContextMenu: Object.assign(box, { Trigger: box, Items: box }),
+        Image: icon,
+        Label: ({ icon }: { icon: ReactNode }) => <>{icon}</>,
+      },
+      modifiers: { disabled: (v) => v },
+    })
+    await act(async () => tree.update(<Bridge actions={actions} />))
+    expect(tree.root.findAllByType(icon).map((node) => node.props.uiImage)).toEqual([
+      'file:///assets/4.png',
+      'file:///assets/7.png',
+    ])
+  } finally {
+    if (previous) Object.defineProperty(Image, 'resolveAssetSource', previous)
+    else Reflect.deleteProperty(Image, 'resolveAssetSource')
+  }
+})
+
 test('a symbol retains authored weight, scale and hierarchical color', async () => {
   const { Menu, render } = menu()
   const symbol = {
