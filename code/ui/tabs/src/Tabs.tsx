@@ -267,13 +267,7 @@ export const TabsList = createStyledHOC(
     }, [register, options, disabled])
 
     if (!isWeb && context.native) {
-      const {
-        children,
-        testID,
-        'aria-label': ariaLabel,
-        accessibilityLabel,
-        ...frame
-      } = listProps
+      const { testID, 'aria-label': ariaLabel, accessibilityLabel, ...frame } = listProps
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
         return (
@@ -468,11 +462,6 @@ export const TabsTab = createStyledHOC(
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
-          children={
-            isWeb || triggerProps.asChild
-              ? triggerProps.children
-              : wrapChildrenInText(Text, { children: triggerProps.children })
-          }
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
@@ -491,7 +480,11 @@ export const TabsTab = createStyledHOC(
           onBlur={composeEventHandlers(onBlur, () => {
             emitInteraction('focus', null)
           })}
-        />
+        >
+          {isWeb || triggerProps.asChild
+            ? triggerProps.children
+            : wrapChildrenInText(Text, { children: triggerProps.children })}
+        </TabsTabFrame>
       </RovingFocusGroup.Item>
     )
   }
@@ -533,11 +526,6 @@ export const TabsContent = createStyledHOC(
         // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
         {...contentProps}
-        children={
-          isWeb || contentProps.asChild
-            ? contentProps.children
-            : wrapChildrenInText(Text, { children: contentProps.children })
-        }
         {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
@@ -550,7 +538,11 @@ export const TabsContent = createStyledHOC(
           },
         })}
         ref={forwardedRef}
-      />
+      >
+        {isWeb || contentProps.asChild
+          ? contentProps.children
+          : wrapChildrenInText(Text, { children: contentProps.children })}
+      </TabsContentFrame>
     )
   }
 )
