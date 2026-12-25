@@ -11,6 +11,7 @@ import {
   type ReactElement,
 } from 'react'
 import { useColorScheme } from 'react-native'
+import { useThemeScheme } from './hooks/useThemeName'
 import type { InputProps, InputValue } from './controlInput'
 import { getVariableValue } from './createVariable'
 
@@ -71,7 +72,8 @@ export function ControlInput({
   onPress,
   ...props
 }: InputProps): ReactElement | null {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
+  const deviceScheme = useColorScheme()
+  const scheme = useThemeScheme() ?? deviceScheme ?? undefined
   const Host = inputHosts[component]
   const android = getNativeCapabilities().platform === 'android'
   const { disabled, testID, options } = props
@@ -172,7 +174,8 @@ export function ControlInput({
   }[component]
   const configuration = {
     ...props,
-    ...(android && { dark: scheme === 'dark', scheme }),
+    scheme,
+    ...(android && { dark: scheme === 'dark' }),
     kind,
     revision,
     stepContext: token,

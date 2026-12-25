@@ -27,6 +27,7 @@ export type ExpoMenuViewProps = {
 	open?: boolean;
 	defaultOpen?: boolean;
 	dir?: "ltr" | "rtl";
+	colorScheme?: "light" | "dark";
 	title?: string;
 	shouldOpenOnLongPress?: boolean;
 	preview?: ReactNode;

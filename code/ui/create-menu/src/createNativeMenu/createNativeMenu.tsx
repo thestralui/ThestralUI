@@ -12,7 +12,7 @@ import {
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
 } from '@thestralui/native'
-import { isWeb, withStaticProperties, isIos } from '@thestralui/web'
+import { isWeb, withStaticProperties, isIos, useThemeScheme } from '@thestralui/web'
 import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
@@ -709,6 +709,7 @@ export const createNativeMenu = (
     onOpenWillChange,
   }) => {
     const direction = useDirection(dir, null)
+    const colorScheme = useThemeScheme()
     const [{ claim: claimTriggerBoundary, release: releaseTriggerBoundary }] =
       React.useState(createTriggerBoundary)
 
@@ -759,6 +760,7 @@ export const createNativeMenu = (
       open,
       defaultOpen,
       dir: direction,
+      ...(colorScheme && { colorScheme, themeVariant: colorScheme }),
       onOpenChange: onOpenChange ? handleOpenChange : undefined,
     }
     if (onOpenWillChange) {

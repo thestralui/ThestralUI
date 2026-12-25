@@ -32,6 +32,7 @@ export type ExpoMenuViewProps = {
   open?: boolean
   defaultOpen?: boolean
   dir?: 'ltr' | 'rtl'
+  colorScheme?: 'light' | 'dark'
   title?: string
   shouldOpenOnLongPress?: boolean
   preview?: ReactNode
@@ -142,6 +143,7 @@ export function createExpoUIMenuAdapter({
       open,
       defaultOpen,
       dir,
+      colorScheme,
       onOpenChange,
       onOpenWillChange,
     }: {
@@ -149,6 +151,7 @@ export function createExpoUIMenuAdapter({
       open?: boolean
       defaultOpen?: boolean
       dir?: 'ltr' | 'rtl'
+      colorScheme?: 'light' | 'dark'
       onOpenChange?: (open: boolean) => void
       onOpenWillChange?: (open: boolean) => void
     }) {
@@ -436,6 +439,7 @@ export function createExpoUIMenuAdapter({
           }
           defaultOpen={defaultOpen}
           dir={dir}
+          colorScheme={colorScheme}
           actions={actionsFrom(content.props.children, true)}
           title={
             label

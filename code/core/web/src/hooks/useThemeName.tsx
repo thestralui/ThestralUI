@@ -1,5 +1,6 @@
+import { useContext } from 'react'
 import type { ThemeName } from '../types'
-import { useThemeState } from './useThemeState'
+import { ThemeStateContext, useThemeState } from './useThemeState'
 
 // A name or scheme reader follows its provider without tracking individual tokens.
 const followProvider = { forceClassName: true }
@@ -10,5 +11,12 @@ export function useThemeName(): ThemeName {
 }
 
 export function useThemeScheme() {
-  return useThemeState(followProvider, false, noTrackedKeys).scheme
+  // Native adapter roots can also be rendered without a styled provider.
+  // In that case an unset scheme lets the OS resolve the default appearance.
+  const standalone = !useContext(ThemeStateContext)
+  return useThemeState(
+    standalone ? { passThrough: true } : followProvider,
+    standalone,
+    noTrackedKeys
+  ).scheme
 }

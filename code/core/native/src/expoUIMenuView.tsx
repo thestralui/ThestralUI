@@ -141,6 +141,7 @@ export function createExpoUIMenuView({
   }
 
   return function ExpoUIMenuView({
+    colorScheme,
     actions,
     onPressAction,
     shouldOpenOnLongPress,
@@ -158,7 +159,7 @@ export function createExpoUIMenuView({
       </RNHostView>
     )
     return (
-      <Host ignoreSafeArea="all">
+      <Host ignoreSafeArea="all" colorScheme={colorScheme}>
         {shouldOpenOnLongPress ? (
           <ContextMenu>
             <ContextMenu.Trigger>{trigger}</ContextMenu.Trigger>

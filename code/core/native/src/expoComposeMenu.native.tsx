@@ -154,6 +154,7 @@ export function createComposeMenu(
   }
 
   return function ComposeMenu({
+    colorScheme,
     ref,
     actions,
     title,
@@ -178,7 +179,8 @@ export function createComposeMenu(
       },
       []
     )
-    const dark = useColorScheme() === 'dark'
+    const deviceScheme = useColorScheme()
+    const dark = (colorScheme ?? deviceScheme) === 'dark'
     const { error } = useMaterialColors()
     const colors = useMemo(() => ({ ...systemColors(dark), error }), [dark, error])
     function show() {
@@ -204,7 +206,7 @@ export function createComposeMenu(
       android_disableSound: true,
     })
     return (
-      <Host matchContents>
+      <Host matchContents colorScheme={colorScheme}>
         <DropdownMenu
           expanded={expanded}
           onDismissRequest={dismiss}
