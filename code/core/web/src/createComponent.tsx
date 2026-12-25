@@ -2192,25 +2192,20 @@ export function createComponent<
         rawChildren
       )
 
-    // ONLY native: useChildren reads TextAncestor context (a hook), so it must
-    // run on every render — passthrough included — or toggling passThrough
-    // (Adapt/Popover flip it per breakpoint) would change the hook count
-    // mid-lifecycle. it returns undefined for passthrough.
-    const childrenFromHooks = hooks.useChildren
-      ? hooks.useChildren(elementType, hostChildren, viewProps, isPassthrough)
-      : undefined
+    // Keep the optimized native host when layout switches to passThrough.
+    // useChildren also reads TextAncestor, so it must run every render.
+    const passthroughProps = isPassthrough ? { style: { display: 'contents' } } : null
+    const childrenFromHooks = hooks.useChildren?.(
+      isPassthrough ? BaseComponent : elementType,
+      hostChildren,
+      passthroughProps ?? viewProps,
+      isPassthrough
+    )
 
     if (isPassthrough) {
-      // avoid re-parenting but avoid layout changes
-      content = React.createElement(
-        BaseComponent,
-        {
-          style: {
-            display: 'contents',
-          },
-        },
-        hostChildren
-      )
+      content =
+        childrenFromHooks ||
+        React.createElement(BaseComponent, passthroughProps, hostChildren)
     } else {
       const isRenderPropString = typeof renderProp === 'string'
 
