@@ -51,7 +51,8 @@ test('a second initialized config supersedes removed tokens in the first module'
   vi.resetModules()
   const other = await import('../web/src/config')
   try {
-    const { poster, ...remaining } = before.tokensParsed
+    const remaining = { ...before.tokensParsed }
+    delete remaining.poster
     other.setConfig({ ...before, tokensParsed: remaining })
     expect(getTokens().poster).toBeUndefined()
   } finally {

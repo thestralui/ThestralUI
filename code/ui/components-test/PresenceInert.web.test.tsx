@@ -18,7 +18,7 @@ test('an exiting region is inert until it re-enters', () => {
       <AnimatePresence>
         {open && (
           <View transition="slow" testID="region" opacity="1 exit:0">
-            <button>Go</button>
+            <button type="button">Go</button>
           </View>
         )}
       </AnimatePresence>

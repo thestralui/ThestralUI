@@ -10,7 +10,7 @@ test('keyboard focus on a clipped child makes its target visible', () => {
   const page = render(
     <ThestralUIProvider config={config}>
       <VisuallyHidden>
-        <button>Skip</button>
+        <button type="button">Skip</button>
       </VisuallyHidden>
     </ThestralUIProvider>
   )

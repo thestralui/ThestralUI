@@ -1,3 +1,4 @@
+import { createRef, useImperativeHandle } from 'react'
 import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
@@ -9,9 +10,10 @@ import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
 test('the Select viewport stays in the adapted sheet until the close completes', async () => {
-  let target!: AdaptTarget
+  const target = createRef<AdaptTarget>()
   function Destination() {
-    target = useAdaptTarget()!
+    const current = useAdaptTarget()!
+    useImperativeHandle(target, () => current, [current])
     return (
       <View testID="destination">
         <Adapt.Contents />
@@ -45,7 +47,11 @@ test('the Select viewport stays in the adapted sheet until the close completes',
     await act(async () => tree.update(scene(false)))
     expect(options().length).toBeGreaterThan(0)
     await act(async () =>
-      target.handoff.onTransition({ phase: 'end', cause: 'close', finished: true })
+      target.current!.handoff.onTransition({
+        phase: 'end',
+        cause: 'close',
+        finished: true,
+      })
     )
     expect(options()).toHaveLength(0)
   } finally {
@@ -55,9 +61,10 @@ test('the Select viewport stays in the adapted sheet until the close completes',
 
 test('a drawn Sheet stays open when its owner declines a close request', async () => {
   const onOpenChange = vi.fn()
-  let state!: ReturnType<typeof useSheetOpenState>
+  const state = createRef<ReturnType<typeof useSheetOpenState>>()
   function Sheet() {
-    state = useSheetOpenState({ open: true, onOpenChange })
+    const current = useSheetOpenState({ open: true, onOpenChange })
+    useImperativeHandle(state, () => current, [current])
     return null
   }
   let tree!: ReactTestRenderer
@@ -65,9 +72,9 @@ test('a drawn Sheet stays open when its owner declines a close request', async (
     await act(async () => {
       tree = create(<Sheet />)
     })
-    await act(async () => state.setOpen(false))
+    await act(async () => state.current!.setOpen(false))
     expect(onOpenChange).toHaveBeenCalledWith(false)
-    expect(state.open).toBe(true)
+    expect(state.current!.open).toBe(true)
   } finally {
     await act(async () => tree?.unmount())
   }

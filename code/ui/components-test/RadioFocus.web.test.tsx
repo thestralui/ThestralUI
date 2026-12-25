@@ -1,7 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { render } from '@testing-library/react'
-import { test, expect, vi } from 'vitest'
+import { test, expect } from 'vitest'
 import { RadioGroup } from '@thestralui/radio-group'
 import { createRef } from 'react'
 import type { ThestralUIElement } from '@thestralui/core'

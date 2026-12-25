@@ -1,3 +1,4 @@
+import { createRef, useImperativeHandle } from 'react'
 import { Adapt } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
@@ -11,9 +12,10 @@ test.each(['dialog', 'popover'])(
   'an adapted %s can refuse an interactive dismissal',
   async (kind) => {
     const onOpenChange = vi.fn()
-    let sheet!: ReturnType<typeof useSheetOpenState>
+    const sheet = createRef<ReturnType<typeof useSheetOpenState>>()
     function Target() {
-      sheet = useSheetOpenState({})
+      const current = useSheetOpenState({})
+      useImperativeHandle(sheet, () => current, [current])
       return null
     }
     const adapt = (
@@ -36,10 +38,10 @@ test.each(['dialog', 'popover'])(
       await act(async () => {
         tree = create(<ThestralUIProvider config={config}>{owner}</ThestralUIProvider>)
       })
-      expect(sheet.open).toBe(true)
-      await act(async () => sheet.setOpen(false))
+      expect(sheet.current!.open).toBe(true)
+      await act(async () => sheet.current!.setOpen(false))
       expect(onOpenChange).not.toHaveBeenCalled()
-      expect(sheet.open).toBe(true)
+      expect(sheet.current!.open).toBe(true)
     } finally {
       await act(async () => tree?.unmount())
     }

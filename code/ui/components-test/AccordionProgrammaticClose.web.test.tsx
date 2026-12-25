@@ -9,7 +9,7 @@ const config = createThestralUI(getDefaultThestralUIConfig())
 test('closing a focused panel returns focus to its trigger without stealing outside focus', () => {
   const scene = (open: boolean) => (
     <ThestralUIProvider config={config}>
-      <button>Outside</button>
+      <button type="button">Outside</button>
       <Accordion type="single" value={open ? 'a' : ''}>
         <Accordion.Item value="a">
           <Accordion.Trigger>Account</Accordion.Trigger>

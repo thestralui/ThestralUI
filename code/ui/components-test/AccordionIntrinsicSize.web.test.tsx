@@ -30,7 +30,7 @@ test('the open resting panel lets a focus ring extend outside its frame', async 
         <Accordion.Item value="item">
           <Accordion.HeightAnimator testID="open-panel" disableClassName>
             <Accordion.Content>
-              <button>Focus</button>
+              <button type="button">Focus</button>
             </Accordion.Content>
           </Accordion.HeightAnimator>
         </Accordion.Item>

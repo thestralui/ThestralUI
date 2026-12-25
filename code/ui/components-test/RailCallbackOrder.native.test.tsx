@@ -1,6 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { test, expect, vi } from 'vitest'
+import { test, expect } from 'vitest'
 import { Slider } from '@thestralui/slider'
 
 import { render, act } from '@testing-library/react-native'

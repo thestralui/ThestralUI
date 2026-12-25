@@ -10,10 +10,10 @@ test('raw DOM controls receive connecting edges through style', () => {
     <ThestralUIProvider config={config}>
       <XGroup>
         <XGroup.Item>
-          <button>First</button>
+          <button type="button">First</button>
         </XGroup.Item>
         <XGroup.Item>
-          <button>Last</button>
+          <button type="button">Last</button>
         </XGroup.Item>
       </XGroup>
     </ThestralUIProvider>
