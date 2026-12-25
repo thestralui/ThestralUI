@@ -11,11 +11,13 @@ export declare const outlined: {
 };
 export declare const elevated: {
     readonly true: {
+        readonly boxShadow: '0 2px 8px shadow-color';
+    } | {
         readonly shadowColor: 'shadow-color';
-        readonly shadowRadius: 8;
+        readonly shadowRadius: number;
         readonly shadowOffset: {
-            readonly width: 0;
-            readonly height: 2;
+            width: number;
+            height: number;
         };
     };
 };
@@ -48,11 +50,13 @@ export declare const facets: {
     };
     readonly elevated: {
         readonly true: {
+            readonly boxShadow: '0 2px 8px shadow-color';
+        } | {
             readonly shadowColor: 'shadow-color';
-            readonly shadowRadius: 8;
+            readonly shadowRadius: number;
             readonly shadowOffset: {
-                readonly width: 0;
-                readonly height: 2;
+                width: number;
+                height: number;
             };
         };
     };

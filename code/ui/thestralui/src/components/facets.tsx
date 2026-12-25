@@ -22,6 +22,8 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
+import { isIos } from '@thestralui/core'
+
 // chrome facets — one property family each, static styles only.
 
 export const filled = {
@@ -39,9 +41,14 @@ export const outlined = {
 
 export const elevated = {
   true: {
-    shadowColor: 'shadow-color',
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    // A box shadow follows the panel outline even without an opaque fill.
+    ...(isIos
+      ? { boxShadow: '0 2px 8px shadow-color' as const }
+      : {
+          shadowColor: 'shadow-color' as const,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+        }),
   },
 } as const
 
