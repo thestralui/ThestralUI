@@ -18,7 +18,7 @@
 
 A pressable button with sizing, icons, and themes
 
-## Native controls
+### Native controls
 
 `<Button native>` uses a configured `UIButton` on iOS and a Material 3
 `MaterialButton` on Android. Omit `native` for the usual composable frame or

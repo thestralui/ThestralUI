@@ -20,7 +20,7 @@ Accessible toasts with stacking, gestures, and animations
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/toast/3.0.0.mdx).
 
-## Native behavior
+### Native behavior
 
 By default Toast renders its in-app list. Set `native` on the root to use platform messages, or pass a platform name or array such as `native={['android']}`. A plain title uses Android Toast. A duration from 1 through 2000 ms selects the short interval (about 2 seconds). All other values, including `Infinity`, select the long interval (about 3.5 seconds). Android controls the exact timing. Development builds warn when you request a duration other than 2000 or 3500 ms. `onAutoClose` runs when the toast disappears. If Android silently drops a queued toast, it runs after the queue timeout.
 

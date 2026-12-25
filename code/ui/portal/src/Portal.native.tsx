@@ -46,17 +46,29 @@ export const Portal = (propsIn: PortalProps) => {
     </View>
   )
 
-  if (
+  const modal =
     hostName === 'root' &&
     accessibilityViewIsModal &&
     !passThrough &&
     !hidden &&
     getNativeCapabilities().platform === 'android' &&
     resolveControl('Portal').kind === 'native'
-  ) {
-    return propsIn.open === false ? null : (
-      <AndroidModal onRequestClose={propsIn.onRequestClose}>{contents}</AndroidModal>
-    )
+  const open = modal && propsIn.open !== false
+  const [shown, setShown] = useState(false)
+  // A portal may stay mounted between presentations. Each window needs its own onShow.
+  if (!open && shown) setShown(false)
+  if (modal) {
+    return open ? (
+      <Modal
+        transparent
+        visible
+        onRequestClose={propsIn.onRequestClose}
+        onShow={() => setShown(true)}
+      >
+        {shown && <ModalStatusBar />}
+        {contents}
+      </Modal>
+    ) : null
   }
   const portalState = getPortal().state
 
@@ -75,21 +87,8 @@ export const Portal = (propsIn: PortalProps) => {
 
 // React Native registers a separate window for Android modals. Apply the surface
 // contrast once that window exists and pop the entry when the modal closes.
-function AndroidModal({ children, onRequestClose }: PortalProps) {
-  const [shown, setShown] = useState(false)
+function ModalStatusBar() {
   const deviceScheme = useColorScheme()
   const scheme = useThemeScheme() ?? deviceScheme
-  return (
-    <Modal
-      transparent
-      visible
-      onRequestClose={onRequestClose}
-      onShow={() => setShown(true)}
-    >
-      {shown && (
-        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
-      )}
-      {children}
-    </Modal>
-  )
+  return <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
 }

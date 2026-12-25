@@ -20,7 +20,7 @@ Show a short description for a trigger and provide a spoken hint.
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/tooltip/3.0.0.mdx).
 
-## Native controls
+### Native controls
 
 `Tooltip` and `TooltipSimple` use the system interaction by default on mobile. Android shows a tooltip on long press or hover. A long press that opens the tooltip cancels the trigger’s press. A regular tap still activates the trigger. On iPad, `UIToolTipInteraction` shows the tooltip when a pointer hovers. iPhone has no touch tooltip. The trigger keeps its accessibility hint on all mobile devices. Web keeps the positioned React tooltip.
 

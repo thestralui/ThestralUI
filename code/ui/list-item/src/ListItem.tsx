@@ -172,11 +172,11 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   const {
     children,
     checked,
-    native: _native,
+    native,
     dir,
-    systemImage: _systemImage,
-    accessory: _accessory,
-    separator: _separator,
+    systemImage,
+    accessory,
+    separator,
     icon,
     iconAfter,
     iconSize,
@@ -228,7 +228,22 @@ export function useListItem<Props extends ListItemBehaviorProps>(
     nativeProps:
       process.env.THESTRALUI_TARGET === 'web'
         ? undefined
-        : getNativeListItemProps(propsIn, host),
+        : getNativeListItemProps(
+            {
+              native,
+              systemImage,
+              accessory,
+              separator,
+              dir,
+              checked,
+              title,
+              subTitle,
+              children,
+              icon,
+              iconAfter,
+            },
+            host
+          ),
     props: {
       ...(labelChoice && {
         flexDirection: 'row' as const,

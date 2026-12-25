@@ -742,7 +742,7 @@ const SliderComponent = createRefComponent(
   (props: ScopedProps<SliderProps>, forwardedRef) => {
     const {
       name,
-      native: _native,
+      native,
       min = 0,
       max = 100,
       step = 1,
@@ -758,6 +758,8 @@ const SliderComponent = createRefComponent(
       onSlideStart,
       ...sliderProps
     } = props
+    // The platform hook reads the original props. Keep native off the DOM track.
+    void native
     const sliderRef = React.useRef<View>(null)
     const composedRefs = useComposedRefs(sliderRef, forwardedRef)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())

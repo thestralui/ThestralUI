@@ -4,8 +4,11 @@
     "owner": "thestral-ui",
     "exports": [
       "@thestralui/accordion:Accordion",
+      "@thestralui/accordion:withAccordionTriggerSkin",
       "@thestralui/ui:Accordion",
-      "thestralui:Accordion"
+      "@thestralui/ui:withAccordionTriggerSkin",
+      "thestralui:Accordion",
+      "thestralui:withAccordionTriggerSkin"
     ],
     "doc": "docs/reference/components/accordion/2.0.0.mdx",
     "stories": [
@@ -338,6 +341,13 @@
       "@thestralui/core:StyleObjectPseudo",
       "@thestralui/core:StyleObjectRules",
       "@thestralui/core:StyleObjectValue",
+      "@thestralui/core:SystemCard",
+      "@thestralui/core:SystemControlFrame",
+      "@thestralui/core:SystemDisclosure",
+      "@thestralui/core:SystemListItem",
+      "@thestralui/core:SystemProgress",
+      "@thestralui/core:SystemSeparator",
+      "@thestralui/core:SystemTabs",
       "@thestralui/core:ThestralUI",
       "@thestralui/core:_disableMediaTouch",
       "@thestralui/core:_mediaListenerStats",
@@ -349,6 +359,7 @@
       "@thestralui/core:composeRefs",
       "@thestralui/core:configureMedia",
       "@thestralui/core:containsThemeRef",
+      "@thestralui/core:controlLabel",
       "@thestralui/core:createCSSVariable",
       "@thestralui/core:createChangeEventDetails",
       "@thestralui/core:createComponent",
@@ -777,10 +788,12 @@
     ],
     "doc": null,
     "stories": [
-      "code/test-app/src/families/CoreInputFixture.tsx"
+      "code/test-app/src/families/CoreInputFixture.tsx",
+      "code/test-app/src/families/CoreSystemControlsFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/CoreInput.test.tsx"
+      "code/test-app/tests/CoreInput.test.tsx",
+      "code/ui/components-test/CoreSystemControls.native.test.tsx"
     ]
   },
   {

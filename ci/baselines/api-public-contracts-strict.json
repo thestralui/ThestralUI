@@ -15049,14 +15049,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6b4a9ed63a2a989b77c49bafa332f3e0200a1489cd38388a0bf4cd6dcc718c04",
-      "path": "code/packages/vite-plugin-internal/src/test-setup-native.ts",
-      "rule": "TS5097",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0df6c008f71074ee43f0e7bcc4d136b9a920a0f5b4d5ca116fc0ef2c41c4a8a9",
       "path": "code/starters/remix/tsconfig.json",
       "rule": "TS5102",

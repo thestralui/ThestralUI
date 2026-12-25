@@ -60,6 +60,18 @@ Separator extends View, inheriting all the [ThestralUI standard props](/docs/cor
 
 <PropsTable
   data={[
+    {
+      name: 'native',
+      type: 'FlatStyleValue<NonNullable<NativeValue<"android" | "ios" | "mobile">>>',
+      default: 'false',
+      description: 'Use a UIKit separator on iOS or a Material divider on Android.',
+    },
+    {
+      name: 'opaque',
+      type: 'FlatStyleValue<NonNullable<boolean>>',
+      default: 'false',
+      description: 'Use the opaque system separator color on iOS. On Android this option uses the drawn separator.',
+    },
     { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
     { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
     { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },

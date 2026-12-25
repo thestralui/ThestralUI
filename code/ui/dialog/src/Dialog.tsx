@@ -521,6 +521,13 @@ type DialogContentExtraProps = ScopedProps<
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
+// Older skins may still pass transition styles at runtime. Keep them out of
+// the native window without adding them to the public Content API.
+type DialogContentInput = DialogContentProps & {
+  enterStyle?: unknown
+  exitStyle?: unknown
+}
+
 // The operating system owns the outer frame, focus and transitions.
 const systemOwnedContentProps = [
   'onOpenAutoFocus',
@@ -537,12 +544,12 @@ const systemOwnedContentProps = [
   'transition',
   'enterStyle',
   'exitStyle',
-] as const
+] as const satisfies readonly (keyof DialogContentInput)[]
 
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
-    const { scope, ...props }: DialogContentProps = propsIn
+    const { scope, ...props }: DialogContentInput = propsIn
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)

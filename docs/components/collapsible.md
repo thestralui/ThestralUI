@@ -18,7 +18,7 @@
 
 Public Collapsible bindings for thestralui.
 
-## Native controls
+### Native controls
 
 Set `native` on `Collapsible` to use SwiftUI’s `DisclosureGroup` on iOS. Android has no system disclosure control, so the trigger uses a drawn Material 3 row with a ripple and an expand or collapse icon. React keeps the content and controls expansion.
 

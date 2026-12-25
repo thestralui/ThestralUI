@@ -18,7 +18,7 @@
 
 Show a menu of items that users can select from
 
-## Native controls
+### Native controls
 
 `<Select native>` uses a UIKit pop-up button with a `UIMenu` on iOS, a Material
 button with an anchored single-choice menu on Android, and an HTML select on

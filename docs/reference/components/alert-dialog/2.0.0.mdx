@@ -62,9 +62,9 @@ Contains every component for the AlertDialog. Shares all [Dialog Props](/docs/co
     { name: 'cancelable', type: 'boolean', description: 'Allow system Back and outside taps to dismiss the dialog.' },
     {
       name: 'native',
-      type: 'boolean',
+      type: '(NativeValue<"android" | "ios" | "mobile"> & boolean)',
       required: false,
-      description: `When true, on iOS it will render as a native AlertDialog.`,
+      description: `When true, present a system alert on iOS and Android.`,
     },
   ]}
 />

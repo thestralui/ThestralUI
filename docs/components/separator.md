@@ -20,7 +20,7 @@ Create borders between components
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/separator/3.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Set `native` for a one-physical-pixel UIKit rule using `UIColor.separator`, or pass `opaque` on iOS for `UIColor.opaqueSeparator`. Android uses a Material 3 `MaterialDivider` with the theme’s outline variant and thickness. Horizontal rules share the remaining space with siblings in a row. Set `vertical` to divide columns and give the parent a height.
 

@@ -20,7 +20,7 @@ Display rows with titles, subtitles, and icons
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/list-item/3.0.0.mdx).
 
-## Native rendering
+### Native rendering
 
 Set `native` to use a UIKit table row with `UIListContentConfiguration` on iOS or a Material 3 row with headline and supporting text, ripple and divider on Android. Supply `title` or a text child, optional `subTitle`, and an optional `systemImage` such as `star`. An unavailable symbol warns in development and leaves the native row without an image. The `accessory` choices are `disclosure`, `detail`, `checkmark` and `none`. A checked row defaults to a checkmark. Set `separator={false}` to hide the divider.
 

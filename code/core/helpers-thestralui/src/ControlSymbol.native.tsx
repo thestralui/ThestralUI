@@ -1,8 +1,7 @@
 'use client'
 
-import { isAndroid, useTheme } from '@thestralui/web'
+import { isAndroid, useTheme, View } from '@thestralui/web'
 import type { ControlSymbolProps } from './controlSymbolTypes'
-import { DrawnControlSymbol } from './DrawnControlSymbol'
 import { SystemSymbol } from './SystemSymbol.native'
 
 export { SystemSymbol }
@@ -20,13 +19,36 @@ const symbols = {
   minus: 'minus',
 } as const
 
-// A skin reserves an exact square for its decorative mark. Android skins
-// use their own geometry, while iOS fits the SF Symbol to that square.
-export function SkinSymbol(props: ControlSymbolProps) {
-  return isAndroid ? (
-    <DrawnControlSymbol {...props} />
-  ) : (
-    <ControlGlyph {...props} fitToFrame />
+// A removable Chip or Toast reserves an exact square for its decorative mark.
+export function CloseMark({
+  size = 16,
+  color = 'color',
+}: Omit<ControlSymbolProps, 'name'>) {
+  if (!isAndroid)
+    return <ControlGlyph name="close" size={size} color={color} fitToFrame />
+  // This is the skin's decoration, independent of the native control icon set.
+  const stroke = {
+    position: 'absolute',
+    width: size * 0.78,
+    height: Math.max(1, size / 9),
+    backgroundColor: color,
+  } as const
+  return (
+    <View
+      testID="symbol-close"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      width={size}
+      height={size}
+      flexShrink={0}
+      alignItems="center"
+      justifyContent="center"
+    >
+      <View {...stroke} rotate="45deg" />
+      <View {...stroke} rotate="-45deg" />
+    </View>
   )
 }
 

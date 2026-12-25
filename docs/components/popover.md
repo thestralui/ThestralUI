@@ -20,7 +20,7 @@ Show content with a trigger in a floating pane
 
 Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/popover/3.0.0.mdx).
 
-## Native presentation
+### Native presentation
 
 `<Popover native>` presents the content in a UIKit popover on regular-width
 iOS screens and adapts to a sheet at compact widths. Android presents a

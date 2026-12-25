@@ -1782,6 +1782,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -2918,6 +2919,39 @@
       ]
     },
     "chromium": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/starters/monorepos/expo-next/apps/next/tests/field-notes.spec.ts": [
         "edits a note with the keyboard and switches themes",
         "server-rendered notes > renders the list and its design tokens before hydration"
@@ -3222,39 +3256,6 @@
       "registry/ci/blank-web/tests/smoke.spec.ts": [
         "installed Button renders and responds to press",
         "native symbol names keep the web label and React icons without custom tags"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "default": {
@@ -3345,6 +3346,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -4481,6 +4483,39 @@
       ]
     },
     "firefox": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/test-app/tests/AccentAndColorThemes.test.tsx": [
         "<Button theme=\"accent\"> has different background than base button",
         "<Button theme=\"accent\"> uses the brand tint",
@@ -4568,6 +4603,7 @@
         "ChipFixture renders without errors",
         "ContextMenuFixture renders without errors",
         "CoreInputFixture renders without errors",
+        "CoreSystemControlsFixture renders without errors",
         "DialogFixture renders without errors",
         "EmptyFixture renders without errors",
         "FieldFixture renders without errors",
@@ -5879,39 +5915,6 @@
         "Tooltip-dark-phone",
         "Tooltip-light-desktop",
         "Tooltip-light-phone"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "initial-html": {
@@ -6047,6 +6050,39 @@
       ]
     },
     "webkit": {
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
+        "T-42 ar settings review reflows and retains focus and the draft",
+        "T-42 de settings review reflows and retains focus and the draft",
+        "T-42 ja settings review reflows and retains focus and the draft"
+      ],
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
+        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
+      ],
+      "ci/probes/i18n/Reflow.spec.ts": [
+        "Arabic navigation keeps its reading and keyboard focus order at 320px",
+        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
+        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
+      ],
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
+        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
+        "RadioGroup uses reversed horizontal arrows",
+        "RovingFocus uses reversed horizontal arrows",
+        "Slider decreases with ArrowRight and increases with ArrowLeft",
+        "Tabs uses reversed horizontal arrows",
+        "ToggleGroup uses reversed horizontal arrows"
+      ],
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+        "a media query updates an existing row when the root rem changes on resize",
+        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
+        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
+        "list and card actions reflow on live AX5 fontSize and return to a row",
+        "list and card actions reflow on live AX5 zoom and return to a row",
+        "the menubar wraps triggers at AX5 and keeps its arrow key order",
+        "toast actions fit at AX5 and respond after scale changes in the center viewport",
+        "toast actions fit at AX5 and respond after scale changes in the default viewport"
+      ],
       "code/test-app/tests/RemoveScroll.test.tsx": [
         "edge cases > no scroll jump when scrollY is 0",
         "edge cases > scroll position stable across multiple open/close cycles",
@@ -6235,39 +6271,6 @@
         "Tooltip-dark-phone",
         "Tooltip-light-desktop",
         "Tooltip-light-phone"
-      ],
-      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
-        "T-42 ar settings review reflows and retains focus and the draft",
-        "T-42 de settings review reflows and retains focus and the draft",
-        "T-42 ja settings review reflows and retains focus and the draft"
-      ],
-      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
-        "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
-      ],
-      "ci/probes/i18n/Reflow.spec.ts": [
-        "Arabic navigation keeps its reading and keyboard focus order at 320px",
-        "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "de rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
-        "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
-      ],
-      "ci/probes/i18n/RtlKeyboard.spec.ts": [
-        "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
-        "RadioGroup uses reversed horizontal arrows",
-        "RovingFocus uses reversed horizontal arrows",
-        "Slider decreases with ArrowRight and increases with ArrowLeft",
-        "Tabs uses reversed horizontal arrows",
-        "ToggleGroup uses reversed horizontal arrows"
-      ],
-      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
-        "a media query updates an existing row when the root rem changes on resize",
-        "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
-        "horizontal toggles fit their AX5 labels and retain selection when text size changes",
-        "list and card actions reflow on live AX5 fontSize and return to a row",
-        "list and card actions reflow on live AX5 zoom and return to a row",
-        "the menubar wraps triggers at AX5 and keeps its arrow key order",
-        "toast actions fit at AX5 and respond after scale changes in the center viewport",
-        "toast actions fit at AX5 and respond after scale changes in the default viewport"
       ]
     },
     "webkit-programs": {
@@ -11546,6 +11549,9 @@
         "plus decoration delegates the requested size and theme ink to plus",
         "right decoration delegates the requested size and theme ink to chevron.right",
         "up decoration delegates the requested size and theme ink to chevron.up"
+      ],
+      "code/ui/components-test/CoreSystemControls.native.test.tsx": [
+        "core system controls preserve a nested checklist and forward native actions"
       ],
       "code/ui/components-test/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
