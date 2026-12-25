@@ -46,16 +46,15 @@ export function wrapChildrenInText(
     if (!run.length) return
     out.push(
       // data-disable-theme keeps wrapped text from adding another theme boundary
-      <TextComponent key={`text-${runKey}`} {...props} {...textProps}>
+      <TextComponent key={`text-${runKey++}`} {...props} {...textProps}>
         {run.length === 1 ? run[0] : run.join('')}
       </TextComponent>
     )
     run = []
   }
 
-  React.Children.toArray(children).forEach((child, index) => {
+  React.Children.toArray(children).forEach((child) => {
     if (typeof child === 'string' || typeof child === 'number') {
-      if (!run.length) runKey = index
       run.push(child)
       return
     }

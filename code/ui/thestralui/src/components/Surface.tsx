@@ -47,7 +47,11 @@ export type SurfaceProps = Omit<
 export const Surface = forwardRef<GetRef<typeof SurfaceFrame>, SurfaceProps>(
   function Surface({ level, rounded, ...props }, ref) {
     const frame = <SurfaceFrame ref={ref} roundedFacet={rounded} {...props} />
-    if (!level || level === 1) return frame
-    return <Theme name={`level${level}` as 'level2' | 'level3' | 'level4'}>{frame}</Theme>
+    const raised = level && level !== 1 ? (`level${level}` as const) : undefined
+    return (
+      <Theme name={raised} passThrough={!raised}>
+        {frame}
+      </Theme>
+    )
   }
 )
