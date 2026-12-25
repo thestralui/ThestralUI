@@ -14,6 +14,20 @@ export const SliderResponder = ({
 }: SliderResponderProps) => {
   const pointer = useRef<GestureResponderEvent['nativeEvent']['identifier'] | null>(null)
   const interrupted = useRef(false)
+  // iOS can transfer a drag to a parent without a release. Keep the last
+  // accepted sample and its original binding when the slider gets disabled.
+  const contact = useRef<{
+    event: GestureResponderEvent
+    end: typeof onResponderRelease
+  } | null>(null)
+  function finish(event?: GestureResponderEvent) {
+    const active = contact.current
+    contact.current = null
+    if (active) active.end(event ?? active.event)
+  }
+  useLayoutEffect(() => {
+    if (!isAndroid && disabled) finish()
+  }, [disabled])
   function cancel() {
     interrupted.current = true
   }
@@ -46,7 +60,12 @@ export const SliderResponder = ({
               interrupted.current = false
               if (accepts(event)) onResponderGrant(event)
             }
-          : onResponderGrant
+          : (event) => {
+              if (!canRespond()) return
+              event.persist?.()
+              contact.current = { event, end: onResponderRelease }
+              onResponderGrant(event)
+            }
       }
       onResponderStart={isAndroid ? accepts : undefined}
       onResponderMove={
@@ -54,7 +73,12 @@ export const SliderResponder = ({
           ? (event) => {
               if (accepts(event)) onResponderMove(event)
             }
-          : onResponderMove
+          : (event) => {
+              if (!contact.current) return
+              event.persist?.()
+              contact.current = { event, end: onResponderRelease }
+              onResponderMove(event)
+            }
       }
       onResponderRelease={
         isAndroid
@@ -63,9 +87,9 @@ export const SliderResponder = ({
               cancel()
               if (complete) onResponderRelease(event)
             }
-          : onResponderRelease
+          : finish
       }
-      onResponderTerminate={isAndroid ? cancel : undefined}
+      onResponderTerminate={isAndroid ? cancel : () => finish()}
       style={{
         // SliderHorizontal already resolves the logical edges and gesture
         // direction. Keep Yoga from mirroring those physical positions again.
