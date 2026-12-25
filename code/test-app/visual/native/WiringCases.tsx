@@ -1,6 +1,6 @@
 import '@thestralui/native/setup-burnt'
 import { useEffect, useRef, useState } from 'react'
-import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
+import { Platform, View, type LayoutChangeEvent } from 'react-native'
 import {
   Adapt,
   Button,
@@ -63,7 +63,7 @@ function Body() {
   )
 }
 
-function Field({ name }: { name: WiringCase }) {
+export function WiringExample({ name }: { name: WiringCase }) {
   switch (name) {
     case 'NativeButtons':
       return (
@@ -141,19 +141,7 @@ function Field({ name }: { name: WiringCase }) {
         />
       )
     case 'NativeSpinner':
-      return (
-        <Spinner
-          size="large"
-          color="#426bf2"
-          onLayout={checkBounds}
-          // FrameLayout floors the origin of the odd-pixel drawable.
-          style={
-            Platform.OS === 'android'
-              ? { marginBottom: StyleSheet.hairlineWidth }
-              : undefined
-          }
-        />
-      )
+      return <Spinner size="large" color="#426bf2" onLayout={checkBounds} />
     case 'NativeDialog':
       return (
         <Dialog native open>
@@ -167,7 +155,7 @@ function Field({ name }: { name: WiringCase }) {
     case 'NativePopover':
       return (
         <Popover native open>
-          <Popover.Content padding={0}>
+          <Popover.Content>
             <Body />
           </Popover.Content>
         </Popover>
@@ -187,10 +175,10 @@ export function WiringCases({ name }: { name: WiringCase }) {
     >
       {intrinsic ? (
         <AndroidCenter>
-          <Field name={name} />
+          <WiringExample name={name} />
         </AndroidCenter>
       ) : (
-        <Field name={name} />
+        <WiringExample name={name} />
       )}
     </View>
   )

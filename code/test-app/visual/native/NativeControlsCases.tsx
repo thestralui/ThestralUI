@@ -53,7 +53,7 @@ import { wiringCases } from './wiringRoster'
 import { ReviewCases, reviewRoute } from './ReviewCases.native'
 import { NavigationCases } from './NavigationCases'
 import { InputCases } from './InputCases'
-import { FixtureArtwork, MaterialLabel, useClockBackdrop } from './FixtureArtwork'
+import { FixtureArtwork, MaterialLabel } from './FixtureArtwork'
 import {
   inputCases,
   nativeCases,
@@ -160,7 +160,17 @@ function Presentation({ name }: { name: NativeCase }) {
 }
 
 function Materials({ name }: { name: NativeCase }) {
-  const { ready, onLayout } = useClockBackdrop()
+  // UIKit samples the backdrop when the effect joins the window. Mounting both
+  // layers in one transaction can leave glass tinted for the previous screen.
+  const [laidOut, setLaidOut] = useState(false)
+  const [ready, setReady] = useState(Platform.OS !== 'ios')
+  useEffect(() => {
+    if (!laidOut || ready) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setReady(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [laidOut, ready])
   const dark = useThemeName().startsWith('dark')
   const android = Platform.OS === 'android'
   const caption = {
@@ -294,7 +304,7 @@ function Materials({ name }: { name: NativeCase }) {
   )
   return (
     <View
-      onLayout={onLayout}
+      onLayout={() => setLaidOut(true)}
       style={{
         width: '100%',
         height: 354,

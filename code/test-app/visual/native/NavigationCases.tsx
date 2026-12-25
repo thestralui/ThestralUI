@@ -1,5 +1,4 @@
 import { isSystemGlassPlatform } from '@thestralui/glass'
-import { SelectableText } from '@thestralui/glass/action'
 import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
 import {
   NavigationBar,
@@ -29,39 +28,20 @@ import {
   PixelRatio,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   View,
   useColorScheme,
 } from 'react-native'
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Path, Svg } from 'react-native-svg'
-import {
-  Label,
-  ScrollView as LibraryScrollView,
-  Sheet,
-  Square,
-  Text as LibraryText,
-} from 'thestralui'
-import { FastList } from '@thestralui/fast-list'
+import { Sheet } from 'thestralui'
 
-import {
-  FixtureArtwork,
-  FixtureScrollBackground,
-  MaterialBookRow,
-  MaterialLabel,
-} from './FixtureArtwork'
+import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
 import type { navigationCases } from './roster'
 
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }
-type Review =
-  | 'ReviewScrollView'
-  | 'ReviewFastList'
-  | 'ReviewShapes'
-  | 'ReviewLabel'
-  | 'ReviewText'
-const ReviewContext = createContext<Review | undefined>(undefined)
+const ReviewContext = createContext(false)
 const noop = () => {}
 const tabs: NavigationTab[] = [
   {
@@ -123,7 +103,7 @@ function useDocumentColors() {
 // Android's ViewGroup measures each child and each inset separately in pixels.
 const dp = (value: number) => PixelRatio.roundToNearestPixel(value)
 
-const books = [
+export const books = [
   'Design',
   'Travel',
   'Architecture',
@@ -139,106 +119,15 @@ const books = [
 ]
 
 function Library({ name }: Props) {
-  const colors = useDocumentColors()
   const review = useContext(ReviewContext)
-  const Scroller = review === 'ReviewScrollView' ? LibraryScrollView : ScrollView
-  const bookHeight = Platform.OS === 'ios' ? 75 : 2 * dp(16) + dp(42) + dp(1)
-  function book(title: string, index: number) {
-    if (review === 'ReviewShapes') {
-      return (
-        <View
-          key={title}
-          style={{
-            height: bookHeight,
-            paddingBottom: dp(1),
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: dp(18),
-          }}
-        >
-          <Square
-            width={dp(32)}
-            height={dp(42)}
-            rounded={dp(5)}
-            borderCurve={Platform.OS === 'ios' ? 'continuous' : undefined}
-            style={{ backgroundColor: colors.books[index % colors.books.length] }}
-          />
-          {FixtureArtwork ? (
-            <FixtureArtwork
-              kind="bookTitle"
-              text={title}
-              ink={colors.text}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : MaterialLabel ? (
-            <MaterialLabel
-              text={title}
-              selectable={false}
-              size={17}
-              style={{ flex: 1, height: dp(23.2), top: -StyleSheet.hairlineWidth }}
-            />
-          ) : (
-            <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
-          )}
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: dp(1),
-              backgroundColor: colors.border,
-            }}
-          />
-        </View>
-      )
-    }
-    return FixtureArtwork ? (
-      <FixtureArtwork
-        key={title}
-        kind="book"
-        text={title}
-        ink={colors.text}
-        bookColor={colors.books[index % colors.books.length]}
-        ruleColor={colors.border}
-        style={{ height: 75 }}
-      />
-    ) : MaterialBookRow ? (
-      <MaterialBookRow
-        key={title}
-        text={title}
-        bookColor={colors.books[index % colors.books.length]}
-        style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
-      />
-    ) : null
-  }
-  if (review === 'ReviewFastList') {
-    return (
-      <NavigationScrollContent>
-        <FastList
-          data={books}
-          contentInsetAdjustmentBehavior="automatic"
-          getFixedItemSize={() => bookHeight}
-          estimatedItemSize={bookHeight}
-          ItemSeparatorComponent={null}
-          showsVerticalScrollIndicator={false}
-          style={{ flex: 1, backgroundColor: colors.background }}
-          ListHeaderComponent={<View style={{ height: 24 }} />}
-          renderItem={({ item, index }) => (
-            <View style={{ paddingHorizontal: 24 }}>{book(item, index)}</View>
-          )}
-        />
-      </NavigationScrollContent>
-    )
-  }
+  const colors = useDocumentColors()
   return (
     <NavigationScrollContent>
-      <Scroller
+      <ScrollView
         style={{
           flex: 1,
           backgroundColor:
-            FixtureScrollBackground ||
-            (Platform.OS === 'android' && name === 'NavigationSearchField')
+            Platform.OS === 'android' && name === 'NavigationSearchField'
               ? 'transparent'
               : colors.background,
         }}
@@ -247,14 +136,49 @@ function Library({ name }: Props) {
         showsVerticalScrollIndicator={false}
         testID={`nav-content-${name}`}
       >
-        {FixtureScrollBackground && (
-          <FixtureScrollBackground
-            color={colors.background}
-            style={{ position: 'absolute' }}
-          />
+        {books.map((title, index) =>
+          review ? (
+            <View
+              key={title}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 18,
+                paddingVertical: 16,
+                borderBottomWidth: 1,
+                borderColor: colors.border,
+              }}
+            >
+              <View
+                style={{
+                  width: 32,
+                  height: 42,
+                  borderRadius: 5,
+                  backgroundColor: colors.books[index % colors.books.length],
+                }}
+              />
+              <Text style={{ fontSize: 17, color: colors.text }}>{title}</Text>
+            </View>
+          ) : FixtureArtwork ? (
+            <FixtureArtwork
+              key={title}
+              kind="book"
+              text={title}
+              ink={colors.text}
+              bookColor={colors.books[index % colors.books.length]}
+              ruleColor={colors.border}
+              style={{ height: 75 }}
+            />
+          ) : MaterialBookRow ? (
+            <MaterialBookRow
+              key={title}
+              text={title}
+              bookColor={colors.books[index % colors.books.length]}
+              style={{ height: 2 * dp(16) + dp(42) + dp(1) }}
+            />
+          ) : null
         )}
-        {books.map(book)}
-      </Scroller>
+      </ScrollView>
     </NavigationScrollContent>
   )
 }
@@ -464,32 +388,7 @@ function ReadingListLabel({
   const size = heading ? 24 : 17
   const [height, setHeight] = useState(heading ? 32 : 23)
   const review = useContext(ReviewContext)
-  if (review === 'ReviewLabel' || review === 'ReviewText') {
-    const Line = review === 'ReviewLabel' ? Label : LibraryText
-    // Android's React Native text spans round sp up to whole pixels. Keep the
-    // Material text view's fractional size and theme tracking for this sheet.
-    const materialLine = MaterialLabel ? (
-      <SelectableText userSelect="none">{title}</SelectableText>
-    ) : undefined
-    return (
-      <Line
-        render={materialLine}
-        minHeight={0}
-        width="100%"
-        fontSize={size}
-        lineHeight={Platform.OS === 'ios' ? (heading ? '28.6667px' : '20px') : undefined}
-        style={{
-          color,
-          ...(MaterialLabel
-            ? { fontFamily: heading ? 'sans-serif-medium' : 'sans-serif' }
-            : { fontFamily: 'System', fontWeight: heading ? '600' : '400' }),
-        }}
-      >
-        {title}
-      </Line>
-    )
-  }
-  if (MaterialLabel) {
+  if (!review && MaterialLabel) {
     return (
       <MaterialLabel
         text={title}
@@ -560,15 +459,15 @@ function SheetCase({ name }: Props) {
   )
 }
 
-export function NavigationCases({ name, review }: Props & { review?: Review }) {
+export function ReviewNavigation({ name }: { name: 'NavigationTabs' | 'SheetMedium' }) {
   return (
-    <ReviewContext.Provider value={review}>
-      <NavigationScreen name={name} />
+    <ReviewContext.Provider value>
+      <NavigationCases name={name} />
     </ReviewContext.Provider>
   )
 }
 
-function NavigationScreen({ name }: Props) {
+export function NavigationCases({ name }: Props) {
   // UIKit samples the scroll edge and the glass back button as the controller
   // joins its window. Mount these bars after the root's first layout.
   const waitForLayout =

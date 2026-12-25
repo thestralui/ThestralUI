@@ -1,27 +1,27 @@
 import { Alert } from '@thestralui/alert'
+import { AspectRatio } from '@thestralui/aspect-ratio'
 import { Badge } from '@thestralui/badge'
 import { Breadcrumbs } from '@thestralui/breadcrumbs'
 import { Chip } from '@thestralui/chip'
 import { Empty } from '@thestralui/empty'
+import { FastList } from '@thestralui/fast-list'
+import { SystemSymbol } from '@thestralui/glass/native'
 import { Kbd } from '@thestralui/kbd'
 import { Backpack, Check } from '@thestralui/local-icons'
+import { Skeleton } from '@thestralui/skeleton'
 import { useState } from 'react'
-import {
-  DynamicColorIOS,
-  PixelRatio,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { DynamicColorIOS, Platform, Text as NativeText, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   AlertDialog,
   Anchor,
   Avatar,
   Button,
   Checkbox,
+  Circle,
+  Collapsible,
+  ContextMenu,
+  createNativeMenu,
   Dialog,
   Field,
   Glass,
@@ -29,28 +29,49 @@ import {
   Group,
   Image,
   Input,
+  Label,
+  ListItem,
   Menu,
   Popover,
   RadioGroup,
+  ScrollView,
+  Spinner,
+  Square,
   Surface,
   Switch,
-  Text as LabelText,
+  Text,
   XStack,
   YStack,
   useThemeName,
 } from 'thestralui'
 import { LinearGradient } from 'thestralui/linear-gradient'
-import { AspectRatioFixture } from '../../src/families/AspectRatioFixture'
-import { SkeletonFixture } from '../../src/families/SkeletonFixture'
-import { AndroidCenter } from './AndroidCenter'
-import { FixtureArtwork, useClockBackdrop } from './FixtureArtwork'
-import { InputCases } from './InputCases'
-import { NavigationCases } from './NavigationCases'
+import { ComponentCard } from '../../src/usecases/NativeComponentsFit'
+import { WiringExample } from './WiringCases'
+import { books, ReviewNavigation } from './NavigationCases'
 
 const ios = Platform.OS === 'ios'
 const noop = () => {}
 // These routes deliberately leave the regression and interaction cases alone.
+const cardExamples = {
+  ReviewAccordion: 'Accordion',
+  ReviewCard: 'CardElevated',
+  ReviewInput: 'Input',
+  ReviewListItem: 'ListItem',
+  ReviewProgress: 'Progress',
+  ReviewSeparator: 'Separator',
+  ReviewTabs: 'Tabs',
+  ReviewTooltip: 'Tooltip',
+} as const
+const wiringExamples = {
+  ReviewButton: 'NativeButtons',
+  ReviewSelect: 'NativeSelect',
+  ReviewSlider: 'NativeSlider',
+  ReviewToast: 'NativeToast',
+  ReviewToggleGroup: 'NativeSegments',
+} as const
 const reviewNames = [
+  ...(Object.keys(cardExamples) as (keyof typeof cardExamples)[]),
+  ...(Object.keys(wiringExamples) as (keyof typeof wiringExamples)[]),
   'ReviewAlert',
   'ReviewAlertDialog',
   'ReviewAnchor',
@@ -60,11 +81,13 @@ const reviewNames = [
   'ReviewBreadcrumbs',
   'ReviewCheckbox',
   'ReviewChip',
+  'ReviewCollapsible',
+  'ReviewContextMenu',
   'ReviewCreateMenu',
   'ReviewDialog',
   'ReviewEmpty',
   'ReviewFastList',
-  'ReviewFieldLabel',
+  'ReviewField',
   'ReviewGlass',
   'ReviewGroup',
   'ReviewImage',
@@ -72,11 +95,14 @@ const reviewNames = [
   'ReviewLabel',
   'ReviewLinearGradient',
   'ReviewMenu',
+  'ReviewNavigationTabs',
   'ReviewPopover',
   'ReviewRadioGroup',
   'ReviewScrollView',
   'ReviewShapes',
+  'ReviewSheet',
   'ReviewSkeleton',
+  'ReviewSpinner',
   'ReviewSurface',
   'ReviewSwitch',
   'ReviewText',
@@ -89,72 +115,89 @@ type ReviewName = (typeof reviewNames)[number]
 
 function TripMenu() {
   return (
-    <AndroidCenter>
-      <Menu native>
-        <Menu.Trigger asChild>
-          <GlassButton title="Trip options" height={ios ? 44 : undefined} />
-        </Menu.Trigger>
-        <Menu.Content>
-          <Menu.Item key="inspect" textValue="View details" onSelect={noop}>
-            <Menu.ItemTitle>View details</Menu.ItemTitle>
-            <Menu.ItemIcon ios={{ name: 'info.circle' }} />
-          </Menu.Item>
-          <Menu.CheckboxItem key="pinned" checked textValue="Pinned">
-            <Menu.ItemTitle>Pinned</Menu.ItemTitle>
-          </Menu.CheckboxItem>
-          <Menu.Item key="archive" disabled textValue="Archive">
-            <Menu.ItemTitle>Archive</Menu.ItemTitle>
-            <Menu.ItemIcon ios={{ name: 'archivebox' }} />
-          </Menu.Item>
-          <Menu.Item key="delete" destructive textValue="Delete" onSelect={noop}>
-            <Menu.ItemTitle>Delete</Menu.ItemTitle>
-            <Menu.ItemIcon ios={{ name: 'trash' }} />
-          </Menu.Item>
-        </Menu.Content>
-      </Menu>
-    </AndroidCenter>
+    <Menu native>
+      <Menu.Trigger asChild>
+        <GlassButton title="Trip options" height={ios ? 44 : undefined} />
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item key="inspect" textValue="View details" onSelect={noop}>
+          <Menu.ItemTitle>View details</Menu.ItemTitle>
+          <Menu.ItemIcon ios={{ name: 'info.circle' }} />
+        </Menu.Item>
+        <Menu.CheckboxItem key="pinned" checked textValue="Pinned">
+          <Menu.ItemTitle>Pinned</Menu.ItemTitle>
+        </Menu.CheckboxItem>
+        <Menu.Item key="archive" disabled textValue="Archive">
+          <Menu.ItemTitle>Archive</Menu.ItemTitle>
+          <Menu.ItemIcon ios={{ name: 'archivebox' }} />
+        </Menu.Item>
+        <Menu.Item key="delete" destructive textValue="Delete" onSelect={noop}>
+          <Menu.ItemTitle>Delete</Menu.ItemTitle>
+          <Menu.ItemIcon ios={{ name: 'trash' }} />
+        </Menu.Item>
+      </Menu.Content>
+    </Menu>
   )
 }
 
-// Consume the title as a UILabel string. Raw React Native text must never
-// mount as a child of an Expo view.
-function PaneTitle({ children, ...props }: React.ComponentProps<typeof View>) {
-  return FixtureArtwork ? (
-    <FixtureArtwork {...props} kind="paneTitle" text={String(children)} />
-  ) : null
+const { Menu: FileMenu } = createNativeMenu('Menu')
+
+function FileActions() {
+  return (
+    <FileMenu>
+      <FileMenu.Trigger asChild>
+        <GlassButton title="File actions" />
+      </FileMenu.Trigger>
+      <FileMenu.Content>
+        <FileMenu.Item key="duplicate" textValue="Duplicate" onSelect={noop}>
+          <FileMenu.ItemTitle>Duplicate</FileMenu.ItemTitle>
+        </FileMenu.Item>
+        <FileMenu.Item key="share" textValue="Share" onSelect={noop}>
+          <FileMenu.ItemTitle>Share</FileMenu.ItemTitle>
+        </FileMenu.Item>
+      </FileMenu.Content>
+    </FileMenu>
+  )
+}
+
+function StationActions() {
+  return (
+    <ContextMenu native>
+      <ContextMenu.Trigger asChild>
+        <YStack width={240} height={80} items="center" justify="center">
+          <Text>Central Station</Text>
+        </YStack>
+      </ContextMenu.Trigger>
+      <ContextMenu.Content>
+        <ContextMenu.Item key="inspect" textValue="View details" onSelect={noop}>
+          <ContextMenu.ItemTitle>View details</ContextMenu.ItemTitle>
+          <ContextMenu.ItemIcon ios={{ name: 'info.circle' }} />
+        </ContextMenu.Item>
+        <ContextMenu.CheckboxItem key="pinned" checked textValue="Pinned">
+          <ContextMenu.ItemTitle>Pinned</ContextMenu.ItemTitle>
+        </ContextMenu.CheckboxItem>
+        <ContextMenu.Item key="archive" disabled textValue="Archive">
+          <ContextMenu.ItemTitle>Archive</ContextMenu.ItemTitle>
+          <ContextMenu.ItemIcon ios={{ name: 'archivebox' }} />
+        </ContextMenu.Item>
+        <ContextMenu.Item key="delete" destructive textValue="Delete" onSelect={noop}>
+          <ContextMenu.ItemTitle>Delete</ContextMenu.ItemTitle>
+          <ContextMenu.ItemIcon ios={{ name: 'trash' }} />
+        </ContextMenu.Item>
+      </ContextMenu.Content>
+    </ContextMenu>
+  )
 }
 
 function Details({ name }: { name: ReviewName }) {
-  const { height } = useWindowDimensions()
-  const { top, bottom } = useSafeAreaInsets()
-  const dark = useThemeName().startsWith('dark')
-  // UIKit centers its odd-pixel label on the pane's center line. Yoga
-  // rounds the origin to a whole pixel before positioning the text.
-  const centeredTitle = ios
-    ? { transform: [{ translateY: StyleSheet.hairlineWidth / 2 }] }
-    : undefined
-  // The presentation samples this button through its translucent background.
-  // Let UIKit center the intrinsic face inside the larger touch target.
-  const trigger = ios ? (
-    <GlassButton
-      buttonVariant="filled"
-      title="Save"
-      size="md"
-      compactHeight={34}
-      width="100%"
-      height={44}
-    />
-  ) : (
-    <Button native variant="filled" width="100%" height={48}>
+  const trigger = (
+    <Button
+      native
+      variant="filled"
+      width={name === 'ReviewPopover' && !ios ? undefined : '100%'}
+    >
       Save
     </Button>
-  )
-  const body = (
-    <View style={{ height: 160, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={[{ fontSize: 17, color: dark ? '#fff' : '#000' }, centeredTitle]}>
-        Details
-      </Text>
-    </View>
   )
   if (name === 'ReviewDialog') {
     return (
@@ -163,13 +206,7 @@ function Details({ name }: { name: ReviewName }) {
         <Dialog.Portal>
           <Dialog.Content height="50%" aria-label="Details">
             <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
-              {/* UILabel participates in the sheet's automatic text vibrancy. */}
-              <Dialog.Title
-                render={ios ? <PaneTitle /> : undefined}
-                {...(ios && { width: '100%', height: '100%' })}
-              >
-                Details
-              </Dialog.Title>
+              <Dialog.Title>Details</Dialog.Title>
             </View>
           </Dialog.Content>
         </Dialog.Portal>
@@ -180,14 +217,13 @@ function Details({ name }: { name: ReviewName }) {
     return (
       <Popover native defaultOpen>
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-        <Popover.Content
-          height={ios ? height - top - bottom : undefined}
-          aria-label="Details"
-        >
+        <Popover.Content aria-label="Details">
           {ios ? (
-            body
+            <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
+              <Text>Details</Text>
+            </View>
           ) : (
-            <Text style={{ fontSize: 17, color: dark ? '#fff' : '#000' }}>Details</Text>
+            <Text>Details</Text>
           )}
         </Popover.Content>
       </Popover>
@@ -212,96 +248,122 @@ function Details({ name }: { name: ReviewName }) {
   )
 }
 
-function ClockGradient() {
-  const { ready, onLayout } = useClockBackdrop()
+const gradientColors = ['#155dfc', '#53eafd', '#ff8904', '#fb2c36']
+
+function GlassExample() {
   return (
     <LinearGradient
       width="100%"
       height={354}
       rounded={24}
-      borderCurve={ios ? 'continuous' : undefined}
       items="center"
       justify="center"
-      colors={['#155dfc', '#53eafd', '#ff8904', '#fb2c36']}
+      colors={gradientColors}
       start={[0, 0]}
       end={[1, 1]}
-      onLayout={onLayout}
     >
-      {FixtureArtwork ? (
-        <FixtureArtwork kind="clockText" text="09:41" style={StyleSheet.absoluteFill} />
-      ) : (
-        <Text style={{ color: 'white', fontWeight: '700', fontSize: 76 }}>09:41</Text>
-      )}
-      {FixtureArtwork && ready && (
-        <Glass position="absolute" rounded={16} width={242} height={60}>
-          <FixtureArtwork
-            kind="caption"
-            text="Regular glass"
-            ink={DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })}
-            style={StyleSheet.absoluteFill}
-          />
-        </Glass>
-      )}
+      <NativeText
+        style={{ position: 'absolute', color: 'white', fontSize: 76, fontWeight: '700' }}
+      >
+        09:41
+      </NativeText>
+      <YStack gap={18}>
+        {(['regular', 'clear'] as const).map((style) => (
+          <Glass
+            key={style}
+            glassStyle={style}
+            rounded={16}
+            width={242}
+            height={60}
+            items="center"
+            justify="center"
+          >
+            <NativeText
+              style={{
+                color: ios
+                  ? DynamicColorIOS({ light: '#1447e6', dark: '#bedbff' })
+                  : undefined,
+                fontSize: 14,
+                fontWeight: '600',
+              }}
+            >
+              {style === 'regular' ? 'Regular glass' : 'Clear glass'}
+            </NativeText>
+          </Glass>
+        ))}
+      </YStack>
     </LinearGradient>
   )
 }
 
 function Sample({ name }: { name: ReviewName }) {
-  const dark = useThemeName().startsWith('dark')
   const [saved, setSaved] = useState(false)
+  if (name in cardExamples) {
+    return <ComponentCard name={cardExamples[name as keyof typeof cardExamples]} />
+  }
+  if (name in wiringExamples) {
+    return (
+      <View
+        style={{ width: 160, alignItems: name === 'ReviewSelect' ? 'center' : 'stretch' }}
+      >
+        <WiringExample name={wiringExamples[name as keyof typeof wiringExamples]} />
+      </View>
+    )
+  }
   switch (name) {
+    case 'ReviewSpinner':
+      return <Spinner size="large" />
+    case 'ReviewSwitch':
+      return <Switch native defaultChecked aria-label="Alerts" />
     case 'ReviewMenu':
+      return <TripMenu />
     case 'ReviewCreateMenu':
-      // Menu is the public compound component built by createNativeMenu.
-      return ios ? (
-        <View style={{ alignItems: 'center' }}>
-          <TripMenu />
+      return <FileActions />
+    case 'ReviewContextMenu':
+      return <StationActions />
+    case 'ReviewCollapsible':
+      return (
+        <View style={{ width: 160 }}>
+          <Collapsible native>
+            <Collapsible.Trigger>
+              <Text>Info</Text>
+            </Collapsible.Trigger>
+            <Collapsible.Content>
+              <Text>More</Text>
+            </Collapsible.Content>
+          </Collapsible>
         </View>
-      ) : (
-        <TripMenu />
       )
-    case 'ReviewAlertDialog':
     case 'ReviewDialog':
+      return ios ? <Details name={name} /> : <WiringExample name="NativeDialog" />
+    case 'ReviewAlertDialog':
     case 'ReviewPopover':
       return <Details name={name} />
     case 'ReviewChip':
       return (
-        <AndroidCenter>
-          <View style={{ alignItems: 'center', gap: ios ? 14 : 18 }}>
-            <Chip native disclosure onPress={noop}>
-              All trips
-            </Chip>
-            <Chip native systemImage="star.fill" onPress={noop}>
-              Favorites
-            </Chip>
-          </View>
-        </AndroidCenter>
+        <View style={{ alignItems: 'center', gap: ios ? 14 : 18 }}>
+          <Chip native disclosure onPress={noop}>
+            All trips
+          </Chip>
+          <Chip native systemImage="star.fill" onPress={noop}>
+            Favorites
+          </Chip>
+        </View>
       )
     case 'ReviewGroup':
       return (
-        <Group width="100%">
-          <InputCases name="SystemSegmentedControl" />
+        <Group orientation="horizontal">
+          {['Day', 'Week', 'Month'].map((period) => (
+            <Group.Item key={period}>
+              <Button variant="outlined" onPress={noop}>
+                {period}
+              </Button>
+            </Group.Item>
+          ))}
         </Group>
       )
-    case 'ReviewSwitch':
-      // UIKit floors the left inset of its 61pt alignment rectangle.
-      // Give Yoga an even number of pixels to avoid a half-pixel origin.
-      return (
-        <Switch
-          native
-          defaultChecked
-          aria-label="Enable reminders"
-          nativeProps={{
-            style: {
-              alignSelf: 'center',
-              width:
-                61 -
-                (PixelRatio.getPixelSizeForLayoutSize(61) % 2) * StyleSheet.hairlineWidth,
-            },
-          }}
-        />
-      )
     case 'ReviewRadioGroup':
+      if (!ios) return <ComponentCard name="RadioGroup" />
       return (
         <RadioGroup
           native
@@ -316,13 +378,14 @@ function Sample({ name }: { name: ReviewName }) {
         </RadioGroup>
       )
     case 'ReviewCheckbox':
+      if (!ios) return <ComponentCard name="Checkbox" />
       return <Checkbox native defaultChecked aria-label="Save" />
     case 'ReviewGlass':
-      return <Glass glassStyle="clear" width={160} height={64} />
+      return <GlassExample />
     case 'ReviewSurface':
-      return <Surface native filled elevated rounded width={160} height={64} />
+      return <Surface native={ios} filled rounded={ios} width={160} height={64} />
     case 'ReviewImage':
-      return ios ? (
+      return (
         <Image
           src={require('./live-landscape.jpg')}
           alt="Morning light"
@@ -330,33 +393,46 @@ function Sample({ name }: { name: ReviewName }) {
           height={260}
           objectFit="contain"
         />
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 24 }}>
-          {['star', 'favorite', 'add_circle'].map((symbol) => (
-            <Image
-              key={symbol}
-              src={'thestral_' + symbol}
-              alt={symbol}
-              tintColor={dark ? '#d0bcff' : '#6750a4'}
-              width={PixelRatio.roundToNearestPixel(42)}
-              height={PixelRatio.roundToNearestPixel(42)}
-              objectFit="contain"
-            />
-          ))}
-        </View>
       )
     case 'ReviewLinearGradient':
-      return <ClockGradient />
-    case 'ReviewFieldLabel':
       return (
-        <Field name="trip" width="100%">
+        <LinearGradient
+          width="100%"
+          height={354}
+          colors={gradientColors}
+          start={[0, 0]}
+          end={[1, 1]}
+        />
+      )
+    case 'ReviewField':
+      return (
+        <Field
+          name="trip"
+          width="100%"
+          {...(ios && ({ flexDirection: 'row', alignItems: 'center', gap: 8 } as const))}
+        >
           <Field.Label>Trip title</Field.Label>
-          <Input native placeholder="Trip title" aria-label="Trip title" />
+          <Input
+            native
+            placeholder={ios ? 'Name' : undefined}
+            {...(ios && { style: { flex: 1 } })}
+          />
         </Field>
+      )
+    case 'ReviewLabel':
+      return <Label>Trip title</Label>
+    case 'ReviewText':
+      return <Text>Central Station</Text>
+    case 'ReviewShapes':
+      return (
+        <XStack gap={16}>
+          <Circle size={48} backgroundColor="color" />
+          <Square size={48} backgroundColor="color" />
+        </XStack>
       )
     case 'ReviewAnchor':
       return (
-        <YStack items="flex-start">
+        <YStack items="flex-start" gap={8}>
           <Anchor href="https://example.org/routes">View walking routes</Anchor>
           <Anchor href="https://example.org/access">Accessibility information</Anchor>
         </YStack>
@@ -376,16 +452,20 @@ function Sample({ name }: { name: ReviewName }) {
           {['AM', 'JS'].map((initials) => (
             <Avatar key={initials} size="16" circular>
               <Avatar.Fallback backgroundColor="color-4" items="center" justify="center">
-                <LabelText color="color" fontSize={22} fontWeight="500">
+                <Text color="color" fontSize={22} fontWeight="500">
                   {initials}
-                </LabelText>
+                </Text>
               </Avatar.Fallback>
             </Avatar>
           ))}
         </XStack>
       )
     case 'ReviewBadge':
-      return <Badge count={3} alignSelf="center" />
+      return ios ? (
+        <ListItem title="Saved" iconAfter={<Badge count={3} />} />
+      ) : (
+        <Badge count={3} alignSelf="center" />
+      )
     case 'ReviewBreadcrumbs':
       return (
         <Breadcrumbs
@@ -401,11 +481,11 @@ function Sample({ name }: { name: ReviewName }) {
       )
     case 'ReviewEmpty':
       return saved ? (
-        <LabelText>Cedar Loop</LabelText>
+        <Text>Cedar Loop</Text>
       ) : (
         <Empty size="lg">
           <Empty.Icon>
-            <Backpack size={48} />
+            {ios ? <SystemSymbol name="backpack" size={48} /> : <Backpack size={48} />}
           </Empty.Icon>
           <Empty.Title>No saved trails</Empty.Title>
           <Empty.Description>
@@ -422,45 +502,50 @@ function Sample({ name }: { name: ReviewName }) {
       return (
         <YStack gap="4">
           <XStack items="center" justify="space-between" gap="5">
-            <LabelText>Find in document</LabelText>
+            <Text>Find in document</Text>
             <Kbd keys={['Mod', 'F']} />
           </XStack>
           <XStack items="center" justify="space-between" gap="5">
-            <LabelText>Close</LabelText>
+            <Text>Close</Text>
             <Kbd>Esc</Kbd>
           </XStack>
         </YStack>
       )
     case 'ReviewSkeleton':
-      return <SkeletonFixture />
+      return <Skeleton shape="text" width={200} aria-label="Loading article summary" />
     case 'ReviewAspectRatio':
-      return <AspectRatioFixture />
+      return (
+        <AspectRatio width={320} ratio={16 / 9}>
+          <Image
+            src={require('./live-landscape.jpg')}
+            alt="Morning light"
+            width="100%"
+            height="100%"
+            objectFit="cover"
+          />
+        </AspectRatio>
+      )
   }
 }
 
 export function ReviewCases({ name }: { name: ReviewName }) {
   const dark = useThemeName().startsWith('dark')
-  if (name === 'ReviewLabel' || name === 'ReviewText') {
-    return <NavigationCases name="SheetLarge" review={name} />
-  }
-  if (
-    name === 'ReviewScrollView' ||
-    name === 'ReviewFastList' ||
-    name === 'ReviewShapes'
-  ) {
+  if (name === 'ReviewNavigationTabs' || name === 'ReviewSheet') {
     return (
-      <NavigationCases
-        name={name === 'ReviewShapes' ? 'NavigationBar' : 'NavigationLargeTitle'}
-        review={name}
+      <ReviewNavigation
+        name={name === 'ReviewSheet' ? 'SheetMedium' : 'NavigationTabs'}
       />
     )
   }
   const full =
     name === 'ReviewAlertDialog' ||
-    name === 'ReviewDialog' ||
-    name === 'ReviewPopover' ||
-    name === 'ReviewCheckbox'
-  const card = name === 'ReviewGlass' || name === 'ReviewSurface'
+    (ios &&
+      (name === 'ReviewDialog' || name === 'ReviewPopover' || name === 'ReviewCheckbox'))
+  const card =
+    name in cardExamples ||
+    name === 'ReviewCollapsible' ||
+    name === 'ReviewSurface' ||
+    (!ios && (name === 'ReviewCheckbox' || name === 'ReviewRadioGroup'))
   const background =
     full || card
       ? dark
@@ -475,6 +560,29 @@ export function ReviewCases({ name }: { name: ReviewName }) {
         : dark
           ? '#141218'
           : '#fef7ff'
+  if (name === 'ReviewFastList' || name === 'ReviewScrollView') {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
+        {name === 'ReviewFastList' ? (
+          <FastList
+            data={books}
+            style={{ flex: 1, ...(ios && { backgroundColor: dark ? '#000' : '#fff' }) }}
+            estimatedItemSize={ios ? 44 : 56}
+            ItemSeparatorComponent={null}
+            renderItem={({ item }) => <ListItem native title={item} separator={ios} />}
+          />
+        ) : (
+          <ScrollView>
+            {Array.from({ length: 20 }, (_, index) => (
+              <YStack key={index} height={64} items="center" justify="center">
+                <Text>Chapter {index + 1}</Text>
+              </YStack>
+            ))}
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    )
+  }
   return (
     <View
       style={{
