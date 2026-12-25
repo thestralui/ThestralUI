@@ -889,15 +889,14 @@ export function createComponent<
       displayName,
       styledContext: styledContextValue,
       authoredProps: propsIn,
-      // An iOS dynamic pair follows the system, even when the application
-      // pins a different scheme. Match the theme token optimization here.
+      // Use the same system match and inversion checks as token reads.
+      // An authored root name can still follow the current appearance.
       followsSystemScheme:
         process.env.THESTRALUI_TARGET === 'native' &&
         supportsDynamicColorIOS &&
         !!themeState?.scheme &&
         !willBeAnimated &&
         !themeState.inverses &&
-        !themeState.schemeAuthored &&
         !isThemeDeoptimized(themeState) &&
         doesRootSchemeMatchSystem(themeState.rootScheme),
       hasTextAncestor,
