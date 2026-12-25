@@ -1,12 +1,16 @@
 import { by, device, element, waitFor } from 'detox'
 import { runAdb, safeLaunchApp, withSync } from './utils/detox'
 import { readDeviceHierarchy } from './utils/nativeCrossPlatformHierarchy'
+import { remountDirectUseCase } from './utils/navigation'
 
 async function selectAction(label: string) {
   if (device.getPlatform() === 'ios') {
-    const action = element(by.label(label))
+    // UIKit gives both the menu cell and its label the same accessible name.
+    // Only the label renders the action text.
+    const action = element(by.text(label))
     await waitFor(action).toBeVisible().withTimeout(10000)
     await withSync(() => action.tap())
+    await waitFor(action).not.toBeVisible().withTimeout(10000)
     return
   }
   // Compose renders the popup in another window, outside the Espresso root.
@@ -40,6 +44,13 @@ describe('Native controlled menus', () => {
     await waitFor(element(by.id('controlled-menu-result')))
       .toExist()
       .withTimeout(180000)
+  })
+
+  beforeEach(async () => {
+    await remountDirectUseCase('controlled-menu-result', { skipEnableSync: true })
+    await waitFor(element(by.id('controlled-menu-result')))
+      .toHaveText('None')
+      .withTimeout(10000)
   })
 
   for (const [name, action, result] of [
