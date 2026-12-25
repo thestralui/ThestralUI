@@ -5,16 +5,26 @@
 import * as React from 'react'
 
 export function usePrevious<T>(value: T): T {
-  const ref = React.useRef({ value, previous: value })
-
-  // We compare values before making an update to ensure that
-  // a change has been made. This ensures the previous value is
-  // persisted correctly between renders.
-  return React.useMemo(() => {
-    if (ref.current.value !== value) {
-      ref.current.previous = ref.current.value
-      ref.current.value = value
+  // Keep the previous distinct value across repeated renders. Only a committed
+  // update may advance the history, including when callers pass fresh objects.
+  const [history] = React.useState(() => {
+    let current = value
+    let previous = value
+    return {
+      read(next: T) {
+        return next === current ? previous : current
+      },
+      commit(next: T) {
+        if (next !== current) {
+          previous = current
+          current = next
+        }
+      },
     }
-    return ref.current.previous
-  }, [value])
+  })
+  const previous = history.read(value)
+  React.useInsertionEffect(() => {
+    history.commit(value)
+  }, [history, value])
+  return previous
 }

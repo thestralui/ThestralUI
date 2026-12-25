@@ -97,46 +97,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1f25b30e70ca604b5b4384a748e0429108e5e8688d12b88dfda9b6c4b7b2e9f4",
-      "path": "code/core/use-previous/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "return React.useMemo(() => { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "39a44e8a246b3efe7522b751b4a85038d763e393f0b8263e450950c891a95be3",
-      "path": "code/core/use-previous/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.current.previous = ref.current.value — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "acc10eac0c84bca59c232a4966665c7bbd18525e6ac631d62feaa526175770ea",
-      "path": "code/core/use-previous/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.current.value = value — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cfe688b141ef4fc06dddd39d70dd927379f1ef1407f88f7804a2d02738fc07d4",
-      "path": "code/core/use-previous/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "ref.current.previous = ref.current.value — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d94d75a04fb4c480512253785cafb9449c1a9d70a468791e2d45c7ba9e736aec",
-      "path": "code/core/use-previous/src/index.ts",
-      "rule": "react(refs)",
-      "owner": "thestral-ui",
-      "reason": "if (ref.current.value !== value) { — This render accesses a mutable ref. Verify ownership, update timing and renders before changing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "567bd7f7216a2c76c471198beb99404a1fe1dc0a6add32d2e39c581d6b0add90",
       "path": "code/packages/next-theme/src/NextThemeProvider.tsx",
       "rule": "react(immutability)",
