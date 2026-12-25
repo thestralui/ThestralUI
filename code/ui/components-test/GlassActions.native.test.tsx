@@ -132,6 +132,14 @@ if (android)
     expect(config.prominent ?? config.buttonVariant).toBeTruthy()
   })
 
+test('an explicit narrow width bounds the drawn press target', async () => {
+  const { style } = await button(
+    { filled: true, title: 'LongUnbrokenAction', width: 28 },
+    true
+  )
+  expect(style.minWidth ?? 0).toBeLessThanOrEqual(28)
+})
+
 test('the drawn material honors its own dark appearance', async () => {
   const { find } = await material({ materialAppearance: 'dark' }, true)
   expect(find('BlurView')[0].props.tint).toBe('systemUltraThinMaterialDark')

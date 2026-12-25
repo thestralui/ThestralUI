@@ -254,7 +254,12 @@ function FallbackButtonContent({
     justifyContent: 'center',
     flexDirection: direction,
     borderRadius: radius,
-    minWidth: minimumControlSize,
+    minWidth:
+      typeof props.width === 'number'
+        ? Math.min(props.width, minimumControlSize)
+        : minimumControlSize,
+    maxWidth: '100%',
+    flexShrink: 1,
     minHeight: minimumControlSize,
   } as const
   const interaction = {
