@@ -178,7 +178,9 @@ const AnimatedHeading = memo(
           y="0 enter:-10px exit:10px"
           pr="1 sm:0"
           my="1"
-          fontFamily={family}
+          // Only heading is a configured token. The other names are CSS families.
+          fontFamily={family === 'heading' ? family : undefined}
+          style={family === 'heading' ? undefined : { fontFamily: family }}
           textShadowColor="shadow-2"
           textShadowRadius={3}
           textShadowOffset={{ width: 0, height: 3 }}
