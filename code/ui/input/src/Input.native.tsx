@@ -62,11 +62,12 @@ export const Input = createStyledHOC(
   ) => {
     const {
       // Web props we need to convert
-      type,
+      type: inputType,
       native,
       label,
       disabled: ownDisabled,
-      readOnly,
+      readOnly: readOnlyProp,
+      editable,
       id,
       rows,
       autoComplete,
@@ -157,6 +158,12 @@ export const Input = createStyledHOC(
       ...rest
     } = props
 
+    const type = inputType?.toLowerCase()
+    const hidden = type === 'hidden'
+    const readOnly = readOnlyProp || editable === false
+    // The platform and multiline hosts can replace one another. Keep the
+    // draft with the logical editor, outside either host's lifetime.
+    const draft = React.useMemo<{ text?: string }>(() => ({}), [id, name, rest.testID])
     const disabled = useConfiguration().fieldsetDisabled || ownDisabled
     const { ref, composedRef } = useNativeInputRef(forwardedRef)
     const { fontScale } = useWindowDimensions()
@@ -191,6 +198,18 @@ export const Input = createStyledHOC(
           inputMode = 'search'
           break
       }
+    }
+
+    // Android's phone input class has no password variation. Keep all phone
+    // punctuation available on the secure text keyboard until the platform
+    // editor can mask a phone keypad independently of its input class.
+    if (
+      isAndroid &&
+      secureTextEntry &&
+      (keyboardType === 'phone-pad' || inputMode === 'tel')
+    ) {
+      keyboardType = 'default'
+      inputMode = undefined
     }
 
     // Use explicit returnKeyType if provided, otherwise convert enterKeyHint
@@ -240,16 +259,19 @@ export const Input = createStyledHOC(
 
     // Register focusable
     React.useEffect(() => {
-      if (!id || disabled) return
+      if (!id || disabled || hidden) return
       return registerFocusable(id, {
         focusAndSelect: () => ref.current?.focus(),
         focus: () => ref.current?.focus(),
       })
-    }, [id, disabled])
+    }, [id, disabled, hidden])
+
+    if (hidden) return null
 
     // Handle web onChange/onInput -> native onChangeText
     const handleChangeText = (text: string) => {
-      if (disabled) return
+      if (disabled || readOnly) return
+      if (rest.value === undefined) draft.text = text
       onChangeText?.(text)
       if (onChange) {
         onChange({ target: { value: text }, type: 'change' })
@@ -286,6 +308,7 @@ export const Input = createStyledHOC(
 
     const finalProps: any = {
       ...rest,
+      defaultValue: draft.text ?? rest.defaultValue,
       id,
       disabled,
       editable: !disabled && !readOnly,
@@ -484,7 +507,12 @@ function SystemEditor({
         caretHidden: props.caretHidden,
         keyboardType: props.keyboardType,
         textContentType: props.textContentType,
-        autoComplete: props.autoComplete,
+        autoComplete:
+          android &&
+          (props.importantForAutofill === 'no' ||
+            props.importantForAutofill === 'noExcludeDescendants')
+            ? 'off'
+            : props.autoComplete,
         ...(android && { dark: scheme === 'dark' }),
       }}
       onInputChange={({ nativeEvent }: { nativeEvent: { value: string } }) => {
