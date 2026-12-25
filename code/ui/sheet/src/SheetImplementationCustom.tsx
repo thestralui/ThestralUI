@@ -974,7 +974,9 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
 
           setAnimatedPositionDirect(to)
         },
-        onPanResponderEnd: finish,
+        // Web sends End for every contact, followed by Release or Terminate
+        // when the gesture finishes. Only the latter should settle the sheet.
+        onPanResponderEnd: isWeb ? undefined : finish,
         onPanResponderTerminate: finish,
         onPanResponderRelease: finish,
       }
