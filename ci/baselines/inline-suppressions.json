@@ -73,22 +73,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b36b17f66f9703e5a0e0c4f5a16f3cbfa9d872217af311750f849bc2e49c7c69",
-      "path": "code/packages/sandbox-ui/src/views.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `fontFamily: 'inherit',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "18ebb461961c62592b1a76ac10a1a73de8b2a4224c41ffc46a268450c611d061",
-      "path": "code/packages/sandbox-ui/src/views.tsx",
-      "rule": "@ts-ignore",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `fontSize: 'inherit',`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "8240746c2b87c8cc1214c975231ae274e39eb20d72c7b112a1363e79eebc36af",
       "path": "code/packages/use-store/src/helpers.tsx",
       "rule": "@ts-ignore",

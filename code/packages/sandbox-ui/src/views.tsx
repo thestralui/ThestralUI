@@ -2,9 +2,7 @@ import { Text, styled } from 'thestralui'
 
 export const Tag = styled(Text, {
   className: 'hero-tag text-decoration-none',
-  // @ts-ignore
   fontFamily: 'inherit',
-  // @ts-ignore
   fontSize: 'inherit',
   borderRadius: '2',
   cursor: 'pointer',
