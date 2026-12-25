@@ -33,3 +33,26 @@ Wait for the marker to contain the sample name. If it does not appear within 12 
 fail the capture. Allow the launch UI to disappear and the keyboard to settle. Take
 two complete screenshots at least 400 ms apart and check the animation is stationary.
 Keep the original PNGs for comparisons and remove the temporary companion after use.
+
+## Translucent presentations
+
+For a static comparison, use the same UIKit transition setting in both processes.
+Apple’s sample can present immediately while the application animates its sheet
+or alert. Waiting for the presentation to finish can still leave the material
+sampled from different frames. Build the companion alongside the clock helper.
+
+```sh
+xcrun --sdk iphonesimulator clang -target arm64-apple-ios17.0-simulator \
+  -dynamiclib -fobjc-arc -fblocks -framework UIKit -framework Foundation \
+  Instant.m -o "$phase_dir/Instant.dylib"
+codesign --force --sign - "$phase_dir/Instant.dylib"
+```
+
+For alerts, sheets and glass, set `SIMCTL_CHILD_DYLD_INSERT_LIBRARIES` to
+`"$phase_dir/Instant.dylib"` on both launches. For the active text field, use
+`"$phase_dir/Instant.dylib:$phase_dir/FixedPhase.dylib"` and set
+`SIMCTL_CHILD_REVIEW_FREEZE=Field`. Clear the previous review-animation
+marker before launch and check for `transitions off` in Documents/review-animation
+after launch. Check the frozen-phase marker too when using both helpers.
+Capture the spinner with the clock helper alone. Leave every helper out of
+interaction tests, app binaries and library builds.
