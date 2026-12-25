@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  Dimensions,
   Keyboard,
   Platform,
   type KeyboardEvent,
@@ -7,7 +8,7 @@ import {
 } from 'react-native'
 
 export function useKeyboardFrame(beforeAnimation = true): KeyboardMetrics | undefined {
-  const [store] = React.useState(() => {
+  const store = React.useMemo(() => {
     let frame = Keyboard.metrics?.() ?? undefined
     return {
       getSnapshot: () => frame,
@@ -28,13 +29,17 @@ export function useKeyboardFrame(beforeAnimation = true): KeyboardMetrics | unde
         if (beforeAnimation && Platform.OS === 'ios') {
           subscriptions.push(
             Keyboard.addListener('keyboardWillShow', show),
-            Keyboard.addListener('keyboardWillChangeFrame', show),
+            Keyboard.addListener('keyboardWillChangeFrame', (event) => {
+              const { height, screenY } = event.endCoordinates
+              if (height <= 0 || screenY >= Dimensions.get('screen').height) hide()
+              else show(event)
+            }),
             Keyboard.addListener('keyboardWillHide', hide)
           )
         }
         return () => subscriptions.forEach((subscription) => subscription.remove())
       },
     }
-  })
+  }, [beforeAnimation])
   return React.useSyncExternalStore(store.subscribe, store.getSnapshot)
 }
