@@ -40,8 +40,14 @@ describe('control bounds on native hosts', () => {
   })
 
   it('keeps the system checkbox disabled', async () => {
-    await frame('disabled-checkbox')
-    const attrs = await element(by.id('disabled-checkbox')).getAttributes()
+    // Android puts the React test tag on the host. Only its Material
+    // child owns the enabled state. UIKit forwards the ID to the widget.
+    const checkbox =
+      device.getPlatform() === 'android'
+        ? by.type('com.google.android.material.checkbox.MaterialCheckBox')
+        : by.id('disabled-checkbox')
+    await frame('disabled-checkbox', checkbox)
+    const attrs = await element(checkbox).getAttributes()
     if (!('enabled' in attrs)) throw Error('Missing native enabled state')
     expect(attrs.enabled).toBe(false)
   })
