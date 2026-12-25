@@ -52,3 +52,29 @@ test('Android image styles override packaged dimensions on entry and resize', as
     await act(async () => renderer?.unmount())
   }
 })
+
+test('Android passes srcSet dimensions to the loader and resolves relative frames by density', async () => {
+  const { Image: PlatformImage } = await import('@thestralui/image')
+  const { Image: Host } = await import('react-native')
+  const pair = 'asset:/matrix.png 1x, asset:/matrix2.png 2x'
+  const data = 'data:image/png;base64,AAAA'
+  let renderer!: TestRenderer.ReactTestRenderer
+  try {
+    await act(async () => {
+      renderer = TestRenderer.create(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <PlatformImage width={120} height={60} srcSet={pair} />
+          <PlatformImage width="100%" height="100%" srcSet={pair} />
+          <PlatformImage width={120} height={60} srcSet={data + ' 1x'} />
+        </ThestralUIProvider>
+      )
+    })
+    const [sized, relative, inline] = renderer.root.findAllByType(Host)
+    expect(sized.props).toMatchObject({ width: 120, height: 60, srcSet: pair })
+    expect(relative.props.srcSet).toBeUndefined()
+    expect(relative.props.src).toBe('asset:/matrix2.png')
+    expect(inline.props.src).toBe(data)
+  } finally {
+    await act(async () => renderer?.unmount())
+  }
+})
