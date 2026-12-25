@@ -178,7 +178,11 @@ function resolveConditionModifier(
     const context = state.flatGroupContext?.[groupName]
     if (
       !(component?.pseudo ?? context?.state.pseudo)?.[
-        modifier[5] as keyof NonNullable<NonNullable<typeof component>['pseudo']>
+        (rank === 1
+          ? 'focusWithin'
+          : rank === 3
+            ? 'focusVisible'
+            : modifier[5]) as keyof NonNullable<NonNullable<typeof component>['pseudo']>
       ]
     ) {
       condition[conditionValue] &= ~1

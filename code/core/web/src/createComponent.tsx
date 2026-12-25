@@ -2140,7 +2140,7 @@ export function createComponent<
                 // from children, so only outline the action that owns it.
                 next.focusVisible = isWeb
                   ? lastInteractionWasKeyboard
-                  : !!pressTarget &&
+                  : (!!pressTarget || viewProps.tabIndex === 0) &&
                     !staticConfig.isInput &&
                     e?.target === e?.currentTarget
               }

@@ -21,6 +21,17 @@ export function resolveVariantStyle(
   if (typeof definition !== 'function' && isStyledDynamic(definition)) {
     return
   }
+  // A boolean facet with only a true branch contributes nothing when
+  // switched off. Resolve its active native choice before expanding the
+  // facet, so its own interactive clauses have an independent cursor.
+  const choose =
+    process.env.THESTRALUI_TARGET === 'native' &&
+    definition &&
+    typeof definition === 'object' &&
+    'true' in definition &&
+    !('false' in definition)
+  let selected: unknown
+  let priority = -1
   const conditional =
     !(
       typeof value === 'string' &&
@@ -28,10 +39,26 @@ export function resolveVariantStyle(
       typeof definition === 'object' &&
       value in definition
     ) &&
-    walkConditionalValue(state, key, value, parentCondition, (payload, condition) =>
-      resolveSelection(state, variants, key, payload, parentKey, condition || undefined)
-    )
-  if (!conditional) {
+    walkConditionalValue(state, key, value, parentCondition, (payload, condition) => {
+      if (!choose)
+        return resolveSelection(
+          state,
+          variants,
+          key,
+          payload,
+          parentKey,
+          condition || undefined
+        )
+      const score = condition ? (condition as Condition)[conditionValue] : 0
+      if (condition && !(score & 1)) return
+      if (score >= priority) {
+        selected = payload
+        priority = score
+      }
+    })
+  if (conditional && choose && priority >= 0) {
+    resolveSelection(state, variants, key, selected, parentKey)
+  } else if (!conditional) {
     resolveSelection(state, variants, key, value, parentKey, parentCondition)
   }
 
