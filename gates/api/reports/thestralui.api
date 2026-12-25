@@ -5262,12 +5262,8 @@ facets = facets: {
                 readonly width: 0;
                 readonly height: 2;
             };
-            readonly boxShadow?: undefined;
-        } | {
-            readonly shadowColor?: undefined;
-            readonly shadowRadius?: undefined;
-            readonly shadowOffset?: undefined;
-            readonly boxShadow: '0 2px 8px shadow-color';
+            readonly shadowOpacity?: 0 | undefined;
+            readonly boxShadow?: "0 2px 8px shadow-color" | undefined;
         };
     };
     readonly rounded: {
@@ -9735,8 +9731,8 @@ elevated = elevated: {
             readonly width: 0;
             readonly height: 2;
         };
-    } | {
-        readonly boxShadow: '0 2px 8px shadow-color';
+        readonly shadowOpacity?: 0 | undefined;
+        readonly boxShadow?: "0 2px 8px shadow-color" | undefined;
     };
 }
 facets = facets: {
@@ -9759,12 +9755,8 @@ facets = facets: {
                 readonly width: 0;
                 readonly height: 2;
             };
-            readonly boxShadow?: undefined;
-        } | {
-            readonly shadowColor?: undefined;
-            readonly shadowRadius?: undefined;
-            readonly shadowOffset?: undefined;
-            readonly boxShadow: '0 2px 8px shadow-color';
+            readonly shadowOpacity?: 0 | undefined;
+            readonly boxShadow?: "0 2px 8px shadow-color" | undefined;
         };
     };
     readonly rounded: {
