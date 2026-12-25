@@ -31,7 +31,12 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   let onSubmenuChange = EventDispatcher()
   let menu = NativeMenu()
   var submenuPath: [String]? {
-    didSet { if oldValue != submenuPath { needsRefresh = true } }
+    didSet {
+      if oldValue != submenuPath {
+        needsRefresh = true
+        setNeedsLayout()
+      }
+    }
   }
   private var needsRefresh = false
   private var displayingContext = false
@@ -66,12 +71,36 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
   }
   var menuLongPress = false { didSet { updateCommandGesture() } }
   private var commandID: NSString?
+  private weak var commandButton: UIButton?
   private lazy var commandTap = UITapGestureRecognizer(target: self, action: #selector(requestCommand(_:)))
   private lazy var commandHold = UILongPressGestureRecognizer(target: self, action: #selector(requestCommand(_:)))
 
   private func updateCommandGesture() {
-    commandTap.isEnabled = !menuLongPress
+    // UIButton owns touches inside its face. Use its primary action for
+    // managed submenus so touch, keyboard and VoiceOver share one request.
+    var button: UIButton?
+    if mode == "command", submenuPath != nil, !menuLongPress {
+      var view: UIView = self
+      while view.subviews.count == 1, let child = view.subviews.first {
+        if let trigger = child as? GlassButtonView {
+          if !trigger.button.showsMenuAsPrimaryAction { button = trigger.button }
+          break
+        }
+        view = child
+      }
+    }
+    if button !== commandButton {
+      commandButton?.removeTarget(self, action: #selector(requestButtonMenu), for: .primaryActionTriggered)
+      commandButton = button
+      button?.addTarget(self, action: #selector(requestButtonMenu), for: .primaryActionTriggered)
+    }
+    commandTap.isEnabled = !menuLongPress && button == nil
     commandHold.isEnabled = menuLongPress
+  }
+
+  @objc private func requestButtonMenu(_ sender: UIButton) {
+    guard !menuOpen, sender.isEnabled, sender.isDescendant(of: self) else { return }
+    onMenuRequest()
   }
 
   @objc private func requestCommand(_ gesture: UIGestureRecognizer) {
@@ -87,6 +116,7 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    if mode == "command" { updateCommandGesture() }
     guard mode == "command", menuOpen, commandID == nil, window != nil,
           !bounds.isEmpty, !menu.items.isEmpty else { return }
     let id = UUID().uuidString as NSString
@@ -102,6 +132,7 @@ final class InteractionMenuView: ExpoView, UIContextMenuInteractionDelegate, UIE
       if oldValue == "context" { removeInteraction(context) }
       if oldValue == "edit" { removeInteraction(edit); removeGestureRecognizer(hold) }
       if oldValue == "command" {
+        updateCommandGesture()
         dismissCommandMenu()
         removeInteraction(edit)
         removeGestureRecognizer(commandTap)
