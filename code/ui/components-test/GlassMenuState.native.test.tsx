@@ -1,4 +1,4 @@
-import { useState, createElement } from 'react'
+import { useState, createElement, createRef, useImperativeHandle } from 'react'
 import { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { loadGlass, loadSameStyle, pressControl } from './glassNativeFixture'
@@ -19,13 +19,13 @@ const action = {
 const item = (id: string) =>
   scene!.tree.root.find((n) => typeof n.type === 'string' && n.props.testID === id)
 async function drawn(props: GlassButtonProps = {}) {
-  let change!: (next: GlassButtonProps) => void
+  const change = createRef<(next: GlassButtonProps) => void>()
   scene = await loadSameStyle({}, 'light', 'regular', async () => {
     const { PortalProvider } = await import('@thestralui/portal')
     const { GlassButton } = await import('@thestralui/glass/same-style')
     function Row() {
       const [extra, set] = useState<GlassButtonProps>(props)
-      change = set
+      useImperativeHandle(change, () => set, [])
       return <GlassButton title="Choices" testID="trigger" menu={[action]} {...extra} />
     }
     return (
@@ -37,14 +37,14 @@ async function drawn(props: GlassButtonProps = {}) {
   await pressControl(item('trigger'))
   return {
     update: async (next: GlassButtonProps) => {
-      await act(async () => change(next))
+      await act(async () => change.current!(next))
     },
     ...scene,
   }
 }
 async function presented() {
   const onPress = vi.fn()
-  let change!: (next: boolean) => void
+  const change = createRef<(next: boolean) => void>()
   scene = await loadGlass(
     { NativeButton: 'GlassButtonView' },
     'light',
@@ -53,7 +53,7 @@ async function presented() {
       const { GlassButton } = await import('@thestralui/glass/action')
       function Row() {
         const [disabled, set] = useState(false)
-        change = set
+        useImperativeHandle(change, () => set, [])
         return (
           <GlassButton
             testID="native-menu"
@@ -77,7 +77,7 @@ async function presented() {
     events,
     event,
     disable: async () => {
-      await act(async () => change(true))
+      await act(async () => change.current!(true))
     },
   }
 }
@@ -219,12 +219,12 @@ test('single-choice drawn menu entries advertise radio semantics', async () => {
 })
 
 test('a variant update preserves the drawn trigger host', async () => {
-  let update!: (filled: boolean) => void
+  const update = createRef<(filled: boolean) => void>()
   scene = await loadSameStyle({}, 'light', 'regular', async () => {
     const { GlassButton } = await import('@thestralui/glass/same-style')
     function Row() {
       const [filled, set] = useState(false)
-      update = set
+      useImperativeHandle(update, () => set, [])
       return (
         <GlassButton testID="toggle" title="Continue" filled={filled} onPress={vi.fn()} />
       )
@@ -232,7 +232,7 @@ test('a variant update preserves the drawn trigger host', async () => {
     return <Row />
   })
   const before = item('toggle')
-  await act(async () => update(true))
+  await act(async () => update.current!(true))
   expect(item('toggle') === before).toBe(true)
 })
 
