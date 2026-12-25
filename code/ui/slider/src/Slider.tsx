@@ -814,7 +814,7 @@ const SliderComponent = createRefComponent(
     } = props
     // The platform hook reads the original props. Keep native off the DOM track.
     void native
-    const sliderRef = React.useRef<View>(null)
+    const sliderRef = React.useRef<ThestralUIElement>(null)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
     // Reader adjustments and focus events must never retarget an active drag.
     const lockedThumbs = React.useRef(new Set<number>()).current
@@ -932,7 +932,7 @@ const SliderComponent = createRefComponent(
     if (isWeb) {
       React.useEffect(() => {
         const node = sliderRef.current
-        if (!(node instanceof HTMLElement)) return
+        if (!node || !('getAttribute' in node)) return
         const preventDefault = (e: TouchEvent) => {
           e.preventDefault()
         }
@@ -949,7 +949,8 @@ const SliderComponent = createRefComponent(
       // onChange runs after a deferred commit: don't pull back focus the user has
       // since moved to another control
       const active = document.activeElement
-      const root = sliderRef.current as unknown as HTMLElement | null
+      const host = sliderRef.current
+      const root = host && 'getAttribute' in host ? host : null
       if (active && active !== document.body && root && !root.contains(active)) return
 
       for (const [node, index] of thumbRefs.current.entries()) {

@@ -421,7 +421,8 @@ const DescriptionWarning: React.FC<DescriptionWarningProps> = ({ contentRef }) =
   React.useEffect(() => {
     if (!isWeb || process.env.NODE_ENV !== 'development') return
     const node = contentRef.current
-    const id = node instanceof HTMLElement ? node.getAttribute('aria-describedby') : null
+    const id =
+      node && 'getAttribute' in node ? node.getAttribute('aria-describedby') : null
     const hasDescription = id && document.getElementById(id)
     if (!hasDescription) {
       console.warn(`\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.

@@ -182,7 +182,7 @@ const Dismissable = createRefComponent<
   const composedRefs = useComposedRefs<HTMLElement | null>(forwardedRef, setNode)
   const attachLayer = React.useCallback(
     (host: ThestralUIElement | null) =>
-      composedRefs(host instanceof HTMLElement ? host : null),
+      composedRefs(host && 'getAttribute' in host ? host : null),
     [composedRefs]
   )
   const layers = Array.from(context.layers)
