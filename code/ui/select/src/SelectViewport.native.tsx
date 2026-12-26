@@ -5,6 +5,7 @@ import {
   useAdaptIsActive,
 } from '@thestralui/adapt'
 import { ScrollView } from '@thestralui/scroll-view'
+import { isTeleportEnabled } from '@thestralui/portal'
 import {
   splitStyleProps,
   createStyledHOC,
@@ -73,7 +74,15 @@ export const SelectViewport = createStyledHOC(
     }
 
     return isAdapted ? (
-      <AdaptPortalContents scope={context.adaptScope}>{contents}</AdaptPortalContents>
+      // A Teleport host in a sheet scroll view has no intrinsic height. Its
+      // options paint outside the hit area. Publish the viewport into the live
+      // slot so Yoga measures it there, with the Select providers restored above.
+      <ProvideAdaptContext
+        {...adaptContext}
+        portalName={isTeleportEnabled() ? undefined : adaptContext.portalName}
+      >
+        <AdaptPortalContents scope={context.adaptScope}>{contents}</AdaptPortalContents>
+      </ProvideAdaptContext>
     ) : (
       contents
     )

@@ -3,6 +3,8 @@ import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
 import { Select } from '@thestralui/select'
+import { getPortal } from '@thestralui/native'
+import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
 import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
@@ -132,3 +134,57 @@ test.each([
     }
   }
 )
+
+test('adapted Select options participate in sheet layout and receive presses with Teleport', async () => {
+  const previous = getPortal().state
+  const changed = vi.fn()
+  const opened = vi.fn()
+  vi.stubGlobal('__thestralui_teleport', {
+    Portal: 'TeleportItem',
+    PortalHost: 'TeleportHost',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <Select open value="one" onValueChange={changed} onOpenChange={opened}>
+            <Adapt when>
+              <View testID="sheet">
+                <Adapt.Contents />
+              </View>
+            </Adapt>
+            <Select.Content>
+              <Select.Viewport>
+                <Select.Item value="one">One</Select.Item>
+                <Select.Item value="two" testID="option">
+                  Two
+                </Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select>
+        </ThestralUIProvider>
+      )
+    })
+    // A named Teleport can paint options outside its zero-height host.
+    // Only rows laid out in the sheet contribute to its hit and scroll area.
+    const sheet = tree.root.findByProps({ testID: 'sheet' })
+    const option = sheet.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'option'
+    )
+    await act(async () => {
+      option.props.onResponderGrant(pressEvent())
+      option.props.onResponderRelease(pressEvent())
+    })
+    expect(changed.mock.calls[0]?.[0]).toBe('two')
+    expect(opened).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'item-press' })
+    )
+  } finally {
+    await act(async () => tree?.unmount())
+    getPortal().set(previous)
+    vi.unstubAllGlobals()
+  }
+})

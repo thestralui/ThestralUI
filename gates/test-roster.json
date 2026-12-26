@@ -14205,6 +14205,7 @@
       ],
       "code/ui/components-test/AdaptSheetState.native.test.tsx": [
         "a drawn Sheet stays open when its owner declines a close request",
+        "adapted Select options participate in sheet layout and receive presses with Teleport",
         "an adapted Select preserves escape-key and its cancellation",
         "an adapted Select preserves item-press and its cancellation",
         "an adapted Select preserves keyboard and its cancellation",
