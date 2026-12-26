@@ -438,9 +438,9 @@ animationsReactNative = animationsReactNative: import("@thestralui/web").Animati
 }>
 [./settings types] types/settings.d.ts
 Settings = export type Settings = typeof settings;
-selectionStyles = selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+selectionStyles = selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null
 settings = settings: {
     mediaQueryDefaultActive: {
@@ -951,9 +951,9 @@ mediaQueryDefaultActive = mediaQueryDefaultActive: {
     'height-md': boolean;
     'height-lg': boolean;
 }
-selectionStyles = selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+selectionStyles = selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null
 settings = settings: {
     mediaQueryDefaultActive: {
@@ -1864,9 +1864,9 @@ mediaQueryDefaultActive = mediaQueryDefaultActive: {
     'height-md': boolean;
     'height-lg': boolean;
 }
-selectionStyles = selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+selectionStyles = selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null
 settings = settings: {
     mediaQueryDefaultActive: {
@@ -4073,9 +4073,9 @@ mediaQueryDefaultActive = mediaQueryDefaultActive: {
     'height-md': boolean;
     'height-lg': boolean;
 }
-selectionStyles = selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+selectionStyles = selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null
 settings = settings: {
     mediaQueryDefaultActive: {
@@ -5637,9 +5637,9 @@ mediaQueryDefaultActive = mediaQueryDefaultActive: {
     'height-md': boolean;
     'height-lg': boolean;
 }
-selectionStyles = selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+selectionStyles = selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null
 settings = settings: {
     mediaQueryDefaultActive: {
