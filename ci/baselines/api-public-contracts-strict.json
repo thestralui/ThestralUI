@@ -305,14 +305,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f8d4451e8fb9a230e09f730fe7cca8930f59ea4cea4730d0b6f2826772b46fe9",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ text: \"textAlign\"; b: \"bottom\"; bg: \"background\"; content: \"alignContent\"; grow:…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1730544663b9f23a15d6c8fac41063aaa60fd877a541436a18ef4de034694f68",
       "path": "code/core/config-v5/src/create-theme/masks.tsx",
       "rule": "TS7053",
