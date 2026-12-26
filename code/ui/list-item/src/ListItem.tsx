@@ -299,6 +299,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
   // prop is themed here, before the frame renders, so it reads them itself
   const context = ListItemContext.useStyledContext()
   const row =
+    process.env.THESTRALUI_TARGET !== 'web' &&
     (icon || iconAfter) &&
     (typeof title === 'string' || typeof children === 'string') &&
     propsIn.size == null &&
