@@ -442,3 +442,49 @@ test('the reset keeps theme edges opaque on hover and press', async ({ page }) =
     }
   }
 })
+
+test('the pressed Glass title stays readable across the full gradient', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, {
+      name: 'GlassFixture',
+      type: 'useCase',
+      theme,
+      searchParams: { dir: theme === 'dark' ? 'rtl' : 'ltr' },
+    })
+    const button = page.getByRole('button', { name: 'Tinted' })
+    const label = button.getByText('Tinted')
+    await button.click()
+    await button.hover()
+    await page.mouse.down()
+    try {
+      const ink = await textColor(label)
+      const alpha = await button.evaluate((el) => Number(getComputedStyle(el).opacity))
+      const paint = async (color: string) => {
+        await label.evaluate((el, value) => {
+          el.style.setProperty('color', value, 'important')
+        }, color)
+        return PNG.sync.read(await button.screenshot())
+      }
+      // The two reference colors locate every letter, including the ends
+      // of the title near the rounded corners. Read the gradient beneath it.
+      const white = await paint('white')
+      const black = await paint('black')
+      const clear = await paint('transparent')
+      const ratios: number[] = []
+      for (let i = 0; i < clear.data.length; i += 4) {
+        if ([0, 1, 2].every((k) => white.data[i + k] > black.data[i + k])) {
+          const bg = clear.data.subarray(i, i + 3)
+          const fg = ink.map((v, k) => alpha * v + (1 - alpha) * bg[k])
+          ratios.push(contrast(luminance(fg), luminance(bg)))
+        }
+      }
+      expect(ratios.length).toBeGreaterThan(0)
+      expect(Math.min(...ratios), theme).toBeGreaterThanOrEqual(4.5)
+    } finally {
+      await page.mouse.up()
+    }
+  }
+})
