@@ -143,7 +143,7 @@ export const useComponentState = (
   }
   if (props.forceStyle) {
     if (state === componentState) state = { ...state }
-    state[props.forceStyle] = true
+    state[props.forceStyle as NonNullable<ViewProps['forceStyle']>] = true
   }
 
   const setState = (curStateRef.setState ||= (stateOrGetState) => {

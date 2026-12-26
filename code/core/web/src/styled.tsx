@@ -325,7 +325,9 @@ function styledImpl<
     )
   }
 
-  const parentStaticConfig = ComponentIn['staticConfig'] as StaticConfig | undefined
+  const parentStaticConfig = (ComponentIn as { staticConfig?: StaticConfig })[
+    'staticConfig'
+  ]
 
   const requestedReactNativeInterop = Boolean(
     config?.isReactNative || parentStaticConfig?.isReactNative
@@ -369,8 +371,8 @@ function styledImpl<
       (options || {}) as Record<string, any>
 
     delete defaultProps.displayName
-    let parentDefaultVariants
-    let parentDefaultProps
+    let parentDefaultVariants: Record<string, unknown> | undefined
+    let parentDefaultProps: Record<string, unknown> | undefined
     const mergedBaseClassName =
       parentStaticConfig?.baseClassName && baseClassName
         ? `${parentStaticConfig.baseClassName} ${baseClassName}`

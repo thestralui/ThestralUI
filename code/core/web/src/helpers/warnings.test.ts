@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { validStyles } from '@thestralui/helpers'
 import { createThestralUI } from '../createThestralUI'
+import type { RuntimeGlobals } from '../config'
 import { getSplitStyles } from './getSplitStyles'
 import { resetWarned } from './warnOnce'
 
@@ -62,16 +63,17 @@ describe('v3 flat-value typo warnings', () => {
   it('keeps Vite evaluation config fallback quiet without hiding real duplicates', async () => {
     process.env.NODE_ENV = 'development'
     vi.useFakeTimers()
-    const previousConfig = globalThis.__thestraluiConfig
-    const previousEvaluationConfig = globalThis.__thestraluiEvaluationConfig
-    const previousWarned = globalThis.__thestraluiHasWarnedGlobalFallback
-    const previousPending = globalThis.__thestraluiPendingCheck
+    const shared: RuntimeGlobals = globalThis
+    const previousConfig = shared.__thestraluiConfig
+    const previousEvaluationConfig = shared.__thestraluiEvaluationConfig
+    const previousWarned = shared.__thestraluiHasWarnedGlobalFallback
+    const previousPending = shared.__thestraluiPendingCheck
 
     try {
-      delete globalThis.__thestraluiEvaluationConfig
-      delete globalThis.__thestraluiHasWarnedGlobalFallback
-      delete globalThis.__thestraluiPendingCheck
-      globalThis.__thestraluiConfig = conf
+      delete shared.__thestraluiEvaluationConfig
+      delete shared.__thestraluiHasWarnedGlobalFallback
+      delete shared.__thestraluiPendingCheck
+      shared.__thestraluiConfig = conf
       vi.resetModules()
       const unmarkedDuplicate = await import('../config')
       unmarkedDuplicate.getConfigMaybe()
@@ -79,14 +81,14 @@ describe('v3 flat-value typo warnings', () => {
       expect(warnSpy).toHaveBeenCalledTimes(1)
 
       warnSpy.mockClear()
-      delete globalThis.__thestraluiConfig
-      delete globalThis.__thestraluiHasWarnedGlobalFallback
-      delete globalThis.__thestraluiPendingCheck
+      delete shared.__thestraluiConfig
+      delete shared.__thestraluiHasWarnedGlobalFallback
+      delete shared.__thestraluiPendingCheck
       process.env.THESTRALUI_ENVIRONMENT = 'thestralui'
       vi.resetModules()
       const evaluationInstance = await import('../config')
       evaluationInstance.setConfig(conf)
-      expect(globalThis.__thestraluiEvaluationConfig).toBe(conf)
+      expect(shared.__thestraluiEvaluationConfig).toBe(conf)
 
       process.env.THESTRALUI_ENVIRONMENT = originalThestralUIEnvironment
       vi.resetModules()
@@ -95,10 +97,10 @@ describe('v3 flat-value typo warnings', () => {
       await vi.advanceTimersByTimeAsync(501)
       expect(warnSpy).not.toHaveBeenCalled()
     } finally {
-      globalThis.__thestraluiConfig = previousConfig
-      globalThis.__thestraluiEvaluationConfig = previousEvaluationConfig
-      globalThis.__thestraluiHasWarnedGlobalFallback = previousWarned
-      globalThis.__thestraluiPendingCheck = previousPending
+      shared.__thestraluiConfig = previousConfig
+      shared.__thestraluiEvaluationConfig = previousEvaluationConfig
+      shared.__thestraluiHasWarnedGlobalFallback = previousWarned
+      shared.__thestraluiPendingCheck = previousPending
     }
   })
 

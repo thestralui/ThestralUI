@@ -99,7 +99,11 @@ function resolveSelection(
     if (raw == null) continue
     const value = state.styleProps.noNormalize
       ? raw
-      : normalizeValueWithProperty(raw, state.conf.shorthands[outputKey] || outputKey)
+      : normalizeValueWithProperty(
+          raw,
+          (state.conf.shorthands as Record<string, string | undefined>)[outputKey] ||
+            outputKey
+        )
     if (exitOnly) {
       walkConditionalValue(state, outputKey, value, condition, (payload, cursor) => {
         if (cursor && (cursor as Condition)[conditionValue] & conditionExitFlag) {

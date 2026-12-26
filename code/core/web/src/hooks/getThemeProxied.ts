@@ -1,6 +1,6 @@
 import { supportsDynamicColorIOS } from '@thestralui/constants'
 import type { MutableRefObject } from 'react'
-import { getConfig } from '../config'
+import { getConfig, type RuntimeGlobals } from '../config'
 import { isThemeDeoptimized } from './useThemeState'
 import { getVariable } from '../createVariable'
 import { getDynamicVal } from '../helpers/getDynamicVal'
@@ -260,7 +260,7 @@ export function getThemeProxied(
             ...value,
             get val() {
               // when they touch the actual value we only track it if its a variable (web), its ignored!
-              if (!globalThis.thestraluiAvoidTracking) {
+              if (!(globalThis as RuntimeGlobals).thestraluiAvoidTracking) {
                 // always track .val - not scheme optimized since they're getting raw value
                 track(key, false)
               }

@@ -1312,8 +1312,9 @@ export type WithShorthands<StyleProps> = {
 };
 export type AllPlatforms = 'web' | 'native' | 'android' | 'ios' | 'tv' | 'androidtv' | 'tvos';
 type MaybeOmitLonghands<A> = OnlyShorthandStyleProps extends true ? Omit<A, ShorthandLonghandProps> : A;
+type BranchValue<T> = T | FlatClauseString | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<T>);
 export type WithFlatVariantValues<Variants> = {
-    [Key in keyof Variants]?: FlatStyleValue<NonNullable<Variants[Key]>>;
+    [Key in keyof Variants]?: Key extends 'variant' | 'orientation' ? BranchValue<NonNullable<Variants[Key]>> : FlatStyleValue<NonNullable<Variants[Key]>>;
 };
 export type WithThemeAndShorthands<A extends object, Variants = {}> = OnlyAllowShorthands extends true ? WithThemeValues<MaybeOmitLonghands<Omit<A, Longhands | keyof Variants>>> & WithFlatVariantValues<Variants> & WithShorthands<WithThemeValues<A>> : WithThemeValues<MaybeOmitLonghands<Omit<A, keyof Variants>>> & WithFlatVariantValues<Variants> & WithShorthands<WithThemeValues<A>>;
 /**

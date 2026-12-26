@@ -1,2 +1,2 @@
-export declare function getExpandedShorthand(propKey: string, props: object): any;
+export declare function getExpandedShorthand<Key extends string, Props extends object>(propKey: Key, props: Props): Key extends keyof Props ? Props[Key] | undefined : unknown;
 //# sourceMappingURL=getExpandedShorthands.d.ts.map

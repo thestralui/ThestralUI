@@ -13,7 +13,8 @@ import { stylePropsAll, stylePropsUnitless } from '@thestralui/helpers'
 // every lookup on this hot path a slow one
 const unitfulProps = new Set(
   [...Object.keys(stylePropsAll), 'translateX', 'translateY'].filter(
-    (key) => key !== 'lineHeight' && !stylePropsUnitless[key]
+    (key) =>
+      key !== 'lineHeight' && !stylePropsUnitless[key as keyof typeof stylePropsUnitless]
   )
 )
 

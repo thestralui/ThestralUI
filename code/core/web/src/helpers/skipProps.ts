@@ -8,7 +8,7 @@ export const HOC_CLASSNAME_MARKER = 'data-thestralui-hoc-class'
 /**
  * These are props that dont pass down below ThestralUI styled components
  */
-export const skipProps = {
+export const skipProps: Partial<Record<string, 1>> = {
   untilMeasured: 1,
   transition: 1,
   space: 1,

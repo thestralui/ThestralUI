@@ -121,7 +121,9 @@ export const plainValueToPayload = (value: unknown, property: string): string | 
   ) {
     return value === 0 ? '0' : `${value}px`
   }
-  return stylePropsUnitless[property] ? String(value) : `${value}px`
+  return stylePropsUnitless[property as keyof typeof stylePropsUnitless]
+    ? String(value)
+    : `${value}px`
 }
 
 // shared-runtime pieces the platform setup module in `@thestralui/core` needs. They are
@@ -179,12 +181,12 @@ export function createFrontendHTML(
 ): Record<FrontendHTMLTag, FrontendComponent> {
   const out = {} as Record<FrontendHTMLTag, FrontendComponent>
   for (const tag in html) {
-    const source = html[tag] as FrontendComponent & {
+    const source = html[tag as FrontendHTMLTag] as FrontendComponent & {
       rebindDOMTag?: (next: FrontendComponent) => FrontendComponent
     }
     // a tag native does not support is a thrower with nothing to rebuild
     if (!source.staticConfig) {
-      out[tag] = source
+      out[tag as FrontendHTMLTag] = source
       continue
     }
     const rebuilt = createComponent({
@@ -194,7 +196,9 @@ export function createFrontendHTML(
     })
     // on native the styling component is wrapped in the dom prop mapping, which
     // the rebuild has to keep
-    out[tag] = source.rebindDOMTag ? source.rebindDOMTag(rebuilt) : rebuilt
+    out[tag as FrontendHTMLTag] = source.rebindDOMTag
+      ? source.rebindDOMTag(rebuilt)
+      : rebuilt
   }
   return out
 }

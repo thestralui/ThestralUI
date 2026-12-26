@@ -139,7 +139,7 @@ export function splitStyleProps(
   const styleProps: Record<string, unknown> = {}
   const regularProps: Record<string, unknown> = {}
   const { expandShorthands = false, filter } = options
-  const shorthands = getConfig().shorthands
+  const shorthands: Record<string, string | undefined> = getConfig().shorthands
   const filterIsFunction = typeof filter === 'function'
   const propsRecord = props as Record<string, unknown>
 

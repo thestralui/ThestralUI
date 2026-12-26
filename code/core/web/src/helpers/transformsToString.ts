@@ -11,11 +11,11 @@ export function transformsToString(transforms: object[]) {
     // each transform object has exactly one key
     const type = firstEnumerableKey(transform)
     if (type !== undefined) {
-      const value = transform[type]
+      const value = (transform as Record<string, unknown>)[type]
       if (out) out += ' '
       out +=
         type === 'matrix' || type === 'matrix3d'
-          ? `${type}(${value.join(',')})`
+          ? `${type}(${(value as readonly number[]).join(',')})`
           : `${type}(${normalizeValueWithProperty(value, type)})`
     }
   }

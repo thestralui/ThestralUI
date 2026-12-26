@@ -2355,8 +2355,18 @@ type MaybeOmitLonghands<A> = OnlyShorthandStyleProps extends true
 // the widening happens only here, at the final public props, so every
 // definition-side type (defaultVariants, inheritance)
 // keeps the exact branch-key unions
+// A named variant or axis selects one of the component's declared branches.
+// Conditional values retain their flat syntax without admitting arbitrary
+// single-token strings as branch names.
+type BranchValue<T> =
+  | T
+  | FlatClauseString
+  | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<T>)
+
 export type WithFlatVariantValues<Variants> = {
-  [Key in keyof Variants]?: FlatStyleValue<NonNullable<Variants[Key]>>
+  [Key in keyof Variants]?: Key extends 'variant' | 'orientation'
+    ? BranchValue<NonNullable<Variants[Key]>>
+    : FlatStyleValue<NonNullable<Variants[Key]>>
 }
 
 export type WithThemeAndShorthands<

@@ -178,6 +178,25 @@ describe('styled v3 overloads', () => {
     >().not.toExtend<Args>()
   })
 
+  test('named variants and axes keep their branch names and conditional forms', () => {
+    const Frame = styled(View, {
+      variants: {
+        variant: { filled: {}, outlined: {} },
+        orientation: { horizontal: {}, vertical: {} },
+      } as const,
+    })
+
+    type Props = GetProps<typeof Frame>
+    expectTypeOf<'filled'>().toExtend<Props['variant']>()
+    expectTypeOf<'outlined hover:filled'>().toExtend<Props['variant']>()
+    expectTypeOf<'missing'>().not.toExtend<Props['variant']>()
+    expectTypeOf<'horizontal'>().toExtend<Props['orientation']>()
+    expectTypeOf<{ default: 'vertical'; hover: 'horizontal' }>().toExtend<
+      Props['orientation']
+    >()
+    expectTypeOf<'diagonal'>().not.toExtend<Props['orientation']>()
+  })
+
   test('unknown variant props are rejected', () => {
     const Frame = styled(Button, {
       variants: buttonVariants,

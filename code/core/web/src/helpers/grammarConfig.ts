@@ -288,7 +288,10 @@ export function prepareConfigRevision(
           // the drivers file entries under the same names through
           // canonicalTransitionProperty, so a raw css string and a resolved
           // transition cannot disagree about what `y` or `rotateX` targets
-          return canonicalTransitionProperty(config.shorthands[authored] || authored)
+          return canonicalTransitionProperty(
+            (config.shorthands as Record<string, string | undefined>)[authored] ||
+              authored
+          )
         }
       )
       if (normalizedTransitions.size > 2048) normalizedTransitions.clear()
@@ -335,7 +338,7 @@ export function getConfigRevisionSnapshot(
   const tokensParsed =
     config.tokensParsed || ({} as ThestralUIInternalConfig['tokensParsed'])
   const fontsParsed = config.fontsParsed || {}
-  const shorthands = config.shorthands || {}
+  const shorthands: Record<string, string> = config.shorthands || {}
   const sections: Record<ConfigRevisionPart, string[]> = {
     media: [],
     themeNames: [],

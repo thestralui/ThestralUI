@@ -14,7 +14,7 @@ import {
 import { composeEventHandlers } from '@thestralui/helpers'
 import { isEqualShallow } from '@thestralui/is-equal-shallow'
 import React, { ReactElement, ReactNode, useMemo } from 'react'
-import { devConfig, getConfig } from './config'
+import { devConfig, getConfig, type RuntimeGlobals } from './config'
 import { isDevTools } from './constants/isDevTools'
 import { ComponentContext } from './contexts/ComponentContext'
 import { GroupContext } from './contexts/GroupContext'
@@ -164,11 +164,14 @@ if (process.env.THESTRALUI_TARGET !== 'native' && typeof window !== 'undefined')
     startVisualizer = () => {
       const devVisualizerConfig = devConfig?.visualizer
 
-      if (devVisualizerConfig && !globalThis.__thestraluiDevVisualizer) {
-        globalThis.__thestraluiDevVisualizer = true
+      if (
+        devVisualizerConfig &&
+        !(globalThis as RuntimeGlobals).__thestraluiDevVisualizer
+      ) {
+        ;(globalThis as RuntimeGlobals).__thestraluiDevVisualizer = true
 
         debugKeyListeners = new Set()
-        let tm
+        let tm: ReturnType<typeof setTimeout> | undefined
         let resizeListener: (() => void) | null = null
         const options = {
           key: 'Alt',
@@ -736,7 +739,9 @@ export function createComponent<
     const disableThemeProp =
       process.env.THESTRALUI_TARGET === 'native'
         ? false
-        : props['data-disable-theme'] && !('theme' in props) && !outerTheme
+        : (props as { 'data-disable-theme'?: boolean })['data-disable-theme'] &&
+          !('theme' in props) &&
+          !outerTheme
 
     // a styled HOC leaves theming to the component it wraps and hands it the
     // theme prop. on native the HOC's own styles resolve to values here, so it
@@ -1750,7 +1755,7 @@ export function createComponent<
 
     if (!stateRef.current.composedRef) {
       stateRef.current.composedRef = composeRefs<ThestralUIElement>(
-        (x) => {
+        (x: ThestralUIElement | null) => {
           const previousHost = stateRef.current.host
           stateRef.current.host = x as ThestralUIElement
           if (process.env.THESTRALUI_TARGET === 'native') {
@@ -2838,7 +2843,7 @@ export function createComponent<
           }
           log(`final styles:`)
           for (const key in splitStylesStyle) {
-            log(key, splitStylesStyle[key])
+            log(key, splitStylesStyle[key as keyof typeof splitStylesStyle])
           }
         } else {
           console.groupCollapsed(title)

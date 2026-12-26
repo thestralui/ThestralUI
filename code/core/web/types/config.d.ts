@@ -1,5 +1,14 @@
 import type { AnimationDriver, GenericThestralUISettings, ThestralUIInternalConfig, Token, Tokens, TokensParsed } from './types.js';
 export type StyleCompat = 'legacy' | 'react-native' | 'web';
+export type RuntimeGlobals = typeof globalThis & {
+    __thestraluiDevVisualizer?: boolean;
+    thestraluiAvoidTracking?: boolean;
+    ThestralUI?: typeof import('./ThestralUI.js').ThestralUI;
+    __thestraluiConfig?: ThestralUIInternalConfig;
+    __thestraluiEvaluationConfig?: ThestralUIInternalConfig;
+    __thestraluiHasWarnedGlobalFallback?: boolean;
+    __thestraluiPendingCheck?: boolean;
+};
 export declare const getSetting: <Key extends keyof GenericThestralUISettings>(key: Key) => GenericThestralUISettings[Key];
 export declare function getStyleCompat(): StyleCompat;
 export declare const setConfig: (next: ThestralUIInternalConfig) => void;
