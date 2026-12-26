@@ -489,62 +489,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "39387f8ca4b56bab7fc7cf8a3a442d6cadb6cc2372ca2364b3ebdf650d3374ea",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'rule' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4b38dabef8b3ec9a309eb8b6e42750a33f84421b9bb8183f6f065858c2ecff13",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'dir' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b16921afee043a9899db601608c24b1c82edeecd789ec9c027195d42da5bf42c",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'external' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2e001a0d9caf71d812470e1155401b591b7c88814b3212cf9db2fbd0bd7a6710",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'cb' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "78a0ad68df6461ac18b0e33e47952d29af6f81ad316b632f1ac0f0bcfebf7391",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'isDevelopment' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6b32b282a160627be11a827548fb22c1e4a44110352ce70882d4c442e50af284",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'ctx' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a6a70fd525103e2fea16ba3cff73f44b7cbee3b82fb4b60beb7994628a482d68",
-      "path": "code/compiler/next-plugin/src/withThestralUI.ts",
-      "rule": "TS7031",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Binding element 'test' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ba4318bdb52e70ec9b912dfbe17a2c7b3ac2aee30f269bd18a1de4509eea5daa",
       "path": "code/compiler/static-tests/tests/componentDiscovery.web.test.tsx",
       "rule": "TS7016",
