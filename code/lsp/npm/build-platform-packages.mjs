@@ -82,11 +82,12 @@ for (const target of wanted) {
   )
 
   const exe = target.os === 'win32' ? 'thestralui-lsp.exe' : 'thestralui-lsp'
-  const outDir = join(here, target.pkg)
+  // Development workspaces stay private, even after a local build.
+  // Only stage complete platform packages for the separate LSP release.
+  const outDir = join(here, 'dist', target.pkg)
   mkdirSync(outDir, { recursive: true })
 
   const manifest = {
-    skipPublish: true,
     name: `@thestralui/${target.pkg}`,
     version: umbrella.version,
     description: `The ${target.os}-${target.cpu} binary for @thestralui/lsp`,
@@ -105,6 +106,7 @@ for (const target of wanted) {
   copyFileSync(built, dest)
   if (target.os !== 'win32') chmodSync(dest, 0o755)
 
+  copyFileSync(dest, join(here, target.pkg, exe))
   console.info(`  -> ${dest}`)
 }
 
@@ -137,3 +139,18 @@ if (stale.length > 0) {
   )
 }
 console.info(`umbrella pins ${declared.length} leaves at ${umbrella.version}`)
+
+// npm does not expand workspace protocols. Stage the same exact pins Bun
+// writes into the packed workspace, alongside the versioned binaries.
+const staging = join(here, 'dist', 'thestralui-lsp')
+mkdirSync(staging, { recursive: true })
+for (const file of [...umbrella.files, 'LICENSE']) {
+  copyFileSync(join(here, 'thestralui-lsp', file), join(staging, file))
+}
+const optionalDependencies = Object.fromEntries(
+  declared.map((name) => [name, umbrella.version])
+)
+writeFileSync(
+  join(staging, 'package.json'),
+  `${JSON.stringify({ ...umbrella, optionalDependencies }, null, 2)}\n`
+)
