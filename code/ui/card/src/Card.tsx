@@ -11,6 +11,9 @@ import {
   guardDrawnControl,
 } from '@thestralui/web'
 
+// Match the offset, blur and strength of the native grouped card.
+const cardElevation = { raised: '0 2px 6px rgba(0,0,0,0.18)' } as const
+
 // The base frame provides layout and explicitly selected surfaces. The skin
 // supplies the default background, radius and section padding.
 const DrawnCard = styled(YStack, {
@@ -21,7 +24,7 @@ const DrawnCard = styled(YStack, {
       filled: { backgroundColor: 'background' },
       elevated: {
         backgroundColor: 'background',
-        boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
+        boxShadow: cardElevation.raised,
       },
       outlined: {
         backgroundColor: 'background',

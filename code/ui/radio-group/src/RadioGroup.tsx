@@ -29,6 +29,8 @@ const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
+const mobileMark = { side: 28, lineWidth: 1, corner: 100 } as const
+
 const RADIO_GROUP_ITEM_NAME = 'RadioGroupItem'
 
 export const RadioGroupItemFrame = styled(View, {
@@ -379,10 +381,10 @@ const RadioGroupItem = createStyledHOC(
           <RadioGroupItemFrame
             theme={checked ? (activeTheme ?? null) : null}
             {...(mobile && {
-              width: 28,
-              height: 28,
-              borderWidth: 1,
-              borderRadius: 100,
+              width: mobileMark.side,
+              height: mobileMark.side,
+              borderWidth: mobileMark.lineWidth,
+              borderRadius: mobileMark.corner,
               borderColor: 'color',
             })}
             {...frameAttrs}
@@ -394,7 +396,7 @@ const RadioGroupItem = createStyledHOC(
                 pointerEvents="none"
                 width="50%"
                 height="50%"
-                borderRadius={100}
+                borderRadius={mobileMark.corner}
                 backgroundColor="color"
               />
             ) : (

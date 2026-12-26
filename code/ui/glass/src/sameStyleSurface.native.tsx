@@ -137,7 +137,7 @@ function FallbackGlassContent({
     const opaque = reduce || (isAndroid && !target)
     const baseTint =
       scheme === 'dark' && glassStyle === 'regular'
-        ? 'rgba(0,0,0,0.6)'
+        ? defaultTint.regularDark
         : defaultTint[glassStyle]
     const overlay = isAndroid ? undefined : (tint ?? baseTint)
     return (

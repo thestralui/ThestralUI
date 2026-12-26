@@ -227,6 +227,16 @@ export function SystemSeparator({
   )
 }
 
+// UIKit's inset grouped section shape and elevation are shared by both
+// the content host and the separate shadow-casting surface.
+const groupedCard = {
+  corner: 10,
+  elevationInk: 'black',
+  opacity: 0.18,
+  offset: 2,
+  blur: 6,
+}
+
 export function SystemCard({ variant, style, ...props }: SystemCardProps) {
   const dark = useThemeScheme() === 'dark'
   if (!android()) {
@@ -234,11 +244,11 @@ export function SystemCard({ variant, style, ...props }: SystemCardProps) {
     // appearance and contrast changes, including elevated presentations.
     const { PlatformColor } = require('react-native') as typeof import('react-native')
     const corners = {
-      borderRadius: 10,
-      borderTopLeftRadius: 10,
-      borderTopRightRadius: 10,
-      borderBottomLeftRadius: 10,
-      borderBottomRightRadius: 10,
+      borderRadius: groupedCard.corner,
+      borderTopLeftRadius: groupedCard.corner,
+      borderTopRightRadius: groupedCard.corner,
+      borderBottomLeftRadius: groupedCard.corner,
+      borderBottomRightRadius: groupedCard.corner,
       borderCurve: 'continuous' as const,
     }
     const backgroundColor = PlatformColor('secondarySystemGroupedBackgroundColor')
@@ -255,10 +265,10 @@ export function SystemCard({ variant, style, ...props }: SystemCardProps) {
             borderColor: PlatformColor('separatorColor'),
           },
           elevated && {
-            shadowColor: 'black',
-            shadowOpacity: 0.18,
-            shadowOffset: { width: 0, height: 2 },
-            shadowRadius: 6,
+            shadowColor: groupedCard.elevationInk,
+            shadowOpacity: groupedCard.opacity,
+            shadowOffset: { width: 0, height: groupedCard.offset },
+            shadowRadius: groupedCard.blur,
           },
         ]}
       >

@@ -65,6 +65,13 @@ function collectOptions(children: React.ReactNode) {
   return { options, customContent }
 }
 
+// Match the UIKit segment shape on the multi-select fallback.
+const segment = { inset: 2, corner: 7, minHeight: 28 }
+const segmentPalette = {
+  dark: { track: '#7878803D', selected: '#636366', label: '#FFFFFF' },
+  light: { track: '#7878801F', selected: '#FFFFFF', label: '#000000' },
+}
+
 export function NativeToggleGroup(props: Props) {
   const { group, ref, value } = props
   const { children, width, height, style, testID, orientation = 'horizontal' } = group
@@ -95,6 +102,7 @@ export function NativeToggleGroup(props: Props) {
     }
   }, [customContent, iosSingle, vertical, requiresSelection])
   if (isIos && props.type === 'multiple') {
+    const palette = dark ? segmentPalette.dark : segmentPalette.light
     if (
       !guardDrawnControl(
         'ToggleGroupMultiple',
@@ -116,10 +124,10 @@ export function NativeToggleGroup(props: Props) {
         maxWidth="100%"
         direction={direction}
         flexDirection={vertical ? 'column' : 'row'}
-        padding={2}
-        gap={2}
-        borderRadius={9}
-        backgroundColor={dark ? '#7878803D' : '#7878801F'}
+        padding={segment.inset}
+        gap={segment.inset}
+        borderRadius={segment.corner + segment.inset}
+        backgroundColor={palette.track}
       >
         {options.map((option) => {
           const active = props.value.includes(option.value)
@@ -134,9 +142,9 @@ export function NativeToggleGroup(props: Props) {
               opacity={disabled ? 0.4 : 1}
               minWidth={0}
               flex={vertical ? undefined : 1}
-              minHeight={28}
-              borderRadius={7}
-              backgroundColor={active ? (dark ? '#636366' : '#FFFFFF') : 'transparent'}
+              minHeight={segment.minHeight}
+              borderRadius={segment.corner}
+              backgroundColor={active ? palette.selected : 'transparent'}
               onActiveChange={(checked) => {
                 if (disabled) return
                 props.onChange(
@@ -151,7 +159,7 @@ export function NativeToggleGroup(props: Props) {
                 maxWidth="100%"
                 fontSize={footnote.size}
                 fontWeight={active ? '600' : footnote.weight}
-                color={dark ? '#FFFFFF' : '#000000'}
+                color={palette.label}
               >
                 {option.label}
               </Text>
