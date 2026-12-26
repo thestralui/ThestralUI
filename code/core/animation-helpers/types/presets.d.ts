@@ -1,3 +1,4 @@
+import type { AnimationsConfig } from "./types.js";
 /**
 * The shipped animation presets, defined once for every driver.
 *
@@ -75,5 +76,8 @@ export declare const animationPresets: {
 		readonly bounce: 0.75;
 	};
 };
+type CheckedPresets<Presets extends AnimationsConfig> = Presets;
+export type AnimationPresets = CheckedPresets<typeof animationPresets>;
+export {};
 
 //# sourceMappingURL=presets.d.ts.map

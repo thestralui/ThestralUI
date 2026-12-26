@@ -41,4 +41,4 @@ export const animationPresets = {
 
 // Keep the exported literal inferable with isolatedDeclarations.
 type CheckedPresets<Presets extends AnimationsConfig> = Presets
-type _ValidateAnimationPresets = CheckedPresets<typeof animationPresets>
+export type AnimationPresets = CheckedPresets<typeof animationPresets>
