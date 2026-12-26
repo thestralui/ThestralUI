@@ -57,22 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "5a51b93f3011d2ad77209780f0b25dae7e6f45988056ab530c3b8f5f0d459998",
-      "path": "code/core/native-registry/src/processStyleColors.native.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find module 'react-native/Libraries/Components/View/ReactNativeStyleAttributes' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f403d12c679e0f069c6e3e853e0eee12d6ecedb477bf6c873d8a77308e105fdc",
-      "path": "code/core/native-registry/vitest.config.ts",
-      "rule": "TS9037",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Default exports can't be inferred with --isolatedDeclarations.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0daaad3403f40749db01d4da211fb0e76a27e116e78022c6f2fac9d0d4e223b3",
       "path": "code/core/normalize-css-color/src/index.native.ts",
       "rule": "TS7016",
