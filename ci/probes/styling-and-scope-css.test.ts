@@ -131,3 +131,33 @@ test('T-46 catches a wrong scheme value and a native face in web CSS', async () 
     await browser.close()
   }
 })
+
+test('a consumer font face overrides the published weight in either import order', async () => {
+  const inter = await readFile('code/core/font-inter/css/400.css', 'utf8')
+  const alternate = await readFile('code/core/font-nohemi/fonts/Nohemi-Regular.ttf')
+  const consumer = `@font-face {
+    font-family: 'Inter';
+    font-weight: 400;
+    src: url(data:font/ttf;base64,${alternate.toString('base64')});
+  }`
+  const browser = await launchChromium()
+  try {
+    const page = await browser.newPage()
+    // The computed family and weight are identical, so compare actual glyph widths.
+    const width = async (css: string) => {
+      await page.setContent(
+        `<style>${css}</style><span style="font: 400 32px Inter">Wide minimum 0123</span>`
+      )
+      return page.locator('span').evaluate(async (span) => {
+        await document.fonts.load('400 32px Inter')
+        return span.getBoundingClientRect().width
+      })
+    }
+    const expected = await width(consumer)
+    expect(await width(inter)).not.toBe(expected)
+    expect(await width(inter + consumer)).toBe(expected)
+    expect(await width(consumer + inter)).toBe(expected)
+  } finally {
+    await browser.close()
+  }
+})
