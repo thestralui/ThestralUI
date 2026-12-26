@@ -2833,18 +2833,18 @@ PromiseT = export type PromiseT<Data = any> = Promise<Data> | (() => Promise<Dat
 ProvideAdaptContext = ProvideAdaptContext: ({ children, ...context }: AdaptParentContextI & {
     children: any;
 }) => React.JSX.Element
-RadioGroup = RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof RadioGroupExtraProps> & RadioGroupExtraProps, import("@thestralui/core").StackStyleBase, Omit<{
+RadioGroup = RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, keyof RadioGroupExtraProps> & RadioGroupExtraProps, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, keyof RadioGroupExtraProps>, import("@thestralui/core").StaticConfigPublic>, {
+}, "orientation">, keyof RadioGroupExtraProps>, import("@thestralui/core").StaticConfigPublic>, {
     Item: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof RadioGroupItemExtraProps> & RadioGroupItemExtraProps, import("@thestralui/core").StackStyleBase, Omit<{
         disabled?: boolean | undefined;
     }, keyof RadioGroupItemExtraProps>, import("@thestralui/core").StaticConfigPublic>;
     Indicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "forceMount"> & RadioGroupIndicatorExtraProps, import("@thestralui/core").StackStyleBase, Omit<{}, "forceMount">, import("@thestralui/core").StaticConfigPublic>;
 }>
 RadioGroupContext = RadioGroupContext: React.Context<RadioGroupContextValue>
-RadioGroupFrame = RadioGroupFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-    orientation?: "horizontal" | "vertical" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>
+RadioGroupFrame = RadioGroupFrame: WithDeclaredVariants<typeof RadioGroupFrameBase, 'orientation'>
 RadioGroupIndicatorFrame = RadioGroupIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 RadioGroupIndicatorProps = export type RadioGroupIndicatorProps = GetProps<typeof RadioGroupIndicatorFrame> & RadioGroupIndicatorExtraProps;
 RadioGroupItemContext = RadioGroupItemContext: React.Context<RadioGroupItemContextValue>
@@ -2854,13 +2854,17 @@ RadioGroupItemFrame = RadioGroupItemFrame: import("@thestralui/core").ThestralUI
 RadioGroupItemProps = export type RadioGroupItemProps = GetProps<typeof RadioGroupItemFrame> & RadioGroupItemExtraProps;
 RadioGroupProps = export type RadioGroupProps = GetProps<typeof RadioGroupFrame> & RadioGroupExtraProps;
 RadiusTokens = export type RadiusTokens = Radius;
-Range = Range: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "orientation"> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, "orientation">> & import("@thestralui/core").WithFlatVariantValues<{
+Range = Range: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+}, "orientation">> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
     __scopeSlider?: string;
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
+}, "orientation">, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
 RefComponent = export type RefComponent<RefType, Props extends object> = ((props: Props & RefProp<RefType>) => ReactNode) & {
     displayName?: string;
     propTypes?: any;
@@ -3083,7 +3087,7 @@ SelectIndicator = SelectIndicator: import("@thestralui/core").ThestralUIComponen
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>
 SelectIndicatorFrame = SelectIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 SelectIndicatorProps = export type SelectIndicatorProps = GetProps<typeof SelectIndicatorFrame>;
-SelectItem = SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
+SelectItem = SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
     scope?: import("./types.js").SelectScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | keyof SelectItemExtraProps>, import("@thestralui/core").StaticConfigPublic>
 SelectItemContextProvider = SelectItemContextProvider: React.Provider<SelectItemContextValue> & React.ProviderExoticComponent<Partial<SelectItemContextValue> & {
@@ -3095,7 +3099,7 @@ SelectItemExtraProps = export interface SelectItemExtraProps {
     disabled?: boolean;
     textValue?: string;
 }
-SelectItemFrame = SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
+SelectItemFrame = SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 SelectItemIndicator = SelectItemIndicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
     scope?: string;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>
@@ -3519,18 +3523,24 @@ SizableText = SizableText: import("@thestralui/web").ThestralUIComponent<import(
 SizableTextProps = export type SizableTextProps = GetProps<typeof SizableText>;
 SizeTokens = export type SizeTokens = Size;
 Slider = Slider: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<unknown, ScopedProps<SliderProps>>, {
-    Track: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+    Track: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+        orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+    }, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
         __scopeSlider?: string;
-    }, import("@thestralui/core").StackStyleBase, Omit<{
+    }, import("@thestralui/core").StackStyleBase, Omit<Omit<{
         orientation?: "horizontal" | "vertical" | undefined;
-    }, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
-    TrackActive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "orientation"> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, "orientation">> & import("@thestralui/core").WithFlatVariantValues<{
+    }, "orientation">, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
+    TrackActive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+        orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+    }, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+        orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+    }, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<Omit<{
         orientation?: "horizontal" | "vertical" | undefined;
-    }> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+    }, "orientation">> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
         __scopeSlider?: string;
-    }, import("@thestralui/core").StackStyleBase, Omit<{
+    }, import("@thestralui/core").StackStyleBase, Omit<Omit<{
         orientation?: "horizontal" | "vertical" | undefined;
-    }, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
+    }, "orientation">, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
     Thumb: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | "circular" | "elevate" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof SliderThumbExtraProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "circular" | "elevate"> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, "circular" | "elevate">> & import("@thestralui/core").WithFlatVariantValues<{
         circular?: boolean | undefined;
         elevate?: boolean | undefined;
@@ -3541,21 +3551,25 @@ Slider = Slider: import("@thestralui/helpers").Combined<import("@thestralui/comp
         elevate?: boolean | undefined;
     }, "__scopeSlider" | "circular" | "elevate" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof SliderThumbExtraProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>;
 }>
-SliderActive = SliderActive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "orientation"> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, "orientation">> & import("@thestralui/core").WithFlatVariantValues<{
+SliderActive = SliderActive: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+}, "orientation">> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
     __scopeSlider?: string;
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
+    orientation?: "horizontal" | "vertical" | undefined;
+}, "orientation">, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
+SliderActiveFrame = SliderActiveFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
 }, import("@thestralui/core").StackStyleBase, Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, "__scopeSlider" | "orientation" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
-SliderActiveFrame = SliderActiveFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-    orientation?: "horizontal" | "vertical" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>
+}, "orientation">, import("@thestralui/core").StaticConfigPublic>
 SliderActiveProps = type SliderActiveProps = GetProps<typeof SliderActiveFrame>;
 SliderContext = SliderContext: import("@thestralui/core").StyledContext<SliderContextValue, "max" | "min" | "orientation" | "size">
-SliderFrame = SliderFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-    orientation?: "horizontal" | "vertical" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>
+SliderFrame = SliderFrame: WithDeclaredVariants<typeof SliderFrameBase, 'orientation'>
 SliderHorizontalProps = export interface SliderHorizontalProps extends SliderOrientationProps {
     dir?: Direction;
 }
@@ -3593,14 +3607,18 @@ SliderThumbFrame = SliderThumbFrame: import("@thestralui/core").ThestralUICompon
     elevate?: boolean | undefined;
 }, import("@thestralui/core").StaticConfigPublic>
 SliderThumbProps = export type SliderThumbProps = GetProps<typeof SliderThumbFrame> & SliderThumbExtraProps;
-SliderTrack = SliderTrack: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+SliderTrack = SliderTrack: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
     __scopeSlider?: string;
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
+    orientation?: "horizontal" | "vertical" | undefined;
+}, "orientation">, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
+SliderTrackFrame = SliderTrackFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
 }, import("@thestralui/core").StackStyleBase, Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
-SliderTrackFrame = SliderTrackFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-    orientation?: "horizontal" | "vertical" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>
+}, "orientation">, import("@thestralui/core").StaticConfigPublic>
 SliderTrackProps = export type SliderTrackProps = YStackProps;
 SliderVerticalProps = export interface SliderVerticalProps extends SliderOrientationProps {
     dir?: Direction;
@@ -4259,11 +4277,13 @@ TooltipSimpleProps = export type TooltipSimpleProps = TooltipProps & {
     children?: React.ReactNode;
     contentProps?: YStackProps;
 };
-Track = Track: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
+Track = Track: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & {
     __scopeSlider?: string;
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
+}, "orientation">, "__scopeSlider" | keyof import("@thestralui/core").RNThestralUIViewNonStyleProps | keyof import("@thestralui/core").StackStyleBase>, import("@thestralui/core").StaticConfigPublic>
 TransitionKeys = export type TransitionKeys = InferredTransitionKeys;
 TransitionProp = export type TransitionProp = TransitionValue | (TransitionConfig & {
     [property: string]: TransitionValue | TransitionConfig | unknown;
@@ -4746,7 +4766,7 @@ nonAnimatableWebViewProps = nonAnimatableWebViewProps: {
     willChange: true;
 }
 portalListeners = portalListeners: Record<string, Set<Function>>
-prevent = prevent: (e: any) => any[]
+prevent = prevent: (e: Pick<Event, 'preventDefault' | 'stopPropagation'>) => void[]
 propToTokenCategoryCode = propToTokenCategoryCode: Readonly<Record<string, number>>
 replaceTheme = export declare function replaceTheme({ name, theme, }: {
     name: string;
