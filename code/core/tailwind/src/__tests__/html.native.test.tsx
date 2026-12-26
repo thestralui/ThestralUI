@@ -1,3 +1,4 @@
+import type { FixtureTokens } from './fixtureConfig'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
@@ -30,7 +31,9 @@ describe('html on the tailwind frontend, native', () => {
 
   test('resolves a class string through the config', () => {
     const style = styleOf(splitTailwindStyles(html.div as any, { className: 'p-4' }))
-    expect(style.paddingTop).toBe(getConfig().tokensParsed.space['4'].val)
+    expect(style.paddingTop).toBe(
+      (getConfig().tokensParsed as FixtureTokens).space['4'].val
+    )
   })
 
   test('keeps the dom prop mapping wrapper', () => {
@@ -56,6 +59,6 @@ describe('html on the tailwind frontend, native', () => {
     const style = styleOf(splitTailwindStyles(StyledHtmlRow as any, {}))
     expect(style.flexDirection).toBe('row')
     expect(style.alignItems).toBe('center')
-    expect(style.gap).toBe(getConfig().tokensParsed.space['2'].val)
+    expect(style.gap).toBe((getConfig().tokensParsed as FixtureTokens).space['2'].val)
   })
 })

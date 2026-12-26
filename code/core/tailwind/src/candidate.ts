@@ -67,7 +67,10 @@ function getStyleGrammarConfig(config: StyleFrontendConfig): GrammarConfigView {
 function arbitraryValue(inner: string, prop?: string): number | string {
   const px = /^(-?\d*\.?\d+)px$/.exec(inner)
   // a unitless prop (grid-cols-[77px]) never gets px re-added, so the length stays a string
-  if (px) return prop && stylePropsUnitless[prop] ? inner : Number(px[1])
+  if (px)
+    return prop && stylePropsUnitless[prop as keyof typeof stylePropsUnitless]
+      ? inner
+      : Number(px[1])
   if (/^-?\d*\.?\d+$/.test(inner)) return Number(inner)
   return inner
 }
