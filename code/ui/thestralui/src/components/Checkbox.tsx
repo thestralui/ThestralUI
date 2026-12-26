@@ -1,5 +1,6 @@
 'use client'
 
+import { compactTarget } from './compactTarget'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
@@ -8,7 +9,9 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
+  style,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
@@ -21,10 +24,15 @@ export type CheckboxSize = ComponentSize | boolean
 const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
+  const target = isWeb && compactTarget(sizing.square)
   return {
     width: sizing.square,
     height: sizing.square,
     borderRadius: sizing.radius,
+    ...(target && {
+      marginHorizontal: target.inlineInset,
+      marginVertical: target.blockInset,
+    }),
   }
 })
 
@@ -73,6 +81,11 @@ const CheckboxControl = nativeControlTarget.host
     })
   : CheckboxBehavior
 
+const checkboxBorder =
+  'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled'
+
+const checkedEdge = isWeb ? style({ borderColor: checkboxBorder }) : undefined
+
 const DrawnCheckbox = styled(CheckboxControl, {
   displayName: 'Checkbox',
   ...(process.env.THESTRALUI_TARGET === 'web' && {
@@ -90,10 +103,16 @@ const DrawnCheckbox = styled(CheckboxControl, {
   ...(!nativeControlTarget.host && {
     backgroundColor: 'background press:background-press disabled:background/45',
   }),
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'border-color dark:hover:border-color-hover dark:press:border-color disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : checkboxBorder,
   borderWidth: 1,
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // Selection inverts the theme. Keep the mauve ring on the page
+  // side of the border so the two strokes remain distinct.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 49%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {
@@ -111,16 +130,28 @@ const DrawnCheckbox = styled(CheckboxControl, {
 })
 
 // Preserve the authored frame before styled() adds the compact glyph skin.
-// Both render paths keep the same behavior instance and uncontrolled state.
-export const CheckboxFrame = nativeControlTarget.host
-  ? createStyledHOC(
-      DrawnCheckbox,
-      (props, ref) => (
-        <DrawnCheckbox {...props} {...{ _nativeLayout: props }} ref={ref} />
-      ),
-      { disableTheme: true }
-    )
-  : DrawnCheckbox
+// The selected fill already identifies the box, so retain its original border
+// unless a caller supplied a style or a different border.
+export const CheckboxFrame =
+  nativeControlTarget.host || isWeb
+    ? createStyledHOC(
+        DrawnCheckbox,
+        (props, ref) => (
+          <DrawnCheckbox
+            {...(isWeb &&
+              !props.borderColor &&
+              !('boc' in props) &&
+              !props.style && {
+                activeStyle: checkedEdge,
+              })}
+            {...props}
+            {...(!isWeb && { _nativeLayout: props })}
+            ref={ref}
+          />
+        ),
+        { disableTheme: true }
+      )
+    : DrawnCheckbox
 
 export const CheckboxIndicator = styled(CheckboxBehavior.Indicator, {
   displayName: 'CheckboxIndicator',

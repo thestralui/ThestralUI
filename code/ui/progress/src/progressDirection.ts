@@ -6,7 +6,13 @@ export function useProgressDirection<T>(
   style: T,
   forwardedRef: Ref<ThestralUIElement> | undefined
 ) {
-  const [inherited, setInherited] = useState<'ltr' | 'rtl'>('ltr')
+  // Seed the animation on the correct side before the track ref is attached.
+  // The computed direction below still wins for a closer ancestor.
+  const [inherited, setInherited] = useState<'ltr' | 'rtl'>(() =>
+    typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+      ? 'rtl'
+      : 'ltr'
+  )
   // A page may set dir above the app, outside a React direction provider.
   const readDirection = useCallback((node: unknown) => {
     if (!(node instanceof HTMLElement)) return

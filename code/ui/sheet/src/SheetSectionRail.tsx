@@ -1,6 +1,6 @@
 'use client'
 
-import { isAndroid } from '@thestralui/constants'
+import { isAndroid, isWeb } from '@thestralui/constants'
 import { getTokenValue, useEvent, type Token } from '@thestralui/core'
 import type { ScrollView } from '@thestralui/scroll-view'
 import { XStack, YStack } from '@thestralui/stacks'
@@ -238,6 +238,9 @@ export function SheetSectionRail<T extends { id: string }>({
           {sections.map((section) => (
             <YStack
               key={section.id}
+              // Keep a focused control's outline clear of the scrollport
+              // and the next item, including at the first and last rows.
+              {...(isWeb && { padding: '0.5' })}
               onLayout={(event) => {
                 const { y, height } = event.nativeEvent.layout
                 rowBounds.set(section.id, { y, height })
@@ -258,6 +261,9 @@ export function SheetSectionRail<T extends { id: string }>({
         ref={body}
         flex={1}
         minWidth={0}
+        // A shrink-wrapped web sheet needs room for the requested rail at
+        // its 45% cap. The body can still grow or shrink in a sized sheet.
+        {...(isWeb && { width: Math.ceil((railWidth * 55) / 45) })}
         aria-label={contentLabel}
         {...scrollProps}
         {...scroll?.handlers}

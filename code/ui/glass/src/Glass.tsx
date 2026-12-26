@@ -108,9 +108,19 @@ export const Glass: GlassComponent = withStaticProperties(
           : defaultTint[glassStyle]
       const filter =
         glassStyle === 'regular' ? mode : mode === regularBlur ? clearBlur : 'blur(8px)'
+      // Tint replaces the default fill. Keep just enough of the regular
+      // material above it for text to stay legible over a bright gradient.
+      const veil = scheme === 'dark' ? 'rgba(0,0,0,.255)' : 'rgba(255,255,255,.135)'
+      const tintedContent =
+        mode !== 'solid' &&
+        glassStyle === 'regular' &&
+        tint != null &&
+        !opaqueTint &&
+        rest.children != null
       return (
         <GlassFrame
           ref={ref as any}
+          {...(tintedContent && { backgroundImage: `linear-gradient(${veil}, ${veil})` })}
           {...withPressFeedback(
             rest,
             interactive && isGlassEnabled(rest) && hasGlassAction(rest, rest.children)

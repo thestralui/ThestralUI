@@ -1870,18 +1870,31 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
+        "control boundaries reach 3:1 on the dark surface",
+        "control boundaries reach 3:1 on the light surface",
         "every sized control fits its own text at every size",
         "icons are the size icon px",
         "size tokens stay geometry",
+        "the HTML select has a visible border and a solid keyboard ring",
+        "the keyboard ring clears both edges of text fields and the select trigger",
+        "the keyboard ring clears the chip surface border",
+        "the keyboard ring clears the dark outlined button border",
+        "the keyboard ring contrasts with the page after a control is selected",
+        "the keyboard ring on a brand button contrasts with its fill and the page",
+        "the keyboard ring on a select option contrasts under the pointer",
+        "the pressed slider keyboard ring contrasts with the page and the thumb fill",
+        "the reset preserves the solid keyboard ring and authored overrides",
         "the unsized default is md"
       ],
       "code/test-app/tests/CoreInput.test.tsx": [
@@ -2086,6 +2099,10 @@
       ],
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
+      ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
       ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",
@@ -2441,12 +2458,17 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
+      ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"
       ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
@@ -2626,6 +2648,10 @@
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
+      ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
         "preserves close behavior through the copied parts",
@@ -2788,6 +2814,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -2945,6 +2972,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -2975,6 +3003,33 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
+        "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the list item keyboard ring stays inside the viewport",
+        "the pressed Glass title stays readable across the full gradient",
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset keeps theme edges opaque on hover and press",
+        "the reset keyboard ring stays at the first passing blue in both themes",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
+        "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
     "chromium": {
@@ -3455,18 +3510,31 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
+        "control boundaries reach 3:1 on the dark surface",
+        "control boundaries reach 3:1 on the light surface",
         "every sized control fits its own text at every size",
         "icons are the size icon px",
         "size tokens stay geometry",
+        "the HTML select has a visible border and a solid keyboard ring",
+        "the keyboard ring clears both edges of text fields and the select trigger",
+        "the keyboard ring clears the chip surface border",
+        "the keyboard ring clears the dark outlined button border",
+        "the keyboard ring contrasts with the page after a control is selected",
+        "the keyboard ring on a brand button contrasts with its fill and the page",
+        "the keyboard ring on a select option contrasts under the pointer",
+        "the pressed slider keyboard ring contrasts with the page and the thumb fill",
+        "the reset preserves the solid keyboard ring and authored overrides",
         "the unsized default is md"
       ],
       "code/test-app/tests/CoreInput.test.tsx": [
@@ -3671,6 +3739,10 @@
       ],
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
+      ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
       ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",
@@ -4026,12 +4098,17 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
+      ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"
       ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
@@ -4211,6 +4288,10 @@
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
+      ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
         "preserves close behavior through the copied parts",
@@ -4373,6 +4454,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -4530,6 +4612,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -4560,6 +4643,33 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
+        "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the list item keyboard ring stays inside the viewport",
+        "the pressed Glass title stays readable across the full gradient",
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset keeps theme edges opaque on hover and press",
+        "the reset keyboard ring stays at the first passing blue in both themes",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
+        "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
     "firefox": {
@@ -4733,18 +4843,31 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
         "button, input, select and toggle share a height at each size",
         "checkbox, radio and switch read as one control weight",
+        "control boundaries reach 3:1 on the dark surface",
+        "control boundaries reach 3:1 on the light surface",
         "every sized control fits its own text at every size",
         "icons are the size icon px",
         "size tokens stay geometry",
+        "the HTML select has a visible border and a solid keyboard ring",
+        "the keyboard ring clears both edges of text fields and the select trigger",
+        "the keyboard ring clears the chip surface border",
+        "the keyboard ring clears the dark outlined button border",
+        "the keyboard ring contrasts with the page after a control is selected",
+        "the keyboard ring on a brand button contrasts with its fill and the page",
+        "the keyboard ring on a select option contrasts under the pointer",
+        "the pressed slider keyboard ring contrasts with the page and the thumb fill",
+        "the reset preserves the solid keyboard ring and authored overrides",
         "the unsized default is md"
       ],
       "code/test-app/tests/CoreInput.test.tsx": [
@@ -4949,6 +5072,10 @@
       ],
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
+      ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
       ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",
@@ -5304,12 +5431,17 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
+      ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"
       ],
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
@@ -5489,6 +5621,10 @@
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
+      ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
         "preserves close behavior through the copied parts",
@@ -5651,6 +5787,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -5808,6 +5945,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -5838,6 +5976,33 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
+        "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the list item keyboard ring stays inside the viewport",
+        "the pressed Glass title stays readable across the full gradient",
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset keeps theme edges opaque on hover and press",
+        "the reset keyboard ring stays at the first passing blue in both themes",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
+        "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ],
       "code/test-app/visual/families.visual.spec.ts": [
         "Accordion-dark-desktop",

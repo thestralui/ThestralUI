@@ -73,6 +73,8 @@ const Action = styled(View, {
   flexShrink: 1,
   cursor: 'web:pointer',
   backgroundColor: 'transparent hover:background-hover press:background-press',
+  // Clear the enclosing surface's one-pixel border before the ring.
+  ...(isWeb && { outlineOffset: 'focus-visible:2px' }),
   outlineColor: 'focus-visible:outline-color',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',

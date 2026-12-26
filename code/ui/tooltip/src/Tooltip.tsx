@@ -183,6 +183,8 @@ function TooltipComponent(props: TooltipProps) {
     focus,
     open: openProp,
     disableAutoCloseOnScroll,
+    stayInFrame = true,
+    resize = !!stayInFrame,
     zIndex,
     scope = TOOLTIP_SCOPE,
     ...restProps
@@ -263,7 +265,14 @@ function TooltipComponent(props: TooltipProps) {
 
   const content = (
     <FloatingOverrideContext.Provider value={floatingContext}>
-      <Popper scope={scope} allowFlip stayInFrame open={open} {...restProps}>
+      <Popper
+        scope={scope}
+        allowFlip
+        stayInFrame={stayInFrame}
+        resize={resize}
+        open={open}
+        {...restProps}
+      >
         <PopoverContextProvider
           scope={scope}
           contentId={contentId}

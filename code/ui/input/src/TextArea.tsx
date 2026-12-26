@@ -1,7 +1,7 @@
 import { type GetProps, type ThestralUIComponent, styled } from '@thestralui/web'
 import { Input } from './Input'
 import type { InputNativeProps } from './InputNativeProps'
-import { resolveTextAreaSize, textAreaDefaults } from './shared'
+import { textAreaDefaults } from './shared'
 
 /**
  * A web-aligned textarea component (multi-line input).
@@ -38,7 +38,6 @@ type WebEvents = TextAreaEvents<HTMLTextAreaElement>
 type WebTextArea = React.FunctionComponent<
   Omit<React.ComponentProps<TextAreaComponent>, keyof WebEvents> & WebEvents
 >
-export const TextArea = TextAreaFrame.resolve(resolveTextAreaSize) as WebTextArea &
-  TextAreaComponent
+export const TextArea = TextAreaFrame as WebTextArea & TextAreaComponent
 
 export type TextAreaProps = GetProps<typeof TextArea>

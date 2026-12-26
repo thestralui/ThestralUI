@@ -15,6 +15,34 @@ test('tabs automatically activate when a tab receives focus', async ({ page }) =
   await expect(page.getByText('Connections', { exact: true }).last()).toBeVisible()
 })
 
+test('tab order and arrow navigation follow the inherited document direction', async ({
+  page,
+}) => {
+  const profile = page.getByRole('tab', { name: 'Profile' })
+  const connections = page.getByRole('tab', { name: 'Connections' })
+  const positions = () =>
+    page
+      .getByRole('tab')
+      .evaluateAll((tabs) => tabs.map((tab) => tab.getBoundingClientRect().left))
+
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl'
+  })
+  await expect(profile).toHaveCSS('direction', 'rtl')
+  const [first, second] = await positions()
+  expect(first).toBeGreaterThan(second)
+  await profile.press('ArrowLeft')
+  await expect(connections).toBeFocused()
+
+  await page.evaluate(() => {
+    document.documentElement.dir = 'ltr'
+  })
+  const [start, next] = await positions()
+  expect(start).toBeLessThan(next)
+  await connections.press('ArrowLeft')
+  await expect(profile).toBeFocused()
+})
+
 test('tab button edges are not rounded', async ({ page }) => {
   const tabs = page.getByRole('tab')
   const count = await tabs.count()

@@ -20,8 +20,10 @@ import type {
 const styles = `
 .t-input-control { display:flex; align-items:center; flex-wrap:wrap; gap:.5em; min-width:0; max-width:100%; color:CanvasText; --control-line:color-mix(in srgb, CanvasText 32%, Canvas); --control-bg:color-mix(in srgb, CanvasText 6%, Canvas); }
 .t-input-control :is(input,select,button) { box-sizing:border-box; max-width:100%; min-width:0; margin:0; font:inherit; color:inherit; accent-color:var(--accent,Highlight); cursor:pointer; }
+/* Only exposed field edges and the empty rail need the stronger line. */
+.t-input-control .field:not([size]),.t-input-control input[type=range] { --control-line:light-dark(color-mix(in srgb,CanvasText 43.2%,Canvas),color-mix(in srgb,CanvasText 36%,Canvas)); }
 .t-input-control .field,.t-input-control button { min-height:2.5em; border-radius:.5em; border:1px solid var(--control-line); padding:.35em .7em; background:Canvas; }
-.t-input-control select.field:not([size]) { min-height:max(2.75rem,2.5em); padding-inline:min(.7em,.5rem); text-overflow:ellipsis; }
+.t-input-control select.field:not([size]) { appearance:menulist-button; min-height:max(2.75rem,2.5em); padding-inline:min(.7em,.5rem); text-overflow:ellipsis; }
 .t-input-control select.field[size] { width:100%; height:7.25em; padding:.3em; border:0; background:var(--control-bg); text-align:center; scrollbar-width:thin; }
 .t-input-control select.field[size] option { padding:.46em .25em; border-radius:.45em; }
 .t-input-control select.field[size] option:checked { background:linear-gradient(var(--control-line),var(--control-line)); color:CanvasText; }
@@ -46,13 +48,21 @@ const styles = `
 @media (prefers-reduced-motion:no-preference) { .t-input-control .segments label[data-from-segment]:has(:checked)::before { animation:t-input-segment-slide .16s ease-out; } }
 @keyframes t-input-segment-slide { from { transform:translate(var(--segment-x),var(--segment-y)) scale(var(--segment-width),var(--segment-height)); } to { transform:none; } }
 .t-input-control .segments input { position:absolute; width:100%; height:100%; inset:0; opacity:0; }
-.t-input-control input[type=range] { width:min(100%,20rem); min-height:2.5em; }
-.t-input-control input[type=color] { width:3.5em; padding:.25em; }
+/* A one-pixel gap separates the thumb from the rail without darkening
+   the thumb to three times the contrast of the rail against the page. */
+.t-input-control input[type=range] { --range-thumb:var(--accent,#3192fc); --range-gap:0 0 0 1px var(--background,Canvas); appearance:none; border:0; width:min(100%,20rem); min-height:2.5em; background:linear-gradient(var(--control-line),var(--control-line)) center / 100% .25rem no-repeat; }
+.t-input-control input[type=range]::-webkit-slider-thumb { border-radius:50%; box-shadow:var(--range-gap); }
+.t-input-control input[type=range]:not([data-scheme=dark])::-webkit-slider-thumb { appearance:none; width:1rem; height:1rem; background:var(--range-thumb); }
+.t-input-control input[type=range]::-moz-range-thumb { border-color:light-dark(#8a8a8a,#999); box-shadow:var(--range-gap); }
+@media (forced-colors:active) { .t-input-control input[type=range] { forced-color-adjust:none; --control-line:CanvasText; --range-thumb:Highlight; --range-gap:0 0 0 1px Canvas; } .t-input-control input[type=range]::-moz-range-thumb { background:Highlight; border-color:Highlight; } }
+.t-input-control input[type=color] { width:3.5em; height:2.5em; padding:.25em; }
 .t-input-control .switch-target { display:inline-flex; align-items:center; min-height:2.75rem; min-width:2.75rem; cursor:pointer; }
-.t-input-control .switch { appearance:none; width:3rem; height:1.6875rem; border-radius:1rem; border:1px solid var(--control-line); background:var(--control-bg); display:grid; align-items:center; padding:0 .1875rem; }
+/* The switch line also touches its tinted interior. Keep the blue fallback
+   between the page and the white thumb when Highlight is translucent. */
+.t-input-control .switch { --control-line:light-dark(color-mix(in srgb,CanvasText 46%,Canvas),color-mix(in srgb,CanvasText 39%,Canvas)); --switch-accent:light-dark(#3592f7,#466992); appearance:none; width:3rem; height:1.6875rem; border-radius:1rem; border:1px solid var(--control-line); background:var(--control-bg); display:grid; align-items:center; padding:0 .1875rem; }
 .t-input-control .switch::after { content:''; border-radius:50%; width:1.1875rem; height:1.1875rem; background:CanvasText; }
-.t-input-control .switch:checked { background-color:var(--accent,Highlight); border-color:var(--accent,Highlight); }
-.t-input-control .switch:focus-visible { outline-color:var(--accent,Highlight); }
+.t-input-control .switch:checked { background-color:var(--accent,var(--switch-accent)); border-color:var(--accent,var(--switch-accent)); }
+.t-input-control .switch:focus-visible { outline-color:var(--accent,var(--switch-accent)); }
 .t-input-control .switch:checked::after { justify-self:end; background:var(--onAccent,white); }
 .t-input-control .stepper { display:inline-flex; align-items:center; border:1px solid var(--control-line); border-radius:.55em; }
 .t-input-control .stepper button { border:0; min-width:2.5em; }
@@ -411,6 +421,7 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
 }
 
 export function SystemSlider(props: SystemSliderProps) {
+  const scheme = useThemeScheme()
   const { min, max, step, value } = inputRange(
     props.value,
     props.min,
@@ -422,6 +433,7 @@ export function SystemSlider(props: SystemSliderProps) {
       <html.input
         {...common(props)}
         type="range"
+        data-scheme={scheme}
         min={min}
         max={max}
         step={step ?? 'any'}

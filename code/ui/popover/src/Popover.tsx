@@ -1360,6 +1360,8 @@ const PopoverInner = createRefComponent<
     anchorID,
     disableFocus = !hoverable,
     disableDismissable,
+    stayInFrame = true,
+    resize = !isWeb || !!stayInFrame,
     zIndex,
     id,
     adaptScope,
@@ -1440,8 +1442,8 @@ const PopoverInner = createRefComponent<
       open={open}
       passThrough={isAdapted}
       scope={scope}
-      stayInFrame
-      resize={!isWeb}
+      stayInFrame={stayInFrame}
+      resize={resize}
       {...restProps}
     >
       <PopoverContextProvider

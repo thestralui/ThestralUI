@@ -688,7 +688,8 @@ const TabsComponent = createStyledHOC(
     const { register, mounted } = useChoices(context.value, value !== undefined, setValue)
     const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
-    const tabDirection = nativeTabs ? directionOverride : direction
+    // Leave web direction inherited unless the tab owner or a provider sets it.
+    const tabDirection = isWeb || nativeTabs ? directionOverride : direction
     const frame = (
       <TabsFrame
         direction={tabDirection}

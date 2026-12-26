@@ -91,7 +91,8 @@ function CardMoveAction({
   }
 
   // A separate control leaves any existing links or controls in the card
-  // accessible. Reveal the action on focus without changing the card's size.
+  // accessible. Reserve a row only while the action is visible so a long
+  // translation cannot cover the card title or a neighbouring action.
   return (
     <ButtonFrame
       ref={attach}
@@ -103,15 +104,21 @@ function CardMoveAction({
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onClick={activate}
-      style={{
-        position: 'absolute',
-        insetInlineEnd: 0,
-        top: 0,
-        zIndex: 1,
-        ...(focused || source
-          ? {}
-          : { clipPath: 'inset(50%)', width: 1, height: 1, padding: 0, border: 0 }),
-      }}
+      style={
+        focused || source
+          ? { alignSelf: 'flex-end', minHeight: 24, maxWidth: '100%' }
+          : {
+              position: 'absolute',
+              insetInlineEnd: 0,
+              top: 0,
+              clipPath: 'inset(50%)',
+              overflow: 'hidden',
+              width: 1,
+              height: 1,
+              padding: 0,
+              border: 0,
+            }
+      }
     >
       <Text id={label + '-action'}>
         {source ? 'Cancel move' : move && onDrop ? 'Drop here' : 'Move'}
@@ -131,6 +138,7 @@ export function CardInteraction({
   return (
     <View
       id={label}
+      position="relative"
       testID={testID}
       {...{ draggable: value ? true : undefined }}
       onDragStart={

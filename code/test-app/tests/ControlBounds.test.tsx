@@ -66,6 +66,50 @@ test('the default slider reserves room for its thumb', async ({ page }) => {
   expect(thumb.y + thumb.height).toBeLessThanOrEqual(rail.y + rail.height)
 })
 
+test('RTL slider endpoints mirror the thumb inset at both ends', async ({ page }) => {
+  const thumb = page.getByRole('slider', { name: 'Volume' })
+  const track = page.locator('#rail [data-slider-track]')
+  for (const dir of ['ltr', 'rtl'] as const) {
+    await page.evaluate((direction) => {
+      document.documentElement.dir = direction
+    }, dir)
+    for (const key of ['Home', 'End']) {
+      await thumb.press(key)
+      await expect(thumb).toHaveAttribute('aria-valuenow', key === 'Home' ? '0' : '100')
+      await expect(thumb).toHaveCSS('direction', dir)
+      const rail = (await track.boundingBox())!
+      const mark = (await thumb.boundingBox())!
+      const center = mark.x + mark.width / 2
+      const left = (dir === 'ltr') === (key === 'Home')
+      const inset = left ? center - rail.x : rail.x + rail.width - center
+      expect.soft(inset, `${dir} ${key}`).toBeCloseTo(mark.width / 4)
+    }
+  }
+})
+
+test('compact fields own all four corners of their 24 px targets beside other rows', async ({
+  page,
+}) => {
+  const ownsCorners = (node: Element) => {
+    node.scrollIntoView({ block: 'center' })
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return [-11.5, 11.5].every((dx) =>
+      [-11.5, 11.5].every((dy) =>
+        node.contains(document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy))
+      )
+    )
+  }
+  for (const name of ['Inherited', 'Overridden']) {
+    const control = page.getByRole('switch', { name })
+    expect.soft(await control.evaluate(ownsCorners), name).toBe(true)
+  }
+  await setupPage(page, { name: 'FieldModesCase', type: 'useCase' })
+  for (const role of ['checkbox', 'switch']) {
+    const field = page.locator(`[role="${role}"][aria-readonly="true"]`)
+    expect.soft(await field.evaluate(ownsCorners), role).toBe(true)
+  }
+})
+
 test('a long localized toggle label wraps inside its group with sizing disabled', async ({
   page,
 }) => {

@@ -7,7 +7,7 @@ import {
   chooseLivePhoto,
 } from '@thestralui/glass/native'
 import { useState } from 'react'
-import { Button, Paragraph, YStack } from 'thestralui'
+import { Button, Paragraph, YStack, isWeb } from 'thestralui'
 
 const stops = ['Station', 'Museum', 'Gardens']
 const center = { latitude: 51.5, longitude: -0.12 }
@@ -18,7 +18,7 @@ export function GlassTripFixture() {
   const [photo, setPhoto] = useState<string | null>(null)
   const [pass, setPass] = useState(false)
   return (
-    <YStack gap="3">
+    <YStack gap="3" {...(isWeb && { maxHeight: '100%', overflow: 'auto' })}>
       <SystemSymbol name="tram" size={20}>
         <Paragraph>Tram</Paragraph>
       </SystemSymbol>
@@ -42,6 +42,7 @@ export function GlassTripFixture() {
       />
       <WebView
         title="Trip guide"
+        height={isWeb ? 240 : undefined}
         source={{
           html: '<h1>Walking directions</h1><p>Leave through the east exit.</p>',
         }}

@@ -80,12 +80,22 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
+// The HTML select inherits its label's opacity on hover and press.
+const nativeSelectBorder =
+  'border-color hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/67 dark:press:color/39 disabled:border-color-disabled dark:disabled:border-color-disabled'
+
 const SelectNative = styled(SizableText, {
   displayName: 'SelectNative',
   render: isWeb ? htmlTemplates.select : htmlTemplates.select.type,
   backgroundColor: 'background hover:background-hover disabled:background/45',
-  borderColor: 'border-color disabled:border-color-disabled',
+  borderColor: isWeb ? nativeSelectBorder : 'border-color disabled:border-color-disabled',
   borderWidth: 1,
+  ...(isWeb && {
+    outlineStyle: 'focus-visible:solid',
+    outlineColor: 'focus-visible:var(--t-focus-ring, var(--outline-color))',
+    outlineWidth: 'focus-visible:2px',
+    outlineOffset: 'focus-visible:1px',
+  }),
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
 })
@@ -126,9 +136,12 @@ export const SelectTrigger = styled(SelectBehavior.Trigger, {
   ...(!isWeb && { flexShrink: 1, minWidth: 0 }),
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
-  borderColor: 'border-color hover:border-color-hover disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'border-color dark:hover:border-color-hover disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : 'border-color hover:border-color-hover disabled:border-color-disabled',
   borderWidth: 1,
   outlineWidth: 'focus-visible:2px',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   ...selectSizing(frameSize),
 })
 
@@ -173,6 +186,8 @@ export const SelectItem = styled(SelectBehavior.Item, {
   borderRadius: 6,
   backgroundColor: 'hover:background-hover press:background-press focus:background-focus',
   outlineWidth: 'focus-visible:1px',
+  // Limit the hover fade while the keyboard ring is visible.
+  ...(isWeb && { opacity: 'light:focus:hover:0.93' }),
   ...selectSizing(
     ({ paddingInline: paddingHorizontal, paddingBlock: paddingVertical }) => ({
       gap: paddingVertical,

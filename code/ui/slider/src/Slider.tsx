@@ -688,7 +688,11 @@ const SliderThumb = createStyledHOC(
     const horizontal = context.orientation === 'horizontal'
     let inset =
       horizontal && size
-        ? getThumbInBoundsOffset(size, percent, isAndroid ? 1 : orientation.direction)
+        ? getThumbInBoundsOffset(
+            size,
+            percent,
+            isWeb || isAndroid ? 1 : orientation.direction
+          )
         : 0
     if (!isWeb && context.iosRange) {
       // Keep the complete knob inside both ends of the track, including RTL.

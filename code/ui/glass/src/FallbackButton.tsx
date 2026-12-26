@@ -9,6 +9,7 @@ import {
 import {
   Text,
   View,
+  getToken,
   getTokenValue,
   isAndroid,
   isWeb,
@@ -96,6 +97,7 @@ function CompactContent({
         />
       </View>
       <View
+        {...(isWeb && { position: 'relative' as const })}
         minWidth={0}
         maxWidth="100%"
         flexShrink={1}
@@ -371,10 +373,30 @@ function FallbackButtonContent({
     }
     if (solid || (!isWeb && title && children == null)) {
       const FilledFrame = filledFrame ?? View
+      // Back translucent tints with a little of the inverse surface. Keep
+      // the artwork visible and leave explicit foreground/fill pairs alone.
+      const backTint =
+        isWeb &&
+        !compact &&
+        (textChild || children == null) &&
+        tint != null &&
+        !opaqueTint &&
+        surface == null &&
+        events.backgroundColor == null &&
+        foregroundColor == null
       return (
         <FilledFrame
           {...layout}
           {...interaction}
+          // A gradient can pass through the ring color. Pair the stroke
+          // with a one-pixel inner edge that also works on dark artwork.
+          {...(backTint && {
+            // Keep the first and last letters inside the fully tinted part of the curve.
+            paddingHorizontal: 'px',
+            outlineColor: 'focus-visible:color-mix(in srgb, mauve-600 37%, mauve-950)',
+            outlineOffset: 'focus-visible:1px',
+            boxShadow: `focus-visible:0 0 0 1px color-mix(in srgb, ${getToken('mauve-600' as Token, 'color')} 90%, ${getToken('mauve-50' as Token, 'color')})`,
+          })}
           {...events}
           {...feedback}
           backgroundColor={
@@ -382,12 +404,26 @@ function FallbackButtonContent({
               ? 'transparent'
               : (contact ??
                 events.backgroundColor ??
-                (solid
-                  ? fill
-                  : (surface ?? (isAndroid && theme.surface ? 'surface' : 'background'))))
+                (backTint
+                  ? 'color/52 dark:color/20'
+                  : solid
+                    ? fill
+                    : (surface ??
+                      (isAndroid && theme.surface ? 'surface' : 'background'))))
           }
           {...(compact && { borderWidth: 0 })}
         >
+          {backTint && (
+            <View
+              aria-hidden
+              pointerEvents="none"
+              position="absolute"
+              inset={0}
+              zIndex={-1}
+              borderRadius={radius}
+              backgroundColor={tint}
+            />
+          )}
           {!solid && (
             <Glass
               {...paint}

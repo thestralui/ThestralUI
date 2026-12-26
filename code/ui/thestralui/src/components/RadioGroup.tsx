@@ -5,6 +5,7 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   styled,
   withStaticProperties,
@@ -61,7 +62,12 @@ const DrawnRadioItem = styled(RadioItemControl, {
   borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
   borderRadius: 1000,
   borderWidth: 1,
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // Selection inverts the theme. Keep the mauve ring on the page
+  // side of the border so the two strokes remain distinct.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 44%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {

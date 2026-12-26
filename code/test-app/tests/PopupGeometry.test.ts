@@ -55,6 +55,21 @@ test('resize and shift share the default inset for object options', async ({ pag
   expect(box.height).toBeLessThanOrEqual(120)
 })
 
+for (const kind of ['popover', 'tooltip'] as const) {
+  test(`a long ${kind} wraps inside the viewport inset unless resizing is disabled`, async ({
+    page,
+  }) => {
+    await page.evaluate((kind) => popup.longPanel(kind), kind)
+    const panel = page.getByRole(kind === 'popover' ? 'dialog' : 'tooltip')
+    await expect(panel).toHaveCSS('opacity', '1')
+    const box = (await panel.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(10)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+    await page.evaluate((kind) => popup.longPanel(kind, { resize: false }), kind)
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBeGreaterThan(380)
+  })
+}
+
 for (const embedded of [true, false]) {
   test(`follows the ${embedded ? 'iframe window' : 'visual viewport'} resize event`, async ({
     page,
