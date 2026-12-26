@@ -1,5 +1,5 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "../../../tsconfig.test.json",
   "compilerOptions": {
     "paths": {
       "thestralui": [
@@ -19,9 +19,7 @@
       "@thestralui/web/theme-update": [
         "../../core/web/src/theme-update"
       ]
-    },
-    "strict": true,
-    "noEmit": true
+    }
   },
   "include": [
     "tests/**/*.ts",
