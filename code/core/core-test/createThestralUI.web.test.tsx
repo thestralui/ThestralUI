@@ -75,7 +75,7 @@ describe('createThestralUI', () => {
       },
     })
 
-    const rootFontRule = theme.themeConfig.cssRuleSets.find((rule) =>
+    const rootFontRule = theme.themeConfig.cssRuleSets.find((rule: string) =>
       rule.includes('.is_View')
     )
     const body = theme.fontsParsed.body.family

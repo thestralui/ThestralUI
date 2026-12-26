@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 const inlineWarnings = () =>
-  warn.mock.calls.filter((call) =>
+  warn.mock.calls.filter((call: unknown[]) =>
     call.some(
       (arg) => typeof arg === 'string' && arg.includes('no longer accepts inline values')
     )

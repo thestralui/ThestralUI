@@ -1,3 +1,5 @@
+/// <reference path="./fixtureConfig.d.ts" />
+
 // Lanes W1 + W2: string style values accumulate per-longhand programs through
 // the forward pass and lower to program-block CSS. v3 cutover contract: a
 // clause-free string is a base-only program resolving config-first; only

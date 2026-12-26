@@ -9,7 +9,7 @@ const pollutionKey = '__thestraluiPolluted'
 
 describe('updateConfig', () => {
   afterEach(() => {
-    delete Object.prototype[pollutionKey]
+    delete (Object.prototype as { [pollutionKey]?: unknown })[pollutionKey]
   })
 
   test('ignores inherited config keys', () => {

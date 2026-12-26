@@ -43,7 +43,7 @@ test('React Native directional radii bind the radius category', () => {
     'borderTopEndRadius',
     'borderBottomStartRadius',
     'borderBottomEndRadius',
-  ]) {
+  ] as const) {
     expect(
       split({ [property]: '4' }, View.staticConfig).style?.[property],
       property
