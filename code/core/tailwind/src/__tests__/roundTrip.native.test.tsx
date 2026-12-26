@@ -16,7 +16,6 @@ import { defaultConfig as v6 } from '@thestralui/config/v6'
 import { thestraluiToTailwind } from '@thestralui/to-tailwind'
 
 import { createThestralUI } from '@thestralui/web'
-import '../frontend'
 import { resolveTailwindClassName } from '../candidate'
 import { Text, View } from '../index'
 import { splitTailwindStyles } from './utils'
