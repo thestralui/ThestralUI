@@ -16,6 +16,8 @@ type ImageEvent<Key extends 'onLoad' | 'onError'> =
 
 export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
   ref?: React.Ref<ThestralUIElement>
+  /** RDFa list marker. Use an empty string to emit the attribute. */
+  inlist?: string
   onLoad?(event: ImageEvent<'onLoad'>): void
   onError?(event: ImageEvent<'onError'>): void
   style?: ViewProps['style'] | RNImageProps['style']
@@ -53,6 +55,7 @@ export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objec
     React.ImgHTMLAttributes<HTMLImageElement>,
     | 'width'
     | 'height'
+    | 'inlist'
     | 'style'
     | KeyofViewProps
     | keyof RNImageProps

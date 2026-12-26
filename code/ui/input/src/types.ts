@@ -36,11 +36,15 @@ export type InputExtraProps = Omit<
   | 'style'
   | 'children'
   | 'className'
+  | 'inlist'
   | keyof InputTextStyleProps
   | OverlappingNativeProps
 > &
   Partial<InputTextStyleProps> &
   Omit<InputNativeProps, OverlappingNativeProps> & {
+    /** RDFa list marker. Use an empty string to emit the attribute. */
+    inlist?: string
+
     /**
      * Controls automatic spelling correction.
      *

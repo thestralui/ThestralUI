@@ -5,6 +5,8 @@ type KeyofViewProps = keyof ViewProps;
 type ImageEvent<Key extends 'onLoad' | 'onError'> = Parameters<NonNullable<RNImageProps[Key]>>[0] | React.SyntheticEvent<HTMLImageElement>;
 export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
     ref?: React.Ref<ThestralUIElement>;
+    /** RDFa list marker. Use an empty string to emit the attribute. */
+    inlist?: string;
     onLoad?(event: ImageEvent<'onLoad'>): void;
     onError?(event: ImageEvent<'onError'>): void;
     style?: ViewProps['style'] | RNImageProps['style'];
@@ -35,7 +37,7 @@ export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objec
      * On native, requires expo-image or similar for full support.
      */
     objectPosition?: React.CSSProperties['objectPosition'];
-} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'style' | KeyofViewProps | keyof RNImageProps | 'src' | 'onLoad' | 'onError'>;
+} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'inlist' | 'style' | KeyofViewProps | keyof RNImageProps | 'src' | 'onLoad' | 'onError'>;
 export type ImageType = React.FC<Partial<ImageProps>> & ImageStatics;
 export type ImageStatics = {
     getSize: RNImageType['getSize'];

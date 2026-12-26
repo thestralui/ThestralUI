@@ -44,6 +44,9 @@ const wrongHost = createRef<{ unrelated: string }>()
   Choice
 </Menu.RadioItem>
 ;<Input onCopy={() => {}} onPaste={() => {}} onCut={() => {}} />
+;<Input inlist="" />
+;<TextArea inlist="" />
+;<Image inlist="" />
 function readTextArea(host: HTMLTextAreaElement & { files?: never }) {
   return host.value
 }
@@ -72,6 +75,9 @@ type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 export type InvalidPublicBindings = [
   Reject<number extends ComponentProps<typeof View>['download'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof View>['rel'] ? true : false>,
+  Reject<boolean extends ComponentProps<typeof Input>['inlist'] ? true : false>,
+  Reject<boolean extends ComponentProps<typeof TextArea>['inlist'] ? true : false>,
+  Reject<boolean extends ComponentProps<typeof Image>['inlist'] ? true : false>,
   Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,

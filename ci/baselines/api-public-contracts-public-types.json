@@ -33,14 +33,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "89b061923b1705fd24b063708ae9983ad427cfc95626d17ae004f075395f7f36",
-      "path": "code/ui/avatar/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/avatar . AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3e4f6839873b21c61e90541bc575f60745d16c88443b43bcda0fcecd2799d4c7",
       "path": "code/ui/dialog/types/index.d.ts",
       "rule": "any-component-prop",
@@ -86,22 +78,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "@thestralui/get-font-sized . getFontSized resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "20e5e28cee70abe2f844c47c6fb46695e417a9416f9462f582d32dd3f217a51b",
-      "path": "code/ui/input/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/input . Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e91e1cf1139c2101f444b7487a597abc4f33dcc2e5f4ffd95e76ecfa817c5296",
-      "path": "code/ui/input/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/input . TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -233,14 +209,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e2b1ac8410507b0015be91c044ca59fb145b99810fd23e48112081ea39316531",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "93d163ce8e9709f564e6e1e5e7b4b49a0ea3624d84e2bf914bcdd08f46908bc2",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -254,22 +222,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d3ce99d24006d132702a85fdfd55ac3bbd576460129f64a1d4a1859ec1ec7a3e",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4cfb355fa8959d4de2978ae73b1f0cd2a50ddfcddd740d0a1cb10d2ef5b5708c",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -345,22 +297,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7f91c13eb48e60eb3c5befbee7ebf17b868502bd9f7138723bfb4c110d49d2d7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "feaf89b245f8787cb4caf4e0e2987e8518681e1127d16aca5d61e5362d9d5222",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2d494fc2f4b105c9a4233febad2515e2d36eb27fbdf741ac6d7d29a79cc39df4",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -417,14 +353,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "afa14f26bec3e13fdaf5bcfb0b3450c1746a0f9c2a648e03851924ef01f99b09",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3a04619775ef112841160c3f724321303a564ecdfb0930dd6b43b1fed4a04221",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -470,22 +398,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c2258023e80f112970c1c1fe4de3b134ab157964f2997e11e50048f0015b15bb",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59f6bc7b03a3db90ba033102d0179e9bb354b3269ab79b29f99c5eefa5eb91fc",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -545,14 +457,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a2858fa7037a77e682bbb9b947c0bcca03533e34446567a66e34a05b089bbfb9",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a3b6419aae784fc01b3895be390f01e4f0502e06e38b8e956ea47b8916883f09",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -598,22 +502,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./web getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2c57c54560f18999f8ada0450704cf7096ca8442537930eab8c6eb3e4a9aeab7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "752889252a14fa2253aa92d515c549cf53682564c2b5fcdda4661c947990f509",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -673,14 +561,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6a27a2a0cf5cbe82e7bd6d5292cd3a02591bc031ec6b3194defb2b32a4440bf6",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "69a91e226097db5f9caae9d68f2761e276d048bae341d924cde3c0944429af70",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -726,22 +606,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./native getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df7ca4f09440f8d080401249607e79e0d076c05b422d2981c257a77e1a35b26b",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f9edcb03a91b5f74b2011e17569be2bb01c5f864f0aeb96518be7b864b58e3d7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -798,14 +662,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eec4967837cba46688bda0aa7d9e9f30a987350e6e605704b2586e9d8d923b5a",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -889,22 +745,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a2624759887a07bc667f737310366857f67a1ec8958169570fdaf7af52bab83c",
-      "path": "code/ui/thestralui/types/components/Input.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./input Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a4dffef79dd608501b96e2afe0671024c727e23efea87771871e0bb8702b6254",
-      "path": "code/ui/thestralui/types/components/Input.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./input TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "3c269d434b3d71eff58e58d3a8a39aca7229d2ec33b1cb7c8d7b20829e63c649",
       "path": "code/ui/thestralui/types/components/Popover.d.ts",
       "rule": "any-component-prop",
@@ -961,14 +801,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6b925b1dbb12948f94dcadc2e8e8e8ecfe1211145ee0912d0a1e9e336ad64f64",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "887b34aeafd29837ae258805398ffe1d89b048820c5b59bd4e68bd50083547d1",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-component-prop",
@@ -982,22 +814,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a82f05afd8176d3cfe2c58191b8e9a3c3f34dde87a94ff91dee4fe28012a2f17",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled Input.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f6c668994a798bc008201ca2d8faccc44ad67c5c497f5d6ca71c65ac6dcefb63",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled TextArea.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
