@@ -222,6 +222,18 @@ test('shape, separator and facet examples use the effective style keys', () => {
   )
 })
 
+test('native toast setup assigns Burnt to iOS and Material messages to Android', () => {
+  for (const section of [
+    reference('toast').split('### Native toasts')[1],
+    core('native').split('### Toast')[1],
+  ]) {
+    const setup = section.split(/^###? /m)[0]
+    expect(setup).toMatch(/On Android,[^#]*Material Snackbar/)
+    expect(setup).toContain('Android does not require Burnt')
+    expect(setup).toMatch(/On iOS,[^#]*@thestralui\/native\/setup-burnt/)
+  }
+})
+
 test('custom toast and toggle content uses the required providers and text hosts', () => {
   const toast = reference('toast')
   expect(toast).toMatch(/<Toast.List\s+renderItem=[^]*?<Toast.Item[^]*?<Toast.Close/)
