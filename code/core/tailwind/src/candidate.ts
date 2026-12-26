@@ -14,7 +14,6 @@ import {
   borderSideSuffix,
   configRevisionSymbol,
   createGrammarConfigView,
-  getTokenCategory,
   getSafeAreaEdge,
   insetAxisProps,
   percentUtilityProps,
@@ -49,17 +48,13 @@ const styleGrammarConfigCache = new WeakMap<
   { revision: number; value: GrammarConfigView }
 >()
 
-export function getStyleGrammarConfig(config: StyleFrontendConfig): GrammarConfigView {
+function getStyleGrammarConfig(config: StyleFrontendConfig): GrammarConfigView {
   const cached = styleGrammarConfigCache.get(config)
   const revision = (config as any)[configRevisionSymbol]?.revision || 0
   if (cached && cached.revision === revision) return cached.value
   const view = createGrammarConfigView(config)
   styleGrammarConfigCache.set(config, { revision, value: view })
   return view
-}
-
-export function isTokenValueProp(prop: string): boolean {
-  return getTokenCategory(prop) !== null
 }
 
 // CANONICAL arbitrary-value coercion. an arbitrary `[..]` whose inner is a UNITLESS number
@@ -815,11 +810,7 @@ export function resolveTailwindClassName(
  * resolve `paddingTop` from `pt-8`. Deleting the key first moves it to the end,
  * which is the authored order the shared per-longhand merge reads.
  */
-export function setInAuthoredOrder(
-  target: Record<string, any>,
-  key: string,
-  value: any
-): void {
+function setInAuthoredOrder(target: Record<string, any>, key: string, value: any): void {
   if (value === 'unset') {
     delete target[key]
     return

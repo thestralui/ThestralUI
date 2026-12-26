@@ -593,30 +593,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4c8babb967225959df7c8bde666dbc3f3c4f1125f061bc980ec51b112675121e",
-      "path": "code/core/tailwind/src/candidate.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of getStyleGrammarConfig in candidate.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6c67993a39050b4040203ec3a6b5c0f12861e6b8d7b5f5a6ad50c539eb388ad0",
-      "path": "code/core/tailwind/src/candidate.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of setInAuthoredOrder in candidate.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dece672d071487e4f8a38e61f29415d4d2eaa308427808ddba81f82060c856a6",
-      "path": "code/core/tailwind/src/candidate.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of isTokenValueProp in candidate.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d490407d88cf6a0abc31cb8d31381a72303d19e560f065a71659654f59b3f147",
       "path": "code/core/themes/src/generated-v5-subtle.ts",
       "rule": "unused-export",

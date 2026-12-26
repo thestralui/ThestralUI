@@ -1,7 +1,9 @@
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { describe, expect, test } from 'vitest'
 
+const require = createRequire(import.meta.url)
 const repositoryRoot = new URL('../../../../../', import.meta.url).pathname
 
 async function bundledInputs(
@@ -36,7 +38,7 @@ async function bundledInputs(
 describe('the shipped frontend runtime graphs', () => {
   test('the compiler fixture reaches the tooling entry', async () => {
     const files = await bundledInputs(
-      'code/core/tailwind/src/__tests__/fixtures/compilerTooling.ts',
+      require.resolve('./fixtures/compilerTooling.ts'),
       false,
       'node'
     )
@@ -59,7 +61,7 @@ describe('the shipped frontend runtime graphs', () => {
     'a loaded app with ThemeUpdate and Tailwind keeps compiler tooling out under %s conditions',
     async (_target, native) => {
       const files = await bundledInputs(
-        'code/core/tailwind/src/__tests__/fixtures/runtimeGraphApp.tsx',
+        require.resolve('./fixtures/runtimeGraphApp.tsx'),
         native
       )
 
