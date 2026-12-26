@@ -60,7 +60,9 @@ export function rosterSuites(root = process.cwd()): Suite[] {
     const content = readFileSync(join(root, file), 'utf8')
     if (/['"](?:bun:test|node:test)['"]/.test(content)) {
       if (
-        (file.startsWith('docs/site/') || file.startsWith('ci/probes/test-')) &&
+        (file.startsWith('docs/site/') ||
+          file.startsWith('ci/probes/test-') ||
+          file === 'ci/probes/api-public-contracts-families.test.ts') &&
         /['"]bun:test['"]/.test(content)
       )
         bunFiles.push(file)

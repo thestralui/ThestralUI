@@ -43,6 +43,8 @@ export function ArticleSummary({ summary }: { summary?: string }) {
 | `lines` | `1` | Sets the number of rows for `"text"`. With multiple rows, the last one fills 70% of the width and aligns with the reading edge. |
 | `dir` | `DirectionProvider`, then `"ltr"` | Set `"ltr"` or `"rtl"` to override the reading direction. The shimmer follows this direction. |
 
+<PropsTable inherits="style view accessibility events" data={[]} />
+
 The named sizes `"xs"`, `"sm"`, `"md"`, `"lg"`, and `"xl"` map to the `"2"`, `"3"`, `"4"`, `"6"`, and `"8"` size tokens respectively. Rectangles and text use the available width by default. Use a width prop to match the content you expect.
 
 ```tsx

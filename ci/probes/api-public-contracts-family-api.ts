@@ -10,13 +10,20 @@ export const surfaces = ['thestralui', '@thestralui/core']
 export const familyDir = 'docs/components'
 export const inventoryFile = familyDir + '/inventory.json'
 export type Props = Map<string, string>
+// Keep declaration identity alongside the printed snapshot. A variant can
+// redeclare a host property with the same name and even the same type.
+export class DeclaredProps extends Map<string, string> {
+  readonly members = new Map<string, Set<ts.Symbol>>()
+  readonly alternatives = new Map<string, Set<string>>()
+}
+
 export interface Binding {
   key: string
   origin: string
   symbol: ts.Symbol
   component: boolean
-  props: Props
-  parts: Map<string, Props>
+  props: DeclaredProps
+  parts: Map<string, DeclaredProps>
   platforms: string[]
 }
 export interface Family {
@@ -33,7 +40,8 @@ function readProps(
   symbol: ts.Symbol,
   typeNames: Map<ts.Type, string>
 ) {
-  const props = new Map<string, Set<string>>()
+  const declared = new DeclaredProps()
+  const props = declared.alternatives
   const shapes = componentProps(checker, symbol)
   const declaration = bindingType(checker, symbol).declaration
   for (const shape of shapes.flatMap((type) => (type.isUnion() ? type.types : [type]))) {
@@ -50,19 +58,17 @@ function readProps(
         typeNames.set(type, printed)
       }
       const key = (prop.flags & ts.SymbolFlags.Optional ? '?' : '') + prop.name
+      const members = declared.members.get(key) ?? new Set<ts.Symbol>()
+      members.add(prop)
+      declared.members.set(key, members)
       const set = props.get(key) ?? new Set<string>()
       set.add(printed)
       props.set(key, set)
     }
   }
-  return {
-    component: shapes.length > 0,
-    props: new Map(
-      [...props]
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([k, v]) => [k, [...v].sort().join(' or ')])
-    ),
-  }
+  for (const [key, values] of [...props].sort(([a], [b]) => (a < b ? -1 : 1)))
+    declared.set(key, [...values].sort().join(' or '))
+  return { component: shapes.length > 0, props: declared }
 }
 
 export function readBindings(checker: ts.TypeChecker, modules: DeclarationModule[]) {
@@ -95,7 +101,7 @@ export function readBindings(checker: ts.TypeChecker, modules: DeclarationModule
       if (!(symbol.flags & ts.SymbolFlags.Value)) continue
       const key = name + ':' + exported.name
       const info = describe(exported)
-      const parts = new Map<string, Props>()
+      const parts = new Map<string, DeclaredProps>()
       if (info.component) {
         for (const part of type.getProperties()) {
           if (!/^[A-Z]/.test(part.name) || !part.declarations?.length) continue
@@ -125,7 +131,10 @@ function cell(s: string) {
 }
 
 export function apiReports(
-  bindings: ReadonlyMap<string, Pick<Binding, 'component' | 'parts' | 'props'>>,
+  bindings: ReadonlyMap<
+    string,
+    { component: boolean; props: Props; parts: ReadonlyMap<string, Props> }
+  >,
   families: Family[]
 ) {
   const reports = new Map<string, string>()

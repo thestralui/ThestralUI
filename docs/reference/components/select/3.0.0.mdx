@@ -139,7 +139,7 @@ not render HTML form controls.
 
 ### Select
 
-Contains every component for the select:
+The `Value` type describes one option. Set `multiple` to true to work with an ordered array of those values.
 
 <PropsTable
   data={[
@@ -150,8 +150,8 @@ Contains every component for the select:
     },
     {
       name: 'size',
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-      description: `Set the size of itself and pass to all inner elements.`,
+      type: 'SelectSize',
+      description: `Choose xs through xl for all parts. Passing true selects md.`,
     },
     {
       name: 'children',
@@ -160,17 +160,17 @@ Contains every component for the select:
     },
     {
       name: 'value',
-      type: 'string | string[]',
+      type: 'SelectValueForMode<Value, Multiple>',
       description: `Controlled value. With multiple, this is an ordered string array.`,
     },
     {
       name: 'defaultValue',
-      type: 'string | string[]',
+      type: 'SelectValueForMode<Value, Multiple>',
       description: `Default value. With multiple, this defaults to an empty array.`,
     },
     {
       name: 'multiple',
-      type: 'boolean',
+      type: 'Multiple',
       default: 'false',
       description: `Enables ordered multiple selection and makes value callbacks array-valued.`,
     },
@@ -211,7 +211,7 @@ Contains every component for the select:
     },
     {
       name: 'dir',
-      type: 'Direction',
+      type: 'SelectDirection',
       description: `Direction of text display.`,
     },
     {
@@ -231,7 +231,7 @@ Contains every component for the select:
     },
     {
       name: 'renderValue',
-      type: '(value: string | string[]) => ReactNode',
+      type: '(value: SelectValueForMode<Value, Multiple>) => ReactNode',
       description: `Render function for the selected value. Multiple mode receives the ordered string array. Useful for SSR, lazy mounting, chips, and custom summaries.`,
     },
     {
@@ -258,22 +258,8 @@ On web it includes `data-state="open" | "closed"`.
 Extends [Paragraph](/docs/components/text), adding:
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'placeholder',
       type: 'ReactNode',
@@ -284,6 +270,8 @@ Extends [Paragraph](/docs/components/text), adding:
       type: 'string',
       description: 'Text between selected items. Defaults to the message catalog separator.',
     },
+    { name: 'size', type: 'FlatStyleValue<SelectSize>', description: 'Override the size of the selected text.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -313,6 +301,13 @@ Main container for Select content, used to contain the up/down arrows.
       type: '((details: FocusOutsideDetails) => void)',
       description: 'Called when focus moves outside the content. Select keeps the list open on focus changes.',
     },
+    { name: 'children', type: 'ReactNode', description: 'The viewport, scroll buttons and other parts of the panel.' },
+    { name: 'asChild', type: 'boolean', description: 'Apply focus handling to a single child element.' },
+    { name: 'loop', type: 'boolean', description: 'Wrap keyboard focus between the first and last tab stops.' },
+    { name: 'noFocus', type: 'boolean', description: 'Blur focused elements while the focus scope is active on web.' },
+    { name: 'focusOnIdle', type: 'boolean | number | { min?: number; max?: number }', description: 'Schedule focus after an idle period or a delay in milliseconds.' },
+    { name: 'forceUnmount', type: 'boolean', description: 'Deactivate the focus scope at the start of the exit animation.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -334,33 +329,14 @@ Extends [YStack](/docs/components/stacks). Contains scrollable content items as 
 On web it includes `data-state="open" | "closed"`.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'disableScroll',
       type: 'boolean',
       description: `Removes ability to scroll and all style and functionality related to scrolling.`,
     },
-    {
-      name: 'unstyled',
-      type: 'boolean',
-      description: `Removes all default styles.`,
-    },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -404,30 +380,19 @@ list. Item registration order controls keyboard navigation, typeahead, and
 selection anchoring.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'value',
+      required: true,
       type: 'string',
       description: `Provide a value that will be passed on selection.`,
     },
-
-]}
+    { name: 'disabled', type: 'boolean', description: 'Exclude this option from selection and keyboard navigation.' },
+    { name: 'textValue', type: 'string', description: 'Provide a label for typeahead and native menus when the option uses custom content.' },
+    { name: 'size', type: 'FlatStyleValue<SelectSize>', description: 'Override the size of the option row.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+  ]}
 />
 
 ### Select.ItemText
@@ -462,8 +427,7 @@ Provides access to the underlying FocusScope component used by Select for focus 
     {
       name: 'enabled',
       type: 'boolean',
-      default: 'true',
-      description: `Whether focus management is enabled.`,
+      description: 'Enable focus management. By default it follows the open state.',
     },
     {
       name: 'loop',
@@ -474,7 +438,7 @@ Provides access to the underlying FocusScope component used by Select for focus 
     {
       name: 'trapped',
       type: 'boolean',
-      default: 'false',
+      default: 'true',
       description: `When true, focus cannot escape the focus scope via keyboard, pointer, or programmatic focus.`,
     },
     {
@@ -485,19 +449,19 @@ Provides access to the underlying FocusScope component used by Select for focus 
     },
     {
       name: 'focusOnIdle',
-      type: 'boolean | number',
+      type: 'boolean | number | { min?: number; max?: number }',
       default: 'true',
-      description: `When true, waits for idle before focusing. When a number, waits that many ms. This prevents reflows during animations.`,
+      description: `Wait for idle, specify a delay in milliseconds, or set minimum and maximum wait times.`,
     },
     {
       name: 'onMountAutoFocus',
-      type: '(event: Event) => void',
-      description: `Event handler called when auto-focusing on mount. Can be prevented.`,
+      type: '(details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void',
+      description: `Call details.cancel() to prevent automatic focus on mount.`,
     },
     {
       name: 'onUnmountAutoFocus',
-      type: '(event: Event) => void',
-      description: `Event handler called when auto-focusing on unmount. Can be prevented.`,
+      type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void',
+      description: `Call details.cancel() to prevent automatic focus on unmount.`,
     },
   ]}
 />
@@ -589,3 +553,28 @@ export default () => (
   </Select>
 )
 ```
+
+## Declared but ignored
+
+These props appear in the published types. Setting them has no effect.
+
+### `Select.Content`
+
+<PropsTable
+  component="Select.Content"
+  data={[
+    { name: 'enabled', type: 'boolean', description: 'The open state activates the focus scope.' },
+    { name: 'trapped', type: 'boolean', description: 'The open list traps focus. Configure overrides on Select.FocusScope.' },
+    { name: 'onMountAutoFocus', type: '(details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void', description: 'The list manages initial focus. Use Select.FocusScope for a custom callback.' },
+    { name: 'onUnmountAutoFocus', type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void', description: 'Select restores focus to its trigger. Use Select.FocusScope for a custom callback.' },
+  ]}
+/>
+
+### `Select.Viewport`
+
+<PropsTable
+  component="Select.Viewport"
+  data={[
+    { name: 'size', type: 'string | boolean', description: 'Set size on Select to size the control and option rows.' },
+  ]}
+/>

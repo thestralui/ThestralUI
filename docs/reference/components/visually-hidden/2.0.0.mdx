@@ -45,3 +45,13 @@ export default () => (
 By default the hidden content occupies no space between siblings. Set
 `preserveDimensions` to keep its width and height in the layout or `visible`
 to display it.
+
+## VisuallyHidden
+
+<PropsTable
+  inherits="style view text accessibility events"
+  data={[
+    { name: 'preserveDimensions', type: 'FlatStyleValue<boolean>', description: 'Keep the hidden content’s width and height in the layout.' },
+    { name: 'visible', type: 'FlatStyleValue<boolean>', description: 'Display the content visually as well as to assistive technology.' },
+  ]}
+/>

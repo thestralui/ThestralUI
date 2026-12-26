@@ -1,0 +1,43 @@
+---
+title: RemoveScroll
+description: Lock page scrolling while an overlay is open on web.
+name: remove-scroll
+component: RemoveScroll
+package: remove-scroll
+---
+
+Enable the lock while the overlay is visible and release it on close.
+[Dialog](/docs/components/dialog/) manages this for modal content. Use
+`RemoveScroll` directly when building your own layer.
+
+```tsx
+import { RemoveScroll } from '@thestralui/remove-scroll'
+import type { ReactNode } from 'react'
+
+export function Layer({ open, children }: { open: boolean; children: ReactNode }) {
+  return <RemoveScroll enabled={open}>{open && children}</RemoveScroll>
+}
+```
+
+Provide a reachable close control and manage keyboard focus separately.
+On iOS and Android the component renders its children unchanged.
+
+[Try scroll locking in a modal Dialog](/components/remove-scroll/).
+
+## RemoveScroll
+
+<PropsTable
+  data={[
+    {
+      name: 'enabled',
+      type: 'boolean',
+      description:
+        'Lock background scrolling while true. Omit this prop to leave scrolling enabled.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'Content inside the scroll lock.',
+    },
+  ]}
+/>

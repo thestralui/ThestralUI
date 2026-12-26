@@ -138,7 +138,6 @@ Contains every component for the popover.
     {
       name: 'children',
       type: 'React.ReactNode',
-      required: true,
       description: `Must contain Popover.Content`,
     },
     {
@@ -181,7 +180,7 @@ Contains every component for the popover.
     },
     {
       name: 'onOpenChange',
-      type: `(open: boolean, via?: 'hover' | 'press') => void`,
+      type: '(open: boolean, via?: PopoverVia) => void',
       required: false,
       description: `Called when the popover opens or closes. The optional second argument indicates how it was triggered - 'hover' for hover events (when using the hoverable prop) or 'press' for click/press events.`,
     },
@@ -246,7 +245,7 @@ Contains every component for the popover.
     },
     {
       name: 'resize',
-      type: 'SizeProps | boolean',
+      type: "boolean | Omit<SizeOptions, 'apply'>",
       required: false,
       description: `Will set maxWidth and maxHeight of Content to fit inside outer window when it won't fit, see floating-ui size().`,
     },
@@ -269,23 +268,8 @@ In order for the Arrow to show you must have a Trigger element within your
 Popover. Arrows extend YStack, see [Stacks](/docs/components/stacks).
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'animatePosition',
       type: 'boolean',
@@ -301,6 +285,7 @@ Popover. Arrows extend YStack, see [Stacks](/docs/components/stacks).
       type: 'number',
       description: 'Distance in pixels from the content edge. Positive values move the arrow outward and negative values move it inward.',
     },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -314,6 +299,8 @@ see [Stacks](/docs/components/stacks).
 Extends PopperContent which extends a YStack (see
 [Stacks](/docs/components/stacks)). Used to display the content of the popover.
 
+On web, the panel’s transform origin follows the placement and arrow position as the popover flips.
+
 On mobile with `native`, style the React body through `Popover.Content`.
 The OS positions the window and manages focus and dismissal. Use
 `disableDismissable` and `onOpenChange` on the root. The system presentation
@@ -323,42 +310,13 @@ ignores `trapFocus`, `disableFocusScope`, `onOpenAutoFocus`, `onCloseAutoFocus`,
 development. Omit `native` for custom focus or positioning behavior.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'animatePosition',
       type: "boolean | 'even-when-repositioning'",
       description:
         'Enable smooth animation when the content position changes (e.g., when flipping sides).',
-    },
-    {
-      name: 'transformOrigin',
-      type: 'boolean',
-      default: 'true',
-      description:
-        'Automatically sets CSS transform-origin based on placement and arrow position. Updates when the popover flips. Enables natural scale animations that grow from the arrow point.',
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      default: false,
-      description: `Removes all default ThestralUI styles.`,
     },
     {
       name: 'trapFocus',
@@ -394,6 +352,17 @@ development. Omit `native` for custom focus or positioning behavior.
       type: `boolean`,
       description: `Disables part presence gating so the content stays mounted. Matches Dialog forceMount semantics.`,
     },
+    { name: 'enableRemoveScroll', type: 'boolean', description: 'Lock page scrolling while the custom popover is open.' },
+    { name: 'alwaysDisable', type: "{ focus?: boolean; 'remove-scroll'?: boolean; dismiss?: boolean }", description: 'Skip selected interaction handlers even when the popover is open.' },
+    { name: 'forceUnmount', type: 'boolean', description: 'Deactivate dismissal handling before the exit animation finishes.' },
+    { name: 'passThrough', type: 'boolean', description: 'Let an enclosing layout position the panel.' },
+    { name: 'onEscapeKeyDown', type: '(details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void', description: 'Runs on Escape. Call details.cancel() to prevent dismissal.' },
+    { name: 'onPointerDownOutside', type: '(details: PointerDownOutsideDetails) => void', description: 'Runs on an outside pointer press. Call details.cancel() to prevent dismissal.' },
+    { name: 'onFocusOutside', type: '(details: FocusOutsideDetails) => void', description: 'Runs when focus moves outside the panel.' },
+    { name: 'onInteractOutside', type: '(details: InteractOutsideDetails) => void', description: 'Runs when a pointer or focus event occurs outside the panel.' },
+    { name: 'onFocusCapture', type: '(event: FrameFocusEvent<"onFocusCapture">) => void', description: 'Runs as a focus event travels down to a child of the panel.' },
+    { name: 'onBlurCapture', type: '(event: FrameFocusEvent<"onBlurCapture">) => void', description: 'Runs as a blur event travels down to a child of the panel.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -425,14 +394,12 @@ management. Can be used to control focus behavior from a parent component.
     {
       name: 'enabled',
       type: 'boolean',
-      default: 'true',
-      description: `Whether focus management is enabled`,
+      description: 'Active while the popover is open and focus management is enabled.',
     },
     {
       name: 'loop',
       type: 'boolean',
-      default: 'false',
-      description: `When true, tabbing from last item will focus first tabbable and shift+tab from first item will focus last tabbable`,
+      description: 'Wrap keyboard navigation between the first and last controls. By default it wraps unless trapFocus is explicitly false.',
     },
     {
       name: 'trapped',
@@ -448,19 +415,19 @@ management. Can be used to control focus behavior from a parent component.
     },
     {
       name: 'focusOnIdle',
-      type: 'boolean | number',
+      type: 'boolean | number | { min?: number; max?: number }',
       default: 'true',
-      description: `When true, waits for idle before focusing. When a number, waits that many ms. This prevents reflows during animations`,
+      description: `Wait for idle, specify a delay in milliseconds, or set minimum and maximum wait times.`,
     },
     {
       name: 'onMountAutoFocus',
-      type: '(event: Event) => void',
-      description: `Event handler called when auto-focusing on mount. Can be prevented`,
+      type: '(details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void',
+      description: `Call details.cancel() to prevent automatic focus on mount.`,
     },
     {
       name: 'onUnmountAutoFocus',
-      type: '(event: Event) => void',
-      description: `Event handler called when auto-focusing on unmount. Can be prevented`,
+      type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void',
+      description: `Call details.cancel() to prevent automatic focus on unmount.`,
     },
   ]}
 />
@@ -509,3 +476,16 @@ if (hasOpenPopovers()) {
   // handle open popovers
 }
 ```
+
+## Declared but ignored
+
+These props appear in the published types. Setting them has no effect.
+
+### `Popover.Content`
+
+<PropsTable
+  component="Popover.Content"
+  data={[
+    { name: 'branches', type: 'Set<HTMLElement>', description: 'The popover tracks its own triggers. Use Popover.Trigger to register a trigger.' },
+  ]}
+/>

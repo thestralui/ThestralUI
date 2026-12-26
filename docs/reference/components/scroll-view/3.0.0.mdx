@@ -66,26 +66,11 @@ export default () => (
 `ScrollView` accepts ThestralUI standard props and the mapped React Native ScrollView surface.
 
 <PropsTable
+  inherits="style view accessibility events native"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'contentContainerStyle',
-      type: 'StylePiece',
+      type: "GetProps<typeof ScrollView>['contentContainerStyle']",
       description: `Styles applied to the inner scroll container. Accepts a style() piece.`,
     },
     {
@@ -103,6 +88,18 @@ export default () => (
       type: 'boolean',
       description: `Whether to show the vertical scroll indicator.`,
     },
+    { name: 'keyboardShouldPersistTaps', type: 'boolean | "always" | "never" | "handled"', description: 'On native, decide whether a tap dismisses the keyboard.' },
+    { name: 'onScroll', type: '(event: WebScrollEvent) => void', description: 'Read the current content offset as the view scrolls.' },
+    { name: 'onMomentumScrollBegin', type: '(event: WebScrollEvent) => void', description: 'Fires as the scroll view starts coasting on native.' },
+    { name: 'onMomentumScrollEnd', type: '(event: WebScrollEvent) => void', description: 'Fires when momentum scrolling stops on native.' },
+    { name: 'onScrollBeginDrag', type: '(event: WebScrollEvent) => void', description: 'Fires when the user starts dragging the native scroll view.' },
+    { name: 'onScrollEndDrag', type: '(event: WebScrollEvent) => void', description: 'Fires when the user releases the drag on native.' },
+    { name: 'onScrollToTop', type: '(event: WebScrollEvent) => void', description: 'Fires after a scroll to the top on iOS.' },
+    { name: 'pointerEvents', type: "GetProps<typeof ScrollView>['pointerEvents']", description: 'Choose which elements receive pointer input.' },
+    { name: 'ref', type: 'Ref<ScrollViewRef>', description: 'Access scrolling methods such as scrollTo and scrollToEnd.' },
+    { name: 'refreshControl', type: "GetProps<typeof ScrollView>['refreshControl']", description: 'Supply a pull-to-refresh control for a vertical native scroll view.' },
+    { name: 'style', type: "GetProps<typeof ScrollView>['style']", description: 'Style the outer scroll view. Use contentContainerStyle for its contents.' },
+    { name: 'key', type: 'Key | null', description: 'Identify this element among its siblings.' },
   ]}
 />
 

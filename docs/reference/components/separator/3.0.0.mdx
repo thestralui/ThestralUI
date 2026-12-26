@@ -59,39 +59,24 @@ export default () => (
 Separator extends View, inheriting all the [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     {
       name: 'native',
-      type: 'FlatStyleValue<NonNullable<NativeValue<"android" | "ios" | "mobile">>>',
+      type: "GetProps<typeof Separator>['native']",
       default: 'false',
       description: 'Use a UIKit separator on iOS or a Material divider on Android.',
     },
     {
       name: 'opaque',
-      type: 'FlatStyleValue<NonNullable<boolean>>',
+      type: 'FlatStyleValue<boolean>',
       default: 'false',
       description: 'Use the opaque system separator color on iOS. On Android this option uses the drawn separator.',
-    },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'vertical',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Shows the separator vertically.`,
     },
   ]}

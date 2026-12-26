@@ -1,5 +1,7 @@
 import { marked } from 'marked'
 import { Children, isValidElement, type ReactNode } from 'react'
+import { propGroups, type PropGroup } from '../prop-groups'
+import { declarationTable } from './catalog'
 
 function inline(value: ReactNode) {
   if (typeof value !== 'string') return value
@@ -19,9 +21,34 @@ type PropRow = {
   description?: ReactNode
 }
 
-function PropsTable({ data }: { data: PropRow[] }) {
+function PropsTable({ data, inherits = '' }: { data: PropRow[]; inherits?: string }) {
+  const groups = inherits.split(/\s+/).filter(Boolean)
   return (
-    <table>
+    <>
+      {data.length > 0 && <PropRows data={data} />}
+      {groups.length > 0 && (
+        <p className="inherited-props">
+          Also accepts{' '}
+          {groups.map((key, index) => {
+            if (!Object.hasOwn(propGroups, key)) throw Error('Unknown prop group ' + key)
+            return (
+              <span key={key}>
+                {index > 0 && ', '}
+                <a href={`/docs/core/inherited-props/#${key}`}>
+                  {propGroups[key as PropGroup]}
+                </a>
+              </span>
+            )
+          })}
+        </p>
+      )}
+    </>
+  )
+}
+
+function PropRows({ data }: { data: PropRow[] }) {
+  return (
+    <table className="reference-props">
       <thead>
         <tr>
           <th>Property</th>
@@ -141,6 +168,12 @@ export const referenceWidgets = {
         <li key={i}>{inline(feature)}</li>
       ))}
     </ul>
+  ),
+  InheritedProps: () => (
+    <div
+      className="prop-index"
+      dangerouslySetInnerHTML={{ __html: declarationTable('inherited') }}
+    />
   ),
   PropsTable,
   SimpleTable,

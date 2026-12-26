@@ -1,0 +1,58 @@
+---
+title: React Native Web
+description: Share a loading indicator between web and native screens.
+name: react-native-web
+component: ActivityIndicator
+package: react-native-web
+---
+
+Import `ActivityIndicator` from the compatibility package. Use a string color
+and a named size for a portable indicator. Provide a label that tells users
+what is loading.
+
+```tsx
+import { ActivityIndicator } from '@thestralui/react-native-web'
+
+export function Loading() {
+  return <ActivityIndicator accessibilityLabel="Loading results" size="small" />
+}
+```
+
+The browser entry accepts a subset of the native host props. Use
+`accessibilityLabel`, `id`, `nativeID`, `onLayout`, `style` and `testID`
+on both platforms. The native entry also accepts React Native View props.
+
+[See the shared View host in the browser](/components/react-native-web/).
+
+## ActivityIndicator
+
+<PropsTable
+  inherits="accessibility events native"
+  data={[
+    {
+      name: 'animating',
+      type: 'boolean',
+      description: 'Start or stop the spinner.',
+    },
+    {
+      name: 'color',
+      type: 'ColorValue',
+      description: 'Choose the indicator color. Use a CSS color string on web.',
+    },
+    {
+      name: 'size',
+      type: 'IndicatorSize',
+      description: 'Use "small" or "large". Android and web also accept a number.',
+    },
+    {
+      name: 'hidesWhenStopped',
+      type: 'boolean',
+      description: 'Hide a stopped indicator on iOS and web.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ReactNativeElement>',
+      description: 'Receives the native instance. On web the ref points to an HTML element.',
+    },
+  ]}
+/>

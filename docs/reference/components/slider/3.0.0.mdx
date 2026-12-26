@@ -143,11 +143,8 @@ export default () => (
 Contains every component for the slider.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'native',
       type: 'NativeValue<NativePlatform>',
@@ -155,21 +152,9 @@ Contains every component for the slider.
       description: 'Use the platform control on the requested mobile platforms.',
     },
     {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'string | number | boolean',
       description: `Controls the size of every component.`,
     },
     {
@@ -212,7 +197,7 @@ Contains every component for the slider.
     {
       name: 'dir',
       required: false,
-      type: '"ltr" | "rtl"',
+      type: 'Direction',
       description: `Controls the side the active track appears on.`,
     },
     {
@@ -257,6 +242,8 @@ Contains every component for the slider.
       type: `(event: GestureReponderEvent, value: number) => void`,
       description: `Called on slide end.`,
     },
+    { name: 'ref', type: "GetProps<typeof Slider>['ref']", description: 'Ref to the slider element.' },
+    { name: '__scopeSlider', type: 'string', description: 'Internal context key shared by Slider and its parts.' },
   ]}
 />
 
@@ -273,28 +260,18 @@ Slider.TrackActive inherits `View`, extending all the default [props](/docs/core
 Slider.Thumb inherits `YStack`, extending all the default [props](/docs/core/style-props), adding:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'index',
       required: true,
       type: 'number',
       description: `Corresponds to the index of \`value\` or \`defaultValue\`. Use to correlate thumbs to each value in the array.`,
     },
+    { name: 'circular', type: 'FlatStyleValue<boolean>', description: 'Round the thumb into a circle.' },
+    { name: 'elevate', type: 'FlatStyleValue<boolean>', description: 'Apply the raised appearance to the thumb.' },
+    { name: 'orientation', type: "GetProps<typeof Slider.Thumb>['orientation']", description: 'Style the thumb for a horizontal or vertical track. Set orientation on Slider to control movement.' },
+    { name: 'size', type: 'FlatStyleValue<boolean | "xs" | "sm" | "md" | "lg" | "xl">', description: 'Size of the thumb relative to the track.' },
+    { name: '__scopeSlider', type: 'string', description: 'Internal context key shared by Slider and its parts.' },
   ]}
 />

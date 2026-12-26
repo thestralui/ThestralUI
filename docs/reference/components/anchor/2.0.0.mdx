@@ -36,6 +36,7 @@ On native, it uses React Native `Linking.openURL`. On web, it renders an `a` ele
 Inherits [ThestralUI props](/docs/core/style-props) as well as:
 
 <PropsTable
+  inherits="style view text accessibility events html"
   data={[
     { name: 'download', type: 'string | boolean', description: 'On web, request a download with true or suggest a file name with a string.' },
     { name: 'hrefLang', type: 'string', description: 'The language of the linked resource on web.' },
@@ -43,21 +44,6 @@ Inherits [ThestralUI props](/docs/core/style-props) as well as:
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     { name: 'referrerPolicy', type: 'HTMLAttributeReferrerPolicy', description: 'On web, choose how much referrer information the browser sends.' },
     { name: 'type', type: 'string', description: 'The media type of the linked resource on web.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'href',
       required: false,
@@ -76,5 +62,6 @@ Inherits [ThestralUI props](/docs/core/style-props) as well as:
       type: 'string',
       description: `Specifies the relationship between the current document and the linked document.`,
     },
+    { name: 'size', type: 'FlatStyleValue<GetFontSizedInput>', description: 'Set the text size of the link.' },
   ]}
 />

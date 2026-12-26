@@ -109,27 +109,12 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 [Sizing](/docs/core/sizing) ladder.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'FlatStyleValue<CheckboxSize>',
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: the box is the ladder's square derivation at the rung's radius.`,
     },
     {
@@ -169,20 +154,14 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
     },
     {
       name: 'native',
-      type: 'NativeValue',
+      type: 'NativeValue<NativePlatform>',
       description: `Choose true, web, ios, android, mobile or a list of platforms. Use MaterialCheckBox on Android, a drawn SF Symbol button on iOS and an HTML checkbox on web.`,
       default: false,
     },
     {
       name: 'onCheckedChange',
-      type: '(checked: boolean | "indeterminate") => void',
+      type: '(checked: CheckedState) => void',
       description: 'Callback that fires when the checkbox state is changed.',
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
     },
     {
       name: 'activeStyle',
@@ -196,6 +175,10 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
       type: `string | null`,
       description: `Theme to apply when the checkbox is checked. Set to null for no theme change.`,
     },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'Visual state derived from checked. Use checked to control selection.' },
+    { name: 'children', type: 'ReactNode', description: 'Place Checkbox.Indicator or a custom check mark inside the control.' },
+    { name: 'id', type: 'string', description: 'Match the htmlFor of a label to connect it to this checkbox.' },
+    { name: 'disabled', type: 'FlatStyleValue<boolean>', description: 'Prevent the user from toggling the checkbox.' },
   ]}
 />
 
@@ -205,23 +188,8 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 [View props](/docs/core/view-and-text), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'activeStyle',
       required: false,
@@ -234,6 +202,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
       type: `boolean`,
       description: `Used to force mounting when more control is needed.`,
     },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'Apply active styles to the indicator. Use forceMount to keep it rendered when unchecked.' },
   ]}
 />
 
@@ -262,67 +231,13 @@ The checkbox supports three states:
 
 #### Props (first argument)
 
-<PropsTable
-  data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'labelledBy',
-      type: 'string',
-      description: `Set aria-labelledby for accessibility.`,
-    },
-    {
-      name: 'disabled',
-      type: 'boolean',
-      description: `Whether the checkbox is disabled.`,
-    },
-    {
-      name: 'form',
-      type: 'string',
-      description: `The ID of the HTML form that owns this control, even when it renders outside the form.`,
-    },
-    {
-      name: 'name',
-      type: 'string',
-      description: `Form input name for the hidden input.`,
-    },
-    {
-      name: 'value',
-      type: 'string',
-      default: '"on"',
-      description: `Form input value.`,
-    },
-    {
-      name: 'required',
-      type: 'boolean',
-      description: `Whether the checkbox is required in a form.`,
-    },
-    {
-      name: 'onCheckedChange',
-      type: '(checked: CheckedState) => void',
-      description: `Called when checked state changes.`,
-    },
-    {
-      name: 'onPress',
-      type: '(event) => void',
-      description: `Called when checkbox is pressed (composed with internal handler).`,
-    },
-  ]}
-/>
+Use the [Checkbox](#checkbox) props for labelling and form submission. Connect a label
+with `id` or `labelledBy`. On the web, `form`, `name`, `required` and `value` configure
+the hidden input. The submitted value defaults to `"on"`.
+
+The hook calls `onPress` before toggling and passes the new checked state to
+`onCheckedChange`. Pressing an indeterminate checkbox checks it. Set `disabled` to
+prevent toggling.
 
 #### State (second argument)
 

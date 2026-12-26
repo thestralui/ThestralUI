@@ -58,3 +58,15 @@ spacing, so use a space token here when you want a gap above the keyboard.
 For a full-height scroll view behind a floating footer, set
 `includeBottomSafeArea={false}` and apply the resting safe area inside the
 footer. The container still moves its content above an intersecting keyboard.
+
+## KeyboardAvoidingView
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    { name: 'includeBottomSafeArea', type: 'FlatStyleValue<boolean>', description: 'Reserve room for the home indicator. Turn this off if a footer already handles the inset.' },
+    { name: 'children', type: 'ReactNode', description: 'Content inside the container.' },
+    { name: 'rel', type: 'string', description: 'Relationship to the target when rendering a web link.' },
+    { name: 'download', type: 'string | boolean', description: 'Request a download from a web link, optionally with a file name.' },
+  ]}
+/>

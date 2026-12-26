@@ -125,16 +125,13 @@ For vertical layouts, use `YGroup`:
 ToggleGroup manages toggle state and keyboard navigation. It does not render any visible element by default. Use `XGroup`/`YGroup` for visual grouping.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     {
       name: 'onLayout',
       type: 'OnLayout',
       description: 'Called when the group first lays out or its layout changes.',
     },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'native',
       type: 'NativeValue',
@@ -142,19 +139,8 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
       description: 'Use the platform control on the requested mobile platforms.',
     },
     {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
       name: 'type',
+      required: true,
       type: '"single" | "multiple"',
       description: `Determines whether a single or multiple items can be pressed at a time.`,
     },
@@ -182,8 +168,8 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
     },
     {
       name: 'onValueChange',
-      type: '(value: string | string[]) => void',
-      description: `Event handler called when the pressed state of an item changes.`,
+      type: "GetProps<typeof ToggleGroup>['onValueChange']",
+      description: `Receives a string in single mode or an array of strings in multiple mode.`,
     },
     {
       name: 'loop',
@@ -203,6 +189,10 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
       description: `Enable roving focus keyboard navigation between items.`,
       default: 'true',
     },
+    { name: 'color', type: "GetProps<typeof ToggleGroup>['color']", description: 'Color shared by the items in the group.' },
+    { name: 'dir', type: 'Direction', description: 'Use ltr or rtl to set the direction of horizontal arrow-key navigation.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Ref to the group element.' },
+    { name: '__scopeToggleGroup', type: 'string', description: 'Internal context key shared by ToggleGroup and its parts.' },
   ]}
 />
 
@@ -211,25 +201,11 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
 `ToggleGroup.Item` extends View inheriting all the [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'value',
+      required: true,
       type: 'string',
       description: `A unique value for this toggle item.`,
     },
@@ -249,6 +225,11 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
       type: 'string | null',
       description: `Theme to apply when the item is active. Set to null for no theme change.`,
     },
+    { name: 'id', type: 'string', description: 'ID of this toggle element.' },
+    { name: 'size', type: 'FlatStyleValue<ToggleGroupSize>', description: 'Size of the toggle and its content.' },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'The group derives this from its value and ignores an explicit active prop. Set value on ToggleGroup to control selection.' },
+    { name: 'defaultActiveStyle', type: 'FlatStyleValue<boolean>', description: 'Use the built-in selected appearance when no custom activeStyle is set.' },
+    { name: '__scopeToggleGroup', type: 'string', description: 'Internal context key shared by ToggleGroup and its parts.' },
   ]}
 />
 
