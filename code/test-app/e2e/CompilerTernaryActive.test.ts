@@ -25,7 +25,9 @@ describe('CompilerTernaryActive', () => {
   })
 
   it('compiler bailout and explicit runtime path match colors in both states', async () => {
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
 
     // verify initial state is inactive
     await expect(element(by.id('active-state-label'))).toHaveText('Active: NO')
@@ -58,7 +60,9 @@ describe('CompilerTernaryActive', () => {
     await waitFor(element(by.id('active-state-label')))
       .toHaveText('Active: YES')
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 200))
+    await new Promise((r) => {
+      setTimeout(r, 200)
+    })
 
     // screenshot color boxes in active state
     const optActive = await element(by.id('opt-color-box')).takeScreenshot('opt-active')

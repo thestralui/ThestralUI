@@ -1,3 +1,5 @@
+'use client'
+
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
@@ -87,6 +89,10 @@ const checkedEdge = isWeb ? style({ borderColor: checkboxBorder }) : undefined
 
 const DrawnCheckbox = styled(CheckboxControl, {
   displayName: 'Checkbox',
+  ...(process.env.THESTRALUI_TARGET === 'web' && {
+    minWidth: 'touchable:24px',
+    minHeight: 'touchable:24px',
+  }),
   // checked swaps the whole frame onto the brand theme, so the fill, the border
   // and the check glyph (icons read theme.color, they do not inherit CSS color)
   // all move together. the same convention drives Switch and ToggleGroup.Item.
@@ -99,7 +105,7 @@ const DrawnCheckbox = styled(CheckboxControl, {
     backgroundColor: 'background press:background-press disabled:background/45',
   }),
   borderColor: isWeb
-    ? 'outline-color/94 dark:border-color-hover/98 hover:outline-color/95 dark:hover:border-color-hover press:outline-color/94 dark:press:border-color-hover/98 disabled:border-color-disabled dark:disabled:border-color-disabled'
+    ? 'border-color dark:hover:border-color-hover dark:press:border-color disabled:border-color-disabled dark:disabled:border-color-disabled'
     : checkboxBorder,
   borderWidth: 1,
   // Selection inverts the theme. Keep the mauve ring on the page

@@ -113,9 +113,11 @@ const View = React.forwardRef<HTMLElement & PlatformMethods, ViewProps>(
     const platformMethodsRef = usePlatformMethods(supportedProps)
     const setRef = useMergeRefs(hostRef, platformMethodsRef, forwardedRef)
 
-    supportedProps.ref = setRef
-
-    return useCreateElement(component, supportedProps, { writingDirection })
+    return useCreateElement(
+      component,
+      { ...supportedProps, ref: setRef },
+      { writingDirection }
+    )
   }
 )
 

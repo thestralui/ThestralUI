@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Slider = the unstyled @thestralui/ui Slider behavior + the default v2-look
 // skin (track color, fill color, thumb border/background) and the size table.
 // The behavior frames keep fill/clip/positioning and the thumb math. Single skin
@@ -33,7 +35,11 @@ const resolveSliderSize = (size: unknown): keyof typeof sliderThumbSize =>
 
 // the thumb is a line-height tall circle
 function thumbBox(side: number) {
-  return { width: side, height: side, minWidth: side, minHeight: side }
+  const minimum =
+    process.env.THESTRALUI_TARGET === 'web' && side < 24
+      ? `${side}px touchable:24px`
+      : side
+  return { width: side, height: side, minWidth: minimum, minHeight: minimum }
 }
 
 const sliderThumbSize = {
@@ -57,9 +63,7 @@ export const SliderTrackFrame = styled(UiSlider.Track, {
   displayName: 'SliderTrack',
   context: SliderSizeContext,
   // The rail must contrast with both the surface and the filled range.
-  backgroundColor: isWeb
-    ? 'outline-color/94 dark:border-color-hover/98'
-    : 'background-press',
+  backgroundColor: isWeb ? 'border-color' : 'background-press',
   borderRadius: 100_000,
 }).resolve((props) => {
   const size = props.size as SliderSize | undefined
@@ -96,7 +100,7 @@ export const SliderThumbFrame = styled(ThumbControl, {
   context: SliderSizeContext,
   borderWidth: 2,
   borderColor: isWeb
-    ? 'outline-color/94 dark:border-color-hover/98 hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/64 dark:press:placeholder-color/83 disabled:border-color-disabled dark:disabled:border-color-disabled'
+    ? 'border-color hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/64 dark:press:placeholder-color/83 disabled:border-color-disabled dark:disabled:border-color-disabled'
     : 'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',

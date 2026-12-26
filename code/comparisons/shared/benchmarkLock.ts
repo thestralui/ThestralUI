@@ -11,6 +11,15 @@ interface BenchmarkLockOwner {
   acquiredAt: string
 }
 
+// The comparison projects also compile against the pre-ES2022 Error signature.
+function lockError(message: string, cause: unknown) {
+  return Object.defineProperty(new Error(message), 'cause', {
+    value: cause,
+    configurable: true,
+    writable: true,
+  })
+}
+
 function readOwner(): BenchmarkLockOwner | null {
   try {
     const value = JSON.parse(readFileSync(ownerPath, 'utf8')) as BenchmarkLockOwner
@@ -59,13 +68,15 @@ export function acquireBenchmarkLock(purpose: string) {
 
       const currentOwner = readOwner()
       if (!currentOwner) {
-        throw new Error(
-          `${lockDirectory} exists without valid HOLD metadata; refusing to reclaim because owner liveness cannot be established`
+        throw lockError(
+          `${lockDirectory} exists without valid HOLD metadata; refusing to reclaim because owner liveness cannot be established`,
+          error
         )
       }
       if (processIsRunning(currentOwner.pid)) {
-        throw new Error(
-          `benchmark lock held by ${currentOwner.sessionId} (pid ${currentOwner.pid}) for ${currentOwner.purpose} since ${currentOwner.acquiredAt}`
+        throw lockError(
+          `benchmark lock held by ${currentOwner.sessionId} (pid ${currentOwner.pid}) for ${currentOwner.purpose} since ${currentOwner.acquiredAt}`,
+          error
         )
       }
 

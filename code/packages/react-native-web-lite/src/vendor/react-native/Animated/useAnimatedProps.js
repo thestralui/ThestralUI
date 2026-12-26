@@ -165,7 +165,6 @@ function isFabricInstance(instance) {
 
 // Legacy instance assumptions.
 function hasFabricHandle(instance) {
-  // eslint-disable-next-line dot-notation
   return instance?.['_internalInstanceHandle']?.stateNode?.canonical != null
 }
 

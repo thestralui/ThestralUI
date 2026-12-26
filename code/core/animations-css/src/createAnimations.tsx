@@ -1,3 +1,5 @@
+'use client'
+
 import {
   entryToCSS,
   forAnimationState,
@@ -167,6 +169,7 @@ function readComputedProperties(
   node: HTMLElement,
   properties: readonly string[]
 ): Record<string, string> {
+  if (typeof getComputedStyle !== 'function') return {}
   const computed = getComputedStyle(node)
   const values: Record<string, string> = {}
   for (const property of properties) {
@@ -223,7 +226,6 @@ export function createAnimations<A extends AnimationsConfig>(
     inputStyle: 'css',
     outputStyle: 'css',
 
-    // @ts-ignore - styleState is added by createComponent
     useAnimations: ({
       props,
       presence,
@@ -501,7 +503,8 @@ export function createAnimations<A extends AnimationsConfig>(
       // className map. only computed when a listener is attached.
       const styleSignature = onTransition
         ? (() => {
-            const { transition: _t, ...rest } = style
+            const rest = { ...style }
+            delete rest.transition
             return `${JSON.stringify(styleState?.classNames ?? null)}|${JSON.stringify(rest)}`
           })()
         : ''

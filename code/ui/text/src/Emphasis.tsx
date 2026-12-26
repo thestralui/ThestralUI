@@ -1,3 +1,5 @@
+'use client'
+
 import { styled, Text } from '@thestralui/web'
 
 export const Strong = styled(Text, {

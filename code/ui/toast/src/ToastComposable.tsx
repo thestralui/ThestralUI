@@ -1,8 +1,9 @@
 import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
-import { controlText, getGestureHandler } from '@thestralui/native'
+import { wrapToastGesture } from './toastGesture'
 import { announceToast } from './announceToast'
 import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core'
 import {
@@ -919,8 +920,7 @@ function DefaultToastContent({
     )
       return
     lastAnnouncement.current = toast
-    const text = [controlText(title), controlText(description)].filter(Boolean).join('. ')
-    if (text) announceToast(text)
+    announceToast(title, description)
   }, [toast, title, description, visible])
 
   function contentText(Part: ToastParts['Title'], text: React.ReactNode) {
@@ -1004,10 +1004,11 @@ function DragWrapper({
 }: DragWrapperProps) {
   const scrolling = React.useContext(ScrollableToastContext)
   if (isWeb) {
-    return (
-      <div
-        ref={dragRef}
-        style={{
+    return React.cloneElement(
+      htmlTemplates.div,
+      {
+        ref: dragRef,
+        style: {
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -1015,28 +1016,23 @@ function DragWrapper({
           WebkitUserSelect: 'none',
           touchAction: scrolling ? 'pan-y' : swipeDisabled ? 'auto' : 'none',
           cursor: 'default',
-        }}
-        {...gestureHandlers}
-      >
-        {children}
-      </div>
+        },
+        ...gestureHandlers,
+      },
+      children
     )
   }
 
   // when RNGH gesture is available, wrap with GestureDetector + plain View
   // (GestureDetector needs a native View to attach handlers to)
   if (gesture) {
-    const gh = getGestureHandler()
-    const GestureDetector = gh.state.GestureDetector
-    if (GestureDetector) {
-      return (
-        <GestureDetector gesture={gesture}>
-          <View style={{ flex: 1 }} {...({ collapsable: false } as any)}>
-            <AnimatedView style={[{ flex: 1 }, animatedStyle]}>{children}</AnimatedView>
-          </View>
-        </GestureDetector>
-      )
-    }
+    const wrapped = wrapToastGesture(
+      gesture,
+      <View style={{ flex: 1 }} {...({ collapsable: false } as any)}>
+        <AnimatedView style={[{ flex: 1 }, animatedStyle]}>{children}</AnimatedView>
+      </View>
+    )
+    if (wrapped) return wrapped
   }
 
   // fallback: PanResponder handlers

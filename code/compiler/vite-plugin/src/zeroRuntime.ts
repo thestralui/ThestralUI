@@ -12,6 +12,7 @@ import { gzipSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import type { createThestralUIPlugins } from './plugin'
 
 const nodeRequire = createRequire(
   typeof __filename === 'string' ? __filename : import.meta.url
@@ -128,6 +129,7 @@ export async function createZeroRuntimeController(
  * loader publishes, so both graphs share one React instance.
  */
 export async function buildIsland(input: {
+  createPlugins: typeof createThestralUIPlugins
   island: ZeroIsland
   controller: ZeroRuntimeController
   root: string
@@ -135,7 +137,6 @@ export async function buildIsland(input: {
   mode: string
 }): Promise<{ file: string; hash: string }> {
   const { build } = await import('vite')
-  const { createThestralUIPlugins } = await import('./plugin')
 
   const islandOutDir = path.join(input.outDir, ZERO_ISLAND_DIRNAME)
   await build({
@@ -152,7 +153,7 @@ export async function buildIsland(input: {
     },
     esbuild: { jsx: 'automatic', jsxDev: false },
     plugins: [
-      createThestralUIPlugins({
+      input.createPlugins({
         ...input.controller.options,
         outputCSS: null,
         experimental: {

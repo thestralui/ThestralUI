@@ -53,9 +53,9 @@ async function resize(page: any, height: number) {
   // the browser delivers the resize event on the next rendered frame
   await page.evaluate(
     () =>
-      new Promise((resolve) =>
+      new Promise((resolve) => {
         requestAnimationFrame(() => requestAnimationFrame(resolve))
-      )
+      })
   )
 }
 

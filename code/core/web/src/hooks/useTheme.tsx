@@ -1,4 +1,7 @@
-import { useRef, type MutableRefObject } from 'react'
+'use client'
+
+import { useState, type MutableRefObject } from 'react'
+import { getConfigMaybe } from '../config'
 import { isOptimizedForFirstRender } from './isOptimizedForFirstRender'
 import type { ThemeParsed, ThemeState, UseThemeWithStateProps } from '../types'
 import { getThemeProxied, type ThemeProxied } from './getThemeProxied'
@@ -36,18 +39,16 @@ export const useThemeWithState = (
 ): ThemeWithState => {
   'use no memo'
 
-  // single useRef holding both keys + schemeKeys; saves one hook slot per
-  // component vs separate useRef calls. these still look like MutableRefObject
-  // to getThemeProxied which only reads/writes `.current`.
-  const bag = useRef<KeysBag | null>(null)
-  if (!bag.current) {
-    bag.current = {
-      keys: { current: null },
-      schemeKeys: { current: null },
-      optimizeForFirstRender: isOptimizedForFirstRender(),
-    }
-  }
-  const { keys, schemeKeys, optimizeForFirstRender } = bag.current
+  // Token tracking is scoped to one mounted consumer. A compiled host can
+  // render its pass-through fallback before any config has been installed.
+  const [{ keys, schemeKeys, optimizeForFirstRender }] = useState<KeysBag>(() => ({
+    keys: { current: null },
+    schemeKeys: { current: null },
+    optimizeForFirstRender:
+      isRoot && props.passThrough && !getConfigMaybe()
+        ? false
+        : isOptimizedForFirstRender(),
+  }))
   const themeState = useRawThemeState(
     props,
     isRoot,

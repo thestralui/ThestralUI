@@ -1,4 +1,6 @@
+'use client'
+
 export * from './AnimatePresence'
 export * from '@thestralui/use-presence'
-export * from './types'
+export type * from './types'
 export * from './PresenceChild'

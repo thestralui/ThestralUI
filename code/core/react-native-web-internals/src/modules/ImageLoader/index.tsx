@@ -7,6 +7,8 @@
  * @flow
  */
 
+'use client'
+
 const dataUriPattern = /^data:/
 
 export class ImageUriCache {
@@ -70,16 +72,15 @@ export class ImageUriCache {
 }
 
 let id = 0
-const requests = {}
+const requests: Partial<Record<number, HTMLImageElement>> = {}
 
 export const ImageLoader = {
   abort(requestId: number) {
-    let image = requests[`${requestId}`]
+    const image = requests[requestId]
     if (image) {
       image.onerror = null
       image.onload = null
-      image = null
-      delete requests[`${requestId}`]
+      delete requests[requestId]
     }
   },
   getSize(
@@ -92,7 +93,7 @@ export const ImageLoader = {
     const requestId = ImageLoader.load(uri, callback, errorCallback)
 
     function callback() {
-      const image = requests[`${requestId}`]
+      const image = requests[requestId]
       if (image) {
         const { naturalHeight, naturalWidth } = image
         if (naturalHeight && naturalWidth) {
@@ -119,9 +120,14 @@ export const ImageLoader = {
   },
   load(uri: string, onLoad: Function, onError: Function): number {
     id += 1
+    if (typeof window === 'undefined' || typeof window.Image !== 'function') {
+      queueMicrotask(() => onError(new Error('Image loading requires a browser')))
+      return id
+    }
     const image = new window.Image()
-    // @ts-ignore
-    image.onerror = onError
+    image.onerror = function (...args) {
+      return onError.apply(this, args)
+    }
     image.onload = (e) => {
       // avoid blocking the main thread
       const onDecode = () => onLoad({ nativeEvent: e })
@@ -135,7 +141,7 @@ export const ImageLoader = {
       }
     }
     image.src = uri
-    requests[`${id}`] = image
+    requests[id] = image
     return id
   },
   prefetch(uri: string): Promise<void> {

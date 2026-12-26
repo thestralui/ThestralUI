@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentType, ReactNode } from 'react'
 import React from 'react'
 import { resolveMenuAsset } from './resolveMenuAsset'

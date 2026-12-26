@@ -58,7 +58,7 @@ describe('tailwind arbitrary values', () => {
   })
 
   test('arbitrary value composes with a modifier', () => {
-    const rule = ruleFor('hover:w-[42px]', 'width')
+    ruleFor('hover:w-[42px]', 'width')
     // hover rule stores width under the hover pseudo
     const theme = (getConfig() as any).themes.light
     const styles = splitTailwindStyles(View, { className: 'hover:w-[42px]' } as any, {

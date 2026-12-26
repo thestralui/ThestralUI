@@ -19,7 +19,7 @@ process.env.THESTRALUI_TARGET = 'native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { act, render } from '@testing-library/react-native'
-import { Profiler, useState } from 'react'
+import { useLayoutEffect, Profiler, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
@@ -27,7 +27,9 @@ const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let lastStatefulId = ''
 function StatefulChild() {
   const [id] = useState(() => Math.random().toString(36).slice(2, 10))
-  lastStatefulId = id
+  useLayoutEffect(() => {
+    lastStatefulId = id
+  })
   return <View testID="stateful-child" width={10} height={10} />
 }
 

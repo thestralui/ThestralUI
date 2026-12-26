@@ -17,7 +17,6 @@ import type { ViewProps } from './View'
 import { keyExtractor as defaultKeyExtractor } from './vendor/react-native/VirtualizeUtils'
 import { View } from './View'
 
-type ScrollViewNativeComponent = any
 type ViewStyleProp = ViewProps['style']
 
 type RequiredProps<ItemT> = {
@@ -247,7 +246,7 @@ class FlatList<ItemT> extends React.PureComponent<Props<ItemT>> {
     renderItem: RenderItemType<ItemT> | null,
     columnWrapperStyle: ViewStyleProp | null,
     numColumns: number | null,
-    extraData: any
+    _extraData: any
   ) => {
     const cols = numColumnsOrDefault(numColumns)
 

@@ -14,6 +14,7 @@ import {
   View,
 } from '@thestralui/core'
 import { getConfig, updateConfig } from '../web/src'
+import { createCompiledThemeUpdateState } from '@thestralui/web/internal-runtime'
 import {
   getConfigRevisionState,
   prepareConfigRevision,
@@ -331,6 +332,23 @@ describe('<ThemeUpdate> values', () => {
     expect(createThemeUpdateState({ values: { surfaceBorder: 'red' } })).not.toBe(
       createThemeUpdateState(values)
     )
+  })
+
+  test('a compiled island reuses the live resolver with the supplied class and scheme', () => {
+    const values = {
+      values: { surfaceBorder: '#123' },
+      themes: { dark: { surfaceBorder: '#abc' } },
+    }
+    const compiled = createCompiledThemeUpdateState(values, 'compiled')
+    const layer = createThemeUpdateState(values, 'compiled')
+    expect(compiled).toBe(layer)
+    expect(layer.getTheme(conf.themes.light, 'light', conf).surfaceBorder.val).toBe(
+      '#123'
+    )
+    expect(layer.getTheme(conf.themes.dark, 'dark', conf).surfaceBorder.val).toBe('#abc')
+    expect(createCompiledThemeUpdateState(values, 'second')).toMatchObject({
+      className: 'second',
+    })
   })
 
   test('a plain <Theme> emits no inline layer', () => {

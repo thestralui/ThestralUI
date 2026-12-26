@@ -8,7 +8,11 @@
 import { render } from '@testing-library/react'
 import React from 'react'
 
-import createElement from '..'
+import { createElement } from '..'
+
+declare const describe: typeof import('@jest/globals').describe
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
 
 function getAttribute(container, attribute) {
   return container.firstChild.getAttribute(attribute)
@@ -20,16 +24,19 @@ function getProperty(container, prop) {
 
 describe('exports/createElement/index.js', () => {
   test('renders different DOM elements', () => {
-    let { container } = render(createElement('span'))
-    expect(container.firstChild).toMatchSnapshot()
-    ;({ container } = render(createElement('main')))
-    expect(container.firstChild).toMatchSnapshot()
-    ;({ container } = render(
-      createElement('svg', {
-        children: createElement('image', { href: '#href' }),
-      })
-    ))
-    expect(container.firstChild).toMatchSnapshot()
+    let { container } = render(createElement('span', {}))
+    expect(container.firstChild).toMatchInlineSnapshot(`<span />`)
+    ;({ container } = render(createElement('main', {})))
+    expect(container.firstChild).toMatchInlineSnapshot(`<main />`)
+    const svg = <svg>{createElement('image', { href: '#href' })}</svg>
+    ;({ container } = render(createElement('svg', svg.props)))
+    expect(container.firstChild).toMatchInlineSnapshot(`
+      <svg>
+        <image
+          href="#href"
+        />
+      </svg>
+    `)
   })
 
   describe('prop "accessibilityRole"', () => {
@@ -188,12 +195,12 @@ describe('exports/createElement/index.js', () => {
 
     test('accessibilityDisabled', () => {
       const { container: isEmpty } = render(
-        createElement('button', { accessibilityDisabled: null })
+        createElement('button', { type: 'button', accessibilityDisabled: null })
       )
       expect(getAttribute(isEmpty, 'aria-disabled')).toBeNull()
       expect(getProperty(isEmpty, 'disabled')).toBe(false)
       const { container: hasValue } = render(
-        createElement('button', { accessibilityDisabled: true })
+        createElement('button', { type: 'button', accessibilityDisabled: true })
       )
       expect(getAttribute(hasValue, 'aria-disabled')).toBe('true')
       expect(getProperty(hasValue, 'disabled')).toBe(true)
@@ -614,14 +621,21 @@ describe('exports/createElement/index.js', () => {
 
       const { container: isTrue } = render(createElement('div', { focusable: true }))
       expect(getAttribute(isTrue, 'tabindex')).toBe('0')
+      expect(getAttribute(isTrue, 'focusable')).toBeNull()
+
+      const { container: explicit } = render(
+        createElement('div', { focusable: true, tabIndex: -1 })
+      )
+      expect(getAttribute(explicit, 'tabindex')).toBe('-1')
 
       const { container: isFalseNativelyFocusable } = render(
-        createElement('button', { focusable: false })
+        createElement('button', { type: 'button', focusable: false })
       )
       expect(getAttribute(isFalseNativelyFocusable, 'tabindex')).toBe('-1')
 
       const { container: isDisabledNativelyFocusable } = render(
         createElement('button', {
+          type: 'button',
           accessibilityDisabled: true,
           focusable: true,
         })
@@ -629,7 +643,7 @@ describe('exports/createElement/index.js', () => {
       expect(getAttribute(isDisabledNativelyFocusable, 'tabindex')).toBe('-1')
 
       const { container: isTrueNativelyFocusable } = render(
-        createElement('button', { focusable: true })
+        createElement('button', { type: 'button', focusable: true })
       )
       expect(getAttribute(isTrueNativelyFocusable, 'tabindex')).toBeNull()
 

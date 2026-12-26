@@ -95,18 +95,20 @@ export function debugDismissableLayers(): HTMLElement[] {
  * uses module-level globals, not React context, so works anywhere in tree
  */
 export function useHasDismissableLayers(): boolean {
-  const [count, setCount] = React.useState(() => globalLayers.size)
+  return (
+    React.useSyncExternalStore(
+      subscribeToLayerChanges,
+      getDismissableLayerCount,
+      getDismissableLayerCount
+    ) > 0
+  )
+}
 
-  React.useEffect(() => {
-    setCount(globalLayers.size)
-    const update = () => setCount(globalLayers.size)
-    layerChangeListeners.add(update)
-    return () => {
-      layerChangeListeners.delete(update)
-    }
-  }, [])
-
-  return count > 0
+function subscribeToLayerChanges(listener: () => void) {
+  layerChangeListeners.add(listener)
+  return () => {
+    layerChangeListeners.delete(listener)
+  }
 }
 
 const DismissableContext = React.createContext({
@@ -202,8 +204,11 @@ const Dismissable = createRefComponent<
   const context = React.useContext(DismissableContext)
   const [node, setNode] = React.useState<HTMLElement | null>(null)
   const [, force] = React.useState({})
-  const composedRefs = useComposedRefs(forwardedRef, (node: HTMLElement | null) =>
-    setNode(node)
+  const composedRefs = useComposedRefs<HTMLElement | null>(forwardedRef, setNode)
+  const attachLayer = React.useCallback(
+    (host: ThestralUIElement | null) =>
+      composedRefs(host && 'getAttribute' in host ? host : null),
+    [composedRefs]
   )
   // A slotted host can be replaced without opening a new layer.
   const opened = React.useMemo(
@@ -327,8 +332,10 @@ const Dismissable = createRefComponent<
    * pointer-events style. It reruns on every `disableOutsidePointerEvents`
    * transition, and the cleanup fully reverses the setup, so a true->false->true
    * toggle never leaves a stale Set entry or a divergent count.
+   * Update the underlying layers in the same commit. A menu can synchronously
+   * release its isolation and focus a field in the dialog beneath it.
    */
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!node) return
     if (forceUnmount) return
     if (!disableOutsidePointerEvents) return
@@ -374,8 +381,7 @@ const Dismissable = createRefComponent<
   return (
     <Comp
       {...layerProps}
-      // @ts-ignore
-      ref={composedRefs}
+      ref={attachLayer}
       {...(!asChild && {
         display: 'contents',
       })}

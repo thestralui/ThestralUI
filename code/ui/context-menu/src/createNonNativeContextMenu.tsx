@@ -1,4 +1,5 @@
 import { useMessages } from '@thestralui/core'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { createRefComponent } from '@thestralui/compose-refs'
 import type * as BaseMenuTypes from '@thestralui/create-menu'
 import { createBaseMenu } from '@thestralui/create-menu'
@@ -265,7 +266,7 @@ export function createNonNativeContextMenu() {
       const pressOrigin = React.useRef<Point | null>(null)
       const consumeClick = React.useRef(false)
       const clearLongPress = React.useCallback(
-        () => window.clearTimeout(longPressTimerRef.current),
+        () => clearTimeout(longPressTimerRef.current),
         []
       )
       const createOpenChangeEvent = (): ContextMenuOpenChangeEvent => {
@@ -325,7 +326,9 @@ export function createNonNativeContextMenu() {
       return (
         <Menu.Anchor asChild scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef}>
           <Comp
-            {...(!isWeb || !asChild ? { render: 'span' as const } : {})}
+            {...(!isWeb || !asChild
+              ? { render: isWeb ? htmlTemplates.span : htmlTemplates.span.type }
+              : {})}
             {...(isWeb && !asChild && { tabIndex: disabled ? -1 : 0 })}
             className={`is_${TRIGGER_NAME} ${className || ''}`.trim()}
             id={context.triggerId}
@@ -345,6 +348,11 @@ export function createNonNativeContextMenu() {
                 : style
             }
             {...(isWeb && {
+              // A generic span cannot report expanded state. Leave custom hosts in charge of their role.
+              ...(!asChild &&
+                !props.render &&
+                !props.role &&
+                !('accessibilityRole' in props) && { role: 'group' as const }),
               'aria-haspopup': 'menu',
               'aria-expanded': context.open,
               'aria-disabled': disabled || props['aria-disabled'],

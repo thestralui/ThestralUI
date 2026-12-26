@@ -44,9 +44,14 @@ export async function saveFingerprintToKV(
     }
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(`Network error connecting to KV store: ${(error as Error).message}`)
+      throw new Error(
+        `Network error connecting to KV store: ${(error as Error).message}`,
+        { cause: error }
+      )
     }
-    throw new Error(`Failed to save fingerprint to KV: ${(error as Error).message}`)
+    throw new Error(`Failed to save fingerprint to KV: ${(error as Error).message}`, {
+      cause: error,
+    })
   }
 }
 
@@ -72,9 +77,14 @@ export async function getFingerprintFromKV(
     return data.result === 'null' ? null : data.result
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(`Network error connecting to KV store: ${(error as Error).message}`)
+      throw new Error(
+        `Network error connecting to KV store: ${(error as Error).message}`,
+        { cause: error }
+      )
     }
-    throw new Error(`Failed to get fingerprint from KV: ${(error as Error).message}`)
+    throw new Error(`Failed to get fingerprint from KV: ${(error as Error).message}`, {
+      cause: error,
+    })
   }
 }
 

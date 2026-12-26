@@ -23,7 +23,7 @@ test(`styled component media query merge works correctly`, async ({ page }) => {
 
   // Test 4: Pseudo selector merge
   const test4 = page.locator('#test4')
-  const styles4 = await getStyles(test4)
+  await getStyles(test4)
 
   // Test 5: Direct component
   const test5 = page.locator('#test5')

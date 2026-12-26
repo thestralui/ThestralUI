@@ -75,7 +75,10 @@ export async function runWithCache(
     execSync(buildCommand, execOptions)
   } catch (error) {
     const err = error as Error & { stderr?: string }
-    throw new Error(`Build failed: ${err.message}${err.stderr ? `\n${err.stderr}` : ''}`)
+    throw new Error(
+      `Build failed: ${err.message}${err.stderr ? `\n${err.stderr}` : ''}`,
+      { cause: error }
+    )
   }
 
   // Step 4: Save cache

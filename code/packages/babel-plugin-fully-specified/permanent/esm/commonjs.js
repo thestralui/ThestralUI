@@ -26,16 +26,16 @@ function fullySpecifyCommonJS(api, options) {
                   if (isLocalDirectory(resolvedPath)) {
                     const indexPath = resolve(resolvedPath, 'index' + jsExtension)
                     if (existsSync(indexPath)) {
-                      ;(newModuleSpecifier.endsWith('/') || (newModuleSpecifier += '/'),
-                        (newModuleSpecifier += 'index' + cjsExtension),
-                        (arg.value = newModuleSpecifier))
+                      if (!newModuleSpecifier.endsWith('/')) newModuleSpecifier += '/'
+                      newModuleSpecifier += 'index' + cjsExtension
+                      arg.value = newModuleSpecifier
                       return
                     }
                   }
                   const filePathWithJs = resolvedPath + jsExtension
                   if (existsSync(filePathWithJs)) {
-                    ;((newModuleSpecifier += cjsExtension),
-                      (arg.value = newModuleSpecifier))
+                    newModuleSpecifier += cjsExtension
+                    arg.value = newModuleSpecifier
                     return
                   }
                 }

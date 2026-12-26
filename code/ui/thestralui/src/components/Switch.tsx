@@ -1,3 +1,5 @@
+'use client'
+
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   createSwitch,
@@ -25,7 +27,10 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
   return {
     width: Math.round(sizing.square * 1.9),
     height: sizing.square,
-    minHeight: sizing.square,
+    minHeight:
+      process.env.THESTRALUI_TARGET === 'web' && sizing.square < 24
+        ? `${sizing.square}px touchable:24px`
+        : sizing.square,
     // Reserve the space once so margin collapse cannot shrink the gap between
     // block siblings. Centre the track inside the space reserved for its 24px
     // press target, plus the half pixel needed at each edge for hit-test rounding.
@@ -69,7 +74,7 @@ export const SwitchFrame = styled(SwitchBehaviorFrame, {
       true: { backgroundColor: 'background disabled:background/45' },
       false: {
         backgroundColor: isWeb
-          ? 'outline-color/94 hover:outline-color/95 dark:color-4 dark:hover:color-5 disabled:color-4/45 dark:disabled:color-4/45'
+          ? 'border-color dark:color-4 dark:hover:color-5 disabled:color-4/45 dark:disabled:color-4/45'
           : 'color-4 hover:color-5 disabled:color-4/45',
       },
     },

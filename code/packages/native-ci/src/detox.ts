@@ -154,7 +154,20 @@ const REAL_FAILURE_SIGNATURES: RegExp[] = [
   /AssertionError:/,
   /(?<!Runtime)Error: (?!.*timed out after)/,
 ]
-const ANSI_PATTERN = /\x1b\[[0-9;]*m/g
+// Jest may color only part of a failure signature. Strip its SGR sequences
+// while keeping cursor controls, malformed escapes and plain text intact.
+function stripAnsiStyles(output: string) {
+  const escape = '\u001b'
+  if (!output.includes(escape)) return output
+  const parts = output.split(escape)
+  for (let index = 1; index < parts.length; index++) {
+    const part = parts[index]
+    const style = /^\[[0-9;]*m/.exec(part)
+    parts[index] = style ? part.slice(style[0].length) : escape + part
+  }
+  return parts.join('')
+}
+
 interface DetoxFailureClassification {
   /** every spec file with a FAIL line */
   failedFiles: string[]
@@ -179,7 +192,7 @@ const DETOX_DAEMON_LINE = /^.*\bdetox\[\d+\]\s+[a-zA-Z]\s/m
  * Exported for unit testing against real CI logs.
  */
 export function classifyDetoxFailures(rawOutput: string): DetoxFailureClassification {
-  const output = rawOutput.replace(ANSI_PATTERN, '')
+  const output = stripAnsiStyles(rawOutput)
   // delimiter = any "PASS e2e/..." or "FAIL e2e/..." occurrence (not anchored: real CI
   // logs may carry a leading timestamp/prefix on the line).
   const delimiter = /(PASS|FAIL) (e2e\/[^\s):]+\.test\.ts)/g

@@ -146,12 +146,20 @@ const object = (name, names) => {
   return `const ${name}Values = /* @__PURE__ */ toObj(\n${chunks.join(',\n')}\n)\n\n${assignment}\n`
 }
 const output = `// generated from csstype ${version}; run node scripts/generate-css-style-props.mjs.\n\nimport { toStylePropsObject as toObj } from './toStylePropsObject'\n\n${object('cssStyleProps', keys)}\n${object('cssStylePropsUnitless', unitless)}`
-const destination = resolve(root, 'code/core/helpers/src/cssStyleProps.ts')
-if (process.argv.includes('--check')) {
-  if ((await readFile(destination, 'utf8')) !== output)
-    throw new Error('css style metadata is stale; regenerate it')
-} else {
-  await writeFile(destination, output)
+// Keep the consumer-side parity test independent of helpers' private source.
+// Both outputs come from the same canonical csstype declarations.
+const fixture = `// generated from csstype ${version}; run node scripts/generate-css-style-props.mjs.\n\nexport const generatedCSSKeys = [\n${keys.map((key) => `  '${key}',`).join('\n')}\n] as const\n`
+for (const [file, contents] of [
+  ['code/core/helpers/src/cssStyleProps.ts', output],
+  ['code/core/web/test/generatedCSSKeys.ts', fixture],
+]) {
+  const destination = resolve(root, file)
+  if (process.argv.includes('--check')) {
+    if ((await readFile(destination, 'utf8')) !== contents)
+      throw new Error(`css style metadata is stale in ${file}; regenerate it`)
+  } else {
+    await writeFile(destination, contents)
+  }
 }
 console.log(
   `css style metadata: ${keys.length} properties, ${unitless.length} unitless numeric properties`

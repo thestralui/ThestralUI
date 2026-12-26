@@ -1,3 +1,5 @@
+'use client'
+
 import '@thestralui/polyfill-dev'
 
 import { createMenu } from './Menu'

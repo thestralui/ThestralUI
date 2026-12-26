@@ -26,7 +26,9 @@ export const SelectTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   alignItems: 'center',
   flexDirection: 'row',
-  render: <button type="button" />,
+  // Render the named control directly so layout and animation drivers see its tag.
+  render: process.env.THESTRALUI_TARGET === 'web' ? 'button' : undefined,
+  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
 })
 
 export type SelectTriggerProps = SelectScopedProps<GetProps<typeof SelectTriggerFrame>>

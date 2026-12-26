@@ -143,6 +143,40 @@ const styles = {
   },
 } as const
 
+// React Native-only options must not be forwarded as DOM attributes.
+const nativeScrollProps = [
+  'keyboardShouldPersistTaps',
+  'keyboardDismissMode',
+  'contentOffset',
+  'contentInset',
+  'contentInsetAdjustmentBehavior',
+  'decelerationRate',
+  'directionalLockEnabled',
+  'disableIntervalMomentum',
+  'disableScrollViewPanResponder',
+  'endFillColor',
+  'fadingEdgeLength',
+  'indicatorStyle',
+  'invertStickyHeaders',
+  'maintainVisibleContentPosition',
+  'maximumZoomScale',
+  'minimumZoomScale',
+  'nestedScrollEnabled',
+  'onScrollToTop',
+  'overScrollMode',
+  'pinchGestureEnabled',
+  'removeClippedSubviews',
+  'scrollIndicatorInsets',
+  'scrollPerfTag',
+  'scrollToOverflowEnabled',
+  'snapToAlignment',
+  'snapToEnd',
+  'snapToInterval',
+  'snapToOffsets',
+  'snapToStart',
+  'bounces',
+] as const
+
 export const WebScrollView = React.forwardRef<ScrollViewRef, any>(
   (props, forwardedRef) => {
     const {
@@ -160,37 +194,6 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, any>(
       showsHorizontalScrollIndicator,
       showsVerticalScrollIndicator,
       style,
-      // strip react-native-only props that shouldn't reach the DOM
-      keyboardShouldPersistTaps,
-      keyboardDismissMode,
-      contentOffset,
-      contentInset,
-      contentInsetAdjustmentBehavior,
-      decelerationRate,
-      directionalLockEnabled,
-      disableIntervalMomentum,
-      disableScrollViewPanResponder,
-      endFillColor,
-      fadingEdgeLength,
-      indicatorStyle,
-      invertStickyHeaders,
-      maintainVisibleContentPosition,
-      maximumZoomScale,
-      minimumZoomScale,
-      nestedScrollEnabled,
-      onScrollToTop,
-      overScrollMode,
-      pinchGestureEnabled,
-      removeClippedSubviews,
-      scrollIndicatorInsets,
-      scrollPerfTag,
-      scrollToOverflowEnabled,
-      snapToAlignment,
-      snapToEnd,
-      snapToInterval,
-      snapToOffsets,
-      snapToStart,
-      bounces,
       ...rest
     } = props
 
@@ -199,6 +202,7 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, any>(
     // @thestralui/web's View doesn't expand that back, so do it here to keep
     // data-testid and friends on the DOM node.
     const { dataSet, ...domRest } = rest as any
+    for (const prop of nativeScrollProps) delete domRest[prop]
     const dataAttrs: Record<string, any> = {}
     if (dataSet) {
       for (const key in dataSet) {
@@ -211,29 +215,29 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, any>(
     const scrollState = React.useRef({ isScrolling: false, scrollLastTick: 0 })
     const scrollTimeout = React.useRef<any>(null)
 
-    const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const { x = 0, y = 0, animated = true } = options || {}
-      if (typeof node.scroll === 'function') {
-        node.scroll({ top: y, left: x, behavior: animated ? 'smooth' : 'auto' })
-      } else {
-        node.scrollLeft = x
-        node.scrollTop = y
-      }
-    }
-
-    const scrollToEnd = (options?: { animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const animated = (options && options.animated) !== false
-      const x = horizontal ? node.scrollWidth : 0
-      const y = horizontal ? 0 : node.scrollHeight
-      scrollTo({ x, y, animated })
-    }
-
     const setScrollNodeRef = React.useCallback(
       (node: any) => {
+        const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
+          const node = scrollNodeRef.current
+          if (node == null) return
+          const { x = 0, y = 0, animated = true } = options || {}
+          if (typeof node.scroll === 'function') {
+            node.scroll({ top: y, left: x, behavior: animated ? 'smooth' : 'auto' })
+          } else {
+            node.scrollLeft = x
+            node.scrollTop = y
+          }
+        }
+
+        const scrollToEnd = (options?: { animated?: boolean }) => {
+          const node = scrollNodeRef.current
+          if (node == null) return
+          const animated = (options && options.animated) !== false
+          const x = horizontal ? node.scrollWidth : 0
+          const y = horizontal ? 0 : node.scrollHeight
+          scrollTo({ x, y, animated })
+        }
+
         scrollNodeRef.current = node
         if (node != null) {
           node.getScrollResponder = () => node

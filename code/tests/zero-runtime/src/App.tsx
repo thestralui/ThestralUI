@@ -26,7 +26,11 @@ export function App() {
       <Card data-testid="zero-card" />
 
       {/* static light/dark switching: one conditional over literal theme names */}
-      <button data-testid="theme-toggle" onClick={() => setDark((on) => !on)}>
+      <button
+        type="button"
+        data-testid="theme-toggle"
+        onClick={() => setDark((on) => !on)}
+      >
         toggle
       </button>
       <Theme name={dark ? 'dark' : 'light'}>

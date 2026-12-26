@@ -14,7 +14,7 @@ const RE_RESOLUTION_UNIT = /(dpi|dpcm|dppx)?$/
 
 export function matchQuery(mediaQuery: string, values: Record<string, any>): boolean {
   return parseQuery(mediaQuery).some((query) => {
-    if (!query) return
+    if (!query) return false
 
     const inverse = query.inverse
 

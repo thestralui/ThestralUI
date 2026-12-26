@@ -25,13 +25,9 @@
  * information, native base classes, etc. For now, simply use `void` type as
  * there's nothing to give hint about.
  */
-
-// eslint-disable-next-line no-unused-vars
 export const RCTExport = {
   getConstants: () => ({}),
 }
-
-// eslint-disable-next-line lint/react-native-modules
 export const TurboModule = {
   ...RCTExport,
 }

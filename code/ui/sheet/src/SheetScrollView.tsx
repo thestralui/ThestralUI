@@ -1,3 +1,5 @@
+'use client'
+
 import {
   composeRefs,
   createRefComponent,
@@ -243,7 +245,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
 
     useEffect(() => {
       scrollBridge.hasScrollableContent = hasScrollableContent
-    }, [hasScrollableContent])
+    }, [hasScrollableContent, scrollBridge])
 
     // platform-specific gesture handling
     const gestureProps = useSheetScrollViewGestures({

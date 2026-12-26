@@ -9,7 +9,7 @@ import { styled } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
 
-import { ARROW_KEYS, PAGE_KEYS, SLIDER_NAME, useSliderContext } from './constants'
+import { ARROW_KEYS, PAGE_KEYS, sliderTouchAction, useSliderContext } from './constants'
 import { SliderResponder } from './SliderResponder'
 import type { ScopedProps, SliderImplProps } from './types'
 
@@ -48,10 +48,11 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
       ...sliderProps
     } = props
     const context = useSliderContext(__scopeSlider)
+    const { onResponderGrant, onResponderMove, onResponderRelease } = props
 
     const handleResponderGrant = React.useCallback(
       (event: any) => {
-        props.onResponderGrant?.(event)
+        onResponderGrant?.(event)
         // Both Fabric and DOM events may target a mark inside a thumb.
         // Find the registered host before choosing a drag or a track jump.
         let target = event.target
@@ -65,7 +66,9 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         // Prevent browser focus behaviour because we focus a thumb manually when values change.
         // Touch devices have a delay before focusing so won't focus if touch immediately moves
         // away from target (sliding). We want thumb to focus regardless.
-        if (isWeb && isStartingOnThumb && target instanceof HTMLElement) target.focus()
+        // An iframe thumb belongs to a different window's HTMLElement class.
+        if (isWeb && isStartingOnThumb && typeof target.focus === 'function')
+          target.focus()
 
         // Thumbs won't receive focus events on native, so we have to manually
         // set the value index to change when sliding starts on a thumb.
@@ -75,24 +78,24 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
 
         onSlideStart(event, isStartingOnThumb ? 'thumb' : 'track')
       },
-      [context, onSlideStart, props.onResponderGrant]
+      [context, onSlideStart, onResponderGrant]
     )
 
     const handleResponderMove = React.useCallback(
       (event: any) => {
-        props.onResponderMove?.(event)
+        onResponderMove?.(event)
         event.stopPropagation()
         onSlideMove(event)
       },
-      [onSlideMove, props.onResponderMove]
+      [onSlideMove, onResponderMove]
     )
 
     const handleResponderRelease = React.useCallback(
       (event: any) => {
-        props.onResponderRelease?.(event)
+        onResponderRelease?.(event)
         onSlideEnd(event)
       },
-      [onSlideEnd, props.onResponderRelease]
+      [onSlideEnd, onResponderRelease]
     )
 
     // Slot the authored frame itself. The responder only owns its contents.
@@ -121,10 +124,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         {...(isWeb &&
           !context.disabled && {
             // Reserve only the drag axis. The browser owns page panning and zoom.
-            touchAction:
-              context.orientation === 'vertical'
-                ? 'pan-x pinch-zoom'
-                : 'pan-y pinch-zoom',
+            touchAction: sliderTouchAction(context.orientation),
           })}
         {...sliderProps}
         data-orientation={sliderProps.orientation}

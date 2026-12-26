@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react'
 
 /**
@@ -15,14 +17,8 @@ import { PressResponder } from './PressResponder'
 // todo
 export type PressResponderConfig = any
 
-export function usePressEvents(_: unknown, config: PressResponderConfig = {}) {
-  const pressResponderRef = React.useRef<any>(null)
-
-  if (pressResponderRef.current == null) {
-    pressResponderRef.current = new PressResponder(config)
-  }
-
-  const pressResponder = pressResponderRef.current // Re-configure to use the current node and configuration.
+export function usePressEvents(_: unknown, config: PressResponderConfig = {}): any {
+  const [pressResponder] = React.useState(() => new PressResponder(config))
 
   React.useLayoutEffect(() => {
     pressResponder.configure(config)

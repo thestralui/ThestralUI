@@ -4,8 +4,12 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
-import { yukuFactory, type CandidateFactory } from '@thestralui/compiler-core'
-import { loadFixtureProject, loadHostFixtureProject } from '../fixture'
+import {
+  yukuFactory,
+  type CandidateFactory,
+  type HostResolvedProject,
+  type ProjectInput,
+} from '@thestralui/compiler-core'
 import { assertCandidateCorrectness } from './correctness'
 import {
   measureCandidateMemory,
@@ -43,25 +47,27 @@ function runWorker<T>(factory: CandidateFactory, mode: 'timing' | 'memory'): T {
   return JSON.parse(resultLine.slice('THESTRALUI_E1_RESULT='.length)) as T
 }
 
-async function main(): Promise<void> {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const workerIndex = process.argv.indexOf('--worker')
-  if (workerIndex !== -1) {
-    const mode = process.argv[workerIndex + 1]
-    const factory = await loadFactory(process.argv[workerIndex + 2] ?? '')
-    const result =
-      mode === 'timing'
-        ? measureCandidateTiming(factory)
-        : mode === 'memory'
-          ? measureCandidateMemory(factory)
-          : (() => {
-              throw new Error(`Unknown measurement mode: ${mode}`)
-            })()
-    process.stdout.write(`THESTRALUI_E1_RESULT=${JSON.stringify(result)}\n`)
-    return
-  }
+  if (workerIndex === -1)
+    throw new Error('Use bun run evidence to load the project fixture')
+  const mode = process.argv[workerIndex + 1]
+  const factory = await loadFactory(process.argv[workerIndex + 2] ?? '')
+  const result =
+    mode === 'timing'
+      ? measureCandidateTiming(factory)
+      : mode === 'memory'
+        ? measureCandidateMemory(factory)
+        : (() => {
+            throw new Error(`Unknown measurement mode: ${mode}`)
+          })()
+  process.stdout.write(`THESTRALUI_E1_RESULT=${JSON.stringify(result)}\n`)
+}
 
-  const project = await loadFixtureProject()
-  const hostProject = await loadHostFixtureProject()
+export async function runEvidence(
+  project: ProjectInput,
+  hostProject: HostResolvedProject
+): Promise<void> {
   const factories = await Promise.all(candidateNames.map(loadFactory))
   const correctness = factories.map((factory) =>
     assertCandidateCorrectness(factory, project, hostProject)
@@ -87,7 +93,7 @@ async function main(): Promise<void> {
       bunVersion: (process.versions as Record<string, string | undefined>).bun ?? null,
       cpu: cpus()[0]?.model ?? 'unknown',
       cpuCount: cpus().length,
-      command: 'bun --expose-gc src/harness/run.ts',
+      command: 'bun --expose-gc src/fixture.ts',
     },
     packageVersions: {
       yukuAnalyzer: '0.6.1',
@@ -108,5 +114,3 @@ async function main(): Promise<void> {
   await writeFile(evidencePath, `${JSON.stringify(report, null, 2)}\n`)
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
 }
-
-await main()

@@ -46,8 +46,7 @@ describe('flat value types', () => {
     // strings always pass, matching the clause string form's open payloads
     accepts<FlatStyleObject<number>>({ hover: '1' })
 
-    // @ts-expect-error non-string payloads must match the property type
-    accepts<FlatStyleObject<'left' | 'right'>>({ hover: 5 })
+    expectTypeOf<{ hover: 5 }>().not.toExtend<FlatStyleObject<'left' | 'right'>>()
   })
 
   test('container and named-group spellings are valid object keys', () => {

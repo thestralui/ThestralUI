@@ -53,7 +53,6 @@ describe('View', () => {
   //     <TestViewRenders
   //       renderCount={renderCount}
   //       backgroundColor="blue"
-  //       // @ts-ignore
   //       gap="sm:2"
   //     />
   //   )

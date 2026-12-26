@@ -228,8 +228,9 @@ function timingToDriver(
     // override replaces. mass belongs to the object rather than the curve, so it
     // carries. physics written in the override still win, exactly as elsewhere.
     if (carried && (overrideDuration !== undefined || overrideBounce !== undefined)) {
-      const { stiffness, damping, ...rest } = carried
-      carried = rest
+      carried = { ...carried }
+      delete carried.stiffness
+      delete carried.damping
     }
     return springTiming(durationMs, bounce, { ...carried, ...overrides })
   }

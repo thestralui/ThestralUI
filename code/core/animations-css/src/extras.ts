@@ -1,3 +1,5 @@
+'use client'
+
 import type { AnimationsConfig } from '@thestralui/animation-helpers'
 import type { AnimationDriverWithAnimatedNumbers } from '@thestralui/web'
 

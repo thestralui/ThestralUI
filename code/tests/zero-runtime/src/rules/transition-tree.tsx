@@ -31,7 +31,11 @@ export function StaticTransition() {
 
   return (
     <View data-testid="zero-root" padding={24}>
-      <button data-testid="transition-toggle" onClick={() => setWide((on) => !on)}>
+      <button
+        type="button"
+        data-testid="transition-toggle"
+        onClick={() => setWide((on) => !on)}
+      >
         toggle
       </button>
       <View

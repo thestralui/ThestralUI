@@ -51,7 +51,7 @@ const versionHash = createHash('sha256')
 
 export const domStructuralPass: StructuralModulePass = {
   versionHash: `dom-structural-v4-${versionHash}`,
-  transform({ module, source, target }) {
+  transform({ module, source: _source, target }) {
     const edits: SourceEdit[] = []
     const diagnostics: BailoutReason[] = []
     const domElements = module.elements.filter(isDOMElement)

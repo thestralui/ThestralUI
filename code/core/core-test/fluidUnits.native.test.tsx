@@ -1,13 +1,12 @@
 process.env.THESTRALUI_TARGET = 'native'
 
 import { requireStyleResult } from './utils'
-import { Dimensions, PixelRatio } from 'react-native'
+import { Dimensions } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
 import { fluid } from '../web/src/helpers/fluid'
 import {
   isDynamicUnitValue,
   resolveClamp,
-  resolveNativeUnits,
   resolveSingleUnit,
   type UnitContext,
 } from '../web/src/helpers/resolveNativeUnits.native'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext } from 'react'
 import type { ThemeName } from '../types'
 import { ThemeStateContext, useThemeState } from './useThemeState'

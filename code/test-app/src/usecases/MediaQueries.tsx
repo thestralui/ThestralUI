@@ -1,5 +1,5 @@
 import { breakpoints } from '@thestralui/config/v6-base'
-import { useWindowDimensions } from 'react-native'
+import { useWindowDimensions } from '../components/fixtureHosts'
 import { Square, Text, useMedia, XStack, YStack } from 'thestralui'
 
 export function MediaQueries() {

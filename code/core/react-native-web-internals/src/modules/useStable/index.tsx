@@ -7,18 +7,12 @@
  * @flow strict-local
  */
 
+'use client'
+
 import * as React from 'react'
 
-const UNINITIALIZED =
-  typeof Symbol === 'function' && typeof Symbol() === 'symbol'
-    ? Symbol()
-    : Object.freeze({})
-
 export function useStable<T>(getInitialValue: () => T): T {
-  const ref = React.useRef<any>(UNINITIALIZED)
-  if (ref.current === UNINITIALIZED) {
-    ref.current = getInitialValue()
-  }
-  // @ts-ignore  (#64650789) Trouble refining types where `Symbol` is concerned.
-  return ref.current
+  const ref = React.useRef<{ value: T } | null>(null)
+  const current = (ref.current ??= { value: getInitialValue() })
+  return current.value
 }

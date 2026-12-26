@@ -1,3 +1,5 @@
+'use client'
+
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createContext,
@@ -387,7 +389,7 @@ export const getBoundingClientRectAsync = (
   node: HTMLElement | null
 ): Promise<DOMRectReadOnly | false> =>
   new Promise((res) => {
-    if (node?.nodeType !== 1) {
+    if (node?.nodeType !== 1 || typeof IntersectionObserver === 'undefined') {
       res(false)
       return
     }
@@ -403,7 +405,7 @@ export const measureNode = async (
   relativeTo?: HTMLElement | null
 ): Promise<null | LayoutValue> => {
   const relativeNode = relativeTo || node?.parentElement
-  if (relativeNode instanceof HTMLElement) {
+  if (typeof HTMLElement !== 'undefined' && relativeNode instanceof HTMLElement) {
     const [nodeDim, relativeNodeDim] = await Promise.all(
       [node, relativeNode].map(getBoundingClientRectAsync)
     )

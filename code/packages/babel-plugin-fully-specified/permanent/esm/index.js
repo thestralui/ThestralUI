@@ -24,7 +24,7 @@ function FullySpecified(api, rawOptions = {}) {
             options,
           }
         )
-      fullySpecifiedModuleSpecifier && (node.source.value = fullySpecifiedModuleSpecifier)
+      if (fullySpecifiedModuleSpecifier) node.source.value = fullySpecifiedModuleSpecifier
     },
     exportDeclarationVisitor = (path, state) => {
       const filePath = state.file.opts.filename
@@ -41,7 +41,7 @@ function FullySpecified(api, rawOptions = {}) {
             options,
           }
         )
-      fullySpecifiedModuleSpecifier && (source.value = fullySpecifiedModuleSpecifier)
+      if (fullySpecifiedModuleSpecifier) source.value = fullySpecifiedModuleSpecifier
     }
   return {
     name: 'babel-plugin-fully-specified',
@@ -64,8 +64,8 @@ function FullySpecified(api, rawOptions = {}) {
               options,
             }
           )
-        fullySpecifiedModuleSpecifier &&
-          (firstArgOfImportCall.value = fullySpecifiedModuleSpecifier)
+        if (fullySpecifiedModuleSpecifier)
+          firstArgOfImportCall.value = fullySpecifiedModuleSpecifier
       },
       MemberExpression: (path) => {
         if (!options.convertProcessEnvToImportMetaEnv) return
@@ -145,14 +145,16 @@ function evaluateTargetModule({
       if (existsSync(targetFile + extension)) return moduleSpecifier + esExtensionDefault
     if (currentModuleExtension && !esExtensions.includes(currentModuleExtension))
       return !1
-    isDirectory &&
+    if (
+      isDirectory &&
       !existsSync(
         resolve(
           filenameDirectory,
           currentModuleExtension ? moduleSpecifier : moduleSpecifier + esExtensionDefault
         )
-      ) &&
-      (moduleSpecifier = `${moduleSpecifier}/index`)
+      )
+    )
+      moduleSpecifier = `${moduleSpecifier}/index`
   } else
     return (
       esExtensions.includes(filenameExtension), moduleSpecifier + esExtensionDefault

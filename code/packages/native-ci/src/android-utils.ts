@@ -28,7 +28,7 @@ export async function waitForDevice(): Promise<void> {
     }
   } catch (error) {
     const err = error as Error
-    throw new Error(`No Android device available: ${err.message}`)
+    throw new Error(`No Android device available: ${err.message}`, { cause: error })
   }
 
   try {
@@ -38,7 +38,7 @@ export async function waitForDevice(): Promise<void> {
     console.info('Device is ready!')
   } catch (error) {
     const err = error as Error
-    throw new Error(`Failed to wait for Android device: ${err.message}`)
+    throw new Error(`Failed to wait for Android device: ${err.message}`, { cause: error })
   }
 }
 
@@ -61,7 +61,8 @@ export async function setupAdbReverse(): Promise<void> {
     const err = error as Error
     throw new Error(
       `Failed to setup ADB reverse ports: ${err.message}\n` +
-        'Make sure the Android emulator is running and adb is available.'
+        'Make sure the Android emulator is running and adb is available.',
+      { cause: error }
     )
   }
 }
@@ -103,6 +104,6 @@ export async function ensureAndroidFolder(): Promise<void> {
     console.info('Android folder generated!')
   } catch (error) {
     const err = error as Error
-    throw new Error(`Failed to generate android folder: ${err.message}`)
+    throw new Error(`Failed to generate android folder: ${err.message}`, { cause: error })
   }
 }

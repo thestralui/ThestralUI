@@ -57,7 +57,7 @@ export const SelectInlineImpl = (
 
   const touch = useIsTouchDevice()
 
-  const listItemsRef = selectItemParentContext.listRef!
+  const { listRef: listItemsRef } = selectItemParentContext
   const overflowRef = React.useRef<null | SideObject>(null)
   const upArrowRef = React.useRef<HTMLDivElement | null>(null)
   const downArrowRef = React.useRef<HTMLDivElement | null>(null)
@@ -103,6 +103,28 @@ export const SelectInlineImpl = (
     }
   }, [open, requestOpenChange])
 
+  // Read arrow geometry during positioning, after the list has mounted.
+  const positionSelected = useEvent((state: Parameters<Middleware['fn']>[0]) => {
+    return inner({
+      listRef: listItemsRef!,
+      overflowRef,
+      index: selectedIndex,
+      onFallbackChange: setFallback,
+      padding:
+        10 +
+        Math.max(
+          upArrowRef.current?.offsetHeight ?? 0,
+          downArrowRef.current?.offsetHeight ?? 0
+        ),
+      minItemsVisible: touch ? 10 : 4,
+      referenceOverflowThreshold: 20,
+    }).fn(state)
+  })
+  const alignSelected: Middleware = {
+    name: 'inner',
+    options: { index: selectedIndex, touch },
+    fn: positionSelected,
+  }
   const {
     x,
     y,
@@ -116,43 +138,22 @@ export const SelectInlineImpl = (
     // The removed alternate stack was the logic from floating-ui,
     // but it causes issues (open, drag select, close, then re-open its not positioned "over")
     // https://github.com/floating-ui/floating-ui/blob/master/packages/react/test/visual/components/MacSelect.tsx
-    middleware: [
-      matchTriggerWidth,
-      inner({
-        listRef: listItemsRef,
-        overflowRef,
-        index: selectedIndex,
-        onFallbackChange: setFallback,
-        // arrows sit outside the scrollport, with room reserved at both screen edges
-        get padding() {
-          return (
-            10 +
-            Math.max(
-              upArrowRef.current?.offsetHeight ?? 0,
-              downArrowRef.current?.offsetHeight ?? 0
-            )
-          )
-        },
-        minItemsVisible: touch ? 10 : 4,
-        referenceOverflowThreshold: 20,
-      }),
-      offset({ crossAxis: -4 }),
-      shift(),
-    ],
+    middleware: [matchTriggerWidth, alignSelected, offset({ crossAxis: -4 }), shift()],
   } as any)
 
   // the arrows are booleans that flip at a threshold, never the scroll offset
   // itself, so a scroll event costs no render unless an arrow appears or goes
   const [canScrollUp, setCanScrollUp] = React.useState(false)
   const [canScrollDown, setCanScrollDown] = React.useState(false)
+  const { floating: floatingRef } = refs
   const updateScrollArrows = React.useCallback(() => {
-    const el = refs.floating.current
+    const el = floatingRef.current
     if (!el) return
     setCanScrollUp(el.scrollTop > SCROLL_ARROW_THRESHOLD)
     setCanScrollDown(
       el.scrollTop < el.scrollHeight - el.clientHeight - SCROLL_ARROW_THRESHOLD
     )
-  }, [refs])
+  }, [floatingRef])
 
   // Page scrolling moves both absolute coordinates together. An inner
   // scroller moves just the reference. Preserve the user's own list scroll.
@@ -193,7 +194,9 @@ export const SelectInlineImpl = (
     placement?: string
     typing?: boolean
   }>({})
-  dataRef.current.placement = computedPlacement
+  React.useInsertionEffect(() => {
+    dataRef.current.placement = computedPlacement
+  }, [computedPlacement])
   const onOpenChange = useEvent(
     (nextOpen: boolean, event?: Event | React.MouseEvent, reason?: string) => {
       requestOpenChange(
@@ -242,7 +245,7 @@ export const SelectInlineImpl = (
   })
   const onItemFocus = useEvent((event: React.FocusEvent<HTMLElement>) => {
     if (!open) return
-    const index = listItemsRef.current.indexOf(event.currentTarget)
+    const index = listItemsRef!.current.indexOf(event.currentTarget)
     if (index >= 0) navigate(index, 'list-navigation')
   })
   const typeahead = useTypeahead(
@@ -422,7 +425,7 @@ export const SelectInlineImpl = (
 
     const scrollActiveIntoView = (index: number | null) => {
       if (controlledScrolling && index != null) {
-        listItemsRef.current[index]?.scrollIntoView({ block: 'nearest' })
+        listItemsRef!.current[index]?.scrollIntoView({ block: 'nearest' })
       }
       updateScrollArrows()
     }
@@ -442,14 +445,14 @@ export const SelectInlineImpl = (
   React.useEffect(() => {
     if (open && fallback) {
       if (selectedIndex != null) {
-        listItemsRef.current[selectedIndex]?.scrollIntoView({ block: 'nearest' })
+        listItemsRef!.current[selectedIndex]?.scrollIntoView({ block: 'nearest' })
       }
     }
-  }, [open, fallback, selectedIndex])
+  }, [open, fallback, selectedIndex, listItemsRef])
 
   useIsomorphicLayoutEffect(() => {
     if (refs.floating.current && fallback) {
-      refs.floating.current.style.maxHeight = ''
+      refs.floating.current.style.removeProperty('max-height')
     }
   }, [refs, fallback])
 

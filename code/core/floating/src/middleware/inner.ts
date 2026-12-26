@@ -1,5 +1,5 @@
-import * as ReactDOM from 'react-dom'
-import { detectOverflow, offset } from '@floating-ui/react-dom'
+import { flushSync } from '../flushSync'
+import { detectOverflow, offset } from '../Floating'
 import type { Middleware, MiddlewareState } from '@floating-ui/react-dom'
 
 // ported from floating-ui/react/_deprecated-inner.ts
@@ -132,7 +132,7 @@ export const inner = (props: InnerProps): Middleware => ({
         refOverflow.top >= -referenceOverflowThreshold ||
         refOverflow.bottom >= -referenceOverflowThreshold
 
-      ReactDOM.flushSync(() => onFallbackChange(shouldFallback))
+      flushSync(() => onFallbackChange(shouldFallback))
     }
 
     if (overflowRef) {

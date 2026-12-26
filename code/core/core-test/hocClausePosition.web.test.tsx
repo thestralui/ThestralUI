@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { describe, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import React from 'react'
 

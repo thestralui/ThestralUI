@@ -51,7 +51,8 @@ export async function generateFingerprint(
   } catch (error) {
     const err = error as Error & { stderr?: string }
     throw new Error(
-      `Failed to generate ${platform} fingerprint: ${err.message}${err.stderr ? `\n${err.stderr}` : ''}`
+      `Failed to generate ${platform} fingerprint: ${err.message}${err.stderr ? `\n${err.stderr}` : ''}`,
+      { cause: error }
     )
   }
 }

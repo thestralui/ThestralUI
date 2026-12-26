@@ -1,3 +1,5 @@
+'use client'
+
 import {
   easingToBezier,
   forAnimationState,
@@ -24,9 +26,9 @@ import {
   createRefComponent,
 } from '@thestralui/core'
 import { useThemeWithState } from '@thestralui/web/internal-runtime'
-import { TextInputHost } from './textInputHost'
+import { createAnimatedTextInput } from './textInputHost'
 import { ResetPresence, usePresence } from '@thestralui/use-presence'
-import normalizeColor from '@react-native/normalize-colors'
+import normalizeColor from './normalizeColor'
 import React, { useMemo, useRef } from 'react'
 import type { AnimationObject, SharedValue } from 'react-native-reanimated'
 import Animated_, {
@@ -970,7 +972,8 @@ function createWebAnimatedComponent(defaultTag: 'div' | 'span') {
         stateRef as any,
         false
       )
-      const { nativeID, ...webProps } = transformedProps ?? viewProps
+      const webProps = { ...(transformedProps ?? viewProps) }
+      delete webProps.nativeID
 
       return <Element {...webProps} ref={composedRefs} />
     })
@@ -1124,6 +1127,31 @@ function getStyleKeys(style: Record<string, unknown>): Set<string> {
 // Animation Driver Factory
 // =============================================================================
 
+type NumberStyleHook = AnimationDriverWithAnimatedNumbers['useAnimatedNumberStyle']
+
+const useWebNumberStyle: NumberStyleHook = (val, getStyle) => {
+  const instance = val.getInstance()
+  // Web runs without the worklet compiler and needs explicit dependencies.
+  return useAnimatedStyle(() => {
+    'worklet'
+    return getStyle(instance.value)
+  }, [instance, getStyle])
+}
+
+const useNativeNumberStyle: NumberStyleHook = (val, getStyle) => {
+  const instance = val.getInstance()
+  const styleVal = useDerivedValue(() => {
+    'worklet'
+    return getStyle(instance.value)
+  })
+  const animatedStyle = useAnimatedStyle(() => {
+    'worklet'
+    return styleVal.value
+  })
+  silenceAnimatedComponentDevCheck(animatedStyle)
+  return animatedStyle
+}
+
 /**
  * Create a Reanimated-based animation driver for ThestralUI.
  *
@@ -1176,10 +1204,12 @@ export function createAnimations<A extends AnimationsConfig>(
         return ratio === null ? { fontSize } : { fontSize, lineHeight: fontSize * ratio }
       }, [node, ratio])
       const textChannel = inheritedText ?? null
-      // TextInputHost is absent only in the web build, which core never hands a
+      // The native text binding is absent in the web build, which core never hands a
       // channel, so this is the same condition as `node` twice over.
-      if (!node || !TextInputHost) return { style: null, textChannel }
-      animatedTextInput ||= Animated.createAnimatedComponent(TextInputHost)
+      if (!node || !createAnimatedTextInput) return { style: null, textChannel }
+      animatedTextInput ||= createAnimatedTextInput((host) =>
+        Animated.createAnimatedComponent(host)
+      )
       return {
         // reanimated's animated style is an opaque handle its own hosts read,
         // not a plain object, so it does not fit the contract's Record shape.
@@ -1282,31 +1312,7 @@ export function createAnimations<A extends AnimationsConfig>(
     // =========================================================================
     // useAnimatedNumberStyle - Create animated styles from values
     // =========================================================================
-    useAnimatedNumberStyle(val, getStyle) {
-      const instance = val.getInstance()
-
-      if (isWeb) {
-        // web: must pass explicit deps (no babel plugin)
-        return useAnimatedStyle(() => {
-          'worklet'
-          return getStyle(instance.value)
-        }, [instance, getStyle])
-      }
-
-      const styleVal = useDerivedValue(() => {
-        'worklet'
-        return getStyle(instance.value)
-      })
-
-      const animatedStyle = useAnimatedStyle(() => {
-        'worklet'
-        return styleVal.value
-      })
-
-      silenceAnimatedComponentDevCheck(animatedStyle)
-
-      return animatedStyle
-    },
+    useAnimatedNumberStyle: isWeb ? useWebNumberStyle : useNativeNumberStyle,
 
     useAnimatedNumbersStyle(vals, getStyle) {
       const instances = vals.map((v) => v.getInstance())
@@ -1490,7 +1496,7 @@ export function createAnimations<A extends AnimationsConfig>(
 
       // stable callback to mark a property as done (called from worklet via runOnJS)
       const markExitKeyDone = useEvent(
-        (key: string, cycleId: number, finished: boolean) => {
+        (key: string, cycleId: number, _finished: boolean) => {
           // ignore callbacks from stale cycles
           if (cycleId !== exitCycleIdRef.current) return
           // ignore if already completed

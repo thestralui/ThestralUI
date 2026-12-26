@@ -1,3 +1,5 @@
+'use client'
+
 import { isAndroid, isWeb } from '@thestralui/constants'
 import { getTokenValue, useEvent, type Token } from '@thestralui/core'
 import type { ScrollView } from '@thestralui/scroll-view'

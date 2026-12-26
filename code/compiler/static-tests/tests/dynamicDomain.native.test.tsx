@@ -67,7 +67,7 @@ test('a className template over a static array lowers per class string', async (
       "import { View } from '@thestralui/tailwind'",
       "const sizes = ['w-6', 'w-8']",
       'export function Row({ index }: { index: number }) {',
-      '  return <View className={`h-4 ${sizes[index % 2]}`} />',
+      `  return <View className={\`h-4 \${sizes[index % 2]}\`} />`,
       '}',
       '',
     ].join('\n'),

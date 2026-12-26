@@ -1,11 +1,12 @@
+import { getBrowserMatchMedia } from './browserMedia'
 import type { MatchMedia, MediaQueryList } from '../types'
 
 export const matchMedia =
-  (typeof window !== 'undefined' && window.matchMedia) || matchMediaFallback
+  (typeof window !== 'undefined' && getBrowserMatchMedia()) || matchMediaFallback
 
 function matchMediaFallback(_: string): MediaQueryList {
   return {
-    match: (a, b) => false,
+    match: (_a, _b) => false,
     addListener() {},
     removeListener() {},
     matches: false,

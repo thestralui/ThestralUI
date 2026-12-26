@@ -18,7 +18,11 @@ export function AdaptFirstCommitCase() {
       <Text testID="impl-mount-count">{mountCount}</Text>
       <Select value={selected} onValueChange={select} open={visible} onOpenChange={show}>
         <CountMount increment={increment} />
-        <Select.Trigger testID="open-select" width={220}>
+        <Select.Trigger
+          testID="open-select"
+          aria-label={`Fruit: ${selected}`}
+          width={220}
+        >
           <Select.Value />
           <Select.Icon />
         </Select.Trigger>

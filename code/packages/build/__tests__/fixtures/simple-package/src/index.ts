@@ -9,8 +9,6 @@ export * from './dotted.name'
 export { explicitNativeMarker, explicitIosMarker, explicitAndroidMarker }
 
 export const loadLazy = () => import('./lazy')
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 export const loadCommon = () => require('./common')
 
 export const greet = (name: string): string => {
@@ -18,10 +16,13 @@ export const greet = (name: string): string => {
 }
 
 export const paltformGreeter = (name: string): string => {
-  let salutation
-  process.env.THESTRALUI_TARGET === 'web' ? (salutation = 'Hi') : (salutation = 'Hello')
-  process.env.THESTRALUI_TARGET === 'native' ? (salutation = 'Hey') : (salutation = 'Hello')
-  return `${salutation}, ${name}!`
+  // Keep a platform-specific assignment in the emitted fixture. The web
+  // greeting remains the long form even though its marker is abbreviated.
+  const platform: { salutation?: string } = {}
+  if (process.env.THESTRALUI_TARGET === 'web') platform.salutation = 'Hi'
+  if (process.env.THESTRALUI_TARGET === 'native') platform.salutation = 'Hey'
+  const greeting = platform.salutation === 'Hey' ? platform.salutation : 'Hello'
+  return `${greeting}, ${name}!`
 }
 
 export function runNativeSideEffect(items: string[]) {
@@ -57,7 +58,6 @@ export function getNativeRequireMarker() {
     // bare require behind a native DCE guard must survive as a real require(),
     // not esbuild's __require() shim which throws under Metro's esm scope.
     // lodash.debounce is just an external (yet bundleable) stand-in for a native-only require.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('lodash.debounce').NativeRequireMarker
   }
 
@@ -77,8 +77,8 @@ export function getNodeEnvMarker() {
 }
 
 export function applyNativeLogicalMarker(items: string[]) {
-  process.env.THESTRALUI_TARGET === 'native' && items.push('native-logical-marker')
-  process.env.THESTRALUI_TARGET !== 'native' && items.push('web-logical-marker')
+  void (process.env.THESTRALUI_TARGET === 'native' && items.push('native-logical-marker'))
+  void (process.env.THESTRALUI_TARGET !== 'native' && items.push('web-logical-marker'))
 
   return items
 }

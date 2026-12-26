@@ -1,3 +1,5 @@
+'use client'
+
 export * from './useResponderEvents'
 export type { ResponderConfig } from './ResponderSystem'
 export type { ResponderEvent } from './createResponderEvent'

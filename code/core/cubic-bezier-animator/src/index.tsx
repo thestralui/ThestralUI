@@ -1,3 +1,5 @@
+'use client'
+
 import { bezier } from './cubicBezier'
 
 type TransformType = {

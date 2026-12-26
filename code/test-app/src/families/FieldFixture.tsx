@@ -1,9 +1,9 @@
-import { Field, FieldStyledContext, Input, YStack, styled } from 'thestralui'
+import { Field, FieldStyledContext, Input, YStack, isWeb, styled } from 'thestralui'
 import { FixtureFieldInput } from '../usecases/FieldFixtureParts'
 
 const ValidationMessage = styled(Field.Error, {
   context: FieldStyledContext,
-  variants: { invalid: { true: { color: 'red-700' } } },
+  variants: { invalid: { true: { color: isWeb ? 'red-700 dark:red-500' : 'red-700' } } },
 })
 
 export function FieldFixture() {

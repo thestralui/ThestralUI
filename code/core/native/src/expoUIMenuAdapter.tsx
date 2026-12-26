@@ -1,3 +1,5 @@
+'use client'
+
 import { isAndroid } from '@thestralui/constants'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import React from 'react'

@@ -1,7 +1,7 @@
 {
   "entries": [
     {
-      "fingerprint": "75283a214c30ab8662b1152db0e4ec7df8a48c2bc200457bbd67f7df22e7a720",
+      "fingerprint": "4457c0845c5895a04a0cb765ebc5f48e7086d0178d41a67ffbb5a39836205bd6",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -9,7 +9,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "151a21d3f7e93fa9abeea4faa2e422245945787939a899ee0a4f98d7de7e2ffa",
+      "fingerprint": "fef31b71694ca16a680911a1b46242de58322848cc02a431717d0712b330a9e3",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -17,7 +17,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e074e090dbdb73c5ee957e611736631e97ba7eeb1eb3486619a7ef1b05d1eac1",
+      "fingerprint": "5105147794643d04c445368fc4654af3eb01596eca56ce8958fbce60575d6fa1",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -25,7 +25,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b07b0f71aaa6ccbda07a0cd89d7163cc01c6af467c872f134c9b4f314f682e04",
+      "fingerprint": "663cda7a3553f8a8e6121c60a3e544cd2b042889f9534002aac9424bab971037",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -33,7 +33,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a862df46f05d8e617430605c3dedbbfd18d79a37e2cbe4f89ffb00ae321442c7",
+      "fingerprint": "88f58b367cdd0bd4aed24b185d3b6ab2a0c43c536106a1dfbbaf1c7b7a2175a4",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -41,7 +41,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d1f5a23b779c48b8efaed8bbc3416a6a78cea82d7d7305c55a08c64debae14c3",
+      "fingerprint": "35fd6d24b109096d743de6584ff21b3f11ab41f2a5c919d5e5ad03704bbf55b1",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -49,7 +49,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1c5a722894da08eb934482d3bd8c5a431ad28fe5da7741cb090d69e602e1797d",
+      "fingerprint": "ff43b721a9d8fcbb0dd0095256cd97e2c0a4067db9bd1d4697eceadbb8697f7d",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -57,7 +57,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9424d6bd5bd9f4eeb65ba1ed5719e2a5e4105b40bd3f88e7c2058e45060c2dc9",
+      "fingerprint": "2ff940a986fdba3a726ed2739f2cbff5ff81d20f59fe265d9a99c6e745f260d1",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -65,7 +65,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "bcaff825c2d913d865eb6900e8d24572fadd4a3ee7b1a700d0e280572fb40ff9",
+      "fingerprint": "c4b46db02a9494f24ff7817070de2c04b45c2cdc6240779d5d9d9e0aa71d3b7a",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -73,7 +73,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f0fcb53c8298ae537911d3047bb4495d05af2486d72a7c97fb4956f961ad91c7",
+      "fingerprint": "97cebc7781c367be1cb81c7b47133c8c8839e069cdcde65a37b2772a4f83eb67",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -81,7 +81,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a63d07a91ca8855cc764075b9e8e710a9483a5c640431293729ab87aa541d967",
+      "fingerprint": "062a026afd878b9694100ea93f99ac03f91f73add03a073733f3169b9b1f6f5c",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -89,7 +89,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "90f319732ef2317171b88a65a1ad33950b273377317beae94c992be09dd21eb8",
+      "fingerprint": "d4bf2a02f49b2eb2e997d9ed8ac70804b32b79e44fdaadd0a60189299f9f998b",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -97,7 +97,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "23b806ef43e583c8c116f82133efb1cad9facd4fd75bcb6968083a38fbe83e4e",
+      "fingerprint": "f603e7a228ce675609618c971074346adde46f3005d1204d9b48d05602c4782f",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -105,7 +105,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e8c47e10d2f3f203d6a9a0b5c08ae8d9d50222d30821264c4f247176db1a1afd",
+      "fingerprint": "5d1e1ea19a6122a2eb75417de85353d4727eabd99d8bceba86f4282759a25b65",
       "path": "code/core/config/src/v5.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -113,7 +113,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "58a0db9bedae9f982ac98b774ee4d826db9600e04f186aa96eb4459e14c818d3",
+      "fingerprint": "ebe85c7617b21329827e552b40d8e3e0f62c3e197fafab88abb08234789af190",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -121,7 +121,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e4b8c6a38819bb586c8edb53428e605e5823afda2e8c75a7f6b5dca164662217",
+      "fingerprint": "ba183916a114070de1ac1e9acfe1b7eebaf3b29616d29064fad0603d53d202e2",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -129,7 +129,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ee20d8b005b9e4b8a3c45f3d4c18dab22e53a52045dae1ad3c8d8f6e52f3256a",
+      "fingerprint": "51c36b3a74923993335d3bc6afc66e562eb33badf57244c0ae4afc7f3febed12",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -137,7 +137,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4d875a89dd85bbe280089d7dab320f23c4fd7c49aee383236a68402bed62fd05",
+      "fingerprint": "1919bc4665901bec805dda7244dc64528a9f70ae494ca5b173f2e72b12183862",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -145,7 +145,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8c43fd7159302b2b801eb46782b3589c189287e0de38dc262af4ce99353b33df",
+      "fingerprint": "2b5b1d7a68925d67216808f4b580c4543858dc88f13238db2bf7c66940c251c5",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -153,7 +153,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ea9383a2568687d9d6693c366da01afe903fe1f71894523dd47ce40f0838c5a8",
+      "fingerprint": "1d080aaf7fb66f53e8e1f820f2057a11bfd7349dde79bcd8df7693b14105d72b",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -161,7 +161,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d39ed7b6662f00923b96d62ff49adbaf41bf32d2ac078732154bf154e920aad8",
+      "fingerprint": "020f14915840ef3110a4a58887c112137b52ca9c7cfbb2796a5c12f50990a2e5",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -169,7 +169,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a235d9febb67705102b01c2641e9829523e0396f7ce71deb1c1e4ad8a6d01c4d",
+      "fingerprint": "84ccfe81ffe5937a61954bc40daa83afc3ffbe9d2ea4b6f7d504593e1bf1993c",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -177,7 +177,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "744b9f5630c91f573895c54ae91da835311b157806df55ff0250de1c348611c8",
+      "fingerprint": "60295503a8c16c92af275ecc2c1b4bff1e539a9a96064ee090d05d72b3fca3e9",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -185,7 +185,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c4144713ef20724b53055ef230351c6cb24fcc8b0ba800b543d58c21be991d10",
+      "fingerprint": "41f73c35eda7a79018a82251a07abaf237dcc6d9d35036bc802ebaded2238e66",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -193,7 +193,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0aef13deaa2d1043af708710fde5d79ee0644eb08074c9eefc797b56e1095a3b",
+      "fingerprint": "92d99f3cab8689161717db6ff372fd9256a000c65d7f9f16de0679e425d42d78",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -201,7 +201,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "17f8f0802ef92b70d88817bff841e1c22b71641a32d4bdfc94e716d3754ed249",
+      "fingerprint": "877950dcb17a1bd535a17e8f979517fe36e33700c5ef4dc4a11615d03ee19054",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -209,7 +209,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "972303b827efffe46808c33ed9e1080d0f53a19885447525687fa87a6e754922",
+      "fingerprint": "19772e1f79185c82db93bbe4a62b59722a6fa696fb94a59f6b2b64b2a6a8744d",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",
@@ -217,7 +217,7 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "558f3423ae9d0f01cde295b285e2a05a28828b89450f8e776ed7ba6f6ed4d841",
+      "fingerprint": "2c26be817da90e1af5210b98dbcdf68f84d10b0f3abe2cb9ca736bcb7d67fa1b",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "css-runtime-value",
       "owner": "thestral-ui",

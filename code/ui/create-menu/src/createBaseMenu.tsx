@@ -1,4 +1,7 @@
+'use client'
+
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { Animate } from '@thestralui/animate'
 import {
   AnimatePresence as Presence,
@@ -404,7 +407,6 @@ const MenuImageFrame = styled(ThestralUIImage, {
 
 export function createBaseMenu() {
   const MenuComp = (props: ScopedProps<MenuBaseProps>) => {
-    const direction = useDirection(props.dir)
     const {
       scope = MENU_CONTEXT,
       open = false,
@@ -420,36 +422,36 @@ export function createBaseMenu() {
       offset = 10,
       ...rest
     } = props
+    const direction = useDirection(dir)
     const [content, setContent] = React.useState<MenuContentElement | null>(null)
     const [selecting, setSelecting] = React.useState(false)
     const isUsingKeyboardRef = React.useRef(false)
     const handleOpenChange = useCallbackRef(onOpenChange)
 
-    if (isWeb) {
-      React.useEffect(() => {
-        // Capture phase ensures we set the boolean before any side effects execute
-        // in response to the key or pointer event as they might depend on this value.
+    React.useEffect(() => {
+      if (!isWeb) return
+      // Capture phase ensures we set the boolean before any side effects execute
+      // in response to the key or pointer event as they might depend on this value.
 
-        const handleKeyDown = () => {
-          isUsingKeyboardRef.current = true
-          document.addEventListener('pointerdown', handlePointer, {
-            capture: true,
-            once: true,
-          })
-          document.addEventListener('pointermove', handlePointer, {
-            capture: true,
-            once: true,
-          })
-        }
-        const handlePointer = () => (isUsingKeyboardRef.current = false)
-        document.addEventListener('keydown', handleKeyDown, { capture: true })
-        return () => {
-          document.removeEventListener('keydown', handleKeyDown, { capture: true })
-          document.removeEventListener('pointerdown', handlePointer, { capture: true })
-          document.removeEventListener('pointermove', handlePointer, { capture: true })
-        }
-      }, [])
-    }
+      const handleKeyDown = () => {
+        isUsingKeyboardRef.current = true
+        document.addEventListener('pointerdown', handlePointer, {
+          capture: true,
+          once: true,
+        })
+        document.addEventListener('pointermove', handlePointer, {
+          capture: true,
+          once: true,
+        })
+      }
+      const handlePointer = () => (isUsingKeyboardRef.current = false)
+      document.addEventListener('keydown', handleKeyDown, { capture: true })
+      return () => {
+        document.removeEventListener('keydown', handleKeyDown, { capture: true })
+        document.removeEventListener('pointerdown', handlePointer, { capture: true })
+        document.removeEventListener('pointermove', handlePointer, { capture: true })
+      }
+    }, [])
 
     return (
       <DirectionProvider dir={direction}>
@@ -850,6 +852,7 @@ export function createBaseMenu() {
     // dismiss on scroll (web only) - only when the scroll actually moves the
     // menu's anchor. a scroll in an unrelated subtree leaves the menu's
     // position unchanged, so it should not dismiss.
+    const { onOpenChange } = context
     React.useEffect(() => {
       if (!isWeb || disableDismissOnScroll || !context.open) return
       const handleScroll = (event: Event) => {
@@ -873,13 +876,13 @@ export function createBaseMenu() {
         // relative to the viewport. window/document scrolls have `document`
         // as the target, which contains the anchor, so those still dismiss.
         if (anchor && !scrolled.contains(anchor)) return
-        context.onOpenChange(false)
+        onOpenChange(false)
       }
       window.addEventListener('scroll', handleScroll, { capture: true, passive: true })
       return () => {
         window.removeEventListener('scroll', handleScroll, { capture: true })
       }
-    }, [disableDismissOnScroll, context.open, context.onOpenChange, popperContext.refs])
+    }, [disableDismissOnScroll, context.open, onOpenChange, popperContext.refs])
 
     const open = context.open && rootContext.open
     // Submenus register their anchor after the panel mounts. The panel
@@ -902,8 +905,13 @@ export function createBaseMenu() {
       [isPointerMovingToSubmenu]
     )
 
+    // Popper forwards the menu's writing direction to its content frame.
+    const MenuPopperContent: React.ComponentType<
+      React.ComponentProps<typeof PopperPrimitive.PopperContent> & { dir: Direction }
+    > = PopperPrimitive.PopperContent
+
     const content = (
-      <PopperPrimitive.PopperContent
+      <MenuPopperContent
         role="menu"
         // tabIndex allows the content to be focusable so that onItemLeave can
         // focus the content frame and properly blur the previously focused item
@@ -911,8 +919,6 @@ export function createBaseMenu() {
         aria-orientation="vertical"
         data-state={getOpenState(context.open)}
         data-thestralui-menu-content=""
-        // TODO
-        // @ts-ignore
         dir={rootContext.dir}
         scope={scope || MENU_CONTEXT}
         {...contentProps}
@@ -976,7 +982,6 @@ export function createBaseMenu() {
                 })
               }),
               // TODO
-              // @ts-ignore
               onBlur: composeEventHandlers(props.onBlur, (event: React.FocusEvent) => {
                 // clear search buffer when leaving the menu
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -1106,10 +1111,9 @@ export function createBaseMenu() {
         // filter out native-only props that shouldn't reach the DOM
         destructive,
         hidden,
-        // @ts-ignore
-        androidIconName,
         ...itemProps
-      } = props
+      }: typeof props & { androidIconName?: unknown } = props
+      delete itemProps.androidIconName
       const ref = React.useRef<ThestralUIElement>(null)
       const rootContext = useMenuRootContext(scope)
       const contentContext = useMenuContentContext(scope)
@@ -1166,7 +1170,6 @@ export function createBaseMenu() {
         <MenuItemImpl
           {...itemProps}
           scope={scope}
-          // @ts-ignore
           ref={composedRefs}
           disabled={disabled}
           onPress={(event) => {
@@ -1240,7 +1243,6 @@ export function createBaseMenu() {
                   const isTypingAhead = contentContext.searchRef.current !== ''
                   if (disabled || (isTypingAhead && event.key === ' ')) return
                   if (SELECTION_KEYS.includes(event.key)) {
-                    // @ts-ignore
                     event.currentTarget?.click()
                     /**
                      * We prevent default browser behaviour for selection keys as they should trigger
@@ -1323,14 +1325,11 @@ export function createBaseMenu() {
               if (event.pointerType !== 'mouse') return
 
               if (disabled) {
-                // @ts-ignore
                 contentContext.onItemLeave(event)
               } else {
-                // @ts-ignore
                 contentContext.onItemEnter(event)
                 if (!event.defaultPrevented) {
                   const item = event.currentTarget as HTMLElement
-                  // @ts-ignore focusVisible is a newer API
                   item.focus({ preventScroll: true, focusVisible: false })
                 }
               }
@@ -1401,13 +1400,11 @@ export function createBaseMenu() {
   const MenuItemImage = createRefComponent<ThestralUIElement, ImageProps>(
     (props, forwardedRef) => {
       // filter out native-only props that shouldn't reach the DOM
-      const {
-        // @ts-ignore - native menu ios config
-        ios,
-        // @ts-ignore
-        androidIconName,
-        ...rest
-      } = props
+      const rest: typeof props & { ios?: unknown; androidIconName?: unknown } = {
+        ...props,
+      }
+      delete rest.ios
+      delete rest.androidIconName
       return <MenuImageFrame {...rest} ref={forwardedRef} />
     }
   )
@@ -1423,15 +1420,14 @@ export function createBaseMenu() {
   const ITEM_ICON = 'MenuItemIcon'
   const MenuItemIcon = createStyledHOC(View, (props: MenuItemIconProps, forwardedRef) => {
     // filter out native-only props that shouldn't reach the DOM
-    const {
-      // @ts-ignore
-      ios,
-      // @ts-ignore
-      android,
-      // @ts-ignore
-      androidIconName,
-      ...rest
-    } = props
+    const rest: typeof props & {
+      ios?: unknown
+      android?: unknown
+      androidIconName?: unknown
+    } = { ...props }
+    delete rest.ios
+    delete rest.android
+    delete rest.androidIconName
     return <View {...rest} ref={forwardedRef} />
   })
 
@@ -1452,14 +1448,12 @@ export function createBaseMenu() {
         checked = false,
         onCheckedChange,
         scope = MENU_CONTEXT,
-        // filter out native-only props
-        // @ts-ignore - native menu value state
-        value,
-        // @ts-ignore - native menu value change handler
-        onValueChange,
         className,
         ...checkboxItemProps
-      } = props
+      }: typeof props & { value?: unknown; onValueChange?: unknown } = props
+      // Native menu state belongs to the platform adapter.
+      delete checkboxItemProps.value
+      delete checkboxItemProps.onValueChange
       return (
         <ItemIndicatorProvider scope={scope} checked={checked}>
           <MenuItem
@@ -1573,7 +1567,7 @@ export function createBaseMenu() {
           indicatorContext.checked === true ? (
             <View
               className={`is_${ITEM_INDICATOR_NAME} ${className || ''}`.trim()}
-              render="span"
+              render={isWeb ? htmlTemplates.span : htmlTemplates.span.type}
               {...itemIndicatorProps}
               ref={forwardedRef}
               data-state={getCheckedState(indicatorContext.checked)}
@@ -1747,7 +1741,7 @@ export function createBaseMenu() {
     const subContext = useMenuSubContext(scope)
     const contentContext = useMenuContentContext(scope)
     const popperContext = PopperPrimitive.usePopperContext(scope)
-    const openTimerRef = React.useRef<number | null>(null)
+    const openTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
     const { pointerGraceTimerRef, onPointerGraceIntentChange } = contentContext
     const { onSelect, ...triggerProps } = props as typeof props & {
       onSelect?: (event: Event) => void
@@ -1765,7 +1759,7 @@ export function createBaseMenu() {
     const effectiveDir: Direction = rootContext.dir
 
     const clearOpenTimer = React.useCallback(() => {
-      if (openTimerRef.current) window.clearTimeout(openTimerRef.current)
+      if (openTimerRef.current) clearTimeout(openTimerRef.current)
       openTimerRef.current = null
     }, [])
 
@@ -1780,7 +1774,7 @@ export function createBaseMenu() {
     React.useEffect(() => {
       return () => {
         if (ownedGraceTimer.current !== pointerGraceTimerRef.current) return
-        window.clearTimeout(pointerGraceTimerRef.current)
+        clearTimeout(pointerGraceTimerRef.current)
         onPointerGraceIntentChange(null)
       }
     }, [pointerGraceTimerRef, onPointerGraceIntentChange])
@@ -1821,13 +1815,12 @@ export function createBaseMenu() {
           }}
           onPointerMove={composeEventHandlers(
             props.onPointerMove,
-            // @ts-ignore
-            whenMouse((event: PointerEvent<Element>) => {
+            whenMouse((event: React.PointerEvent<Element>) => {
               contentContext.onItemEnter(event)
               if (event.defaultPrevented) return
               if (!props.disabled && !context.open && !openTimerRef.current) {
                 contentContext.onPointerGraceIntentChange(null)
-                openTimerRef.current = window.setTimeout(() => {
+                openTimerRef.current = setTimeout(() => {
                   context.onOpenChange(true)
                   clearOpenTimer()
                 }, 100)
@@ -1918,7 +1911,7 @@ export function createBaseMenu() {
                 point(near, bottom),
               ],
             })
-            window.clearTimeout(pointerGraceTimerRef.current)
+            clearTimeout(pointerGraceTimerRef.current)
             ownedGraceTimer.current = pointerGraceTimerRef.current = window.setTimeout(
               () => contentContext.onPointerGraceIntentChange(null),
               300
@@ -1944,7 +1937,6 @@ export function createBaseMenu() {
                         )
                       ).find(isVisibleCommand)
                       if (firstItem) {
-                        // @ts-ignore focusVisible is a newer API
                         firstItem.focus({ focusVisible: true })
                         event.preventDefault()
                         return
@@ -1964,7 +1956,6 @@ export function createBaseMenu() {
                     // The trigger may hold focus if opened via pointer interaction
                     // so we ensure content is given focus again when switching to keyboard.
                     // use focusVisible: true since this is keyboard navigation
-                    // @ts-ignore focusVisible is a newer API
                     context.content?.focus({ focusVisible: true })
                     // prevent window from scrolling
                     event.preventDefault()
@@ -2082,7 +2073,6 @@ export function createBaseMenu() {
                 ? {
                     onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
                       // Submenu key events bubble through portals. We only care about keys in this menu.
-                      // @ts-ignore
                       const isKeyDownInside = event.currentTarget.contains(
                         event.target as HTMLElement
                       )
@@ -2212,12 +2202,14 @@ function focusFirst(
   candidates: HTMLElement[],
   options: FocusOptions & { focusVisible?: boolean }
 ) {
-  const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement
+  const owner = candidates[0]?.ownerDocument
+  if (!owner) return
+  const PREVIOUSLY_FOCUSED_ELEMENT = owner.activeElement
   for (const candidate of candidates) {
     // if focus is already where we want to go, we don't want to keep going through the candidates
     if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return
     candidate.focus(options)
-    if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
+    if (owner.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return
   }
 }
 

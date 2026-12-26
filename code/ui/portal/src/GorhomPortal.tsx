@@ -1,10 +1,12 @@
+'use client'
+
 import { View, useIsomorphicLayoutEffect } from '@thestralui/core'
 import { hasPortalRelay, PortalRelay } from './PortalRelay'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
 // fixing SSR issue
 
-import { getPortal, NativePortalHost, NativePortalProvider } from '@thestralui/native'
+import { usesTeleport, NativePortalHost, NativePortalProvider } from './teleport'
 import { StackZIndexRoot } from '@thestralui/z-index-stack'
 import type { ReactNode } from 'react'
 import React, {
@@ -197,9 +199,7 @@ const PortalProviderComponent = ({
 
   const [state, setState] = useState<PortalState>(INITIAL_STATE)
   const inheritedRenderer = useContext(PortalRendererContext)
-  const [teleport] = useState(
-    () => inheritedRenderer ?? getPortal().state.type === 'teleport'
-  )
+  const [teleport] = useState(() => inheritedRenderer ?? usesTeleport())
   const providerId = React.useId()
   const destination =
     teleport && shouldAddRootHost && rootHostName === 'root'
@@ -328,8 +328,7 @@ export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
 })
 
 function PortalHostNative(props: PortalHostProps) {
-  const teleport =
-    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
+  const teleport = useContext(PortalRendererContext) ?? usesTeleport()
   const hosts = useContext(ManagedHostsContext)
   const root = useContext(PortalRootContext)
   const register = hosts?.register
@@ -410,23 +409,17 @@ function PortalHostNonNative(props: PortalHostProps) {
   const { name, forwardProps, render = defaultRenderer } = props
   const state = usePortalState(name)
   if (forwardProps) {
+    // The host must preserve each portaled node's own children.
+    const restForwardProps = { ...forwardProps }
+    delete restForwardProps.children
     return render(
-      state.map((item) => {
-        let next = item.node
-
-        // REMOVE children, can cause gnarly bugs (ask me how i know)
-        const { children, ...restForwardProps } = forwardProps
-
-        if (forwardProps) {
-          return React.Children.map(next, (child) => {
-            return React.isValidElement(child)
-              ? React.cloneElement(child, { key: child.key, ...restForwardProps })
-              : child
-          })
-        }
-
-        return next
-      })
+      state.map((item) =>
+        React.Children.map(item.node, (child) =>
+          React.isValidElement(child)
+            ? React.cloneElement(child, { key: child.key, ...restForwardProps })
+            : child
+        )
+      )
     )
   }
 

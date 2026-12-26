@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,6 +7,7 @@
  * @flow strict-local
  */
 
+import { getRootDocument } from '../../modules/browserCapabilities'
 import { canUseDOM } from '../../modules/canUseDOM'
 import { createCSSStyleSheet } from './createCSSStyleSheet'
 import type { OrderedCSSStyleSheet } from './createOrderedCSSStyleSheet'
@@ -19,7 +19,7 @@ type Sheet = {
 
 const defaultId = 'react-native-stylesheet'
 const roots = new WeakMap<Node, number>()
-const sheets = []
+const sheets: OrderedCSSStyleSheet[] = []
 
 const initialRules = [
   // minimal top-level reset
@@ -31,13 +31,13 @@ const initialRules = [
 ]
 
 export function createSheet(root?: HTMLElement, id = defaultId): Sheet {
-  let sheet
+  let sheet: OrderedCSSStyleSheet
 
   function createSheet() {
     if (sheet) return
 
     if (canUseDOM) {
-      const rootNode: Node = root != null ? root.getRootNode() : document
+      const rootNode: Node = root != null ? root.getRootNode() : getRootDocument()
       // Create the initial style sheet
       if (sheets.length === 0) {
         sheet = createOrderedCSSStyleSheet(createCSSStyleSheet(id))
@@ -65,7 +65,7 @@ export function createSheet(root?: HTMLElement, id = defaultId): Sheet {
     } else {
       // Create the initial style sheet
       if (sheets.length === 0) {
-        sheet = createOrderedCSSStyleSheet(createCSSStyleSheet(id))
+        sheet = createOrderedCSSStyleSheet(null)
         initialRules.forEach((rule) => {
           sheet.insert(rule, 0)
         })

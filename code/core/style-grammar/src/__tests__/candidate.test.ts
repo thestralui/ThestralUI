@@ -3,7 +3,6 @@ import {
   classifyCandidate,
   createModifierRegistry,
   decodeArbitrary,
-  encodeArbitrary,
   formatCandidate,
   grammarEntries,
   grammarTable,

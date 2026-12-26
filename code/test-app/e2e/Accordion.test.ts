@@ -40,7 +40,9 @@ async function pollHeight(
       Date.now() - startedAt < POLL_DEADLINE_MS,
       `timed out polling for ${label}, last height ${last.height}`
     )
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50)
+    })
     last = await frame(id)
   }
   return last.height
@@ -54,7 +56,9 @@ async function pollLabel(id: string, predicate: (label: string) => boolean) {
       Date.now() - startedAt < POLL_DEADLINE_MS,
       `timed out polling label for ${id}, last "${attrs.label ?? ''}"`
     )
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50)
+    })
     attrs = await element(by.id(id)).getAttributes()
   }
   return attrs.label as string

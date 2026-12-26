@@ -7,7 +7,7 @@ import type { ThestralUIPlatform } from '../types'
 import { staticEvaluationIgnorePlugin } from '../staticEvaluationIgnoredModules'
 import { detectModuleFormat } from './detectModuleFormat'
 import { esbuildAliasPlugin } from './esbuildAliasPlugin'
-import { resolveWebOrNativeSpecificEntry } from './loadThestralUI'
+import { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry'
 import { TsconfigPathsPlugin } from './esbuildTsconfigPaths'
 
 const nodeRequire = createRequire(

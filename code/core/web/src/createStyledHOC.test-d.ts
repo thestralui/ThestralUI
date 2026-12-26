@@ -17,7 +17,7 @@ const Frame = styled(View, {
 
 describe('createStyledHOC', () => {
   test('generics infer from the component, render props default to its props', () => {
-    const Hoc = createStyledHOC(Frame, (props, ref) => {
+    const Hoc = createStyledHOC(Frame, (props, _ref) => {
       expectTypeOf<boolean | undefined>().toMatchTypeOf<(typeof props)['pinned']>()
       return null
     })
@@ -46,15 +46,13 @@ describe('createStyledHOC', () => {
     expectTypeOf<'danger'>().toMatchTypeOf<Props['intent']>()
     // wrapped component props still pass through
     expectTypeOf<true>().toMatchTypeOf<Props['pinned']>()
-    // @ts-expect-error invalid custom prop values are rejected
-    const invalid: Props['intent'] = 'nope'
-    expectTypeOf(invalid).toMatchTypeOf<Props['intent']>()
+    expectTypeOf<'nope'>().not.toExtend<Props['intent']>()
   })
 
   test('custom props survive re-styling the HOC', () => {
     type ExtraProps = { intent?: 'danger' | 'safe' }
 
-    const Hoc = createStyledHOC(Frame, (props: ExtraProps) => null)
+    const Hoc = createStyledHOC(Frame, (_props: ExtraProps) => null)
     const Restyled = styled(Hoc, { backgroundColor: 'blue' })
 
     type Props = GetProps<typeof Restyled>
@@ -90,8 +88,8 @@ describe('createStyledHOC', () => {
   })
 
   test('options are the third argument', () => {
-    createStyledHOC(Frame, (props) => null, { disableTheme: true })
-    createStyledHOC(Frame, (props) => null, {
+    createStyledHOC(Frame, (_props) => null, { disableTheme: true })
+    createStyledHOC(Frame, (_props) => null, {
       staticConfig: { memo: true },
     })
   })

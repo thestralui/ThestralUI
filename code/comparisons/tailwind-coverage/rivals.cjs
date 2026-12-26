@@ -1,8 +1,9 @@
+const { compileFunction } = require('node:vm')
 // compiles every class in tailwind's registry through nativewind and uniwind for ios.
 // writes out/rivals.json: { registry, css: {class: cssProps}, cssText, nativewind, uniwind },
 // where each library maps a class to the { keys, vars, values } its runtime receives
 const fs = require('fs')
-const { compile: twCompile, __unstable__loadDesignSystem } = require('@tailwindcss/node')
+const { compile: twCompile } = require('@tailwindcss/node')
 const tw = require('tailwindcss')
 const { compile: rnCss } = require('react-native-css/compiler')
 const path = require('path')
@@ -59,7 +60,12 @@ const { compileNativeCSS } = require(harness)
           const k = Array.isArray(d[1]) ? d[1].join('.') : d[1]
           keys.add(k)
           if (typeof d[0] !== 'object') values[k] = d[0]
-        } else for (const [k, v] of Object.entries(d)) (keys.add(k), (values[k] = v))
+        } else {
+          for (const [k, v] of Object.entries(d)) {
+            keys.add(k)
+            values[k] = v
+          }
+        }
       }
       for (const v of rule.v || []) vars.add(v[0])
     }
@@ -71,7 +77,9 @@ const { compileNativeCSS } = require(harness)
     { platform: 'ios', themes: ['light', 'dark'], polyfills: {} },
     await build('@import "uniwind";')
   )
-  const uwOut = new Function('rt', `return ${uwJs}`)({
+  const uwOut = compileFunction(`return ${uwJs}`, ['rt'], {
+    filename: 'uniwind-native.js',
+  })({
     colorScheme: 'light',
     rem: 16,
     insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -93,7 +101,9 @@ const { compileNativeCSS } = require(harness)
         // uniwind stores each value as a function of the custom properties in scope
         try {
           values[k] = typeof v === 'function' ? v({}) : v
-        } catch {}
+        } catch {
+          // Some theme functions require a plugin context and have no standalone value.
+        }
       }
     uniwind[cls] = { keys: [...keys], vars: [...vars], values }
   }

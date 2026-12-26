@@ -1,3 +1,5 @@
+'use client'
+
 import { observeSheetRows } from './observeSheetRows'
 import { useSafeAreaInsets } from './useSafeAreaInsets'
 import {
@@ -53,7 +55,7 @@ import { getMaxViewportHeight } from './webViewport'
 
 const isWeb = process.env.THESTRALUI_TARGET !== 'native'
 
-export * from './types'
+export type * from './types'
 
 type SheetStyleShorthandProps = {
   h?: ViewProps['height']

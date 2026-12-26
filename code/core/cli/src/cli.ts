@@ -18,7 +18,7 @@ const COMMAND_MAP = {
       '--strict': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: flags['--strict'] && !flags['--deps-only'],
@@ -73,7 +73,7 @@ const COMMAND_MAP = {
       '--verbose': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: true,
@@ -94,7 +94,7 @@ const COMMAND_MAP = {
       '--output': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
         loadThestralUIOptions: true,
@@ -130,7 +130,7 @@ const COMMAND_MAP = {
       const options = await getOptions({
         debug: flags['--debug'] ? (flags['--verbose'] ? 'verbose' : true) : false,
       })
-      const [_cmd, inPath, outPath] = _
+      const [, inPath, outPath] = _
       if (!inPath || !outPath) {
         throw new Error(
           `Must supply both input and output paths, missing one (inPath: ${inPath}, outPath: ${outPath})`
@@ -167,9 +167,9 @@ const COMMAND_MAP = {
       '--verbose': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const { _ } = arg(this.flags)
       const { installGeneratedPackage } = require('./add')
-      const [cmd, type, path] = _
+      const [, type, path] = _
       await installGeneratedPackage(type, path)
     },
   },
@@ -191,7 +191,7 @@ $ thestralui icons add Search=magnifying-glass --from phosphor`,
     },
     async run() {
       const { _, ...flags } = arg(this.flags)
-      const [_cmd, subcommand, ...names] = _
+      const [, subcommand, ...names] = _
       if (subcommand !== 'add') {
         throw new Error('usage: thestralui icons add <Name...> [--from] [--out]')
       }
@@ -236,7 +236,7 @@ $ thestralui icons add Search=magnifying-glass --from phosphor`,
       }
 
       const { _, ...flags } = arg(this.flags)
-      const [_command, dir] = _
+      const [, dir] = _
 
       const dryRun = flags['--dry-run'] || false
       const debug = flags['--debug']
@@ -277,7 +277,7 @@ $ thestralui icons add Search=magnifying-glass --from phosphor`,
       '--dry-run': Boolean,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { upgrade } = require('./upgrade')
       await upgrade({
         from: flags['--from'],
@@ -313,7 +313,7 @@ $ thestralui migrate --from v1`,
     },
     async run() {
       const { _, ...flags } = arg(this.flags)
-      const [_cmd, fromArg] = _
+      const [, fromArg] = _
       const { printMigrationPrompt } = require('./migrate')
 
       printMigrationPrompt({
@@ -339,7 +339,7 @@ $ thestralui migrate --from v1`,
     async run() {
       const { _, ...flags } = arg(this.flags)
       const { toTailwind } = require('./to-tailwind')
-      const [_cmd, ...patterns] = _
+      const [, ...patterns] = _
 
       await toTailwind({
         patterns,
@@ -360,7 +360,7 @@ $ thestralui migrate --from v1`,
       '--ignored-patterns': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { updateTemplate } = require('./update-template')
       if (!flags['--template-repo']) {
         throw new Error('--template-repo is required')
@@ -381,7 +381,7 @@ $ thestralui migrate --from v1`,
       '--output': String,
     },
     async run() {
-      const { _, ...flags } = arg(this.flags)
+      const flags = arg(this.flags)
       const { generatePrompt } = require('./generate-prompt')
       const options = await getOptions({
         debug: flags['--debug'] ? true : false,
@@ -408,7 +408,7 @@ $ thestralui preview-theme ./theme.json --print`,
     },
     async run() {
       const { _, ...flags } = arg(this.flags)
-      const [_cmd, themeArg] = _
+      const [, themeArg] = _
       const { previewTheme } = require('./preview-theme')
       await previewTheme({
         theme: flags['--theme'],

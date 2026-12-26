@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'web'
 
+import { useLayoutEffect } from 'react'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { render } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
@@ -36,7 +37,10 @@ describe('default theme order', () => {
     let seen: string | undefined
 
     function Probe() {
-      seen = useThemeName()
+      const observedSeen = useThemeName()
+      useLayoutEffect(() => {
+        seen = observedSeen
+      })
       return <View />
     }
 
@@ -54,7 +58,10 @@ describe('default theme order', () => {
     let seen: string | undefined
 
     function Probe() {
-      seen = useThemeName()
+      const observedSeen = useThemeName()
+      useLayoutEffect(() => {
+        seen = observedSeen
+      })
       return <View />
     }
 

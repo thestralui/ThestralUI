@@ -1,3 +1,5 @@
+'use client'
+
 import type { HandleCloseFn, SafePolygonOptions } from './types'
 import { clearTimeoutIfSet, contains, getTarget } from './utils'
 
@@ -51,6 +53,7 @@ function debugDrawPolygon(
   cursor: Point,
   anchor: Point
 ) {
+  if (typeof document === 'undefined') return
   if (!debugSvg) {
     debugSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     debugSvg.id = '__safe-polygon-debug'

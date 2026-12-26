@@ -1,7 +1,6 @@
 import { grammarPlatformRank } from '../tooling/config'
 import {
   canonicalClauseModifier,
-  clauseConditionSetKey,
   containerModifierSizeEnd,
   parseGroupModifier,
 } from './clauseIdentity'

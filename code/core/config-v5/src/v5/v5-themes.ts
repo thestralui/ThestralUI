@@ -98,7 +98,7 @@ export function parseHex(str: string): HSL | null {
   const d = max - min
   const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
 
-  let h = 0
+  let h: number
   if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
   else if (max === g) h = ((b - r) / d + 2) / 6
   else h = ((r - g) / d + 4) / 6
@@ -365,10 +365,6 @@ type BaseExtraDark = BaseExtraCommon &
 type PaletteEntry = { palette: { light: string[]; dark: string[] } }
 type ChildrenWithPalettes<Children extends Record<string, ChildTheme>> = {
   [K in keyof Children | 'black' | 'white']: PaletteEntry
-}
-type V5ExtraByScheme<Children extends Record<string, ChildTheme>> = {
-  light: BaseExtraLight & MergedChildrenColors<Children, 'light'>
-  dark: BaseExtraDark & MergedChildrenColors<Children, 'dark'>
 }
 type V5GetThemeProps = Parameters<
   NonNullable<

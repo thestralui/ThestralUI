@@ -1,7 +1,7 @@
 import type { ThestralUIOptions, ThestralUIProjectInfo } from '@thestralui/static'
 import type { CLIResolvedOptions, CLIUserOptions } from '@thestralui/types'
 import chalk from 'chalk'
-import fs, { pathExists, readJSON } from 'fs-extra'
+import { pathExists, readJSON } from 'fs-extra'
 import { join } from 'node:path'
 
 export async function getOptions({
@@ -17,11 +17,15 @@ export async function getOptions({
   let config = ''
   try {
     config = await getDefaultThestralUIConfigPath()
-  } catch {}
+  } catch {
+    // Projects without a config can still supply package metadata.
+  }
 
   try {
     pkgJson = await readJSON(join(root, 'package.json'))
-  } catch {}
+  } catch {
+    // The package manifest is optional for this lookup.
+  }
 
   const filledOptions = {
     platform: 'native',

@@ -1,7 +1,9 @@
-// @ts-nocheck -- generated compiler fixture
 import { useReducer } from 'react'
 import { Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
+declare namespace __ThestralUINativeStyle254 {
+  export let _: Record<string, string | number> | undefined
+}
 function __ThestralUINativeStyle254() {
   return (
     __ThestralUINativeStyle254._ ??
@@ -17,13 +19,16 @@ __ThestralUINativeStyle254()
 const __ThestralUINativeView = require('react-native').View
 const __ThestralUIStableView254 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeView,
-  (_theme, expressions) => [
+  (_theme: Record<string, { get(): unknown }>, _expressions: unknown[]) => [
     __ThestralUINativeStyle254._ ?? __ThestralUINativeStyle254(),
     { backgroundColor: _theme['background']?.get() },
   ],
   true,
   false
 )
+declare namespace __ThestralUINativeStyle346 {
+  export let _: Record<string, string | number> | undefined
+}
 function __ThestralUINativeStyle346() {
   return __ThestralUINativeStyle346._ ?? (__ThestralUINativeStyle346._ = {})
 }
@@ -31,7 +36,7 @@ __ThestralUINativeStyle346()
 const __ThestralUINativeText = require('react-native').Text
 const __ThestralUIStableText346 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeText,
-  (_theme, expressions) => [
+  (_theme: Record<string, { get(): unknown }>, _expressions: unknown[]) => [
     __ThestralUINativeStyle346._ ?? __ThestralUINativeStyle346(),
     { color: _theme['color']?.get() },
   ],

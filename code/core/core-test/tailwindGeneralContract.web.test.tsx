@@ -9,7 +9,7 @@ import { defaultConfig as v6 } from '@thestralui/config/v6'
 import { thestraluiToTailwind } from '../to-tailwind/src/transform'
 import { defaultMediaKeys } from '@thestralui/style-grammar/tooling'
 
-const cls = (out: string) => (/className="([^"]*)"/.exec(out) || [, ''])[1]
+const cls = (out: string) => /className="([^"]*)"/.exec(out)?.[1] ?? ''
 const convert = (s: string, o?: any) =>
   cls(thestraluiToTailwind(s, { renameComponents: false, ...o }))
 

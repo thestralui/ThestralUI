@@ -6,7 +6,7 @@ import {
   useThemeName,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react-native'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 import { getDefaultThestralUIConfig } from '../config-default'
 
@@ -88,7 +88,9 @@ describe('native portal theme repropagation', () => {
     let setName: (n: string) => void = () => {}
     function Harness() {
       const [name, _set] = useState('blue')
-      setName = _set
+      useLayoutEffect(() => {
+        setName = _set
+      }, [])
       return (
         <Theme name={name}>
           <PortalItemSim>

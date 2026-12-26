@@ -652,10 +652,14 @@ you combine the two calls:
 
 ```tsx
 // before
-const Card = createStyledHOC(CardFrame)<CardProps>((props, ref) => ...)
+const LegacyCard = createStyledHOC(CardFrame)<CardProps>((props, ref) => (
+  <CardFrame {...props} ref={ref} />
+))
 
 // after
-const Card = createStyledHOC(CardFrame, (props: CardProps, ref) => ...)
+const Card = createStyledHOC(CardFrame, (props: CardProps, ref) => (
+  <CardFrame {...props} ref={ref} />
+))
 ```
 
 Spread, resolver-name, and type-key variants have no runtime matching in v3. A
@@ -666,14 +670,14 @@ reads for manual migration:
 
 ```tsx
 // before
-variants: {
+const legacyVariants = {
   size: {
     '...size': (val, { tokens }) => ({ padding: tokens.size[val] }),
   },
 } as const
 
 // after
-variants: {
+const variants = {
   size: styled.dynamic<SizeTokens>((val, { tokens }) => ({
     padding: tokens.size[val],
   })),
@@ -730,7 +734,7 @@ Examples:
 
 ```tsx
 // before
-<Button themeInverse />
+<Button themeInverse>Save</Button>
 <Theme inverse>
   <Card />
 </Theme>
@@ -738,7 +742,7 @@ Examples:
 
 ```tsx
 // after
-<Button theme="inverse" />
+<Button theme="inverse">Save</Button>
 <Theme name="inverse">
   <Card />
 </Theme>
@@ -794,12 +798,14 @@ React Native's `source` remains supported during migration, but is deprecated:
 ```tsx
 // before
 <Image
+  alt="Sunset over a lake"
   source={{ uri: 'https://example.com/photo.jpg', width: 200, height: 200 }}
   resizeMode="cover"
 />
 
 // after
 <Image
+  alt="Sunset over a lake"
   src="https://example.com/photo.jpg"
   width={200}
   height={200}
@@ -822,13 +828,13 @@ resolves to the component's default size.
 ```tsx
 // before
 <XStack gap="$true" p="$true" />
-<Button size="$true" />
+<Button size="$true">Save</Button>
 ```
 
 ```tsx
 // after
 <XStack gap="4" p="4" />
-<Button size />
+<Button size>Save</Button>
 ```
 
 The codemod does not edit token definitions or custom variants, so search
@@ -870,8 +876,8 @@ from the ladder; add rungs by spreading `defaultSizing` (see
 ```tsx
 import { Button } from 'thestralui'
 
-<Button size="sm" />
-<Button size="lg" icon={Check} />
+<Button size="sm">Save</Button>
+<Button size="lg" icon={Check}>Save</Button>
 ```
 
 Token keys and numbers no longer size controls: `size` on a control only takes
@@ -898,8 +904,8 @@ applies to every styled component and every `createStyledContext` provider, not
 only `size`. To deliberately turn a default variant off, pass `null`:
 
 ```tsx
-<Button size={maybeSize} />   // undefined falls back to md
-<Button size={null} />        // no size rung applied
+<Button size={maybeSize}>Save</Button>   // undefined falls back to md
+<Button size={null}>Save</Button>        // no size rung applied
 ```
 
 ### Smaller size-related removals
@@ -1022,7 +1028,7 @@ Use `noFocus` when a surface should temporarily reject all focus:
 
 ```tsx
 <FocusScope noFocus>
-  <Input placeholder="Cannot receive focus" />
+  <Input aria-label="Cannot receive focus" placeholder="Cannot receive focus" />
 </FocusScope>
 ```
 
@@ -1332,7 +1338,7 @@ not pass `activeStyle`, and a supplied `activeStyle` wins because it is applied
 last. Override the active color per-instance with `activeStyle`:
 
 ```tsx
-<Checkbox activeStyle={{ backgroundColor: 'blue-500' }} />
+<Checkbox aria-label="Accept terms" activeStyle={{ backgroundColor: 'blue-500' }} />
 <Tabs.Tab activeStyle={{ backgroundColor: 'blue-500' }} />
 ```
 

@@ -1,3 +1,5 @@
+'use client'
+
 import {
   easingToBezier,
   forAnimationState,
@@ -9,6 +11,7 @@ import {
   type ResolvedEntry,
   type ResolvedTransition,
 } from '@thestralui/animation-helpers'
+import { disableAnimationProps } from './disableAnimationProps'
 import { ResetPresence, usePresence } from '@thestralui/use-presence'
 import {
   type AnimatedNumberStrategy,
@@ -16,7 +19,6 @@ import {
   getConfig,
   getSplitStyles,
   hooks,
-  nonAnimatableStyleProps,
   type OnTransition,
   Text,
   TransitionProp,
@@ -57,12 +59,10 @@ const isServer = typeof window === 'undefined'
 // SSR-safe wrapper: framer-motion's useAnimate imports its own React copy in
 // Vite SSR bundles which causes "Invalid hook call" errors. during SSR we
 // don't need animations so we return a no-op scope/animate pair.
-function useAnimateSSRSafe() {
-  if (isServer) {
-    return [useRef(null), (() => {}) as any] as unknown as ReturnType<typeof useAnimate>
-  }
-  return useAnimate()
+function useServerAnimate() {
+  return [useRef(null), (() => {}) as any] as unknown as ReturnType<typeof useAnimate>
 }
+const useAnimateSSRSafe = isServer ? useServerAnimate : useAnimate
 
 type MotionAnimatedNumber = MotionValue<number>
 
@@ -1092,11 +1092,17 @@ export function createAnimations<A extends AnimationsConfig>(
           },
           motionValue,
         } satisfies MotionAnimatedNumberStyle
-      }, [])
+      }, [motionValue])
     },
 
     useAnimatedNumbersStyle(vals, getStyleProp) {
-      const motionValues = vals.map((v) => v.getInstance() as MotionValue<number>)
+      const current = vals.map((v) => v.getInstance() as MotionValue<number>)
+      const [previous, setPrevious] = useState(current)
+      const motionValues =
+        current.length === previous.length && current.every((v, i) => v === previous[i])
+          ? previous
+          : current
+      if (motionValues !== previous) setPrevious(motionValues)
       const getStyleRef = useRef<typeof getStyleProp>(getStyleProp)
       getStyleRef.current = getStyleProp
 
@@ -1105,7 +1111,7 @@ export function createAnimations<A extends AnimationsConfig>(
           getStyle: (...currentValues: number[]) => getStyleRef.current(...currentValues),
           motionValues,
         } satisfies MotionAnimatedNumberStyle
-      }, [])
+      }, [motionValues])
     },
   }
 
@@ -1223,17 +1229,6 @@ function removeRemovedStyles(
   }
 }
 
-// truly non-animatable CSS properties (discrete, keyword-based, no
-// interpolation), from the same list the style emitter uses to promote base
-// values to atomic classes. handing one of these to motion's animate() leaves
-// its committed value stuck on the node after the style stops including it,
-// because only the dontAnimate path clears removed styles. flexBasis is
-// interpolable but applied discretely by driver choice.
-export const disableAnimationProps: Set<string> = new Set<string>([
-  ...Object.keys(nonAnimatableStyleProps),
-  'flexBasis',
-])
-
 // props equality for the getSplitStyles memo: functions and children can't
 // affect style output (they pass through), so they don't participate
 function motionPropsEqual(a: Record<string, any>, b: Record<string, any>) {
@@ -1265,7 +1260,8 @@ function motionStylesEqual(a: any[], b: any[]) {
       if (!Object.is(sa[key], sb[key])) return false
     }
     let bCount = 0
-    for (const _key in sb) {
+    for (const key in sb) {
+      if (!(key in sa)) return false
       bCount++
     }
     if (aCount !== bCount) return false
@@ -1331,7 +1327,8 @@ function createMotionView(defaultTag: string) {
   const isText = defaultTag === 'span'
 
   const Component = createRefComponent((propsIn: any, ref) => {
-    const { forwardedRef, animation, render = defaultTag, style, ...propsRest } = propsIn
+    const { forwardedRef, render = defaultTag, style, ...propsRest } = propsIn
+    delete propsRest.animation
     const [scope, animate] = useAnimateSSRSafe()
     const hostRef = useRef<HTMLElement>(null)
     const seededNode = useRef<HTMLElement>(null)
@@ -1348,7 +1345,7 @@ function createMotionView(defaultTag: string) {
       }
     }
 
-    const [_, state] = useThemeWithState({})
+    const [, state] = useThemeWithState({})
 
     const styles = Array.isArray(style) ? style : [style]
 
@@ -1365,40 +1362,43 @@ function createMotionView(defaultTag: string) {
       return [animatedStyle, nonAnimatedStyles] as const
     })()
 
-    function getProps(props: any) {
-      if (
-        process.env.NODE_ENV === 'development' &&
-        propsIn.debug === 'profile' &&
-        typeof performance !== 'undefined'
-      ) {
-        performance.mark('thestralui-motion-style-split')
-      }
-      const out = getSplitStyles(
-        props,
-        isText ? Text.staticConfig : View.staticConfig,
-        state?.theme,
-        state?.name,
-        {
-          unmounted: false,
-        },
-        {
-          isAnimated: false,
-          noClass: true,
-          resolveValues: 'auto',
+    const getProps = React.useCallback(
+      (props: any) => {
+        if (
+          process.env.NODE_ENV === 'development' &&
+          propsIn.debug === 'profile' &&
+          typeof performance !== 'undefined'
+        ) {
+          performance.mark('thestralui-motion-style-split')
         }
-      )
+        const out = getSplitStyles(
+          props,
+          isText ? Text.staticConfig : View.staticConfig,
+          state?.theme,
+          state?.name,
+          {
+            unmounted: false,
+          },
+          {
+            isAnimated: false,
+            noClass: true,
+            resolveValues: 'auto',
+          }
+        )
 
-      if (!out) {
-        return {}
-      }
+        if (!out) {
+          return {}
+        }
 
-      if (out.viewProps.style) {
-        fixStyles(out.viewProps.style)
-        styleToCSS(out.viewProps.style)
-      }
+        if (out.viewProps.style) {
+          fixStyles(out.viewProps.style)
+          styleToCSS(out.viewProps.style)
+        }
 
-      return out.viewProps
-    }
+        return out.viewProps
+      },
+      [propsIn.debug, state?.theme, state?.name]
+    )
 
     const resolvedAnimatedStyle = useMemo(() => {
       if (!animatedStyle) return null
@@ -1413,7 +1413,7 @@ function createMotionView(defaultTag: string) {
         initial: initialResolved,
         resolve: compileAnimatedStyle(initialSource, initialResolved),
       }
-    }, [animatedStyle, state?.theme, state?.name])
+    }, [animatedStyle, getProps])
 
     // memoize the full getSplitStyles pass: it costs ~90us per render and its
     // style-affecting inputs are usually unchanged. functions and children

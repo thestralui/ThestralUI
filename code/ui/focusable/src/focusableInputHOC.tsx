@@ -1,4 +1,6 @@
-import { composeRefs } from '@thestralui/compose-refs'
+'use client'
+
+import { useComposedRefs } from '@thestralui/compose-refs'
 import { useEvent } from '@thestralui/web'
 import React from 'react'
 
@@ -65,7 +67,7 @@ export function useFocusable({
   }, [])
 
   return {
-    ref: React.useMemo(() => composeRefs(ref, inputRef), [ref, inputRef]),
+    ref: useComposedRefs(ref, inputRef),
     onChangeText: handleChangeText,
   }
 }

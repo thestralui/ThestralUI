@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { htmlTemplates } from '../dom/htmlHosts'
+import { cloneElement, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { getThemeState } from '../hooks/useThemeState'
 import type { ThemeProps, ThemeState } from '../types'
@@ -34,7 +35,8 @@ const serverHost = () => undefined
 // The host exists precisely while subscribed. Creating it on commit avoids
 // retaining a detached node when a concurrent render is abandoned.
 function subscribe() {
-  if (isProd || process.env.NODE_ENV !== 'development') return () => {}
+  if (isProd || process.env.NODE_ENV !== 'development' || typeof document === 'undefined')
+    return () => {}
   if (users++ === 0) {
     host = createInspector()
     host.ownerDocument.body.appendChild(host)
@@ -69,16 +71,18 @@ export function ThemeDebug({
   return (
     <>
       {createPortal(
-        <code
-          style={{
-            whiteSpace: 'pre',
-            maxWidth: 250,
-            overflow: 'auto',
-            padding: 5,
-          }}
-        >
-          &lt;Theme {themeState.id} /&gt;&nbsp;
-          {JSON.stringify(
+        cloneElement(
+          htmlTemplates.code,
+          {
+            style: {
+              whiteSpace: 'pre',
+              maxWidth: 250,
+              overflow: 'auto',
+              padding: 5,
+            },
+          },
+          `<Theme ${themeState.id} />\u00a0`,
+          JSON.stringify(
             {
               name: themeState.name,
               'color-1': themeState.theme['color-1']?.val,
@@ -94,12 +98,12 @@ export function ThemeDebug({
             },
             null,
             2
-          )}
-        </code>,
+          )
+        ),
         node
       )}
 
-      <div style={{ color: 'red' }}>{themeState.id}</div>
+      {cloneElement(htmlTemplates.div, { style: { color: 'red' } }, themeState.id)}
 
       {children}
     </>

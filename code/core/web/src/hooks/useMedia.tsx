@@ -1,5 +1,4 @@
-import { isServer, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useEffect, useReducer, useState } from 'react'
+import { isServer, isWeb } from '@thestralui/constants'
 import { getSetting } from '../config'
 import { formatDiagnostic } from '../helpers/formatDiagnostic'
 import { isOptimizedForFirstRender } from './isOptimizedForFirstRender'
@@ -188,7 +187,7 @@ const States = new WeakMap<any, MediaState>()
 
 // the same per-instance rule holds for the emitter: createComponent passes its
 // stateRef.current, so a media change restyles that component alone
-type MediaEmitter = { mediaEmit?: (state: UseMediaState) => void }
+export type MediaEmitter = { mediaEmit?: (state: UseMediaState) => void }
 
 // shared "touch tracker" prototype: one object whose enumerable getter
 // properties are pre-defined for every configured media key. Hermes inlines
@@ -203,20 +202,24 @@ type MediaRefSlot = {
 let touchTrackerProto: object | null = null
 const refSlot = Symbol('mediaRefSlot')
 
+function mediaKeyDescriptor(key: string): PropertyDescriptor {
+  return {
+    enumerable: true,
+    configurable: true,
+    get(this: { [refSlot]: MediaRefSlot }) {
+      const slot = this[refSlot]
+      if (!disableMediaTouch) {
+        slot.keys.add(key)
+      }
+      return slot.proxyTarget[key]
+    },
+  }
+}
+
 function buildTouchTrackerProto(): object {
   const proto: PropertyDescriptorMap = {}
   for (const key of mediaKeys) {
-    proto[key] = {
-      enumerable: true,
-      configurable: true,
-      get(this: { [refSlot]: MediaRefSlot }) {
-        const slot = this[refSlot]
-        if (!disableMediaTouch) {
-          slot.keys.add(key)
-        }
-        return slot.proxyTarget[key]
-      },
-    }
+    proto[key] = mediaKeyDescriptor(key)
   }
   return Object.create(null, proto)
 }
@@ -308,7 +311,7 @@ function indexMediaListener(ref: MediaRef) {
   }
 }
 
-function unindexMediaListener(ref: MediaRef) {
+export function unindexMediaListener(ref: MediaRef) {
   const keys = ref.listeningTo
   if (keys === undefined) return
   ref.listeningTo = undefined
@@ -338,85 +341,69 @@ function sameMediaKeys(a: Set<string> | null, b: Set<string> | null) {
   return true
 }
 
-export function useMedia(
+export function createMediaSubscription(
+  forceUpdate: () => void,
   emitter?: MediaEmitter,
   debug?: DebugProp,
-  // per-component-instance key for the States map (createComponent passes
-  // stateRef.current, matching its setMediaShouldUpdate call)
   uid?: object
-): UseMediaState {
-  'use no memo'
-
-  const [, forceUpdate] = useReducer(incReducer, 0)
-  const [subscription] = useState(() => {
-    // SSR contract (see settings.disableSSR docs): every first WEB render uses
-    // mediaQueryDefaultActive so hydration matches the server — including
-    // lazily-hydrated boundaries that mount long after the initial pass.
-    // a pre-paint layout effect then corrects to the real matchMedia values,
-    // so fresh client-only mounts never paint a wrong frame. Native has no
-    // hydration: starting from the defaults object made the sync effect's
-    // reference check fail on every mount and re-render the entire tree once.
-    const initial =
-      isWeb && !isServer && !getSetting('disableSSR') ? initState : getMedia()
-    const optimizeForFirstRender = isOptimizedForFirstRender()
-    const r: MediaRef = {
-      keys: optimizeForFirstRender ? null : new Set<string>(),
-      lastState: initial,
-      renderVersion: 0,
-      configVersion: mediaVersion,
+): MediaRef {
+  // SSR contract (see settings.disableSSR docs): every first WEB render uses
+  // mediaQueryDefaultActive so hydration matches the server — including
+  // lazily-hydrated boundaries that mount long after the initial pass.
+  // a pre-paint layout effect then corrects to the real matchMedia values,
+  // so fresh client-only mounts never paint a wrong frame. Native has no
+  // hydration: starting from the defaults object made the sync effect's
+  // reference check fail on every mount and re-render the entire tree once.
+  const initial = isWeb && !isServer && !getSetting('disableSSR') ? initState : getMedia()
+  const optimizeForFirstRender = isOptimizedForFirstRender()
+  const r: MediaRef = {
+    keys: optimizeForFirstRender ? null : new Set<string>(),
+    lastState: initial,
+    renderVersion: 0,
+    configVersion: mediaVersion,
+    proxyTarget: initial,
+    proxy: undefined as unknown as UseMediaState,
+    emitter,
+    uid,
+    debug,
+    optimizeForFirstRender,
+  }
+  if (optimizeForFirstRender || !uid) {
+    r.proxy = initial as UseMediaState
+  } else {
+    // proxy → Object.create(getterProto) with a Symbol slot. Per-key get is a
+    // monomorphic getter call (Hermes-fast) instead of a Proxy trap.
+    const tracker = Object.create(getTouchTrackerProto())
+    tracker[refSlot] = {
       proxyTarget: initial,
-      proxy: undefined as unknown as UseMediaState,
-      emitter,
-      uid,
-      debug,
-      optimizeForFirstRender,
-    }
-    if (optimizeForFirstRender || !uid) {
-      r.proxy = initial as UseMediaState
-    } else {
-      // proxy → Object.create(getterProto) with a Symbol slot. Per-key get is a
-      // monomorphic getter call (Hermes-fast) instead of a Proxy trap.
-      const tracker = Object.create(getTouchTrackerProto())
-      tracker[refSlot] = {
-        proxyTarget: initial,
-        keys: r.keys!,
-      } as MediaRefSlot
-      r.proxy = tracker as UseMediaState
-    }
-    r.onChange = () => syncMediaSnapshot(r, forceUpdate, true)
-    return r
-  })
-
-  const snapshot = readMediaSnapshot(subscription, emitter, debug, uid)
-
-  // correct the defaults-first render to real matchMedia values before paint
-  useIsomorphicLayoutEffect(() => {
-    syncMediaSnapshot(subscription, forceUpdate, false)
-  }, [subscription])
-
-  useEffect(() => {
-    const shouldSubscribe =
-      subscription.optimizeForFirstRender ||
-      !subscription.uid ||
-      !!States.get(subscription.uid)?.enabled
-
-    if (shouldSubscribe) {
-      // re-index every commit: the touched-key set is rebuilt each render, so a
-      // component that starts or stops reading a breakpoint changes buckets
-      indexMediaListener(subscription)
-    } else {
-      unindexMediaListener(subscription)
-    }
-  })
-
-  // A suspended render can advance renderVersion without reconnecting
-  // this effect. Only the lifetime of the committed subscriber owns cleanup.
-  useEffect(() => () => unindexMediaListener(subscription), [subscription])
-
-  return snapshot
+      keys: r.keys!,
+    } as MediaRefSlot
+    r.proxy = tracker as UseMediaState
+  }
+  r.onChange = () => syncMediaSnapshot(r, forceUpdate, true)
+  return r
 }
 
-function syncMediaSnapshot(ref: MediaRef, forceUpdate: () => void, allowNative: boolean) {
+export function updateMediaSubscription(subscription: MediaRef) {
+  const shouldSubscribe =
+    subscription.optimizeForFirstRender ||
+    !subscription.uid ||
+    !!States.get(subscription.uid)?.enabled
+
+  if (shouldSubscribe) {
+    // re-index every commit: the touched-key set is rebuilt each render, so a
+    // component that starts or stops reading a breakpoint changes buckets
+    indexMediaListener(subscription)
+  } else {
+    unindexMediaListener(subscription)
+  }
+}
+
+export function syncMediaSnapshot(
+  ref: MediaRef,
+  forceUpdate: () => void,
+  allowNative: boolean
+) {
   const next = getLatestMediaState(ref)
   if (next === ref.proxyTarget) return
   // Update the mirror first so a later render observes the same snapshot
@@ -468,7 +455,7 @@ function getLatestMediaState(r: MediaRef, inRender = false) {
   return ms
 }
 
-function readMediaSnapshot(
+export function readMediaSnapshot(
   ref: MediaRef,
   emitter?: MediaEmitter,
   debug?: DebugProp,
@@ -524,8 +511,6 @@ function readMediaSnapshot(
 
   return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy
 }
-
-const incReducer = (c: number): number => c + 1
 
 let disableMediaTouch = false
 export function _disableMediaTouch(val: boolean) {

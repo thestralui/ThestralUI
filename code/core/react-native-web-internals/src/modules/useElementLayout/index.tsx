@@ -1,3 +1,5 @@
+'use client'
+
 import {
   enable,
   useElementLayout as useThestralUIElementLayout,

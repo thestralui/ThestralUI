@@ -41,7 +41,9 @@ describe('NestedPressExclusive', () => {
     await expect(element(by.id('solo-press-out-count'))).toHaveText('Solo out: 0')
 
     await tapForCurrentPlatform('thestralui-button-solo')
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400)
+    })
 
     await expect(element(by.id('solo-press-in-count'))).toHaveText('Solo in: 1')
     await expect(element(by.id('solo-press-out-count'))).toHaveText('Solo out: 1')
@@ -55,7 +57,9 @@ describe('NestedPressExclusive', () => {
     await expect(element(by.id('child-press-out-count'))).toHaveText('Child out: 0')
 
     await tapForCurrentPlatform('thestralui-button-child')
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400)
+    })
 
     await expect(element(by.id('parent-press-count'))).toHaveText('Parent: 0')
     await expect(element(by.id('child-press-in-count'))).toHaveText('Child in: 1')

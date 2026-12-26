@@ -25,7 +25,6 @@ function setStyleCompat(styleCompat: StyleCompat) {
 test(`should expand webkit user-select`, () => {
   expect(
     getCSSStylesAtomic({
-      // @ts-ignore
       userSelect: 'none',
     })
   ).toMatchInlineSnapshot(`
@@ -72,7 +71,6 @@ test(`longhand border props get doubled selector for specificity`, () => {
 
 test(`shorthand border prop gets single selector`, () => {
   const out = getCSSStylesAtomic({
-    // @ts-ignore
     border: '1px solid red',
   })
   const rule = out[0][StyleObjectRules][0]

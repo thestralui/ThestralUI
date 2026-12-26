@@ -1,6 +1,6 @@
 import { withThestralUI } from '@thestralui/next-plugin'
 import { unlinkSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
+
 import { fileURLToPath } from 'node:url'
 
 // One Next project, several tiers. `pageExtensions` selects which pages belong

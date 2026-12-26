@@ -74,7 +74,9 @@ function checkDuplicateInstalls(root: string): string {
       let version = '?'
       try {
         version = JSON.parse(readFileSync(pkgJsonPath, 'utf8')).version
-      } catch {}
+      } catch {
+        // Keep the unknown version when a manifest is unreadable.
+      }
       lines.push(`    ${version} at ${loc}`)
     }
     lines.push('')
@@ -125,7 +127,9 @@ function findAllInstances(
               findAllInstances(nested, packageName, found, depth + 1)
             }
           }
-        } catch {}
+        } catch {
+          // Continue scanning other scopes if one directory is unreadable.
+        }
       } else {
         const nested = join(nodeModulesDir, entry, 'node_modules')
         if (existsSync(nested)) {
@@ -133,7 +137,9 @@ function findAllInstances(
         }
       }
     }
-  } catch {}
+  } catch {
+    // Return the instances found before a directory became inaccessible.
+  }
 
   return found
 }
@@ -306,7 +312,9 @@ function checkConfigExists(root: string): string {
           const configPath = join(root, match[1])
           if (existsSync(configPath)) return ''
         }
-      } catch {}
+      } catch {
+        // Try the next build file if this one is unreadable.
+      }
     }
   }
 
@@ -319,7 +327,9 @@ function checkConfigExists(root: string): string {
         const configPath = join(root, pkg.thestralui.config)
         if (existsSync(configPath)) return ''
       }
-    } catch {}
+    } catch {
+      // An unreadable package manifest supplies no config path.
+    }
   }
 
   // check if this is a monorepo root (has workspaces) - skip config check for root
@@ -327,7 +337,9 @@ function checkConfigExists(root: string): string {
     try {
       const pkg = JSON.parse(readFileSync(pkgJsonPath, 'utf8'))
       if (pkg.workspaces) return ''
-    } catch {}
+    } catch {
+      // An unreadable manifest cannot establish a workspace root.
+    }
   }
 
   return [

@@ -17,6 +17,7 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import {
   Select as SelectBehavior,
   SelectNativeComponentContext,
@@ -79,15 +80,13 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
-// At rest the light outline and dark hover tokens need only a partial tint
-// to reach 3:1. A native select also inherits the label's hover/press fade.
-const webControlBorder = 'outline-color/94 dark:border-color-hover/98'
+// The HTML select inherits its label's opacity on hover and press.
 const nativeSelectBorder =
-  `${webControlBorder} hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/67 dark:press:color/39 disabled:border-color-disabled dark:disabled:border-color-disabled` as const
+  'border-color hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/67 dark:press:color/39 disabled:border-color-disabled dark:disabled:border-color-disabled'
 
 const SelectNative = styled(SizableText, {
   displayName: 'SelectNative',
-  render: 'select',
+  render: isWeb ? htmlTemplates.select : htmlTemplates.select.type,
   backgroundColor: 'background hover:background-hover disabled:background/45',
   borderColor: isWeb ? nativeSelectBorder : 'border-color disabled:border-color-disabled',
   borderWidth: 1,
@@ -138,7 +137,7 @@ export const SelectTrigger = styled(SelectBehavior.Trigger, {
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
   borderColor: isWeb
-    ? `${webControlBorder} hover:outline-color/95 dark:hover:border-color-hover disabled:border-color-disabled dark:disabled:border-color-disabled`
+    ? 'border-color dark:hover:border-color-hover disabled:border-color-disabled dark:disabled:border-color-disabled'
     : 'border-color hover:border-color-hover disabled:border-color-disabled',
   borderWidth: 1,
   outlineWidth: 'focus-visible:2px',

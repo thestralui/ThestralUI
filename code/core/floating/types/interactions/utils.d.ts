@@ -1,7 +1,7 @@
-export declare function getDocument(node: Element | null | undefined): Document;
+export declare function getDocument(node: Element | null | undefined): Document | undefined;
 export declare function contains(parent?: Element | null, child?: Element | null): boolean;
 export declare function getTarget(event: Event): EventTarget | null;
-export declare function activeElement(doc: Document): Element | null;
+export declare function activeElement(doc: Document | undefined): Element | null;
 export declare function isHTMLElement(value: unknown): value is HTMLElement;
 export declare function isElement(value: unknown): value is Element;
 export declare function isTypeableElement(element: unknown): boolean;
@@ -11,7 +11,7 @@ export declare function isMac(): boolean;
 export declare function matchesFocusVisible(element: Element | null): boolean;
 export declare function isMouseLikePointerType(pointerType: string | undefined, strict?: boolean): boolean;
 export declare function clearTimeoutIfSet(timeoutRef: {
-    current: number;
+    current: number | ReturnType<typeof setTimeout>;
 }): void;
 export declare function stopEvent(event: Event | React.SyntheticEvent): void;
 export declare function isVirtualClick(event: MouseEvent | PointerEvent): boolean;

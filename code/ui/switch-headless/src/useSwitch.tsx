@@ -42,6 +42,9 @@ export function useSwitch<
 ) {
   const activation = React.useRef(false)
   const initial = React.useRef(props.defaultChecked ?? checked)
+  const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
+  const composedRefs = useComposedRefs<View>(ref, setButton as any)
+  const labelId = useLabelContext(button)
   const caption = useNativeControlLabel(props.id)
   const disabled =
     props.disabled ||
@@ -72,13 +75,10 @@ export function useSwitch<
     }
   } else {
     const { name, value, required } = props
-    const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
-    const composedRefs = useComposedRefs<View>(ref, setButton as any)
     // We set this to true by default so that events bubble to forms without JS (SSR)
     const isFormControl =
       isWeb && (!button || props.form != null || !!button.closest?.('form'))
 
-    const labelId = useLabelContext(button)
     const labelled =
       props['aria-labelledby'] ??
       props.accessibilityLabelledBy ??

@@ -3018,12 +3018,14 @@
         "the checked system toggle contrasts with its thumb and the dark page",
         "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
         "the light prominent Glass title contrasts with its painted tint",
         "the list item keyboard ring stays inside the viewport",
         "the prominent Glass focus ring contrasts on both sides over artwork",
         "the reset leaves a visible, operable browser checkbox",
         "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
         "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
@@ -4653,12 +4655,14 @@
         "the checked system toggle contrasts with its thumb and the dark page",
         "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
         "the light prominent Glass title contrasts with its painted tint",
         "the list item keyboard ring stays inside the viewport",
         "the prominent Glass focus ring contrasts on both sides over artwork",
         "the reset leaves a visible, operable browser checkbox",
         "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
         "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
@@ -5981,12 +5985,14 @@
         "the checked system toggle contrasts with its thumb and the dark page",
         "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
+        "the field example uses the nearest readable red on a dark surface",
         "the light prominent Glass title contrasts with its painted tint",
         "the list item keyboard ring stays inside the viewport",
         "the prominent Glass focus ring contrasts on both sides over artwork",
         "the reset leaves a visible, operable browser checkbox",
         "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
+        "the trip example keeps its first label and last action reachable",
         "the unchecked system toggle has a contrasting edge in both themes"
       ],
       "code/test-app/visual/families.visual.spec.ts": [

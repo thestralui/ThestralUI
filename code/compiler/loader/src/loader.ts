@@ -35,11 +35,10 @@ export const loader = async function loader(
   const source = sourceIn.toString()
 
   try {
-    const options: ThestralUIOptions = {
-      // @ts-ignore
-      platform: 'web',
-      ...this.getOptions(),
-    }
+    const options: ThestralUIOptions = Object.assign(
+      { platform: 'web' },
+      this.getOptions()
+    )
 
     const { shouldDisable, shouldPrintDebug } = await getPragmaOptions({
       source,

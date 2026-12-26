@@ -64,9 +64,6 @@ export const SelectPartsTypeTest = () => (
   </Select.Root>
 )
 
-// @ts-expect-error root values stay within the explicit literal union
-export const InvalidSelectValue = () => <Select.Root<Fruit> value="orange" />
-
 export const MultipleSelectTypeTest = () => (
   <Select.Root<Fruit, true>
     multiple
@@ -122,45 +119,32 @@ export const RuntimeMultipleSelectTypeTest = () => (
   />
 )
 
-export const InvalidMultipleValue = () => (
-  // @ts-expect-error multiple values are arrays
-  <Select.Root<Fruit, true> multiple value="apple" />
-)
-
-export const InvalidMultipleDefaultValue = () => (
-  // @ts-expect-error multiple default values are arrays
-  <Select.Root<Fruit, true> multiple defaultValue="apple" />
-)
-
-export const InvalidMultipleValueCallback = () => (
-  <Select.Root<Fruit, true>
-    multiple
-    // @ts-expect-error multiple callbacks receive arrays
-    onValueChange={(value: Fruit) => void value}
-  />
-)
-
-export const InvalidMultipleRenderValue = () => (
-  <Select.Root<Fruit, true>
-    multiple
-    // @ts-expect-error multiple renderValue callbacks receive arrays
-    renderValue={(value: Fruit) => value}
-  />
-)
-
-export const ActiveDetailsAreNotCancelable = () => (
-  <Select.Root
-    onActiveChange={(_value, details) => {
-      // @ts-expect-error active changes are observations, not state requests
-      details.cancel()
-    }}
-  />
-)
-
-// @ts-expect-error single values stay scalar
-export const InvalidSingleArrayValue = () => <Select.Root<Fruit> value={['apple']} />
-
+type Single = React.ComponentProps<typeof Select.Root<Fruit>>
+type Multiple = React.ComponentProps<typeof Select.Root<Fruit, true>>
+type ActiveDetails = Parameters<NonNullable<Single['onActiveChange']>>[1]
 type MustBeFalse<T extends false> = T
+
+export type InvalidSelectValue = MustBeFalse<
+  'orange' extends Single['value'] ? true : false
+>
+export type InvalidSingleArrayValue = MustBeFalse<
+  ['apple'] extends Single['value'] ? true : false
+>
+export type InvalidMultipleValue = MustBeFalse<
+  'apple' extends Multiple['value'] ? true : false
+>
+export type InvalidMultipleDefaultValue = MustBeFalse<
+  'apple' extends Multiple['defaultValue'] ? true : false
+>
+export type InvalidMultipleValueCallback = MustBeFalse<
+  ((value: Fruit) => void) extends Multiple['onValueChange'] ? true : false
+>
+export type InvalidMultipleRenderValue = MustBeFalse<
+  ((value: Fruit) => Fruit) extends Multiple['renderValue'] ? true : false
+>
+export type ActiveDetailsAreNotCancelable = MustBeFalse<
+  'cancel' extends keyof ActiveDetails ? true : false
+>
 export type InvalidExplicitIndex = MustBeFalse<
   'index' extends keyof React.ComponentProps<typeof Item> ? true : false
 >

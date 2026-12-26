@@ -171,7 +171,7 @@ function resetPressOwner() {
   pressState.timestamp = 0
 }
 
-function resetStaleOwner(now: number, debugName?: string | null) {
+function resetStaleOwner(now: number, _debugName?: string | null) {
   if (now - pressState.timestamp > 2000) {
     resetPressOwner()
   }
@@ -197,6 +197,10 @@ export function claimExternalPressOwnership(
 export function releaseExternalPressOwnership(
   token: ExternalPressOwnershipToken | null | undefined,
   debugName?: string | null
+): void
+export function releaseExternalPressOwnership(
+  token: ExternalPressOwnershipToken | null | undefined,
+  _debugName?: string | null
 ): void {
   if (!token || pressState.owner !== token) {
     return

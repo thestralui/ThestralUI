@@ -36,29 +36,7 @@ const behavior = new Set([
   'animationFillMode',
   'animationPlayState',
 ])
-const thestraluiKey = (k) => {
-  if (/^(x|y|scale|scaleX|scaleY|rotate)$/.test(k) || k.startsWith('__transform_'))
-    return 'transform'
-  if (/^__(shadow|ring|insetRing|insetShadow)/.test(k)) return 'boxShadow'
-  if (k.startsWith('__gradient')) return 'backgroundImage'
-  if (k.startsWith('__filter_')) return 'filter'
-  if (k.startsWith('__textShadow')) return 'textShadowOffset'
-  const logical = {
-    blockSize: 'height',
-    inlineSize: 'width',
-    minBlockSize: 'minHeight',
-    maxBlockSize: 'maxHeight',
-    minInlineSize: 'minWidth',
-    maxInlineSize: 'maxWidth',
-    borderInlineStartWidth: 'borderStartWidth',
-    borderInlineEndWidth: 'borderEndWidth',
-    borderBlockStartWidth: 'borderTopWidth',
-    borderBlockEndWidth: 'borderBottomWidth',
-    borderInlineStartColor: 'borderStartColor',
-    borderInlineEndColor: 'borderEndColor',
-  }
-  return logical[k] || k
-}
+
 // react native 0.87 StyleSheetTypes.d.ts unions; a value outside them renders nothing
 const align = ['flex-start', 'flex-end', 'center', 'stretch', 'baseline']
 const rnEnums = {
@@ -243,7 +221,8 @@ for (const [lib, get] of Object.entries(libs)) {
     const wrong = badValue(out.values)
     if (wrong) {
       r.invalidValue = (r.invalidValue || 0) + 1
-      ;(r.examples.invalidValue ||= []).length < 40 &&
+      r.examples.invalidValue ||= []
+      if (r.examples.invalidValue.length < 40)
         r.examples.invalidValue.push(`${c} -> ${wrong.join(': ')}`)
       continue
     }
@@ -257,9 +236,15 @@ for (const [lib, get] of Object.entries(libs)) {
       continue
     }
     const fams = new Set(keys.map((k) => family(runtimeFamily[k] || k)))
-    if (keys.includes('numberOfLines')) (fams.add('overflow'), fams.add('display'))
+    if (keys.includes('numberOfLines')) {
+      fams.add('overflow')
+      fams.add('display')
+    }
     // the default solid line needs no key when the class also sets a width
-    if (props.length > 1) (fams.add('borderStyle'), fams.add('outlineStyle'))
+    if (props.length > 1) {
+      fams.add('borderStyle')
+      fams.add('outlineStyle')
+    }
     const missing = props.filter((p) => rnFamilies.has(family(p)) && !fams.has(family(p)))
     if (missing.length) {
       r.dropped++

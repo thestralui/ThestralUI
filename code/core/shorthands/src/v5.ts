@@ -46,5 +46,3 @@ function createShorthands<A extends Record<string, keyof TextStyle>>(a: A) {
 
 export type Shorthands = typeof shorthands
 export type ShorthandKeys = keyof Shorthands
-
-type NonDefinedShorthandValues = Exclude<keyof TextStyle, Shorthands[ShorthandKeys]>

@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Copyright (c) Nicolas Gallagher
  *
@@ -8,6 +10,8 @@
  */
 
 export function isSelectionValid(): boolean {
+  if (typeof window === 'undefined' || typeof window.getSelection !== 'function')
+    return false
   const selection = window.getSelection()
   if (!selection) return false
   const string = selection.toString()

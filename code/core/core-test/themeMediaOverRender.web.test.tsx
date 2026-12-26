@@ -25,17 +25,22 @@ import {
   useTheme,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react'
-import { memo, useState } from 'react'
+import { useLayoutEffect, memo, useState } from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
 
-type Counter = { current: number }
+class Counter {
+  current = 0
+  recordRender() {
+    this.current++
+  }
+}
 
 // memo wraps so a parent JSX re-render alone doesn't bump count.
 // Only context/subscription-driven re-renders should count.
 const ThemeReader = memo(function ThemeReader({ counter }: { counter: Counter }) {
-  counter.current += 1
+  counter.recordRender()
   const theme = useTheme()
   // read .val so getThemeProxied tracks 'background' in keys.current
   const bg = theme?.background?.val
@@ -43,13 +48,13 @@ const ThemeReader = memo(function ThemeReader({ counter }: { counter: Counter })
 })
 
 const StaticReader = memo(function StaticReader({ counter }: { counter: Counter }) {
-  counter.current += 1
+  counter.recordRender()
   // no theme access — keys.current stays empty
   return <span style={{ background: 'red' }} />
 })
 
 const MediaReader = memo(function MediaReader({ counter }: { counter: Counter }) {
-  counter.current += 1
+  counter.recordRender()
   const media = useMedia()
   // touch the sm key to populate keys
   const isSm = media.sm
@@ -58,13 +63,15 @@ const MediaReader = memo(function MediaReader({ counter }: { counter: Counter })
 
 describe('theme/media over-render guard', () => {
   test('theme change re-renders theme readers; static readers stay put', () => {
-    const themeReader = { current: 0 }
-    const staticReader = { current: 0 }
+    const themeReader = new Counter()
+    const staticReader = new Counter()
     let setName: (n: 'light' | 'dark') => void = () => {}
 
     function ThemedSubtree() {
       const [name, setN] = useState<'light' | 'dark'>('light')
-      setName = setN
+      useLayoutEffect(() => {
+        setName = setN
+      }, [])
       return (
         <Theme name={name}>
           <ThemeReader counter={themeReader} />
@@ -92,8 +99,8 @@ describe('theme/media over-render guard', () => {
   })
 
   test('media change re-renders media readers; static readers stay put', () => {
-    const mediaReader = { current: 0 }
-    const staticReader = { current: 0 }
+    const mediaReader = new Counter()
+    const staticReader = new Counter()
 
     render(
       <ThestralUIProvider config={conf} defaultTheme="light">
@@ -127,7 +134,7 @@ const ConditionalReader = memo(function ConditionalReader({
   counter: Counter
   readTheme: boolean
 }) {
-  counter.current += 1
+  counter.recordRender()
   const theme = useTheme()
   const bg = readTheme ? theme?.background?.val : 'red'
   return <span style={{ background: String(bg) }} />
@@ -142,7 +149,7 @@ const TickThemeReader = memo(function TickThemeReader({
   counter: Counter
   tick: number
 }) {
-  counter.current += 1
+  counter.recordRender()
   const theme = useTheme()
   const bg = theme?.background?.val
   return <span data-tick={tick} style={{ background: String(bg) }} />
@@ -152,12 +159,14 @@ describe('theme subscription lifecycle', () => {
   // guards the lazy-subscribe path: a component that does not read theme tokens
   // must NOT subscribe, but once it begins reading them it MUST start updating.
   test('a component that begins reading theme mid-life starts subscribing', () => {
-    const counter = { current: 0 }
+    const counter = new Counter()
     let setName: (n: 'light' | 'dark') => void = () => {}
 
     function App({ readTheme }: { readTheme: boolean }) {
       const [name, setN] = useState<'light' | 'dark'>('light')
-      setName = setN
+      useLayoutEffect(() => {
+        setName = setN
+      }, [])
       return (
         <Theme name={name}>
           <ConditionalReader counter={counter} readTheme={readTheme} />
@@ -196,15 +205,17 @@ describe('theme subscription lifecycle', () => {
   // effect cleanup before each new effect; that cleanup must NOT tear down the
   // still-mounted subscription, so theme updates keep arriving after the churn.
   test('a theme reader survives parent re-render churn and still updates on theme change', () => {
-    const counter = { current: 0 }
+    const counter = new Counter()
     let setName: (n: 'light' | 'dark') => void = () => {}
     let bump: () => void = () => {}
 
     function App() {
       const [name, setN] = useState<'light' | 'dark'>('light')
       const [tick, setTick] = useState(0)
-      setName = setN
-      bump = () => setTick((t) => t + 1)
+      useLayoutEffect(() => {
+        setName = setN
+        bump = () => setTick((t) => t + 1)
+      }, [])
       return (
         <Theme name={name}>
           <TickThemeReader counter={counter} tick={tick} />
@@ -235,16 +246,18 @@ describe('theme subscription lifecycle', () => {
   // guards final-unmount cleanup: unmounting one reader must run its cleanup
   // without disturbing a sibling's still-live subscription.
   test('unmounting a theme reader does not break a sibling subscription', () => {
-    const a = { current: 0 }
-    const b = { current: 0 }
+    const a = new Counter()
+    const b = new Counter()
     let setName: (n: 'light' | 'dark') => void = () => {}
     let setShowA: (v: boolean) => void = () => {}
 
     function App() {
       const [name, setN] = useState<'light' | 'dark'>('light')
       const [showA, setSA] = useState(true)
-      setName = setN
-      setShowA = setSA
+      useLayoutEffect(() => {
+        setName = setN
+        setShowA = setSA
+      }, [])
       return (
         <Theme name={name}>
           {showA ? <ThemeReader counter={a} /> : null}
@@ -290,18 +303,18 @@ describe('first-render optimization mode', () => {
         optimizeFor: 'first-render',
       },
     })
-    const dormantThemeReader = { current: 0 }
-    const dormantMediaReader = { current: 0 }
+    const dormantThemeReader = new Counter()
+    const dormantMediaReader = new Counter()
     let setName: (name: 'light' | 'dark') => void = () => {}
 
     const DormantThemeReader = memo(function DormantThemeReader() {
-      dormantThemeReader.current += 1
+      dormantThemeReader.recordRender()
       useTheme()
       return null
     })
 
     const DormantMediaReader = memo(function DormantMediaReader() {
-      dormantMediaReader.current += 1
+      dormantMediaReader.recordRender()
       useMedia()
       return null
     })
@@ -327,7 +340,9 @@ describe('first-render optimization mode', () => {
 
     function App() {
       const [name, setThemeName] = useState<'light' | 'dark'>('light')
-      setName = setThemeName
+      useLayoutEffect(() => {
+        setName = setThemeName
+      }, [])
 
       return (
         <Theme name={name}>

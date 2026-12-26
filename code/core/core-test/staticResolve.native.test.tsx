@@ -4,7 +4,6 @@ import {
   createThestralUI,
   getConfig,
   resolveStatic,
-  resolveStaticBatch,
   resolveStaticElement,
   type StaticResolveBatchPlan,
   type StaticResolveElementPlan,

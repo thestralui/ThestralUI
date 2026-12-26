@@ -30,7 +30,7 @@ function proxyWorm() {
       ScrollView: emtpyComponent,
       Dimensions: {
         get: () => ({ width: 1024, height: 768, scale: 2, fontScale: 1 }),
-        addEventListener(cb) {},
+        addEventListener(_cb) {},
       },
       PixelRatio: {
         get: () => 2,

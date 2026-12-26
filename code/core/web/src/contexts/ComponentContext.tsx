@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext } from 'react'
 import { createStyledContext } from '../helpers/createStyledContext'
 import type { ComponentContextI, ThestralUIElement } from '../types'

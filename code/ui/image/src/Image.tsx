@@ -12,23 +12,13 @@ export const Image = createStyledHOC(
   StyledImage,
   (inProps: ImageProps, ref) => {
     const {
-      // exclude native only props
-      blurRadius,
-      capInsets,
-      defaultSource,
-      fadeDuration,
-      loadingIndicatorSource,
       onLoadStart,
       onLoadEnd,
       onError,
       onLoad,
       src,
       source,
-      onPartialLoad,
-      progressiveRenderingEnabled,
-      resizeMethod,
       resizeMode,
-      tintColor,
       children,
       ...rest
     } = inProps
@@ -73,6 +63,16 @@ export const Image = createStyledHOC(
           }
         : onError,
     }
+    // Do not forward native image options to the DOM.
+    delete rest.blurRadius
+    delete rest.capInsets
+    delete rest.defaultSource
+    delete rest.fadeDuration
+    delete rest.loadingIndicatorSource
+    delete rest.onPartialLoad
+    delete rest.progressiveRenderingEnabled
+    delete rest.resizeMethod
+    delete rest.tintColor
     delete rest.resizeMultiplier
     delete rest.internal_analyticTag
     // Keep image events, alt text and the forwarded ref on the actual img.

@@ -38,6 +38,7 @@ import {
   BACK_KEYS,
   PAGE_KEYS,
   SLIDER_NAME,
+  sliderTouchAction,
   SliderOrientationProvider,
   SliderProvider,
   useSliderContext,
@@ -334,7 +335,7 @@ function useSliderMeasure(sliderRef: React.RefObject<View | null>, measure: () =
   const measureLayout = useEvent(measure)
   React.useEffect(() => {
     const node = sliderRef.current as any as HTMLDivElement
-    if (!node) return
+    if (!node || typeof window === 'undefined') return
 
     let measureTm: ReturnType<typeof setTimeout> | undefined
     const debouncedMeasure = () => {
@@ -342,30 +343,33 @@ function useSliderMeasure(sliderRef: React.RefObject<View | null>, measure: () =
       measureTm = setTimeout(measureLayout, 200)
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        debouncedMeasure()
-        if (entries?.[0].isIntersecting) {
-          addActiveSliderMeasureListener(debouncedMeasure)
-        } else {
-          removeActiveSliderMeasureListener(debouncedMeasure)
-        }
-      },
-      {
-        root: null,
-        rootMargin: '0px',
-        threshold: [0, 0.5, 1.0],
-      }
-    )
+    const io =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              debouncedMeasure()
+              if (entries?.[0].isIntersecting) {
+                addActiveSliderMeasureListener(debouncedMeasure)
+              } else {
+                removeActiveSliderMeasureListener(debouncedMeasure)
+              }
+            },
+            {
+              root: null,
+              rootMargin: '0px',
+              threshold: [0, 0.5, 1.0],
+            }
+          )
 
-    io.observe(node)
+    io?.observe(node)
     window.addEventListener('resize', debouncedMeasure)
 
     return () => {
       clearTimeout(measureTm)
       window.removeEventListener('resize', debouncedMeasure)
       removeActiveSliderMeasureListener(debouncedMeasure)
-      io.disconnect()
+      io?.disconnect()
     }
   }, [sliderRef, measureLayout])
 }
@@ -817,7 +821,7 @@ const SliderComponent = createRefComponent(
     } = props
     // The platform hook reads the original props. Keep native off the DOM track.
     void native
-    const sliderRef = React.useRef<View>(null)
+    const sliderRef = React.useRef<ThestralUIElement>(null)
     const thumbRefs = React.useRef<SliderContextValue['thumbs']>(new Map())
     // Reader adjustments and focus events must never retarget an active drag.
     const lockedThumbs = React.useRef(new Set<number>()).current
@@ -932,14 +936,36 @@ const SliderComponent = createRefComponent(
       direction,
     ])
 
+    if (isWeb) {
+      React.useEffect(() => {
+        const rail = sliderRef.current
+        if (disabled || !rail || !('getAttribute' in rail)) return
+        // Prefer axis-specific panning and pinch zoom in the rail's own window.
+        // Older hosts without touch-action need a non-passive drag fallback.
+        const css = rail.ownerDocument.defaultView?.CSS
+        if (css?.supports?.('touch-action', sliderTouchAction(orientation))) return
+        const preventScroll = (event: TouchEvent) => {
+          // The inner responder handles tracks and thumbs. Let those touches
+          // bubble without cancelling the browser's scroll or focus behavior.
+          if (event.target !== rail || event.touches?.length > 1) return
+          event.preventDefault()
+        }
+        rail.addEventListener('touchstart', preventScroll, { passive: false })
+        return () => rail.removeEventListener('touchstart', preventScroll)
+      }, [disabled, orientation])
+    }
+
     function updateThumbFocus(focusIndex: number) {
       // Thumbs are not focusable on native
       if (!isWeb) return
       // onChange runs after a deferred commit: don't pull back focus the user has
       // since moved to another control
-      const active = document.activeElement
-      const root = sliderRef.current as unknown as HTMLElement | null
-      if (active && active !== document.body && root && !root.contains(active)) return
+      const host = sliderRef.current
+      if (host && 'getAttribute' in host) {
+        const { activeElement, body } = host.ownerDocument
+        if (activeElement && activeElement !== body && !host.contains(activeElement))
+          return
+      }
 
       for (const [node, index] of thumbRefs.current.entries()) {
         if (index === focusIndex) {

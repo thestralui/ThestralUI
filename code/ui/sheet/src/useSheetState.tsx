@@ -19,10 +19,16 @@ export function useSheetState(props: SheetProps, state: SheetOpenState) {
         : ['fit'])
   const hasFit = snapPointsProp[0] === 'fit'
 
+  // An inline array with the same detents should not restart an active animation.
+  const [previousPoints, setPreviousPoints] = React.useState(snapPointsProp)
+  const unchanged =
+    previousPoints.length === snapPointsProp.length &&
+    previousPoints.every((point, index) => Object.is(point, snapPointsProp[index]))
+  const stablePoints = unchanged ? previousPoints : snapPointsProp
+  if (!unchanged) setPreviousPoints(snapPointsProp)
   const snapPoints = React.useMemo(
-    () => (props.dismissOnSnapToBottom ? [...snapPointsProp, 0] : snapPointsProp),
-
-    [JSON.stringify(snapPointsProp), props.dismissOnSnapToBottom]
+    () => (props.dismissOnSnapToBottom ? [...stablePoints, 0] : stablePoints),
+    [stablePoints, props.dismissOnSnapToBottom]
   )
 
   // lets set -1 to be always the "open = false" position

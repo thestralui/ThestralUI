@@ -97,13 +97,13 @@ export { useColorScheme } from './useColorScheme/index'
 export { useLocaleContext } from './useLocaleContext/index'
 export { useWindowDimensions } from './useWindowDimensions/index'
 
-export function requireNativeComponent(name: string) {
+export function requireNativeComponent(_name: string) {
   return function FakeComponent() {
     return null
   }
 }
 
-export const findNodeHandle = (component: any) => {
+export const findNodeHandle = (_component: any) => {
   throw new Error('not supported - use ref instead')
 }
 

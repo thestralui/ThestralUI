@@ -333,10 +333,11 @@ export const AdaptParent = ({
   const config = staticConfig ?? publishedConfig
   const rawActive = matches(config)
 
-  // written during render because a child's layout effect calls setAdaptConfig
-  // before this component's own effects run
+  // Publish before child layout effects can call setAdaptConfig.
   const staticConfigRef = React.useRef(staticConfig)
-  staticConfigRef.current = staticConfig
+  React.useInsertionEffect(() => {
+    staticConfigRef.current = staticConfig
+  }, [staticConfig])
 
   const setAdaptConfig = React.useCallback((config: AdaptConfig | null) => {
     if (staticConfigRef.current) return
@@ -348,16 +349,15 @@ export const AdaptParent = ({
   const [targetFullyHidden, setTargetFullyHidden] = React.useState(!open)
   const rawActiveRef = React.useRef(false)
   const openRef = React.useRef(open)
-  const wasTargetHiddenRef = React.useRef(!rawActive)
-  const hasHadActiveTargetRef = React.useRef(false)
+  const [previousTarget, setPreviousTarget] = React.useState<
+    'initial' | 'active' | 'hidden'
+  >('initial')
 
   // A removed target cannot report an exit. Release its slot immediately.
   const shouldStartExit = !!config && !rawActive && present && Boolean(open)
   const active = rawActive || (!!config && exiting) || shouldStartExit
   const targetHidden = !rawActive
-  const skipNextAnimation = Boolean(
-    rawActive && wasTargetHiddenRef.current && hasHadActiveTargetRef.current && open
-  )
+  const skipNextAnimation = Boolean(rawActive && previousTarget === 'hidden' && open)
 
   useIsomorphicLayoutEffect(() => {
     if (shouldStartExit) setExiting(true)
@@ -368,15 +368,14 @@ export const AdaptParent = ({
     // these, and onTransition reads them non-reactively
     rawActiveRef.current = rawActive
     openRef.current = open
-    if (rawActive) {
-      hasHadActiveTargetRef.current = true
-    }
-    wasTargetHiddenRef.current = targetHidden
+    setPreviousTarget((last) =>
+      rawActive ? 'active' : last === 'initial' ? 'initial' : 'hidden'
+    )
 
     // An active exit waits for its close-complete transition.
     if (open && rawActive) setTargetFullyHidden(false)
     else if (!active) setTargetFullyHidden(true)
-  }, [active, config, exiting, open, rawActive, shouldStartExit, targetHidden])
+  }, [active, config, exiting, open, rawActive, shouldStartExit])
 
   const closing = React.useRef(false)
   const handoff = React.useMemo<AdaptTargetHandoff>(

@@ -6,13 +6,7 @@ import { renderToPipeableStream } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 
 import config from '../config-default'
-import {
-  ThestralUIProvider,
-  Text,
-  View,
-  createThestralUI,
-  getSplitStyles,
-} from '../web/src'
+import { ThestralUIProvider, Text, createThestralUI, getSplitStyles } from '../web/src'
 import { exposeClassProperties } from './utils'
 
 /**

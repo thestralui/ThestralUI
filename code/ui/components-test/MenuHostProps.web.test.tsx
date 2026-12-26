@@ -1,9 +1,14 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ContextMenu } from '@thestralui/context-menu'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import {
+  createThestralUI,
+  type ThestralUIElement,
+  ThestralUIProvider,
+} from '@thestralui/core'
 import { Menu } from '@thestralui/menu'
 import { DirectionProvider } from '@thestralui/use-direction'
 import { cleanup, render } from '@testing-library/react'
+import { createRef } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
@@ -86,6 +91,7 @@ test('context menu states follow the disabled and open props on the trigger', ()
     </ThestralUIProvider>
   )
   const page = render(scene(false))
+  expect(page.getByTestId('state').getAttribute('role')).toBe('group')
   const states = () =>
     ['aria-disabled', 'aria-haspopup', 'aria-expanded'].map((key) =>
       page.getByTestId('state').getAttribute(key)
@@ -93,6 +99,25 @@ test('context menu states follow the disabled and open props on the trigger', ()
   expect(states()).toEqual(['true', 'menu', 'false'])
   page.rerender(scene(true))
   expect(states()).toEqual([null, 'menu', 'true'])
+})
+
+test('a context trigger keeps the role of an explicit or slotted control', () => {
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <ContextMenu>
+        <ContextMenu.Trigger role="button" testID="explicit">
+          Details
+        </ContextMenu.Trigger>
+      </ContextMenu>
+      <ContextMenu>
+        <ContextMenu.Trigger asChild>
+          <button type="button">Actions</button>
+        </ContextMenu.Trigger>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  expect(page.getByTestId('explicit').getAttribute('role')).toBe('button')
+  expect(page.getByRole('button', { name: 'Actions' }).tagName).toBe('BUTTON')
 })
 
 test('a drawn context menu follows the actual trigger ID and honors an explicit content label', () => {
@@ -116,4 +141,39 @@ test('a drawn context menu follows the actual trigger ID and honors an explicit 
   expect(
     page.getByRole('menu', { name: 'Options' }).hasAttribute('aria-labelledby')
   ).toBe(false)
+})
+
+test('context trigger and checked indicator keep their inline hosts and refs across renders', () => {
+  const trigger = createRef<ThestralUIElement>()
+  const indicator = createRef<ThestralUIElement>()
+  const scene = (caption: string) => (
+    <ThestralUIProvider config={config}>
+      <ContextMenu open>
+        <ContextMenu.Trigger ref={trigger} testID="trigger">
+          {caption}
+        </ContextMenu.Trigger>
+        <ContextMenu.Content>
+          <ContextMenu.CheckboxItem checked>
+            <ContextMenu.ItemIndicator ref={indicator} testID="indicator">
+              Selected
+            </ContextMenu.ItemIndicator>
+            Grid
+          </ContextMenu.CheckboxItem>
+        </ContextMenu.Content>
+      </ContextMenu>
+    </ThestralUIProvider>
+  )
+  const page = render(scene('View'))
+  const firstTrigger = page.getByTestId('trigger')
+  const firstIndicator = page.getByTestId('indicator')
+  expect(firstTrigger.tagName).toBe('SPAN')
+  expect(firstIndicator.tagName).toBe('SPAN')
+  expect(firstIndicator.getAttribute('data-state')).toBe('checked')
+  page.rerender(scene('Change view'))
+  expect(trigger.current).toBe(firstTrigger)
+  expect(indicator.current).toBe(firstIndicator)
+  expect(firstTrigger.textContent).toBe('Change view')
+  page.unmount()
+  expect(trigger.current).toBeNull()
+  expect(indicator.current).toBeNull()
 })

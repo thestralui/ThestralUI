@@ -2,7 +2,8 @@ import type { ThestralUIOptions } from './types'
 
 import net from 'node:net'
 
-export async function startServer(options: ThestralUIOptions) {
+export function startServer(options: ThestralUIOptions): Promise<void>
+export async function startServer(_options: ThestralUIOptions) {
   const port = await getAvailablePort()
   const server = net.createServer()
   server.unref()

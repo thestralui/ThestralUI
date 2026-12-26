@@ -14,8 +14,12 @@ async function waitFor(url: string) {
   for (let i = 0; i < 120; i++) {
     try {
       if ((await fetch(url)).ok) return
-    } catch {}
-    await new Promise((r) => setTimeout(r, 250))
+    } catch {
+      // The dev server can refuse connections before it starts listening.
+    }
+    await new Promise((r) => {
+      setTimeout(r, 250)
+    })
   }
 }
 try {
@@ -38,7 +42,9 @@ try {
           if (rule.cssText.includes('emerald-400') || rule.cssText.includes('.w-16'))
             hasEmerald = true
         }
-      } catch {}
+      } catch {
+        // A stylesheet may be cross-origin. Inspect the remaining sheets.
+      }
     }
     return {
       className: el.className,

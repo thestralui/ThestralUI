@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, ScrollView } from 'react-native'
+import { Pressable, ScrollView } from '../components/fixtureHosts'
 import { Text, XStack, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 

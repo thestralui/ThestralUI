@@ -69,7 +69,9 @@ describe('SheetDragResist', () => {
         .toBeVisible()
         .withTimeout(5000)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // verify we're at position 0 (top snap point)
       await expect(element(by.id('no-scroll-snap-indicator'))).toHaveText(
@@ -81,7 +83,9 @@ describe('SheetDragResist', () => {
       // drag UP on handle - this should show resistance and spring back
       await element(by.id('no-scroll-handle')).swipe('up', 'slow', 0.8)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // screenshot removed for CI speed
 
@@ -102,7 +106,9 @@ describe('SheetDragResist', () => {
         .toBeVisible()
         .withTimeout(5000)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // verify at position 0
       await expect(element(by.id('no-scroll-snap-indicator'))).toHaveText(
@@ -117,7 +123,9 @@ describe('SheetDragResist', () => {
       // drag UP on frame content - should show resistance
       await element(by.id('no-scroll-frame')).swipe('up', 'slow', 0.9)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // screenshot removed for CI speed
 
@@ -207,7 +215,9 @@ describe('SheetDragResist', () => {
         .toBeVisible()
         .withTimeout(5000)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // reset tracking
       await element(by.id('scrollable-reset')).tap()
@@ -220,7 +230,9 @@ describe('SheetDragResist', () => {
       // drag UP on handle - at scroll top + sheet top, should show resistance
       await element(by.id('scrollable-handle')).swipe('up', 'slow', 0.8)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // screenshot removed for CI speed
 
@@ -244,7 +256,9 @@ describe('SheetDragResist', () => {
         .toBeVisible()
         .withTimeout(5000)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // verify starting state - at scroll top
       await expect(element(by.id('scrollable-at-top'))).toHaveText('At scroll top: YES')
@@ -252,7 +266,9 @@ describe('SheetDragResist', () => {
       // swipe UP on scrollview content - should scroll content (not move sheet)
       await element(by.id('scrollable-scrollview')).swipe('up', 'slow', 0.5)
 
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300)
+      })
 
       // scroll Y should now be > 0
       await expect(element(by.id('scrollable-at-top'))).toHaveText('At scroll top: NO')
@@ -267,7 +283,9 @@ describe('SheetDragResist', () => {
         .toBeVisible()
         .withTimeout(5000)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // verify at scroll top
       await expect(element(by.id('scrollable-at-top'))).toHaveText('At scroll top: YES')
@@ -277,13 +295,17 @@ describe('SheetDragResist', () => {
       // drag DOWN on handle - should move sheet to position 1
       await element(by.id('scrollable-handle')).swipe('down', 'slow', 0.8)
 
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
 
       // screenshot removed for CI speed
 
       // sheet should be at lower snap point (or dismissed)
       // verify animation completes without crash
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 400)
+      })
     })
   })
 

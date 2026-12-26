@@ -36,6 +36,13 @@ export const mergeComponentProps = (
 
   const out: GenericProps = {}
   if (defaultProps) mergeLayer(out, defaultProps)
+  // A button's non-submitting type belongs to its built-in host. Reserve
+  // the keys in order, then supply both only if no other host was chosen.
+  const defaultButton =
+    process.env.THESTRALUI_TARGET === 'web' &&
+    out.render === 'button' &&
+    out.type === 'button'
+  if (defaultButton) out.render = out.type = undefined
   if (contextProps) {
     // undefined context defaults declare a key without overriding styled values.
     for (const key in contextProps) {
@@ -52,6 +59,11 @@ export const mergeComponentProps = (
       overriddenContext ||= {}
       overriddenContext[key] = value
     }
+  }
+
+  if (defaultButton && out.render === undefined) {
+    out.render = 'button'
+    if (out.type === undefined) out.type = 'button'
   }
 
   // Both renderers give role priority over accessibilityRole. The caller's

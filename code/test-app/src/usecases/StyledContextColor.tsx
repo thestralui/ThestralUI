@@ -4,6 +4,7 @@ import {
   YStack,
   createStyledContext,
   createStyledHOC,
+  isWeb,
   styled,
 } from 'thestralui'
 
@@ -11,9 +12,9 @@ export const CustomButtonContext = createStyledContext<{ color?: string; size?: 
   { size: '4', color: undefined }
 )
 const colors = {
-  green: { color: 'green' },
+  green: { color: isWeb ? 'green dark:green-300' : 'green' },
   red: { color: 'red' },
-  blue: { color: 'blue' },
+  blue: { color: isWeb ? 'blue dark:blue-300' : 'blue' },
 } as const
 const base = {
   context: CustomButtonContext,
@@ -33,10 +34,14 @@ const Palette = styled(YStack, { ...base, variants: { color: colors } })
 const Expression = styled(YStack, {
   ...base,
   variants: {
-    variant: { primary: { color: 'blue' }, link: { color: 'green hover:red' } },
+    variant: { primary: colors.blue, link: { color: 'green hover:red' } },
   },
 } as const)
-const Press = styled(YStack, { ...base, color: 'green press:red' } as const)
+const Press = styled(YStack, {
+  ...base,
+  color: 'green press:red',
+  backgroundColor: isWeb ? 'background press:black' : 'background',
+} as const)
 const PaletteText = styled(SizableText, {
   context: CustomButtonContext,
   variants: { color: colors },
@@ -69,11 +74,19 @@ const PressButton = createStyledHOC(Press, ({ children, ...props }, ref) => (
 export function StyledContextColor() {
   return (
     <YStack gap="2">
-      <Button testID="standard-button-green">
-        <Button.Text color="green">Explicit foreground</Button.Text>
+      <Button
+        testID="standard-button-green"
+        backgroundColor={isWeb ? 'white dark:background-hover' : undefined}
+      >
+        <Button.Text color={colors.green.color}>Explicit foreground</Button.Text>
       </Button>
       {(['red', 'green'] as const).map((color) => (
-        <PaletteButton testID={`custom-button-${color}`} key={color} color={color}>
+        <PaletteButton
+          testID={`custom-button-${color}`}
+          key={color}
+          color={color}
+          backgroundColor={isWeb && color === 'red' ? 'black' : undefined}
+        >
           {color}
         </PaletteButton>
       ))}
@@ -82,7 +95,7 @@ export function StyledContextColor() {
           <PaletteText testID="context-text-blue">Provided palette</PaletteText>
         </Palette>
       </CustomButtonContext.Provider>
-      <CustomButtonContext.Provider color="green">
+      <CustomButtonContext.Provider color={colors.green.color}>
         <Expression testID="context-ref-button-link">
           <ExpressionText testID="context-ref-text-link">
             Provided foreground

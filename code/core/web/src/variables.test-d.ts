@@ -45,7 +45,7 @@ describe('config variables inference', () => {
     }
     expectTypeOf(good).toMatchTypeOf<GenericVariables>()
 
-    // @ts-expect-error scheme pair requires both light and dark values as VariableValIn
-    const bad: GenericVariables = { scoped: { light: [] } }
+    expectTypeOf<{ scoped: { light: [] } }>().not.toExtend<GenericVariables>()
+    expectTypeOf<{ scoped: { light: '#fff' } }>().not.toExtend<GenericVariables>()
   })
 })

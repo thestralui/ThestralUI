@@ -14,7 +14,7 @@ import { StyleSheet } from '@thestralui/react-native-web-internals'
 import { View } from '../View/index'
 
 type Props = {
-  WrapperComponent?: React.FunctionComponent<any> | null
+  WrapperComponent?: React.ComponentType<any> | null
   children?: React.ReactNode
   rootTag: any
 }

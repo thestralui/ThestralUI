@@ -26,13 +26,8 @@ describe('style() pieces', () => {
   })
 
   test('checks style keys and values at the definition', () => {
-    style({
-      // @ts-expect-error invalid style key
-      notAStyle: true,
-    })
-    style({
-      // @ts-expect-error invalid opacity value
-      opacity: () => 1,
-    })
+    type Definition = Parameters<typeof style>[0]
+    expectTypeOf<Definition>().not.toHaveProperty('notAStyle')
+    expectTypeOf<() => 1>().not.toExtend<Definition['opacity']>()
   })
 })

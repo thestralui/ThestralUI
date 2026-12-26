@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Input/TextArea = the unstyled @thestralui/ui Input/TextArea behavior
 // primitives + the default v2-look skin (theme palette, border, background, font
 // family, hover/focus color styling, and the size table), layered here in
@@ -58,7 +60,7 @@ const inputSkin = {
   placeholderTextColor: 'placeholder-color',
   backgroundColor: 'background disabled:background/45',
   borderColor: isWeb
-    ? 'outline-color/94 dark:border-color-hover/98 hover:outline-color/95 dark:hover:border-color-hover focus:outline-color dark:focus:border-color-focus disabled:border-color-disabled dark:disabled:border-color-disabled'
+    ? 'border-color dark:hover:border-color-hover dark:focus:border-color-focus disabled:border-color-disabled dark:disabled:border-color-disabled'
     : 'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
   borderWidth: 1,
   // Leave the surface visible between the focused border and the ring.

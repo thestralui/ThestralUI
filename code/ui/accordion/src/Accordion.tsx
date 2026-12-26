@@ -617,7 +617,6 @@ const AccordionTrigger = createStyledHOC(
         focusNative={focusNative}
       >
         <AccordionTriggerFrame
-          //   @ts-ignore
           __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
           aria-disabled={
             (itemContext.open && !collapsibleContext.collapsible) || undefined
@@ -682,6 +681,10 @@ const AccordionContent = createStyledHOC(
     const { __scopeAccordion, forceMount, ...contentProps } = props
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
+    const scopedContent = {
+      __scopeCollapsible: __scopeAccordion || ACCORDION_CONTEXT,
+      ...contentProps,
+    }
     const heightAnimatorPresent =
       React.useContext(AccordionHeightAnimatorContext) === itemContext.triggerId
     return (
@@ -689,9 +692,7 @@ const AccordionContent = createStyledHOC(
         role="region"
         aria-labelledby={itemContext.labelId}
         data-orientation={accordionContext.orientation}
-        // @ts-ignore
-        __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
-        {...contentProps}
+        {...scopedContent}
         forceMount={forceMount || heightAnimatorPresent}
         ref={forwardedRef}
       />

@@ -13,36 +13,36 @@
   "baseline": {
     "vite": {
       "base": {
-        "jsGzip": 68410,
+        "jsGzip": 68416,
         "cssGzip": 4270,
         "islandJsGzip": null
       },
       "islands": {
-        "jsGzip": 69345,
+        "jsGzip": 69351,
         "cssGzip": 4274,
         "islandJsGzip": 78191
       }
     },
     "next-webpack": {
       "base": {
-        "jsGzip": 150980,
+        "jsGzip": 150987,
         "cssGzip": 4270,
         "islandJsGzip": null
       },
       "islands": {
-        "jsGzip": 151996,
+        "jsGzip": 152003,
         "cssGzip": 4274,
         "islandJsGzip": 78498
       }
     },
     "metro-web": {
       "base": {
-        "jsGzip": 70416,
+        "jsGzip": 70420,
         "cssGzip": 4270,
         "islandJsGzip": null
       },
       "islands": {
-        "jsGzip": 71212,
+        "jsGzip": 71216,
         "cssGzip": 4920,
         "islandJsGzip": 125932
       }

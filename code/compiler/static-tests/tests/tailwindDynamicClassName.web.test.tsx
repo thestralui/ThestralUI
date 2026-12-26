@@ -36,7 +36,7 @@ describe('dynamic className on a tailwind View', () => {
   // dynamic member inline
   test('a template over a static array beside a dynamic style member flattens', async () => {
     const output = await compile(
-      '<View className={`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.length]}`} style={{ width: 80 + ((index * 17) % 60) }} />'
+      `<View className={\`w-11 h-11 rounded-full \${heavyColors[(index + seed) % heavyColors.length]}\`} style={{ width: 80 + ((index * 17) % 60) }} />`
     )
     expect(output.diagnostics).toEqual([])
     expect(output.line).toMatch(
@@ -61,7 +61,7 @@ describe('dynamic className on a tailwind View', () => {
 
   test('a template around a conditional lowers like the bare conditional', async () => {
     const wrapped = await compile(
-      "<View className={`w-6 ${seed % 2 ? 'bg-[red]' : 'bg-[blue]'}`} />"
+      `<View className={\`w-6 \${seed % 2 ? 'bg-[red]' : 'bg-[blue]'}\`} />`
     )
     const bare = await compile(
       "<View className={seed % 2 ? 'w-6 bg-[red]' : 'w-6 bg-[blue]'} />"
@@ -76,7 +76,7 @@ describe('dynamic className on a tailwind View', () => {
   // value, matching what the static form of either branch emits
   test('a conditional under a transition lowers its transitioned properties to conditional inline values', async () => {
     const output = await compile(
-      '<View className={`w-11 transition-all duration-200 ${dynamicClassName}`} />',
+      `<View className={\`w-11 transition-all duration-200 \${dynamicClassName}\`} />`,
       `  const dynamicClassName = seed % 2 ? 'opacity-[0.85] scale-[0.95]' : 'opacity-100 scale-100'`
     )
     const staticBranch = await compile(
@@ -92,7 +92,7 @@ describe('dynamic className on a tailwind View', () => {
   })
 
   test('a static array read with a dynamic index lowers to a class table keyed by the runtime string', async () => {
-    const output = await compile('<View className={`w-6 ${colors[seed % 2]}`} />')
+    const output = await compile(`<View className={\`w-6 \${colors[seed % 2]}\`} />`)
     expect(output.diagnostics).toEqual([])
     expect(output.line).toMatch(
       /^<div className=\{\["is_View _w-\d+", \(\{"w-6 bg-\[red\]":"_b-\d+","w-6 bg-\[blue\]":"_b-\d+"\}\)\[`w-6 \$\{colors\[seed % 2\]\}`\]\]\.filter\(Boolean\)\.join\(" "\)\} \/>$/
@@ -103,7 +103,7 @@ describe('dynamic className on a tailwind View', () => {
 
   test('the index may be arithmetic over the array length', async () => {
     const output = await compile(
-      '<View className={`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.length]}`} />'
+      `<View className={\`w-11 h-11 rounded-full \${heavyColors[(index + seed) % heavyColors.length]}\`} />`
     )
     expect(output.diagnostics).toEqual([])
     expect(output.line).toMatch(
@@ -113,13 +113,13 @@ describe('dynamic className on a tailwind View', () => {
       output.line.match(/"w-11 h-11 rounded-full bg-\[\w+\]":"_b-\d+"/g)
     ).toHaveLength(4)
     expect(output.line).toContain(
-      '[`w-11 h-11 rounded-full ${heavyColors[(index + seed) % heavyColors.length]}`]'
+      `[\`w-11 h-11 rounded-full \${heavyColors[(index + seed) % heavyColors.length]}\`]`
     )
   })
 
   test('a function-scope constant resolves, static or conditional', async () => {
     const output = await compile(
-      '<><View className={base} /><View className={`w-6 ${toggled}`} /></>',
+      `<><View className={base} /><View className={\`w-6 \${toggled}\`} /></>`,
       [
         "  const base = 'w-6 bg-[red]'",
         "  const toggled = seed % 2 ? 'bg-[red]' : 'bg-[blue]'",
@@ -132,8 +132,8 @@ describe('dynamic className on a tailwind View', () => {
   })
 
   test('an opaque string stays on the runtime path', async () => {
-    const output = await compile('<View className={`w-6 ${dyn}`} />')
-    expect(output.line).toBe('<View className={`w-6 ${dyn}`} />')
+    const output = await compile(`<View className={\`w-6 \${dyn}\`} />`)
+    expect(output.line).toBe(`<View className={\`w-6 \${dyn}\`} />`)
     expect(output.diagnostics).toEqual([
       'Style prop className could not be safely extracted',
     ])

@@ -499,7 +499,7 @@ export function parseFlatValueChecked(source: string): ParsedFlatValue {
       (!sawChain ? 1 : 0) | (segmentValid ? 2 : 0) | (chainValid ? 4 : 0)
     )
   }
-  const flush = (end: number) => {
+  const flush = (_end: number) => {
     if (wordStart !== -1 && lastColon !== -1) {
       chainStart = wordStart
       chainEnd = lastColon

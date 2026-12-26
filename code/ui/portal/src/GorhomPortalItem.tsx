@@ -1,3 +1,5 @@
+'use client'
+
 import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import {

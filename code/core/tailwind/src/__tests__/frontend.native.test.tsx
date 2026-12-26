@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '../../../config-default/src'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { safeAreaVariableNames } from '@thestralui/style-grammar/runtime'
 import { View as CoreView, createThestralUI, getConfig } from '@thestralui/web'
 import { createRequire } from 'node:module'

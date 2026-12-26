@@ -28,7 +28,7 @@ import {
   type NativeViewStateUpdate,
 } from '@thestralui/core'
 import { act, cleanup, render } from '@testing-library/react-native'
-import React, { Suspense, forwardRef, useMemo, useState } from 'react'
+import React, { useLayoutEffect, Suspense, forwardRef, useMemo, useState } from 'react'
 import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
 import { View as NativeView } from 'react-native'
@@ -163,8 +163,10 @@ let bumpRender: () => void
 function Harness({ extraProps }: { extraProps?: Record<string, unknown> }) {
   const [sub, _setSub] = useState('red')
   const [bump, setBump] = useState(0)
-  setSub = _setSub
-  bumpRender = () => setBump((b) => b + 1)
+  useLayoutEffect(() => {
+    setSub = _setSub
+    bumpRender = () => setBump((b) => b + 1)
+  }, [])
   const squares = useMemo(
     () => <Square testID="sq" {...extraProps} margin={bump % 2 ? 3 : 2} />,
     [bump, extraProps]
@@ -221,7 +223,9 @@ test('a re-render drops the push its theme listener queued from older props', as
   })
   function PageHarness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setPageSub = setSubState
+    useLayoutEffect(() => {
+      setPageSub = setSubState
+    }, [])
     const page = useMemo(() => <Page />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -242,7 +246,8 @@ test('a re-render drops the push its theme listener queued from older props', as
     ['blue', blue, red],
   ] as const) {
     const before = mock.entries().length
-    await act(async () => setPageSub(sub))
+    const changePage = setPageSub
+    await act(async () => changePage(sub))
     await flush()
     // React rendered the new value
     const rendered = JSON.stringify(tree.toJSON())
@@ -278,8 +283,10 @@ test('a host revealed after a theme switch while frozen repaints the live theme 
   function FrozenHarness() {
     const [sub, _setSub] = useState('red')
     const [frozen, _setFrozen] = useState(false)
-    setSub = _setSub
-    setFrozen = _setFrozen
+    useLayoutEffect(() => {
+      setSub = _setSub
+      setFrozen = _setFrozen
+    }, [])
     const square = useMemo(() => <Square testID="sq" />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -325,8 +332,10 @@ let replaceHost = () => {}
 function ReplacedHostHarness() {
   const [sub, _setSub] = useState('red')
   const [replaced, setReplaced] = useState(false)
-  setSub = _setSub
-  replaceHost = () => setReplaced(true)
+  useLayoutEffect(() => {
+    setSub = _setSub
+    replaceHost = () => setReplaced(true)
+  }, [])
   const square = useMemo(
     () => (
       <Square
@@ -467,7 +476,9 @@ test('compiled mappings resolve once on first activation, then use scope broadca
 
   function CompiledHarness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setCompiledSub = setSubState
+    useLayoutEffect(() => {
+      setCompiledSub = setSubState
+    }, [])
     const square = useMemo(() => <CompiledSquare testID="compiled" />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -508,7 +519,9 @@ test('a theme switch never writes into a style a host already received', async (
   let rendered: any
   const Host = forwardRef<any, any>((props, ref) => {
     Object.freeze(props.style)
-    rendered = props.style
+    useLayoutEffect(() => {
+      rendered = props.style
+    })
     return <NativeView ref={ref} {...props} />
   })
   const CompiledSquare = _withNativeStyle(
@@ -519,7 +532,9 @@ test('a theme switch never writes into a style a host already received', async (
   let setSub: (sub: 'red' | 'blue') => void = () => {}
   function Harness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setSub = setSubState
+    useLayoutEffect(() => {
+      setSub = setSubState
+    }, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <Theme name={sub}>
@@ -564,7 +579,9 @@ test('inline compiled views render in their parent and follow scope broadcasts',
 
   function CompiledHarness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setCompiledSub = setSubState
+    useLayoutEffect(() => {
+      setCompiledSub = setSubState
+    }, [])
     const list = useMemo(() => <List items={['a', 'b']} />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -618,7 +635,9 @@ test('compiled mapping fallback renders the same live styles as the stable helpe
     let setFallbackSub: (sub: 'red' | 'blue') => void = () => {}
     function FallbackHarness() {
       const [sub, setSubState] = useState<'red' | 'blue'>('red')
-      setFallbackSub = setSubState
+      useLayoutEffect(() => {
+        setFallbackSub = setSubState
+      }, [])
       return (
         <ThestralUIProvider config={config} defaultTheme="dark">
           <Theme name={sub}>
@@ -748,7 +767,9 @@ test('compiled mapping render props keep raw colors while engine tables carry pr
   let setCompiledSub: (sub: 'red' | 'blue') => void = () => {}
   function CompiledHarness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setCompiledSub = setSubState
+    useLayoutEffect(() => {
+      setCompiledSub = setSubState
+    }, [])
     const square = useMemo(() => <CompiledSquare testID="compiled" />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -796,7 +817,9 @@ test('a host linking after its scope advanced links to the live theme and commit
   let attachRef: () => void = () => {}
   const DeferredHost = forwardRef<any, any>((props, ref) => {
     hostRenders++
-    attachRef = () => (ref as (node: unknown) => void)({ deferred: true })
+    useLayoutEffect(() => {
+      attachRef = () => (ref as (node: unknown) => void)({ deferred: true })
+    })
     return <NativeView {...props} />
   })
   const CompiledSquare = _withNativeStyle(
@@ -807,7 +830,9 @@ test('a host linking after its scope advanced links to the live theme and commit
   let setCompiledSub: (sub: 'red' | 'blue') => void = () => {}
   function CompiledHarness() {
     const [sub, setSubState] = useState<'red' | 'blue'>('red')
-    setCompiledSub = setSubState
+    useLayoutEffect(() => {
+      setCompiledSub = setSubState
+    }, [])
     const square = useMemo(() => <CompiledSquare testID="compiled" />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -856,7 +881,7 @@ test('a remount after the react root is known links by walking fibers', async ()
   let generation = 0
   let builtFor = -1
   const pendingFibers: any[] = []
-  const Host = forwardRef<any, any>((props, ref) => {
+  function recordHost(props: any) {
     if (builtFor !== generation) {
       builtFor = generation
       hostRoot.child = null
@@ -871,6 +896,9 @@ test('a remount after the react root is known links by walking fibers', async ()
     }
     hostRoot.child = fiber
     pendingFibers.push(fiber)
+  }
+  const Host = forwardRef<any, any>((props, ref) => {
+    recordHost(props)
     return <NativeView ref={ref} {...props} />
   })
   const CompiledSquare = _withNativeStyle(
@@ -890,8 +918,9 @@ test('a remount after the react root is known links by walking fibers', async ()
   let setGen: (next: number) => void = () => {}
   function Harness() {
     const [gen, setGenState] = useState(0)
-    setGen = setGenState
-    generation = gen
+    useLayoutEffect(() => {
+      setGen = setGenState
+    }, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <Theme name="red">
@@ -914,7 +943,8 @@ test('a remount after the react root is known links by walking fibers', async ()
   ).toBe(true)
 
   pendingFibers.length = 0
-  await act(async () => setGen(1))
+  generation = 1
+  await act(async () => setGen(generation))
   expect(mock.links).toHaveLength(4)
   const discovered = mock.hosts.slice(2)
   expect(discovered).toHaveLength(2)
@@ -945,7 +975,7 @@ test('a host re-rendered after a theme switch keeps its link', async () => {
   let built = 0
   let builtFor = -1
   const fibers = new Map<string, any>()
-  const Host = forwardRef<any, any>((props, ref) => {
+  function recordHost(props: any) {
     if (builtFor !== built) {
       builtFor = built
       hostRoot.child = null
@@ -963,6 +993,9 @@ test('a host re-rendered after a theme switch keeps its link', async () => {
     }
     hostRoot.child = fiber
     fibers.set(props.testID, fiber)
+  }
+  const Host = forwardRef<any, any>((props, ref) => {
+    recordHost(props)
     return <NativeView ref={ref} {...props} />
   })
   const CompiledSquare = _withNativeStyle(
@@ -982,8 +1015,12 @@ test('a host re-rendered after a theme switch keeps its link', async () => {
   let setState: (next: { sub: string; bump: number }) => void = () => {}
   function Harness() {
     const [state, set] = useState({ sub: 'red', bump: 0 })
-    setState = set
-    built = state.bump * 10 + (state.sub === 'red' ? 0 : 1)
+    useLayoutEffect(() => {
+      setState = (next) => {
+        built++
+        set(next)
+      }
+    })
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <Theme name={state.sub as any}>
@@ -1016,7 +1053,9 @@ test('compiled scopes keep independent arrays and stable live refs', async () =>
   const refs = new Map<string, any>()
   const Host = forwardRef<any, any>((props, ref) => {
     styles.set(props.testID, Object.freeze(props.style))
-    refs.set(props.testID, ref)
+    useLayoutEffect(() => {
+      refs.set(props.testID, ref)
+    })
     return <NativeView {...props} ref={ref} />
   })
   const Compiled = _withNativeStyle(Host, {}, { backgroundColor: 'background' })
@@ -1105,7 +1144,9 @@ test('compiled host under a styled theme= scope repaints on an outer scheme swit
   let setScheme: (scheme: 'dark' | 'light') => void = () => {}
   function Harness() {
     const [scheme, set] = useState<'dark' | 'light'>('dark')
-    setScheme = set
+    useLayoutEffect(() => {
+      setScheme = set
+    }, [])
     const child = useMemo(() => <Compiled />, [])
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -1166,7 +1207,9 @@ test('compiled factories release transient scope arrays', async () => {
     listeners: 0,
   })
   // weak references keep their targets alive until the current job ends.
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0)
+  })
   collectGarbage()
   expect(arrays.filter((array) => array.deref())).toHaveLength(0)
   // the factory remains usable after its previous scopes have been collected.

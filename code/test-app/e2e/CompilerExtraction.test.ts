@@ -68,7 +68,9 @@ describe('CompilerExtraction', () => {
   })
 
   it('should render and respond to theme changes', async () => {
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
 
     // verify components render
     await expect(element(by.id('compiler-simple-box'))).toBeVisible()
@@ -90,7 +92,9 @@ describe('CompilerExtraction', () => {
     await waitFor(element(by.id('compiler-mode-label')))
       .toHaveText('Mode: dark')
       .withTimeout(3000)
-    await new Promise((r) => setTimeout(r, 200))
+    await new Promise((r) => {
+      setTimeout(r, 200)
+    })
 
     // capture dark mode color
     const darkScreenshot = await element(by.id('compiler-advanced-box')).takeScreenshot(
@@ -111,7 +115,9 @@ describe('CompilerExtraction', () => {
 
     // test sub-theme: cycle to blue
     await element(by.id('compiler-cycle-subtheme')).tap()
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
     const blueScreenshot = await element(by.id('compiler-subtheme-box')).takeScreenshot(
       'blue'
     )
@@ -121,7 +127,9 @@ describe('CompilerExtraction', () => {
   })
 
   it('should benchmark optimized vs non-optimized with shuffled median samples', async () => {
-    await new Promise((r) => setTimeout(r, 300))
+    await new Promise((r) => {
+      setTimeout(r, 300)
+    })
 
     // show benchmark
     await element(by.id('compiler-toggle-bench')).tap()

@@ -16,8 +16,7 @@ export function resolveVariableValue(
   if (resolveValues === 'value') {
     value = valOrVar.val
   } else {
-    // @ts-expect-error dynamic variables may expose a platform-aware getter
-    const get = valOrVar.get
+    const get = 'get' in valOrVar ? valOrVar.get : undefined
 
     // compound CSS strings cannot contain native dynamic color objects.
     const needsLiteralColor =

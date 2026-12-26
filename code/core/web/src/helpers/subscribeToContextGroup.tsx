@@ -1,5 +1,5 @@
 import { mergeIfNotShallowEqual } from '@thestralui/is-equal-shallow'
-import { useRef } from 'react'
+import { useState } from 'react'
 import { getMediaState } from '../hooks/useMedia'
 import type { ComponentSetStateShallow, DisposeFn, AllGroupContexts } from '../types'
 
@@ -16,20 +16,21 @@ export const useGroupSetRevision = (
   pseudoGroups: Set<string> | undefined,
   mediaGroups: Set<string> | undefined
 ) => {
-  const previous = useRef({ pseudoGroups, mediaGroups, revision: 0 })
+  const [previous, setPrevious] = useState({ pseudoGroups, mediaGroups, revision: 0 })
 
   if (
-    !setsEqual(previous.current.pseudoGroups, pseudoGroups) ||
-    !setsEqual(previous.current.mediaGroups, mediaGroups)
+    !setsEqual(previous.pseudoGroups, pseudoGroups) ||
+    !setsEqual(previous.mediaGroups, mediaGroups)
   ) {
-    previous.current = {
+    setPrevious({
       pseudoGroups,
       mediaGroups,
-      revision: previous.current.revision + 1,
-    }
+      revision: previous.revision + 1,
+    })
+    return previous.revision + 1
   }
 
-  return previous.current.revision
+  return previous.revision
 }
 
 const setsEqual = (a: Set<string> | undefined, b: Set<string> | undefined) => {

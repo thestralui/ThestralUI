@@ -1,3 +1,5 @@
+'use client'
+
 import type { GetProps } from '@thestralui/core'
 import {
   ComponentContext,

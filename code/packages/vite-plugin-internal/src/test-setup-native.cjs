@@ -73,7 +73,7 @@ try {
       modal: 'Modal',
     },
   })
-} catch (e) {
+} catch {
   // @testing-library/react-native may not be installed in all test packages
 }
 

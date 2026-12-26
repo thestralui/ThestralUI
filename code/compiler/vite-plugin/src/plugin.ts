@@ -377,12 +377,14 @@ async function createOwnedEvaluationConfig(
     plugins.some((plugin) => plugin.name === oneTsconfigPathsPluginName),
     configuredEvaluationPackages
   )
-  const { createEnvironment: _createEnvironment, ...dev } = environment.dev
+  const dev = { ...environment.dev }
+  Reflect.deleteProperty(dev, 'createEnvironment')
   // vite fills `optimizeDeps.esbuildOptions` in itself while resolving, then
   // warns about the deprecated option when it sees it on the way back in. drop
   // it so re-resolving an already-resolved environment stays quiet; rolldown
   // reads `rolldownOptions`, which passes through untouched.
-  const { esbuildOptions: _esbuildOptions, ...optimizeDeps } = environment.optimizeDeps
+  const optimizeDeps = { ...environment.optimizeDeps }
+  delete optimizeDeps.esbuildOptions
 
   // ModuleRunner needs Vite's serve-time core pipeline (especially import
   // analysis), but user plugin selection must remain the already-resolved
@@ -1137,6 +1139,12 @@ export function createThestralUIPlugins({
       watchedDependencies = new Set()
     },
 
+    async closeServer({ reason }) {
+      // Watch updates can still be writing config artifacts after Vite closes
+      // its watcher. On restart the replacement server already owns the loader.
+      if (reason === 'close') await thestraluiLoader.cleanup()
+    },
+
     async buildEnd() {
       await releaseBuildEnvironment(this.environment)
     },
@@ -1322,7 +1330,7 @@ export function createThestralUIPlugins({
 
     async config(userConf) {
       // wait for config to load to know if we should extract
-      const options = await ensureLoaded()
+      await ensureLoaded()
 
       userConf.optimizeDeps ||= {}
       userConf.optimizeDeps.include ||= []
@@ -1868,6 +1876,7 @@ export function createThestralUIPlugins({
         zeroDevIslands = Promise.all(
           islands.resolved.islands.map((island) =>
             buildIsland({
+              createPlugins: createThestralUIPlugins,
               island,
               controller: islands,
               root: config.root,
@@ -2017,6 +2026,7 @@ export function createThestralUIPlugins({
       const islandOutputHashes: Record<string, string> = {}
       for (const island of zero.resolved.islands) {
         const built = await buildIsland({
+          createPlugins: createThestralUIPlugins,
           island,
           controller: zero,
           root: config.root,

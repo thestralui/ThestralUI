@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { useEvent } from '@thestralui/use-event'
 
@@ -17,6 +19,23 @@ import {
 } from './utils'
 
 const safePolygonIdentifier = 'data-floating-ui-safe-polygon'
+
+// Only the reference and the popup should receive pointer events while the
+// safe polygon owns the pointer. Restore all three hosts when it closes.
+function blockOutsidePointerEvents(
+  body: HTMLElement,
+  reference: HTMLElement | SVGSVGElement,
+  floating: HTMLElement
+) {
+  body.style.pointerEvents = 'none'
+  reference.style.pointerEvents = 'auto'
+  floating.style.pointerEvents = 'auto'
+  return () => {
+    body.style.pointerEvents = ''
+    reference.style.pointerEvents = ''
+    floating.style.pointerEvents = ''
+  }
+}
 
 export function getDelay(
   value: Delay | undefined,
@@ -66,13 +85,16 @@ export function useHover(
 
   // latest-value refs to avoid stale closures in raw DOM handlers
   const handleCloseRef = React.useRef(handleClose)
-  handleCloseRef.current = handleClose
   const delayRef = React.useRef(delay)
-  delayRef.current = delay
   const openRef = React.useRef(open)
-  openRef.current = open
   const restMsRef = React.useRef(restMs)
-  restMsRef.current = restMs
+  React.useInsertionEffect(() => {
+    handleCloseRef.current = handleClose
+    delayRef.current = delay
+    openRef.current = open
+    restMsRef.current = restMs
+  })
+
   const hoverOpenRequestedRef = React.useRef(false)
   const stableOnOpenChange = useEvent(
     (nextOpen: boolean, event: Event, reason: OpenChangeReason) => {
@@ -82,9 +104,9 @@ export function useHover(
   )
 
   const pointerTypeRef = React.useRef<string | undefined>(undefined)
-  const timeoutRef = React.useRef(-1)
+  const timeoutRef = React.useRef<number | ReturnType<typeof setTimeout>>(-1)
   const handlerRef = React.useRef<((event: MouseEvent) => void) | undefined>(undefined)
-  const restTimeoutRef = React.useRef(-1)
+  const restTimeoutRef = React.useRef<number | ReturnType<typeof setTimeout>>(-1)
   const earliestOpen = React.useRef(0)
   const blockMouseMoveRef = React.useRef(true)
   const lastMove = React.useRef<{
@@ -130,10 +152,10 @@ export function useHover(
       const closeDelay = getDelay(delayRef.current, 'close', pointerTypeRef.current)
       if (closeDelay && !handlerRef.current) {
         clearTimeoutIfSet(timeoutRef)
-        timeoutRef.current = window.setTimeout(
+        timeoutRef.current = setTimeout(
           () => stableOnOpenChange(false, event, reason),
           closeDelay
-        ) as unknown as number
+        )
       } else if (runElseBranch) {
         clearTimeoutIfSet(timeoutRef)
         stableOnOpenChange(false, event, reason)
@@ -151,7 +173,8 @@ export function useHover(
 
   const clearPointerEvents = useEvent(() => {
     if (performedPointerEventsMutationRef.current) {
-      const body = getDocument(elements.floating).body
+      const body = getDocument(elements.floating)?.body
+      if (!body) return
       body.style.pointerEvents = ''
       body.removeAttribute(safePolygonIdentifier)
       performedPointerEventsMutationRef.current = false
@@ -187,14 +210,14 @@ export function useHover(
 
       earliestOpen.current = Date.now() + (openDelay || 0)
       if (openDelay) {
-        timeoutRef.current = window.setTimeout(
+        timeoutRef.current = setTimeout(
           () => {
             if (!openRef.current) {
               stableOnOpenChange(true, event, 'hover')
             }
           },
           Math.max(openDelay, restMsRef.current)
-        ) as unknown as number
+        )
       } else if (!open) {
         stableOnOpenChange(true, event, 'hover')
       }
@@ -233,7 +256,7 @@ export function useHover(
       clearTimeoutIfSet(restTimeoutRef)
       restTimeoutPendingRef.current = false
 
-      if (handleCloseRef.current) {
+      if (handleCloseRef.current && doc) {
         // prevent clearing onScrollMouseLeave timeout
         if (!open) {
           clearTimeoutIfSet(timeoutRef)
@@ -421,20 +444,15 @@ export function useHover(
       const floatingEl = elements.floating
 
       if (isElement(elements.domReference) && floatingEl) {
-        const body = getDocument(elements.floating).body
+        const body = getDocument(elements.floating)?.body
+        if (!body) return
         body.setAttribute(safePolygonIdentifier, '')
 
-        const ref = elements.domReference as unknown as HTMLElement | SVGSVGElement
-
-        body.style.pointerEvents = 'none'
-        ref.style.pointerEvents = 'auto'
-        floatingEl.style.pointerEvents = 'auto'
-
-        return () => {
-          body.style.pointerEvents = ''
-          ref.style.pointerEvents = ''
-          floatingEl.style.pointerEvents = ''
-        }
+        return blockOutsidePointerEvents(
+          body,
+          elements.domReference as HTMLElement | SVGSVGElement,
+          floatingEl
+        )
       }
     }
   }, [enabled, open, elements, isHoverOpen])
@@ -502,10 +520,10 @@ export function useHover(
           // leave a competing entry timer that fires before it finishes.
           clearTimeoutIfSet(timeoutRef)
           restTimeoutPendingRef.current = true
-          restTimeoutRef.current = window.setTimeout(
+          restTimeoutRef.current = setTimeout(
             handleMouseMove,
             Math.max(restMsRef.current, earliestOpen.current - Date.now())
-          ) as unknown as number
+          )
         }
       },
     }

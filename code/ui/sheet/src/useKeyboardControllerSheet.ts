@@ -43,7 +43,9 @@ export function useKeyboardControllerSheet(
   // live mirror of isKeyboardVisible so the listener can read it without
   // re-subscribing on every toggle.
   const isVisibleRef = useRef(false)
-  isVisibleRef.current = isKeyboardVisible
+  useIsomorphicLayoutEffect(() => {
+    isVisibleRef.current = isKeyboardVisible
+  }, [isKeyboardVisible])
 
   const dismissKeyboard = useCallback(() => {
     if (typeof document === 'undefined') return

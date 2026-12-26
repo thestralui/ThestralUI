@@ -11,11 +11,45 @@ import React from 'react'
 import Text from '../../Text'
 import ImageBackground from '..'
 
+declare const describe: typeof import('@jest/globals').describe
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
+
 function findImage(container) {
   return container.firstChild.firstChild
 }
 
 describe('components/ImageBackground', () => {
+  test('uses the background label as alternative text and leaves decoration silent', () => {
+    const { container, rerender } = render(
+      <ImageBackground defaultSource="/cover.jpg" accessibilityLabel="Book cover" />
+    )
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+    rerender(<ImageBackground defaultSource="/cover.jpg" />)
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
+  })
+
+  test.each([undefined, 'Other label'])(
+    'preserves accessibilityLabel when aria-label is %s',
+    (ariaLabel) => {
+      const { container } = render(
+        <ImageBackground
+          defaultSource="/cover.jpg"
+          accessibilityLabel="Book cover"
+          aria-label={ariaLabel}
+        />
+      )
+      expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+    }
+  )
+
+  test('uses the web label when accessibilityLabel is absent', () => {
+    const { container } = render(
+      <ImageBackground defaultSource="/cover.jpg" aria-label="Book cover" />
+    )
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('Book cover')
+  })
+
   describe('prop "children"', () => {
     test('render child content', () => {
       const { getByText } = render(

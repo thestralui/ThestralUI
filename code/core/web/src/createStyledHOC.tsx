@@ -1,3 +1,5 @@
+'use client'
+
 import React, { type ReactNode, type Ref as ReactRef } from 'react'
 import { componentDisplayName } from './helpers/componentDisplayName'
 import { Theme } from './views/Theme'

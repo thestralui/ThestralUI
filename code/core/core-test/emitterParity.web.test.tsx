@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
 
-import { disableAnimationProps } from '../animations-motion/src/createAnimations'
+import { disableAnimationProps } from '@thestralui/animations-motion'
 import config from '../config-default'
 import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
 import { defaultComponentState } from '../web/src/defaultComponentState'

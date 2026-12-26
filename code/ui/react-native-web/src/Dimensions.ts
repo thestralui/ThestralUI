@@ -1,3 +1,5 @@
+'use client'
+
 export type DisplayMetrics = {
   fontScale: number
   height: number

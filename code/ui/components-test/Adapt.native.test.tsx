@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import {
   Adapt,
   AdaptCapabilities,
@@ -70,12 +71,13 @@ describe('Adapt native live slot contents', () => {
     const unmounts: string[] = []
 
     function Marker({ label }: { label: string }) {
+      const [initialLabel] = React.useState(label)
       React.useEffect(() => {
-        mounts.push(label)
+        mounts.push(initialLabel)
         return () => {
-          unmounts.push(label)
+          unmounts.push(initialLabel)
         }
-      }, [])
+      }, [initialLabel])
 
       return <>{label}</>
     }
@@ -127,7 +129,9 @@ describe('Adapt native live slot contents', () => {
 
     function Target() {
       const adapt = useAdaptTarget<{ label: string }>(targetScope)
-      latestTarget = adapt
+      useLayoutEffect(() => {
+        latestTarget = adapt
+      })
 
       React.useEffect(() => {
         mounts.push('target')

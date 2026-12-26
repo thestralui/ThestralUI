@@ -2,7 +2,7 @@
 
 import { View, Text, styled } from '@thestralui/core'
 import { useThemeSetting } from '@thestralui/next-theme'
-import { useEffect, useState } from 'react'
+import { useDidFinishSSR } from '@thestralui/core'
 
 const XStack = styled(View, { flexDirection: 'row' })
 const Button = styled(View, {
@@ -16,11 +16,7 @@ const Button = styled(View, {
 
 export function ThemeButtons() {
   const themeSetting = useThemeSetting()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useDidFinishSSR()
 
   return (
     <>

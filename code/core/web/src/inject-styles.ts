@@ -1,3 +1,5 @@
+'use client'
+
 // for vite dev mode
 
 const stylesheets: Record<string, HTMLElement> = {}
@@ -8,6 +10,7 @@ interface InjectStylesOptions {
 }
 
 export const injectStyles = ({ filePath, css }: InjectStylesOptions) => {
+  if (typeof document === 'undefined') return
   let stylesheet = stylesheets[filePath]
   if (!stylesheet) {
     const styleEl = document.createElement('style')

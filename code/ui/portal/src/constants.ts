@@ -1,12 +1,11 @@
 import { isAndroid, isIos, isWeb } from '@thestralui/constants'
-import { getPortal } from '@thestralui/native'
+import { teleportEnabled } from './teleport'
 
 /**
  * Check if teleport is enabled (best portal option - preserves React context)
  */
 export const isTeleportEnabled = () => {
-  const state = getPortal().state
-  return state.enabled && state.type === 'teleport'
+  return teleportEnabled()
 }
 
 /**

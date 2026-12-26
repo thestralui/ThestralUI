@@ -53,7 +53,7 @@ import { Select } from 'thestralui' // or '@thestralui/select'
 
 export default () => (
   <Select defaultValue="">
-    <Select.Trigger>
+    <Select.Trigger aria-label="Search options">
       <Select.Value placeholder="Search..." />
     </Select.Trigger>
     {/* Optional: Control focus behavior */}
@@ -85,7 +85,7 @@ remaining values. Multiple selection keeps custom lists and adapted Sheets open.
 const [fruit, setFruit] = useState<Array<'apple' | 'pear'>>([])
 
 <Select multiple name="fruit" value={fruit} onValueChange={setFruit}>
-  <Select.Trigger>
+  <Select.Trigger aria-label="Choose fruit">
     <Select.Value placeholder="Choose fruit" />
   </Select.Trigger>
   <Select.Content>
@@ -504,7 +504,7 @@ const labels = {
   defaultValue="apple"
 >
   {/* Items are not mounted until the Select is opened */}
-  <Select.Trigger>
+  <Select.Trigger aria-label="Fruit">
     <Select.Value />
   </Select.Trigger>
   <Select.Content>
@@ -544,7 +544,7 @@ import { Adapt, Select, Sheet } from 'thestralui'
 
 export default () => (
   <Select defaultValue="">
-    <Select.Trigger>
+    <Select.Trigger aria-label="Search options">
       <Select.Value placeholder="Search..." />
     </Select.Trigger>
 

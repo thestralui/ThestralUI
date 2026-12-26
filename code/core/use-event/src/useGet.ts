@@ -19,10 +19,8 @@ export function useGet<A>(
     curRef.current = currentValue
   })
 
-  return React.useCallback(
-    forwardToFunction
-      ? (...args) => curRef.current?.apply(null, args)
-      : () => curRef.current,
-    []
-  )
+  const [forward] = React.useState(forwardToFunction)
+  return React.useCallback((...args: unknown[]) => {
+    return forward ? curRef.current?.apply(null, args) : curRef.current
+  }, [forward])
 }

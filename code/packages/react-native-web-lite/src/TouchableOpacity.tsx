@@ -146,5 +146,4 @@ export const TouchableOpacity = React.memo(React.forwardRef(TouchableOpacityImpl
 TouchableOpacity.displayName = 'TouchableOpacity'
 
 // compat
-// @ts-ignore
-TouchableOpacity.Mixin = {}
+Object.assign(TouchableOpacity, { Mixin: {} })

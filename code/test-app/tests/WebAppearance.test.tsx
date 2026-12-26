@@ -374,3 +374,31 @@ test('the system toggle has a contrasting keyboard outline', async ({ page }) =>
   )
   expect(Math.max(...edge)).toBeGreaterThanOrEqual(3)
 })
+
+test('the field example uses the nearest readable red on a dark surface', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'FieldFixture', type: 'useCase', theme: 'dark' })
+  await page.getByPlaceholder('Contact address').fill('ada@invalid.test')
+  await page.getByPlaceholder('Next field').focus()
+  const error = page.getByText('Expected the example.com domain')
+  await expect(error).toBeVisible()
+  const surface = pixel(PNG.sync.read(await page.screenshot({ scale: 'css' })), 2, 2)
+  const ratio = contrast(luminance(await textColor(error)), surface)
+  expect(ratio).toBeGreaterThanOrEqual(4.5)
+  expect(ratio).toBeLessThan(4.51)
+})
+
+test('the trip example keeps its first label and last action reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setupPage(page, { name: 'GlassTripFixture', type: 'useCase' })
+  const label = page.getByText('Tram', { exact: true })
+  await expect(label).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: 'Show map' }).click()
+  await expect(label).toBeInViewport({ ratio: 1 })
+  const pass = page.getByRole('button', { name: 'Show transit pass' })
+  await pass.scrollIntoViewIfNeeded()
+  await expect(pass).toBeInViewport({ ratio: 1 })
+})

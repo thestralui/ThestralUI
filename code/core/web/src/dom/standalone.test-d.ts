@@ -1,16 +1,10 @@
+import { expectTypeOf } from 'vitest'
 import type { CompiledStyle } from './standalone'
 import { style } from './standalone'
 import { html } from './standaloneHtml'
 
-/**
- * Type tests for the standalone DOM entry.
- *
- * Checked by `tsc`, so every `@ts-expect-error` fails the build the moment the
- * error it expects stops happening. The one that matters most is the isolation
- * case: a standalone tag must not accept a regular ThestralUI style prop, because
- * a separate entry that quietly grew the regular style surface would be the
- * same entry with extra steps.
- */
+// Keep the standalone DOM entry isolated from regular style props and the
+// Tailwind frontend. The compiler owns the shape of the style handle.
 
 declare const props: <T>(value: T) => void
 declare const active: boolean
@@ -27,16 +21,12 @@ style({ lineHeight: '24px' })
 style({ lineHeight: '1.5' })
 
 // css property checking happens here, once, and not on every jsx tag
-// @ts-expect-error not a style property
-style({ notAStyleProperty: 1 })
-// @ts-expect-error padding takes a length, not a boolean
-style({ padding: true })
+type Definition = Parameters<typeof style>[0]
+expectTypeOf<Definition>().not.toHaveProperty('notAStyleProperty')
+expectTypeOf<true>().not.toExtend<Definition['padding']>()
 
-// the handle is opaque: nothing in user code should read into it
-// @ts-expect-error a compiled handle has no readable shape
-props<string>(root.backgroundColor)
-// @ts-expect-error and it is not just an object of styles
-props<CompiledStyle>({ color: 'red' })
+expectTypeOf(root).not.toHaveProperty('backgroundColor')
+expectTypeOf<{ color: 'red' }>().not.toExtend<CompiledStyle>()
 
 // a tag takes one handle, or a list where some are switched off
 props<Parameters<typeof html.div>[0]>({ style: root })
@@ -48,19 +38,14 @@ props<Parameters<typeof html.a>[0]>({
   href: 'https://github.com/roopism/thestralUI',
   style: root,
 })
-// @ts-expect-error href belongs to an anchor
-props<Parameters<typeof html.div>[0]>({ href: 'https://github.com/roopism/thestralUI' })
-// @ts-expect-error a void element takes no children
-props<Parameters<typeof html.br>[0]>({ children: 'text' })
-// @ts-expect-error capture-phase props are not part of the strict contract
-props<Parameters<typeof html.div>[0]>({ onKeyDownCapture: () => {} })
+type Div = Parameters<typeof html.div>[0]
+type Break = Parameters<typeof html.br>[0]
+expectTypeOf<Div>().not.toHaveProperty('href')
+expectTypeOf<'text'>().not.toExtend<Break['children']>()
+expectTypeOf<Div>().not.toHaveProperty('onKeyDownCapture')
 
-// and the isolation: no regular ThestralUI style props on this entry
-// @ts-expect-error backgroundColor is a regular ThestralUI style prop
-props<Parameters<typeof html.div>[0]>({ backgroundColor: 'red' })
-// @ts-expect-error so is a shorthand
-props<Parameters<typeof html.div>[0]>({ bg: 'red' })
-// @ts-expect-error and so is a flat state program
-props<Parameters<typeof html.div>[0]>({ opacity: '1 hover:0.5' })
-// @ts-expect-error className belongs to the Tailwind frontend, not this one
-props<Parameters<typeof html.div>[0]>({ className: 'p-4' })
+// Keep style properties, shorthands, state programs and className off the tag.
+expectTypeOf<Div>().not.toHaveProperty('backgroundColor')
+expectTypeOf<Div>().not.toHaveProperty('bg')
+expectTypeOf<Div>().not.toHaveProperty('opacity')
+expectTypeOf<Div>().not.toHaveProperty('className')

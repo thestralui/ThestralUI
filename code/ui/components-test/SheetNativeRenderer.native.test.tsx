@@ -2,7 +2,7 @@ import * as systemPresentation from '../sheet/src/system-presentation'
 import { Adapt, AdaptParent } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
-import { useEffect } from 'react'
+import { useLayoutEffect, useEffect } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Sheet } from '../sheet/src/Sheet'
@@ -40,7 +40,10 @@ test('an unregistered native sheet reports its missing module before presenting 
 test('the default iOS renderer mounts UIKit with only its content and native handle', async () => {
   let context: ReturnType<typeof useSheetContext>
   function Content() {
-    context = useSheetContext()
+    const observedContext = useSheetContext()
+    useLayoutEffect(() => {
+      context = observedContext
+    })
     return <View testID="native-sheet-content" />
   }
   await act(async () => {
@@ -290,7 +293,10 @@ async function mountSheet(props: SheetProps) {
   const unmounted = vi.fn()
   let measuredHeight = 0
   function Content() {
-    measuredHeight = useSheetContext().frameSize
+    const observedMeasuredHeight = useSheetContext().frameSize
+    useLayoutEffect(() => {
+      measuredHeight = observedMeasuredHeight
+    })
     useEffect(() => {
       mounted()
       return () => unmounted()
@@ -298,10 +304,13 @@ async function mountSheet(props: SheetProps) {
     return <View testID="sheet-content" />
   }
   function Renderer(props: NativeSheetRendererProps) {
-    current = props
+    const { ref, children } = props
+    useLayoutEffect(() => {
+      current = props
+    })
     return (
-      <View ref={props.ref} testID="native-sheet-host">
-        {props.children}
+      <View ref={ref} testID="native-sheet-host">
+        {children}
       </View>
     )
   }

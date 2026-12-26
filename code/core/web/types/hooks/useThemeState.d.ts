@@ -15,5 +15,4 @@ export declare const getThemeState: (id: ID) => ThemeState | undefined;
 export declare const useThemeState: (props: UseThemeWithStateProps, isRoot: boolean | undefined, keys: MutableRefObject<Set<string> | null>, schemeKeys?: MutableRefObject<Set<string> | null>, cascadeOnChange?: boolean, optimizeForFirstRender?: boolean) => ThemeState;
 export declare function getNewThemeName(parentName: string | undefined, props: UseThemeWithStateProps, forceUpdate?: boolean, themes?: ThestralUIInternalConfig['themes']): string | null;
 export declare const getThemeNameCacheSize: () => number;
-export declare function resolveThemeName(parentName: string, name: string | undefined, themes: Record<string, any>, forceUpdate?: boolean): string | null;
 //# sourceMappingURL=useThemeState.d.ts.map

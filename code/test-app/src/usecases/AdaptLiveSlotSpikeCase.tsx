@@ -93,7 +93,11 @@ function InteractionFields({ sheet = false }: { sheet?: boolean }) {
   const id = sheet ? 'sheet-live-slot' : 'live-slot'
   const prefix = sheet ? 'sheet ' : ''
   const inputLabel = sheet ? 'No portal sheet input' : 'Live slot focus input'
-  const buttonLabel = sheet ? 'No portal sheet button' : 'Live slot next focus'
+  const buttonLabel = isWeb
+    ? 'Record press'
+    : sheet
+      ? 'No portal sheet button'
+      : 'Live slot next focus'
   return (
     <>
       <Input

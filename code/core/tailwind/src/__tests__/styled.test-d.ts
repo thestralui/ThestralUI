@@ -5,6 +5,12 @@ import type { TailwindTextProps, TailwindViewProps } from '../types'
 
 type HasKey<T, K> = K extends keyof T ? true : false
 
+// Infer T from the surrounding call, independently of the valid sample.
+function checkInferred<T>(sample: NoInfer<T>, check: (value: T) => void): T {
+  check(sample)
+  return sample
+}
+
 describe('the tailwind style surface is className only', () => {
   test('className is the styling prop', () => {
     expectTypeOf<HasKey<TailwindViewProps, 'className'>>().toEqualTypeOf<true>()
@@ -34,10 +40,8 @@ describe('components accept and reject the right props', () => {
   })
 
   test('thestralui style props are rejected', () => {
-    // @ts-expect-error padding belongs to @thestralui/core authoring
-    View({ padding: 4 })
-    // @ts-expect-error bg belongs to @thestralui/core authoring
-    View({ bg: 'red' })
+    expectTypeOf<Parameters<typeof View>[0]>().not.toHaveProperty('padding')
+    expectTypeOf<Parameters<typeof View>[0]>().not.toHaveProperty('bg')
   })
 })
 
@@ -59,20 +63,22 @@ describe('class-first styled()', () => {
   test('variant props are inferred finitely', () => {
     Frame({ tone: 'danger', className: 'rounded-lg' })
     Frame({ big: true })
-    // @ts-expect-error 'quiet' is not one of the declared tone matchers
-    Frame({ tone: 'quiet' })
+    expectTypeOf<'quiet'>().not.toExtend<Parameters<typeof Frame>[0]['tone']>()
   })
 
   test('a styled component still rejects thestralui style props', () => {
-    // @ts-expect-error the class-first surface never gains inline style props
-    Frame({ padding: 4 })
+    expectTypeOf<Parameters<typeof Frame>[0]>().not.toHaveProperty('padding')
   })
 
   test('variant values must be class strings', () => {
     styled(View, 'p-4', {
       variants: {
-        // @ts-expect-error object styles are the @thestralui/core authoring syntax
-        tone: { warn: { backgroundColor: 'red' } },
+        tone: {
+          warn: checkInferred('bg-red-500', (style) => {
+            expectTypeOf<'bg-red-500'>().toExtend<typeof style>()
+            expectTypeOf<{ backgroundColor: 'red' }>().not.toExtend<typeof style>()
+          }),
+        },
       },
     })
   })
@@ -84,8 +90,7 @@ describe('class-first styled()', () => {
       },
     })
     Child({ tone: 'warn', flat: true, className: 'p-2' })
-    // @ts-expect-error still not an inline style surface
-    Child({ padding: 4 })
+    expectTypeOf<Parameters<typeof Child>[0]>().not.toHaveProperty('padding')
   })
 
   test('the object-only overload works without a base class', () => {

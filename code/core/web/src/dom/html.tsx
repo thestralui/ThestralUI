@@ -2,6 +2,8 @@
 // that package. Run `bun run generate:html` there after changing a table.
 // Do not edit by hand.
 
+'use client'
+
 import type {
   StrictDOMAnchorProps,
   StrictDOMButtonProps,
@@ -26,6 +28,7 @@ import type {
   TextNonStyleProps,
   WithThemeAndShorthands,
 } from '../types'
+import { htmlTemplates } from './htmlHosts'
 import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'
 import type { ThestralUIStyleProps } from './styleTypes'
 
@@ -179,7 +182,7 @@ const code = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag('code'),
+  Component: tag(htmlTemplates.code.type),
   displayName: 'code',
   defaultProps: {
     fontFamily: htmlTypography.codeFamily,
@@ -206,7 +209,7 @@ const div = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag('div'),
+  Component: tag(htmlTemplates.div.type),
   displayName: 'div',
 })
 
@@ -566,7 +569,7 @@ const select = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag('select'),
+  Component: tag(htmlTemplates.select.type),
   displayName: 'select',
 })
 
@@ -577,7 +580,7 @@ const span = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag('span'),
+  Component: tag(htmlTemplates.span.type),
   displayName: 'span',
 })
 

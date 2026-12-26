@@ -1,4 +1,3 @@
-/* eslint-disable no-shadow-restricted-names */
 import type { IconProps } from '@thestralui/helpers-icon'
 import * as icons from './icons'
 

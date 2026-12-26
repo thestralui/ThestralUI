@@ -7,6 +7,8 @@
  * @flow
  */
 
+'use client'
+
 import { TextInputState } from '../TextInputState/index'
 
 export const dismissKeyboard = () => {

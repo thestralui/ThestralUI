@@ -10,6 +10,7 @@ import {
   createStore,
   useGlobalStore,
   useGlobalStoreSelector,
+  useObserve,
   useStore,
 } from '../src'
 
@@ -19,7 +20,10 @@ Error.stackTraceLimit = Number.POSITIVE_INFINITY
 //   logLevel: 'debug',
 // })
 
-const sleep = (x = 100) => new Promise((res) => setTimeout(res, x))
+const sleep = (x = 100) =>
+  new Promise((res) => {
+    setTimeout(res, x)
+  })
 type Todo = { text: string; done: boolean }
 
 class TodoList extends Store<{
@@ -95,6 +99,29 @@ const findTitle = (rr: RR, title: string) => getLastByTitle(rr, title).innerHTML
 describe('basic tests', () => {
   afterEach(cleanup)
 
+  it('uses the latest observer when props change without changing stores', async () => {
+    class Counter {
+      count = 1
+      increment() {
+        this.count++
+      }
+    }
+    const store = createStore(Counter)
+    function Readout({ scale }: { scale: number }) {
+      const value = useObserve(() => store.count * scale)
+      return <span>{value}</span>
+    }
+
+    const page = render(<Readout scale={2} />)
+    expect(page.container.textContent).toBe('2')
+    page.rerender(<Readout scale={3} />)
+    await act(async () => {
+      store.increment()
+      await Promise.resolve()
+    })
+    expect(page.container.textContent).toBe('6')
+  })
+
   it('propagates synchronous action errors with development logging enabled', () => {
     vi.stubEnv('NODE_ENV', 'development')
     vi.stubEnv('LOG_LEVEL', 'debug')
@@ -135,7 +162,7 @@ describe('basic tests', () => {
       return (
         <>
           <div title="z">{store.z}</div>
-          <button title="add" onClick={() => store.add()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
         </>
       )
     }
@@ -152,7 +179,7 @@ describe('basic tests', () => {
       return (
         <>
           <div title="z">{storeZ}</div>
-          <button title="add" onClick={() => store.add()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
         </>
       )
     }
@@ -188,6 +215,7 @@ describe('basic tests', () => {
           <div title="x">{store.x}</div>
           <div title="x2">{store2.x}</div>
           <button
+            type="button"
             title="add"
             onClick={() => {
               store.add()
@@ -247,8 +275,12 @@ describe('basic tests', () => {
       // console.log('render')
       return (
         <>
-          <button title="add" onClick={() => store.add()}></button>
-          <button title="changeAlt" onClick={() => store.changeAlt()}></button>
+          <button type="button" title="add" onClick={() => store.add()}></button>
+          <button
+            type="button"
+            title="changeAlt"
+            onClick={() => store.changeAlt()}
+          ></button>
           <div title="alt">{store.alt}</div>
         </>
       )
@@ -282,9 +314,9 @@ describe('basic tests', () => {
     const todoStore = createStore(TodoList, { id: 1001 })
     function Component() {
       // should change twice, first undefined, second not
-      const thirdItem = useGlobalStoreSelector(todoStore, (x) => x.items[2])
+      useGlobalStoreSelector(todoStore, (x) => x.items[2])
       renderCount++
-      return <button title="add" onClick={() => todoStore.add()}></button>
+      return <button type="button" title="add" onClick={() => todoStore.add()}></button>
     }
     const { getAllByTitle } = render(<Component />)
     const getCurrentByTitle = (name: string) => last(getAllByTitle(name))!
@@ -308,6 +340,7 @@ function SimpleStoreTest(props: { id: number }) {
       <div title="x">{store.lastItem.text}</div>
       <div title="y">{store.itemsDiff[store.itemsDiff.length - 1]}</div>
       <button
+        type="button"
         title="add"
         onClick={() => {
           act(() => {
@@ -316,6 +349,7 @@ function SimpleStoreTest(props: { id: number }) {
         }}
       ></button>
       <button
+        type="button"
         title="addAsync"
         onClick={() => {
           act(() => {

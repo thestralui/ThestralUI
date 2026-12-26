@@ -7,9 +7,16 @@
  * @flow strict-local
  */
 
+'use client'
+
 import { canUseDOM } from '../../modules/canUseDOM'
 
-// @ts-ignore : HTMLStyleElement is incorrectly typed - https://github.com/facebook/flow/issues/2696
+function hasStyleSheet(
+  element: HTMLElement
+): element is HTMLStyleElement | HTMLLinkElement {
+  return 'sheet' in element
+}
+
 export function createCSSStyleSheet(
   id: string,
   rootNode?: Document | ShadowRoot,
@@ -34,8 +41,7 @@ export function createCSSStyleSheet(
         }
       }
     }
-    // @ts-ignore : HTMLElement is incorrectly typed
-    return element.sheet
+    return hasStyleSheet(element) ? element.sheet : null
   } else {
     return null
   }

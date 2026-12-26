@@ -105,6 +105,7 @@ function Sample({ kind }: { kind: Kind }) {
           {kind === 'adapt' && select}
           <button
             className="fixture-control"
+            style={kind === 'adapt' ? { minHeight: 24 } : undefined}
             type="submit"
             data-testid={`${prefix}-submit`}
           >

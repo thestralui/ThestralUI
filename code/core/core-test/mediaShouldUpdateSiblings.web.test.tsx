@@ -7,7 +7,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { act, render } from '@testing-library/react'
-import { memo, useState } from 'react'
+import { useLayoutEffect, memo, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 import config from '../config-default'
 import {
@@ -48,7 +48,9 @@ describe('setMediaShouldUpdate sibling isolation', () => {
 
     function App() {
       const [tick, setTick] = useState(0)
-      bump = () => setTick((t) => t + 1)
+      useLayoutEffect(() => {
+        bump = () => setTick((t) => t + 1)
+      })
       return (
         <ThestralUIProvider config={conf} defaultTheme="light">
           {/* disableClassName forces runtime (inline) media evaluation, which
@@ -68,7 +70,9 @@ describe('setMediaShouldUpdate sibling isolation', () => {
     // let the enter state machine settle (disableClassName defers noClass
     // until unmounted flips false, behind a double requestAnimationFrame)
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 60)
+      })
     })
     expect(getByTestId('media-reader').style.backgroundColor).toBe('blue')
 

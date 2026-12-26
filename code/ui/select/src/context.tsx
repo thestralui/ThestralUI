@@ -1,5 +1,5 @@
 import { createStyledContext } from '@thestralui/core'
-import { getPortal } from '@thestralui/native'
+import { usesTeleport } from './usesTeleport'
 import { createContext, type ComponentType } from 'react'
 import type { SelectContextValue, SelectItemParentContextValue } from './types'
 
@@ -31,8 +31,7 @@ export const ForwardSelectContext = ({
 }) => {
   // when teleport is enabled, context is automatically preserved
   // so we can skip the forwarding logic for better performance
-  const portalState = getPortal().state
-  if (portalState.type === 'teleport') {
+  if (usesTeleport()) {
     return children
   }
 

@@ -27,9 +27,9 @@ import type {
   TextProps,
   TextStylePropsBase,
 } from '../types'
-import { textStaticConfig } from '../views/Text'
+import { textStaticConfig } from '../views/textStaticConfig'
 import type { ViewProps } from '../views/View'
-import { viewStaticConfig } from '../views/View'
+import { viewStaticConfig } from '../views/viewStaticConfig'
 import { domEventProps } from './domEventProps.native'
 import {
   createDOMTagFactory,

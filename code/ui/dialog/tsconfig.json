@@ -23,6 +23,9 @@
       "path": "../../core/use-controllable-state"
     },
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../adapt"
     },
     {

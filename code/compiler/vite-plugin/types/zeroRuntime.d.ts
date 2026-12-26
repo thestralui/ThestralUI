@@ -1,4 +1,5 @@
 import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroGraphReceipt, ZeroIsland, ZeroRuntimeResolved, ZeroViolationSite } from '@thestralui/static';
+import type { createThestralUIPlugins } from './plugin.js';
 /**
  * Vite's half of the zero-runtime mode.
  *
@@ -44,6 +45,7 @@ export declare function createZeroRuntimeController(options: ThestralUIOptions, 
  * loader publishes, so both graphs share one React instance.
  */
 export declare function buildIsland(input: {
+    createPlugins: typeof createThestralUIPlugins;
     island: ZeroIsland;
     controller: ZeroRuntimeController;
     root: string;

@@ -1,4 +1,3 @@
-// @ts-nocheck -- generated compiler fixture
 import { setNativeStyleEngine } from '@thestralui/core'
 import { getStats } from '@thestralui/native-registry'
 import { memo, useEffect, useRef, useState } from 'react'
@@ -13,6 +12,9 @@ import {
 import { Theme } from 'thestralui'
 import { createRegistryProbe, waitFrames } from './registryProbe'
 import { useRestoreNativeStyleEngine } from './useRestoreNativeStyleEngine'
+declare namespace __ThestralUINativeStyle1469 {
+  export let _: Record<string, string | number> | undefined
+}
 function __ThestralUINativeStyle1469() {
   return (
     __ThestralUINativeStyle1469._ ??

@@ -79,7 +79,7 @@ export function CoreSystemControlsFixture({
           open={expanded}
           onToggle={(event) => setExpanded(event.currentTarget.open)}
         >
-          <summary>Packing list</summary>
+          <summary style={{ minHeight: 24 }}>Packing list</summary>
           <progress aria-label="Packed items" value={packed ? 1 : 0} max={1} />
           {showCharger && (
             <div>
