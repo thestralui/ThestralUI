@@ -2088,6 +2088,10 @@
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
       ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
+      ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",
         "text shorthand applies textAlign on TextArea",
@@ -3703,6 +3707,10 @@
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
       ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
+      ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",
         "text shorthand applies textAlign on TextArea",
@@ -5010,6 +5018,10 @@
       ],
       "code/test-app/tests/InputRef.test.tsx": [
         "Input and TextArea refs resolve to their DOM elements and can focus them"
+      ],
+      "code/test-app/tests/InputSizing.test.tsx": [
+        "TextArea fits all requested rows inside its padding and border",
+        "a font swap leaves the intrinsic input width stable without locking stretched fields"
       ],
       "code/test-app/tests/InputTextShorthand.test.tsx": [
         "text shorthand applies textAlign on Input",

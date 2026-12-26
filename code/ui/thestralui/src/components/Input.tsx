@@ -74,6 +74,16 @@ const inputSkin = {
 const customFieldBox =
   /^(?:style|boxSizing|fontSize|h|w|height|width|blockSize|writingMode|p[xytrbl]?|b[trbl]?w)$|^padding|^border(?!.*(?:Color|Radius)$)|^\$|Style$/
 
+// Browsers estimate the default 20-character field from different glyphs.
+// Reserve a font-relative measure that survives a font swap and still lets
+// flex layout stretch or shrink the field. Firefox needs field-sizing to
+// relinquish its built-in measure. Textareas keep their HTML rows and cols.
+const intrinsicInputSize = {
+  fieldSizing: 'content',
+  contain: 'inline-size',
+  containIntrinsicInlineSize: '12em',
+} as const
+
 const InputFrame = styled(UiInput, {
   displayName: 'Input',
   className: 'is_Input',
@@ -89,24 +99,30 @@ const InputFrame = styled(UiInput, {
   ) {
     return { minWidth: 0, paddingInline: props.width / 8 }
   }
-  // Some system fonts reserve a taller line than the compact preset requests.
-  // An authored width can set the block axis under inherited vertical writing.
   if (
     !isWeb ||
-    (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
-    !env.sizing.sizes.xs ||
     props.multiline ||
     (props.rows ?? 0) > 1 ||
     (props.numberOfLines ?? 0) > 1 ||
-    (props.className && props.className !== 'is_Input')
+    (props.type && !/^(text|search|email|password|url|tel|number)$/i.test(props.type))
   )
     return
+  // Some system fonts reserve a taller line than the compact preset requests.
+  // An authored width can set the block axis under inherited vertical writing.
+  if (
+    (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
+    !env.sizing.sizes.xs ||
+    (props.className && props.className !== 'is_Input')
+  )
+    return intrinsicInputSize
   for (const key in props) {
-    if (customFieldBox.test(key)) return
+    if (customFieldBox.test(key)) return intrinsicInputSize
   }
   const space: Readonly<Record<string, Variable | undefined>> = env.tokens.space
   const inset = space[env.sizing.sizes.xs.paddingBlock]?.variable
-  if (inset) return { maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
+  return inset
+    ? { ...intrinsicInputSize, maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
+    : intrinsicInputSize
 })
 
 const TextAreaFrame = styled(UiTextArea, {

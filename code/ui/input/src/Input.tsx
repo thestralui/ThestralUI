@@ -1,7 +1,7 @@
 import { createStyledHOC, type GetProps, View, styled } from '@thestralui/core'
 import { useWebRef } from '@thestralui/element'
 import React from 'react'
-import { resolveMultilineInputSize, styledBody } from './shared'
+import { styledBody } from './shared'
 import type { InputExtraProps } from './types'
 
 // Keep platform-specific settings off the DOM host.
@@ -52,11 +52,9 @@ const nativeProps = new Set([
 
 // The component name is styling metadata, never a default submitted form key.
 const { name: displayName, ...webInputDefaults } = styledBody[0]
-const StyledInput = styled(
-  View,
-  { displayName, ...webInputDefaults },
-  styledBody[1]
-).resolve(resolveMultilineInputSize)
+// A browser sizes a textarea from rows, including the final CSS padding
+// and border. A line-height calculation here misses the skin's insets.
+const StyledInput = styled(View, { displayName, ...webInputDefaults }, styledBody[1])
 
 /**
  * A web-aligned input component.
