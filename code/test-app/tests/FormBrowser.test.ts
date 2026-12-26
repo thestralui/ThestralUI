@@ -27,29 +27,45 @@ test('Fieldset includes authored padding in a full-width box with reset.css', as
   expect(await padded.evaluate((node) => node.getBoundingClientRect().width)).toBe(250)
 })
 
-test('labels preserve inline runs, text alignment and single-line ellipsis', async ({
-  page,
-}) => {
-  await load(page)
-  await page.evaluate(() => formCase.captions())
-  const layout = await page.evaluate(() => {
-    const mixed = document.querySelector('#mixed')!
-    const aligned = document.querySelector('#aligned')!
-    const clipped = document.querySelector('#clipped')!
-    const range = document.createRange()
-    range.selectNodeContents(aligned)
-    return {
-      mixed: getComputedStyle(mixed).display,
-      end: Math.round(range.getBoundingClientRect().right),
-      edge: Math.round(aligned.getBoundingClientRect().right),
-      ellipsis: getComputedStyle(clipped).textOverflow,
-      clipped: clipped.clientWidth > 0 && clipped.scrollWidth > clipped.clientWidth,
-    }
+test.describe('label layout', () => {
+  test.beforeEach(async ({ page }) => {
+    await load(page)
+    await page.evaluate(() => formCase.captions())
   })
-  expect(layout.mixed).not.toContain('flex')
-  expect(layout.end).toBe(layout.edge)
-  expect(layout.ellipsis).toBe('ellipsis')
-  expect(layout.clipped).toBe(true)
+
+  test('labels preserve mixed inline runs', async ({ page }) => {
+    const mixed = page.locator('#mixed')
+    expect(await mixed.evaluate((node) => getComputedStyle(node).display)).not.toContain(
+      'flex'
+    )
+  })
+
+  test('right-aligned text reaches the edge of its label', async ({ page }) => {
+    const [end, edge] = await page.locator('#aligned').evaluate((label) => {
+      const range = document.createRange()
+      range.selectNodeContents(label)
+      return [
+        Math.round(range.getBoundingClientRect().right),
+        Math.round(label.getBoundingClientRect().right),
+      ]
+    })
+    expect(end).toBe(edge)
+  })
+
+  test('a single-line label paints its ellipsis', async ({ page }) => {
+    const label = page.locator('#clipped')
+    await expect(label).toHaveCSS('text-overflow', 'ellipsis')
+    expect(
+      await label.evaluate(
+        (node) => node.clientWidth > 0 && node.scrollWidth > node.clientWidth
+      )
+    ).toBe(true)
+    const ellipsis = await label.screenshot()
+    await label.evaluate((node) => {
+      node.style.textOverflow = 'clip'
+    })
+    expect(await label.screenshot()).not.toEqual(ellipsis)
+  })
 })
 
 test('Enter in a multi-field form activates the visible trigger exactly once', async ({
