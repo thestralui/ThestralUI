@@ -10,6 +10,10 @@ import React from 'react'
 
 import { createElement } from '..'
 
+declare const describe: typeof import('@jest/globals').describe
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
+
 function getAttribute(container, attribute) {
   return container.firstChild.getAttribute(attribute)
 }
