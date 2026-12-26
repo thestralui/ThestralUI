@@ -1,52 +1,12 @@
 {
   "entries": [
     {
-      "fingerprint": "2ba3b7ebfc3a46a16cb299c0bc190838555c024d578183d916a36e23e503b6fd",
-      "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The native animation driver reports unsupported string transforms with a fixed warning; preserve that fallback diagnostic.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "816d0511f3961919ace5d17244945d50173cb50a58c91403ca6ddf63e4251111",
       "path": "code/core/constants/src/controlCapabilities.ts",
       "rule": "renderer-console",
       "owner": "thestral-ui",
       "reason": "NativeControlContract requires one production diagnostic per failed bridge even before a host subscribes. Only this fixed instruction may reach device logs. The rejection payload stays on the host listener, verified by the production redaction test.",
       "expires": "2027-02-01"
-    },
-    {
-      "fingerprint": "985cef104eb739424cbbc3b4344ae0a6ffb04e31e9b61e1a6707d125496d03ae",
-      "path": "code/core/create-context/src/create-context.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The scoped context deliberately warns consumers of a missing provider using its component name.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a4a6480bcf27a9a91b697c44bfb86ae8f1aee05ff108dee3178b19eeb4856795",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The responder reports an invalid state-machine transition using its signal and state identifiers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fac5a68c66ecdc04d880022f9b984cb1827869f45998143f33ee214f05c6602a",
-      "path": "code/core/react-native-use-responder-events/src/ResponderTouchHistoryStore.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "An invalid platform event is diagnosed with a fixed missing-identifier message.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "242d506d1169cfe62b9bea02ac9044beec3f4338617755ca99c0c5f67ccf97e6",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/validate.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "React Native Web exposes style validation errors to its callers through the existing console adapter.",
-      "expires": "2027-03-01"
     },
     {
       "fingerprint": "486d67023afa96ff229447c8bf7ef45eb49dd034e3f9d3b23efc473dcc03bbcb",
@@ -57,75 +17,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0f9fd717d97b2b0e2b1361f834caf3a64208b434af95893108d8de5c896ef67b",
-      "path": "code/core/react-native-web-internals/src/modules/mergeRefs/index.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The React Native Web ref adapter diagnoses incompatible ref values; replace the value-bearing upstream diagnostic before expiry.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1b6b010c46baffd5cfa5f0e4a8759abc2f3731a6dac8014467b48d4e3f09d6a9",
-      "path": "code/core/web/src/helpers/consoleLog.native.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The native debugging adapter preserves the console group fallback for explicitly enabled diagnostics.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "db3b3ac179fb6778f0ab6fdc249de7be1dab9a08a6e0ee5a8f020c0657b734f4",
-      "path": "code/core/web/src/helpers/defaultAnimationDriver.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "Calling an absent animation driver emits the existing integration warning naming the unsupported method.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1814ee43228d4632d6e8815e2d5d15e3decf3e68d35a3c8d7ddeb9ace15b421f",
       "path": "code/core/web/src/helpers/webPropsToSkip.native.ts",
       "rule": "renderer-html",
       "owner": "thestral-ui",
       "reason": "The native prop exclusion table consumes the raw HTML prop before native forwarding; this occurrence is a denylist key.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "07d1a0206c51f5513a213a90e628429c4719c28b2d4c73d6a2101982fb65bb4f",
-      "path": "code/ui/portal/src/native-portal.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The opt-in native portal adapter reports platform shim import failures so clients can diagnose fallback rendering.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0d3446b85f1a23182365f8d392b957965737ba2279d7879b8a7224d62bdd09f0",
-      "path": "code/ui/portal/src/native-portal.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "The opt-in native portal adapter reports platform shim import failures so clients can diagnose fallback rendering.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1cff0d93aec2cdca220aa15f7f9692205a4abaaed41cb7ccf87d3b8ef0f0c155",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "Invalid sheet snap point input uses the existing configuration diagnostic before fallback sizing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f2366fc21fb251d60653a829aef3b6d257c9828cd1cea7118aad96cb4286ea42",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "Invalid sheet snap point input uses the existing configuration diagnostic before fallback sizing.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "878c139584d40158838ef2475bf5da81504398ac8eebd66a4177431f0c9c7b12",
-      "path": "code/ui/sheet/src/SheetImplementationCustom.tsx",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "Invalid sheet snap point input uses the existing configuration diagnostic before fallback sizing.",
       "expires": "2027-03-01"
     }
   ]

@@ -953,14 +953,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a98fb3a252d542544e7fa6562aca8d5686aaab9f662f09f9b2f61d9d32fd3c7e",
-      "path": "code/core/web/src/helpers/consoleLog.native.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify that Metro and web resolve the platform implementation consoleLog.native.ts before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "fef58fb0af7016881bf4bd0f0505347039f0caf2ae741981c4ab21915d75ac1a",
       "path": "code/core/web/src/helpers/getCSSStylesAtomicCompiled.ts",
       "rule": "unused-file",
@@ -1174,14 +1166,6 @@
       "rule": "unused-file",
       "owner": "thestral-ui",
       "reason": "Check test discovery and package fixture entrypoints for vitest.config.d.ts before removing the source.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9e46527dbf73fe6d0df5c6dfe7e41ecc2fd3417eaf498bfc572aa101118e4aad",
-      "path": "code/ui/portal/src/native-portal.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of native-portal.ts before retiring this unreferenced file.",
       "expires": "2027-03-01"
     },
     {

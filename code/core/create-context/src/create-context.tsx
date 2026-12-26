@@ -129,7 +129,7 @@ export function createContextScope(
       const missingContextMessage = `\`${consumerName}\` must be used within \`${rootComponentName}\``
       // fallback can be given per-hook as well
       if (options?.fallback) {
-        if (options?.warn !== false) {
+        if (process.env.NODE_ENV !== 'production' && options?.warn !== false) {
           console.warn(missingContextMessage)
         }
         return options.fallback as ContextValueType

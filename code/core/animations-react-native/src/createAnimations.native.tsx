@@ -723,7 +723,9 @@ export function createAnimations<A extends AnimationsConfig>(
           // for now just support one transform key
           if (!val) continue
           if (typeof val === 'string') {
-            console.warn(`Warning: ThestralUI can't animate string transforms yet!`)
+            if (process.env.NODE_ENV !== 'production') {
+              console.warn(`Warning: ThestralUI can't animate string transforms yet!`)
+            }
             continue
           }
 
