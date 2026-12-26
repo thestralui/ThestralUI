@@ -13665,22 +13665,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2eee9ec7799d6997a0a5345be701caf47770d0ad8df4cbe20609335881ac6906",
-      "path": "code/ui/tabs/test/Tabs.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ defaultValue: string; size: string; children: Element[]; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps, \"__scopeTabs\" |…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a1ff7c70439a19f623dd2601e9b46c4a1f90b35245a2e7e0406e17f353cf9f5b",
-      "path": "code/ui/tabs/test/Tabs.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ defaultValue: string; orientation: \"vertical\"; size: number; children: Element[]; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps,…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b2036cfcac6aeb0f8f873502f7d5098421ed61c7a540cd7aa7506b2d805a85b",
       "path": "scripts/check-advisories.ts",
       "rule": "TS1375",
