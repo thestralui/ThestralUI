@@ -18,7 +18,7 @@ export function useSystemAccent(fallback = true) {
 
 export function useMaterialColor(value: GlassProps['tint']) {
   const theme = useTheme()
-  const media = useMedia()
+  const media: Readonly<Record<string, boolean | undefined>> = useMedia()
   const scheme = useThemeScheme()
   if (value == null) return
   const clauses = String(value).split(/\s+(?=[\w-]+:)/)
