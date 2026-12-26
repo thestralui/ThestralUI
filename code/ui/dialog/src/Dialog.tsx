@@ -578,16 +578,24 @@ type DialogContentFrameProps = Omit<
   keyof FrameFocusCaptureProps
 >
 
-type DialogContentExtraProps = ScopedProps<Omit<DialogContentImplExtraProps, 'context'>>
+// The root owns modal isolation. Only the inner dismissal layer receives
+// these flags, and Dialog does not forward a caller's branch registry.
+type DialogContentExtraProps = ScopedProps<
+  Omit<
+    DialogContentImplExtraProps,
+    'context' | 'trapFocus' | 'disableOutsidePointerEvents' | 'branches'
+  >
+>
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
-// Older skins may still pass transition styles at runtime. Keep them out of
-// the native window without adding them to the public Content API.
-type DialogContentInput = DialogContentProps & {
-  enterStyle?: unknown
-  exitStyle?: unknown
-}
+// Keep unsupported legacy inputs out of the native window even when an
+// untyped caller passes them.
+type DialogContentInput = DialogContentProps &
+  Pick<DialogContentImplExtraProps, 'trapFocus' | 'disableOutsidePointerEvents'> & {
+    enterStyle?: unknown
+    exitStyle?: unknown
+  }
 
 // The operating system owns the outer frame and focus. Animate the content inside it.
 const systemOwnedContentProps = [

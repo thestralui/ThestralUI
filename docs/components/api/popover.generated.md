@@ -63,7 +63,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `alwaysDisable?` | `{ focus?: boolean \| undefined; 'remove-scroll'?: boolean \| undefined; dismiss?: boolean \| undefined; } \| undefined` |
 | `animatePosition?` | `boolean \| "even-when-repositioning" \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
 | `disableFocusScope?` | `boolean \| undefined` |
 | `enableRemoveScroll?` | `boolean \| undefined` |
 | `forceMount?` | `boolean \| undefined` |

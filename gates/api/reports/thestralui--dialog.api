@@ -17,12 +17,12 @@ Dialog = Dialog: import("@thestralui/helpers").Combined<(props: DialogProps) => 
     }, import("@thestralui/core").StackStyleBase, Omit<{
         open?: boolean | undefined;
     }, "forceMount" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-    Content: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus" | keyof FrameFocusCaptureProps> & Omit<DialogContentImplExtraProps, "context"> & {
+    Content: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "children" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | keyof FrameFocusCaptureProps> & Omit<DialogContentImplExtraProps, "branches" | "context" | "disableOutsidePointerEvents" | "trapFocus"> & {
         scope?: DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{
         bordered?: boolean | undefined;
         elevate?: boolean | undefined;
-    }, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus" | keyof FrameFocusCaptureProps>, import("@thestralui/core").StaticConfigPublic>;
+    }, "children" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | keyof FrameFocusCaptureProps>, import("@thestralui/core").StaticConfigPublic>;
     Title: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, Omit<import("@thestralui/core").TextNonStyleProps, "scope"> & {
         scope?: DialogScopes;
     }, import("@thestralui/core").TextStylePropsBase, Omit<{
@@ -53,12 +53,12 @@ DialogCloseExtraProps = export type DialogCloseExtraProps = ScopedProps<{
     displayWhenAdapted?: boolean;
 }>;
 DialogCloseProps = type DialogCloseProps = GetProps<typeof DialogCloseFrame> & DialogCloseExtraProps;
-DialogContent = DialogContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus" | keyof FrameFocusCaptureProps> & Omit<DialogContentImplExtraProps, "context"> & {
+DialogContent = DialogContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "children" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | keyof FrameFocusCaptureProps> & Omit<DialogContentImplExtraProps, "branches" | "context" | "disableOutsidePointerEvents" | "trapFocus"> & {
     scope?: DialogScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{
     bordered?: boolean | undefined;
     elevate?: boolean | undefined;
-}, "branches" | "children" | "disableOutsidePointerEvents" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | "trapFocus" | keyof FrameFocusCaptureProps>, import("@thestralui/core").StaticConfigPublic>
+}, "children" | "forceUnmount" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onFocusOutside" | "onInteractOutside" | "onOpenAutoFocus" | "onPointerDownOutside" | "onTransition" | "scope" | keyof FrameFocusCaptureProps>, import("@thestralui/core").StaticConfigPublic>
 DialogContentFrame = DialogContentFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     bordered?: boolean | undefined;
     elevate?: boolean | undefined;

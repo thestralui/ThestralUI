@@ -51,8 +51,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `bordered?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
-| `disableOutsidePointerEvents?` | `boolean \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
 | `onBlurCapture?` | `((event: FrameFocusEvent<"onBlurCapture">) => void) \| undefined` |
@@ -62,7 +60,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onFocusOutside?` | `((details: FocusOutsideDetails) => void) \| undefined` |
 | `onOpenAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
-| `trapFocus?` | `boolean \| undefined` |
 
 ## `@thestralui/alert-dialog:AlertDialog.Action`, `@thestralui/alert-dialog:AlertDialog.Cancel`, `@thestralui/alert-dialog:AlertDialog.Destructive`, `@thestralui/alert-dialog:AlertDialogAction`, `@thestralui/alert-dialog:AlertDialogCancel`, `@thestralui/alert-dialog:AlertDialogDestructive`, `@thestralui/ui:AlertDialog.Action`, `@thestralui/ui:AlertDialog.Cancel`, `@thestralui/ui:AlertDialog.Destructive`, `@thestralui/ui:AlertDialogAction`, `@thestralui/ui:AlertDialogCancel`, `@thestralui/ui:AlertDialogDestructive`, `thestralui:AlertDialog.Action`, `thestralui:AlertDialog.Cancel`, `thestralui:AlertDialog.Destructive`, `thestralui:AlertDialogAction`, `thestralui:AlertDialogCancel`, `thestralui:AlertDialogDestructive`
 

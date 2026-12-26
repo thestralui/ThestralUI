@@ -10805,21 +10805,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/popover",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/popover",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/sheet",
@@ -10875,21 +10875,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/ui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/ui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "@thestralui/ui",
@@ -10952,21 +10952,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type . types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
@@ -11015,21 +11015,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./web types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./web types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./web types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
@@ -11078,21 +11078,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
@@ -11141,21 +11141,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native-test types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native-test types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./native-test types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
@@ -11204,21 +11204,21 @@
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./unstyled types PopoverContentTypeProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./unstyled types PopoverContentProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
     "from": "3.3.3",
     "to": "4.0.0",
     "change": "Narrowed type ./unstyled types PopoverContentImplProps",
-    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime."
+    "note": "Remove freezeContentsWhenHidden from content props. It was never read. Use the root mount policy or conditionally mount the content to control its lifetime. Remove branches as well. Popover registers its own triggers with the dismissal layer."
   },
   {
     "package": "thestralui",
@@ -11387,5 +11387,103 @@
     "to": "4.0.0",
     "change": "Changed value contract . types FocusScopeControllerProvider",
     "note": "Remove asChild from the controller or provider. Set it directly on FocusScope to use its child as the focus container. Derive controller props from FocusScopeControllerProps, which includes the optional scope key."
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "@thestralui/dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types AlertDialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. An open alert dialog keeps focus inside and blocks outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types DialogContentProps",
+    "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
   }
 ]

@@ -3,8 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript-api'
 
-function reference(name: string) {
+function reference(name: string, version?: string) {
   const directory = join(import.meta.dir, '../reference/components', name)
+  if (version) return readFileSync(join(directory, version + '.mdx'), 'utf8')
   const [latest] = readdirSync(directory)
     .filter((file) => file.endsWith('.mdx'))
     .sort((a, b) => Bun.semver.order(b.slice(0, -4), a.slice(0, -4)))
@@ -66,8 +67,8 @@ function core(name: string) {
   return readFileSync(join(import.meta.dir, '../reference/core', name + '.mdx'), 'utf8')
 }
 
-function props(page: string, heading: string) {
-  const section = reference(page)
+function props(page: string, heading: string, version?: string) {
+  const section = reference(page, version)
     .split('\n### ' + heading + '\n')[1]
     ?.split('\n### ')[0]
   if (!section) throw new Error('Missing reference section ' + heading)
@@ -160,13 +161,20 @@ test('outside and autofocus callbacks use change details', () => {
 })
 
 test('overlay options belong to the parts that consume them', () => {
+  // The v2 reference still documents the two options that moved off Content.
+  {
+    const content = props('dialog', 'Dialog.Content', '2.0.0')
+    expect(content).toContain('forceMount')
+    expect(content).toContain('disableOutsidePointerEvents')
+  }
   const content = props('dialog', 'Dialog.Content')
   expect(content).not.toContain('forceMount')
-  expect(content).toContain('disableOutsidePointerEvents')
+  expect(content).not.toContain('disableOutsidePointerEvents')
+  expect(content).not.toContain('trapFocus')
+  expect(content).not.toContain('branches')
   expect(reference('dialog')).toMatch(
     /disableOutsidePointerEvents[^}]*ignored on Content[^}]*Set modal on Dialog/
   )
-  expect(content).not.toContain('trapFocus')
   expect(reference('dialog')).toContain('root `modal` option determines')
   expect(props('dialog', 'Dialog.Portal')).toContain('forceMount')
   const tooltip = props('tooltip', 'Tooltip')

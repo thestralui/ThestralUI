@@ -1,5 +1,6 @@
 import { createRef, type ComponentProps } from 'react'
 import {
+  AlertDialog,
   Anchor,
   Surface,
   Tabs,
@@ -109,7 +110,14 @@ function readTextArea(host: HTMLTextAreaElement & { files?: never }) {
 type Reject<T extends false> = T
 type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 
+type DialogPolicy = 'trapFocus' | 'disableOutsidePointerEvents' | 'branches'
+
 export type InvalidPublicBindings = [
+  Reject<Includes<ComponentProps<typeof Dialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof StyledDialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof AlertDialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof Popover.Content>, 'branches'>>,
+  Reject<Includes<ComponentProps<typeof StyledPopover.Content>, 'branches'>>,
   Reject<number extends ComponentProps<typeof View>['download'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof View>['rel'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof Input>['inlist'] ? true : false>,
