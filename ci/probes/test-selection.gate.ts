@@ -191,10 +191,19 @@ function scanTest(path: string, source: string): Violation[] {
   return violations
 }
 
+function scanInstrumentation(path: string, source: string): Violation[] {
+  const disabled = /@(?:[\w.]+\.)?(?:Ignore|Suppress|SdkSuppress)\b|\bassume\w+\s*\(/g
+  return Array.from(source.matchAll(disabled), (match) => ({
+    path,
+    line: source.slice(0, match.index).split('\n').length,
+    rule: 'test-selection/disabled-instrumentation',
+    snippet: match[0],
+  }))
+}
+
 export default {
   name: 'test-selection',
-  description:
-    'Reject focused or disabled cases in Vitest, Playwright and Detox test sources.',
+  description: 'Reject focused or disabled cases in test sources.',
   async run() {
     const mode = existsSync('.git')
       ? ['--untracked']
@@ -212,6 +221,7 @@ export default {
         '*.spec.*',
         '*.test-d.*',
         '*.e2e.*',
+        '*/src/androidTest/java/*Test.java',
         '*/__tests__/*',
         '__tests__/*',
       ],
@@ -223,9 +233,16 @@ export default {
     }
     const paths = files.stdout
       .split('\0')
-      .filter((path) => /\.[cm]?[jt]sx?$/.test(path) && !path.endsWith('.d.ts'))
+      .filter(
+        (path) =>
+          (/\.[cm]?[jt]sx?$/.test(path) && !path.endsWith('.d.ts')) ||
+          path.endsWith('Test.java')
+      )
     return {
-      violations: paths.flatMap((path) => scanTest(path, readFileSync(path, 'utf8'))),
+      violations: paths.flatMap((path) => {
+        const scan = path.endsWith('Test.java') ? scanInstrumentation : scanTest
+        return scan(path, readFileSync(path, 'utf8'))
+      }),
       notes: [`Scanned ${paths.length} test source files.`],
     }
   },

@@ -222,7 +222,8 @@ it('preserves the system checkmark and places outer spacing on the web wrapper',
   const input = page.getByRole('checkbox')
   const label = input.closest('label')!
   const stylesheet = document.createElement('style')
-  stylesheet.textContent = conf.getCSS()
+  // Make the reset explicit because jsdom can report the browser default for all: unset.
+  stylesheet.textContent = `input[type="checkbox"] { appearance: none; }\n${conf.getCSS()}`
   document.head.appendChild(stylesheet)
   try {
     expect(getComputedStyle(label).marginLeft).toBe('40px')

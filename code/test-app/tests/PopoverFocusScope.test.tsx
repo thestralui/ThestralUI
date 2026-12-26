@@ -71,6 +71,24 @@ test.describe('Popover Focus Scope', () => {
     })
   }
 
+  test('traps focus within popover when trapFocus is true', async ({ page }) => {
+    const trigger = page.getByTestId('trapped-popover-trigger')
+    const content = page.getByTestId('trapped-popover-content')
+    const first = content.getByTestId('trapped-input')
+    const last = content.getByTestId('trapped-close-button')
+    await trigger.click()
+    await expect(first).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(last).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(first).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(last).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(content).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
   test('does not trap focus when trapFocus is false', async ({ page }) => {
     await page.waitForLoadState('networkidle')
 
@@ -281,5 +299,15 @@ test.describe('Popover Focus Scope', () => {
     await expect(after).toBeFocused()
     await page.keyboard.press('Shift+Tab')
     await expect(content).toBeVisible()
+
+    // This panel lets focus enter the content and return to its trigger on Escape.
+    await after.focus()
+    await expect(content).not.toBeVisible()
+    await page.keyboard.press('Tab')
+    const action = page.getByTestId('focus-restore-action')
+    await expect(action).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('focus-restore-trigger')).toBeFocused()
+    await expect(action).not.toBeVisible()
   })
 })

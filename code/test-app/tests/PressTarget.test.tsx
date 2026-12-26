@@ -139,6 +139,21 @@ test('activates a dialog close and sheet handle by their extended targets', asyn
   await expect(page.getByTestId('sheet-position')).toHaveText('1')
 })
 
+test('activates a dialog close by its extended target', async ({ page }) => {
+  await setupPage(page, { name: 'PressPartsCase', type: 'useCase' })
+  await page.getByRole('button', { name: 'Show details' }).click()
+  await pressAboveFrame(page, 'details-close', 'Done')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('activates a sheet handle by its extended target', async ({ page }) => {
+  await setupPage(page, { name: 'PressPartsCase', type: 'useCase' })
+  await page.getByRole('button', { name: 'Show itinerary' }).click()
+  await expect(page.getByTestId('sheet-position')).toHaveText('0')
+  await pressAboveFrame(page, 'itinerary-handle', 'Resize itinerary')
+  await expect(page.getByTestId('sheet-position')).toHaveText('1')
+})
+
 test('forced colors keep the selected tab visible as the selection and palette change', async ({
   page,
 }) => {

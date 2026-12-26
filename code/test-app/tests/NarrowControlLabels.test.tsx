@@ -10,6 +10,7 @@ test('actions and every line of text fit an 80px container', async ({ page }) =>
     'localized',
     'glass',
     'disclosure',
+    'disclosure-plain',
     'heading',
     'footer',
     'tabs',

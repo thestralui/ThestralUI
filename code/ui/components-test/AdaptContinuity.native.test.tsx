@@ -112,7 +112,7 @@ test('the linked fallback keeps context and the editor owner across two in-flow 
         (node) => typeof node.type === 'string' && node.type.includes('PortalRelayView')
       )
     const source = relay().find((node) => !node.props.destination)!
-    expect(source.props.passThrough).toBe(true)
+    const initiallyInline = source?.props.passThrough
     const update = (target: string) => act(async () => tree.update(scene(target)))
     const finish = () =>
       act(async () =>
@@ -121,9 +121,11 @@ test('the linked fallback keeps context and the editor owner across two in-flow 
     for (const target of ['one', 'two', '']) {
       await update(target)
       if (!target) await finish()
+      const editor = tree.root.findByType(Editor)
+      expect(editor.children).toEqual(['inside/Cerrar'])
       expect(relay().find((node) => !node.props.destination)).toBe(source)
       expect(source.props.passThrough).toBe(!target)
-      expect(source.findByType(Editor).children).toEqual(['inside/Cerrar'])
+      expect(source.findByType(Editor)).toBe(editor)
       if (target) {
         const destination = relay().find((node) => node.props.destination)!
         expect(destination.props.portalName).toBe(source.props.portalName)
@@ -137,6 +139,7 @@ test('the linked fallback keeps context and the editor owner across two in-flow 
         expect(destination.props.style.height).toBe(137)
       }
     }
+    expect(initiallyInline).toBe(true)
     expect(mount).toHaveBeenCalledOnce()
   } finally {
     await act(async () => tree?.unmount())

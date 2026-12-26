@@ -54,6 +54,7 @@ export function render(
                 ) : (
                   <>
                     <Menu.Item style={{ visibility: 'hidden' }}>Hidden</Menu.Item>
+                    <Menu.Item style={{ opacity: 0 }}>Invisible</Menu.Item>
                     <Menu.Item id="first">Start</Menu.Item>
                     <Menu.Item style={{ visibility: 'hidden' }}>Zoom out</Menu.Item>
                     <Menu.Item id="a">Archive</Menu.Item>

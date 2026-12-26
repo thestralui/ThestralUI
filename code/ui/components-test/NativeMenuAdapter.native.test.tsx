@@ -5,6 +5,7 @@ import React from 'react'
 import { View } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
+import { collectNativeFailures } from './nativeControlDiagnostics'
 
 type MenuViewProps = {
   actions: Array<{
@@ -43,7 +44,25 @@ describe('native menu adapters', () => {
     function MenuView({ children }: { children?: ReactNode }) {
       return <>{children}</>
     }
-    registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+    const failures = await collectNativeFailures()
+    let existing!: TestRenderer.ReactTestRenderer
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      await act(async () => {
+        existing = TestRenderer.create(menu())
+      })
+      expect(failures.join(' ')).toContain('Missing native module NativeMenuAdapter')
+      expect(existing.toJSON()).toBeNull()
+      const mounted = existing.root.findByType(Menu)
+      registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+      await act(async () => existing.update(menu()))
+      expect(existing.root.findByType(Menu)).toBe(mounted)
+      expect(existing.root.findAllByType(MenuView)).toHaveLength(1)
+      expect(existing.root.findByType(View).props.testID).toBe('late-menu-trigger')
+    } finally {
+      vi.unstubAllEnvs()
+      await act(async () => existing?.unmount())
+    }
     await act(async () => {
       renderer = TestRenderer.create(menu())
     })

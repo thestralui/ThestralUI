@@ -22,7 +22,7 @@ async function render(child: ReactNode) {
   const app = <ThestralUIProvider config={config}>{child}</ThestralUIProvider>
   await act(async () => {
     if (tree) tree.update(app)
-    else tree = create(app)
+    else tree = create(app, { createNodeMock: () => ({}) })
   })
   return tree!.root
 }
@@ -71,6 +71,11 @@ test.each([
   expect(host.props.configuration.disabled).toBe(true)
   await act(async () => host.props.onInputChange({ nativeEvent: { value: 'true' } }))
   expect(change).not.toHaveBeenCalled()
+
+  // The same label must reach the mounted switch once it is enabled.
+  await render(<Switch native id="alerts" onCheckedChange={change} />)
+  await act(async () => focusFocusable('alerts'))
+  expect(change).toHaveBeenCalledExactlyOnceWith(true)
 })
 
 test('a disabled headless switch never changes through a custom press target', async () => {

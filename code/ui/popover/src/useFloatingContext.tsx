@@ -76,8 +76,8 @@ export const useFloatingContext = ({
   const events = React.useMemo(() => createFloatingEvents(), [])
   const triggerElements = React.useMemo(() => new PopupTriggerMap(), [])
 
-  React.useEffect(() => {
-    // prevent focus restoration from reopening a deliberately dismissed popup.
+  // Notify useFocus before FocusScope restores the trigger in its passive cleanup.
+  React.useLayoutEffect(() => {
     const reason = closeReasonRef?.current
     if (closeReasonRef) {
       closeReasonRef.current = undefined

@@ -1,4 +1,49 @@
 {
+  "bun": {
+    "unit": {
+      "ci/probes/test-reports.test.ts": [
+        "Android instrumentation requires an uninterrupted pass for each registered method",
+        "Detox JSON requires the original successful invocation and consistent totals",
+        "JUnit rejects skipped, malformed, missing, repeated and failed device cases",
+        "Jest produces matching first-attempt JSON and native JUnit identities",
+        "a passing suite that leaves an ignored source file fails the report gate",
+        "a real Vitest case that passes only on retry fails the report gate",
+        "browser reports require every registered project, title and first attempt",
+        "detox rejects native files left behind between capture and validation",
+        "iOS Detox inventories the prebuilt project but rejects new Swift files",
+        "maestro rejects native files left behind between capture and validation",
+        "pre-existing JSON provenance must identify the captured tree",
+        "the report guard detects ignored and untracked files left by tests",
+        "the shared test-app server owns its port and preserves a failing shard"
+      ],
+      "ci/probes/test-roster.test.ts": [
+        "collects nested Playwright files with their nearest runner config",
+        "collects parameterized and skipped registrations and rejects replacements, duplicates and shrinking records",
+        "uses the checkout ignore rules when a parent directory ignores docs"
+      ],
+      "docs/site/reference-examples.test.ts": [
+        "accordion and group examples supply the required item structure",
+        "custom toast and toggle content uses the required providers and text hosts",
+        "examples distinguish themed imports from the base components",
+        "headless DOM controls bind press, selection, and trigger lifetime",
+        "headless switches and checkboxes explain functional state updates",
+        "label, field and input references describe how native forms differ",
+        "list item guidance follows the frame and generated label recipes",
+        "native toast setup assigns Burnt to iOS and Material messages to Android",
+        "outside and autofocus callbacks use change details",
+        "overlay options belong to the parts that consume them",
+        "platform-specific instructions identify native host limitations",
+        "reference examples compile against the public packages",
+        "shape, separator and facet examples use the effective style keys",
+        "theme and token references distinguish modifier and lookup syntax"
+      ],
+      "docs/site/site.test.ts": [
+        "a contract requires its matching example file",
+        "static links resolve relative URLs, directory indexes, assets and fragments",
+        "the build checks destinations embedded in client-rendered examples"
+      ]
+    }
+  },
   "detox": {
     "android": {
       "code/test-app/e2e/A11yTouchTarget.test.ts": [
@@ -534,6 +579,27 @@
       ],
       "code/test-app/e2e/check-rngh-status.test.ts": [
         "RNGH Status Check > should show RNGH status on home screen"
+      ]
+    }
+  },
+  "instrumentation": {
+    "android": {
+      "code/ui/glass/android/src/androidTest/java/ui/thestral/presentation/MaterialControlPropertiesTest.java": [
+        "focusedButtonExposesItsCustomActionWithoutRangeMetadata",
+        "narrowSwitchFitsBeforeAnyPaletteChange",
+        "roundedRectangleUsesSmallerCornersThanCapsule",
+        "stepperButtonsSpeakTheSuppliedCommands"
+      ],
+      "code/ui/glass/android/src/androidTest/java/ui/thestral/presentation/MaterialKeyboardWindowTest.java": [
+        "editorReportsItsWindowOffsetInScreenCoordinates",
+        "editorUsesItsDialogIdentityAcrossWindows"
+      ],
+      "code/ui/glass/android/src/androidTest/java/ui/thestral/presentation/MaterialMenuRowsTest.java": [
+        "deferredCommandsKeepTheirOriginalPosition",
+        "destructiveCommandHasAnExplicitForeground",
+        "mixedStateHasItsOwnCaption",
+        "sectionHeaderSeparatesItsItemsFromTheFollowingCommand",
+        "unopenedSubmenuDoesNotStartItsDeferredRequest"
       ]
     }
   },
@@ -2046,10 +2112,32 @@
         "the default face resolves its own family and metrics",
         "the swap is scoped to the wrapper and leaves the rest of the page alone"
       ],
+      "code/test-app/tests/FormBrowser.test.ts": [
+        "Enter in a multi-field form activates the visible trigger exactly once",
+        "Fieldset includes authored padding in a full-width box with reset.css",
+        "Fieldset removes browser margins and padding without a separate reset",
+        "choice validation inputs cover their visible controls",
+        "horizontal fieldsets keep their row layout when reset.css loads last",
+        "label layout > a single-line label paints its ellipsis",
+        "label layout > labels preserve mixed inline runs",
+        "label layout > right-aligned text reaches the edge of its label",
+        "labels preserve inline runs, text alignment and single-line ellipsis"
+      ],
       "code/test-app/tests/FormButtonType.test.tsx": [
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassAuditBrowser.test.ts": [
+        "Glass does not serialize a native material appearance onto the DOM",
+        "a drawn glass menu opens on its first actionable row",
+        "a glass button theme follows its actions into the portal",
+        "a nested glass trigger owns its context click",
+        "a web glass menu leaves context menu cancellation to its caller",
+        "glass diagnostics resolve tint from the surface palette",
+        "glass menu and group expose their own accessible names",
+        "glass menu arrows skip disabled rows and support Home and End",
+        "icon glass buttons draw the selected image without printing their label"
       ],
       "code/test-app/tests/GlassFamilies.test.tsx": [
         "Glass actions share the bookmark state and expose the station dialog",
@@ -2103,6 +2191,23 @@
         "Height Media Query Override > sm width query works for comparison",
         "Height Media Query Override > styled component with height-sm in definition + runtime height-sm override",
         "Height Media Query Override > styled component with scale=1 in definition + height-sm override"
+      ],
+      "code/test-app/tests/Hints.test.ts": [
+        "a conditional empty child leaves surrounding content mounted",
+        "a nested tooltip owns its portal level",
+        "a shorter open delay cannot bypass the dwell interval",
+        "a simple hint preserves both refs and the visible name",
+        "a small scroll dismisses the hint while the pointer remains over its trigger",
+        "an independent dismiss option leaves keyboard focus outside the hint",
+        "dismiss open hints via manual",
+        "dismiss open hints via scroll",
+        "keyboard help remains available across pointer exit",
+        "long help text fits inside a narrow viewport",
+        "pending hover checks if the trigger is still enabled",
+        "start alignment follows the document direction",
+        "the active member retains its own close delay",
+        "touch input > a tap does not synthesize help on a touch trigger",
+        "touch input > a tap does not synthesize help on a unscoped trigger"
       ],
       "code/test-app/tests/IconFontSizing.test.tsx": [
         "button icon comes from the skin icon table, text from the font scale",
@@ -2200,6 +2305,15 @@
         "Menu dismiss on scroll > scrolling the container that holds the trigger dismisses the menu",
         "Menu dismiss on scroll > scrolling the page dismisses the menu"
       ],
+      "code/test-app/tests/MenuEventBrowser.test.ts": [
+        "Enter on an anchor tab preserves native link activation",
+        "a modal menu keeps wheel scrolling out of the page behind it",
+        "a nonmodal menu accepts command clicks without covering the surrounding page",
+        "an explicitly modal grouped menu keeps outside interaction disabled",
+        "disabling a trigger cancels its pending hover request",
+        "leaving the panel clears its typeahead buffer",
+        "secondary and modified primary pointer presses cannot toggle a dropdown"
+      ],
       "code/test-app/tests/MenuFocusLeave.test.tsx": [
         "Menu Focus Leave Behavior > focus style clears when mouse leaves menu entirely",
         "Menu Focus Leave Behavior > no double highlight during submenu open with rapid downward movement",
@@ -2229,6 +2343,20 @@
         "shorthand pseudo styles override defaults",
         "spread style object pseudo styles override defaults",
         "styled component pseudo styles override defaults"
+      ],
+      "code/test-app/tests/MenuKeyboardBrowser.test.ts": [
+        "Escape keeps focus in a submenu when its controlled owner declines to close",
+        "Home and End use visible commands in the current menu",
+        "a focused menu scroll view sends ArrowDown to its first command",
+        "a space inside a typeahead query cannot scroll the document",
+        "an embedded editor keeps its input and Tab key",
+        "keyboard entry into an open submenu starts on its first checkbox",
+        "menu typeahead handles whole code points and leaves IME composition alone",
+        "the default menu trigger is tabbable and accepts a click from assistive technology",
+        "the menubar gives its tab stop to an enabled sibling when the first is disabled",
+        "typeahead cycles by command identity even when translated labels match",
+        "typeahead reads a translated descendant after a child-only update",
+        "typeahead skips a hidden match and finds the visible command"
       ],
       "code/test-app/tests/MenuMultiTrigger.test.tsx": [
         "Menu Multi-Trigger > clicking trigger A opens content near trigger A",
@@ -2389,6 +2517,16 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "code/test-app/tests/Panel.test.ts": [
+        "a hover panel leaves focus in the editor",
+        "a responsive panel aligns its logical end and exposes its actual control id",
+        "a trapped panel exposes its modality and isolates the background",
+        "a triggerless panel restores the actual opener",
+        "an explicitly trapped nested panel loops both ways and restores its own opener",
+        "ordinary panels have a name and allow Tab to leave",
+        "responsive content can veto Escape and outside presses and observe focus",
+        "responsive panels honor the requested width, placement and anchor gap"
+      ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -2421,6 +2559,9 @@
         "Popover Focus Scope > does not trap focus when trapFocus is false",
         "Popover Focus Scope > handles nested popovers focus correctly",
         "Popover Focus Scope > keyboard focus can reopen after blur, while Escape stays closed",
+        "Popover Focus Scope > the default panel follows field order and returns focus on close",
+        "Popover Focus Scope > the default panel lets Shift+Tab leave at its boundary",
+        "Popover Focus Scope > the default panel lets Tab leave at its boundary",
         "Popover Focus Scope > traps focus within popover when trapFocus is true"
       ],
       "code/test-app/tests/PopoverHoverable.test.tsx": [
@@ -2493,11 +2634,14 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "activates a dialog close by its extended target",
+        "activates a sheet handle by its extended target",
         "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
-        "keeps each control target hittable across the size scale"
+        "keeps each control target hittable across the size scale",
+        "the sheet handle advances snap points with Enter and Space"
       ],
       "code/test-app/tests/ProgramBlockDelivery.test.tsx": [
         "a late code-split chunk does not disturb what the page already resolved",
@@ -2575,6 +2719,20 @@
         "only the current item carries the tab stop",
         "shift-tab leaves a group without walking its items",
         "the group carries the tab stop until an item takes it"
+      ],
+      "code/test-app/tests/RowActions.test.ts": [
+        "an unbroken list label leaves room for the trailing icon",
+        "checked rows honor cancellation, shortcuts and repeat",
+        "listeners and JSX hosts preserve checked row keyboard actions",
+        "long press ownership > movement cancels a pending hold",
+        "long press ownership > recycling cancels a pending hold",
+        "long press ownership > replacement cancels a pending hold",
+        "long press ownership > the held record is the delayed event target",
+        "row semantics > a checkbox has no independently actionable descendants",
+        "row semantics > a checked button exposes pressed state",
+        "row semantics > a read-only value exposes a read-only choice",
+        "row semantics > action hosts retain their implicit link and button semantics",
+        "row semantics > rendered label references take priority over a generated name"
       ],
       "code/test-app/tests/ScrollViewRef.test.tsx": [
         "ScrollView ref has getScrollableNode method",
@@ -2873,6 +3031,23 @@
       ],
       "code/test-app/tests/ThemeConditionalName.test.tsx": [
         "Theme reverts to parent when name changes from accent to undefined"
+      ],
+      "code/test-app/tests/ThemeHosts.test.ts": [
+        "a named palette can apply directly to html",
+        "an inner input does not give its parent focus styling",
+        "containment has a box and a shallow host restores its parent palette",
+        "custom classes and direct semantic children survive theming",
+        "disabling the document class keeps local variables",
+        "each configuration supplies its own stylesheet and default font",
+        "each root releases its own document class claim",
+        "high contrast and reduced motion apply to consumers and extracted CSS",
+        "hover follows the nearest named group including across a portal",
+        "pointer policies protect the box with or without generated classes",
+        "switching to subtree ownership keeps an uncontrolled input mounted",
+        "the active scheme reaches browser form controls",
+        "the nearest scheme and palette take priority over outer scopes and system preferences",
+        "the registered configuration supplies styles without an explicit config",
+        "theme classes belong to the provider document"
       ],
       "code/test-app/tests/ThemeInverse.test.tsx": [
         "a level under black steps within the dark scheme in dark",
@@ -3687,10 +3862,32 @@
         "the default face resolves its own family and metrics",
         "the swap is scoped to the wrapper and leaves the rest of the page alone"
       ],
+      "code/test-app/tests/FormBrowser.test.ts": [
+        "Enter in a multi-field form activates the visible trigger exactly once",
+        "Fieldset includes authored padding in a full-width box with reset.css",
+        "Fieldset removes browser margins and padding without a separate reset",
+        "choice validation inputs cover their visible controls",
+        "horizontal fieldsets keep their row layout when reset.css loads last",
+        "label layout > a single-line label paints its ellipsis",
+        "label layout > labels preserve mixed inline runs",
+        "label layout > right-aligned text reaches the edge of its label",
+        "labels preserve inline runs, text alignment and single-line ellipsis"
+      ],
       "code/test-app/tests/FormButtonType.test.tsx": [
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassAuditBrowser.test.ts": [
+        "Glass does not serialize a native material appearance onto the DOM",
+        "a drawn glass menu opens on its first actionable row",
+        "a glass button theme follows its actions into the portal",
+        "a nested glass trigger owns its context click",
+        "a web glass menu leaves context menu cancellation to its caller",
+        "glass diagnostics resolve tint from the surface palette",
+        "glass menu and group expose their own accessible names",
+        "glass menu arrows skip disabled rows and support Home and End",
+        "icon glass buttons draw the selected image without printing their label"
       ],
       "code/test-app/tests/GlassFamilies.test.tsx": [
         "Glass actions share the bookmark state and expose the station dialog",
@@ -3744,6 +3941,23 @@
         "Height Media Query Override > sm width query works for comparison",
         "Height Media Query Override > styled component with height-sm in definition + runtime height-sm override",
         "Height Media Query Override > styled component with scale=1 in definition + height-sm override"
+      ],
+      "code/test-app/tests/Hints.test.ts": [
+        "a conditional empty child leaves surrounding content mounted",
+        "a nested tooltip owns its portal level",
+        "a shorter open delay cannot bypass the dwell interval",
+        "a simple hint preserves both refs and the visible name",
+        "a small scroll dismisses the hint while the pointer remains over its trigger",
+        "an independent dismiss option leaves keyboard focus outside the hint",
+        "dismiss open hints via manual",
+        "dismiss open hints via scroll",
+        "keyboard help remains available across pointer exit",
+        "long help text fits inside a narrow viewport",
+        "pending hover checks if the trigger is still enabled",
+        "start alignment follows the document direction",
+        "the active member retains its own close delay",
+        "touch input > a tap does not synthesize help on a touch trigger",
+        "touch input > a tap does not synthesize help on a unscoped trigger"
       ],
       "code/test-app/tests/IconFontSizing.test.tsx": [
         "button icon comes from the skin icon table, text from the font scale",
@@ -3841,6 +4055,15 @@
         "Menu dismiss on scroll > scrolling the container that holds the trigger dismisses the menu",
         "Menu dismiss on scroll > scrolling the page dismisses the menu"
       ],
+      "code/test-app/tests/MenuEventBrowser.test.ts": [
+        "Enter on an anchor tab preserves native link activation",
+        "a modal menu keeps wheel scrolling out of the page behind it",
+        "a nonmodal menu accepts command clicks without covering the surrounding page",
+        "an explicitly modal grouped menu keeps outside interaction disabled",
+        "disabling a trigger cancels its pending hover request",
+        "leaving the panel clears its typeahead buffer",
+        "secondary and modified primary pointer presses cannot toggle a dropdown"
+      ],
       "code/test-app/tests/MenuFocusLeave.test.tsx": [
         "Menu Focus Leave Behavior > focus style clears when mouse leaves menu entirely",
         "Menu Focus Leave Behavior > no double highlight during submenu open with rapid downward movement",
@@ -3870,6 +4093,20 @@
         "shorthand pseudo styles override defaults",
         "spread style object pseudo styles override defaults",
         "styled component pseudo styles override defaults"
+      ],
+      "code/test-app/tests/MenuKeyboardBrowser.test.ts": [
+        "Escape keeps focus in a submenu when its controlled owner declines to close",
+        "Home and End use visible commands in the current menu",
+        "a focused menu scroll view sends ArrowDown to its first command",
+        "a space inside a typeahead query cannot scroll the document",
+        "an embedded editor keeps its input and Tab key",
+        "keyboard entry into an open submenu starts on its first checkbox",
+        "menu typeahead handles whole code points and leaves IME composition alone",
+        "the default menu trigger is tabbable and accepts a click from assistive technology",
+        "the menubar gives its tab stop to an enabled sibling when the first is disabled",
+        "typeahead cycles by command identity even when translated labels match",
+        "typeahead reads a translated descendant after a child-only update",
+        "typeahead skips a hidden match and finds the visible command"
       ],
       "code/test-app/tests/MenuMultiTrigger.test.tsx": [
         "Menu Multi-Trigger > clicking trigger A opens content near trigger A",
@@ -4030,6 +4267,16 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "code/test-app/tests/Panel.test.ts": [
+        "a hover panel leaves focus in the editor",
+        "a responsive panel aligns its logical end and exposes its actual control id",
+        "a trapped panel exposes its modality and isolates the background",
+        "a triggerless panel restores the actual opener",
+        "an explicitly trapped nested panel loops both ways and restores its own opener",
+        "ordinary panels have a name and allow Tab to leave",
+        "responsive content can veto Escape and outside presses and observe focus",
+        "responsive panels honor the requested width, placement and anchor gap"
+      ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -4062,6 +4309,9 @@
         "Popover Focus Scope > does not trap focus when trapFocus is false",
         "Popover Focus Scope > handles nested popovers focus correctly",
         "Popover Focus Scope > keyboard focus can reopen after blur, while Escape stays closed",
+        "Popover Focus Scope > the default panel follows field order and returns focus on close",
+        "Popover Focus Scope > the default panel lets Shift+Tab leave at its boundary",
+        "Popover Focus Scope > the default panel lets Tab leave at its boundary",
         "Popover Focus Scope > traps focus within popover when trapFocus is true"
       ],
       "code/test-app/tests/PopoverHoverable.test.tsx": [
@@ -4134,11 +4384,14 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "activates a dialog close by its extended target",
+        "activates a sheet handle by its extended target",
         "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
-        "keeps each control target hittable across the size scale"
+        "keeps each control target hittable across the size scale",
+        "the sheet handle advances snap points with Enter and Space"
       ],
       "code/test-app/tests/ProgramBlockDelivery.test.tsx": [
         "a late code-split chunk does not disturb what the page already resolved",
@@ -4216,6 +4469,20 @@
         "only the current item carries the tab stop",
         "shift-tab leaves a group without walking its items",
         "the group carries the tab stop until an item takes it"
+      ],
+      "code/test-app/tests/RowActions.test.ts": [
+        "an unbroken list label leaves room for the trailing icon",
+        "checked rows honor cancellation, shortcuts and repeat",
+        "listeners and JSX hosts preserve checked row keyboard actions",
+        "long press ownership > movement cancels a pending hold",
+        "long press ownership > recycling cancels a pending hold",
+        "long press ownership > replacement cancels a pending hold",
+        "long press ownership > the held record is the delayed event target",
+        "row semantics > a checkbox has no independently actionable descendants",
+        "row semantics > a checked button exposes pressed state",
+        "row semantics > a read-only value exposes a read-only choice",
+        "row semantics > action hosts retain their implicit link and button semantics",
+        "row semantics > rendered label references take priority over a generated name"
       ],
       "code/test-app/tests/ScrollViewRef.test.tsx": [
         "ScrollView ref has getScrollableNode method",
@@ -4514,6 +4781,23 @@
       ],
       "code/test-app/tests/ThemeConditionalName.test.tsx": [
         "Theme reverts to parent when name changes from accent to undefined"
+      ],
+      "code/test-app/tests/ThemeHosts.test.ts": [
+        "a named palette can apply directly to html",
+        "an inner input does not give its parent focus styling",
+        "containment has a box and a shallow host restores its parent palette",
+        "custom classes and direct semantic children survive theming",
+        "disabling the document class keeps local variables",
+        "each configuration supplies its own stylesheet and default font",
+        "each root releases its own document class claim",
+        "high contrast and reduced motion apply to consumers and extracted CSS",
+        "hover follows the nearest named group including across a portal",
+        "pointer policies protect the box with or without generated classes",
+        "switching to subtree ownership keeps an uncontrolled input mounted",
+        "the active scheme reaches browser form controls",
+        "the nearest scheme and palette take priority over outer scopes and system preferences",
+        "the registered configuration supplies styles without an explicit config",
+        "theme classes belong to the provider document"
       ],
       "code/test-app/tests/ThemeInverse.test.tsx": [
         "a level under black steps within the dark scheme in dark",
@@ -5021,10 +5305,32 @@
         "the default face resolves its own family and metrics",
         "the swap is scoped to the wrapper and leaves the rest of the page alone"
       ],
+      "code/test-app/tests/FormBrowser.test.ts": [
+        "Enter in a multi-field form activates the visible trigger exactly once",
+        "Fieldset includes authored padding in a full-width box with reset.css",
+        "Fieldset removes browser margins and padding without a separate reset",
+        "choice validation inputs cover their visible controls",
+        "horizontal fieldsets keep their row layout when reset.css loads last",
+        "label layout > a single-line label paints its ellipsis",
+        "label layout > labels preserve mixed inline runs",
+        "label layout > right-aligned text reaches the edge of its label",
+        "labels preserve inline runs, text alignment and single-line ellipsis"
+      ],
       "code/test-app/tests/FormButtonType.test.tsx": [
         "Button renders with type=\"button\" by default",
         "Form.Trigger submits the form when clicked",
         "pressing Enter in input submits form, not regular button click"
+      ],
+      "code/test-app/tests/GlassAuditBrowser.test.ts": [
+        "Glass does not serialize a native material appearance onto the DOM",
+        "a drawn glass menu opens on its first actionable row",
+        "a glass button theme follows its actions into the portal",
+        "a nested glass trigger owns its context click",
+        "a web glass menu leaves context menu cancellation to its caller",
+        "glass diagnostics resolve tint from the surface palette",
+        "glass menu and group expose their own accessible names",
+        "glass menu arrows skip disabled rows and support Home and End",
+        "icon glass buttons draw the selected image without printing their label"
       ],
       "code/test-app/tests/GlassFamilies.test.tsx": [
         "Glass actions share the bookmark state and expose the station dialog",
@@ -5078,6 +5384,23 @@
         "Height Media Query Override > sm width query works for comparison",
         "Height Media Query Override > styled component with height-sm in definition + runtime height-sm override",
         "Height Media Query Override > styled component with scale=1 in definition + height-sm override"
+      ],
+      "code/test-app/tests/Hints.test.ts": [
+        "a conditional empty child leaves surrounding content mounted",
+        "a nested tooltip owns its portal level",
+        "a shorter open delay cannot bypass the dwell interval",
+        "a simple hint preserves both refs and the visible name",
+        "a small scroll dismisses the hint while the pointer remains over its trigger",
+        "an independent dismiss option leaves keyboard focus outside the hint",
+        "dismiss open hints via manual",
+        "dismiss open hints via scroll",
+        "keyboard help remains available across pointer exit",
+        "long help text fits inside a narrow viewport",
+        "pending hover checks if the trigger is still enabled",
+        "start alignment follows the document direction",
+        "the active member retains its own close delay",
+        "touch input > a tap does not synthesize help on a touch trigger",
+        "touch input > a tap does not synthesize help on a unscoped trigger"
       ],
       "code/test-app/tests/IconFontSizing.test.tsx": [
         "button icon comes from the skin icon table, text from the font scale",
@@ -5175,6 +5498,15 @@
         "Menu dismiss on scroll > scrolling the container that holds the trigger dismisses the menu",
         "Menu dismiss on scroll > scrolling the page dismisses the menu"
       ],
+      "code/test-app/tests/MenuEventBrowser.test.ts": [
+        "Enter on an anchor tab preserves native link activation",
+        "a modal menu keeps wheel scrolling out of the page behind it",
+        "a nonmodal menu accepts command clicks without covering the surrounding page",
+        "an explicitly modal grouped menu keeps outside interaction disabled",
+        "disabling a trigger cancels its pending hover request",
+        "leaving the panel clears its typeahead buffer",
+        "secondary and modified primary pointer presses cannot toggle a dropdown"
+      ],
       "code/test-app/tests/MenuFocusLeave.test.tsx": [
         "Menu Focus Leave Behavior > focus style clears when mouse leaves menu entirely",
         "Menu Focus Leave Behavior > no double highlight during submenu open with rapid downward movement",
@@ -5204,6 +5536,20 @@
         "shorthand pseudo styles override defaults",
         "spread style object pseudo styles override defaults",
         "styled component pseudo styles override defaults"
+      ],
+      "code/test-app/tests/MenuKeyboardBrowser.test.ts": [
+        "Escape keeps focus in a submenu when its controlled owner declines to close",
+        "Home and End use visible commands in the current menu",
+        "a focused menu scroll view sends ArrowDown to its first command",
+        "a space inside a typeahead query cannot scroll the document",
+        "an embedded editor keeps its input and Tab key",
+        "keyboard entry into an open submenu starts on its first checkbox",
+        "menu typeahead handles whole code points and leaves IME composition alone",
+        "the default menu trigger is tabbable and accepts a click from assistive technology",
+        "the menubar gives its tab stop to an enabled sibling when the first is disabled",
+        "typeahead cycles by command identity even when translated labels match",
+        "typeahead reads a translated descendant after a child-only update",
+        "typeahead skips a hidden match and finds the visible command"
       ],
       "code/test-app/tests/MenuMultiTrigger.test.tsx": [
         "Menu Multi-Trigger > clicking trigger A opens content near trigger A",
@@ -5364,6 +5710,16 @@
         "keeps the edge overlay and its actions on screen",
         "keeps the lazy overlay and its actions on screen"
       ],
+      "code/test-app/tests/Panel.test.ts": [
+        "a hover panel leaves focus in the editor",
+        "a responsive panel aligns its logical end and exposes its actual control id",
+        "a trapped panel exposes its modality and isolates the background",
+        "a triggerless panel restores the actual opener",
+        "an explicitly trapped nested panel loops both ways and restores its own opener",
+        "ordinary panels have a name and allow Tab to leave",
+        "responsive content can veto Escape and outside presses and observe focus",
+        "responsive panels honor the requested width, placement and anchor gap"
+      ],
       "code/test-app/tests/PointerEvents.test.tsx": [
         "pointer events - box-none allows clicks to pass through parent to element behind",
         "pointer events - box-none applies correct CSS",
@@ -5396,6 +5752,9 @@
         "Popover Focus Scope > does not trap focus when trapFocus is false",
         "Popover Focus Scope > handles nested popovers focus correctly",
         "Popover Focus Scope > keyboard focus can reopen after blur, while Escape stays closed",
+        "Popover Focus Scope > the default panel follows field order and returns focus on close",
+        "Popover Focus Scope > the default panel lets Shift+Tab leave at its boundary",
+        "Popover Focus Scope > the default panel lets Tab leave at its boundary",
         "Popover Focus Scope > traps focus within popover when trapFocus is true"
       ],
       "code/test-app/tests/PopoverHoverable.test.tsx": [
@@ -5468,11 +5827,14 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "activates a dialog close by its extended target",
+        "activates a sheet handle by its extended target",
         "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
-        "keeps each control target hittable across the size scale"
+        "keeps each control target hittable across the size scale",
+        "the sheet handle advances snap points with Enter and Space"
       ],
       "code/test-app/tests/ProgramBlockDelivery.test.tsx": [
         "a late code-split chunk does not disturb what the page already resolved",
@@ -5550,6 +5912,20 @@
         "only the current item carries the tab stop",
         "shift-tab leaves a group without walking its items",
         "the group carries the tab stop until an item takes it"
+      ],
+      "code/test-app/tests/RowActions.test.ts": [
+        "an unbroken list label leaves room for the trailing icon",
+        "checked rows honor cancellation, shortcuts and repeat",
+        "listeners and JSX hosts preserve checked row keyboard actions",
+        "long press ownership > movement cancels a pending hold",
+        "long press ownership > recycling cancels a pending hold",
+        "long press ownership > replacement cancels a pending hold",
+        "long press ownership > the held record is the delayed event target",
+        "row semantics > a checkbox has no independently actionable descendants",
+        "row semantics > a checked button exposes pressed state",
+        "row semantics > a read-only value exposes a read-only choice",
+        "row semantics > action hosts retain their implicit link and button semantics",
+        "row semantics > rendered label references take priority over a generated name"
       ],
       "code/test-app/tests/ScrollViewRef.test.tsx": [
         "ScrollView ref has getScrollableNode method",
@@ -5848,6 +6224,23 @@
       ],
       "code/test-app/tests/ThemeConditionalName.test.tsx": [
         "Theme reverts to parent when name changes from accent to undefined"
+      ],
+      "code/test-app/tests/ThemeHosts.test.ts": [
+        "a named palette can apply directly to html",
+        "an inner input does not give its parent focus styling",
+        "containment has a box and a shallow host restores its parent palette",
+        "custom classes and direct semantic children survive theming",
+        "disabling the document class keeps local variables",
+        "each configuration supplies its own stylesheet and default font",
+        "each root releases its own document class claim",
+        "high contrast and reduced motion apply to consumers and extracted CSS",
+        "hover follows the nearest named group including across a portal",
+        "pointer policies protect the box with or without generated classes",
+        "switching to subtree ownership keeps an uncontrolled input mounted",
+        "the active scheme reaches browser form controls",
+        "the nearest scheme and palette take priority over outer scopes and system preferences",
+        "the registered configuration supplies styles without an explicit config",
+        "theme classes belong to the provider document"
       ],
       "code/test-app/tests/ThemeInverse.test.tsx": [
         "a level under black steps within the dark scheme in dark",
@@ -8871,6 +9264,25 @@
         "a real unknown Theme prop still warns once",
         "bundler source-location props on Theme do not warn"
       ],
+      "code/core/core-test/themeHydrationLifetime.web.test.tsx": [
+        "a Unicode theme survives a conventional root selector",
+        "a second stylesheet adds a palette without replacing the first",
+        "an explicitly first dark palette overrides the implicit light default",
+        "collecting the same sheet twice resolves aliases against the current tokens",
+        "deferred theme variable reads subscribe only their originating reader",
+        "document theme paints before hydration and SVG, table, select and language hosts survive parsing",
+        "finds a theme following a body selector",
+        "finds a theme following a long unrelated prefix",
+        "finds a theme following a reordered marker",
+        "incremental CSS includes a later rule sorting before an emitted identifier",
+        "later declarations on one sheet replace a property without losing its siblings",
+        "rebuilds authored first palette, hashed key names and numeric values from generated CSS",
+        "restores the authored numeric value for level",
+        "restores the authored numeric value for theme key with spaces and a very long name that must be hashed",
+        "scans past unrelated rules, merges sheets and split overrides, and preserves Unicode and reordered selectors",
+        "suspended palette changes never publish into a committed scope",
+        "the provider uses the body font when no default font was specified"
+      ],
       "code/core/core-test/themeMediaOverRender.web.test.tsx": [
         "first-render optimization mode > keeps theme/media values reactive without granular key tracking",
         "theme subscription lifecycle > a component that begins reading theme mid-life starts subscribing",
@@ -11751,6 +12163,10 @@
         "Adapt native live slot contents > platform narrows every when, including when={true}",
         "Adapt native live slot contents > restores the originating slot under a different dialog adaptation scope"
       ],
+      "code/ui/components-test/AdaptContinuity.native.test.tsx": [
+        "native teleport moves the same mounted editor within its source provider",
+        "the linked fallback keeps context and the editor owner across two in-flow targets"
+      ],
       "code/ui/components-test/Alert.android.test.tsx": [
         "updates the Android live region when a status becomes urgent"
       ],
@@ -11884,6 +12300,7 @@
         "given an uncontrolled `checked` Checkbox > when clicking the checkbox > should call `onCheckedChange` prop",
         "given an uncontrolled `checked` Checkbox > when clicking the checkbox > should remove the indicator",
         "passes accessible names and label targets to native HTML checkboxes",
+        "preserves the system checkmark and places outer spacing on the web wrapper",
         "retains checked state when switching between a button and a native input"
       ],
       "code/ui/components-test/Chip.android.test.tsx": [
@@ -11903,6 +12320,17 @@
         "places decorative leading and trailing symbols on either side of the accessible name",
         "roves in reading order across enabled chips in RTL",
         "tracks multiple choices and respects a controlled single value"
+      ],
+      "code/ui/components-test/ChoiceKeyboard.web.test.tsx": [
+        "a disabled HTML fieldset removes the focus stop and recovers on re-enable",
+        "a newly disabled group has no empty tab stop in the frame it mounts",
+        "activating a nested radio cannot select its enclosing radio",
+        "an arrow in another widget cannot select a subsequently focused radio",
+        "changing the selected radio moves the keyboard entry point to the new value",
+        "keyboard activation respects onPress cancellation and nested key ownership",
+        "native web radio items retain their caption, ref and handlers",
+        "unnamed radios share one name per group (native web false)",
+        "unnamed radios share one name per group (native web true)"
       ],
       "code/ui/components-test/CollapsibleAria.web.test.tsx": [
         "Collapsible aria-controls > accordion items only reference content that is mounted",
@@ -11950,6 +12378,12 @@
       "code/ui/components-test/DebugProfile.web.test.tsx": [
         "debug=\"profile\" renders in development when no profiling timer is installed"
       ],
+      "code/ui/components-test/DecoratedSlots.native.test.tsx": [
+        "ListItem forwards the action, row style and ref to the supplied host",
+        "Toast.Item slots its one host and retains the toast context through decorations",
+        "a decorated ListItem keeps the supplied host and its action",
+        "a gradient decorates its slotted host and keeps the original content"
+      ],
       "code/ui/components-test/DetailLifecycle.native.test.tsx": [
         "a retained screen skips theme snapshots on refresh and on a hidden prop update",
         "departing, retaining and pre-rendering a detail screen release its theme subscriptions",
@@ -11960,6 +12394,19 @@
       ],
       "code/ui/components-test/DialogBack.android.test.tsx": [
         "Android Back consumes the most recently opened modal before the route"
+      ],
+      "code/ui/components-test/DisabledControls.android.test.tsx": [
+        "a disabled headless switch never changes through a custom press target",
+        "a disabled outer fieldset governs controls across intervening views and nested fieldsets",
+        "disabled caption targets remain registered and inert until unmounted",
+        "disabled fieldsets block form triggers and drawn actions",
+        "fieldset state reaches platform radio, slider and picker actions",
+        "native switch rejects label and native edits for { 'aria-disabled': true }",
+        "native switch rejects label and native edits for { accessibilityState: { disabled: true } }",
+        "native switch rejects label and native edits for { disabled: true, nativeProps: { disabled: false } }",
+        "native switch rejects label and native edits for { nativeProps: { accessibilityState: { disabled: true } } }",
+        "native switch rejects label and native edits for { nativeProps: { disabled: true } }",
+        "the drawn checkbox exposes its disabled state to descendants and assistive technology"
       ],
       "code/ui/components-test/DismissablePointerDown.web.test.tsx": [
         "handles the first outside pointerdown after a layer opens during pointerdown"
@@ -12209,7 +12656,22 @@
         "selecting another RTL tab page restores child order without a resize or a second scroll"
       ],
       "code/ui/components-test/FieldLifetime.web.test.tsx": [
-        "a server-rendered caption targets only the first sibling editor"
+        "Field SSR links the real label, description and active error before registration",
+        "Field keeps direct label and description references in authored order on updates",
+        "Field reconciles a controlled editor after its passive effect, including declined edits",
+        "Field.Item SSR points to the ID rendered on the item label",
+        "SSR associates the sibling label with the labelable checkbox button",
+        "a caption cannot activate an editor after its registration is released",
+        "a delayed caption host associates its existing target when the ref attaches",
+        "a late blur cannot clear another item and removal retains only surviving drafts",
+        "a live getter can return a copy of a multi-select value",
+        "a live getter refreshes filled state after a controlled edit",
+        "a server-rendered caption targets only the first sibling editor",
+        "hydrating a caller-owned label token neither duplicates it nor takes ownership",
+        "label targets can mount late and caller-owned IDs survive cleanup",
+        "named Field style context exposes the live invalid variant",
+        "removing a peer only changes its own draft state",
+        "removing a peer only changes its own focus state"
       ],
       "code/ui/components-test/FitVisibleItems.android.test.tsx": [
         "Android focus at either end fits complete action labels at fractional density",
@@ -12901,6 +13363,22 @@
         "composes scoped translations and gives component labels precedence",
         "preserves the English accessible names without a provider"
       ],
+      "code/ui/components-test/MobilePortal.native.test.tsx": [
+        "a custom app window owns the default portal destination",
+        "a fallback portal restores local RTL direction for descendants",
+        "a floating child stacks above the resolved parent portal level",
+        "a mounted provider keeps its renderer when a native portal module loads later",
+        "an iOS modal portal isolates the entire teleport destination from app siblings",
+        "an independent dialog above a sheet uses a higher portal level",
+        "fallback item names and overlapping host lifetimes keep independent owners",
+        "hosts forward props through the theme wrappers without replacing content",
+        "independent native providers do not compete for the global root destination",
+        "native teleport releases the nesting state of a button around a panel",
+        "pass-through stays at the original location even with teleport installed",
+        "teleport hosts retain imperative items, lifecycle callbacks and render props",
+        "the native fallback carries local theme updates across a portal",
+        "the native portal wrapper applies caller styles"
+      ],
       "code/ui/components-test/NativeActions.android.test.tsx": [
         "ContextMenu refuses to mount its trigger when the native interaction view is unregistered",
         "EditMenu refuses to mount its trigger when the native interaction view is unregistered",
@@ -13579,10 +14057,16 @@
         "replacing a second finger without moving the first starts a new pinch span"
       ],
       "code/ui/components-test/Portal.android.test.tsx": [
-        "an Android modal applies its surface contrast after show and releases it on close"
+        "a retained Android sheet keeps one Fabric body while hidden, nested and reopened",
+        "an Android modal applies its surface contrast after show and releases it on close",
+        "an Android modal portal extends behind both system bars"
       ],
       "code/ui/components-test/Portal.native.test.tsx": [
         "a deferred removal cannot delete a replacement in the same native host",
+        "a linked pass-through change moves one native child without replacing the registration",
+        "a linked portal only inherits its surrounding button while inline",
+        "clamps the native portal z-index at the lower signed boundary",
+        "iOS modal portal content stays in the root host without a Modal window",
         "ignores deferred fallback publications from a disconnected item",
         "moves native fallback content when a mounted portal changes name, host, or pass-through",
         "native Portal zIndex > clamps an out-of-range zIndex instead of letting it wrap negative",
@@ -13922,6 +14406,26 @@
         "Shift+Tab takes the roving group out of the tab order before focus moves",
         "a late arrow-key move does not pull focus back after it left the group",
         "focus entering a newly mounted toggle group reaches its first item"
+      ],
+      "code/ui/components-test/RowContent.native.test.tsx": [
+        "a local palette and the requested surface level compose",
+        "a named list icon size reads the icon scale",
+        "a narrow checked-only row protects its caption from the trailing accessory",
+        "a narrow row can move the leading icon and check away from the caption",
+        "a native icon-only title names the action",
+        "a standalone zero remains visible in both list text slots",
+        "conditional Button icon size matches the active size rung",
+        "conditional ListItem icon size matches the active size rung",
+        "drawn actions yield horizontal space to adjacent controls",
+        "equivalent adjacent string runs use the same checked label layout",
+        "generated list captions follow the styled title and subtitle scale",
+        "inserting a title does not remount an existing interactive child",
+        "list titles have an unconstrained native row height",
+        "pass-through surfaces do not install a relative theme",
+        "prop icons receive the list item theme",
+        "the icon follows the authored button color and disabled foreground",
+        "the localized narrow action can grow vertically and wrap to fit",
+        "transformed captions use the full available title width"
       ],
       "code/ui/components-test/RuntimeCleanup.web.test.tsx": [
         "Popover cancels its pending hover intent",

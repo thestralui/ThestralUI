@@ -12,6 +12,7 @@ test('Enter on an anchor tab preserves native link activation', async ({ page })
   await page.getByRole('tab', { name: 'History' }).press('Enter')
   expect(await page.evaluate(() => eventMenu.events)).toEqual(['followed'])
   expect(await page.evaluate(() => location.hash)).toBe('#history')
+  expect(await page.evaluate(() => eventMenu.trustedNavigation)).toBe(true)
 })
 test('leaving the panel clears its typeahead buffer', async ({ page }) => {
   await ready(page, 'nonmodal')

@@ -15,6 +15,7 @@ const root = createRoot(document.body.appendChild(document.createElement('main')
 export const inner = createRef<HTMLButtonElement>(),
   outer = createRef<HTMLButtonElement>()
 export const changes: boolean[] = []
+export const focusEvents: string[] = []
 export { closeOpenTooltips }
 export function show(mode: string) {
   const scope = mode === 'touch' || mode === 'scoped' ? 'info' : undefined
@@ -65,7 +66,10 @@ export function show(mode: string) {
         </Tooltip.Trigger>
         <Tooltip.Content
           scope={scope}
-          {...(mode === 'focus' && { alwaysDisable: { dismiss: true } })}
+          {...(mode === 'focus' && {
+            alwaysDisable: { dismiss: true },
+            onOpenAutoFocus: () => focusEvents.push('open'),
+          })}
         >
           <span id="details">{label}</span>
           {mode === 'focus' && (
