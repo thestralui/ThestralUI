@@ -36,7 +36,9 @@ test('an iOS drag starts from the current rail after parent scrolling', () => {
       responder.props[key]({ nativeEvent: { pageX, locationX }, stopPropagation() {} })
     )
   }
-  send('onResponderGrant', 150, 50)
+  // The event began one point inside a tick on the rail, not at its left edge.
+  send('onResponderGrant', 155, 1)
+  expect(change).toHaveBeenLastCalledWith([55])
   send('onResponderMove', 160, 1)
   send('onResponderRelease', 160, 1)
   expect(change).toHaveBeenLastCalledWith([60])
