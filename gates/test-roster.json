@@ -2980,10 +2980,17 @@
         "a hidden card action adds no horizontal scroll and appears on focus",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
         "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
-        "the prominent Glass focus ring contrasts on both sides over artwork"
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the system toggle has a contrasting keyboard outline",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
     "chromium": {
@@ -4574,10 +4581,17 @@
         "a hidden card action adds no horizontal scroll and appears on focus",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
         "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
-        "the prominent Glass focus ring contrasts on both sides over artwork"
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the system toggle has a contrasting keyboard outline",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ]
     },
     "firefox": {
@@ -5861,10 +5875,17 @@
         "a hidden card action adds no horizontal scroll and appears on focus",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
+        "the Glass color well paints the selected swatch",
+        "the Glass date field has a contrasting edge",
         "the Glass filter paints its label above the fill in both states",
+        "the Glass range paints a contrasting rail",
+        "the checked system toggle contrasts with its thumb and the dark page",
+        "the checked system toggle contrasts with its thumb and the light page",
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
-        "the prominent Glass focus ring contrasts on both sides over artwork"
+        "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the system toggle has a contrasting keyboard outline",
+        "the unchecked system toggle has a contrasting edge in both themes"
       ],
       "code/test-app/visual/families.visual.spec.ts": [
         "Accordion-dark-desktop",

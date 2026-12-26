@@ -146,3 +146,105 @@ for (const theme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('the Glass range paints a contrasting rail', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase', theme })
+    const volume = page.getByLabel('Volume', { exact: true })
+    await expect(volume).toHaveValue('4')
+    const range = PNG.sync.read(await volume.screenshot())
+    const x = Math.floor(range.width / 4)
+    const mid = Math.floor(range.height / 2)
+    const pageColor = pixel(range, x, 4)
+    expect
+      .soft(contrast(pageColor, pixel(range, x, mid)), theme)
+      .toBeGreaterThanOrEqual(3)
+    // The thumb is at 4/10 of its travel. Its fill or its native border
+    // must be visible above the rail, where the rail cannot pass for it.
+    const thumbX = Math.round(8 + 0.4 * (range.width - 16))
+    const thumb = [4, 5, 6, 7, 8, 9, 10].map((offset) =>
+      contrast(pageColor, pixel(range, thumbX, mid - offset))
+    )
+    expect.soft(Math.max(...thumb), theme).toBeGreaterThanOrEqual(3)
+  }
+})
+
+test('the Glass color well paints the selected swatch', async ({ page }) => {
+  await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase' })
+  const color = page.getByLabel('Reminder color')
+  await expect(color).toHaveValue('#3264a8')
+  const swatch = PNG.sync.read(await color.screenshot())
+  const center = Math.floor(swatch.width / 2)
+  const row = Math.floor(swatch.height / 3)
+  const offset = 4 * (row * swatch.width + center)
+  expect(Array.from(swatch.data.subarray(offset, offset + 3))).toEqual([50, 100, 168])
+})
+
+test('the Glass date field has a contrasting edge', async ({ page }) => {
+  await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase' })
+  const date = page.getByLabel('Reminder date')
+  const control = PNG.sync.read(await date.screenshot())
+  const x = Math.floor(control.width / 2)
+  const surface = pixel(control, x, 4)
+  expect(
+    Math.max(
+      contrast(pixel(control, x, 0), surface),
+      contrast(pixel(control, x, 1), surface)
+    )
+  ).toBeGreaterThanOrEqual(3)
+})
+
+test('the unchecked system toggle has a contrasting edge in both themes', async ({
+  page,
+}) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase', theme })
+    const toggle = page.getByRole('switch', { name: 'Enable reminder' })
+    await expect(toggle).not.toBeChecked()
+    const { x, y, width } = (await toggle.boundingBox())!
+    const image = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+    const sample = (offset: number) =>
+      pixel(image, Math.floor(x + width / 2), Math.floor(y) + offset)
+    const pageColor = sample(-6)
+    const fill = sample(4)
+    // The top pixel can snap to either row for a fractional layout position.
+    const edges = [sample(0), sample(1)].map((edge) =>
+      Math.min(contrast(edge, pageColor), contrast(edge, fill))
+    )
+    expect.soft(Math.max(...edges), theme).toBeGreaterThanOrEqual(3)
+  }
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the checked system toggle contrasts with its thumb and the ${theme} page`, async ({
+    page,
+  }) => {
+    await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase', theme })
+    const toggle = page.getByRole('switch', { name: 'Enable reminder' })
+    await toggle.check()
+    await expect(toggle).toBeChecked()
+    const { x, y, width, height } = (await toggle.boundingBox())!
+    const image = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+    const sample = (fraction: number) =>
+      pixel(image, Math.floor(x + width * fraction), Math.floor(y + height / 2))
+    const track = sample(0.5)
+    expect.soft(contrast(track, sample(0.77)), 'thumb').toBeGreaterThanOrEqual(3)
+    expect.soft(contrast(track, sample(1.06)), 'page').toBeGreaterThanOrEqual(3)
+  })
+}
+
+test('the system toggle has a contrasting keyboard outline', async ({ page }) => {
+  await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase' })
+  const toggle = page.getByRole('switch', { name: 'Enable reminder' })
+  await page.keyboard.press('Tab')
+  await toggle.focus()
+  await expect(toggle).toBeFocused()
+  const box = (await toggle.boundingBox())!
+  const image = PNG.sync.read(await page.screenshot())
+  const x = Math.floor(box.x + box.width / 2)
+  const surface = pixel(image, x, Math.floor(box.y) - 6)
+  const edge = [3, 4].map((offset) =>
+    contrast(surface, pixel(image, x, Math.floor(box.y) - offset))
+  )
+  expect(Math.max(...edge)).toBeGreaterThanOrEqual(3)
+})
