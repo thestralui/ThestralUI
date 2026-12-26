@@ -8,9 +8,10 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type ComponentProps,
   type ComponentRef,
 } from 'react'
-import type { TextLayoutEvent, TextProps, ViewStyle } from 'react-native'
+import type { TextLayoutEvent, TextProps, TextStyle } from 'react-native'
 import { NavigationDirection } from './navigationLayout'
 import { SafeAreaInsetsContext, SafeAreaView } from './navigationSafeArea'
 import {
@@ -449,7 +450,7 @@ export function DrawnNavigationBar({
   compactTitle,
   toolbarSlot,
 }: NavigationBarProps & {
-  columnStyle?: ViewStyle
+  columnStyle?: ComponentProps<typeof View>['style']
   compactTitle?: boolean
   toolbarSlot?: ReactNode
 }) {
@@ -1008,6 +1009,20 @@ export function DrawnSearchField({
     previousScope.current = dismissOnChange
     dismiss()
   })
+  const editorStyle = android
+    ? ({
+        borderWidth: 0,
+        paddingLeft: 0,
+        paddingRight: 0,
+        paddingVertical: 0,
+        // Android scales sp nonlinearly. Reserve the requested line as a minimum
+        // and let EditText measure mixed-script hints and input with its own font.
+        lineHeight: undefined,
+        minHeight: Math.max(48, Math.ceil(input.lineHeight * inputScale)),
+        includeFontPadding: true,
+        textAlignVertical: 'center',
+      } satisfies TextStyle)
+    : surface
   const editor = (
     <TextInput
       {...input.textProps}
@@ -1024,25 +1039,7 @@ export function DrawnSearchField({
       placeholderTextColor={
         android ? navigationHintColor(ink, surface.backgroundColor) : ink
       }
-      style={[
-        styles.input,
-        input.style,
-        { color: colors.text },
-        android
-          ? {
-              borderWidth: 0,
-              paddingLeft: 0,
-              paddingRight: 0,
-              paddingVertical: 0,
-              // Android scales sp nonlinearly. Reserve the requested line as a minimum
-              // and let EditText measure mixed-script hints and input with its own font.
-              lineHeight: undefined,
-              minHeight: Math.max(48, Math.ceil(input.lineHeight * inputScale)),
-              includeFontPadding: true,
-              textAlignVertical: 'center',
-            }
-          : surface,
-      ]}
+      style={[styles.input, input.style, { color: colors.text }, editorStyle]}
       {...(Platform.OS === 'web'
         ? {
             onMouseEnter: () => setHovered(true),

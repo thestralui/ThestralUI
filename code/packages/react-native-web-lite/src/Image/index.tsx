@@ -74,13 +74,12 @@ function getFlatStyle(
   blurRadius: number | undefined,
   filterId: string
 ) {
-  const flatStyle = StyleSheet.flatten(style)
+  const flatStyle = StyleSheet.flatten<ImageStyle>(style)
   const { filter, resizeMode, shadowOffset, tintColor } = flatStyle
 
   // Add CSS filters
   // React Native exposes these features as props and proprietary styles
-  const filters: any[] = []
-  let _filter: any = null
+  const filters: string[] = []
 
   if (filter) {
     filters.push(filter)
@@ -89,7 +88,13 @@ function getFlatStyle(
     filters.push(`blur(${blurRadius}px)`)
   }
   if (shadowOffset) {
-    const shadowString = createBoxShadowValue(flatStyle)
+    const { shadowColor, shadowOpacity, shadowRadius } = flatStyle
+    const shadowString = createBoxShadowValue({
+      shadowColor,
+      shadowOffset,
+      shadowOpacity: shadowOpacity === null ? 0 : shadowOpacity,
+      shadowRadius,
+    })
     if (shadowString) {
       filters.push(`drop-shadow(${shadowString})`)
     }
@@ -98,9 +103,7 @@ function getFlatStyle(
     filters.push(`url(#tint-${filterId})`)
   }
 
-  if (filters.length > 0) {
-    _filter = filters.join(' ')
-  }
+  const cssFilter = filters.length ? filters.join(' ') : null
 
   // These styles are converted to CSS filters applied to the
   // element displaying the background image.
@@ -114,7 +117,7 @@ function getFlatStyle(
   delete flatStyle.overlayColor
   delete flatStyle.resizeMode
 
-  return [flatStyle, resizeMode, _filter, tintColor]
+  return [flatStyle, resizeMode, cssFilter, tintColor] as const
 }
 
 function resolveAssetDimensions(source?: Source) {
@@ -309,7 +312,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
   const imageLayer: React.ComponentProps<typeof View> &
     Pick<React.HTMLAttributes<HTMLDivElement>, 'suppressHydrationWarning'> = {
     style: [
-      ...[].concat(styles.image),
+      styles.image,
       resizeModeStyles[resizeMode],
       { backgroundImage, filter },
       backgroundSize != null && { backgroundSize },

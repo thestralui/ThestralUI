@@ -138,7 +138,7 @@ ResponderEvent = export type ResponderEvent = {
     timeStamp: number;
     touchHistory: TouchHistory;
 };
-StyleSheet = export declare function StyleSheet(styles: any, options?: Options): StyleProps;
+StyleSheet = export declare function StyleSheet(styles: GenericStyleProp<object>, options?: Options): StyleProps;
 export declare namespace StyleSheet {
     export { absoluteFill };
     export { absoluteFillObject };
@@ -275,9 +275,8 @@ defaultProps = defaultProps: {
     id: boolean;
 }
 dismissKeyboard = dismissKeyboard: () => void
-flattenStyle = export declare function flatten(...styles: any): {
-    [key: string]: any;
-};
+flattenStyle = export declare function flatten<T extends object = Style>(style: GenericStyleProp<T>): Partial<T> & Style;
+export declare function flatten(...styles: unknown[]): Style;
 focusProps = focusProps: {
     onBlur: boolean;
     onFocus: boolean;
