@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "fe72c747d87e9d6f8a8cc8288c19d1872ee95459de19c949894790ecbed160ee",
-      "path": "code/ui/animate-presence/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/animate-presence . PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "741daddaeec98b3049553dec0dbf8dd426758ce0bfc4136255a095dd9119ad55",
       "path": "code/core/animation-helpers/types/index.d.ts",
       "rule": "any-export",
@@ -73,14 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b0b2f85320b25b045ac954c4a9bfbc984db0a3d0fdd8aa453033a829f2ee8baa",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7cac1cc60657faf9eb0df5d4a5668657c136193bd4a1c5c253bf620cc01dc0f2",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-export",
@@ -97,27 +81,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "728cfcfead830f8a2ada0873a5648c0ea71d9f1ad620696312204127140b671d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b855429ab1411507fe748fc8b4878cb08ec63e803b998e2de91ccae516fccbc3",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f99586252a2a9d5d9c0f3862593f454239569f809eb924e245e1d76a94ba3775",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -129,27 +97,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7441b5c3529803c5b2f94bd044dcd520c469cfb469d08db827cc1ab8b1e0ea2e",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "983e5b924f69b60a3bf1545b79c1b01ac138761f9f08eb11df04f9c7e82cd7ec",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./native getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7f11449e4ee2bf23f9c1c2b808aa4fb811bf1222641802a125b88287fedb9f9f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -174,14 +126,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./toggle-group ToggleGroupItem.activeTheme exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6d923bf68e6f4a3b0bc81e4a887d74334450b3b4febb820737a4c17e3afec290",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

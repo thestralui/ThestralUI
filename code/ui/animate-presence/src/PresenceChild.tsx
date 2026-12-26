@@ -3,14 +3,14 @@ import { PresenceContext } from '@thestralui/use-presence'
 import type { PresenceContextProps } from '@thestralui/web'
 import * as React from 'react'
 
-import type { VariantLabels } from './types'
+import type { AnimatePresenceProps, VariantLabels } from './types'
 
 interface PresenceChildProps {
   children: React.ReactElement<any>
   isPresent: boolean
   onExitComplete?: () => void
   initial?: false | VariantLabels
-  custom?: any
+  custom?: AnimatePresenceProps['custom']
   presenceAffectsLayout?: boolean
   passThrough?: boolean
 }
