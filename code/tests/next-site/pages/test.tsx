@@ -8,7 +8,7 @@ export default () => {
       {/* <Circle transition="medium" size={200} bg="red" opacity="enter:0" y="enter:-100px" /> */}
 
       <AnimatePresence mode="wait">
-        <AnimatedHeading family="mono" index={0} Component={H1} color="red-10">
+        <AnimatedHeading family="mono" index={0} Component={H1}>
           Swappable
         </AnimatedHeading>
       </AnimatePresence>
@@ -16,7 +16,7 @@ export default () => {
   )
 }
 
-const Delay = ({ children, by }) => {
+const Delay = ({ children, by }: { children: React.ReactNode; by: number }) => {
   const isMounted = useDidFinishSSR()
   const [done, setDone] = useState(false)
 
@@ -41,7 +41,7 @@ const AnimatedHeading = memo(
   }: {
     family: 'mono'
     Component: typeof Heading
-    children: any
+    children: React.ReactNode
     index: number
   } & TextProps) => {
     return (
@@ -52,7 +52,7 @@ const AnimatedHeading = memo(
           y="0 enter:-100px exit:100px"
           pr="1"
           my="1"
-          style={{ fontFamily: family }}
+          style={{ color: 'red-10', fontFamily: family }}
           textShadowColor="shadow-2"
           textShadowRadius={3}
           textShadowOffset={{ width: 0, height: 3 }}

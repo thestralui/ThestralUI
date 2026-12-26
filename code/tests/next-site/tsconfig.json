@@ -2,7 +2,6 @@
   "compilerOptions": {
     "composite": true,
     // for jumping to things properly in vscode
-    "baseUrl": ".",
     "paths": {
       "thestralui": [
         "../ui/thestralui"
@@ -27,9 +26,6 @@
       ],
       "@data/*": [
         "./data/*"
-      ],
-      "react-native": [
-        "react-native-web"
       ]
     },
     "target": "es2021",

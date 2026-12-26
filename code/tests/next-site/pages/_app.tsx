@@ -89,7 +89,14 @@ function ContentInner({ Component, pageProps }: AppProps) {
   const path = router.asPath
 
   return useMemo(() => {
-    const getLayout = (Component as any).getLayout || ((page) => page)
+    type Layout = (
+      page: React.ReactElement,
+      props: typeof pageProps,
+      path: string
+    ) => React.ReactNode
+    const getLayout: Layout =
+      (Component as typeof Component & { getLayout?: Layout }).getLayout ||
+      ((page) => page)
     return getLayout(<Component {...pageProps} />, pageProps, path)
   }, [Component, pageProps, path])
 }

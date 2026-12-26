@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test(`Loads home screen with no errors or logs`, async ({ page }) => {
-  const logs = {
+  const logs: Record<string, string[]> = {
     error: [],
     warn: [],
     log: [],
