@@ -6,13 +6,15 @@ import {
   createStyledHOC,
   type GetProps,
   isAndroid,
+  isIos,
   isWeb,
   styled,
 } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { Label as UiLabel } from '@thestralui/label'
 import { getBodyTextColor, labelText } from '@thestralui/text'
-import { withPlainLabel } from '@thestralui/text/internal-runtime'
+import { useInlineText, withPlainLabel } from '@thestralui/text/internal-runtime'
+import { useState } from 'react'
 
 const LabelFrame = styled(UiLabel, {
   displayName: 'Label',
@@ -20,6 +22,31 @@ const LabelFrame = styled(UiLabel, {
 })
 
 export type LabelProps = GetProps<typeof LabelFrame> & { htmlFor?: string }
+
+// iOS lays text at the top of a minimum-height paragraph. Center its actual
+// lines without increasing the line height or changing the press responder.
+const LinkedLabel = isIos
+  ? createStyledHOC(LabelFrame, function LinkedLabel(props, ref) {
+      const [inset, setInset] = useState(0)
+      if (useInlineText()) return <LabelFrame {...props} ref={ref} />
+      return (
+        <LabelFrame
+          paddingVertical={inset}
+          {...props}
+          ref={ref}
+          onTextLayout={(event) => {
+            const lines = event.nativeEvent.lines
+            const last = lines.at(-1)
+            if (last) {
+              const height = last.y + last.height - lines[0].y
+              setInset(Math.max(0, (nativeControlTarget.minimum - height) / 2))
+            }
+            props.onTextLayout?.(event)
+          }}
+        />
+      )
+    })
+  : LabelFrame
 
 export const Label = isWeb
   ? LabelFrame
@@ -34,8 +61,10 @@ export const Label = isWeb
           !props.asChild &&
           !props.size &&
           !props.fontFamily
+        const Frame =
+          interactive && !props.render && !props.asChild ? LinkedLabel : LabelFrame
         return (
-          <LabelFrame
+          <Frame
             {...(interactive && {
               ...nativeControlTarget.minimumFrame,
               color: 'color press:color-press',
