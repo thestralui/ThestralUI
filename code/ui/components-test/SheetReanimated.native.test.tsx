@@ -1,3 +1,4 @@
+/// <reference path="./fixtureTypes.d.ts" />
 import { createAnimations } from '@thestralui/animations-reanimated'
 import { Button } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
