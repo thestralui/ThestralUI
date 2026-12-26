@@ -390,6 +390,22 @@ function contributeProp(
             )
           }
         } else if (preserveRaw) {
+          // A styled wrapper also forwards its host, font and group markers
+          // through className. Only a caller's own class opts into app CSS.
+          if (
+            process.env.THESTRALUI_TARGET === 'web' &&
+            pass[passSourceLayer] === sourceLayerProps &&
+            valInit !==
+              (styleState as DirectState).flatStyleStaticConfig?.defaultProps
+                ?.className &&
+            candidate !== 'is_View' &&
+            candidate !== 'is_Text' &&
+            candidate !== 'is_DOM' &&
+            !candidate.startsWith('font_') &&
+            !candidate.startsWith('t_group_')
+          ) {
+            ;(styleState as DirectState).flatConsumerClass = true
+          }
           pass[passClassName] = pass[passClassName]
             ? `${pass[passClassName]} ${candidate}`
             : candidate
@@ -2338,6 +2354,7 @@ type HOCClassNames = [
 export const windowDependentStyles = new WeakSet<GetStyleResult>()
 
 type DirectState = GetStyleState & {
+  flatConsumerClass?: boolean
   flatUsesWindow?: boolean
   // set while a plain style prop value contributes, so its record stays inline
   flatInlineStyleProp?: boolean
@@ -2532,6 +2549,23 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
         cssEntries ||= []
         const precedence = entry[2] ? Math.floor(entry[2] / 256) : -1
         const layer = flags >> 5
+        // A caller's class can paint the skin, even when its rule is in
+        // :where() or loaded first. Keep bare controls protected from host
+        // resets and leave explicit props, styles and focus rules alone.
+        // Wait for the final host so composed slots retain their source tier.
+        if (
+          process.env.THESTRALUI_TARGET === 'web' &&
+          property === 'background' &&
+          layer < sourceLayerProps &&
+          !capture &&
+          direct.flatConsumerClass &&
+          !process.env.THESTRALUI_CSS_LAYER &&
+          (typeof document === 'undefined' || typeof CSSLayerBlockRule !== 'undefined')
+        ) {
+          // Layered and ordinary instances must not share an atomic class.
+          entry[3] += '\u001c@layer thestralui'
+          entry[5] = ['@layer thestralui', ...(entry[5] || [])]
+        }
         let index = cssEntries.length
         while (index > 0) {
           const before = cssEntries[index - 1]

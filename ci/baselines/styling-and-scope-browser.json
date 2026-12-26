@@ -1,12 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "8a6816b3d733c9b24cfdc2a59dbd4e4b1a5d11abe21eea889d1a98b7ea3147de",
-      "path": "code/ui/thestralui/src/components/Button.tsx",
-      "rule": "T-45-zero-specificity",
-      "owner": "thestral-ui",
-      "reason": "Button component rules currently share the unlayered cascade with the application. A zero-specificity consumer background loses there. Reordering the public runtime cascade affects every skin and requires compatibility review.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

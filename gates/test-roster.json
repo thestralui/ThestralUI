@@ -1875,6 +1875,11 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "code/test-app/tests/ButtonCascade.test.tsx": [
+        "a consumer class loaded after Button rules overrides only the skin background",
+        "a consumer class loaded before Button rules overrides only the skin background",
+        "an unused class preserves Button variants and hover and press order"
+      ],
       "code/test-app/tests/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -4102,6 +4107,11 @@
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
       ],
+      "code/test-app/tests/ButtonCascade.test.tsx": [
+        "a consumer class loaded after Button rules overrides only the skin background",
+        "a consumer class loaded before Button rules overrides only the skin background",
+        "an unused class preserves Button variants and hover and press order"
+      ],
       "code/test-app/tests/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
       ],
@@ -6021,6 +6031,11 @@
       "code/test-app/tests/AspectRatio.test.tsx": [
         "AspectRatio resizes the image in RTL using CSS",
         "AspectRatio resizes the image in RTL using padding fallback"
+      ],
+      "code/test-app/tests/ButtonCascade.test.tsx": [
+        "a consumer class loaded after Button rules overrides only the skin background",
+        "a consumer class loaded before Button rules overrides only the skin background",
+        "an unused class preserves Button variants and hover and press order"
       ],
       "code/test-app/tests/ButtonCircular.test.tsx": [
         "copied skin default circular button is square"
