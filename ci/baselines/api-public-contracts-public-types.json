@@ -9,14 +9,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "40bbf8f1e0519d0a1136b1f6e8fe96a124138e5d66e09c186e92fc957fe542cf",
-      "path": "code/core/get-font-sized/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/get-font-sized . getFontSized resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ed08ea0c8b97dbfe74f4e5be34440d5dd28ff910da402cf411f93a8743f26180",
       "path": "code/core/react-native-types/src/legacy.d.ts",
       "rule": "any-component-prop",
@@ -46,62 +38,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "@thestralui/react-native-web-internals . PressResponderConfig resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea237c64e3f3be13a8dd0e20785754fde2060e02ef22466dcccecf605231503d",
-      "path": "code/ui/shapes/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/shapes . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7cac1cc60657faf9eb0df5d4a5668657c136193bd4a1c5c253bf620cc01dc0f2",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b855429ab1411507fe748fc8b4878cb08ec63e803b998e2de91ccae516fccbc3",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c4bd875dc4ff1bbfe1abbbbe6a52241b67560a479fd89db682df02f6aecfe85d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "983e5b924f69b60a3bf1545b79c1b01ac138761f9f08eb11df04f9c7e82cd7ec",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f45b3f0733a73edf60e8595f8fc6138d48de47abde9bf6b7ab0ba031b4314524",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "83509c930ddae07070810eaced5b4672ce82ae39c5fd7c64792a934e6dd45ec6",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
       "expires": "2027-03-01"
     }
   ]

@@ -1,4 +1,5 @@
 import type { FontSizeTokens } from '@thestralui/web';
+import { styled } from '@thestralui/web';
 /**
  * `size` is the font scale only: a font.size key, a raw px number, or `true`
  * for the default. `true` reads the type-scale key when the active font
@@ -6,5 +7,5 @@ import type { FontSizeTokens } from '@thestralui/web';
  * current default (`sm` on v6, `4` on v5 and the default config).
  */
 export type GetFontSizedInput = FontSizeTokens | number | true;
-export declare const getFontSized: import("@thestralui/web/types/types").StyledDynamicFn<GetFontSizedInput, Record<string, any>>;
+export declare const getFontSized: ReturnType<typeof styled.dynamic<GetFontSizedInput>>;
 //# sourceMappingURL=index.d.ts.map

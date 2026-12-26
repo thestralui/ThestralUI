@@ -22,7 +22,7 @@ import { Square, getShapeSize } from '@thestralui/shapes'
 import { wrapChildrenInText } from '@thestralui/text'
 import { Spinner } from '@thestralui/spinner'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, expectTypeOf, test, vi } from 'vitest'
 import { createContext, isValidElement, type ReactNode } from 'react'
 
 const config = createThestralUI(defaultConfig)
@@ -212,6 +212,13 @@ test('Spinner preserves its optional caption beside the indicator', () => {
   )
   expect(page.getByText('Fetching')).toBeVisible()
   expect(page.container.querySelector('svg')).toBeTruthy()
+})
+
+test('the published shape variant accepts size tokens and pixels', () => {
+  expectTypeOf(getShapeSize).not.toBeAny()
+  expectTypeOf<Parameters<typeof getShapeSize>[0]>().toEqualTypeOf<
+    import('@thestralui/web').SizeTokens | number
+  >()
 })
 
 test('shape sizes preserve relative lengths and use the configured square for ladder names', () => {
