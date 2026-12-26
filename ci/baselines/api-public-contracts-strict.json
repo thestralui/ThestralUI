@@ -49,14 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "492822abe4209ba54577adb5fdb72839c829acd201595c0c340e145c1e82016f",
-      "path": "code/core/font-inter/subset.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module 'subset-font'. 'node_modules/subset-font/index.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1d4300ce05394301543781fe43e9a5340babfb896cbfd2baec3431df644ec7f1",
       "path": "code/core/react-native-media-driver/src/matchQuery.ts",
       "rule": "TS18047",
