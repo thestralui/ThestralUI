@@ -129,16 +129,8 @@ private final class ChoiceWheel: UIPickerView, UIPickerViewDelegate {
     owner?.pickerView(pickerView, didSelectRow: row, inComponent: component)
   }
 
-  override func accessibilityIncrement() { moveSelection(by: 1) }
-  override func accessibilityDecrement() { moveSelection(by: -1) }
-
-  private func moveSelection(by offset: Int) {
-    guard isUserInteractionEnabled, numberOfComponents == 1 else { return }
-    let next = selectedRow(inComponent: 0) + offset
-    guard (0..<numberOfRows(inComponent: 0)).contains(next) else { return }
-    selectRow(next, inComponent: 0, animated: !UIAccessibility.isReduceMotionEnabled)
-    delegate?.pickerView?(self, didSelectRow: next, inComponent: 0)
-  }
+  override func accessibilityIncrement() { owner?.adjustWheel(self, by: 1) }
+  override func accessibilityDecrement() { owner?.adjustWheel(self, by: -1) }
 }
 
 private final class ChoiceWheelValue: UIAccessibilityElement {
@@ -1021,6 +1013,16 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
           let rgba = value.components, rgba.count >= 3 else { return nil }
     let bytes = rgba.prefix(3).map { Int((min(1, max(0, $0)) * 255).rounded()) }
     return String(format: "#%02x%02x%02x", bytes[0], bytes[1], bytes[2])
+  }
+
+  fileprivate func adjustWheel(_ wheel: UIPickerView, by offset: Int) {
+    guard wheel === widget, wheel.isUserInteractionEnabled, wheel.numberOfComponents == 1 else { return }
+    // A disabled row would snap back and trap the adjustable element on one side.
+    var next = wheel.selectedRow(inComponent: 0) + offset
+    while options.indices.contains(next), options[next].disabled { next += offset }
+    guard options.indices.contains(next) else { return }
+    wheel.selectRow(next, inComponent: 0, animated: !UIAccessibility.isReduceMotionEnabled)
+    pickerView(wheel, didSelectRow: next, inComponent: 0)
   }
 
   func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }

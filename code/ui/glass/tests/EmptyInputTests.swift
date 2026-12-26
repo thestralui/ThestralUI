@@ -60,6 +60,41 @@ struct EmptyInputTests {
         events.removeAll()
       }
     }
+    let periods: [[String: Any]] = [
+      ["value": "early", "label": "Dawn", "disabled": true],
+      ["value": "am", "label": "Morning"],
+      ["value": "noon", "label": "Midday", "disabled": true],
+      ["value": "pm", "label": "Afternoon", "disabled": true],
+      ["value": "eve", "label": "Evening"],
+      ["value": "late", "label": "Night", "disabled": true]
+    ]
+    for customFont in [false, true] {
+      var config: [String: Any] = ["kind": "wheel", "options": periods, "value": "am"]
+      if customFont { config["typography"] = ["family": "system", "size": 17, "textStyle": "body"] }
+      host.apply(config)
+      let wheel = host.widget as! UIPickerView
+      let value = host.accessibilityElements!.first as! UIAccessibilityElement
+      value.accessibilityIncrement()
+      verify(events as? [String] == ["eve"] && wheel.selectedRow(inComponent: 0) == 4 &&
+        value.accessibilityValue == "Evening, \(5.formatted()) / \(6.formatted())",
+        "VoiceOver increment must skip unavailable times and announce the new position")
+      config["value"] = "eve"
+      host.apply(config)
+      events.removeAll()
+      value.accessibilityIncrement()
+      verify(events.isEmpty && wheel.selectedRow(inComponent: 0) == 4,
+        "VoiceOver must stop at the last available time")
+      value.accessibilityDecrement()
+      verify(events as? [String] == ["am"] && wheel.selectedRow(inComponent: 0) == 1 &&
+        value.accessibilityValue == "Morning, \(2.formatted()) / \(6.formatted())",
+        "VoiceOver decrement must skip unavailable times and announce the new position")
+      config["value"] = "am"
+      host.apply(config)
+      events.removeAll()
+      value.accessibilityDecrement()
+      verify(events.isEmpty && wheel.selectedRow(inComponent: 0) == 1,
+        "VoiceOver must stop at the first available time")
+    }
     host.apply(["kind": "stepper", "min": 0.0, "max": 100.0, "value": 99.0])
     let stepper = host.widget as! UIStepper
     host.apply(["kind": "stepper", "min": 150.0, "max": 150.0, "value": 150.0,
