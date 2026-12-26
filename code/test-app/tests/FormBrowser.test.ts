@@ -27,6 +27,31 @@ test('Fieldset includes authored padding in a full-width box with reset.css', as
   expect(await padded.evaluate((node) => node.getBoundingClientRect().width)).toBe(250)
 })
 
+test('labels preserve inline runs, text alignment and single-line ellipsis', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => formCase.captions())
+  const layout = await page.evaluate(() => {
+    const mixed = document.querySelector('#mixed')!
+    const aligned = document.querySelector('#aligned')!
+    const clipped = document.querySelector('#clipped')!
+    const range = document.createRange()
+    range.selectNodeContents(aligned)
+    return {
+      mixed: getComputedStyle(mixed).display,
+      end: Math.round(range.getBoundingClientRect().right),
+      edge: Math.round(aligned.getBoundingClientRect().right),
+      ellipsis: getComputedStyle(clipped).textOverflow,
+      clipped: clipped.clientWidth > 0 && clipped.scrollWidth > clipped.clientWidth,
+    }
+  })
+  expect(layout.mixed).not.toContain('flex')
+  expect(layout.end).toBe(layout.edge)
+  expect(layout.ellipsis).toBe('ellipsis')
+  expect(layout.clipped).toBe(true)
+})
+
 test.describe('label layout', () => {
   test.beforeEach(async ({ page }) => {
     await load(page)

@@ -64,6 +64,13 @@ export function PopoverFocusScopeCase() {
         </YStack>
       </Layer>
 
+      <Layer name="trapped" trap>
+        <YStack testID="trapped-popover-content" padding="4" gap="3">
+          <Input aria-label="Trapped value" testID="trapped-input" />
+          <Close id="trapped-close-button" />
+        </YStack>
+      </Layer>
+
       <Layer name="no-trap" trap={false}>
         <YStack testID="no-trap-popover-content" padding="4" gap="3">
           <Label htmlFor="untrapped">Value</Label>

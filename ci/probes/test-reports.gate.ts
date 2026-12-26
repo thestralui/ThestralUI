@@ -28,6 +28,7 @@ import { assertNoTestOutputs, testInputs } from './test-outputs'
 import { buildNextFixture } from './visual-regression-next.gate'
 import {
   browserCases,
+  instrumentationCases,
   stampReport,
   matchCases,
   unitCases,
@@ -116,6 +117,32 @@ function reviewedBrowserCases(root: string, entries: BaselineEntry[]) {
     ;(files[entry.path] ??= []).push(names[0]!)
   }
   return reviewed
+}
+
+function runBunTests(root: string, files: string[]) {
+  const expected = expectedCases(root, 'bun', files)
+  const registered = Object.entries(expected.unit!).flatMap(([file, names]) =>
+    names.map((name) => ({ file, name }))
+  )
+  const revision = sourceRevision(root)
+  const inputs = testInputs(root)
+  const report = join(reportDirectory(root, 'bun'), 'tests.xml')
+  execFileSync(
+    'bun',
+    [
+      'test',
+      '--retry=0',
+      '--reporter=junit',
+      '--reporter-outfile',
+      report,
+      ...Object.keys(expected.unit!),
+    ],
+    { cwd: root, stdio: 'inherit' }
+  )
+  assertNoTestOutputs(inputs, root)
+  assert.deepEqual(sourceRevision(root), revision, 'Source changed during Bun tests')
+  junit(report, registered, revision)
+  return 'bun: ' + registered.length + ' cases in ' + report
 }
 
 type ReportRunner = 'vitest' | 'playwright'
@@ -549,6 +576,11 @@ export default {
         )
     }
     const result = await collect(root, 'vitest', [...unitFiles])
+    // Probe the docs here. The gate's own Bun tests run separately against fixtures.
+    const docs = rosterSuites(root)
+      .filter((suite) => suite.runner === 'bun')
+      .flatMap((suite) => suite.files.filter((file) => file.startsWith('docs/site/')))
+    if (docs.length) result.notes.push(runBunTests(root, docs))
     if (browserFiles.size) {
       const reviewed = reviewedBrowserCases(
         root,
@@ -571,6 +603,8 @@ if (import.meta.main) {
       const result = await collect(root, arg, files)
       await enforceSkips(root, arg, result.expected, result.violations)
       console.log(result.notes.join('\n'))
+    } else if (command === 'run' && arg === 'bun') {
+      console.log(runBunTests(root, report ? [report, ...rest] : []))
     } else if (command === 'capture' && arg && !report) {
       assert(
         !existsSync(arg) && !existsSync(arg + '.xml'),
@@ -582,6 +616,19 @@ if (import.meta.main) {
       writeFileSync(arg + '.source.json', JSON.stringify(snapshot) + '\n', {
         flag: 'wx',
       })
+    } else if (command === 'instrumentation' && arg) {
+      const revision = readNativeRevision(root, arg)
+      const files = report ? [report, ...rest] : []
+      const expected = expectedCases(root, 'instrumentation', files, 'android')
+      const cases = instrumentationCases(
+        readFileSync(arg, 'utf8'),
+        Object.keys(expected.android!)
+      )
+      const violations = matchCases('instrumentation', expected, cases)
+      await enforceSkips(root, 'instrumentation', expected, violations)
+      console.log(
+        `Android instrumentation: ${cases.length} cases; commit=${revision.commit} tree=${revision.tree}`
+      )
     } else if (command === 'detox' && (arg === 'ios' || arg === 'android') && report) {
       const revision = readNativeRevision(root, report)
       const files = rest.map((file) =>
@@ -626,7 +673,7 @@ if (import.meta.main) {
       await mergeBrowsers(root, Number(arg), resolve(report))
     } else
       throw Error(
-        'Expected run vitest|playwright [files], capture REPORT, detox ios|android REPORT [files], or maestro FLOW REPORT'
+        'Expected run vitest|playwright|bun [files], capture REPORT, instrumentation REPORT [files], detox ios|android REPORT [files], or maestro FLOW REPORT'
       )
   } catch (error) {
     console.error(error instanceof Error ? error.message : error)
