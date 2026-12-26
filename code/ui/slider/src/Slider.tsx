@@ -612,7 +612,7 @@ const SliderThumb = createStyledHOC(
     const endpoint = getLabel(index, context.values.length, messages)
     const label = context.label
       ? endpoint
-        ? `${context.label}, ${endpoint}`
+        ? [context.label, endpoint].join(', ')
         : context.label
       : endpoint
     const sizeIn = (sizeProp ?? context.size ?? true) as string | number | boolean

@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, MessageProvider, ThestralUIProvider } from '@thestralui/core'
 import { CardInteraction, CommandScope } from '@thestralui/glass/native'
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
@@ -116,4 +116,28 @@ test('undo restores the preceding list and a new edit clears redo', () => {
   history.perform('redo')
   expect(location).toBe('')
   expect(history.availability).toBe(1)
+})
+
+test('keyboard move actions follow the surrounding message catalog', () => {
+  const messages = {
+    'dialog.close': 'Fermer',
+    'card.move': 'Déplacer',
+    'card.cancelMove': 'Annuler le déplacement',
+    'card.dropHere': 'Déposer ici',
+  }
+  const drop = vi.fn()
+  const scene = render(
+    <ThestralUIProvider config={config}>
+      <MessageProvider messages={messages}>
+        <CardInteraction value="place">Source</CardInteraction>
+        <CardInteraction onDrop={drop}>List</CardInteraction>
+      </MessageProvider>
+    </ThestralUIProvider>
+  )
+  fireEvent.click(scene.getByRole('button', { name: /Déplacer.*Source/ }))
+  expect(
+    scene.getByRole('button', { name: /Annuler le déplacement.*Source/ })
+  ).toBeTruthy()
+  fireEvent.click(scene.getByRole('button', { name: /Déposer ici.*List/ }))
+  expect(drop).toHaveBeenCalledWith('place')
 })

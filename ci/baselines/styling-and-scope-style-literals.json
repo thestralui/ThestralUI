@@ -17,22 +17,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "476bf80e13d74d7123c1c8d711f0a06d3b08c50d6f9ef11ee9038b80fbecc39f",
-      "path": "code/core/web/src/views/ThemeDebug.tsx",
-      "rule": "raw-space",
-      "owner": "thestral-ui",
-      "reason": "The diagnostic overlay must remain readable while inspecting broken or missing theme configuration.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fb29b99aff8295befd765b0278d7523fb421eda7059788e07c8c6aa045ffddc2",
-      "path": "code/core/web/src/views/ThemeDebug.tsx",
-      "rule": "raw-color",
-      "owner": "thestral-ui",
-      "reason": "The diagnostic overlay must remain readable while inspecting broken or missing theme configuration.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c662683e2a7bcb19a238644f23c2d5a851dc84d99f7ace05e7572b9a13608197",
       "path": "code/packages/logo/src/LogoIcon.tsx",
       "rule": "raw-space",
