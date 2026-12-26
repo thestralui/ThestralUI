@@ -10329,14 +10329,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3cf713b0135d705107797ce1f880f255826cd4c101272461b33b9004997b452f",
-      "path": "code/core/web/src/helpers/variables.ts",
-      "rule": "TS7022",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'name' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0eaa5bc9a07bdf25f2fe49cf8aacd02b09d2e396ae9754dd1daee1b012fbbf6d",
       "path": "code/core/web/src/helpers/warnings.test.ts",
       "rule": "TS7017",

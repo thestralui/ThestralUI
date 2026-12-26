@@ -307,7 +307,7 @@ export function getMergedInlineTheme(
   const resolveRaw = (keyIn: string, map: Record<string, VariableValIn>): unknown => {
     let value: VariableValIn | undefined = map[keyIn]
     while (typeof value === 'string') {
-      const name = value
+      const name: string = value
       if (keySet.has(name) && Object.hasOwn(map, name) && !dropped?.has(name)) {
         value = map[name]
         continue
