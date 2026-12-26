@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import chalk from 'chalk'
-import open from 'opener'
 
 export interface PreviewThemeOptions {
   theme?: string
@@ -54,5 +53,6 @@ export async function previewTheme(options: PreviewThemeOptions) {
   }
 
   console.info(chalk.green(`Opening theme preview:`), targetUrl)
-  open(targetUrl)
+  const { default: open } = await import('open')
+  await open(targetUrl)
 }
