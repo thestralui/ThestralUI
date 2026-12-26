@@ -11,9 +11,11 @@
 
 const dataUriPattern = /^data:/
 
+type Entry = { lastUsedTimestamp: number; refCount: number }
+
 export class ImageUriCache {
   static _maximumEntries = 256
-  static _entries = {}
+  static _entries: Record<string, Entry> = {}
 
   static has(uri: string): boolean {
     const entries = ImageUriCache._entries
@@ -49,8 +51,8 @@ export class ImageUriCache {
     const imageUris = Object.keys(entries)
 
     if (imageUris.length + 1 > ImageUriCache._maximumEntries) {
-      let leastRecentlyUsedKey
-      let leastRecentlyUsedEntry
+      let leastRecentlyUsedKey: string | undefined
+      let leastRecentlyUsedEntry: Entry | undefined
 
       imageUris.forEach((uri) => {
         const entry = entries[uri]
@@ -160,7 +162,7 @@ export const ImageLoader = {
     })
   },
   queryCache(uris: Array<string>): Promise<{ [uri: string]: 'disk/memory' }> {
-    const result = {}
+    const result: Record<string, 'disk/memory'> = {}
     uris.forEach((u) => {
       if (ImageUriCache.has(u)) {
         result[u] = 'disk/memory'

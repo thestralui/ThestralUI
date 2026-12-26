@@ -5,19 +5,18 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { validate } from '../validate'
-
-declare const jest: typeof import('@jest/globals').jest
 
 describe('validate', () => {
   beforeAll(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
   afterAll(() => {
-    console.error.mockRestore()
+    vi.mocked(console.error).mockRestore()
   })
   afterEach(() => {
-    console.error.mockClear()
+    vi.mocked(console.error).mockClear()
   })
 
   test('invalid shortform properties', () => {

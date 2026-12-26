@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import multiplyStyleLengthValue from '..'
+import { describe, expect, test } from 'vitest'
+import { multiplyStyleLengthValue } from '..'
 
 describe('modules/multiplyStyleLengthValue', () => {
   test('number', () => {

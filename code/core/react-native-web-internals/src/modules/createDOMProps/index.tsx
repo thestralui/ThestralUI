@@ -59,7 +59,7 @@ const reactNativeOnlyProps: Record<string, boolean> = {
 }
 
 const uppercasePattern = /[A-Z]/g
-function toHyphenLower(match) {
+function toHyphenLower(match: string) {
   return '-' + match.toLowerCase()
 }
 function hyphenateString(str: string): string {
@@ -78,7 +78,7 @@ function flattenStyle(style: any): any {
     return style
   }
 
-  const result = {}
+  const result: Record<string, unknown> = {}
   for (let i = 0, styleLength = style.length; i < styleLength; ++i) {
     const computedStyle = flattenStyle(style[i])
     if (computedStyle) {
@@ -414,7 +414,7 @@ export const createDOMProps: (elementType: any, props: any, options?: any) => an
 
   stylesFromProps.set(domProps, stylesAtomic)
 
-  domProps.style = stylesAtomic.reduce((acc, [key, value]) => {
+  domProps.style = stylesAtomic.reduce<Record<string, unknown>>((acc, [key, value]) => {
     if (key[0] === '_' || key.startsWith('is_') || key.startsWith('font_')) {
       className += ` ${key}`
       return acc

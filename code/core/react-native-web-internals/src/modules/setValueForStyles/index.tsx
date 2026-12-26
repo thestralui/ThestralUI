@@ -8,7 +8,7 @@
  * @noflow
  */
 
-import { dangerousStyleValue } from './dangerousStyleValue'
+import { dangerousStyleValue, type StyleValue } from './dangerousStyleValue'
 
 /**
  * Sets the value for multiple styles on a node.  If a value is specified as
@@ -17,8 +17,11 @@ import { dangerousStyleValue } from './dangerousStyleValue'
  * @param {DOMElement} node
  * @param {object} styles
  */
-export function setValueForStyles(node, styles) {
-  const style = node.style
+export function setValueForStyles(
+  node: ElementCSSInlineStyle,
+  styles: Record<string, StyleValue>
+) {
+  const style = node.style as CSSStyleDeclaration & Record<string, string>
   for (let styleName in styles) {
     const isCustomProperty = styleName.indexOf('--') === 0
     const styleValue = dangerousStyleValue(styleName, styles[styleName], isCustomProperty)

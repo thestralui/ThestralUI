@@ -13,7 +13,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useMergeRefs } from '..'
 
 describe('modules/useMergeRefs/index.js', () => {
-  function TestComponent({ refs, ...rest }) {
+  function TestComponent({
+    refs,
+    ...rest
+  }: React.HTMLAttributes<HTMLDivElement> & { refs: React.Ref<HTMLDivElement>[] }) {
     const mergedRef = useMergeRefs(...refs)
     return <div ref={mergedRef} {...rest} />
   }
@@ -29,8 +32,8 @@ describe('modules/useMergeRefs/index.js', () => {
   test('merges any number of varying refs', () => {
     const callbackRef1 = vi.fn()
     const callbackRef2 = vi.fn()
-    const objectRef1 = React.createRef()
-    const objectRef2 = React.createRef()
+    const objectRef1 = React.createRef<HTMLDivElement>()
+    const objectRef2 = React.createRef<HTMLDivElement>()
     const nullRef = null
 
     act(() => {
@@ -50,7 +53,7 @@ describe('modules/useMergeRefs/index.js', () => {
   test('ref is called when ref changes', () => {
     const ref = vi.fn()
     const nextRef = vi.fn()
-    let rerender
+    let rerender: ReturnType<typeof render>['rerender']
 
     act(() => {
       ;({ rerender } = render(<TestComponent refs={[ref]} />))
@@ -76,7 +79,7 @@ describe('modules/useMergeRefs/index.js', () => {
 
   test('ref is not called for each rerender', () => {
     const ref = vi.fn()
-    let rerender
+    let rerender: ReturnType<typeof render>['rerender']
 
     act(() => {
       ;({ rerender } = render(<TestComponent refs={[ref]} />))
@@ -90,7 +93,7 @@ describe('modules/useMergeRefs/index.js', () => {
 
   test('ref is not called for props changes', () => {
     const ref = vi.fn()
-    let rerender
+    let rerender: ReturnType<typeof render>['rerender']
 
     act(() => {
       ;({ rerender } = render(<TestComponent id="foo" refs={[ref]} />))

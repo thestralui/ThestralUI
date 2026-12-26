@@ -7,26 +7,17 @@
  * @flow strict-local
  */
 
-import { createEventTarget } from 'dom-event-testing-library'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createEventTarget, mounted } from '../../__tests__/domEvents'
 import * as React from 'react'
-import * as ReactDOM from 'react-dom'
-import { act } from 'react-dom/test-utils'
+import { createRoot, type Root } from 'react-dom/client'
+import { act } from '@testing-library/react'
 
-import useEvent from '..'
-
-declare const jest: typeof import('@jest/globals').jest
-
-function createRoot(rootNode) {
-  return {
-    render(element) {
-      ReactDOM.render(element, rootNode)
-    },
-  }
-}
+import { useEvent } from '..'
 
 describe('use-event', () => {
-  let root
-  let rootNode
+  let root: Root
+  let rootNode: HTMLDivElement
 
   beforeEach(() => {
     rootNode = document.createElement('div')
@@ -35,21 +26,19 @@ describe('use-event', () => {
   })
 
   afterEach(() => {
-    root.render(null)
+    act(() => root.unmount())
     document.body.removeChild(rootNode)
-    rootNode = null
-    root = null
   })
 
   describe('setListener()', () => {
     test('event dispatched on target', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
-          addClickListener(targetRef.current, listener)
+          addClickListener(mounted(targetRef.current), listener)
         })
         return <div ref={targetRef} />
       }
@@ -64,22 +53,22 @@ describe('use-event', () => {
         target.click()
       })
 
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
     })
 
     test('event dispatched on parent', () => {
-      const listener = jest.fn()
-      const listenerCapture = jest.fn()
-      const targetRef = React.createRef()
-      const parentRef = React.createRef()
+      const listener = vi.fn()
+      const listenerCapture = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
+      const parentRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addClickListener = useEvent('click')
         const addClickCaptureListener = useEvent('click', { capture: true })
 
         React.useEffect(() => {
-          addClickListener(targetRef.current, listener)
-          addClickCaptureListener(targetRef.current, listenerCapture)
+          addClickListener(mounted(targetRef.current), listener)
+          addClickCaptureListener(mounted(targetRef.current), listenerCapture)
         })
         return (
           <div ref={parentRef}>
@@ -98,28 +87,28 @@ describe('use-event', () => {
         parent.click()
       })
 
-      expect(listener).toBeCalledTimes(0)
-      expect(listenerCapture).toBeCalledTimes(0)
+      expect(listener).toHaveBeenCalledTimes(0)
+      expect(listenerCapture).toHaveBeenCalledTimes(0)
     })
 
     test('event dispatched on child', () => {
-      const log = []
-      const listener = jest.fn(() => {
+      const log: string[] = []
+      const listener = vi.fn(() => {
         log.push('bubble')
       })
-      const listenerCapture = jest.fn(() => {
+      const listenerCapture = vi.fn(() => {
         log.push('capture')
       })
-      const targetRef = React.createRef()
-      const childRef = React.createRef()
+      const targetRef = React.createRef<HTMLDivElement>()
+      const childRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addClickListener = useEvent('click')
         const addClickCaptureListener = useEvent('click', { capture: true })
 
         React.useEffect(() => {
-          addClickListener(targetRef.current, listener)
-          addClickCaptureListener(targetRef.current, listenerCapture)
+          addClickListener(mounted(targetRef.current), listener)
+          addClickCaptureListener(mounted(targetRef.current), listenerCapture)
         })
         return (
           <div ref={targetRef}>
@@ -138,20 +127,20 @@ describe('use-event', () => {
         child.click()
       })
 
-      expect(listenerCapture).toBeCalledTimes(1)
-      expect(listener).toBeCalledTimes(1)
+      expect(listenerCapture).toHaveBeenCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
       expect(log).toEqual(['capture', 'bubble'])
     })
 
     test('event dispatched on text node', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
-      const childRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
+      const childRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
-          addClickListener(targetRef.current, listener)
+          addClickListener(mounted(targetRef.current), listener)
         })
         return (
           <div ref={targetRef}>
@@ -164,20 +153,20 @@ describe('use-event', () => {
         root.render(<Component />)
       })
 
-      const text = createEventTarget(childRef.current.firstChild)
+      const text = createEventTarget(mounted(childRef.current).firstChild)
 
       act(() => {
         text.click()
       })
 
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
     })
 
     test('listener can be attached to document ', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
-      function Component({ target }) {
+      function Component({ target }: { target: EventTarget }) {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
           addClickListener(target, listener)
@@ -193,14 +182,14 @@ describe('use-event', () => {
         target.click()
       })
 
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
     })
 
     test('listener can be attached to window ', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
-      function Component({ target }) {
+      function Component({ target }: { target: EventTarget }) {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
           addClickListener(target, listener)
@@ -216,18 +205,18 @@ describe('use-event', () => {
         target.click()
       })
 
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
     })
 
     test('listener is replaceable', () => {
-      const listener = jest.fn()
-      const listenerAlt = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const listenerAlt = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
-      function Component({ onClick }) {
+      function Component({ onClick }: { onClick: (event: MouseEvent) => void }) {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
-          addClickListener(targetRef.current, onClick)
+          addClickListener(mounted(targetRef.current), onClick)
         })
         return <div ref={targetRef} />
       }
@@ -239,7 +228,7 @@ describe('use-event', () => {
       act(() => {
         target.click()
       })
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
       act(() => {
         // this should replace the listener
         root.render(<Component onClick={listenerAlt} />)
@@ -247,18 +236,18 @@ describe('use-event', () => {
       act(() => {
         target.click()
       })
-      expect(listener).toBeCalledTimes(1)
-      expect(listenerAlt).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect(listenerAlt).toHaveBeenCalledTimes(1)
     })
 
     test('listener is removed when value is null', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
-      function Component({ off }) {
+      function Component({ off }: { off: boolean }) {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
-          addClickListener(targetRef.current, off ? null : listener)
+          addClickListener(mounted(targetRef.current), off ? null : listener)
         })
         return <div ref={targetRef} />
       }
@@ -270,7 +259,7 @@ describe('use-event', () => {
       act(() => {
         target.click()
       })
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
       act(() => {
         // this should unset the listener
         root.render(<Component off={true} />)
@@ -279,17 +268,17 @@ describe('use-event', () => {
       act(() => {
         target.click()
       })
-      expect(listener).toBeCalledTimes(0)
+      expect(listener).toHaveBeenCalledTimes(0)
     })
 
     test('custom event dispatched on target', () => {
-      const listener = jest.fn()
-      const targetRef = React.createRef()
+      const listener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addMagicEventListener = useEvent('magic-event')
         React.useEffect(() => {
-          addMagicEventListener(targetRef.current, listener)
+          addMagicEventListener(mounted(targetRef.current), listener)
         })
         return <div ref={targetRef} />
       }
@@ -300,36 +289,34 @@ describe('use-event', () => {
 
       act(() => {
         const event = new CustomEvent('magic-event', { bubbles: true })
-        targetRef.current.dispatchEvent(event)
+        mounted(targetRef.current).dispatchEvent(event)
       })
 
-      expect(listener).toBeCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
     })
 
     test('listeners can be set on multiple targets simultaneously', () => {
-      const log = []
-      const targetRef = React.createRef()
-      const parentRef = React.createRef()
-      const childRef = React.createRef()
+      const log: [string, string][] = []
+      const targetRef = React.createRef<HTMLDivElement>()
+      const parentRef = React.createRef<HTMLDivElement>()
+      const childRef = React.createRef<HTMLDivElement>()
 
-      const listener = jest.fn((e: MouseEvent & { currentTarget: HTMLElement }) => {
+      const listener = vi.fn((e: MouseEvent & { currentTarget: HTMLElement }) => {
         log.push(['bubble', e.currentTarget.id])
       })
-      const listenerCapture = jest.fn(
-        (e: MouseEvent & { currentTarget: HTMLElement }) => {
-          log.push(['capture', e.currentTarget.id])
-        }
-      )
+      const listenerCapture = vi.fn((e: MouseEvent & { currentTarget: HTMLElement }) => {
+        log.push(['capture', e.currentTarget.id])
+      })
 
       function Component() {
         const addClickListener = useEvent('click')
         const addClickCaptureListener = useEvent('click', { capture: true })
         React.useEffect(() => {
           // the same event handle is used to set listeners on different targets
-          addClickListener(targetRef.current, listener)
-          addClickListener(parentRef.current, listener)
-          addClickCaptureListener(targetRef.current, listenerCapture)
-          addClickCaptureListener(parentRef.current, listenerCapture)
+          addClickListener(mounted(targetRef.current), listener)
+          addClickListener(mounted(parentRef.current), listener)
+          addClickCaptureListener(mounted(targetRef.current), listenerCapture)
+          addClickCaptureListener(mounted(parentRef.current), listenerCapture)
         })
         return (
           <div id="parent" ref={parentRef}>
@@ -350,8 +337,8 @@ describe('use-event', () => {
         child.click()
       })
 
-      expect(listenerCapture).toBeCalledTimes(2)
-      expect(listener).toBeCalledTimes(2)
+      expect(listenerCapture).toHaveBeenCalledTimes(2)
+      expect(listener).toHaveBeenCalledTimes(2)
       expect(log).toEqual([
         ['capture', 'parent'],
         ['capture', 'target'],
@@ -361,20 +348,20 @@ describe('use-event', () => {
     })
 
     test('listeners are specific to each event handle', () => {
-      const log = []
-      const targetRef = React.createRef()
-      const childRef = React.createRef()
+      const log: [string, string][] = []
+      const targetRef = React.createRef<HTMLDivElement>()
+      const childRef = React.createRef<HTMLDivElement>()
 
-      const listener = jest.fn((_e) => {
+      const listener = vi.fn((_e) => {
         log.push(['bubble', 'target'])
       })
-      const listenerAlt = jest.fn((_e) => {
+      const listenerAlt = vi.fn((_e) => {
         log.push(['bubble', 'target-alt'])
       })
-      const listenerCapture = jest.fn((_e) => {
+      const listenerCapture = vi.fn((_e) => {
         log.push(['capture', 'target'])
       })
-      const listenerCaptureAlt = jest.fn((_e) => {
+      const listenerCaptureAlt = vi.fn((_e) => {
         log.push(['capture', 'target-alt'])
       })
 
@@ -384,10 +371,10 @@ describe('use-event', () => {
         const addClickCaptureListener = useEvent('click', { capture: true })
         const addClickCaptureAltListener = useEvent('click', { capture: true })
         React.useEffect(() => {
-          addClickListener(targetRef.current, listener)
-          addClickAltListener(targetRef.current, listenerAlt)
-          addClickCaptureListener(targetRef.current, listenerCapture)
-          addClickCaptureAltListener(targetRef.current, listenerCaptureAlt)
+          addClickListener(mounted(targetRef.current), listener)
+          addClickAltListener(mounted(targetRef.current), listenerAlt)
+          addClickCaptureListener(mounted(targetRef.current), listenerCapture)
+          addClickCaptureAltListener(mounted(targetRef.current), listenerCaptureAlt)
         })
         return (
           <div id="target" ref={targetRef}>
@@ -406,10 +393,10 @@ describe('use-event', () => {
         child.click()
       })
 
-      expect(listenerCapture).toBeCalledTimes(1)
-      expect(listenerCaptureAlt).toBeCalledTimes(1)
-      expect(listener).toBeCalledTimes(1)
-      expect(listenerAlt).toBeCalledTimes(1)
+      expect(listenerCapture).toHaveBeenCalledTimes(1)
+      expect(listenerCaptureAlt).toHaveBeenCalledTimes(1)
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect(listenerAlt).toHaveBeenCalledTimes(1)
       expect(log).toEqual([
         ['capture', 'target'],
         ['capture', 'target-alt'],
@@ -421,7 +408,7 @@ describe('use-event', () => {
 
   describe('cleanup', () => {
     test('removes all listeners for given event type from targets', () => {
-      const clickListener = jest.fn()
+      const clickListener = vi.fn()
       function Component() {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
@@ -432,6 +419,8 @@ describe('use-event', () => {
 
       act(() => {
         root.render(<Component />)
+      })
+      act(() => {
         root.render(null)
       })
 
@@ -441,24 +430,24 @@ describe('use-event', () => {
         target.click()
       })
 
-      expect(clickListener).toBeCalledTimes(0)
+      expect(clickListener).toHaveBeenCalledTimes(0)
     })
   })
 
   describe('stopPropagation and stopImmediatePropagation', () => {
     test('stopPropagation works as expected', () => {
-      const childListener = jest.fn((e: MouseEvent) => {
+      const childListener = vi.fn((e: MouseEvent) => {
         e.stopPropagation()
       })
-      const targetListener = jest.fn()
-      const targetRef = React.createRef()
-      const childRef = React.createRef()
+      const targetListener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
+      const childRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addClickListener = useEvent('click')
         React.useEffect(() => {
-          addClickListener(childRef.current, childListener)
-          addClickListener(targetRef.current, targetListener)
+          addClickListener(mounted(childRef.current), childListener)
+          addClickListener(mounted(targetRef.current), targetListener)
         })
         return (
           <div ref={targetRef}>
@@ -477,23 +466,23 @@ describe('use-event', () => {
         child.click()
       })
 
-      expect(childListener).toBeCalledTimes(1)
-      expect(targetListener).toBeCalledTimes(0)
+      expect(childListener).toHaveBeenCalledTimes(1)
+      expect(targetListener).toHaveBeenCalledTimes(0)
     })
 
     test('stopImmediatePropagation works as expected', () => {
-      const firstListener = jest.fn((e: MouseEvent) => {
+      const firstListener = vi.fn((e: MouseEvent) => {
         e.stopImmediatePropagation()
       })
-      const secondListener = jest.fn()
-      const targetRef = React.createRef()
+      const secondListener = vi.fn()
+      const targetRef = React.createRef<HTMLDivElement>()
 
       function Component() {
         const addFirstClickListener = useEvent('click')
         const addSecondClickListener = useEvent('click')
         React.useEffect(() => {
-          addFirstClickListener(targetRef.current, firstListener)
-          addSecondClickListener(targetRef.current, secondListener)
+          addFirstClickListener(mounted(targetRef.current), firstListener)
+          addSecondClickListener(mounted(targetRef.current), secondListener)
         })
         return <div ref={targetRef} />
       }
@@ -508,8 +497,8 @@ describe('use-event', () => {
         target.click()
       })
 
-      expect(firstListener).toBeCalledTimes(1)
-      expect(secondListener).toBeCalledTimes(0)
+      expect(firstListener).toHaveBeenCalledTimes(1)
+      expect(secondListener).toHaveBeenCalledTimes(0)
     })
   })
 })

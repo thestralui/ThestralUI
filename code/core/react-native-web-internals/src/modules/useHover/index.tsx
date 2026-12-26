@@ -56,7 +56,10 @@ function dispatchCustomEvent(
 }
 
 // This accounts for the non-PointerEvent fallback events.
-function getPointerType(event) {
+type HoverEvent = MouseEvent & { pointerType?: string }
+type HoverMoveEvent = Omit<HoverEvent, 'x' | 'y'> & { x?: number; y?: number }
+
+function getPointerType(event: { pointerType?: string }) {
   const { pointerType } = event
   return pointerType != null ? pointerType : getModality()
 }
@@ -80,7 +83,7 @@ export function useHover(targetRef: any, config: HoverEventsConfig): void {
       /**
        * End the hover gesture
        */
-      const hoverEnd = function (e) {
+      const hoverEnd = function (e: HoverEvent) {
         if (onHoverEnd != null) {
           onHoverEnd(e)
         }
@@ -95,7 +98,7 @@ export function useHover(targetRef: any, config: HoverEventsConfig): void {
       /**
        * Leave element
        */
-      const leaveListener = function (e) {
+      const leaveListener = function (e: HoverEvent) {
         const target = targetRef.current
         if (target != null && getPointerType(e) !== 'touch') {
           if (contain) {
@@ -108,7 +111,7 @@ export function useHover(targetRef: any, config: HoverEventsConfig): void {
       /**
        * Move within element
        */
-      const moveListener = function (e) {
+      const moveListener = function (e: HoverMoveEvent) {
         if (getPointerType(e) !== 'touch') {
           if (onHoverUpdate != null) {
             // Not all browsers have these properties
@@ -126,7 +129,7 @@ export function useHover(targetRef: any, config: HoverEventsConfig): void {
       /**
        * Start the hover gesture
        */
-      const hoverStart = function (e) {
+      const hoverStart = function (e: HoverEvent) {
         if (onHoverStart != null) {
           onHoverStart(e)
         }
@@ -143,19 +146,19 @@ export function useHover(targetRef: any, config: HoverEventsConfig): void {
       /**
        * Enter element
        */
-      const enterListener = function (e) {
+      const enterListener = function (e: HoverEvent) {
         const target = targetRef.current
         if (target != null && getPointerType(e) !== 'touch') {
           if (contain) {
             dispatchCustomEvent(target, lockEventType)
           }
           hoverStart(e)
-          const lockListener = function (lockEvent) {
+          const lockListener = function (lockEvent: CustomEvent) {
             if (lockEvent.target !== target) {
               hoverEnd(e)
             }
           }
-          const unlockListener = function (lockEvent) {
+          const unlockListener = function (lockEvent: CustomEvent) {
             if (lockEvent.target !== target) {
               hoverStart(e)
             }

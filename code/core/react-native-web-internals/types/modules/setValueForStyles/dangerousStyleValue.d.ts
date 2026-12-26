@@ -7,6 +7,9 @@
  * From React 16.0.0
  * @noflow
  */
+export type StyleValue = string | number | boolean | null | undefined | (object & {
+    __getValue?: () => StyleValue;
+});
 /**
  * Convert a value into the proper css writable value. The style name `name`
  * should be logical (no hyphens), as specified
@@ -16,5 +19,5 @@
  * @param {*} value CSS property value such as `10px`.
  * @return {string} Normalized style value with dimensions applied.
  */
-export declare function dangerousStyleValue(name: any, value: any, isCustomProperty: any): string;
+export declare function dangerousStyleValue(name: string, value: StyleValue, isCustomProperty: boolean): string;
 //# sourceMappingURL=dangerousStyleValue.d.ts.map

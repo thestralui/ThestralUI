@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test } from 'vitest'
 import { createDOMProps } from '..'
 
-const createProps = (props) => createDOMProps(null, props)
+const createProps = (props: Record<string, unknown>) => createDOMProps(null, props)
 
 describe('modules/createDOMProps', () => {
   describe('focus-related accessibility attributes', () => {
@@ -49,7 +50,7 @@ describe('modules/createDOMProps', () => {
       })
     })
 
-    const testFocusableRole = (accessibilityRole) => {
+    const testFocusableRole = (accessibilityRole: string) => {
       test('default case', () => {
         expect(createProps({ accessibilityRole })).toEqual(
           expect.objectContaining({ tabIndex: '0' })

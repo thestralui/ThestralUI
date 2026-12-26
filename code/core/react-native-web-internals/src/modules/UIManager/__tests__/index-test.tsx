@@ -5,13 +5,20 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test } from 'vitest'
 import UIManager from '..'
 
-const createStyledNode = (name = 'div', style = {}) => {
+function createStyledNode(): HTMLDivElement
+function createStyledNode<T extends keyof HTMLElementTagNameMap>(
+  name: T,
+  style?: Partial<CSSStyleDeclaration>
+): HTMLElementTagNameMap[T]
+function createStyledNode(
+  name: keyof HTMLElementTagNameMap = 'div',
+  style: Partial<CSSStyleDeclaration> = {}
+) {
   const root = document.createElement(name)
-  Object.keys(style).forEach((prop) => {
-    root.style[prop] = style[prop]
-  })
+  Object.assign(root.style, style)
   return root
 }
 
@@ -38,7 +45,7 @@ describe('apis/UIManager', () => {
     })
 
     test('doesn\'t set tabIndex="-1" on elements focusable by default', () => {
-      ;['a', 'input', 'select', 'textarea'].forEach((name) => {
+      ;(['a', 'input', 'select', 'textarea'] as const).forEach((name) => {
         const node = createStyledNode(name)
         UIManager.focus(node)
         expect(node.getAttribute('tabIndex')).toBeNull()

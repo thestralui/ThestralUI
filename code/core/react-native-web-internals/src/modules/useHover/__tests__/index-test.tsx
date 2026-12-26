@@ -5,60 +5,46 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  clearPointers,
-  createEventTarget,
-  describeWithPointerEvent,
-  setPointerEvent,
-} from 'dom-event-testing-library'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createEventTarget, describeWithPointerEvent } from '../../__tests__/domEvents'
 import * as React from 'react'
-import * as ReactDOM from 'react-dom'
-import { act } from 'react-dom/test-utils'
+import { createRoot, type Root } from 'react-dom/client'
+import { act } from '@testing-library/react'
 
 import { testOnly_resetActiveModality } from '../../modality/index'
-import useHover from '..'
+import { useHover } from '..'
 
-declare const jest: typeof import('@jest/globals').jest
-
-function createRoot(rootNode) {
-  return {
-    render(element) {
-      ReactDOM.render(element, rootNode)
-    },
-  }
-}
-
-describeWithPointerEvent('useHover', (hasPointerEvents) => {
-  let root
-  let rootNode
+describeWithPointerEvent('useHover', () => {
+  let root: Root
+  let rootNode: HTMLDivElement
 
   beforeEach(() => {
-    setPointerEvent(hasPointerEvents)
     rootNode = document.createElement('div')
     document.body.appendChild(rootNode)
     root = createRoot(rootNode)
   })
 
   afterEach(() => {
-    root.render(null)
+    act(() => root.unmount())
     document.body.removeChild(rootNode)
-    rootNode = null
-    root = null
     testOnly_resetActiveModality()
-    // make sure all tests reset state machine tracking pointers on the mock surface
-    clearPointers()
   })
 
   describe('contain', () => {
-    let onHoverChange, onHoverStart, onHoverUpdate, onHoverEnd, ref, childRef
+    let onHoverChange: (active: boolean) => void
+    let onHoverStart: (event: MouseEvent) => void
+    let onHoverUpdate: (event: MouseEvent) => void
+    let onHoverEnd: (event: MouseEvent) => void
+    let ref: React.RefObject<HTMLDivElement | null>
+    let childRef: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverChange = jest.fn()
-      onHoverStart = jest.fn()
-      onHoverUpdate = jest.fn()
-      onHoverEnd = jest.fn()
-      ref = React.createRef()
-      childRef = React.createRef()
+      onHoverChange = vi.fn()
+      onHoverStart = vi.fn()
+      onHoverUpdate = vi.fn()
+      onHoverEnd = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
+      childRef = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, {
           onHoverChange,
@@ -87,23 +73,27 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerout()
         child.pointerover()
       })
-      expect(onHoverEnd).toBeCalled()
+      expect(onHoverEnd).toHaveBeenCalled()
       act(() => {
         child.pointerout()
       })
-      expect(onHoverStart).toBeCalled()
+      expect(onHoverStart).toHaveBeenCalled()
     })
   })
 
   describe('disabled', () => {
-    let onHoverChange, onHoverStart, onHoverUpdate, onHoverEnd, ref
+    let onHoverChange: (active: boolean) => void
+    let onHoverStart: (event: MouseEvent) => void
+    let onHoverUpdate: (event: MouseEvent) => void
+    let onHoverEnd: (event: MouseEvent) => void
+    let ref: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverChange = jest.fn()
-      onHoverStart = jest.fn()
-      onHoverUpdate = jest.fn()
-      onHoverEnd = jest.fn()
-      ref = React.createRef()
+      onHoverChange = vi.fn()
+      onHoverStart = vi.fn()
+      onHoverUpdate = vi.fn()
+      onHoverEnd = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, {
           disabled: true,
@@ -126,19 +116,20 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerover()
         target.pointerout()
       })
-      expect(onHoverChange).not.toBeCalled()
-      expect(onHoverStart).not.toBeCalled()
-      expect(onHoverUpdate).not.toBeCalled()
-      expect(onHoverEnd).not.toBeCalled()
+      expect(onHoverChange).not.toHaveBeenCalled()
+      expect(onHoverStart).not.toHaveBeenCalled()
+      expect(onHoverUpdate).not.toHaveBeenCalled()
+      expect(onHoverEnd).not.toHaveBeenCalled()
     })
   })
 
   describe('onHoverStart', () => {
-    let onHoverStart, ref
+    let onHoverStart: (event: MouseEvent) => void
+    let ref: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverStart = jest.fn()
-      ref = React.createRef()
+      onHoverStart = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, { onHoverStart })
         return <div ref={ref} />
@@ -154,7 +145,7 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
       act(() => {
         target.pointerover({ pointerType: 'mouse' })
       })
-      expect(onHoverStart).toBeCalledTimes(1)
+      expect(onHoverStart).toHaveBeenCalledTimes(1)
     })
 
     test('is not called for touch pointers', () => {
@@ -164,7 +155,7 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerdown({ pointerType: 'touch' })
         target.pointerup({ pointerType: 'touch' })
       })
-      expect(onHoverStart).not.toBeCalled()
+      expect(onHoverStart).not.toHaveBeenCalled()
     })
 
     test('is called if a mouse pointer is used after a touch pointer', () => {
@@ -175,16 +166,17 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerup({ pointerType: 'touch' })
         target.pointerover({ pointerType: 'mouse' })
       })
-      expect(onHoverStart).toBeCalledTimes(1)
+      expect(onHoverStart).toHaveBeenCalledTimes(1)
     })
   })
 
   describe('onHoverChange', () => {
-    let onHoverChange, ref
+    let onHoverChange: (active: boolean) => void
+    let ref: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverChange = jest.fn()
-      ref = React.createRef()
+      onHoverChange = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, { onHoverChange })
         return <div ref={ref} />
@@ -200,13 +192,13 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
       act(() => {
         target.pointerover()
       })
-      expect(onHoverChange).toBeCalledTimes(1)
-      expect(onHoverChange).toBeCalledWith(true)
+      expect(onHoverChange).toHaveBeenCalledTimes(1)
+      expect(onHoverChange).toHaveBeenCalledWith(true)
       act(() => {
         target.pointerout()
       })
-      expect(onHoverChange).toBeCalledTimes(2)
-      expect(onHoverChange).toBeCalledWith(false)
+      expect(onHoverChange).toHaveBeenCalledTimes(2)
+      expect(onHoverChange).toHaveBeenCalledWith(false)
     })
 
     test('is not called for touch pointers', () => {
@@ -216,17 +208,19 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerdown({ pointerType: 'touch' })
         target.pointerup({ pointerType: 'touch' })
       })
-      expect(onHoverChange).not.toBeCalled()
+      expect(onHoverChange).not.toHaveBeenCalled()
     })
   })
 
   describe('onHoverEnd', () => {
-    let onHoverEnd, ref, childRef
+    let onHoverEnd: (event: MouseEvent) => void
+    let ref: React.RefObject<HTMLDivElement | null>
+    let childRef: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverEnd = jest.fn()
-      ref = React.createRef()
-      childRef = React.createRef()
+      onHoverEnd = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
+      childRef = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, { onHoverEnd })
         return (
@@ -247,7 +241,7 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerover()
         target.pointerout()
       })
-      expect(onHoverEnd).toBeCalledTimes(1)
+      expect(onHoverEnd).toHaveBeenCalledTimes(1)
     })
 
     test('is not called for touch pointers', () => {
@@ -257,7 +251,7 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerdown({ pointerType: 'touch' })
         target.pointerup({ pointerType: 'touch' })
       })
-      expect(onHoverEnd).not.toBeCalled()
+      expect(onHoverEnd).not.toHaveBeenCalled()
     })
 
     test('is not called when entering children of the target', () => {
@@ -269,14 +263,14 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerout({ relatedTarget: childRef.current })
         child.pointerover({ relatedTarget: target.node })
       })
-      expect(onHoverEnd).not.toBeCalled()
+      expect(onHoverEnd).not.toHaveBeenCalled()
     })
   })
 
   describe('onHoverUpdate', () => {
     test('is called after the active pointer moves"', () => {
-      const onHoverUpdate = jest.fn()
-      const ref = React.createRef()
+      const onHoverUpdate = vi.fn()
+      const ref = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, { onHoverUpdate })
         return <div ref={ref} />
@@ -291,19 +285,23 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerhover({ x: 0, y: 0 })
         target.pointerhover({ x: 1, y: 1 })
       })
-      expect(onHoverUpdate).toBeCalledTimes(2)
+      expect(onHoverUpdate).toHaveBeenCalledTimes(2)
     })
   })
 
   describe('repeat use', () => {
-    let onHoverChange, onHoverStart, onHoverUpdate, onHoverEnd, ref
+    let onHoverChange: (active: boolean) => void
+    let onHoverStart: (event: MouseEvent) => void
+    let onHoverUpdate: (event: MouseEvent) => void
+    let onHoverEnd: (event: MouseEvent) => void
+    let ref: React.RefObject<HTMLDivElement | null>
 
     const componentInit = () => {
-      onHoverChange = jest.fn()
-      onHoverStart = jest.fn()
-      onHoverUpdate = jest.fn()
-      onHoverEnd = jest.fn()
-      ref = React.createRef()
+      onHoverChange = vi.fn()
+      onHoverStart = vi.fn()
+      onHoverUpdate = vi.fn()
+      onHoverEnd = vi.fn()
+      ref = React.createRef<HTMLDivElement>()
       const Component = () => {
         useHover(ref, {
           onHoverChange,
@@ -326,19 +324,19 @@ describeWithPointerEvent('useHover', (hasPointerEvents) => {
         target.pointerhover({ x: 1, y: 1 })
         target.pointerout()
       })
-      expect(onHoverStart).toBeCalledTimes(1)
-      expect(onHoverUpdate).toBeCalledTimes(1)
-      expect(onHoverEnd).toBeCalledTimes(1)
-      expect(onHoverChange).toBeCalledTimes(2)
+      expect(onHoverStart).toHaveBeenCalledTimes(1)
+      expect(onHoverUpdate).toHaveBeenCalledTimes(1)
+      expect(onHoverEnd).toHaveBeenCalledTimes(1)
+      expect(onHoverChange).toHaveBeenCalledTimes(2)
       act(() => {
         target.pointerover()
         target.pointerhover({ x: 1, y: 1 })
         target.pointerout()
       })
-      expect(onHoverStart).toBeCalledTimes(2)
-      expect(onHoverUpdate).toBeCalledTimes(2)
-      expect(onHoverEnd).toBeCalledTimes(2)
-      expect(onHoverChange).toBeCalledTimes(4)
+      expect(onHoverStart).toHaveBeenCalledTimes(2)
+      expect(onHoverUpdate).toHaveBeenCalledTimes(2)
+      expect(onHoverEnd).toHaveBeenCalledTimes(2)
+      expect(onHoverChange).toHaveBeenCalledTimes(4)
     })
   })
 })

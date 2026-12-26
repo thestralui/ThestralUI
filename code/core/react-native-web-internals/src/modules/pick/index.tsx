@@ -7,13 +7,13 @@
  * @flow
  */
 
-export function pick(
-  obj: object,
+export function pick<T extends object>(
+  obj: T,
   list: {
     [K in string]: boolean
   }
 ): object {
-  const nextObj = {}
+  const nextObj: Partial<T> = {}
   for (const key in obj) {
     if (list[key] === true) {
       nextObj[key] = obj[key]

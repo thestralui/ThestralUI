@@ -21,7 +21,9 @@ const _requestIdleCallback = function (cb: Function, _options?: object) {
   }, 1)
 }
 
-const _cancelIdleCallback = function (id) {
+const _cancelIdleCallback = function (
+  id: number | ReturnType<typeof _requestIdleCallback>
+) {
   clearTimeout(id)
 }
 

@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import propsToAriaRole from '../propsToAriaRole'
+import { describe, expect, test } from 'vitest'
+import { propsToAriaRole } from '../propsToAriaRole'
 
 describe('modules/AccessibilityUtil/propsToAriaRole', () => {
   test('when missing accessibility props', () => {

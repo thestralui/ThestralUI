@@ -6,7 +6,7 @@
  *
  * @flow
  */
-export declare function pick(obj: object, list: {
+export declare function pick<T extends object>(obj: T, list: {
     [K in string]: boolean;
 }): object;
 //# sourceMappingURL=index.d.ts.map
