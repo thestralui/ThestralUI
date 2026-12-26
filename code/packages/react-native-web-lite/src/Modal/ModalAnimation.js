@@ -10,7 +10,7 @@
 import * as React from 'react'
 import { StyleSheet } from '@thestralui/react-native-web-internals'
 
-import { createElement } from '../createElement/index'
+import { createElementWithChildren } from '../createElement/index'
 
 var ANIMATION_DURATION = 300
 
@@ -75,12 +75,14 @@ export function ModalAnimation(props) {
     wasVisible.current = visible
   }, [isAnimated, visible, animationEndCallback])
   if (!isRendering && !visible) return null
-  const containerProps = {
-    style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
-    onAnimationEnd: animationEndCallback,
-    children,
-  }
-  return createElement('div', containerProps)
+  return createElementWithChildren(
+    'div',
+    {
+      style: isRendering ? getAnimationStyle(animationType, visible) : styles.hidden,
+      onAnimationEnd: animationEndCallback,
+    },
+    children
+  )
 }
 
 var styles = StyleSheet.create({

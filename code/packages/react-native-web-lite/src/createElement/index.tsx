@@ -51,8 +51,20 @@ export const useCreateElement = (component, props, options?) => {
 }
 
 export const createElement = (component, props, options?) => {
-  const { element, styles } = createElementAndStyles(component, props, options)
+  return withStyleTags(createElementAndStyles(component, props, options))
+}
 
+// The public factory reserves its third argument for DOM conversion options.
+// Internal hosts can send children directly to React after converting props.
+export function createElementWithChildren(
+  component: React.ElementType,
+  props: object,
+  child: React.ReactNode
+) {
+  return withStyleTags(createElementAndStyles(component, props, undefined, child))
+}
+
+function withStyleTags({ element, styles }: ReturnType<typeof createElementAndStyles>) {
   return (
     <>
       {element}
@@ -61,7 +73,12 @@ export const createElement = (component, props, options?) => {
   )
 }
 
-const createElementAndStyles = (component, props, options?) => {
+const createElementAndStyles = (
+  component: React.ElementType,
+  props: object,
+  options?: unknown,
+  ...children: React.ReactNode[]
+) => {
   // Use equivalent platform elements where possible.
   let accessibilityComponent
   if (component && component.constructor === String) {
@@ -72,7 +89,7 @@ const createElementAndStyles = (component, props, options?) => {
 
   const styles = stylesFromProps.get(domProps)
 
-  let element = React.createElement(Component, domProps)
+  const element = React.createElement(Component, domProps, ...children)
 
   // Update locale context if element's writing direction prop changes
   const elementWithLocaleProvider = domProps.dir ? (

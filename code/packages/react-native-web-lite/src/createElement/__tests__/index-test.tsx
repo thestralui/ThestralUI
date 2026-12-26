@@ -28,8 +28,8 @@ describe('exports/createElement/index.js', () => {
     expect(container.firstChild).toMatchInlineSnapshot(`<span />`)
     ;({ container } = render(createElement('main', {})))
     expect(container.firstChild).toMatchInlineSnapshot(`<main />`)
-    const svgProps = { children: createElement('image', { href: '#href' }) }
-    ;({ container } = render(createElement('svg', svgProps)))
+    const svg = <svg>{createElement('image', { href: '#href' })}</svg>
+    ;({ container } = render(createElement('svg', svg.props)))
     expect(container.firstChild).toMatchInlineSnapshot(`
       <svg>
         <image
