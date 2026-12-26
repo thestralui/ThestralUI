@@ -165,6 +165,7 @@ describe('compiler project stamp', () => {
     const artifact = join(root, 'components.config.cjs')
     const base = {
       hostVersions: ['@thestralui/test-host@1.0.0'],
+      development: false,
       target: 'web' as const,
       componentModules: [{ moduleName: 'ui', id: '/project/ui.ts' }],
       disablePartialExtraction: false,

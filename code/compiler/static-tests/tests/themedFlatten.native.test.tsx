@@ -47,7 +47,7 @@ vi.mock('@thestralui/constants', async (importOriginal) => ({
 }))
 
 import * as ReactNative from 'react-native'
-import { processStyleColors } from '../../../core/native-registry/src/processStyleColors'
+import { processStyleColors } from '../../../core/native-registry/src/processStyleColors.native'
 
 const {
   ThestralUIProvider,
@@ -545,7 +545,7 @@ test("plain views render RN's host component, remapped props keep the wrapper", 
   setNativeStyleEngine(mock.engine)
   process.env.THESTRALUI_TARGET = 'native'
 
-  let renderer: ReactTestRenderer
+  let renderer: ReactTestRenderer | undefined
   act(() => {
     renderer = create(
       <ThestralUIProvider config={config} defaultTheme="dark">
@@ -555,11 +555,13 @@ test("plain views render RN's host component, remapped props keep the wrapper", 
     )
   })
 
+  expect.assert(renderer, 'Expected the native fixture to be mounted')
+  const mounted = renderer
   // the innermost node carrying each testID is the host element React actually
   // committed: 'RCTView' when the compiler skipped RN's <View> wrapper, the
   // mocked 'View' when it kept it
   const hostType = (testID: string) =>
-    renderer.root.findAll((node) => node.props?.testID === testID).at(-1)!.type
+    mounted.root.findAll((node) => node.props?.testID === testID).at(-1)!.type
 
   expect(hostType('leaf')).toBe('RCTView')
   // _withNativeStyle performs the TextAncestorContext reset <View> would
@@ -569,13 +571,10 @@ test("plain views render RN's host component, remapped props keep the wrapper", 
   expect(hostType('labelled')).toBe('View')
   // styles still land through the host component
   expect(
-    styleValue(
-      renderer.root.findAll((n) => n.props?.testID === 'leaf').at(-1)!,
-      'padding'
-    )
+    styleValue(mounted.root.findAll((n) => n.props?.testID === 'leaf').at(-1)!, 'padding')
   ).toBe(8)
 
-  act(() => renderer.unmount())
+  act(() => mounted.unmount())
 })
 
 test("plain texts render RN's text host with the props <Text> would pass", async () => {

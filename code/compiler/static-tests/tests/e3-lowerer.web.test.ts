@@ -51,7 +51,7 @@ function compile(
     disablePartialExtraction?: boolean
     extraModule?: {
       moduleName: string
-      component: ThestralUIProjectInfo['components'][number]
+      component: NonNullable<ThestralUIProjectInfo['components']>[number]
     }
   }
 ) {
@@ -87,14 +87,14 @@ function compile(
     target,
     thestraluiConfig:
       hostOptions?.animationDriver || hostOptions?.animationDrivers
-        ? {
+        ? ({
             ...projectInfo.thestraluiConfig!,
             animations: {
               ...projectInfo.thestraluiConfig!.animations,
               ...hostOptions.animationDriver,
             },
             animationDrivers: hostOptions.animationDrivers,
-          }
+          } as NonNullable<ThestralUIProjectInfo['thestraluiConfig']>)
         : projectInfo.thestraluiConfig!,
     components: [
       ...projectInfo.components!,
@@ -333,7 +333,7 @@ export const Card = () => <Pad pad />
           component: {
             moduleName: 'e3-extra-components',
             nameToInfo: { Pad: { staticConfig } },
-          } as ThestralUIProjectInfo['components'][number],
+          } as NonNullable<ThestralUIProjectInfo['components']>[number],
         },
       })
 

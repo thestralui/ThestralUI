@@ -65,6 +65,7 @@ function plainValue(value: unknown): ObservableValue | 'dynamic' {
 
 function newValue(graph: ProjectGraph, value: ElementValue): ObservableValue | 'dynamic' {
   if (value.kind === 'static') return value.value
+  if (value.kind === 'dom-style') return 'dynamic'
   const result = graph.evaluate(value)
   return result.ok ? plainValue(result.value) : 'dynamic'
 }

@@ -94,7 +94,12 @@ async function executeCompiled(
     platform: 'node',
     target: 'es2021',
   })
-  const compiledModule = { exports: {} as Record<string, ReactModule.ComponentType> }
+  const compiledModule = {
+    exports: {} as Record<
+      string,
+      ReactModule.ComponentType<{ onClick?: () => void; active?: boolean }>
+    >,
+  }
   const localRequire = (specifier: string) => {
     if (specifier === 'react') return ReactModule
     if (specifier === 'react/jsx-runtime') return JSXRuntime

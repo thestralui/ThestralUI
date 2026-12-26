@@ -98,7 +98,6 @@ describe('styled() tests', () => {
     `,
       {
         options: {
-          enableDynamicEvaluation: true,
           components: ['@thestralui/core', '@thestralui/tailwind'],
         },
       }
