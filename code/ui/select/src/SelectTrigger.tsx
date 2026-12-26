@@ -25,12 +25,9 @@ export const SelectTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
   alignItems: 'center',
   flexDirection: 'row',
-  // Keep the intrinsic tag available to animated drivers. This is a template
-  // for the built-in host. SelectTrigger supplies the label and children at render time.
-  render:
-    process.env.THESTRALUI_TARGET === 'web'
-      ? React.createElement('button', { type: 'button' })
-      : undefined,
+  // Render the named control directly so layout and animation drivers see its tag.
+  render: process.env.THESTRALUI_TARGET === 'web' ? 'button' : undefined,
+  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
 })
 
 export type SelectTriggerProps = SelectScopedProps<GetProps<typeof SelectTriggerFrame>>

@@ -1720,7 +1720,10 @@ export function createComponent<
 
     viewProps =
       hooks.usePropsTransform?.(
-        elementType,
+        // A JSX host is merged later, but DOM layout events must be handled here.
+        process.env.THESTRALUI_TARGET === 'web' && React.isValidElement(elementType)
+          ? elementType.type
+          : elementType,
         nonThestralUIProps,
         stateRef,
         stateRef.current.willHydrate

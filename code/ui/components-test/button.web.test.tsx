@@ -78,11 +78,11 @@ describe('Button basic functionality', () => {
     expect(getByText('Click me')).toBeTruthy()
   })
 
-  it('keeps intrinsic button templates for animated drivers and names the mounted hosts', () => {
+  it('keeps intrinsic button tags for animated drivers and names the mounted hosts', () => {
     for (const Frame of [ButtonFrame, SelectTriggerFrame]) {
-      expect(Frame.staticConfig.defaultProps?.render).toMatchObject({
+      expect(Frame.staticConfig.defaultProps).toMatchObject({
+        render: 'button',
         type: 'button',
-        props: { type: 'button' },
       })
     }
     const page = render(
@@ -108,6 +108,34 @@ describe('Button basic functionality', () => {
     expect(page.getByRole('button', { name: 'Submit' })).toHaveAttribute('type', 'submit')
     page.rerender(<ButtonTest render={<a href="/docs" />}>Docs</ButtonTest>)
     expect(page.getByRole('button', { name: 'Docs' })).not.toHaveAttribute('type')
+  })
+
+  it('lets a replacement host own its type without dropping explicit frame props', () => {
+    for (const Frame of [ButtonFrame, SelectTriggerFrame]) {
+      const page = render(
+        <ThestralUIProvider config={conf} defaultTheme="light">
+          <Frame render={<a href="/next" />}>Next</Frame>
+          <Frame render={<button type="submit" />}>Send</Frame>
+          <Frame render="button">Plain</Frame>
+        </ThestralUIProvider>
+      )
+      expect(page.getByText('Next')).not.toHaveAttribute('type')
+      expect(page.getByText('Send')).toHaveAttribute('type', 'submit')
+      expect(page.getByText('Plain')).not.toHaveAttribute('type')
+      page.unmount()
+    }
+    const page = render(
+      <ButtonTest render={<button type="button" />} type="reset">
+        Clear
+      </ButtonTest>
+    )
+    expect(page.getByRole('button', { name: 'Clear' })).toHaveAttribute('type', 'reset')
+    page.rerender(
+      <ButtonTest render={<button type="submit" />} type={undefined}>
+        Save
+      </ButtonTest>
+    )
+    expect(page.getByRole('button', { name: 'Save' })).toHaveAttribute('type', 'submit')
   })
 
   it('should be focusable', () => {

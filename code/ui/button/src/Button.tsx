@@ -16,18 +16,15 @@ import type {
 } from '@thestralui/web'
 import { splitStyleProps, styled, Text, View } from '@thestralui/web'
 import type { FunctionComponent, JSX, ReactNode } from 'react'
-import { cloneElement, createElement, isValidElement, useContext, useEffect } from 'react'
+import { cloneElement, isValidElement, useContext, useEffect } from 'react'
 import { fitButtonTitle } from './fitButtonTitle'
 
 export const ButtonFrame = styled(View, {
   // role is the cross-platform one; render only lands on web
   role: 'button',
-  // Keep the intrinsic tag available to animated drivers. This is a template
-  // for the built-in host. useButton supplies the label and children at render time.
-  render:
-    process.env.THESTRALUI_TARGET === 'web'
-      ? createElement('button', { type: 'button' })
-      : undefined,
+  // Render the named control directly so layout and animation drivers see its tag.
+  render: process.env.THESTRALUI_TARGET === 'web' ? 'button' : undefined,
+  ...(process.env.THESTRALUI_TARGET === 'web' && { type: 'button' }),
   tabIndex: 0,
   alignItems: 'center',
   flexDirection: 'row',
