@@ -31,6 +31,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | clamps an out-of-range zIndex instead of letting it wrap negative | [Portal.native.test.tsx](../../code/ui/components-test/Portal.native.test.tsx) |
+| Portal pins the notice to the screen | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,3 +44,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [Portal.native.test.tsx](../../code/ui/components-test/Portal.native.test.tsx)
+- Fixture — [PortalDemoFixture.tsx](../../code/test-app/src/families/PortalDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

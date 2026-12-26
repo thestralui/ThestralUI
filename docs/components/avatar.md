@@ -33,6 +33,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | fills the frame for a numeric size (not the size-token value) | [Avatar.web.test.tsx](../../code/ui/components-test/Avatar.web.test.tsx) |
+| Avatar falls back to initials without a logo | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -46,3 +47,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [AvatarFixture.tsx](../../code/test-app/src/families/AvatarFixture.tsx)
 - Test — [Avatar.web.test.tsx](../../code/ui/components-test/Avatar.web.test.tsx)
+- Fixture — [AvatarDemoFixture.tsx](../../code/test-app/src/families/AvatarDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

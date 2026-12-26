@@ -214,6 +214,14 @@ test('label targets can mount late and caller-owned IDs survive cleanup', async 
   expect(host.getAttribute('aria-labelledby')).toBe('mine mine-suffix')
   view.rerender(sibling(false))
   expect(host.getAttribute('aria-labelledby')).toBe('mine mine-suffix')
+
+  view.rerender(tree(true, true))
+  const reordered = view.container.querySelector('#late')!
+  expect(reordered.getAttribute('aria-labelledby')).toBe('caption other')
+  // The caller can move a longer ID ahead of the token owned by Label.
+  reordered.setAttribute('aria-labelledby', 'caption-extra caption other')
+  view.rerender(tree(false, true))
+  expect(reordered.getAttribute('aria-labelledby')).toBe('caption-extra other')
 })
 test('hydrating a caller-owned label token neither duplicates it nor takes ownership', async () => {
   const tree = (show: boolean) =>

@@ -7,11 +7,15 @@ import sys
 from xml.etree import ElementTree as ET
 
 
-def verify(path, expected):
+def read_report(path):
     data = path.read_bytes()
     if re.search(br"<!\s*(?:doctype|entity)", data, re.I):
         raise ValueError("Unexpected document type in JUnit")
-    root = ET.fromstring(data)
+    return ET.fromstring(data)
+
+
+def verify(path, expected):
+    root = read_report(path)
     for field in ("commit", "tree"):
         if field in root.attrib and root.get(field) != expected[field]:
             raise ValueError("Conflicting JUnit report " + field)
@@ -50,4 +54,9 @@ def verify(path, expected):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]), json.load(sys.stdin))
+    path = Path(sys.argv[1])
+    if sys.argv[2:] == ["--list"]:
+        print(json.dumps([{"file": case.attrib["file"], "title": case.attrib["name"]}
+                          for case in read_report(path).iter("testcase")]))
+    else:
+        verify(path, json.load(sys.stdin))

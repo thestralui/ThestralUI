@@ -35,6 +35,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | --- | --- |
 | merges adapt target capabilities through context | [Adapt.native.test.tsx](../../code/ui/components-test/Adapt.native.test.tsx) |
 | live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts) |
+| Adapt moves actions into a compact toolbar | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -48,3 +49,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Test — [Adapt.native.test.tsx](../../code/ui/components-test/Adapt.native.test.tsx)
 - Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
+- Fixture — [AdaptDemoFixture.tsx](../../code/test-app/src/families/AdaptDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

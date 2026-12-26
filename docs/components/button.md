@@ -55,6 +55,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | keeps flex direction for styled(Button) | [ButtonCustom.test.tsx](../../code/test-app/tests/ButtonCustom.test.tsx) |
 | soft bar fills its row and keeps a regular label and hairline border | [ButtonSkin.test.tsx](../../code/test-app/tests/ButtonSkin.test.tsx) |
 | keeps the red theme through the Button level | [ThemeLevels.test.ts](../../code/test-app/e2e/ThemeLevels.test.ts) |
+| Button saves an article for later | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -71,3 +72,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [ButtonCustom.test.tsx](../../code/test-app/tests/ButtonCustom.test.tsx)
 - Test — [ButtonSkin.test.tsx](../../code/test-app/tests/ButtonSkin.test.tsx)
 - Test — [ThemeLevels.test.ts](../../code/test-app/e2e/ThemeLevels.test.ts)
+- Fixture — [ButtonDemoFixture.tsx](../../code/test-app/src/families/ButtonDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

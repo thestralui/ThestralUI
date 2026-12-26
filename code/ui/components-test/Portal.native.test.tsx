@@ -301,6 +301,7 @@ test('a linked pass-through change moves one native child without replacing the 
     const update = (inline: boolean) => act(async () => rendered!.update(show(inline)))
     for (const inline of [true, false]) {
       await update(inline)
+      expect(mounted).toBe(1)
       expect(source()).toBe(initial)
       expect(source().props.passThrough).toBe(inline)
       expect(initial.findByType(Editor).props.testID).toBe(

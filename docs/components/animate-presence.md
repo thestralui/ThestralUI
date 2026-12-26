@@ -29,6 +29,7 @@ Public AnimatePresence bindings for thestralui.
 | State | Scenario |
 | --- | --- |
 | scenario 01: enter animation should animate opacity from 0 to 1 | [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx) |
+| AnimatePresence replaces the empty state with a saved article | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,3 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx)
+- Fixture — [AnimatePresenceDemoFixture.tsx](../../code/test-app/src/families/AnimatePresenceDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

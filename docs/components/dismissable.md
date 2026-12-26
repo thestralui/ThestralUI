@@ -29,6 +29,7 @@ Public Dismissable bindings for @thestralui/dismissable.
 | State | Scenario |
 | --- | --- |
 | dismissable body pointer-events survive prop toggles | [DismissableLayerToggle.test.tsx](../../code/test-app/tests/DismissableLayerToggle.test.tsx) |
+| Dismissable keeps a related branch open until Escape | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,3 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [DismissableLayerToggle.test.tsx](../../code/test-app/tests/DismissableLayerToggle.test.tsx)
+- Fixture — [DismissableDemoFixture.tsx](../../code/test-app/src/families/DismissableDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

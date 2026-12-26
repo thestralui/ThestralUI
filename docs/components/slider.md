@@ -44,6 +44,7 @@ Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platfo
 | State | Scenario |
 | --- | --- |
 | slider values participate in form submission | [SliderForm.test.tsx](../../code/test-app/tests/SliderForm.test.tsx) |
+| Slider raises the volume by a keyboard step | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -57,3 +58,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [SliderFixture.tsx](../../code/test-app/src/families/SliderFixture.tsx)
 - Test — [SliderForm.test.tsx](../../code/test-app/tests/SliderForm.test.tsx)
+- Fixture — [SliderDemoFixture.tsx](../../code/test-app/src/families/SliderDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

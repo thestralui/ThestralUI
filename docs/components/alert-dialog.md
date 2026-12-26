@@ -39,8 +39,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| AlertDialog saves a draft before closing | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -53,3 +52,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [AlertDialogFixture.tsx](../../code/test-app/src/families/AlertDialogFixture.tsx)
+- Fixture — [AlertDialogDemoFixture.tsx](../../code/test-app/src/families/AlertDialogDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

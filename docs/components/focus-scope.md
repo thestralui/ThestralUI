@@ -31,6 +31,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | tab never lands focus anywhere while noFocus is active | [FocusScopeNoFocus.test.tsx](../../code/test-app/tests/FocusScopeNoFocus.test.tsx) |
+| FocusScope loops focus within the project editor | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,3 +44,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [FocusScopeNoFocus.test.tsx](../../code/test-app/tests/FocusScopeNoFocus.test.tsx)
+- Fixture — [FocusScopeDemoFixture.tsx](../../code/test-app/src/families/FocusScopeDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

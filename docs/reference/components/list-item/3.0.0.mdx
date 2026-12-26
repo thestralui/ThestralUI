@@ -323,9 +323,9 @@ ListItem extends View, inheriting all the
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'string | boolean',
       description:
-        'A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: padding, font size, and icon size. Published to the parts through the ListItem context. Subtitles render one step below the title.',
+        'Choose a configured size (xs, sm, md, lg or xl), true for the default or false to skip the sizing recipe. Subtitles render one step below the title.',
     },
     {
       name: 'color',
@@ -358,9 +358,9 @@ ListItem extends View, inheriting all the
     {
       name: 'iconSize',
       required: false,
-      type: 'number | string',
+      type: 'string | number | boolean',
       description:
-        'Explicitly set the icon size, either in pixels or as a sizing-ladder name, overriding the one derived from `size`.',
+        'Override the row size with a pixel count or a configured size name. A boolean uses the default icon size.',
     },
     {
       name: 'scaleIcon',
@@ -375,14 +375,11 @@ ListItem extends View, inheriting all the
       type: 'boolean',
       description: 'Disables pointer events and applies disabled text, border and background colors.',
     },
-    {
-      name: '// Styling Text',
-      type: '---',
-      description:
-        'Generated labels inherit supported text style props from the frame. Pass JSX to `title` or `subTitle` to style a label separately.',
-    },
   ]}
 />
+
+Generated labels inherit supported text style props from the frame. Pass JSX
+to `title` or `subTitle` to style a label separately.
 
 ### ListItem.Apply
 
@@ -400,8 +397,8 @@ ListItem and ListItem part beneath it.
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-      description: 'Named size to apply to children ListItems.',
+      type: 'string | boolean',
+      description: 'Share a named size with child rows. Use true for the default or false to skip the sizing recipe.',
     },
     {
       name: 'variant',
@@ -437,10 +434,16 @@ Sizes and colors an icon from the surrounding ListItem context.
 <PropsTable
   data={[
     {
+      name: 'children',
+      required: true,
+      type: 'ReactNode',
+      description: 'Icon elements that receive the resolved size and color.',
+    },
+    {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | number",
-      description: 'Overrides the size taken from context.',
+      type: 'string | number | boolean',
+      description: 'Override the inherited size with a size name or pixel count. A boolean uses the default icon size.',
     },
     {
       name: 'scaleIcon',

@@ -5,8 +5,10 @@
 // invoked by Object.keys); useCases[name] evaluates just that one. This avoids the
 // per-launch eval of every usecase that made Detox app relaunches slow.
 import type { ComponentType } from 'react'
+import { demoLoaders } from '../families/demoLoaders'
 
 const loaders: Record<string, () => ComponentType<any>> = {
+  ...demoLoaders,
   NativeControlsCases: () =>
     require('../../visual/native/NativeControlsCases').NativeControlsCases,
   NativeVisualCases: () => require('../../visual/native/VisualCases').NativeVisualCases,

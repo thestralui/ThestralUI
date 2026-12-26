@@ -301,7 +301,8 @@ For a longer walkthrough see
 
 Button extends View, inheriting all the
 [ThestralUI standard props](/docs/core/style-props). Sizes come from the shared
-[Sizing](/docs/core/sizing) ladder.
+[Sizing](/docs/core/sizing) ladder. See [Web form props](#web-form-props) for
+submission examples and [Text styling](#text-styling) for styling the label.
 
 <PropsTable
   data={[
@@ -368,7 +369,7 @@ Button extends View, inheriting all the
     {
       name: 'theme',
       required: false,
-      type: 'string',
+      type: 'string | null',
       description: `Apply a theme just to the button and its children.`,
     },
     {
@@ -415,13 +416,6 @@ Button extends View, inheriting all the
       description:
         'Render children as given instead of wrapping bare text in a `Button.Text`.',
     },
-    // Web-only form props
-    {
-      name: '// Web Form Props',
-      description:
-        'The following props are web-only and provide full HTML button form semantics. They are ignored on native.',
-      type: '---',
-    },
     {
       name: 'type',
       required: false,
@@ -444,8 +438,8 @@ Button extends View, inheriting all the
     {
       name: 'formMethod',
       required: false,
-      type: '"get" | "post"',
-      description: 'Web-only. HTTP method for form submission.',
+      type: 'string',
+      description: 'Web-only. Overrides the form method, for example "get" or "post".',
     },
     {
       name: 'formEncType',
@@ -474,15 +468,8 @@ Button extends View, inheriting all the
     {
       name: 'value',
       required: false,
-      type: 'string',
+      type: 'string | number | readonly string[]',
       description: 'Web-only. Value submitted with form data.',
-    },
-    // Note about text styling
-    {
-      name: '// Text Styling',
-      description:
-        'Apart from `fontFamily`, Button does not forward text style props. Use `Button.Text`, with the `group` prop for interactive states. See the Text Styling section above.',
-      type: '---',
     },
   ]}
 />

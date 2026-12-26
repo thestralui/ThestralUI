@@ -46,6 +46,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 | --- | --- |
 | enter animation completes after quick trigger switch | [TooltipEnterInterrupt.animated.test.tsx](../../code/test-app/tests/TooltipEnterInterrupt.animated.test.tsx) |
 | opens a focus-enabled tooltip when its trigger receives keyboard focus | [TooltipFocus.test.tsx](../../code/test-app/tests/TooltipFocus.test.tsx) |
+| Tooltip explains the zoom action on hover | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -60,3 +61,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [TooltipFixture.tsx](../../code/test-app/src/families/TooltipFixture.tsx)
 - Test — [TooltipEnterInterrupt.animated.test.tsx](../../code/test-app/tests/TooltipEnterInterrupt.animated.test.tsx)
 - Test — [TooltipFocus.test.tsx](../../code/test-app/tests/TooltipFocus.test.tsx)
+- Fixture — [TooltipDemoFixture.tsx](../../code/test-app/src/families/TooltipDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

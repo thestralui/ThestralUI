@@ -31,8 +31,7 @@ On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling whi
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| RemoveScroll shows a scrollable list of route stops | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,4 +43,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [RemoveScrollDemoFixture.tsx](../../code/test-app/src/families/RemoveScrollDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

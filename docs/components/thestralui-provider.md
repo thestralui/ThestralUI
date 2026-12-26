@@ -28,8 +28,7 @@ Public ThestralUIProvider bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| ThestralUIProvider switches only the reader to day mode | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +40,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [ThestralUIProviderDemoFixture.tsx](../../code/test-app/src/families/ThestralUIProviderDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

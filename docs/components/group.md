@@ -32,6 +32,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | XGroup lays out items horizontally and YGroup lays them out vertically | [ToggleGroupXGroup.test.tsx](../../code/test-app/tests/ToggleGroupXGroup.test.tsx) |
+| Group adds a seat to the reservation | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -45,3 +46,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [GroupFixture.tsx](../../code/test-app/src/families/GroupFixture.tsx)
 - Test — [ToggleGroupXGroup.test.tsx](../../code/test-app/tests/ToggleGroupXGroup.test.tsx)
+- Fixture — [GroupDemoFixture.tsx](../../code/test-app/src/families/GroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

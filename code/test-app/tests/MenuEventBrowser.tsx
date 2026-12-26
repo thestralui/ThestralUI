@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 const root = createRoot(document.body.appendChild(document.createElement('div')))
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 export const events: string[] = []
+export let trustedNavigation = false
 
 export function render(
   mode: 'tabs' | 'menu' | 'modal' | 'group' | 'hover' | 'nonmodal',
@@ -39,7 +40,13 @@ export function render(
           <Tabs.List>
             <Tabs.Tab value="one">First</Tabs.Tab>
             <Tabs.Tab value="two" asChild>
-              <a href="#history" onClick={() => events.push('followed')}>
+              <a
+                href="#history"
+                onClick={(event) => {
+                  trustedNavigation = event.isTrusted
+                  events.push('followed')
+                }}
+              >
                 History
               </a>
             </Tabs.Tab>

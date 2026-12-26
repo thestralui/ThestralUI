@@ -152,6 +152,16 @@ Contains every component for the popover.
       description: `The testID of an external initiating control, such as a toolbar action. Popover.Anchor and the active Popover.Trigger provide an anchor within the component tree.`,
     },
     {
+      name: 'scope',
+      type: 'string',
+      description: 'Connects a trigger elsewhere in the tree to the popover with the same scope.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<Popover>',
+      description: 'Provides open(), close(), toggle(), setOpen(boolean) and anchorTo(rect) for imperative control.',
+    },
+    {
       name: 'placement',
       type: 'Placement',
       required: false,
@@ -191,8 +201,24 @@ Contains every component for the popover.
       name: 'stayInFrame',
       type: 'ShiftProps | boolean',
       required: false,
-      default: '{ padding: 10 }',
-      description: `Shifts the popover horizontally to stay within viewport bounds. Pass an object to customize shift behavior (mainAxis, crossAxis, padding).`,
+      default: 'true',
+      description: 'Shifts the popover on both axes with 10 pixels of padding by default. Pass an object to adjust mainAxis, crossAxis or padding.',
+    },
+    {
+      name: 'strategy',
+      type: 'Strategy',
+      default: "'absolute'",
+      description: 'Choose absolute or fixed positioning for the floating content.',
+    },
+    {
+      name: 'disableRTL',
+      type: 'boolean',
+      description: 'Keeps start and end alignment from mirroring in right-to-left layouts.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Pauses floating position updates and resizing when another layout positions the content.',
     },
     {
       name: 'allowFlip',
@@ -208,9 +234,9 @@ Contains every component for the popover.
     },
     {
       name: 'hoverable',
-      type: 'boolean | UseFloatingProps',
+      type: 'boolean | UseHoverProps',
       required: false,
-      description: `Allows hovering on the trigger to open the popover. See UseFloatingProps from floating-ui: accepts boolean or object of { delay: number, restMs: number, handleClose: Function, mouseOnly: boolean, move: boolean }`,
+      description: 'Open on hover. Pass Floating UI hover options such as delay or restMs to adjust timing.',
     },
     {
       name: 'disableFocus',
@@ -348,15 +374,13 @@ development. Omit `native` for custom focus or positioning behavior.
     },
     {
       name: 'onOpenAutoFocus',
-      type: `FocusScopeProps['onMountAutoFocus']`,
-      default: false,
-      description: 'Event handler called when auto-focusing on open. Can be prevented.',
+      type: '((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void)',
+      description: 'Call details.cancel() to skip moving focus into the popover when it opens.',
     },
     {
       name: 'onCloseAutoFocus',
-      type: `FocusScopeProps['onUnmountAutoFocus'] | false`,
-      default: false,
-      description: 'Event handler called when auto-focusing on close. Can be prevented.',
+      type: 'false | ((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void)',
+      description: 'Call details.cancel() to skip restoring focus when the popover closes.',
     },
     {
       name: 'lazyMount',

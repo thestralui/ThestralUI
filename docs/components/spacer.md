@@ -28,8 +28,7 @@ Spacer reserves layout space horizontally, vertically, or in both directions. It
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Spacer separates order items from their quantity and total | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +40,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [SpacerDemoFixture.tsx](../../code/test-app/src/families/SpacerDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

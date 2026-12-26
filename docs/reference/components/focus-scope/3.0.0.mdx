@@ -240,6 +240,16 @@ export default () => {
       type: 'React.ReactNode',
       description: 'Content to apply focus management to',
     },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      description: 'Use a single child element as the focus container. The child must forward its ref to a DOM node.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<HTMLDivElement>',
+      description: 'Receives the wrapper element or, with asChild, the child’s DOM node.',
+    },
   ]}
 />
 
@@ -275,21 +285,19 @@ Provides context-based control over FocusScope behavior:
     },
     {
       name: 'focusOnIdle',
-      type: 'boolean | number',
+      type: 'number | boolean | { min?: number; max?: number; }',
       description:
-        'Override focusOnIdle behavior for all child FocusScope components',
+        'Override the focus delay for child scopes. Use min and max to bound the wait in milliseconds.',
     },
     {
       name: 'onMountAutoFocus',
-      type: '(event: Event) => void',
-      description:
-        'Override onMountAutoFocus handler for all child FocusScope components',
+      type: '((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void)',
+      description: 'Call details.cancel() to skip automatic focus when a child scope mounts.',
     },
     {
       name: 'onUnmountAutoFocus',
-      type: '(event: Event) => void',
-      description:
-        'Override onUnmountAutoFocus handler for all child FocusScope components',
+      type: '((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void)',
+      description: 'Call details.cancel() to skip focus restoration when a child scope unmounts.',
     },
     {
       name: 'forceUnmount',

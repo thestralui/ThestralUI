@@ -20,7 +20,10 @@ const key = 'theme key with spaces and a very long name that must be hashed'
 const config = createThestralUI({
   ...base,
   settings: { ...base.settings, addThemeClassName: 'html' },
-  themes: { light: { color: 'red', [key]: 7 }, dark: { color: 'blue', [key]: 9 } },
+  themes: {
+    light: { color: 'red', [key]: 7, zIndex: 7 },
+    dark: { color: 'blue', [key]: 9 },
+  },
 })
 afterEach(cleanup)
 // Exercise the same scanner as a real CSS-only client, including when
@@ -133,6 +136,7 @@ test('rebuilds authored first palette, hashed key names and numeric values from 
     const themes = scanAllSheets(true)!
     expect(themes[0].names).toEqual(['light'])
     expect(themes[0].theme[key].val).toBe(7)
+    expect(themes[0].theme.zIndex.val).toBe(7)
     expect(themes.find((entry) => entry.names.includes('dark'))?.theme[key].val).toBe(9)
   } finally {
     sheet.remove()

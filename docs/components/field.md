@@ -36,8 +36,7 @@ Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Field reports a short profile name | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -50,3 +49,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [FieldFixture.tsx](../../code/test-app/src/families/FieldFixture.tsx)
+- Fixture — [FieldDemoFixture.tsx](../../code/test-app/src/families/FieldDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

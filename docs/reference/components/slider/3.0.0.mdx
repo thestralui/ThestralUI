@@ -193,8 +193,8 @@ Contains every component for the slider.
     {
       name: 'onValueChange',
       required: false,
-      type: '(value: number[]): void',
-      description: `Callback called when the value changes.`,
+      type: '((value: number[]) => void)',
+      description: 'Receives the current values of all thumbs when the slider changes.',
     },
     {
       name: 'disabled',
