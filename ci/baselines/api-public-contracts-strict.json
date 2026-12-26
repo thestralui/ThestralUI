@@ -129,22 +129,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d1fb02a5f686bafb5598dee405f85a5af8fd3711d56c21339138f8a03d9160c4",
-      "path": "code/comparisons/conformance/web/src/main.tsx",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find module './tailwind.css' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e1a3aaec6f610665d4eaeaa4b6edf6920df0e81ef9e7289cbd64a9e045aad4fd",
-      "path": "code/comparisons/conformance/web/vite.config.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find module '@tailwindcss/vite' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6276fa24e2baf635281b12f545c7a9460a63272d26b284f8ee999156bc37efba",
       "path": "code/comparisons/profile-hotpath.ts",
       "rule": "TS2868",
