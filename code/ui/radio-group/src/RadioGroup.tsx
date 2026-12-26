@@ -1,4 +1,4 @@
-import type { GetProps, StylePiece } from '@thestralui/core'
+import type { GetProps, StylePiece, WithDeclaredVariants } from '@thestralui/core'
 import { DirectionProvider } from '@thestralui/use-direction'
 import {
   createStyledHOC,
@@ -57,7 +57,7 @@ export const RadioGroupIndicatorFrame = styled(View, {
 
 const RADIO_GROUP_NAME = 'RadioGroup'
 
-export const RadioGroupFrame = styled(View, {
+const RadioGroupFrameBase = styled(View, {
   displayName: RADIO_GROUP_NAME,
 
   variants: {
@@ -71,6 +71,11 @@ export const RadioGroupFrame = styled(View, {
     },
   } as const,
 })
+
+export const RadioGroupFrame: WithDeclaredVariants<
+  typeof RadioGroupFrameBase,
+  'orientation'
+> = RadioGroupFrameBase
 
 type RadioGroupIndicatorExtraProps = {
   forceMount?: boolean
