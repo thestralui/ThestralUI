@@ -3,19 +3,19 @@
   "totals": {
     "files": 299,
     "failed": 0,
-    "found": 2168,
+    "found": 2170,
     "lowered": 1314,
     "flattened": 1308,
     "styled": 33,
-    "bailed": 854
+    "bailed": 856
   },
   "classifications": {
     "recoverable": 33,
-    "structurallyRetained": 821
+    "structurallyRetained": 823
   },
   "structuralClasses": {
-    "component runtime contract": 703,
-    "dynamic value": 70,
+    "component runtime contract": 702,
+    "dynamic value": 73,
     "unevaluated spread": 24,
     "runtime event mapping": 19,
     "theme boundary": 3,
@@ -23,7 +23,7 @@
   },
   "structuralComponents": {
     "Button": 343,
-    "Square": 164,
+    "Square": 163,
     "Input": 53,
     "ListItem": 18,
     "Label": 17,
@@ -58,7 +58,7 @@
   },
   "reasons": {
     "local/unsupported-target: Button is never flattened (behavior HOC)": 343,
-    "local/unsupported-target: Square is never flattened (behavior HOC)": 164,
+    "local/unsupported-target: Square is never flattened (behavior HOC)": 163,
     "local/unsupported-target: Input is never flattened (behavior HOC)": 53,
     "local/unsafe-style-spread: Unevaluated spread may change style and duplicate-prop precedence": 24,
     "local/unsupported-target: ListItem is never flattened (behavior HOC)": 18,
@@ -89,6 +89,7 @@
     "local/dynamic-style-value: Style prop group could not be evaluated": 3,
     "local/dynamic-style-value: Style prop margin could not be safely extracted": 3,
     "local/dynamic-style-value: Style prop numberOfLines could not be evaluated": 3,
+    "local/dynamic-style-value: Style prop transition could not be evaluated": 3,
     "local/unsupported-target: Lifecycle value programs remain on the runtime path": 3,
     "local/unsupported-target: Section is never flattened (behavior HOC)": 3,
     "local/unsupported-target: Theme boundary candidates remain on the runtime path": 3,

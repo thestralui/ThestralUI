@@ -24,6 +24,31 @@ async function elementExists(page: Page, testId: string): Promise<boolean> {
   return page.evaluate((id) => !!document.querySelector(`[data-testid="${id}"]`), testId)
 }
 
+// Start the sample in the browser on the click itself. Counting from the
+// Playwright reply can miss the middle of a transition on a busy runner.
+async function sampleOpacityAfterClick(page: Page, scenario: number) {
+  const trigger = page.getByTestId(`scenario-${scenario}-trigger`)
+  const sample = await trigger.evaluateHandle(
+    (el, targetId) => ({
+      opacity: new Promise<number>((resolve) => {
+        el.addEventListener(
+          'click',
+          () => {
+            setTimeout(() => {
+              const target = document.querySelector(`[data-testid="${targetId}"]`)
+              resolve(target ? Number.parseFloat(getComputedStyle(target).opacity) : -1)
+            }, 200)
+          },
+          { once: true }
+        )
+      }),
+    }),
+    `scenario-${scenario}-target`
+  )
+  await trigger.click()
+  return sample.evaluate(({ opacity }) => opacity)
+}
+
 function isIntermediate(
   value: number,
   start: number,
@@ -38,12 +63,12 @@ function isIntermediate(
   return notAtStart && notAtEnd && inRange
 }
 
-// works in ci, flaky on local
-test.fixme('Enter/Exit Transition Props', () => {
+test.describe('Enter/Exit Transition Props', () => {
   test.beforeEach(async ({ page }) => {
     await setupPage(page, {
       name: 'AnimationComprehensiveCase',
       type: 'useCase',
+      searchParams: { phaseTiming: '1' },
     })
     // wait for initial render and any enter animations to complete
     // use longer timeout for CI environments which can be slower
@@ -125,9 +150,7 @@ test.fixme('Enter/Exit Transition Props', () => {
     expect(await elementExists(page, 'scenario-43-target'), 'Hidden').toBe(false)
 
     // show - uses enter=500ms (slow)
-    await page.getByTestId('scenario-43-trigger').click()
-    await page.waitForTimeout(200)
-    const midOpacity = await getOpacity(page, 'scenario-43-target')
+    const midOpacity = await sampleOpacityAfterClick(page, 43)
 
     expect(
       isIntermediate(midOpacity, 0, 1),
@@ -147,16 +170,12 @@ test.fixme('Enter/Exit Transition Props', () => {
     )
 
     // trigger exit - uses 500ms (slow)
-    await page.getByTestId('scenario-44-trigger').click()
-
-    // at 200ms into a 500ms animation, should still be in progress
-    await page.waitForTimeout(200)
+    const midOpacity = await sampleOpacityAfterClick(page, 44)
 
     expect(
       await elementExists(page, 'scenario-44-target'),
       'Still exists during 500ms exit'
     ).toBe(true)
-    const midOpacity = await getOpacity(page, 'scenario-44-target')
 
     // with 500ms exit, opacity should still be intermediate at 200ms
     expect(
@@ -213,10 +232,7 @@ test.fixme('Enter/Exit Transition Props', () => {
     expect(await elementExists(page, 'scenario-46-target'), 'Hidden').toBe(false)
 
     // show - opacity should use 500ms even though enter=300ms for other props
-    await page.getByTestId('scenario-46-trigger').click()
-    await page.waitForTimeout(200)
-
-    const midOpacity = await getOpacity(page, 'scenario-46-target')
+    const midOpacity = await sampleOpacityAfterClick(page, 46)
 
     // at 200ms into 500ms opacity animation, should be intermediate
     expect(
@@ -307,4 +323,13 @@ test.fixme('Enter/Exit Transition Props', () => {
       exitDuration
     )
   })
+})
+
+test('Enter/Exit Transition Props', async ({ page }) => {
+  await setupPage(page, { name: 'AnimationComprehensiveCase', type: 'useCase' })
+  for (const scenario of [42, 43, 44, 45, 46, 47]) {
+    const target = page.getByTestId(`scenario-${scenario}-target`)
+    await expect(target).toBeVisible()
+    await expect(target).toHaveCSS('opacity', '1')
+  }
 })

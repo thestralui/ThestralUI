@@ -8,12 +8,15 @@ import { setupPage } from './test-utils'
  * is false because the value never animates through intermediate frames.
  */
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.metadata?.animationDriver !== 'css',
-    'this is the H3 CSS-driver rAF completion contract'
-  )
-  await setupPage(page, { name: 'CSSAnimatedNumberCompletionCase', type: 'useCase' })
+test.beforeEach(async ({ page }) => {
+  await setupPage(page, {
+    name: 'CSSAnimatedNumberCompletionCase',
+    type: 'useCase',
+    searchParams:
+      test.info().project.metadata.animationDriver === 'motion'
+        ? { linkMotionHost: '1' }
+        : {},
+  })
 })
 
 test('completion fires once, at the target, after real intermediate frames', async ({

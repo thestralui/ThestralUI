@@ -8,18 +8,10 @@ import { measurePaintedHorizontalMove } from './utils'
  * animate its position — NOT snap instantly.
  */
 test.describe('Popover hoverable scoped position animation', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    // animatePosition works via CSS transitions — only test on css/motion drivers
-    if (driver !== 'css' && driver !== 'motion') {
-      test.skip()
-      return
-    }
-
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, {
       name: 'PopoverHoverableScopedCase',
       type: 'useCase',
-      searchParams: { animationDriver: driver },
     })
     await page.waitForLoadState('networkidle')
   })

@@ -8,17 +8,10 @@ import { setupPage } from './test-utils'
  * On reopen, the animation starts from that wrong position.
  */
 test.describe('Popover middleware skip regression', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'css' && driver !== 'motion') {
-      test.skip()
-      return
-    }
-
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, {
       name: 'PopoverHoverableScopedCase',
       type: 'useCase',
-      searchParams: { animationDriver: driver },
     })
     await page.waitForLoadState('networkidle')
   })

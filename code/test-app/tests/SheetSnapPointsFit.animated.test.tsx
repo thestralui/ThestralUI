@@ -454,9 +454,7 @@ test.describe('Sheet fit-mode through Dialog.Adapt (3pc filter-by-event style)',
 })
 
 test.describe('Adapted Dialog Sheet', () => {
-  // TODO: This test is flaky in CI - the adaptation may not trigger reliably at 500px
-  // The core functionality is tested by other Sheet tests
-  test.skip('dialog adapts to sheet on small screens and closes properly', async ({
+  test('dialog adapts to sheet on small screens and closes properly', async ({
     page,
   }) => {
     // Set viewport to small size to trigger adaptation
@@ -470,21 +468,15 @@ test.describe('Adapted Dialog Sheet', () => {
 
     await expect(trigger).toBeVisible()
 
-    // Open - should show as sheet on small viewport
     await trigger.click()
-    await page.waitForTimeout(500)
+    await expect(sheetFrame).toBeInViewport({ ratio: 0.95 })
+    await expect(dialogContent).toBeVisible()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 
-    // On small viewport, should be adapted to sheet
-    const isSheetVisible = await sheetFrame.isVisible()
-    const isDialogVisible = await dialogContent.isVisible()
-
-    // At least one should be visible (either adapted sheet or dialog)
-    expect(isSheetVisible || isDialogVisible).toBe(true)
-
-    // Close via close button (works in both sheet and dialog mode via Adapt.Contents)
-    const closeButton = page.getByTestId('adapted-dialog-close')
-    await closeButton.click()
-    await page.waitForTimeout(500)
+    // Dialog.Close is hidden by default when adapted. Dismiss through the sheet overlay.
+    await expect(page.getByTestId('adapted-dialog-close')).toHaveCount(0)
+    await page.getByTestId('adapted-sheet-overlay').click({ position: { x: 15, y: 15 } })
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
     // Should be closed - sheet frame should not be in viewport
     // Note: dialogContent may still be in DOM but the sheet frame should be off-screen
