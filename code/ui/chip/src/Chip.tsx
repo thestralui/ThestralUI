@@ -164,8 +164,9 @@ export const Chip = createRefComponent<ThestralUIElement, ChipProps>(
     const sizing = resolveSizing(size ?? context?.size)
     const minimumTarget = isWeb ? 24 : 48
     const height = Math.max(minimumTarget, sizing?.height ?? 0)
-    // Older token sets omit the full radius. The control bounds clip a full-height radius to a capsule.
-    const radius = getTokens().radius.full ? 'full' : height
+    // Keep the mobile capsule's single-line radius when the label wraps. A
+    // full radius would curve the border through the first and last lines.
+    const radius = isWeb ? (getTokens().radius.full ? 'full' : height) : height / 2
     const id = React.useId()
     const actionRef = React.useRef<ThestralUIElement>(null)
     const ref = useComposedRefs(forwardedRef, actionRef)

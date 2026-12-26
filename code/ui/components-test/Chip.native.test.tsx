@@ -81,6 +81,35 @@ it('exposes separate accessible native controls for selection and removal', asyn
   expect(control('Mint').props.accessibilityState.selected).toBe(false)
 })
 
+it('keeps the corners of a wrapped chip clear of its label', async () => {
+  await mount(
+    <TagGroup width={240} onRemove={vi.fn()}>
+      <Chip value="research" accessibilityLabel="Research" removeLabel="Remove research">
+        {'Resear\nch'}
+      </Chip>
+      <Chip value="custom" accessibilityLabel="Custom" borderRadius={9}>
+        Custom
+      </Chip>
+    </TagGroup>
+  )
+  const style = (node: ReactTestInstance) =>
+    Object.assign({}, ...[node.props.style].flat(Infinity))
+  const action = control('Research')
+  let surface = action.parent
+  while (surface && typeof surface.type !== 'string') surface = surface.parent
+  const radius = style(action).minHeight / 2
+  expect(radius).toBeGreaterThanOrEqual(24)
+  for (const node of [surface!, action, control('Remove research')]) {
+    expect(style(node)).toMatchObject({
+      borderTopLeftRadius: radius,
+      borderTopRightRadius: radius,
+      borderBottomLeftRadius: radius,
+      borderBottomRightRadius: radius,
+    })
+  }
+  expect(style(control('Custom')).borderTopLeftRadius).toBe(9)
+})
+
 it('keeps a trailing disclosure symbol inside one native chip action', async () => {
   await mount(
     <Chip accessibilityLabel="Special formats" trailingIcon={<TestSymbol />}>

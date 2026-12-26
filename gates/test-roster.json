@@ -14474,6 +14474,7 @@
         "exposes separate accessible native controls for selection and removal",
         "fits the decorative remove symbol to the Chip skin",
         "keeps a trailing disclosure symbol inside one native chip action",
+        "keeps the corners of a wrapped chip clear of its label",
         "updates single selection and wraps native tags without grouping their touch targets",
         "uses one compact UIKit filter and preserves a separate removable action"
       ],
