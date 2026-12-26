@@ -6,7 +6,7 @@ import {
   resolvedModuleId,
   type CandidateFactory,
 } from '@thestralui/compiler-core'
-import { createGeneratedProject, hostResolvedProjectFromInput } from '../fixture'
+import { createGeneratedProject, hostResolvedProjectFromInput } from '../project'
 
 export interface Distribution {
   medianMs: number
