@@ -4,6 +4,7 @@ import React from 'react'
 
 import * as Floating from './Floating'
 import type { PopupTriggerMap } from './interactions/PopupTriggerMap'
+import type { FloatingInteractionContext } from './interactions/types'
 
 export type UseFloatingFn = typeof Floating.useFloating
 
@@ -16,7 +17,7 @@ export type UseFloatingProps = InferFloatingProps & {
 }
 
 export type UseFloatingReturn = Floating.UseFloatingReturn & {
-  context?: any
+  context?: FloatingInteractionContext
   getFloatingProps?: (props: { ref: any; [key: string]: any }) => any
   getReferenceProps?: (props: { ref: any; [key: string]: any }) => any
   // extended by useFloatingContext for hoverable popovers/tooltips

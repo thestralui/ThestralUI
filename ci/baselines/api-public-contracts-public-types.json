@@ -33,27 +33,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c05d43ab6cbbbf4a45e0b9c792e916d0398021c2cd5440085b3f642f43405f59",
-      "path": "code/ui/popper/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/popper . PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c229030936e5bc6bcd85d9725f33b25306bbbd0681ef1091fdac2353e9ec7c17",
       "path": "code/ui/popper/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/popper . PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b8d5d6825519450a504d6684646f9d8a63dffe826b9de7cd6d128290c93e6b88",
-      "path": "code/ui/popper/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/popper . PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -121,27 +105,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4a9e24d5932dad37afd82e5c68243060e288e478a2f406d6bc17d5256838820c",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "28f772f04097b6375758ac5b33d176347376498f8500fbee4f9f62b4e794cbc5",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df41f2b012e1df6b0538326ee66229bbd0c9258436c0b8a556281b6eb966b9bd",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -185,27 +153,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3a04619775ef112841160c3f724321303a564ecdfb0930dd6b43b1fed4a04221",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "cb58582db99a00c14b240126adb848f61dfaf020e527a8a5c645532efae9bffe",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui . PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9bf4b600ae7deeced5ba72603fc67dc339d60d7daf88d0415f40b6041725caa7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -241,27 +193,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a3b6419aae784fc01b3895be390f01e4f0502e06e38b8e956ea47b8916883f09",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2f33f0ed75acc28fb51b5365fd6be41ce7fc40049a32926541a0cfa1e915116a",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./web PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3aa427ea370012a652f0f0c62884453283f969ec38442f50c3ab484ca77ba2b8",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -297,27 +233,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "69a91e226097db5f9caae9d68f2761e276d048bae341d924cde3c0944429af70",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "925cf76d8683884cbef03f7a0baf2f6d75d965862069c65cb5556e0e56c81a1f",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ce3af9c0b5eb5fa58d7e466b8bb8fc732f77d5fa5f430ad22f5ca44f1536b04",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -353,27 +273,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8cc665347d38a46e2b85c4aafa85016c0f2852c3e975a7d2043bc918ed04bb27",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4f86b5445ea77d7bb941c7a7678fee2016d23aa2ec97f7090bb545e93fd634fc",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9b3663cda9b145d121450f3681ebb58ee5451fb972db48d0a6aa81e3010182f2",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -425,27 +329,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "eb91fbfb60f21d0974168099a0730e18a4b2b7bc3ef5a219c8190d7054c80c55",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled PopperProviderFast.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "25b987538e87c94f4013e50b684d4c0b07acb24faaa2ccef3146360dc08cbabe",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled PopperProviderFast.arrowRef exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6706e14689c71b9418b70c86503713e0e1efc44308b720c54ad72cf35905b0e4",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled PopperProvider.context exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

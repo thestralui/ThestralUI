@@ -1,13 +1,14 @@
 import React from 'react';
 import * as Floating from './Floating.js';
 import type { PopupTriggerMap } from './interactions/PopupTriggerMap.js';
+import type { FloatingInteractionContext } from './interactions/types.js';
 export type UseFloatingFn = typeof Floating.useFloating;
 type InferFloatingProps = UseFloatingFn extends (props: infer Props) => any ? Props : never;
 export type UseFloatingProps = InferFloatingProps & {
     sameScrollView?: boolean;
 };
 export type UseFloatingReturn = Floating.UseFloatingReturn & {
-    context?: any;
+    context?: FloatingInteractionContext;
     getFloatingProps?: (props: {
         ref: any;
         [key: string]: any;
