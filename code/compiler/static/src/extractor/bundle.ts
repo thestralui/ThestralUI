@@ -40,7 +40,9 @@ export const esbuildLoaderConfig = {
   '.node': 'empty',
 } as const
 
-const dataExtensions = Object.keys(esbuildLoaderConfig)
+const dataExtensions = (
+  Object.keys(esbuildLoaderConfig) as (keyof typeof esbuildLoaderConfig)[]
+)
   .filter(
     (k) => esbuildLoaderConfig[k] === 'file' || esbuildLoaderConfig[k] === 'dataurl'
   )

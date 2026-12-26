@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { setupPage } from './test-utils'
 
@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'RovingFocusCase', type: 'useCase' })
 })
 
-const focused = (page) =>
+const focused = (page: Page) =>
   page.evaluate(
     () =>
       document.activeElement?.getAttribute('data-testid') ??

@@ -7,6 +7,77 @@
  *
  * @format
  */
+declare const Transitions: Readonly<{
+    readonly NOT_RESPONDER: {
+        readonly DELAY: "ERROR";
+        readonly RESPONDER_GRANT: "RESPONDER_INACTIVE_PRESS_START";
+        readonly RESPONDER_RELEASE: "ERROR";
+        readonly RESPONDER_TERMINATED: "ERROR";
+        readonly LONG_PRESS_DETECTED: "ERROR";
+    };
+    readonly RESPONDER_INACTIVE_PRESS_START: {
+        readonly DELAY: "RESPONDER_ACTIVE_PRESS_START";
+        readonly RESPONDER_GRANT: "ERROR";
+        readonly RESPONDER_RELEASE: "NOT_RESPONDER";
+        readonly RESPONDER_TERMINATED: "NOT_RESPONDER";
+        readonly LONG_PRESS_DETECTED: "ERROR";
+    };
+    readonly RESPONDER_ACTIVE_PRESS_START: {
+        readonly DELAY: "ERROR";
+        readonly RESPONDER_GRANT: "ERROR";
+        readonly RESPONDER_RELEASE: "NOT_RESPONDER";
+        readonly RESPONDER_TERMINATED: "NOT_RESPONDER";
+        readonly LONG_PRESS_DETECTED: "RESPONDER_ACTIVE_LONG_PRESS_START";
+    };
+    readonly RESPONDER_ACTIVE_LONG_PRESS_START: {
+        readonly DELAY: "ERROR";
+        readonly RESPONDER_GRANT: "ERROR";
+        readonly RESPONDER_RELEASE: "NOT_RESPONDER";
+        readonly RESPONDER_TERMINATED: "NOT_RESPONDER";
+        readonly LONG_PRESS_DETECTED: "RESPONDER_ACTIVE_LONG_PRESS_START";
+    };
+    readonly ERROR: {
+        readonly DELAY: "NOT_RESPONDER";
+        readonly RESPONDER_GRANT: "RESPONDER_INACTIVE_PRESS_START";
+        readonly RESPONDER_RELEASE: "NOT_RESPONDER";
+        readonly RESPONDER_TERMINATED: "NOT_RESPONDER";
+        readonly LONG_PRESS_DETECTED: "NOT_RESPONDER";
+    };
+}>;
+type State = keyof typeof Transitions;
+type Signal = keyof (typeof Transitions)[State];
+type Point = {
+    pageX: number;
+    pageY: number;
+};
+type PressEvent = {
+    nativeEvent: Partial<Point> & {
+        type: string;
+        key?: string;
+        changedTouches?: ArrayLike<Point>;
+        touches?: ArrayLike<Point>;
+    };
+    persist(): void;
+};
+type MoveEvent = PressEvent & {
+    nativeEvent: Point;
+};
+type KeyPress = React.KeyboardEvent<HTMLElement> & {
+    target: HTMLElement;
+};
+type Config = {
+    disabled?: boolean | null;
+    cancelable?: boolean | null;
+    delayPressStart?: number | null;
+    delayPressEnd?: number | null;
+    delayLongPress?: number | null;
+    onPressStart?: (event: PressEvent) => void;
+    onPressEnd?: (event: PressEvent) => void;
+    onPressChange?: (pressed: boolean) => void;
+    onLongPress?: (event: PressEvent) => void;
+    onPressMove?: (event: MoveEvent) => void;
+    onPress?: (event: React.MouseEvent<HTMLElement> | KeyboardEvent) => void;
+};
 /**
  * =========================== PressResponder Tutorial ===========================
  *
@@ -83,20 +154,20 @@
  */
 export declare class PressResponder {
     _touchActivatePosition: any;
-    _pressDelayTimeout: any;
+    _pressDelayTimeout: ReturnType<typeof setTimeout> | number | null;
     _selectionTerminated: boolean;
     _isPointerTouch: boolean;
-    _longPressDelayTimeout: any;
+    _longPressDelayTimeout: ReturnType<typeof setTimeout> | number | null;
     _longPressDispatched: boolean;
-    _pressOutDelayTimeout: any;
-    _touchState: string;
+    _pressOutDelayTimeout: ReturnType<typeof setTimeout> | number | null;
+    _touchState: State;
     _config: any;
-    _eventHandlers: any;
+    _eventHandlers: ReturnType<PressResponder['_createEventHandlers']> | null;
     private removeKeyUp?;
     private grant?;
     private cancelledContact;
-    constructor(config: any);
-    configure(config: any): void;
+    constructor(config: Config);
+    configure(config: Config): void;
     /**
      * Resets any pending timers. This should be called on unmount.
      */
@@ -104,33 +175,44 @@ export declare class PressResponder {
     /**
      * Returns a set of props to spread into the interactive element.
      */
-    getEventHandlers(): any;
+    getEventHandlers(): {
+        onStartShouldSetResponder: (event: Pick<React.SyntheticEvent<HTMLElement>, 'currentTarget' | 'stopPropagation'>) => boolean;
+        onKeyDown: (event: KeyPress) => void;
+        onResponderGrant: (event: PressEvent) => void;
+        onResponderMove: (event: MoveEvent) => void;
+        onResponderRelease: (event: PressEvent) => void;
+        onResponderTerminate: (event: PressEvent) => void;
+        onResponderTerminationRequest: (event: PressEvent) => boolean;
+        onClick: (event: React.MouseEvent<HTMLElement>) => void;
+        onContextMenu: (event: React.MouseEvent<HTMLElement>) => void;
+    };
     _createEventHandlers(): {
-        onStartShouldSetResponder: (event: any) => boolean;
-        onKeyDown: (event: any) => void;
-        onResponderGrant: (event: any) => void;
-        onResponderMove: (event: any) => void;
-        onResponderRelease: (event: any) => void;
-        onResponderTerminate: (event: any) => void;
-        onResponderTerminationRequest: (event: any) => any;
-        onClick: (event: any) => void;
-        onContextMenu: (event: any) => void;
+        onStartShouldSetResponder: (event: Pick<React.SyntheticEvent<HTMLElement>, 'currentTarget' | 'stopPropagation'>) => boolean;
+        onKeyDown: (event: KeyPress) => void;
+        onResponderGrant: (event: PressEvent) => void;
+        onResponderMove: (event: MoveEvent) => void;
+        onResponderRelease: (event: PressEvent) => void;
+        onResponderTerminate: (event: PressEvent) => void;
+        onResponderTerminationRequest: (event: PressEvent) => boolean;
+        onClick: (event: React.MouseEvent<HTMLElement>) => void;
+        onContextMenu: (event: React.MouseEvent<HTMLElement>) => void;
     };
     /**
      * Receives a state machine signal, performs side effects of the transition
      * and stores the new state. Validates the transition as well.
      */
-    _receiveSignal(signal: any, event: any): void;
+    _receiveSignal(signal: Signal, event: PressEvent): void;
     /**
      * Performs a transition between touchable states and identify any activations
      * or deactivations (and callback invocations).
      */
-    _performTransitionSideEffects(prevState: any, nextState: any, signal: any, event: any): void;
-    _activate(event: any): void;
-    _deactivate(event: any): void;
-    _handleLongPress(event: any): void;
+    _performTransitionSideEffects(prevState: State, nextState: State, signal: Signal, event: PressEvent): void;
+    _activate(event: PressEvent): void;
+    _deactivate(event: PressEvent): void;
+    _handleLongPress(event: PressEvent): void;
     _cancelLongPressDelayTimeout(): void;
     _cancelPressDelayTimeout(): void;
     _cancelPressOutDelayTimeout(): void;
 }
+export {};
 //# sourceMappingURL=PressResponder.d.ts.map

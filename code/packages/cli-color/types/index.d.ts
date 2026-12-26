@@ -24,5 +24,5 @@ export declare const Color: {
     BgWhite: string;
 };
 export declare function colorString(color: string, string: string): string;
-export declare function colorLog(color: string, ...args: any[]): void;
+export declare function colorLog(color: string, ...args: unknown[]): void;
 //# sourceMappingURL=index.d.ts.map

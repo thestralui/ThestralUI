@@ -89,7 +89,7 @@ export function bezier(
     sampleValues[i] = calcBezier(i * kSampleStepSize, mX1, mX2)
   }
 
-  function getTForX(aX) {
+  function getTForX(aX: number) {
     let intervalStart = 0.0
     let currentSample = 1
     const lastSample = kSplineTableSize - 1

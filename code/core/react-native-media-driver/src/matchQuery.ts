@@ -114,10 +114,12 @@ function parseQuery(mediaQuery: string): ({
       expressions: expressions.map((expression) => {
         const captures = expression.match(RE_MQ_EXPRESSION)
         const feature = captures[1].toLowerCase().match(RE_MQ_FEATURE)
+        // RE_MQ_EXPRESSION captured a nonempty feature name.
+        if (!feature) throw new TypeError('Invalid media feature')
         return {
           modifier: feature[1],
           feature: feature[2],
-          value: captures[2],
+          value: captures?.[2],
         }
       }),
     }

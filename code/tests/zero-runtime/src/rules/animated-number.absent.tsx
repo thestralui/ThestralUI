@@ -13,7 +13,7 @@ function AnimatedNumberAbsentFixture() {
   const [reaction] = React.useState({ count: 0, value: 0 })
 
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <div data-testid="animated-box">animated</div>
       <div data-testid="animated-pair">pair</div>
       <div data-testid="reaction-count">{reaction.count}</div>

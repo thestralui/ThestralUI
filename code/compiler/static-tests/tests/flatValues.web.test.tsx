@@ -82,7 +82,7 @@ function runtimeFixtureOptions(active: FlatValueFixtureConditions) {
       isAnimated: false,
       mediaState: Object.fromEntries((active.media ?? []).map((name) => [name, true])),
       noClass: true,
-      resolveValues: 'auto',
+      resolveValues: 'auto' as const,
     },
     themeName: active.themes?.at(-1) ?? 'light',
   }
@@ -155,6 +155,7 @@ test('a clause-bearing string flattens to a plain element with a program class',
       isAnimated: false,
     }
   )
+  expect.assert(runtime, 'Expected runtime styles')
   expect(Object.values(runtime.classNames)).toContain(compilerClass)
   const runtimeRules = runtime.rulesToInsert[compilerClass!]?.[4] ?? []
   expect(runtimeRules).toHaveLength(2)
@@ -344,6 +345,7 @@ test('the shared precedence table compiles with runtime-identical CSS order and 
           isAnimated: false,
         }
       )
+      expect.assert(runtime, 'Expected runtime styles')
       const className = runtime.classNames[fixture.property]
       for (const rule of runtime.rulesToInsert[className]?.[4] ?? []) {
         expect(output?.styles, `${label}: ${rule}`).toContain(rule)
@@ -366,6 +368,7 @@ test('the shared precedence table compiles with runtime-identical CSS order and 
           undefined,
           options.groupContext
         )
+        expect.assert(runtime, 'Expected runtime styles')
         expect(runtime.style?.[fixture.property], label).toBe(
           reversed ? (scenario.reversedExpected ?? scenario.expected) : scenario.expected
         )

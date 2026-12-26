@@ -1,3 +1,5 @@
+/// <reference path="./fixtureConfig.d.ts" />
+
 // Lane W3: on native, clause-bearing values evaluate the shared fixed
 // precedence key against live conditions and land in the plain style object.
 

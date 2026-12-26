@@ -19,12 +19,7 @@ export function Screen() {
 
   return (
     <Theme name={dark ? 'dark' : 'light'}>
-      <View
-        data-testid="starter-root"
-        backgroundColor="$background"
-        padding={24}
-        gap={16}
-      >
+      <View data-testid="starter-root" backgroundColor="background" p={24} gap={16}>
         <Dashboard />
         <button
           type="button"

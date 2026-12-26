@@ -54,6 +54,10 @@ import {
 } from 'motion/react'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+type WritableStyleKey = {
+  [K in keyof CSSStyleDeclaration]: CSSStyleDeclaration[K] extends string ? K : never
+}[keyof CSSStyleDeclaration]
+
 const isServer = typeof window === 'undefined'
 
 // SSR-safe wrapper: framer-motion's useAnimate imports its own React copy in
@@ -82,7 +86,7 @@ const asStyleRecord = (style: unknown): Record<string, unknown> =>
 // values — suffix px the way React would before writing
 function assignInlineStyles(node: HTMLElement, styles: Record<string, unknown>) {
   for (const key in styles) {
-    node.style[key] = normalizeValueWithProperty(styles[key], key)
+    node.style[key as WritableStyleKey] = normalizeValueWithProperty(styles[key], key)
   }
 }
 
@@ -568,7 +572,10 @@ export function createAnimations<A extends AnimationsConfig>(
             if (prevDont) {
               for (const key in prevDont) {
                 if (key in doAnimate) {
-                  node.style[key] = normalizeValueWithProperty(prevDont[key], key)
+                  node.style[key as WritableStyleKey] = normalizeValueWithProperty(
+                    prevDont[key],
+                    key
+                  )
                   if (refs.current.lastDoAnimate) {
                     refs.current.lastDoAnimate[key] = prevDont[key]
                   }
@@ -1224,7 +1231,7 @@ function removeRemovedStyles(
       if (dontClearIfIn && key in dontClearIfIn) {
         continue
       }
-      node.style[key] = ''
+      node.style[key as WritableStyleKey] = ''
     }
   }
 }
@@ -1290,7 +1297,7 @@ function compileAnimatedStyle(
   initialSource: Record<string, unknown>,
   initialResolved: Record<string, unknown>
 ) {
-  const shorthands = getConfig().shorthands
+  const shorthands: Partial<Record<string, string>> | undefined = getConfig().shorthands
   const entries = Object.keys(initialSource).map((source) => ({
     source,
     target: shorthands?.[source] ?? source,
@@ -1594,7 +1601,8 @@ function createMotionView(defaultTag: string) {
     return <Element {...transformedProps} ref={composedRefs} />
   })
 
-  Component['acceptRenderProp'] = true
+  ;(Component as typeof Component & { acceptRenderProp?: boolean }).acceptRenderProp =
+    true
 
   return Component
 }

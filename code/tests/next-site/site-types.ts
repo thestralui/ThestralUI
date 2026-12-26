@@ -1,4 +1,13 @@
-import type Stripe from 'stripe'
+// The site fixture stores JSON data and does not depend on the Stripe SDK.
+type Metadata = Record<string, string>
+type BillingAddress = {
+  city: string | null
+  country: string | null
+  line1: string | null
+  line2: string | null
+  postal_code: string | null
+  state: string | null
+}
 
 export interface PageMeta {
   title: string
@@ -17,7 +26,7 @@ export interface Product {
   name?: string
   description?: string
   image?: string
-  metadata?: Stripe.Metadata
+  metadata?: Metadata
 }
 
 export interface ProductWithPrice extends Product {
@@ -30,8 +39,8 @@ export interface UserDetails {
   last_name: string
   full_name?: string
   avatar_url?: string
-  billing_address?: Stripe.Address
-  payment_method?: Stripe.PaymentMethod[Stripe.PaymentMethod.Type]
+  billing_address?: BillingAddress
+  payment_method?: Record<string, unknown>
 }
 
 export interface Price {
@@ -42,10 +51,10 @@ export interface Price {
   unit_amount?: number
   currency?: string
   type?: string
-  interval?: Stripe.Price.Recurring.Interval
+  interval?: 'day' | 'week' | 'month' | 'year'
   interval_count?: number
   trial_period_days?: number | null
-  metadata?: Stripe.Metadata
+  metadata?: Metadata
   products?: Product
 }
 
@@ -54,8 +63,16 @@ export interface PriceWithProduct extends Price {}
 export interface Subscription {
   id: string /* primary key */
   user_id: string
-  status?: Stripe.Subscription.Status
-  metadata?: Stripe.Metadata
+  status?:
+    | 'active'
+    | 'canceled'
+    | 'incomplete'
+    | 'incomplete_expired'
+    | 'past_due'
+    | 'paused'
+    | 'trialing'
+    | 'unpaid'
+  metadata?: Metadata
   price_id?: string /* foreign key to prices.id */
   quantity?: number
   cancel_at_period_end?: boolean

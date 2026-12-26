@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import createReactDOMStyle from '../compiler/createReactDOMStyle'
+import { describe, expect, test } from 'vitest'
+import { createReactDOMStyle } from '../compiler/createReactDOMStyle'
 
 const reactNativeStyle = {
   boxShadow: '1px 1px 1px 1px #000',
@@ -153,12 +154,12 @@ describe('compiler/createReactDOMStyle', () => {
     test('"System"', () => {
       expect(createReactDOMStyle({ fontFamily: 'System' })).toMatchInlineSnapshot(`
         {
-          "fontFamily": "-apple-system,BlinkMacSystemFont,\\"Segoe UI\\",Roboto,Helvetica,Arial,sans-serif",
+          "fontFamily": "-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif",
         }
       `)
       expect(createReactDOMStyle({ font: '14px System' })).toMatchInlineSnapshot(`
         {
-          "font": "14px -apple-system,BlinkMacSystemFont,\\"Segoe UI\\",Roboto,Helvetica,Arial,sans-serif",
+          "font": "14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif",
         }
       `)
     })
@@ -166,12 +167,12 @@ describe('compiler/createReactDOMStyle', () => {
     test('"Noto, System"', () => {
       expect(createReactDOMStyle({ fontFamily: 'Noto, System' })).toMatchInlineSnapshot(`
         {
-          "fontFamily": "Noto,-apple-system,BlinkMacSystemFont,\\"Segoe UI\\",Roboto,Helvetica,Arial,sans-serif",
+          "fontFamily": "Noto,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif",
         }
       `)
       expect(createReactDOMStyle({ font: '14px Noto, System' })).toMatchInlineSnapshot(`
         {
-          "font": "14px Noto, -apple-system,BlinkMacSystemFont,\\"Segoe UI\\",Roboto,Helvetica,Arial,sans-serif",
+          "font": "14px Noto, -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif",
         }
       `)
     })

@@ -82,11 +82,13 @@ function activation(modifiers: readonly string[]) {
 /** what `directStyle`'s scanner handed to the style object */
 function propValue(source: string, modifiers: readonly string[] = [], property = PROBE) {
   return (
-    simplifiedGetSplitStyles(
-      View,
-      { [property]: source },
-      { noClass: true, ...activation(modifiers) }
-    ).style?.[property] ?? null
+    (
+      simplifiedGetSplitStyles(
+        View,
+        { [property]: source },
+        { noClass: true, ...activation(modifiers) }
+      ).style as Record<string, unknown> | undefined
+    )?.[property] ?? null
   )
 }
 

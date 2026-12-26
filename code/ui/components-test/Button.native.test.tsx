@@ -1,3 +1,4 @@
+/// <reference path="./fixtureTypes.d.ts" />
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { Button } from 'thestralui'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'

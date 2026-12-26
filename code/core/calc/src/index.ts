@@ -22,6 +22,7 @@ export type CalcVal =
   | FontSizeTokens
   | FontLineHeightTokens
 
+type Operation = (a: number, b: number) => number
 const operators = {
   '+': (a: number, b: number): number => a + b,
   '-': (a: number, b: number): number => a - b,
@@ -35,7 +36,7 @@ export const calc = (...valuesAndOperators: (CalcVal | Operator)[]): string | nu
   if (isWeb) {
     let res = 'calc('
     for (const cur of valuesAndOperators) {
-      if (operators[cur as any]) {
+      if (operators[cur as Operator]) {
         // spaces are significant
         res += ` ${cur} `
       } else {
@@ -46,13 +47,13 @@ export const calc = (...valuesAndOperators: (CalcVal | Operator)[]): string | nu
   }
 
   let res = 0
-  let nextOp: any = null
+  let nextOp: Operation | null = null
   for (const cur of valuesAndOperators) {
-    if (operators[cur as any]) {
-      nextOp = operators[cur as any]
+    if (operators[cur as Operator]) {
+      nextOp = operators[cur as Operator]
     } else {
       if (nextOp) {
-        res = nextOp(res, cur)
+        res = nextOp(res, cur as number)
         nextOp = null
       } else {
         res = +cur

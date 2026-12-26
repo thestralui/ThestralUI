@@ -13,7 +13,7 @@ import {
 import type { Selector, Store, StoreInfo, UseStoreOptions } from './interfaces'
 import { DebugStores, shouldDebug, useCurrentComponent } from './useStoreDebug'
 
-const idFn = (_) => _
+const idFn = <T,>(value: T) => value
 
 // no singleton, just react
 export function useStore<A, B extends object>(
@@ -60,7 +60,11 @@ export function useGlobalStoreSelector<A, Selector extends (store: A) => any>(
   selector: Selector,
   debug?: boolean
 ): Selector extends (a: A) => infer C ? C : unknown {
-  const store = instance[UNWRAP_PROXY]
+  const store = (
+    instance as A & {
+      [UNWRAP_PROXY]: { constructor: Function; props?: object }
+    }
+  )[UNWRAP_PROXY]
   const uid = getStoreUid(store.constructor, store.props)
   const info = cache.get(uid)
   if (!info) {
@@ -168,8 +172,8 @@ function getOrCreateStoreInfo(
   // add props
   storeInstance.props = props
 
-  const getters = {}
-  const actions = {}
+  const getters: Record<string, () => unknown> = {}
+  const actions: Record<string, (...args: never[]) => unknown> = {}
   const stateKeys = new Set<string>()
   const descriptors = getStoreDescriptors(storeInstance)
   for (const key in descriptors) {
@@ -245,10 +249,10 @@ function getOrCreateStoreInfo(
   return result
 }
 
-export const allStores = {}
+export const allStores: Record<string, object> = {}
 
 if (process.env.NODE_ENV === 'development') {
-  globalThis['Store'] ||= allStores
+  ;(globalThis as typeof globalThis & { Store?: typeof allStores }).Store ||= allStores
 }
 
 const emptyObj = {}
@@ -256,7 +260,7 @@ const selectKeys = (obj: any, keys: string[]) => {
   if (!keys.length) {
     return emptyObj
   }
-  const res = {}
+  const res: Record<string, unknown> = {}
   for (const key of keys) {
     res[key] = obj[key]
   }
@@ -398,7 +402,7 @@ function createProxiedStore(storeInfo: StoreInfo) {
   const shouldDebug = storeInfo.debug ?? DebugStores.has(constr)
 
   let didSet = false
-  const wrappedActions = {}
+  const wrappedActions: Record<PropertyKey, (...args: unknown[]) => unknown> = {}
 
   // pre-setup actions
   for (const key in actions) {

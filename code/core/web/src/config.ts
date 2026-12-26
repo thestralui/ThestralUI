@@ -15,12 +15,17 @@ const isProd = process.env.NODE_ENV === 'production'
 
 export type StyleCompat = 'legacy' | 'react-native' | 'web'
 
-const shared: typeof globalThis & {
+export type RuntimeGlobals = typeof globalThis & {
+  __thestraluiDevVisualizer?: boolean
+  thestraluiAvoidTracking?: boolean
+  ThestralUI?: typeof import('./ThestralUI').ThestralUI
   __thestraluiConfig?: ThestralUIInternalConfig
   __thestraluiEvaluationConfig?: ThestralUIInternalConfig
   __thestraluiHasWarnedGlobalFallback?: boolean
   __thestraluiPendingCheck?: boolean
-} = globalThis
+}
+
+const shared: RuntimeGlobals = globalThis
 
 let conf: ThestralUIInternalConfig | null
 let setConfigCalledByThisInstance = false
@@ -181,7 +186,7 @@ export const updateConfig = (key: string, value: any) => {
   if (!config || key === '__proto__' || !(key in config)) {
     return
   }
-  Object.assign(config[key], value)
+  Object.assign(config[key as keyof ThestralUIInternalConfig], value)
   prepareConfigRevision(config)
 }
 
@@ -191,7 +196,8 @@ export const getFont = (name: string) => {
   return (
     conf.fontsParsed[name] ??
     Object.entries(conf.fontsParsed).find(
-      ([k]) => conf.fontsParsed[k]?.family?.['val'] === name
+      ([k]) =>
+        (conf.fontsParsed[k]?.family as { val?: unknown } | undefined)?.['val'] === name
     )?.[1]
   )
 }

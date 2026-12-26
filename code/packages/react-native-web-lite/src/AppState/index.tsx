@@ -19,21 +19,26 @@ const VISIBILITY_STATE_PROPERTY = isPrefixed ? 'webkitVisibilityState' : 'visibi
 const AppStates = {
   BACKGROUND: 'background',
   ACTIVE: 'active',
-}
+} as const
+
+type State = (typeof AppStates)[keyof typeof AppStates]
+type Listener = (state: State) => void
+type Visibility = DocumentVisibilityState | 'prerender' | 'unloaded'
+type PageVisibility = { visibilityState: Visibility; webkitVisibilityState?: Visibility }
 
 class EventEmitter {
-  listeners = {}
+  listeners: Partial<Record<string, Set<Listener>>> = {}
 
-  addListener(type: string, handler: Function) {
+  addListener(type: string, handler: Listener) {
     this.listeners[type] ??= new Set()
     this.listeners[type].add(handler)
   }
 
-  emit(type: string, state: any) {
+  emit(type: string, state: State) {
     this.listeners[type]?.forEach((cb) => cb(state))
   }
 
-  removeListener(type: string, handler: Function) {
+  removeListener(type: string, handler: Listener) {
     this.listeners[type]?.delete(handler)
   }
 }
@@ -43,14 +48,15 @@ let hasBoundVisibilityChangeEvent = false
 const changeEmitter = new EventEmitter()
 
 export class AppState {
-  static isAvailable = canUseDOM && document[VISIBILITY_STATE_PROPERTY]
+  static isAvailable =
+    canUseDOM && (document as PageVisibility)[VISIBILITY_STATE_PROPERTY]
 
   static get currentState() {
     if (!AppState.isAvailable) {
       return AppStates.ACTIVE
     }
 
-    switch (document[VISIBILITY_STATE_PROPERTY]) {
+    switch ((document as PageVisibility)[VISIBILITY_STATE_PROPERTY]) {
       case 'hidden':
       case 'prerender':
       case 'unloaded':
@@ -60,7 +66,7 @@ export class AppState {
     }
   }
 
-  static addEventListener(type: string, handler: Function) {
+  static addEventListener(type: string, handler: Listener) {
     if (AppState.isAvailable) {
       invariant(
         EVENT_TYPES.indexOf(type) !== -1,

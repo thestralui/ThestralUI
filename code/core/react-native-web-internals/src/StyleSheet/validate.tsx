@@ -7,7 +7,7 @@
  * @noflow
  */
 
-const invalidShortforms = {
+const invalidShortforms: Partial<Record<string, boolean>> = {
   background: true,
   borderBottom: true,
   borderLeft: true,
@@ -19,7 +19,7 @@ const invalidShortforms = {
   textDecoration: true,
 }
 
-const invalidMultiValueShortforms = {
+const invalidMultiValueShortforms: Partial<Record<string, boolean>> = {
   flex: true,
   margin: true,
   padding: true,
@@ -36,13 +36,13 @@ const invalidMultiValueShortforms = {
   backgroundPosition: true,
 }
 
-function error(message) {
+function error(message: string) {
   if (process.env.NODE_ENV !== 'production') {
     console.error(message)
   }
 }
 
-export function validate(obj: object) {
+export function validate(obj: Record<string, unknown>) {
   for (const k in obj) {
     const prop = k.trim()
     const value = obj[prop]

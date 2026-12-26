@@ -6,7 +6,7 @@ import SheetIsland from './islands/SheetIsland'
 
 function IllegalStaticImport() {
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <Text data-testid="zero-text">illegal static island import</Text>
       <SheetIsland />
     </View>

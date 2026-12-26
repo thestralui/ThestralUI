@@ -1,3 +1,5 @@
+/// <reference path="./reactNativeStyleAttributes.d.ts" />
+
 /**
  * Fabric's C++ prop parser cannot take colors as CSS strings, so every color
  * prop must be converted before props reach the engine. The compiler mappings

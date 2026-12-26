@@ -85,13 +85,16 @@ export const shorthands = {
   zi: 'zIndex',
 } as const
 
-// add in some just for compiler output
-shorthands['bls'] = 'borderLeftStyle'
-shorthands['brs'] = 'borderRightStyle'
-shorthands['bts'] = 'borderTopStyle'
-shorthands['bbs'] = 'borderBottomStyle'
-shorthands['bxs'] = 'boxSizing'
-shorthands['bxsh'] = 'boxShadow'
-shorthands['ox'] = 'overflowX'
-shorthands['oy'] = 'overflowY'
-shorthands['ol'] = 'outline'
+// Compiler-only spellings are deliberately absent from the public authoring keys.
+type CompilerShorthands = Partial<
+  Record<'bls' | 'brs' | 'bts' | 'bbs' | 'bxs' | 'bxsh' | 'ox' | 'oy' | 'ol', string>
+>
+;(shorthands as CompilerShorthands)['bls'] = 'borderLeftStyle'
+;(shorthands as CompilerShorthands)['brs'] = 'borderRightStyle'
+;(shorthands as CompilerShorthands)['bts'] = 'borderTopStyle'
+;(shorthands as CompilerShorthands)['bbs'] = 'borderBottomStyle'
+;(shorthands as CompilerShorthands)['bxs'] = 'boxSizing'
+;(shorthands as CompilerShorthands)['bxsh'] = 'boxShadow'
+;(shorthands as CompilerShorthands)['ox'] = 'overflowX'
+;(shorthands as CompilerShorthands)['oy'] = 'overflowY'
+;(shorthands as CompilerShorthands)['ol'] = 'outline'

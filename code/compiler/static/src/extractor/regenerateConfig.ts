@@ -105,7 +105,7 @@ const resolveRelativePath = (
 ) =>
   inputPath.startsWith('.') ? join(root, inputPath) : projectRequire.resolve(inputPath)
 
-function cloneDeepSafe(x: any, excludeKeys = {}) {
+function cloneDeepSafe(x: unknown, excludeKeys: Record<string, boolean> = {}): unknown {
   if (!x) return x
   if (Array.isArray(x)) return x.map((_) => cloneDeepSafe(_))
   if (typeof x === 'function') return `Function`
@@ -167,7 +167,9 @@ function transformConfig(config: BundledConfig, platform: ThestralUIPlatform) {
   // ensure we don't mangle anything in the original
   const next = cloneDeepSafe(config, {
     validStyles: true,
-  }) as BundledConfig
+  }) as Omit<BundledConfig, 'nameToPaths'> & {
+    nameToPaths: Record<string, Set<string> | string[]>
+  }
 
   const { components, nameToPaths, thestraluiConfig } = next
   const { themes, tokens } = thestraluiConfig

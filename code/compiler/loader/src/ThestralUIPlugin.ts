@@ -485,7 +485,12 @@ export class ThestralUIPlugin {
     ]
 
     compiler.options.resolve.fallback ||= {}
-    compiler.options.resolve.fallback['crypto'] ||= false
+    // Webpack accepts an alias list or a map. The loader only sets the named
+    // fallback, leaving any indexed aliases intact.
+    const fallback: typeof compiler.options.resolve.fallback & {
+      crypto?: string | string[] | false
+    } = compiler.options.resolve.fallback
+    fallback.crypto ||= false
 
     // look for compiled js with jsx intact as specified by module:jsx
     const mainFields = compiler.options.resolve.mainFields

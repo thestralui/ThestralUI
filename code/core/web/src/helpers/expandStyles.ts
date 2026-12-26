@@ -22,7 +22,7 @@ export function fixStyles(style: Record<string, any>) {
 
 // native doesn't support specific border edge style
 const nativeStyle = isWeb ? null : 'borderStyle'
-const borderDefaults = {
+const borderDefaults: Record<string, string> = {
   borderWidth: 'borderStyle',
   borderBottomWidth: nativeStyle || 'borderBottomStyle',
   borderTopWidth: nativeStyle || 'borderTopStyle',

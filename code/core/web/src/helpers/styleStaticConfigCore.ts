@@ -76,7 +76,7 @@ export function resolveStyleStaticConfig(
       directBaseStyle = undefined
     }
     for (const key in resolvedBaseStyle) {
-      const expanded = conf.shorthands[key] || key
+      const expanded = (conf.shorthands as Record<string, string | undefined>)[key] || key
       if (
         key !== 'transition' &&
         !variants?.[key] &&

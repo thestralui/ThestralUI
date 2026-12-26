@@ -73,6 +73,12 @@ function controlChildren({
 
 type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>
 
+// The native presenter injects these when cloning a trigger.
+type NativeTriggerProps = AlertDialogTriggerProps & {
+  __native?: boolean
+  __onPress?: () => void
+}
+
 const NativeAlertDialogTriggerFrame = styled(View, {
   displayName: TRIGGER_NAME,
 })
@@ -81,8 +87,8 @@ markAlertDialogPart(NativeAlertDialogTriggerFrame, 'trigger')
 const AlertDialogTrigger = createStyledHOC(
   NativeAlertDialogTriggerFrame,
   function AlertDialogTrigger(props: AlertDialogTriggerProps, forwardedRef) {
-    if (props['__native']) {
-      const { onPress, __onPress, ...rest } = props as any
+    if ((props as NativeTriggerProps).__native) {
+      const { onPress, __onPress, ...rest } = props as NativeTriggerProps
       delete rest.__native
       return (
         <NativeAlertDialogTriggerFrame

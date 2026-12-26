@@ -11,7 +11,7 @@ import { Text, View } from 'thestralui'
  */
 function LiveReference() {
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <Text data-testid="zero-text">
         space tokens: {Object.keys(getTokens().space).length}
       </Text>

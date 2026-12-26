@@ -125,7 +125,7 @@ SelectIndicator = SelectIndicator: import("@thestralui/core").ThestralUIComponen
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>
 SelectIndicatorFrame = SelectIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 SelectIndicatorProps = export type SelectIndicatorProps = GetProps<typeof SelectIndicatorFrame>;
-SelectItem = SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
+SelectItem = SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
     scope?: import("./types.js").SelectScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | keyof SelectItemExtraProps>, import("@thestralui/core").StaticConfigPublic>
 SelectItemContextProvider = SelectItemContextProvider: React.Provider<SelectItemContextValue> & React.ProviderExoticComponent<Partial<SelectItemContextValue> & {
@@ -137,7 +137,7 @@ SelectItemExtraProps = export interface SelectItemExtraProps {
     disabled?: boolean;
     textValue?: string;
 }
-SelectItemFrame = SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
+SelectItemFrame = SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 SelectItemIndicator = SelectItemIndicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
     scope?: string;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>

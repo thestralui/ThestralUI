@@ -6,7 +6,7 @@ import { ThemeUpdate, View } from 'thestralui'
 function ElementModifierThemeValue() {
   return (
     <ThemeUpdate background="#112233 hover:#445566">
-      <View data-testid="zero-root" backgroundColor="$background" padding={24} />
+      <View data-testid="zero-root" backgroundColor="background" p={24} />
     </ThemeUpdate>
   )
 }

@@ -89,7 +89,7 @@ const props = (globalThis as any).__checkpoint0ProcessorInput ?? {
     noClass: false,
     resolveValues: 'auto',
   } as any,
-  {},
+  undefined, // no parent styles in the isolated processor checkpoint
   {
     animationDriver: config.animations,
     groups: { state: {} },

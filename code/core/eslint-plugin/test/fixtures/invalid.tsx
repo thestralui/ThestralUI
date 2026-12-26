@@ -4,7 +4,7 @@ const Frame = styled(View, {
   backgroundColor: 'red unknown:blue',
 })
 
-export function InvalidFlatValues() {
+export function InvalidFlatValues(): React.JSX.Element {
   return (
     <>
       <View bg="red hver:blue" />

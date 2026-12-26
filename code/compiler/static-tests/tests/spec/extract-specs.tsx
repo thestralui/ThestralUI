@@ -25,7 +25,7 @@ type TestProps = {
 
 const thestraluiConfig = createThestralUI({ ...defaultConfig, animations })
 
-export const Provider = (props) => (
+export const Provider = (props: React.PropsWithChildren) => (
   <ThestralUIProvider defaultTheme="dark" config={thestraluiConfig}>
     {props.children}
   </ThestralUIProvider>
@@ -222,7 +222,7 @@ export function Test9() {
 }
 
 // Text
-export function Test10({ textStyle }) {
+export function Test10({ textStyle }: { textStyle?: React.ComponentProps<typeof Text> }) {
   return (
     <Text fontSize={10}>
       <Text select="auto">

@@ -13,7 +13,7 @@ function PortalThemeProbe() {
   const name = useThemeName()
   const theme = useTheme()
   return (
-    <Text data-testid="island-portal-theme-state" color="$color">
+    <Text data-testid="island-portal-theme-state" color="color">
       {`${name}|${theme.background?.val}`}
     </Text>
   )
@@ -39,13 +39,13 @@ export default function SheetIsland() {
         transition="quick"
       >
         <Sheet.Overlay />
-        <Sheet.Container data-testid="island-portal-frame" backgroundColor="$background">
-          <View padding={20} gap={8}>
-            <Text data-testid="island-portal-text" color="$color">
+        <Sheet.Container data-testid="island-portal-frame" backgroundColor="background">
+          <View p={20} gap={8}>
+            <Text data-testid="island-portal-text" color="color">
               portaled island content
             </Text>
             <PortalThemeProbe />
-            <View data-testid="island-unique" width={137} height={19} />
+            <View data-testid="island-unique" w={137} h={19} />
             <Button data-testid="island-close" onPress={() => setOpen(false)}>
               close sheet
             </Button>

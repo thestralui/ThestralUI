@@ -317,7 +317,7 @@ export interface PortalHostProps {
    */
   render?: (children: React.ReactNode) => React.ReactElement
 }
-const defaultRenderer = (children) => <>{children}</>
+const defaultRenderer = (children: React.ReactNode) => <>{children}</>
 
 export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
   if (process.env.THESTRALUI_TARGET === 'web') {

@@ -17,6 +17,21 @@ const checkpointInputs: Record<string, string> = {
   'baseline-root': 'baseline-root.html',
 }
 
+// Preserve the legacy optimization flag in the benchmark's plugin input.
+type BenchmarkOptions = NonNullable<Parameters<typeof thestraluiPlugin>[0]> & {
+  optimize: boolean
+}
+
+function compilerOptions(): BenchmarkOptions {
+  return {
+    components: ['thestralui'],
+    config: 'src/thestralui.config.ts',
+    optimize: extract,
+    disableExtraction: !extract,
+    outputCSS,
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   define: process.env.BUNDLE_AUDIT_DEFINE_DEFAULTS
     ? {
@@ -27,7 +42,7 @@ export default defineConfig(({ mode }) => ({
     : undefined,
   plugins: [
     bundleTopLevelReplacementPlugin(),
-    outputCSS && {
+    !!outputCSS && {
       name: 'benchmark-global-css-import',
       enforce: 'pre',
       transform(code, id) {
@@ -40,13 +55,7 @@ export default defineConfig(({ mode }) => ({
     benchmarkAssertionAttributesPlugin(
       process.env.BENCH_STRIP_ASSERTION_ATTRIBUTES === '1'
     ),
-    thestraluiPlugin({
-      components: ['thestralui'],
-      config: 'src/thestralui.config.ts',
-      optimize: extract,
-      disableExtraction: !extract,
-      outputCSS,
-    }),
+    thestraluiPlugin(compilerOptions()),
     bundleAttributionPlugin(process.env.BUNDLE_ATTRIBUTION_FILE, import.meta.dirname),
   ],
   build:

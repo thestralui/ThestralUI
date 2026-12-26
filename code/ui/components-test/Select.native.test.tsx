@@ -1,3 +1,4 @@
+/// <reference path="./fixtureTypes.d.ts" />
 import { Adapt } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'

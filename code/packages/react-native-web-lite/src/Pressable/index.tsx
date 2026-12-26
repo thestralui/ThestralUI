@@ -99,7 +99,7 @@ function Pressable(
   const [focused, setFocused] = useForceableState(false)
   const [pressed, setPressed] = useForceableState(testOnly_pressed === true)
 
-  const hostRef = useRef(null)
+  const hostRef = useRef<HTMLElement>(null)
   const setRef = useMergeRefs(forwardedRef, hostRef)
 
   const pressConfig = useMemo(
@@ -145,7 +145,7 @@ function Pressable(
   const interactionState = { hovered, focused, pressed }
 
   const blurHandler = React.useCallback(
-    (e) => {
+    (e: React.FocusEvent<HTMLElement>) => {
       if (disabled) {
         return
       }
@@ -160,7 +160,7 @@ function Pressable(
   )
 
   const focusHandler = React.useCallback(
-    (e) => {
+    (e: React.FocusEvent<HTMLElement>) => {
       if (disabled) {
         return
       }
@@ -175,7 +175,7 @@ function Pressable(
   )
 
   const contextMenuHandler = React.useCallback(
-    (e) => {
+    (e: React.MouseEvent<HTMLElement>) => {
       if (onContextMenuPress != null) {
         onContextMenuPress(e)
       }
@@ -187,7 +187,7 @@ function Pressable(
   )
 
   const keyDownHandler = React.useCallback(
-    (e) => {
+    (e: React.KeyboardEvent<HTMLElement>) => {
       if (onKeyDownPress != null) {
         onKeyDownPress(e)
       }
@@ -220,7 +220,7 @@ function Pressable(
   )
 }
 
-function useForceableState(forced: boolean): [boolean, (boolean) => void] {
+function useForceableState(forced: boolean): [boolean, (active: boolean) => void] {
   const [bool, setBool] = useState(false)
   return [bool || forced, setBool]
 }

@@ -128,6 +128,12 @@ FillInFont = export type FillInFont<A extends GenericFont, DefaultKeys extends s
     face: Partial<A['face']>;
 };
 FilterValue = export type FilterValue = FilterPreset | (string & {});
+FlatClauseString = export type FlatClauseString = `${string} ${string}` | (StyleValueSyntaxSetting extends 'object' ? never : `${string}:${string}`);
+FlatStyleObject = export type FlatStyleObject<T> = {
+    default?: T | OpenStyleString;
+} & {
+    [K in FlatClauseName]?: T | OpenStyleString;
+};
 FlatStyleValue = export type FlatStyleValue<T> = T | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<T>) | OpenStyleString;
 FluidOptions = export interface FluidOptions {
     min: number;
@@ -995,6 +1001,18 @@ WidthHeight = export type WidthHeight = {
     width: number;
     height: number;
 };
+WithDeclaredVariants = export type WithDeclaredVariants<Component, Names extends keyof GetStyledVariants<Component>> = Component extends {
+    __tama: [
+        infer Props,
+        infer Ref,
+        infer NonStyles,
+        infer Styles extends object,
+        infer Variants,
+        infer Statics
+    ];
+} ? ThestralUIComponent<Props, Ref, NonStyles & {
+    [Key in Names]?: NonNullable<GetStyledVariants<Component>[Key]> | FlatClauseString | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<NonNullable<GetStyledVariants<Component>[Key]>>);
+}, Styles, Omit<Variants, Names>, Statics> : never;
 WithFlatVariantValues = export type WithFlatVariantValues<Variants> = {
     [Key in keyof Variants]?: FlatStyleValue<NonNullable<Variants[Key]>>;
 };
@@ -1114,7 +1132,7 @@ formatDiagnostic = export declare function formatDiagnostic(code: string, compon
 getAutoVariableCSS = getAutoVariableCSS: () => string
 getCSSStylesAtomic = export declare function getCSSStylesAtomic(style: ViewStyleObject): StyleObject[];
 getConfig = getConfig: () => ThestralUIInternalConfig
-getExpandedShorthand = export declare function getExpandedShorthand(propKey: string, props: object): any;
+getExpandedShorthand = export declare function getExpandedShorthand<Key extends string = string, Props extends object = object>(propKey: Key, props: Props): ExpandedValue<Key, Props>;
 getMedia = getMedia: () => MediaQueryState
 getMutatedAutoVariableCSS = getMutatedAutoVariableCSS: () => string
 getNativeCapabilities = export declare function getNativeCapabilities(): ControlCapabilities;

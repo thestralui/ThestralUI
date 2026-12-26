@@ -119,7 +119,9 @@ describe('plain css properties are consumed without leaking into native hosts', 
       ]) {
         const result = getResultFor({ width: 123, ...props }, Component)
         expect(result?.style).toEqual({ width: 123 })
-        expect(result?.style?.[key]).toBeUndefined()
+        expect(
+          (result?.style as Record<string, unknown> | undefined)?.[key]
+        ).toBeUndefined()
         expect(result?.viewProps[key]).toBeUndefined()
       }
     }

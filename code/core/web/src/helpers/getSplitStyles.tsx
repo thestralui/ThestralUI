@@ -274,7 +274,7 @@ function contributeProp(
   const isHOC = Boolean(flags & passHocFlag)
   const isText = Boolean(flags & passTextFlag)
   const isInput = Boolean(flags & passInputFlag)
-  const shorthands = conf.shorthands
+  const shorthands: Record<string, string> = conf.shorthands
   const shouldSkipDirectProps = !noSkip && !isHOC
   const shouldCheckSkipProps = !noSkip
   const asChildExceptStyleLike = Boolean(flags & passAsChildStyleFlag)
@@ -502,7 +502,10 @@ function contributeProp(
         ) {
           continue
         }
-        const resolvedPiece = resolveStylePiece(styleState, style)
+        const resolvedPiece: Record<string, unknown> = resolveStylePiece(
+          styleState,
+          style
+        )
         const pieceOriginals = shouldTrackStyleTokenProvenance
           ? styleOriginalValues.get(style[stylePieceSymbol].styleObject)
           : undefined
@@ -1031,7 +1034,7 @@ function contributeProp(
   if (condition) {
     if (isHOC) {
       const previous = viewProps[keyInit]
-      const transport =
+      const transport: Record<string, unknown> =
         previous &&
         typeof previous === 'object' &&
         !Array.isArray(previous) &&
@@ -1108,7 +1111,7 @@ export const getSplitStyles: StyleSplitter = (
     return null
   }
 
-  const { shorthands } = conf
+  const { shorthands }: { shorthands: Record<string, string> } = conf
   const { isHOC, isText, isInput, inlineProps, parentStaticConfig, acceptsClassName } =
     staticConfig
   const variants = styleStaticConfig.variants
@@ -1503,7 +1506,8 @@ export const getSplitStyles: StyleSplitter = (
         for (const key in parentSplitStyles.style) {
           if (key in classNames || (styleState.style && key in styleState.style)) continue
           styleState.style ||= {}
-          styleState.style[key] = parentSplitStyles.style[key]
+          ;(styleState.style as Record<string, unknown>)[key] =
+            parentSplitStyles.style[key as keyof typeof parentSplitStyles.style]
         }
       }
     }
@@ -2207,7 +2211,7 @@ function mergeStyle(
         }
       }
       styleState.style ||= {}
-      styleState.style[key] = out
+      ;(styleState.style as Record<string, unknown>)[key] = out
       if (shouldTrackStyleTokenProvenance) {
         // dev-tools token provenance: this write is the current winner for `key`,
         // so record the token that produced it, or clear a prior token when a
@@ -2253,7 +2257,7 @@ const resolveStyleObject = (
   styleIn: Record<string, any>
 ): TextStyle => {
   const { conf, styleProps } = styleState
-  const styleOut: TextStyle = {}
+  const styleOut: TextStyle & Record<string, unknown> = {}
   let originalValues: Record<string, any> | undefined
   const styleInOriginalValues = styleOriginalValues.get(styleIn)
   const childState: GetStyleState = {
@@ -2285,7 +2289,7 @@ const resolveStyleObject = (
   }
   for (let key in styleIn) {
     const value = styleIn[key]
-    key = conf.shorthands[key] || key
+    key = (conf.shorthands as Record<string, string | undefined>)[key] || key
     if (key in skipProps || value == null) continue
     contributeValue(childState, key, value)
   }
@@ -2559,7 +2563,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
     }
     if (inlineWinner) {
       if (inlineWinner[7]! & recordRetract) {
-        if (state.style) delete state.style[inlineWinner[0]]
+        if (state.style) delete state.style[inlineWinner[0] as keyof TextStyle]
       } else {
         merge(
           state,
@@ -3840,7 +3844,7 @@ function clearDirectStyle(state: GetStyleState, property: string) {
     if (atomicKey !== 'flex') direct.flatSlots.delete(atomicKey)
   }
   if (atomicKey === 'transform') state.transformAccumulator = undefined
-  if (state.style) delete state.style[atomicKey]
+  if (state.style) delete state.style[atomicKey as keyof TextStyle]
   delete state.classNames[atomicKey]
   delete state.classNames[slot]
 }

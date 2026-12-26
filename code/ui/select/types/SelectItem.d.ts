@@ -1,4 +1,4 @@
-import type { GetProps } from '@thestralui/core';
+import type { GetProps, ThestralUIElement } from '@thestralui/core';
 import * as React from 'react';
 type SelectItemContextValue = {
     value: string;
@@ -17,8 +17,8 @@ export interface SelectItemExtraProps {
 }
 export interface SelectItemProps extends Omit<GetProps<typeof SelectItemFrame>, keyof SelectItemExtraProps>, SelectItemExtraProps {
 }
-export declare const SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
-export declare const SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
+export declare const SelectItemFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;
+export declare const SelectItem: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope" | keyof SelectItemExtraProps> & SelectItemExtraProps & {
     scope?: import("./types.js").SelectScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope" | keyof SelectItemExtraProps>, import("@thestralui/core").StaticConfigPublic>;
 export {};

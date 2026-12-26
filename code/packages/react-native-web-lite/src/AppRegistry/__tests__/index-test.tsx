@@ -7,13 +7,14 @@
 
 import React from 'react'
 
-import AppRegistry from '..'
+import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest'
+import { AppRegistry } from '..'
 
 const NoopComponent = () => React.createElement('div')
 
 describe('AppRegistry', () => {
   describe('runApplication', () => {
-    let rootTag
+    let rootTag: HTMLDivElement
 
     beforeEach(() => {
       rootTag = document.createElement('div')
@@ -26,7 +27,7 @@ describe('AppRegistry', () => {
     })
 
     test('callback after render', () => {
-      const callback = jest.fn()
+      const callback = vi.fn()
       AppRegistry.registerComponent('App', () => NoopComponent)
       AppRegistry.runApplication('App', {
         initialProps: {},
@@ -46,6 +47,7 @@ describe('AppRegistry', () => {
 
       const iframeRootTag = document.createElement('div')
       iframeRootTag.id = 'react-iframe-root'
+      if (!iframe.contentWindow) throw new Error('Expected a mounted iframe')
       iframe.contentWindow.document.body.appendChild(iframeRootTag)
 
       // Run in iframe
@@ -59,9 +61,11 @@ describe('AppRegistry', () => {
       expect(iframedoc).toBe(iframe.contentWindow.document)
       expect(iframedoc).not.toBe(document)
 
-      const cssText = Array.prototype.slice
-        .call(iframedoc.getElementById('react-native-stylesheet').sheet.cssRules)
-        .map((cssRule) => cssRule.cssText)
+      const sheet = iframedoc.querySelector<HTMLStyleElement>(
+        'style#react-native-stylesheet'
+      )?.sheet
+      if (!sheet) throw new Error('Expected an application stylesheet in the iframe')
+      const cssText = Array.from(sheet.cssRules, (rule) => rule.cssText)
 
       expect(cssText).toMatchInlineSnapshot(`
         [

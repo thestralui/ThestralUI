@@ -107,7 +107,7 @@ export const codemodMediaNames: readonly string[] = [
 ]
 
 export function resolveProp(prop: string): string {
-  return shorthands[prop] ?? prop
+  return (shorthands as Partial<Record<string, string>>)[prop] ?? prop
 }
 
 /**

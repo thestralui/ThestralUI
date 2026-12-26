@@ -9,7 +9,7 @@ import SheetIsland from '../.thestralui/zero/SheetIsland.loader'
 function IslandBranch() {
   const [dark, setDark] = useState(false)
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <button
         type="button"
         data-testid="theme-toggle"

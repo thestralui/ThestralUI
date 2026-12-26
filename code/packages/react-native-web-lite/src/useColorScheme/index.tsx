@@ -10,14 +10,14 @@
 
 import * as React from 'react'
 
-import type { ColorSchemeName } from '../Appearance/index'
+import type { AppearancePreferences, ColorSchemeName } from '../Appearance/index'
 import { Appearance } from '../Appearance/index'
 
 export function useColorScheme(): ColorSchemeName {
   const [colorScheme, setColorScheme] = React.useState(Appearance.getColorScheme())
 
   React.useEffect(() => {
-    function listener(appearance) {
+    function listener(appearance: AppearancePreferences) {
       setColorScheme(appearance.colorScheme)
     }
     const { remove } = Appearance.addChangeListener(listener)

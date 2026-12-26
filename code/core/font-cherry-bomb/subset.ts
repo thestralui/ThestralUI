@@ -1,3 +1,5 @@
+/// <reference path="../subset-font.d.ts" />
+
 import { mkdir, readFile, writeFile } from 'fs/promises'
 import { basename, join } from 'path'
 
@@ -13,7 +15,7 @@ export async function subset({
   targetFormat: 'woff2' | 'sfnt' | 'woff' | 'truetype'
   inputFiles: string[]
   characters: string
-}) {
+}): Promise<void> {
   try {
     await mkdir(outputDir)
   } catch {

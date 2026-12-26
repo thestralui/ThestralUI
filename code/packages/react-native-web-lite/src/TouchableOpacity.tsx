@@ -19,12 +19,33 @@ import {
 } from '@thestralui/react-native-web-internals'
 
 import { View } from './View'
+import type { ViewProps } from './View'
+import type { ResponderEvent } from '@thestralui/react-native-web-internals'
+
+type PressContact =
+  | ResponderEvent
+  | (React.KeyboardEvent<HTMLElement> & { dispatchConfig?: undefined })
+
+export type TouchableProps = ViewProps & {
+  delayPressIn?: number | null
+  delayPressOut?: number | null
+  delayLongPress?: number | null
+  disabled?: boolean | null
+  onLongPress?: (event: ResponderEvent) => void
+  onPress?: (event: React.MouseEvent<HTMLElement> | KeyboardEvent) => void
+  onPressIn?: (event: PressContact) => void
+  onPressOut?: (event: PressContact) => void
+  rejectResponderTermination?: boolean
+}
 
 /**
  * A wrapper for making views respond properly to touches.
  * On press down, the opacity of the wrapped view is decreased, dimming it.
  */
-function TouchableOpacityImpl(props, forwardedRef) {
+function TouchableOpacityImpl(
+  props: TouchableProps & { activeOpacity?: number },
+  forwardedRef: React.ForwardedRef<HTMLElement>
+) {
   const {
     activeOpacity,
     delayPressIn,
@@ -45,10 +66,10 @@ function TouchableOpacityImpl(props, forwardedRef) {
   const setRef = useMergeRefs(forwardedRef, hostRef)
 
   const [duration, setDuration] = useState('0s')
-  const [opacityOverride, setOpacityOverride] = useState(null)
+  const [opacityOverride, setOpacityOverride] = useState<number | null>(null)
 
   const setOpacityTo = useCallback(
-    (value, duration: number) => {
+    (value: number | null, duration: number) => {
       setOpacityOverride(value)
       setDuration(duration ? `${duration / 1000}s` : '0s')
     },
@@ -78,7 +99,7 @@ function TouchableOpacityImpl(props, forwardedRef) {
       delayPressEnd: delayPressOut,
       onLongPress,
       onPress,
-      onPressStart(event) {
+      onPressStart(event: PressContact) {
         const isGrant =
           event.dispatchConfig != null
             ? event.dispatchConfig.registrationName === 'onResponderGrant'
@@ -88,7 +109,7 @@ function TouchableOpacityImpl(props, forwardedRef) {
           onPressIn(event)
         }
       },
-      onPressEnd(event) {
+      onPressEnd(event: PressContact) {
         setOpacityInactive(250)
         if (onPressOut != null) {
           onPressOut(event)

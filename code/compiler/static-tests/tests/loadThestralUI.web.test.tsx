@@ -206,7 +206,7 @@ describe('loadThestralUIFromModules', () => {
       )
 
       expect(project.thestraluiConfig).not.toBe(rawConfig)
-      expect(project.thestraluiConfig.parsed).toBe(true)
+      expect(project.thestraluiConfig?.parsed).toBe(true)
       expect(hostCore.getConfig()).toBe(project.thestraluiConfig)
     } finally {
       hostCore.installThestralUIConfig(previousHostConfig)
@@ -231,7 +231,9 @@ describe('loadThestralUIFromModules', () => {
         sm: boundaryMedia,
       },
     }
-    const tokenName = Object.keys(parsedConfig.tokens.space)[0]
+    const tokenName = Object.keys(
+      parsedConfig.tokens.space
+    )[0] as keyof typeof parsedConfig.tokens.space
 
     expect(hostMediaQueryConfig).not.toBe(mediaQueryConfig)
     expect(hostMediaQueryConfig.sm).not.toEqual(boundaryMedia)

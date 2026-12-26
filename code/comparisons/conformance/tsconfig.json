@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tsconfig.test.json",
+  "compilerOptions": {
+    "types": ["node", "react", "bun"]
+  },
+  "include": ["*.ts", "*.tsx"]
+}

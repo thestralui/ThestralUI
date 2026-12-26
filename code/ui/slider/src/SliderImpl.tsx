@@ -4,7 +4,7 @@ import { createRefComponent } from '@thestralui/core'
  * -----------------------------------------------------------------------------------------------*/
 
 import { isWeb as runtimeIsWeb } from '@thestralui/constants'
-import type { ThestralUIElement } from '@thestralui/core'
+import type { ThestralUIElement, WithDeclaredVariants } from '@thestralui/core'
 import { styled } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
@@ -32,7 +32,8 @@ const SliderFrameBase = styled(YStack, {
   } as const,
 })
 
-export const SliderFrame = SliderFrameBase
+export const SliderFrame: WithDeclaredVariants<typeof SliderFrameBase, 'orientation'> =
+  SliderFrameBase
 
 export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>(
   (props: ScopedProps<SliderImplProps>, forwardedRef) => {

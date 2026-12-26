@@ -30,7 +30,7 @@ export function colorString(color: string, string: string) {
   return `${color}${string}${Color.Reset}`
 }
 
-export function colorLog(color: string, ...args) {
+export function colorLog(color: string, ...args: unknown[]) {
   console.info(
     ...args.map((it) => (typeof it === 'string' ? colorString(color, it) : it))
   )

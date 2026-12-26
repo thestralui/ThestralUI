@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { setupPage } from './test-utils'
 
 // integration tests for RN 0.82 DOM Node APIs via thestralui component refs
@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-async function getResult(page, key: string): Promise<string> {
+async function getResult(page: Page, key: string): Promise<string> {
   const el = page.locator(`[data-testid="result-${key}"]`)
   const text = await el.textContent()
   // format is "key=value"

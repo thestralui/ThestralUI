@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { setupPage } from './test-utils'
 import { expectNoTeleport, type PositionSample } from './utils'
 
@@ -12,7 +12,7 @@ import { expectNoTeleport, type PositionSample } from './utils'
 // 2. a fast sweep across the row must end with the tooltip centered on the
 //    final trigger with its label, without teleport-sized single-frame jumps
 
-async function getIconCenter(page, i: number) {
+async function getIconCenter(page: Page, i: number) {
   const box = await page.locator(`[data-testid="icon-${i}"]`).boundingBox()
   if (!box) throw new Error(`icon-${i} not found`)
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }

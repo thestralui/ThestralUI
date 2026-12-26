@@ -33,6 +33,6 @@ export function updateTemplate(templateUrl: string, ignoredPatterns: string[] = 
   execSync(`git reset HEAD ${ignoredPatterns.join(' ')}`)
 }
 
-function thestraluiLog(message) {
+function thestraluiLog(message: string) {
   return `${chalk.green('[ThestralUI]')} ${message}`
 }

@@ -63,6 +63,7 @@ export const App = () => jsx(View, { padding: space, 'data-compiled': 'yes' })
         projectInfo,
         componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
         generation,
+        cacheStamp: null,
       },
       async resolve(specifier) {
         resolveCalls++
@@ -106,6 +107,7 @@ export const App = () => jsx(View, { padding: space, 'data-compiled': 'yes' })
       projectInfo,
       componentModules: [{ moduleName: '@thestralui/core', id: coreId }],
       generation: 'vite-e3-fixture-v1',
+      cacheStamp: null,
     },
     async resolve() {
       return null

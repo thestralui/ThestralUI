@@ -1,17 +1,20 @@
 import { type ButtonIconProps as ButtonBehaviorIconProps } from '@thestralui/button';
-import { type ComponentSize, type FlatStyleValue, type GetProps, type ThemeProps } from '@thestralui/core';
+import { type ComponentSize, type FlatStyleValue, type WithDeclaredVariants, type GetProps, type ThemeProps } from '@thestralui/core';
 export type ButtonSize = ComponentSize | boolean;
-export declare const ButtonFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
+declare const ButtonFrameBase: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
     variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
+export declare const ButtonFrame: WithDeclaredVariants<typeof ButtonFrameBase, 'variant'>;
 export declare const ButtonText: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
     size?: ButtonSize | undefined;
 }, import("@thestralui/core").StaticConfigPublic>;
 export declare const ButtonIcon: ({ size, ...props }: ButtonBehaviorIconProps) => React.JSX.Element;
-declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps & {
+    variant?: import("@thestralui/core").FlatClauseString | NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined>> | undefined;
+}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
     children?: import("react").ReactNode;
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     systemImage?: string;
@@ -94,12 +97,12 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
 } & Pick<import("@thestralui/core").RNViewProps, "onLayout"> & {
     size?: FlatStyleValue<ButtonSize>;
     theme?: ThemeProps['name'];
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
     variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
-}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+}, "variant">, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
     children?: import("react").ReactNode;
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     systemImage?: string;
@@ -138,7 +141,9 @@ declare const ButtonComponent: import("@thestralui/core").ThestralUIComponent<im
     name?: string;
     value?: string | readonly string[] | number;
 }>, import("@thestralui/core").StaticConfigPublic>;
-export declare const Button: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+export declare const Button: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").StackNonStyleProps & {
+    variant?: import("@thestralui/core").FlatClauseString | NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined>> | undefined;
+}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
     children?: import("react").ReactNode;
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     systemImage?: string;
@@ -221,12 +226,12 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
 } & Pick<import("@thestralui/core").RNViewProps, "onLayout"> & {
     size?: FlatStyleValue<ButtonSize>;
     theme?: ThemeProps['name'];
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     circular?: boolean | undefined;
     disabled?: boolean | undefined;
     size?: ButtonSize | undefined;
     variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
-}, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
+}, "variant">, "maxFontSizeMultiplier" | "noTextWrap" | "onLayout" | "size" | "textProps" | "theme" | ("color" | "ellipsis" | "font" | "fontFamily" | "fontSize" | "fontStyle" | "fontVariant" | "fontVariationSettings" | "fontWeight" | "letterSpacing" | "lineHeight" | "numberOfLines" | "textAlign" | "textDecoration" | "textDecorationColor" | "textDecorationDistance" | "textDecorationLine" | "textDecorationStyle" | "textOverflow" | "textShadow" | "textShadowColor" | "textShadowOffset" | "textShadowRadius" | "textTransform" | "userSelect" | "verticalAlign" | "whiteSpace" | "wordWrap" | "writingDirection") | keyof {
     children?: import("react").ReactNode;
     native?: import("@thestralui/core").NativeValue<'mobile' | 'ios' | 'android'>;
     systemImage?: string;
@@ -265,12 +270,14 @@ export declare const Button: import("@thestralui/core").Combined<import("@thestr
     name?: string;
     value?: string | readonly string[] | number;
 }>, import("@thestralui/core").StaticConfigPublic>, {
-    Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps, import("@thestralui/core").StackStyleBase, {
+    Frame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").StackNonStyleProps & {
+        variant?: import("@thestralui/core").FlatClauseString | NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined>> | undefined;
+    }, import("@thestralui/core").StackStyleBase, Omit<{
         circular?: boolean | undefined;
         disabled?: boolean | undefined;
         size?: ButtonSize | undefined;
         variant?: "bordered" | "destructive" | "filled" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "text" | "tinted" | undefined;
-    }, import("@thestralui/core").StaticConfigPublic>;
+    }, "variant">, import("@thestralui/core").StaticConfigPublic>;
     Icon: typeof ButtonIcon;
     Text: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
         size?: ButtonSize | undefined;

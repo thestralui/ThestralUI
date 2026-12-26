@@ -34,7 +34,8 @@ describe('createSystemFont', () => {
   // a 33% jump between two 15% ones, and 12 -> 15 from 2 to 3 on native
   it.each(['web', 'native'] as const)('steps %s sizes evenly', async (target) => {
     const { createSystemFont } = await loadPackage(target)
-    const { size } = createSystemFont()
+    // The default scale is built from numeric sizes before config tokenization.
+    const size = createSystemFont().size as Record<number, number>
     const steps = Array.from({ length: 15 }, (_, i) => size[i + 2] / size[i + 1])
 
     expect(Math.max(...steps)).toBeLessThan(1.21)

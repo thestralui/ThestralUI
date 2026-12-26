@@ -47,7 +47,10 @@ const useNativeThemeScope =
     : () => {}
 
 const ActiveTheme = createRefComponent(function ActiveTheme(
-  props: ThemeComponentPropsOnly & { _isRoot?: typeof React.useId },
+  props: ThemeComponentPropsOnly & {
+    _isRoot?: typeof React.useId
+    'disable-child-theme'?: boolean
+  },
   ref
 ) {
   'use no memo'
@@ -159,7 +162,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     : children
 })
 
-Theme['avoidForwardRef'] = true
+;(Theme as typeof Theme & { avoidForwardRef?: boolean })['avoidForwardRef'] = true
 
 export function themeClassName(state: ThemeState, isRoot = false, forceScheme = false) {
   const { name, scheme, schemeAuthored } = state

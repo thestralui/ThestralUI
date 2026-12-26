@@ -8,8 +8,8 @@ import { GlobalPanel } from './GlobalPanel'
 const Badge = styled(View, {
   name: 'GlobalBadge',
   backgroundColor: '#1d4ed8',
-  width: 91,
-  height: 17,
+  w: 91,
+  h: 17,
 })
 
 /**
@@ -21,15 +21,15 @@ const Badge = styled(View, {
 export function GlobalApp() {
   return (
     <ThestralUIProvider config={config} defaultTheme="light">
-      <View data-testid="global-root" padding={24} gap={12}>
-        <Text data-testid="global-text" fontSize={23} color="$color">
+      <View data-testid="global-root" p={24} gap={12}>
+        <Text data-testid="global-text" fontSize={23} color="color">
           compiled global css fixture
         </Text>
         <Paragraph data-testid="global-font">font rules come from the artifact</Paragraph>
         <Badge data-testid="global-badge" />
         <Theme name="dark">
-          <View data-testid="global-dark" backgroundColor="$background" padding={7}>
-            <Text data-testid="global-dark-text" color="$color">
+          <View data-testid="global-dark" backgroundColor="background" p={7}>
+            <Text data-testid="global-dark-text" color="color">
               dark theme
             </Text>
           </View>

@@ -1,4 +1,4 @@
-import type { CreateMask, MaskFunction, MaskOptions } from './createThemeTypes'
+import type { CreateMask, MaskFunction, MaskOptions, ThemeMask } from './createThemeTypes'
 import { objectEntries, objectFromEntries } from './helpers'
 import { isMinusZero } from './isMinusZero'
 
@@ -93,7 +93,7 @@ export const createShiftMask = (
       const values = Object.entries(template)
       const max =
         maxIn ?? (palette ? Object.values(palette).length - 1 : Number.POSITIVE_INFINITY)
-      const out = {}
+      const out: ThemeMask = {}
       for (const [key, value] of values) {
         if (typeof value === 'string') continue
         if (typeof override?.[key] === 'number') {

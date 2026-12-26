@@ -41,10 +41,14 @@ import {
 
 type ResponderId = string
 
+// Hooks register string IDs. Hosts can also register numeric IDs directly.
+type PathId = ResponderId | number
+type ResponderPaths = { idPath: PathId[]; nodePath: EventTarget[] }
+
 type ActiveResponderInstance = {
-  id: ResponderId
-  idPath: Array<number>
-  node: any
+  id: PathId
+  idPath: PathId[]
+  node: EventTarget
 }
 
 type EmptyResponderInstance = {
@@ -83,27 +87,33 @@ const emptyObject = {}
 
 /* ------------ IMPLEMENTATION ------------ */
 
-const startRegistration = [
+type NegotiationHandler = Extract<
+  keyof ResponderConfig,
+  `on${string}ShouldSetResponder${string}`
+>
+type Registration = [NegotiationHandler, NegotiationHandler, { bubbles: boolean }]
+
+const startRegistration: Registration = [
   'onStartShouldSetResponderCapture',
   'onStartShouldSetResponder',
   { bubbles: true },
 ]
-const moveRegistration = [
+const moveRegistration: Registration = [
   'onMoveShouldSetResponderCapture',
   'onMoveShouldSetResponder',
   { bubbles: true },
 ]
-const scrollRegistration = [
+const scrollRegistration: Registration = [
   'onScrollShouldSetResponderCapture',
   'onScrollShouldSetResponder',
   { bubbles: false },
 ]
-const selectionRegistration = [
+const selectionRegistration: Registration = [
   'onSelectionChangeShouldSetResponderCapture',
   'onSelectionChangeShouldSetResponder',
   { bubbles: true },
 ]
-const shouldSetResponderEvents = {
+const shouldSetResponderEvents: Partial<Record<string, Registration>> = {
   [SELECT]: selectionRegistration,
   [SELECTION_CHANGE]: selectionRegistration,
   [TOUCH_START]: startRegistration,
@@ -115,7 +125,7 @@ const shouldSetResponderEvents = {
 
 const emptyResponder = { id: null, idPath: null, node: null }
 class ResponderState {
-  readonly responderListenersMap = new Map<ResponderId, ResponderConfig>()
+  readonly responderListenersMap = new Map<PathId, ResponderConfig>()
   isEmulatingMouseEvents = false
   trackedTouchCount = 0
   currentResponder: ResponderInstance = emptyResponder
@@ -133,10 +143,7 @@ function systemFor(doc: Document) {
   return state
 }
 
-function getResponderConfig(
-  state: ResponderState,
-  id: ResponderId
-): ResponderConfig | any {
+function getResponderConfig(state: ResponderState, id: PathId): ResponderConfig {
   const config = state.responderListenersMap.get(id)
   return config != null ? config : emptyObject
 }
@@ -245,7 +252,7 @@ function eventListener(domEvent: any) {
    * Responder System logic
    */
 
-  let eventPaths: any = getResponderPaths(domEvent)
+  let eventPaths: ResponderPaths | null = getResponderPaths(domEvent)
   let wasNegotiated = false
   let wantsResponder
 
@@ -371,11 +378,11 @@ function eventListener(domEvent: any) {
  */
 function findWantsResponder(
   state: ResponderState,
-  eventPaths: ReturnType<typeof getResponderPaths>,
+  eventPaths: ResponderPaths,
   domEvent: Event,
   responderEvent: ResponderEvent
 ) {
-  const shouldSetCallbacks = shouldSetResponderEvents[domEvent.type as any] // for Flow
+  const shouldSetCallbacks = shouldSetResponderEvents[domEvent.type]
 
   if (shouldSetCallbacks != null) {
     const { idPath, nodePath } = eventPaths
@@ -384,7 +391,7 @@ function findWantsResponder(
     const shouldSetCallbackBubbleName = shouldSetCallbacks[1]
     const { bubbles } = shouldSetCallbacks[2]
 
-    const check = (id, node, callbackName) => {
+    const check = (id: PathId, node: EventTarget, callbackName: NegotiationHandler) => {
       const config = getResponderConfig(state, id)
       const shouldSetCallback = config[callbackName]
       if (shouldSetCallback != null) {

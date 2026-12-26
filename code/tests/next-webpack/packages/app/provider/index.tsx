@@ -3,11 +3,10 @@ import {
   CustomToast,
   ThestralUIProvider,
   type ThestralUIProviderProps,
-  ToastProvider,
+  Toast,
   config,
   isWeb,
 } from '@my/ui'
-import { ToastViewport } from './ToastViewport'
 
 export function Provider({
   children,
@@ -19,15 +18,10 @@ export function Provider({
 
   return (
     <ThestralUIProvider config={config} defaultTheme={theme} {...rest}>
-      <ToastProvider
-        swipeDirection="horizontal"
-        duration={6000}
-        native={isWeb ? [] : ['mobile']}
-      >
+      <Toast swipeDirection="horizontal" duration={6000} native={isWeb ? [] : ['mobile']}>
         {children}
         <CustomToast />
-        <ToastViewport />
-      </ToastProvider>
+      </Toast>
     </ThestralUIProvider>
   )
 }

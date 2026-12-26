@@ -67,6 +67,7 @@ const prefixKey = (prefix: string, key: string) => {
 }
 Object.keys(unitlessNumbers).forEach((prop) => {
   prefixes.forEach((prefix) => {
-    unitlessNumbers[prefixKey(prefix, prop)] = unitlessNumbers[prop]
+    ;(unitlessNumbers as Record<string, boolean>)[prefixKey(prefix, prop)] =
+      unitlessNumbers[prop as keyof typeof unitlessNumbers]
   })
 })

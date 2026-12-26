@@ -17,10 +17,10 @@ export type Modality = 'keyboard' | 'mouse' | 'touch' | 'pen'
 const supportsPointerEvent = () =>
   !!(typeof window !== 'undefined' && window.PointerEvent != null)
 
-let activeModality = 'keyboard'
-let modality = 'keyboard'
-let previousModality
-let previousActiveModality
+let activeModality: Modality = 'keyboard'
+let modality: Modality = 'keyboard'
+let previousModality: Modality | null | undefined
+let previousActiveModality: Modality | null | undefined
 let isEmulatingMouseEvents = false
 const listeners = new Set<Parameters<typeof addModalityListener>[0]>()
 
@@ -95,7 +95,7 @@ function onFocusWindow() {
   restoreModality()
 }
 
-function onKeyDown(event) {
+function onKeyDown(event: KeyboardEvent) {
   if (event.metaKey || event.altKey || event.ctrlKey) {
     return
   }
@@ -206,11 +206,11 @@ function callListeners() {
 }
 
 export function getActiveModality() {
-  return activeModality as Modality
+  return activeModality
 }
 
 export function getModality() {
-  return modality as Modality
+  return modality
 }
 
 export function addModalityListener(

@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import StyleSheet from '../index'
+import { describe, expect, test } from 'vitest'
+import { StyleSheet } from '../index'
 
 describe('StyleSheet', () => {
   // test this first because subsequent 'create' calls will change the snapshot
@@ -161,7 +162,7 @@ describe('StyleSheet', () => {
 
   describe('resolve', () => {
     test('empty', () => {
-      expect(StyleSheet()).toMatchInlineSnapshot(`
+      expect(StyleSheet(undefined)).toMatchInlineSnapshot(`
         [
           "",
           null,

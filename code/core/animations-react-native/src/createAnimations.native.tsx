@@ -26,7 +26,10 @@ import type { CreateAnimationsOptions } from './types'
 
 // detect Fabric (New Architecture) — Paper doesn't support native driver for all style keys
 const isFabric =
-  !isWeb && typeof global !== 'undefined' && !!global.__nativeFabricUIManager
+  !isWeb &&
+  typeof global !== 'undefined' &&
+  !!(global as typeof global & { __nativeFabricUIManager?: unknown })
+    .__nativeFabricUIManager
 
 // Helper to resolve dynamic theme values like {dynamic: {dark: "value", light: undefined}}
 const resolveDynamicValue = (value: any, isDark: boolean): any => {
@@ -49,12 +52,17 @@ type AnimationConfig =
       Pick<Animated.TimingAnimationConfig, 'duration' | 'easing'>
     >)
 
-const animatedStyleKey = {
+type StyleFlags = Partial<Record<string, true>>
+
+// RN's JS driver stores its current scalar on Animated.Value itself.
+type ValueWithSnapshot = Animated.Value & { _value: number }
+
+const animatedStyleKey: StyleFlags = {
   transform: true,
   opacity: true,
 }
 
-const colorStyleKey = {
+const colorStyleKey: StyleFlags = {
   backgroundColor: true,
   color: true,
   borderColor: true,
@@ -68,7 +76,7 @@ const colorStyleKey = {
 // of them, so a node animating one runs its whole Animated graph on the JS
 // driver (useNativeDriver:false): Fabric cannot mix native- and JS-driven
 // values on one node.
-const layoutStyleKey = {
+const layoutStyleKey: StyleFlags = {
   height: true,
   width: true,
   minHeight: true,
@@ -82,12 +90,12 @@ const layoutStyleKey = {
 // be enough to take the node off the native driver: an opacity fade over text
 // whose size is not changing would then run in JS. they join the Animated graph
 // only while they are actually moving, and the node's driver follows them.
-const textMetricStyleKey = {
+const textMetricStyleKey: StyleFlags = {
   fontSize: true,
   lineHeight: true,
 }
 
-const jsDriverStyleKey = { ...layoutStyleKey, ...textMetricStyleKey }
+const jsDriverStyleKey: StyleFlags = { ...layoutStyleKey, ...textMetricStyleKey }
 
 function hasAnimatedLayoutKey(
   style: Record<string, any>,
@@ -147,7 +155,7 @@ function isAnimatableColor(value: unknown): value is string {
 }
 
 // these style keys are costly to animate and only work with native driver on Fabric
-const costlyToAnimateStyleKey = {
+const costlyToAnimateStyleKey: StyleFlags = {
   borderRadius: true,
   borderTopLeftRadius: true,
   borderTopRightRadius: true,
@@ -438,13 +446,17 @@ export function createAnimations<A extends AnimationsConfig>(
       const movesTextValue = (key: 'fontSize' | 'lineHeight', target: unknown) => {
         if (typeof target !== 'number') return false
         const node = animateStyles.current[key]
-        const last = node ? (node['_value'] as unknown) : paintedTextRef.current[key]
+        const last = node
+          ? (node as ValueWithSnapshot)._value
+          : paintedTextRef.current[key]
         return last !== undefined && last !== target
       }
       const movesLeadingRatio = (ratio: number | undefined) => {
         if (ratio === undefined) return false
         const node = leadingRatioValue.current
-        const last = node ? (node['_value'] as number) : paintedTextRef.current.ratio
+        const last = node
+          ? (node as ValueWithSnapshot)._value
+          : paintedTextRef.current.ratio
         return last !== undefined && last !== ratio
       }
       // the font size descendants read as this node's live size. it outlives
@@ -461,7 +473,9 @@ export function createAnimations<A extends AnimationsConfig>(
         // rejoins with has to start at what the last pass painted: a fresh
         // Animated.Value starts AT its target, and would snap the metric.
         if (textMetricStyleKey[key])
-          return new Animated.Value(paintedTextRef.current[key] as number)
+          return new Animated.Value(
+            paintedTextRef.current[key as 'fontSize' | 'lineHeight'] as number
+          )
         return undefined
       }
       const leadingRatioValueFrom = () =>
@@ -580,7 +594,7 @@ export function createAnimations<A extends AnimationsConfig>(
           animationState
         )
 
-        const nonAnimatedStyle = {}
+        const nonAnimatedStyle: Record<string, unknown> = {}
         // the leading is derived only while something can actually move it.
         // when neither key is covered by the transition both fall through to
         // nonAnimatedStyle and land together in one commit, which is already
@@ -869,7 +883,8 @@ export function createAnimations<A extends AnimationsConfig>(
           let interpolateArgs: any
           if (type) {
             interpolateArgs = getInterpolated(
-              curInterpolation?.current ?? value['_value'],
+              (curInterpolation?.current as number | undefined) ??
+                (value as ValueWithSnapshot)._value,
               val,
               type
             )
@@ -924,7 +939,7 @@ export function createAnimations<A extends AnimationsConfig>(
               console.info(
                 ' 💠 animate',
                 key,
-                `from (${value['_value']}) to`,
+                `from (${(value as ValueWithSnapshot)._value}) to`,
                 valIn,
                 `(${val})`,
                 'type',
@@ -1229,7 +1244,8 @@ export function createAnimations<A extends AnimationsConfig>(
             animationsState.current.set(value, {
               interpolation: value.interpolate(
                 getInterpolated(
-                  curInterpolation?.current ?? value['_value'],
+                  (curInterpolation?.current as number | undefined) ??
+                    (value as ValueWithSnapshot)._value,
                   numVal,
                   type
                 )

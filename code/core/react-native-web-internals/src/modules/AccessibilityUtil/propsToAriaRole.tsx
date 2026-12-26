@@ -7,7 +7,7 @@
  * @flow
  */
 
-const accessibilityRoleToWebRole = {
+const accessibilityRoleToWebRole: Partial<Record<string, string | null>> = {
   adjustable: 'slider',
   button: 'button',
   header: 'heading',

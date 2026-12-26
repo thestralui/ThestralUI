@@ -114,6 +114,7 @@ function projectFor(target: 'web' | 'native', opts: ExtractOptions): CompilerPro
     projectInfo,
     componentModules,
     generation: key,
+    cacheStamp: null,
     disablePartialExtraction: opts.disablePartialExtraction,
     experimentalNativeFastPath:
       target === 'native' && opts.options?.experimental?.nativeFastPath === true,

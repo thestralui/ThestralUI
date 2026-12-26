@@ -121,7 +121,7 @@ export function resolveSizing(
 ): ResolvedSizing | undefined {
   if (size === false) return undefined
   const conf = env?.fonts && env?.tokens ? undefined : getConfig()
-  const sizing = { ...defaultSizing, ...(env?.sizing ?? conf?.sizing) }
+  const sizing: GenericSizing = { ...defaultSizing, ...(env?.sizing ?? conf?.sizing) }
   const name = size === true || size == null ? sizing.default : size
   const rung: SizeRecipe | undefined = sizing.sizes[name]
   if (!rung) return undefined
@@ -146,7 +146,8 @@ export function resolveSizing(
   }
 
   const fonts = env?.fonts ?? conf?.fontsParsed
-  const tokens = env?.tokens ?? conf?.tokensParsed
+  const tokens: { space?: Record<string, unknown> } | undefined =
+    env?.tokens ?? conf?.tokensParsed
   const font = env?.font ?? fonts?.[conf?.defaultFontToken ?? 'body']
   const px = {
     fontSize: toPx(getVariableValue(font?.size?.[rung.fontSize])),

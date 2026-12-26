@@ -75,12 +75,14 @@ const tree = (
 /** the names-only client projection: every theme key present, no values */
 const namesOnly = () =>
   Object.fromEntries(
-    Object.keys(serverConfig.themes).map((name) => [
-      name,
-      Object.fromEntries(
-        Object.keys(serverConfig.themes[name]).map((key) => [key, undefined])
-      ),
-    ])
+    (Object.keys(serverConfig.themes) as (keyof typeof serverConfig.themes)[]).map(
+      (name) => [
+        name,
+        Object.fromEntries(
+          Object.keys(serverConfig.themes[name]).map((key) => [key, undefined])
+        ),
+      ]
+    )
   )
 
 const themeValues = (config: any, themeName: string) =>

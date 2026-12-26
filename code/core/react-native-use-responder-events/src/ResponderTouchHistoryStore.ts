@@ -108,7 +108,7 @@ export type TouchHistory = {
 
 const MAX_TOUCH_BANK = 20
 
-function timestampForTouch(touch: Touch): number {
+function timestampForTouch(touch: Touch & { timeStamp?: number }): number {
   // The legacy internal implementation provides "timeStamp", which has been
   // renamed to "timestamp".
   return touch['timeStamp'] || touch.timestamp
@@ -131,7 +131,10 @@ function getTouchIdentifier({ identifier }: Touch): number {
   return identifier
 }
 
-function recordTouchStart(touch: Touch, touchHistory): void {
+function recordTouchStart(
+  touch: Touch,
+  touchHistory: { touchBank: Partial<TouchRecord>[]; mostRecentTimeStamp: number }
+): void {
   const identifier = getTouchIdentifier(touch)
   const timestamp = timestampForTouch(touch)
   const record = (touchHistory.touchBank[identifier] ??= {})
@@ -178,7 +181,7 @@ function printTouch(touch: Touch): string {
   })
 }
 
-function printTouchBank(touchHistory): string {
+function printTouchBank(touchHistory: TouchHistory): string {
   const { touchBank } = touchHistory
   let printed = JSON.stringify(touchBank.slice(0, MAX_TOUCH_BANK))
   if (touchBank.length > MAX_TOUCH_BANK) {

@@ -4,6 +4,9 @@ import { Tabs } from '../src'
 const TabsSkinFrame = styled(Tabs, {
   displayName: 'TabsSkinFrame',
   gap: '2',
+  variants: {
+    size: styled.dynamic<string | number>((size) => ({ minHeight: size })),
+  },
 })
 
 const TabsSkinList = styled(Tabs.List, {
@@ -48,7 +51,7 @@ export const TabsSkinTypeTest = () => (
 )
 
 export const TabsPartsTypeTest = () => (
-  <Tabs defaultValue="one" orientation="vertical" size={32}>
+  <Tabs defaultValue="one" orientation="vertical" minHeight={32}>
     <Tabs.List disabled width={180}>
       <Tabs.Tab
         value="one"

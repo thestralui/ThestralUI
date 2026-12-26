@@ -84,7 +84,8 @@ export function getVariable(
   if (isVariable(nameOrVariable)) {
     return variableToString(nameOrVariable)
   }
-  const tokens = getConfig().tokensParsed
+  const tokens: Partial<Record<TokenCategories, Record<string, Variable<unknown>>>> =
+    getConfig().tokensParsed
   return variableToString(tokens[group]?.[nameOrVariable] ?? nameOrVariable)
 }
 
@@ -98,7 +99,8 @@ export function getVariableValue(v: Variable | any, group?: TokenCategories) {
     return v.val
   }
   if (group) {
-    const tokens = getConfig().tokensParsed
+    const tokens: Partial<Record<TokenCategories, Record<string, Variable<unknown>>>> =
+      getConfig().tokensParsed
     const token = tokens[group]?.[v]
     if (token) {
       setDidGetVariableValue(true)

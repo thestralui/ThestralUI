@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { API, DiagnosticCategory } from 'typescript/unstable/async'
 import { build, createServer, isRunnableDevEnvironment } from 'vite'
-import type { Plugin } from 'vite'
+import type { HotPayload, Plugin } from 'vite'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 
 import {
@@ -339,7 +339,7 @@ function fixtureTransformProbePlugin(): Plugin {
     name: 'fixture-transform-probe',
     transform(this: any, _source, id) {
       if (path.resolve(id.split('?')[0]) !== appPath) return
-      const environmentName = this.environment?.name
+      const environmentName: string | undefined = this.environment?.name
       if (environmentName === 'client' || environmentName === 'ssr') {
         getTransformVisits()[environmentName]++
       }
@@ -545,10 +545,10 @@ export default createThestralUI({ ...defaultConfig, themes: {
     expect((await loader.loadThestralUIBuildConfig()).platform).toBe('native')
     const project = await loader.getCompilerProject()
     const evaluated = await environment.runner.import(configPath)
-    expect(project.projectInfo.thestraluiConfig?.themes.light.color.val).toBe(
+    expect(project.projectInfo.thestraluiConfig?.themes.light.color?.val).toBe(
       evaluated.color
     )
-    expect(project.projectInfo.thestraluiConfig?.themes.light.background.val).toBe(
+    expect(project.projectInfo.thestraluiConfig?.themes.light.background?.val).toBe(
       evaluated.background
     )
     expect(evaluated.color).toEqual(
@@ -565,12 +565,13 @@ export default createThestralUI({ ...defaultConfig, themes: {
         dynamic: { light: '#fff', dark: '#000' },
       })
     }
-    expect(environment.config.define['process.env.THESTRALUI_TARGET']).toBe('"native"')
+    expect(environment.config.define?.['process.env.THESTRALUI_TARGET']).toBe('"native"')
 
     // the native provider uses the static evaluator rather than Vite's runner.
     const nativeProject = await Static.loadCompilerProject({
       root: fixtureRoot,
       target: 'native',
+      generation: 'native-color-fixture',
       options,
       rebuild: true,
       async resolveComponents(moduleNames) {
@@ -580,11 +581,11 @@ export default createThestralUI({ ...defaultConfig, themes: {
         }))
       },
     })
-    expect(nativeProject.projectInfo.thestraluiConfig?.themes.light.color.val).toEqual(
+    expect(nativeProject.projectInfo.thestraluiConfig?.themes.light.color?.val).toEqual(
       evaluated.color
     )
     expect(
-      nativeProject.projectInfo.thestraluiConfig?.themes.light.background.val
+      nativeProject.projectInfo.thestraluiConfig?.themes.light.background?.val
     ).toEqual(evaluated.background)
   }
 )
@@ -678,9 +679,11 @@ export function App() {
     )
 
     expect(result).toBeTruthy()
-    expect(typeof result === 'object' && result.code).toContain('<__ThestralUINativeView')
-    expect(typeof result === 'object' && result.code).toContain('"translateX":12')
-    expect(typeof result === 'object' && result.code).not.toContain('.thestralui.css')
+    expect(typeof result === 'object' && result?.code).toContain(
+      '<__ThestralUINativeView'
+    )
+    expect(typeof result === 'object' && result?.code).toContain('"translateX":12')
+    expect(typeof result === 'object' && result?.code).not.toContain('.thestralui.css')
   }
   expect(watched).toContain(rootConfigPath)
   expect(watched).toContain(buildOptionsPath)
@@ -696,15 +699,15 @@ export const App = () => <View padding="fixtureNative" />
   const id = path.join(nativeRoot, 'src/NativeConfigReload.android.tsx')
   const before = await transform?.call(transformContext, source, id)
   // four equal sides compile to the one native shorthand
-  expect(typeof before === 'object' && before.code).toContain('"padding":12')
+  expect(typeof before === 'object' && before?.code).toContain('"padding":12')
 
   await writeNativeConfig(24)
   if (typeof androidPlugin!.watchChange === 'function') {
     androidPlugin!.watchChange.call(transformContext, rootConfigPath, { event: 'update' })
   }
   const after = await transform?.call(transformContext, source, id)
-  expect(typeof after === 'object' && after.code).toContain('"padding":24')
-  expect(typeof after === 'object' && after.code).not.toContain('"padding":12')
+  expect(typeof after === 'object' && after?.code).toContain('"padding":24')
+  expect(typeof after === 'object' && after?.code).not.toContain('"padding":12')
 
   await writeFile(buildOptionsPath, `export const compilerOptions = {`)
   if (typeof androidPlugin!.watchChange === 'function') {
@@ -728,7 +731,7 @@ export const App = () => <View padding="fixtureNative" />
     })
   }
   const retried = await transform?.call(transformContext, source, id)
-  expect(typeof retried === 'object' && retried.code).toContain('"padding":24')
+  expect(typeof retried === 'object' && retried?.code).toContain('"padding":24')
   expect(await readFile(outputCSS, 'utf8')).toBe('keep-web-css')
 }, 20_000)
 
@@ -944,12 +947,17 @@ test('serializes compiler and config loads while retaining unrelated modules', a
       paths.map(async (file) => (await stat(file)).mtimeMs)
     )
     const project = await loader.getCompilerProject()
-    regenerateConfigSync(options, project.projectInfo)
+    const { components, nameToPaths, thestraluiConfig } = project.projectInfo
+    if (!components || !nameToPaths || !thestraluiConfig) {
+      throw new Error('Expected a fully evaluated compiler project')
+    }
+    const config = { ...project.projectInfo, components, nameToPaths, thestraluiConfig }
+    regenerateConfigSync(options, config)
     expect(
       await Promise.all(paths.map(async (file) => (await stat(file)).mtimeMs))
     ).toEqual(mtimes)
     await rm(promptPath)
-    regenerateConfigSync(options, project.projectInfo)
+    regenerateConfigSync(options, config)
     expect(await Promise.all(paths.map((file) => readFile(file, 'utf8')))).toEqual(
       contents
     )
@@ -1312,8 +1320,9 @@ test('evaluates config and components through the app resolver and invalidates H
   const originalConfigSpace = await readFile(configSpacePath, 'utf8')
   const sendSpy = vi.spyOn(server.ws, 'send')
   const getHmrEvents = () =>
-    sendSpy.mock.calls
+    (sendSpy.mock.calls as [string | HotPayload, ...unknown[]][])
       .map(([payload]) => payload)
+      .filter((payload) => typeof payload !== 'string')
       .filter((payload) => payload.type === 'full-reload' || payload.type === 'update')
   const getCompilerReloads = () =>
     getHmrEvents().filter(

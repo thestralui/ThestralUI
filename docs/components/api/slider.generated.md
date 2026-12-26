@@ -7,7 +7,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `__scopeSlider?` | `string \| undefined` |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 
 ## `@thestralui/slider:Slider`, `@thestralui/ui:Slider`
 
@@ -50,7 +50,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 
 ## `@thestralui/slider:SliderContext`, `@thestralui/ui:SliderContext`, `thestralui:SliderContext`
 
@@ -125,7 +125,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `__scopeSlider?` | `string \| undefined` |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<SliderSize \| undefined>> \| undefined` |
 
 ## `thestralui:Slider.Thumb`, `thestralui:SliderThumb`
@@ -138,5 +138,5 @@ Inherits [thestralui:View](base-view.generated.md).
 | `circular?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `index?` | `number \| undefined` |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<boolean \| "xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined>> \| undefined` |

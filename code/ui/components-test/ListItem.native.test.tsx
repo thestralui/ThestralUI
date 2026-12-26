@@ -1,3 +1,4 @@
+/// <reference path="./fixtureTypes.d.ts" />
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   ComponentContext,

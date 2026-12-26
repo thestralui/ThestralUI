@@ -588,7 +588,7 @@ mouseProps = mouseProps: {
     onMouseOut: boolean;
     onMouseUp: boolean;
 }
-multiplyStyleLengthValue = multiplyStyleLengthValue: (value: string | number, multiple: any) => string | number | undefined
+multiplyStyleLengthValue = multiplyStyleLengthValue: (value: string | number, multiple: number) => string | number | undefined
 normalizeColor = normalizeColor: (color: number | string | null | undefined, opacity?: number) => void | string
 pick = export declare function pick(obj: object, list: {
     [K in string]: boolean;
@@ -599,7 +599,7 @@ processStyle = processStyle: typeof preprocess
 registerAsset = export declare function registerAsset(asset: PackagerAsset): number;
 requestIdleCallback = requestIdleCallback: typeof _requestIdleCallback | (((callback: IdleRequestCallback, options?: IdleRequestOptions) => number) & typeof globalThis.requestIdleCallback)
 setResponderId = export declare function setResponderId(node: any, id: any, previousId?: any): void;
-setValueForStyles = export declare function setValueForStyles(node: any, styles: any): void;
+setValueForStyles = export declare function setValueForStyles(node: ElementCSSInlineStyle, styles: Record<string, StyleValue>): void;
 styleProps = styleProps: {
     classList: boolean;
     className: boolean;

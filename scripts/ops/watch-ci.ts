@@ -28,7 +28,7 @@ let consecutiveFetchFailures = 0
 while (true) {
   // gh colors json when FORCE_COLOR is set, which this agent env always has.
   // colored stdout is not json. drop the color force for this spawn only.
-  const env = { ...process.env, NO_COLOR: '1' }
+  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' }
   delete env.FORCE_COLOR
   delete env.CLICOLOR_FORCE
   const proc = Bun.spawnSync(
@@ -67,3 +67,5 @@ while (true) {
   console.log(`${runs.length - pending.length}/${runs.length} complete`)
   await new Promise((resolve) => setTimeout(resolve, 60_000))
 }
+
+export {}

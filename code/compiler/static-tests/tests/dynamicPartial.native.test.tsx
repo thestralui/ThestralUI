@@ -155,7 +155,7 @@ test('native opacity partial extraction preserves static and dynamic host styles
     rendered = TestRenderer.create(<Corpus revision={0} />)
   })
   const before = rendered!.root
-    .findAll((node) => node.type === 'View')
+    .findAll((node) => (node.type as React.ElementType | string) === 'View')
     .filter((node) => flattenStyle(node.props.style).opacity === 1)
   expect(before).toHaveLength(3)
   expect(before.map((node) => flattenStyle(node.props.style))).toEqual(
@@ -187,7 +187,7 @@ test('native opacity partial extraction preserves static and dynamic host styles
     rendered!.update(<Corpus revision={1} />)
   })
   const after = rendered!.root
-    .findAll((node) => node.type === 'View')
+    .findAll((node) => (node.type as React.ElementType | string) === 'View')
     .filter((node) => flattenStyle(node.props.style).opacity === 0.8)
   expect(after).toHaveLength(3)
   after.forEach((node, index) => {

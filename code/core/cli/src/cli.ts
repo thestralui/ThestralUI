@@ -430,10 +430,7 @@ const commandEntries = Object.keys(COMMAND_MAP).flatMap((command) => {
   return entries
 })
 
-const commands = Object.fromEntries(commandEntries) as any as Record<
-  CommandKey,
-  CommandDefinition
->
+const commands: Record<string, CommandDefinition> = Object.fromEntries(commandEntries)
 
 const {
   _: [command],
@@ -472,7 +469,7 @@ if (!(command in commands)) {
   process.exit(1)
 }
 
-const definition = commands[command] as CommandDefinition
+const definition = commands[command]
 
 main()
 

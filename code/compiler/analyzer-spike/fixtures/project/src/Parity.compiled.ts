@@ -5,7 +5,7 @@ import { jsx as _jsx, jsxs as _jsxs } from 'react/jsx-runtime'
 import { config } from './config'
 
 const localProps = { gap: config.gap }
-const overrideProps = { padding: config.gap }
+const overrideProps: { padding?: number } = { padding: config.gap }
 
 export const ParityCompiled = () =>
   _jsxs(Frame, {

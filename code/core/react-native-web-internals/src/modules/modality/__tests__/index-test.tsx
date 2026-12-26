@@ -5,34 +5,29 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  clearPointers,
-  createEventTarget,
-  describeWithPointerEvent,
-  setPointerEvent,
-  testWithPointerType,
-} from 'dom-event-testing-library'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { createEventTarget, describeWithPointerEvent } from '../../__tests__/domEvents'
 
 import { getActiveModality, getModality, testOnly_resetActiveModality } from '..'
 
 describeWithPointerEvent('modules/modality', (hasPointerEvent) => {
-  let rootNode
+  const pointers = hasPointerEvent
+    ? (['mouse', 'pen', 'touch'] as const)
+    : (['mouse', 'touch'] as const)
+  let rootNode: HTMLDivElement
 
   beforeEach(() => {
-    setPointerEvent(hasPointerEvent)
     rootNode = document.createElement('div')
     document.body.appendChild(rootNode)
   })
 
   afterEach(() => {
     document.body.removeChild(rootNode)
-    rootNode = null
-    clearPointers()
     testOnly_resetActiveModality()
   })
 
   describe('getModality', () => {
-    testWithPointerType('reflects currently-in-use modality', (pointerType) => {
+    test.each(pointers)('reflects currently-in-use modality (%s)', (pointerType) => {
       const target = createEventTarget(rootNode)
       expect(getModality()).toBe('keyboard')
       target.pointerdown({ pointerType })
@@ -50,7 +45,7 @@ describeWithPointerEvent('modules/modality', (hasPointerEvent) => {
   })
 
   describe('getActiveModality', () => {
-    testWithPointerType('reflects last actively used modality', (pointerType) => {
+    test.each(pointers)('reflects last actively used modality (%s)', (pointerType) => {
       const target = createEventTarget(rootNode)
       expect(getActiveModality()).toBe('keyboard')
       target.pointerdown({ pointerType })

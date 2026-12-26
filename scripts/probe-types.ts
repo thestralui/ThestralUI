@@ -419,7 +419,8 @@ async function measureCompletion(
     () => service.getCompletionsAtPosition(file, index, preferences),
     samples
   )
-  const names = measured.body?.entries?.map((entry: { name: string }) => entry.name) ?? []
+  const names: string[] =
+    measured.body?.entries?.map((entry: { name: string }) => entry.name) ?? []
   const nameSet = new Set(names)
   const missing = expected.filter((entry) => !nameSet.has(entry))
   const junk = checkJunk

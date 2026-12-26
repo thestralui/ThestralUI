@@ -11,6 +11,14 @@
 import { unitlessNumbers as isUnitlessNumber } from '../unitlessNumbers/index'
 import { normalizeValueWithProperty } from '../../StyleSheet/compiler/normalizeValueWithProperty'
 
+export type StyleValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | (object & { __getValue?: () => StyleValue })
+
 /**
  * Convert a value into the proper css writable value. The style name `name`
  * should be logical (no hyphens), as specified
@@ -20,7 +28,11 @@ import { normalizeValueWithProperty } from '../../StyleSheet/compiler/normalizeV
  * @param {*} value CSS property value such as `10px`.
  * @return {string} Normalized style value with dimensions applied.
  */
-export function dangerousStyleValue(name, value, isCustomProperty) {
+export function dangerousStyleValue(
+  name: string,
+  value: StyleValue,
+  isCustomProperty: boolean
+) {
   // Note that we've removed escapeTextForBrowser() calls here since the
   // whole string will be escaped when the attribute is injected into
   // the markup. If you provide unsafe user data here they can inject
@@ -37,7 +49,7 @@ export function dangerousStyleValue(name, value, isCustomProperty) {
   }
 
   // handle Animated.Value objects that have __getValue
-  if (typeof value === 'object' && typeof value.__getValue === 'function') {
+  if (typeof value === 'object' && typeof value?.__getValue === 'function') {
     value = value.__getValue()
   }
 
@@ -63,7 +75,7 @@ export function dangerousStyleValue(name, value, isCustomProperty) {
     !isCustomProperty &&
     typeof value === 'number' &&
     value !== 0 &&
-    !isUnitlessNumber[name]
+    !(isUnitlessNumber as Partial<Record<string, boolean>>)[name]
   ) {
     return value + 'px' // Presumes implicit 'px' suffix for unitless numbers
   }

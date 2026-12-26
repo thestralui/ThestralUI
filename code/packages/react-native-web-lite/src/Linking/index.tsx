@@ -96,7 +96,7 @@ class Linking {
   }
 }
 
-const open = (url, target) => {
+const open = (url: string, target?: string) => {
   if (canUseDOM) {
     const urlToOpen = new URL(url, window.location.href).toString()
     if (urlToOpen.indexOf('tel:') === 0) {

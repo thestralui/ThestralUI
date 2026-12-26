@@ -162,7 +162,7 @@ export const App = ({ dynamic }) => (
         ({ moduleName }) => moduleName === '@thestralui/core'
       )?.nameToInfo.View
       expect(viewInfo).toBeTruthy()
-      expect(loadedProject.thestraluiConfig?.shorthands.r).toBe('right')
+      expect(loadedProject.thestraluiConfig?.shorthands).toHaveProperty('r', 'right')
       expect(viewInfo?.staticConfig.validStyles?.r).toBeUndefined()
       const nativeCore = requireFromTest('@thestralui/core/native')
       const VariantView = nativeCore.styled(nativeCore.View, {
@@ -192,6 +192,7 @@ export const App = ({ dynamic }) => (
           },
           componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
           generation: 'e4-native-partial-v1',
+          cacheStamp: null,
         }),
         resolver: {
           resolveRequest: (context: any, specifier: string, platform: string) => {
@@ -341,6 +342,7 @@ export const buildEnvironment = {
       },
       componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
       generation: 'e4-native-fixture-v1',
+      cacheStamp: null,
     }
 
     const resolvedByUser: string[] = []
@@ -482,7 +484,7 @@ export const buildEnvironment = {
         stats: { found: 2, lowered: 1, flattened: 1, bailed: 1 },
       })
       const diagnostic = first.metadata?.thestralui.diagnostics.find(
-        ({ code }) => code === 'metro/transform-failed'
+        ({ code }: { code: string }) => code === 'metro/transform-failed'
       )
       if (!diagnostic?.span) throw new Error('Expected a spanned Metro diagnostic')
       expect(diagnostic).toMatchObject({
@@ -934,6 +936,7 @@ exports.App = function App() {
         },
         componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
         generation: 'e4-cjs-fixture-v1',
+        cacheStamp: null,
       }),
       reportDiagnostic(diagnostic) {
         reported.push(diagnostic.code)
@@ -1050,6 +1053,7 @@ export const App = () => <View width={20} height={10} />
         },
         componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
         generation: 'e4-router-entry-v1',
+        cacheStamp: null,
       }),
       reportDiagnostic(diagnostic) {
         reported.push(diagnostic.code)
@@ -1126,6 +1130,7 @@ export const App = () => <View width={20} height={10} />
         },
         componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
         generation: 'e4-reached-resolve-v1',
+        cacheStamp: null,
       }),
       reportDiagnostic(diagnostic) {
         reported.push(diagnostic.code)
@@ -1195,6 +1200,7 @@ export const App = () => <View width={20} height={10} />
           },
           componentModules: [{ moduleName: '@fixture/ui', id: uiPath }],
           generation: 'e4-emitted-output-v1',
+          cacheStamp: null,
         }),
         resolver: {
           resolveRequest: (context: any, specifier: string, platform: string) => {

@@ -7,7 +7,7 @@ import { createThestralUI, isClient } from 'thestralui'
  * writes them to outputCSS. browser evaluation passes an empty object and must
  * rebuild those values from the artifact already loaded into the document.
  */
-const inputThemes = isClient
+const inputThemes: Record<string, Record<string, string | number>> = isClient
   ? {}
   : {
       light: {

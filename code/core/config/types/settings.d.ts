@@ -1,6 +1,6 @@
-export declare const selectionStyles: (theme: any) => {
-    backgroundColor: any;
-    color: any;
+export declare const selectionStyles: (theme: Partial<Record<string, string>>) => {
+    backgroundColor: string;
+    color: string | undefined;
 } | null;
 export declare const settings: {
     mediaQueryDefaultActive: {

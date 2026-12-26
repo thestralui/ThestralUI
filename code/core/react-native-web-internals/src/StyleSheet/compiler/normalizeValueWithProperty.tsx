@@ -10,7 +10,7 @@
 import { unitlessNumbers } from '../../modules/unitlessNumbers/index'
 import { normalizeColor } from './normalizeColor'
 
-const colorProps = {
+const colorProps: Partial<Record<string, boolean>> = {
   backgroundColor: true,
   borderColor: true,
   borderTopColor: true,
@@ -25,7 +25,11 @@ const colorProps = {
 
 export function normalizeValueWithProperty(value: any, property?: string | null): any {
   let returnValue = value
-  if ((property == null || !unitlessNumbers[property]) && typeof value === 'number') {
+  if (
+    (property == null ||
+      !(unitlessNumbers as Partial<Record<string, boolean>>)[property]) &&
+    typeof value === 'number'
+  ) {
     returnValue = `${value}px`
   } else if (property != null && colorProps[property]) {
     returnValue = normalizeColor(value)

@@ -17,7 +17,7 @@ type Family = (typeof families)[number]
 
 export const HeroTypography = memo(() => {
   const [family, setFamily] = useState<Family>(families[0])
-  const ref = useRef<any>(undefined)
+  const ref = useRef<React.ComponentRef<typeof YStack>>(null)
   const isIntersecting = false
 
   useEffect(() => {
@@ -38,23 +38,17 @@ export const HeroTypography = memo(() => {
 
   return (
     <>
-      <YStack position="absolute" inset={0} className="" o={0.1} />
+      <YStack position="absolute" inset={0} className="" opacity={0.1} />
       {/* -5 my to fir grid nicely */}
       <YStack my={-5} position="relative" gap="8">
-        <YStack ref={ref} ai="center" gap="3">
+        <YStack ref={ref} gap="3">
           <H2>
             Beautifully expressive font systems with{' '}
             <span className="clip-text rainbow">rhythm</span>.
           </H2>
         </YStack>
 
-        <XStack
-          ai="center"
-          jc="center"
-          pos="relative"
-          gap="8"
-          flexDirection="row-reverse sm:column-reverse"
-        >
+        <XStack position="relative" gap="8" flexDirection="row-reverse sm:column-reverse">
           <OverlayCard />
 
           <YStack
@@ -64,11 +58,8 @@ export const HeroTypography = memo(() => {
             scale="1.1 sm:0.9"
             x="-20px sm:0"
             y="5px sm:0"
-            miw="sm:110%"
-            ai="sm:center"
-            jc="center"
           >
-            <YStack ai="flex-end" h={270}>
+            <YStack h={270}>
               <AnimatePresence mode="wait">
                 <AnimatedHeading
                   debug
@@ -76,7 +67,6 @@ export const HeroTypography = memo(() => {
                   index={0}
                   Component={H1}
                   family={family}
-                  color="red-10"
                 >
                   Swappable
                 </AnimatedHeading>
@@ -136,19 +126,19 @@ export const HeroTypography = memo(() => {
 
 const OverlayCard = () => {
   return (
-    <Card bw={1} bc="border-color" br="6" shadowColor="shadow-color" shadowRadius={60}>
-      <YStack jc="center" p="6 sm:5" gap="5" maw="calc(min(90vw, 400px))">
-        <Paragraph ta="left" size="8" fow="400" ls={-1}>
+    <Card borderWidth={1} shadowColor="shadow-color" shadowRadius={60}>
+      <YStack p="6 sm:5" gap="5">
+        <Paragraph text="left" size="8" fontWeight="400" letterSpacing={-1}>
           Use, swap and share fonts with typed vertical rhythm.
         </Paragraph>
 
-        <Paragraph ta="left" size="6" color="color-8" fow="400">
+        <Paragraph text="left" size="6" color="color-8" fontWeight="400">
           Typed, sizable fonts with control over every facet - weight, spacing,
           line-height, letter-spacing, color and more.
         </Paragraph>
 
-        <Button aria-label="Fonts docs" als="flex-end">
-          <Button.Text fontFamily="silkscreen">Fonts &raquo;</Button.Text>
+        <Button aria-label="Fonts docs">
+          <Button.Text style={{ fontFamily: 'silkscreen' }}>Fonts &raquo;</Button.Text>
         </Button>
       </YStack>
     </Card>
@@ -167,7 +157,7 @@ const AnimatedHeading = memo(
     disableAnimation?: boolean
     family: Family
     Component: typeof Heading
-    children: any
+    children: React.ReactNode
     index: number
   } & TextProps) => {
     return (
@@ -180,7 +170,10 @@ const AnimatedHeading = memo(
           my="1"
           // Only heading is a configured token. The other names are CSS families.
           fontFamily={family === 'heading' ? family : undefined}
-          style={family === 'heading' ? undefined : { fontFamily: family }}
+          style={{
+            color: 'red-10',
+            fontFamily: family === 'heading' ? undefined : family,
+          }}
           textShadowColor="shadow-2"
           textShadowRadius={3}
           textShadowOffset={{ width: 0, height: 3 }}
@@ -194,7 +187,15 @@ const AnimatedHeading = memo(
   }
 )
 
-const Delay = ({ children, by, passThrough }) => {
+const Delay = ({
+  children,
+  by,
+  passThrough,
+}: {
+  children: React.ReactNode
+  by: number
+  passThrough?: boolean
+}) => {
   const isMounted = useDidFinishSSR()
   const [done, setDone] = useState(false)
 

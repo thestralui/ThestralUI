@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import processColor from '..'
+import { describe, expect, it } from 'vitest'
+import { processColor } from '..'
 
-const platformSpecific = (x) => x
+const platformSpecific = (x: number) => x
 
 describe('processColor', () => {
   describe('predefined color names', () => {

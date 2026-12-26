@@ -1,3 +1,4 @@
+/// <reference path="./fixtureTypes.d.ts" />
 import '@testing-library/jest-dom'
 import 'vitest-axe/extend-expect'
 

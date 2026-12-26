@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
 
-Error.stackTraceLimit = Number.Infinity
+Error.stackTraceLimit = Number.POSITIVE_INFINITY
 process.env.THESTRALUI_TARGET = 'native'
 
 window['React'] = React
@@ -47,7 +47,9 @@ describe('flatten-tests', () => {
     await act(async () => {
       rendered = TestRenderer.create(<Test revision={0} />)
     })
-    const before = rendered!.root.find((node) => node.type === 'View')
+    const before = rendered!.root.find(
+      (node) => (node.type as React.ElementType | string) === 'View'
+    )
     expect(before.props.style).toEqual({
       width: 20,
       height: 20,
@@ -58,7 +60,9 @@ describe('flatten-tests', () => {
     await act(async () => {
       rendered!.update(<Test revision={1} />)
     })
-    const after = rendered!.root.find((node) => node.type === 'View')
+    const after = rendered!.root.find(
+      (node) => (node.type as React.ElementType | string) === 'View'
+    )
     expect(after.props.style).toBe(beforeStyle)
 
     await act(async () => {

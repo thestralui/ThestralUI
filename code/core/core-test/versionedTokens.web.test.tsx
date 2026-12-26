@@ -15,7 +15,9 @@ describe('default token config', () => {
     const tokenCategories = ['size', 'space', 'radius', 'zIndex'] as const
 
     for (const category of tokenCategories) {
-      const tokens = defaultConfig.tokens[category]
+      const tokens = (defaultConfig.tokens as Partial<Record<typeof category, object>>)[
+        category
+      ]
       if (tokens) {
         expect(tokens).not.toHaveProperty('true')
         expect(tokens).not.toHaveProperty(negativeTrueKey)

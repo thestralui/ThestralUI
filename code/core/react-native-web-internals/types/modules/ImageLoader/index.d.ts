@@ -6,9 +6,13 @@
  *
  * @flow
  */
+type Entry = {
+    lastUsedTimestamp: number;
+    refCount: number;
+};
 export declare class ImageUriCache {
     static _maximumEntries: number;
-    static _entries: {};
+    static _entries: Record<string, Entry>;
     static has(uri: string): boolean;
     static add(uri: string): void;
     static remove(uri: string): void;
@@ -24,4 +28,5 @@ export declare const ImageLoader: {
         [uri: string]: 'disk/memory';
     }>;
 };
+export {};
 //# sourceMappingURL=index.d.ts.map

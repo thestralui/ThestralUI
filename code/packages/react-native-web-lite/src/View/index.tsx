@@ -25,7 +25,7 @@ import { useCreateElement } from '../createElement/index'
 import type { PlatformMethods } from '../types'
 import type { ViewProps } from './types'
 
-const pickProps = (props) => pick(props, forwardPropsListView)
+const pickProps = (props: ViewProps) => pick(props, forwardPropsListView)
 
 const View = React.forwardRef<HTMLElement & PlatformMethods, ViewProps>(
   (props, forwardedRef) => {
@@ -85,7 +85,7 @@ const View = React.forwardRef<HTMLElement & PlatformMethods, ViewProps>(
       onStartShouldSetResponderCapture,
     })
 
-    let component = 'div'
+    let component: 'div' | 'a' = 'div'
 
     const langDirection = props.lang != null ? getLocaleDirection(props.lang) : null
     const componentDirection = props.dir || langDirection

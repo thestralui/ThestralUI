@@ -6,7 +6,7 @@ import { View as Frame } from '@fixture/ui'
 import { config } from './config'
 
 const localProps = { gap: config.gap }
-const overrideProps = { padding: config.gap }
+const overrideProps: { padding?: number } = { padding: config.gap }
 
 export const ParityCreated = () =>
   h(

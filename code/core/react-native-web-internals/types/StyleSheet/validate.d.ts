@@ -6,5 +6,5 @@
  *
  * @noflow
  */
-export declare function validate(obj: object): void;
+export declare function validate(obj: Record<string, unknown>): void;
 //# sourceMappingURL=validate.d.ts.map

@@ -75,6 +75,7 @@ function moduleById(project: HostResolvedProject, id: string): HostModuleInput {
 
 function valueOf(graph: ProjectGraph, value: ElementValue): unknown {
   if (value.kind === 'static') return value.value
+  assert.ok(value.kind !== 'dom-style', 'Expected an evaluable fixture expression')
   const result = graph.evaluate(value)
   assertEvaluation(result)
   return result.value

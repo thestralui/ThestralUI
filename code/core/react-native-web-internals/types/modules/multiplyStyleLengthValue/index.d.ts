@@ -6,5 +6,5 @@
  *
  * @noflow
  */
-export declare const multiplyStyleLengthValue: (value: string | number, multiple: any) => string | number | undefined;
+export declare const multiplyStyleLengthValue: (value: string | number, multiple: number) => string | number | undefined;
 //# sourceMappingURL=index.d.ts.map

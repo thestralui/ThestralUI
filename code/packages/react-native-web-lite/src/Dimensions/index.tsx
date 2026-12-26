@@ -39,7 +39,9 @@ const dimensions = {
     width: 0,
   },
 }
-const listeners = {}
+const listeners: Partial<
+  Record<DimensionEventListenerType, Array<(value: DimensionsValue) => void>>
+> = {}
 
 let shouldInit = canUseDOM
 

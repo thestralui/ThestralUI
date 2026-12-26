@@ -59,7 +59,10 @@ export async function generateThemes(inputFile: string) {
       generated: generatedThemes,
     }
   } catch (err) {
-    console.warn(` ⚠️ Error running theme builder:\n`, err?.['stack'] || err)
+    console.warn(
+      ` ⚠️ Error running theme builder:\n`,
+      (err as { stack?: unknown } | null)?.stack || err
+    )
   } finally {
     process.env.THESTRALUI_KEEP_THEMES = og
   }
@@ -184,7 +187,7 @@ function objectToJsString(
 /**
  * Removes a module from the cache
  */
-function purgeCache(moduleName) {
+function purgeCache(moduleName: string) {
   // Traverse the cache looking for the files
   // loaded by the specified module name
   searchCache(moduleName, (mod) => {
@@ -209,11 +212,11 @@ function purgeCache(moduleName) {
  * Traverses the cache to search for all the cached
  * files of the specified module name
  */
-function searchCache(moduleName, callback) {
+function searchCache(moduleName: string, callback: (mod: NodeModule) => void) {
   const root = require.cache[require.resolve(moduleName)]
   if (root) {
     // Recursively go over the results
-    ;(function traverse(mod, depth = 0) {
+    ;(function traverse(mod: NodeModule, depth = 0) {
       // avoid recursing too much
       if (depth > 10) return
 

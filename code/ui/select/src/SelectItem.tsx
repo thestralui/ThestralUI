@@ -8,7 +8,7 @@ import {
   styled,
   View,
 } from '@thestralui/core'
-import type { GetProps } from '@thestralui/core'
+import type { GetProps, ThestralUIElement } from '@thestralui/core'
 import { composeEventHandlers } from '@thestralui/helpers'
 import * as React from 'react'
 import { useSelectItemParentContext } from './context'
@@ -93,7 +93,7 @@ export const SelectItem = createStyledHOC(
 
     const isSelected = selectedValues.includes(value)
     const pendingMouseUpSelectionRef = React.useRef(false)
-    const itemNodeRef = React.useRef<any>(null)
+    const itemNodeRef = React.useRef<ThestralUIElement | null>(null)
     const registrationRef = React.useRef<ReturnType<typeof registry.registerItem> | null>(
       null
     )
@@ -156,7 +156,7 @@ export const SelectItem = createStyledHOC(
 
     const textId = React.useId()
 
-    const refCallback = React.useCallback((node) => {
+    const refCallback = React.useCallback((node: ThestralUIElement | null) => {
       itemNodeRef.current = node
       registrationRef.current?.setNode(node)
     }, [])

@@ -318,7 +318,7 @@ export class ThemeBuilder<
       return {} as any
     }
 
-    const out = {}
+    const out: Record<string, Record<string, string | number>> = {}
     const maskedThemes: {
       parentName: string
       themeName: string

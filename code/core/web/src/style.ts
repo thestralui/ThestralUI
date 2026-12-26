@@ -44,7 +44,7 @@ export function isStylePieceCacheable(piece: StylePiece) {
 
 function canCacheByTheme(definition: StaticShapeStyle) {
   for (const key in definition) {
-    const value = definition[key]
+    const value = definition[key as keyof StaticShapeStyle]
     if (
       (typeof value === 'string' &&
         (flatClausePattern.test(value) ||

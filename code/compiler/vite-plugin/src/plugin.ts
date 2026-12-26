@@ -880,7 +880,8 @@ export function createThestralUIPlugins({
   let shouldExtract = !thestraluiOptionsIn.disableExtraction
 
   // temporary vxrn native env bridge
-  const enableNativeEnv = !!globalThis.__vxrnEnableNativeEnv
+  const runtime: typeof globalThis & { __vxrnEnableNativeEnv?: boolean } = globalThis
+  const enableNativeEnv = !!runtime.__vxrnEnableNativeEnv
   const thestraluiLoader = createViteThestralUILoader(thestraluiOptionsIn)
   const compilerFrontends = new WeakMap<Environment, Static.CompilerFrontend>()
   const getCompilerFrontend = (environment: Environment) => {

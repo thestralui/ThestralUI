@@ -45,12 +45,18 @@ export declare const esbuildOptionsWithPlugins: {
     platform: "node";
     plugins: esbuild.Plugin[];
 };
-export type BundledConfig = Exclude<Awaited<ReturnType<typeof bundleConfig>>, undefined>;
+export type BundledConfig = {
+    components: LoadedComponents[];
+    nameToPaths: NameToPaths;
+    thestraluiConfig: ThestralUIInternalConfig;
+    dependencies?: string[];
+    stampSources?: string[];
+};
 export declare function hasBundledConfigChanged(): boolean;
 export declare const getLoadedConfig: () => ThestralUIInternalConfig | null;
 export declare const setLoadedConfig: (config: ThestralUIInternalConfig) => void;
-export declare function getBundledConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<any>;
-export declare function bundleConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<any>;
+export declare function getBundledConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<BundledConfig>;
+export declare function bundleConfig(props: ThestralUIOptions, rebuild?: boolean): Promise<BundledConfig>;
 export declare function writeThestralUICSS(outputCSS: string, config: ThestralUIInternalConfig): Promise<void>;
 export declare function loadComponents(props: ThestralUIOptions, forceExports?: boolean): Promise<LoadedComponents[]>;
 /**

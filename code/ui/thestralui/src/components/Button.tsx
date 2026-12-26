@@ -18,6 +18,7 @@ import {
 import {
   type ComponentSize,
   type FlatStyleValue,
+  type WithDeclaredVariants,
   createStyledContext,
   createStyledHOC,
   type GetProps,
@@ -164,25 +165,26 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   },
 })
 
-export const ButtonFrame = ButtonFrameBase.resolve((props, env) => {
-  if (!props.circular) return
-  const sizing = buttonSizing(props.size as ButtonSize, env)
-  if (!sizing) return
-  // the control height plus the frame's 1px border on each side
-  const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
-  const side = GlassButton
-    ? Math.max(nativeControlTarget.minimum, borderedHeight)
-    : borderedHeight
-  return {
-    borderRadius: buttonMetrics.circularRadius,
-    paddingHorizontal: 0,
-    height: side,
-    maxHeight: side,
-    maxWidth: side,
-    minWidth: side,
-    width: side,
-  }
-})
+export const ButtonFrame: WithDeclaredVariants<typeof ButtonFrameBase, 'variant'> =
+  ButtonFrameBase.resolve((props, env) => {
+    if (!props.circular) return
+    const sizing = buttonSizing(props.size as ButtonSize, env)
+    if (!sizing) return
+    // the control height plus the frame's 1px border on each side
+    const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
+    const side = GlassButton
+      ? Math.max(nativeControlTarget.minimum, borderedHeight)
+      : borderedHeight
+    return {
+      borderRadius: buttonMetrics.circularRadius,
+      paddingHorizontal: 0,
+      height: side,
+      maxHeight: side,
+      maxWidth: side,
+      minWidth: side,
+      width: side,
+    }
+  })
 
 export const ButtonText = styled(ButtonBehaviorText, {
   context: ButtonContext,

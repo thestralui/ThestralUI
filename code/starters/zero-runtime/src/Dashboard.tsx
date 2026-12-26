@@ -8,38 +8,37 @@ import { styled, Text, View } from 'thestralui'
 
 const Card = styled(View, {
   name: 'StarterCard',
-  backgroundColor: '$backgroundStrong',
-  borderColor: '$borderColor',
+  backgroundColor: 'backgroundStrong',
+  borderColor: 'borderColor',
   borderWidth: 1,
-  borderRadius: 12,
-  padding: 16,
+  rounded: 12,
+  p: 16,
   gap: 6,
-  minWidth: 160,
+  minW: 160,
 })
 
 const Title = styled(Text, {
   name: 'StarterTitle',
-  color: '$color',
+  color: 'color',
   fontSize: 28,
   fontWeight: '700',
 })
 
 const Body = styled(Text, {
   name: 'StarterBody',
-  color: '$colorMuted',
+  color: 'colorMuted',
   fontSize: 15,
 })
 
 // a static CSS transition. `transition` is authored at the call site, not in
 // the styled definition: a definition-level `transition` emits nothing and
-// reports nothing, so the hover would silently jump. See the Phase 7 record.
+// reports nothing. See the Phase 7 record.
 const Pill = styled(View, {
   name: 'StarterPill',
-  backgroundColor: '$accentSoft',
-  borderRadius: 999,
-  paddingHorizontal: 12,
-  paddingVertical: 6,
-  hoverStyle: { backgroundColor: '$accent' },
+  backgroundColor: 'accentSoft',
+  rounded: 999,
+  px: 12,
+  py: 6,
 })
 
 const ROWS = [
@@ -51,10 +50,10 @@ const ROWS = [
 export function Dashboard() {
   return (
     <View gap={16}>
-      <View flexDirection="row" alignItems="center" gap={12}>
+      <View flexDirection="row" items="center" gap={12}>
         <Title data-testid="starter-title">Zero-runtime starter</Title>
         <Pill data-testid="starter-pill" transition="medium">
-          <Text color="$color" fontSize={12}>
+          <Text color="color" fontSize={12}>
             css only
           </Text>
         </Pill>
@@ -68,7 +67,7 @@ export function Dashboard() {
         {ROWS.map((row) => (
           <Card key={row.id} data-testid={`starter-card-${row.id}`}>
             <Body>{row.label}</Body>
-            <Text data-testid={`starter-value-${row.id}`} color="$color" fontSize={22}>
+            <Text data-testid={`starter-value-${row.id}`} color="color" fontSize={22}>
               {row.value}
             </Text>
           </Card>

@@ -54,21 +54,49 @@ const Transitions = Object.freeze({
     RESPONDER_TERMINATED: NOT_RESPONDER,
     LONG_PRESS_DETECTED: NOT_RESPONDER,
   },
-})
+} as const)
 
-const isActiveSignal = (signal) =>
+type State = keyof typeof Transitions
+type Signal = keyof (typeof Transitions)[State]
+type Point = { pageX: number; pageY: number }
+type PressEvent = {
+  nativeEvent: Partial<Point> & {
+    type: string
+    key?: string
+    changedTouches?: ArrayLike<Point>
+    touches?: ArrayLike<Point>
+  }
+  persist(): void
+}
+type MoveEvent = PressEvent & { nativeEvent: Point }
+type KeyPress = React.KeyboardEvent<HTMLElement> & { target: HTMLElement }
+type Config = {
+  disabled?: boolean | null
+  cancelable?: boolean | null
+  delayPressStart?: number | null
+  delayPressEnd?: number | null
+  delayLongPress?: number | null
+  onPressStart?: (event: PressEvent) => void
+  onPressEnd?: (event: PressEvent) => void
+  onPressChange?: (pressed: boolean) => void
+  onLongPress?: (event: PressEvent) => void
+  onPressMove?: (event: MoveEvent) => void
+  onPress?: (event: React.MouseEvent<HTMLElement> | KeyboardEvent) => void
+}
+
+const isActiveSignal = (signal: State) =>
   signal === RESPONDER_ACTIVE_PRESS_START || signal === RESPONDER_ACTIVE_LONG_PRESS_START
 
 const isButtonRole = (
   element: { getAttribute?(name: string): string | null } | null | undefined
 ) => element?.getAttribute?.('role') === 'button'
 
-const isPressStartSignal = (signal) =>
+const isPressStartSignal = (signal: State) =>
   signal === RESPONDER_INACTIVE_PRESS_START ||
   signal === RESPONDER_ACTIVE_PRESS_START ||
   signal === RESPONDER_ACTIVE_LONG_PRESS_START
 
-const isTerminalSignal = (signal) =>
+const isTerminalSignal = (signal: Signal) =>
   signal === RESPONDER_TERMINATED || signal === RESPONDER_RELEASE
 
 // Key release is observed on the owner document, outside React's event
@@ -84,10 +112,10 @@ function keyboardPress(event: KeyboardEvent, owner: HTMLElement) {
       const value = Reflect.get(target, key, target)
       return typeof value === 'function' ? value.bind(target) : value
     },
-  })
+  }) as KeyboardEvent & PressEvent
 }
 
-const spaceRoles = new Set([
+const spaceRoles = new Set<string | null>([
   'button',
   'checkbox',
   'radio',
@@ -99,7 +127,7 @@ const spaceRoles = new Set([
   'menuitemradio',
 ])
 
-const isValidKeyPress = (event) => {
+const isValidKeyPress = (event: KeyPress) => {
   const key = event.key
   const target = event.target
   const role = target.getAttribute('role')
@@ -187,24 +215,24 @@ const DEFAULT_PRESS_DELAY_MS = 50
 
 export class PressResponder {
   _touchActivatePosition = null as any
-  _pressDelayTimeout = 0 as any
+  _pressDelayTimeout: ReturnType<typeof setTimeout> | number | null = 0
   _selectionTerminated = false
   _isPointerTouch = false
-  _longPressDelayTimeout = 0 as any
+  _longPressDelayTimeout: ReturnType<typeof setTimeout> | number | null = 0
   _longPressDispatched = false
-  _pressOutDelayTimeout = 0 as any
-  _touchState = NOT_RESPONDER
+  _pressOutDelayTimeout: ReturnType<typeof setTimeout> | number | null = 0
+  _touchState: State = NOT_RESPONDER
   _config = null as any
-  _eventHandlers = null as any
+  _eventHandlers: ReturnType<PressResponder['_createEventHandlers']> | null = null
   private removeKeyUp?: () => void
-  private grant?: object
+  private grant?: PressEvent
   private cancelledContact = false
 
-  constructor(config) {
+  constructor(config: Config) {
     this.configure(config)
   }
 
-  configure(config) {
+  configure(config: Config) {
     if (config.disabled && this.grant) {
       // End feedback with the handlers that owned the contact. A later enable
       // must not revive the hold timer or its compatibility click.
@@ -240,7 +268,7 @@ export class PressResponder {
   }
 
   _createEventHandlers() {
-    const start = (event, shouldDelay?: boolean) => {
+    const start = (event: PressEvent, shouldDelay?: boolean) => {
       if (this._config.disabled) return
       if (event.nativeEvent.key == null) this.removeKeyUp?.()
       event.persist()
@@ -280,12 +308,17 @@ export class PressResponder {
       }, delayLongPress + delayPressStart)
     }
 
-    const end = (event) => {
+    const end = (event: PressEvent) => {
       this._receiveSignal(RESPONDER_RELEASE, event)
     }
 
     return {
-      onStartShouldSetResponder: (event) => {
+      onStartShouldSetResponder: (
+        event: Pick<
+          React.SyntheticEvent<HTMLElement>,
+          'currentTarget' | 'stopPropagation'
+        >
+      ) => {
         const disabled = this._config.disabled
 
         if (disabled && isButtonRole(event.currentTarget)) {
@@ -298,7 +331,7 @@ export class PressResponder {
 
         return !disabled
       },
-      onKeyDown: (event) => {
+      onKeyDown: (event: KeyPress) => {
         const disabled = this._config.disabled
         const key = event.key
         const target = event.target
@@ -375,8 +408,8 @@ export class PressResponder {
           event.stopPropagation()
         }
       },
-      onResponderGrant: (event) => start(event),
-      onResponderMove: (event) => {
+      onResponderGrant: (event: PressEvent) => start(event),
+      onResponderMove: (event: MoveEvent) => {
         if (!this.grant) return
         if (this._config.onPressMove != null) {
           this._config.onPressMove(event)
@@ -393,15 +426,15 @@ export class PressResponder {
           }
         }
       },
-      onResponderRelease: (event) => end(event),
-      onResponderTerminate: (event) => {
+      onResponderRelease: (event: PressEvent) => end(event),
+      onResponderTerminate: (event: PressEvent) => {
         if (event.nativeEvent.type === 'selectionchange') {
           this._selectionTerminated = true
         }
 
         this._receiveSignal(RESPONDER_TERMINATED, event)
       },
-      onResponderTerminationRequest: (event) => {
+      onResponderTerminationRequest: (event: PressEvent): boolean => {
         const _this$_config = this._config
         const cancelable = _this$_config.cancelable
         const disabled = _this$_config.disabled
@@ -431,7 +464,7 @@ export class PressResponder {
       // * The `onPress` callback is only be called on the first ancestor of the native
       //   `click` target that is using the PressResponder.
       // * The event's `nativeEvent` is a `MouseEvent` not a `TouchEvent`.
-      onClick: (event) => {
+      onClick: (event: React.MouseEvent<HTMLElement>) => {
         const _this$_config2 = this._config
         const disabled = _this$_config2.disabled
         const onPress = _this$_config2.onPress
@@ -459,7 +492,7 @@ export class PressResponder {
       },
       // If `onLongPress` is provided and a touch pointer is being used, prevent the
       // default context menu from opening.
-      onContextMenu: (event) => {
+      onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
         const _this$_config3 = this._config
         const disabled = _this$_config3.disabled
         const onLongPress = _this$_config3.onLongPress
@@ -482,9 +515,9 @@ export class PressResponder {
    * and stores the new state. Validates the transition as well.
    */
 
-  _receiveSignal(signal, event) {
+  _receiveSignal(signal: Signal, event: PressEvent) {
     const prevState = this._touchState
-    let nextState = null
+    let nextState: State | null = null
 
     if (Transitions[prevState] != null) {
       nextState = Transitions[prevState][signal]
@@ -511,7 +544,12 @@ export class PressResponder {
    * or deactivations (and callback invocations).
    */
 
-  _performTransitionSideEffects(prevState, nextState, signal, event) {
+  _performTransitionSideEffects(
+    prevState: State,
+    nextState: State,
+    signal: Signal,
+    event: PressEvent
+  ) {
     if (isTerminalSignal(signal)) {
       this.grant = undefined
       this.removeKeyUp?.()
@@ -568,7 +606,7 @@ export class PressResponder {
     this._cancelPressDelayTimeout()
   }
 
-  _activate(event) {
+  _activate(event: PressEvent) {
     const _this$_config5 = this._config
     const onPressChange = _this$_config5.onPressChange
     const onPressStart = _this$_config5.onPressStart
@@ -587,7 +625,7 @@ export class PressResponder {
     }
   }
 
-  _deactivate(event) {
+  _deactivate(event: PressEvent) {
     const _this$_config6 = this._config
     const onPressChange = _this$_config6.onPressChange
     const onPressEnd = _this$_config6.onPressEnd
@@ -613,7 +651,7 @@ export class PressResponder {
     }
   }
 
-  _handleLongPress(event) {
+  _handleLongPress(event: PressEvent) {
     if (
       this._touchState === RESPONDER_ACTIVE_PRESS_START ||
       this._touchState === RESPONDER_ACTIVE_LONG_PRESS_START
@@ -644,7 +682,11 @@ export class PressResponder {
   }
 }
 
-function normalizeDelay(delay, min?: number, fallback?: any) {
+function normalizeDelay(
+  delay: number | null | undefined,
+  min?: number,
+  fallback?: number
+) {
   if (min === void 0) {
     min = 0
   }
@@ -656,7 +698,9 @@ function normalizeDelay(delay, min?: number, fallback?: any) {
   return Math.max(min, delay !== null && delay !== void 0 ? delay : fallback)
 }
 
-function getTouchFromResponderEvent(event) {
+function getTouchFromResponderEvent(event: MoveEvent): Point
+function getTouchFromResponderEvent(event: PressEvent): Partial<Point>
+function getTouchFromResponderEvent(event: PressEvent) {
   const _event$nativeEvent = event.nativeEvent
   const changedTouches = _event$nativeEvent.changedTouches
   const touches = _event$nativeEvent.touches

@@ -7,8 +7,8 @@ import SheetIsland from '../.thestralui/zero/SheetIsland.loader'
 const Card = styled(View, {
   name: 'ZeroCard',
   backgroundColor: '#1d4ed8',
-  padding: 16,
-  borderRadius: 8,
+  p: 16,
+  rounded: 8,
 })
 
 export const appTitle = 'zero-runtime fixture'
@@ -19,7 +19,7 @@ export function App() {
   const [dark, setDark] = useState(false)
 
   return (
-    <View data-testid="zero-root" padding={24} gap={12}>
+    <View data-testid="zero-root" p={24} gap={12}>
       <Text data-testid="zero-text" color="#111827" fontSize={20}>
         {appTitle}
       </Text>
@@ -34,29 +34,14 @@ export function App() {
         toggle
       </button>
       <Theme name={dark ? 'dark' : 'light'}>
-        <View
-          data-testid="switch-child"
-          backgroundColor="$background"
-          width={16}
-          height={16}
-        />
+        <View data-testid="switch-child" backgroundColor="background" w={16} h={16} />
       </Theme>
 
       {/* nested static themes: level2 composes against the scheme above it */}
       <Theme name="dark">
-        <View
-          data-testid="nested-outer"
-          backgroundColor="$background"
-          width={16}
-          height={16}
-        />
+        <View data-testid="nested-outer" backgroundColor="background" w={16} h={16} />
         <Theme name="level2">
-          <View
-            data-testid="nested-inner"
-            backgroundColor="$background"
-            width={16}
-            height={16}
-          />
+          <View data-testid="nested-inner" backgroundColor="background" w={16} h={16} />
         </Theme>
       </Theme>
 
@@ -64,28 +49,18 @@ export function App() {
           schemes: same class, two static rules, no runtime theme read */}
       <Theme name="light">
         <ThemeUpdate background="#112233 dark:#445566">
-          <View
-            data-testid="modifier-light"
-            backgroundColor="$background"
-            width={16}
-            height={16}
-          />
+          <View data-testid="modifier-light" backgroundColor="background" w={16} h={16} />
         </ThemeUpdate>
       </Theme>
       <Theme name="dark">
         <ThemeUpdate background="#112233 dark:#445566">
-          <View
-            data-testid="modifier-dark"
-            backgroundColor="$background"
-            width={16}
-            height={16}
-          />
+          <View data-testid="modifier-dark" backgroundColor="background" w={16} h={16} />
         </ThemeUpdate>
       </Theme>
 
       <Theme name="dark">
         <ThemeUpdate background="#0b2545">
-          <View data-testid="zero-theme-child" padding={8}>
+          <View data-testid="zero-theme-child" p={8}>
             <SheetIsland data-testid="island-mount" />
           </View>
         </ThemeUpdate>

@@ -8,9 +8,10 @@
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'
 
-import StyleSheet from '../../StyleSheet/index'
+import { StyleSheet } from '@thestralui/react-native-web-internals'
+import { describe, expect, test } from 'vitest'
 import View from '../../View'
-import AppRegistry from '..'
+import { AppRegistry } from '..'
 
 const NoopComponent = () => React.createElement('div')
 
@@ -24,7 +25,7 @@ describe('AppRegistry', () => {
     test('returns "element" and "getStyleElement"', () => {
       AppRegistry.registerComponent('App', () => NoopComponent)
       const { element, getStyleElement } = AppRegistry.getApplication('App', {})
-      const styleElement = ReactDOMServer.renderToStaticMarkup(getStyleElement())
+      const styleElement = ReactDOMServer.renderToStaticMarkup(getStyleElement({}))
 
       expect(element).toMatchInlineSnapshot(`
         <AppContainer
@@ -64,13 +65,20 @@ describe('AppRegistry', () => {
       AppRegistry.registerComponent('App', () => NoopComponent)
       const { getStyleElement } = AppRegistry.getApplication('App', {})
       const styleElement = getStyleElement({ nonce })
+      if (!React.isValidElement<React.ComponentProps<'style'>>(styleElement)) {
+        throw new Error('Expected a stylesheet element')
+      }
       expect(styleElement.props.nonce).toBe(nonce)
     })
 
     test('"getStyleElement" contains style updates', () => {
-      const getApplicationStyles = (appName) => {
+      const getApplicationStyles = (appName: string) => {
         const { getStyleElement } = AppRegistry.getApplication(appName, {})
-        return getStyleElement().props.dangerouslySetInnerHTML.__html
+        const style = getStyleElement({})
+        if (!React.isValidElement<React.ComponentProps<'style'>>(style)) {
+          throw new Error('Expected a stylesheet element')
+        }
+        return style.props.children
       }
 
       // First render "RootComponent"

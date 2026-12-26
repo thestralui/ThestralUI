@@ -8,6 +8,13 @@ import { ThemeUpdate } from 'thestralui'
 import config from './thestralui.config'
 import { HmrCandidate } from './HmrCandidate'
 
+// The hybrid Vite fixture deliberately mixes a core style with a Tailwind
+// class in both orders so the test can observe which declaration wins.
+const hybridColor = { backgroundColor: 'dark9' } satisfies Pick<
+  React.ComponentProps<typeof View>,
+  'backgroundColor'
+>
+
 const ScannerOwnedFrame = styled(TailwindView, 'grid grid-cols-[77px]', {
   displayName: 'ScannerOwnedFrame',
 })
@@ -34,17 +41,13 @@ export const Root = () => {
           debug="verbose"
           backgroundColor="native:red ios:green"
         />
-        <TailwindView
-          id="hybrid-cascade"
-          backgroundColor="dark9"
-          className="bg-blue-500 p-4"
-        >
+        <TailwindView id="hybrid-cascade" {...hybridColor} className="bg-blue-500 p-4">
           <Text>Tailwind wins after ThestralUI</Text>
         </TailwindView>
         <TailwindView
           id="hybrid-forward-late-prop"
           className="bg-blue-500"
-          backgroundColor="dark9"
+          {...hybridColor}
         >
           <Text>ThestralUI wins when authored later</Text>
         </TailwindView>

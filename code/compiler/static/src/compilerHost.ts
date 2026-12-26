@@ -281,7 +281,7 @@ function extractedStyleArtifacts(
   const baseViewClassName = includeRuntimeBase
     ? classNameWithoutCaller
         .split(/\s+/)
-        .filter((token) => token && !orderedSet.has(token))
+        .filter((token: string) => token && !orderedSet.has(token))
         .join(' ')
     : ''
   const css = orderedIdentifiers.flatMap((identifier) => {
@@ -1720,7 +1720,8 @@ export function createThestralUICompilerHost(
     frontendClassDomain(entry, component) !== null
 
   const expandStyleShorthand = (name: string): string =>
-    options.thestraluiConfig.shorthands?.[name] ?? name
+    (options.thestraluiConfig.shorthands as Partial<Record<string, string>>)?.[name] ??
+    name
 
   const isInvalidHostStyleProp = (
     name: string,

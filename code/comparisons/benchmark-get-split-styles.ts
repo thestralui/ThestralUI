@@ -98,7 +98,7 @@ function prepareElements(
   framework: {
     Text: any
     View: any
-    styled: typeof styled
+    styled: typeof styled | typeof v2ThestralUI.styled
     dynamic?: typeof styled.dynamic
   }
 ) {

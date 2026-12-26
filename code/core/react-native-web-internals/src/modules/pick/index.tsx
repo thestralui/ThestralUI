@@ -13,10 +13,10 @@ export function pick(
     [K in string]: boolean
   }
 ): object {
-  const nextObj = {}
+  const nextObj: Record<string, unknown> = {}
   for (const key in obj) {
     if (list[key] === true) {
-      nextObj[key] = obj[key]
+      nextObj[key] = (obj as Record<string, unknown>)[key]
     }
   }
   return nextObj

@@ -44,7 +44,7 @@ class StaticEvaluationError extends Error {
   }
 }
 
-const compiled = {}
+const compiled: Record<string, unknown> = {}
 export function setRequireResult(name: string, result: any) {
   compiled[name] = result
 }
@@ -194,7 +194,7 @@ export function registerRequire(
     }
 
     if (path === '@thestralui/core') {
-      return requireThestralUICore(platform, (path) => {
+      return requireThestralUICore(platform, (path: string) => {
         return og.apply(this, [path])
       })
     }

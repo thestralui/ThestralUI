@@ -7,7 +7,7 @@ export type GenericProps = Record<string, any>
 // props` true for a caller who passed the key.
 const mergeLayer = (out: GenericProps, layer: object) => {
   for (const key in layer) {
-    const value = layer[key]
+    const value = (layer as Record<string, unknown>)[key]
     if (value === undefined && key in out) continue
     out[key] = value
   }
@@ -46,13 +46,13 @@ export const mergeComponentProps = (
   if (contextProps) {
     // undefined context defaults declare a key without overriding styled values.
     for (const key in contextProps) {
-      const value = contextProps[key]
+      const value = (contextProps as Record<string, unknown>)[key]
       if (value !== undefined) out[key] = value
     }
   }
 
   for (const key in props) {
-    const value = props[key]
+    const value = (props as Record<string, unknown>)[key]
     if (value === undefined && key in out) continue
     out[key] = value
     if (contextProps && key in contextProps) {

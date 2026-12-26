@@ -1,7 +1,7 @@
 import type { CreateThestralUIProps } from '@thestralui/web'
 import { mediaQueryDefaultActive } from './media'
 
-export const selectionStyles = (theme) =>
+export const selectionStyles = (theme: Partial<Record<string, string>>) =>
   theme.color5
     ? {
         backgroundColor: theme.color5,

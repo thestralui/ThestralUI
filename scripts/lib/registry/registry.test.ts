@@ -303,7 +303,10 @@ describe('A1 reassembly join (real style-grammar tables + real skins)', () => {
 
     // the join: every state any item emits resolves to a Tailwind modifier.
     for (const item of registry.items) {
-      for (const state of item.meta?.states ?? []) {
+      const states = item.meta?.states ?? []
+      if (!Array.isArray(states))
+        throw new TypeError('Expected an array of registry states')
+      for (const state of states) {
         expect(stateToModifier[state], `${item.name} state ${state}`).toBeTruthy()
       }
     }

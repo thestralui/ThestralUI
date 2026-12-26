@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import Platform from '..'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { Platform } from '..'
 
 describe('apis/Platform', () => {
   describe('select', () => {
@@ -30,16 +31,19 @@ describe('apis/Platform', () => {
 
     afterEach(() => {
       process.env.NODE_ENV = NODE_ENV_BACKUP
+      vi.resetModules()
     })
 
-    test('true when NODE_ENV is "test"', () => {
+    test('true when NODE_ENV is "test"', async () => {
       process.env.NODE_ENV = 'test'
-      expect(Platform.isTesting).toEqual(true)
+      vi.resetModules()
+      expect((await import('..')).Platform.isTesting).toEqual(true)
     })
 
-    test('false when NODE_ENV is not "test"', () => {
+    test('false when NODE_ENV is not "test"', async () => {
       process.env.NODE_ENV = 'development'
-      expect(Platform.isTesting).toEqual(false)
+      vi.resetModules()
+      expect((await import('..')).Platform.isTesting).toEqual(false)
     })
   })
 })

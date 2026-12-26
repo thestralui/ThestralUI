@@ -9,7 +9,7 @@ import { join } from 'node:path'
 export function createTestWorkspace(
   prefix: string,
   options?: { nodeModules: string; maxRetries?: number }
-) {
+): { root: string; dispose: () => void } {
   const directory = mkdtempSync(join(realpathSync(tmpdir()), prefix))
   const maxRetries = options?.maxRetries ?? 3
   const remove = () => rmSync(directory, { recursive: true, force: true, maxRetries })

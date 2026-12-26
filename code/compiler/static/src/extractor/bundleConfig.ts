@@ -241,7 +241,13 @@ export const esbuildOptionsWithPlugins = {
   plugins: [handleEsmFeaturesPlugin],
 } satisfies esbuild.BuildOptions
 
-export type BundledConfig = Exclude<Awaited<ReturnType<typeof bundleConfig>>, undefined>
+export type BundledConfig = {
+  components: LoadedComponents[]
+  nameToPaths: NameToPaths
+  thestraluiConfig: ThestralUIInternalConfig
+  dependencies?: string[]
+  stampSources?: string[]
+}
 
 // will use cached one if watching
 let currentBundle: BundledConfig | null = null
@@ -332,9 +338,14 @@ export async function getBundledConfig(props: ThestralUIOptions, rebuild = false
   return currentBundle
 }
 
+declare const global: typeof globalThis & {
+  thestraluiLastLoaded: number
+  thestraluiLastBundledConfig?: BundledConfig
+  thestraluiLastBundledConfigKey?: string
+}
 global.thestraluiLastLoaded ||= 0
 
-function updateLastLoaded(config: any, bundleKey: string) {
+function updateLastLoaded(config: BundledConfig, bundleKey: string) {
   global.thestraluiLastLoaded = Date.now()
   global.thestraluiLastBundledConfig = config
   global.thestraluiLastBundledConfigKey = bundleKey
@@ -574,7 +585,10 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
 
       // only log once per process to avoid duplicate messages
       // also skip if _skipBuildLog is set (used during worker recycle warmup)
-      if (!hasLoggedBuild && !props['_skipBuildLog']) {
+      if (
+        !hasLoggedBuild &&
+        !(props as ThestralUIOptions & { _skipBuildLog?: boolean })._skipBuildLog
+      ) {
         hasLoggedBuild = true
         colorLog(
           Color.FgYellow,
@@ -699,7 +713,7 @@ export async function bundleConfig(props: ThestralUIOptions, rebuild = false) {
       console.info('Loaded components', components)
     }
 
-    const res = {
+    const res: BundledConfig = {
       components,
       nameToPaths: {},
       thestraluiConfig: config,

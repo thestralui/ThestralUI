@@ -11,7 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `dir?` | `Direction \| undefined` |
 | `native?` | `NativeValue<NativePlatform> \| undefined` |
 | `onValueChange?` | `((value: string) => void) \| undefined` |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `value?` | `string \| undefined` |
 
@@ -53,7 +53,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `orientation?` | `FlatStyleValue<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
+| `orientation?` | `FlatClauseString \| NonNullable<"horizontal" \| "vertical" \| undefined> \| FlatStyleObject<NonNullable<"horizontal" \| "vertical" \| undefined>> \| undefined` |
 
 ## `@thestralui/radio-group:RadioGroupIndicatorFrame`, `@thestralui/ui:RadioGroupIndicatorFrame`, `thestralui:RadioGroupIndicatorFrame`
 

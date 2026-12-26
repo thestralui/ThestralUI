@@ -72,7 +72,7 @@ test('View text decoration and CSS shadow emit rules without host attributes', (
   for (const [property, declaration] of [
     ['textDecorationColor', 'text-decoration-color:red'],
     ['textShadow', 'text-shadow:1px 2px 3px blue'],
-  ]) {
+  ] as const) {
     const rule = Object.entries(result.rulesToInsert).find(([identifier, style]) =>
       style[4].includes(`.${identifier}{${declaration}}`)
     )

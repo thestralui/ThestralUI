@@ -227,7 +227,7 @@ describe('the namespace', () => {
       'select',
       'br',
       'hr',
-    ]) {
+    ] as const) {
       expect(typeof html[tag], tag).toBe('object')
     }
   })

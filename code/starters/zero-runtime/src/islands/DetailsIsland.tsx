@@ -31,8 +31,8 @@ export default function DetailsIsland() {
         <SheetContainer data-testid="island-frame" backgroundColor="background">
           <RuntimeFrame
             data-testid="island-runtime-inline"
-            width={`${runtimeWidth}px hover:${runtimeWidth + 10}px`}
-            padding={20}
+            w={`${runtimeWidth}px hover:${runtimeWidth + 10}px`}
+            p={20}
             gap={8}
           >
             <Text data-testid="island-text" color="color">

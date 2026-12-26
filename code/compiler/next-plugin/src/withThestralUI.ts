@@ -8,6 +8,10 @@ import { ThestralUIPlugin } from 'thestralui-loader'
 
 const { loadThestralUIBuildConfigSync } = Static
 
+type ExternalContext = { context: string; request: string }
+type ExternalCallback = (error?: Error | null, result?: string) => void
+type ExternalResolver = (context: ExternalContext, callback?: ExternalCallback) => unknown
+
 export type WithThestralUIProps = LoaderPluginOptions & {
   appDir?: boolean
   enableLegacyFontSupport?: boolean
@@ -117,7 +121,7 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
          * Non-server support
          */
         const cssRules = webpackConfig.module.rules.find(
-          (rule) =>
+          (rule: { oneOf?: { test?: RegExp | string }[] }) =>
             Array.isArray(rule.oneOf) &&
             rule.oneOf.some(
               ({ test }) =>
@@ -257,30 +261,32 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
           }
 
           // externalize react native things from bundle
-          webpackConfig.externals = webpackConfig.externals.map((external) => {
-            if (typeof external !== 'function') {
-              return external
-            }
-            // only runs on server
-            return (ctx, cb) => {
-              const isCb = typeof cb === 'function'
-              const res = externalize(ctx.context, ctx.request)
-              if (isCb) {
-                if (typeof res === 'string') {
-                  return cb(null, res)
-                }
-                if (res) {
-                  return external(ctx, cb)
-                }
-                return cb()
+          webpackConfig.externals = webpackConfig.externals.map(
+            (external: string | RegExp | Record<string, unknown> | ExternalResolver) => {
+              if (typeof external !== 'function') {
+                return external
               }
-              return !res
-                ? Promise.resolve(undefined)
-                : typeof res === 'string'
-                  ? Promise.resolve(res)
-                  : external(ctx)
+              // only runs on server
+              return (ctx: ExternalContext, cb?: ExternalCallback) => {
+                const isCb = typeof cb === 'function'
+                const res = externalize(ctx.context, ctx.request)
+                if (isCb) {
+                  if (typeof res === 'string') {
+                    return cb(null, res)
+                  }
+                  if (res) {
+                    return external(ctx, cb)
+                  }
+                  return cb()
+                }
+                return !res
+                  ? Promise.resolve(undefined)
+                  : typeof res === 'string'
+                    ? Promise.resolve(res)
+                    : external(ctx)
+              }
             }
-          })
+          )
         }
 
         webpackConfig.plugins.push(thestraluiPlugin)
@@ -295,7 +301,7 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
   }
 }
 
-function getSupportedBrowsers(dir, isDevelopment) {
+function getSupportedBrowsers(dir: string, isDevelopment: boolean) {
   let browsers
   try {
     browsers = browserslist.loadConfig({

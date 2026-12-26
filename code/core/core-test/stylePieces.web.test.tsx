@@ -1,3 +1,5 @@
+/// <reference path="./fixtureConfig.d.ts" />
+
 process.env.THESTRALUI_TARGET = 'web'
 
 import React from 'react'

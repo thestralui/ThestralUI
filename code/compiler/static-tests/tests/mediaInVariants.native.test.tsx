@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import { extractForNative } from './lib/extract'
 
-Error.stackTraceLimit = Number.Infinity
+Error.stackTraceLimit = Number.POSITIVE_INFINITY
 process.env.THESTRALUI_TARGET = 'native'
 
 window['React'] = React

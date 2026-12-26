@@ -3115,6 +3115,41 @@ export type ThestralUIComponent<
     __tama: [Props, Ref, NonStyledProps, BaseStyles, Variants, ParentStaticProperties]
   }
 
+/**
+ * Give a component ownership of selected variant names, like a typed
+ * createStyledHOC receiver. Keep flat clauses, but require a declared
+ * branch for a bare value. Other variants retain the styled grammar.
+ */
+export type WithDeclaredVariants<
+  Component,
+  Names extends keyof GetStyledVariants<Component>,
+> = Component extends {
+  __tama: [
+    infer Props,
+    infer Ref,
+    infer NonStyles,
+    infer Styles extends object,
+    infer Variants,
+    infer Statics,
+  ]
+}
+  ? ThestralUIComponent<
+      Props,
+      Ref,
+      NonStyles & {
+        [Key in Names]?:
+          | NonNullable<GetStyledVariants<Component>[Key]>
+          | FlatClauseString
+          | (StyleValueSyntaxSetting extends 'string'
+              ? never
+              : FlatStyleObject<NonNullable<GetStyledVariants<Component>[Key]>>)
+      },
+      Styles,
+      Omit<Variants, Names>,
+      Statics
+    >
+  : never
+
 export type InferGenericComponentProps<A> =
   A extends ComponentType<infer Props>
     ? Props

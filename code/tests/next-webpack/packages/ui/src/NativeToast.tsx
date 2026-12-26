@@ -3,11 +3,9 @@ import { XStack, YStack } from 'thestralui'
 
 export const NativeToast = () => {
   return (
-    <Toast>
-      <Toast.Viewport>
-        <ToastList />
-      </Toast.Viewport>
-    </Toast>
+    <Toast.Viewport>
+      <ToastList />
+    </Toast.Viewport>
   )
 }
 

@@ -14,12 +14,15 @@ declare const describe: typeof import('@jest/globals').describe
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test
 
-function getAttribute(container, attribute) {
-  return container.firstChild.getAttribute(attribute)
+function getAttribute(container: HTMLElement, attribute: string) {
+  return container.firstElementChild?.getAttribute(attribute)
 }
 
-function getProperty(container, prop) {
-  return container.firstChild[prop]
+function getProperty(container: HTMLElement, prop: 'disabled' | 'readOnly' | 'required') {
+  const node = container.firstElementChild
+  if (node instanceof HTMLInputElement) return node[prop]
+  if (node instanceof HTMLButtonElement && prop === 'disabled') return node[prop]
+  throw new Error(`Expected a form control with property ${prop}`)
 }
 
 describe('exports/createElement/index.js', () => {
@@ -42,13 +45,13 @@ describe('exports/createElement/index.js', () => {
   describe('prop "accessibilityRole"', () => {
     test('string component type', () => {
       const { container } = render(createElement('span', { accessibilityRole: 'link' }))
-      expect(container.firstChild.nodeName).toBe('SPAN')
+      expect(container.firstElementChild?.nodeName).toBe('SPAN')
     })
 
     test('function component type', () => {
       const Custom = () => <div />
       const { container } = render(createElement(Custom, { accessibilityRole: 'link' }))
-      expect(container.firstChild.nodeName).toBe('DIV')
+      expect(container.firstElementChild?.nodeName).toBe('DIV')
     })
   })
 

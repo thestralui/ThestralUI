@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
-import sharp from 'sharp'
+import sharp, { type OverlayOptions } from 'sharp'
 import { chromium } from 'playwright'
 import { cases } from './cases'
 
@@ -124,7 +124,7 @@ async function sideBySide(
   const widths = metas.map((m) => m.width ?? 0)
   const W = widths.reduce((s, w) => s + w, 0) + gap * 2
   let x = 0
-  const composites: sharp.OverlayOptions[] = []
+  const composites: OverlayOptions[] = []
   for (let i = 0; i < 3; i++) {
     composites.push({ input: [tailwind, thestralui, diffBuf][i], left: x, top: 0 })
     x += widths[i] + gap

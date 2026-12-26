@@ -88,7 +88,7 @@ export function getCSSStylesAtomic(style: ViewStyleObject) {
   const out: StyleObject[] = []
   for (const key in style) {
     if (key === '$$css') continue
-    const val = style[key]
+    const val = style[key as keyof ViewStyleObject]
     const so = getStyleObject(val, key)
     if (so) {
       out.push(so)

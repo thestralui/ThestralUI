@@ -84,7 +84,7 @@ export function LinearGradient({
             ],
           }
         : { backgroundImage: linearGradientBackgroundImage })}
-      onLayout={(event) => {
+      onLayout={(event: Parameters<NonNullable<LinearGradientProps['onLayout']>>[0]) => {
         const { width, height } = event.nativeEvent.layout
 
         setLayout((oldLayout) => {

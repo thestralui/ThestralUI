@@ -92,7 +92,7 @@ export default function FullySpecified(
   }
 
   /** For dynamic `import()`s. */
-  const importVisitor = (path: NodePath<Import>, state) => {
+  const importVisitor = (path: NodePath<Import>, state: PluginPass) => {
     const filePath = state.file.opts.filename
     if (!filePath) return // cannot determine file path therefore cannot proceed
 

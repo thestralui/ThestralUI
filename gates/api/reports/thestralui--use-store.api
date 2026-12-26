@@ -11,7 +11,7 @@ UNWRAP_PROXY = typeof UNWRAP_PROXY
 UseStoreConfig = any
 UseStoreOptions = any
 UseStoreSelector = any
-allStores = {}
+allStores = Record<string, object>
 compare = (comparator: ComparisonFn) => (target: any, propertyKey: string) => any
 configureUseStore = (opts: UseStoreConfig) => void
 createStore = <A, B extends object>(StoreKlass: new (props: B) => A | (new () => A) | null | undefined, props?: B, options?: UseStoreOptions<A, any>) => A

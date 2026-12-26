@@ -208,7 +208,7 @@ const islandFile = path.join(root, 'src/islands/SheetIsland.tsx')
 const original = readFileSync(islandFile, 'utf8')
 let perturbedIdentity
 try {
-  writeFileSync(islandFile, original.replace('width={137}', 'width={141}'))
+  writeFileSync(islandFile, original.replace('w={137}', 'w={141}'))
   const perturbed = await build()
   if (!perturbed.ok) throw new Error(`perturbed zero build failed:\n${perturbed.output}`)
   perturbedIdentity = read('next-zero.bridges.json')

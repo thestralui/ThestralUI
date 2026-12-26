@@ -8,7 +8,7 @@ import {
   Label,
   Paragraph,
   Select,
-  type SelectProps,
+  type SelectRootProps,
   Separator,
   Sheet,
   toast,
@@ -26,14 +26,14 @@ import { useLink } from 'solito/navigation'
 export function SelectDemo() {
   return (
     <YStack gap="4">
-      <XStack width={'100%'} items="center" gap="4">
+      <XStack w={'100%'} items="center" gap="4">
         <Label htmlFor="select-demo-1" flex={1} minW={80}>
           Custom
         </Label>
         <SelectDemoItem id="select-demo-1" />
       </XStack>
 
-      <XStack width={'100%'} items="center" gap="4">
+      <XStack w={'100%'} items="center" gap="4">
         <Label htmlFor="select-demo-2" flex={1} minW={80}>
           Native
         </Label>
@@ -43,7 +43,9 @@ export function SelectDemo() {
   )
 }
 
-export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode }) {
+export function SelectDemoItem(
+  props: SelectRootProps<string> & { trigger?: React.ReactNode }
+) {
   const [val, setVal] = React.useState('apple')
 
   return (
@@ -55,12 +57,12 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
       {...props}
     >
       {props?.trigger || (
-        <Select.Trigger maxWidth={220} iconAfter={ChevronDown}>
+        <Select.Trigger maxW={220}>
           <Select.Value placeholder="Something" />
         </Select.Trigger>
       )}
 
-      <Adapt when="maxMd" platform="touch">
+      <Adapt when={false}>
         <Sheet native={!!props.native} modal dismissOnSnapToBottom transition="medium">
           <Sheet.Container>
             <Sheet.Background />
@@ -81,8 +83,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <YStack z={10}>
             <ChevronUp size={20} />
@@ -108,15 +110,11 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
             {/* for longer lists memoizing these is useful */}
             {React.useMemo(
               () =>
-                items.map((item, i) => {
+                items.map((item) => {
                   return (
-                    <Select.Item
-                      index={i}
-                      key={item.name}
-                      value={item.name.toLowerCase()}
-                    >
+                    <Select.Item key={item.name} value={item.name.toLowerCase()}>
                       <Select.ItemText>{item.name}</Select.ItemText>
-                      <Select.ItemIndicator marginLeft="auto">
+                      <Select.ItemIndicator ml="auto">
                         <Check size={16} />
                       </Select.ItemIndicator>
                     </Select.Item>
@@ -134,7 +132,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
               b={0}
               items="center"
               justify="center"
-              width="4"
+              w="4"
               pointerEvents="none"
             >
               <ChevronDown size={getFontSize((props.size as FontSizeTokens) ?? true)} />
@@ -146,8 +144,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <YStack z={10}>
             <ChevronDown size={20} />
@@ -200,7 +198,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
     <YStack flex={1} justify="center" items="center" gap="8" p="4" bg="background">
       <XStack
         position="absolute sm:relative"
-        width="100%"
+        w="100%"
         t="6 sm:0px"
         gap="6"
         justify="center"
@@ -218,7 +216,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
 
       <XStack gap="2">
         <Button
-          size="3"
+          size={false}
           iconAfter={
             <Button.Icon>
               <Activity />
@@ -258,7 +256,7 @@ function SheetDemo() {
   return (
     <>
       <Button
-        size="6"
+        size={false}
         icon={open ? ChevronDown : ChevronUp}
         circular
         onPress={() => setOpen((x) => !x)}
@@ -280,14 +278,14 @@ function SheetDemo() {
           <XStack gap="2">
             <Paragraph text="center">Made by</Paragraph>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://example.com/people/john-doe"
               target="_blank"
             >
               John Doe,
             </Anchor>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://github.com/roopism/thestralUI"
               target="_blank"
               rel="noreferrer"
@@ -297,7 +295,7 @@ function SheetDemo() {
           </XStack>
 
           <Button
-            size="6"
+            size={false}
             circular
             icon={ChevronDown}
             onPress={() => {

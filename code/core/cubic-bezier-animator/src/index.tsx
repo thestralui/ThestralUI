@@ -20,15 +20,15 @@ interface AnimateProps {
 }
 
 export function animate(param: AnimateProps): void {
-  let start = null
+  let start: number | null = null
   const easing = param.cubicBezier ? bezier(...param.cubicBezier) : (v: number) => v
 
   const { x: fromX, y: fromY, scaleX: fromScaleX, scaleY: fromScaleY } = param.from
   const { x: toX, y: toY, scaleX: toScaleX, scaleY: toScaleY } = param.to
 
-  function frame(timestamp) {
+  function frame(timestamp: number) {
     if (!start) start = timestamp
-    const progress = timestamp - start!
+    const progress = timestamp - start
     const x =
       toX !== undefined
         ? fromX! + (toX - fromX!) * easing(progress / param.duration)
