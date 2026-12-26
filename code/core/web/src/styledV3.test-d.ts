@@ -2,8 +2,14 @@ import React from 'react'
 import type { Ref as ReactRef } from 'react'
 import { describe, expect, expectTypeOf, test } from 'vitest'
 
-import type { FlatStyleValue, GetProps, StaticStyleInput } from './types'
+import type {
+  FlatStyleValue,
+  GetProps,
+  StaticStyleInput,
+  WithDeclaredVariants,
+} from './types'
 import { styled, type StyledOptions } from './styled'
+import { getExpandedShorthand } from './helpers/getExpandedShorthands'
 import { createStyledContext } from './helpers/createStyledContext'
 import { Text } from './views/Text'
 import { View } from './views/View'
@@ -178,6 +184,14 @@ describe('styled v3 overloads', () => {
     >().not.toExtend<Args>()
   })
 
+  test('a nullish longhand can return its configured shorthand value', () => {
+    const value = getExpandedShorthand('padding', { padding: null, p: 8 })
+    expectTypeOf<number>().toExtend<typeof value>()
+    expectTypeOf<undefined>().toExtend<typeof value>()
+    const direct = getExpandedShorthand('padding', { padding: 8, p: 'other' })
+    expectTypeOf(direct).toEqualTypeOf<number>()
+  })
+
   test('named variants and axes keep their branch names and conditional forms', () => {
     const Frame = styled(View, {
       variants: {
@@ -186,7 +200,8 @@ describe('styled v3 overloads', () => {
       } as const,
     })
 
-    type Props = GetProps<typeof Frame>
+    const Control: WithDeclaredVariants<typeof Frame, 'orientation' | 'variant'> = Frame
+    type Props = GetProps<typeof Control>
     expectTypeOf<'filled'>().toExtend<Props['variant']>()
     expectTypeOf<'outlined hover:filled'>().toExtend<Props['variant']>()
     expectTypeOf<'missing'>().not.toExtend<Props['variant']>()

@@ -1312,9 +1312,8 @@ export type WithShorthands<StyleProps> = {
 };
 export type AllPlatforms = 'web' | 'native' | 'android' | 'ios' | 'tv' | 'androidtv' | 'tvos';
 type MaybeOmitLonghands<A> = OnlyShorthandStyleProps extends true ? Omit<A, ShorthandLonghandProps> : A;
-type BranchValue<T> = T | FlatClauseString | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<T>);
 export type WithFlatVariantValues<Variants> = {
-    [Key in keyof Variants]?: Key extends 'variant' | 'orientation' ? BranchValue<NonNullable<Variants[Key]>> : FlatStyleValue<NonNullable<Variants[Key]>>;
+    [Key in keyof Variants]?: FlatStyleValue<NonNullable<Variants[Key]>>;
 };
 export type WithThemeAndShorthands<A extends object, Variants = {}> = OnlyAllowShorthands extends true ? WithThemeValues<MaybeOmitLonghands<Omit<A, Longhands | keyof Variants>>> & WithFlatVariantValues<Variants> & WithShorthands<WithThemeValues<A>> : WithThemeValues<MaybeOmitLonghands<Omit<A, keyof Variants>>> & WithFlatVariantValues<Variants> & WithShorthands<WithThemeValues<A>>;
 /**
@@ -1830,6 +1829,23 @@ export type ThestralUIComponent<Props = any, Ref = any, NonStyledProps = {}, Bas
 }> & StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles, Variants, ParentStaticProperties> & Omit<ParentStaticProperties, 'staticConfig'> & {
     __tama: [Props, Ref, NonStyledProps, BaseStyles, Variants, ParentStaticProperties];
 };
+/**
+ * Give a component ownership of selected variant names, like a typed
+ * createStyledHOC receiver. Keep flat clauses, but require a declared
+ * branch for a bare value. Other variants retain the styled grammar.
+ */
+export type WithDeclaredVariants<Component, Names extends keyof GetStyledVariants<Component>> = Component extends {
+    __tama: [
+        infer Props,
+        infer Ref,
+        infer NonStyles,
+        infer Styles extends object,
+        infer Variants,
+        infer Statics
+    ];
+} ? ThestralUIComponent<Props, Ref, NonStyles & {
+    [Key in Names]?: NonNullable<GetStyledVariants<Component>[Key]> | FlatClauseString | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<NonNullable<GetStyledVariants<Component>[Key]>>);
+}, Styles, Omit<Variants, Names>, Statics> : never;
 export type InferGenericComponentProps<A> = A extends ComponentType<infer Props> ? Props : A extends ReactComponentWithRef<infer P, any> ? P : A extends new (props: infer Props) => any ? Props : {};
 export type InferStyledProps<A extends StylableComponent, B extends StaticConfigPublic> = A extends {
     __tama: any;

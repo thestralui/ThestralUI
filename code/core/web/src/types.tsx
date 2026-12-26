@@ -2355,18 +2355,8 @@ type MaybeOmitLonghands<A> = OnlyShorthandStyleProps extends true
 // the widening happens only here, at the final public props, so every
 // definition-side type (defaultVariants, inheritance)
 // keeps the exact branch-key unions
-// A named variant or axis selects one of the component's declared branches.
-// Conditional values retain their flat syntax without admitting arbitrary
-// single-token strings as branch names.
-type BranchValue<T> =
-  | T
-  | FlatClauseString
-  | (StyleValueSyntaxSetting extends 'string' ? never : FlatStyleObject<T>)
-
 export type WithFlatVariantValues<Variants> = {
-  [Key in keyof Variants]?: Key extends 'variant' | 'orientation'
-    ? BranchValue<NonNullable<Variants[Key]>>
-    : FlatStyleValue<NonNullable<Variants[Key]>>
+  [Key in keyof Variants]?: FlatStyleValue<NonNullable<Variants[Key]>>
 }
 
 export type WithThemeAndShorthands<
@@ -3124,6 +3114,41 @@ export type ThestralUIComponent<
   Omit<ParentStaticProperties, 'staticConfig'> & {
     __tama: [Props, Ref, NonStyledProps, BaseStyles, Variants, ParentStaticProperties]
   }
+
+/**
+ * Give a component ownership of selected variant names, like a typed
+ * createStyledHOC receiver. Keep flat clauses, but require a declared
+ * branch for a bare value. Other variants retain the styled grammar.
+ */
+export type WithDeclaredVariants<
+  Component,
+  Names extends keyof GetStyledVariants<Component>,
+> = Component extends {
+  __tama: [
+    infer Props,
+    infer Ref,
+    infer NonStyles,
+    infer Styles extends object,
+    infer Variants,
+    infer Statics,
+  ]
+}
+  ? ThestralUIComponent<
+      Props,
+      Ref,
+      NonStyles & {
+        [Key in Names]?:
+          | NonNullable<GetStyledVariants<Component>[Key]>
+          | FlatClauseString
+          | (StyleValueSyntaxSetting extends 'string'
+              ? never
+              : FlatStyleObject<NonNullable<GetStyledVariants<Component>[Key]>>)
+      },
+      Styles,
+      Omit<Variants, Names>,
+      Statics
+    >
+  : never
 
 export type InferGenericComponentProps<A> =
   A extends ComponentType<infer Props>
