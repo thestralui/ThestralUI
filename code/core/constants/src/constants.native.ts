@@ -39,7 +39,7 @@ export function platformMatches(name: string): boolean {
   return name === 'tv' && isTV
 }
 
-const platforms = {
+const platforms: Partial<{ [OS in typeof Platform.OS]: OS }> = {
   ios: 'ios',
   android: 'android',
   macos: 'macos',

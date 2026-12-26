@@ -1737,14 +1737,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f8bd758833d8ae389dca1675d4c65c492798b9ea2535ea5ac951125145affd67",
-      "path": "code/core/constants/src/constants.native.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"android\" | \"ios\" | \"macos\" | \"web\" | \"windows\"' can't be used to index type '{ readonly ios: \"ios\"; readonly android:…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a27b038c7916d4a1160113f91041d06c09131caf8b73f99a60092b98da0ba943",
       "path": "code/core/core-test/createThestralUI.web.test.tsx",
       "rule": "TS7006",
