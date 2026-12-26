@@ -1870,6 +1870,7 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
@@ -2788,6 +2789,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -2945,6 +2947,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -2979,6 +2982,7 @@
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",
@@ -3472,6 +3476,7 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
@@ -4390,6 +4395,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -4547,6 +4553,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -4581,6 +4588,7 @@
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",
@@ -4767,6 +4775,7 @@
       "code/test-app/tests/ControlBounds.test.tsx": [
         "Drawn radios own the bottom edge of their target",
         "Native radios own the bottom edge of their target",
+        "RTL slider endpoints mirror the thumb inset at both ends",
         "Tab reaches a plain ListItem and Enter and Space activate it once each",
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
@@ -5685,6 +5694,7 @@
       ],
       "code/test-app/tests/TabsActivation.test.tsx": [
         "tab button edges are not rounded",
+        "tab order and arrow navigation follow the inherited document direction",
         "tabs automatically activate when a tab receives focus"
       ],
       "code/test-app/tests/TabsHeadless.test.tsx": [
@@ -5842,6 +5852,7 @@
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > XGroup properly applies radius styles through asChild chain",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking different items changes selection",
         "ToggleGroup + XGroup integration > Pattern B: ToggleGroup.Item asChild wraps XGroup.Item > clicking item changes toggle value",
+        "XGroup keeps its outer corners and one shared border in inherited RTL",
         "XGroup lays out items horizontally and YGroup lays them out vertically"
       ],
       "code/test-app/tests/TooltipFocus.test.tsx": [
@@ -5876,6 +5887,7 @@
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
+        "inherited RTL progress starts at its supplied value on the first frame",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",

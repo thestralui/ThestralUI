@@ -7,6 +7,7 @@ import {
   Slot,
   isWeb,
   Text,
+  useComposedRefs,
 } from '@thestralui/core'
 import type { Scope } from '@thestralui/create-context'
 import { createContextScope } from '@thestralui/create-context'
@@ -101,6 +102,25 @@ function flattenSlots(children: React.ReactNode): React.ReactNode[] {
   })
 }
 
+// Group.Item passes physical corners to custom children. Follow the row's
+// inherited direction when the document or a closer ancestor changes it.
+function useInheritedRowDirection() {
+  const [rtl, setRTL] = React.useState(false)
+  const observer = React.useRef<MutationObserver | null>(null)
+  const observe = React.useCallback((row: unknown) => {
+    observer.current?.disconnect()
+    observer.current = null
+    if (!isWeb || !(row instanceof HTMLElement)) return
+    const sync = () => setRTL(getComputedStyle(row).direction === 'rtl')
+    sync()
+    observer.current = new MutationObserver(sync)
+    for (let node: HTMLElement | null = row; node; node = node.parentElement) {
+      observer.current.observe(node, { attributeFilter: ['dir', 'class', 'style'] })
+    }
+  }, [])
+  return { rtl, observe }
+}
+
 function createGroup(verticalDefault: boolean) {
   return withStaticProperties(
     createStyledHOC(GroupFrame, (propsIn: ScopedProps<GroupExtraProps>, ref) => {
@@ -122,6 +142,9 @@ function createGroup(verticalDefault: boolean) {
         props.flexDirection ?? (orientation === 'vertical' ? 'column' : 'row')
       const vertical = direction === 'column' || direction === 'column-reverse'
       const reversed = direction === 'column-reverse' || direction === 'row-reverse'
+      const inherit = isWeb && !vertical && !inlineDirection
+      const { rtl, observe } = useInheritedRowDirection()
+      const rowRef = useComposedRefs(ref, observe)
       const depth = useIndex()?.indexPath.length ?? 0
       const [lines, setLines] = React.useState(() => new Map<number, number>())
       const reportLine = React.useCallback((index: number, line: number) => {
@@ -161,12 +184,12 @@ function createGroup(verticalDefault: boolean) {
           separated={separated}
           vertical={vertical}
           reversed={reversed}
-          mirror={mirrorGroupEdges(inlineDirection)}
+          mirror={inherit ? rtl : mirrorGroupEdges(inlineDirection)}
           disabled={disabled}
           scope={__scopeGroup}
         >
           <GroupFrame
-            ref={ref}
+            ref={inherit ? rowRef : ref}
             {...(isWeb &&
               (restProps['aria-label'] ||
                 restProps['aria-labelledby'] ||

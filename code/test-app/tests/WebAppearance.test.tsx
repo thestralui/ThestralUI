@@ -168,6 +168,39 @@ test('a pressed accent button keeps the contrast of its foreground and fill', as
   }
 })
 
+test('inherited RTL progress starts at its supplied value on the first frame', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const observe = new MutationObserver(() => {
+      if (!document.body) return
+      document.documentElement.dir = 'rtl'
+      observe.disconnect()
+    })
+    observe.observe(document, { childList: true, subtree: true })
+    function firstFrame() {
+      const track = document.querySelector('[data-testid="progress"]')
+      const fill = document.querySelector('[data-testid="progress-indicator"]')
+      if (!track || !fill) return void requestAnimationFrame(firstFrame)
+      const bounds = track.getBoundingClientRect()
+      const edge = fill.getBoundingClientRect().left
+      track.setAttribute(
+        'data-first-fraction',
+        String((bounds.right - edge) / bounds.width)
+      )
+    }
+    requestAnimationFrame(firstFrame)
+  })
+  await setupPage(page, {
+    name: 'ProgressFirstPaint',
+    type: 'useCase',
+    searchParams: { dir: 'rtl' },
+  })
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  const fraction = await page.getByTestId('progress').getAttribute('data-first-fraction')
+  expect(Number(fraction)).toBeCloseTo(0.6, 2)
+})
+
 test('the Glass range paints a contrasting rail', async ({ page }) => {
   for (const theme of ['light', 'dark'] as const) {
     await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase', theme })

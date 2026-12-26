@@ -185,3 +185,30 @@ test('XGroup lays out items horizontally and YGroup lays them out vertically', a
   expect(left.x + left.width).toBeLessThanOrEqual(right.x)
   expect(first.y + first.height).toBeLessThanOrEqual(second.y)
 })
+
+test('XGroup keeps its outer corners and one shared border in inherited RTL', async ({
+  page,
+}) => {
+  await page.goto('/?test=ToggleGroupFixture')
+  const row = page.getByRole('group', { name: 'horizontal alignment' })
+  const first = row.getByRole('button').first()
+  const last = row.getByRole('button').last()
+  await expect(first).toBeVisible()
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl'
+  })
+  await expect(first).toHaveCSS('border-top-left-radius', '0px')
+  await expect(first).toHaveCSS('border-top-right-radius', /^[1-9]/)
+  await expect(last).toHaveCSS('border-bottom-right-radius', '0px')
+  await expect(last).toHaveCSS('border-bottom-left-radius', /^[1-9]/)
+  await expect(last).toHaveCSS('border-right-width', '0px')
+  await expect(last).toHaveCSS('border-left-width', '1px')
+
+  await row.evaluate((element) => element.setAttribute('dir', 'ltr'))
+  await expect(first).toHaveCSS('border-top-right-radius', '0px')
+  await expect(last).toHaveCSS('border-left-width', '0px')
+  await expect(last).toHaveCSS('border-right-width', '1px')
+  await row.evaluate((element) => element.setAttribute('dir', 'rtl'))
+  await expect(first).toHaveCSS('border-top-left-radius', '0px')
+  await expect(last).toHaveCSS('border-right-width', '0px')
+})
