@@ -8,6 +8,7 @@ import {
   styled,
   Slot,
   useConfiguration,
+  useComposedRefs,
   View,
   withStaticProperties,
 } from '@thestralui/core'
@@ -184,7 +185,34 @@ const RadioGroupInner = createStyledHOC(
       ...rest
     } = props
 
-    const disabled = useConfiguration().fieldsetDisabled || ownDisabled
+    const host = React.useRef<React.ComponentRef<typeof RadioGroupFrame>>(null)
+    const groupRef = useComposedRefs(ref, host)
+    const [fieldsetDisabled, setFieldsetDisabled] = React.useState(false)
+    React.useLayoutEffect(() => {
+      const frame = host.current
+      if (!isWeb || !(frame instanceof HTMLElement)) return
+      const fieldsets: HTMLFieldSetElement[] = []
+      let ancestor = frame.closest('fieldset')
+      while (ancestor) {
+        fieldsets.push(ancestor)
+        ancestor = ancestor.parentElement?.closest('fieldset') ?? null
+      }
+      const sync = () =>
+        setFieldsetDisabled(
+          fieldsets.some(
+            (fieldset) =>
+              fieldset.disabled &&
+              !fieldset.querySelector(':scope > legend')?.contains(frame)
+          )
+        )
+      sync()
+      const observer = new MutationObserver(sync)
+      for (const fieldset of fieldsets)
+        observer.observe(fieldset, { attributes: true, attributeFilter: ['disabled'] })
+      return () => observer.disconnect()
+    }, [])
+    const disabled =
+      useConfiguration().fieldsetDisabled || ownDisabled || fieldsetDisabled
     const { providerValue, frameAttrs, rovingFocusGroupAttrs } = useRadioGroup({
       orientation: orientation === 'horizontal' ? 'horizontal' : 'vertical',
       name,
@@ -202,7 +230,7 @@ const RadioGroupInner = createStyledHOC(
       : null
     const groupID = React.useId()
     const positions =
-      providerValue.native && !list
+      !isWeb && providerValue.native && !list
         ? {
             id: rest.id ?? rest.nativeID ?? groupID,
             accentColor,
@@ -215,7 +243,7 @@ const RadioGroupInner = createStyledHOC(
         orientation={orientation}
         {...frameAttrs}
         {...(positions && { nativeID: positions.id, collapsable: false })}
-        ref={ref}
+        ref={isWeb ? groupRef : ref}
         {...(isWeb ? { tabIndex: -1 } : { focusable: !disabled })}
         {...rest}
         {...(isWeb && {
@@ -254,7 +282,11 @@ const RadioGroupInner = createStyledHOC(
     return (
       <RadioGroupContext.Provider value={providerValue}>
         {isWeb ? (
-          <RovingFocusGroup {...rovingFocusGroupAttrs} dir={props.dir}>
+          <RovingFocusGroup
+            {...rovingFocusGroupAttrs}
+            currentTabStopId={providerValue.value ?? null}
+            dir={props.dir}
+          >
             {frame}
           </RovingFocusGroup>
         ) : props.dir ? (
@@ -340,7 +372,10 @@ const RadioGroupItem = createStyledHOC(
       return null
     return (
       <RadioGroupItemContext.Provider value={providerValue}>
-        <RovingFocusGroup.Item {...rovingFocusGroupAttrs}>
+        <RovingFocusGroup.Item
+          {...rovingFocusGroupAttrs}
+          {...(isWeb && { tabStopId: value })}
+        >
           <RadioGroupItemFrame
             theme={checked ? (activeTheme ?? null) : null}
             {...(mobile && {

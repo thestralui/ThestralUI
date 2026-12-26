@@ -42,5 +42,8 @@ test.describe('Adapt nested boundary', () => {
       .toBe('open')
 
     await expect(page.getByTestId('popover-content-marker')).toBeVisible()
+    expect(
+      await page.getByTestId('open-popover').getAttribute('aria-controls')
+    ).toBeNull()
   })
 })

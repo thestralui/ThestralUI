@@ -52,19 +52,20 @@ function composedPathFallback(target: any): Array<any> {
 /**
  * Retrieve the responderId from a host node
  */
-function getResponderId(node: any): number | null {
-  if (node != null) {
-    return node[keyName]
-  }
-  return null
+function getResponderIds(node: any): Set<string> | undefined {
+  return node?.[keyName]
 }
 
-/**
- * Store the responderId on a host node
- */
+/** Multiple hooks can register independent responders on the same host. */
 export function setResponderId(node: any, id: any, previousId?: any) {
-  if (node != null && (previousId === undefined || getResponderId(node) === previousId)) {
-    node[keyName] = id
+  if (!node) return
+  if (id != null) {
+    const ids = (node[keyName] ??= new Set<string>())
+    ids.add(id)
+  } else {
+    const ids = getResponderIds(node)
+    ids?.delete(previousId)
+    if (!ids?.size) delete node[keyName]
   }
 }
 
@@ -81,8 +82,9 @@ export function getResponderPaths(domEvent: any): {
 
   for (let i = 0; i < eventPath.length; i++) {
     const node = eventPath[i]
-    const id = getResponderId(node)
-    if (id != null) {
+    const ids = getResponderIds(node)
+    if (!ids) continue
+    for (const id of ids) {
       idPath.push(id)
       nodePath.push(node)
     }

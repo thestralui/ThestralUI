@@ -2,7 +2,6 @@
  * Native-only props that should be skipped on web (both dev and prod)
  */
 export declare const nativeOnlyProps: {
-    accessibilityElementsHidden: number;
     accessibilityIgnoresInvertColors: number;
     accessibilityLanguage: number;
     adjustsFontSizeToFit: number;
@@ -14,7 +13,6 @@ export declare const nativeOnlyProps: {
     hapticFeedback: number;
     hapticStyle: number;
     hitSlop: number;
-    importantForAccessibility: number;
     lineBreakStrategyIOS: number;
     maxFontSizeMultiplier: number;
     minimumFontScale: number;

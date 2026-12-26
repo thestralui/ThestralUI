@@ -45,6 +45,7 @@ const getSpacerSize = styled.dynamic<SpaceTokens | number | boolean>((size, env)
 
 const SpacerFrame = styled(View, {
   displayName: 'Spacer',
+  ...(isWeb && { display: 'inline-flex' as const }),
   flexShrink: 0,
 
   variants: {

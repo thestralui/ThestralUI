@@ -2,8 +2,7 @@ import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { useLabelContext } from '@thestralui/label'
-import { usePrevious } from '@thestralui/use-previous'
-import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
+import { ChoiceInput, useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
 import type {
   GestureResponderEvent,
@@ -17,6 +16,7 @@ type SwitchBaseProps = ViewProps & Pick<PressableProps, 'onPress'>
 export type SwitchExtraProps = {
   labeledBy?: string
   disabled?: boolean
+  form?: string
   name?: string
   value?: string
   checked?: boolean
@@ -32,56 +32,6 @@ function getState(checked: SwitchState) {
   return checked ? 'checked' : 'unchecked'
 }
 
-type InputProps = React.ComponentProps<'input'>
-
-interface BubbleInputProps extends Omit<InputProps, 'checked'> {
-  checked: boolean
-  bubbles: boolean
-}
-
-// TODO make this native friendly
-const BubbleInput = (props: BubbleInputProps) => {
-  const { checked, bubbles = true, ...inputProps } = props
-  const ref = React.useRef<HTMLInputElement>(null)
-  const prevChecked = usePrevious(checked)
-
-  // Bubble checked change to parents (e.g form change event)
-  React.useEffect(() => {
-    const input = ref.current
-    const view = input?.ownerDocument?.defaultView
-    if (!input || !view) return
-    const inputProto = view.HTMLInputElement.prototype
-    const descriptor = Object.getOwnPropertyDescriptor(
-      inputProto,
-      'checked'
-    ) as PropertyDescriptor
-    const setChecked = descriptor.set
-    if (prevChecked !== checked && setChecked) {
-      const event = new view.Event('click', { bubbles })
-      setChecked.call(input, checked)
-      input.dispatchEvent(event)
-    }
-  }, [prevChecked, checked, bubbles])
-
-  return (
-    <input
-      type="checkbox"
-      aria-hidden
-      defaultChecked={checked}
-      {...inputProps}
-      tabIndex={-1}
-      ref={ref}
-      style={{
-        ...props.style,
-        position: 'absolute',
-        pointerEvents: 'none',
-        opacity: 0,
-        margin: 0,
-      }}
-    />
-  )
-}
-
 export function useSwitch<
   View extends ViewInstance | HTMLButtonElement,
   P extends SwitchProps,
@@ -90,7 +40,8 @@ export function useSwitch<
   [checked, setChecked]: [SwitchState, React.Dispatch<React.SetStateAction<SwitchState>>],
   ref: React.Ref<View>
 ) {
-  const [bubbles, setBubbles] = React.useState(true)
+  const activation = React.useRef(false)
+  const initial = React.useRef(props.defaultChecked ?? checked)
   const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
   const composedRefs = useComposedRefs<View>(ref, setButton as any)
   const labelId = useLabelContext(button)
@@ -125,40 +76,47 @@ export function useSwitch<
   } else {
     const { name, value, required } = props
     // We set this to true by default so that events bubble to forms without JS (SSR)
-    const isFormControl = isWeb
-      ? button
-        ? Boolean(button.closest('form'))
-        : true
-      : false
+    const isFormControl =
+      isWeb && (!button || props.form != null || !!button.closest?.('form'))
 
-    const ariaLabelledBy = props['aria-labelledby'] || props.labeledBy || labelId
+    const labelled =
+      props['aria-labelledby'] ??
+      props.accessibilityLabelledBy ??
+      props.labeledBy ??
+      labelId
+    const ariaLabelledBy = Array.isArray(labelled) ? labelled.join(' ') : labelled
+    const toggle = (event: GestureResponderEvent) => {
+      setChecked((prevChecked) => !prevChecked)
+      if (isFormControl) {
+        activation.current =
+          process.env.THESTRALUI_TARGET !== 'web' ||
+          !('isPropagationStopped' in event && event.isPropagationStopped())
+        event.stopPropagation?.()
+        queueMicrotask(() => {
+          activation.current = false
+        })
+      }
+    }
+    const handlePress: import('@thestralui/helpers').EventHandler<
+      GestureResponderEvent
+    > = (event) => {
+      composeEventHandlers(props.onPress, toggle)?.(event)
+    }
     return {
       switchProps: {
-        role: 'switch',
+        role: props.role ?? 'switch',
         'aria-checked': checked,
         ...(isWeb
           ? {
               ...(required && { 'aria-required': true }),
-              tabIndex: disabled ? undefined : 0,
+              tabIndex: disabled ? undefined : (props.tabIndex ?? 0),
               'data-state': getState(checked),
               'data-disabled': disabled ? '' : undefined,
               disabled: disabled,
             }
           : {}),
         'aria-labelledby': ariaLabelledBy,
-        onPress: disabled
-          ? undefined
-          : composeEventHandlers(props.onPress, (event: GestureResponderEvent) => {
-              setChecked((prevChecked) => !prevChecked)
-              if (isWeb && isFormControl) {
-                const stopped = event.isPropagationStopped()
-                setBubbles(!stopped)
-                // if switch is in a form, stop propagation from the button so that we only propagate
-                // one click event (from the input). We propagate changes from an input so that native
-                // form validation works and form events reflect switch updates.
-                if (!stopped) event.stopPropagation()
-              }
-            }),
+        onPress: disabled ? undefined : handlePress,
       } satisfies SwitchBaseProps,
       switchRef: composedRefs,
       /**
@@ -166,17 +124,19 @@ export function useSwitch<
        */
       bubbleInput:
         isWeb && isFormControl ? (
-          <BubbleInput
-            bubbles={bubbles}
+          <ChoiceInput
+            type="checkbox"
+            control={button}
+            form={props.form}
+            activation={activation}
+            reset={
+              props.checked === undefined ? () => setChecked(initial.current) : undefined
+            }
             name={name}
             value={value}
             checked={checked}
             required={required}
             disabled={disabled}
-            // We transform because the input is absolutely positioned but we have
-            // rendered it **after** the button. This pulls it back to sit on top
-            // of the button.
-            style={{ transform: 'translateX(-100%)' }}
           />
         ) : null,
     }

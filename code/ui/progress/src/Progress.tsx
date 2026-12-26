@@ -102,6 +102,7 @@ const ProgressIndicator = createStyledHOC(
       const unit = isWeb ? '%' : 'px'
       return (
         <ProgressIndicatorFrame
+          {...(isWeb && { 'data-progress-fill': '' })}
           key={pass}
           data-state="indeterminate"
           alignSelf="center"
@@ -115,6 +116,7 @@ const ProgressIndicator = createStyledHOC(
     }
     return (
       <ProgressIndicatorFrame
+        {...(isWeb && { 'data-progress-fill': '' })}
         data-state={getProgressState(context.value, context.max)}
         data-value={context.value ?? undefined}
         data-max={context.max}
@@ -326,6 +328,7 @@ const Progress = withStaticProperties(
           width={clip ? (innerWidth ?? width) : width}
         >
           <ProgressFrame
+            {...(isWeb && { 'data-progress-track': '' })}
             {...(!isWeb && { accessible: true, direction })}
             aria-valuemax={readerMax}
             {...(value == null &&

@@ -211,7 +211,10 @@ export function createAtomicRules(
       if (direct) {
         const children = value === 'none' || value === 'box-only' ? 'none' : 'auto'
         body = `pointer-events:${subject}`
-        childRule = `:where(${selector})>*{pointer-events:${children}}`
+        childRule =
+          value === 'box-only'
+            ? `${selector} *{pointer-events:none!important}`
+            : `:where(${selector})>*{pointer-events:${children}}`
       } else {
         body = declaration(
           property,
@@ -226,6 +229,11 @@ export function createAtomicRules(
       if (direct) body = body.slice(0, -1)
   }
 
+  // A custom keyboard action has no browser :active state. Give its
+  // key-down state the same declarations and cascade weight.
+  if (condition.includes(':where(:active)')) {
+    selector += ',' + selector.replace(':where(:active)', ':where([data-press-key])')
+  }
   const rules = [`${selector}{${body}}`]
   if (childRule) rules.push(childRule)
   if (wrappers) {

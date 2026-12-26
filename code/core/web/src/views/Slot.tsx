@@ -4,6 +4,8 @@ import { createRefComponent } from '@thestralui/compose-refs'
 // via radix
 
 import { useComposedRefs } from '@thestralui/compose-refs'
+import { getWebEvents } from '../eventHandling'
+import type { ThestralUIComponentStateRef } from '../types'
 import { Theme } from './Theme'
 import { hooks } from '../setupHooks'
 import { isWeb } from '@thestralui/constants'
@@ -15,6 +17,8 @@ import {
   createElement,
   isValidElement,
   memo,
+  useRef,
+  useEffect,
 } from 'react'
 import type { ViewNonStyleProps } from './View'
 import { mergeSlotStyleProps } from '../helpers/mergeSlotStyleProps'
@@ -31,6 +35,11 @@ export const Slot = memo(
   createRefComponent<any, SlotProps>(function SlotImpl(props, forwardedRef) {
     const { children: supplied, ...slotProps } = props
     const children = resolveSlotChild(supplied)
+    const state = useRef<Pick<ThestralUIComponentStateRef, 'webPress'>>({})
+    useEffect(() => {
+      const instance = state.current
+      return () => clearTimeout(instance.webPress?.timer)
+    }, [])
     const childRef = isValidElement<{ ref?: React.Ref<unknown> }>(children)
       ? children.props.ref
       : undefined
@@ -51,7 +60,7 @@ export const Slot = memo(
       )
     }
     if (isValidElement(children)) {
-      const mergedProps = mergeSlotProps(children, slotProps)
+      const mergedProps = mergeSlotProps(children, slotProps, state.current)
       if (!(children.type as { avoidForwardRef?: boolean }).avoidForwardRef) {
         mergedProps.ref = ref
       }
@@ -84,16 +93,43 @@ const pressMap: Record<string, string> = isWeb
 
 function mapPressProps(props: Record<string, any>) {
   for (const key in pressMap) {
-    if (key in props) {
+    if (props[key] != null) {
       props[pressMap[key]] = props[key]
       delete props[key]
     }
   }
 }
 
-function mergeSlotProps(child: any, slotProps: Record<string, any>) {
+function mergeSlotProps(
+  child: any,
+  slotProps: Record<string, any>,
+  instance: Pick<ThestralUIComponentStateRef, 'webPress'>
+) {
   const html = typeof child.type === 'string'
-  if (html) mapPressProps(slotProps)
+  if (
+    html &&
+    isWeb &&
+    (slotProps.onLongPress || slotProps.onPressIn || slotProps.onPressOut)
+  ) {
+    const original = { ...slotProps }
+    const handlers = getWebEvents(
+      {
+        ...original,
+        onPress: original.onPress ?? original.onClick,
+      },
+      instance,
+      original
+    )
+    for (const key of [
+      'onPress',
+      'onPressIn',
+      'onPressOut',
+      'onLongPress',
+      'delayLongPress',
+    ])
+      delete slotProps[key]
+    Object.assign(slotProps, handlers)
+  } else if (html) mapPressProps(slotProps)
   const disabled = slotProps.disabled === true
   const merged = mergeSlotStyleProps(slotProps, child.props)
   // The slotted element is the owner's host. A child default must not
@@ -105,6 +141,8 @@ function mergeSlotProps(child: any, slotProps: Record<string, any>) {
     merged.onClick = undefined
     if (isWeb) {
       merged['aria-disabled'] = true
+      // cloneElement only clears an authored property if we replace it.
+      if (child.type === 'a') merged.href = undefined
     } else {
       merged.accessibilityState = { ...merged.accessibilityState, disabled: true }
       merged.onAccessibilityTap = undefined

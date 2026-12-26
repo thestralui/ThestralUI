@@ -18,6 +18,7 @@ export declare const htmlTemplates: {
     readonly span: ReactElement<unknown, string>;
     readonly select: ReactElement<unknown, string>;
 };
+export { DocumentMarker } from './dom/DocumentMarker.js';
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend.js';
 export type * from './internalRuntimeTypes.js';
 export declare const createVariables: (tokens: Record<string, any>, parentPath?: string, isFont?: boolean) => any;
@@ -65,4 +66,7 @@ export declare function createFrontendHTML(frontend: StyleFrontend): Record<Fron
 export { androidMediaSize } from './helpers/androidMediaSize.js';
 export { registerNativeControlLabel, useNativeControlLabel, } from './helpers/nativeControlLabels.js';
 export { useKeyboardTarget, type TargetKey } from './helpers/keyboardTarget.js';
+import { type ChoiceInputProps } from './helpers/choiceInput.js';
+export declare const ChoiceInput: FunctionComponent<ChoiceInputProps>;
+export declare const listenForReset: (input: HTMLInputElement | HTMLSelectElement, reset: (event: Event) => void) => (() => void) | undefined;
 //# sourceMappingURL=internal-runtime.d.ts.map

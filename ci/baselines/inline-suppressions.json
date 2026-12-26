@@ -33,22 +33,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9e5e07d1d4fecaaa39b4f9d2592f1b434a94282484e43fe8956a802681413da6",
-      "path": "code/core/use-escape-keydown/src/index.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `handleKeyDown`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59ccf928a97495a05bb4e023ef886b2a628bffa8fe9f4dc72c34877547812c43",
-      "path": "code/core/use-escape-keydown/src/index.ts",
-      "rule": "@ts-expect-error",
-      "owner": "thestral-ui",
-      "reason": "The existing type directive applies to `handleKeyDown`. Verify the accepted type and its callers before removing it.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ea97c3ed24e82ac94d197dd82c76d4437e3282995c4d7d4de83851576c422327",
       "path": "code/packages/react-native-web-lite/src/FlatList.tsx",
       "rule": "@ts-nocheck",

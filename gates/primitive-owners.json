@@ -21,6 +21,13 @@
     ]
   },
   {
+    "file": "code/core/web/src/dom/DocumentMarker.tsx",
+    "symbol": "DocumentMarker",
+    "hosts": [
+      "template"
+    ]
+  },
+  {
     "file": "code/core/web/src/dom/primitives.native.tsx",
     "symbol": "renderDOMImage",
     "hosts": [
@@ -53,6 +60,13 @@
     "symbol": "wrapWithGestureDetector",
     "hosts": [
       "View"
+    ]
+  },
+  {
+    "file": "code/core/web/src/helpers/choiceInput.tsx",
+    "symbol": "ChoiceInput",
+    "hosts": [
+      "input"
     ]
   },
   {
@@ -102,13 +116,6 @@
     "symbol": "useButton",
     "hosts": [
       "button"
-    ]
-  },
-  {
-    "file": "code/ui/checkbox-headless/src/BubbleInput.tsx",
-    "symbol": "BubbleInput",
-    "hosts": [
-      "input"
     ]
   },
   {
@@ -173,6 +180,14 @@
     "symbol": "FormFrame",
     "hosts": [
       "form"
+    ]
+  },
+  {
+    "file": "code/ui/glass/src/GlassButton.tsx",
+    "symbol": "buttonIcon",
+    "hosts": [
+      "svg",
+      "path"
     ]
   },
   {
@@ -327,7 +342,7 @@
   },
   {
     "file": "code/ui/slider/src/Slider.tsx",
-    "symbol": "SliderComponent",
+    "symbol": "SliderInput",
     "hosts": [
       "input"
     ]
@@ -359,13 +374,6 @@
     "hosts": [
       "circle",
       "svg"
-    ]
-  },
-  {
-    "file": "code/ui/switch-headless/src/useSwitch.tsx",
-    "symbol": "BubbleInput",
-    "hosts": [
-      "input"
     ]
   },
   {

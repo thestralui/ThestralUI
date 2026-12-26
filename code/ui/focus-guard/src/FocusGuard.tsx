@@ -1,11 +1,27 @@
+import { DocumentMarker } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
 
-/** Number of components which have requested interest to have focus guards */
-let count = 0
+// Independent bundles in the same document must share both the nodes and
+// their lifetime. A portal in a different document needs its own pair.
+const guardKey = Symbol.for('@thestralui/focus-guard')
+type GuardDocument = Document & {
+  [guardKey]?: { owners: number; dispose(): void }
+}
 
-function FocusGuards(props: React.PropsWithChildren<Record<string, unknown>>) {
-  useFocusGuards()
-  return props.children
+function FocusGuards(
+  props: React.PropsWithChildren<Record<string, unknown>>
+): React.ReactNode {
+  const marker = React.useRef<HTMLTemplateElement>(null)
+  React.useEffect(() => {
+    const owner = marker.current?.ownerDocument
+    if (owner) return retainGuards(owner)
+  }, [])
+  return (
+    <>
+      <DocumentMarker ref={marker} />
+      {props.children}
+    </>
+  )
 }
 
 /**
@@ -13,25 +29,40 @@ function FocusGuards(props: React.PropsWithChildren<Record<string, unknown>>) {
  * to ensure `focusin` & `focusout` events can be caught consistently.
  */
 function useFocusGuards() {
-  React.useEffect(() => {
-    const edgeGuards = document.querySelectorAll('[data-thestralui-focus-guard]')
-    document.body.insertAdjacentElement('afterbegin', edgeGuards[0] ?? createFocusGuard())
-    document.body.insertAdjacentElement('beforeend', edgeGuards[1] ?? createFocusGuard())
-    count++
-
-    return () => {
-      if (count === 1) {
-        document
-          .querySelectorAll('[data-thestralui-focus-guard]')
-          .forEach((node) => node.remove())
-      }
-      count--
-    }
-  }, [])
+  React.useEffect(() => retainGuards(document), [])
 }
 
-function createFocusGuard() {
-  const element = document.createElement('span')
+function retainGuards(doc: GuardDocument) {
+  if (!doc[guardKey]) {
+    const body = doc.body
+    const first = createFocusGuard(doc)
+    const last = createFocusGuard(doc)
+    const place = () => {
+      if (body.firstElementChild !== first) body.prepend(first)
+      if (body.lastElementChild !== last) body.append(last)
+    }
+    place()
+    const observer = new MutationObserver(place)
+    observer.observe(body, { childList: true })
+    doc[guardKey] = {
+      owners: 0,
+      dispose() {
+        observer.disconnect()
+        first.remove()
+        last.remove()
+        delete doc[guardKey]
+      },
+    }
+  }
+  const guards = doc[guardKey]
+  guards.owners++
+  return () => {
+    if (--guards.owners === 0) guards.dispose()
+  }
+}
+
+function createFocusGuard(doc: Document) {
+  const element = doc.createElement('span')
   element.setAttribute('data-thestralui-focus-guard', '')
   element.tabIndex = 0
   element.style.cssText =

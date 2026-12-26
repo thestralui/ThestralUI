@@ -6,9 +6,11 @@ import type {
 import {
   createStyledContext,
   createStyledHOC,
+  html,
   isWeb,
   styled,
   useConfiguration,
+  useComposedRefs,
   View,
 } from '@thestralui/core'
 import { focusFocusable } from '@thestralui/focusable'
@@ -92,13 +94,15 @@ export const FormTrigger = createStyledHOC(
     const { scope, children, onPress, ...triggerProps } = props
     const context = useFormContext(scope)
     const disabled = useConfiguration().fieldsetDisabled || triggerProps.disabled
+    const trigger = React.useRef<ThestralUIElement>(null)
+    const composed = useComposedRefs(forwardedRef, trigger)
 
-    return (
+    const content = (
       <FormTriggerFrame
         role={triggerProps.accessibilityRole == null ? 'button' : undefined}
         {...(isWeb && !triggerProps.asChild && { minWidth: 24, minHeight: 24 })}
         {...triggerProps}
-        ref={forwardedRef}
+        ref={isWeb ? composed : forwardedRef}
         {...(disabled && { disabled: true, 'aria-disabled': true })}
         onPress={
           disabled ? undefined : composeEventHandlers(onPress, context.onSubmit as any)
@@ -106,6 +110,26 @@ export const FormTrigger = createStyledHOC(
       >
         {children}
       </FormTriggerFrame>
+    )
+    if (!isWeb) return content
+    // A div or slotted button cannot establish the form's default submitter.
+    // Route the implicit click through the same host so user vetoes still run.
+    return (
+      <>
+        {content}
+        <html.button
+          type="submit"
+          hidden
+          style={{ display: 'none' }}
+          tabIndex={-1}
+          disabled={disabled}
+          onClick={(event) => {
+            event.preventDefault()
+            const host = trigger.current
+            if (host && 'click' in host) host.click()
+          }}
+        />
+      </>
     )
   }
 )
@@ -185,6 +209,7 @@ const FormComponent = createStyledHOC(
       }
     }, [forwardedRef])
     const submittedRef = React.useRef<number | null>(null)
+    const responseTrigger = React.useRef<HTMLElement | null>(null)
     const [settled, setSettled] = React.useState(0)
     const [failure, setFailure] = React.useState<{ reason: unknown }>()
     const submitAttemptedRef = React.useRef(false)
@@ -245,6 +270,7 @@ const FormComponent = createStyledHOC(
     }, [])
 
     const clearErrors = React.useCallback((name?: string) => {
+      responseTrigger.current = null
       if (!name || !hasError(errorsRef.current, name)) {
         return
       }
@@ -270,10 +296,14 @@ const FormComponent = createStyledHOC(
           focus?: () => void
           select?: () => void
           tagName?: string
+          closest?: (selector: string) => Element | null
+          matches?: (selector: string) => boolean
         } | null
 
         if (control?.focus) {
+          if (isWeb && control.closest?.('[hidden],[inert]')) continue
           control.focus()
+          if (isWeb && control.matches && !control.matches(':focus')) continue
           if (isWeb && (control.tagName === 'INPUT' || control.tagName === 'TEXTAREA')) {
             control.select?.()
           }
@@ -298,9 +328,27 @@ const FormComponent = createStyledHOC(
       []
     )
 
+    React.useEffect(() => {
+      const owner = formElementRef.current
+      if (!owner) return
+      const reset = (event: Event) =>
+        queueMicrotask(() => {
+          if (event.defaultPrevented || formElementRef.current !== owner) return
+          submitSequence.current++
+          submittedRef.current = null
+          responseTrigger.current = null
+          submitAttemptedRef.current = false
+          errorsRef.current = EMPTY_ERRORS
+          setErrors(EMPTY_ERRORS)
+        })
+      owner.addEventListener('reset', reset)
+      return () => owner.removeEventListener('reset', reset)
+    }, [])
+
     const performSubmit = React.useCallback(
       (details: FormSubmitEventDetails) => {
         submitAttemptedRef.current = true
+        responseTrigger.current = null
 
         submittedRef.current = null
         const sequence = ++submitSequence.current
@@ -325,7 +373,20 @@ const FormComponent = createStyledHOC(
               submittedRef.current = null
               setFailure({ reason })
             })
-          } else complete()
+          } else {
+            // A synchronous caller may deliver errors through props on a
+            // later render. Only return focus if it stayed on this submitter.
+            if (isWeb && details.trigger instanceof HTMLElement) {
+              const trigger = details.trigger
+              if (
+                trigger.matches(':focus') ||
+                trigger.ownerDocument.activeElement === trigger.ownerDocument.body
+              ) {
+                responseTrigger.current = trigger
+              }
+            }
+            complete()
+          }
         }
 
         if (!pending.length) finish()
@@ -346,9 +407,16 @@ const FormComponent = createStyledHOC(
           trigger: event?.currentTarget,
         }
 
-        if (isWeb && formElementRef.current?.requestSubmit) {
+        const form = formElementRef.current
+        if (isWeb && form && HTMLFormElement.prototype.requestSubmit) {
           pendingSubmitDetailsRef.current = details
-          formElementRef.current.requestSubmit()
+          // Native submission dispatches synchronously. An intercepted request
+          // must not leave this activation attached to a future submission.
+          try {
+            HTMLFormElement.prototype.requestSubmit.call(form)
+          } finally {
+            pendingSubmitDetailsRef.current = null
+          }
           return
         }
 
@@ -359,10 +427,26 @@ const FormComponent = createStyledHOC(
 
     React.useEffect(() => {
       const pending = submittedRef.current
-      if (pending === null) return
+      if (pending === null) {
+        const trigger = responseTrigger.current
+        if (trigger && Object.keys(errorsRef.current).length) {
+          responseTrigger.current = null
+          if (
+            trigger.isConnected &&
+            (trigger.matches(':focus') ||
+              trigger.ownerDocument.activeElement === trigger.ownerDocument.body)
+          ) {
+            focusFirstInvalid(true)
+          }
+        }
+        return
+      }
       // An empty intermediate response carries no focus target. Stop watching
       // once the matching callback settles or a server error takes focus.
-      if (focusFirstInvalid(true) || pending === settled) submittedRef.current = null
+      if (focusFirstInvalid(true)) {
+        responseTrigger.current = null
+        submittedRef.current = null
+      } else if (pending === settled) submittedRef.current = null
     }, [externalErrors, focusFirstInvalid, settled])
 
     React.useImperativeHandle(
@@ -402,6 +486,7 @@ const FormComponent = createStyledHOC(
             ref={composedRef}
             noValidate
             onSubmit={(event: any) => {
+              if (isWeb && event.target !== event.currentTarget) return
               event.preventDefault()
               const pendingDetails = pendingSubmitDetailsRef.current
               pendingSubmitDetailsRef.current = null

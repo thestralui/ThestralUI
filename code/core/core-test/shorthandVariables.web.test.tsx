@@ -192,7 +192,9 @@ describe('text-decoration shorthand - web', () => {
     })
     const rules = rulesForProperty(styles, 'textDecoration').join('')
     expect(rules).toContain('text-decoration:underline')
-    expect(rules).toContain(':where(:hover){text-decoration:none}')
+    expect(rules).toContain(
+      ':where(:hover):where(:not(:disabled,[aria-disabled=true])){text-decoration:none}'
+    )
   })
 })
 

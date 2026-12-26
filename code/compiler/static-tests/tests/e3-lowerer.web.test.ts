@@ -457,11 +457,13 @@ export const Card = () => (
     expect(output.code).not.toContain('group-hover/card:red')
     const [parentClassName, childClassName] = loweredClassNames(output.code)
     expect(parentClassName).toContain('t_group_card')
-    const childHoverClass = plan.css.match(
-      /\.([^.:]+):where\(\.t_group_card:hover \*\)\{background-color:red\}/
-    )?.[1]
+    const childHoverClass = childClassName
+      .split(' ')
+      .find((name) => name.startsWith('_b-'))
     expect(childHoverClass).toBeTruthy()
-    expect(childClassName).toContain(childHoverClass)
+    expect(plan.css).toContain(
+      `.${childHoverClass}:is(:where(.t_group_card:hover *):where(:not(.t_group_card:hover .t_group_card:not(:hover) *)),:where([data-t-group-state~="group-hover/card"])){background-color:red}`
+    )
   })
 
   test('keeps a dynamic transition candidate byte-identical', () => {
@@ -924,7 +926,9 @@ export const Card = () => (
     expect(plan.css).toContain('transition:opacity 150ms ease-out')
     expect(plan.css).toContain('padding:12px')
     expect(plan.css).toContain('@media (hover: hover)')
-    expect(plan.css).toContain(':where(:hover){padding:16px}')
+    expect(plan.css).toContain(
+      ':where(:hover):where(:not(:disabled,[aria-disabled=true])){padding:16px}'
+    )
   })
 
   test('lowers a configured CSS transition preset on a dynamic animated component', () => {

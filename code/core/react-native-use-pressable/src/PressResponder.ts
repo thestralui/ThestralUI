@@ -71,12 +71,40 @@ const isPressStartSignal = (signal) =>
 const isTerminalSignal = (signal) =>
   signal === RESPONDER_TERMINATED || signal === RESPONDER_RELEASE
 
+// Key release is observed on the owner document, outside React's event
+// delegation. Keep keyboard callbacks consistent with the original press.
+function keyboardPress(event: KeyboardEvent, owner: HTMLElement) {
+  return new Proxy(event, {
+    get(target, key) {
+      if (key === 'nativeEvent') return target
+      if (key === 'currentTarget') return owner
+      if (key === 'persist') return () => {}
+      if (key === 'isDefaultPrevented') return () => target.defaultPrevented
+      if (key === 'isPropagationStopped') return () => target.cancelBubble
+      const value = Reflect.get(target, key, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
+const spaceRoles = new Set([
+  'button',
+  'checkbox',
+  'radio',
+  'switch',
+  'tab',
+  'option',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+])
+
 const isValidKeyPress = (event) => {
   const key = event.key
   const target = event.target
   const role = target.getAttribute('role')
   const isSpacebar = key === ' ' || key === 'Spacebar'
-  return key === 'Enter' || (isSpacebar && role === 'button')
+  return key === 'Enter' || (isSpacebar && spaceRoles.has(role))
 }
 
 const DEFAULT_LONG_PRESS_DELAY_MS = 450 // 500 - 50
@@ -214,7 +242,7 @@ export class PressResponder {
   _createEventHandlers() {
     const start = (event, shouldDelay?: boolean) => {
       if (this._config.disabled) return
-      this.removeKeyUp?.()
+      if (event.nativeEvent.key == null) this.removeKeyUp?.()
       event.persist()
       this.grant = event
       this.cancelledContact = false
@@ -256,28 +284,6 @@ export class PressResponder {
       this._receiveSignal(RESPONDER_RELEASE, event)
     }
 
-    const keyupHandler = (event) => {
-      const onPress = this._config.onPress
-      const target = event.target
-
-      if (this._touchState !== NOT_RESPONDER && isValidKeyPress(event)) {
-        end(event)
-        const role = target.getAttribute('role')
-        const elementType = target.tagName.toLowerCase()
-        const isNativeInteractiveElement =
-          role === 'link' ||
-          elementType === 'a' ||
-          elementType === 'button' ||
-          elementType === 'input' ||
-          elementType === 'select' ||
-          elementType === 'textarea'
-
-        if (onPress != null && !isNativeInteractiveElement) {
-          onPress(event)
-        }
-      }
-    }
-
     return {
       onStartShouldSetResponder: (event) => {
         const disabled = this._config.disabled
@@ -297,28 +303,71 @@ export class PressResponder {
         const key = event.key
         const target = event.target
 
-        if (!disabled && isValidKeyPress(event)) {
+        if (
+          disabled ||
+          event.defaultPrevented ||
+          event.repeat ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.nativeEvent?.isComposing ||
+          event.nativeEvent?.keyCode === 229 ||
+          target !== event.currentTarget ||
+          target.isContentEditable ||
+          target.matches('input, textarea, select')
+        )
+          return
+        if (isValidKeyPress(event)) {
           if (this._touchState === NOT_RESPONDER) {
-            // Focus may move to another element before the key is released.
-            const doc =
-              event.currentTarget?.ownerDocument ??
-              target.ownerDocument ??
-              (typeof document !== 'undefined' ? document : undefined)
+            const owner = event.currentTarget ?? target
+            const doc = owner.ownerDocument
             if (!doc) return
-            start(event, false)
-            doc.addEventListener('keyup', keyupHandler)
+            const cancel = () => {
+              if (this.grant) this._receiveSignal(RESPONDER_TERMINATED, this.grant)
+            }
+            const release = (native: KeyboardEvent) => {
+              if (native.key !== key) {
+                // Releasing a different activation key interrupts this
+                // gesture. Ordinary modifier releases are unrelated.
+                if (
+                  native.key === 'Enter' ||
+                  native.key === ' ' ||
+                  native.key === 'Spacebar'
+                )
+                  cancel()
+                return
+              }
+              if (
+                native.target !== owner ||
+                !owner.isConnected ||
+                native.defaultPrevented
+              ) {
+                cancel()
+                return
+              }
+              const pressed = keyboardPress(native, owner)
+              end(pressed)
+              if (!owner.matches('a[href],button,input,select,textarea')) {
+                this._config.onPress?.(pressed)
+              }
+            }
+            doc.addEventListener('keyup', release)
+            owner.addEventListener('blur', cancel)
+            doc.defaultView?.addEventListener('blur', cancel)
             this.removeKeyUp = () => {
-              doc.removeEventListener('keyup', keyupHandler)
+              doc.removeEventListener('keyup', release)
+              owner.removeEventListener('blur', cancel)
+              doc.defaultView?.removeEventListener('blur', cancel)
               this.removeKeyUp = undefined
             }
+            // Cancellation must already be installed if onPressStart moves focus.
+            start(event, false)
           }
 
-          const role = target.getAttribute('role')
           const isSpacebarKey = key === ' ' || key === 'Spacebar'
 
-          const _isButtonRole = role === 'button' || role === 'menuitem'
-
-          if (isSpacebarKey && _isButtonRole) {
+          if (isSpacebarKey && !target.matches('button,input')) {
             // Prevent spacebar scrolling the window
             event.preventDefault()
           }

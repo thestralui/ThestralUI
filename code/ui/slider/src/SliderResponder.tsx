@@ -12,6 +12,8 @@ import type { SliderResponderProps } from './types'
  * was a react-native `View`.
  */
 export const SliderResponder = ({
+  disabled,
+  isLocked,
   onResponderGrant,
   onResponderMove,
   onResponderRelease,
@@ -19,11 +21,12 @@ export const SliderResponder = ({
 }: SliderResponderProps) => {
   const ref = React.useRef<ThestralUIElement>(null)
 
+  const canDrag = () => !disabled && !isLocked?.()
   useResponderEvents(ref, {
-    onMoveShouldSetResponderCapture: () => true,
-    onMoveShouldSetResponder: () => true,
-    onStartShouldSetResponder: () => true,
-    onResponderTerminationRequest: () => false,
+    onMoveShouldSetResponderCapture: canDrag,
+    onMoveShouldSetResponder: canDrag,
+    onStartShouldSetResponder: canDrag,
+    onResponderTerminationRequest: () => true,
     onResponderGrant,
     onResponderMove,
     onResponderRelease,

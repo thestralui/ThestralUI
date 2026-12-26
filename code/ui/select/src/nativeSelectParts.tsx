@@ -42,3 +42,13 @@ export function collectiblePart<T extends React.ComponentType<any>>(Part: T): T 
   }
   return Object.assign(Collectible, Part)
 }
+
+export type NativeTriggerState = {
+  disabled?: boolean
+  placeholder?: string
+  label?: string
+  labelledBy?: string
+}
+export const NativeTriggerContext = React.createContext<React.Dispatch<
+  React.SetStateAction<NativeTriggerState | null>
+> | null>(null)

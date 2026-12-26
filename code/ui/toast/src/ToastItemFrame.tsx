@@ -10,7 +10,7 @@
  */
 
 import { CloseMark } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { styled } from '@thestralui/core'
+import { isWeb, styled } from '@thestralui/core'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { XStack, YStack } from '@thestralui/stacks'
 
@@ -51,6 +51,7 @@ export const ToastItemFrame = styled(YStack, {
 export const ToastCloseFrame = styled(XStack, {
   displayName: 'ToastClose',
   render: 'button',
+  ...(isWeb && { type: 'button' }),
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
@@ -66,6 +67,7 @@ export const ToastCloseFrame = styled(XStack, {
 export const ToastActionFrame = styled(XStack, {
   displayName: 'ToastAction',
   render: 'button',
+  ...(isWeb && { type: 'button' }),
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',

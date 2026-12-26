@@ -185,6 +185,31 @@ function applyCSSProperties(node: HTMLElement, values: Record<string, string>): 
   }
 }
 
+function startExitTransitions(node: HTMLElement, target: Record<string, string>) {
+  applyCSSProperties(node, target)
+  // getAnimations flushes the style change. A pending compositor transition
+  // would otherwise spend its first paint at time zero even on a busy frame.
+  const animations = node.getAnimations?.()
+  const timeline = node.ownerDocument.timeline
+  const frame = timeline?.currentTime
+  if (!animations || typeof frame !== 'number' || !Number.isFinite(frame)) return
+  for (const animation of animations) {
+    if (
+      'transitionProperty' in animation &&
+      typeof animation.transitionProperty === 'string' &&
+      Object.hasOwn(target, animation.transitionProperty) &&
+      animation.timeline === timeline &&
+      animation.pending &&
+      animation.startTime === null &&
+      animation.playState === 'running' &&
+      animation.playbackRate > 0 &&
+      !(animation.effect as KeyframeEffect | null)?.pseudoElement
+    ) {
+      animation.startTime = frame
+    }
+  }
+}
+
 function clearCSSProperties(node: HTMLElement, properties: readonly string[]): void {
   for (const property of properties) {
     node.style.removeProperty(property)
@@ -362,6 +387,77 @@ export function createAnimations<A extends AnimationsConfig>(
         return (transition ??= toCSSTransition(resolved) ?? '')
       }
 
+      // Set up the CSS transition once per exit. A media change may add or
+      // remove properties mid-flight without starting a new presence cycle.
+      useIsomorphicLayoutEffect(() => {
+        const host = stateRef.current.host
+        if (!sendExitComplete || !isExiting || !host || !hasKeys) return
+        const node = host as HTMLElement
+
+        // capture current cycle id for this effect
+        const cycleId = exitCycleIdRef.current
+
+        // React can apply the exit class in the same render batch as the
+        // transition. Restart from the last mounted computed values so normal
+        // and interrupted exits both produce a concrete browser transition.
+        let cancelled = false
+        let usesExitOpacityProperty = false
+
+        const mountedStyle = lastMountedStyleRef.current
+        const canRestart =
+          exitCSSProperties.length > 0 && Object.keys(mountedStyle).length > 0
+        if (canRestart) {
+          node.style.transition = 'none'
+          // With transitions disabled, the exit classes expose their final
+          // targets immediately. Capture those, then restore the mounted values.
+          const exitTarget = readComputedProperties(node, exitCSSProperties)
+          applyCSSProperties(node, mountedStyle)
+          let exitTransition = getTransition()
+          const opacityTransition =
+            mountedStyle.opacity &&
+            exitTarget.opacity &&
+            mountedStyle.opacity !== exitTarget.opacity &&
+            registerExitOpacityProperty(node) &&
+            resolved.entries.findLast(
+              ({ property }) => property === 'all' || property === 'opacity'
+            )
+          if (opacityTransition) {
+            usesExitOpacityProperty = true
+            node.style.setProperty(exitOpacityProperty, mountedStyle.opacity)
+            node.style.opacity = `var(${exitOpacityProperty})`
+            exitTarget[exitOpacityProperty] = exitTarget.opacity
+            delete exitTarget.opacity
+            exitTransition += `, opacity 0s, ${entryToCSS({
+              ...opacityTransition,
+              property: exitOpacityProperty,
+            })}`
+          }
+          void node.offsetHeight
+          // Keep the mounted snapshot through the commit. Start the exit
+          // before paint so even a one-millisecond transition can finish
+          // on the next frame. Re-entry can cancel it in the same turn.
+          queueMicrotask(() => {
+            if (cancelled || cycleId !== exitCycleIdRef.current) return
+            node.style.transition = exitTransition
+            startExitTransitions(node, exitTarget)
+          })
+        }
+
+        return () => {
+          cancelled = true
+          clearCSSProperties(node, exitCSSProperties)
+          if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
+          // restore transition: the exit handling sets node.style.transition='none'
+          // directly on the DOM (bypassing React). if exit is interrupted (e.g. same-key
+          // re-entry in AnimatePresence), React won't re-apply its managed transition
+          // value because it hasn't changed in the virtual DOM. clearing the inline
+          // override lets React's value take effect again.
+          node.style.transition = ''
+        }
+      }, [isExiting])
+
+      // Refresh only the completion wait when the set of transitions changes.
+      // In particular, leave the running opacity and its timeline untouched.
       useIsomorphicLayoutEffect(() => {
         const host = stateRef.current.host
         if (!sendExitComplete || !isExiting || !host) return
@@ -396,71 +492,9 @@ export function createAnimations<A extends AnimationsConfig>(
           return
         }
 
-        // React can apply the exit class in the same render batch as the
-        // transition. Restart from the last mounted computed values so normal
-        // and interrupted exits both produce a concrete browser transition.
-        let rafId: number | undefined
-        let usesExitOpacityProperty = false
-
-        const mountedStyle = lastMountedStyleRef.current
-        const canRestart =
-          exitCSSProperties.length > 0 && Object.keys(mountedStyle).length > 0
-        let exitTarget: Record<string, string> | undefined
-        if (canRestart) {
-          node.style.transition = 'none'
-          // With transitions disabled, the exit classes expose their final
-          // targets immediately. Capture those, then restore the mounted values.
-          exitTarget = readComputedProperties(node, exitCSSProperties)
-          applyCSSProperties(node, mountedStyle)
-          let exitTransition = getTransition()
-          const opacityTransition =
-            mountedStyle.opacity &&
-            exitTarget.opacity &&
-            mountedStyle.opacity !== exitTarget.opacity &&
-            registerExitOpacityProperty(node) &&
-            resolved.entries.findLast(
-              ({ property }) => property === 'all' || property === 'opacity'
-            )
-          if (opacityTransition) {
-            usesExitOpacityProperty = true
-            node.style.setProperty(exitOpacityProperty, mountedStyle.opacity)
-            node.style.opacity = `var(${exitOpacityProperty})`
-            exitTarget[exitOpacityProperty] = exitTarget.opacity
-            delete exitTarget.opacity
-            exitTransition += `, opacity 0s, ${entryToCSS({
-              ...opacityTransition,
-              property: exitOpacityProperty,
-            })}`
-          }
-          void node.offsetHeight
-          rafId = requestAnimationFrame(() => {
-            if (cycleId !== exitCycleIdRef.current) return
-            node.style.transition = exitTransition
-            void node.offsetHeight
-            applyCSSProperties(node, exitTarget!)
-          })
-        }
-
         // Browser transitions own their completion. Only concurrent effects
         // are limited to the configured exit duration.
-        const cancelWait = waitForAnimations(
-          node,
-          completeExit,
-          getMaxDurationMs(resolved)
-        )
-
-        return () => {
-          cancelWait()
-          if (rafId !== undefined) cancelAnimationFrame(rafId)
-          clearCSSProperties(node, exitCSSProperties)
-          if (usesExitOpacityProperty) node.style.removeProperty(exitOpacityProperty)
-          // restore transition: the exit handling sets node.style.transition='none'
-          // directly on the DOM (bypassing React). if exit is interrupted (e.g. same-key
-          // re-entry in AnimatePresence), React won't re-apply its managed transition
-          // value because it hasn't changed in the virtual DOM. clearing the inline
-          // override lets React's value take effect again.
-          node.style.transition = ''
-        }
+        return waitForAnimations(node, completeExit, getMaxDurationMs(resolved))
       }, [isExiting, exitCSSPropertiesSignature])
 
       // signature of the animatable style, so the update effect can detect

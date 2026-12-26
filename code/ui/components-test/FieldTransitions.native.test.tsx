@@ -100,6 +100,29 @@ afterEach(async () => {
   vi.clearAllMocks()
 })
 
+test('native editor event arguments never replace the registered field id', async () => {
+  await mount(
+    <Form onSubmit={submit}>
+      <Field name="answer">
+        <Editor value="" />
+      </Field>
+    </Form>
+  )
+  // A native editor can bind the field callbacks directly. Its focus event
+  // and optional change details belong to the editor, not the association.
+  type EditorEvent = { nativeEvent: { target: number } }
+  const onFocus: (event: EditorEvent) => void = control().onFocus
+  const onChange: (text: string, event: EditorEvent) => void = control().onChange
+  const onBlur: (text: string, event: EditorEvent) => void = control().onBlur
+  await act(async () => onFocus({ nativeEvent: { target: 7 } }))
+  expect(state().focused).toBe(true)
+  await act(async () => onChange('Paris', { nativeEvent: { target: 7 } }))
+  await act(async () => onBlur('Paris', { nativeEvent: { target: 7 } }))
+  expect(state()).toMatchObject({ focused: false, touched: true, dirty: true })
+  await send()
+  expect(submit.mock.calls[0][0]).toEqual({ answer: 'Paris' })
+})
+
 test('blur-only edits update filled and dirty and submit the committed value', async () => {
   await mount(
     <Form onSubmit={submit}>

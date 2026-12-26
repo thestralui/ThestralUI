@@ -91,7 +91,18 @@ export function resolveVariableValueToCSS(
 
   // theme keys and config-declared custom variables
   if (getThemeKeySet(conf).has(name)) {
-    return themeKeyVar(name)
+    const ref = themeKeyVar(name)
+    if (isUnitlessVariableKey(key) !== isUnitlessVariableKey(name)) {
+      // Only convert numeric references. Color and string aliases are live
+      // custom properties even when their key happens to end in a unit name.
+      for (const palette in conf.themes) {
+        const source = conf.themes[palette][name]
+        if (!source) continue
+        if (typeof source.val !== 'number') break
+        return isUnitlessVariableKey(key) ? `calc(${ref} / 1px)` : `calc(${ref} * 1px)`
+      }
+    }
+    return ref
   }
 
   const token = findVariableToken(conf.tokensParsed, name)
@@ -285,7 +296,6 @@ export function getVariablesCSSRules(
   props: InlineValues,
   conf: ThestralUIInternalConfig
 ): VariablesCSS | null {
-  if (process.env.THESTRALUI_RUNTIME === 'island') return null
   const cycleDropped = getCycleDroppedKeys(props)
   const themes = props.themes as
     | Record<string, InlineValues['values'] | undefined>
@@ -330,26 +340,21 @@ export function getVariablesCSSRules(
     rules.push(`:root ${cls} {${toDeclarationBlock(base)}}`)
   }
 
-  // non-scheme theme buckets: plain theme-class scoping (1,3,0). the class can
-  // sit on :root itself (addThemeClassName 'html') or below it, so emit both
-  // shapes. nested inversion is a scheme concept and doesn't apply here.
-  // emitted before the scheme rules so scheme buckets win overlapping keys —
-  // required for consistency, since the scheme inversion selector (1,4,0)
-  // outranks these regardless of order.
+  // The palette can be on the document or a nested host. Inside @scope
+  // selectors start at that host, so match it directly with :scope rather
+  // than requiring a document ancestor inside the scope.
   for (const [name, declarations] of themed) {
     rules.push(
-      `:root .t_${name} ${cls}, :root.t_${name} ${cls} {${toDeclarationBlock(declarations)}}`
+      `@scope (.t_${name}) to (.t_sub_theme:not(.t_${name})) { :scope.t_${name} ${cls} {${toDeclarationBlock(declarations)}} }`
     )
   }
 
-  // explicit scheme classes: one level (1,3,0) then the two-level inversion
-  // override (1,4,0). the scheme class can sit on :root itself (addThemeClassName
-  // 'html') or below it, so emit both shapes. deeper alternation is undefined,
-  // same two-level limit as getThemeCSSRules.
+  // A scheme inversion starts a new scope at any depth. An unrelated
+  // named palette within that scheme still inherits scheme overrides.
   const schemeRule = (scheme: 'dark' | 'light') => {
     const opposite = scheme === 'dark' ? 'light' : 'dark'
     const declarations = scheme === 'light' ? light : dark
-    return `:root .t_${scheme} ${cls}, :root.t_${scheme} ${cls}, :root .t_${opposite} .t_${scheme} ${cls}, :root.t_${opposite} .t_${scheme} ${cls} {${toDeclarationBlock(declarations)}}`
+    return `@scope (.t_${scheme}) to (.t_${opposite}) { :scope.t_${scheme} ${cls} {${toDeclarationBlock(declarations)}} }`
   }
 
   if (light.length) {
@@ -366,12 +371,12 @@ export function getVariablesCSSRules(
   if (prefersColorThemes) {
     if (light.length) {
       rules.push(
-        `@media (prefers-color-scheme:light){:root ${cls} {${toDeclarationBlock(light)}}}`
+        `@media (prefers-color-scheme:light){ :root ${cls}:not(:where(.t_light, .t_dark) *) {${toDeclarationBlock(light)}}}`
       )
     }
     if (dark.length) {
       rules.push(
-        `@media (prefers-color-scheme:dark){:root ${cls} {${toDeclarationBlock(dark)}}}`
+        `@media (prefers-color-scheme:dark){ :root ${cls}:not(:where(.t_light, .t_dark) *) {${toDeclarationBlock(dark)}}}`
       )
     }
   }

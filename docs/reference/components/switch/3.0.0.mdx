@@ -146,6 +146,11 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
       description: `Set aria-labeled-by.`,
     },
     {
+      name: 'form',
+      type: 'string',
+      description: `The ID of the HTML form that owns this control, even when it renders outside the form.`,
+    },
+    {
       name: 'name',
       type: 'string',
       description: `Equivalent to input name.`,
@@ -292,6 +297,11 @@ const { switchProps, switchRef, bubbleInput } = useSwitch(
       name: 'disabled',
       type: 'boolean',
       description: `Whether the switch is disabled.`,
+    },
+    {
+      name: 'form',
+      type: 'string',
+      description: `The ID of the HTML form that owns this control, even when it renders outside the form.`,
     },
     {
       name: 'name',

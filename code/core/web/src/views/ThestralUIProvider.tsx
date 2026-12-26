@@ -3,19 +3,39 @@
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { ClientOnly } from '@thestralui/use-did-finish-ssr'
 import React, { useEffect } from 'react'
+import { simpleHash } from '@thestralui/helpers'
 import { getSetting } from '../config'
 import { ThemeConfigContext, useThemeConfig } from '../contexts/ThemeConfigContext'
 import { ComponentContext } from '../contexts/ComponentContext'
 import { stopAccumulatingRules, styleNonce } from '../helpers/insertStyleRule'
 import { useAccessibleLayout } from '../hooks/useAccessibleLayout'
 import { updateMediaListeners } from '../hooks/useMedia'
-import type { AnimationDriver, ThestralUIProviderProps } from '../types'
+import type {
+  AnimationDriver,
+  ThestralUIInternalConfig,
+  ThestralUIProviderProps,
+} from '../types'
 import { ConfigRevisionCheck } from './ConfigRevisionCheck'
 import { SafeAreaTracker } from './SafeAreaTracker'
 import { ThestralUIRoot } from './ThestralUIRoot'
 import { ThemeProvider } from './ThemeProvider'
 
 const isProd = process.env.NODE_ENV === 'production'
+
+// React retains a managed stylesheet after its provider unmounts. Reuse the
+// initial resource for that configuration instead of appending another copy
+// of every rule collected while the previous root was rendering.
+const browserSheets = new WeakMap<ThestralUIInternalConfig, string>()
+
+function initialStyles(config: ThestralUIInternalConfig) {
+  if (typeof document === 'undefined' || styleNonce) return config.getCSS()
+  let css = browserSheets.get(config)
+  if (css === undefined) {
+    css = config.getCSS()
+    browserSheets.set(config, css)
+  }
+  return css
+}
 
 export function ThestralUIProvider({
   children,
@@ -91,26 +111,41 @@ export function ThestralUIProvider({
     </ComponentContext.Provider>
   )
 
-  if (getSetting('disableSSR')) {
+  const disableSSR =
+    process.env.THESTRALUI_TARGET === 'native'
+      ? getSetting('disableSSR')
+      : resolved.settings.disableSSR
+  if (disableSSR) {
     // never changes so conditional render fine, no re-parenting risk
     contents = <ClientOnly enabled>{contents}</ClientOnly>
   }
 
+  // The provider owns the initial stylesheet for this configuration.
+  // Mounted runtime rules have their own insertion and cleanup lifecycle.
+  const css = React.useMemo(
+    () =>
+      !process.env.THESTRALUI_DID_OUTPUT_CSS &&
+      process.env.THESTRALUI_TARGET !== 'native' &&
+      !disableInjectCSS
+        ? initialStyles(resolved)
+        : '',
+    [resolved, disableInjectCSS]
+  )
   return (
     <>
-      {!process.env.THESTRALUI_DID_OUTPUT_CSS &&
-        process.env.THESTRALUI_TARGET !== 'native' &&
-        config &&
-        !disableInjectCSS && (
-          <style
-            nonce={styleNonce || undefined}
-            // React-managed resources omit the nonce unless the renderer also supplies it.
-            {...(!styleNonce && { precedence: 'default', href: 'thestralui-css' })}
-            key="thestralui-css"
-          >
-            {config.getCSS()}
-          </style>
-        )}
+      {css && (
+        <style
+          nonce={styleNonce || undefined}
+          // React-managed resources omit the nonce unless the renderer also supplies it.
+          {...(!styleNonce && {
+            precedence: 'default',
+            href: 'thestralui-css-' + simpleHash(css, 'strict'),
+          })}
+          key="thestralui-css"
+        >
+          {css}
+        </style>
+      )}
 
       {!isProd &&
         process.env.NODE_ENV !== 'production' &&

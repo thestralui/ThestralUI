@@ -119,7 +119,7 @@ test('a clause value lowers to one program block', () => {
   expect(rules).toHaveLength(2)
   expect(rules[0]).toBe(`.${className}{background-color:red}`)
   expect(rules[1]).toBe(
-    `@media (hover: hover) {.${className}:where(:hover){background-color:blue}}`
+    `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:blue}}`
   )
 })
 
@@ -276,21 +276,21 @@ test('bare tokens resolve in conditional flat values', () => {
   const colorClass = colors.classNames.backgroundColor
   expect(rulesFor(colors, colorClass)).toEqual([
     `.${colorClass}{background-color:var(--c-white)}`,
-    `@media (hover: hover) {.${colorClass}:where(:hover){background-color:var(--c-black)}}`,
+    `@media (hover: hover) {.${colorClass}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:var(--c-black)}}`,
   ])
 
   const padding = split({ padding: '4 hover:8' })
   const paddingClass = padding.classNames.padding
   expect(rulesFor(padding, paddingClass)).toEqual([
     `.${paddingClass}{padding:var(--t-space-4)}`,
-    `@media (hover: hover) {.${paddingClass}:where(:hover){padding:var(--t-space-8)}}`,
+    `@media (hover: hover) {.${paddingClass}:where(:hover):where(:not(:disabled,[aria-disabled=true])){padding:var(--t-space-8)}}`,
   ])
 
   const background = split({ background: 'white hover:black' })
   const backgroundClass = background.classNames.backgroundColor
   expect(rulesFor(background, backgroundClass)).toEqual([
     `.${backgroundClass}{background-color:var(--c-white)}`,
-    `@media (hover: hover) {.${backgroundClass}:where(:hover){background-color:var(--c-black)}}`,
+    `@media (hover: hover) {.${backgroundClass}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:var(--c-black)}}`,
   ])
 })
 
@@ -458,7 +458,7 @@ test('an unknown bare lookup miss stays literal on web and warns once', () => {
     const className = result.classNames.backgroundColor
     expect(rulesFor(result, className)).toEqual([
       `.${className}{background-color:missing-web-base}`,
-      `@media (hover: hover) {.${className}:where(:hover){background-color:var(--c-black)}}`,
+      `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:var(--c-black)}}`,
     ])
     expect(warnings).toHaveLength(1)
     expect(warnings[0]).toContain('unknown color "missing-web-base"')
@@ -473,7 +473,7 @@ test('bare tokens reach conditional border-family splitting intact', () => {
   const className = result.classNames.border
   expect(rulesFor(result, className)).toEqual([
     `.${className}{border:var(--t-space-4) solid var(--c-white)}`,
-    `@media (hover: hover) {.${className}:where(:hover){border:var(--t-space-8) dashed var(--c-black)}}`,
+    `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){border:var(--t-space-8) dashed var(--c-black)}}`,
   ])
 })
 
@@ -484,7 +484,7 @@ test('a later plain value restates the base; the hover survives (decision 21)', 
   const rules = rulesFor(result, className)
   expect(rules[0]).toBe(`.${className}{background-color:green}`)
   expect(rules[1]).toBe(
-    `@media (hover: hover) {.${className}:where(:hover){background-color:blue}}`
+    `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:blue}}`
   )
 })
 
@@ -560,7 +560,7 @@ test('conditional-only composite shadows emit their rule without a shape warning
     const result = split({ boxShadow: 'hover:0 16px 50px shadow-3' })
     const className = result.classNames.boxShadow
     expect(rulesFor(result, className)).toEqual([
-      `@media (hover: hover) {.${className}:where(:hover){box-shadow:0 16px 50px var(--shadow-3)}}`,
+      `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){box-shadow:0 16px 50px var(--shadow-3)}}`,
     ])
     expect(warning).not.toHaveBeenCalled()
   } finally {
@@ -702,7 +702,9 @@ test('web platform clauses sort after conditional clauses', () => {
   const className = result.classNames.backgroundColor
   const rules = rulesFor(result, className)
   expect(rules).toHaveLength(2)
-  expect(rules[0]).toContain(':where(:hover){background-color:blue}')
+  expect(rules[0]).toContain(
+    ':where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:blue}'
+  )
   expect(rules[1]).toContain('background-color:red')
   expect(rules[1].match(new RegExp(`\\.${className}`, 'g'))).toHaveLength(1)
 })

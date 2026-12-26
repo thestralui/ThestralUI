@@ -1,6 +1,10 @@
 'use client'
 
-import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
+import {
+  ChoiceInput,
+  listenForReset,
+  useNativeControlLabel,
+} from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
 import type { GestureReponderEvent } from '@thestralui/web'
@@ -9,7 +13,6 @@ import { useLabelContext } from '@thestralui/label'
 import React, { useMemo } from 'react'
 import type { PressableProps, ViewProps } from '@thestralui/react-native-types'
 
-import { BubbleInput } from './BubbleInput'
 import { getState, isIndeterminate } from './utils'
 
 export type CheckedState = boolean | 'indeterminate'
@@ -30,6 +33,7 @@ export type CheckboxExtraProps = {
    */
   onCheckedChange?(checked: CheckedState): void
   labelledBy?: string
+  form?: string
   name?: string
   value?: string
 }
@@ -59,9 +63,22 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
   } = props
   const [button, setButton] = React.useState<HTMLButtonElement | null>(null)
   const composedRefs = useComposedRefs(ref, setButton as any)
-  const [bubbles, setBubbles] = React.useState(true)
+  const activation = React.useRef(false)
+  const initial = React.useRef(props.defaultChecked ?? checked)
+  const reset =
+    props.checked === undefined ? () => setChecked(initial.current) : undefined
+  React.useLayoutEffect(() => {
+    if (isWeb && button && (button as HTMLElement).tagName === 'INPUT') {
+      const input = button as unknown as HTMLInputElement
+      return listenForReset(input, () => {
+        if (reset) reset()
+        else input.checked = checked === true
+      })
+    }
+  })
   // We set this to true by default so that events bubble to forms without JS (SSR)
-  const isFormControl = isWeb ? (button ? Boolean(button.closest('form')) : true) : false
+  const isFormControl =
+    isWeb && (!button || props.form != null || !!button.closest?.('form'))
 
   const labelId = useLabelContext(button)
   const caption = useNativeControlLabel(props.id)
@@ -78,6 +95,45 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
     [parentKeyDown]
   )
 
+  React.useLayoutEffect(() => {
+    // React Native Web's Pressable handles Enter for every role and Space
+    // only for buttons. Supply checkbox behavior on non-native hosts before
+    // its delegated press listener runs. DOM inputs and buttons own Space.
+    if (
+      !isWeb ||
+      disabled ||
+      !button?.addEventListener ||
+      button.tagName === 'BUTTON' ||
+      button.tagName === 'INPUT'
+    )
+      return
+    let armed = false
+    const resetSpace = () => {
+      armed = false
+    }
+    const key = (event: KeyboardEvent) => {
+      if (event.target !== button || event.defaultPrevented) return
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.key !== ' ') return
+      if (event.type === 'keydown') {
+        if (!event.repeat) armed = true
+      } else if (armed) {
+        resetSpace()
+        button.click()
+      }
+    }
+    button.addEventListener('keydown', key)
+    button.addEventListener('keyup', key)
+    button.addEventListener('blur', resetSpace)
+    return () => {
+      button.removeEventListener('keydown', key)
+      button.removeEventListener('keyup', key)
+      button.removeEventListener('blur', resetSpace)
+    }
+  }, [button, disabled])
+
   const pending = React.useRef(checked)
   React.useLayoutEffect(() => {
     pending.current = checked
@@ -92,13 +148,14 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
       } else {
         setChecked((previous) => (isIndeterminate(previous) ? true : !previous))
       }
-      if (isFormControl && 'isPropagationStopped' in event) {
-        const stopped = event.isPropagationStopped()
-        setBubbles(!stopped)
-        // if checkbox is in a form, stop propagation from the button so that we only propagate
-        // one click event (from the input). We propagate changes from an input so that native
-        // form validation works and form events reflect checkbox updates.
-        if (!stopped) event.stopPropagation()
+      if (isFormControl) {
+        activation.current =
+          process.env.THESTRALUI_TARGET !== 'web' ||
+          !('isPropagationStopped' in event && event.isPropagationStopped())
+        event.stopPropagation?.()
+        queueMicrotask(() => {
+          activation.current = false
+        })
       }
     },
     [isFormControl, setChecked, onCheckedChange]
@@ -115,10 +172,12 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
   return {
     bubbleInput:
       isWeb && isFormControl ? (
-        <BubbleInput
-          isHidden
+        <ChoiceInput
+          type="checkbox"
           control={button}
-          bubbles={bubbles}
+          form={props.form}
+          activation={activation}
+          reset={reset}
           name={name}
           value={value}
           checked={checked}

@@ -254,13 +254,15 @@ export function createImage<C extends ComponentType<any>>(
       onError,
       ...rest
     } = props as any
-    delete rest.decoding
-    delete rest.elementTiming
-    delete rest.fetchpriority
-    delete rest.isMap
-    delete rest.loading
-    delete rest.sizes
-    delete rest.useMap
+    if (process.env.THESTRALUI_TARGET !== 'web') {
+      delete rest.decoding
+      delete rest.elementTiming
+      delete rest.fetchpriority
+      delete rest.isMap
+      delete rest.loading
+      delete rest.sizes
+      delete rest.useMap
+    }
     const finalProps: any = {
       ...rest,
       ...(process.env.THESTRALUI_TARGET === 'web' &&

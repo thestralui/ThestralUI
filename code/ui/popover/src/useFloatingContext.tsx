@@ -64,10 +64,14 @@ export const useFloatingContext = ({
   'use no memo'
 
   const openRef = React.useRef(open)
-  // Delayed hover callbacks need the last committed value after rerenders.
+  const disableRef = React.useRef(disable)
+  const roleRef = React.useRef(roleProp)
+  // Delayed hover callbacks need the last committed values after rerenders.
   React.useInsertionEffect(() => {
     openRef.current = open
-  }, [open])
+    disableRef.current = disable
+    roleRef.current = roleProp
+  }, [open, disable, roleProp])
 
   const events = React.useMemo(() => createFloatingEvents(), [])
   const triggerElements = React.useMemo(() => new PopupTriggerMap(), [])
@@ -97,11 +101,37 @@ export const useFloatingContext = ({
         }
       }, [])
 
+      const focusedHint = () => {
+        const node = interactionContext.elements.domReference
+        return roleRef.current === 'tooltip' && node?.ownerDocument.activeElement === node
+      }
       const onOpenChange = (val: boolean, event?: Event, reason?: OpenChangeReason) => {
-        // block useHover's mouseenter opens — we handle open timing via onHoverReference
-        if (val && event?.type === 'mouseenter') {
+        // A tap may synthesize mouseenter, mousemove and focus together.
+        // These compatibility events are not separate hover intent.
+        if (
+          val &&
+          roleRef.current === 'tooltip' &&
+          event &&
+          'sourceCapabilities' in event &&
+          (event.sourceCapabilities as { firesTouchEvents?: boolean } | null)
+            ?.firesTouchEvents
+        )
           return
+        // Scoped references own their dwell timer. An unscoped trigger
+        // opens through useHover's first movement instead.
+        if (val && event?.type === 'mouseenter') return
+        if (val && event?.type === 'mousemove') {
+          const anchor = interactionContext.elements.domReference
+          if (
+            onTriggerRef.current ||
+            disableRef.current ||
+            !anchor?.isConnected ||
+            anchor.matches(':disabled,[aria-disabled=true]')
+          )
+            return
         }
+        if (!val && (reason === 'hover' || reason === 'safe-polygon') && focusedHint())
+          return
         // during trigger grace period, block safePolygon closes but remember them
         if (
           !val &&
@@ -179,7 +209,12 @@ export const useFloatingContext = ({
       let delay: Delay
       let restMs: number
       if (isInActiveGroup) {
-        delay = groupDelay
+        const member = delayProp
+        delay = {
+          open: groupDelay.open,
+          close:
+            typeof member === 'number' ? member : (member?.close ?? groupDelay.close),
+        }
         restMs = 0
       } else if (delayProp !== undefined) {
         delay = delayProp
@@ -270,17 +305,22 @@ export const useFloatingContext = ({
 
       const setOpenWithDelay = () => {
         clearTimeout(restTimerRef.current)
-        if (restMs && !openDelay) {
-          restTimerRef.current = setTimeout(() => {
-            setOpen(true, 'hover')
-          }, restMs)
-        } else if (openDelay) {
-          restTimerRef.current = setTimeout(() => {
-            setOpen(true, 'hover')
-          }, openDelay)
-        } else {
+        const anchor = interactionContext.elements.domReference
+        const show = () => {
+          if (
+            disableRef.current ||
+            !onTriggerRef.current ||
+            openRef.current ||
+            !anchor?.isConnected ||
+            anchor !== interactionContext.elements.domReference ||
+            anchor.matches(':disabled,[aria-disabled=true]')
+          )
+            return
           setOpen(true, 'hover')
         }
+        const wait = Math.max(openDelay, restMs)
+        if (wait > 0) restTimerRef.current = setTimeout(show, wait)
+        else show()
       }
 
       return {
@@ -291,7 +331,10 @@ export const useFloatingContext = ({
         getFloatingProps,
 
         onHoverReference: currentHoverable
-          ? (_event: any) => {
+          ? (
+              event: MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } }
+            ) => {
+              if (event?.sourceCapabilities?.firesTouchEvents) return
               clearTimeout(graceRef.current)
               onTriggerRef.current = true
               pendingCloseRef.current = false
@@ -308,6 +351,7 @@ export const useFloatingContext = ({
               clearTimeout(graceRef.current)
               graceRef.current = setTimeout(() => {
                 onTriggerRef.current = false
+                if (focusedHint()) return
                 if (pendingCloseRef.current) {
                   pendingCloseRef.current = false
                   setOpen(false, 'hover')
@@ -327,6 +371,7 @@ export const useFloatingContext = ({
                       // safePolygon during slow diagonal movement.
                       if (
                         openRef.current &&
+                        !focusedHint() &&
                         !isOverFloatingRef.current &&
                         !handleCloseActiveRef.current
                       ) {

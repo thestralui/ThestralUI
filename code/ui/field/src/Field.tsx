@@ -196,9 +196,17 @@ function useAssociation(
     }
   }
 
+  const registerWithParent = parent?.registerControlId
   const registerControlId = React.useCallback(
-    (id: string) => register(controls, id),
-    [controls]
+    (id: string) => {
+      const detach = register(controls, id)
+      const detachParent = isWeb ? registerWithParent?.(id) : undefined
+      return () => {
+        detach()
+        detachParent?.()
+      }
+    },
+    [controls, registerWithParent]
   )
   const registerLabel = React.useCallback(
     (id: string, text?: string, plain?: boolean) => register(labels, { id, text, plain }),
@@ -211,7 +219,7 @@ function useAssociation(
     [descriptions]
   )
 
-  const controlId = Array.from(controls.values()).at(-1) ?? defaultControlId
+  const controlId = Array.from(controls.values()).at(isWeb ? 0 : -1) ?? defaultControlId
   const captions = Array.from(labels.values())
   const label = captions[0]
   const messages = Array.from(descriptions.values())
@@ -420,9 +428,14 @@ function useControlContext(
             }),
       },
       dataProps: getDataProps(root.state, disabled),
-      onFocus: () => root.onFocus(association.controlId),
-      onBlur: (value) => root.onBlur(association.controlId, value),
-      onChange: (value) => root.onChange(association.controlId, value),
+      // Only the web editor adapter passes an explicit ID. A native editor
+      // can pass its own event or change details in the same argument slot.
+      onFocus: (id = association.controlId) =>
+        root.onFocus(isWeb ? id : association.controlId),
+      onBlur: (value, id = association.controlId) =>
+        root.onBlur(isWeb ? id : association.controlId, value),
+      onChange: (value, id = association.controlId) =>
+        root.onChange(isWeb ? id : association.controlId, value),
       onDisabledChange: (nextDisabled) => {
         reportedDisabled.current = nextDisabled
         setItemDisabled?.(nextDisabled)
@@ -455,6 +468,7 @@ function getInput(registration: FieldControlRegistration) {
 
 function canValidateInput(input: any): input is {
   disabled?: boolean
+  willValidate?: boolean
   validity: ValidityState
   validationMessage: string
   setCustomValidity: (message: string) => void
@@ -485,6 +499,7 @@ function isEligibleRegistration(
     return false
   }
   const input = getInput(registration)
+  if (isWeb && input && (input.disabled || input.matches?.(':disabled'))) return false
   return !canValidateInput(input) || isEligibleInput(input, formElement)
 }
 
@@ -573,6 +588,11 @@ const FieldComponent = createStyledHOC(
     const valueRef = React.useRef<unknown>(undefined)
     const focusedId = React.useRef<string | null>(null)
     const drafts = React.useRef(new Map<string, unknown>())
+    // Adapters may cache an uncontrolled text value until the next edit.
+    // The browser can restore the actual editor without firing input events.
+    const resetValues = React.useRef(
+      new Map<FieldControlRegistration, { draft: unknown; restored: string }>()
+    )
     const editedRef = React.useRef(false)
     const debounceRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const [registeredName, setRegisteredName] = React.useState<string>()
@@ -682,7 +702,12 @@ const FieldComponent = createStyledHOC(
 
     const readControl = React.useCallback((control: FieldControlRegistration) => {
       // A getter is authoritative even for an explicit null or undefined.
-      if (control.getValue) return control.getValue()
+      if (control.getValue) {
+        const value = control.getValue()
+        const reset = resetValues.current.get(control)
+        if (reset && Object.is(value, reset.draft)) return reset.restored
+        return value
+      }
       return control.id && drafts.current.has(control.id)
         ? drafts.current.get(control.id)
         : control.value
@@ -699,47 +724,65 @@ const FieldComponent = createStyledHOC(
       return values.length > 1 ? values : values[0]
     }, [formElementRef, readControl])
 
-    const getRepresentativeControl = React.useCallback(() => {
-      let fallback: FieldControlRegistration | undefined
+    const getRepresentativeControl = React.useCallback(
+      (showValueMissing = true) => {
+        let fallback: FieldControlRegistration | undefined
 
-      for (const registration of controlsRef.current.values()) {
-        const input = getInput(registration)
-        if (!isEligibleRegistration(registration, formElementRef.current)) {
-          continue
-        }
-        fallback ??= registration
-        if (
-          canValidateInput(input)
-            ? !input.validity.valid
-            : registration.required && !isFilled(readControl(registration))
-        ) {
-          return registration
-        }
-      }
-
-      return fallback ?? getActiveControl()
-    }, [formElementRef, getActiveControl, readControl])
-
-    const clearCustomValidity = React.useCallback(() => {
-      for (const registration of controlsRef.current.values()) {
-        const input = getInput(registration)
-        if (canValidateInput(input)) {
-          input.setCustomValidity('')
-        }
-      }
-    }, [])
-
-    const setCustomValidity = React.useCallback(
-      (message: string) => {
         for (const registration of controlsRef.current.values()) {
+          const input = getInput(registration)
           if (!isEligibleRegistration(registration, formElementRef.current)) {
             continue
           }
-          const input = getInput(registration)
-          if (canValidateInput(input)) {
-            input.setCustomValidity(message)
+          fallback ??= registration
+          if (
+            canValidateInput(input)
+              ? input.willValidate !== false &&
+                !input.validity.valid &&
+                !getNativeValidity(input, showValueMissing).valid
+              : registration.required && !isFilled(readControl(registration))
+          ) {
+            return registration
           }
         }
+
+        return fallback ?? getActiveControl()
+      },
+      [formElementRef, getActiveControl, readControl]
+    )
+
+    // The validity API has a single message slot per control. Track exactly
+    // what this Field wrote so a later browser check never consumes our own
+    // error as a new rule, or clears another validator's message.
+    const ownedError = React.useRef<{ input: HTMLInputElement; message: string } | null>(
+      null
+    )
+    const clearCustomValidity = React.useCallback(() => {
+      const previous = ownedError.current
+      if (!previous) return
+      const { input, message } = previous
+      if (
+        input.validity.customError &&
+        input.validationMessage === message &&
+        isEligibleInput(input, formElementRef.current)
+      ) {
+        input.setCustomValidity('')
+      }
+      ownedError.current = null
+    }, [formElementRef])
+
+    const setCustomValidity = React.useCallback(
+      (message: string) => {
+        const control = activeValidationControlRef.current
+        if (!control || !isEligibleRegistration(control, formElementRef.current)) return
+        const input = getInput(control)
+        if (
+          !canValidateInput(input) ||
+          input.willValidate === false ||
+          input.validity.customError
+        )
+          return
+        input.setCustomValidity(message)
+        ownedError.current = { input: input as HTMLInputElement, message }
       },
       [formElementRef]
     )
@@ -774,19 +817,19 @@ const FieldComponent = createStyledHOC(
 
         const showValueMissing = editedRef.current || submit || submitAttemptedRef.current
 
-        if (fromChange) {
-          clearCustomValidity()
-        }
+        clearCustomValidity()
 
-        const representative = getRepresentativeControl()
+        const representative = getRepresentativeControl(showValueMissing)
         activeValidationControlRef.current = representative
         const input = representative && getInput(representative)
         let nativeState = createDefaultValidityState(true)
         let nativeMessage = ''
 
         if (canValidateInput(input)) {
-          nativeState = getNativeValidity(input, showValueMissing)
-          nativeMessage = nativeState.valid === false ? input.validationMessage : ''
+          if (input.willValidate !== false) {
+            nativeState = getNativeValidity(input, showValueMissing)
+            nativeMessage = nativeState.valid === false ? input.validationMessage : ''
+          }
         } else if (
           representative?.required &&
           showValueMissing &&
@@ -907,6 +950,7 @@ const FieldComponent = createStyledHOC(
 
         return () => {
           controlsRef.current.delete(source)
+          resetValues.current.delete(registration)
           if (registration.id) drafts.current.delete(registration.id)
           if (focusedId.current === registration.id) {
             focusedId.current = null
@@ -924,13 +968,13 @@ const FieldComponent = createStyledHOC(
     React.useEffect(() => {
       const active = getActiveControl()
       if (!active?.getValue) return
-      const value = active.getValue()
+      const value = readControl(active)
       if (active.id) drafts.current.delete(active.id)
       if (Object.is(value, valueRef.current)) return
       valueRef.current = value
       setCurrentValue(() => value)
       setFilled(isFilled(value))
-    }, [children, getActiveControl])
+    }, [children, getActiveControl, readControl])
 
     const onFocus = React.useCallback((id: string) => {
       focusedId.current = id
@@ -939,6 +983,9 @@ const FieldComponent = createStyledHOC(
 
     const commitEdit = React.useCallback(
       (id: string, value: unknown) => {
+        for (const control of resetValues.current.keys()) {
+          if (control.id === id) resetValues.current.delete(control)
+        }
         drafts.current.set(id, value)
         valueRef.current = value
         setCurrentValue(() => value)
@@ -965,14 +1012,25 @@ const FieldComponent = createStyledHOC(
       (id: string, value = valueRef.current) => {
         if (focusedId.current && focusedId.current !== id) return
         focusedId.current = null
-        if (!sameValue(value, valueRef.current)) commitEdit(id, value)
+        // A group may have a different last-registered value. Merely leaving
+        // an untouched member must not mark the whole group as edited.
+        let previous = valueRef.current
+        if (isWeb && controlsRef.current.size > 1) {
+          for (const control of controlsRef.current.values()) {
+            if (control.id === id) {
+              previous = readControl(control)
+              break
+            }
+          }
+        }
+        if (!sameValue(value, previous)) commitEdit(id, value)
         setTouched(true)
         setFocused(false)
         if (validationMode === 'onBlur') {
           validateValue(value)
         }
       },
-      [commitEdit, validateValue, validationMode]
+      [commitEdit, readControl, validateValue, validationMode]
     )
 
     const onChange = React.useCallback(
@@ -1018,28 +1076,68 @@ const FieldComponent = createStyledHOC(
       ]
     )
 
+    const resetField = React.useCallback(
+      (fromForm = false) => {
+        cancelValidation()
+        drafts.current.clear()
+        resetValues.current.clear()
+        editedRef.current = false
+        if (isWeb && fromForm) {
+          for (const control of controlsRef.current.values()) {
+            const input = getInput(control)
+            if (
+              !isEligibleRegistration(control, formElementRef.current) ||
+              !(
+                input?.localName === 'textarea' ||
+                (input?.localName === 'input' &&
+                  !['checkbox', 'radio', 'file'].includes(input.type))
+              )
+            )
+              continue
+            const draft = getRegistrationValue(control)
+            if (typeof draft === 'string' && draft !== input.value) {
+              resetValues.current.set(control, { draft, restored: input.value })
+            }
+          }
+        }
+        const active = getActiveControl()
+        const value = active && readControl(active)
+        initialValueRef.current = value
+        hasInitialValueRef.current = controlsRef.current.size > 0
+        valueRef.current = value
+        setCurrentValue(() => value)
+        setFilled(isFilled(value))
+        setDirty(false)
+        setTouched(false)
+        publishValidity({
+          state: createDefaultValidityState(),
+          value,
+          initialValue: value,
+          errors: [],
+          error: '',
+        })
+      },
+      [cancelValidation, formElementRef, getActiveControl, publishValidity, readControl]
+    )
     const recordName = React.useRef(nameProp)
     useIsomorphicLayoutEffect(() => {
       if (recordName.current === nameProp) return
       recordName.current = nameProp
-      drafts.current.clear()
-      editedRef.current = false
-      const value = getRegistrationValue(getActiveControl())
-      initialValueRef.current = value
-      hasInitialValueRef.current = controlsRef.current.size > 0
-      valueRef.current = value
-      setCurrentValue(() => value)
-      setFilled(isFilled(value))
-      setDirty(false)
-      setTouched(false)
-      publishValidity({
-        state: createDefaultValidityState(),
-        value,
-        initialValue: value,
-        errors: [],
-        error: '',
-      })
-    }, [getActiveControl, nameProp, publishValidity])
+      resetField()
+    }, [nameProp, resetField])
+
+    React.useEffect(() => {
+      if (!isWeb) return
+      const owner = formElementRef.current
+      if (!owner) return
+      const restore = (event: Event) =>
+        queueMicrotask(() => {
+          if (!event.defaultPrevented && formElementRef.current === owner)
+            resetField(true)
+        })
+      owner.addEventListener('reset', restore)
+      return () => owner.removeEventListener('reset', restore)
+    }, [formElementRef, resetField])
 
     const focusTarget = React.useCallback(() => {
       const target = activeValidationControlRef.current
@@ -1049,17 +1147,28 @@ const FieldComponent = createStyledHOC(
     }, [formElementRef, getRepresentativeControl])
 
     // Keep the position in Form's ordered registry when the validator changes.
+    const hasNoEligibleEditor = React.useCallback(
+      () => isWeb && controlsRef.current.size > 0 && !getActiveControl(),
+      [getActiveControl]
+    )
     const validateField = useEvent(() => {
-      if (!disabledRef.current) return validateValue(readField(), true)
+      if (!disabledRef.current && !hasNoEligibleEditor())
+        return validateValue(readField(), true)
     })
     const formRegistration = React.useMemo<FormFieldRegistration>(
       () => ({
         get controlRef() {
           return focusTarget()?.controlRef ?? emptyControlRef
         },
-        validityData: formValidityDataRef.current,
+        get validityData() {
+          return hasNoEligibleEditor()
+            ? { state: { valid: null } }
+            : formValidityDataRef.current
+        },
         get name() {
-          return stateRef.current.disabled ? undefined : effectiveNameRef.current
+          return stateRef.current.disabled || hasNoEligibleEditor()
+            ? undefined
+            : effectiveNameRef.current
         },
         get controlId() {
           return focusTarget()?.id ?? association.controlId
@@ -1067,7 +1176,7 @@ const FieldComponent = createStyledHOC(
         getValue: readField,
         validate: validateField,
       }),
-      [association.controlId, readField, focusTarget, validateField]
+      [association.controlId, readField, focusTarget, validateField, hasNoEligibleEditor]
     )
 
     useIsomorphicLayoutEffect(() => {

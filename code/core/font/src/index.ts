@@ -47,9 +47,8 @@ export function addFont(props: {
     config.fontsParsed[fontFamilyNameParsed] = parsedFontFamily
 
     if (props.insertCSS) {
-      const [ff_name, ff_language] = fontFamilyNameParsed.includes('_')
-        ? fontFamilyNameParsed.split('_')
-        : [fontFamilyNameParsed]
+      // Only the first underscore separates a font key from its locale.
+      const [ff_name, ff_language] = fontFamilyNameParsed.split(/_(.*)/, 2)
       const fontVars: string[] = registerFontVariables(parsedFontFamily)
       const fontDeclaration = {
         [fontFamilyNameIn]: {

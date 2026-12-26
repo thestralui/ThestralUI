@@ -122,7 +122,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
   const handlePointerDown = React.useCallback(
     (event: React.PointerEvent) => {
-      if (disabled) return
+      if (disabled || dragStartRef.current) return
       if (event.button !== 0) return
 
       // don't start drag if clicking on interactive elements (buttons, links, inputs)
@@ -158,7 +158,12 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
   const handlePointerMove = React.useCallback(
     (event: React.PointerEvent) => {
-      if (!dragStartRef.current || disabled) return
+      if (
+        !dragStartRef.current ||
+        event.pointerId !== dragStartRef.current.pointerId ||
+        disabled
+      )
+        return
 
       const deltaX = event.clientX - dragStartRef.current.startX
       const deltaY = event.clientY - dragStartRef.current.startY
@@ -195,14 +200,19 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
   const handlePointerUp = React.useCallback(
     (event: React.PointerEvent) => {
-      if (!dragStartRef.current || disabled) return
+      if (
+        !dragStartRef.current ||
+        event.pointerId !== dragStartRef.current.pointerId ||
+        disabled
+      )
+        return
       // only the primary release ends the drag: WebKit reports releasing a secondary
       // button mid-drag as a pointerup while the primary button is still held
       if (event.button !== 0) return
 
       const deltaX = event.clientX - dragStartRef.current.startX
       const deltaY = event.clientY - dragStartRef.current.startY
-      const timeTaken = Date.now() - dragStartRef.current.startTime
+      const timeTaken = Math.max(1, Date.now() - dragStartRef.current.startTime)
 
       const velocityX = Math.abs(deltaX) / timeTaken
       const velocityY = Math.abs(deltaY) / timeTaken
@@ -275,6 +285,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
   const handlePointerCancel = React.useCallback(
     (event: React.PointerEvent) => {
+      if (dragStartRef.current?.pointerId !== event.pointerId) return
       // release pointer capture using stable ref
       if (captureElementRef.current) {
         try {
@@ -291,12 +302,15 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
   )
 
   // Handle lost pointer capture - treat like cancel
-  const handleLostPointerCapture = React.useCallback(() => {
-    if (dragStartRef.current) {
-      cleanup()
-      onCancel()
-    }
-  }, [onCancel, cleanup])
+  const handleLostPointerCapture = React.useCallback(
+    (event: React.PointerEvent) => {
+      if (dragStartRef.current?.pointerId === event.pointerId) {
+        cleanup()
+        onCancel()
+      }
+    },
+    [onCancel, cleanup]
+  )
 
   const gestureHandlers = {
     onPointerDown: handlePointerDown,

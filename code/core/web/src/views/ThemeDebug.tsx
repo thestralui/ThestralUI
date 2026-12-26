@@ -1,31 +1,52 @@
 import { htmlTemplates } from '../dom/htmlHosts'
-import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
-import { cloneElement, useEffect, useState } from 'react'
+import { cloneElement, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { getThemeState } from '../hooks/useThemeState'
 import type { ThemeProps, ThemeState } from '../types'
 
 const isProd = process.env.NODE_ENV === 'production'
 
-let debugNode: HTMLDivElement | undefined
+// Multiple debug scopes share the inspector. The last scope to leave
+// releases the DOM node, including on development effect replays.
+let host: HTMLDivElement | undefined
+let users = 0
 
-function getDebugNode() {
-  if (typeof document === 'undefined') return
-  if (debugNode) return debugNode
+function createInspector() {
   const node = document.createElement('div')
-  node.style.height = '200px'
-  node.style.overflowY = 'scroll'
-  node.style.position = 'fixed'
-  node.style.zIndex = '10000000'
-  node.style.bottom = '30px'
-  node.style.left = '30px'
-  node.style.right = '30px'
-  node.style.display = 'flex'
-  node.style.border = '1px solid #888'
-  node.style.flexDirection = 'row'
-  node.style.background = 'var(--background)'
-  debugNode = node
+  Object.assign(node.style, {
+    height: '200px',
+    overflowY: 'scroll',
+    position: 'fixed',
+    zIndex: '10000000',
+    bottom: '30px',
+    left: '30px',
+    right: '30px',
+    display: 'flex',
+    border: '1px solid #888',
+    flexDirection: 'row',
+    background: 'var(--background)',
+  })
   return node
+}
+
+const readHost = () => host
+const serverHost = () => undefined
+
+// The host exists precisely while subscribed. Creating it on commit avoids
+// retaining a detached node when a concurrent render is abandoned.
+function subscribe() {
+  if (isProd || process.env.NODE_ENV !== 'development' || typeof document === 'undefined')
+    return () => {}
+  if (users++ === 0) {
+    host = createInspector()
+    host.ownerDocument.body.appendChild(host)
+  }
+  return () => {
+    if (--users === 0) {
+      host?.remove()
+      host = undefined
+    }
+  }
 }
 
 export function ThemeDebug({
@@ -37,28 +58,8 @@ export function ThemeDebug({
   themeProps: ThemeProps
   children: any
 }) {
-  if (isProd || process.env.NODE_ENV !== 'development') return children
-  return (
-    <DevelopmentThemeDebug themeState={themeState} themeProps={themeProps}>
-      {children}
-    </DevelopmentThemeDebug>
-  )
-}
-
-function DevelopmentThemeDebug({
-  themeState,
-  themeProps,
-  children,
-}: Parameters<typeof ThemeDebug>[0]) {
-  const isHydrated = useDidFinishSSR()
-
-  const [node] = useState(getDebugNode)
-  useEffect(() => {
-    if (node) document.body.appendChild(node)
-  }, [node])
-
+  const node = useSyncExternalStore(subscribe, readHost, serverHost)
   if (
-    !isHydrated ||
     !node ||
     ('disable-child-theme' in themeProps && themeProps['disable-child-theme'])
   ) {
@@ -66,8 +67,6 @@ function DevelopmentThemeDebug({
   }
 
   const parentState = themeState.parentId ? getThemeState(themeState.parentId) : null
-
-  // hsla(0, 0%, 9%, 1)
 
   return (
     <>
@@ -86,9 +85,8 @@ function DevelopmentThemeDebug({
           JSON.stringify(
             {
               name: themeState.name,
-              'color-1': themeState.theme['color-1'].val,
+              'color-1': themeState.theme['color-1']?.val,
               parentId: themeState.parentId,
-              // inverses: themeState.inverses,
               isNew: themeState.isNew,
               themeProps: {
                 name: themeProps.name,

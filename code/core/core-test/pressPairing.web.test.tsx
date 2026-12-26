@@ -105,6 +105,33 @@ describe('web press pairing', () => {
     }
   })
 
+  test('reusing a row with a stable host cannot redirect a hold to a new record', () => {
+    vi.useFakeTimers()
+    try {
+      const first = vi.fn()
+      const second = vi.fn()
+      const row = (handler: () => void) => (
+        <ThestralUIProvider config={config}>
+          <View role="button" onLongPress={handler} />
+        </ThestralUIProvider>
+      )
+      const view = render(row(first))
+      const host = view.getByRole('button')
+      fireEvent.mouseDown(host)
+      view.rerender(row(second))
+      expect(view.getByRole('button')).toBe(host)
+      vi.advanceTimersByTime(600)
+      expect(first).toHaveBeenCalledOnce()
+      expect(second).not.toHaveBeenCalled()
+      fireEvent.mouseUp(host)
+      fireEvent.mouseDown(host)
+      vi.advanceTimersByTime(600)
+      expect(second).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('leaving, touch cancellation and unmount discard a pending hold', () => {
     vi.useFakeTimers()
     try {

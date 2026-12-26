@@ -114,7 +114,11 @@ test('checkbox, radio and switch read as one control weight', async ({ page }) =
     expect(checkbox!.width, `checkbox ${size}`).toBeCloseTo(expected, 0)
     expect(checkbox!.height, `checkbox ${size} is square`).toBeCloseTo(expected, 0)
     const radio = await box(page, `sizes-radio-${size}`)
-    expect(radio!.width, `radio ${size}`).toBeCloseTo(expected, 0)
+    // Adjacent drawn radios reserve the full target in layout, so two
+    // neighboring hit areas never overlap at compact sizes.
+    const radioSize = Math.max(24, expected)
+    expect(radio!.width, `radio ${size}`).toBeCloseTo(radioSize, 0)
+    expect(radio!.height, `radio ${size} is square`).toBeCloseTo(radioSize, 0)
     // the switch track is the same square stretched into a pill, so the three
     // sit at the same weight next to each other
     const switchBox = await box(page, `sizes-switch-${size}`)

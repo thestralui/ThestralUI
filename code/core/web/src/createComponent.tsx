@@ -22,9 +22,11 @@ import { didGetVariableValue, setDidGetVariableValue } from './createVariable'
 import { defaultComponentStateMounted } from './defaultComponentState'
 import { getWebEvents, useEvents, wrapWithGestureDetector } from './eventHandling'
 import { componentDisplayName } from './helpers/componentDisplayName'
+import { observeClippedText } from './helpers/clippedText'
 import { containsAction, getPressLabel } from './helpers/getPressLabel'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
+import { webPressKeys } from './helpers/webPressKeys'
 import { applyNativePressTarget } from './helpers/pressTarget'
 import { isThestralUIElement } from './helpers/isThestralUIElement'
 import { NativeTextBinding } from './helpers/NativeTextBinding'
@@ -305,6 +307,9 @@ export function createComponent<
   let animatedHosts: WeakMap<AnimationDriverLike, React.ComponentType<any>> | undefined
 
   const { Component, isText, isHOC } = staticConfig
+  // Select once per component type so ordinary views never allocate a text effect.
+  const useTextClippingEffect =
+    isWeb && isText && !isHOC ? useIsomorphicLayoutEffect : skipEffect
 
   type ComponentType = ThestralUIComponent<
     ComponentPropTypes,
@@ -1498,6 +1503,12 @@ export function createComponent<
     if ('themeShallow' in viewProps) delete viewProps.themeShallow
     if ('separator' in viewProps) delete viewProps.separator
     if ('forceStyle' in viewProps) delete viewProps.forceStyle
+    if (
+      process.env.THESTRALUI_TARGET === 'web' &&
+      (viewProps.role === 'none' || viewProps.role === 'presentation')
+    ) {
+      delete viewProps['aria-orientation']
+    }
 
     if (props.forceStyle) {
       viewProps.forceStyle = props.forceStyle
@@ -1518,8 +1529,9 @@ export function createComponent<
       // below the wrapper (e.g. ToggleGroup.Item asChild -> XGroup.Item -> Button).
       if (typeof asChild !== 'undefined') {
         viewProps.asChild = asChild
-        if (asChild && process.env.THESTRALUI_TARGET === 'native') {
+        if (asChild) {
           Object.assign(viewProps, {
+            ...(isWeb && { onClick }),
             onPress,
             onPressIn,
             onPressOut,
@@ -1751,14 +1763,24 @@ export function createComponent<
               ? stateRef.current.composedForwardedRef
               : stateRef.current.attachedForwardedRef
           stateRef.current.attachedForwardedRef = x ? current : undefined
+          // The callback may measure immediately. Native hosts keep their
+          // existing setup order.
+          if (isWeb) setElementProps(x)
           setRef<ThestralUIElement>(current, x as ThestralUIElement)
         },
-        setElementProps,
+        isWeb ? undefined : setElementProps,
         animatedRef
       )
     }
 
     viewProps.ref = stateRef.current.composedRef
+
+    const textProps = props as TextProps
+    const clamped = isText && Boolean(textProps.numberOfLines ?? textProps.ellipsis)
+    useTextClippingEffect(() => {
+      const host = stateRef.current.host as HTMLElement | null
+      if (clamped && host?.childElementCount) return observeClippedText(host)
+    }, [clamped, elementType, props.children])
 
     if (
       process.env.THESTRALUI_TARGET === 'native' &&
@@ -1940,7 +1962,9 @@ export function createComponent<
     const runtimeFocusVisibleStyle = conditionalStates?.has('focus-visible')
 
     const parentFocus = componentContext.setParentFocusState
+    const hasDynamicGroupChildren = Boolean(groupName && state.hasDynGroupChildren)
     const attachFocus = Boolean(
+      (isWeb && (hasDynamicGroupChildren || conditionalStates?.has('focus-within'))) ||
       runtimePressStyle ||
       runtimeFocusStyle ||
       runtimeFocusVisibleStyle ||
@@ -1948,8 +1972,6 @@ export function createComponent<
       onBlur ||
       parentFocus
     )
-
-    const hasDynamicGroupChildren = Boolean(groupName && state.hasDynGroupChildren)
 
     const pressAction =
       onPress || onLongPress || (process.env.THESTRALUI_TARGET === 'web' && onClick)
@@ -1983,10 +2005,17 @@ export function createComponent<
 
     // check presence rather than value to prevent reparenting bugs
     // allows for onPress={x ? function : undefined} without re-ordering dom
+    const webSlotHost =
+      isWeb &&
+      asChild &&
+      !isHOC &&
+      (asChild === 'web' ||
+        asChild === 'except-style-web' ||
+        (React.isValidElement(children) && typeof children.type === 'string'))
     const shouldAttach =
       !isExiting &&
       !disabled &&
-      (!asChild || !isWeb) &&
+      (!asChild || !isWeb || webSlotHost) &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) void time`events-setup`
@@ -2014,6 +2043,7 @@ export function createComponent<
           role &&
           /^(button|checkbox|combobox|link|radio|switch|tab)$/.test(role)))
 
+    let keyRole: string | undefined
     if (pressTarget) {
       if (process.env.THESTRALUI_TARGET === 'native') {
         applyNativePressTarget(
@@ -2045,36 +2075,38 @@ export function createComponent<
         }
       } else {
         viewProps['data-pressable'] = ''
-        const host = asChild ? children : elementType
+        const host = asChild
+          ? children
+          : isAnimatedCustomComponent
+            ? BaseComponent
+            : elementType
         const tag = host?.type ?? host
+        const hostProps = host?.props
+        const actionRole = hostProps?.role ?? role
+        const link = tag === 'a' && (hostProps?.href ?? viewProps.href) == null
         if (
-          (!role || role === 'button' || role === 'tab') &&
-          !host?.props?.role &&
-          (tag === 'div' || tag === 'span') &&
+          (!actionRole || /^(button|tab|checkbox|switch|radio|link)$/.test(actionRole)) &&
+          (tag === 'div' ||
+            tag === 'span' ||
+            tag === 'li' ||
+            tag === 'fieldset' ||
+            tag === 'img' ||
+            link) &&
           pressAction &&
-          (children != null || viewProps['aria-label'])
+          (children != null ||
+            viewProps['aria-label'] ||
+            viewProps['aria-labelledby'] ||
+            viewProps.alt)
         ) {
-          viewProps.role = role === 'tab' ? 'tab' : 'button'
-          viewProps.tabIndex ??= disabled ? -1 : 0
+          viewProps.role = actionRole ?? (link ? 'link' : 'button')
+          viewProps.tabIndex ??= hostProps?.tabIndex ?? (disabled ? -1 : 0)
           const ownsKeys =
-            role &&
+            actionRole &&
             (viewProps.onKeyDown ||
               viewProps.onKeyUp ||
-              host?.props?.onKeyDown ||
-              host?.props?.onKeyUp)
-          if (!disabled && !ownsKeys)
-            viewProps.onKeyDown = composeEventHandlers(
-              viewProps.onKeyDown,
-              (event: React.KeyboardEvent<HTMLElement>) => {
-                if (
-                  event.target === event.currentTarget &&
-                  (event.key === 'Enter' || event.key === ' ')
-                ) {
-                  event.preventDefault()
-                  event.currentTarget.click()
-                }
-              }
-            )
+              hostProps?.onKeyDown ||
+              hostProps?.onKeyUp)
+          if (!disabled && !ownsKeys) keyRole = viewProps.role
         }
       }
     }
@@ -2140,13 +2172,17 @@ export function createComponent<
               }
               if (process.env.THESTRALUI_TARGET === 'web') {
                 onClick?.(e)
-                // matches RN pressable behavior - only when an explicit press
-                // handler is set, so a press clause alone doesn't swallow clicks
-                if (onPress || onClick) {
-                  e.stopPropagation()
-                }
               }
+              // A form control must be able to tell a consumer's explicit
+              // stopPropagation from this host's default press isolation.
               onPress?.(e)
+              if (process.env.THESTRALUI_TARGET === 'web' && (onPress || onClick)) {
+                e.stopPropagation()
+              }
+              if (isWeb && !onPress && !onClick && onLongPress && e.detail === 0) {
+                e.stopPropagation()
+                onLongPress(e)
+              }
             },
             onLongPress:
               isAndroid && componentContext.androidMenuHold && onLongPress
@@ -2162,13 +2198,17 @@ export function createComponent<
                 parentFocus({ focusWithin: true })
                 next.focusWithin = true
               }
-              next.focus = true
+              // React bubbles focus from editors and nested actions. Keep that
+              // event for focus-within and listeners, but only style its owner.
+              const ownsFocus = !isWeb || e?.target === e?.currentTarget
+              if (isWeb) next.focusWithin = true
+              next.focus = ownsFocus
               if (runtimeFocusVisibleStyle) {
                 // Android actions receive input focus from keys or explicit
                 // focus requests. Taps use the responder path. Focus bubbles
                 // from children, so only outline the action that owns it.
                 next.focusVisible = isWeb
-                  ? lastInteractionWasKeyboard
+                  ? ownsFocus && lastInteractionWasKeyboard
                   : (!!pressTarget || viewProps.tabIndex === 0) &&
                     !staticConfig.isInput &&
                     e?.target === e?.currentTarget
@@ -2333,16 +2373,33 @@ export function createComponent<
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) void time`hooks`
 
+    if (process.env.THESTRALUI_TARGET === 'web' && keyRole) {
+      webPressKeys(viewProps, keyRole, events?.onPressIn, events?.onPressOut)
+    }
+
     if (asChild && !isHOC) {
       elementType = Slot
       if (disabled) {
         viewProps.disabled = true
       } else if (process.env.THESTRALUI_TARGET === 'web') {
-        const webStyleEvents = asChild === 'web' || asChild === 'except-style-web'
-        Object.assign(
-          viewProps,
-          getWebEvents(viewPropsIn, stateRef.current, viewPropsIn, webStyleEvents)
-        )
+        // A DOM target already got the full host event contract above.
+        // A component target must translate the original callbacks itself.
+        if (!webSlotHost)
+          Object.assign(viewProps, {
+            onClick,
+            onPress,
+            onPressIn,
+            onPressOut,
+            onLongPress,
+            onFocus,
+            onBlur,
+            onMouseDown,
+            onMouseUp,
+            onHoverIn,
+            onHoverOut,
+            onMouseEnter,
+            onMouseLeave,
+          })
       } else {
         // An interactive material owns its platform feedback. Forward
         // callbacks without painting a second press effect above it.
@@ -2444,6 +2501,38 @@ export function createComponent<
         )
       })
     }
+    const clippedStyle = viewProps.style as React.CSSProperties | undefined
+    // Keep the expansion pseudo-element on the host, outside the clipped
+    // paint layer. A small avatar still needs to clip its image to the radius.
+    if (
+      process.env.THESTRALUI_TARGET === 'web' &&
+      plainHost &&
+      pressTarget &&
+      !isText &&
+      (elementType === 'div' || elementType === 'span') &&
+      (clippedStyle?.overflow ?? props.overflow) === 'hidden'
+    ) {
+      viewProps.style = { ...clippedStyle, overflow: 'visible' }
+      if (rawChildren != null)
+        rawChildren = React.createElement(
+          elementType,
+          {
+            style: {
+              display: 'flex',
+              flexDirection: 'inherit',
+              alignItems: 'inherit',
+              justifyContent: 'inherit',
+              gap: 'inherit',
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              borderRadius: 'inherit',
+              overflow: 'hidden',
+            },
+          },
+          rawChildren
+        )
+    }
     const hostChildren =
       plainHost && rawChildren && typeof rawChildren === 'object' ? (
         <ThemeStateContext.Provider value={scopeId}>
@@ -2513,6 +2602,11 @@ export function createComponent<
           viewProps.render = renderProp
         }
 
+        if (process.env.THESTRALUI_TARGET === 'web' && elementType === 'a' && disabled) {
+          // aria-disabled does not suppress activation via the keyboard,
+          // context menu or a link opened in a new tab.
+          delete viewProps.href
+        }
         content = React.createElement(elementType, viewProps, content || hostChildren)
         if (
           process.env.THESTRALUI_TARGET === 'native' &&

@@ -5,7 +5,14 @@ import { presentationPalette, systemColorPalettes } from './systemColorPalette'
 import { minimumControlSize } from './presentationMetrics'
 import { useControlTypography } from './useControlTypography'
 import { PresentationButton } from './PresentationButton'
-import { isAndroid, Text, useThemeScheme, View, useMessages } from '@thestralui/core'
+import {
+  isAndroid,
+  isWeb,
+  Text,
+  useThemeScheme,
+  View,
+  useMessages,
+} from '@thestralui/core'
 import { Popover } from '@thestralui/popover'
 import { ScrollView } from '@thestralui/scroll-view'
 import { useMenuSymbolSize } from './useCompactPresentation'
@@ -122,7 +129,7 @@ function MenuRows({ items, single, onDismiss }: MenuProps) {
         })
       }
       return (
-        <View key={key} role="group">
+        <View key={key} role="group" {...(isWeb && { 'aria-label': item.title })}>
           {submenu ? (
             <PresentationButton
               flexDirection="row"
@@ -241,6 +248,40 @@ export function DrawnMenu(props: Parameters<typeof DrawnMenuContent>[0]) {
   return <DrawnMenuContent {...props} />
 }
 
+function navigateMenu(event: React.KeyboardEvent<HTMLElement>) {
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return
+  if (!['Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+  const menu = event.currentTarget
+  const rows = Array.from(
+    menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')
+  ).filter(
+    (row) =>
+      !row.matches(':disabled,[aria-disabled="true"]') &&
+      row.closest('[role="menu"]') === menu
+  )
+  if (!rows.length) return
+  const index = rows.findIndex((row) => row === menu.ownerDocument.activeElement)
+  const next =
+    event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? rows.length - 1
+        : event.key === 'ArrowUp'
+          ? index <= 0
+            ? rows.length - 1
+            : index - 1
+          : (index + 1) % rows.length
+  event.preventDefault()
+  rows[next].focus()
+}
+
 function DrawnMenuContent({
   items,
   single,
@@ -295,6 +336,7 @@ function DrawnMenuContent({
       <Popover.Content aria-label={label} onAccessibilityEscape={() => dismiss()}>
         <ScrollView
           role="menu"
+          {...(isWeb && { tabIndex: -1, 'aria-label': label, onKeyDown: navigateMenu })}
           direction={direction}
           flexGrow={0}
           flexShrink={1}

@@ -2993,14 +2993,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ddcd0bd699f325c2ded926de834663e0fb743213b2409dba352ca3e914a8891c",
-      "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'event' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f226df0382f5da19bbe155ad84e5f53b8fb4a0d115de33f43604a9680be62b31",
       "path": "code/core/react-native-use-pressable/src/PressResponder.ts",
       "rule": "TS7006",
@@ -3086,14 +3078,6 @@
       "rule": "TS7006",
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'x' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c0ad93337d1ceec470971338c0b2ac1e8646ea09b7fccad26aa07e549f2136da",
-      "path": "code/core/react-native-use-responder-events/src/createResponderEvent.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'identifier' implicitly has an 'any' type.",
       "expires": "2027-03-01"
     },
     {
@@ -14354,14 +14338,6 @@
     },
     {
       "fingerprint": "32ec146f805dc05c9e4820f8368731f055715ad846fece2838947e75c6ca4935",
-      "path": "code/ui/react-native-web/src/index.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'obj' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4fe3134e0ee56cbddfb3ef7dc7eba6699623b577838c2ad5ceccd283735680a6",
       "path": "code/ui/react-native-web/src/index.tsx",
       "rule": "TS7006",
       "owner": "thestral-ui",

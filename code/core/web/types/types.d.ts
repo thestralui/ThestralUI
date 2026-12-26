@@ -696,6 +696,8 @@ type AllowedStyleValuesSettingPerCategory = {
 };
 type AllowedStyleValuesSetting = AllowedValueSettingBase | AllowedStyleValuesSettingPerCategory;
 export interface GenericThestralUISettings {
+    /** Supply the image bytes for web Image.getSizeWithHeaders requests with custom headers. */
+    loadImageWithHeaders?: (uri: string, headers: Record<string, string>) => Promise<Blob>;
     /** Set to false to keep eligible native theme updates on the React render path. */
     nativeStyleEngine?: boolean;
     /**

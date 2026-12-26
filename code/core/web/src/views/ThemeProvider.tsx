@@ -1,10 +1,11 @@
 'use client'
 
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useId, type ComponentProps } from 'react'
+import { useId, useRef, type ComponentProps } from 'react'
+import { DocumentMarker } from '../dom/DocumentMarker'
+import { getSetting } from '../config'
 import { highContrastName } from '../helpers/themes'
 import { useHighContrast } from '../hooks/useHighContrast'
-import { getSetting } from '../config'
 import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
@@ -15,50 +16,82 @@ const RootTheme: (
   props: ComponentProps<typeof Theme> & { _isRoot: typeof useId }
 ) => React.ReactNode = Theme
 
-function useNativeTheme(name: ThemeProviderProps['defaultTheme']) {
+function usePlatformTheme(name: ThemeProviderProps['defaultTheme']) {
   const config = useThemeConfig()
   const high = useHighContrast()
   const variant = high && name && highContrastName(name)
   return variant && variant in config.themes ? variant : name
 }
 
-const usePlatformTheme: typeof useNativeTheme =
-  process.env.THESTRALUI_TARGET === 'native' ? useNativeTheme : (name) => name
+// A provider only releases classes it installed. A host page can also own
+// a pre-existing class and several React roots can share the same document.
+const claims = new WeakMap<Element, Map<string, { count: number; installed: boolean }>>()
+function claim(target: Element, name: string) {
+  let classes = claims.get(target)
+  if (!classes) claims.set(target, (classes = new Map()))
+  const entry = classes.get(name) ?? {
+    count: 0,
+    installed: !target.classList.contains(name),
+  }
+  classes.set(name, entry)
+  entry.count++
+  target.classList.add(name)
+  return () => {
+    if (--entry.count) return
+    classes.delete(name)
+    if (entry.installed) target.classList.remove(name)
+  }
+}
+
+function DocumentTheme({
+  name,
+  subtree,
+}: {
+  name: ThemeProviderProps['defaultTheme']
+  subtree?: boolean
+}) {
+  const marker = useRef<HTMLTemplateElement>(null)
+  const placement = useThemeConfig().settings.addThemeClassName
+  useIsomorphicLayoutEffect(() => {
+    const doc = marker.current?.ownerDocument
+    if (!doc || !name || subtree || placement === false) return
+    return claim(
+      placement === 'html' ? doc.documentElement : doc.body,
+      THEME_CLASSNAME_PREFIX + name
+    )
+  }, [name, placement, subtree])
+  return <DocumentMarker ref={marker} />
+}
 
 export const ThemeProvider = (props: ThemeProviderProps) => {
   'use no memo'
-
   const name = usePlatformTheme(props.defaultTheme)
-
-  // a subtree root shares its document with a page that has its own theme, so
-  // the document-level class is not its to write
-  const addThemeClassName = props.isSubtreeRoot ? false : getSetting('addThemeClassName')
-
-  // ensure theme is attached to root body node as well to work with modals by default
-  useIsomorphicLayoutEffect(() => {
-    if (process.env.THESTRALUI_TARGET !== 'web' || addThemeClassName === false) return
-    const cn = `${THEME_CLASSNAME_PREFIX}${props.defaultTheme}`
-    const target = addThemeClassName === 'html' ? document.documentElement : document.body
-    target.classList.add(cn)
-    return () => {
-      target.classList.remove(cn)
-    }
-  }, [props.defaultTheme, addThemeClassName])
-
-  // we completely disable the className here if its set to any value, 'root', 'body', or false
-  // because in all cases we are putting the classname elsewhere
-  // if its undefined, then the default behavior applies and we use the className here
-  // a subtree root always carries it, because nothing above it will
-  const forceClassName = props.isSubtreeRoot || addThemeClassName === undefined
-
-  return (
+  const settings = useThemeConfig().settings
+  const placement =
+    process.env.THESTRALUI_TARGET === 'native'
+      ? getSetting('addThemeClassName')
+      : settings.addThemeClassName
+  // Only local roots pin their scheme. A document root can be rendered on
+  // the server before the user's scheme is known.
+  const ownsScheme =
+    props.isSubtreeRoot ||
+    placement === undefined ||
+    (process.env.THESTRALUI_TARGET === 'web' && placement === false)
+  const contents = (
     <RootTheme
       className={props.className}
       name={name}
-      forceClassName={forceClassName}
+      forceClassName={ownsScheme}
       _isRoot={useId}
     >
       {props.children}
     </RootTheme>
+  )
+  if (process.env.THESTRALUI_TARGET !== 'web') return contents
+  return (
+    <>
+      <DocumentTheme name={props.defaultTheme} subtree={props.isSubtreeRoot} />
+      {contents}
+    </>
   )
 }

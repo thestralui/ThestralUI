@@ -17,7 +17,11 @@ export type SheetContextValue =
       scrollBridge?: undefined
     })
 
-export function useSheetProviderProps(props: SheetProps, state: SheetOpenState) {
+export function useSheetProviderProps(
+  props: SheetProps,
+  state: SheetOpenState,
+  adaptedScrollLock = false
+) {
   const { maxContentSize, ...sheetState } = useSheetState(props, state)
   const { frameSize, snapPointsMode, snapPoints, open } = sheetState
 
@@ -61,7 +65,8 @@ export function useSheetProviderProps(props: SheetProps, state: SheetOpenState) 
     return bridge
   })
 
-  const disableRemoveScroll = props.disableRemoveScroll || !open || !props.modal
+  const disableRemoveScroll =
+    props.disableRemoveScroll || !open || !(props.modal ?? adaptedScrollLock)
 
   const maxSnapPoint = snapPoints[0]
   const screenSize =

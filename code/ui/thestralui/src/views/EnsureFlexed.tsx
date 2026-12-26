@@ -16,7 +16,7 @@ const FlexMeasure = styled(Text, {
   flexShrink: 1,
   overflow: 'hidden',
   display: 'flex',
-  ...(isWeb && { children: 'w' }),
+  ...(isWeb && { children: 'w', inert: true, dir: 'ltr', userSelect: 'none' as const }),
   pointerEvents: 'none',
 })
 

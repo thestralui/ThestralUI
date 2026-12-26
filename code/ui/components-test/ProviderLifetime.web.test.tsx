@@ -5,6 +5,7 @@ import {
   ClientOnlyContext,
   Configuration,
   ThestralUIProvider,
+  View,
   createThestralUI,
   useDidFinishSSR,
   useConfiguration,
@@ -32,6 +33,29 @@ test('server configuration styles carry the configured nonce', () => {
   )
   expect(html).toMatch(/<style [^>]*nonce="approved"/)
   expect(html).not.toMatch(/class="[^"]*t_unmounted/)
+})
+
+test('remounting a configuration does not copy live atomic rules into another sheet', () => {
+  const scene = (
+    <ThestralUIProvider config={config}>
+      <View data-testid="sized" marginLeft={347} />
+    </ThestralUIProvider>
+  )
+  const first = render(scene)
+  expect(getComputedStyle(first.getByTestId('sized')).marginLeft).toBe('347px')
+  first.unmount()
+  const second = render(scene)
+  const element = second.getByTestId('sized')
+  const matches = Array.from(document.styleSheets).flatMap((sheet) =>
+    Array.from(sheet.cssRules).filter(
+      (rule) =>
+        rule instanceof CSSStyleRule &&
+        rule.style.getPropertyValue('margin-left') === '347px' &&
+        element.matches(rule.selectorText)
+    )
+  )
+  expect(matches).toHaveLength(1)
+  expect(getComputedStyle(element).marginLeft).toBe('347px')
 })
 
 test('a mutation batch carries the configured nonce independently of the provider', () => {

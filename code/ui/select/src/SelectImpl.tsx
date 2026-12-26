@@ -7,12 +7,12 @@ import {
   type Middleware,
   type SideObject,
 } from '@thestralui/floating'
+import { listenForReset } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import {
   createChangeEventDetails,
   type ThestralUIElement,
-  type ViewProps,
   Text,
   useEvent,
   useIsTouchDevice,
@@ -50,7 +50,7 @@ export const SelectInlineImpl = (
 
   const selectContext = useSelectContext(scope)
   const selectItemParentContext = useSelectItemParentContext(scope)
-  const { setActiveIndex, selectedIndex, activeIndexRef } = selectContext
+  const { setActiveIndex, selectedIndex, activeIndexRef, mode } = selectContext
 
   const { requestOpenChange, registry, lastPointerRef, activeIndexSubscribe } =
     selectItemParentContext
@@ -155,16 +155,25 @@ export const SelectInlineImpl = (
     )
   }, [floatingRef])
 
-  // the list is placed once per open, not kept in sync: the inner middleware
-  // scrolls the list to align the selected item, so recomputing on a page
-  // scroll would yank the list out from under the user's own scroll. the list
-  // is absolutely positioned, so it rides along with page scroll on its own.
+  // Page scrolling moves both absolute coordinates together. An inner
+  // scroller moves just the reference. Preserve the user's own list scroll.
   useIsomorphicLayoutEffect(() => {
     if (!open) return
+    const trigger = refs.reference.current as HTMLElement | null
+    const doc = trigger?.ownerDocument ?? document
+    const win = doc.defaultView
+    function onScroll(event: Event) {
+      if (event.target !== doc && trigger && (event.target as Node)?.contains?.(trigger))
+        update()
+    }
     update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [update, open])
+    win?.addEventListener('resize', update)
+    doc.addEventListener('scroll', onScroll, true)
+    return () => {
+      win?.removeEventListener('resize', update)
+      doc.removeEventListener('scroll', onScroll, true)
+    }
+  }, [update, open, refs])
 
   const navigate = useEvent(
     (index: number | null, reason: 'keyboard' | 'list-navigation') => {
@@ -253,6 +262,15 @@ export const SelectInlineImpl = (
   const getItemProps = React.useCallback(
     (props: React.HTMLProps<HTMLElement> = {}) => ({
       ...props,
+      onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+        // Multiple selection uses Space to toggle the focused member after
+        // a search. In single selection it continues a multiword query.
+        if (mode === 'single' && event.key === ' ' && dataRef.current.typing) {
+          event.preventDefault()
+          return
+        }
+        props.onKeyDown?.(event)
+      },
       onFocus: composeEventHandlers(props.onFocus, onItemFocus, allHandlers),
       onClick: composeEventHandlers(
         props.onClick,
@@ -262,7 +280,7 @@ export const SelectInlineImpl = (
         allHandlers
       ),
     }),
-    [onItemFocus]
+    [mode, onItemFocus]
   )
 
   const interactionsContext = React.useMemo(
@@ -482,22 +500,32 @@ export const SelectInlineImpl = (
 
 export function useNativeSelectLabel(
   forwardedRef: React.Ref<ThestralUIElement> | undefined,
-  props: ViewProps
+  controlled: boolean,
+  context: ReturnType<typeof useSelectItemParentContext>,
+  useSelectionName: boolean
 ): { ref: React.Ref<ThestralUIElement>; 'aria-label'?: string } {
   const fieldRef = React.useRef<ThestralUIElement>(null)
   const ref = useComposedRefs(forwardedRef, fieldRef)
-  const [selectionLabel, setSelectionLabel] = React.useState<string>()
-  const named =
-    props['aria-label'] ||
-    props['aria-labelledby'] ||
-    props.accessibilityLabel ||
-    props.accessibilityLabelledBy
+  const initial = React.useRef(context.selectedValues)
   useIsomorphicLayoutEffect(() => {
     const field = fieldRef.current
-    if (named || !(field instanceof HTMLSelectElement)) return
-    // The wrapping LabelFrame only provides layout. Preserve any actual
-    // associated label, including a web-native Select.Trigger. Otherwise
-    // use the selected text just as the custom trigger's Select.Value does.
+    if (!(field instanceof HTMLSelectElement)) return
+    return listenForReset(field, (event) => {
+      const selected = controlled ? context.selectedValues : initial.current
+      for (const option of field.options)
+        option.selected = selected.includes(option.value)
+      if (!controlled) {
+        context.changeNativeValue(field.multiple ? selected : (selected[0] ?? ''), event)
+      }
+    })
+  })
+  // A standalone option group has no trigger to supply its name. Preserve
+  // its historical text fallback, while Select.Trigger uses only its label
+  // and never repeats Select.Value as the accessible name.
+  const [selectionLabel, setSelectionLabel] = React.useState<string>()
+  useIsomorphicLayoutEffect(() => {
+    const field = fieldRef.current
+    if (!useSelectionName || !(field instanceof HTMLSelectElement)) return
     const labelled = Array.from(field.labels).some(
       (label) => label !== field.parentElement
     )
@@ -506,7 +534,7 @@ export function useNativeSelectLabel(
       : Array.from(field.selectedOptions, (option) => option.label).join(' ')
     setSelectionLabel(text || undefined)
   })
-  return named ? { ref } : { ref, 'aria-label': selectionLabel }
+  return { ref, 'aria-label': useSelectionName ? selectionLabel : undefined }
 }
 
 export function NativeSelectValue() {

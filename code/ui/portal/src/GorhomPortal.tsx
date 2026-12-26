@@ -1,6 +1,6 @@
 'use client'
 
-import { View } from '@thestralui/core'
+import { View, useIsomorphicLayoutEffect } from '@thestralui/core'
 import { hasPortalRelay, PortalRelay } from './PortalRelay'
 // from https://github.com/gorhom/react-native-portal
 // MIT License Copyright (c) 2020 Mo Gorhom
@@ -369,6 +369,15 @@ function PortalHostNative(props: PortalHostProps) {
 
 function PortalHostWeb(props: PortalHostProps) {
   const { allPortalHosts, portalListeners, hostHistory } = useContext(WebPortalContext)
+  const hosts = useContext(ManagedHostsContext)
+  const register = hosts?.register
+  const id = React.useId()
+  const managed = !!props.render || !!props.forwardProps
+  useIsomorphicLayoutEffect(
+    () => register?.(props.name, id, managed),
+    [managed, props.name, register, id]
+  )
+  const current = hosts?.owners.get(props.name)?.at(-1)?.id
   const hostRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node) return
@@ -389,7 +398,11 @@ function PortalHostWeb(props: PortalHostProps) {
     },
     [props.name, allPortalHosts, portalListeners, hostHistory]
   )
-  return <div style={{ display: 'contents' }} ref={hostRef} />
+  return (
+    <div style={{ display: 'contents' }} ref={hostRef}>
+      {current === id && <PortalHostNonNative {...props} />}
+    </div>
+  )
 }
 
 function PortalHostNonNative(props: PortalHostProps) {

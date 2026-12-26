@@ -28,23 +28,27 @@ function createStore(win: Window) {
   function read() {
     const root = win.document.documentElement
     const scale = win.devicePixelRatio || 1
+    const height = win.visualViewport?.height ?? root.clientHeight
+    const width = win.visualViewport?.width ?? root.clientWidth
+    const fontScale = (parseFloat(win.getComputedStyle(root).fontSize) || 16) / 16
     if (
       !value ||
       value.window.scale !== scale ||
-      value.window.height !== root.clientHeight ||
-      value.window.width !== root.clientWidth ||
+      value.window.height !== height ||
+      value.window.width !== width ||
+      value.window.fontScale !== fontScale ||
       value.screen.height !== win.screen.height ||
       value.screen.width !== win.screen.width
     ) {
       value = {
         window: {
-          fontScale: 1,
-          height: root.clientHeight,
+          fontScale,
+          height,
           scale,
-          width: root.clientWidth,
+          width,
         },
         screen: {
-          fontScale: 1,
+          fontScale,
           height: win.screen.height,
           scale,
           width: win.screen.width,
@@ -59,7 +63,30 @@ function createStore(win: Window) {
     listeners.forEach((handler) => handler(next))
   }
 
-  return { listeners, read, resize }
+  let density: MediaQueryList | undefined
+  function watchDensity() {
+    density?.removeEventListener?.('change', densityChanged)
+    density = win.matchMedia?.('(resolution: ' + (win.devicePixelRatio || 1) + 'dppx)')
+    density?.addEventListener?.('change', densityChanged)
+  }
+  function densityChanged() {
+    watchDensity()
+    resize()
+  }
+  function connect() {
+    win.addEventListener('resize', resize)
+    win.visualViewport?.addEventListener('resize', resize)
+    win.screen.orientation?.addEventListener?.('change', resize)
+    watchDensity()
+  }
+  function disconnect() {
+    win.removeEventListener('resize', resize)
+    win.visualViewport?.removeEventListener('resize', resize)
+    win.screen.orientation?.removeEventListener?.('change', resize)
+    density?.removeEventListener?.('change', densityChanged)
+    density = undefined
+  }
+  return { listeners, read, connect, disconnect }
 }
 
 function storeFor(win: Window) {
@@ -102,8 +129,8 @@ export const Dimensions = {
     owner: Window | undefined = defaultWindow()
   ) {
     if (owner) {
-      const { listeners, resize } = storeFor(owner)
-      if (!listeners.size) owner.addEventListener('resize', resize)
+      const { listeners, connect } = storeFor(owner)
+      if (!listeners.size) connect()
       listeners.add(handler)
     }
     return { remove: () => Dimensions.removeEventListener(type, handler, owner) }
@@ -115,10 +142,8 @@ export const Dimensions = {
     owner: Window | undefined = defaultWindow()
   ): void {
     if (owner) {
-      const { listeners, resize } = storeFor(owner)
-      if (listeners.delete(handler) && !listeners.size) {
-        owner.removeEventListener('resize', resize)
-      }
+      const { listeners, disconnect } = storeFor(owner)
+      if (listeners.delete(handler) && !listeners.size) disconnect()
     }
   },
 }

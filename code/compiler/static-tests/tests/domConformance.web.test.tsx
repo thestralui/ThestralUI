@@ -55,7 +55,9 @@ test('standalone handles share ThestralUI pseudo, media and theme lowering', asy
 
   expect(output.diagnostics).toEqual([])
   expect(output.styles).toContain('@media (hover: hover)')
-  expect(output.styles).toContain(':where(:hover){opacity:0.5}')
+  expect(output.styles).toContain(
+    ':where(:hover):where(:not(:disabled,[aria-disabled=true])){opacity:0.5}'
+  )
   expect(output.styles).toContain('@media (min-width: 640px)')
   expect(output.styles).toContain(':where(.t_dark, .t_dark *)')
 })

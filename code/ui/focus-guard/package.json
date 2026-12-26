@@ -33,7 +33,8 @@
   },
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
-    "@thestralui/use-event": "workspace:*"
+    "@thestralui/use-event": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

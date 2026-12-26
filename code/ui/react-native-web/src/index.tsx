@@ -1,8 +1,38 @@
 export * from '@thestralui/react-native-use-responder-events'
 export { usePressEvents } from '@thestralui/react-native-use-pressable'
-export { View, Text } from './Hosts'
-import { View, Text } from './Hosts'
+import { Text as CoreText, View as CoreView } from '@thestralui/core'
+import { enable } from '@thestralui/use-element-layout'
+import type * as Hosts from './Hosts'
+import * as Browser from '@thestralui/react-native-web-lite'
+import type { PanResponderConfig } from '@thestralui/react-native-pan-responder'
 import type { SyntheticEvent } from 'react'
+import type {
+  AnimatedValue,
+  GestureResponderHandlers,
+} from '@thestralui/react-native-types'
+
+// Use the platform-backed host bindings so bundlers retain their setup when
+// an application only imports these hosts and supplies a web provider.
+enable()
+export type View = Hosts.View
+export type Text = Hosts.Text
+export const View: typeof Hosts.View = CoreView as typeof Hosts.View
+export const Text: typeof Hosts.Text = CoreText as typeof Hosts.Text
+
+type Animation = {
+  start(callback?: (result: { finished: boolean }) => void): void
+  stop(): void
+  reset(): void
+}
+type Animate = (
+  value: AnimatedValue,
+  options: {
+    toValue: number | AnimatedValue
+    duration?: number
+    useNativeDriver?: boolean
+    [option: string]: unknown
+  }
+) => Animation
 
 type PressHandler = (event: SyntheticEvent<HTMLElement>) => void
 
@@ -30,11 +60,14 @@ export const Platform = {
   },
 }
 
-export const StyleSheet = {
-  create(obj) {
-    return obj
-  },
-}
+export const StyleSheet: {
+  create<T>(styles: T): T
+  flatten(styles: unknown): Record<string, unknown>
+  compose(first: unknown, second: unknown): Record<string, unknown>
+  hairlineWidth: number
+  absoluteFill: React.CSSProperties
+  absoluteFillObject: React.CSSProperties
+} = Browser.StyleSheet
 
 export {
   Pressable,
@@ -45,14 +78,38 @@ export {
   Switch,
 } from './Controls'
 
-export const Animated = {
-  View,
-  Text,
-}
-
-export const PanResponder = () => {
-  return null
-}
-
-export const Keyboard = {}
-export const Linking = {}
+export const Animated: {
+  View: typeof import('./Hosts').View
+  Text: typeof import('./Hosts').Text
+  Value: typeof AnimatedValue
+  timing: Animate
+  spring: Animate
+  delay(ms: number): Animation
+  sequence(items: Animation[]): Animation
+  parallel(items: Animation[]): Animation
+  createAnimatedComponent<T>(component: T): T
+} = Browser.Animated
+export const PanResponder = Object.assign(() => null, {
+  create(options: PanResponderConfig): {
+    panHandlers: GestureResponderHandlers & {
+      onClickCapture(event: SyntheticEvent): void
+    }
+    getInteractionHandle(): number | undefined
+  } {
+    const responder = Browser.PanResponder.create(options)
+    return {
+      panHandlers: responder.panHandlers,
+      getInteractionHandle: () => responder.getInteractionHandle() ?? undefined,
+    }
+  },
+})
+export const Keyboard: {
+  dismiss(): void
+  addListener(name: string, listener: (event: Event) => void): { remove(): void }
+  removeAllListeners(name: string): void
+} = Browser.Keyboard
+export const Linking: {
+  canOpenURL(url: string): Promise<boolean>
+  getInitialURL(): Promise<string>
+  openURL(url: string, target?: string): Promise<object | void>
+} = Browser.Linking

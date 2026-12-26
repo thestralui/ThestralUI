@@ -104,7 +104,13 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
           next,
           undefined,
           <ThemeStateContext.Provider value={shallow && !passThrough ? outer : scope}>
-            {next.props.children}
+            {isWeb && shallow && !passThrough && getThemeProviderScope(outer)
+              ? getThemedChildren(
+                  next.props.children,
+                  getThemeProviderScope(outer)!.current,
+                  { forceClassName: true }
+                )
+              : next.props.children}
           </ThemeStateContext.Provider>
         )
       }
@@ -131,7 +137,11 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
 
   // A span changes parsing in SVG, table and select contexts. Put the
   // theme on the legal host itself, including hosts inside fragments.
-  const direct = isWeb && forceClassName !== false && hasRestrictedHost(children)
+  const direct =
+    isWeb &&
+    forceClassName !== false &&
+    (hasRestrictedHost(children) ||
+      (props.contain && typeof directChild?.type === 'string'))
   if (direct) children = scopeHosts(children, themeState, props, isRoot)
   children = (
     <ThemeStateContext.Provider value={getThemeProviderScope(themeState)!}>
@@ -143,7 +153,8 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
     console.warn('getThemedChildren', { forceClassName, themeState })
   }
 
-  return isWeb && !direct && forceClassName !== false
+  // Keep the same root host when scheme ownership moves to the document.
+  return isWeb && !direct && (isRoot || forceClassName !== false)
     ? getThemedChildren(children, themeState, props, isRoot)
     : children
 })
@@ -159,7 +170,7 @@ export function themeClassName(state: ThemeState, isRoot = false, forceScheme = 
 }
 
 const restricted = new Set(
-  'caption col colgroup thead tbody tfoot tr td th option optgroup g path text tspan rect circle ellipse defs use line polygon polyline mask clipPath symbol image stop linearGradient radialGradient pattern foreignObject filter title desc marker textPath animate animateMotion animateTransform set switch view metadata mpath feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'.split(
+  'summary legend caption col colgroup thead tbody tfoot tr td th option optgroup g path text tspan rect circle ellipse defs use line polygon polyline mask clipPath symbol image stop linearGradient radialGradient pattern foreignObject filter title desc marker textPath animate animateMotion animateTransform set switch view metadata mpath feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'.split(
     ' '
   )
 )
@@ -203,6 +214,7 @@ function scopeHosts(
     return cloneElement(child, {
       className: [
         child.props.className,
+        props.className,
         classes,
         props._themeUpdate?.className,
         'is_Theme',
@@ -211,6 +223,7 @@ function scopeHosts(
         .join(' '),
       style: {
         color: state.isNew ? variableToString(state.theme?.color) : undefined,
+        ...(props.contain && { contain: 'strict' }),
         ...child.props.style,
       },
     })
@@ -233,7 +246,7 @@ export function getThemedChildren(
       </span>
     )
   }
-  const active = !props.passThrough && !props.disable
+  const active = !props.passThrough && !props.disable && props.forceClassName !== false
   const classes =
     active && (state.isNew || props.forceClassName)
       ? themeClassName(state, isRoot, props.forceClassName)
@@ -242,9 +255,9 @@ export function getThemedChildren(
   const color = active && state.isNew ? variableToString(state.theme?.color) : undefined
   return (
     <span
-      className={`${classes} is_Theme${inline ? ` ${inline}` : ''}`}
+      className={`${classes} is_Theme${inline ? ` ${inline}` : ''}${props.className ? ` ${props.className}` : ''}`}
       style={{
-        display: 'contents',
+        display: props.contain ? 'block' : 'contents',
         contain: props.contain ? 'strict' : undefined,
         color,
       }}

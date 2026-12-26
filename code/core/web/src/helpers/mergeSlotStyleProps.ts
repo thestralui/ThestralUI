@@ -49,6 +49,17 @@ export function mergeHostProps(
     // Those values already belong to the owner and must be composed only once.
     if (overlayVal === undefined || (!targetIsOverlay && baseVal === overlayVal)) continue
 
+    if (process.env.THESTRALUI_TARGET === 'web' && baseVal && overlayVal) {
+      // References outside a slot point at the owner's id, even when
+      // the child supplied its own. Descriptions can refer to both.
+      if (targetIsOverlay && key === 'id') continue
+      if (key === 'aria-describedby') {
+        base[key] = [...new Set((baseVal + ' ' + overlayVal).trim().split(/\s+/))].join(
+          ' '
+        )
+        continue
+      }
+    }
     if (key === 'style') {
       if (baseVal == null || overlayVal == null) {
         base.style = overlayVal ?? baseVal

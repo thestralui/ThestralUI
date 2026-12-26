@@ -107,7 +107,13 @@ export function useHover(
   const timeoutRef = React.useRef<number | ReturnType<typeof setTimeout>>(-1)
   const handlerRef = React.useRef<((event: MouseEvent) => void) | undefined>(undefined)
   const restTimeoutRef = React.useRef<number | ReturnType<typeof setTimeout>>(-1)
+  const earliestOpen = React.useRef(0)
   const blockMouseMoveRef = React.useRef(true)
+  const lastMove = React.useRef<{
+    target: EventTarget | null
+    x: number
+    y: number
+  } | null>(null)
   const performedPointerEventsMutationRef = React.useRef(false)
   const unbindMouseMoveRef = React.useRef(() => {})
   const restTimeoutPendingRef = React.useRef(false)
@@ -149,7 +155,7 @@ export function useHover(
         timeoutRef.current = setTimeout(
           () => stableOnOpenChange(false, event, reason),
           closeDelay
-        ) as unknown as number
+        )
       } else if (runElseBranch) {
         clearTimeoutIfSet(timeoutRef)
         stableOnOpenChange(false, event, reason)
@@ -202,28 +208,38 @@ export function useHover(
 
       const openDelay = getDelay(delayRef.current, 'open', pointerTypeRef.current)
 
+      earliestOpen.current = Date.now() + (openDelay || 0)
       if (openDelay) {
-        timeoutRef.current = setTimeout(() => {
-          if (!openRef.current) {
-            stableOnOpenChange(true, event, 'hover')
-          }
-        }, openDelay) as unknown as number
+        timeoutRef.current = setTimeout(
+          () => {
+            if (!openRef.current) {
+              stableOnOpenChange(true, event, 'hover')
+            }
+          },
+          Math.max(openDelay, restMsRef.current)
+        )
       } else if (!open) {
         stableOnOpenChange(true, event, 'hover')
       }
     }
 
+    // WebKit can hit-test a stationary pointer again after scrolling. Keep
+    // the last position across open/close effects so this cannot reopen a
+    // dismissed hint. A real move or a fresh visit can start a new delay.
+    let firstMove = true
+    function onReferenceMouseMove(event: MouseEvent) {
+      const { currentTarget: target, clientX: x, clientY: y } = event
+      const last = lastMove.current
+      if (last && last.target === target && last.x === x && last.y === y) return
+      lastMove.current = { target, x, y }
+      if (!firstMove) return
+      firstMove = false
+      onReferenceMouseEnter(event)
+    }
+
     function onReferenceMouseLeave(event: MouseEvent) {
-      // The first movement can start an open delay that this leave cancels.
-      // Give the next visit its own first movement without restarting the
-      // delay on every move within the current visit.
-      if (move && isElement(event.currentTarget)) {
-        event.currentTarget.addEventListener(
-          'mousemove',
-          onReferenceMouseEnter as EventListener,
-          { once: true }
-        )
-      }
+      firstMove = true
+      lastMove.current = null
       if (isClickLikeOpenEvent()) {
         clearPointerEvents()
         return
@@ -364,9 +380,7 @@ export function useHover(
       }
 
       if (move) {
-        reference.addEventListener('mousemove', onReferenceMouseEnter, {
-          once: true,
-        })
+        reference.addEventListener('mousemove', onReferenceMouseMove)
       }
 
       reference.addEventListener('mouseenter', onReferenceMouseEnter)
@@ -384,7 +398,7 @@ export function useHover(
         }
 
         if (move) {
-          reference.removeEventListener('mousemove', onReferenceMouseEnter)
+          reference.removeEventListener('mousemove', onReferenceMouseMove)
         }
 
         reference.removeEventListener('mouseenter', onReferenceMouseEnter)
@@ -446,6 +460,7 @@ export function useHover(
   React.useLayoutEffect(() => {
     if (!open) {
       hoverOpenRequestedRef.current = false
+      blockMouseMoveRef.current = true
       pointerTypeRef.current = undefined
       restTimeoutPendingRef.current = false
       cleanupMouseMoveHandler()
@@ -455,6 +470,7 @@ export function useHover(
 
   React.useEffect(() => {
     return () => {
+      lastMove.current = null
       cleanupMouseMoveHandler()
       clearTimeoutIfSet(timeoutRef)
       clearTimeoutIfSet(restTimeoutRef)
@@ -500,11 +516,14 @@ export function useHover(
         if (pointerTypeRef.current === 'touch') {
           handleMouseMove()
         } else {
+          // A fresh movement restarts the stillness interval. Do not
+          // leave a competing entry timer that fires before it finishes.
+          clearTimeoutIfSet(timeoutRef)
           restTimeoutPendingRef.current = true
           restTimeoutRef.current = setTimeout(
             handleMouseMove,
-            restMsRef.current
-          ) as unknown as number
+            Math.max(restMsRef.current, earliestOpen.current - Date.now())
+          )
         }
       },
     }

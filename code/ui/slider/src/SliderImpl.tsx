@@ -105,7 +105,10 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
     const responder = (
       <SliderResponder
         disabled={context.disabled}
-        isLocked={() => context.lockedThumbs.size === context.values.length}
+        isLocked={() =>
+          !!context.lockedThumbs?.size &&
+          context.lockedThumbs.size === context.values.length
+        }
         onResponderGrant={handleResponderGrant}
         onResponderMove={handleResponderMove}
         onResponderRelease={handleResponderRelease}
@@ -116,6 +119,14 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
     return (
       <SliderFrame
         ref={forwardedRef as any}
+        {...(isWeb &&
+          !context.disabled && {
+            // Reserve only the drag axis. The browser owns page panning and zoom.
+            touchAction:
+              context.orientation === 'vertical'
+                ? 'pan-x pinch-zoom'
+                : 'pan-y pinch-zoom',
+          })}
         {...sliderProps}
         data-orientation={sliderProps.orientation}
         {...(isWeb && {
