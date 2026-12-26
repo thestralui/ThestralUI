@@ -13,17 +13,20 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
-import { sanitize, type SiteReport } from '../src/convert'
+import type { SiteReport } from '../src/convert'
+import { sanitize } from '../src/sanitize'
 import type { FunctionalVariantReport } from '../src/functionalVariants'
 import type { SheetFrameReport } from '../src/sheetAnatomy'
 import type { TransitionReport } from '../src/transition'
 import {
-  codemodMediaNames,
-  createModifierRegistry,
   evaluateProgram,
   legacyPartComposite,
-  parseValue,
   programEligibility,
+} from '@thestralui/style-grammar/tooling'
+import {
+  codemodMediaNames,
+  createModifierRegistry,
+  parseValue,
   type ModifierRegistryView,
 } from '../src/grammar'
 

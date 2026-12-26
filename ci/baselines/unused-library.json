@@ -1,70 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "b2394466e1c5494726c5c056e8d6cb4522c2a46d14bbb3e92c2aa564abd197cf",
-      "path": "code/core/codemod-flat-values/src/builtInNames.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of v6CodemodBuiltInNameReplacements in builtInNames.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "66f95d8f1bdf5aee3864bc951d5fea72d27ef99f8f975f0d933f347a89f37b94",
-      "path": "code/core/codemod-flat-values/src/convert.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of sanitize in convert.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "08d9e1ba5c43b87847dbe22ed4437d12ba4d228206f1449a31ee748a51cfdb08",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of defaultMediaKeys in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5cb5ff87d56cdbb819b3823715414ee05f5c9de081407a19635038b727d19e08",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of legacyPartComposite in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "74671bde914e500b7e51754609a6bd1ff7200cb6005cab167690c2dddc860427",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of standaloneValueProps in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "76cd1c9c6ab0dd1e02c59eb53b301f4241e2bf31de712e21d08542fd528fe204",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of evaluateProgram in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d15809012f81c1667d5af6ff7b622ec4a50d6e3fb6b3914f02a30f59184b50b8",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of programEligibility in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d495729c7c6db4b4d6f172d5390b29c4175e4fc94a832ab3f9bbccb62f07fb21",
-      "path": "code/core/codemod-flat-values/src/grammar.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of grammarEntries in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6da9832dae1882289f884f17d22a8eeebd88af8dc844ed42377182c4426d1ffc",
       "path": "code/core/config/animations-css.d.ts",
       "rule": "unused-file",
@@ -190,22 +126,6 @@
       "rule": "unused-file",
       "owner": "thestral-ui",
       "reason": "Verify build entrypoints and installed-package consumers of reactNativeTypes.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "14931d583fefb25f307d368771eaf599f5c38682d6fb4fcbadbd8f42d0ccc93c",
-      "path": "code/core/create-thestralui/src/helpers/asciiArts.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of thestraluiAsciiArt in asciiArts.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "410d43b122d32de22637a16937eaea160e3c54953f3677fb9b9f4fd16e7166b9",
-      "path": "code/core/create-thestralui/src/helpers/rainbowChalk.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of makeRainbowChalk in rainbowChalk.ts across installed package subpaths before removing its export.",
       "expires": "2027-03-01"
     },
     {
