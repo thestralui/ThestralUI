@@ -305,62 +305,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1730544663b9f23a15d6c8fac41063aaa60fd877a541436a18ef4de034694f68",
-      "path": "code/core/config-v5/src/create-theme/masks.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c2ac50069d530041cc0eebc9b1f20658e8fa2db67fd05f0f18ba934cb8b56ac6",
-      "path": "code/core/config-v5/src/create-theme/masks.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d421142c3646e4b2e0c2d011d8bf7d3447854c2c05149cf2cf8fc042c62f86b9",
-      "path": "code/core/config-v5/src/create-theme/masks.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3814dcb9e44a6b23d245a1713bc177179c3a1bd1ddd40fdfb88b06eca0f8afca",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7e8adbbab14b88ce53a5ca39b9dc47fbf0f46ba49fbc7e1945727525089339e2",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e2c63d06a02d6493ccf6c0583e92ff75e78750e9e57856b13ba2c0d24a949dd9",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e967a72ea212a69c80a07ba85480a75d81d82566309bbb25aa05519c066fd933",
-      "path": "code/core/config-v5/src/theme-builder/ThemeBuilder.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "a27b038c7916d4a1160113f91041d06c09131caf8b73f99a60092b98da0ba943",
       "path": "code/core/core-test/createThestralUI.web.test.tsx",
       "rule": "TS7006",
