@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,31 +7,63 @@
  * @noflow
  */
 
-import { measure, measureInWindow } from '@thestralui/use-element-layout'
+import {
+  measure,
+  measureInWindow,
+  type MeasureCb,
+  type MeasureInWindowCb,
+} from '@thestralui/use-element-layout'
 
-const focusableElements = {
-  A: true,
-  INPUT: true,
-  SELECT: true,
-  TEXTAREA: true,
+const focusableElements = new Set(['A', 'INPUT', 'SELECT', 'TEXTAREA'])
+
+// DOM nodes may come from a different window.
+function isElement(node: object | null): node is Element {
+  return node != null && 'nodeType' in node && node.nodeType === 1
+}
+
+function isOffsetParent(node: Element | null): node is HTMLElement {
+  return isElement(node) && 'offsetLeft' in node
+}
+
+// RNW measures pre-transform layout, including each offset parent's border and scroll.
+function getRect(node: HTMLElement) {
+  let left = node.offsetLeft
+  let top = node.offsetTop
+  let parent = node.offsetParent
+  while (isOffsetParent(parent)) {
+    left += parent.offsetLeft + parent.clientLeft - parent.scrollLeft
+    top += parent.offsetTop + parent.clientTop - parent.scrollTop
+    parent = parent.offsetParent
+  }
+  const view = node.ownerDocument.defaultView
+  return {
+    width: node.offsetWidth,
+    height: node.offsetHeight,
+    left: left - (view?.scrollX ?? 0),
+    top: top - (view?.scrollY ?? 0),
+  }
 }
 
 export const UIManager = {
-  blur(node) {
+  blur(node: object) {
     try {
-      node.blur()
+      if ('blur' in node && typeof node.blur === 'function') node.blur()
     } catch {
       //
     }
   },
 
-  focus(node) {
+  focus(node: object) {
     try {
-      const name = node.nodeName
+      if (!('focus' in node) || typeof node.focus !== 'function') return
       // A tabIndex of -1 allows element to be programmatically focused but
       // prevents keyboard focus, so we don't want to set the value on elements
       // that support keyboard focus by default.
-      if (node.getAttribute('tabIndex') == null && focusableElements[name] == null) {
+      if (
+        isElement(node) &&
+        node.getAttribute('tabIndex') == null &&
+        !focusableElements.has(node.nodeName)
+      ) {
         node.setAttribute('tabIndex', '-1')
       }
       node.focus()
@@ -41,25 +72,33 @@ export const UIManager = {
     }
   },
 
-  measure(node, callback) {
+  measure(node: HTMLElement, callback: MeasureCb) {
     return measure(node, callback)
   },
 
-  measureInWindow(node, callback) {
+  measureInWindow(node: HTMLElement, callback: MeasureInWindowCb) {
     return measureInWindow(node, callback)
   },
 
-  // note its flipped fail and success on purpose lol
-  async measureLayout(
-    node: HTMLElement,
-    relativeToNativeNode: HTMLElement | undefined,
-    onFail: () => void,
-    onSuccess: (x: number, y: number, width: number, height: number) => void
-  ) {
-    return measureLayout(node, relativeToNativeNode, onSuccess)
+  // UIManager takes failure before success, unlike the host's measureLayout method.
+  measureLayout(
+    node: HTMLElement | null,
+    relativeToNativeNode: HTMLElement | null | undefined,
+    _onFail: (() => void) | null | undefined,
+    onSuccess: MeasureCb
+  ): void {
+    const relative = relativeToNativeNode ?? node?.parentElement
+    if (!node || !relative) return
+
+    setTimeout(() => {
+      if (!node.isConnected || !relative.isConnected) return
+      const origin = getRect(relative)
+      const { left, top, width, height } = getRect(node)
+      onSuccess(left - origin.left, top - origin.top, width, height, left, top)
+    }, 0)
   },
 
-  configureNextLayoutAnimation(config, onAnimationDidEnd) {
+  configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void) {
     onAnimationDidEnd()
   },
 

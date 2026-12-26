@@ -11700,6 +11700,11 @@
         "cancelling one idle callback leaves other queued work intact",
         "the shadow compiler and preprocessing agree on signed offsets and alpha"
       ],
+      "code/core/react-native-web-internals/src/modules/UIManager/__tests__/measureLayout.test.ts": [
+        "measureLayout defaults to the parent when no relative node is supplied",
+        "measureLayout reports relative and viewport coordinates on the success callback",
+        "measureLayout skips callbacks if the reference is detached before measurement"
+      ],
       "code/core/style-grammar/src/__tests__/backgroundFamily.test.ts": [
         "background family splitting > configured color tokens classify before resolution",
         "background family splitting > creates a clause-only image program with a null base",

@@ -1,12 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "95213e0ce7feed5f49a3356552ca44b8107136cec5d4f62934b86b2324869e92",
-      "path": "code/core/react-native-web-internals/src/modules/UIManager/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }
