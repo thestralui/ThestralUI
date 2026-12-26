@@ -176,8 +176,13 @@ Contains every component for the select:
     },
     {
       name: 'onValueChange',
-      type: '(value, details) => void',
-      description: `Cancelable value request. Details identify item-press, keyboard, or native-change.`,
+      type: '((value: SelectValueForMode<Value, Multiple>, details: SelectValueChangeDetails) => void)',
+      description: 'Receives a single value or an array in multiple mode. Read details.reason for item-press, keyboard or native-change. Call details.cancel() to keep the current value.',
+    },
+    {
+      name: 'onActiveChange',
+      type: '((value: string, details: SelectActiveChangeDetails) => void)',
+      description: 'Reports the highlighted value and details.index as you hover or navigate the custom list, even before selection.',
     },
     {
       name: 'open',
@@ -191,8 +196,18 @@ Contains every component for the select:
     },
     {
       name: 'onOpenChange',
-      type: '(open: boolean, details) => void',
-      description: `Cancelable open request with the interaction reason and source event.`,
+      type: '((open: boolean, details: SelectOpenChangeDetails) => void)',
+      description: 'Call details.cancel() to prevent an open or close request. Read details.reason and details.event for its source.',
+    },
+    {
+      name: 'disablePreventBodyScroll',
+      type: 'boolean',
+      description: 'Allows the page to scroll while the select dropdown is open on web.',
+    },
+    {
+      name: 'scope',
+      type: 'string',
+      description: 'Use the same scope on Select and its parts to isolate them from other selects.',
     },
     {
       name: 'dir',
@@ -261,8 +276,8 @@ Extends [Paragraph](/docs/components/text), adding:
     },
     {
       name: 'placeholder',
-      type: 'string',
-      description: `Optional placeholder to show when no value selected.`,
+      type: 'ReactNode',
+      description: 'Text or other React content to show when no value is selected.',
     },
     {
       name: 'separator',
@@ -280,23 +295,23 @@ Main container for Select content, used to contain the up/down arrows.
   data={[
     {
       name: 'onEscapeKeyDown',
-      type: '(event: KeyboardEvent) => void',
-      description: `Called when Escape is pressed while the content is active.`,
+      type: '((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void)',
+      description: 'Called when Escape is pressed. Call details.cancel() to keep the dropdown open.',
     },
     {
       name: 'onInteractOutside',
-      type: '(event: Event) => void',
-      description: `Called when pointer or focus interaction happens outside the content.`,
+      type: '((details: InteractOutsideDetails) => void)',
+      description: 'Called for an outside pointer press or focus change. Read details.event for the original event.',
     },
     {
       name: 'onPointerDownOutside',
-      type: '(event: Event) => void',
-      description: `Called on outside pointer down. Select composes this with its own preventDefault handling.`,
+      type: '((details: PointerDownOutsideDetails) => void)',
+      description: 'Called on an outside pointer press. Call details.cancel() to prevent dismissal.',
     },
     {
       name: 'onFocusOutside',
-      type: '(event: Event) => void',
-      description: `Called on outside focus. Select composes this with its own preventDefault handling.`,
+      type: '((details: FocusOutsideDetails) => void)',
+      description: 'Called when focus moves outside the content. Select keeps the list open on focus changes.',
     },
   ]}
 />

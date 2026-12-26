@@ -29,8 +29,7 @@ Public RovingFocusGroup bindings for @thestralui/roving-focus.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| RovingFocus moves through calendar views with arrow keys | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -42,4 +41,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [RovingFocusDemoFixture.tsx](../../code/test-app/src/families/RovingFocusDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

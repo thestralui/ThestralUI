@@ -241,8 +241,8 @@ ToggleGroup manages toggle state and keyboard navigation. It does not render any
     },
     {
       name: 'activeStyle',
-      type: 'StylePiece',
-      description: `Style piece applied when the item is in its active/pressed state. Accepts a style() piece.`,
+      type: 'StylePiece | null',
+      description: 'Applies a style() piece while the item is active. Pass null to use the default active style.',
     },
     {
       name: 'activeTheme',

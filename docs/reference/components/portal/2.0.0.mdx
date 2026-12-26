@@ -164,6 +164,10 @@ every context you use.
 
 <PropsTable
   data={[
+    { name: 'children', type: 'ReactNode', description: 'Content to render in the portal.' },
+    { name: 'open', type: 'boolean', description: 'Enables pointer events on the web host when true. Set false to exclude a closed portal from automatic stacking.' },
+    { name: 'hidden', type: 'boolean', description: 'On web, hides the host while keeping its content mounted and measurable.' },
+    { name: 'style', type: 'CSSProperties', description: 'Inline styles for the portal host on web.' },
     { name: 'onRequestClose', type: '(() => void) | undefined', description: 'Runs when the native presentation requests dismissal.' },
     {
       name: 'accessibilityElementsHidden',
@@ -213,6 +217,7 @@ On web, `PortalItem` uses the nearest root host by default. A provider that moun
 
 <PropsTable
   data={[
+    { name: 'children', type: 'ReactNode | ReactNode[]', required: true, description: 'The part of the app that shares this provider’s portal hosts.' },
     {
       name: 'shouldAddRootHost',
       type: 'boolean',

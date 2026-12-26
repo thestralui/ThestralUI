@@ -62,6 +62,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | --- | --- |
 | renders the selected item label while closed | [Select.native.test.tsx](../../code/ui/components-test/Select.native.test.tsx) |
 | hover, scroll and keyboard re-render only the items that change | [SelectRenderBudget.test.tsx](../../code/test-app/tests/SelectRenderBudget.test.tsx) |
+| Select chooses a delivery time and reviews the booking | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -76,3 +77,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [SelectFixture.tsx](../../code/test-app/src/families/SelectFixture.tsx)
 - Test — [Select.native.test.tsx](../../code/ui/components-test/Select.native.test.tsx)
 - Test — [SelectRenderBudget.test.tsx](../../code/test-app/tests/SelectRenderBudget.test.tsx)
+- Fixture — [SelectDemoFixture.tsx](../../code/test-app/src/families/SelectDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

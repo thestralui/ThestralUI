@@ -252,6 +252,8 @@ RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/co
 ### RadioGroup.Item
 
 Item sizes come from the shared [Sizing](/docs/core/sizing) ladder.
+To use visible text as the accessible name, pass its ID to `labelledBy`.
+On web, the item uses that ID for `aria-labelledby`.
 
 <PropsTable
   data={[
@@ -276,11 +278,6 @@ Item sizes come from the shared [Sizing](/docs/core/sizing) ladder.
       required: false,
       type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: the circle is the ladder's square derivation.`,
-    },
-    {
-      name: 'labeledBy',
-      type: 'string',
-      description: `Sets aria-labelledby on web.`,
     },
     {
       name: 'value',

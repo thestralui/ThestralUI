@@ -90,10 +90,9 @@ Contains all the parts of an accordion.
     {
       name: 'asChild',
       required: false,
-      type: 'boolean',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
       default: 'false',
-      description:
-        'Change the component to the HTML tag or custom component of the only child. This will merge the original component props with the props of the supplied element/component and change the underlying DOM node.',
+      description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
     {
       name: 'type',
@@ -256,10 +255,9 @@ Contains all the parts of a collapsible section.
     {
       name: 'asChild',
       required: false,
-      type: 'boolean',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
       default: 'false',
-      description:
-        'Change the component to the HTML tag or custom component of the only child. This will merge the original component props with the props of the supplied element/component and change the underlying DOM node.',
+      description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
     {
       name: 'disabled',
@@ -311,10 +309,9 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
     {
       name: 'asChild',
       required: false,
-      type: 'boolean',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
       default: 'false',
-      description:
-        'Change the component to the HTML tag or custom component of the only child. This will merge the original component props with the props of the supplied element/component and change the underlying DOM node.',
+      description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
   ]}
 />
@@ -349,10 +346,9 @@ Toggles the collapsed state of its associated item. It should be nested inside o
     {
       name: 'asChild',
       required: false,
-      type: 'boolean',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
       default: 'false',
-      description:
-        'Change the component to the HTML tag or custom component of the only child. This will merge the original component props with the props of the supplied element/component and change the underlying DOM node.',
+      description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
   ]}
 />
@@ -383,10 +379,9 @@ Contains the collapsible content for an item.
     {
       name: 'asChild',
       required: false,
-      type: 'boolean',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
       default: 'false',
-      description:
-        'Change the component to the HTML tag or custom component of the only child. This will merge the original component props with the props of the supplied element/component and change the underlying DOM node.',
+      description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
     {
       name: 'forceMount',

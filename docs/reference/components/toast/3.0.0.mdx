@@ -144,6 +144,8 @@ toast.promise(saveData(), {
 
 <PropsTable
   data={[
+    { name: 'children', type: 'ReactNode', required: true, description: 'The toast viewport and any other content inside the root.' },
+    { name: 'toasterId', type: 'string', description: 'Shows only toasts sent to this ID. Omit it to receive untargeted toasts.' },
     {
       name: 'position',
       type: "'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'",
@@ -168,12 +170,17 @@ toast.promise(saveData(), {
       default: '4',
       description: 'Maximum number of visible toasts.',
     },
+    { name: 'expand', type: 'boolean', default: 'false', description: 'Keeps the stack expanded even when the pointer leaves it.' },
+    { name: 'toastHeight', type: 'number', default: '72', description: 'Card height in pixels for native stacking and a fallback while measuring cards on web.' },
+    { name: 'reducedMotion', type: 'boolean', description: 'Overrides the system preference for reduced motion.' },
     {
       name: 'swipeDirection',
-      type: "'auto' | 'left' | 'right' | 'up' | 'down'",
+      type: 'SwipeDirection',
       default: "'auto'",
-      description: "Swipe direction to dismiss. 'auto' detects based on position.",
+      description: "By default, position determines the direction. Choose 'left', 'right', 'up' or 'down' for one direction, or 'horizontal' or 'vertical' for both directions on an axis.",
     },
+    { name: 'swipeThreshold', type: 'number', default: '50', description: 'Swipe distance in pixels needed to dismiss a toast.' },
+    { name: 'icons', type: 'ToastIcons', description: 'Custom icons for each toast type and the close button.' },
     {
       name: 'closeButton',
       type: 'boolean',
@@ -187,6 +194,9 @@ toast.promise(saveData(), {
       description:
         'Use Burnt on iOS. Android shows a system toast for a title alone and a Material Snackbar for a description or action.',
     },
+    { name: 'burntOptions', type: 'Omit<BurntToastOptions, "title" | "message" | "duration">', description: 'Options for native iOS toasts shown with Burnt.' },
+    { name: 'notificationOptions', type: 'NotificationOptions', description: 'Default options for native browser notifications.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Points to the Toast.Viewport element.' },
   ]}
 />
 

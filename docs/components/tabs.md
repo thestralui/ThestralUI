@@ -41,6 +41,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 | State | Scenario |
 | --- | --- |
 | should fire onInteraction when switching tabs | [TabsOnInteraction.test.ts](../../code/test-app/e2e/TabsOnInteraction.test.ts) |
+| Tabs reveals the dinner menu | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -54,3 +55,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [TabsFixture.tsx](../../code/test-app/src/families/TabsFixture.tsx)
 - Test — [TabsOnInteraction.test.ts](../../code/test-app/e2e/TabsOnInteraction.test.ts)
+- Fixture — [TabsDemoFixture.tsx](../../code/test-app/src/families/TabsDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

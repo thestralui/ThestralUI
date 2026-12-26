@@ -43,8 +43,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Card confirms a seat reservation | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -57,3 +56,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [CardFixture.tsx](../../code/test-app/src/families/CardFixture.tsx)
+- Fixture — [CardDemoFixture.tsx](../../code/test-app/src/families/CardDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

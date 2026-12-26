@@ -47,6 +47,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 | State | Scenario |
 | --- | --- |
 | passes root text styles and shorthands to wrapped text | [ListItem.native.test.tsx](../../code/ui/components-test/ListItem.native.test.tsx) |
+| ListItem pairs each departure with its platform and time | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -60,3 +61,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [ListItemFixture.tsx](../../code/test-app/src/families/ListItemFixture.tsx)
 - Test — [ListItem.native.test.tsx](../../code/ui/components-test/ListItem.native.test.tsx)
+- Fixture — [ListItemDemoFixture.tsx](../../code/test-app/src/families/ListItemDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

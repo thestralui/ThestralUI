@@ -31,6 +31,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | scenario 02: circle badge enter animation | [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx) |
+| Shapes explains three levels of trail difficulty | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,3 +45,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [ShapesFixture.tsx](../../code/test-app/src/families/ShapesFixture.tsx)
 - Test — [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx)
+- Fixture — [ShapesDemoFixture.tsx](../../code/test-app/src/families/ShapesDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

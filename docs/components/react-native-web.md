@@ -28,8 +28,7 @@ Public ActivityIndicator bindings for @thestralui/react-native-web.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| ReactNativeWeb selects a different palette | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +40,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [ReactNativeWebDemoFixture.tsx](../../code/test-app/src/families/ReactNativeWebDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

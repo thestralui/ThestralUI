@@ -41,6 +41,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | --- | --- |
 | animates in even when the driver drops completion callbacks | [SheetFirstOpen.native.test.tsx](../../code/ui/components-test/SheetFirstOpen.native.test.tsx) |
 | live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts) |
+| Sheet opens the itinerary | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -57,3 +58,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
 - Fixture — [SheetSectionRailFixture.tsx](../../code/test-app/src/families/SheetSectionRailFixture.tsx)
 - Test — [SheetSectionRail.native.test.tsx](../../code/ui/components-test/SheetSectionRail.native.test.tsx)
+- Fixture — [SheetDemoFixture.tsx](../../code/test-app/src/families/SheetDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

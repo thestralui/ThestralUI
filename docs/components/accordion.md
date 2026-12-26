@@ -45,6 +45,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 | --- | --- |
 | accordion items only reference content that is mounted | [CollapsibleAria.web.test.tsx](../../code/ui/components-test/CollapsibleAria.web.test.tsx) |
 | default-open item shows content, closed sibling sits below it (no overlap) | [Accordion.test.ts](../../code/test-app/e2e/Accordion.test.ts) |
+| Accordion opens directions for a museum visit | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -59,3 +60,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [AccordionFixture.tsx](../../code/test-app/src/families/AccordionFixture.tsx)
 - Test — [CollapsibleAria.web.test.tsx](../../code/ui/components-test/CollapsibleAria.web.test.tsx)
 - Test — [Accordion.test.ts](../../code/test-app/e2e/Accordion.test.ts)
+- Fixture — [AccordionDemoFixture.tsx](../../code/test-app/src/families/AccordionDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
