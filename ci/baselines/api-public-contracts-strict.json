@@ -681,22 +681,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "e62b0e2b0046b356c72b2dba9380b93f860083e4ebda04894957af26e69f5202",
-      "path": "code/packages/babel-plugin-fully-specified/__tests__/index.test.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Parameter 'input' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3def1ca95d25bc3366389ce3506de74859079979113b0804849df2040a4681ed",
-      "path": "code/packages/babel-plugin-fully-specified/src/index.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'state' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ad837ef748b9d8805df189003aaacd7285c6be4ac62e919b93a6e0386203e429",
       "path": "code/packages/build/__tests__/fixtures/platform-package/tsconfig.json",
       "rule": "TS5090",

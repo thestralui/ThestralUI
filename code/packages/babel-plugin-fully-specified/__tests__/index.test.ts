@@ -13,7 +13,7 @@ const getTransformOptions = ({
 
 /** A test helper for calling Babel transform with the plugin to test and some default options. */
 function getTransformResult(
-  input,
+  input: string,
   {
     transformOptions,
     pluginOptions,
