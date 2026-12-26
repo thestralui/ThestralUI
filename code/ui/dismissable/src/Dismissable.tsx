@@ -183,6 +183,14 @@ export function useDismissableLayersAbove(ref: React.RefObject<HTMLElement | nul
   return count
 }
 
+// This implementation always attaches the layer to a DOM host.
+type LayerCaptureProps = Pick<
+  DismissableProps,
+  'onFocusCapture' | 'onBlurCapture' | 'onPointerDownCapture'
+>
+type LayerHostProps = Omit<React.ComponentProps<typeof View>, keyof LayerCaptureProps> &
+  LayerCaptureProps
+
 const Dismissable = createRefComponent<
   HTMLElement,
   DismissableProps & { asChild?: boolean }
@@ -200,7 +208,7 @@ const Dismissable = createRefComponent<
     branches: branchesProp,
     ...layerProps
   } = props
-  const Comp = asChild ? Slot : View
+  const Comp = (asChild ? Slot : View) as React.ComponentType<LayerHostProps>
   const context = React.useContext(DismissableContext)
   const [node, setNode] = React.useState<HTMLElement | null>(null)
   const [, force] = React.useState({})

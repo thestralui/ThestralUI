@@ -1,22 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "df7ffe1f8e38a57da6a207eda6b91043622a729f7dd6d6d6274f02181e193326",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "abe7730ac73d3e05ee0d00176f11b06fd21b40bd70c5b13bc24295f8fb64495e",
-      "path": "code/ui/alert-dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/alert-dialog . AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "fe72c747d87e9d6f8a8cc8288c19d1872ee95459de19c949894790ecbed160ee",
       "path": "code/ui/animate-presence/types/index.d.ts",
       "rule": "any-component-prop",
@@ -33,46 +17,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3e4f6839873b21c61e90541bc575f60745d16c88443b43bcda0fcecd2799d4c7",
-      "path": "code/ui/dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/dialog . DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c16364244555d23db488c8e892c4ffce237acd8f521a6d0bb5d5188254a6eae0",
-      "path": "code/ui/dialog/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/dialog . DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "83a81acc0e4b31986f36a8c0fe1109868681fcc448f10e86cf75f4886355b14f",
-      "path": "code/ui/dismissable/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/dismissable . Dismissable.onPointerDownCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1387d40830185b63e365fdcdc66f8cc19a025e1d6b5858848314dde7a3b6e6fd",
-      "path": "code/ui/dismissable/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/dismissable . Dismissable.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7ed566d22cf3414663aad31bdcf528c1dd2f8b72ad3a6810079e14416963f7cb",
-      "path": "code/ui/dismissable/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/dismissable . Dismissable.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "40bbf8f1e0519d0a1136b1f6e8fe96a124138e5d66e09c186e92fc957fe542cf",
       "path": "code/core/get-font-sized/types/index.d.ts",
       "rule": "any-export",
@@ -86,22 +30,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/logo . ThestralUILogo.ref exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9c7a4cd645844c562bd3f486558a2a9ae545fb66f2ce771bfd5935d31ee80697",
-      "path": "code/ui/popover/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/popover . PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc7a2e4cbf16b28dbda9464905a168a3e8c08fb2de28b35a9e8d4456baeaf19e",
-      "path": "code/ui/popover/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/popover . PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -185,59 +113,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c73af49631338a16aa5754d1a54cba37a54cac8773e4a2c9350f52df381898db",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ef7665912b1b1e325fb5f48c8809d456e143f6556db248e69e5315f719c0d750",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b0b2f85320b25b045ac954c4a9bfbc984db0a3d0fdd8aa453033a829f2ee8baa",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "93d163ce8e9709f564e6e1e5e7b4b49a0ea3624d84e2bf914bcdd08f46908bc2",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0f7222105294d09742210e9da4f6a21734a333f991efc2ab6851323d70fde575",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "865a6f3e0eef30e77756836cd105f8272e32687ce11d650877d26adca356f887",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "000790e0efe2c78096e7eaad8fc852ac199f42a5868bb958e8f659bc7dc53b81",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -297,54 +177,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2d494fc2f4b105c9a4233febad2515e2d36eb27fbdf741ac6d7d29a79cc39df4",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8697f6e05c77f6f5599ac5d2ca4677b47c866efe515630065179d015fb4be9c7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d169c3d1672d1b1b6140158abe481c3ef6fc96dae2b6e83b971af61c8191ea54",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "71ed78df4b687ccccd6f88679a1f753282851b6f55906c0263a32b35f2ba426b",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ab8e29cdc8326169320476dd8b017b19ed078e95ddf76acdfd60d2f1db6c6cb4",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7f4786e6c096900fb7d77d2e30a11629bb71a277a1f7c884fb82357d5423c67d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "728cfcfead830f8a2ada0873a5648c0ea71d9f1ad620696312204127140b671d",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -398,54 +230,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6b7e03bc87f42962b7f5f0e4d942054e8589b5914622880cc74cc50adad2b5c1",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c052d2978d5e4c11126401a8ffb5ac2486e8ae96c30b960669b91606f3c13934",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b5be886ddedfff40cbe0e3dbe6672d27ede5ed8c7e9ed161b2d78a626b297f56",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fea09169652e1217ab81549bb06e5da564c60bcab90ece5e565f1eac7aac08ba",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3e77cd8de934c16d6d1c8a73651ef3fa03e0b14fe6afdabc7d3bf0d146c284a5",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "841d1bf6ee9ba3499d304c7927a6b2a3256000670fb5e01e69e106aec1706259",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -505,54 +289,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fdee0459e7047e130b3b49bce365c822d9122d1effc1b93fd92cf0380a20ff35",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "68ed3033a45d87ce6fa02587b47b8e41cc93e2421058fde0f5c50762d38f6893",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7f0a885efb543777c16f91e38730f672c8a2520b16f7e5d0c1fd01cfcb68f02c",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3c67385307d0e16fdd5b943fcd4edca0ab9db34e79269718ce8b82373cfa8417",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "743aec6b7cd1330d04435362decb96512305ebcb4270e70f20e322f413c2c6c5",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "97a7136b0f8bf1688b39a9b1b14aed1aa2f26543a3f629a199769845a5a6c0e6",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7441b5c3529803c5b2f94bd044dcd520c469cfb469d08db827cc1ab8b1e0ea2e",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -606,54 +342,6 @@
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./native getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6c3793514cd0b1c6bcab39e6becddb24044ff7b0d3d0eda0eda887cdbeea374a",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ca456926fa7957e2171da6a01a684052e804929770bccf009f3082d30f0c5c7a",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "059c0b227a48bbc7b9b1d8e8deb796d848ea587c71dd14f542b6e071c456a442",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f8536fe02cb3879e254455adde525c99f2a0909b2435cb53058d42945186633f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1de737fbfe211162c64d274d3ba99bec6267b1d7dd11cf75c35ca9e10ada61bb",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e9ed1171affb9a749b4a3d8a8222110f3d00a3e3cf5d25223805ec4c71c4587f",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -713,54 +401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9e97fc86db1895ec5144bb75b93d865fa798a46d8f6580813f31b551db61c1fa",
-      "path": "code/ui/thestralui/types/components/AlertDialog.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./alert-dialog AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c8387f0e5de7755e330d1fd8f261c143741f37460b58ed0e4b4230dc41a3fee7",
-      "path": "code/ui/thestralui/types/components/AlertDialog.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./alert-dialog AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a16459f2175f869fad5157c9f2e591ff5fb19fa8a3f7d5622eb5d90297963584",
-      "path": "code/ui/thestralui/types/components/Dialog.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./dialog DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "18afd809b51a9cac9ada7038a55249a686b01af2fabbd1278129a1b43f77597d",
-      "path": "code/ui/thestralui/types/components/Dialog.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./dialog DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3c269d434b3d71eff58e58d3a8a39aca7229d2ec33b1cb7c8d7b20829e63c649",
-      "path": "code/ui/thestralui/types/components/Popover.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./popover PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ad1f9dfd50034dd7fdf5caad3a07d246c21fadf69a9ef99a243168126702fd49",
-      "path": "code/ui/thestralui/types/components/Popover.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./popover PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "02c7253ea8a2036c2eeb4eb540c35331d0d35f630ca959817d97e3227eb092c8",
       "path": "code/ui/thestralui/types/components/ToggleGroup.d.ts",
       "rule": "any-component-prop",
@@ -777,59 +417,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7d2a111b24f22d92def6dc01eed0fa7ada0b962d3d00d8d43d08bfa924160cc5",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d507738b2d5c1d12531bb5413f5c7c0b59f53652538f513cfcb4123e436ffc2d",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled AlertDialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6d923bf68e6f4a3b0bc81e4a887d74334450b3b4febb820737a4c17e3afec290",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "887b34aeafd29837ae258805398ffe1d89b048820c5b59bd4e68bd50083547d1",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled DialogContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fb85cd64bc6e2e98b8c06bfff79f140facd2232e0dc7e86c9c8af273a9b9aed",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled DialogContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7a69f2c137754b5638b2cd819115cffba8e20aeef161ddb6824994b3591f2ceb",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled PopoverContent.onBlurCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "59d83e2a2404b87ab9026837ffe9c1a87a9c6c6fa727cd3524bf68cba0991199",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled PopoverContent.onFocusCapture exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {

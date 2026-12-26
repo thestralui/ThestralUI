@@ -70,9 +70,9 @@ export interface DismissableProps {
    */
   forceUnmount?: boolean
 
-  onPointerDownCapture?: any
-  onBlurCapture?: any
-  onFocusCapture?: any
+  onPointerDownCapture?: React.PointerEventHandler<HTMLElement>
+  onBlurCapture?: React.FocusEventHandler<HTMLElement>
+  onFocusCapture?: React.FocusEventHandler<HTMLElement>
 
   children?: React.ReactNode
 }

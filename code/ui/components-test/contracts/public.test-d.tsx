@@ -15,6 +15,7 @@ import {
   type ThestralUIElement,
 } from '@thestralui/core'
 import { Dialog } from '@thestralui/dialog'
+import { Dismissable } from '@thestralui/dismissable'
 import { focusFocusable, useFocusable } from '@thestralui/focusable'
 import { Image } from '@thestralui/image'
 import { Menu } from '@thestralui/menu'
@@ -32,6 +33,23 @@ const wrongHost = createRef<{ unrelated: string }>()
 ;<Surface ref={host} />
 ;<View render="a" rel="noreferrer" download="guide.txt" />
 ;<View render="a" download />
+;<Dismissable
+  onPointerDownCapture={(event) => event.pointerId}
+  onFocusCapture={(event) => event.relatedTarget}
+  onBlurCapture={(event) => event.currentTarget.contains(event.relatedTarget)}
+/>
+;<Dialog.Content
+  onFocusCapture={(event: React.FocusEvent<HTMLElement>) => event.relatedTarget}
+/>
+;<Popover.Content
+  onBlurCapture={(event: React.FocusEvent<HTMLElement>) => event.relatedTarget}
+/>
+declare const frameFocus: Pick<
+  ComponentProps<typeof View>,
+  'onFocusCapture' | 'onBlurCapture'
+>
+;<Dialog.Content {...frameFocus} />
+;<Popover.Content {...frameFocus} />
 ;<Anchor href="/guide" download="guide.txt" />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
@@ -78,6 +96,17 @@ export type InvalidPublicBindings = [
   Reject<boolean extends ComponentProps<typeof Input>['inlist'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof TextArea>['inlist'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof Image>['inlist'] ? true : false>,
+  Reject<
+    string extends ComponentProps<typeof Dismissable>['onPointerDownCapture']
+      ? true
+      : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof Dialog.Content>['onFocusCapture'] ? true : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof Popover.Content>['onBlurCapture'] ? true : false
+  >,
   Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,

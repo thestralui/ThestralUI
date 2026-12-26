@@ -14,7 +14,13 @@ import { Animate } from '@thestralui/animate'
 import { ResetPresence } from '@thestralui/animate-presence'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import type { GetRef, NativeValue, ThestralUIElement, ViewProps } from '@thestralui/core'
+import type {
+  FrameFocusCaptureProps,
+  GetRef,
+  NativeValue,
+  ThestralUIElement,
+  ViewProps,
+} from '@thestralui/core'
 import {
   createStyledHOC,
   createRefComponent,
@@ -950,8 +956,15 @@ function PopoverPortal({
 
 type PopoverContentImplElement = GetRef<typeof PopperContent>
 
-export type PopoverContentImplProps = PopperContentProps &
-  Omit<DismissableProps, 'onDismiss' | 'children' | 'onPointerDownCapture'> & {
+export type PopoverContentImplProps = Omit<
+  PopperContentProps,
+  keyof FrameFocusCaptureProps
+> &
+  Omit<
+    DismissableProps,
+    'onDismiss' | 'children' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps
+  > &
+  FrameFocusCaptureProps & {
     /**
      * Rather than mount the content immediately, mounts it in a useEffect
      * inside a startTransition to clear the main thread

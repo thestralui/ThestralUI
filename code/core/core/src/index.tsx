@@ -16,6 +16,7 @@ import type {
   TextStylePropsBase,
 } from '@thestralui/web'
 import { Text as WebText, View as WebView } from '@thestralui/web'
+import type { FocusEvent } from 'react'
 import type { RNTextProps, RNViewProps } from './reactNativeTypes'
 
 // helpful for usage outside of thestralui
@@ -30,6 +31,17 @@ export {
 type RNExclusiveViewProps = Omit<RNViewProps, keyof StackNonStyleProps>
 export interface RNThestralUIViewNonStyleProps
   extends StackNonStyleProps, RNExclusiveViewProps {}
+
+// Overlay content forwards focus captures to the host on each platform.
+// Accept explicitly typed callbacks for either host without changing View.
+type FrameFocusEvent<K extends 'onBlurCapture' | 'onFocusCapture'> =
+  | FocusEvent<HTMLElement>
+  | Parameters<NonNullable<StackNonStyleProps[K]>>[0]
+
+export interface FrameFocusCaptureProps {
+  onBlurCapture?(event: FrameFocusEvent<'onBlurCapture'>): void
+  onFocusCapture?(event: FrameFocusEvent<'onFocusCapture'>): void
+}
 
 type RNThestralUIView = ThestralUIComponent<
   TamaDefer,
