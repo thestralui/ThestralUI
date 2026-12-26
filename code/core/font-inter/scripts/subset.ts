@@ -1,38 +1,5 @@
-import { mkdir, readFile, rm, writeFile } from 'fs/promises'
-import { basename, join } from 'path'
-
-import subsetFont from 'subset-font'
-
-export async function subset({
-  inputFiles,
-  characters,
-  outputDir,
-  targetFormat,
-}: {
-  outputDir: string
-  targetFormat: 'woff2' | 'sfnt' | 'woff' | 'truetype'
-  inputFiles: string[]
-  characters: string
-}) {
-  try {
-    await rm(outputDir, { recursive: true })
-  } catch {
-    // The output directory may not exist on the first run.
-  }
-  await mkdir(outputDir)
-  console.info(`Subsetting`, inputFiles)
-  await Promise.all(
-    inputFiles.map(async (file) => {
-      const font = await readFile(file)
-      const buffer = await subsetFont(font, characters, {
-        targetFormat,
-      })
-      const fileBaseName = basename(file).replace(/\..*/, '')
-      const outPath = join(outputDir, fileBaseName + `.${targetFormat}`)
-      await writeFile(outPath, buffer)
-    })
-  )
-}
+import { join } from 'node:path'
+import { subset } from '../subset'
 
 const characters = {
   en: {
@@ -56,7 +23,7 @@ const italics = base.slice(2).map((b) => `${b}Italic`)
 
 const inputFiles = [...base, ...italics].map((f) => join('full', `${f}.woff2`))
 
-subset({
+await subset({
   inputFiles,
   outputDir: 'woff2',
   targetFormat: 'woff2',
