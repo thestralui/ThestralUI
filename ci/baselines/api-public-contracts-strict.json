@@ -23,14 +23,6 @@
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Type '{ background: string; children: Element; }' is not assignable to type 'IntrinsicAttributes & ThemeProps & { deopt?: boolean | undefined; passThrough?: boolean | undefined;…",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b5c78e3f05c8a3edc2ba34b283c04cd468057b084e10e8869482fcf0dc06ab2e",
-      "path": "code/tests/zero-runtime/src/rules/theme-name.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type 'string' is not assignable to type 'ThemeName | null | undefined'.",
-      "expires": "2027-03-01"
     }
   ]
 }
