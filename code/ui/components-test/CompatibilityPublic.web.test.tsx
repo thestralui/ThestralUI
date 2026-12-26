@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import {
   PanResponder,
+  Platform,
   Text,
   View,
   type PressResponderConfig,
@@ -24,4 +25,17 @@ test('the browser PanResponder creates handlers and tracks the current interacti
   expect(responder.panHandlers.onStartShouldSetResponder).toBeTypeOf('function')
   expect(responder.panHandlers.onResponderGrant).toBeTypeOf('function')
   expect(responder.panHandlers.onResponderRelease).toBeTypeOf('function')
+})
+
+test('Platform.select returns only a present web value', () => {
+  function select(value: { web: string } | { ios: number }) {
+    return Platform.select(value)
+  }
+  const keyed: Record<string, number> = { ios: 1 }
+  expectTypeOf(select).returns.toEqualTypeOf<string | undefined>()
+  expectTypeOf(Platform.select(keyed)).toEqualTypeOf<number | undefined>()
+  expectTypeOf(Platform.select({ web: 1 })).toEqualTypeOf<number>()
+  expect(select({ web: 'web' })).toBe('web')
+  expect(select({ ios: 1 })).toBeUndefined()
+  expect(Platform.select(keyed)).toBeUndefined()
 })
