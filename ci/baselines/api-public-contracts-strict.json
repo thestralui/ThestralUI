@@ -13777,14 +13777,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2593732ab93dea7a0d7ea622c4f59fc7588aa56725a634bcf13a5829bdf0c363",
-      "path": "code/ui/accordion/src/Accordion.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'props' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7fe0574833ccb51a07a500792099b5c32c17a219390e62acd0beb8239c09c354",
       "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
       "rule": "TS7053",

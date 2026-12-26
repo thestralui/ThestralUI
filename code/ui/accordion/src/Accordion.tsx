@@ -72,7 +72,7 @@ const AccordionComponent = createRefComponent<
 AccordionComponent.displayName = ACCORDION_NAME
 
 AccordionComponent.propTypes = {
-  type(props) {
+  type(props: { type?: string; value?: unknown; defaultValue?: unknown }) {
     const value = props.value || props.defaultValue
     if (props.type && !['single', 'multiple'].includes(props.type)) {
       return new Error(
