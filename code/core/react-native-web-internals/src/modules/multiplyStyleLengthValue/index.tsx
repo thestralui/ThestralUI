@@ -12,7 +12,7 @@ const CSS_UNIT_RE = /^[+-]?\d*(?:\.\d+)?(?:[Ee][+-]?\d+)?(%|\w*)/
 const getUnit = (str: string) => str.match(CSS_UNIT_RE)?.[1]
 
 const isNumeric = (n: number) => {
-  return !isNaN(parseFloat(String(n))) && isFinite(n)
+  return !isNaN(parseFloat(`${n}`)) && isFinite(n)
 }
 
 export const multiplyStyleLengthValue = (value: string | number, multiple: number) => {
