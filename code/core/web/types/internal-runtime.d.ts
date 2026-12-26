@@ -11,6 +11,10 @@ import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'rea
 export declare const getStyleNonce: () => string;
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
+export declare const createCompiledThemeUpdateState: (values: {
+    values: Record<string, string | number>;
+    themes?: Record<string, Record<string, string | number>>;
+}, className: string) => unknown;
 export declare const htmlTemplates: {
     readonly div: ReactElement<ComponentPropsWithRef<'div'> & {
         'data-remove-scroll-container'?: boolean;

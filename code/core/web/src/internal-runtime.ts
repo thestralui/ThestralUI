@@ -8,6 +8,7 @@
  * reconnecting the regular root barrel.
  */
 import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'react'
+import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 import { styleNonce } from './helpers/insertStyleRule'
 
 export const getStyleNonce = (): string => styleNonce
@@ -39,6 +40,16 @@ import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
+
+// Generated island entries pass this opaque layer straight to Theme. Keep
+// the regular provider and theme type graph out of the private declaration.
+export const createCompiledThemeUpdateState: (
+  values: {
+    values: Record<string, string | number>
+    themes?: Record<string, Record<string, string | number>>
+  },
+  className: string
+) => unknown = createThemeUpdateStateImpl
 
 // No root entry exports these structural elements. The DOM module owns the
 // tags, and callers only add props or supply an element as a render template.

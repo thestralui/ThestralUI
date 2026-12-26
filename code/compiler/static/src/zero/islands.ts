@@ -171,7 +171,7 @@ export function generateIslandEntrySource(input: IslandGenerationInput): string 
 import * as React from 'react'
 import { ThestralUIProvider } from 'thestralui/provider'
 import { Theme } from '@thestralui/core'
-import { createThemeUpdateState } from '@thestralui/web/theme-update'
+import { createCompiledThemeUpdateState } from '@thestralui/web/internal-runtime'
 import config from ${JSON.stringify(importPath(entry, input.configPath))}
 import IslandRoot from ${JSON.stringify(importPath(entry, input.island.module))}
 
@@ -187,7 +187,7 @@ export function Island(props) {
     node = React.createElement(
       Theme,
       {
-        _themeUpdate: createThemeUpdateState(
+        _themeUpdate: createCompiledThemeUpdateState(
           layers[index].inlineValues,
           layers[index].inlineClassName
         ),

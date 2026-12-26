@@ -4921,6 +4921,10 @@ androidMediaSize = export declare function androidMediaSize(_value: unknown, _fr
     origin: number;
 } | undefined;
 copyAuthoredThemeScheme = copyAuthoredThemeScheme: <T>(target: T, source: any) => T
+createCompiledThemeUpdateState = createCompiledThemeUpdateState: (values: {
+    values: Record<string, string | number>;
+    themes?: Record<string, Record<string, string | number>>;
+}, className: string) => unknown
 createFrontendHTML = export declare function createFrontendHTML(frontend: StyleFrontend): Record<FrontendHTMLTag, FrontendComponent>;
 createFrontendStyled = export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
 createFrontendViews = export declare function createFrontendViews(frontend: StyleFrontend): {

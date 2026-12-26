@@ -1,15 +1,6 @@
-import type { ThestralUIInternalConfig, ThemeKeys, ThemeName, Variable, VariableValIn } from '../types.js';
-export type InlineValues = {
-    values?: {
-        [Key in ThemeKeys]?: VariableValIn;
-    };
-    themes?: {
-        [Name in ThemeName]?: {
-            [Key in ThemeKeys]?: VariableValIn;
-        };
-    };
-};
-export declare const getThemeKeySet: (conf: ThestralUIInternalConfig) => Set<string>;
+import { type InlineValues } from './inlineTheme.js';
+import type { ThestralUIInternalConfig, VariableValIn } from '../types.js';
+export { getInlineValuesKey, getMergedInlineTheme, getThemeKeySet, type InlineValues, } from './inlineTheme.js';
 /**
  * Resolves one `<ThemeUpdate>` value to a CSS value string.
  * References emit var() so they stay live in the cascade; literals serialize
@@ -32,7 +23,6 @@ type VariablesCSS = {
  * scope by plain theme class.
  */
 export declare function getVariablesCSSRules(props: InlineValues, conf: ThestralUIInternalConfig): VariablesCSS | null;
-export declare const getInlineValuesKey: (inline: InlineValues) => string;
 /**
  * One authored theme-value clause the parser could not use. The runtime warns
  * and drops; zero-runtime turns each one into a rule 3 violation.
@@ -56,18 +46,4 @@ export type InlineValueIssueSink = (issue: InlineValueIssue) => void;
  * tree in both states instead of remounting its subtree when a value appears.
  */
 export declare function getInlineValuesFromProps(props: Record<string, any>, conf: ThestralUIInternalConfig, onIssue?: InlineValueIssueSink): InlineValues | null;
-/**
- * Builds the merged theme for a `<ThemeUpdate>` layer: parent theme spread plus
- * overridden keys as variables, resolved per the shared contract (effective
- * map = values + matching non-scheme theme buckets + scheme bucket,
- * fixed-point references, cycle-involved keys dropped everywhere). Non-scheme
- * buckets match the subtree's resolved theme name by segment (bucket "blue"
- * under "dark_blue"), mirroring the theme-class scoping on web; dark/light
- * buckets resolve by the scheme derived from the theme name. Returns the
- * parent theme unchanged when nothing applies. Identity-stable per
- * (parentTheme, values, matched buckets, scheme) so snapshot bailouts and
- * proxy caches hold.
- */
-export declare function getMergedInlineTheme(parentTheme: Record<string, Variable>, inline: InlineValues, themeName: string | undefined, conf: ThestralUIInternalConfig): Record<string, Variable>;
-export {};
 //# sourceMappingURL=variables.d.ts.map

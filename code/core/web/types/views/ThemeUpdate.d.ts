@@ -1,7 +1,6 @@
 import { type RefComponent } from '@thestralui/compose-refs';
 import React from 'react';
-import type { ThemeUpdateState } from '../helpers/themeUpdateState.js';
-import { type InlineValues } from '../helpers/variables.js';
+import { createThemeUpdateState } from '../helpers/inlineTheme.js';
 import type { ReservedThemePropName, ThemeKeys, VariableValIn } from '../types.js';
 type ThemeUpdateValues = string extends ThemeKeys ? {} : {
     [Key in Exclude<ThemeKeys, ReservedThemePropName>]?: VariableValIn;
@@ -9,7 +8,6 @@ type ThemeUpdateValues = string extends ThemeKeys ? {} : {
 export type ThemeUpdateProps = ThemeUpdateValues & {
     children?: React.ReactNode;
 };
-export declare function createThemeUpdateState(values: InlineValues, className?: string): ThemeUpdateState;
+export { createThemeUpdateState };
 export declare const ThemeUpdate: RefComponent<unknown, ThemeUpdateProps>;
-export {};
 //# sourceMappingURL=ThemeUpdate.d.ts.map
