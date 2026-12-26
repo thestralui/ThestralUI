@@ -65,14 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ec241573b1410437c3d6b795d1c5faa331983d28e91cc173c4fa7376c5506cab",
-      "path": "code/core/web/types/internal-runtime.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/web ./internal-runtime ThestralUIProvider(props) exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b855429ab1411507fe748fc8b4878cb08ec63e803b998e2de91ccae516fccbc3",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
