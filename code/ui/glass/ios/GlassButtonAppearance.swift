@@ -167,6 +167,7 @@ extension UIButton {
                           tint: UIColor?, foreground: UIColor?, typography: ControlTypography? = nil,
                           category: UIContentSizeCategory? = nil, selectedTitle: Bool = false) -> Configuration {
     var configuration: Configuration
+    let titleColor = selectedTitle && tint != nil ? foreground : nil
     if variant == "bordered" {
       configuration = .plain()
       configuration.background.strokeWidth = PlatformLayout.buttonOutlineWidth
@@ -188,6 +189,12 @@ extension UIButton {
       #if compiler(>=6.2)
       if #available(iOS 26, *), liquidGlassActive {
         configuration = prominent ? .prominentGlass() : .glass()
+        // Selected glass can substitute the inherited accent for the base
+        // background, leaving the paired title color on a different fill.
+        if titleColor != nil, let tint {
+          configuration.background.backgroundColor = tint
+          configuration.background.backgroundColorTransformer = .init { _ in tint }
+        }
       } else {
         configuration = prominent ? .filled() : tint == nil ? .gray() : .tinted()
       }
@@ -199,7 +206,6 @@ extension UIButton {
     if let foreground { configuration.baseForegroundColor = foreground }
     // Glass can still invert the title after selection updates are disabled.
     // Apply paired title ink at the same stage as the final font attributes.
-    let titleColor = selectedTitle && tint != nil ? foreground : nil
     if titleColor != nil { configuration.automaticallyUpdateForSelection = false }
     if typography != nil || titleColor != nil {
       configuration.titleTextAttributesTransformer = .init { [weak self] attributes in

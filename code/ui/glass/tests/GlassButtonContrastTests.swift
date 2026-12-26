@@ -40,8 +40,40 @@ struct GlassButtonContrastTests {
   }
 
   @MainActor
+  static func checkSelectedGlassPalette(in window: UIWindow) {
+    guard liquidGlassActive else { return }
+    let button = GlassControlButton(type: .system)
+    window.addSubview(button)
+    defer { button.removeFromSuperview() }
+    button.frame = window.bounds
+    button.isSelected = true
+    // The light and dark blue themes supply both colors for selected titles.
+    // Resolve the actual background against a different inherited accent.
+    let light = UIColor(red: 190 / 255, green: 219 / 255, blue: 1, alpha: 1)
+    let blue = UIColor(red: 20 / 255, green: 71 / 255, blue: 230 / 255, alpha: 1)
+    let dark = UIColor(red: 22 / 255, green: 36 / 255, blue: 86 / 255, alpha: 1)
+    for style: UIUserInterfaceStyle in [.light, .dark] {
+      window.overrideUserInterfaceStyle = style
+      window.updateTraitsIfNeeded()
+      let fill = style == .light ? light : dark
+      let ink = style == .light ? blue : light
+      var pair = button.glassConfiguration(prominent: false, tint: fill, foreground: ink, selectedTitle: true)
+      pair.title = "Clear"
+      button.setGlassConfiguration(pair, contrastOnPress: true)
+      button.updateConfiguration()
+      button.layoutIfNeeded()
+      let background = button.configuration!.background.resolvedBackgroundColor(for: button.tintColor)
+      precondition(background == fill, "Selected glass must keep the fill paired with its title")
+      let backing = luminance(background, in: button.traitCollection) + 0.05
+      let title = luminance(button.titleLabel!.textColor, in: button.traitCollection) + 0.05
+      precondition(max(backing, title) / min(backing, title) >= 4.5, "Selected glass title lost contrast")
+    }
+  }
+
+  @MainActor
   static func main() {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 260, height: 100))
+    checkSelectedGlassPalette(in: window)
     let actual = GlassControlButton(type: .system)
     let reference = UIButton(type: .system)
     let selected = GlassControlButton(type: .system)
