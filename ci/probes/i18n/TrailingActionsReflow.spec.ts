@@ -16,7 +16,7 @@ async function isBelow(first: Locator, next: Locator) {
   return a !== null && b !== null && b.y >= a.y + a.height - 1
 }
 
-async function expectTextFits(label: Locator, frame: Locator, multiline = false) {
+async function expectTextFits(label: Locator, frame: Locator, multiline?: boolean) {
   await expect(label).toBeVisible()
   // Sample the container and every line in one layout pass, including moving toasts.
   const { bounds, visibleLabel, lines, viewport } = await frame.evaluate(
@@ -37,6 +37,7 @@ async function expectTextFits(label: Locator, frame: Locator, multiline = false)
   expect(lines.length).toBeGreaterThan(0)
   if (multiline)
     expect(new Set(lines.map((r) => Math.round(r.y))).size).toBeGreaterThan(1)
+  if (multiline === false) expect(new Set(lines.map((r) => Math.round(r.y))).size).toBe(1)
   for (const line of lines) {
     expect(line.x).toBeGreaterThanOrEqual(Math.max(visibleLabel.x, bounds.x) - 1)
     expect(line.x + line.width).toBeLessThanOrEqual(
@@ -220,20 +221,43 @@ for (const placement of ['default', 'center']) {
     const show = page.getByRole('button', { name: 'Show toast' })
     const keep = page.getByRole('button', { name: 'Keep my draft' })
     const share = page.getByRole('button', { name: 'Send the trip plan' })
+    const close = page.getByRole('button', { name: 'Close toast' })
+    async function singleLineWidths() {
+      const widths = []
+      for (const button of [keep, share]) {
+        await expectTextFits(button.locator('span'), button, false)
+        widths.push(await button.evaluate((el) => el.clientWidth))
+      }
+      return widths
+    }
+
     await show.click()
     await expect(keep).toBeVisible()
     await expect(share).toBeVisible()
+    // A narrow card should wrap whole buttons before breaking either label.
+    const widths = await singleLineWidths()
+    await page.setViewportSize({ width: 280, height: 800 })
+    await expect.poll(() => isBelow(keep, share)).toBe(true)
+    expect(await singleLineWidths()).toEqual(widths)
+    await page.setViewportSize({ width: 420, height: 800 })
     await expect.poll(() => isBelow(keep, share)).toBe(false)
-    for (const button of [keep, share]) {
-      await expectTextFits(button.locator('span'), button)
-    }
+    expect(await singleLineWidths()).toEqual(widths)
+
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.locator('html').evaluate((el) => (el.style.fontSize = '125%'))
+    await expect.poll(() => isBelow(keep, share)).toBe(true)
+    await singleLineWidths()
     await setScale(page, 'fontSize', true)
     await expect.poll(() => isBelow(keep, share)).toBe(true)
-    await expectTextFits(
-      page.getByText('Trip saved'),
-      page.getByRole('status').filter({ has: keep })
-    )
+    await expect.poll(() => isBelow(close, keep)).toBe(true)
+    const card = page.getByRole('status').filter({ has: keep })
+    await expectTextFits(page.getByText('Trip saved'), card)
+    const contentWidth = await card.evaluate((el) => {
+      const { paddingLeft, paddingRight } = getComputedStyle(el)
+      return el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+    })
     for (const button of [keep, share]) {
+      await expect(button).toHaveCSS('width', `${contentWidth}px`)
       await expectTextFits(button.locator('span'), button)
     }
     await keep.click()
@@ -241,20 +265,24 @@ for (const placement of ['default', 'center']) {
     await expect(keep).toBeHidden()
     await show.click()
     await expect.poll(() => isBelow(keep, share)).toBe(true)
+    await page.setViewportSize({ width: 420, height: 800 })
     await setScale(page, 'fontSize', false)
     await expect.poll(() => isBelow(keep, share)).toBe(false)
+    expect(await singleLineWidths()).toEqual(widths)
     await share.click()
     await expect(page.getByTestId('result')).toHaveText('Shared')
     await expect(share).toBeHidden()
 
+    await page.setViewportSize({ width: 320, height: 800 })
     await show.click()
     await setScale(page, 'fontSize', true)
     await expect.poll(() => isBelow(keep, share)).toBe(true)
-    const close = page.getByRole('button', { name: 'Close toast' })
     await expect(close).toBeInViewport({ ratio: 1 })
     // A single tall card must scroll as well as an expanded stack.
     await page.setViewportSize({ width: 320, height: 360 })
     await share.click({ trial: true })
+    // WebKit can round the trial click's scroll position down by a fraction of a pixel.
+    await share.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await expect(share).toBeInViewport({ ratio: 1 })
     await close.click()
     await expect(close).toBeHidden()

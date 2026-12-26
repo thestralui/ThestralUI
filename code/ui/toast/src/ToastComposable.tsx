@@ -592,7 +592,7 @@ const ToastViewport = createStyledHOC(
           isWeb || ctx.accessibleLayout ? measured || ctx.toastHeight : ctx.toastHeight
         stackHeight += height + (i ? ctx.gap : 0)
       }
-    } else if (hasToasts) {
+    } else if (isWeb && hasToasts) {
       // Even a single card can outgrow the viewport when its actions stack.
       stackHeight = ctx.heights[toastKey(ctx.toasts[0].id)] ?? 0
     }
@@ -940,7 +940,6 @@ function DefaultToastContent({
     if (!action) return null
     return (
       <parts.Action
-        {...(isWeb && { flexShrink: 1, minWidth: 0 })}
         {...parts[kind]?.button}
         onPress={(event: any) => {
           action.onClick?.(event)
@@ -950,8 +949,7 @@ function DefaultToastContent({
         <SizableText
           size="2"
           flexShrink={1}
-          minWidth={0}
-          overflowWrap="anywhere"
+          {...(isWeb && { minWidth: 0, overflowWrap: 'anywhere' as const })}
           {...parts[kind]?.label}
         >
           {action.label}
@@ -960,33 +958,61 @@ function DefaultToastContent({
     )
   }
 
+  const direction = ctx.accessibleLayout ? 'column' : 'row'
   const cancel = actionButton('cancel')
   const action = actionButton('action')
-  // Keep the close control in the header so actions can use the full card width.
-  return (
-    <>
+  const actions = (cancel || action) && (
+    <XStack
+      flexDirection={direction}
+      flexWrap={ctx.accessibleLayout ? undefined : 'wrap'}
+      gap="2"
+      marginTop={isWeb && ctx.accessibleLayout ? '3' : '2'}
+    >
+      {cancel}
+      {action}
+    </XStack>
+  )
+  const close = (toast.closeButton ?? ctx.closeButton) && toast.dismissible !== false && (
+    <parts.Close alignSelf="flex-start" />
+  )
+  const heading = contentText(parts.Title, title)
+  const detail = contentText(parts.Description, description)
+
+  if (isWeb) {
+    // Line up actions with the text. At large sizes put the icon in the
+    // header with Close so the stacked buttons get the full card width.
+    return (
       <XStack alignItems="flex-start" gap="3">
-        <ToastIcon />
-        <YStack flex={1} minWidth={0} gap="1">
-          {contentText(parts.Title, title)}
-          {contentText(parts.Description, description)}
+        {!ctx.accessibleLayout && <ToastIcon />}
+        <YStack flex={1} minWidth={0}>
+          <XStack alignItems="flex-start" gap="3">
+            {ctx.accessibleLayout && <ToastIcon />}
+            <YStack flex={1} minWidth={0} gap="1">
+              {heading}
+              {detail}
+            </YStack>
+            {close}
+          </XStack>
+          {actions}
         </YStack>
-        {(toast.closeButton ?? ctx.closeButton) && toast.dismissible !== false && (
-          <parts.Close alignSelf="flex-start" />
-        )}
       </XStack>
-      {(cancel || action) && (
-        <XStack
-          flexDirection={ctx.accessibleLayout ? 'column' : 'row'}
-          flexWrap={!isWeb && !ctx.accessibleLayout ? 'wrap' : undefined}
-          gap="2"
-          marginTop="3"
-        >
-          {cancel}
-          {action}
-        </XStack>
-      )}
-    </>
+    )
+  }
+
+  return (
+    <XStack
+      flexDirection={direction}
+      alignItems={ctx.accessibleLayout ? 'stretch' : 'flex-start'}
+      gap="3"
+    >
+      <ToastIcon />
+      <YStack flex={ctx.accessibleLayout ? undefined : 1} minWidth={0} gap="1">
+        {heading}
+        {detail}
+        {actions}
+      </YStack>
+      {close}
+    </XStack>
   )
 }
 
