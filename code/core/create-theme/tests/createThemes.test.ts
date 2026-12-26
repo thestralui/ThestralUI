@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createThemes } from '../src/createThemes'
+import { createThemes, type ThemeDefinitionContext } from '../src/createThemes'
 
 const tokens = {
   color: {
@@ -18,7 +18,7 @@ describe('createThemes', () => {
       {
         light: {
           scheme: 'light',
-          tone: 'gray',
+          tone: 'gray' as 'gray' | 'red',
           values: { border: 'red' },
           children: {
             local: { tone: 'red' },
@@ -61,7 +61,7 @@ describe('createThemes', () => {
         light: { scheme: 'light' },
         dark: { scheme: 'dark' },
         children: {
-          inverse: ({ parent }) => ({
+          inverse: ({ parent }: ThemeDefinitionContext) => ({
             scheme: parent.scheme === 'light' ? 'dark' : 'light',
           }),
           skipped: () => null,
@@ -97,9 +97,9 @@ describe('createThemes', () => {
       light: { scheme: 'light', values: { background: 'gray' } },
       dark: { scheme: 'dark', values: { background: 'gray' } },
       children: {
-        inverse: ({ parent }) => ({
+        inverse: ({ parent }: ThemeDefinitionContext) => ({
           scheme: parent.scheme === 'light' ? 'dark' : 'light',
-          values: { background: 'gray' },
+          values: { background: 'gray' as const },
         }),
       },
     })
