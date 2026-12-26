@@ -233,23 +233,8 @@ Contains the field state and validation behavior. It accepts
 [ThestralUI Props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'name',
       type: 'string',
@@ -269,14 +254,13 @@ Contains the field state and validation behavior. It accepts
     },
     {
       name: 'validate',
-      type: 'FieldValidator | StandardSchemaV1',
-      description: `Validates the field value. Functions receive (value, formValues).`,
+      type: 'FieldValidator',
+      description: `Pass a Standard Schema validator or a function that receives (value, formValues).`,
     },
     {
       name: 'validationMode',
-      type: `'onSubmit' | 'onBlur' | 'onChange'`,
-      default: `'onSubmit'`,
-      description: `Overrides the surrounding Form validation mode.`,
+      type: 'FormValidationMode',
+      description: `Inherits the surrounding Form validation mode, falling back to onSubmit.`,
     },
     {
       name: 'validationDebounceTime',
@@ -284,6 +268,11 @@ Contains the field state and validation behavior. It accepts
       default: '0',
       description: `Milliseconds to debounce validation in onChange mode.`,
     },
+    { name: 'dirty', type: 'FlatStyleValue<boolean>', description: 'Apply the dirty style when the value differs from its initial value.' },
+    { name: 'filled', type: 'FlatStyleValue<boolean>', description: 'Apply the filled style when the field has a value.' },
+    { name: 'focused', type: 'FlatStyleValue<boolean>', description: 'Apply the focused style when a control has focus.' },
+    { name: 'touched', type: 'FlatStyleValue<boolean>', description: 'Apply the touched style when the user has left the control.' },
+    { name: 'valid', type: 'FlatStyleValue<boolean>', description: 'Apply the valid style when validation succeeds.' },
   ]}
 />
 
@@ -306,27 +295,20 @@ Accepts [ThestralUI Props](/docs/core/style-props).
 Renders the current validation or Form error when the field is invalid.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'match',
       type: 'boolean | keyof FieldValidityState',
       description: `Shows for all errors by default, for one ValidityState key, or always when true.`,
     },
+    { name: 'dirty', type: 'FlatStyleValue<boolean>', description: 'Apply the dirty style when the value differs from its initial value.' },
+    { name: 'filled', type: 'FlatStyleValue<boolean>', description: 'Apply the filled style when the field has a value.' },
+    { name: 'focused', type: 'FlatStyleValue<boolean>', description: 'Apply the focused style when a control has focus.' },
+    { name: 'touched', type: 'FlatStyleValue<boolean>', description: 'Apply the touched style when the user has left the control.' },
+    { name: 'valid', type: 'FlatStyleValue<boolean>', description: 'Apply the valid style when validation succeeds.' },
+    { name: 'invalid', type: 'FlatStyleValue<boolean>', description: 'Apply the invalid style when validation fails.' },
+    { name: 'disabled', type: 'FlatStyleValue<boolean>', description: 'Apply the disabled style when the field is disabled.' },
   ]}
 />
 
@@ -335,29 +317,20 @@ Renders the current validation or Form error when the field is invalid.
 Creates label and description scope for one member of a grouped field.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'disabled',
-      type: 'boolean',
+      type: "GetProps<typeof Field.Item>['disabled']",
       default: 'false',
       description: `Disables this item while retaining the root field state.`,
     },
+    { name: 'dirty', type: 'FlatStyleValue<boolean>', description: 'Apply the dirty style when the value differs from its initial value.' },
+    { name: 'filled', type: 'FlatStyleValue<boolean>', description: 'Apply the filled style when the field has a value.' },
+    { name: 'focused', type: 'FlatStyleValue<boolean>', description: 'Apply the focused style when a control has focus.' },
+    { name: 'touched', type: 'FlatStyleValue<boolean>', description: 'Apply the touched style when the user has left the control.' },
+    { name: 'valid', type: 'FlatStyleValue<boolean>', description: 'Apply the valid style when validation succeeds.' },
+    { name: 'invalid', type: 'FlatStyleValue<boolean>', description: 'Apply the invalid style when validation fails.' },
   ]}
 />
 

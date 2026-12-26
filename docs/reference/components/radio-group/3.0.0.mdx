@@ -178,23 +178,8 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'dir',
       type: 'Direction',
@@ -238,7 +223,7 @@ RadioGroup extends View, inheriting all the [ThestralUI standard props](/docs/co
     },
     {
       name: 'orientation',
-      type: 'FlatClauseString | NonNullable<"horizontal" | "vertical"> | FlatStyleObject<NonNullable<"horizontal" | "vertical">>',
+      type: "GetProps<typeof RadioGroup>['orientation']",
       description: 'Orientation of the radio group.',
     },
     {
@@ -256,37 +241,23 @@ To use visible text as the accessible name, pass its ID to `labelledBy`.
 On web, the item uses that ID for `aria-labelledby`.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'FlatStyleValue<RadioGroupSize>',
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: the circle is the ladder's square derivation.`,
     },
     {
       name: 'value',
+      required: true,
       type: 'string',
       description: `Input value for the radio button.`,
     },
     {
       name: 'disabled',
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Sets aria-disabled on web, and disables touch on native.`,
     },
     {
@@ -294,43 +265,20 @@ On web, the item uses that ID for `aria-labelledby`.
       type: 'string',
       description: `ID used on the web.`,
     },
-    {
-      name: 'unstyled',
-      type: 'boolean',
-      default: 'false',
-      description: `When true, removes all default ThestralUI styling.`,
-    },
+    { name: 'activeStyle', type: 'StylePiece', description: 'Apply a style() piece while the item is selected.' },
+    { name: 'activeTheme', type: 'string | null', description: 'Theme to apply while selected. Pass null to keep the current theme.' },
+    { name: 'labelledBy', type: 'string', description: 'ID of the element that labels this radio button.' },
   ]}
 />
 
 ### RadioGroup.Indicator
 
-RadioGroup.Indicator appears only when the parent Item is checked. It extends [YStack](/docs/components/stacks), getting [ThestralUI standard props](/docs/core/style-props) adding:
+`RadioGroup.Indicator` extends [YStack](/docs/components/stacks). By default it appears only when its parent item is checked.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: `boolean`,
-      description: `Removes all default ThestralUI styles.`,
-    },
+    { name: 'forceMount', type: 'boolean', description: 'Keep the indicator mounted while unchecked, for example to animate its exit.' },
   ]}
 />
 

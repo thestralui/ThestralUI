@@ -56,3 +56,327 @@ Use `<Input native placeholder="Name" />` for a single-line UIKit `UITextField` 
 The system owns the border, font, focus treatment and keyboard. Multiline text, a controlled selection, length limits and editor events such as focus, key presses or submit use the React Native editor so those features keep working. Unsupported decoration requests warn in development. Omit `native` for the theme’s styled field.
 
 Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select platforms. Web and unselected platforms retain the default rendering.
+
+## API reference
+
+The examples use the themed fields from `thestralui`. The standalone
+`@thestralui/input` package supplies the editing behavior without the size
+presets. See the [keyboard and event mappings](/docs/components/new-inputs/)
+for cross-platform examples.
+
+### Input props
+
+Use `type` to choose an editor. Password and hidden fields stay single-line even if you request more rows.
+
+<PropsTable
+  inherits="style view accessibility events html editor"
+  data={[
+    {
+      name: 'type',
+      type: 'HTMLInputTypeAttribute',
+      description:
+        'HTML input type. Common values such as email, tel and number also select the native keyboard.',
+    },
+    {
+      name: 'rows',
+      type: 'number',
+      description: 'Number of visible lines. More than one row requests multiline editing.',
+    },
+    {
+      name: 'size',
+      type: 'FlatStyleValue<InputSize>',
+      description:
+        'Choose a configured size. Omitting size or passing true uses sizing.default.',
+    },
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      description: 'Request the platform text field on iOS, Android or both.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description:
+        'Floating label for the Android outlined field and a fallback accessibility label on mobile.',
+    },
+    {
+      name: 'enterKeyHint',
+      type: '"enter" | "search" | "next" | "done" | "go" | "previous" | "send"',
+      description: 'Hint for the return key label. Maps to returnKeyType on native.',
+    },
+    {
+      name: 'keyboardAppearance',
+      type: '"default" | "dark" | "light"',
+      description: 'iOS keyboard color scheme.',
+    },
+    {
+      name: 'textContentType',
+      type: 'InputTextContentType',
+      description: 'iOS autofill hint. Use autoComplete for web.',
+    },
+    {
+      name: 'autoCorrect',
+      type: 'boolean | "off" | "on"',
+      description: 'Enable or disable automatic spelling correction.',
+    },
+    {
+      name: 'autoCapitalize',
+      type: '"none" | "off" | "on" | "sentences" | "words" | "characters"',
+      description:
+        'Choose which letters to capitalize. On native, "on" means sentences and "off" means none.',
+    },
+    {
+      name: 'spellCheck',
+      type: 'boolean',
+      description: 'Enable spell checking where supported.',
+    },
+    {
+      name: 'placeholderTextColor',
+      type: 'Color',
+      description: 'Color token for the prompt shown when the field is empty.',
+    },
+    {
+      name: 'selectionColor',
+      type: 'Color',
+      description: 'Color token for the text selection highlight.',
+    },
+    {
+      name: 'selection',
+      type: '{ start: number; end?: number | undefined; }',
+      description: 'Set the selected range. Omit end to position the caret at start.',
+    },
+    {
+      name: 'onSelectionChange',
+      type: "GetProps<typeof Input>['onSelectionChange']",
+      description: 'Reports the start and end offsets of the new selection.',
+    },
+    {
+      name: 'onChangeText',
+      type: '((text: string) => void)',
+      description:
+        'Deprecated callback receiving just the text. Use onChange and read event.target.value.',
+    },
+    {
+      name: 'onSubmitEditing',
+      type: '((e: { nativeEvent: { text: string; }; }) => void)',
+      description: 'Receives the submitted text when Enter or Return is pressed.',
+    },
+    {
+      name: 'onKeyPress',
+      type: "GetProps<typeof Input>['onKeyPress']",
+      description: 'Observe a key press. Android reports soft keyboard input only.',
+    },
+    {
+      name: 'onScroll',
+      type: "GetProps<typeof Input>['onScroll']",
+      description: 'Observe scrolling in a multiline field.',
+    },
+    {
+      name: 'inlist',
+      type: 'string',
+      description: 'Web RDFa list marker. Pass an empty string to include the attribute.',
+    },
+    {
+      name: 'color',
+      type: 'FlatStyleValue<GetThemeValueForKey<"color"> | undefined>',
+      description: 'Text color, including theme tokens.',
+    },
+    {
+      name: 'fontFamily',
+      type: 'FlatStyleValue<GetThemeValueForKey<"fontFamily"> | undefined>',
+      description: 'Font family for the entered text.',
+    },
+    {
+      name: 'fontSize',
+      type: 'FlatStyleValue<GetThemeValueForKey<"fontSize"> | undefined>',
+      description: 'Font size or a key from the selected font scale.',
+    },
+    {
+      name: 'fontStyle',
+      type: 'FlatStyleValue<"unset" | "normal" | "italic" | undefined>',
+      description: 'Choose normal or italic text.',
+    },
+    {
+      name: 'fontWeight',
+      type: "GetProps<typeof Input>['fontWeight']",
+      description: 'Named weight from the font scale or a numeric weight.',
+    },
+    {
+      name: 'letterSpacing',
+      type: 'FlatStyleValue<"unset" | GetThemeValueForKey<"letterSpacing"> | undefined>',
+      description: 'Adjust the space between letters.',
+    },
+    {
+      name: 'textAlign',
+      type: "GetProps<typeof Input>['textAlign']",
+      description: 'Align the entered text within the field.',
+    },
+    {
+      name: 'textTransform',
+      type: "GetProps<typeof Input>['textTransform']",
+      description: 'Change how capitalization appears without changing the field value.',
+    },
+  ]}
+/>
+
+### TextArea props
+
+TextArea supports multiline editing even when only one row is visible. On web its event handlers target the textarea element.
+
+<PropsTable
+  inherits="style view accessibility events html editor"
+  data={[
+    {
+      name: 'rows',
+      type: 'number',
+      description: 'Number of visible text lines. TextArea starts with three rows.',
+    },
+    {
+      name: 'cols',
+      type: 'number',
+      description:
+        'Approximate width in characters on web. Explicit styles can override this width.',
+    },
+    {
+      name: 'wrap',
+      type: 'string',
+      description:
+        'Use "soft" for visual wrapping or "hard" to submit line breaks at the specified column width.',
+    },
+    {
+      name: 'size',
+      type: "GetProps<typeof TextArea>['size']",
+      description:
+        'Choose a configured size. Omitting size or passing true uses sizing.default.',
+    },
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      description:
+        'Multiline editing uses the React Native editor even when a system field is requested.',
+    },
+    {
+      name: 'label',
+      type: 'string',
+      description: 'Supplies a fallback accessibility label for the native editor.',
+    },
+    {
+      name: 'enterKeyHint',
+      type: '"enter" | "search" | "next" | "done" | "go" | "previous" | "send"',
+      description: 'Hint for the return key label. Maps to returnKeyType on native.',
+    },
+    {
+      name: 'keyboardAppearance',
+      type: '"default" | "dark" | "light"',
+      description: 'iOS keyboard color scheme.',
+    },
+    {
+      name: 'textContentType',
+      type: 'InputTextContentType',
+      description: 'iOS autofill hint. Use autoComplete for web.',
+    },
+    {
+      name: 'autoCorrect',
+      type: 'boolean | "off" | "on"',
+      description: 'Enable or disable automatic spelling correction.',
+    },
+    {
+      name: 'autoCapitalize',
+      type: '"none" | "off" | "on" | "sentences" | "words" | "characters"',
+      description:
+        'Choose which letters to capitalize. On native, "on" means sentences and "off" means none.',
+    },
+    {
+      name: 'spellCheck',
+      type: 'boolean',
+      description: 'Enable spell checking where supported.',
+    },
+    {
+      name: 'placeholderTextColor',
+      type: 'Color',
+      description: 'Color token for the prompt shown when the field is empty.',
+    },
+    {
+      name: 'selectionColor',
+      type: 'Color',
+      description: 'Color token for the text selection highlight.',
+    },
+    {
+      name: 'selection',
+      type: '{ start: number; end?: number | undefined; }',
+      description: 'Set the selected range. Omit end to position the caret at start.',
+    },
+    {
+      name: 'onSelectionChange',
+      type: "GetProps<typeof TextArea>['onSelectionChange']",
+      description: 'Reports the start and end offsets of the new selection.',
+    },
+    {
+      name: 'onChangeText',
+      type: '((text: string) => void)',
+      description:
+        'Deprecated callback receiving just the text. Use onChange and read event.target.value.',
+    },
+    {
+      name: 'onSubmitEditing',
+      type: '((e: { nativeEvent: { text: string; }; }) => void)',
+      description:
+        'Receives the submitted text on Enter or Return. Use submitBehavior="newline" to keep Enter for line breaks.',
+    },
+    {
+      name: 'onKeyPress',
+      type: "GetProps<typeof TextArea>['onKeyPress']",
+      description: 'Observe a key press. Android reports soft keyboard input only.',
+    },
+    {
+      name: 'onScroll',
+      type: "GetProps<typeof TextArea>['onScroll']",
+      description: 'Reports scrolling within the editor.',
+    },
+    {
+      name: 'inlist',
+      type: 'string',
+      description: 'Web RDFa list marker. Pass an empty string to include the attribute.',
+    },
+    {
+      name: 'color',
+      type: 'FlatStyleValue<GetThemeValueForKey<"color"> | undefined>',
+      description: 'Text color, including theme tokens.',
+    },
+    {
+      name: 'fontFamily',
+      type: 'FlatStyleValue<GetThemeValueForKey<"fontFamily"> | undefined>',
+      description: 'Font family for the entered text.',
+    },
+    {
+      name: 'fontSize',
+      type: 'FlatStyleValue<GetThemeValueForKey<"fontSize"> | undefined>',
+      description: 'Font size or a key from the selected font scale.',
+    },
+    {
+      name: 'fontStyle',
+      type: 'FlatStyleValue<"unset" | "normal" | "italic" | undefined>',
+      description: 'Choose normal or italic text.',
+    },
+    {
+      name: 'fontWeight',
+      type: "GetProps<typeof TextArea>['fontWeight']",
+      description: 'Named weight from the font scale or a numeric weight.',
+    },
+    {
+      name: 'letterSpacing',
+      type: 'FlatStyleValue<"unset" | GetThemeValueForKey<"letterSpacing"> | undefined>',
+      description: 'Adjust the space between letters.',
+    },
+    {
+      name: 'textAlign',
+      type: "GetProps<typeof TextArea>['textAlign']",
+      description: 'Align the entered text within the field.',
+    },
+    {
+      name: 'textTransform',
+      type: "GetProps<typeof TextArea>['textTransform']",
+      description: 'Change how capitalization appears without changing the field value.',
+    },
+  ]}
+/>
