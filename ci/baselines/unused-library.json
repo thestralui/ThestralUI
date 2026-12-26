@@ -191,38 +191,6 @@
       "owner": "thestral-ui",
       "reason": "Verify build entrypoints and installed-package consumers of thestralui.config.ts before retiring this unreferenced file.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "967723e47b487370fe95301df3fd7f30cb8d645b16c045a801162aba77d03441",
-      "path": "code/ui/sheet/src/KeyboardAvoidingView.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "The browser implementation of @thestralui/sheet/keyboard-avoiding-view re-exports this component from keyboard.ts. The native component also derives its public type from this definition.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0a69fed06954af5b0b57081954e23e8b7dd2c7438e454ad572d1edfe9b6749d0",
-      "path": "code/ui/sheet/src/keyboard.native.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "The react-native target of @thestralui/sheet/keyboard-avoiding-view loads the compiled native keyboard viewport through avoid.native.js.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "327fd45b3d0ac141b47ba25cda2ac6b19ed10030e4acc9e5aa35ef2894441f4a",
-      "path": "code/ui/sheet/src/keyboard.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "The browser and CommonJS targets of @thestralui/sheet/keyboard-avoiding-view load this compiled web entry through avoid.js and avoid.cjs. The umbrella package also re-exports it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6927a0ec4f71485146422f9e74e07b5f747f6045e86f4007a3c61ba83edcd796",
-      "path": "code/ui/sheet/src/system-presentation.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "The browser and CommonJS targets of @thestralui/sheet/system-presentation load this fallback through system.js and system.cjs. Popover consumes the availability check and component.",
-      "expires": "2027-03-01"
     }
   ]
 }

@@ -1,3 +1,8 @@
+import type {
+  KeyboardAvoidingView as NativeKeyboardContainer,
+  KeyboardAvoidingViewProps as NativeKeyboardProps,
+} from '../src/keyboard.native'
+import type { KeyboardAvoidingViewProps as WebKeyboardProps } from '../src/keyboard'
 import { styled } from '@thestralui/core'
 import {
   Sheet,
@@ -78,4 +83,13 @@ export const SheetControlledTypeTest = () => <Sheet.Controlled defaultOpen />
 type MustBeFalse<T extends false> = T
 export type SheetControlledOpenTypeTest = MustBeFalse<
   { open: true } extends React.ComponentProps<typeof Sheet.Controlled> ? true : false
+>
+
+// Consumers of the keyboard-avoiding-view subpath use the same props on both hosts.
+type Assignable<Expected, Actual extends Expected> = Actual
+export type NativeKeyboardPropsTest = Assignable<WebKeyboardProps, NativeKeyboardProps>
+export type WebKeyboardPropsTest = Assignable<NativeKeyboardProps, WebKeyboardProps>
+export type NativeKeyboardComponentTest = Assignable<
+  typeof import('../src/keyboard').KeyboardAvoidingView,
+  typeof NativeKeyboardContainer
 >
