@@ -13633,14 +13633,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "32ec146f805dc05c9e4820f8368731f055715ad846fece2838947e75c6ca4935",
-      "path": "code/ui/react-native-web/src/index.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'obj' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "858f6f434c3c2e7ea0067a6c0df2fd55e07a96d9d8fd8eadb54e8f55e329f2a4",
       "path": "code/ui/select/src/SelectItem.tsx",
       "rule": "TS7006",

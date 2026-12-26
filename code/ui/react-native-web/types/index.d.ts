@@ -38,7 +38,9 @@ export type PressResponderConfig = {
 export * from './Dimensions.js';
 export declare const Platform: {
     OS: string;
-    select(obj: any): any;
+    select<T extends object>(obj: T & {
+        web?: unknown;
+    }): 'web' extends keyof T ? T['web'] : undefined;
 };
 export declare const StyleSheet: {
     create<T>(styles: T): T;

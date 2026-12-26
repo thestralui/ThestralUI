@@ -55,8 +55,8 @@ export * from './Dimensions'
 export const Platform = {
   OS: 'web',
 
-  select(obj) {
-    return obj.web
+  select<T extends object>(obj: T & { web?: unknown }) {
+    return obj.web as 'web' extends keyof T ? T['web'] : undefined
   },
 }
 
