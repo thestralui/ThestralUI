@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createRef, useImperativeHandle, useState } from 'react'
 import { createBaseMenu } from '@thestralui/create-menu'
 vi.hoisted(() => {
   vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
@@ -6,6 +6,7 @@ vi.hoisted(() => {
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
 import { Menu } from '@thestralui/menu'
+import { usePopperContextSlow } from '@thestralui/popper'
 import { PortalProvider } from '@thestralui/portal'
 import { type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -48,6 +49,28 @@ async function press(id: string) {
   const node = tree!.root.findAll((n) => n.props.testID === id && n.props.onPress).at(-1)!
   await act(async () => node.props.onPress({ preventDefault() {} }))
 }
+
+test('remounting a sibling trigger leaves the open menu anchored to its opener', async () => {
+  const anchor = createRef<ReturnType<typeof usePopperContextSlow>['refs']>()
+  function ReadAnchor() {
+    const { refs } = usePopperContextSlow('MenuContext')
+    useImperativeHandle(anchor, () => refs, [refs])
+    return null
+  }
+  const panel = (key: number) => (
+    <Menu native={false}>
+      <Menu.Trigger testID="opener" />
+      <Menu.Trigger key={key} testID="other" />
+      <ReadAnchor />
+      <Menu.Content />
+    </Menu>
+  )
+  await mount(panel(1))
+  await press('opener')
+  expect(anchor.current?.reference.current).toMatchObject({ testID: 'opener' })
+  await mount(panel(2))
+  expect(anchor.current?.reference.current).toMatchObject({ testID: 'opener' })
+})
 
 test('a rejected controlled close retains the active opener', async () => {
   const change = vi.fn()
@@ -466,4 +489,28 @@ test('drawn menus deliver the impending change before the open change', async ()
   await press('toggle')
   await press('toggle')
   expect(calls).toEqual(['willtrue', 'didtrue', 'willfalse', 'didfalse'])
+})
+
+test('a drawn menu can opt out of the registered application adapter', async () => {
+  const { createExpoUIMenuAdapter, registerNativeMenuAdapter } =
+    await import('@thestralui/native')
+  const MenuView = vi.fn(() => null)
+  registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
+  await mount(
+    <>
+      <Menu>
+        <Menu.Trigger>
+          <View />
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item key="copy">Copy</Menu.Item>
+        </Menu.Content>
+      </Menu>
+      <Menu native={false}>
+        <Menu.Trigger testID="drawn" />
+      </Menu>
+    </>
+  )
+  expect(tree!.root.findAllByType(MenuView)).toHaveLength(1)
+  expect(hosts('drawn')).toHaveLength(1)
 })

@@ -86,3 +86,18 @@ test('choice validation inputs cover their visible controls', async ({ page }) =
     )
     .toEqual([true, true, true, true])
 })
+
+test('horizontal fieldsets keep their row layout when reset.css loads last', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => formCase.fieldsets())
+  await page.addStyleTag({ path: resolve(__dirname, '../../core/web/reset.css') })
+  const row = page.locator('#horizontal')
+  await expect(row).toHaveCSS('display', 'flex')
+  await expect(row).toHaveCSS('flex-direction', 'row')
+  const [city, state] = await row
+    .locator('div')
+    .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top))
+  expect(state).toBe(city)
+})

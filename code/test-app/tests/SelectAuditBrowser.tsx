@@ -2,6 +2,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Adapt } from '@thestralui/adapt'
 import { Select } from '@thestralui/select'
+import { Select as StyledSelect } from 'thestralui/select'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 const root = createRoot(document.body.appendChild(document.createElement('div')))
@@ -100,6 +101,27 @@ export function render(mode: Mode, extra = false) {
             <div style={{ height: 800 }} />
           </div>
         </form>
+      </ThestralUIProvider>
+    )
+  )
+}
+
+export function renderNative(dir: 'ltr' | 'rtl') {
+  flushSync(() =>
+    root.render(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <div dir={dir} style={{ width: 80 }}>
+          <StyledSelect native="web" dir={dir} size="xl" defaultValue="a">
+            <StyledSelect.Trigger aria-label="Zone">
+              <StyledSelect.Value />
+            </StyledSelect.Trigger>
+            <StyledSelect.Group>
+              <StyledSelect.Item value="a">
+                <StyledSelect.ItemText>A</StyledSelect.ItemText>
+              </StyledSelect.Item>
+            </StyledSelect.Group>
+          </StyledSelect>
+        </div>
       </ThestralUIProvider>
     )
   )

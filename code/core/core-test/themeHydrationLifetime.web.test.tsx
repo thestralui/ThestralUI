@@ -6,6 +6,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 import {
   createThestralUI,
+  createVariable,
   Theme,
   ThestralUIProvider,
   FontLanguage,
@@ -70,6 +71,42 @@ test('a second stylesheet adds a palette without replacing the first', () => {
     ':root .t_night, .tm_xxt {--fg:white}'
   )
   expect(found.flatMap((t) => t.names)).toEqual(['day', 'night'])
+})
+
+test('the provider uses the body font when no default font was specified', () => {
+  const implicit = createThestralUI({
+    ...base,
+    settings: { ...base.settings, defaultFont: undefined },
+  })
+  try {
+    const view = render(
+      <ThestralUIProvider config={implicit}>
+        <span>Body copy</span>
+      </ThestralUIProvider>
+    )
+    expect(view.getByText('Body copy').closest('.font_body')).not.toBeNull()
+  } finally {
+    installThestralUIConfig(config)
+  }
+})
+
+test('collecting the same sheet twice resolves aliases against the current tokens', () => {
+  const sheet = document.createElement('style')
+  const ink = (val: string) => createVariable({ key: 'ink', name: 'ink', val })
+  sheet.textContent = `:root .t_day, .tm_xxt {--fg:var(--${ink('navy').name})}`
+  document.head.append(sheet)
+  vi.stubEnv('NODE_ENV', 'development')
+  try {
+    const read = (value: string) =>
+      scanAllSheets(true, { ...config.tokens, color: { ink: ink(value) } })?.find(
+        (palette) => palette.names.includes('day')
+      )?.theme.fg.val
+    expect(read('navy')).toBe('navy')
+    expect(read('teal')).toBe('teal')
+  } finally {
+    vi.unstubAllEnvs()
+    sheet.remove()
+  }
 })
 
 test.each(['level', key])('restores the authored numeric value for %s', (name) => {

@@ -90,3 +90,13 @@ test.describe('long press ownership', () => {
     })
   }
 })
+
+test('an unbroken list label leaves room for the trailing icon', async ({ page }) => {
+  await page.evaluate(() => rows.narrow())
+  const row = (await page.locator('#narrow').boundingBox())!
+  const arrow = (await page.locator('#arrow').boundingBox())!
+  expect(row.width).toBe(170)
+  expect(arrow.width).toBeGreaterThan(0)
+  expect(arrow.x).toBeGreaterThanOrEqual(row.x)
+  expect(arrow.x + arrow.width).toBeLessThanOrEqual(row.x + row.width)
+})

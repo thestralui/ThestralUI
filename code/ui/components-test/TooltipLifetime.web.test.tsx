@@ -198,3 +198,27 @@ test('a scoped trigger ignores the compatibility mouse entry following a tap', a
   await tick(50)
   expect(changed).toHaveBeenCalledExactlyOnceWith(true)
 })
+
+test('only the active trigger describes itself with the shared tooltip', async () => {
+  vi.useFakeTimers()
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Tooltip delay={0} restMs={0}>
+        <Tooltip.Trigger asChild>
+          <button type="button">First</button>
+        </Tooltip.Trigger>
+        <Tooltip.Trigger asChild>
+          <button type="button">Second</button>
+        </Tooltip.Trigger>
+        <Tooltip.Content>Hint</Tooltip.Content>
+      </Tooltip>
+    </ThestralUIProvider>
+  )
+  const [first, second] = view.getAllByRole('button')
+  hover(second)
+  await tick(80)
+  const { id } = view.getByRole('tooltip')
+  expect(id).toBeTruthy()
+  expect(second.getAttribute('aria-describedby')).toBe(id)
+  expect(first.getAttribute('aria-describedby')?.split(' ') ?? []).not.toContain(id)
+})

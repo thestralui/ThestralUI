@@ -81,3 +81,16 @@ test('the group carries the tab stop until an item takes it', async ({ page }) =
     await expect(page.getByTestId(id)).toHaveAttribute('tabindex', '-1')
   }
 })
+
+test('forced colors move the selection marker between single-choice toggles', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  const left = page.getByTestId('toggle-left')
+  const center = page.getByTestId('toggle-center')
+  await left.click()
+  await expect(left).toHaveCSS('border-style', 'solid', { pseudo: 'after' })
+  await center.click()
+  await expect(left).toHaveCSS('content', 'none', { pseudo: 'after' })
+  await expect(center).toHaveCSS('border-style', 'solid', { pseudo: 'after' })
+})

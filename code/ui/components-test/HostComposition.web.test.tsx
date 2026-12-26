@@ -66,6 +66,43 @@ test('slot style arrays preserve nested layout and allow the child to override w
   expect(button.style.height).toBe('23px')
 })
 
+test('a DOM child keeps its click when Slot maps the owner press', () => {
+  const calls: string[] = []
+  const page = render(
+    scene(
+      <Slot onPress={() => calls.push('owner')}>
+        <button type="button" onClick={() => calls.push('child')}>
+          Open
+        </button>
+      </Slot>
+    )
+  )
+  fireEvent.click(page.getByRole('button'))
+  expect(calls).toEqual(['child', 'owner'])
+})
+
+test('keyboard activation preserves the slotted child key handler', () => {
+  const keyDown = vi.fn()
+  const press = vi.fn()
+  const page = render(
+    scene(
+      <View asChild onPress={press}>
+        <div tabIndex={0} onKeyDown={keyDown}>
+          Open
+        </div>
+      </View>
+    )
+  )
+  const target = page.getByText('Open')
+  target.focus()
+  for (const key of ['Enter', ' ']) {
+    fireEvent.keyDown(target, { key })
+    fireEvent.keyUp(target, { key })
+  }
+  expect(keyDown).toHaveBeenCalledTimes(2)
+  expect(press).toHaveBeenCalledTimes(2)
+})
+
 test('a rendered button can prevent the owner action just like a slotted button', () => {
   const owner = vi.fn()
   const target = vi.fn((event: React.MouseEvent) => event.preventDefault())

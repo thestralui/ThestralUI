@@ -400,13 +400,15 @@ test('a selected toggle resolves its fill and label from the active palette on f
       </ToggleGroup.Item>
     </ToggleGroup>
   )
-  const background = style(host('selected')).backgroundColor
-  const foreground = style(label('Save')).color
+  const lightColor = (color: string | { dynamic: { light: string } }) =>
+    typeof color === 'string' ? color : color.dynamic.light
+  const background = lightColor(style(host('selected')).backgroundColor)
+  const foreground = lightColor(style(label('Save')).color)
   expect(background).toBeTruthy()
   expect(foreground).toBeTruthy()
   expect(background).not.toBe('background')
-  expect(background).not.toBe(style(host('other')).backgroundColor)
   expect(foreground).not.toBe(background)
+  expect(background).not.toBe(lightColor(style(host('other')).backgroundColor))
 })
 
 test('a row of labeled toggles wraps at AX5 and keeps its selection when text size returns to standard', async () => {

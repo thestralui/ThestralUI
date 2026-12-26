@@ -117,6 +117,22 @@ test('description paragraphs are separated while inline pieces remain together',
   )
   expect(calls()[0][1]).toBe('Line 1\nLine 2')
 })
+test('a nested alert keeps its title and actions out of the outer presentation', async () => {
+  await mount(
+    <AlertUI.Content>
+      <AlertUI.Title>Outer</AlertUI.Title>
+      <AlertUI.Action testID="confirm">Confirm</AlertUI.Action>
+      <AlertUI native>
+        <AlertUI.Title>Inner</AlertUI.Title>
+        <AlertUI.Action testID="discard">Discard</AlertUI.Action>
+      </AlertUI>
+    </AlertUI.Content>
+  )
+  expect(Alert.alert).not.toHaveBeenCalled()
+  expect(host('confirm')).toBeDefined()
+  expect(tree.root.findAllByProps({ testID: 'discard' })).toHaveLength(0)
+})
+
 test('a throwing action cannot strand an already dismissed alert in open state', async () => {
   const onOpenChange = vi.fn()
   await mount(

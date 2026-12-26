@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
 import { defaultConfig } from '@thestralui/config/v6'
 import {
   createThestralUI,
@@ -30,6 +32,14 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+})
+
+test('the focus guard package resolves its declared source entry', () => {
+  const require = createRequire(import.meta.url)
+  const manifest = require.resolve('@thestralui/focus-guard/package.json')
+  const { source } = require(manifest)
+  const entry = resolve(dirname(manifest), source)
+  expect(require.resolve(entry)).toBe(entry)
 })
 
 test('ordinary frame and thumb functions render and toggle without a staticConfig', () => {

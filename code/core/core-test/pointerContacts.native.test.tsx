@@ -56,6 +56,15 @@ async function binding(props: Record<string, unknown>) {
     },
   }
 }
+test('touching inside the host dispatches pointer enter before pointer down', async () => {
+  const order: string[] = []
+  const b = await binding({
+    onPointerEnter: () => order.push('enter'),
+    onPointerDown: () => order.push('down'),
+  })
+  b.send('Start')
+  expect(order).toEqual(['enter', 'down'])
+})
 test('standalone leave follows an uncaptured contact outside the host', async () => {
   const leave = vi.fn()
   const b = await binding({ onPointerLeave: leave })

@@ -23,7 +23,7 @@ test.each(['light', 'dark'] as const)(
       dialog: material.dialog,
       dialogCancellation: material.dialogCancellation,
     }
-    const dialog = vi.fn().mockResolvedValue({ action: theme === 'dark' ? '1' : null })
+    const dialog = vi.fn().mockResolvedValue({ action: theme === 'dark' ? '3' : null })
     Object.assign(material, { dialog, dialogCancellation: true })
     const change = vi.fn()
     const remove = vi.fn()
@@ -44,6 +44,8 @@ test.each(['light', 'dark'] as const)(
                 <AlertDialog.Title>Remove trip?</AlertDialog.Title>
                 <AlertDialog.Description>This cannot be undone.</AlertDialog.Description>
                 <AlertDialog.Cancel onPress={cancel}>Cancel</AlertDialog.Cancel>
+                <AlertDialog.Action>Archive</AlertDialog.Action>
+                <AlertDialog.Action>Export</AlertDialog.Action>
                 <AlertDialog.Destructive onPress={remove}>Delete</AlertDialog.Destructive>
               </AlertDialog.Content>
             </AlertDialog>
@@ -58,7 +60,9 @@ test.each(['light', 'dark'] as const)(
           cancelable: theme === 'light',
           actions: [
             { id: '0', title: 'Cancel', role: 'cancel' },
-            { id: '1', title: 'Delete', role: 'destructive' },
+            { id: '1', title: 'Archive' },
+            { id: '2', title: 'Export' },
+            { id: '3', title: 'Delete', role: 'destructive' },
           ],
         },
         false,

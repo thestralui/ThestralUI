@@ -10,6 +10,7 @@ import {
   ThestralUIProvider,
   Slot,
   createTokens,
+  px,
   type ThestralUIElement,
 } from '@thestralui/core'
 import { Dialog } from '@thestralui/dialog'
@@ -87,9 +88,13 @@ export function useControlBindings() {
 const tokens = createTokens({
   size: { sm: '2rem', md: 16 },
   space: { 1: '10%' },
-  custom: { x: 1, y: 'y' },
+  custom: { x: 1, y: 'y', hairline: px(2) },
 })
 export const relative: string = tokens.size.sm.val
 export const absolute: number = tokens.size.md.val
 export const gap: string = tokens.space['1'].val
 export const custom: number = tokens.custom.x.val
+export const hairline: number = tokens.custom.hairline.val
+
+const artwork = createTokens({ artwork: { thumbnail: 57 } } as const)
+export const thumbnail: 57 = artwork.artwork.thumbnail.val

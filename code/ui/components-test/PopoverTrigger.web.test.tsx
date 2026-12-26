@@ -3,7 +3,7 @@ import '@testing-library/jest-dom'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Popover } from '@thestralui/popover'
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
@@ -59,3 +59,29 @@ test('pressing the trigger of a hover-opened popover keeps it open until the nex
   expect(onOpenChange).toHaveBeenLastCalledWith(false, 'press')
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
 })
+
+test.each([true, false])(
+  'focus can leave an untrapped popover with disableDismissable=%s',
+  async (locked) => {
+    const onOpenChange = vi.fn()
+    const view = render(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <Popover open disableDismissable={locked} onOpenChange={onOpenChange}>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Popover.Content trapFocus={false}>
+            <button type="button">Inside</button>
+          </Popover.Content>
+        </Popover>
+        <button type="button">Outside</button>
+      </ThestralUIProvider>
+    )
+    const inside = await view.findByText('Inside')
+    const outside = view.getByText('Outside')
+    act(() => inside.focus())
+    expect(inside).toHaveFocus()
+    act(() => outside.focus())
+    expect(outside).toHaveFocus()
+    if (locked) expect(onOpenChange).not.toHaveBeenCalled()
+    else expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, 'press')
+  }
+)

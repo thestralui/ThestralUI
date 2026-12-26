@@ -154,23 +154,26 @@ test('the native menu measures the slot in the inherited direction and bounds th
   onTestFinished(async () => {
     await act(async () => tree.unmount())
   })
+  const scene = (dir: 'ltr' | 'rtl') => (
+    <DirectionProvider dir={dir}>
+      <Menu>
+        <Menu.Trigger>
+          <View testID="trigger" />
+        </Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item key="details">
+            <Menu.ItemTitle>Details</Menu.ItemTitle>
+          </Menu.Item>
+        </Menu.Content>
+      </Menu>
+    </DirectionProvider>
+  )
   await act(async () => {
-    tree = create(
-      <DirectionProvider dir="rtl">
-        <Menu>
-          <Menu.Trigger>
-            <View testID="trigger" />
-          </Menu.Trigger>
-          <Menu.Content>
-            <Menu.Item key="details">
-              <Menu.ItemTitle>Details</Menu.ItemTitle>
-            </Menu.Item>
-          </Menu.Content>
-        </Menu>
-      </DirectionProvider>
-    )
+    tree = create(scene('ltr'))
   })
   const slot = tree.root.findByType(MenuView).findByType(View)
+  expect(slot.props.style.direction).toBe('ltr')
+  await act(async () => tree.update(scene('rtl')))
   expect(slot.props.style).toMatchObject({
     direction: 'rtl',
     maxWidth: '100%',

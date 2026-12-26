@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
+import { createThestralUI, styled, Text, ThestralUIProvider } from '@thestralui/core'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 
@@ -7,6 +7,7 @@ const config = createThestralUI(getDefaultThestralUIConfig())
 const host = document.createElement('div')
 document.body.append(host)
 const root = createRoot(host)
+const Street = styled(Text, { whiteSpace: 'nowrap' })
 
 export function mount() {
   const metrics = { width: 156, fontSize: 16, lineHeight: 1.375 }
@@ -31,6 +32,19 @@ export function mount() {
         </div>
         <div>
           <Text {...metrics} id="reversed" ellipsis numberOfLines={2}>
+            {caption}
+          </Text>
+        </div>
+        <div>
+          <Street {...metrics} id="responsive" numberOfLines="1 sm:3">
+            {caption} {caption}
+          </Street>
+        </div>
+        <div>
+          <Text id="limited-ellipsis" maxWidth={83} ellipsis>
+            {caption}
+          </Text>
+          <Text id="limited-single" maxWidth={83} numberOfLines={1}>
             {caption}
           </Text>
         </div>

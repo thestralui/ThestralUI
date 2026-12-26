@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import React from 'react'
 import { View } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 
 type MenuViewProps = {
   actions: Array<{
@@ -135,6 +135,10 @@ test.each(['press', 'longPress'] as const)(
     const { Menu } = await import('@thestralui/menu')
     const { ContextMenu } = await import('@thestralui/context-menu')
     const Root = mode === 'press' ? Menu : ContextMenu
+    const error = vi.spyOn(console, 'error')
+    onTestFinished(() => {
+      error.mockRestore()
+    })
     const select = vi.fn()
     const MenuView = vi.fn(({ children }: MenuViewProps) => <>{children}</>)
     registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
@@ -145,7 +149,7 @@ test.each(['press', 'longPress'] as const)(
           <Root.Trigger>
             <View testID="open-menu" />
           </Root.Trigger>
-          <Root.Portal>
+          <Root.Portal forceMount zIndex={902}>
             <Root.Content>
               <Root.Item key="archive" onSelect={select}>
                 <Root.ItemTitle>Archive</Root.ItemTitle>
@@ -156,6 +160,7 @@ test.each(['press', 'longPress'] as const)(
       )
     })
     try {
+      expect(error.mock.calls.flat().join(' ')).not.toContain('React.Fragment')
       expect(tree.root.findAllByType(MenuView)).toHaveLength(1)
       const props = MenuView.mock.lastCall![0]
       expect(!!props.shouldOpenOnLongPress).toBe(mode === 'longPress')
