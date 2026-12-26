@@ -5,7 +5,7 @@
  * value is absent. The DOM host itself receives web-standard props.
  */
 
-import { View, createThestralUI } from '@thestralui/core'
+import { View, Text, createThestralUI } from '@thestralui/core'
 import { beforeAll, describe, expect, test } from 'vitest'
 
 import config from '../config-default'

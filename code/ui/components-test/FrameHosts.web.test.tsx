@@ -2,7 +2,7 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Dismissable, getDismissableLayerCount } from '@thestralui/dismissable'
 import { Slider } from '@thestralui/slider'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { createRef, type ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -85,4 +85,22 @@ test('an iframe slider leaves supported panning, zoom and disabled rails to the 
     )
     expect(view.container.querySelector('#level')!.dispatchEvent(touch())).toBe(true)
   }
+})
+
+test('a touch on a second iframe thumb leaves scrolling available and focuses that thumb', () => {
+  const view = renderFrame(
+    <Slider defaultValue={[20, 60]}>
+      <Slider.Thumb index={0} />
+      <Slider.Thumb index={1} />
+    </Slider>
+  )
+  const [, thumb] = view.getAllByRole('slider')
+  const touch = { target: thumb, identifier: 1, pageX: 60, pageY: 5 }
+  const allowed = fireEvent.touchStart(thumb, {
+    touches: [touch],
+    changedTouches: [touch],
+  })
+  fireEvent.touchEnd(thumb, { touches: [], changedTouches: [touch] })
+  expect.soft(allowed).toBe(true)
+  expect(thumb.ownerDocument.activeElement).toBe(thumb)
 })

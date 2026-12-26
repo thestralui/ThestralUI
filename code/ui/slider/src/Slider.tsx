@@ -941,7 +941,9 @@ const SliderComponent = createRefComponent(
         const css = rail.ownerDocument.defaultView?.CSS
         if (css?.supports?.('touch-action', sliderTouchAction(orientation))) return
         const preventScroll = (event: TouchEvent) => {
-          if (event.touches?.length > 1) return
+          // The inner responder handles tracks and thumbs. Let those touches
+          // bubble without cancelling the browser's scroll or focus behavior.
+          if (event.target !== rail || event.touches?.length > 1) return
           event.preventDefault()
         }
         rail.addEventListener('touchstart', preventScroll, { passive: false })
@@ -954,10 +956,12 @@ const SliderComponent = createRefComponent(
       if (!isWeb) return
       // onChange runs after a deferred commit: don't pull back focus the user has
       // since moved to another control
-      const active = document.activeElement
       const host = sliderRef.current
-      const root = host && 'getAttribute' in host ? host : null
-      if (active && active !== document.body && root && !root.contains(active)) return
+      if (host && 'getAttribute' in host) {
+        const { activeElement, body } = host.ownerDocument
+        if (activeElement && activeElement !== body && !host.contains(activeElement))
+          return
+      }
 
       for (const [node, index] of thumbRefs.current.entries()) {
         if (index === focusIndex) {
