@@ -348,7 +348,7 @@ Button extends View, inheriting all the
     {
       name: 'variant',
       required: false,
-      type: 'FlatStyleValue<NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted">>',
+      type: 'FlatClauseString | NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted"> | FlatStyleObject<NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted">>',
       description:
         'Selects the appearance of the button. Conditional variants fall back to the filled style on mobile in native mode.',
     },
