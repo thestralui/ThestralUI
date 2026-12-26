@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "thestralui": ["../ui/thestralui"],
+      "@thestralui/web": ["../core/web/src"],
+      "@thestralui/web/types/*": ["../core/web/src/*"],
+      "@thestralui/*": ["../core/*", "../ui/*", "../packages/*"]
+    },
+    "types": ["node", "react", "bun"]
+  },
+  "include": ["*.ts", "*.tsx", "*.mts"]
+}

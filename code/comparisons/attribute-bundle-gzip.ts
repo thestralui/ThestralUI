@@ -193,6 +193,7 @@ function attribute(dir: string) {
       col: number
       source: string
       originalLine: number
+      originalColumn: number
     }[] = []
     eachMapping(new TraceMap(map), (mapping) => {
       if (mapping.source == null) return

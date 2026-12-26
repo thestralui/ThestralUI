@@ -45,6 +45,8 @@ interface Result {
 }
 
 let lastResult: Result | null = null
+// The HTTP handler can publish a result during any await in runScenario.
+const readResult = (): Result | null => lastResult
 const harness = Bun.serve({
   port: HARNESS_PORT,
   async fetch(req) {
@@ -285,7 +287,8 @@ async function runScenario(
   const RELINK_INTERVAL_MS = isFirst ? 20_000 : 10_000
   let nextRelink = Date.now() + RELINK_INTERVAL_MS
   while (Date.now() < deadline) {
-    if (lastResult && lastResult.scenario === scenario) return lastResult
+    const result = readResult()
+    if (result && result.scenario === scenario) return result
     if (Date.now() >= nextRelink) {
       deepLink(udid, scenario)
       await sleep(600)
