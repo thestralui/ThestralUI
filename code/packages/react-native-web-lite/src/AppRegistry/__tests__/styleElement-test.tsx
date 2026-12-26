@@ -1,10 +1,13 @@
 import { StyleSheet } from '@thestralui/react-native-web-internals'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, test, vi } from 'vitest'
 import { getApplication } from '../renderApplication'
 
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
+
 test('application styles own their content and preserve the supplied nonce', () => {
-  const sheet = vi.spyOn(StyleSheet, 'getSheet').mockReturnValue({
+  const original = StyleSheet.getSheet
+  StyleSheet.getSheet = () => ({
     id: 'generated',
     textContent: '.card{display:flex}',
   })
@@ -20,6 +23,6 @@ test('application styles own their content and preserve the supplied nonce', () 
       '<style nonce="test-value" id="generated">.card{display:flex}</style>'
     )
   } finally {
-    sheet.mockRestore()
+    StyleSheet.getSheet = original
   }
 })

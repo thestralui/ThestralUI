@@ -92,11 +92,24 @@ function flattenStyle(style: any): any {
 
 export const stylesFromProps = new WeakMap<any, StyleObject[]>()
 
+type IDRefs = Parameters<typeof processIDRefList>[0]
+type NativeDOMProps = Record<string, unknown> & {
+  accessibilityControls?: IDRefs
+  accessibilityDescribedBy?: IDRefs
+  accessibilityFlowTo?: IDRefs
+  accessibilityLabelledBy?: IDRefs
+  accessibilityOwns?: IDRefs
+  accessibilityRole?: string
+  className?: string
+  dataSet?: Record<string, unknown> & { className?: string; id?: string }
+}
+
+// Keep the JS entry compatible with arbitrary host components and extra props.
 export const createDOMProps: (elementType: any, props: any, options?: any) => any = (
-  elementType,
-  props,
-  _options
-) => {
+  elementType: unknown,
+  props: NativeDOMProps | undefined | null,
+  _options?: unknown
+): Record<string, unknown> => {
   if (!props) {
     props = emptyObject
   }

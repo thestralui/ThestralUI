@@ -1,24 +1,37 @@
-import { expect, test, vi } from 'vitest'
+export {}
+
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
+
+type Listener = (event: { matches: boolean }) => void
+const listeners = new Set<Listener>()
+const media: {
+  addListener(listener: Listener): void
+  removeListener(listener: Listener): void
+  addEventListener?(type: string, listener: Listener): void
+  removeEventListener?(type: string, listener: Listener): void
+} = {
+  addListener: listeners.add.bind(listeners),
+  removeListener: listeners.delete.bind(listeners),
+}
 
 test.each(['modern', 'legacy'])(
   'removes independent reduced-motion callbacks by identity with the %s API',
   async (api) => {
-    const listeners = new Set<(event: { matches: boolean }) => void>()
-    const add = listeners.add.bind(listeners)
-    const remove = listeners.delete.bind(listeners)
-    const media =
-      api === 'modern'
-        ? {
-            addEventListener: (_type: string, listener: Parameters<typeof add>[0]) =>
-              add(listener),
-            removeEventListener: (
-              _type: string,
-              listener: Parameters<typeof remove>[0]
-            ) => remove(listener),
-          }
-        : { addListener: add, removeListener: remove }
-    vi.resetModules()
-    vi.stubGlobal('matchMedia', () => media)
+    // The module retains a single query object throughout its lifetime.
+    if (api === 'modern') {
+      media.addEventListener = (_type, listener) => media.addListener(listener)
+      media.removeEventListener = (_type, listener) => media.removeListener(listener)
+    } else {
+      delete media.addEventListener
+      delete media.removeEventListener
+    }
+
+    const original = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => media,
+    })
     try {
       const { AccessibilityInfo } = await import('..')
       const subscribe = (values: boolean[]) =>
@@ -37,8 +50,9 @@ test.each(['modern', 'legacy'])(
       expect(second).toEqual([true, false])
       expect(listeners.size).toBe(0)
     } finally {
-      vi.unstubAllGlobals()
-      vi.resetModules()
+      listeners.clear()
+      if (original) Object.defineProperty(window, 'matchMedia', original)
+      else Reflect.deleteProperty(window, 'matchMedia')
     }
   }
 )

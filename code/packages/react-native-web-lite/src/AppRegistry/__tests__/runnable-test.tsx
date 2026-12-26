@@ -1,13 +1,19 @@
-import { expect, test, vi } from 'vitest'
 import { AppRegistry } from '..'
+
+declare const expect: typeof import('@jest/globals').expect
+declare const test: typeof import('@jest/globals').test
 
 test('registered runnables receive the application parameters and return their result', () => {
   const params = { initialProps: { id: 'example' } }
   const result = {}
-  const run = vi.fn(() => result)
+  const calls: unknown[] = []
+  function run(this: unknown, parameters: object) {
+    expect(this).toHaveProperty('run')
+    calls.push(parameters)
+    return result
+  }
   AppRegistry.registerConfig([{ appKey: 'custom', run }])
   expect(AppRegistry.runApplication('custom', params)).toBe(result)
-  expect(run).toHaveBeenCalledWith(params)
-  expect(run.mock.contexts[0]).toHaveProperty('run')
+  expect(calls).toEqual([params])
   expect(() => AppRegistry.getApplication('custom')).toThrow('has not been registered')
 })
