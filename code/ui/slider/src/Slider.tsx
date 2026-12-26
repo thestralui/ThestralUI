@@ -664,23 +664,27 @@ const SliderThumb = createStyledHOC(
       isAndroid && adjustable ? thumb : null,
       context.orientation ?? 'horizontal',
       false,
-      (key) => {
-        if (
-          activeIndex.current !== index ||
-          key.shiftKey ||
-          key.metaKey ||
-          key.ctrlKey ||
-          key.altKey
-        )
-          return
-        if (context.orientation === 'horizontal') {
-          if (key.key === 'ArrowLeft') context.stepThumb(index, -orientation.direction)
-          if (key.key === 'ArrowRight') context.stepThumb(index, orientation.direction)
-        } else {
-          if (key.key === 'ArrowUp') context.stepThumb(index, 1)
-          if (key.key === 'ArrowDown') context.stepThumb(index, -1)
-        }
-      }
+      isWeb
+        ? () => {}
+        : (key) => {
+            if (
+              activeIndex.current !== index ||
+              key.shiftKey ||
+              key.metaKey ||
+              key.ctrlKey ||
+              key.altKey
+            )
+              return
+            if (context.orientation === 'horizontal') {
+              if (key.key === 'ArrowLeft')
+                context.stepThumb(index, -orientation.direction)
+              if (key.key === 'ArrowRight')
+                context.stepThumb(index, orientation.direction)
+            } else {
+              if (key.key === 'ArrowUp') context.stepThumb(index, 1)
+              if (key.key === 'ArrowDown') context.stepThumb(index, -1)
+            }
+          }
     )
 
     if (value === undefined) return null
