@@ -98,6 +98,12 @@
     opacity: 1;
   }
 
+  /* Drawn buttons provide their own ring. Keep it outside the frame,
+     where section rails reserve space for its full width. */
+  :where(.is_Theme, .t_light, .t_dark) button:where(.tm-button):focus-visible {
+    outline-offset: 0;
+  }
+
   /* Override the base press target's inset ring within the same layer.
      Component styles and unlayered application CSS still take precedence. */
   :where(.is_Theme, .t_light, .t_dark)
