@@ -1185,22 +1185,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2bb02c892b37ebd4d4e41bd3d69cad659e9a5250d238cc05824d9e605fb88d16",
-      "path": "code/core/create-system-font/tests/createSystemFont.test.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Element implicitly has an 'any' type because expression of type 'number' can't be used to index type '{ 1: number | Variable<any>; 10: number | Variable<any>; 11: number |…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2f28ab6f25fc711da7c325eb1b210bb25b72f2d2d0564dba0b3e14d306b95f62",
-      "path": "code/core/create-system-font/tests/createSystemFont.test.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Element implicitly has an 'any' type because expression of type 'number' can't be used to index type '{ 1: number | Variable<any>; 10: number | Variable<any>; 11: number |…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0679ebf9c7eaa4b763fc616b675f56e59b47f8404730f14367ec1bf1318f39fb",
       "path": "code/core/create-thestralui/tsconfig.json",
       "rule": "TS5108",
