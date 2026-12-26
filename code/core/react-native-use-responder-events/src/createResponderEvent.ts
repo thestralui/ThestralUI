@@ -8,6 +8,7 @@ import type {
   ResponderTouchHistoryStore,
   TouchHistory,
 } from './ResponderTouchHistoryStore'
+import type { Touch as ResponderTouch } from './types'
 import { getBoundingClientRect } from './utils'
 
 export type ResponderEvent = {
@@ -37,7 +38,7 @@ export type ResponderEvent = {
 
 const emptyFunction = () => {}
 const emptyObject = {}
-const emptyArray = []
+const emptyArray: ResponderTouch[] = []
 
 /**
  * Converts a native DOM event to a ResponderEvent.
@@ -47,7 +48,7 @@ export function createResponderEvent(
   domEvent: any,
   responderTouchHistoryStore: ResponderTouchHistoryStore
 ): ResponderEvent {
-  let rect
+  let rect: ReturnType<typeof getBoundingClientRect>
   let propagationWasStopped = false
   let changedTouches
   let touches
@@ -69,8 +70,8 @@ export function createResponderEvent(
       : emptyFunction
   const timestamp = domEvent.timeStamp
 
-  function normalizeTouches(touches) {
-    return Array.prototype.slice.call(touches).map((touch) => {
+  function normalizeTouches(touches: TouchList): ResponderTouch[] {
+    return Array.prototype.slice.call(touches).map((touch: Touch) => {
       return {
         force: touch.force,
         identifier: touch.identifier,
@@ -164,13 +165,13 @@ export function createResponderEvent(
   // Using getters and functions serves two purposes:
   // 1) The value of `currentTarget` is not initially available.
   // 2) Measuring the clientRect may cause layout jank and should only be done on-demand.
-  function locationX(x) {
+  function locationX(x: number): number | undefined {
     rect = rect || getBoundingClientRect(responderEvent.currentTarget)
     if (rect) {
       return x - rect.left
     }
   }
-  function locationY(y) {
+  function locationY(y: number): number | undefined {
     rect = rect || getBoundingClientRect(responderEvent.currentTarget)
     if (rect) {
       return y - rect.top

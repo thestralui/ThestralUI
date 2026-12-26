@@ -11,7 +11,7 @@ export declare function setResponderId(node: any, id: any, previousId?: any): vo
  * Filter the event path to contain only the nodes attached to the responder system
  */
 export declare function getResponderPaths(domEvent: any): {
-    idPath: Array<number>;
+    idPath: string[];
     nodePath: Array<any>;
 };
 /**

@@ -73,10 +73,10 @@ export function setResponderId(node: any, id: any, previousId?: any) {
  * Filter the event path to contain only the nodes attached to the responder system
  */
 export function getResponderPaths(domEvent: any): {
-  idPath: Array<number>
+  idPath: string[]
   nodePath: Array<any>
 } {
-  const idPath: any[] = []
+  const idPath: string[] = []
   const nodePath: any[] = []
   const eventPath = getEventPath(domEvent)
 
