@@ -10,6 +10,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { writeFixtureLock } from './packaging-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 function fixture() {
@@ -46,17 +47,16 @@ function fixture() {
       `const fs=require('node:fs'); fs.mkdirSync('code/packages/widget/dist',{recursive:true}); fs.writeFileSync('code/packages/widget/dist/index.js', ${content})`
     )
   build('"same bytes"')
-  execFileSync('bun', ['install', '--lockfile-only', '--ignore-scripts'], {
-    cwd: root,
-    stdio: 'pipe',
-  })
+  writeFixtureLock(root)
   const implementation = JSON.stringify(join(import.meta.dir, 'packaging-artifacts.ts'))
+  const setup = JSON.stringify(join(import.meta.dir, 'packaging-fixture.ts'))
   write(
     'ci/probes/packaging.gate.ts',
     `
     import { buildArtifacts } from ${implementation}
+    import { linkFixtureWorkspaces } from ${setup}
     export default { name: 'packaging', description: 'packed artifact fixtures', run() {
-      return buildArtifacts(process.cwd(), process.cwd() + '/archives')
+      return buildArtifacts(process.cwd(), process.cwd() + '/archives', linkFixtureWorkspaces)
     }}
   `
   )
@@ -150,10 +150,7 @@ test('rejects missing manifest targets and workspaces exposing only metadata', (
     write('code/packages/uneven/inner/entry.js', '')
     for (const file of ['a.mjs', 'b.cjs', 'only.mjs', 'private-hidden.mjs'])
       write('code/packages/uneven/published/' + file, '')
-    execFileSync('bun', ['install', '--lockfile-only', '--ignore-scripts'], {
-      cwd: root,
-      stdio: 'pipe',
-    })
+    writeFixtureLock(root)
     const bad = runFixtureGate(root, ['packaging'])
     expect(bad.status, bad.output).toBe(1)
     for (const target of [

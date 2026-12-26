@@ -2,6 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Tabs } from '@thestralui/tabs'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
@@ -18,6 +19,61 @@ beforeEach(() => {
       disconnect() {}
     }
   )
+})
+
+test('server HTML connects the selected tab and panel before registration', () => {
+  const html = renderToString(
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <Tabs defaultValue="my account">
+        <Tabs.List>
+          <Tabs.Tab value="my account">Account</Tabs.Tab>
+          <Tabs.Tab value="payments">Payments</Tabs.Tab>
+          <Tabs.Tab value="invoices" id="invoice-tab">
+            Invoices
+          </Tabs.Tab>
+          <Tabs.Tab value="receipts" asChild>
+            <button type="button" id="receipt-tab">
+              Receipts
+            </button>
+          </Tabs.Tab>
+        </Tabs.List>
+        <>
+          <Tabs.List>
+            <Tabs.Tab value="my account">Mirror</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Content value="my account">Profile</Tabs.Content>
+          <Tabs.Content value="payments">Cards</Tabs.Content>
+          <Tabs.Content forceMount value="invoices" id="invoice-panel">
+            Bills
+          </Tabs.Content>
+          <Tabs.Content forceMount value="receipts" asChild>
+            <section id="receipt-panel">Receipts</section>
+          </Tabs.Content>
+        </>
+      </Tabs>
+    </ThestralUIProvider>
+  )
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const [tab, inactive, invoice, receipt, mirror] = doc.querySelectorAll('[role="tab"]')
+  const panel = doc.querySelector('[role="tabpanel"]')!
+  expect(tab.id).toMatch(/^\S+$/)
+  expect(panel.id).toMatch(/^\S+$/)
+  expect(tab.getAttribute('aria-controls')).toBe(panel.id)
+  expect(panel.getAttribute('aria-labelledby')).toBe(tab.id)
+  expect(inactive.hasAttribute('aria-controls')).toBe(false)
+  expect(mirror.id).toBeTruthy()
+  expect(mirror.id).not.toBe(tab.id)
+  expect(mirror.getAttribute('aria-controls')).toBe(panel.id)
+  for (const [trigger, name] of [
+    [invoice, 'invoice'],
+    [receipt, 'receipt'],
+  ] as const) {
+    expect(trigger.id).toBe(`${name}-tab`)
+    expect(trigger.getAttribute('aria-controls')).toBe(`${name}-panel`)
+    expect(doc.getElementById(`${name}-panel`)?.getAttribute('aria-labelledby')).toBe(
+      trigger.id
+    )
+  }
 })
 
 test('a stable tab ref stays attached when the title changes', () => {

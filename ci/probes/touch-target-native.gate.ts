@@ -11,6 +11,7 @@ export default {
   async run() {
     const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-native-targets-'))
     const report = join(dir, 'findings.json')
+    const file = 'TouchTarget.native.test.tsx'
     try {
       const suite = spawnSync(
         'bun',
@@ -21,7 +22,7 @@ export default {
           'run',
           '--config',
           '../../packages/vite-plugin-internal/src/vite.config.ts',
-          'TouchTarget.native.test.tsx',
+          file,
         ],
         {
           cwd: 'code/ui/components-test',
@@ -34,7 +35,11 @@ export default {
         }
       )
       if (suite.error) throw suite.error
-      if (suite.status !== 0) throw Error(suite.stdout + suite.stderr)
+      if (suite.status !== 0) {
+        const reason = suite.signal ?? `exit ${suite.status}`
+        const output = [suite.stdout.trim(), suite.stderr.trim()].filter(Boolean)
+        throw Error([`Vitest failed for ${file} (${reason})`, ...output].join('\n'))
+      }
       return {
         violations: JSON.parse(await readFile(report, 'utf8')),
         notes: ['35 native control frames and one seeded regression'],

@@ -15,6 +15,7 @@ import { Group, useGroupItem } from '@thestralui/group'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup, type RovingFocusGroupProps } from '@thestralui/roving-focus'
 import {
+  makeContentId,
   makeTriggerId,
   useTab,
   useTabContent,
@@ -353,12 +354,68 @@ export const TabsList = createStyledHOC(
   }
 )
 
-// Slot gives its owner's ID precedence. Register an authored host ID before
-// generating one so both the external link and the tab association resolve.
-function slottedId(children: React.ReactNode) {
-  if (!React.isValidElement<{ id?: string }>(children)) return
-  const id = children.props.id
-  return id && !/\s/.test(id) ? id : undefined
+type TabHostProps = Pick<TabsTabProps, 'id' | 'nativeID' | 'asChild' | 'children'>
+type TabPartProps = TabHostProps & { value?: string; forceMount?: boolean }
+
+// Slot gives its owner's ID precedence over the slotted host's ID.
+function authoredId({ id, nativeID, asChild, children }: TabHostProps) {
+  if (id != null || nativeID != null) return id ?? nativeID
+  if (!isWeb || !asChild || !React.isValidElement<{ id?: string }>(children)) return
+  const slotId = children.props.id
+  return slotId && !/\s/.test(slotId) ? slotId : undefined
+}
+
+// Only the root knows both sides of a declarative tab before registration.
+// Look through lists and fragments, leaving composed children to their hosts.
+function linkTabs(children: React.ReactNode, baseId: string, selected?: string) {
+  const choices: Choice[] = []
+  const triggers = new Map<string, number>()
+  let composed = false
+  function visit(child: React.ReactNode): React.ReactNode {
+    if (Array.isArray(child)) return React.Children.map(child, visit)
+    if (!React.isValidElement<TabPartProps>(child)) return child
+    const type = child.type as { staticConfig?: { displayName?: string } }
+    const name = type.staticConfig?.displayName
+    const { props } = child
+    if (child.type === React.Fragment || name === 'TabsList') {
+      return React.cloneElement(child, undefined, visit(props.children))
+    }
+    if (name !== 'TabsTrigger' && name !== 'TabsContent') {
+      composed = true
+      return child
+    }
+    const { value } = props
+    if (typeof value !== 'string') return child
+    if (name === 'TabsTrigger') {
+      // Mirrored lists share the panel but need distinct label targets.
+      const index = triggers.get(value) ?? 0
+      triggers.set(value, index + 1)
+      const labelId =
+        authoredId(props) ?? makeTriggerId(index ? `${baseId}-${index}` : baseId, value)
+      choices.push({ value, disabled: false, labelId })
+      return React.cloneElement(child, { id: labelId })
+    }
+    if (name === 'TabsContent' && (props.forceMount || selected === value)) {
+      const panelId = authoredId(props) ?? makeContentId(baseId, value)
+      choices.push({ value, disabled: false, panelId })
+    }
+    return child
+  }
+  const linked = visit(children)
+  // A wrapper can hide a panel from the root. Use the headless pair's
+  // default until the mounted hosts supply their actual IDs.
+  if (
+    composed &&
+    selected !== undefined &&
+    !choices.some((choice) => choice.value === selected && choice.panelId)
+  ) {
+    choices.push({
+      value: selected,
+      disabled: false,
+      panelId: makeContentId(baseId, selected),
+    })
+  }
+  return { children: linked, choices }
 }
 
 export const TabsTab = createStyledHOC(
@@ -433,15 +490,13 @@ export const TabsTab = createStyledHOC(
     }, [emitInteraction])
 
     const register = React.useContext(RegisterChoices)
-    // Several lists can mirror one selection. Each drawn native tab needs
-    // its own label target even when it controls the same panel.
+    const choices = React.useContext(MountedChoices)
     const instanceId = React.useId()
     const labelId =
-      triggerProps.id ??
-      triggerProps.nativeID ??
-      (isWeb && triggerProps.asChild ? slottedId(triggerProps.children) : undefined) ??
-      makeTriggerId(instanceId, value)
-    const choices = React.useContext(MountedChoices)
+      authoredId(triggerProps) ??
+      (isWeb && !choices.some((choice) => choice.value === value && choice.labelId)
+        ? tabProps.id
+        : makeTriggerId(instanceId, value))
     const panelId = choices.find((item) => item.value === value && item.panelId)?.panelId
     React.useLayoutEffect(
       () => register?.([{ value, disabled, labelId }]),
@@ -607,11 +662,7 @@ export const TabsContent = createStyledHOC(
     })
 
     const register = React.useContext(RegisterChoices)
-    const panelId =
-      contentProps.id ??
-      contentProps.nativeID ??
-      (isWeb && contentProps.asChild ? slottedId(contentProps.children) : undefined) ??
-      headlessContentProps.id
+    const panelId = authoredId(contentProps) ?? headlessContentProps.id
     React.useLayoutEffect(() => {
       if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
     }, [value, register, shouldMount, panelId])
@@ -687,6 +738,11 @@ const TabsComponent = createStyledHOC(
     } = useTabs({ value, onValueChange, defaultValue, orientation, dir, activationMode })
 
     const { register, mounted } = useChoices(context.value, value !== undefined, setValue)
+    const declared = React.useMemo(
+      () =>
+        isWeb ? linkTabs(tabsProps.children, context.baseId, context.value) : undefined,
+      [tabsProps.children, context.baseId, context.value]
+    )
     const platform = !isWeb && shouldRenderNativePlatform(native)
     const nativeTabs = platform === 'ios' || platform === 'android'
     // Leave web direction inherited unless the tab owner or a provider sets it.
@@ -697,7 +753,9 @@ const TabsComponent = createStyledHOC(
         {...headlessTabsProps}
         {...tabsProps}
         ref={forwardedRef}
-      />
+      >
+        {declared ? declared.children : tabsProps.children}
+      </TabsFrame>
     )
     return (
       <TabsProvider
@@ -709,7 +767,11 @@ const TabsComponent = createStyledHOC(
         dir={tabDirection}
       >
         <RegisterChoices.Provider value={register}>
-          <MountedChoices.Provider value={mounted}>{frame}</MountedChoices.Provider>
+          <MountedChoices.Provider
+            value={mounted.length || !declared ? mounted : declared.choices}
+          >
+            {frame}
+          </MountedChoices.Provider>
         </RegisterChoices.Provider>
       </TabsProvider>
     )

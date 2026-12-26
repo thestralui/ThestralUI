@@ -287,7 +287,15 @@ function sourceDigest(root: string) {
   return hash.digest('hex')
 }
 
-export async function buildArtifacts(root: string, destination: string) {
+function installBuildDependencies(snapshot: string) {
+  command(snapshot, 'bun', ['install', '--frozen-lockfile', '--ignore-scripts'])
+}
+
+export async function buildArtifacts(
+  root: string,
+  destination: string,
+  prepareDependencies = installBuildDependencies
+) {
   const temporary = mkdtempSync(join(tmpdir(), 'thestralui-clean-pack-'))
   try {
     const source = join(temporary, 'source')
@@ -295,7 +303,7 @@ export async function buildArtifacts(root: string, destination: string) {
     async function build(label: string, archives: string) {
       const snapshot = join(temporary, label)
       cpSync(source, snapshot, { recursive: true, verbatimSymlinks: true })
-      command(snapshot, 'bun', ['install', '--frozen-lockfile', '--ignore-scripts'])
+      prepareDependencies(snapshot)
       command(snapshot, 'node', [
         'code/packages/build/thestralui-build-workspace.js',
         ...names.flatMap((name) => ['--filter', name]),

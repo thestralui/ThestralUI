@@ -13,6 +13,10 @@ test('a packed install rejects nested registry substitutions', async () => {
     const source = join(tmp, 'package')
     await mkdir(cwd)
     await mkdir(source)
+    await writeFile(
+      join(cwd, '.npmrc'),
+      'offline=true\nignore-scripts=true\nregistry=https://registry.invalid/\n@thestralui:registry=https://registry.invalid/\n'
+    )
     const pack = async (name: string, version: string) => {
       await writeFile(
         join(source, 'package.json'),
