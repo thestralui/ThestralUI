@@ -13625,14 +13625,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4b926a94fb55a2228d356a1275f4c9d0ac12844649613e3b1521b22901859f3f",
-      "path": "code/ui/linear-gradient/src/linear-gradient.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'event' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "87308c371df79a5fe427db9861c3c83ec5961bd61117bbd415d444f8233f7669",
       "path": "code/ui/portal/src/GorhomPortal.tsx",
       "rule": "TS7006",
