@@ -1,6 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { splitFixtureStyles } from './utils'
+import { transformsToString } from '../web/src/helpers/transformsToString'
 import { beforeAll, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import config from '../config-default'
@@ -238,4 +239,17 @@ test('rendering View with transition and responsive transform programs receives 
   expect(animatedClasses).toContain(translateComposeClass)
   expect(animatedClasses.some((cls) => cls.startsWith('_tx-'))).toBe(true)
   expect(animatedClasses.some((cls) => cls.startsWith('_ty-'))).toBe(true)
+})
+
+test('transform serialization uses the first enumerable key, including inherited entries', () => {
+  const first = Object.create({ scale: 2 })
+  const next = Object.create({ rotate: '30deg' })
+  next.translateX = 7
+  Object.defineProperty(next, 'unused', {
+    enumerable: true,
+    get() {
+      throw Error('only the first transform may be read')
+    },
+  })
+  expect(transformsToString([{}, first, next])).toBe('scale(2) translateX(7px)')
 })

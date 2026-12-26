@@ -6,6 +6,7 @@ import { ComponentContext } from './contexts/ComponentContext'
 import { hooks } from './setupHooks'
 import { useNativeTextStyle } from './contexts/NativeTextStyle'
 import { getVariable } from './createVariable'
+import { firstEnumerableKey } from './helpers/firstEnumerableKey'
 import type { NativeTextMetrics } from './helpers/nativeTextMetrics'
 import { useMedia } from './hooks/useMediaSubscription'
 import { useThemeWithState } from './hooks/useTheme'
@@ -67,8 +68,9 @@ export const _withStableStyle = (
       const config = getConfigMaybe()
       const themes = config?.themes
       if (themes) {
-        const fallbackTheme = themes.light || themes.dark || Object.values(themes)[0]
-        if (fallbackTheme) {
+        const first = firstEnumerableKey(themes)
+        if (first !== undefined) {
+          const fallbackTheme = themes.light || themes.dark || themes[first]
           let gettableTheme = FALLBACK_THEME_CACHE.get(fallbackTheme)
           if (!gettableTheme) {
             gettableTheme = {}

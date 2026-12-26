@@ -1,3 +1,4 @@
+import { firstEnumerableKey } from './firstEnumerableKey'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 
 export function transformsToString(transforms: object[]) {
@@ -8,7 +9,7 @@ export function transformsToString(transforms: object[]) {
   let out = ''
   for (const transform of transforms) {
     // each transform object has exactly one key
-    const type = Object.keys(transform)[0]
+    const type = firstEnumerableKey(transform)
     if (type !== undefined) {
       const value = transform[type]
       if (out) out += ' '

@@ -149,3 +149,30 @@ describe('_withStableStyle', () => {
     expect(receivedExpressions).toEqual([false, true, false])
   })
 })
+
+test('the fallback reads one enumerable theme and leaves later lazy themes untouched', () => {
+  const first = { background: { get: () => 'purple' } }
+  const readLater = vi.fn(() => config.themes.dark)
+  const Wrapped = _withStableStyle(
+    View,
+    (theme) => [{ backgroundColor: theme.background?.get() }],
+    true
+  )
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    for (const themes of [
+      Object.defineProperty({ first }, 'later', { enumerable: true, get: readLater }),
+      Object.create({ first }),
+    ]) {
+      vi.stubGlobal('__thestraluiConfig', { ...config, themes })
+      const tree = render(<Wrapped />)
+      const style = tree.UNSAFE_getByType(View).props.style
+      expect(Object.assign({}, ...[style].flat(Infinity)).backgroundColor).toBe('purple')
+      tree.unmount()
+      expect(readLater).not.toHaveBeenCalled()
+    }
+  } finally {
+    vi.unstubAllGlobals()
+    warn.mockRestore()
+  }
+})
