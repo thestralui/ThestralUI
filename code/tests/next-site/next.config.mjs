@@ -7,6 +7,10 @@ const { withThestralUI } = require('@thestralui/next-plugin')
 Error.stackTraceLimit = Infinity
 
 process.env.IGNORE_TS_CONFIG_PATHS = 'true'
+if (process.env.NODE_ENV === 'development') {
+  process.env.NEXT_PUBLIC_STUDIO_IS_LOCAL ??= 'true'
+  process.env.NEXT_PUBLIC_IS_THESTRALUI_DEV ??= '1'
+}
 // process.env.THESTRALUI_ENABLE_DYNAMIC_LOAD = '1'
 
 const plugins = [

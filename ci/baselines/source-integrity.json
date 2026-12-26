@@ -423,22 +423,6 @@
       "owner": "thestral-ui",
       "reason": "The Tailwind integration suite defers its D3 layer contract during the DOM grammar migration.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c6f4800bdc4620222cf53870c5212fc2fe9885b6eb9bc009a3dbce595333b970",
-      "path": "code/tests/next-site/.env.development",
-      "rule": "private-file",
-      "owner": "thestral-ui",
-      "reason": "The Next.js integration fixture uses three development flags from this file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a9e1ef49501b62e3c2c5ec0c195fbf1881089c6e6f818a2417aaf15648fa6119",
-      "path": "code/tests/next-site/.env.local.example",
-      "rule": "private-file",
-      "owner": "thestral-ui",
-      "reason": "The Next.js integration fixture documents local service configuration in this dotenv example.",
-      "expires": "2027-03-01"
     }
   ]
 }
