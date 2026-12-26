@@ -423,7 +423,10 @@ export const AdaptParent = ({
         Contents={FinalContents}
         active={active}
         setAdaptConfig={setAdaptConfig}
-        portalName={portalName}
+        // A named native Teleport takes its children out of Yoga flow. Without
+        // a target, leave the body in the panel so it measures its full size.
+        // Keep a stable portal across breakpoint changes for configured targets.
+        portalName={isWeb || config ? portalName : undefined}
         scopeName={scope}
         slot={slot}
         open={open}

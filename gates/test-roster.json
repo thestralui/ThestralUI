@@ -14171,6 +14171,7 @@
         "only the first matching Adapt container owns the contents"
       ],
       "code/ui/components-test/AdaptContinuity.native.test.tsx": [
+        "a drawn popover measures its editor inline when there is no adaptation target",
         "native teleport moves the same mounted editor within its source provider",
         "the linked fallback keeps context and the editor owner across two in-flow targets"
       ],
