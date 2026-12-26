@@ -69,6 +69,21 @@ test('an explicit submit policy stays on the focused editor', async () => {
   })
 })
 
+test('a single-line length limit reaches the native text editor', async () => {
+  expect((await editor({ maxLength: 4 })).maxLength).toBe(4)
+})
+
+test.each(['onFocus', 'onBlur'] as const)(
+  'a single-line editor forwards %s even when it is the only listener',
+  async (name) => {
+    const listener = vi.fn()
+    const input = await editor({ [name]: listener })
+    const event = { nativeEvent: { target: 7, text: 'draft' } }
+    input[name](event)
+    expect(listener).toHaveBeenCalledExactlyOnceWith(event)
+  }
+)
+
 test('a multiline editor resolves flat geometry and line height', async () => {
   const input = await editor({ rows: 4, width: 120, lineHeight: '20px' })
   expect(flat(input)).toMatchObject({ width: 120, height: 80 })
