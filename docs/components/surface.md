@@ -31,6 +31,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | Surface: nothing on by default, facets opt-in, level re-binds the theme | [Surface.test.tsx](../../code/test-app/tests/Surface.test.tsx) |
+| Surface selects express delivery | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,3 +44,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [Surface.test.tsx](../../code/test-app/tests/Surface.test.tsx)
+- Fixture — [SurfaceDemoFixture.tsx](../../code/test-app/src/families/SurfaceDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

@@ -41,6 +41,7 @@ modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
 | State | Scenario |
 | --- | --- |
 | single mode: clicking toggle item should toggle active state | [ToggleGroup.test.tsx](../../code/test-app/tests/ToggleGroup.test.tsx) |
+| ToggleGroup centres the paragraph | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -54,3 +55,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [ToggleGroupFixture.tsx](../../code/test-app/src/families/ToggleGroupFixture.tsx)
 - Test — [ToggleGroup.test.tsx](../../code/test-app/tests/ToggleGroup.test.tsx)
+- Fixture — [ToggleGroupDemoFixture.tsx](../../code/test-app/src/families/ToggleGroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

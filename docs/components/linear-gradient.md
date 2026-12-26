@@ -30,8 +30,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| LinearGradient reverses the elevation scale | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,3 +43,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [LinearGradientFixture.tsx](../../code/test-app/src/families/LinearGradientFixture.tsx)
+- Fixture — [LinearGradientDemoFixture.tsx](../../code/test-app/src/families/LinearGradientDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

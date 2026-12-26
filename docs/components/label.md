@@ -30,8 +30,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Label focuses the recipient field when pressed | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,3 +43,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Fixture — [LabelFixture.tsx](../../code/test-app/src/families/LabelFixture.tsx)
+- Fixture — [LabelDemoFixture.tsx](../../code/test-app/src/families/LabelDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

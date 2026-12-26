@@ -18,6 +18,8 @@
 
 Spacer reserves layout space horizontally, vertically, or in both directions. Its size accepts a numeric dimension or a space token from the active configuration.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/spacer/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -28,8 +30,7 @@ Spacer reserves layout space horizontally, vertically, or in both directions. It
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Spacer separates order items from their quantity and total | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [SpacerDemoFixture.tsx](../../code/test-app/src/families/SpacerDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

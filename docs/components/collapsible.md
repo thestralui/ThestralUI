@@ -26,6 +26,8 @@ Both rows grow as text wraps or system font size increases. Set `dir` to overrid
 
 Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the request to specific platforms.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/collapsible/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -39,6 +41,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 | State | Scenario |
 | --- | --- |
 | points at the rendered content and is dropped while closed | [CollapsibleAria.web.test.tsx](../../code/ui/components-test/CollapsibleAria.web.test.tsx) |
+| Collapsible hides delivery instructions | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -51,3 +54,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [CollapsibleAria.web.test.tsx](../../code/ui/components-test/CollapsibleAria.web.test.tsx)
+- Fixture — [CollapsibleDemoFixture.tsx](../../code/test-app/src/families/CollapsibleDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

@@ -62,6 +62,7 @@ the outer frame or use `onOpenChange` for dismissal requests.
 | State | Scenario |
 | --- | --- |
 | live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts) |
+| Dialog opens a collection editor | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -75,3 +76,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [DialogFixture.tsx](../../code/test-app/src/families/DialogFixture.tsx)
 - Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
+- Fixture — [DialogDemoFixture.tsx](../../code/test-app/src/families/DialogDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

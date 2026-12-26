@@ -18,6 +18,8 @@
 
 Public Fieldset bindings for thestralui.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/fieldset/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -28,8 +30,7 @@ Public Fieldset bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| Fieldset disables the address for order pickup | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [FieldsetDemoFixture.tsx](../../code/test-app/src/families/FieldsetDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

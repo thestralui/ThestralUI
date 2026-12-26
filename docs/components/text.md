@@ -33,6 +33,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts) |
 | nested thestralui Text does NOT inherit color (sets own theme color) | [TextNestedInheritance.test.tsx](../../code/test-app/tests/TextNestedInheritance.test.tsx) |
 | standard Button passes color to text children | [StyledContextColor.test.tsx](../../code/test-app/tests/StyledContextColor.test.tsx) |
+| Text preserves heading levels and inline emphasis | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,3 +50,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Test — [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts)
 - Test — [TextNestedInheritance.test.tsx](../../code/test-app/tests/TextNestedInheritance.test.tsx)
 - Test — [StyledContextColor.test.tsx](../../code/test-app/tests/StyledContextColor.test.tsx)
+- Fixture — [TextDemoFixture.tsx](../../code/test-app/src/families/TextDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

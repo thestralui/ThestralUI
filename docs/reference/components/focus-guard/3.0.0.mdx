@@ -1,0 +1,32 @@
+---
+title: FocusGuards
+description: Track focus as it leaves either end of a web document.
+name: focus-guard
+component: FocusGuards
+package: focus-guard
+---
+
+Mount `FocusGuards` with the region that needs to observe focus. The guards share two invisible tab stops at the edges of the document. [FocusScope](/docs/components/focus-scope/) handles looping inside the group. Native renders the children directly.
+
+[Try the live example and inspect the public props](/components/focus-guard/).
+
+## Usage
+
+```tsx
+import { FocusGuards } from '@thestralui/focus-guard'
+import { FocusScope } from '@thestralui/focus-scope'
+import { Button, XStack } from 'thestralui'
+
+export default function ReviewActions({ onChoose }: { onChoose: (approve: boolean) => void }) {
+  return (
+    <FocusGuards>
+      <FocusScope loop>
+        <XStack gap={12}>
+          <Button onPress={() => onChoose(true)}>Approve draft</Button>
+          <Button onPress={() => onChoose(false)}>Request changes</Button>
+        </XStack>
+      </FocusScope>
+    </FocusGuards>
+  )
+}
+```

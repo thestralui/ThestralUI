@@ -31,6 +31,7 @@
 | State | Scenario |
 | --- | --- |
 | StackZIndexRoot isolates sibling overlays from a second root | [ScopedZIndex.web.test.tsx](../../code/ui/components-test/ScopedZIndex.web.test.tsx) |
+| ZIndexStack pins the annotation above the preview | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,3 +45,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [StackZIndexRootFixture.tsx](../../code/test-app/src/families/StackZIndexRootFixture.tsx)
 - Test — [ScopedZIndex.web.test.tsx](../../code/ui/components-test/ScopedZIndex.web.test.tsx)
+- Fixture — [ZIndexStackDemoFixture.tsx](../../code/test-app/src/families/ZIndexStackDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

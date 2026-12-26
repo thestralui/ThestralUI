@@ -179,12 +179,12 @@ every context you use.
     },
     {
       name: 'zIndex',
-      type: 'number',
+      type: 'FlatStyleValue<"unset" | GetThemeValueForKey<"zIndex"> | undefined>',
       description: `Fixed z-index value for the portal.`,
     },
     {
       name: 'stackZIndex',
-      type: `boolean | number | 'global'`,
+      type: 'StackZIndexProp',
       description: (
         <span>
           Enable automatic z-index stacking. ThestralUI intelligently stacks z-index both
@@ -200,6 +200,10 @@ every context you use.
       type: 'boolean',
       description: `When true, renders children directly without portal behavior.`,
     },
+    { name: 'children', type: 'ReactNode' },
+    { name: 'hidden', type: 'boolean' },
+    { name: 'open', type: 'boolean' },
+    { name: 'style', type: 'CSSProperties' },
   ]}
 />
 
@@ -225,6 +229,7 @@ On web, `PortalItem` uses the nearest root host by default. A provider that moun
       default: `'root'`,
       description: `Name of the root PortalHost.`,
     },
+    { name: 'children', type: 'ReactNode | ReactNode[]', required: true },
   ]}
 />
 

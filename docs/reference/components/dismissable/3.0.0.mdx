@@ -1,0 +1,37 @@
+---
+title: Dismissable
+description: Close a layer in response to Escape or an outside interaction.
+name: dismissable
+component: Dismissable
+package: dismissable
+---
+
+Mount the layer while the panel is open. On web, `onDismiss` handles Escape and interactions outside the panel. Keep a visible close button for keyboard and touch users. For a modal with focus management, use [Dialog](/docs/components/dialog/).
+
+[Try the live example and inspect the public props](/components/dismissable/).
+
+## Usage
+
+```tsx
+import { useState } from 'react'
+import { Dismissable } from '@thestralui/dismissable'
+import { Button, Text, YStack } from 'thestralui'
+
+export default function MapLegend() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <YStack gap={12}>
+      <Button aria-expanded={open} onPress={() => setOpen(true)}>
+        Map legend
+      </Button>
+      {open && (
+        <Dismissable onDismiss={() => setOpen(false)}>
+          <Text>Dashed lines mark seasonal paths.</Text>
+          <Button onPress={() => setOpen(false)}>Close legend</Button>
+        </Dismissable>
+      )}
+    </YStack>
+  )
+}
+```

@@ -41,6 +41,7 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 | State | Scenario |
 | --- | --- |
 | does not forward theme interaction props to the DOM | [RadioGroup.web.test.tsx](../../code/ui/components-test/RadioGroup.web.test.tsx) |
+| RadioGroup shows the benefit of a business fare | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -54,3 +55,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [RadioGroupFixture.tsx](../../code/test-app/src/families/RadioGroupFixture.tsx)
 - Test — [RadioGroup.web.test.tsx](../../code/ui/components-test/RadioGroup.web.test.tsx)
+- Fixture — [RadioGroupDemoFixture.tsx](../../code/test-app/src/families/RadioGroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

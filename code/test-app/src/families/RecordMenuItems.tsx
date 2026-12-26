@@ -1,6 +1,7 @@
 import { Check, ChevronRight, Search } from '@thestralui/local-icons'
 import { useState } from 'react'
-import { ContextMenu, Menu } from 'thestralui'
+import { Pressable } from '@thestralui/react-native-web'
+import { ContextMenu, Menu, Text, YStack } from 'thestralui'
 
 const row = {
   flexDirection: 'row',
@@ -68,5 +69,33 @@ export function RecordMenuItems({ context = false }: { context?: boolean }) {
         </Actions.ItemIndicator>
       </Actions.CheckboxItem>
     </>
+  )
+}
+
+// The custom native menus use touch targets without desktop hover handlers.
+export function TouchRecordActions({
+  pinned,
+  onPinChange,
+  onClose,
+}: {
+  pinned: boolean
+  onPinChange: (pinned: boolean) => void
+  onClose: () => void
+}) {
+  return (
+    <YStack gap="2">
+      <Pressable
+        accessibilityRole="menuitem"
+        onPress={() => {
+          onPinChange(!pinned)
+          onClose()
+        }}
+      >
+        <Text p="3">{pinned ? 'Unpin record' : 'Pin record'}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="menuitem" onPress={onClose}>
+        <Text p="3">Cancel</Text>
+      </Pressable>
+    </YStack>
   )
 }

@@ -21,6 +21,8 @@
 
 On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/remove-scroll/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -31,8 +33,7 @@ On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling whi
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| RemoveScroll shows a scrollable list of route stops | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,4 +45,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [RemoveScrollDemoFixture.tsx](../../code/test-app/src/families/RemoveScrollDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

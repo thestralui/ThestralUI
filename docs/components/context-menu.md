@@ -51,6 +51,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | a right click does not open it when the caller pins open to false | [ContextMenuControlled.test.tsx](../../code/test-app/tests/ContextMenuControlled.test.tsx) |
+| ContextMenu opens record actions with a secondary click | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -63,3 +64,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [ContextMenuControlled.test.tsx](../../code/test-app/tests/ContextMenuControlled.test.tsx)
+- Fixture — [ContextMenuDemoFixture.tsx](../../code/test-app/src/families/ContextMenuDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

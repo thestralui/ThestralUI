@@ -39,6 +39,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 | State | Scenario |
 | --- | --- |
 | separators expose their orientation on web | [Separator.test.tsx](../../code/test-app/tests/Separator.test.tsx) |
+| Separator divides a ticket horizontally and the seat vertically | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -52,3 +53,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [SeparatorFixture.tsx](../../code/test-app/src/families/SeparatorFixture.tsx)
 - Test — [Separator.test.tsx](../../code/test-app/tests/Separator.test.tsx)
+- Fixture — [SeparatorDemoFixture.tsx](../../code/test-app/src/families/SeparatorDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

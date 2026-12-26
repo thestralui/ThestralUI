@@ -18,6 +18,8 @@
 
 Public EnsureFlexed bindings for thestralui.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/ensure-flexed/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -28,8 +30,7 @@ Public EnsureFlexed bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| EnsureFlexed measures a narrower delivery column | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [EnsureFlexedDemoFixture.tsx](../../code/test-app/src/families/EnsureFlexedDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

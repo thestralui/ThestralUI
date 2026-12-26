@@ -29,6 +29,8 @@ of text and `SystemEmpty` presents an empty state with optional actions on iOS 1
 and later. Check the native capabilities before using these hosts. The empty
 state reports the selected action's zero-based index to `onActivate`.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/core/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |

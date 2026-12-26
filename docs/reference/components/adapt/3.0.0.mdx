@@ -234,13 +234,13 @@ instead of on a timer.
   data={[
     {
       name: 'when',
-      type: 'MediaQueryKey | boolean | null',
+      type: 'AdaptWhen',
       required: false,
       description: `A media query key from your config, or a boolean. Active when the query matches; true is always active.`,
     },
     {
       name: 'platform',
-      type: `'web' | 'native' | 'ios' | 'android' | 'touch' | null`,
+      type: 'AdaptPlatform',
       required: false,
       description: `Restricts the adaptation to a platform. When combined with when, both must pass.`,
     },
@@ -252,7 +252,7 @@ instead of on a timer.
     },
     {
       name: 'children',
-      type: 'JSX.Element | ((contents: React.ReactNode, adapt: AdaptRenderState) => React.ReactNode)',
+      type: 'Element | ((contents: ReactNode, adapt: AdaptRenderState<unknown>) => ReactNode)',
       required: true,
       description: `The container to adapt into, which should contain an Adapt.Contents. As a function, it receives the contents element and { active, open, onOpenChange, state, handoff } so you can render your own container.`,
     },

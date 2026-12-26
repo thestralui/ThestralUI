@@ -35,6 +35,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | nested dialog appears above parent dialog (z-index stacking) | [DialogFocusScope.animated.test.tsx](../../code/test-app/tests/DialogFocusScope.animated.test.tsx) |
 | scrollview button + poll-style View + media card fire onPress | [SheetPressRegression.test.ts](../../code/test-app/e2e/SheetPressRegression.test.ts) |
 | View renders as section | [RenderProp.test.tsx](../../code/test-app/tests/RenderProp.test.tsx) |
+| Stacks saves the featured walk | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -53,3 +54,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [StacksContentFixture.tsx](../../code/test-app/src/families/StacksContentFixture.tsx)
 - Test — [ResponsiveGrid.native.test.tsx](../../code/ui/components-test/ResponsiveGrid.native.test.tsx)
 - Test — [ResponsiveGrid.web.test.tsx](../../code/ui/components-test/ResponsiveGrid.web.test.tsx)
+- Fixture — [StacksDemoFixture.tsx](../../code/test-app/src/families/StacksDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

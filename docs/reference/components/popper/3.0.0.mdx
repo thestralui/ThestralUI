@@ -1,0 +1,32 @@
+---
+title: Popper
+description: Position an annotation next to its anchor.
+name: popper
+component: Popper
+package: popper
+---
+
+Give the anchor and content the same `scope` as the parent. Set `placement` for the preferred side and `offset` for the gap. With `allowFlip`, the annotation may move to the other side when space runs out. Use `aria-describedby` to connect the annotation to its subject on web.
+
+[Try the live example and inspect the public props](/components/popper/).
+
+## Usage
+
+```tsx
+import { Popper, PopperAnchor, PopperContent, Text, YStack } from 'thestralui'
+
+export default function Example() {
+  return (
+    <YStack padding="4" minHeight={90}>
+      <Popper scope="reading-note" placement="top" offset={4} allowFlip>
+        <PopperAnchor scope="reading-note" asChild>
+          <Text aria-describedby="note-duration">Field notes</Text>
+        </PopperAnchor>
+        <PopperContent scope="reading-note" backgroundColor="background" padding="1">
+          <Text id="note-duration">4 minute read</Text>
+        </PopperContent>
+      </Popper>
+    </YStack>
+  )
+}
+```

@@ -18,6 +18,8 @@
 
 Popper measures an anchor and positions floating content and its arrow relative to that anchor. Consumers choose the placement and configure collision handling.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/popper/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -31,6 +33,7 @@ Popper measures an anchor and positions floating content and its arrow relative 
 | State | Scenario |
 | --- | --- |
 | an asChild consumer can reject a sibling hover | [PopperHoverGuard.web.test.tsx](../../code/ui/components-test/PopperHoverGuard.web.test.tsx) |
+| Popper positions a hint below the account name | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,3 +46,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [PopperHoverGuard.web.test.tsx](../../code/ui/components-test/PopperHoverGuard.web.test.tsx)
+- Fixture — [PopperDemoFixture.tsx](../../code/test-app/src/families/PopperDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

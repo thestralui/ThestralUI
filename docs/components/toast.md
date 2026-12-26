@@ -46,6 +46,7 @@ An action, cancel action, description or loading state uses a Material Snackbar.
 | --- | --- |
 | swipe right dismisses toast | [Toast.test.tsx](../../code/test-app/tests/Toast.test.tsx) |
 | keeps toast context through the native portal fallback | [Toast.native.test.tsx](../../code/ui/components-test/Toast.native.test.tsx) |
+| Toast offers undo after archiving a note | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -60,3 +61,5 @@ Token values come from the consumer’s ThestralUI configuration.
 - Fixture — [ToastFixture.tsx](../../code/test-app/src/families/ToastFixture.tsx)
 - Test — [Toast.test.tsx](../../code/test-app/tests/Toast.test.tsx)
 - Test — [Toast.native.test.tsx](../../code/ui/components-test/Toast.native.test.tsx)
+- Fixture — [ToastDemoFixture.tsx](../../code/test-app/src/families/ToastDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

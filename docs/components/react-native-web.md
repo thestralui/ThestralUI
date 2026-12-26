@@ -18,6 +18,8 @@
 
 Public ActivityIndicator bindings for @thestralui/react-native-web.
 
+Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/react-native-web/3.0.0.mdx).
+
 ## Slots
 
 | Slot | Requirement | Omission |
@@ -28,8 +30,7 @@ Public ActivityIndicator bindings for @thestralui/react-native-web.
 
 | State | Scenario |
 | --- | --- |
-
-A scenario exercising a named binding is still required.
+| ReactNativeWeb selects a different palette | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -41,4 +42,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## Evidence
 
-The inventory records the outstanding demo and test coverage.
+- Fixture — [ReactNativeWebDemoFixture.tsx](../../code/test-app/src/families/ReactNativeWebDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

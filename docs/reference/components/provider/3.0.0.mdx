@@ -1,0 +1,34 @@
+---
+title: Configuration
+description: Override rendering preferences within a single subtree.
+name: provider
+component: Configuration
+package: thestralui
+---
+
+Wrap only the branch that needs a different configuration. A descendant can read the nearest settings with `useConfiguration`. Keep essential instructions outside sections that wait for client rendering.
+
+[Try the live example and inspect the public props](/components/provider/).
+
+## Usage
+
+```tsx
+import { Configuration, Text, useConfiguration } from 'thestralui'
+
+function RenderingMode() {
+  const config = useConfiguration()
+  return (
+    <Text>
+      {config.disableSSR ? 'Client rendering enabled' : 'Server rendering enabled'}
+    </Text>
+  )
+}
+
+export default function Example() {
+  return (
+    <Configuration disableSSR>
+      <RenderingMode />
+    </Configuration>
+  )
+}
+```

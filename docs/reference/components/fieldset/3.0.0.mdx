@@ -1,0 +1,43 @@
+---
+title: Fieldset
+description: Group related form controls beneath a shared legend.
+name: fieldset
+component: Fieldset
+package: thestralui
+---
+
+Put a legend first to name the group on web. Each input still needs its own label. Use `horizontal` when the fields fit side by side.
+
+[Try the live example and inspect the public props](/components/fieldset/).
+
+## Usage
+
+```tsx
+import { Checkbox, Fieldset, Label, Text, XStack } from 'thestralui'
+
+export default function Example() {
+  return (
+    <Fieldset gap={8}>
+      <Text render="legend" fontWeight="bold">
+        Map layers
+      </Text>
+      <XStack gap={8} alignItems="center">
+        <Checkbox id="layer-trails" defaultChecked>
+          <Checkbox.Indicator>
+            <Text aria-hidden>✓</Text>
+          </Checkbox.Indicator>
+        </Checkbox>
+        <Label htmlFor="layer-trails">Trails</Label>
+      </XStack>
+      <XStack gap={8} alignItems="center">
+        <Checkbox id="layer-shelters">
+          <Checkbox.Indicator>
+            <Text aria-hidden>✓</Text>
+          </Checkbox.Indicator>
+        </Checkbox>
+        <Label htmlFor="layer-shelters">Shelters</Label>
+      </XStack>
+    </Fieldset>
+  )
+}
+```

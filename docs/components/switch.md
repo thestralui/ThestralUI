@@ -39,6 +39,7 @@ Use `<Switch native>` for UISwitch on iOS and Material 3 MaterialSwitch on Andro
 | State | Scenario |
 | --- | --- |
 | styled Switch renders and toggles without errors | [SwitchStyled.test.tsx](../../code/test-app/tests/SwitchStyled.test.tsx) |
+| Switch pauses automatic syncing | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -52,3 +53,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [SwitchFixture.tsx](../../code/test-app/src/families/SwitchFixture.tsx)
 - Test — [SwitchStyled.test.tsx](../../code/test-app/tests/SwitchStyled.test.tsx)
+- Fixture — [SwitchDemoFixture.tsx](../../code/test-app/src/families/SwitchDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

@@ -40,6 +40,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 | State | Scenario |
 | --- | --- |
 | indicator never flashes to full while loading | [Progress.animated.test.tsx](../../code/test-app/tests/Progress.animated.test.tsx) |
+| Progress advances the course by one lesson | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -53,3 +54,5 @@ Token values come from the consumer’s ThestralUI configuration.
 
 - Fixture — [ProgressFirstPaint.tsx](../../code/test-app/src/usecases/ProgressFirstPaint.tsx)
 - Test — [Progress.animated.test.tsx](../../code/test-app/tests/Progress.animated.test.tsx)
+- Fixture — [ProgressDemoFixture.tsx](../../code/test-app/src/families/ProgressDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)

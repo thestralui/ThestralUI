@@ -31,6 +31,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 | State | Scenario |
 | --- | --- |
 | styled anchor passes non-styled attributes through | [StyledAnchor.test.tsx](../../code/test-app/tests/StyledAnchor.test.tsx) |
+| Anchor opens the project in a separate tab | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,3 +44,5 @@ Token values come from the consumer’s ThestralUI configuration.
 ## Evidence
 
 - Test — [StyledAnchor.test.tsx](../../code/test-app/tests/StyledAnchor.test.tsx)
+- Fixture — [AnchorDemoFixture.tsx](../../code/test-app/src/families/AnchorDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
