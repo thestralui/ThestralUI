@@ -1,6 +1,7 @@
 import { Adapt } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { Input } from '@thestralui/input'
 import { PortalProvider } from '@thestralui/portal'
 import { Select } from '@thestralui/select'
 import { Sheet } from '@thestralui/sheet'
@@ -55,6 +56,29 @@ function visibleTextExists(rendered: TestRenderer.ReactTestRenderer, text: strin
 }
 
 describe('Select native content', () => {
+  test('an adapted filter placeholder cannot name the native picker', async () => {
+    const page = await renderSelect(
+      <Select native>
+        <Adapt when>
+          <Input placeholder="Filter names" />
+        </Adapt>
+        <Select.Trigger>
+          <Select.Value placeholder="Choose person" />
+        </Select.Trigger>
+        <Select.Item value="ann">Ann</Select.Item>
+      </Select>
+    )
+    try {
+      const picker = page.root.findByType('SystemInputView' as never)
+      expect(picker.props.configuration).toMatchObject({
+        label: 'Choose person',
+        placeholder: 'Choose person',
+      })
+    } finally {
+      await act(async () => page.unmount())
+    }
+  })
+
   test('does not render closed items through the native portal fallback', async () => {
     const rendered = await renderSelect(
       <Select value="">
