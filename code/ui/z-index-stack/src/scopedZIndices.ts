@@ -52,7 +52,7 @@ type Entry = {
 }
 type Registry = Record<string, Entry[]>
 
-const ZIndicesByContext: Registry = {}
+export const ZIndicesByContext: Registry = {}
 export const ZIndexRegistryContext = createContext(ZIndicesByContext)
 
 function before(a: number[], b: number[]) {
