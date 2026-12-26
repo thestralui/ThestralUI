@@ -1,6 +1,7 @@
 import { logoArtwork } from './artwork'
+import type { ComponentProps } from 'react'
 import type { JSX } from 'react/jsx-runtime'
-import { XStack, YStack, type XStackProps } from '@thestralui/stacks'
+import { XStack, YStack } from '@thestralui/stacks'
 import { LogoIcon } from './LogoIcon'
 import { LogoWords } from './LogoWords'
 
@@ -9,8 +10,7 @@ type LogoProps = {
   downscale?: number
   animated?: boolean
   color?: string
-  ref?: any
-} & XStackProps
+} & ComponentProps<typeof XStack>
 
 export const ThestralUILogo = ({
   showWords,
