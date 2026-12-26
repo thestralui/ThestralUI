@@ -9841,14 +9841,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2271133ce24ced61d891b015e02e587c61396f4ad44110890c13105a56a9c6c9",
-      "path": "code/packages/cli-color/src/index.ts",
-      "rule": "TS7019",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Rest parameter 'args' implicitly has an 'any[]' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c7c8bab7ce7fa215c75b04c15653d42d7706ec630cc0f226b7f648473e34ff2c",
       "path": "code/packages/react-native-web-lite/src/ActivityIndicator/__tests__/index-test.tsx",
       "rule": "TS18047",
