@@ -1,14 +1,11 @@
 // The analyzer harness supplies these host-resolved edges in src/fixture.ts.
 // Keep declarations outside project/ so they are not analyzer input modules.
 declare module '@fixture/ui' {
-  export const View: import('react').ComponentType<{
-    padding?: number
-    gap?: number
-    children?: import('react').ReactNode
-  }>
+  export const View: typeof import('./project/packages/ui/src').View
 }
+// External.tsx has a host-supplied component with no local implementation.
 declare module '@external/ui' {
-  export { View } from '@fixture/ui'
+  export const View: import('react').ComponentType<{ padding: number }>
 }
 declare module '@fixture/theme' {
   export const workspaceScale: typeof import('./project/packages/theme/src').workspaceScale
@@ -19,8 +16,9 @@ declare module '#tokens' {
 declare module '#missing' {
   export const missingToken: unknown
 }
-// The host maps the styled factory to the local UI stub. This input exercises
-// object-valued variant extraction, independent of the installed frontend.
+// Styled.tsx is analyzed as source and never executed. Its synthetic host
+// accepts class strings and object variants and returns a JSX component.
+// The resolution stub returns null and only supplies the factory's identity.
 declare module '@thestralui/tailwind' {
   export { View } from '@fixture/ui'
   export function styled(
