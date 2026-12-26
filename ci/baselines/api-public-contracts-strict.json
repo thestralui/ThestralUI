@@ -81,54 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a1916ef76db9cdc498e1c40a34c0932416c2a9ead9fb9e15b5224626865885fb",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find module 'pixelmatch' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d3dbda71db40d567c6defe2ab551b7ade76e4efb1b2736373fed0d842a1f45b2",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "TS2503",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find namespace 'sharp'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ee00ef9cf0e70792e6f7ced5396c983f3325fc9e732fa25b8650c676e49de959",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "TS2868",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d4eaef9c9a66f2017c42def2cbc07a300d02fc971b1cfe78918c1ca10d7f76b2",
-      "path": "code/comparisons/conformance/run-native.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'req' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a7ab9976f1ba6b6eaf86c81a08cc7e90941930b6d2a0aa7ff3caf8573b4a74f0",
-      "path": "code/comparisons/conformance/run.ts",
-      "rule": "TS2307",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find module 'pixelmatch' or its corresponding type declarations.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6bfb117d8572d9061dd9cc180348ed6fc60ca56d919a54bb66621efcf893bdf8",
-      "path": "code/comparisons/conformance/run.ts",
-      "rule": "TS2503",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot find namespace 'sharp'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "6276fa24e2baf635281b12f545c7a9460a63272d26b284f8ee999156bc37efba",
       "path": "code/comparisons/profile-hotpath.ts",
       "rule": "TS2868",
