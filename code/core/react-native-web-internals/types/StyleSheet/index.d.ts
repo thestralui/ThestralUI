@@ -21,11 +21,11 @@ declare const absoluteFillObject: {
     bottom: number;
 };
 declare const absoluteFill: {
-    readonly position: 'absolute';
-    readonly left: number;
-    readonly right: number;
-    readonly top: number;
-    readonly bottom: number;
+    position: 'absolute';
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
 };
 declare function compose(style1: unknown, style2: unknown): Style;
 export declare function flatten<T extends object = Style>(style: GenericStyleProp<T>): Partial<T> & Style;

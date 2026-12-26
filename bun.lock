@@ -1132,7 +1132,6 @@
         "@thestralui/simple-hash": "workspace:*",
         "@thestralui/use-element-layout": "workspace:*",
         "@thestralui/web": "workspace:*",
-        "styleq": "^0.1.3",
       },
       "devDependencies": {
         "@jest/globals": "29.7.0",

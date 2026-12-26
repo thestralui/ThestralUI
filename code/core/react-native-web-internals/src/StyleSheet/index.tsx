@@ -1,4 +1,3 @@
-/// <reference path="./styleq.d.ts" />
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -6,45 +5,18 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { styleq } from 'styleq'
-import { localizeStyle } from 'styleq/transform-localize-style.js'
 import type { GenericStyleProp } from '../types'
-import { atomic, classic, inline } from './compiler'
+import { inline } from './compiler/inline'
 import { createSheet } from './dom'
 import { preprocess } from './preprocess'
-import { validate } from './validate'
 
 type Style = Record<string, unknown>
-type CompilerStyle = Parameters<typeof atomic>[0]
 type StyleProps = [string, Style | null]
 type Options = { writingDirection: 'ltr' | 'rtl' }
 
-const sheet = createSheet()
-// Keep the original objects available to flatten and the ThestralUI host renderer.
-const staticStyles = new WeakMap<object, ReturnType<typeof atomic>[0]>()
-
 function create<const T extends { [K in keyof T]: object | null | undefined }>(
   styles: T
-): T
-function create(styles: Record<string, Style | null | undefined>) {
-  for (const key of Object.keys(styles)) {
-    const style = styles[key]
-    if (style == null || style.$$css === true) continue
-
-    const raw = key.indexOf('$raw')
-    if (raw === -1 && process.env.NODE_ENV !== 'production') {
-      validate(style)
-      Object.freeze(style)
-    }
-    const [compiled, orderedRules] =
-      raw === -1
-        ? atomic(preprocess(style) as CompilerStyle)
-        : classic(style as CompilerStyle, key.slice(0, raw))
-    for (const [rules, order] of orderedRules) {
-      for (const rule of rules) sheet.insert(rule, order)
-    }
-    staticStyles.set(style, compiled)
-  }
+): T {
   return styles
 }
 
@@ -56,7 +28,7 @@ const absoluteFillObject = {
   bottom: 0,
 }
 
-const absoluteFill = create({ fill: { ...absoluteFillObject } }).fill
+const absoluteFill = absoluteFillObject
 
 // The public web adapter exposes compose as a flattened object.
 function compose(style1: unknown, style2: unknown): Style {
@@ -76,6 +48,7 @@ export function flatten(...styles: unknown[]): Style {
 }
 
 function getSheet(): { id: string; textContent: string } {
+  const sheet = createSheet()
   return { id: sheet.id, textContent: sheet.getTextContent() }
 }
 
@@ -84,17 +57,31 @@ export function StyleSheet(
   options?: Options
 ): StyleProps {
   const isRTL = options?.writingDirection === 'rtl'
-  const resolve = styleq.factory({
-    transform(style) {
-      const compiled = staticStyles.get(style)
-      return compiled ? localizeStyle(compiled, isRTL) : style
-    },
-  })
-  // Resolve precedence before preprocessing so an explicit null clears an earlier rule.
-  const [className, dynamic] = resolve(styles)
+  const classes = new Map<string, string>()
+  const dynamic: Style = Object.create(null)
+  const list: unknown[] = [styles]
+
+  // A later property replaces either kind of style. Null clears the property.
+  for (const style of list.flat(Infinity)) {
+    if (style == null || typeof style !== 'object') continue
+    const compiled = '$$css' in style && style.$$css === true
+    for (const [key, value] of Object.entries(style)) {
+      if (key === '$$css' || key === '$$css$localize' || value === undefined) continue
+      classes.delete(key)
+      if (compiled) {
+        delete dynamic[key]
+        const name = Array.isArray(value) ? value[isRTL ? 1 : 0] : value
+        if (typeof name === 'string') classes.set(key, name)
+      } else {
+        dynamic[key] = value
+      }
+    }
+  }
+
+  const resolved = preprocess(dynamic)
   return [
-    className,
-    dynamic == null ? null : inline(preprocess(dynamic) as CompilerStyle, isRTL),
+    Array.from(classes.values()).join(' '),
+    Object.keys(resolved).length ? inline(resolved, isRTL) : null,
   ]
 }
 

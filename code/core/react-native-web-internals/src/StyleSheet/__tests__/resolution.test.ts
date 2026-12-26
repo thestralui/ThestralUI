@@ -1,21 +1,24 @@
 // @vitest-environment node
-import { StyleSheet } from '@thestralui/react-native-web-internals'
+import { createSheet, StyleSheet } from '@thestralui/react-native-web-internals'
 import { expect, test } from 'vitest'
 
-test('getSheet returns the shared server stylesheet including newly created rules', () => {
+test('getSheet returns the shared server stylesheet and create leaves it unchanged', () => {
   const initial = StyleSheet.getSheet()
   expect(initial.id).toBe('react-native-stylesheet')
   expect(initial.textContent).toContain('body{margin:0;}')
   const root = { width: 137 }
-  const styles = StyleSheet.create({ root })
+  const input = { root }
+  const styles = StyleSheet.create(input)
+  expect(styles).toBe(input)
   expect(styles.root).toBe(root)
-  const [className, inline] = StyleSheet(styles.root)
-  expect(className).toMatch(/^r-\S+$/)
-  expect(inline).toBeNull()
-  const rule = `.${className}{width:137px;}`
-  expect(initial.textContent).not.toContain(rule)
-  expect(StyleSheet.getSheet().textContent).toContain(rule)
+  expect(Object.isFrozen(root)).toBe(false)
+  expect(StyleSheet(styles.root)).toEqual(['', { width: '137px' }])
+  expect(StyleSheet.getSheet()).toEqual(initial)
   expect(StyleSheet.flatten(styles.root)).toEqual({ width: 137 })
+
+  const rule = '.shared{width:137px;}'
+  createSheet().insert(rule, 2)
+  expect(StyleSheet.getSheet().textContent).toContain(rule)
 })
 
 test('StyleSheet resolves nested compiled and inline styles in precedence order', () => {
@@ -32,12 +35,12 @@ test('StyleSheet resolves nested compiled and inline styles in precedence order'
   ])
 })
 
-test('created logical styles select the rule for the requested writing direction', () => {
+test('created logical styles resolve inline for the requested writing direction', () => {
   const { root } = StyleSheet.create({ root: { marginStart: 17 } })
-  const [ltr] = StyleSheet(root)
-  const [rtl] = StyleSheet(root, { writingDirection: 'rtl' })
-  const { textContent } = StyleSheet.getSheet()
-  expect(textContent).toContain(`.${ltr}{margin-left:17px;}`)
-  expect(textContent).toContain(`.${rtl}{margin-right:17px;}`)
-  expect(StyleSheet(root)).toEqual([ltr, null])
+  expect(StyleSheet(root)).toEqual(['', { marginLeft: '17px' }])
+  expect(StyleSheet(root, { writingDirection: 'rtl' })).toEqual([
+    '',
+    { marginRight: '17px' },
+  ])
+  expect(StyleSheet(root)).toEqual(['', { marginLeft: '17px' }])
 })

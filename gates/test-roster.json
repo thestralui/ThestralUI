@@ -11691,8 +11691,8 @@
       ],
       "code/core/react-native-web-internals/src/StyleSheet/__tests__/resolution.test.ts": [
         "StyleSheet resolves nested compiled and inline styles in precedence order",
-        "created logical styles select the rule for the requested writing direction",
-        "getSheet returns the shared server stylesheet including newly created rules"
+        "created logical styles resolve inline for the requested writing direction",
+        "getSheet returns the shared server stylesheet and create leaves it unchanged"
       ],
       "code/core/react-native-web-internals/src/__tests__/internals.test.ts": [
         "atomic width classes hash the same normalized CSS for numbers and pixel strings",
