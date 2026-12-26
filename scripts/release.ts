@@ -206,7 +206,7 @@ const nextVersion = (() => {
   return next
 })()
 
-const sleep = (ms) => {
+const sleep = (ms: number) => {
   console.info(`Sleeping ${ms}ms`)
   return new Promise((res) => setTimeout(res, ms))
 }
@@ -341,7 +341,7 @@ async function run() {
               )
               return [
                 item,
-                ...json.alsoPublishAs.map((name) => ({
+                ...json.alsoPublishAs.map((name: string) => ({
                   ...item,
                   json: { ...json, name },
                   name,

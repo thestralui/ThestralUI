@@ -79,22 +79,6 @@
       "owner": "thestral-ui",
       "reason": "Existing test input requires strict migration. Type 'string' is not assignable to type 'ThemeName | null | undefined'.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "44930e4301c7e94353656cebb800a3c11c9b90fd9de5c0d491ee8d5478c6d6b6",
-      "path": "scripts/release.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'ms' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e71976323503ec07be7c18fd9ff1d947ca09d1eaa5942d9d33830b1229ada099",
-      "path": "scripts/release.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'name' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
     }
   ]
 }
