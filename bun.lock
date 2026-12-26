@@ -1137,9 +1137,12 @@
       },
       "devDependencies": {
         "@jest/globals": "29.7.0",
+        "@testing-library/react": "^16.1.0",
         "@thestralui/build": "workspace:*",
+        "jsdom": "28.1.0",
         "react": "19.3.0",
         "react-dom": "19.3.0",
+        "vitest": "4.1.12",
       },
       "peerDependencies": {
         "react": ">=19",
