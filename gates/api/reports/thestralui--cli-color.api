@@ -26,5 +26,5 @@ Color = Color: {
     BgCyan: string;
     BgWhite: string;
 }
-colorLog = export declare function colorLog(color: string, ...args: any[]): void;
+colorLog = export declare function colorLog(color: string, ...args: unknown[]): void;
 colorString = export declare function colorString(color: string, string: string): string;
