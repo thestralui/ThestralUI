@@ -6,6 +6,7 @@ import {
   guardDrawnControl,
   Text,
   type ThestralUIElement,
+  useConfiguration,
   useThemeScheme,
   View,
 } from '@thestralui/web'
@@ -77,6 +78,7 @@ export function NativeToggleGroup(props: Props) {
   const { children, width, height, style, testID, orientation = 'horizontal' } = group
   const direction = useDirection(group.dir, null)
   const dark = useThemeScheme() === 'dark'
+  const { largeText } = useConfiguration()
   const footnote = useTypography('footnote')
   const { options, customContent } = collectOptions(children)
   const label = group['aria-label'] ?? group.accessibilityLabel
@@ -103,6 +105,8 @@ export function NativeToggleGroup(props: Props) {
   }, [customContent, iosSingle, vertical, requiresSelection])
   if (isIos && props.type === 'multiple') {
     const palette = dark ? segmentPalette.dark : segmentPalette.light
+    // Give enlarged labels the full row unless the caller fixed the layout.
+    const stacked = vertical || (largeText && group.orientation == null && height == null)
     if (
       !guardDrawnControl(
         'ToggleGroupMultiple',
@@ -123,7 +127,7 @@ export function NativeToggleGroup(props: Props) {
         alignSelf="stretch"
         maxWidth="100%"
         direction={direction}
-        flexDirection={vertical ? 'column' : 'row'}
+        flexDirection={stacked ? 'column' : 'row'}
         padding={segment.inset}
         gap={segment.inset}
         borderRadius={segment.corner + segment.inset}
@@ -141,7 +145,7 @@ export function NativeToggleGroup(props: Props) {
               active={active}
               opacity={disabled ? 0.4 : 1}
               minWidth={0}
-              flex={vertical ? undefined : 1}
+              flex={stacked ? undefined : 1}
               minHeight={segment.minHeight}
               borderRadius={segment.corner}
               backgroundColor={active ? palette.selected : 'transparent'}
@@ -155,7 +159,7 @@ export function NativeToggleGroup(props: Props) {
               }}
             >
               <Text
-                numberOfLines={1}
+                textAlign="center"
                 maxWidth="100%"
                 fontSize={footnote.size}
                 fontWeight={active ? '600' : footnote.weight}
