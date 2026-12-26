@@ -1,30 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "7b41cd4039f0a5d6934a9a9595d6b3f563f121a8213bc1dd238a971520e45496",
-      "path": "code/compiler/static-tests/tests/babel.web.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "Native border shorthand support is pending and the compiler fixture currently uses separate border properties.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "00926da7bd8066cba51d6065b11eb894f9c1cf692ff43d621369c475169a933c",
-      "path": "code/compiler/static-tests/tests/bailoutMetric.web.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The compiler bailout metric requires the BAILOUT_METRIC profiling lane.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0d43eb48d17917f0cedea2db48ac73472f22283c697780f5ba8b9e6d8ed8872a",
-      "path": "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The native runtime tag comparison is registered as an expected failure in the compiler convergence suite.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c081f02085abe4513b52834ec3e859055e79a6abfc94b6df8fe8691fc30ad623",
       "path": "code/core/core-test/componentProps.native.test.tsx",
       "rule": "test-modifier",

@@ -1,30 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "5ec4d47d8b66d4a33fc467ff06efedae7f7d04bf729ae9ec9b273379ffb2f7ce",
-      "path": "code/compiler/static-tests/tests/babel.web.test.tsx",
-      "rule": "test-selection/skip",
-      "owner": "thestral-ui",
-      "reason": "React Native still requires separate border properties. Restore the shorthand extraction test when both targets support it.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f2c48db9a3e469ee231db9e5a421cc0abcd01d705bcd60a5ba795722dd682bab",
-      "path": "code/compiler/static-tests/tests/bailoutMetric.web.test.tsx",
-      "rule": "test-selection/skipIf",
-      "owner": "thestral-ui",
-      "reason": "The compiler bailout census is opt-in via BAILOUT_METRIC and needs its own measurement invocation.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dc043a0c52f4c89366cceacdaeadc0b2f85cca9127f2a383ab53d2c0835309b6",
-      "path": "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
-      "rule": "test-selection/fails",
-      "owner": "thestral-ui",
-      "reason": "Native html.img drops objectFit before mapping it to resizeMode. This expected failure tracks runtime and compiler tag parity.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5e7e6d3fdbbeff136eb1ddb9c748fffd433009d2e4f93cfaf1cbc09035002d4a",
       "path": "code/core/core-test/componentProps.native.test.tsx",
       "rule": "test-selection/skip",

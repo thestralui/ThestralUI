@@ -1,5 +1,5 @@
 // the decision-24 standing metric: how much of test-app compiles to the
-// static fast path. run on demand:
+// static fast path. Run the same census in isolation with:
 //   bun run test:bailout-metric
 // found/lowered/flattened/bailed come from the compiler's own LoweredModuleStats.
 import { readdirSync, readFileSync } from 'node:fs'
@@ -13,11 +13,13 @@ import { extractForWeb } from './lib/extract'
 window['React'] = React
 
 const structurallyRetainedComponents: Record<string, string> = {
+  AlphaSample: 'inherits the Square behavior HOC',
   Anchor: 'behavior HOC: anchor host attributes (href, target, rel) and ref forwarding',
   Button:
     'behavior HOC: semantic host selection, press/a11y mapping, text/icon wrapping, and context providers',
   ButtonStyled: 'inherits the Button behavior HOC',
   Card: 'styled-context frame: inherited size is also provided to descendants',
+  Circle: 'shape behavior HOC: text context selects the inline or stack host',
   Checkbox: 'behavior HOC: checked state, press handling, and descendant context',
   Field:
     'behavior HOC: field registry, control ids, and label/description/error a11y wiring',
@@ -29,12 +31,14 @@ const structurallyRetainedComponents: Record<string, string> = {
     'behavior HOC: input prop adaptation, focus registration, selection sync, and refs',
   Label: 'behavior HOC: label/control a11y wiring and press handling',
   ListItem: 'behavior HOC: icon/text expansion and descendant context',
+  Offset: 'inherits the Square behavior HOC',
   PlainButton: 'inherits the Button behavior HOC',
   Progress: 'behavior HOC: progress state and indicator context',
   RadioGroup: 'behavior HOC: selection state, roving focus, and descendant context',
   ScrollView: 'custom scrolling host explicitly marked never-flatten',
   Section: 'inherits the Card styled-context contract',
   Spinner: 'behavior HOC: theme color resolution and activity-indicator rendering',
+  Square: 'shape behavior HOC: text context selects the inline or stack host',
   StyledButton: 'inherits the Button behavior HOC',
   StyledButtonVariantTheme: 'inherits the Button behavior HOC',
   StyledInput: 'inherits the Input behavior HOC',
@@ -61,10 +65,10 @@ const structuralClassJustifications = {
   'theme boundary': 'theme selection and inversion depend on runtime provider state',
 } as const
 
-test.skipIf(!process.env.BAILOUT_METRIC)(
+test(
   'test-app usecase bailout rate',
   { timeout: 300_000 },
-  async () => {
+  async function measureUsecaseBailouts() {
     const dir = resolve(process.cwd(), '../../test-app/src/usecases')
     const files = readdirSync(dir)
       .filter((name) => name.endsWith('.tsx'))

@@ -1,22 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "02932b4d953b60f25a640d8d5ece3e33d6f2b2d95f07a3f321f79a14663d1b58",
-      "path": "code/compiler/static-tests/tests/babel.web.test.tsx",
-      "rule": "skip-vitest-unit",
-      "owner": "thestral-ui",
-      "reason": "The Babel extraction spec awaits React Native support for tokenized border shorthand.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "e54beccb4d0df10b9d25e582d126bd44b58f86dd144d325b43a75c6e64611bb5",
-      "path": "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
-      "rule": "expected-failure-vitest-unit",
-      "owner": "thestral-ui",
-      "reason": "The native html.img runtime drops objectFit before expandStyle maps it to resizeMode.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4ad1fdc06241e8e42661cf0e451ad80a15ebc2044f556925651a6b78d9d2e959",
       "path": "code/core/core-test/componentProps.native.test.tsx",
       "rule": "skip-vitest-unit",

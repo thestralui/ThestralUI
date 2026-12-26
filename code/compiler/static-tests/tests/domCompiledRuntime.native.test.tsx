@@ -165,14 +165,21 @@ test.each([
   expect(styleValue(findPrimitive(custom, 'Text', 'domain'), 'fontFamily')).toBe('System')
 })
 
-/**
- * Element defaults that reach the host only at runtime: the frame passes a
- * component's non-style default props through (`suppressHighlighting`, and
- * `objectFit`, a web-only style key native never resolves), while the compiler
- * reads defaults for the styles they carry and emits no leftover view props.
- * Both are asserted on each tree below rather than quietly dropped here.
- */
-const defaultPropsOnlyTheFrameApplies = new Set(['objectFit', 'suppressHighlighting'])
+// The compiler keeps native shorthands. The runtime expands them to edge
+// widths. Compare every edge, including any explicit override.
+function hostStyle(styles: Record<string, unknown>[]) {
+  if (!styles.length) return
+  const result: Record<string, unknown> = Object.assign({}, ...styles)
+  for (const key of ['padding', 'borderWidth']) {
+    if (!(key in result)) continue
+    for (const edge of ['Top', 'Bottom', 'Left', 'Right']) {
+      const longhand = key === 'padding' ? 'padding' + edge : 'border' + edge + 'Width'
+      if (!(longhand in result)) result[longhand] = result[key]
+    }
+    delete result[key]
+  }
+  return result
+}
 
 /** what a rendered host tree is, with the parts a comparison cannot see removed */
 function hostTree(node: any): unknown {
@@ -185,7 +192,14 @@ function hostTree(node: any): unknown {
     // same host through a different number of components, so only their effect
     // is comparable (asserted below by pressing both)
     if (value === undefined || key === 'style' || typeof value === 'function') continue
-    if (defaultPropsOnlyTheFrameApplies.has(key)) continue
+    if (
+      key === 'suppressHighlighting' &&
+      (node.type === 'Text' || node.type === 'TextInput')
+    )
+      continue
+    // RN consumes the ARIA alias and the native state as the same flag.
+    if (key === 'aria-disabled' && value === node.props.accessibilityState?.disabled)
+      continue
     props[key] = value
   }
   const styles = (
@@ -196,7 +210,7 @@ function hostTree(node: any): unknown {
   return {
     type: node.type,
     props,
-    style: styles.length ? Object.assign({}, ...styles) : undefined,
+    style: hostStyle(styles),
     children: node.children ? node.children.map(hostTree) : node.children,
   }
 }
@@ -215,9 +229,7 @@ function render(ui: ReactModule.ReactNode) {
   return renderer!
 }
 
-// native html.img drops objectFit before expandStyle can map it to resizeMode.
-// covered by this regression test.
-test.fails('native runtime tag matches compiled output', async () => {
+test('native runtime tag matches compiled output', async () => {
   const compiled = await executeCompiled(`
     import { html } from '@thestralui/core'
     export const Fixture = ({ onClick }) => (
@@ -258,15 +270,35 @@ test.fails('native runtime tag matches compiled output', async () => {
 
   expect(hostTree(runtimeTree.toJSON())).toEqual(hostTree(compiledTree.toJSON()))
 
-  // the two element defaults the comparison above cannot hold both trees to
+  for (const tree of [runtimeTree, compiledTree]) {
+    expect(
+      findPrimitive(tree, 'TextInput', 'field').props.accessibilityState.disabled
+    ).toBe(true)
+  }
+  expect(findPrimitive(runtimeTree, 'TextInput', 'field').props['aria-disabled']).toBe(
+    true
+  )
+  expect(
+    findPrimitive(runtimeTree, 'TextInput', 'field').props.suppressHighlighting
+  ).toBe(true)
+  expect(
+    findPrimitive(compiledTree, 'TextInput', 'field').props.suppressHighlighting
+  ).toBeUndefined()
+
+  // The runtime frame adds this non-style default. The compiler only reads styles.
   expect(findPrimitive(runtimeTree, 'Text', 'heading').props.suppressHighlighting).toBe(
     true
   )
   expect(
     findPrimitive(compiledTree, 'Text', 'heading').props.suppressHighlighting
   ).toBeUndefined()
-  expect(findPrimitive(runtimeTree, 'Image', 'image').props.objectFit).toBe('fill')
-  expect(findPrimitive(compiledTree, 'Image', 'image').props.objectFit).toBeUndefined()
+  for (const tree of [runtimeTree, compiledTree]) {
+    const image = findPrimitive(tree, 'Image', 'image')
+    expect(image.props.objectFit).toBeUndefined()
+    expect(image.props.src).toBe('square.png')
+    expect(styleValue(image, 'width')).toBe(20)
+    expect(styleValue(image, 'height')).toBe(20)
+  }
 
   for (const [renderer, onClick] of [
     [compiledTree, compiledClick],
