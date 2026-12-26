@@ -129,29 +129,14 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 Root tabs component. Extends View. Passing the `size` prop to this component will affect the descendants.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'native',
       required: false,
       type: 'NativeValue<"android" | "ios" | "mobile">',
       default: 'false',
       description: 'Use UISegmentedControl on iOS and Material 3 TabLayout on Android for horizontal lists of text tabs.',
-    },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'value',
@@ -176,8 +161,8 @@ Root tabs component. Extends View. Passing the `size` prop to this component wil
     },
     {
       name: 'dir',
-      type: '"ltr" | "rtl"',
-      description: `The direction of navigation between toolbar items.`,
+      type: 'Direction',
+      description: `Use ltr or rtl to set the direction of horizontal arrow-key navigation.`,
     },
     {
       name: 'activationMode',
@@ -187,10 +172,11 @@ Root tabs component. Extends View. Passing the `size` prop to this component wil
     },
     {
       name: 'size',
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'FlatStyleValue<TabsSize>',
       default: 'md',
       description: `Sets the size of the tab triggers. Passed down via context to all Tabs.Tab children.`,
     },
+    { name: '__scopeTabs', type: 'string', description: 'Internal context key shared by Tabs and its parts.' },
   ]}
 />
 
@@ -199,29 +185,18 @@ Root tabs component. Extends View. Passing the `size` prop to this component wil
 Container for the trigger buttons. Supports scrolling by extending [Group](/docs/components/group).
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'loop',
       type: 'boolean',
       default: 'true',
       description: `Whether or not to loop over after reaching the end or start of the items. Used mainly for managing keyboard navigation.`,
     },
+    { name: 'orientation', type: '"horizontal" | "vertical"', description: 'Set the layout and keyboard navigation axis for the list.' },
+    { name: 'disabled', type: 'boolean', description: 'Disable interaction with the tabs in the list.' },
+    { name: '__scopeTabs', type: 'string', description: 'Internal context key shared by Tabs and its parts.' },
+    { name: '__scopeGroup', type: 'Scope<any>', description: 'Internal context for the group that lays out the tab triggers.' },
   ]}
 />
 
@@ -237,25 +212,11 @@ Container for the trigger buttons. Supports scrolling by extending [Group](/docs
 Extends [YStack](/docs/components/stacks), adding:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'value',
+      required: true,
       type: 'string',
       description: `The value for the tabs state to be changed to after activation of the trigger.`,
     },
@@ -266,12 +227,12 @@ Extends [YStack](/docs/components/stacks), adding:
     },
     {
       name: 'disabled',
-      type: `boolean`,
+      type: 'FlatStyleValue<boolean>',
       description: `Whether the tab is disabled.`,
     },
     {
       name: 'unstyled',
-      type: `boolean`,
+      type: 'FlatStyleValue<boolean>',
       description: `Skips the default trigger appearance. Size padding, gap and generated caption styles still apply.`,
     },
     {
@@ -284,6 +245,8 @@ Extends [YStack](/docs/components/stacks), adding:
       type: `string | null`,
       description: `Theme to apply when the tab is selected. Set to null for no theme change.`,
     },
+    { name: 'size', type: 'FlatStyleValue<TabsSize>', description: 'Override the size inherited from Tabs for this trigger.' },
+    { name: '__scopeTabs', type: 'string', description: 'Internal context key shared by Tabs and its parts.' },
   ]}
 />
 
@@ -292,25 +255,11 @@ Extends [YStack](/docs/components/stacks), adding:
 Where each tab's content will be shown. Extends [YStack](/docs/components/stacks), adding:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'value',
+      required: true,
       type: 'string',
       description: `Will show the content when the value matches the state of Tabs root.`,
     },
@@ -320,6 +269,7 @@ Where each tab's content will be shown. Extends [YStack](/docs/components/stacks
       default: 'false',
       description: `Used to force mounting when more control is needed. Useful when controlling animation with ThestralUI animations.`,
     },
+    { name: '__scopeTabs', type: 'string', description: 'Internal context key shared by Tabs and its parts.' },
   ]}
 />
 

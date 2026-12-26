@@ -1,0 +1,44 @@
+---
+title: Spacer
+description: Reserve space along one or both layout axes.
+name: spacer
+component: Spacer
+package: thestralui
+---
+
+Use a spacer for a single measured gap. For equal spacing between all the
+children in a stack, set `gap` on the parent.
+
+```tsx
+import { Spacer, Text, XStack } from 'thestralui'
+
+export function Total() {
+  return (
+    <XStack>
+      <Text>Total</Text>
+      <Spacer direction="horizontal" size={24} aria-hidden />
+      <Text>42</Text>
+    </XStack>
+  )
+}
+```
+
+[Try the live example](/components/spacer/).
+
+## Spacer
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'size',
+      type: 'FlatStyleValue<number | false | Space>',
+      description: 'Supply a distance or space token. Set to false to collapse the gap.',
+    },
+    {
+      name: 'direction',
+      type: 'FlatStyleValue<"both" | "horizontal" | "vertical">',
+      description: 'Reserve width, height or both. A horizontal spacer has zero height.',
+    },
+  ]}
+/>

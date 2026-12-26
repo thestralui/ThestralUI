@@ -209,24 +209,9 @@ On React Native, use `accessible` and `accessibilityLabel` for screen reader sup
 Extends View with [ThestralUI props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events html native"
   data={[
     { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the image host to measure it after layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'src',
       type: 'string | number',
@@ -247,7 +232,7 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
     },
     {
       name: 'objectPosition',
-      type: 'string',
+      type: "GetProps<typeof Image>['objectPosition']",
       description:
         'How the image should be positioned within its container. On native, requires expo-image or similar for full support.',
     },
@@ -262,33 +247,20 @@ Extends View with [ThestralUI props](/docs/core/style-props), plus:
       type: 'ImageResizeMode',
       description: 'Deprecated. Use `objectFit` instead.',
     },
+    { name: 'inlist', type: 'string', description: 'Identify the RDFa list for the image on web.' },
+    { name: 'onError', type: '(event: ImageEvent<"onError">) => void', description: 'Handle a failed image request.' },
+    { name: 'onLoad', type: '(event: ImageEvent<"onLoad">) => void', description: 'Run after the image loads.' },
+    { name: 'style', type: "GetProps<typeof Image>['style']", description: 'Style the image host, including its native layout dimensions.' },
   ]}
 />
 
 ### Web-only props
 
 The image attributes below pass through to the `<img>` element on web.
-The table also includes the inherited press options, which apply to native touch input.
 
 <PropsTable
+  component="Image"
   data={[
-    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'On web, the ref points to the image element even when the image has overlay content.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'loading',
       type: "'lazy' | 'eager'",
@@ -326,7 +298,7 @@ The table also includes the inherited press options, which apply to native touch
     },
     {
       name: 'referrerPolicy',
-      type: 'string',
+      type: "GetProps<typeof Image>['referrerPolicy']",
       description: 'Referrer policy for the image request.',
     },
   ]}
@@ -335,30 +307,8 @@ The table also includes the inherited press options, which apply to native touch
 ### Accessibility props
 
 <PropsTable
+  component="Image"
   data={[
-    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'The ref and the accessible name belong to the image host, so an overlay does not capture focus intended for the image.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'alt',
-      type: 'string',
-      description:
-        'Alternative text for screen readers. Required for meaningful images, use empty string for decorative.',
-    },
     {
       name: 'accessible',
       type: 'boolean',

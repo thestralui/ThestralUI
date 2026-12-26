@@ -1,0 +1,81 @@
+---
+title: AnimatePresence
+description: Keep outgoing items mounted until their exit animations finish.
+name: animate-presence
+component: AnimatePresence
+package: thestralui
+---
+
+Give each direct child a stable key. Changing the key lets the old item exit
+even though the new item occupies the same position in the tree.
+
+```tsx
+import { AnimatePresence, Text } from 'thestralui'
+
+export function Reading({ title }: { title: string }) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <Text key={title} transition="quick" opacity="1 enter:0 exit:0">
+        {title}
+      </Text>
+    </AnimatePresence>
+  )
+}
+```
+
+Keep the parent mounted while its children change.
+[See more transition examples](/docs/core/animate-presence/).
+
+[Try the live example](/components/animate-presence/).
+
+## AnimatePresence
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'Elements to track by key. Set transition and exit styles on the moving elements.',
+    },
+    {
+      name: 'initial',
+      type: 'boolean',
+      description:
+        'Set to false to skip the entrance animation for children present on the first render.',
+    },
+    {
+      name: 'mode',
+      type: '"wait" | "sync"',
+      description:
+        'Use "sync" to overlap entrances and exits, or "wait" to finish exits first.',
+    },
+    {
+      name: 'custom',
+      type: 'object',
+      description:
+        'JSON-serializable data for the exit animation, such as the direction of travel.',
+    },
+    {
+      name: 'onExitComplete',
+      type: '(() => void)',
+      description: 'Runs once all exiting children have finished.',
+    },
+    {
+      name: 'presenceAffectsLayout',
+      type: 'boolean',
+      description: 'Refresh the presence context when a layout change can affect siblings.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Bypass presence tracking and render the children directly.',
+    },
+    {
+      name: 'present',
+      type: 'boolean',
+      description:
+        'Set to false to run exits while retaining the supplied children after completion.',
+    },
+  ]}
+/>

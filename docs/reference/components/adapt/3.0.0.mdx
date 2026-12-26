@@ -235,7 +235,7 @@ instead of on a timer.
   data={[
     {
       name: 'when',
-      type: 'MediaQueryKey | boolean | null',
+      type: 'AdaptWhen',
       required: false,
       description: `A media query key from your config, or a boolean. Active when the query matches; true is always active.`,
     },
@@ -253,7 +253,7 @@ instead of on a timer.
     },
     {
       name: 'children',
-      type: 'JSX.Element | ((contents: React.ReactNode, adapt: AdaptRenderState) => React.ReactNode)',
+      type: 'React.JSX.Element | ((contents: React.ReactNode, adapt: AdaptRenderState) => React.ReactNode)',
       required: true,
       description: `The container to adapt into, which should contain an Adapt.Contents. As a function, it receives the contents element and { active, open, onOpenChange, state, handoff } so you can render your own container.`,
     },

@@ -1,0 +1,40 @@
+---
+title: EnsureFlexed
+description: Keep a flex panel aligned to its available width.
+name: ensure-flexed
+component: EnsureFlexed
+package: thestralui
+---
+
+Place `EnsureFlexed` beside the visible label in a bounded container. It renders
+an invisible, absolutely positioned text element, so it adds no gap between
+visible children. Inside a text run it renders nothing.
+
+```tsx
+import { EnsureFlexed, Text, YStack } from 'thestralui'
+
+export function Status() {
+  return (
+    <YStack alignSelf="flex-start" maxWidth="100%">
+      <EnsureFlexed />
+      <Text>Ready</Text>
+    </YStack>
+  )
+}
+```
+
+[Try the live example](/components/ensure-flexed/).
+
+## EnsureFlexed
+
+<PropsTable
+  inherits="style view text accessibility events"
+  data={[
+    {
+      name: 'aria-hidden',
+      type: 'boolean',
+      description:
+        'Keep the sizing element hidden from assistive technology. Give the visible content its own label.',
+    },
+  ]}
+/>

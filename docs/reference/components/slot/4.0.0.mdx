@@ -1,0 +1,64 @@
+---
+title: Slot
+description: Merge props into an existing child element.
+name: slot
+component: Slot
+package: core
+---
+
+Use `Slot` to pass attributes, event handlers and a ref to a single child
+without introducing a wrapper. For a styled component, `asChild` applies
+the same pattern.
+
+```tsx
+import { Slot, Slottable } from '@thestralui/core'
+import { Anchor, Text } from 'thestralui'
+
+export function Download() {
+  return (
+    <Slot aria-label="Download the schedule as a PDF">
+      <Slottable>
+        <Anchor href="/schedule.pdf">Download</Anchor>
+      </Slottable>
+      <Text> (PDF)</Text>
+    </Slot>
+  )
+}
+```
+
+When there are several children, mark exactly one target with `Slottable`.
+The target receives the other children in their original order.
+
+[Try slot composition with asChild](/components/slot/).
+
+## Slot
+
+<PropsTable
+  inherits="view accessibility events"
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'A single element, or a set of children with one Slottable target.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<any>',
+      description: 'Combined with the target’s own ref. The child must forward refs.',
+    },
+  ]}
+/>
+
+## Slottable
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'The element that receives the merged props and sibling content.',
+    },
+  ]}
+/>

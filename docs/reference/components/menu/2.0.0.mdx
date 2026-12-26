@@ -157,7 +157,6 @@ Contains every component for the Menu.
     {
       name: 'children',
       type: 'React.ReactNode',
-      required: true,
       description: 'Menu parts: Trigger, Portal, Content, Items, etc.',
     },
     {
@@ -196,7 +195,7 @@ Contains every component for the Menu.
       default: 'true',
       required: false,
       description:
-        'When true, traps focus inside the menu and blocks outside scroll/interactions.',
+        'Trap focus and block outside interaction. In a web trigger group, set modal explicitly to opt in.',
     },
     {
       name: 'stayInFrame',
@@ -221,23 +220,23 @@ Contains every component for the Menu.
     },
     {
       name: 'resize',
-      type: 'boolean',
+      type: "boolean | Omit<SizeOptions, 'apply'>",
       default: 'true',
       required: false,
       description: 'Constrains the menu to fit within available viewport space. When enabled, use Menu.ScrollView inside Content for scrollable overflow.',
     },
-    {
-      name: 'unstyled',
-      required: false,
-      type: 'boolean',
-      description: 'Removes all default ThestralUI styles.',
-    },
+    { name: 'native', type: 'boolean', description: 'Use the system menu on supported mobile platforms.' },
+    { name: 'dir', type: 'Direction', description: 'Choose the reading order for items and submenus.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'strategy', type: 'Strategy', description: 'Choose absolute or fixed positioning for the floating panel.' },
+    { name: 'disableRTL', type: 'boolean', description: 'Keep start and end alignment from mirroring in right-to-left layouts.' },
+    { name: 'passThrough', type: 'boolean', description: 'Pause positioning and resize updates when a different layout takes over.' },
   ]}
 />
 
 ### Menu.Portal
 
-Required for rendering the menu content.
+Render the menu in a separate layer to escape clipping by its ancestors.
 
 <PropsTable
   data={[
@@ -250,7 +249,6 @@ Required for rendering the menu content.
     {
       name: 'children',
       type: 'React.ReactNode',
-      required: true,
       description: 'Content to render inside the portal.',
     },
     {
@@ -260,6 +258,8 @@ Required for rendering the menu content.
       description:
         'Forces the portal to stay mounted, useful for controlling animations.',
     },
+    { name: 'ref', type: 'Ref<FragmentInstance>', description: 'Ref to the fragment used by the native menu.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
@@ -308,32 +308,21 @@ inside a menu panel.
 Trigger element for the menu. Accepts [ThestralUI Props](/docs/core/style-props).
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'action',
       required: false,
-      type: 'press|longPress',
+      type: '"press" | "longPress"',
       default: 'press',
       platform: 'android/ios',
       description:
         "Works with the native prop and accepts 'press' or 'longPress'. The default is 'press' for Menu.",
     },
+    { name: 'disabled', type: 'boolean', description: 'Prevent the trigger from opening the menu.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'onKeydown', type: '(event: KeyboardEvent<Element>) => void', description: 'Deprecated alias for onKeyDown. Only used when onKeyDown is absent.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -342,27 +331,11 @@ Trigger element for the menu. Accepts [ThestralUI Props](/docs/core/style-props)
 Contains the content of the menu.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'Menu items, groups, labels, separators, and submenus.',
     },
     {
@@ -403,6 +376,13 @@ Contains the content of the menu.
       required: false,
       description: 'Call details.cancel() to stop dismissal after an outside interaction.',
     },
+    { name: 'animatePosition', type: 'boolean | "even-when-repositioning"', description: 'Animate movement when the panel changes position.' },
+    { name: 'disableDismissOnScroll', type: 'boolean', description: 'Keep the menu open when the page scrolls.' },
+    { name: 'onEntryFocus', type: '(details: RovingFocusEntryDetails) => void', description: 'Call details.cancel() to stop focus moving to the first item.' },
+    { name: 'onFocusOutside', type: '(details: FocusOutsideDetails) => void', description: 'Runs when focus moves outside the panel.' },
+    { name: 'passThrough', type: 'boolean', description: 'Let an enclosing layout position the panel.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -411,27 +391,11 @@ Contains the content of the menu.
 A selectable menu item that triggers an action when selected.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'key',
       type: 'string',
-      required: true,
       description: 'Unique identifier for the item.',
     },
     {
@@ -481,6 +445,9 @@ A selectable menu item that triggers an action when selected.
       description:
         'Text used for typeahead and native menus. Required when ItemTitle contains a React node instead of a string.',
     },
+    { name: 'preventCloseOnSelect', type: 'boolean', description: 'Keep the menu open after selecting this item.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -489,30 +456,16 @@ A selectable menu item that triggers an action when selected.
 Renders the title of the menu item.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'The title text or element to display.',
     },
+    { name: 'ref', type: 'Ref<ThestralUITextElement>', description: 'Access the rendered element.' },
   ]}
 />
 <Notice>
@@ -531,23 +484,8 @@ On iOS, it renders the native
 [SF Symbols](https://github.com/andrewtavis/sf-symbols-online) icons.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
@@ -556,7 +494,7 @@ On iOS, it renders the native
     },
     {
       name: 'ios',
-      type: 'object',
+      type: "GetProps<typeof Menu.ItemIcon>['ios']",
       required: false,
       platform: 'ios',
       description:
@@ -569,6 +507,7 @@ On iOS, it renders the native
       platform: 'android',
       description: 'Android resource drawable name.',
     },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -590,30 +529,16 @@ takes the same props as `@thestralui/image`.
 Renders secondary text in drawn menus. The Expo UI adapter omits item subtitles, including on iOS, and warns in development. Keep essential information in the title.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'The subtitle text to display below the title.',
     },
+    { name: 'ref', type: 'Ref<ThestralUITextElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -622,29 +547,14 @@ Renders secondary text in drawn menus. The Expo UI adapter omits item subtitles,
 A component that groups multiple menu items together.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'Menu items to group together.',
     },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -653,27 +563,11 @@ A component that groups multiple menu items together.
 A menu item with a checkbox that can be toggled on and off.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'key',
       type: 'string',
-      required: true,
       description: 'Unique identifier for the checkbox item.',
     },
     {
@@ -743,6 +637,10 @@ A menu item with a checkbox that can be toggled on and off.
       required: false,
       description: 'Receives the next boolean state on web and native. On native, onValueChange takes precedence.',
     },
+    { name: 'onSelect', type: '(event: Event) => void', description: 'Runs when the item is selected.' },
+    { name: 'preventCloseOnSelect', type: 'boolean', description: 'Keep the menu open after selecting this item.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -773,27 +671,11 @@ const [color, setColor] = React.useState('blue')
 ```
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'One or more Menu.RadioItem components.',
     },
     {
@@ -808,6 +690,8 @@ const [color, setColor] = React.useState('blue')
       required: false,
       description: 'Called when the selected value changes.',
     },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -820,23 +704,8 @@ dropped automatically. When rendering a list, give each item a stable React
 `key`. The group tracks selection by `value`.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'value',
       type: 'string',
@@ -876,6 +745,11 @@ dropped automatically. When rendering a list, give each item a stable React
       required: false,
       description: 'Called when the item loses focus.',
     },
+    { name: 'onSelect', type: '(event: Event) => void', description: 'Runs when the item is selected.' },
+    { name: 'preventCloseOnSelect', type: 'boolean', description: 'Keep the menu open after selecting this item.' },
+    { name: 'textValue', type: 'string', description: 'Provide a searchable label when the item contains nested elements.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -891,23 +765,8 @@ This allows you to conditionally render a checkmark.
 ```
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
@@ -920,6 +779,8 @@ This allows you to conditionally render a checkmark.
       required: false,
       description: 'Forces the indicator to stay mounted for animation control.',
     },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -929,28 +790,13 @@ Renders a non-focusable label for a group of items. On native menus, only one
 label is supported per menu and submenu.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'children',
       type: 'ReactNode',
-      required: true,
       description: 'The label text.',
     },
     {
@@ -960,6 +806,7 @@ label is supported per menu and submenu.
       platform: 'ios/android',
       description: 'Text for native menus when children is a React node.',
     },
+    { name: 'ref', type: 'Ref<ThestralUITextElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -968,23 +815,8 @@ label is supported per menu and submenu.
 Renders an arrow pointing to the trigger.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       type: 'number',
@@ -992,12 +824,10 @@ Renders an arrow pointing to the trigger.
       required: false,
       description: 'Depth of the arrow in pixels. Its base spans twice this distance.',
     },
-    {
-      name: 'unstyled',
-      type: 'boolean',
-      required: false,
-      description: 'Removes default arrow styles.',
-    },
+    { name: 'offset', type: "GetProps<typeof Menu.Arrow>['offset']", description: 'Distance in pixels from the panel edge. Positive values move the tip outward.' },
+    { name: 'animatePosition', type: 'boolean', description: 'Animate the arrow as the panel moves.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
   ]}
 />
 
@@ -1014,7 +844,6 @@ A container for nested submenu components.
     {
       name: 'children',
       type: 'React.ReactNode',
-      required: true,
       description: 'SubTrigger, Portal, and SubContent components.',
     },
     {
@@ -1029,6 +858,16 @@ A container for nested submenu components.
       required: false,
       description: 'Called when the submenu opens or closes.',
     },
+    { name: 'defaultOpen', type: 'boolean', description: 'Set the initial open state of an uncontrolled submenu.' },
+    { name: 'placement', type: 'Placement', description: 'Preferred side and alignment relative to the submenu trigger.' },
+    { name: 'allowFlip', type: 'FlipProps | boolean', description: 'Try another side when the submenu does not fit.' },
+    { name: 'stayInFrame', type: 'ShiftProps | boolean', description: 'Shift the submenu to keep it within the viewport.' },
+    { name: 'offset', type: 'OffsetOptions', description: 'Gap between the trigger and submenu.' },
+    { name: 'resize', type: "boolean | Omit<SizeOptions, 'apply'>", description: 'Constrain the submenu to the available space.' },
+    { name: 'strategy', type: 'Strategy', description: 'Choose absolute or fixed positioning for the floating panel.' },
+    { name: 'disableRTL', type: 'boolean', description: 'Keep start and end alignment from mirroring in right-to-left layouts.' },
+    { name: 'passThrough', type: 'boolean', description: 'Pause positioning and resize updates when a different layout takes over.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 

@@ -1,0 +1,73 @@
+---
+title: ThestralUIProvider
+description: Make a configuration and default theme available throughout an app.
+name: thestralui-provider
+component: ThestralUIProvider
+package: thestralui
+---
+
+Mount the provider once at the app root. A second provider can give an
+embedded preview a local theme. Set `isSubtreeRoot` to avoid changing the
+theme of the surrounding document.
+
+```tsx
+import { getConfig, Text, ThestralUIProvider } from 'thestralui'
+
+export function Preview() {
+  return (
+    <ThestralUIProvider config={getConfig()} defaultTheme="dark" isSubtreeRoot>
+      <Text>Night preview</Text>
+    </ThestralUIProvider>
+  )
+}
+```
+
+This example uses an initialized configuration. See the
+[provider setup guide](/docs/core/thestralui-provider/) for root configuration
+and CSS generation.
+
+[Try the live example](/components/thestralui-provider/).
+
+## ThestralUIProvider
+
+<PropsTable
+  data={[
+    {
+      name: 'config',
+      type: "GetProps<typeof ThestralUIProvider>['config']",
+      description:
+        'The result of createThestralUI. A nested provider can reuse the inherited configuration.',
+    },
+    {
+      name: 'defaultTheme',
+      type: 'string | null',
+      description:
+        'Initial theme name. A missing or unknown name falls back to the first configured theme.',
+    },
+    {
+      name: 'isSubtreeRoot',
+      type: 'boolean',
+      description: 'Scope the theme to this part of the page.',
+    },
+    {
+      name: 'disableInjectCSS',
+      type: 'boolean',
+      description: 'Skip the initial web stylesheet when the page already provides it.',
+    },
+    {
+      name: 'insets',
+      type: '{ top: number; right: number; bottom: number; left: number; }',
+      description: 'Safe area measurements for all four edges.',
+    },
+    {
+      name: 'className',
+      type: 'string',
+      description: 'Additional classes for the web theme root.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'Components using the configuration. Required when config is omitted.',
+    },
+  ]}
+/>

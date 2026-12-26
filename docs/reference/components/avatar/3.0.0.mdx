@@ -46,39 +46,35 @@ export default () => (
 
 ### Avatar
 
-Avatar extends [Square](/docs/components/shapes#square), giving it all the [ThestralUI standard props](/docs/core/style-props) as well as `size` and `circular`.
+Avatar uses [Square](/docs/components/shapes#square) to size the image and fallback.
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    { name: 'circular', type: 'FlatStyleValue<boolean>', description: 'Round the corners to make the avatar a circle.' },
+    { name: 'size', type: 'FlatStyleValue<number | Size>', description: 'Set the width and height with a number or a size token.' },
+    { name: 'transparent', type: 'FlatStyleValue<boolean>', description: 'Remove the background color.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Ref to the avatar container.' },
+  ]}
+/>
 
 ### Avatar.Fallback
 
 Avatar.Fallback extends [YStack](/docs/components/stacks), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'delay',
       required: false,
       type: 'number',
       description: `Milliseconds to wait before showing the fallback, to prevent flicker.`,
     },
+    { name: '__scopeAvatar', type: 'Scope', description: 'Internal Avatar context. Leave this unset for ordinary use.' },
   ]}
 />
 
 ### Avatar.Image
 
-Avatar.Image extends [Image](/docs/components/image).
+Avatar.Image extends [Image](/docs/components/image). Use `onLoadingStatusChange` to track loading, success and failure.

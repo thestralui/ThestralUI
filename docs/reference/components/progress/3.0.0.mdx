@@ -62,6 +62,7 @@ export default () => (
 Progress extends [YStack](/docs/components/stacks), getting [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     {
       name: 'native',
@@ -79,26 +80,10 @@ Progress extends [YStack](/docs/components/stacks), getting [ThestralUI standard
       type: 'Color',
       description: 'Color of the track behind the native progress indicator.',
     },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: `'xs' | 'sm' | 'md' | 'lg' | 'xl' | SizeTokens | number`,
+      type: 'FlatStyleValue<ProgressSize>',
       description: `A named size ("xs" to "xl", default true which matches "md") is a row in the track height table; a size token or number keeps the historical quarter-scale height.`,
     },
     {
@@ -113,6 +98,8 @@ Progress extends [YStack](/docs/components/stacks), getting [ThestralUI standard
       type: 'number',
       description: `Maximum value for calculating the percentage.`,
     },
+    { name: 'getValueLabel', type: '(value: number, max: number) => string', description: 'Format the accessible progress value for assistive technology.' },
+    { name: '__scopeProgress', type: 'Scope<any>', description: 'Internal context key shared by Progress and its parts.' },
   ]}
 />
 
@@ -121,22 +108,8 @@ Progress extends [YStack](/docs/components/stacks), getting [ThestralUI standard
 `Progress.Indicator` extends [YStack](/docs/components/stacks), getting [ThestralUI standard props](/docs/core/style-props).
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
+    { name: '__scopeProgress', type: 'Scope<any>', description: 'Internal context key shared by Progress and its parts.' },
   ]}
 />

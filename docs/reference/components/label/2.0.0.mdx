@@ -70,7 +70,7 @@ On web, put required and invalid state on the control itself. On React Native, `
 ### With description
 
 ```tsx
-<Label htmlFor="password" aria-describedby="password-hint">
+<Label htmlFor="password">
   Password
 </Label>
 <Input id="password" aria-describedby="password-hint" />
@@ -84,87 +84,25 @@ On web, put required and invalid state on the control itself. On React Native, `
 Labels extend SizableText inheriting all the [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'htmlFor',
       type: 'string',
       required: false,
       description: `Optional for a nested control. Otherwise matches the \`id\` of a form element to associate with.`,
     },
+    { name: 'size', type: 'FlatStyleValue<GetFontSizedInput>', description: 'Choose the size of the label text.' },
   ]}
 />
 
 ### Accessibility props
 
-These web attributes describe a form control and its relationships. Set state attributes on the input.
-
-<PropsTable
-  data={[
-    { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
-    { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'aria-required',
-      type: 'boolean',
-      description: `Indicates user input is required before form submission.`,
-    },
-    {
-      name: 'aria-invalid',
-      type: 'boolean',
-      description: `Indicates the associated field has a validation error.`,
-    },
-    {
-      name: 'aria-disabled',
-      type: 'boolean',
-      description: `Indicates the associated control is disabled.`,
-    },
-    {
-      name: 'aria-describedby',
-      type: 'string',
-      description: `References an element providing additional description such as hint text or error messages.`,
-    },
-    {
-      name: 'aria-labelledby',
-      type: 'string',
-      description: `References another element that labels this one. \`Label\` sets this automatically on the target input.`,
-    },
-    {
-      name: 'aria-details',
-      type: 'string',
-      description: `References an element providing extended description or instructions.`,
-    },
-  ]}
-/>
+On the **control**, use `aria-required` and `aria-invalid` for its state.
+Use `aria-describedby` for a short hint and `aria-details` for longer instructions.
+The label can use `aria-labelledby` for its own accessible name and
+`aria-disabled` to communicate a disabled state.
 
 See the [React Native accessibility guide](https://reactnative.dev/docs/accessibility) for supported native properties.

@@ -243,23 +243,8 @@ A `YStack` with a `level` prop and composable facets, plus all the
 [ThestralUI standard props](/docs/core/style-props):
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'level',
       required: false,
@@ -275,19 +260,19 @@ A `YStack` with a `level` prop and composable facets, plus all the
     {
       name: 'filled',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Chrome: backgroundColor from background.`,
     },
     {
       name: 'outlined',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Chrome: 1px borderWidth with borderColor from border-color.`,
     },
     {
       name: 'elevated',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Chrome: a shadow read from shadow-color.`,
     },
     {
@@ -299,8 +284,10 @@ A `YStack` with a `level` prop and composable facets, plus all the
     {
       name: 'interactive',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: `Interaction: hover, press, and focus-visible feedback read from the generics (background-hover, background-press, border-color*, and outline-color).`,
     },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Access the rendered element.' },
+    { name: 'key', type: 'Key | null', description: 'Identify this element among its siblings.' },
   ]}
 />

@@ -305,23 +305,8 @@ Button extends View, inheriting all the
 submission examples and [Text styling](#text-styling) for styling the label.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'onLayout',
       required: false,
@@ -349,14 +334,14 @@ submission examples and [Text styling](#text-styling) for styling the label.
     {
       name: 'variant',
       required: false,
-      type: 'FlatClauseString | NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted"> | FlatStyleObject<NonNullable<"text" | "filled" | "bordered" | "destructive" | "glass" | "outlined" | "plain" | "quiet" | "soft" | "tinted">>',
+      type: "GetProps<typeof Button>['variant']",
       description:
         'Selects the appearance of the button. Conditional variants fall back to the filled style on mobile in native mode.',
     },
     {
       name: 'circular',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: 'Forces a square frame with a fully rounded border radius.',
     },
     {
@@ -381,13 +366,13 @@ submission examples and [Text styling](#text-styling) for styling the label.
     {
       name: 'icon',
       required: false,
-      type: '"left" | "right" | Element | "check" | "close" | "down" | "minus" | "more" | "plus" | "up" | FunctionComponent<{ color?: any; size?: any; }> | ((props: { color?: any; size?: any; }) => ReactNode) | null',
+      type: "GetProps<typeof Button>['icon']",
       description: `Icon before the text. Pass a React element or a component that receives color and size. Native buttons also accept a system symbol name.`,
     },
     {
       name: 'iconAfter',
       required: false,
-      type: '"left" | "right" | Element | "check" | "close" | "down" | "minus" | "more" | "plus" | "up" | FunctionComponent<{ color?: any; size?: any; }> | ((props: { color?: any; size?: any; }) => ReactNode) | null',
+      type: "GetProps<typeof Button>['iconAfter']",
       description: `Icon after the text. Pass a React element or a component that receives color and size. Native buttons also accept a system symbol name.`,
     },
     {
@@ -405,7 +390,7 @@ submission examples and [Text styling](#text-styling) for styling the label.
     {
       name: 'fontFamily',
       required: false,
-      type: 'string',
+      type: 'FlatStyleValue<GetThemeValueForKey<"fontFamily"> | undefined>',
       description:
         'The one text style prop the frame forwards, since a font family does not vary per breakpoint. Every other text style belongs on `Button.Text`.',
     },
@@ -471,6 +456,15 @@ submission examples and [Text styling](#text-styling) for styling the label.
       type: 'string | number | readonly string[]',
       description: 'Web-only. Value submitted with form data.',
     },
+    { name: 'accessibilityLabel', type: 'string', description: 'Give the button an accessible name, especially for an icon-only button.' },
+    { name: 'accessibilityLabelledBy', type: 'string | string[]', description: 'Identify the element or elements that label the button.' },
+    { name: 'aria-label', type: 'string', description: 'Provide an accessible name on the web.' },
+    { name: 'aria-labelledby', type: 'string', description: 'Reference one or more label IDs on the web, separated by spaces.' },
+    { name: 'children', type: 'ReactNode', description: 'The button label or custom content.' },
+    { name: 'id', type: 'string', description: 'Identify the button for labels and other element references.' },
+    { name: 'maxFontSizeMultiplier', type: 'number', description: 'Limit how much the button text scales with native accessibility settings.' },
+    { name: 'render', type: "GetProps<typeof Button>['render']", description: 'Choose the element that renders the button.' },
+    { name: 'textProps', type: 'Partial<SizableTextProps>', description: 'Pass props to the text wrapper around a string label.' },
   ]}
 />
 

@@ -1,0 +1,115 @@
+---
+title: Theme
+description: Change the palette of one part of the interface.
+name: theme
+component: Theme
+package: thestralui
+---
+
+Wrap the section in a named theme from your configuration. Choose foreground
+and background tokens together so text remains readable when the theme changes.
+
+```tsx
+import { Surface, Text, Theme } from 'thestralui'
+
+export function NightPanel() {
+  return (
+    <Theme name="dark">
+      <Surface filled rounded padding="3">
+        <Text>Night mode</Text>
+      </Surface>
+    </Theme>
+  )
+}
+```
+
+To override individual values, use [ThemeUpdate](/docs/core/theme/#theme-updates).
+Set the app’s initial theme on [ThestralUIProvider](/docs/components/thestralui-provider/).
+
+[Try the live example](/components/theme/).
+
+## Theme
+
+<PropsTable
+  data={[
+    {
+      name: 'name',
+      type: 'string | null',
+      description: 'Theme or subtheme name from the current configuration.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The subtree that receives the selected theme.',
+    },
+    {
+      name: 'shallow',
+      type: 'boolean',
+      description:
+        'Apply the theme to direct children and restore the surrounding theme for their contents.',
+    },
+    {
+      name: 'disable',
+      type: 'boolean',
+      description: 'Suspend the override while keeping children mounted.',
+    },
+    {
+      name: 'className',
+      type: 'string',
+      description: 'Additional classes on the web theme host.',
+    },
+    {
+      name: 'forceClassName',
+      type: 'boolean',
+      description:
+        'Force the web theme class onto the local host, for example inside a portal.',
+    },
+    {
+      name: 'contain',
+      type: 'boolean',
+      description:
+        'Apply strict CSS containment to the web theme host. Give it explicit dimensions.',
+    },
+    {
+      name: 'debug',
+      type: 'DebugProp',
+      description: 'Enable development diagnostics for the selected theme.',
+    },
+    {
+      name: 'deopt',
+      type: 'boolean',
+      description: 'Opt out of optimized theme resolution.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Bypass the local theme while keeping the provider in the tree.',
+    },
+    {
+      name: 'needsUpdate',
+      type: '(() => boolean)',
+      description: 'Return whether a pending theme change requires a refresh.',
+    },
+    {
+      name: 'nativeUpdate',
+      type: '((next: ThemeState) => boolean)',
+      description:
+        'Return true after applying a change directly to the native host to skip a React update.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<unknown>',
+      description: 'Forwarded reference for the theme boundary.',
+    },
+    {
+      name: '_outerTheme',
+      type: 'string | null',
+      description: 'Internal theme name supplied by a wrapping styled component.',
+    },
+    {
+      name: '_themeUpdate',
+      type: 'ThemeUpdateState',
+      description: 'Internal patch supplied by ThemeUpdate. Use ThemeUpdate to set values.',
+    },
+  ]}
+/>

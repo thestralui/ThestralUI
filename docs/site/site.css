@@ -114,6 +114,12 @@ a:hover { text-decoration-thickness: 2px; }
 .prose code, .source code { font-family: var(--mono); }
 .prose :not(pre) > code { background: #e8ede2; padding: .1em .28em; font-size: .86em; border-radius: .18rem; }
 .prose table { border-collapse: collapse; width: 100%; font-size: .88rem; margin: 1rem 0 2rem; }
+.reference-props th:first-child { width: 23%; }
+.reference-props th:nth-child(2) { width: 33%; }
+.prose table + .inherited-props { margin-top: -1rem; }
+.inherited-props { font-size: .9rem; }
+.prop-index ul { columns: 15rem; list-style: none; padding: 0; }
+.prop-index li { break-inside: avoid; margin-bottom: .25rem; }
 .prose th, .prose td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .7rem; }
 .prose th { background: #eaf0e4; }
 .prose blockquote, .prose aside { padding: .7rem 1.1rem; margin: 1rem 0; border-left: 3px solid #7f9e7e; background: #eaf0e4; }
@@ -132,6 +138,10 @@ a:hover { text-decoration-thickness: 2px; }
   .reading { padding-top: 1.6rem; }
 }
 @media (max-width: 660px) {
+  .reference-props th:first-child, .reference-props th:nth-child(2) { width: auto; }
+  .reference-props thead { position: absolute; clip-path: inset(50%); }
+  .reference-props tbody, .reference-props tr, .reference-props td, .reference-props th { display: block; }
+  .reference-props td:first-of-type { border-bottom: 0; padding-bottom: 0; }
   .top-inner { gap: .9rem; height: 3.9rem; }
   .brand { font-size: 1.12rem; }
   .top-nav { gap: .65rem; }

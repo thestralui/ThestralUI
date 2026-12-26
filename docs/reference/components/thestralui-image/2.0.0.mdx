@@ -54,45 +54,6 @@ export function Cover({ uri }: { uri: string }) {
   every web img prop (like `decoding`) is supported on native.
 </Notice>
 
-#### Some common props
-
-<PropsTable
-  data={[
-    {
-      name: 'src',
-      required: false,
-      type: 'string | number',
-      description: `The image URL.`,
-    },
-    {
-      name: 'alt',
-      required: false,
-      type: 'string',
-      description: `Mandatory and incredibly useful for accessibility.`,
-    },
-    {
-      name: 'objectFit',
-      required: false,
-      type: 'CSS.ObjectFit',
-      description: `Sets how the content of the image is resized to fit its container. An alternative to the \`resizeMode\` prop.`,
-    },
-    {
-      name: 'unstyled',
-      required: false,
-      type: 'boolean',
-      description: `When true, removes all default styles.`,
-    },
-    {
-      name: 'onLoad',
-      required: false,
-      type: 'function',
-      description: `Callback when the image is loaded.`,
-    },
-    {
-      name: 'onError',
-      required: false,
-      type: 'function',
-      description: `Callback when the image fails to load.`,
-    },
-  ]}
-/>
+See the [Image prop table](/docs/components/image/#image) for sources,
+sizing, load and error callbacks, and inherited attributes. Include meaningful
+`alt` text for an informative image or use `alt=""` for decoration.

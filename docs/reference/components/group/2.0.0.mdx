@@ -189,23 +189,8 @@ export default () => (
 `Group`, `XGroup` and `YGroup` extend [YStack](/docs/components/stacks), getting [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'orientation',
       required: false,
@@ -218,6 +203,7 @@ export default () => (
       type: 'boolean',
       description: `Sets the default disabled state for controls wrapped in Group.Item.`,
     },
+    { name: '__scopeGroup', type: 'Scope', description: 'Internal Group context. Leave this unset for ordinary use.' },
   ]}
 />
 
@@ -239,5 +225,6 @@ Wrap each of `XGroup` or `YGroup`'s children in one of these. It lets ThestralUI
       type: '"first" | "center" | "last"',
       description: `Forces the item to be a starting, center, or ending item and applies the respective styles.`,
     },
+    { name: '__scopeGroup', type: 'Scope', description: 'Internal Group context. Leave this unset for ordinary use.' },
   ]}
 />

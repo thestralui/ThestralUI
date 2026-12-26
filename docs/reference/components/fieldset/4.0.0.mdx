@@ -1,0 +1,46 @@
+---
+title: Fieldset
+description: Group related form controls under a shared label.
+name: fieldset
+component: Fieldset
+package: thestralui
+---
+
+Make a legend the first child. On web, the container renders a `fieldset`.
+On native, a text legend supplies the accessible group name unless you provide
+an explicit label. Label each individual control as well.
+
+```tsx
+import { Checkbox, Fieldset, Label, Text } from 'thestralui'
+
+export function Preferences() {
+  return (
+    <Fieldset gap="2">
+      <Text render="legend">Notifications</Text>
+      <Checkbox id="updates" />
+      <Label htmlFor="updates">Product updates</Label>
+    </Fieldset>
+  )
+}
+```
+
+[Try the live example](/components/fieldset/).
+
+## Fieldset
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'horizontal',
+      type: 'FlatStyleValue<boolean>',
+      description:
+        'Lay out controls in a row that wraps when space runs out. Set to false for a column.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      description: 'Disable the controls in this group, including those in nested fieldsets.',
+    },
+  ]}
+/>

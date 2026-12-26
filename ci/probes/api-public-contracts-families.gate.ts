@@ -4,6 +4,9 @@ import { dirname, relative, resolve } from 'node:path'
 import ts from 'typescript-api'
 import type { Violation } from '../../scripts/lib/exceptions'
 import type { Gate } from './run'
+import type { PropGroup } from '../../docs/prop-groups'
+import { inheritedProps } from './api-public-contracts-prop-groups'
+import { siteTypeMatches, declaredDefault } from './api-public-contracts-site-types'
 import { bindingType, withPackedDeclarations } from './api-public-contracts-declarations'
 import {
   apiReports,
@@ -12,7 +15,7 @@ import {
   readBindings,
   type Binding,
   type Family,
-  type Props,
+  type DeclaredProps,
 } from './api-public-contracts-family-api'
 import {
   evidenceFiles,
@@ -31,64 +34,103 @@ const linkPaths = (text: string, path: string) =>
   [...text.matchAll(/\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)/g)].map((m) =>
     relative('.', resolve(dirname(path), m[1]))
   )
-const normalizeType = (type: string) =>
-  type.replace(/\s*\|\s*undefined\b/g, '').replace(/\s/g, '')
 
-function checkWebsite(
+export function checkWebsite(
   f: Family,
   bindings: Map<string, Binding>,
-  report: (path: string, rule: string, site: string) => void
+  report: (path: string, rule: string, site: string) => void,
+  checker: ts.TypeChecker,
+  groups: ReturnType<typeof inheritedProps>['membership'],
+  defaults: Record<string, Record<string, string>>,
+  page: string
 ) {
-  if (
-    !f.doc ||
-    !f.doc.startsWith(latestDocs) ||
-    !f.doc.endsWith('.mdx') ||
-    !existsSync(f.doc)
-  ) {
+  const doc = f.doc
+  if (!doc || !doc.startsWith(latestDocs) || !doc.endsWith('.mdx') || !page) {
     report(inventoryFile, 'S-38-site-doc', f.id)
     return
   }
-  const page = has(f.doc)
-  const main = /^component:\s*([^\n]+)/m.exec(page)?.[1]?.trim() ?? ''
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/u.exec(page)?.[1] ?? ''
+  const main = /^component:[ \t]*(.+)$/m.exec(frontmatter)?.[1]?.trim() ?? ''
   const candidates = f.exports
     .map((key) => bindings.get(key))
     .filter((b): b is Binding => !!b?.component)
-  const fields = [
-    ...(page.split('---')[1]?.matchAll(/^(name|package):\s*(.+)$/gm) ?? []),
-  ].map((m) => m[2].trim())
-  if (!fields.includes(f.id) && !candidates.some((b) => b.key.endsWith(':' + main))) {
+  if (!main || !candidates.some((b) => b.key.endsWith(':' + main))) {
     report(inventoryFile, 'S-38-site-doc', f.id)
     return
   }
-  for (const { heading, rows, dynamic } of mdxTables(f.doc)) {
-    const name = heading.replace(/[`<>]/g, '').split(/[ (]/)[0]
-    let props: Props | undefined
-    for (const key of [name, ...(name.includes('.') ? [] : [main])]) {
-      const [root, part] = key.split('.')
-      const binding = candidates.find((b) => b.key.endsWith(':' + root))
-      props = part ? binding?.parts.get(part) : binding?.props
-      if (props) break
-    }
-    if (!props || dynamic) report(f.doc, 'S-39-site-table', heading)
+  const tables = mdxTables(page)
+  const seen = new Map<
+    string,
+    { props: DeclaredProps; listed: Set<string>; references: Set<string> }
+  >()
+  for (const { heading, rows, dynamic, component, inherits } of tables) {
+    const title = heading.replace(/[`<>]/g, '').split(/[ (]/)[0]
+    const name = component || (heading === 'API reference' ? main : title)
+    const [root, part, nested] = name.split('.')
+    // Reference examples use the themed umbrella export. Its variants can
+    // differ from those of the unstyled package, even for the same part.
+    const binding =
+      candidates.find((b) => b.key === 'thestralui:' + root) ??
+      candidates.find((b) => b.key.endsWith(':' + root))
+    const props = part ? binding?.parts.get(part) : binding?.props
+    if (!props || nested || dynamic) report(doc, 'S-39-site-table', heading || name)
     if (!props) continue
-    const expected = new Map([...props].map(([k, v]) => [k.replace(/^\?/, ''), v]))
-    const listed = new Set<string>()
+    const entry = seen.get(name) ?? {
+      props,
+      listed: new Set<string>(),
+      references: new Set<string>(),
+    }
+    seen.set(name, entry)
+    const available = new Set(groups.get(props)?.values())
+    for (const key of inherits) {
+      if (!available.has(key as PropGroup) || entry.references.has(key))
+        report(doc, 'S-39-site-table', name + ' inherits ' + key)
+      entry.references.add(key)
+    }
     for (const row of rows) {
-      if (listed.has(row.name))
-        report(f.doc, 'S-39-site-duplicate', heading + '.' + row.name)
-      listed.add(row.name)
-      const expectedType = expected.get(row.name)
-      if (!expectedType) report(f.doc, 'S-39-site-extra', heading + '.' + row.name)
-      else if (normalizeType(row.type) !== normalizeType(expectedType))
+      if (entry.listed.has(row.name))
+        report(doc, 'S-39-site-duplicate', heading + '.' + row.name)
+      entry.listed.add(row.name)
+      const key = props.has(row.name) ? row.name : '?' + row.name
+      const expectedType = props.get(key)
+      if (!expectedType) report(doc, 'S-39-site-extra', heading + '.' + row.name)
+      else if (!siteTypeMatches(checker, props, key, name, row.type))
         report(
-          f.doc,
+          doc,
           'S-39-site-type',
           heading + '.' + row.name + ' = ' + row.type + ' / ' + expectedType
         )
+      const runtime = defaults[name]?.[row.name]
+      if (row.defaultValue !== undefined || runtime !== undefined) {
+        const expected = declaredDefault(checker, props, key) ?? runtime
+        const clean = (s: string) =>
+          s
+            .trim()
+            .replace(/^`(.*)`$/, '$1')
+            .replace(/^(['"])(.*)\1$/, '$2')
+        if (
+          expected === undefined ||
+          row.defaultValue === undefined ||
+          clean(expected) !== clean(row.defaultValue)
+        )
+          report(
+            doc,
+            'S-39-site-default',
+            name + '.' + row.name + ' = ' + row.defaultValue + ' / ' + expected
+          )
+      }
     }
-    const missing = [...expected.keys()].filter((k) => !listed.has(k)).sort()
-    if (missing.length)
-      report(f.doc, 'S-39-site-missing', heading + ' ' + missing.join(', '))
+  }
+  if (!seen.has(main)) report(doc, 'S-39-site-table', main)
+  for (const [name, { props, listed, references }] of seen) {
+    const missing = new Set<string>()
+    for (const key of props.keys()) {
+      const prop = key.replace(/^\?/, '')
+      const group = groups.get(props)?.get(key)
+      if (!listed.has(prop) && !(group && references.has(group))) missing.add(prop)
+    }
+    if (missing.size)
+      report(doc, 'S-39-site-missing', name + ' ' + [...missing].sort().join(', '))
   }
 }
 
@@ -102,6 +144,8 @@ async function inspect(writeApi = false) {
     if (!Array.isArray(families) || !families.length)
       throw Error('Expected family inventory in ' + inventoryFile)
     const bindings = readBindings(checker, modules)
+    const { membership, markdown } = inheritedProps(bindings)
+    const defaults = JSON.parse(has(familyDir + '/prop-defaults.json') || '{}')
     const paths = evidenceFiles()
     const titles = new Map<string, Set<string>>()
     const evidence = evidenceIndex(
@@ -171,7 +215,15 @@ async function inspect(writeApi = false) {
           if (!files.some((p) => pattern.test(p) && related(p, b)))
             report(inventoryFile, 'T-06-missing-' + kind, b.key)
       }
-      checkWebsite(f, bindings, report)
+      checkWebsite(
+        f,
+        bindings,
+        report,
+        checker,
+        membership,
+        defaults,
+        f.doc ? has(f.doc) : ''
+      )
       const path = familyDir + '/' + f.id + '.md'
       docs.add(path)
       const text = has(path)
@@ -263,6 +315,8 @@ async function inspect(writeApi = false) {
     for (const path of new Bun.Glob(familyDir + '/*.md').scanSync('.'))
       if (!docs.has(path)) report(path, 'T-53-extra-spec', path)
     const api = apiReports(bindings, families)
+    if (markdown.trim() !== '# Inherited props')
+      api.set(familyDir + '/api/inherited.generated.md', markdown)
     for (const [path, expected] of api) {
       if (writeApi) {
         await mkdir(dirname(path), { recursive: true })

@@ -1,0 +1,154 @@
+---
+title: Collapsible
+description: Show or hide one section of content with a persistent trigger.
+name: collapsible
+component: Collapsible
+package: thestralui
+---
+
+Keep the trigger outside the content so users can reopen the section.
+To control it from a parent, pass `open` and update it in `onOpenChange`.
+
+```tsx
+import { Button, Collapsible, Text } from 'thestralui'
+
+export function Details() {
+  return (
+    <Collapsible defaultOpen>
+      <Collapsible.Trigger asChild>
+        <Button>Delivery details</Button>
+      </Collapsible.Trigger>
+      <Collapsible.Content>
+        <Text>Leave the parcel at the front desk.</Text>
+      </Collapsible.Content>
+    </Collapsible>
+  )
+}
+```
+
+[Try the live example](/components/collapsible/).
+
+## Collapsible
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      description: 'Initial visibility for an uncontrolled section.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Controls whether the section is expanded.',
+    },
+    {
+      name: 'onOpenChange',
+      type: '((open: boolean) => void)',
+      description: 'Receives the next open state when the user toggles the trigger.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      description: 'Prevent the trigger from toggling this section.',
+    },
+    {
+      name: 'dir',
+      type: '"ltr" | "rtl"',
+      description: 'Reading direction for the disclosure.',
+    },
+    {
+      name: 'native',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
+      description:
+        'Request a platform disclosure row. Use a plain text trigger for the iOS control.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the container element.',
+    },
+    {
+      name: '__scopeCollapsible',
+      type: 'string',
+      description: 'Internal context key shared with the trigger.',
+    },
+    {
+      name: '__disclosureComponent',
+      type: '"Accordion"',
+      description: 'Identifies a disclosure rendered by Accordion.',
+    },
+  ]}
+/>
+
+## Collapsible.Trigger
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode | ((state: { open: boolean; }) => ReactNode)',
+      description: 'A label or a function that renders a label from the current open state.',
+    },
+    {
+      name: '__scopeCollapsible',
+      type: 'string',
+      description: 'Internal key for selecting the enclosing disclosure context.',
+    },
+  ]}
+/>
+
+## Collapsible.Content
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'forceMount',
+      type: 'boolean',
+      description:
+        'Keep the panel mounted even while closed. Manage visibility yourself in this mode.',
+    },
+    {
+      name: 'initial',
+      type: 'boolean',
+      description:
+        'Set to false to skip the entrance animation for children present on the first render.',
+    },
+    {
+      name: 'mode',
+      type: '"wait" | "sync"',
+      description:
+        'Use "sync" to overlap entrances and exits, or "wait" to finish exits first.',
+    },
+    {
+      name: 'custom',
+      type: 'object',
+      description:
+        'JSON-serializable data for the exit animation, such as the direction of travel.',
+    },
+    {
+      name: 'onExitComplete',
+      type: '(() => void)',
+      description: 'Runs once all exiting children have finished.',
+    },
+    {
+      name: 'presenceAffectsLayout',
+      type: 'boolean',
+      description: 'Refresh the presence context when a layout change can affect siblings.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Bypass presence tracking and render the children directly.',
+    },
+    {
+      name: 'present',
+      type: 'boolean',
+      description:
+        'The declaration includes this option, but the root open state controls the panel. Use open on Collapsible.',
+    },
+  ]}
+/>

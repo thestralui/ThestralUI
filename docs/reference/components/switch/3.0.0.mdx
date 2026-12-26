@@ -111,27 +111,12 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
 [Sizing](/docs/core/sizing) ladder.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      type: 'string | number | boolean',
       description: `A named size ("xs" to "xl", default "md") is a rung in the sizing ladder: the track is the ladder's square stretched 1.9 wide, and the thumb insets 2px on every side.`,
     },
     {
@@ -143,7 +128,7 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
     {
       name: 'labeledBy',
       type: 'string',
-      description: `Set aria-labeled-by.`,
+      description: `ID of the label used for aria-labelledby on web.`,
     },
     {
       name: 'form',
@@ -181,20 +166,14 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
       description: `Callback called when checked state changes.`,
     },
     {
-      name: 'unstyled',
-      type: 'boolean',
-      default: 'false',
-      description: `When true, removes all default ThestralUI styling.`,
-    },
-    {
       name: 'native',
-      type: 'NativeValue<"mobile" | "ios" | "android">',
+      type: 'NativeValue<"android" | "ios" | "mobile">',
       description: `Render to a native switch. (Not supported on web)`,
     },
     {
       name: 'nativeProps',
-      type: 'SwitchProps (from `react-native`)',
-      description: `Props to pass to the native Switch.`,
+      type: 'SwitchProps',
+      description: `Props forwarded to the React Native switch.`,
     },
     {
       name: 'activeStyle',
@@ -206,6 +185,9 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
       type: 'string | null',
       description: `Theme to apply when the switch is checked/active.`,
     },
+    { name: 'disabled', type: 'boolean', description: 'Prevent presses from changing the checked state.' },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'Active appearance of the track. Use checked to control the switch state.' },
+    { name: 'frameWidth', type: 'FlatStyleValue<number>', description: 'Measured track width shared with the thumb. Use width to resize the track.' },
   ]}
 />
 
@@ -215,34 +197,16 @@ function MySwitch({ defaultChecked = false, ...props }: { defaultChecked?: boole
 [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'unstyled',
-      type: 'boolean',
-      default: 'false',
-      description: `When true, removes all default ThestralUI styling.`,
-    },
     {
       name: 'activeStyle',
-      type: 'ViewStyle',
+      type: "GetProps<typeof Switch.Thumb>['activeStyle']",
       description: `Styles to apply to the thumb when the switch is checked/active.`,
     },
+    { name: 'size', type: 'string | number | boolean', description: 'Thumb size. Inherits the size of the switch by default.' },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'Active appearance of the thumb when the switch is checked.' },
+    { name: 'frameWidth', type: 'FlatStyleValue<number>', description: 'Width of the track used to calculate thumb travel.' },
   ]}
 />
 
@@ -264,67 +228,17 @@ const { switchProps, switchRef, bubbleInput } = useSwitch(
 
 #### Props (first argument)
 
-<PropsTable
-  data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
-    {
-      name: 'labeledBy',
-      type: 'string',
-      description: `Set aria-labelledby for accessibility.`,
-    },
-    {
-      name: 'dir',
-      type: '"ltr" | "rtl"',
-      required: false,
-      description: 'When building a headless switch, apply dir to your track and use it to position the thumb. The hook handles the checked state and leaves layout to you.',
-    },
-    {
-      name: 'disabled',
-      type: 'boolean',
-      description: `Whether the switch is disabled.`,
-    },
-    {
-      name: 'form',
-      type: 'string',
-      description: `The ID of the HTML form that owns this control, even when it renders outside the form.`,
-    },
-    {
-      name: 'name',
-      type: 'string',
-      description: `Form input name for the hidden input.`,
-    },
-    {
-      name: 'value',
-      type: 'string',
-      description: `Form input value.`,
-    },
-    {
-      name: 'required',
-      type: 'boolean',
-      description: `Whether the switch is required in a form.`,
-    },
-    {
-      name: 'onPress',
-      type: '(event) => void',
-      description: `Called when switch is pressed (composed with internal handler).`,
-    },
-  ]}
-/>
+See the [Switch props](#switch) for `labeledBy`, `disabled`, and the form
+fields `form`, `name`, `value`, and `required`. On web, the hidden input uses
+these fields and an uncontrolled switch resets to its initial value.
+
+The hook calls `onPress(event)` before toggling. Call `event.preventDefault()`
+to cancel the toggle. A disabled switch skips both steps.
+
+Apply `dir` to your track and use it to position the thumb. Pass hover
+handlers (`onHoverIn`, `onHoverOut`) and native press settings (`delayLongPress`,
+`delayPressIn`, `delayPressOut`, `pressRetentionOffset`) to the control that
+renders the track.
 
 #### State (second argument)
 

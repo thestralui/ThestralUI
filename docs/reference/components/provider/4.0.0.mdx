@@ -1,0 +1,94 @@
+---
+title: Configuration
+description: Override rendering preferences for a branch of the component tree.
+name: provider
+component: Configuration
+package: thestralui
+---
+
+Use `Configuration` inside a [ThestralUIProvider](/docs/components/thestralui-provider/).
+Settings you omit come from the parent. Keep navigation and instructions outside
+a client-only region so they are visible before hydration.
+
+```tsx
+import { Configuration, Text } from 'thestralui'
+
+export function LocalTime() {
+  return (
+    <Configuration disableSSR>
+      <Time />
+    </Configuration>
+  )
+}
+
+function Time() {
+  return <Text>{new Date().toLocaleTimeString()}</Text>
+}
+```
+
+[Try the live example](/components/provider/).
+
+## Configuration
+
+<PropsTable
+  data={[
+    {
+      name: 'disableSSR',
+      type: 'boolean',
+      description: 'Wait until hydration to render this subtree on web.',
+    },
+    {
+      name: 'animationDriver',
+      type: 'AnimationDriver | null',
+      description:
+        'Use a different animation driver for descendants, or null to turn off the inherited driver.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'Components that receive the local settings.',
+    },
+  ]}
+/>
+
+## ClientOnly
+
+<PropsTable
+  data={[
+    {
+      name: 'enabled',
+      type: 'boolean',
+      description:
+        'When true, defer children until hydration on web. Inherits the nearest ClientOnly setting.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'Content that may depend on browser APIs.',
+    },
+  ]}
+/>
+
+## ResetPresence
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'Descendants to isolate from an enclosing exit animation.',
+    },
+    {
+      name: 'disabled',
+      type: 'boolean',
+      description: 'Keep the parent presence context when true.',
+    },
+    {
+      name: 'disable',
+      type: 'boolean',
+      description: 'Alias used when disabled is omitted.',
+    },
+  ]}
+/>

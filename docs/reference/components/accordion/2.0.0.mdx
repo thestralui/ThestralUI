@@ -63,29 +63,14 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 Contains all the parts of an accordion.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
     {
       name: 'native',
       required: false,
       type: 'NativeValue<"android" | "ios" | "mobile">',
       default: 'false',
       description: 'Use SwiftUI disclosure rows on iOS and drawn Material 3 rows on Android for vertical accordions.',
-    },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'asChild',
@@ -105,80 +90,9 @@ Contains all the parts of an accordion.
         </span>
       ),
     },
-    {
-      name: 'value',
-      required: false,
-      type: 'string',
-      description: (
-        <span>
-          The controlled value of the item to expand when <Code>type</Code> is{' '}
-          <Code>"single"</Code>. Must be used in conjunction with{' '}
-          <Code>onValueChange</Code>.
-        </span>
-      ),
-    },
-    {
-      name: 'defaultValue',
-      required: false,
-      type: 'string',
-      description: (
-        <span>
-          The value of the item to expand when initially rendered and <Code>type</Code> is{' '}
-          <Code>"single"</Code>. Use when you do not need to control the state of the
-          items.
-        </span>
-      ),
-    },
-    {
-      name: 'onValueChange',
-      required: false,
-      type: '(value: string) => void',
-      typeSimple: 'function',
-      description: (
-        <span>
-          Event handler called when the expanded state of an item changes and{' '}
-          <Code>type</Code> is <Code>"single"</Code>.
-        </span>
-      ),
-    },
-    {
-      name: 'value',
-      required: false,
-      default: '[]',
-      type: 'string[]',
-      description: (
-        <span>
-          The controlled value of the item to expand when <Code>type</Code> is{' '}
-          <Code>"multiple"</Code>. Must be used in conjunction with{' '}
-          <Code>onValueChange</Code>.
-        </span>
-      ),
-    },
-    {
-      name: 'defaultValue',
-      required: false,
-      default: '[]',
-      type: 'string[]',
-      description: (
-        <span>
-          The value of the item to expand when initially rendered when <Code>type</Code>{' '}
-          is <Code>"multiple"</Code>. Use when you do not need to control the state of the
-          items.
-        </span>
-      ),
-    },
-    {
-      name: 'onValueChange',
-      required: false,
-      type: '(value: string[]) => void',
-      typeSimple: 'function',
-      description: (
-        <span>
-          Event handler called when the expanded state of an item changes and{' '}
-          <Code>type</Code> is <Code>"multiple"</Code>.
-        </span>
-      ),
-    },
+    { name: 'value', type: 'string | string[]', description: 'Control the open item with a string in single mode or the open items with an array in multiple mode. Pair with onValueChange.' },
+    { name: 'defaultValue', type: 'string | string[]', description: 'Initially open one item in single mode or an array of items in multiple mode. All items start closed if omitted.' },
+    { name: 'onValueChange', type: '((value: string) => void) | ((value: string[]) => void)', description: 'In single mode, receives the open value or an empty string when closed. In multiple mode, receives all open values.' },
     {
       name: 'collapsible',
       required: false,
@@ -215,12 +129,14 @@ Contains all the parts of an accordion.
     {
       name: 'dir',
       required: false,
-      type: '"ltr" | "rtl"',
+      type: 'Direction',
       typeSimple: 'enum',
-      default: '"ltr"',
       description:
-        'The reading direction of the accordion when applicable. If omitted, assumes LTR (left-to-right) reading mode.',
+        'Reading direction. Defaults to the surrounding direction provider, then the platform direction.',
     },
+    { name: '__scopeAccordion', type: 'string', description: 'Internal Accordion context. Leave this unset for ordinary use.' },
+    { name: 'control', type: '(selected: string[]) => void', description: 'Reports the open values as an array in either mode, including an empty array when all items are closed.' },
+    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'Ref to the accordion container.' },
   ]}
 />
 
@@ -229,28 +145,13 @@ Contains all the parts of an accordion.
 Contains all the parts of a collapsible section.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     { name: '__scopeAccordion', type: 'string', description: 'Internal context scope shared by the accordion parts. Leave this unset for ordinary use.' },
     {
       name: 'dir',
       type: '"ltr" | "rtl"',
       description: 'Set the reading direction for this item.',
-    },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'asChild',
@@ -276,6 +177,8 @@ Contains all the parts of a collapsible section.
       type: 'string',
       description: 'A unique value for the item.',
     },
+    { name: '__scopeCollapsible', type: 'string', description: 'Internal Collapsible context. Leave this unset for ordinary use.' },
+    { name: 'ref', type: "GetProps<typeof Accordion.Item>['ref']", description: 'Ref to the collapsible section.' },
   ]}
 />
 
@@ -284,27 +187,13 @@ Contains all the parts of a collapsible section.
 Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropriate heading level for your page.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
     {
       name: 'onLayout',
       type: 'OnLayout',
       description: 'Called when the header first lays out or its layout changes.',
-    },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'asChild',
@@ -313,6 +202,9 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
       default: 'false',
       description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
+    { name: 'ref', type: 'Ref<ThestralUITextElement>', description: 'Ref to the heading.' },
+    { name: 'size', type: 'FlatStyleValue<GetFontSizedInput>', description: 'Set the text size of the heading.' },
+    { name: 'unstyled', type: 'FlatStyleValue<boolean>', description: 'Remove the default heading styles.' },
   ]}
 />
 
@@ -321,27 +213,12 @@ Wraps an `Accordion.Trigger`. Use the `asChild` prop to update it to the appropr
 Toggles the collapsed state of its associated item. It should be nested inside of an `Accordion.Header`.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     {
       name: 'onLayout',
       type: 'OnLayout',
       description: 'Called when the trigger first lays out or its layout changes.',
-    },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'asChild',
@@ -350,6 +227,9 @@ Toggles the collapsed state of its associated item. It should be nested inside o
       default: 'false',
       description: 'Merge props into a single child element. Use "web" to map events to DOM handlers, "except-style" to omit styles or "except-style-web" for both.',
     },
+    { name: '__scopeAccordion', type: 'string', description: 'Internal Accordion context. Leave this unset for ordinary use.' },
+    { name: '__scopeCollapsible', type: 'string', description: 'Internal Collapsible context. Leave this unset for ordinary use.' },
+    { name: 'children', type: 'ReactNode | ((state: { open: boolean }) => ReactNode)', description: 'Pass a label or a function that receives the open state, for example to rotate a chevron.' },
   ]}
 />
 
@@ -358,24 +238,9 @@ Toggles the collapsed state of its associated item. It should be nested inside o
 Contains the collapsible content for an item.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     { name: 'present', type: 'boolean', description: 'Reserved for presence handling. Control expansion with the accordion value.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'asChild',
       required: false,
@@ -393,6 +258,13 @@ Contains the collapsible content for an item.
         </span>
       ),
     },
+    { name: '__scopeAccordion', type: 'string', description: 'Internal Accordion context. Leave this unset for ordinary use.' },
+    { name: 'custom', type: 'object', description: 'Pass data to children during their exit animation.' },
+    { name: 'initial', type: 'boolean', description: 'Set to false to skip the enter animation on the first render.' },
+    { name: 'mode', type: '"wait" | "sync"', description: 'Use wait to let exiting children finish before new ones enter.' },
+    { name: 'onExitComplete', type: '() => void', description: 'Runs after all exiting children finish animating.' },
+    { name: 'passThrough', type: 'boolean', description: 'Render children without managing their presence.' },
+    { name: 'presenceAffectsLayout', type: 'boolean', description: 'Update the layout of siblings when children enter or leave.' },
   ]}
 />
 
@@ -403,7 +275,7 @@ Contains the collapsible content for an item.
 Use the `defaultValue` prop to define the open item by default.
 
 ```tsx line=1
-<Accordion type="single" __defaultValue__="item-2">
+<Accordion type="single" defaultValue="item-2">
   <Accordion.Item value="item-1">…</Accordion.Item>
   <Accordion.Item value="item-2">…</Accordion.Item>
 </Accordion>
@@ -414,7 +286,7 @@ Use the `defaultValue` prop to define the open item by default.
 Use the `collapsible` prop to allow all items to close.
 
 ```tsx line=1
-<Accordion type="single" __collapsible__>
+<Accordion type="single" collapsible>
   <Accordion.Item value="item-1">…</Accordion.Item>
   <Accordion.Item value="item-2">…</Accordion.Item>
 </Accordion>
@@ -425,7 +297,7 @@ Use the `collapsible` prop to allow all items to close.
 Set the `type` prop to `multiple` to enable opening multiple items at once.
 
 ```tsx line=1
-<Accordion type="__multiple__">
+<Accordion type="multiple">
   <Accordion.Item value="item-1">…</Accordion.Item>
   <Accordion.Item value="item-2">…</Accordion.Item>
 </Accordion>

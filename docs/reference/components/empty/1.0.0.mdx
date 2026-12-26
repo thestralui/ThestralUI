@@ -62,5 +62,9 @@ Render Empty in the body of a card or pass it as a React Native list's
 | `Empty.Description` | Adds context or explains what the reader can do next. |
 | `Empty.Actions` | Centers buttons or links. Each action keeps its own accessible name and focus behavior. |
 
+<PropsTable inherits="style view accessibility events" data={[]} />
+
+`Empty.Title` and `Empty.Description` also accept [Text props](/docs/core/inherited-props/#text).
+
 On iOS and Android, the title, description, and controls remain separate
 screen-reader stops. Use a descriptive label for an action such as “Clear filter”.

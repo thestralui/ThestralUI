@@ -1,0 +1,132 @@
+---
+title: Dismissable
+description: Close a custom layer on Escape or an outside interaction.
+name: dismissable
+component: Dismissable
+package: dismissable
+---
+
+Render the layer while open and unmount it in `onDismiss`. A web layer can
+cancel a specific outside interaction by calling `details.cancel()`. Keep an
+explicit close button reachable as well.
+
+```tsx
+import { Dismissable } from '@thestralui/dismissable'
+import { Button } from 'thestralui'
+
+export function Preview({ close }: { close: () => void }) {
+  return (
+    <Dismissable onDismiss={close}>
+      <Button onPress={close}>Close preview</Button>
+    </Dismissable>
+  )
+}
+```
+
+On Android the layer handles hardware Back through the Escape callback.
+Outside pointer and focus handling use the DOM on web.
+
+[Try outside dismissal in Popover](/components/dismissable/).
+
+## Dismissable
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The contents of the dismissable layer.',
+    },
+    {
+      name: 'onDismiss',
+      type: '((details: DismissableDismissDetails) => void)',
+      description: 'Close the layer when a dismissal request reaches this callback.',
+    },
+    {
+      name: 'onEscapeKeyDown',
+      type: '((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void)',
+      description:
+        'Called before Escape dismisses the top layer. Call details.cancel() to keep it open.',
+    },
+    {
+      name: 'onPointerDownOutside',
+      type: '((details: PointerDownOutsideDetails) => void)',
+      description: 'Called for a press outside the layer and its registered branches.',
+    },
+    {
+      name: 'onFocusOutside',
+      type: '((details: FocusOutsideDetails) => void)',
+      description: 'Called when focus moves outside the layer and its branches.',
+    },
+    {
+      name: 'onInteractOutside',
+      type: '((details: InteractOutsideDetails) => void)',
+      description:
+        'Handles both outside presses and focus changes. Call details.cancel() to prevent dismissal.',
+    },
+    {
+      name: 'disableOutsidePointerEvents',
+      type: 'boolean',
+      description: 'Block pointer interaction with the background while the layer is active.',
+    },
+    {
+      name: 'branches',
+      type: 'Set<HTMLElement>',
+      description:
+        'Share this set with DismissableBranch to treat separate elements as part of the layer.',
+    },
+    {
+      name: 'forceUnmount',
+      type: 'boolean',
+      description: 'Stop handling dismissal at the start of an exit animation.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      description: 'Use a single child as the DOM host.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<HTMLElement>',
+      description: 'Receives the layer element on web.',
+    },
+    {
+      name: 'onFocusCapture',
+      type: 'FocusEventHandler<HTMLElement>',
+      description: 'Observe focus entering a descendant during capture.',
+    },
+    {
+      name: 'onBlurCapture',
+      type: 'FocusEventHandler<HTMLElement>',
+      description: 'Observe a descendant losing focus during capture.',
+    },
+    {
+      name: 'onPointerDownCapture',
+      type: 'PointerEventHandler<HTMLElement>',
+      description: 'Observe pointer presses inside the layer during capture.',
+    },
+  ]}
+/>
+
+## DismissableBranch
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'Content outside the layer, such as a portaled submenu, that belongs to it.',
+    },
+    {
+      name: 'branches',
+      type: 'Set<HTMLElement>',
+      description: 'Pass the same set as the owner to register the branch with that layer.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the branch element.',
+    },
+  ]}
+/>

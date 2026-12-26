@@ -395,3 +395,32 @@ On iOS and Android, inline HTML has a transparent canvas so an authored document
 ```
 
 The `linear`, `capacity` and `circular` gauge variants support a tint and a caller-supplied range. Values clamp to that range. The visible stage description is also the accessible value. iOS uses SwiftUI gauge styles and Android uses Material progress indicators.
+
+## Glass
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    { name: 'children', type: 'ReactNode', description: 'Content inside the container.' },
+    { name: 'glassStyle', type: '"clear" | "regular"', description: 'Choose the native material strength.' },
+    { name: 'interactive', type: 'boolean', description: 'Show press feedback on an interactive surface.' },
+    { name: 'materialAppearance', type: '"dark" | "light"', description: 'Override the material’s light or dark appearance.' },
+    { name: 'tint', type: 'Color', description: 'Tint the material with a color or theme token.' },
+    { name: 'opaqueTint', type: 'string', description: 'Explain why the tint needs to obscure the backdrop.' },
+    { name: 'surface', type: 'Color', description: 'Set the solid fallback color.' },
+    { name: 'rel', type: 'string', description: 'Relationship to the target when rendering a web link.' },
+    { name: 'download', type: 'string | boolean', description: 'Request a download from a web link, optionally with a file name.' },
+  ]}
+/>
+
+## Glass.Group
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    { name: 'children', type: 'ReactNode', description: 'Neighboring glass surfaces to blend on iOS 26.' },
+    { name: 'spacing', type: 'Space', description: 'Distance at which neighboring shapes merge.' },
+    { name: 'rel', type: 'string', description: 'Relationship to the target when rendering a web link.' },
+    { name: 'download', type: 'string | boolean', description: 'Request a download from a web link, optionally with a file name.' },
+  ]}
+/>

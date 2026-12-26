@@ -46,9 +46,7 @@ LinearGradient is a YStack that accepts all ThestralUI style props as well as th
 
 ## API reference
 
-### LinearGradient
-
-#### Alternative: backgroundImage style prop
+### Using the backgroundImage style prop
 
 For most gradients, use the [`backgroundImage` style prop](/docs/core/style-props#backgroundimage):
 
@@ -58,28 +56,11 @@ For most gradients, use the [`backgroundImage` style prop](/docs/core/style-prop
 
 Use `<LinearGradient>` for precise color stop control.
 
----
-
-LinearGradient extends YStack, inheriting `View` props and therefore the [ThestralUI standard props](/docs/core/style-props), plus:
+### LinearGradient
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'colors',
       required: false,
@@ -90,8 +71,7 @@ LinearGradient extends YStack, inheriting `View` props and therefore the [Thestr
       name: 'locations',
       required: false,
       type: 'number[] | null',
-      description: `An array that contains numbers ranging from 0 to 1, inclusive, and is the same length as the colors property. Each number indicates a color-stop location where each respective color should be located.`,
-      default: '[0.0, 1.0]',
+      description: `Set one stop per color, from 0 to 1. By default the colors are spaced evenly.`,
     },
     {
       name: 'start',
@@ -105,7 +85,7 @@ LinearGradient extends YStack, inheriting `View` props and therefore the [Thestr
       required: false,
       type: 'LinearGradientPoint | null',
       default: '{ x: 0.5, y: 1.0 }',
-      description: `For example, { x: 0.1, y: 0.2 } means that the gradient will end 10% from the left and 20% from the bottom.`,
+      description: `For example, { x: 0.1, y: 0.2 } means that the gradient will end 10% from the left and 20% from the top.`,
     },
   ]}
 />
