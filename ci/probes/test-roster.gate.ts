@@ -171,7 +171,17 @@ export async function discoverRoster(root = process.cwd()) {
     for (let group; (group = queue.shift()); ) {
       for (const suite of group) {
         const output = join(dir, suites.indexOf(suite) + '.json')
-        const rows = await discoverSuite(suite, output)
+        const rows = await discoverSuite(suite, output).catch((error) => {
+          if (!(error instanceof Error && 'cmd' in error)) throw error
+          // Configs and fixtures import built workspace exports even during collection.
+          const stderr =
+            'stderr' in error && typeof error.stderr === 'string' && error.stderr.trim()
+          throw Error(
+            `Failed to collect ${suite.runner} tests in ${relative(root, suite.cwd) || '.'}. ` +
+              'If workspace outputs are missing, run `bun run build:js` at the repository root.\n' +
+              (stderr || error.message)
+          )
+        })
         const files = new Set<string>()
         for (const { project, file, title } of rows) {
           const path = relative(root, file).split('\\').join('/')
