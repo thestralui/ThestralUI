@@ -18905,6 +18905,7 @@
         "a plain native dialog title remains a heading and supplies the dialog label",
         "a visible context menu keeps the row that opened it through dismissal and selection",
         "iOS aligns its own switch and activity indicator while retaining a controlled change handler",
+        "iOS passes tooltip and explicit hints to the accessible switch and clears stale help",
         "long presses use a context interaction, while arbitrary tap targets remain with the registered adapter",
         "ordinary menus attach actions to the visible button, preserving selection and close events",
         "reloading a managed button submenu refreshes its actions without reopening the root",

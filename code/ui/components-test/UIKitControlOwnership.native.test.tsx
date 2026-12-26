@@ -6,6 +6,7 @@ import { Dialog } from '@thestralui/dialog'
 import { Empty } from '@thestralui/empty'
 import { SystemSymbol } from '@thestralui/glass/native'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import { TooltipSimple } from '@thestralui/tooltip'
 import { type ReactNode } from 'react'
 import { View } from 'react-native'
 import { Button, ContextMenu, GlassButton, Menu, Spinner, Switch } from 'thestralui'
@@ -234,6 +235,28 @@ test('iOS aligns its own switch and activity indicator while retaining a control
     circular: 'large',
     indeterminate: true,
   })
+})
+
+test('iOS passes tooltip and explicit hints to the accessible switch and clears stale help', () => {
+  const scene = (label: string, hint?: string) => (
+    <ThestralUIProvider config={config}>
+      <TooltipSimple native label={label}>
+        <Switch native aria-label="Trip reminders" accessibilityHint={hint} />
+      </TooltipSimple>
+    </ThestralUIProvider>
+  )
+  const screen = render(scene('Alert before departure'))
+  const toggle = () =>
+    screen.root.findByType('SystemInputView' as never).props.configuration
+  expect(toggle()).toMatchObject({
+    kind: 'toggle',
+    label: 'Trip reminders',
+    accessibilityHint: 'Alert before departure',
+  })
+  screen.rerender(scene('Alert before departure', 'Send a reminder'))
+  expect(toggle().accessibilityHint).toBe('Send a reminder')
+  screen.rerender(scene(''))
+  expect(toggle().accessibilityHint).toBeUndefined()
 })
 
 test('the standard empty state keeps actions and yields to custom slot content', () => {

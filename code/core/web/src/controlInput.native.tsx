@@ -195,6 +195,9 @@ export function ControlInput({
     }),
     scheme,
     ...(android && { dark: scheme === 'dark' }),
+    // VoiceOver focuses the inner UISwitch, not its Expo host.
+    ...(!android &&
+      component === 'Switch' && { accessibilityHint: hostProps?.accessibilityHint }),
     kind,
     revision,
     stepContext: token,

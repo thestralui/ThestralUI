@@ -560,6 +560,7 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
         addSubview(stepper)
       }
     case let toggle as UISwitch:
+      toggle.accessibilityHint = config["accessibilityHint"] as? String
       let value = config["value"] as? Bool == true
       if value != toggle.isOn { toggle.setOn(value, animated: false) }
     case let well as UIColorWell:
