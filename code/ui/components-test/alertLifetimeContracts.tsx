@@ -2,7 +2,7 @@ import { AlertDialog } from '@thestralui/alert-dialog'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -160,3 +160,95 @@ test('a visible alert dispatches the latest handler and refreshes changed labels
     Object.assign(host, before)
   }
 })
+
+export function controlledAlertCases() {
+  test('a controlled alert returns after a declined action or dismissal until its owner closes it', async () => {
+    const { platform, modules } = getNativeCapabilities()
+    const android = platform === 'android'
+    const host = android ? modules.ThestralMaterial : modules.ThestralPresentation
+    const method = android ? 'dialog' : 'alert'
+    const before = { [method]: host[method], dismissAlert: host.dismissAlert }
+    const finish: ((result: { action: string | null }) => void)[] = []
+    const present = vi.fn(
+      (_request: { id: string }) =>
+        new Promise<{ action: string | null }>((resolve) => {
+          finish.push(resolve)
+        })
+    )
+    const clicked = vi.fn()
+    const changed = vi.fn()
+    let accept = false
+    function Owner() {
+      const [open, setOpen] = useState(true)
+      return (
+        <AlertDialog
+          native
+          open={open}
+          onOpenChange={(next) => {
+            changed(next)
+            if (accept) setOpen(next)
+          }}
+        >
+          <AlertDialog.Title>Save changes?</AlertDialog.Title>
+          <AlertDialog.Action onPress={clicked}>Save</AlertDialog.Action>
+        </AlertDialog>
+      )
+    }
+    let tree: ReactTestRenderer | undefined
+    try {
+      Object.assign(host, { [method]: present, dismissAlert: vi.fn() })
+      await act(async () => {
+        tree = create(
+          <ThestralUIProvider config={config}>
+            <Owner />
+          </ThestralUIProvider>
+        )
+      })
+      await act(async () => finish[0]({ action: '0' }))
+      expect(clicked).toHaveBeenCalledOnce()
+      expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+      expect(present).toHaveBeenCalledTimes(2)
+      expect(present.mock.calls[1][0].id).not.toBe(present.mock.calls[0][0].id)
+      await act(async () => finish[1]({ action: null }))
+      expect(clicked).toHaveBeenCalledOnce()
+      expect(present).toHaveBeenCalledTimes(3)
+      accept = true
+      await act(async () => finish[2]({ action: '0' }))
+      expect(clicked).toHaveBeenCalledTimes(2)
+      expect(changed.mock.calls).toEqual([[false], [false], [false]])
+      expect(present).toHaveBeenCalledTimes(3)
+    } finally {
+      await act(async () => tree?.unmount())
+      await act(async () => finish.at(-1)?.({ action: null }))
+      Object.assign(host, before)
+    }
+  })
+
+  test('a failed native presentation requests close without retrying a retained open prop', async () => {
+    const { platform, modules } = getNativeCapabilities()
+    const android = platform === 'android'
+    const host = android ? modules.ThestralMaterial : modules.ThestralPresentation
+    const method = android ? 'dialog' : 'alert'
+    const before = host[method]
+    const present = vi.fn().mockRejectedValueOnce(new Error('Window unavailable'))
+    const changed = vi.fn()
+    let tree: ReactTestRenderer | undefined
+    try {
+      host[method] = present
+      await act(async () => {
+        tree = create(
+          <ThestralUIProvider config={config}>
+            <AlertDialog native open onOpenChange={changed}>
+              <AlertDialog.Title>Save changes?</AlertDialog.Title>
+            </AlertDialog>
+          </ThestralUIProvider>
+        )
+      })
+      expect(changed).toHaveBeenCalledExactlyOnceWith(false)
+      expect(present).toHaveBeenCalledOnce()
+    } finally {
+      await act(async () => tree?.unmount())
+      host[method] = before
+    }
+  })
+}

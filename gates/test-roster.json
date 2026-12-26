@@ -14233,6 +14233,20 @@
         "an alert with a mounted description resolves the ID before validation (forceUnmount=false)",
         "an alert with a mounted description resolves the ID before validation (forceUnmount=true)"
       ],
+      "code/ui/components-test/AlertLifetime.android.test.tsx": [
+        "a keyed replacement waits for the old native window to finish dismissing",
+        "a visible alert dispatches the latest handler and refreshes changed labels safely",
+        "close, immediate reopen and unmount dismiss only the owned native request",
+        "controlled native alert > a controlled alert returns after a declined action or dismissal until its owner closes it",
+        "controlled native alert > a failed native presentation requests close without retrying a retained open prop"
+      ],
+      "code/ui/components-test/AlertLifetime.native.test.tsx": [
+        "a keyed replacement waits for the old native window to finish dismissing",
+        "a visible alert dispatches the latest handler and refreshes changed labels safely",
+        "close, immediate reopen and unmount dismiss only the owned native request",
+        "controlled native alert > a controlled alert returns after a declined action or dismissal until its owner closes it",
+        "controlled native alert > a failed native presentation requests close without retrying a retained open prop"
+      ],
       "code/ui/components-test/AlertParts.native.test.tsx": [
         "a native slotted opener receives its ref without dropping the actual view",
         "a nested alert keeps its title and actions out of the outer presentation",
