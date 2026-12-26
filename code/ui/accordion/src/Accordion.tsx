@@ -410,6 +410,9 @@ type AccordionItemContextValue = {
   open?: boolean
   disabled?: boolean
   triggerId: string
+  initialControls?: string
+  defaultTriggerId?: string
+  defaultPanelId?: string
   labelId?: string
   registerLabel: (id: string) => () => void
 }
@@ -438,6 +441,61 @@ interface AccordionItemProps extends Omit<
   value: string
 }
 
+type ItemPart = Pick<AccordionTriggerProps, 'id' | 'nativeID' | 'asChild'>
+
+function hostId(props: ItemPart & { children?: unknown }) {
+  const slot =
+    props.asChild && React.isValidElement<ItemPart>(props.children)
+      ? props.children.props
+      : undefined
+  return slot?.id ?? slot?.nativeID ?? props.id ?? props.nativeID
+}
+
+// Only inspect the item's own parts. Never descend into a panel's contents
+// (which may contain another accordion) or invoke a user's render function.
+function linkItemParts(children: React.ReactNode, baseId: string) {
+  let label: string | undefined
+  const panels: string[] = []
+  let composed = false
+  function link(child: React.ReactNode): React.ReactNode {
+    if (Array.isArray(child)) return React.Children.map(child, link)
+    if (!React.isValidElement<ItemPart & { children?: React.ReactNode }>(child))
+      return child
+    const { type, props } = child
+    if (type === React.Fragment || type === AccordionHeader || type === HeightAnimator) {
+      return React.cloneElement(child, { children: link(props.children) })
+    }
+    const name = (type as { staticConfig?: { displayName?: string } }).staticConfig
+      ?.displayName
+    const authored = hostId(props)
+    if (name === 'AccordionTrigger') {
+      // Only the first trigger labels the regions. Other triggers retain
+      // their own per-instance IDs even in the server document.
+      if (label) return child
+      label = authored ?? baseId
+      return authored ? child : React.cloneElement(child, { id: label })
+    }
+    if (name === 'AccordionContent') {
+      const id = authored ?? `${baseId}-panel-${panels.length}`
+      panels.push(id)
+      return authored ? child : React.cloneElement(child, { id })
+    }
+    composed = true
+    return child
+  }
+  const linked = link(children)
+  // Opaque wrappers can still use the shared IDs for a single pair.
+  const defaultTriggerId = composed && !label ? baseId : undefined
+  const defaultPanelId = composed && !panels.length ? `${baseId}-panel-0` : undefined
+  return {
+    children: linked,
+    label: label ?? defaultTriggerId,
+    controls: panels.join(' ') || defaultPanelId,
+    defaultTriggerId,
+    defaultPanelId,
+  }
+}
+
 /**
  * `AccordionItem` contains all of the parts of a collapsible section inside of an `Accordion`.
  */
@@ -450,7 +508,12 @@ const AccordionItem = createRefComponent<
   const accordionContext = useAccordionContext(__scopeAccordion)
   const valueContext = useAccordionValueContext(__scopeAccordion)
   const triggerId = React.useId()
+  const parts = React.useMemo(
+    () => (isWeb ? linkItemParts(accordionItemProps.children, triggerId) : undefined),
+    [accordionItemProps.children, triggerId]
+  )
   const [labels, setLabels] = React.useState<string[]>([])
+  const initial = labels.length ? undefined : parts
   const registerLabel = React.useCallback((id: string) => {
     setLabels((current) => [...current, id])
     return () => setLabels((current) => current.filter((label) => label !== id))
@@ -464,7 +527,10 @@ const AccordionItem = createRefComponent<
       open={open}
       disabled={disabled}
       triggerId={triggerId}
-      labelId={labels[0]}
+      initialControls={open ? initial?.controls : undefined}
+      defaultTriggerId={initial?.defaultTriggerId}
+      defaultPanelId={initial?.defaultPanelId}
+      labelId={labels[0] ?? initial?.label}
       registerLabel={registerLabel}
     >
       <Collapsible
@@ -474,6 +540,7 @@ const AccordionItem = createRefComponent<
         data-orientation={accordionContext.orientation}
         data-state={open ? 'open' : 'closed'}
         {...accordionItemProps}
+        {...(parts && { children: parts.children })}
         __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
         ref={forwardedRef}
         disabled={disabled}
@@ -568,16 +635,8 @@ const AccordionTrigger = createStyledHOC(
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
     const collapsibleContext = useAccordionCollapsibleContext(__scopeAccordion)
-    // Each trigger owns its ID. The first mounted one names all the
-    // panels, independently of the item's stable animation key.
     const defaultId = React.useId()
-    const slot =
-      triggerProps.asChild &&
-      React.isValidElement<{ id?: string; nativeID?: string }>(triggerProps.children)
-        ? triggerProps.children.props
-        : undefined
-    const labelId =
-      slot?.id ?? slot?.nativeID ?? triggerProps.id ?? triggerProps.nativeID ?? defaultId
+    const labelId = hostId(triggerProps) ?? itemContext.defaultTriggerId ?? defaultId
     const disabled = !!itemContext.disabled || !!triggerProps.disabled
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
     const ref = useComposedRefs(forwardedRef, isWeb ? undefined : setHost)
@@ -622,6 +681,9 @@ const AccordionTrigger = createStyledHOC(
             (itemContext.open && !collapsibleContext.collapsible) || undefined
           }
           data-orientation={accordionContext.orientation}
+          {...(itemContext.initialControls && {
+            'aria-controls': itemContext.initialControls,
+          })}
           {...triggerProps}
           id={labelId}
           ref={ref}
@@ -690,6 +752,8 @@ const AccordionContent = createStyledHOC(
     return (
       <AccordionContentFrame
         role="region"
+        {...(itemContext.defaultPanelId &&
+          !hostId(contentProps) && { id: itemContext.defaultPanelId })}
         aria-labelledby={itemContext.labelId}
         data-orientation={accordionContext.orientation}
         {...scopedContent}

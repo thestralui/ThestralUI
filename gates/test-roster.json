@@ -14091,7 +14091,9 @@
         "closing a focused panel returns focus to its trigger without stealing outside focus"
       ],
       "code/ui/components-test/AccordionSlot.web.test.tsx": [
-        "a slotted panel retains its ref, region and label connection"
+        "a slotted panel retains its ref, region and label connection",
+        "removing an open panel drops the trigger reference",
+        "server HTML connects an expanded trigger and region before registration"
       ],
       "code/ui/components-test/ActionImageLayout.native.test.tsx": [
         "ios action children measure and retain their image across input states",
