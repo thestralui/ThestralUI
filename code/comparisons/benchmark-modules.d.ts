@@ -18,12 +18,22 @@ declare module '*v2-control/node_modules/@thestralui/web/dist/esm/index.mjs' {
     groupContext: undefined,
     element?: string,
     startedUnhydrated?: boolean
-  ): object | null
+  ): {
+    classNames: object
+    style?: object | null
+    viewProps: object
+  } | null
 }
 
 declare module '*v2-control/node_modules/thestralui/dist/esm/index.mjs' {
   export function createThestralUI(config: object): object
-  export const View: typeof import('../core/web/src').View
-  export const Text: typeof import('../core/web/src').Text
-  export const styled: typeof import('../core/web/src').styled
+  type Component = { readonly staticConfig: object }
+  export const View: Component
+  export const Text: Component
+  export function styled(
+    base: Component,
+    options: {
+      variants: Record<string, { '...': (value: unknown) => { opacity: number } }>
+    }
+  ): Component
 }
