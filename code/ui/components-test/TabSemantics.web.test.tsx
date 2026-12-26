@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Tabs } from '@thestralui/tabs'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 afterEach(() => {
@@ -10,7 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('the list announces its own orientation and hides inactive force-mounted panels', () => {
+beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -18,6 +18,30 @@ test('the list announces its own orientation and hides inactive force-mounted pa
       disconnect() {}
     }
   )
+})
+
+test('a stable tab ref stays attached when the title changes', () => {
+  const ref = vi.fn()
+  const scene = (title: string) => (
+    <ThestralUIProvider config={config} disableInjectCSS>
+      <Tabs defaultValue="account">
+        <Tabs.List>
+          <Tabs.Tab value="account" ref={ref}>
+            {title}
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
+    </ThestralUIProvider>
+  )
+  const page = render(scene('Account'))
+  const tab = page.getByRole('tab')
+  page.rerender(scene('Profile'))
+  expect(ref).toHaveBeenCalledExactlyOnceWith(tab)
+  page.unmount()
+  expect(ref).toHaveBeenLastCalledWith(null)
+})
+
+test('the list announces its own orientation and hides inactive force-mounted panels', () => {
   const page = render(
     <ThestralUIProvider config={config} disableInjectCSS>
       <Tabs defaultValue="current">
@@ -37,13 +61,6 @@ test('the list announces its own orientation and hides inactive force-mounted pa
 })
 
 test('slotted tabs register the actual host IDs and respect explicit owner IDs', () => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    }
-  )
   const page = render(
     <ThestralUIProvider config={config} disableInjectCSS>
       <Tabs defaultValue="billing">
