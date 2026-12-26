@@ -20,7 +20,7 @@ type ActiveToast = {
   drag?: { remove(): void }
 }
 
-// Burnt presents one window for the whole application, across Toast roots.
+// Burnt presents one tagged indicator across Toast roots.
 let burntOwner: ActiveToast | undefined
 
 function bridgeId(id: ToastT['id']) {
@@ -119,7 +119,7 @@ export function createNativeToastQueue(): NativeToastQueue {
         else toast.onDismiss?.(toast)
       }
       if (ios) {
-        // Burnt owns one transient alert window. Never dismiss a replacement
+        // Burnt owns one transient indicator. Never dismiss a replacement
         // in response to an older toast's timeout or a late action callback.
         for (const previous of active.keys()) dismiss(previous)
         active.set(id, current)
@@ -162,7 +162,8 @@ export function createNativeToastQueue(): NativeToastQueue {
             )
         } else {
           const presentationID = `toast-${++nextToast}`
-          current.drag = getNativeCapabilities().modules.Burnt?.addListener?.(
+          const burnt = getNativeCapabilities().modules.Burnt
+          current.drag = burnt?.addListener?.(
             'onToastDragDismiss',
             (event: { presentationID: string }) => {
               if (event.presentationID === presentationID) complete()
@@ -198,7 +199,11 @@ export function createNativeToastQueue(): NativeToastQueue {
           current.close = () => {
             if (burntOwner !== current) return
             burntOwner = undefined
-            getBurnt().state.dismissAllAlerts?.()
+            // Burnt's dismissAllAlerts closes SPAlert dialogs, not the
+            // SPIndicatorView created by toastAsync. A custom adapter may
+            // supply its own close callback without a native Burnt module.
+            if (burnt?.dismissToastAsync) void burnt.dismissToastAsync(presentationID)
+            else if (!burnt?.toastAsync) getBurnt().state.dismissAllAlerts?.()
           }
           const shown = () => {
             if (active.get(id) === current && Number.isFinite(duration)) {

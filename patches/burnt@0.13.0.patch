@@ -7,11 +7,26 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +
 +  @Field
    var title: String = ""
-@@ -210,2 +213,3 @@
+@@ -209,3 +212,7 @@
+ public class BurntModule: Module {
++  private weak var currentToast: SPIndicatorView?
++  private var currentToastID: String?
++
    public func definition() -> ModuleDefinition {
 +    Events("onToastDragDismiss")
      Name("Burnt")
-@@ -234,2 +238,14 @@
+@@ -213,2 +220,2 @@
+-    AsyncFunction("toastAsync") { (options: ToastOptions) -> Void in
++    AsyncFunction("toastAsync") { [weak self] (options: ToastOptions) -> Void in
+       var preset: SPIndicatorIconPreset?
+@@ -234,2 +241,29 @@
++      if let id = options.presentationID, let self = self {
++        // A replacement can arrive while the previous indicator is exiting.
++        // Leave untagged Burnt notices and SPAlert dialogs alone.
++        self.currentToast?.removeFromSuperview()
++        self.currentToast = view
++        self.currentToastID = id
++      }
        view.present(haptic: options.haptic.toSPIndicatorHaptic())
 +      // SPIndicator installs a pan at initialization and can add another
 +      // when dismissByDrag changes. Use only the current recognizer.
@@ -25,8 +40,16 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +        // Gesture targets are weak. Keep this one alive for this indicator.
 +        view.completion = { withExtendedLifetime(observer) {} }
 +      }
++    }.runOnQueue(.main)
++
++    AsyncFunction("dismissToastAsync") { [weak self] (id: String) -> Void in
++      guard let self = self, self.currentToastID == id else { return }
++      self.currentToastID = nil
++      // Keep a weak reference through the exit animation so an immediate
++      // replacement can remove the outgoing indicator before presenting.
++      self.currentToast?.dismiss()
      }.runOnQueue(.main)
-@@ -268 +284,30 @@
+@@ -268 +302,30 @@
  }
 +
 +// SPIndicator calls its completion on both timeout and drag, after two

@@ -18796,7 +18796,8 @@
       ],
       "code/ui/components-test/ToastPresentation.native.test.tsx": [
         "a drag retires only its own Burnt presentation and disarms the matching timer",
-        "a failed Burnt presentation does not arm an expiry callback"
+        "a failed Burnt presentation does not arm an expiry callback",
+        "replacement and root disposal dismiss the matching iOS indicator without closing alerts"
       ],
       "code/ui/components-test/ToastRootRef.web.test.tsx": [
         "the root ref shares the mounted viewport host and releases it on unmount"
