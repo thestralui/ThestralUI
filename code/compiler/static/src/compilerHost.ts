@@ -61,6 +61,7 @@ import type {
 
 import type { LoadedComponents } from './extractor/bundleConfig'
 import { concatClassName } from './extractor/concatClassName'
+import { isClauseObject } from './helpers/isClauseObject'
 import { requireThestralUICore } from './helpers/requireThestralUICore'
 
 export interface CompilerComponentModule {
@@ -1312,21 +1313,8 @@ export function createThestralUICompilerHost(
   // the structured twin of flatClausePattern: a flat conditional object names a
   // `default` or opens with a resolvable modifier chain, matching the runtime's
   // first-key discrimination; a structured leaf (shadowOffset) matches neither
-  const isClauseObjectValue = (value: unknown): boolean => {
-    if (!staticObject(value)) return false
-    if ('default' in value) return true
-    const key = Object.keys(value)[0]
-    if (key) {
-      let start = 0
-      for (let index = 0; index <= key.length; index++) {
-        if (index !== key.length && key.charCodeAt(index) !== 58) continue
-        if (modifierRegistry.get(key.slice(start, index)) === undefined) return false
-        start = index + 1
-      }
-      return true
-    }
-    return false
-  }
+  const isClauseObjectValue = (value: unknown): boolean =>
+    staticObject(value) && isClauseObject(value, modifierRegistry)
   // A native bundle knows one thing about its platform: it is not web. So a
   // `web:` clause can never match there and a bare `native:` clause always
   // does, which makes a value built only from those two resolvable at compile
