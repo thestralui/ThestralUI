@@ -1,6 +1,6 @@
 import { isAndroid } from '@thestralui/constants'
 import { NativeMenuContext } from '@thestralui/native'
-import { use } from 'react'
+import { use, type ReactElement } from 'react'
 import { hooks } from '../setupHooks'
 import type { GetStyleResult, StaticConfig } from '../types'
 
@@ -15,7 +15,14 @@ function setNativePressRole(
   )
     return
 
-  const slot = viewProps.asChild ? viewProps.children : undefined
+  // Only a direct element can supply its own host or accessibility props.
+  // Text and slottable collections have neither field.
+  type SlotElement = ReactElement<
+    Pick<typeof viewProps, 'accessible' | 'role' | 'accessibilityRole'>
+  >
+  const slot = viewProps.asChild
+    ? (viewProps.children as Partial<SlotElement> | null | undefined)
+    : undefined
   if (
     slot?.props?.accessible === false ||
     slot?.props?.role ||

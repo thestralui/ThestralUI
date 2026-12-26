@@ -221,6 +221,16 @@ describe('styled v3 overloads', () => {
     expectTypeOf<Props>().not.toHaveProperty('intent')
   })
 
+  test('plain receivers keep their own child contract when styled', () => {
+    type RenderChild = (open: boolean) => React.ReactNode
+    const Receiver = ({ children }: { children: RenderChild }) => children(true)
+    const Trigger = styled(Receiver, {})
+    const Frame = styled(Button, {})
+
+    expectTypeOf<GetProps<typeof Trigger>['children']>().toEqualTypeOf<RenderChild>()
+    expectTypeOf<GetProps<typeof Frame>['children']>().toEqualTypeOf<React.ReactNode>()
+  })
+
   test('a parent typed as a union of components keeps each member option', () => {
     // a platform-selected export: the web view or a native passthrough
     const Passthrough = ({ children }: { children: React.ReactNode }) => children

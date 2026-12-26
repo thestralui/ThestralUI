@@ -186,8 +186,14 @@ export function NativeCrossPlatformToast() {
         <Toast.List
           renderItem={({ toast, index }) => (
             <Toast.Item toast={toast} index={index}>
-              <Toast.Title>{toast.title}</Toast.Title>
-              <Toast.Description>{toast.description}</Toast.Description>
+              <Toast.Title>
+                {typeof toast.title === 'function' ? toast.title() : toast.title}
+              </Toast.Title>
+              <Toast.Description>
+                {typeof toast.description === 'function'
+                  ? toast.description()
+                  : toast.description}
+              </Toast.Description>
             </Toast.Item>
           )}
         />

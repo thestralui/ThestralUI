@@ -286,7 +286,9 @@ Pass elements as children of `Toast.Item`. Put the render function on `Toast.Lis
 <Toast.List
   renderItem={({ toast, index }) => (
     <Toast.Item key={toast.id} toast={toast} index={index}>
-      <Toast.Title>{toast.title}</Toast.Title>
+      <Toast.Title>
+        {typeof toast.title === 'function' ? toast.title() : toast.title}
+      </Toast.Title>
       <Toast.Close />
     </Toast.Item>
   )}

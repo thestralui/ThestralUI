@@ -2,7 +2,7 @@ import { describe, expectTypeOf, test } from 'vitest'
 
 import { createStyledHOC } from './createStyledHOC'
 import { styled } from './styled'
-import type { ComponentProps, ComponentType, Ref } from 'react'
+import type { ComponentProps, ComponentType, ReactNode, Ref } from 'react'
 
 import type { GetProps, ThestralUIElement, TextStyle } from './types'
 import { View } from './views/View'
@@ -16,6 +16,18 @@ const Frame = styled(View, {
 })
 
 describe('createStyledHOC', () => {
+  test('frames render nodes while triggers can declare a render callback', () => {
+    type RenderChild = (state: { open: boolean }) => ReactNode
+    type TriggerProps = { children?: ReactNode | RenderChild }
+    const Trigger = createStyledHOC(Frame, (_props: TriggerProps) => null)
+    const Restyled = styled(Trigger, {})
+
+    expectTypeOf<GetProps<typeof Frame>['children']>().toEqualTypeOf<ReactNode>()
+    expectTypeOf<GetProps<typeof Restyled>['children']>().toEqualTypeOf<
+      ReactNode | RenderChild
+    >()
+  })
+
   test('generics infer from the component, render props default to its props', () => {
     const Hoc = createStyledHOC(Frame, (props, _ref) => {
       expectTypeOf<boolean | undefined>().toMatchTypeOf<(typeof props)['pinned']>()
