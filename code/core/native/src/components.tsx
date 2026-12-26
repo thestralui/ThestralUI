@@ -23,16 +23,20 @@ export function NativePortal({
   return <Portal hostName={hostName}>{children}</Portal>
 }
 
+// Teleport measures the host itself to lay out the source's absolute children.
+// An empty destination without a height leaves those children at zero size.
+const fillHost = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }
+
 /**
  * Renders a teleport PortalHost when available.
  * Returns null when teleport is not set up.
  */
-export function NativePortalHost({ name }: NativePortalHostProps): ReactNode {
+export function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNode {
   const state = getPortal().state
   if (state.type !== 'teleport') return null
 
   const { PortalHost, hostStyle } = (globalThis as any).__thestralui_teleport
-  return <PortalHost name={name} style={hostStyle} />
+  return <PortalHost name={name} style={hostStyle ?? (fill ? fillHost : undefined)} />
 }
 
 /**

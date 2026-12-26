@@ -47,6 +47,8 @@ export type NativePortalProps = {
 };
 export type NativePortalHostProps = {
 	name: string;
+	/** Fill the enclosing window for overlays. Inline slots keep their own layout. */
+	fill?: boolean;
 };
 export type NativePortalProviderProps = {
 	children: ReactNode;

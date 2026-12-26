@@ -16495,6 +16495,7 @@
         "independent native providers do not compete for the global root destination",
         "native teleport releases the nesting state of a button around a panel",
         "pass-through stays at the original location even with teleport installed",
+        "teleport fills each window destination while named slots stay in flow",
         "teleport hosts retain imperative items, lifecycle callbacks and render props",
         "the native fallback carries local theme updates across a portal",
         "the native portal wrapper applies caller styles"

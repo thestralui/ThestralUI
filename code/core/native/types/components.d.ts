@@ -10,7 +10,7 @@ export declare function NativePortal({ hostName, children }: NativePortalProps):
 * Renders a teleport PortalHost when available.
 * Returns null when teleport is not set up.
 */
-export declare function NativePortalHost({ name }: NativePortalHostProps): ReactNode;
+export declare function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNode;
 /**
 * Wraps children with teleport PortalProvider when available.
 * Returns children as-is when teleport is not set up.

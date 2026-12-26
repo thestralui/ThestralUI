@@ -341,7 +341,8 @@ function PortalHostNative(props: PortalHostProps) {
   if (hosts && hosts.owners.get(props.name)?.at(-1)?.id !== id) return null
   // Named Adapt slots participate in their parent layout. Only the root
   // destination is a full-window sibling that isolates modal content.
-  if (teleport && !hosts) return <NativePortalHost name={props.name} />
+  if (teleport && !hosts)
+    return <NativePortalHost name={props.name} fill={props.name === root} />
   if (!hosts && hasPortalRelay())
     return <PortalRelay destination portalName={props.name} />
   // Imperative items and lifecycle callbacks produce React nodes. Give
@@ -359,7 +360,7 @@ function PortalHostNative(props: PortalHostProps) {
           collapsable={false}
           accessibilityViewIsModal={hosts?.modalCounts.has(props.name)}
         >
-          <NativePortalHost name={props.name} />
+          <NativePortalHost name={props.name} fill />
         </View>
       )}
       <PortalHostNonNative {...props} />
