@@ -24,6 +24,11 @@ export function NarrowControlLabels() {
           <Text>{description}</Text>
         </Collapsible.Trigger>
       </Collapsible>
+      <Collapsible>
+        <Collapsible.Trigger testID="disclosure-plain">
+          Benachrichtigungseinstellungen
+        </Collapsible.Trigger>
+      </Collapsible>
       <Accordion type="single">
         <Accordion.Item value="details">
           <Accordion.Header>
