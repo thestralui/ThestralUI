@@ -9,7 +9,7 @@ import { styled } from '@thestralui/core'
 import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
 
-import { ARROW_KEYS, PAGE_KEYS, useSliderContext } from './constants'
+import { ARROW_KEYS, PAGE_KEYS, sliderTouchAction, useSliderContext } from './constants'
 import { SliderResponder } from './SliderResponder'
 import type { ScopedProps, SliderImplProps } from './types'
 
@@ -122,10 +122,7 @@ export const SliderImpl = createRefComponent<ThestralUIElement, SliderImplProps>
         {...(isWeb &&
           !context.disabled && {
             // Reserve only the drag axis. The browser owns page panning and zoom.
-            touchAction:
-              context.orientation === 'vertical'
-                ? 'pan-x pinch-zoom'
-                : 'pan-y pinch-zoom',
+            touchAction: sliderTouchAction(context.orientation),
           })}
         {...sliderProps}
         data-orientation={sliderProps.orientation}

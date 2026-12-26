@@ -1,5 +1,6 @@
 import type { Direction, SliderContextValue } from './types.js';
 export declare const SLIDER_NAME = "Slider";
+export declare const sliderTouchAction: (orientation: SliderContextValue['orientation']) => "pan-x pinch-zoom" | "pan-y pinch-zoom";
 export declare const SliderContext: import("@thestralui/core").StyledContext<SliderContextValue, "max" | "min" | "orientation" | "size">;
 export declare const SliderProvider: import("react").Provider<SliderContextValue> & import("react").ProviderExoticComponent<Partial<SliderContextValue> & {
     children?: import("react").ReactNode;

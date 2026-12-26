@@ -38,6 +38,7 @@ import {
   BACK_KEYS,
   PAGE_KEYS,
   SLIDER_NAME,
+  sliderTouchAction,
   SliderOrientationProvider,
   SliderProvider,
   useSliderContext,
@@ -930,6 +931,23 @@ const SliderComponent = createRefComponent(
       orientation,
       direction,
     ])
+
+    if (isWeb) {
+      React.useEffect(() => {
+        const rail = sliderRef.current
+        if (disabled || !rail || !('getAttribute' in rail)) return
+        // Prefer axis-specific panning and pinch zoom in the rail's own window.
+        // Older hosts without touch-action need a non-passive drag fallback.
+        const css = rail.ownerDocument.defaultView?.CSS
+        if (css?.supports?.('touch-action', sliderTouchAction(orientation))) return
+        const preventScroll = (event: TouchEvent) => {
+          if (event.touches?.length > 1) return
+          event.preventDefault()
+        }
+        rail.addEventListener('touchstart', preventScroll, { passive: false })
+        return () => rail.removeEventListener('touchstart', preventScroll)
+      }, [disabled, orientation])
+    }
 
     function updateThumbFocus(focusIndex: number) {
       // Thumbs are not focusable on native

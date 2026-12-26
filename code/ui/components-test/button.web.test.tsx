@@ -107,6 +107,14 @@ describe('Button basic functionality', () => {
     page.rerender(<ButtonTest render={<button type="submit" />}>Submit</ButtonTest>)
     expect(page.getByRole('button', { name: 'Submit' })).toHaveAttribute('type', 'submit')
     page.rerender(<ButtonTest render={<a href="/docs" />}>Docs</ButtonTest>)
+    const link = page.getByRole('link', { name: 'Docs' })
+    expect(link).toHaveAttribute('href', '/docs')
+    expect(link).not.toHaveAttribute('type')
+    page.rerender(
+      <ButtonTest role="button" render={<a href="/docs" />}>
+        Docs
+      </ButtonTest>
+    )
     expect(page.getByRole('button', { name: 'Docs' })).not.toHaveAttribute('type')
   })
 

@@ -55,4 +55,34 @@ test('an iframe slider prevents the browser from scrolling on touchstart', () =>
   const event = new Event('touchstart', { cancelable: true })
   rail.dispatchEvent(event)
   expect(event.defaultPrevented).toBe(true)
+  const pinch = Object.assign(new Event('touchstart', { cancelable: true }), {
+    touches: [{}, {}],
+  })
+  expect(rail.dispatchEvent(pinch)).toBe(true)
+  view.unmount()
+  expect(rail.dispatchEvent(new Event('touchstart', { cancelable: true }))).toBe(true)
+})
+
+test('an iframe slider leaves supported panning, zoom and disabled rails to the browser', () => {
+  const view = renderFrame(<Slider disabled defaultValue={[50]} id="level" />)
+  const rail = view.container.querySelector('#level')!
+  const touch = () => new Event('touchstart', { cancelable: true })
+  expect(rail.dispatchEvent(touch())).toBe(true)
+  const supports = vi.fn(() => true)
+  Object.defineProperty(rail.ownerDocument.defaultView!, 'CSS', {
+    configurable: true,
+    value: { supports },
+  })
+  for (const orientation of ['horizontal', 'vertical'] as const) {
+    view.rerender(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <Slider defaultValue={[50]} id="level" orientation={orientation} />
+      </ThestralUIProvider>
+    )
+    expect(supports).toHaveBeenCalledWith(
+      'touch-action',
+      orientation === 'horizontal' ? 'pan-y pinch-zoom' : 'pan-x pinch-zoom'
+    )
+    expect(view.container.querySelector('#level')!.dispatchEvent(touch())).toBe(true)
+  }
 })
