@@ -42,6 +42,7 @@ export function GlassTripFixture() {
       />
       <WebView
         title="Trip guide"
+        height={isWeb ? 240 : undefined}
         source={{
           html: '<h1>Walking directions</h1><p>Leave through the east exit.</p>',
         }}

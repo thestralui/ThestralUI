@@ -25,14 +25,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1b6c96c2120b4e759033eb7fafd5ff29d41269c496999c0142995308244f2afb",
-      "path": "code/core/core/reset.css",
-      "rule": "css-outside-thestralui-layer",
-      "owner": "thestral-ui",
-      "reason": "The opt-in reset currently competes with unlayered host rules by specificity and order. Lowering its precedence requires a reset migration for existing users.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "644abe44118d7478ad23fb494214926ff09ffb0147d6b8f11fb9bb6aefee20d0",
       "path": "code/core/font-fira-mono/css/400.css",
       "rule": "css-outside-thestralui-layer",
@@ -150,14 +142,6 @@
       "rule": "css-outside-thestralui-layer",
       "owner": "thestral-ui",
       "reason": "This published font face has unlayered precedence when a consumer registers the same family and weight. Moving it requires a font override compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fddd6d59a3ab03fddbeb02aa3566b4a1cb7189cfd1cff06da486ffcf436b93d",
-      "path": "code/core/web/reset.css",
-      "rule": "css-outside-thestralui-layer",
-      "owner": "thestral-ui",
-      "reason": "The opt-in reset currently competes with unlayered host rules by specificity and order. Lowering its precedence requires a reset migration for existing users.",
       "expires": "2027-03-01"
     }
   ]

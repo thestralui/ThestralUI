@@ -1,5 +1,6 @@
 'use client'
 
+import { compactTarget } from './compactTarget'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   createSwitch,
@@ -24,6 +25,7 @@ const THUMB_INSET = 2
 const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
+  const target = isWeb && compactTarget(sizing.square)
   return {
     width: Math.round(sizing.square * 1.9),
     height: sizing.square,
@@ -31,14 +33,8 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
       process.env.THESTRALUI_TARGET === 'web' && sizing.square < 24
         ? `${sizing.square}px touchable:24px`
         : sizing.square,
-    // Reserve the space once so margin collapse cannot shrink the gap between
-    // block siblings. Centre the track inside the space reserved for its 24px
-    // press target, plus the half pixel needed at each edge for hit-test rounding.
-    ...(isWeb &&
-      sizing.square < 24 && {
-        marginBottom: 25 - sizing.square,
-        top: (25 - sizing.square) / 2,
-      }),
+    // Reserve the full gap below the track so sibling margins cannot collapse.
+    ...(target && { marginBottom: target.blockSpace, top: target.blockInset }),
   }
 })
 

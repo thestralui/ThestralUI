@@ -9,6 +9,7 @@ import {
 import {
   Text,
   View,
+  getToken,
   getTokenValue,
   isAndroid,
   isWeb,
@@ -390,9 +391,9 @@ function FallbackButtonContent({
           // A gradient can pass through the ring color. Pair the stroke
           // with a one-pixel inner edge that also works on dark artwork.
           {...(backTint && {
-            outlineColor: 'focus-visible:#45434a',
+            outlineColor: 'focus-visible:color-mix(in srgb, mauve-600 37%, mauve-950)',
             outlineOffset: 'focus-visible:1px',
-            boxShadow: 'focus-visible:0 0 0 1px #95929e',
+            boxShadow: `focus-visible:0 0 0 1px color-mix(in srgb, ${getToken('mauve-600' as Token, 'color')} 90%, ${getToken('mauve-50' as Token, 'color')})`,
           })}
           {...events}
           {...feedback}

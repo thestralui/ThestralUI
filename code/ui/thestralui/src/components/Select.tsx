@@ -92,7 +92,7 @@ const SelectNative = styled(SizableText, {
   borderWidth: 1,
   ...(isWeb && {
     outlineStyle: 'focus-visible:solid',
-    outlineColor: 'focus-visible:#4b91f4 dark:focus-visible:#1e6c9d',
+    outlineColor: 'focus-visible:var(--t-focus-ring, var(--outline-color))',
     outlineWidth: 'focus-visible:2px',
     outlineOffset: 'focus-visible:1px',
   }),

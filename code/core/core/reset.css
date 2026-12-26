@@ -1,97 +1,105 @@
-/* mimic the native viewport full width/height + flex */
-body,
-#root,
-#__next {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-width: 100%;
-  margin: 0;
-}
+@layer thestralui {
+  @layer reset {
+    /* Use the same browser-blue focus ink on pressables and HTML selects. */
+    :root {
+      --t-focus-ring: light-dark(#4b91f4, #1e6c9d);
+    }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  padding: 0;
-}
+    /* mimic the native viewport full width/height + flex */
+    body,
+    #root,
+    #__next {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 100%;
+      margin: 0;
+    }
 
-.tm-fieldset {
-  all: unset;
-  position: revert-layer;
-  isolation: revert-layer;
-  outline: revert;
-}
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 0;
+      padding: 0;
+    }
 
-:where(p, input, textarea, button, ul, ol, li, pre, dialog) {
-  all: unset;
+    .tm-fieldset {
+      all: unset;
+      position: revert-layer;
+      isolation: revert-layer;
+      outline: revert;
+    }
 
-  /* Leave placement and stacking of press targets to the component or its caller. */
-  &:where([data-pressable], .t_press_target, .is_View, .is_Text, .is_DOM) {
-    position: revert-layer;
-    isolation: revert-layer;
+    :where(p, input, textarea, button, ul, ol, li, pre, dialog) {
+      all: unset;
+
+      /* Leave placement and stacking of press targets to the component or its caller. */
+      &:where([data-pressable], .t_press_target, .is_View, .is_Text, .is_DOM) {
+        position: revert-layer;
+        isolation: revert-layer;
+      }
+
+      &:where(:focus-visible) {
+        outline: revert;
+        /* WebKit omits the outline style on readonly text fields. */
+        outline-style: auto;
+      }
+
+      /* Give unstyled pressables a solid fallback. Drawn buttons already
+         supply a complete ring that fits their container without a gap. */
+      &:where(
+        [data-pressable],
+        .t_press_target,
+        :is(button, [role='button']):is(.is_View, .is_Text, .is_DOM)
+      ):where(:focus-visible):not(:where(.tm-button)) {
+        outline: 2px solid var(--t-focus-ring);
+        outline-offset: 1px;
+      }
+    }
+
+    /* Resetting appearance removes the browser's check mark and radio dot.
+       Keep the native widgets usable when a form mixes them with styled inputs. */
+    :where(input[type='checkbox'], input[type='radio']) {
+      appearance: auto;
+    }
+
+    /* A short select immediately above a disclosure can overlap its hit area.
+       WebKit ignores min-height on a closed select. Keep room for large text. */
+    :where(select:not([size], [multiple], .is_View, .is_DOM)) {
+      appearance: menulist-button;
+      height: max(24px, 1.5em);
+    }
+
+    :where(summary) {
+      min-height: 24px;
+    }
+
+    /* Apply border-box after the zero-specificity reset above. */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* `all: unset` above also unsets display, and this rule and the design
+       system's `:where(.is_View)` base are both zero specificity, so whichever
+       sheet loads last wins. Restate the base display so a thestralui-rendered
+       <button> or <p> keeps its layout however the sheets are ordered. */
+    :where(.is_View) {
+      display: flex;
+    }
+    :where(.is_Text) {
+      display: inline;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a.tm-button,
+    .tm-anchor:has(.tm-button) {
+      text-decoration: none;
+    }
   }
-
-  &:where(:focus-visible) {
-    outline: revert;
-    /* WebKit omits the outline style on readonly text fields. */
-    outline-style: auto;
-  }
-
-  /* Give unstyled pressables a solid fallback. Drawn buttons already
-     supply a complete ring that fits their container without a gap. */
-  &:where(
-    [data-pressable],
-    .t_press_target,
-    :is(button, [role='button']):is(.is_View, .is_Text, .is_DOM)
-  ):where(:focus-visible):not(:where(.tm-button)) {
-    outline: revert-layer;
-    outline-color: light-dark(#4b91f4, #1e6c9d);
-    outline-offset: 1px;
-  }
-}
-
-/* Resetting appearance removes the browser's check mark and radio dot.
-   Keep the native widgets usable when a form mixes them with styled inputs. */
-:where(input[type='checkbox'], input[type='radio']) {
-  appearance: auto;
-}
-
-/* A short select immediately above a disclosure can overlap its hit area.
-   WebKit ignores min-height on a closed select. Keep room for large text. */
-:where(select:not([size], [multiple], .is_View, .is_DOM)) {
-  appearance: menulist-button;
-  height: max(24px, 1.5em);
-}
-
-:where(summary) {
-  min-height: 24px;
-}
-
-/* Apply border-box after the zero-specificity reset above. */
-* {
-  box-sizing: border-box;
-}
-
-/* `all: unset` above also unsets display, and this rule and the design
-   system's `:where(.is_View)` base are both zero specificity, so whichever
-   sheet loads last wins. Restate the base display so a thestralui-rendered
-   <button> or <p> keeps its layout however the sheets are ordered. */
-:where(.is_View) {
-  display: flex;
-}
-:where(.is_Text) {
-  display: inline;
-}
-
-a {
-  color: inherit;
-}
-
-a.tm-button,
-.tm-anchor:has(.tm-button) {
-  text-decoration: none;
 }

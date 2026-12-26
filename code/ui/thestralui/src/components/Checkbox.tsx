@@ -1,5 +1,6 @@
 'use client'
 
+import { compactTarget } from './compactTarget'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
@@ -23,17 +24,15 @@ export type CheckboxSize = ComponentSize | boolean
 const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
+  const target = isWeb && compactTarget(sizing.square)
   return {
     width: sizing.square,
     height: sizing.square,
     borderRadius: sizing.radius,
-    // Keep the 24px press target on-screen. An extra half pixel above and
-    // below prevents the next label taking the last row after hit-test rounding.
-    ...(isWeb &&
-      sizing.square < 24 && {
-        marginHorizontal: (24 - sizing.square) / 2,
-        marginVertical: (25 - sizing.square) / 2,
-      }),
+    ...(target && {
+      marginHorizontal: target.inlineInset,
+      marginVertical: target.blockInset,
+    }),
   }
 })
 

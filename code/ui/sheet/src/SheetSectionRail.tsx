@@ -240,7 +240,7 @@ export function SheetSectionRail<T extends { id: string }>({
               key={section.id}
               // Keep a focused control's outline clear of the scrollport
               // and the next item, including at the first and last rows.
-              {...(isWeb && { padding: 2 })}
+              {...(isWeb && { padding: '0.5' })}
               onLayout={(event) => {
                 const { y, height } = event.nativeEvent.layout
                 rowBounds.set(section.id, { y, height })
