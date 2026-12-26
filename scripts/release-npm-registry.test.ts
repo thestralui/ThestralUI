@@ -46,12 +46,13 @@ describe('private package distribution', () => {
 describe('npm registry release reads', () => {
   test('checks a scoped package version through the registry HTTP API', async () => {
     const requests: string[] = []
-    const registry = createNpmRegistryClient('https://registry.example.test', (async (
-      input
-    ) => {
-      requests.push(String(input))
-      return Response.json({ name: '@thestralui/core', version: '2.6.3' })
-    }) as typeof fetch)
+    const registry = createNpmRegistryClient(
+      'https://registry.example.test',
+      async (input) => {
+        requests.push(String(input))
+        return Response.json({ name: '@thestralui/core', version: '2.6.3' })
+      }
+    )
 
     expect(await registry.hasVersion('@thestralui/core', '2.6.3')).toBe(true)
     expect(requests).toEqual(['https://registry.example.test/%40thestralui%2Fcore/2.6.3'])
@@ -60,7 +61,7 @@ describe('npm registry release reads', () => {
   test('returns false for an unpublished version', async () => {
     const registry = createNpmRegistryClient(
       'https://registry.example.test/',
-      (async () => new Response('not found', { status: 404 })) as typeof fetch
+      async () => new Response('not found', { status: 404 })
     )
 
     expect(await registry.hasVersion('thestralui', '9.9.9')).toBe(false)
@@ -68,12 +69,13 @@ describe('npm registry release reads', () => {
 
   test('reads dist-tags without loading the package metadata document', async () => {
     const requests: string[] = []
-    const registry = createNpmRegistryClient('https://registry.example.test/', (async (
-      input
-    ) => {
-      requests.push(String(input))
-      return Response.json({ latest: '2.6.3', beta: '3.0.0-beta.4' })
-    }) as typeof fetch)
+    const registry = createNpmRegistryClient(
+      'https://registry.example.test/',
+      async (input) => {
+        requests.push(String(input))
+        return Response.json({ latest: '2.6.3', beta: '3.0.0-beta.4' })
+      }
+    )
 
     expect(await registry.getDistTag('@thestralui/core', 'beta')).toBe('3.0.0-beta.4')
     expect(await registry.getDistTag('@thestralui/core', 'latest')).toBe('2.6.3')
@@ -85,11 +87,11 @@ describe('npm registry release reads', () => {
   test('reports registry failures instead of treating them as unpublished', async () => {
     const registry = createNpmRegistryClient(
       'https://registry.example.test/',
-      (async () =>
+      async () =>
         new Response('temporarily unavailable', {
           status: 503,
           statusText: 'Service Unavailable',
-        })) as typeof fetch
+        })
     )
 
     await expect(registry.hasVersion('thestralui', '2.6.3')).rejects.toThrow(

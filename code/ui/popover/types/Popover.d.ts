@@ -156,7 +156,7 @@ export interface PopoverContentTypeProps extends Omit<PopoverContentImplProps, '
 }
 export type PopoverContentProps = PopoverContentTypeProps;
 export declare const PopoverContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof PopoverContentTypeProps> & PopoverContentTypeProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof PopoverContentTypeProps>, import("@thestralui/core").StaticConfigPublic>;
-export type PopoverContentImplProps = Omit<PopperContentProps, keyof FrameFocusCaptureProps> & Omit<DismissableProps, 'onDismiss' | 'children' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps> & FrameFocusCaptureProps & {
+export type PopoverContentImplProps = Omit<PopperContentProps, keyof FrameFocusCaptureProps> & Omit<DismissableProps, 'onDismiss' | 'children' | 'branches' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps> & FrameFocusCaptureProps & {
     /**
      * Rather than mount the content immediately, mounts it in a useEffect
      * inside a startTransition to clear the main thread
@@ -226,7 +226,7 @@ export declare const Popover: import("@thestralui/helpers").Combined<import("@th
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/compose-refs").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>;
 export {};
 //# sourceMappingURL=Popover.d.ts.map

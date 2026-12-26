@@ -9,32 +9,8 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f7dd2e0da7a2e95910ee27b7d3b5690111b83406e557cdba8fad4ebd0ddc2a2e",
-      "path": "code/core/react-native-web-internals/src/StyleSheet/preprocess.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "95213e0ce7feed5f49a3356552ca44b8107136cec5d4f62934b86b2324869e92",
       "path": "code/core/react-native-web-internals/src/modules/UIManager/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dd64fd91e00f7a738aa7d093796a94bbb093554fd23032eb5f020d927187b1db",
-      "path": "code/core/react-native-web-internals/src/modules/processColor/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea97c3ed24e82ac94d197dd82c76d4437e3282995c4d7d4de83851576c422327",
-      "path": "code/packages/react-native-web-lite/src/FlatList.tsx",
       "rule": "@ts-nocheck",
       "owner": "thestral-ui",
       "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",

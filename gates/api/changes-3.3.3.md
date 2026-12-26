@@ -26,8 +26,10 @@ below a flexing scroll view to keep it reachable while typing.
 
 | Package | Consumer change |
 | --- | --- |
+| `@thestralui/dialog`, `@thestralui/alert-dialog` and `@thestralui/popover` | Remove `branches` from Content. Popover registers its triggers internally. Set `modal` on Dialog to control trapping and outside pointer events. Alert dialogs always enforce both. Remove `modal` from AlertDialog and attach refs to its trigger or content. |
+| `@thestralui/focus-scope` | Dialog, Popover and Select expose their controller props through the public package entry. Set `asChild` directly on `FocusScope`. Its controller only passes focus settings to descendants. |
 | `@thestralui/radio-group` | `RadioGroup` accepts optional `dir`. Forward `'ltr'` or `'rtl'`, or omit the prop to inherit direction. Derive wrapper props from the current component. |
-| `@thestralui/select` | `SelectValue` and `Select.Value` accept optional `separator`. Omit it for the catalog's multi-selection separator. Derive component statics from this release. The selection-value type still uses its single-value and multiple-value modes. `SelectContextValue` also has optional sheet viewport ID and change callback members. |
+| `@thestralui/select` | Move `enabled`, `trapped` and the mount and unmount autofocus callbacks from Content to `Select.FocusScope`. Move `size` from Viewport to the Select root. `SelectValue` and `Select.Value` accept optional `separator`. Omit it for the catalog's multi-selection separator. Derive component statics from this release. The selection-value type still uses its single-value and multiple-value modes. `SelectContextValue` also has optional sheet viewport ID and change callback members. |
 | `@thestralui/ui` | Update exact component and compound-static annotations for the radio, select, and scroll-related re-exports. |
 | `thestralui` | The styled Button adds optional `title`. Its other accessible-name props retain their existing input types. It accepts `variant="soft"` for a full-width tinted bar. Derive frame props from `typeof ButtonFrame` to include the new variant. Wrappers around `facets.interactive` can read its disabled border and outline styles directly. The styled radio frame, Select parts, and scrolling components carry the new underlying contracts. Rebuild typed skins against their current exports. The root, `/web`, `/native`, and `/native-test` also export `MessageProvider` and the `MessageCatalog` type. Import `useMessages` from `@thestralui/core`. |
 
@@ -79,13 +81,13 @@ The browser navigation adapter imports the named `navigation` export from `@thes
 
 ## Native candidate versions
 
-The 64 candidates below use the 3.3.3 reference. The 494 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
+The 65 candidates below use the 3.3.3 reference. The 495 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
 
 | Candidate | Packages |
 | --- | --- |
-| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/tailwind`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
+| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/focus-scope`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/react-native-web-internals`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/tailwind`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
 | 3.5.0 | `@thestralui/eslint-plugin` |
-| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/constants`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-internals`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
+| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/constants`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
 
 | Package | Additional public change |
 | --- | --- |
@@ -98,7 +100,7 @@ The 64 candidates below use the 3.3.3 reference. The 494 newly versioned additio
 | `@thestralui/native` | Load the Android typography XML plugin from the Node-based Expo prebuild configuration. |
 | `@thestralui/react-native-svg` | The native SVG renderer uses the application-installed react-native-svg peer ^15.16.0. The web entry renders browser SVG components. |
 | `@thestralui/react-native-use-responder-events` | setResponderId accepts the optional previous responder ID during replacement. |
-| `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. |
+| `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. Check `processColor` results for both `null` and `undefined` before using them as numbers. Read the optional CSS strings `boxShadow` and `textShadow` from `preprocess` and `processStyle` results. |
 
 ## Standalone Glass imports in 4.0.0
 

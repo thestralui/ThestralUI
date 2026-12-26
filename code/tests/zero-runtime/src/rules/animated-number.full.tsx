@@ -1,4 +1,5 @@
 import { useAnimatedNumberReaction, useAnimatedNumbersStyle } from '@thestralui/core'
+import type { ThestralUIElement } from '@thestralui/core'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { useAnimatedNumber, useAnimatedNumberStyle, View } from 'thestralui'
@@ -17,6 +18,7 @@ import '../../thestralui.config'
 function AnimatedNumberFullFixture() {
   const offset = useAnimatedNumber(0)
   const scale = useAnimatedNumber(1)
+  const hostRef = React.useRef<ThestralUIElement>(null!)
   const [reaction, setReaction] = React.useState({ count: 0, value: 0 })
 
   const style = useAnimatedNumberStyle(offset, (value) => ({
@@ -27,7 +29,7 @@ function AnimatedNumberFullFixture() {
     transform: `translateX(${x}px) scale(${s})`,
   }))
 
-  useAnimatedNumberReaction({ value: offset }, (value) => {
+  useAnimatedNumberReaction({ value: offset, hostRef }, (value) => {
     setReaction((previous) => ({ count: previous.count + 1, value }))
   })
 
@@ -39,7 +41,7 @@ function AnimatedNumberFullFixture() {
   }, [offset, scale])
 
   return (
-    <View data-testid="zero-root" p={24}>
+    <View ref={hostRef} data-testid="zero-root" p={24}>
       <div data-testid="animated-box" style={style}>
         animated
       </div>

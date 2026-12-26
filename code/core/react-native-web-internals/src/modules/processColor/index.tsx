@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  * Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -11,7 +10,9 @@
 
 import normalizeColor from '@thestralui/normalize-css-color'
 
-export const processColor = (color?: string | number): number | null => {
+export const processColor = (
+  color?: string | number | null
+): number | null | undefined => {
   if (color === undefined || color === null) {
     return color
   }

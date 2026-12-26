@@ -1,4 +1,4 @@
-type RegistryFetch = typeof fetch
+type RegistryFetch = (input: URL, init: RequestInit) => Promise<Response>
 
 const githubRegistry = 'https://npm.pkg.github.com'
 

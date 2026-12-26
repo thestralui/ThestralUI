@@ -75,15 +75,14 @@ export declare const Select: import("@thestralui/helpers").Combined<typeof Selec
     } & {
         scope?: import("./types.js").SelectScopes;
     }, import("@thestralui/core").TextStylePropsBase, Omit<{}, "placeholder" | "scope" | "separator">, import("@thestralui/core").StaticConfigPublic>;
-    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope" | "size"> & {
-        size?: string | boolean;
+    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope"> & {
         disableScroll?: boolean;
     } & {
         scope?: import("./types.js").SelectScopes;
-    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope" | "size">, import("@thestralui/core").StaticConfigPublic>;
+    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope">, import("@thestralui/core").StaticConfigPublic>;
     Indicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("./types.js").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>;
 //# sourceMappingURL=Select.d.ts.map

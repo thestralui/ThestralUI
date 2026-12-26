@@ -1,3 +1,4 @@
+import type { ThestralUIElement } from '@thestralui/core'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { View } from 'thestralui'
@@ -10,10 +11,11 @@ import { View } from 'thestralui'
  * variable moving.
  */
 function AnimatedNumberAbsentFixture() {
+  const hostRef = React.useRef<ThestralUIElement>(null!)
   const [reaction] = React.useState({ count: 0, value: 0 })
 
   return (
-    <View data-testid="zero-root" p={24}>
+    <View ref={hostRef} data-testid="zero-root" p={24}>
       <div data-testid="animated-box">animated</div>
       <div data-testid="animated-pair">pair</div>
       <div data-testid="reaction-count">{reaction.count}</div>

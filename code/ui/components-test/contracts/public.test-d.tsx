@@ -1,9 +1,12 @@
 import { createRef, type ComponentProps } from 'react'
 import {
+  AlertDialog,
   Anchor,
   Surface,
   Tabs,
   Dialog as StyledDialog,
+  Popover as StyledPopover,
+  Select as StyledSelect,
   TextArea as StyledTextArea,
 } from 'thestralui'
 import {
@@ -50,6 +53,24 @@ declare const frameFocus: Pick<
 >
 ;<Dialog.Content {...frameFocus} />
 ;<Popover.Content {...frameFocus} />
+;<StyledSelect.Content loop focusOnIdle={100} noFocus={false} forceUnmount={false} />
+// Each compound component must retain the controller signature through the
+// public package entry, including the event detail types used for cancellation.
+for (const Controller of [
+  StyledDialog.FocusScope,
+  StyledPopover.FocusScope,
+  StyledSelect.FocusScope,
+]) {
+  ;<Controller
+    enabled
+    loop
+    trapped
+    noFocus={false}
+    focusOnIdle={{ min: 10, max: 50 }}
+    onMountAutoFocus={(details) => details.cancel()}
+    onUnmountAutoFocus={(details) => details.cancel()}
+  />
+}
 ;<Anchor href="/guide" download="guide.txt" />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
@@ -90,7 +111,21 @@ function readTextArea(host: HTMLTextAreaElement & { files?: never }) {
 type Reject<T extends false> = T
 type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 
+type DialogPolicy = 'trapFocus' | 'disableOutsidePointerEvents' | 'branches'
+
 export type InvalidPublicBindings = [
+  Reject<Includes<ComponentProps<typeof StyledSelect.Viewport>, 'size'>>,
+  Reject<
+    Includes<
+      ComponentProps<typeof StyledSelect.Content>,
+      'enabled' | 'trapped' | 'onMountAutoFocus' | 'onUnmountAutoFocus'
+    >
+  >,
+  Reject<Includes<ComponentProps<typeof Dialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof StyledDialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof AlertDialog.Content>, DialogPolicy>>,
+  Reject<Includes<ComponentProps<typeof Popover.Content>, 'branches'>>,
+  Reject<Includes<ComponentProps<typeof StyledPopover.Content>, 'branches'>>,
   Reject<number extends ComponentProps<typeof View>['download'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof View>['rel'] ? true : false>,
   Reject<boolean extends ComponentProps<typeof Input>['inlist'] ? true : false>,
@@ -110,6 +145,7 @@ export type InvalidPublicBindings = [
   Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof AlertDialog>, 'modal' | 'ref'>>,
   Reject<Includes<ComponentProps<typeof StyledDialog>, 'ref'>>,
   Reject<Includes<ComponentProps<typeof Tooltip>, 'ref'>>,
   Reject<{} extends ComponentProps<typeof ThestralUIProvider> ? true : false>,
@@ -154,6 +190,20 @@ type RuntimeProps = ComponentProps<
 type ToggleItem = ComponentProps<typeof import('thestralui/toggle-group').ToggleGroupItem>
 
 export type InvalidForwardedProps = [
+  Reject<
+    number extends ComponentProps<typeof StyledDialog.FocusScope>['loop'] ? true : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof StyledPopover.FocusScope>['trapped']
+      ? true
+      : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof StyledSelect.FocusScope>['enabled']
+      ? true
+      : false
+  >,
+  Reject<Includes<ComponentProps<typeof StyledDialog.FocusScope>, 'asChild'>>,
   Reject<typeof wrongHost extends LogoProps['ref'] ? true : false>,
   Reject<typeof wrongHost extends PopupProps['arrowRef'] ? true : false>,
   Reject<string extends PopupProps['context'] ? true : false>,

@@ -18,7 +18,7 @@ Popover: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/compose-refs").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>
 PopoverAnchor = PopoverAnchor: typeof PopoverAnchorComponent
 PopoverAnchorProps = export type PopoverAnchorProps = ScopedPopoverProps<YStackProps>;
@@ -27,7 +27,7 @@ PopoverArrowProps = export type PopoverArrowProps = PopperArrowProps;
 PopoverClose = PopoverClose: import("@thestralui/compose-refs").RefComponent<ThestralUIElement, PopoverCloseProps>
 PopoverCloseProps = export type PopoverCloseProps = ScopedPopoverProps<YStackProps>;
 PopoverContent = PopoverContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof PopoverContentTypeProps> & PopoverContentTypeProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof PopoverContentTypeProps>, import("@thestralui/core").StaticConfigPublic>
-PopoverContentImplProps = export type PopoverContentImplProps = Omit<PopperContentProps, keyof FrameFocusCaptureProps> & Omit<DismissableProps, 'onDismiss' | 'children' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps> & FrameFocusCaptureProps & {
+PopoverContentImplProps = export type PopoverContentImplProps = Omit<PopperContentProps, keyof FrameFocusCaptureProps> & Omit<DismissableProps, 'onDismiss' | 'children' | 'branches' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps> & FrameFocusCaptureProps & {
     /**
      * Rather than mount the content immediately, mounts it in a useEffect
      * inside a startTransition to clear the main thread

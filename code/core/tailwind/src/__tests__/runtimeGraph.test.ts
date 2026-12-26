@@ -92,6 +92,7 @@ describe('the shipped frontend runtime graphs', () => {
           )
         )
       ).toBe(true)
+      expect(files.filter((file) => file.includes('/compiler/vite-plugin/'))).toEqual([])
       for (const module of ['modifierVocabulary', 'scanFlatValue', 'clauseIdentity']) {
         expect(
           files.some((file) =>

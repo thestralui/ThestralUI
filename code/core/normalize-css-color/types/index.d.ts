@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 export { rgba } from './rgba.js';
-export declare function normalizeCSSColor(color: string): number | null;
+export declare function normalizeCSSColor(color: string | number): number | null;
 export declare function isKnownColorName(color: string): boolean;
 export default normalizeCSSColor;
 //# sourceMappingURL=index.d.ts.map

@@ -277,7 +277,7 @@ Extends [Paragraph](/docs/components/text), adding:
 
 ### Select.Content
 
-Main container for Select content, used to contain the up/down arrows.
+Place the viewport and scroll buttons here. Select manages focus while the list is open and restores it to the trigger on close. Use `Select.FocusScope` to override that behavior.
 
 <PropsTable
   data={[
@@ -305,7 +305,7 @@ Main container for Select content, used to contain the up/down arrows.
     { name: 'asChild', type: 'boolean', description: 'Apply focus handling to a single child element.' },
     { name: 'loop', type: 'boolean', description: 'Wrap keyboard focus between the first and last tab stops.' },
     { name: 'noFocus', type: 'boolean', description: 'Blur focused elements while the focus scope is active on web.' },
-    { name: 'focusOnIdle', type: 'boolean | number | { min?: number; max?: number }', description: 'Schedule focus after an idle period or a delay in milliseconds.' },
+    { name: 'focusOnIdle', type: 'boolean | number | { min?: number; max?: number }', description: 'Delay scope autofocus when Select.FocusScope allows it. By default Select focuses the active item itself.' },
     { name: 'forceUnmount', type: 'boolean', description: 'Deactivate the focus scope at the start of the exit animation.' },
     { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
@@ -324,6 +324,8 @@ Inside Content last, displays when you can scroll down, stuck to the bottom.
 Extends [YStack](/docs/components/stacks).
 
 ### Select.Viewport
+
+Set `size` on the Select root to size the control and its option rows.
 
 Extends [YStack](/docs/components/stacks). Contains scrollable content items as children.
 On web it includes `data-state="open" | "closed"`.
@@ -451,17 +453,32 @@ Provides access to the underlying FocusScope component used by Select for focus 
       name: 'focusOnIdle',
       type: 'boolean | number | { min?: number; max?: number }',
       default: 'true',
-      description: `Wait for idle, specify a delay in milliseconds, or set minimum and maximum wait times.`,
+      description: `Set an idle delay or time range for scope autofocus. Select normally cancels it to focus the active item.`,
     },
     {
       name: 'onMountAutoFocus',
       type: '(details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void',
-      description: `Call details.cancel() to prevent automatic focus on mount.`,
+      description: `Override the default cancellation of scope autofocus. Call details.cancel() to keep focus management with SelectItem.`,
     },
     {
       name: 'onUnmountAutoFocus',
       type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void',
       description: `Call details.cancel() to prevent automatic focus on unmount.`,
+    },
+    {
+      name: 'forceUnmount',
+      type: 'boolean',
+      description: 'Deactivate the scope and run focus restoration before an exit animation finishes.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The content that receives these focus settings.',
+    },
+    {
+      name: '__scopeFocusScope',
+      type: 'Scope',
+      description: 'Internal context key for a group of focus scopes.',
     },
   ]}
 />
@@ -553,28 +570,3 @@ export default () => (
   </Select>
 )
 ```
-
-## Declared but ignored
-
-These props appear in the published types. Setting them has no effect.
-
-### `Select.Content`
-
-<PropsTable
-  component="Select.Content"
-  data={[
-    { name: 'enabled', type: 'boolean', description: 'The open state activates the focus scope.' },
-    { name: 'trapped', type: 'boolean', description: 'The open list traps focus. Configure overrides on Select.FocusScope.' },
-    { name: 'onMountAutoFocus', type: '(details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void', description: 'The list manages initial focus. Use Select.FocusScope for a custom callback.' },
-    { name: 'onUnmountAutoFocus', type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void', description: 'Select restores focus to its trigger. Use Select.FocusScope for a custom callback.' },
-  ]}
-/>
-
-### `Select.Viewport`
-
-<PropsTable
-  component="Select.Viewport"
-  data={[
-    { name: 'size', type: 'string | boolean', description: 'Set size on Select to size the control and option rows.' },
-  ]}
-/>

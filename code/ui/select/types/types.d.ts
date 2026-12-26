@@ -1,5 +1,6 @@
 import type { NativeValue, ThestralUIChangeEventDetails, ThestralUIEventDetails, ViewProps } from '@thestralui/core';
 import type { DismissableProps } from '@thestralui/dismissable';
+import type { FocusScopeProps } from '@thestralui/focus-scope';
 import type { HTMLProps, MutableRefObject, ReactNode, RefObject } from 'react';
 import type { SelectItemRegistry, SelectMode, SelectSelection } from './selectionController.js';
 type ContextData = Record<string, any>;
@@ -173,14 +174,10 @@ export interface SelectContextValue {
     lazyMount?: boolean;
 }
 export type SelectViewportExtraProps = SelectScopedProps<{
-    /** a skin-owned size name, threaded opaquely to the skin parts */
-    size?: string | boolean;
     disableScroll?: boolean;
 }>;
 export type SelectViewportProps = ViewProps & SelectViewportExtraProps;
-export type SelectContentProps = SelectScopedProps<{
-    children?: React.ReactNode;
-} & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
+export type SelectContentProps = SelectScopedProps<Pick<FocusScopeProps, 'children' | 'asChild' | 'loop' | 'noFocus' | 'focusOnIdle' | 'forceUnmount'> & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
 export type SelectScrollButtonExtraProps = SelectScopedProps<{}>;
 export type SelectScrollButtonImplExtraProps = SelectScopedProps<{
     dir: 'up' | 'down';

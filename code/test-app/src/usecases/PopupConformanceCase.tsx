@@ -64,9 +64,7 @@ function EventSample({ kind }: { kind: PopupKind }) {
         <Dialog modal={false} open={open} onOpenChange={setOpen}>
           <Dialog.Trigger asChild>{launch}</Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Content {...listeners} trapFocus={false}>
-              {fields}
-            </Dialog.Content>
+            <Dialog.Content {...listeners}>{fields}</Dialog.Content>
           </Dialog.Portal>
         </Dialog>
       ) : (

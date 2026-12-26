@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "2eb70c454cb9a24bbcba73a1ed0dd6d2290f7692a76d4ed09864c2664d4d9681",
-      "path": "code/core/tailwind/package.json",
-      "rule": "S-15",
-      "owner": "thestral-ui",
-      "reason": "The published @thestralui/tailwind/vite build-time adapter calls @thestralui/vite-plugin/internal. Separating the toolchain dependency requires preserving the existing Vite entry for consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "42f47a6a967bdd06e6d5004a2383ab483171da4d0b225aab5f493033e4eb971b",
-      "path": "code/core/tailwind/src/vite.ts",
-      "rule": "S-15",
-      "owner": "thestral-ui",
-      "reason": "The published @thestralui/tailwind/vite build-time adapter calls @thestralui/vite-plugin/internal. Separating the toolchain dependency requires preserving the existing Vite entry for consumers.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

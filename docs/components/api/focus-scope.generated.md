@@ -21,7 +21,6 @@
 | Property | Type |
 | --- | --- |
 | `__scopeFocusScope?` | `Scope` |
-| `asChild?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
 | `enabled?` | `boolean \| undefined` |
 | `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
@@ -36,7 +35,6 @@
 
 | Property | Type |
 | --- | --- |
-| `asChild?` | `boolean \| undefined` |
 | `enabled?` | `boolean \| undefined` |
 | `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |

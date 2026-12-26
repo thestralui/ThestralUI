@@ -3,10 +3,14 @@
 [. types] types/index.d.ts
 FocusScope = FocusScope: import("@thestralui/compose-refs").RefComponent<HTMLDivElement, FocusScopeProps>
 FocusScopeController = FocusScopeControllerComponent: typeof FocusScopeController
-FocusScopeControllerProps = export interface FocusScopeControllerProps extends FocusScopeControllerContextValue {
+FocusScopeControllerProps = export interface FocusScopeControllerProps extends ScopedProps<FocusScopeControllerContextValue> {
     children?: React.ReactNode;
 }
-FocusScopeControllerProvider = FocusScopeControllerProvider: (props: FocusScopeControllerContextValue & {
+FocusScopeControllerProvider = FocusScopeControllerProvider: (props: Omit<FocusScopeProps, "asChild" | "children" | "enabled" | "loop" | "trapped"> & {
+    enabled?: FocusScopeProps['enabled'];
+    loop?: FocusScopeProps['loop'];
+    trapped?: FocusScopeProps['trapped'];
+} & {
     scope: import("@thestralui/create-context").Scope<FocusScopeControllerContextValue>;
     children: React.ReactNode;
 }) => import("react/jsx-runtime").JSX.Element

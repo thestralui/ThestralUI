@@ -50,8 +50,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `bordered?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
-| `disableOutsidePointerEvents?` | `boolean \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
 | `onBlurCapture?` | `((event: FrameFocusEvent<"onBlurCapture">) => void) \| undefined` |
@@ -63,7 +61,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onOpenAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
-| `trapFocus?` | `boolean \| undefined` |
 
 ## `@thestralui/dialog:Dialog.Title`, `@thestralui/dialog:DialogTitle`, `@thestralui/ui:Dialog.Title`, `@thestralui/ui:DialogTitle`, `thestralui:Dialog.Title`, `thestralui:DialogTitle`
 
@@ -97,8 +94,18 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:Dialog.FocusScope`, `@thestralui/ui:Dialog.FocusScope`, `thestralui:Dialog.FocusScope`
 
-
-The declaration exposes no named props.
+| Property | Type |
+| --- | --- |
+| `__scopeFocusScope?` | `Scope` |
+| `children?` | `ReactNode` |
+| `enabled?` | `boolean \| undefined` |
+| `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
+| `forceUnmount?` | `boolean \| undefined` |
+| `loop?` | `boolean \| undefined` |
+| `noFocus?` | `boolean \| undefined` |
+| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
+| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
+| `trapped?` | `boolean \| undefined` |
 
 ## `@thestralui/dialog:Dialog.Adapt`, `@thestralui/ui:Dialog.Adapt`, `thestralui:Dialog.Adapt`
 

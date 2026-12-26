@@ -77,7 +77,7 @@ function hwbToRgb(h: number, w: number, b: number) {
   )
 }
 
-export function normalizeCSSColor(color: string): number | null {
+export function normalizeCSSColor(color: string | number): number | null {
   if (typeof color !== 'string') return null
 
   let match = matchers.hex6.exec(color)

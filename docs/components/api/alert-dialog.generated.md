@@ -1,6 +1,6 @@
 # alert-dialog public props
 
-## `@thestralui/alert-dialog:AlertDialog`, `@thestralui/ui:AlertDialog`
+## `@thestralui/alert-dialog:AlertDialog`, `@thestralui/ui:AlertDialog`, `thestralui:AlertDialog`
 
 | Property | Type |
 | --- | --- |
@@ -9,7 +9,6 @@
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
-| `modal?` | `boolean \| undefined` |
 | `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
@@ -51,8 +50,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | Property | Type |
 | --- | --- |
 | `bordered?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `branches?` | `Set<HTMLElement> \| undefined` |
-| `disableOutsidePointerEvents?` | `boolean \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
 | `onBlurCapture?` | `((event: FrameFocusEvent<"onBlurCapture">) => void) \| undefined` |
@@ -62,7 +59,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onFocusOutside?` | `((details: FocusOutsideDetails) => void) \| undefined` |
 | `onOpenAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
-| `trapFocus?` | `boolean \| undefined` |
 
 ## `@thestralui/alert-dialog:AlertDialog.Action`, `@thestralui/alert-dialog:AlertDialog.Cancel`, `@thestralui/alert-dialog:AlertDialog.Destructive`, `@thestralui/alert-dialog:AlertDialogAction`, `@thestralui/alert-dialog:AlertDialogCancel`, `@thestralui/alert-dialog:AlertDialogDestructive`, `@thestralui/ui:AlertDialog.Action`, `@thestralui/ui:AlertDialog.Cancel`, `@thestralui/ui:AlertDialog.Destructive`, `@thestralui/ui:AlertDialogAction`, `@thestralui/ui:AlertDialogCancel`, `@thestralui/ui:AlertDialogDestructive`, `thestralui:AlertDialog.Action`, `thestralui:AlertDialog.Cancel`, `thestralui:AlertDialog.Destructive`, `thestralui:AlertDialogAction`, `thestralui:AlertDialogCancel`, `thestralui:AlertDialogDestructive`
 
@@ -91,20 +87,3 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `scope?` | `string \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-
-## `thestralui:AlertDialog`
-
-| Property | Type |
-| --- | --- |
-| `cancelable?` | `boolean \| undefined` |
-| `children?` | `ReactNode` |
-| `defaultOpen?` | `boolean \| undefined` |
-| `disableRemoveScroll?` | `boolean \| undefined` |
-| `keepChildrenMounted?` | `boolean \| undefined` |
-| `modal?` | `boolean \| undefined` |
-| `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
-| `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
-| `onOpenChange?` | `((open: boolean) => void) \| undefined` |
-| `open?` | `boolean \| undefined` |
-| `ref?` | `Ref<ThestralUIElement> \| undefined` |
-| `scope?` | `string \| undefined` |

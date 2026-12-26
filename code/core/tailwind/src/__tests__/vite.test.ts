@@ -175,6 +175,17 @@ describe('the Tailwind Vite plugin', () => {
     expect(names.indexOf('thestralui-tailwind')).toBe(names.length - 1)
   })
 
+  test('preserves plugin order and stylesheet IDs in both published entries', async () => {
+    const esm = await import('@thestralui/tailwind/vite')
+    const cjs: typeof esm = require('@thestralui/tailwind/vite')
+    const order = plugins.map(({ name }) => ({ name }))
+    for (const entry of [esm, cjs]) {
+      expect(entry.thestraluiPlugin()).toMatchObject(order)
+      expect(entry.TAILWIND_RESOLVED_ID).toBe(TAILWIND_RESOLVED_ID)
+      expect(entry.TAILWIND_VIRTUAL_ID).toBe(TAILWIND_VIRTUAL_ID)
+    }
+  })
+
   test('puts runtime-generated ThestralUI CSS in the same layer as extracted CSS', () => {
     expect(plugin.config()).toMatchObject({
       define: {

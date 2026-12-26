@@ -34,7 +34,8 @@ const getSheetFrameProps = (props: Record<string, any>) => {
 export const SelectViewport = createStyledHOC(
   SelectViewportFrame,
   function SelectViewport(propsIn: SelectViewportExtraProps, forwardedRef) {
-    const props: SelectViewportProps = propsIn
+    // Legacy callers may still pass size. Keep it off the DOM listbox.
+    const props: SelectViewportProps & { size?: unknown } = propsIn
     const { scope, children, disableScroll, ...viewportProps } = props
     delete viewportProps.size
     const context = useSelectContext(scope)

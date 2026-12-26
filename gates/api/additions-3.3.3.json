@@ -1284,6 +1284,12 @@
     "change": "Added optional prop . types FieldProps.onHoverOut"
   },
   {
+    "package": "@thestralui/focus-scope",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Added optional prop . types FocusScopeControllerProps.__scopeFocusScope"
+  },
+  {
     "package": "@thestralui/form",
     "from": "3.3.3",
     "to": "4.0.0",

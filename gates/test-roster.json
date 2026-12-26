@@ -13636,6 +13636,7 @@
         "the Tailwind Vite plugin > is added after the base ThestralUI compiler plugins",
         "the Tailwind Vite plugin > layers the ThestralUI core reset so Tailwind theme and utilities order after it",
         "the Tailwind Vite plugin > owns the virtual stylesheet id on the client only",
+        "the Tailwind Vite plugin > preserves plugin order and stylesheet IDs in both published entries",
         "the Tailwind Vite plugin > puts runtime-generated ThestralUI CSS in the same layer as extracted CSS",
         "the official Tailwind scanner state > builds only current unclaimed candidates without preflight",
         "the official Tailwind scanner state > registers scanner-owned sources and rebuilds them through watch changes",

@@ -22,9 +22,11 @@ export const AlertDialogContent = styled(UiAlertDialog.Content, {
   gap: '2',
 })
 
-const AlertDialogRoot = createRefComponent<
+// Keep stripping legacy refs at runtime. The root has no host to attach one to.
+type AlertDialogRootProps = React.ComponentProps<typeof UiAlertDialog>
+const AlertDialogRoot: React.FC<AlertDialogRootProps> = createRefComponent<
   ThestralUIElement,
-  React.ComponentProps<typeof UiAlertDialog>
+  AlertDialogRootProps
 >(function AlertDialog(props, _ref) {
   return <UiAlertDialog {...props} />
 })

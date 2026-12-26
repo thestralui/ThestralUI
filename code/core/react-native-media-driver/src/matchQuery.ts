@@ -113,13 +113,14 @@ function parseQuery(mediaQuery: string): ({
       type: type ? type.toLowerCase() : 'all',
       expressions: expressions.map((expression) => {
         const captures = expression.match(RE_MQ_EXPRESSION)
+        if (!captures) throw new TypeError('Invalid media expression')
         const feature = captures[1].toLowerCase().match(RE_MQ_FEATURE)
         // RE_MQ_EXPRESSION captured a nonempty feature name.
         if (!feature) throw new TypeError('Invalid media feature')
         return {
           modifier: feature[1],
           feature: feature[2],
-          value: captures?.[2],
+          value: captures[2],
         }
       }),
     }
@@ -128,16 +129,13 @@ function parseQuery(mediaQuery: string): ({
 
 // -- Utilities ----------------------------------------------------------------
 
-function toDecimal(ratio) {
-  let decimal = Number(ratio)
-  let numbers
+function toDecimal(ratio: string | number) {
+  const decimal = Number(ratio)
+  if (decimal) return decimal
 
-  if (!decimal) {
-    numbers = ratio.match(/^(\d+)\s*\/\s*(\d+)$/)
-    decimal = numbers[1] / numbers[2]
-  }
-
-  return decimal
+  const numbers = typeof ratio !== 'number' && ratio.match(/^(\d+)\s*\/\s*(\d+)$/)
+  if (!numbers) throw new TypeError('Invalid media ratio')
+  return Number(numbers[1]) / Number(numbers[2])
 }
 
 function toDpi(resolution: string) {

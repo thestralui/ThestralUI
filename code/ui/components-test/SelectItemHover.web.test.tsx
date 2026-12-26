@@ -12,6 +12,8 @@ const config = createThestralUI(getDefaultThestralUIConfig('web'))
 Element.prototype.scrollIntoView ??= () => {}
 
 function renderSelect(onActiveChange?: (value: string) => void, size?: boolean) {
+  // Exercise legacy JavaScript callers that still pass the removed size prop.
+  const legacyViewportProps = { size }
   return render(
     <ThestralUIProvider config={config} defaultTheme="light">
       <Select defaultValue="a" defaultOpen onActiveChange={onActiveChange}>
@@ -19,7 +21,7 @@ function renderSelect(onActiveChange?: (value: string) => void, size?: boolean) 
           <Select.Value />
         </Select.Trigger>
         <Select.Content>
-          <Select.Viewport size={size}>
+          <Select.Viewport {...legacyViewportProps}>
             {['a', 'b', 'c'].map((value) => (
               <Select.Item key={value} value={value} aria-label={value}>
                 <Select.ItemText>{value}</Select.ItemText>

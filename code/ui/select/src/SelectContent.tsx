@@ -1,6 +1,5 @@
 import { useAdaptContext } from '@thestralui/adapt'
 import { Dismissable } from '@thestralui/dismissable'
-import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope } from '@thestralui/focus-scope'
 import { composeEventHandlers } from '@thestralui/helpers'
 
@@ -27,7 +26,7 @@ export const SelectContent = ({
   onFocusOutside,
   onInteractOutside,
   ...focusScopeProps
-}: SelectContentProps & FocusScopeProps) => {
+}: SelectContentProps) => {
   const context = useSelectContext(scope)
   const itemParentContext = useSelectItemParentContext(scope)
   const zIndex = useContext(SelectZIndexContext)

@@ -962,7 +962,11 @@ export type PopoverContentImplProps = Omit<
 > &
   Omit<
     DismissableProps,
-    'onDismiss' | 'children' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps
+    | 'onDismiss'
+    | 'children'
+    | 'branches'
+    | 'onPointerDownCapture'
+    | keyof FrameFocusCaptureProps
   > &
   FrameFocusCaptureProps & {
     /**
