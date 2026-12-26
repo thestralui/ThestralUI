@@ -2442,6 +2442,10 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
+      ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"
       ],
@@ -4048,6 +4052,10 @@
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
       ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
+      ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"
       ],
@@ -5346,6 +5354,10 @@
         "Popover popup conformance > keeps the popup open when Escape details are canceled",
         "Popover popup conformance > keeps the popup open when focus-outside details are canceled",
         "Popover popup conformance > keeps the popup open when pointer-outside details are canceled"
+      ],
+      "code/test-app/tests/PopupGeometry.test.ts": [
+        "a long popover wraps inside the viewport inset unless resizing is disabled",
+        "a long tooltip wraps inside the viewport inset unless resizing is disabled"
       ],
       "code/test-app/tests/PressFeedback.test.tsx": [
         "default feedback belongs to the active host and dragging its label leaves no selection"

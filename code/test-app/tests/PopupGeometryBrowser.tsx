@@ -1,11 +1,44 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Popover } from '@thestralui/popover'
 import { Popper, PopperAnchor, PopperContent, type PopperProps } from '@thestralui/popper'
+import { Tooltip } from '@thestralui/tooltip'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 const root = createRoot(document.body.appendChild(document.createElement('main')))
+
+export function longPanel(
+  kind: 'popover' | 'tooltip',
+  options: Pick<PopperProps, 'stayInFrame' | 'resize'> = {}
+) {
+  const trigger = <button type="button">Details</button>
+  const message = (
+    <span>
+      Changes to the notification settings will apply to all members of this workspace.
+    </span>
+  )
+  flushSync(() =>
+    root.render(
+      <ThestralUIProvider config={config}>
+        <div style={{ textAlign: 'center', paddingTop: 40 }}>
+          {kind === 'popover' ? (
+            <Popover open {...options}>
+              <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+              <Popover.Content>{message}</Popover.Content>
+            </Popover>
+          ) : (
+            <Tooltip open {...options}>
+              <Tooltip.Trigger asChild>{trigger}</Tooltip.Trigger>
+              <Tooltip.Content>{message}</Tooltip.Content>
+            </Tooltip>
+          )}
+        </div>
+      </ThestralUIProvider>
+    )
+  )
+}
 
 export function mount(
   options: PopperProps & { anchored?: boolean; capped?: boolean } = {}
