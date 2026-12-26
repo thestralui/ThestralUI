@@ -1,12 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "69c111df431ae9d43e4653e40ce7897eca092f3477c45a2a6635f6cc4088d435",
-      "path": "code/core/web/src/hooks/useThemeState.ts",
-      "rule": "ssr-config-isolation",
-      "owner": "thestral-ui",
-      "reason": "The fixture calls createThestralUI for two design systems before rendering overlapping Arabic and Japanese requests. The Arabic dark field reads the Japanese navy theme color because the web theme registry uses the process-wide config. Isolating config across theme resolution, token lookup and media registration needs a coordinated runtime change.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }
