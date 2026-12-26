@@ -104,3 +104,141 @@ test('S-15 rejects upward source and package dependencies independently', async 
     /peerDependencies.*@thestralui\/widget[\s\S]*src\/index\.ts.*@thestralui\/widget/
   )
 })
+
+const adapter = 'code/core/frontend'
+const viteEntry = adapter + '/src/vite.ts'
+const frontendManifest = {
+  name: '@thestralui/frontend',
+  exports: { '.': './src/index.ts', './vite': './src/vite.ts' },
+  dependencies: { '@thestralui/compiler': '*' },
+  peerDependencies: { vite: '*' },
+  peerDependenciesMeta: { vite: { optional: true } },
+}
+const buildIntegration = {
+  [adapter + '/package.json']: JSON.stringify(frontendManifest),
+  [adapter + '/src/index.ts']: 'export const view = true',
+  [viteEntry]: "import type { Plugin } from 'vite'; import '@thestralui/compiler'",
+  'code/compiler/plugin/package.json': JSON.stringify({
+    name: '@thestralui/compiler',
+    peerDependencies: { vite: '*' },
+    exports: { '.': './src/index.ts', './internal': './src/internal.ts' },
+  }),
+  'code/compiler/plugin/src/index.ts': 'export const plugin = true',
+  'code/compiler/plugin/src/internal.ts': 'export const hidden = true',
+}
+const bothEdges =
+  /dependencies @thestralui\/compiler[\s\S]*src\/vite\.ts.*@thestralui\/compiler/
+
+test('S-15 requires a public compiler root even for a Vite integration', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    {
+      [viteEntry]:
+        "import type { Plugin } from 'vite'; import '@thestralui/compiler/internal'",
+    },
+    bothEdges
+  )
+})
+
+test('S-15 rejects a compiler manifest dependency without a matching adapter import', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    { [viteEntry]: "import type { Plugin } from 'vite'" },
+    /dependencies @thestralui\/compiler/
+  )
+})
+
+test('S-15 rejects a runtime re-export of a Vite integration through a helper', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    {
+      [adapter + '/src/index.ts']: "export * from './helper'",
+      [adapter + '/src/helper.ts']: "export * from './vite'",
+    },
+    bothEdges
+  )
+})
+
+test('S-15 rejects aliases of a Vite integration in runtime export conditions', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    {
+      [adapter + '/package.json']: JSON.stringify({
+        ...frontendManifest,
+        exports: {
+          ...frontendManifest.exports,
+          './util': { node: './dist/cjs/vite.cjs' },
+        },
+      }),
+    },
+    bothEdges
+  )
+})
+
+test('S-15 rejects runtime imports of a compiler shared with a Vite integration', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    { [adapter + '/src/index.ts']: "export * from '@thestralui/compiler'" },
+    /dependencies @thestralui\/compiler[\s\S]*src\/index\.ts.*@thestralui\/compiler/
+  )
+})
+
+test('S-15 rejects a public Vite adapter imported by a different runtime package', async () => {
+  await assertViolation(
+    'S-15',
+    {
+      ...buildIntegration,
+      [widget + '/package.json']: JSON.stringify({ name: '@thestralui/widget' }),
+      [widget + '/src/index.ts']: 'export const button = true',
+    },
+    { [widget + '/src/index.ts']: "import '@thestralui/frontend/vite'" },
+    bothEdges
+  )
+})
+
+test('S-15 rejects a native runtime entry pointing at the Vite integration', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    {
+      [adapter + '/package.json']: JSON.stringify({
+        ...frontendManifest,
+        'react-native': './dist/esm/vite.native.js',
+      }),
+    },
+    bothEdges
+  )
+})
+
+test('S-15 rejects relative runtime imports of the built Vite adapter', async () => {
+  for (const source of [
+    "export * from '../dist/esm/vite.mjs'",
+    "require('../dist/cjs/vite.cjs')",
+  ]) {
+    await assertViolation(
+      'S-15',
+      buildIntegration,
+      { [adapter + '/src/index.ts']: source },
+      bothEdges
+    )
+  }
+})
+
+test('S-15 rejects the Vite integration as the legacy typings entry', async () => {
+  await assertViolation(
+    'S-15',
+    buildIntegration,
+    {
+      [adapter + '/package.json']: JSON.stringify({
+        ...frontendManifest,
+        typings: './types/vite.d.ts',
+      }),
+    },
+    bothEdges
+  )
+})

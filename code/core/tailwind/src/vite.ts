@@ -16,8 +16,7 @@
 import {
   createThestralUIPlugins,
   type ThestralUIVitePluginOptions,
-  type ViteThestralUILoader,
-} from '@thestralui/vite-plugin/internal'
+} from '@thestralui/vite-plugin'
 import path from 'node:path'
 import type {
   Environment,
@@ -46,7 +45,9 @@ function isNotClient(environment?: Environment) {
   return !!environment?.name && environment.name !== 'client'
 }
 
-function createTailwindPlugin(loader: ViteThestralUILoader): Plugin {
+function createTailwindPlugin(
+  loader: ReturnType<typeof createThestralUIPlugins>['loader']
+): Plugin {
   const state = createTailwindScannerState()
   let config: ResolvedConfig
   let server: ViteDevServer | undefined

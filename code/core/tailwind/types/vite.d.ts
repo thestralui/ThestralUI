@@ -13,7 +13,7 @@
  * grammar does not claim. Nothing here is reachable from the `@thestralui/tailwind`
  * root: the runtime package never imports the Tailwind engine or Vite.
  */
-import { type ThestralUIVitePluginOptions } from '@thestralui/vite-plugin/internal';
+import { type ThestralUIVitePluginOptions } from '@thestralui/vite-plugin';
 import type { PluginOption } from 'vite';
 export { TAILWIND_RESOLVED_ID, TAILWIND_VERSION, TAILWIND_VIRTUAL_ID } from './vite/state.js';
 export declare function thestraluiPlugin(options?: ThestralUIVitePluginOptions): PluginOption;

@@ -1,6 +1,12 @@
 import { posix } from 'node:path'
 import ts from 'typescript-ast'
-import { exportEntry, type Finding, type Project, type Workspace } from './project'
+import {
+  exportEntry,
+  type Finding,
+  type Project,
+  type Source,
+  type Workspace,
+} from './project'
 
 // The implementation and tests of tooling can depend on the libraries they inspect.
 const toolPackages = new Set([
@@ -54,6 +60,107 @@ function publicEntry(pkg: Workspace, entry: string) {
   return hasTarget(exportEntry(exports, entry)?.target)
 }
 
+// A package can publish a Vite integration alongside its runtime. The compiler
+// dependency belongs to the tooling layer only if the exported adapter is its
+// sole consumer and no production library can reach that adapter.
+function isolatedViteAdapters(project: Project, byName: Map<string, Workspace>) {
+  const adapters = new Map<
+    Workspace,
+    { entry: Source; plugin: Workspace; aliasesEntry: (target: unknown) => boolean }
+  >()
+  for (const pkg of project.packages) {
+    const { exports, peerDependencies, peerDependenciesMeta, dependencies } = pkg.manifest
+    if (
+      layer(pkg) !== 1 ||
+      !peerDependencies?.vite ||
+      peerDependenciesMeta?.vite?.optional !== true ||
+      !hasTarget(exports?.['.']) ||
+      !hasTarget(exports?.['./vite'])
+    )
+      continue
+
+    const source = project.files.find((file) => file.pkg === pkg)
+    const entry = source && project.resolve(source, pkg.name + '/vite')
+    if (
+      !entry ||
+      entry.pkg !== pkg ||
+      testPath.test(entry.path) ||
+      !entry.imports.some((e) => e.specifier === 'vite')
+    )
+      continue
+
+    // Check every conditional export, including Node-only and declaration aliases.
+    const moduleName = (path: string) =>
+      path
+        .replace(/^(?:dist\/(?:esm|cjs)|types)\//, 'src/')
+        .replace(/(?:\.d)?\.[cm]?[jt]sx?$/, '')
+        .replace(/\.(?:native|web|ios|android)$/, '')
+    const entryName = moduleName(posix.relative(pkg.dir, entry.path))
+    function aliasesEntry(target: unknown): boolean {
+      if (typeof target === 'string')
+        return target.includes('*') || moduleName(posix.normalize(target)) === entryName
+      return (
+        !!target && typeof target === 'object' && Object.values(target).some(aliasesEntry)
+      )
+    }
+    if (
+      Object.entries(exports).some(
+        ([key, value]) => key !== './vite' && aliasesEntry(value)
+      ) ||
+      ['source', 'main', 'module', 'browser', 'react-native', 'types', 'typings'].some(
+        (key) => aliasesEntry(pkg.manifest[key])
+      )
+    )
+      continue
+
+    for (const { specifier, runtime } of entry.imports) {
+      const plugin = byName.get(specifier)
+      if (
+        !runtime ||
+        !plugin?.dir.startsWith('code/compiler/') ||
+        !plugin.manifest.peerDependencies?.vite ||
+        !publicEntry(plugin, '.') ||
+        project.resolve(entry, specifier)?.pkg !== plugin ||
+        !dependencies?.[specifier]
+      )
+        continue
+      adapters.set(pkg, { entry, plugin, aliasesEntry })
+    }
+  }
+
+  // An incoming production edge, even through a relative re-export, makes the
+  // adapter a runtime dependency. Keep both manifest and source diagnostics.
+  for (const file of project.files) {
+    if (!adapters.size) break
+    if (layer(file.pkg) >= 4 || testPath.test(file.path)) continue
+    for (const edge of file.imports) {
+      const adapter = adapters.get(file.pkg)
+      // The source resolver does not index dist or types. Check relative
+      // references to those artifacts against the same aliases as exports.
+      if (adapter && edge.specifier.startsWith('.')) {
+        const relative = posix.relative(file.pkg.dir, file.path)
+        const target = posix.join(
+          posix.dirname(relative),
+          edge.specifier.split(/[?#]/, 1)[0]
+        )
+        if (adapter.aliasesEntry(target)) adapters.delete(file.pkg)
+      }
+      for (const platform of ['web', 'native', 'ios', 'android'] as const) {
+        const target = project.resolve(file, edge.specifier, platform, edge.mode)
+        if (target && adapters.get(target.pkg)?.entry === target)
+          adapters.delete(target.pkg)
+        if (
+          adapter &&
+          target?.pkg === adapter.plugin &&
+          (file !== adapter.entry || edge.specifier !== adapter.plugin.name)
+        )
+          adapters.delete(file.pkg)
+      }
+    }
+  }
+  return adapters
+}
+
 const networkApis = new Set(['fetch', 'XMLHttpRequest', 'WebSocket'])
 
 function networkApi(callee: ts.Expression, checker: ts.TypeChecker) {
@@ -78,6 +185,7 @@ function networkApi(callee: ts.Expression, checker: ts.TypeChecker) {
 export function checkBoundaries(project: Project): Finding[] {
   const findings: Finding[] = []
   const byName = new Map(project.packages.map((pkg) => [pkg.name, pkg]))
+  const adapters = isolatedViteAdapters(project, byName)
   const byDir = [...project.packages].sort((a, b) => b.dir.length - a.dir.length)
 
   function upward(
@@ -86,7 +194,14 @@ export function checkBoundaries(project: Project): Finding[] {
     path: string,
     edge: string
   ) {
-    if (target && layer(source) < layer(target)) {
+    if (!target) return
+    const adapter = adapters.get(source)
+    const tooling =
+      adapter?.plugin === target &&
+      ((path === adapter.entry.path && edge === target.name) ||
+        (path === source.dir + '/package.json' && edge === 'dependencies ' + target.name))
+    const sourceLayer = tooling ? 4 : layer(source)
+    if (sourceLayer < layer(target)) {
       findings.push({
         id: 'S-15',
         path,
