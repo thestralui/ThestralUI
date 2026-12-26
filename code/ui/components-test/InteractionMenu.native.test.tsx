@@ -10,6 +10,42 @@ import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
+test('keeps iOS selectable text legible across themes and respects explicit ink', async () => {
+  for (const theme of ['dark', 'light']) {
+    let renderer: TestRenderer.ReactTestRenderer | undefined
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(
+          <ThestralUIProvider config={config} defaultTheme={theme}>
+            <Text testID="reference" color="color">
+              Station
+            </Text>
+            <SelectableText testID="default">Platform 3</SelectableText>
+            <SelectableText testID="custom" color="#8575fb">
+              Platform 4
+            </SelectableText>
+            <SelectableText testID="styled" style={{ color: '#2c8ce6' }}>
+              Platform 5
+            </SelectableText>
+          </ThestralUIProvider>
+        )
+      })
+      const ink = (id: string) => {
+        const host = renderer!.root
+          .findAll((node) => typeof node.type === 'string' && node.props.testID === id)
+          .at(-1)!
+        return Object.assign({}, ...[host.props.style].flat(Infinity)).color
+      }
+      expect(ink('reference')).toBeDefined()
+      expect(ink('default')).toEqual(ink('reference'))
+      expect(ink('custom')).toBe('#8575fb')
+      expect(ink('styled')).toBe('#2c8ce6')
+    } finally {
+      await act(async () => renderer?.unmount())
+    }
+  }
+})
+
 test('the amount field preserves native editing and selectable copy uses a read-only multiline text view', async () => {
   const previous = { OS: Platform.OS, Version: Platform.Version }
   Object.assign(Platform, { OS: 'ios', Version: '26.2' })

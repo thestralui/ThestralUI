@@ -15971,6 +15971,7 @@
         "same-style · restoring a context preview does not revive a queued Android preview press"
       ],
       "code/ui/components-test/InteractionMenu.native.test.tsx": [
+        "keeps iOS selectable text legible across themes and respects explicit ink",
         "same-style · a drawn row cancels a pending hold on scroll and handles its current item after reuse",
         "same-style · custom selected content exposes the original text and its localized copy command on drawn hosts",
         "the amount field preserves native editing and selectable copy uses a read-only multiline text view"

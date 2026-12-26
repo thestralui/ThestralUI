@@ -79,6 +79,7 @@ function AndroidSelectableText({
 export function SelectableText({ children, ...props }: SelectableTextProps) {
   return getNativeCapabilities().platform === 'ios' ? (
     <Input
+      color="color"
       {...(props as InputProps)}
       multiline
       readOnly
