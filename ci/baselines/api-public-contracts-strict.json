@@ -745,62 +745,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1cf21ba43d944d16ba7c7e2112be2f01a4fcf89a71767496897f95b488b37bf0",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7015",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because index expression is not of type 'number'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3be8d7075fd274a5746113e8f6fb104178107909b89ffbf737721a82647383af",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7015",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because index expression is not of type 'number'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5acbee39856b94178f8d80b52cc1b755cc1361e70c8b92e12569c34c4c62f215",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7015",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because index expression is not of type 'number'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1fe59d57c1be030cc43a6a3f2dd67c77bb7b54c5f261ab611376e4e44886080a",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2e5ace12f3a4e1e10ca8c2c65f7b4b9d89b665ca0df3270274738781b24c5b93",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9734a34aaf4b61dd027355f81ed8f2b04457d9ea44f17debd9c550db773b6275",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'GenericShorthands'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eecb1c8e0a2048fa57c3a20ed6dcc10b17ce70dd3d27f774b9b5869ce019a41d",
-      "path": "code/core/animations-motion/src/createAnimations.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"acceptRenderProp\"' can't be used to index type 'RefComponent<unknown, any>'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "91652d26528defd95e65351e83acab24cbf440460deadb7bea39c4f52dfd23c0",
       "path": "code/core/animations-react-native/src/createAnimations.native.tsx",
       "rule": "TS7017",
