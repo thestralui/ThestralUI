@@ -22,12 +22,17 @@ export interface AnchorExtraProps {
 
 export type AnchorProps = SizableTextProps & AnchorExtraProps
 
+// The inline hit area and the standalone frame share the same touch inset.
+const linkMetrics = isAndroid
+  ? { size: 14, touchInset: 14, dark: '#d0bcff', light: '#6750a4' }
+  : { size: 17, touchInset: 12, dark: '#0091ff', light: '#0088ff' }
+
 const AnchorFrame = styled(SizableText, {
   displayName: 'Anchor',
   ...nativeControlTarget.minimumFrame,
-  size: isAndroid ? 14 : 17,
+  size: linkMetrics.size,
   textDecorationLine: isAndroid ? 'underline' : 'none',
-  paddingVertical: isAndroid ? 14 : 12,
+  paddingVertical: linkMetrics.touchInset,
   className: 'tm-anchor',
   render: 'a',
 })
@@ -38,11 +43,11 @@ export const Anchor = createStyledHOC(
     const inline = useInlineText()
     const messages = useMessages()
     const dark = useThemeScheme() === 'dark'
+    const fallback = dark ? linkMetrics.dark : linkMetrics.light
     const linkColor = isAndroid
       ? (getNativeCapabilities().modules.ThestralMaterialControls?.systemColors?.(dark)
-          ?.systemLink ?? (dark ? '#d0bcff' : '#6750a4'))
-      : (require('react-native').PlatformColor?.('systemBlueColor') ??
-        (dark ? '#0091ff' : '#0088ff'))
+          ?.systemLink ?? fallback)
+      : (require('react-native').PlatformColor?.('systemBlueColor') ?? fallback)
     const activate: NonNullable<AnchorProps['onPress']> = (event) => {
       props.onPress?.(event)
       if (
@@ -84,7 +89,7 @@ export const Anchor = createStyledHOC(
           accessibilityLabel={props.accessibilityLabel ?? String(props.children)}
           testID={props.testID}
           nativeID={props.nativeID}
-          hitSlop={isAndroid ? 14 : 12}
+          hitSlop={linkMetrics.touchInset}
           onPress={activate}
         >
           {link}

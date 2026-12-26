@@ -7,6 +7,8 @@ import * as React from 'react'
 import type { TooltipProps } from './Tooltip'
 import { Tooltip } from './Tooltip'
 
+const tooltipMetrics = { arrow: 7, offset: 15, corner: 6 }
+
 export type TooltipSimpleProps = TooltipProps & {
   disabled?: boolean
   /** arrow size in px */
@@ -17,7 +19,17 @@ export type TooltipSimpleProps = TooltipProps & {
 }
 
 export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
-  ({ label, children, contentProps, disabled, size = 7, ...tooltipProps }, ref) => {
+  (
+    {
+      label,
+      children,
+      contentProps,
+      disabled,
+      size = tooltipMetrics.arrow,
+      ...tooltipProps
+    },
+    ref
+  ) => {
     'use no memo'
 
     const { isGrouped } = useDelayGroupContext()
@@ -28,7 +40,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
 
     return (
       <Tooltip
-        offset={15}
+        offset={tooltipMetrics.offset}
         delay={isGrouped ? undefined : 40}
         // ensure tooltips appear above dialogs and other portaled content
         zIndex={1_000_000}
@@ -47,7 +59,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
           pointerEvents="none"
           paddingHorizontal="2"
           paddingVertical="1"
-          borderRadius={6}
+          borderRadius={tooltipMetrics.corner}
           boxShadow="0 2px 4px shadow-color"
           transition={{
             preset: 'quicker',

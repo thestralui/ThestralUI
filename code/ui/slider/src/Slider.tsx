@@ -500,6 +500,8 @@ const thumbSize = (val: string | number | boolean | null | undefined) => {
   return 20
 }
 
+const thumbMetrics = { center: '50%', circularRadius: 100_000 } as const
+
 // Unstyled thumb frame: positioning + the circular shape modifier (opt-in, off
 // by default). Hit-target dimensions, border, background, and hover/press/focus
 // color styling live in the thestralui skin.
@@ -510,7 +512,7 @@ export const SliderThumbFrame = styled(YStack, {
   variants: {
     circular: {
       true: {
-        borderRadius: 100_000,
+        borderRadius: thumbMetrics.circularRadius,
         padding: 0,
       },
     },
@@ -709,7 +711,7 @@ const SliderThumb = createStyledHOC(
       ? {
           x: (inset - size / 2) * orientation.direction,
           y: -crossSize / 2,
-          top: '50%',
+          top: thumbMetrics.center,
           ...(size === 0 && {
             top: 'auto',
             bottom: 'auto',
@@ -718,7 +720,7 @@ const SliderThumb = createStyledHOC(
       : {
           x: -crossSize / 2,
           y: size / 2 - inset,
-          left: '50%',
+          left: thumbMetrics.center,
           ...(size === 0 && {
             left: 'auto',
             right: 'auto',
