@@ -21,7 +21,7 @@ import {
 describe('v6 Tailwind defaults provenance', () => {
   test('the generated metadata matches both exact canonical toolchain inputs', () => {
     const source = readPinnedTailwindSource()
-    expect(tailwindSource).toEqual({
+    expect<Record<string, string>>(tailwindSource).toEqual({
       tailwindVersion: TAILWIND_VERSION,
       colorConverter: `@csstools/color-helpers@${COLOR_HELPERS_VERSION}`,
       checksum: sourceChecksum(source),
@@ -30,17 +30,21 @@ describe('v6 Tailwind defaults provenance', () => {
 
   test('the generated palette is derived from the pinned color source', () => {
     const source = readPinnedTailwindSource()
-    expect(tailwindColors).toEqual(convertColorsToSrgb(source.colors))
+    expect<Record<string, string | number>>(tailwindColors).toEqual(
+      convertColorsToSrgb(source.colors)
+    )
   })
 
   test('every scalar table is derived from the pinned theme source', () => {
     const source = readPinnedTailwindSource()
     const generated = createDefaultTables(source.themeCss)
-    expect(tailwindSpace).toEqual(generated.space)
-    expect(tailwindSize).toEqual(generated.size)
-    expect(tailwindRadius).toEqual(generated.radius)
-    expect(tailwindFontSize).toEqual(generated.fontSize)
-    expect(tailwindLineHeight).toEqual(generated.lineHeight)
+    expect<Record<string, string | number>>(tailwindSpace).toEqual(generated.space)
+    expect<Record<string, string | number>>(tailwindSize).toEqual(generated.size)
+    expect<Record<string, string | number>>(tailwindRadius).toEqual(generated.radius)
+    expect<Record<string, string | number>>(tailwindFontSize).toEqual(generated.fontSize)
+    expect<Record<string, string | number>>(tailwindLineHeight).toEqual(
+      generated.lineHeight
+    )
   })
 
   test('token categories stay finite and semantically distinct', () => {

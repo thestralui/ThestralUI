@@ -68,7 +68,7 @@ describe('v6 config', () => {
     expect(created.tokensParsed.color).not.toHaveProperty('shadow-7')
 
     const alpha = (value: string) => Number(/([\d.]+)\)$/.exec(value)![1])
-    for (const step of [1, 2, 3, 4, 5, 6, 7]) {
+    for (const step of [1, 2, 3, 4, 5, 6, 7] as const) {
       const light = themes.light[`shadow-${step}`]
       const dark = themes.dark[`shadow-${step}`]
       expect(alpha(dark)).toBeGreaterThan(alpha(light))
