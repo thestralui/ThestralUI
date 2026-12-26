@@ -11,4 +11,9 @@ export type Conf = typeof config
 
 declare module 'thestralui' {
   interface ThestralUICustomConfig extends Conf {}
+
+  // Rule 5 names a driver that is unavailable to the CSS-only compiler.
+  interface TypeOverride {
+    animationDrivers(): 'motion'
+  }
 }

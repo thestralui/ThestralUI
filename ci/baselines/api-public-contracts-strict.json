@@ -49,22 +49,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "eb4fea1fc68cd1fbbb79b946453a04ada51c351942c56e1ec7d46d544c3a1f7f",
-      "path": "code/tests/zero-runtime/src/rules/multi/gamma.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '\"motion\"' is not assignable to type '\"default\"'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "361f89c6feb9fa62b3297b8e6bb9a7dd767b9e077368da700f69086ad3013230",
-      "path": "code/tests/zero-runtime/src/rules/rule5.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '\"motion\"' is not assignable to type '\"default\"'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "aa7439d81a3d121b2fb3cb4091efef8522c7bc0130ed85cd9478bb989e8f1318",
       "path": "code/tests/zero-runtime/src/rules/theme-legacy.tsx",
       "rule": "TS2322",
