@@ -92,6 +92,12 @@
     }
   }
 
+  /* Keep the reset's full opacity above the base hover and press fades.
+     A faded control loses the contrast of its theme border. */
+  :where(.is_Theme, .t_light, .t_dark) :is(p, input, textarea, button, ul, ol, li, pre, dialog) {
+    opacity: 1;
+  }
+
   /* Override the base press target's inset ring within the same layer.
      Component styles and unlayered application CSS still take precedence. */
   :where(.is_Theme, .t_light, .t_dark)

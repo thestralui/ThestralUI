@@ -421,3 +421,24 @@ test('the reset keyboard ring stays at the first passing blue in both themes', a
     expect(ratio).toBeLessThan(3.02)
   }
 })
+
+test('the reset keeps theme edges opaque on hover and press', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'CheckboxFixture', type: 'useCase', theme })
+    const box = page.getByRole('checkbox', { name: 'Flag record' })
+    await box.hover()
+    await expect(box).toHaveCSS('opacity', '1')
+    await page.mouse.down()
+    try {
+      await expect(box).toHaveCSS('opacity', '1')
+      const { x, y, width } = (await box.boundingBox())!
+      const image = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+      const mid = Math.floor(x + width / 2)
+      const edge = pixel(image, mid, Math.round(y))
+      const surface = pixel(image, mid, Math.round(y) - 2)
+      expect(contrast(edge, surface)).toBeGreaterThanOrEqual(3)
+    } finally {
+      await page.mouse.up()
+    }
+  }
+})
