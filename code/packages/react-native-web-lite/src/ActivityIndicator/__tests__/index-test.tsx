@@ -5,10 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render } from '@testing-library/react'
-import { createEventTarget } from 'dom-event-testing-library'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, test, vi } from 'vitest'
 import React from 'react'
-import { act } from 'react-dom/test-utils'
 
 import ActivityIndicator from '..'
 
@@ -43,7 +42,7 @@ describe('components/ActivityIndicator', () => {
 
   test('prop "color"', () => {
     const { container } = render(<ActivityIndicator color="red" />)
-    const svg = container.firstChild.querySelector('svg')
+    const svg = container.querySelector('svg')
     expect(svg).toMatchSnapshot()
   })
 
@@ -81,41 +80,33 @@ describe('components/ActivityIndicator', () => {
 
   describe('prop "onBlur"', () => {
     test('is called', () => {
-      const onBlur = jest.fn()
-      const ref = React.createRef()
-      act(() => {
-        render(<ActivityIndicator onBlur={onBlur} ref={ref} />)
-      })
-      const target = createEventTarget(ref.current)
-      const body = createEventTarget(document.body)
-      act(() => {
-        target.focus()
-        body.focus({ relatedTarget: target.node })
-      })
-      expect(onBlur).toBeCalled()
+      const onBlur = vi.fn()
+      const ref = React.createRef<HTMLDivElement>()
+      render(<ActivityIndicator onBlur={onBlur} ref={ref} />)
+      if (!ref.current) throw new Error('Expected a mounted indicator')
+      fireEvent.focus(ref.current)
+      fireEvent.blur(ref.current, { relatedTarget: document.body })
+      fireEvent.focus(document.body, { relatedTarget: ref.current })
+      expect(onBlur).toHaveBeenCalled()
     })
   })
 
   describe('prop "onFocus"', () => {
     test('is called', () => {
-      const onFocus = jest.fn()
-      const ref = React.createRef()
-      act(() => {
-        render(<ActivityIndicator onFocus={onFocus} ref={ref} />)
-      })
-      const target = createEventTarget(ref.current)
-      act(() => {
-        target.focus()
-      })
-      expect(onFocus).toBeCalled()
+      const onFocus = vi.fn()
+      const ref = React.createRef<HTMLDivElement>()
+      render(<ActivityIndicator onFocus={onFocus} ref={ref} />)
+      if (!ref.current) throw new Error('Expected a mounted indicator')
+      fireEvent.focus(ref.current)
+      expect(onFocus).toHaveBeenCalled()
     })
   })
 
   describe('prop "ref"', () => {
     test('value is set', () => {
-      const ref = jest.fn()
+      const ref = vi.fn()
       render(<ActivityIndicator ref={ref} />)
-      expect(ref).toBeCalled()
+      expect(ref).toHaveBeenCalled()
     })
   })
 

@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test } from 'vitest'
 import AppState from '..'
 
 describe('apis/AppState', () => {

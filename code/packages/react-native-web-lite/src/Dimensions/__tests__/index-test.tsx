@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { describe, expect, test, vi } from 'vitest'
 import Dimensions from '..'
 
 describe('apis/Dimensions/index.js', () => {
@@ -28,27 +29,32 @@ describe('apis/Dimensions/index.js', () => {
   })
 
   test('set', () => {
-    expect(() => Dimensions.set({})).toThrow()
+    expect(() =>
+      Dimensions.set({
+        screen: Dimensions.get('screen'),
+        window: Dimensions.get('window'),
+      })
+    ).toThrow()
   })
 
   test('addEventListener', () => {
-    const handler = jest.fn()
+    const handler = vi.fn()
     const subscription = Dimensions.addEventListener('change', handler)
-    Dimensions._update()
+    window.dispatchEvent(new Event('resize'))
     expect(handler).toHaveBeenCalledTimes(1)
     expect(handler).toHaveBeenLastCalledWith({
       window: Dimensions.get('window'),
       screen: Dimensions.get('screen'),
     })
     subscription.remove()
-    Dimensions._update()
+    window.dispatchEvent(new Event('resize'))
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
   test('removeEventListener', () => {
-    const handler = jest.fn()
+    const handler = vi.fn()
     Dimensions.removeEventListener('change', handler)
-    Dimensions._update()
+    window.dispatchEvent(new Event('resize'))
     expect(handler).toHaveBeenCalledTimes(0)
   })
 })

@@ -16,6 +16,12 @@ import {
   usePressEvents,
 } from '@thestralui/react-native-web-internals'
 
+import type { TouchableProps } from './TouchableOpacity'
+
+type Props = Omit<TouchableProps, 'children'> & {
+  children: React.ReactElement<{ children?: React.ReactNode }>
+}
+
 const forwardPropsList = {
   accessibilityDisabled: true,
   accessibilityLabel: true,
@@ -33,9 +39,12 @@ const forwardPropsList = {
   testID: true,
 }
 
-const pickProps = (props) => pick(props, forwardPropsList)
+const pickProps = (props: Props) => pick(props, forwardPropsList)
 
-function TouchableWithoutFeedbackImpl(props, forwardedRef) {
+function TouchableWithoutFeedbackImpl(
+  props: Props,
+  forwardedRef: React.ForwardedRef<HTMLElement>
+) {
   const {
     delayPressIn,
     delayPressOut,
@@ -78,7 +87,10 @@ function TouchableWithoutFeedbackImpl(props, forwardedRef) {
 
   const pressEventHandlers = usePressEvents(hostRef, pressConfig)
 
-  const element = React.Children.only(props.children)
+  // React exposes the legacy element.ref accessor and returns null for an absent ref.
+  const element = React.Children.only(props.children) as Props['children'] & {
+    ref: React.Ref<HTMLElement>
+  }
   const children = [element.props.children]
   const elementProps = {
     ...pickProps(props),

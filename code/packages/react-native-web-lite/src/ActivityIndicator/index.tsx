@@ -14,8 +14,17 @@ import { StyleSheet } from '@thestralui/react-native-web-internals'
 import type { ViewProps } from '../View/index'
 import { View } from '../View/index'
 
-const createSvgCircle = (style) => (
-  <circle cx="16" cy="16" fill="none" r="14" strokeWidth="4" style={style} />
+const createSvgCircle = (
+  style: Omit<React.CSSProperties, 'stroke'> & { stroke?: string | null }
+) => (
+  <circle
+    cx="16"
+    cy="16"
+    fill="none"
+    r="14"
+    strokeWidth="4"
+    style={style as React.CSSProperties}
+  />
 )
 
 type ActivityIndicatorProps = ViewProps & {

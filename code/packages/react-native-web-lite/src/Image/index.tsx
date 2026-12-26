@@ -19,7 +19,8 @@ import { ImageLoader, getAssetByID } from '@thestralui/react-native-web-internal
 import { createElement } from '../createElement/index'
 import { PixelRatio } from '../PixelRatio/index'
 import { View } from '../View/index'
-import type { ImageProps } from './types'
+import type { ImageProps, ImageStyle, Source } from './types'
+import type { LayoutEvent } from '../types'
 
 export type { ImageProps }
 
@@ -48,7 +49,7 @@ function imageState(_state: ImageState, event: RequestEvent): ImageState {
 
 const svgDataUriPattern = /^(data:image\/svg\+xml;utf8,)(.*)/
 
-function createTintColorSVG(tintColor, id) {
+function createTintColorSVG(tintColor: ImageStyle['tintColor'], id: string) {
   return tintColor && id != null ? (
     <svg
       style={{
@@ -68,7 +69,11 @@ function createTintColorSVG(tintColor, id) {
   ) : null
 }
 
-function getFlatStyle(style, blurRadius, filterId) {
+function getFlatStyle(
+  style: ImageProps['style'],
+  blurRadius: number | undefined,
+  filterId: string
+) {
   const flatStyle = StyleSheet.flatten(style)
   const { filter, resizeMode, shadowOffset, tintColor } = flatStyle
 
@@ -112,7 +117,7 @@ function getFlatStyle(style, blurRadius, filterId) {
   return [flatStyle, resizeMode, _filter, tintColor]
 }
 
-function resolveAssetDimensions(source) {
+function resolveAssetDimensions(source?: Source) {
   if (typeof source === 'number') {
     const { height, width } = getAssetByID(source)
     return { height, width }
@@ -122,7 +127,7 @@ function resolveAssetDimensions(source) {
   }
 }
 
-function resolveAssetUri(source): string | null {
+function resolveAssetUri(source?: Source & { uri?: string }): string | null {
   let uri: string | null = null
   if (typeof source === 'number') {
     // get the URI from the packager
@@ -251,7 +256,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
     }
   }
 
-  function handleLayout(e) {
+  function handleLayout(e: LayoutEvent) {
     if (resizeMode === 'center' || resizeMode === 'repeat' || onLayout) {
       const { layout } = e.nativeEvent
       if (onLayout) onLayout(e)
@@ -270,7 +275,7 @@ const Image = React.forwardRef<typeof View, ImageProps>((props, ref) => {
 
       requestRef.current = ImageLoader.load(
         uri,
-        function load(e) {
+        function load(e: { nativeEvent: Event }) {
           dispatch('load')
           if (onLoad) {
             onLoad(e)

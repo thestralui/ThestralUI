@@ -26,7 +26,7 @@ import { useCreateElement } from '../createElement/index'
 import type { PlatformMethods } from '../types'
 import type { TextProps } from './types'
 
-const pickProps = (props) => pick(props, forwardPropsListText)
+const pickProps = (props: TextProps) => pick(props, forwardPropsListText)
 
 const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
   (props, forwardedRef) => {
@@ -82,7 +82,7 @@ const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
     })
 
     const handleClick = React.useCallback(
-      (e) => {
+      (e: React.MouseEvent<HTMLElement>) => {
         if (onClick != null) {
           onClick(e)
         } else if (onPress != null) {
@@ -93,7 +93,7 @@ const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
       [onClick, onPress]
     )
 
-    let component = hasTextAncestor ? 'span' : 'div'
+    let component: 'span' | 'div' | 'a' = hasTextAncestor ? 'span' : 'div'
 
     const langDirection = props.lang != null ? getLocaleDirection(props.lang) : null
     const componentDirection = props.dir || langDirection

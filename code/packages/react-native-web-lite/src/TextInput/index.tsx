@@ -26,11 +26,22 @@ import { useCreateElement } from '../createElement/index'
 import type { PlatformMethods } from '../types'
 import type { TextInputProps } from './types'
 
+type Field = HTMLInputElement | HTMLTextAreaElement
+type SelectionRange = NonNullable<TextInputProps['selection']>
+type FieldEvent<E extends React.SyntheticEvent<Field>> = E & {
+  target: Field
+  nativeEvent: {
+    text?: string
+    selection?: { start: number | null; end: number | null }
+  }
+}
+type FieldHandle = Field & { clear?: () => void; isFocused?: () => boolean }
+
 /**
  * Determines whether a 'selection' prop differs from a node's existing
  * selection state.
  */
-const isSelectionStale = (node, selection) => {
+const isSelectionStale = (node: Field, selection: SelectionRange) => {
   const { selectionEnd, selectionStart } = node
   const { start, end } = selection
   return start !== selectionStart || end !== selectionEnd
@@ -40,7 +51,7 @@ const isSelectionStale = (node, selection) => {
  * Certain input types do no support 'selectSelectionRange' and will throw an
  * error.
  */
-const setSelection = (node, selection) => {
+const setSelection = (node: Field, selection: SelectionRange) => {
   if (isSelectionStale(node, selection)) {
     const { start, end } = selection
     try {
@@ -83,14 +94,14 @@ const forwardPropsList = Object.assign(
   }
 )
 
-const pickProps = (props) => pick(props, forwardPropsList)
+const pickProps = (props: TextInputProps) => pick(props, forwardPropsList)
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect
 
 // If an Input Method Editor is processing key input, the 'keyCode' is 229.
 // https://www.w3.org/TR/uievents/#determine-keydown-keyup-keyCode
-function isEventComposing(nativeEvent) {
+function isEventComposing(nativeEvent: KeyboardEvent) {
   return nativeEvent.isComposing || nativeEvent.keyCode === 229
 }
 
@@ -197,11 +208,14 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       type = 'password'
     }
 
-    const dimensions = React.useRef({ height: null, width: null })
-    const hostRef = React.useRef(null)
+    const dimensions = React.useRef<{ height: number | null; width: number | null }>({
+      height: null,
+      width: null,
+    })
+    const hostRef = React.useRef<Field>(null)
 
     const handleContentSizeChange = React.useCallback(
-      (hostNode) => {
+      (hostNode: Field | null) => {
         if (multiline && onContentSizeChange && hostNode != null) {
           const newHeight = hostNode.scrollHeight
           const newWidth = hostNode.scrollWidth
@@ -226,7 +240,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
     )
 
     const imperativeRef = React.useMemo(
-      () => (hostNode) => {
+      () => (hostNode: FieldHandle | null) => {
         // TextInput needs to add more methods to the hostNode in addition to those
         // added by `usePlatformMethods`. This is temporarily until an API like
         // `TextInput.clear(hostRef)` is added to React Native.
@@ -244,7 +258,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       [handleContentSizeChange]
     )
 
-    function handleBlur(e) {
+    function handleBlur(e: FieldEvent<React.FocusEvent<Field>>) {
       TextInputState._currentlyFocusedNode = null
       if (onBlur) {
         e.nativeEvent.text = e.target.value
@@ -252,7 +266,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       }
     }
 
-    function handleChange(e) {
+    function handleChange(e: FieldEvent<React.ChangeEvent<Field>>) {
       const hostNode = e.target
       const text = hostNode.value
       e.nativeEvent.text = text
@@ -265,7 +279,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       }
     }
 
-    function handleFocus(e) {
+    function handleFocus(e: FieldEvent<React.FocusEvent<Field>>) {
       const hostNode = e.target
       if (onFocus) {
         e.nativeEvent.text = hostNode.value
@@ -290,7 +304,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       }
     }
 
-    function handleKeyDown(e) {
+    function handleKeyDown(e: FieldEvent<React.KeyboardEvent<Field>>) {
       const hostNode = e.target
       // Prevent key events bubbling (see #612)
       e.stopPropagation()
@@ -324,7 +338,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
       }
     }
 
-    function handleSelectionChange(e) {
+    function handleSelectionChange(e: FieldEvent<React.SyntheticEvent<Field>>) {
       if (onSelectionChange) {
         try {
           const node = e.target
@@ -430,7 +444,7 @@ const TextInput = React.forwardRef<HTMLElement & PlatformMethods, TextInputProps
   }
 )
 
-function warn(...args) {
+function warn(...args: string[]) {
   if (process.env.NODE_ENV !== 'production') {
     console.warn(...args)
   }

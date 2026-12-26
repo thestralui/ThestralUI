@@ -22,7 +22,11 @@ import {
 import React, { useInsertionEffect, useState } from 'react'
 
 // SSR safe create element
-export const useCreateElement = (component, props, options?) => {
+export const useCreateElement = (
+  component: React.ElementType,
+  props: object,
+  options?: unknown
+) => {
   const { element, styles } = createElementAndStyles(component, props, options)
 
   const isHydrated = useDidFinishSSR()
@@ -50,7 +54,11 @@ export const useCreateElement = (component, props, options?) => {
   )
 }
 
-export const createElement = (component, props, options?) => {
+export const createElement = (
+  component: React.ElementType,
+  props: object,
+  options?: unknown
+) => {
   return withStyleTags(createElementAndStyles(component, props, options))
 }
 

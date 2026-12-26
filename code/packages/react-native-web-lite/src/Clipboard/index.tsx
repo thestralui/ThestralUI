@@ -8,7 +8,7 @@
  * @flow
  */
 
-let clipboardAvailable
+let clipboardAvailable: boolean | undefined
 
 export class Clipboard {
   static isAvailable(): boolean {
