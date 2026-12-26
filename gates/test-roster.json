@@ -14222,6 +14222,7 @@
       ],
       "code/ui/components-test/Alert.native.test.tsx": [
         "exposes the native announcement separately from the action and dismiss control",
+        "keeps the alert close glyph inside its fixed frame at accessibility sizes",
         "keeps title and description contrast at least 4.5:1 in light, dark and nested themes",
         "scales the banner padding and lays out a row in the requested reading direction"
       ],
