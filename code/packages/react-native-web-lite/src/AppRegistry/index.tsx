@@ -107,7 +107,11 @@ export class AppRegistry {
 
   // TODO: fix style sheet creation when using this method
   static registerRunnable(appKey: string, run: Function): string {
-    runnables[appKey] = { run: run as Runnable['run'] }
+    runnables[appKey] = {
+      run(appParameters) {
+        return run.call(this, appParameters)
+      },
+    }
     return appKey
   }
 

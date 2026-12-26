@@ -125,7 +125,9 @@ export const ImageLoader = {
       return id
     }
     const image = new window.Image()
-    image.onerror = onError as OnErrorEventHandler
+    image.onerror = function (...args) {
+      return onError.apply(this, args)
+    }
     image.onload = (e) => {
       // avoid blocking the main thread
       const onDecode = () => onLoad({ nativeEvent: e })
