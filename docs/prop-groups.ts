@@ -7,6 +7,7 @@ export const propGroups = {
   events: 'Event handlers',
   html: 'HTML attributes',
   native: 'React Native props',
+  editor: 'Native editor props',
 }
 
 export type PropGroup = keyof typeof propGroups

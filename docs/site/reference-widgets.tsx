@@ -48,7 +48,7 @@ function PropsTable({ data, inherits = '' }: { data: PropRow[]; inherits?: strin
 
 function PropRows({ data }: { data: PropRow[] }) {
   return (
-    <table>
+    <table className="reference-props">
       <thead>
         <tr>
           <th>Property</th>
