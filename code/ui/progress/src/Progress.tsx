@@ -6,7 +6,7 @@ import {
   createStyledHOC,
   getVariableValue,
   type ColorTokens,
-  isWeb,
+  isWeb as runtimeIsWeb,
   isAndroid,
   useReducedMotion,
   useConfiguration,
@@ -21,6 +21,8 @@ import { YStack } from '@thestralui/stacks'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useProgressDirection } from './progressDirection'
 import { renderSystemProgress } from './platformProgress'
+
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 const PROGRESS_NAME = 'Progress'
 
