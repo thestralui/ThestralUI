@@ -1,38 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "d593f8e58f821cd09941c222b7cf8187a0351c9e9cdf63d22f150eee55a5290c",
-      "path": "code/comparisons/shared/bundleAttributionPlugin.ts",
-      "rule": "TS2550",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Property 'replaceAll' does not exist on type 'string'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2021' or later.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3b7e32edd518c780ac444a91a50722e862e3361700def566dcf0c7ab7f7ece12",
-      "path": "code/comparisons/shared/bundleTopLevelReplacementPlugin.ts",
-      "rule": "TS2550",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Property 'replaceAll' does not exist on type 'string'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2021' or later.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6497481ebe0d434dcd414dcf7438a6e83db7dca86b86219fa12b4258e7bfcb91",
-      "path": "code/comparisons/shared/parserClusterFixture.tsx",
-      "rule": "TS17004",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Cannot use JSX unless the '--jsx' flag is provided.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9709f79461694b0c6530f8755d6d95ef0f5fc849021f297e699b809307469253",
-      "path": "code/comparisons/shared/parserClusterFixture.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Type '{ tone: string; width: \"24px web:28px sm:32px\"; height: \"24px web:28px hover:30px\"; }' is not assignable to type 'IntrinsicAttributes & Omit<RNThestralUIViewNonStyleProps, never> &…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "42eabadbe2e3029fbe2ed17f665ee6d4c431a4ed282ac5d05c0897394534ce1a",
       "path": "code/comparisons/thestralui-bench/src/checkpoint-processor.ts",
       "rule": "TS2740",

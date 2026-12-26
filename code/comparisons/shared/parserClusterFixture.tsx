@@ -16,7 +16,7 @@ const ParserClusterParent = styled(
         },
       },
     },
-  } as any,
+  } as const,
   { acceptsClassName: false }
 )
 
@@ -35,7 +35,7 @@ const ParserClusterChild = styled(
         },
       },
     },
-  } as any,
+  } as const,
   { acceptsClassName: false }
 )
 
