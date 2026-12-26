@@ -53,6 +53,7 @@ declare const frameFocus: Pick<
 >
 ;<Dialog.Content {...frameFocus} />
 ;<Popover.Content {...frameFocus} />
+;<StyledSelect.Content loop focusOnIdle={100} noFocus={false} forceUnmount={false} />
 // Each compound component must retain the controller signature through the
 // public package entry, including the event detail types used for cancellation.
 for (const Controller of [
@@ -113,6 +114,12 @@ type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 type DialogPolicy = 'trapFocus' | 'disableOutsidePointerEvents' | 'branches'
 
 export type InvalidPublicBindings = [
+  Reject<
+    Includes<
+      ComponentProps<typeof StyledSelect.Content>,
+      'enabled' | 'trapped' | 'onMountAutoFocus' | 'onUnmountAutoFocus'
+    >
+  >,
   Reject<Includes<ComponentProps<typeof Dialog.Content>, DialogPolicy>>,
   Reject<Includes<ComponentProps<typeof StyledDialog.Content>, DialogPolicy>>,
   Reject<Includes<ComponentProps<typeof AlertDialog.Content>, DialogPolicy>>,

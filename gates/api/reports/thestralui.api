@@ -3541,7 +3541,7 @@ Select = Select: import("@thestralui/core").Combined<typeof SelectRoot, {
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
-    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
+    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps) => import("react").JSX.Element | null;
     FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
@@ -3601,9 +3601,7 @@ Select = Select: import("@thestralui/core").Combined<typeof SelectRoot, {
 SelectActiveChangeDetails = export type SelectActiveChangeDetails = ThestralUIEventDetails<'item-hover' | 'list-navigation' | 'keyboard', unknown, {
     index: number;
 }>;
-SelectContentProps = export type SelectContentProps = SelectScopedProps<{
-    children?: React.ReactNode;
-} & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
+SelectContentProps = export type SelectContentProps = SelectScopedProps<Pick<FocusScopeProps, 'children' | 'asChild' | 'loop' | 'noFocus' | 'focusOnIdle' | 'forceUnmount'> & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
 SelectContextValue = export interface SelectContextValue {
     sheetViewportId?: string;
     onSheetViewportIdChange?(id: string | undefined): void;
@@ -5585,7 +5583,7 @@ selectParts = selectParts: {
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
-    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
+    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps) => import("react").JSX.Element | null;
     FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
@@ -10579,7 +10577,7 @@ Select = Select: import("@thestralui/core").Combined<typeof SelectRoot, {
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
-    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
+    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps) => import("react").JSX.Element | null;
     FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
@@ -10698,7 +10696,7 @@ selectParts = selectParts: {
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
-    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
+    Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps) => import("react").JSX.Element | null;
     FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
@@ -14262,9 +14260,7 @@ Select = Select: import("@thestralui/helpers").Combined<typeof SelectRoot, {
 SelectActiveChangeDetails = export type SelectActiveChangeDetails = ThestralUIEventDetails<'item-hover' | 'list-navigation' | 'keyboard', unknown, {
     index: number;
 }>;
-SelectContentProps = export type SelectContentProps = SelectScopedProps<{
-    children?: React.ReactNode;
-} & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
+SelectContentProps = export type SelectContentProps = SelectScopedProps<Pick<FocusScopeProps, 'children' | 'asChild' | 'loop' | 'noFocus' | 'focusOnIdle' | 'forceUnmount'> & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
 SelectContextValue = export interface SelectContextValue {
     sheetViewportId?: string;
     onSheetViewportIdChange?(id: string | undefined): void;

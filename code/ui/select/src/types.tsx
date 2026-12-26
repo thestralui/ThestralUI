@@ -5,6 +5,7 @@ import type {
   ViewProps,
 } from '@thestralui/core'
 import type { DismissableProps } from '@thestralui/dismissable'
+import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { HTMLProps, MutableRefObject, ReactNode, RefObject } from 'react'
 import type {
   SelectItemRegistry,
@@ -226,13 +227,16 @@ export type SelectViewportExtraProps = SelectScopedProps<{
 
 export type SelectViewportProps = ViewProps & SelectViewportExtraProps
 
+// Select owns activation, trapping and both automatic focus callbacks.
 export type SelectContentProps = SelectScopedProps<
-  {
-    children?: React.ReactNode
-  } & Pick<
-    DismissableProps,
-    'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'
-  >
+  Pick<
+    FocusScopeProps,
+    'children' | 'asChild' | 'loop' | 'noFocus' | 'focusOnIdle' | 'forceUnmount'
+  > &
+    Pick<
+      DismissableProps,
+      'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'
+    >
 >
 
 export type SelectScrollButtonExtraProps = SelectScopedProps<{}>

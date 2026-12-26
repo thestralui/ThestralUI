@@ -3029,9 +3029,7 @@ Select = Select: import("@thestralui/helpers").Combined<typeof SelectRoot, {
 SelectActiveChangeDetails = export type SelectActiveChangeDetails = ThestralUIEventDetails<'item-hover' | 'list-navigation' | 'keyboard', unknown, {
     index: number;
 }>;
-SelectContentProps = export type SelectContentProps = SelectScopedProps<{
-    children?: React.ReactNode;
-} & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
+SelectContentProps = export type SelectContentProps = SelectScopedProps<Pick<FocusScopeProps, 'children' | 'asChild' | 'loop' | 'noFocus' | 'focusOnIdle' | 'forceUnmount'> & Pick<DismissableProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside'>>;
 SelectContextValue = export interface SelectContextValue {
     sheetViewportId?: string;
     onSheetViewportIdChange?(id: string | undefined): void;

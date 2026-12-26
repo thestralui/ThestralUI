@@ -48,7 +48,6 @@
 | --- | --- |
 | `asChild?` | `boolean \| undefined` |
 | `children?` | `ReactNode` |
-| `enabled?` | `boolean \| undefined` |
 | `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
 | `loop?` | `boolean \| undefined` |
@@ -56,11 +55,8 @@
 | `onEscapeKeyDown?` | `((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void) \| undefined` |
 | `onFocusOutside?` | `((details: FocusOutsideDetails) => void) \| undefined` |
 | `onInteractOutside?` | `((details: InteractOutsideDetails) => void) \| undefined` |
-| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
-| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
-| `trapped?` | `boolean \| undefined` |
 
 ## `@thestralui/select:Select.Group`, `@thestralui/select:Select.ItemIndicator`, `@thestralui/select:Select.ScrollDownButton`, `@thestralui/select:Select.ScrollUpButton`, `@thestralui/select:Select.Trigger`, `@thestralui/select:Select.Indicator`, `@thestralui/select:SelectGroup`, `@thestralui/select:SelectIndicator`, `@thestralui/select:SelectItemIndicator`, `@thestralui/select:SelectScrollDownButton`, `@thestralui/select:SelectScrollUpButton`, `@thestralui/select:SelectTrigger`, `@thestralui/ui:Select.Group`, `@thestralui/ui:Select.ItemIndicator`, `@thestralui/ui:Select.ScrollDownButton`, `@thestralui/ui:Select.ScrollUpButton`, `@thestralui/ui:Select.Trigger`, `@thestralui/ui:Select.Indicator`, `@thestralui/ui:SelectGroup`, `@thestralui/ui:SelectIndicator`, `@thestralui/ui:SelectItemIndicator`, `@thestralui/ui:SelectScrollDownButton`, `@thestralui/ui:SelectScrollUpButton`, `@thestralui/ui:SelectTrigger`, `thestralui:Select.Group`, `thestralui:Select.Indicator`, `thestralui:Select.ItemIndicator`, `thestralui:Select.ScrollDownButton`, `thestralui:Select.ScrollUpButton`, `thestralui:SelectGroup`, `thestralui:SelectIndicator`, `thestralui:SelectItemIndicator`, `thestralui:SelectScrollDownButton`, `thestralui:SelectScrollUpButton`
 
