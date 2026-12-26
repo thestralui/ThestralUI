@@ -13689,14 +13689,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7fe0574833ccb51a07a500792099b5c32c17a219390e62acd0beb8239c09c354",
-      "path": "code/ui/alert-dialog/src/AlertDialog.tsx",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"__native\"' can't be used to index type 'AlertDialogTriggerProps'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2553147416f90c4d63f9c1d9dbb6f37ec5e281b11d2850244fe1b79ebd03d430",
       "path": "code/ui/components-test/Button.native.test.tsx",
       "rule": "TS2322",
