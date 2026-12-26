@@ -39,11 +39,3 @@ export const ThestralUI = (() => {
 })()
 
 const identifierToValue = new Map<string, any>()
-
-export const getValueFromIdentifier = (identifier: string) => {
-  return identifierToValue.get(identifier)
-}
-
-export const setIdentifierValue = (identifier: string, value: any) => {
-  identifierToValue.set(identifier, value)
-}

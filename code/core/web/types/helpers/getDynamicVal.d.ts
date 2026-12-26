@@ -1,4 +1,3 @@
-export declare function getOppositeScheme(scheme: string): "dark" | "light";
 /**
  * Check if a style key is a color property that supports DynamicColorIOS.
  */

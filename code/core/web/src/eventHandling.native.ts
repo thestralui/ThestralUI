@@ -7,7 +7,7 @@ import type { GestureResponderEvent } from '@thestralui/react-native-types'
 import { getGestureHandler } from '@thestralui/native'
 import React from 'react'
 import { Platform, View } from 'react-native'
-import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents'
+import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native'
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import type { StaticConfig, ThestralUIComponentStateRef } from './types'
 

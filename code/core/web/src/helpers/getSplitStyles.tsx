@@ -119,7 +119,6 @@ import { isStylePiece, isStylePieceCacheable, setStylePieceCompiler } from '../s
 import { styleSlot, webStyleProperty } from './styleSlot'
 import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
 
-export { STYLE_TOKEN_PROVENANCE_KEY, getStyleTokenProvenance } from './styleProvenance'
 export type {
   StyleDebugReceipt,
   StyleDebugTier,
@@ -133,7 +132,6 @@ const canGenerateCSS =
   process.env.THESTRALUI_TARGET === 'web' && process.env.THESTRALUI_RUNTIME !== 'island'
 
 const isProd = process.env.NODE_ENV === 'production'
-export { styleOriginalValues }
 
 export type SplitStyles = ReturnType<typeof getSplitStyles>
 
@@ -3882,10 +3880,7 @@ export function emitVariantStyle(
 
 // handles finding and resolving the fontFamily to the token name
 // this is used as `font_[name]` in className for nice css variable support
-export function getFontFamilyFromNameOrVariable(
-  input: any,
-  conf: ThestralUIInternalConfig
-) {
+function getFontFamilyFromNameOrVariable(input: any, conf: ThestralUIInternalConfig) {
   if (isVariable(input)) {
     const val = variableToFontNameCache.get(input)
     if (val) return val

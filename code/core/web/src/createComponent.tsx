@@ -113,7 +113,7 @@ type ComponentSetState = React.Dispatch<React.SetStateAction<ThestralUIComponent
 
 const releasedPress = { press: false, pressIn: false }
 
-export const componentSetStates = new Set<ComponentSetState>()
+const componentSetStates = new Set<ComponentSetState>()
 const webPressOwners = new WeakMap<ComponentSetState, ThestralUIComponentStateRef>()
 const avoidReRenderKeys = new Set([
   'hover',

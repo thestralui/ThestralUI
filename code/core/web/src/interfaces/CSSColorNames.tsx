@@ -1,4 +1,4 @@
-export const cssColorNames = [
+const cssColorNames = [
   'aliceblue',
   'antiquewhite',
   'aqua',
