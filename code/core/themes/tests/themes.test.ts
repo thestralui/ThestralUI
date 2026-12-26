@@ -39,6 +39,13 @@ describe('v6 themes', () => {
     expect(themes.light['outline-color']).toBe(tokens.color['mauve-600'])
   })
 
+  test('the light border stops at the first readable shade on the mauve ramp', () => {
+    const { background, 'border-color': border } = themes.light
+    expect(border).toBe('#929096')
+    expect(contrast(border, background)).toBeGreaterThanOrEqual(3)
+    expect(contrast('#939096', background)).toBeLessThan(3)
+  })
+
   test('raised controls keep readable borders, hover text and selected text', () => {
     for (const [name, theme] of Object.entries(themes)) {
       const parent = name.replace(/_level[234]$/, '') as keyof typeof themes
@@ -330,6 +337,15 @@ describe('v6 themes', () => {
 })
 
 describe('v5 compat themes', () => {
+  test('orange accent text retains its light polarity when white meets contrast', async () => {
+    const { themes } = await import('../src/v5')
+    const theme = themes.light_orange_accent
+    for (const ink of [theme.color, theme.placeholderColor]) {
+      expect(Bun.color(ink, '[rgb]')).toEqual([255, 255, 255])
+      expect(contrast(ink, theme.background)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   test('component aliases keep legible text and focus outlines on their own surface', async () => {
     for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
       const aliases: Record<string, typeof pack.themes.light_white> = pack.themes

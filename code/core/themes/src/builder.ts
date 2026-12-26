@@ -505,19 +505,41 @@ function readable(
   // Keep the largest visible state change that still leaves the text
   // readable. A ramp may jump straight past the contrast limit, so walk
   // from the requested color back toward the safe end of the interval.
-  function limitShift(from: string, toward: string, against: string, minimum: number) {
+  function limitShift(
+    from: string,
+    toward: string,
+    against: string,
+    minimum: number,
+    refine = true
+  ) {
     const ink = valueOf(against, true)
     const fill = valueOf(from, true)
     if (ink === null || fill === null || contrast(ink, fill) >= minimum) return from
     const start = channels(colors[from] ?? from, true)
     const end = channels(colors[toward] ?? toward, true)
     if (!start || !end) return from
+    const mix = (fraction: number) => {
+      const rgb = start.map((c, i) => Math.round(c + (end[i]! - c) * fraction))
+      return '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
+    }
+    // Preserve the existing press stops and never collapse feedback into
+    // the resting surface. For new corrections, refine the first passing
+    // interval down to the nearest rounded sRGB shade on the same ramp.
     for (let step = 1; step < 32; step++) {
-      const rgb = start.map((channel, i) =>
-        Math.round(channel + ((end[i]! - channel) * step) / 32)
-      )
-      const candidate = '#' + rgb.map((c) => c.toString(16).padStart(2, '0')).join('')
-      if (contrast(ink, luminance(candidate)!) >= minimum) return candidate
+      let high = step / 32
+      let candidate = mix(high)
+      if (contrast(ink, luminance(candidate)!) < minimum) continue
+      if (!refine) return candidate
+      let low = (step - 1) / 32
+      for (let i = 0; i < 12; i++) {
+        const mid = (low + high) / 2
+        const shade = mix(mid)
+        if (contrast(ink, luminance(shade)!) >= minimum) {
+          high = mid
+          candidate = shade
+        } else low = mid
+      }
+      return candidate
     }
     return from
   }
@@ -577,7 +599,8 @@ function readable(
       theme['background-press'],
       theme.background,
       theme.color,
-      MIN_TEXT_CONTRAST
+      MIN_TEXT_CONTRAST,
+      false
     )
   }
 
