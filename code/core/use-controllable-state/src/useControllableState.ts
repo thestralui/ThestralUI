@@ -19,7 +19,7 @@ export type ControllableStateSetter<
   (next: React.SetStateAction<T>, details: Details): void
 }
 
-const emptyCallbackFn = (_) => _()
+const emptyCallbackFn = (callback: () => void) => callback()
 
 export function useControllableState<
   T,

@@ -8993,14 +8993,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "08141bca3d37c590e6c12a815c0d07c132ce1a132baaa5fa4e2f54b1b808fd28",
-      "path": "code/core/use-controllable-state/src/useControllableState.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter '_' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b8d7054a22b1c9fc20f6d075fef1a7bc735f284decca02810b60fa0ebe015274",
       "path": "code/core/use-window-dimensions/src/helpers.native.ts",
       "rule": "TS7031",
