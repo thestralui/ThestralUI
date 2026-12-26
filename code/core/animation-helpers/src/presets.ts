@@ -37,4 +37,8 @@ export const animationPresets = {
   superLazy: { duration: 800, bounce: -0.3 },
   bouncy: { duration: 400, bounce: 0.5 },
   superBouncy: { duration: 400, bounce: 0.75 },
-} as const satisfies AnimationsConfig
+} as const
+
+// Keep the exported literal inferable with isolatedDeclarations.
+type CheckedPresets<Presets extends AnimationsConfig> = Presets
+type _ValidateAnimationPresets = CheckedPresets<typeof animationPresets>
