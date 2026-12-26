@@ -1497,6 +1497,38 @@
         "react-dom": "*",
       },
     },
+    "code/lsp/npm/lsp-darwin-arm64": {
+      "name": "@thestralui/lsp-darwin-arm64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-darwin-x64": {
+      "name": "@thestralui/lsp-darwin-x64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-arm64-gnu": {
+      "name": "@thestralui/lsp-linux-arm64-gnu",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-arm64-musl": {
+      "name": "@thestralui/lsp-linux-arm64-musl",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-x64-gnu": {
+      "name": "@thestralui/lsp-linux-x64-gnu",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-x64-musl": {
+      "name": "@thestralui/lsp-linux-x64-musl",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-win32-arm64": {
+      "name": "@thestralui/lsp-win32-arm64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-win32-x64": {
+      "name": "@thestralui/lsp-win32-x64",
+      "version": "2.7.7",
+    },
     "code/lsp/npm/thestralui-lsp": {
       "name": "@thestralui/lsp",
       "version": "2.7.7",
@@ -1504,14 +1536,14 @@
         "thestralui-lsp": "./bin.js",
       },
       "optionalDependencies": {
-        "@thestralui/lsp-darwin-arm64": "2.7.7",
-        "@thestralui/lsp-darwin-x64": "2.7.7",
-        "@thestralui/lsp-linux-arm64-gnu": "2.7.7",
-        "@thestralui/lsp-linux-arm64-musl": "2.7.7",
-        "@thestralui/lsp-linux-x64-gnu": "2.7.7",
-        "@thestralui/lsp-linux-x64-musl": "2.7.7",
-        "@thestralui/lsp-win32-arm64": "2.7.7",
-        "@thestralui/lsp-win32-x64": "2.7.7",
+        "@thestralui/lsp-darwin-arm64": "workspace:2.7.7",
+        "@thestralui/lsp-darwin-x64": "workspace:2.7.7",
+        "@thestralui/lsp-linux-arm64-gnu": "workspace:2.7.7",
+        "@thestralui/lsp-linux-arm64-musl": "workspace:2.7.7",
+        "@thestralui/lsp-linux-x64-gnu": "workspace:2.7.7",
+        "@thestralui/lsp-linux-x64-musl": "workspace:2.7.7",
+        "@thestralui/lsp-win32-arm64": "workspace:2.7.7",
+        "@thestralui/lsp-win32-x64": "workspace:2.7.7",
       },
     },
     "code/packages/babel-plugin-fully-specified": {
@@ -5425,21 +5457,21 @@
 
     "@thestralui/lsp": ["@thestralui/lsp@workspace:code/lsp/npm/thestralui-lsp"],
 
-    "@thestralui/lsp-darwin-arm64": ["@thestralui/lsp-darwin-arm64@2.7.7", "", { "os": "darwin", "cpu": "arm64" }, "sha512-/SzIaJeqdHUHgVZpXlLDCwBO1KwOVpJbKawEwn/CLz5n6cP6G+OJ65CfoIOkNJcGFEyokYTJZhRzwGA03F1IdA=="],
+    "@thestralui/lsp-darwin-arm64": ["@thestralui/lsp-darwin-arm64@workspace:code/lsp/npm/lsp-darwin-arm64"],
 
-    "@thestralui/lsp-darwin-x64": ["@thestralui/lsp-darwin-x64@2.7.7", "", { "os": "darwin", "cpu": "x64" }, "sha512-1DZjVkGKHSEtV+QJOrCrEcHfj/V1xwN1yf1WSz6CV23g0zCSo95UYRTGWrDpB//iPBZYlgULqC0rYTOv+ghwdw=="],
+    "@thestralui/lsp-darwin-x64": ["@thestralui/lsp-darwin-x64@workspace:code/lsp/npm/lsp-darwin-x64"],
 
-    "@thestralui/lsp-linux-arm64-gnu": ["@thestralui/lsp-linux-arm64-gnu@2.7.7", "", { "os": "linux", "cpu": "arm64" }, "sha512-+jr1uZa1JCsKG7dONRctizJg1JUkhSV+slpoXMG6EAAxAiR2UFef6eXvQfF9Gv9fVLcuIFtHiSmvhC74Sw2gqg=="],
+    "@thestralui/lsp-linux-arm64-gnu": ["@thestralui/lsp-linux-arm64-gnu@workspace:code/lsp/npm/lsp-linux-arm64-gnu"],
 
-    "@thestralui/lsp-linux-arm64-musl": ["@thestralui/lsp-linux-arm64-musl@2.7.7", "", { "os": "linux", "cpu": "arm64" }, "sha512-fusBW6pvcDHNv6KI8MSaTfh9WOtcvVWMAx8JeSLRDVI8K4LXB8oNNs7Ve7gl1dIbtvsaVUh7bUEc2IiDQbS5Lg=="],
+    "@thestralui/lsp-linux-arm64-musl": ["@thestralui/lsp-linux-arm64-musl@workspace:code/lsp/npm/lsp-linux-arm64-musl"],
 
-    "@thestralui/lsp-linux-x64-gnu": ["@thestralui/lsp-linux-x64-gnu@2.7.7", "", { "os": "linux", "cpu": "x64" }, "sha512-5Y4m91dwF1QOlj8Zq1tevsri9AIeCXB7sXCHJNdhZO3AcKxnz2vRGpuN/l9k4SQ2RIQK1JB2Ab7HnsxwhKDOIA=="],
+    "@thestralui/lsp-linux-x64-gnu": ["@thestralui/lsp-linux-x64-gnu@workspace:code/lsp/npm/lsp-linux-x64-gnu"],
 
-    "@thestralui/lsp-linux-x64-musl": ["@thestralui/lsp-linux-x64-musl@2.7.7", "", { "os": "linux", "cpu": "x64" }, "sha512-8e6yzjsgV379XIGcArIptWeintpGVGgY68GnUm+z9u3BTtE5vttD4h18ApuSU7DiRbIKzCPo+247wJmYG7220g=="],
+    "@thestralui/lsp-linux-x64-musl": ["@thestralui/lsp-linux-x64-musl@workspace:code/lsp/npm/lsp-linux-x64-musl"],
 
-    "@thestralui/lsp-win32-arm64": ["@thestralui/lsp-win32-arm64@2.7.7", "", { "os": "win32", "cpu": "arm64" }, "sha512-1i0WhBbFZPGqbDHDebeQR/rrH5fz7iG6NgxFCtiCgefbswGGZHw1hs65OsidRaTe0A4HO09YGPDXm85634dWnw=="],
+    "@thestralui/lsp-win32-arm64": ["@thestralui/lsp-win32-arm64@workspace:code/lsp/npm/lsp-win32-arm64"],
 
-    "@thestralui/lsp-win32-x64": ["@thestralui/lsp-win32-x64@2.7.7", "", { "os": "win32", "cpu": "x64" }, "sha512-B1UlRDEYd8xGgNGds+xCrIH6Ub6Xq5W0yOlRSqO1r186rt6x+F5xCPpx24j+NDGt0Yoq1am5w9a1QJsI1aBWvQ=="],
+    "@thestralui/lsp-win32-x64": ["@thestralui/lsp-win32-x64@workspace:code/lsp/npm/lsp-win32-x64"],
 
     "@thestralui/menu": ["@thestralui/menu@workspace:code/ui/menu"],
 

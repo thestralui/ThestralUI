@@ -11,7 +11,7 @@
     "./code/core/**/*",
     "./code/test-app",
     "./code/test-app-go",
-    "./code/lsp/npm/thestralui-lsp",
+    "./code/lsp/npm/*",
     "./code/starters/*",
     "./code/tests/**/*",
     "./code/packages/**/*",

@@ -86,11 +86,12 @@ for (const target of wanted) {
   mkdirSync(outDir, { recursive: true })
 
   const manifest = {
+    skipPublish: true,
     name: `@thestralui/${target.pkg}`,
     version: umbrella.version,
     description: `The ${target.os}-${target.cpu} binary for @thestralui/lsp`,
     license: umbrella.license,
-    repository: umbrella.repository,
+    repository: { ...umbrella.repository, directory: `code/lsp/npm/${target.pkg}` },
     // npm reads these to decide whether this optional dependency applies
     os: [target.os],
     cpu: [target.cpu],
@@ -123,11 +124,11 @@ if (JSON.stringify(declared) !== JSON.stringify(expected)) {
 // these pins exist, which would otherwise publish an umbrella depending on
 // leaves that were never published at that version.
 const stale = Object.entries(umbrella.optionalDependencies).filter(
-  ([, range]) => range !== umbrella.version
+  ([, range]) => range !== `workspace:${umbrella.version}`
 )
 if (stale.length > 0) {
   for (const [name, range] of stale) {
-    umbrella.optionalDependencies[name] = umbrella.version
+    umbrella.optionalDependencies[name] = `workspace:${umbrella.version}`
     console.info(`  repinned ${name} ${range} -> ${umbrella.version}`)
   }
   writeFileSync(
