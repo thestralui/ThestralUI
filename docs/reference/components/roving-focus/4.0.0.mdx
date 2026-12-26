@@ -1,0 +1,226 @@
+---
+title: RovingFocusGroup
+description: Use arrow keys to move between controls in a single tab stop.
+name: roving-focus
+component: RovingFocusGroup
+package: roving-focus
+---
+
+On web, press Tab to enter the group, use the arrow keys to move between
+items, then press Tab to leave. On native, supported hardware keyboards can
+move focus with the arrow keys. The browser tab stop options apply only on web.
+
+```tsx
+import { Button, XStack } from 'thestralui'
+import { RovingFocusGroup } from '@thestralui/roving-focus'
+
+export default () => (
+  <RovingFocusGroup orientation="horizontal" loop>
+    <XStack gap="2">
+      <RovingFocusGroup.Item asChild>
+        <Button>First</Button>
+      </RovingFocusGroup.Item>
+      <RovingFocusGroup.Item asChild>
+        <Button>Second</Button>
+      </RovingFocusGroup.Item>
+      <RovingFocusGroup.Item asChild>
+        <Button>Third</Button>
+      </RovingFocusGroup.Item>
+    </XStack>
+  </RovingFocusGroup>
+)
+```
+
+## Orientation
+
+Set `orientation` to `"horizontal"` or `"vertical"` to choose which arrow keys move focus.
+
+```tsx
+import { Button, YStack } from 'thestralui'
+import { RovingFocusGroup } from '@thestralui/roving-focus'
+
+export default () => (
+  // Up/Down arrows navigate, Left/Right are ignored
+  <RovingFocusGroup orientation="vertical">
+    <YStack gap="2">
+      <RovingFocusGroup.Item asChild>
+        <Button>Option 1</Button>
+      </RovingFocusGroup.Item>
+      <RovingFocusGroup.Item asChild>
+        <Button>Option 2</Button>
+      </RovingFocusGroup.Item>
+      <RovingFocusGroup.Item asChild>
+        <Button>Option 3</Button>
+      </RovingFocusGroup.Item>
+    </YStack>
+  </RovingFocusGroup>
+)
+```
+
+## Looping navigation
+
+Enable `loop` to wrap focus from the last item back to the first.
+
+```tsx
+<RovingFocusGroup loop orientation="horizontal">
+  <RovingFocusGroup.Item asChild><Button>Day</Button></RovingFocusGroup.Item>
+  <RovingFocusGroup.Item asChild><Button>Week</Button></RovingFocusGroup.Item>
+</RovingFocusGroup>
+```
+
+## Controlled tab stop
+
+Track the current tab stop with `currentTabStopId` and `onCurrentTabStopIdChange`.
+
+```tsx
+import { Button, XStack } from 'thestralui'
+import { RovingFocusGroup } from '@thestralui/roving-focus'
+import { useState } from 'react'
+
+export default () => {
+  const [currentId, setCurrentId] = useState<string | null>('item-2')
+
+  return (
+    <RovingFocusGroup
+      currentTabStopId={currentId}
+      onCurrentTabStopIdChange={setCurrentId}
+    >
+      <XStack gap="2">
+        <RovingFocusGroup.Item tabStopId="item-1" asChild>
+          <Button>First</Button>
+        </RovingFocusGroup.Item>
+        <RovingFocusGroup.Item tabStopId="item-2" asChild>
+          <Button>Second (default)</Button>
+        </RovingFocusGroup.Item>
+        <RovingFocusGroup.Item tabStopId="item-3" asChild>
+          <Button>Third</Button>
+        </RovingFocusGroup.Item>
+      </XStack>
+    </RovingFocusGroup>
+  )
+}
+```
+
+## Non-focusable items
+
+Set a negative `tabIndex` on the item to skip it during keyboard navigation.
+
+```tsx
+<RovingFocusGroup.Item tabIndex={-1} asChild>
+  <Button disabled>Disabled</Button>
+</RovingFocusGroup.Item>
+```
+
+[Try arrow navigation in ToggleGroup](/components/roving-focus/).
+
+## RovingFocusGroup
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'orientation',
+      type: '"horizontal" | "vertical"',
+      description:
+        'Use horizontal for Left and Right, or vertical for Up and Down. Omit to support both axes.',
+    },
+    {
+      name: 'dir',
+      type: 'Direction',
+      description:
+        'Choose "ltr" or "rtl". Right-to-left navigation reverses the horizontal arrow keys.',
+    },
+    {
+      name: 'loop',
+      type: 'boolean',
+      description: 'Wrap between the first and last items.',
+    },
+    {
+      name: 'currentTabStopId',
+      type: 'string | null',
+      description:
+        'Controlled item ID for the current web tab stop, or null when the group has no current item.',
+    },
+    {
+      name: 'defaultCurrentTabStopId',
+      type: 'string',
+      description: 'Initial item ID for an uncontrolled group on web.',
+    },
+    {
+      name: 'onCurrentTabStopIdChange',
+      type: '((tabStopId: string | null, details: RovingFocusChangeDetails) => void)',
+      description:
+        'Receives the new ID and the reason for the change. A null ID clears the current stop.',
+    },
+    {
+      name: 'onEntryFocus',
+      type: '((details: RovingFocusEntryDetails) => void)',
+      description:
+        'Runs when focus enters the group on web. Call details.cancel() to manage focus yourself.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
+      description: 'Merge group props into a single child element.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the group element.',
+    },
+    {
+      name: '__scopeRovingFocusGroup',
+      type: 'string',
+      description: 'Internal key connecting the group to its registered items.',
+    },
+  ]}
+/>
+
+## RovingFocusGroup.Item
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'tabStopId',
+      type: 'string',
+      description: 'Unique ID for this item. The group generates one if omitted.',
+    },
+    {
+      name: 'tabIndex',
+      type: 'string | number',
+      description:
+        'A negative value excludes this item from arrow navigation. The group sets the final web tab index.',
+    },
+    {
+      name: 'active',
+      type: 'boolean',
+      description: 'Give this item priority when focus enters the group on web.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean | "web" | "except-style" | "except-style-web"',
+      description: 'Merge item props into the interactive child.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the item element.',
+    },
+    {
+      name: '__scopeRovingFocusGroup',
+      type: 'string',
+      description: 'Internal key selecting the group for this item.',
+    },
+  ]}
+/>
+
+## Web keyboard navigation
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Move focus into/out of the group |
+| `Arrow Left/Right` | Move focus between items (horizontal orientation) |
+| `Arrow Up/Down` | Move focus between items (vertical orientation) |
+| `Home` / `Page Up` | Move focus to first item |
+| `End` / `Page Down` | Move focus to last item |

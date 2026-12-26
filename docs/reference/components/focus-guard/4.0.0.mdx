@@ -1,0 +1,45 @@
+---
+title: FocusGuards
+description: Detect keyboard focus crossing the edges of a web document.
+name: focus-guard
+component: FocusGuards
+package: focus-guard
+---
+
+Mount `FocusGuards` inside a portal to place a focusable marker at each end of
+its document. Consumers in the same document share a pair of markers. The last
+one to unmount removes them.
+
+```tsx
+import { FocusGuards } from '@thestralui/focus-guard'
+import { FocusScope } from '@thestralui/focus-scope'
+import { Button } from 'thestralui'
+
+export function Actions({ close }: { close: () => void }) {
+  return (
+    <FocusGuards>
+      <FocusScope loop trapped>
+        <Button onPress={close}>Close</Button>
+      </FocusScope>
+    </FocusGuards>
+  )
+}
+```
+
+[FocusScope](/docs/components/focus-scope/) handles trapping and looping.
+On native, `FocusGuards` returns its children unchanged.
+
+[Try focus guards in a portaled Menu](/components/focus-guard/).
+
+## FocusGuards
+
+<PropsTable
+  data={[
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description:
+        'Content whose document receives the guards. The component is also exported as Root.',
+    },
+  ]}
+/>

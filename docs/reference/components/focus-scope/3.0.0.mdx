@@ -13,8 +13,8 @@ package: focus-scope
 
 Try the [focus trap](/components/focus-scope/) and [roving focus](/components/roving-focus/) examples.
 
-These are web-only components. On native they render their children with no
-keyboard navigation management.
+On native, FocusScope renders its children directly. RovingFocusGroup supports
+arrow navigation with a hardware keyboard.
 
 <Highlights
   features={[
@@ -213,7 +213,7 @@ export default () => {
     },
     {
       name: 'focusOnIdle',
-      type: 'boolean | number | { min?: number; max?: number }',
+      type: 'number | boolean | { min?: number; max?: number; }',
       default: 'true',
       description:
         'When true, waits for idle before focusing using requestIdleCallback. When a number, waits that many ms. Object sets a lower and upper bound. Helps to prevent reflows during animations, as focusing inputs easily blocks main thread.',
@@ -237,7 +237,7 @@ export default () => {
     },
     {
       name: 'children',
-      type: 'React.ReactNode',
+      type: 'ReactNode',
       description: 'Content to apply focus management to',
     },
     {
@@ -305,6 +305,21 @@ Provides context-based control over FocusScope behavior:
       description:
         'Override forceUnmount behavior for all child FocusScope components',
     },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The scopes that receive these settings.',
+    },
+    {
+      name: '__scopeFocusScope',
+      type: 'Scope',
+      description: 'Internal context key for a group of focus scopes.',
+    },
+    {
+      name: 'asChild',
+      type: 'boolean',
+      description: 'The controller ignores this declared prop. Set asChild on FocusScope itself to use its child as the focus container.',
+    },
   ]}
 />
 
@@ -312,202 +327,8 @@ The FocusScope component automatically inherits props from the nearest FocusScop
 
 ## Roving focus (RovingFocusGroup)
 
-The roving tabindex pattern manages focus across a group of interactive elements (like toolbars, tab lists, or radio groups) so that the entire group acts as a single tab stop. Arrow keys move focus between items within the group, and pressing Tab moves focus out of the group.
-
-```tsx
-import { Button, XStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
-
-export default () => (
-  <RovingFocusGroup orientation="horizontal" loop>
-    <XStack gap="2">
-      <RovingFocusGroup.Item asChild>
-        <Button>First</Button>
-      </RovingFocusGroup.Item>
-      <RovingFocusGroup.Item asChild>
-        <Button>Second</Button>
-      </RovingFocusGroup.Item>
-      <RovingFocusGroup.Item asChild>
-        <Button>Third</Button>
-      </RovingFocusGroup.Item>
-    </XStack>
-  </RovingFocusGroup>
-)
-```
-
-### Orientation
-
-Set `orientation` to `"horizontal"` or `"vertical"` to control which arrow keys navigate:
-
-```tsx
-import { Button, YStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
-
-export default () => (
-  // Up/Down arrows navigate, Left/Right are ignored
-  <RovingFocusGroup orientation="vertical">
-    <YStack gap="2">
-      <RovingFocusGroup.Item asChild>
-        <Button>Option 1</Button>
-      </RovingFocusGroup.Item>
-      <RovingFocusGroup.Item asChild>
-        <Button>Option 2</Button>
-      </RovingFocusGroup.Item>
-      <RovingFocusGroup.Item asChild>
-        <Button>Option 3</Button>
-      </RovingFocusGroup.Item>
-    </YStack>
-  </RovingFocusGroup>
-)
-```
-
-### Looping navigation
-
-Enable `loop` to wrap focus from the last item back to the first:
-
-```tsx
-<RovingFocusGroup loop orientation="horizontal">
-  {/* items */}
-</RovingFocusGroup>
-```
-
-### Controlled tab stop
-
-Control which item is the current tab stop via `currentTabStopId` and `onCurrentTabStopIdChange`:
-
-```tsx
-import { Button, XStack } from 'thestralui'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
-import { useState } from 'react'
-
-export default () => {
-  const [currentId, setCurrentId] = useState<string | null>('item-2')
-
-  return (
-    <RovingFocusGroup
-      currentTabStopId={currentId}
-      onCurrentTabStopIdChange={setCurrentId}
-    >
-      <XStack gap="2">
-        <RovingFocusGroup.Item tabStopId="item-1" asChild>
-          <Button>First</Button>
-        </RovingFocusGroup.Item>
-        <RovingFocusGroup.Item tabStopId="item-2" asChild>
-          <Button>Second (default)</Button>
-        </RovingFocusGroup.Item>
-        <RovingFocusGroup.Item tabStopId="item-3" asChild>
-          <Button>Third</Button>
-        </RovingFocusGroup.Item>
-      </XStack>
-    </RovingFocusGroup>
-  )
-}
-```
-
-### Non-focusable items
-
-Give an item a negative `tabIndex` to make it non-focusable and skip it during keyboard navigation:
-
-```tsx
-<RovingFocusGroup.Item tabIndex={-1} asChild>
-  <Button disabled>Disabled</Button>
-</RovingFocusGroup.Item>
-```
-
-### RovingFocusGroup props
-
-<PropsTable
-  data={[
-    {
-      name: 'orientation',
-      type: '"horizontal" | "vertical"',
-      description:
-        'The orientation of the group. Determines which arrow keys are used for navigation (left/right vs up/down).',
-    },
-    {
-      name: 'dir',
-      type: '"ltr" | "rtl"',
-      description:
-        'The reading direction. When set to rtl, left and right arrow keys are reversed.',
-    },
-    {
-      name: 'loop',
-      type: 'boolean',
-      default: 'false',
-      description:
-        'When true, keyboard navigation will loop from last to first and vice versa.',
-    },
-    {
-      name: 'currentTabStopId',
-      type: 'string | null',
-      description: 'The controlled id of the current tab stop.',
-    },
-    {
-      name: 'defaultCurrentTabStopId',
-      type: 'string',
-      description: 'The default id of the current tab stop for uncontrolled usage.',
-    },
-    {
-      name: 'onCurrentTabStopIdChange',
-      type: '(tabStopId: string | null) => void',
-      description: 'Callback when the current tab stop changes.',
-    },
-    {
-      name: 'onEntryFocus',
-      type: '(details: RovingFocusEntryDetails) => void',
-      description:
-        'Callback when focus enters the group via keyboard. Call details.cancel() to prevent the default focus behavior.',
-    },
-    {
-      name: 'asChild',
-      type: 'boolean',
-      default: 'false',
-      description: 'When true, renders as a Slot, merging props onto the child element.',
-    },
-  ]}
-/>
-
-### RovingFocusGroup.Item props
-
-<PropsTable
-  data={[
-    {
-      name: 'tabStopId',
-      type: 'string',
-      description: 'A unique identifier for this item. Auto-generated if not provided.',
-    },
-    {
-      name: 'tabIndex',
-      type: 'number',
-      default: '0',
-      description:
-        'Items with a negative tabIndex are skipped during keyboard navigation.',
-    },
-    {
-      name: 'active',
-      type: 'boolean',
-      default: 'false',
-      description:
-        'Whether this item is considered active. Active items receive focus priority when the group is entered.',
-    },
-    {
-      name: 'asChild',
-      type: 'boolean',
-      default: 'false',
-      description: 'When true, renders as a Slot, merging props onto the child element.',
-    },
-  ]}
-/>
-
-### Keyboard navigation
-
-| Key | Action |
-| --- | --- |
-| `Tab` | Move focus into/out of the group |
-| `Arrow Left/Right` | Move focus between items (horizontal orientation) |
-| `Arrow Up/Down` | Move focus between items (vertical orientation) |
-| `Home` / `Page Up` | Move focus to first item |
-| `End` / `Page Down` | Move focus to last item |
+Use [RovingFocusGroup](/docs/components/roving-focus/) for arrow-key navigation,
+controlled tab stops and looping between items in a composite widget.
 
 ## Internal usage in ThestralUI
 
@@ -517,6 +338,6 @@ FocusScope and RovingFocusGroup power accessibility throughout ThestralUI:
 - **RovingFocusGroup** manages roving arrow-key navigation in [Tabs](/docs/components/tabs), [RadioGroup](/docs/components/radio-group), and [ToggleGroup](/docs/components/toggle-group).
 
 <Notice>
-  Both components are primarily designed for web platforms. On React Native, they render
-  children directly without web focus management since native platforms manage focus and touch interaction natively.
+  On native, the platform handles focus containment. Use the native accessibility
+  settings of the host component to control how it receives focus.
 </Notice>

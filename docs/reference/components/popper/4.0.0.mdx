@@ -1,0 +1,179 @@
+---
+title: Popper
+description: Position floating content beside an anchor.
+name: popper
+component: Popper
+package: thestralui
+---
+
+Use the same `scope` on the parent, anchor, content and optional arrow.
+Popper handles positioning. Give the content a suitable role or connect
+descriptive text to the anchor yourself.
+
+```tsx
+import { Popper, PopperAnchor, PopperContent, Text } from 'thestralui'
+
+export function Annotation() {
+  return (
+    <Popper scope="duration" placement="bottom" offset={6} allowFlip>
+      <PopperAnchor scope="duration" asChild>
+        <Text aria-describedby="reading-time">Field notes</Text>
+      </PopperAnchor>
+      <PopperContent scope="duration">
+        <Text id="reading-time">4 minute read</Text>
+      </PopperContent>
+    </Popper>
+  )
+}
+```
+
+For interactive content with a trigger and outside dismissal, see
+[Popover](/docs/components/popover/).
+
+[Try the live example](/components/popper/).
+
+## Popper
+
+<PropsTable
+  data={[
+    {
+      name: 'placement',
+      type: 'Placement',
+      description: 'Preferred side and alignment, such as "bottom" or "top-start".',
+    },
+    {
+      name: 'offset',
+      type: 'OffsetOptions',
+      description: 'Distance from the anchor, or options for offsets along each axis.',
+    },
+    {
+      name: 'allowFlip',
+      type: 'FlipProps | boolean',
+      description:
+        'Allow another side when the preferred side is too small. Pass an object to configure fallbacks.',
+    },
+    {
+      name: 'stayInFrame',
+      type: 'ShiftProps | boolean',
+      description:
+        'Shift content back inside the viewport. Pass an object to control axes and padding.',
+    },
+    {
+      name: 'resize',
+      type: "boolean | Omit<SizeOptions, 'apply'>",
+      description:
+        'Constrain the content to the available space. An options object can reserve padding.',
+    },
+    {
+      name: 'strategy',
+      type: 'Strategy',
+      description: 'Choose "absolute" or "fixed" positioning.',
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: 'Set to false to suspend automatic measurements while closed.',
+    },
+    {
+      name: 'disableRTL',
+      type: 'boolean',
+      description: 'Turn off automatic mirroring for right-to-left layouts.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Pause positioning while another container owns the content.',
+    },
+    {
+      name: 'scope',
+      type: 'string',
+      description: 'Key that connects a set of positioning parts.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The anchor and floating content.',
+    },
+  ]}
+/>
+
+## PopperAnchor
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'scope',
+      type: 'string',
+      description: 'Use the same key as the parent Popper.',
+    },
+    {
+      name: 'virtualRef',
+      type: 'RefObject<any>',
+      description:
+        'Supply a virtual reference with bounds to measure instead of using the anchor element.',
+    },
+  ]}
+/>
+
+## PopperContent
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'scope',
+      type: 'string',
+      description: 'Use the same key as the anchor.',
+    },
+    {
+      name: 'animatePosition',
+      type: 'boolean | "even-when-repositioning"',
+      description:
+        'Animate movement. Use "even-when-repositioning" to include automatic corrections.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Render the contents without applying floating styles.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the content element.',
+    },
+  ]}
+/>
+
+## PopperArrow
+
+<PropsTable
+  inherits="style view accessibility events"
+  data={[
+    {
+      name: 'scope',
+      type: 'string',
+      description: 'Use the same key as the content containing the arrow.',
+    },
+    {
+      name: 'size',
+      type: 'number',
+      description: 'Arrow size in pixels.',
+    },
+    {
+      name: 'offset',
+      type: "GetProps<typeof PopperArrow>['offset']",
+      description: 'Move the arrow farther from the edge of the content in pixels.',
+    },
+    {
+      name: 'animatePosition',
+      type: 'boolean',
+      description: 'Apply the configured transition as the arrow moves.',
+    },
+    {
+      name: 'ref',
+      type: 'Ref<ThestralUIElement>',
+      description: 'Receives the arrow element.',
+    },
+  ]}
+/>

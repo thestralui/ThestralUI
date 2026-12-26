@@ -1,0 +1,99 @@
+---
+title: Animate
+description: Show and hide a subtree while controlling when it mounts.
+name: animate
+component: Animate
+package: thestralui
+---
+
+Use `present` to toggle the content. If the child owns state that should survive
+a close, set `keepChildrenMounted`. Add `lazyMount` to defer the first render
+until the user opens the panel.
+
+```tsx
+import { Animate, Text } from 'thestralui'
+
+export function Notice({ open }: { open: boolean }) {
+  return (
+    <Animate type="presence" present={open} lazyMount keepChildrenMounted>
+      <Text key="notice" transition="quick" opacity="1 enter:0 exit:0">
+        Your draft is saved.
+      </Text>
+    </Animate>
+  )
+}
+```
+
+For a list of keyed children that enter and leave independently, use
+[AnimatePresence](/docs/components/animate-presence/).
+
+[Try the live example](/components/animate/).
+
+## Animate
+
+<PropsTable
+  data={[
+    {
+      name: 'type',
+      type: '"presence"',
+      required: true,
+      description: 'Use "presence" to animate changes to the visible state.',
+    },
+    {
+      name: 'present',
+      type: 'boolean',
+      required: true,
+      description: 'Set to true to show the child or false to start its exit.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'The content to animate. Give each child a stable key.',
+    },
+    {
+      name: 'lazyMount',
+      type: 'boolean',
+      description: 'Defer mounting until the first time the content is shown.',
+    },
+    {
+      name: 'keepChildrenMounted',
+      type: 'boolean',
+      description:
+        'Retain child state after exit and block interaction while the content is inactive.',
+    },
+    {
+      name: 'initial',
+      type: 'boolean',
+      description:
+        'Set to false to skip the entrance animation for children present on the first render.',
+    },
+    {
+      name: 'mode',
+      type: '"wait" | "sync"',
+      description:
+        'Use "sync" to overlap entrances and exits, or "wait" to finish exits first.',
+    },
+    {
+      name: 'custom',
+      type: 'object',
+      description:
+        'JSON-serializable data for the exit animation, such as the direction of travel.',
+    },
+    {
+      name: 'onExitComplete',
+      type: '(() => void)',
+      description: 'Runs once all exiting children have finished.',
+    },
+    {
+      name: 'presenceAffectsLayout',
+      type: 'boolean',
+      description: 'Refresh the presence context when a layout change can affect siblings.',
+    },
+    {
+      name: 'passThrough',
+      type: 'boolean',
+      description: 'Bypass presence tracking and render the children directly.',
+    },
+  ]}
+/>

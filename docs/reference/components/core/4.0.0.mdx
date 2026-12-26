@@ -1,0 +1,50 @@
+---
+title: Core layout measurement
+description: Pause layout observations for a hidden subtree without unmounting it.
+name: core
+component: LayoutMeasurementController
+package: core
+---
+
+Use `LayoutMeasurementController` when a web panel stays mounted while hidden.
+Set `disable` while it is closed, then clear it to resume measuring. The
+controller leaves visibility and interactivity to the panel.
+
+```tsx
+import { LayoutMeasurementController, View } from '@thestralui/core'
+
+export function Panel({ open }: { open: boolean }) {
+  return (
+    <LayoutMeasurementController disable={!open}>
+      <View
+        display={open ? 'flex' : 'none'}
+        onLayout={({ nativeEvent }) => console.log(nativeEvent.layout.width)}
+      />
+    </LayoutMeasurementController>
+  )
+}
+```
+
+[Dialog.Portal](/docs/components/dialog/) already manages this for its contents.
+
+[Try layout measurement inside Dialog](/components/core/).
+
+## LayoutMeasurementController
+
+<PropsTable
+  data={[
+    {
+      name: 'disable',
+      type: 'boolean',
+      required: true,
+      description:
+        'Pause layout measurements while true. Pending measurements resume when set to false.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      required: true,
+      description: 'Mounted subtree containing the elements to measure.',
+    },
+  ]}
+/>
