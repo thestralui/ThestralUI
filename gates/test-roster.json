@@ -18803,6 +18803,7 @@
         "an expanded stack that exceeds the window exposes a bounded scroll area"
       ],
       "code/ui/components-test/ToastPlacement.native.test.tsx": [
+        "a capped native toast viewport keeps its corner and shrinks inside its safe edges",
         "explicit native widths keep the selected viewport edge"
       ],
       "code/ui/components-test/ToastPresentation.native.test.tsx": [
