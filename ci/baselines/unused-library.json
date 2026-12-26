@@ -153,14 +153,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "718e5afff2827495705e84c0ff9ae2dffdf666e58a75201c4373fc93f21f9ab0",
-      "path": "code/core/core/bundle-native.mjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of bundle-native.mjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b14e4f3b330bfb3e9b651d9d3bb5f54a9931775239f2b3f164a60b88c389face",
       "path": "code/core/core/native-test.cjs",
       "rule": "unused-file",
@@ -310,14 +302,6 @@
       "rule": "unused-export",
       "owner": "thestral-ui",
       "reason": "Confirm consumers of noCentroid in TouchHistoryMath.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d5518fb88996ae2f0605cc11ed38520f1d8afaf8fe0abda7071225a38cf5893e",
-      "path": "code/core/react-native-types/vitest.config.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Check test discovery and package fixture entrypoints for vitest.config.ts before removing the source.",
       "expires": "2027-03-01"
     },
     {
@@ -1094,14 +1078,6 @@
       "rule": "unused-export",
       "owner": "thestral-ui",
       "reason": "Confirm consumers of getWebKeyboardHeight in webViewport.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5e3908da61e29843699f980c9ca452915277372d70cb91029d22cb4804e75242",
-      "path": "code/ui/thestralui/bundle-native.mjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of bundle-native.mjs before retiring this unreferenced file.",
       "expires": "2027-03-01"
     },
     {

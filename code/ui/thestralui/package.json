@@ -318,7 +318,7 @@
   },
   "scripts": {
     "build": "thestralui-build",
-    "afterBuild": "node bundle-native.mjs",
+    "afterBuild": "node scripts/bundle-native.mjs",
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
