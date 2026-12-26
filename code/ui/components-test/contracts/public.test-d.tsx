@@ -138,3 +138,35 @@ export const hairline: number = tokens.custom.hairline.val
 
 const artwork = createTokens({ artwork: { thumbnail: 57 } } as const)
 export const thumbnail: 57 = artwork.artwork.thumbnail.val
+
+type PopupProps = ComponentProps<typeof import('@thestralui/popper').PopperProvider>
+type SelectionProps = ComponentProps<typeof import('@thestralui/select').SelectProvider>
+type PresenceProps = ComponentProps<
+  typeof import('@thestralui/animate-presence').PresenceChild
+>
+type LogoProps = ComponentProps<typeof import('@thestralui/logo').ThestralUILogo>
+type RuntimeProps = ComponentProps<
+  typeof import('@thestralui/web/internal-runtime').ThestralUIProvider
+>
+
+// Check the installed skin entry as well as the behavior package. An inaccessible
+// deep import in a generated declaration can erase both indexed access types.
+type ToggleItem = ComponentProps<typeof import('thestralui/toggle-group').ToggleGroupItem>
+
+export type InvalidForwardedProps = [
+  Reject<typeof wrongHost extends LogoProps['ref'] ? true : false>,
+  Reject<typeof wrongHost extends PopupProps['arrowRef'] ? true : false>,
+  Reject<string extends PopupProps['context'] ? true : false>,
+  Reject<number extends SelectionProps['value'] ? true : false>,
+  Reject<string extends PresenceProps['custom'] ? true : false>,
+  Reject<{} extends RuntimeProps ? true : false>,
+  Reject<number extends ToggleItem['activeStyle'] ? true : false>,
+  Reject<boolean extends ToggleItem['activeTheme'] ? true : false>,
+]
+
+export const arrowHost: PopupProps['arrowRef'] = host
+export const logoHost: LogoProps['ref'] = host
+export const single: SelectionProps['value'] = 'a'
+export const multiple: SelectionProps['value'] = ['a', 'b']
+export const exitProps: PresenceProps['custom'] = { direction: 1 }
+export const activeTheme: ToggleItem['activeTheme'] = 'brand'
