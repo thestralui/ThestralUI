@@ -408,7 +408,7 @@ export const SheetRoot = createRefComponent<RNView, SheetProps>(
   }
 )
 
-export const Sheet = withStaticProperties(SheetRoot, {
+export const Sheet = /* @__PURE__ */ withStaticProperties(SheetRoot, {
   Root: SheetRoot,
   // the same callable as Sheet: decorating SheetRoot twice would make Sheet a bound copy
   Controlled: SheetRoot as unknown as FunctionComponent<
@@ -428,4 +428,8 @@ export const Sheet = withStaticProperties(SheetRoot, {
   ScrollView: SheetScrollView,
 })
 
-export const SheetControlled = Sheet.Controlled
+// Named parts can be used without the compound and its ScrollView.
+function controlledSheet() {
+  return Sheet.Controlled
+}
+export const SheetControlled = /* @__PURE__ */ controlledSheet()
