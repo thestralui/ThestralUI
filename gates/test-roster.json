@@ -9384,7 +9384,8 @@
       "code/core/core-test/createFont.web.test.tsx": [
         "createFont > should return a font object with normalised property hashes",
         "getFontSized > a numeric size applies as a literal fontSize and drops the token lineHeight",
-        "getFontSized > a size token still pairs its fontSize with the token lineHeight"
+        "getFontSized > a size token still pairs its fontSize with the token lineHeight",
+        "getFontSized > the published dynamic size accepts font keys, pixels and the default"
       ],
       "code/core/core-test/createRefComponent.web.test.tsx": [
         "Dialog.Portal forwards the consumer ref to its frame",
@@ -10464,7 +10465,8 @@
       ],
       "code/core/core-test/pressResponderConfig.web.test.tsx": [
         "disabled changes take effect before layout and cancel delayed activation",
-        "omitting the optional press configuration is safe on the first contact"
+        "omitting the optional press configuration is safe on the first contact",
+        "press configuration types the contact, click and activation callbacks"
       ],
       "code/core/core-test/pressTarget.native.test.tsx": [
         "a slotted native pressable keeps its larger edge and the measured minimum",
@@ -11230,7 +11232,8 @@
       ],
       "code/core/core-test/transitionTypes.web.test.tsx": [
         "transition type inference > ExtractAnimationConfig properly extracts config from AnimationDriver",
-        "transition type inference > InferThestralUIConfig extracts animation keys from AnimationDriver"
+        "transition type inference > InferThestralUIConfig extracts animation keys from AnimationDriver",
+        "transition type inference > the public transition input matches the resolver and accepts web props"
       ],
       "code/core/core-test/updateConfig.web.test.tsx": [
         "updateConfig > ignores inherited config keys",
@@ -13739,6 +13742,7 @@
         "createStyledHOC > a receiver with conditional text styles keeps its props when wrapped",
         "createStyledHOC > annotating the render props param merges custom props over the component",
         "createStyledHOC > custom props survive re-styling the HOC",
+        "createStyledHOC > frames render nodes while triggers can declare a render callback",
         "createStyledHOC > generics infer from the component, render props default to its props",
         "createStyledHOC > options are the third argument",
         "createStyledHOC > the render ref parameter accepts a required React ref annotation"
@@ -13896,6 +13900,7 @@
         "styled v3 overloads > displayName is a styled option and name remains an instance prop",
         "styled v3 overloads > named variants and axes keep their branch names and conditional forms",
         "styled v3 overloads > options accept own variant and consumed context defaults only",
+        "styled v3 overloads > plain receivers keep their own child contract when styled",
         "styled v3 overloads > static class strings are typed as static style input leaves only",
         "styled v3 overloads > third advanced static config is preserved",
         "styled v3 overloads > unknown variant props are rejected"
@@ -17659,7 +17664,8 @@
         "rows switches Input to a textarea and keeps selection on its new host",
         "shape sizes preserve relative lengths and use the configured square for ladder names",
         "the focus guard package resolves its declared source entry",
-        "the headless radio example maps a DOM button click to selection through Slot"
+        "the headless radio example maps a DOM button click to selection through Slot",
+        "the published shape variant accepts size tokens and pixels"
       ],
       "code/ui/components-test/PullToRefresh.native.test.tsx": [
         "a failed refresh reports only to the app, clears the busy state and allows retry"
