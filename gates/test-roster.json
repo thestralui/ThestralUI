@@ -1,6 +1,15 @@
 {
   "bun": {
     "unit": {
+      "ci/probes/api-public-contracts-families.test.ts": [
+        "a component must document own props even when a host declares the same name and type",
+        "a referenced host group covers props derived from the packed component type",
+        "a table without its inherited group must document the inherited prop itself",
+        "an inheritance link cannot hide a wrong inline type or declared default",
+        "an unknown, computed or example-only group cannot satisfy the reference",
+        "common Text props and the text family have separate paths on every filesystem",
+        "the packed family gate rejects independent inventory, prop, scenario and evidence mutations"
+      ],
       "ci/probes/test-reports.test.ts": [
         "Android instrumentation requires an uninterrupted pass for each registered method",
         "Detox JSON requires the original successful invocation and consistent totals",
