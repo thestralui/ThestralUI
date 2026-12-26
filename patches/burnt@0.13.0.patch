@@ -61,7 +61,7 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +      // replacement can remove the outgoing indicator before presenting.
 +      self.currentToast?.dismiss()
      }.runOnQueue(.main)
-@@ -268 +309,83 @@
+@@ -268 +309,87 @@
  }
 +
 +// SPIndicator calls its completion on both timeout and drag, after two
@@ -87,7 +87,11 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +  }
 +
 +  public func finish(frame: CGRect, bounds: CGRect) {
-+    guard !bounds.intersects(frame), let callback = notify else { return }
++    // SPIndicator's top exit starts at -(top safe inset + 50) even when
++    // Dynamic Type makes the indicator taller than its original 50 points.
++    // A short drag has already returned to its visible model position.
++    let exitingTop = frame.minY <= bounds.minY - 50
++    guard exitingTop || !bounds.intersects(frame), let callback = notify else { return }
 +    notify = nil
 +    callback(id)
 +  }
