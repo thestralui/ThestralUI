@@ -36,11 +36,12 @@ export type PressResponderConfig = {
     onPressChange?: (active: boolean) => void;
 };
 export * from './Dimensions.js';
+type WebSelection<T> = T extends unknown ? 'web' extends keyof T ? T['web'] | (string extends keyof T ? undefined : never) : undefined : never;
 export declare const Platform: {
     OS: string;
     select<T extends object>(obj: T & {
         web?: unknown;
-    }): 'web' extends keyof T ? T['web'] : undefined;
+    }): WebSelection<T>;
 };
 export declare const StyleSheet: {
     create<T>(styles: T): T;

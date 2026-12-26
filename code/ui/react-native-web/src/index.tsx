@@ -52,11 +52,17 @@ export type PressResponderConfig = {
 
 export * from './Dimensions'
 
+type WebSelection<T> = T extends unknown
+  ? 'web' extends keyof T
+    ? T['web'] | (string extends keyof T ? undefined : never)
+    : undefined
+  : never
+
 export const Platform = {
   OS: 'web',
 
   select<T extends object>(obj: T & { web?: unknown }) {
-    return obj.web as 'web' extends keyof T ? T['web'] : undefined
+    return obj.web as WebSelection<T>
   },
 }
 
