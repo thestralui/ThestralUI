@@ -74,7 +74,6 @@ Contains every component for the tooltip.
     {
       name: 'children',
       type: 'React.ReactNode',
-      required: true,
       description: `Must contain Tooltip.Content`,
     },
     {
@@ -117,14 +116,14 @@ Contains every component for the tooltip.
       name: 'stayInFrame',
       type: 'ShiftProps | boolean',
       required: false,
-      default: '{ padding: 10 }',
+      default: true,
       description: `Shifts the tooltip horizontally to stay within viewport bounds. Pass an object to customize shift behavior (mainAxis, crossAxis, padding).`,
     },
     {
       name: 'allowFlip',
-      type: 'FlipProps',
+      type: 'FlipProps | boolean',
       required: false,
-      description: `See floating-ui flip().`,
+      description: `Try another side of the trigger if the tooltip does not fit.`,
     },
     {
       name: 'offset',
@@ -138,6 +137,13 @@ Contains every component for the tooltip.
       required: false,
       description: `Sets the z-index of the tooltip portal. Only needed for global/scoped tooltips mounted at the root - inline tooltips automatically participate in z-index stacking. See the Scoping section below.`,
     },
+    { name: 'disableAutoCloseOnScroll', type: 'boolean', description: 'Keep the tooltip open as the page scrolls.' },
+    { name: 'focus', type: '{ enabled?: boolean; visibleOnly?: boolean }', description: 'Choose whether focus opens the tooltip and whether it must be visibly indicated.' },
+    { name: 'resize', type: "boolean | Omit<SizeOptions, 'apply'>", description: 'Constrain the tooltip to the available space.' },
+    { name: 'strategy', type: 'Strategy', description: 'Choose absolute or fixed positioning for the floating panel.' },
+    { name: 'disableRTL', type: 'boolean', description: 'Keep start and end alignment from mirroring in right-to-left layouts.' },
+    { name: 'passThrough', type: 'boolean', description: 'Pause positioning and resize updates when a different layout takes over.' },
+    { name: 'scope', type: 'string', description: 'Match the scope on the root and its parts.' },
   ]}
 />
 
