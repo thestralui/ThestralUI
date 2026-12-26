@@ -1,6 +1,10 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Fieldset, Label } from 'thestralui'
+import { Form } from '@thestralui/form'
+import { Switch } from '@thestralui/switch'
+import { Checkbox } from '@thestralui/checkbox'
+import { RadioGroup } from '@thestralui/radio-group'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 
@@ -41,6 +45,38 @@ export function captions() {
             A very long single line caption for a delivery address
           </Label>
         </div>
+      </ThestralUIProvider>
+    )
+  )
+}
+
+export const submissions: string[] = []
+export function checkout() {
+  const size = { width: 48, height: 28, margin: 5 }
+  flushSync(() =>
+    root.render(
+      <ThestralUIProvider config={config}>
+        <Form
+          onSubmit={() => {
+            submissions.push('submit')
+          }}
+        >
+          <input name="first" />
+          <input name="last" />
+          <Checkbox {...size} id="terms" name="terms" />
+          <Switch {...size} id="sound" name="sound" />
+          <RadioGroup name="food">
+            <RadioGroup.Item {...size} id="pear" value="pear" />
+            <RadioGroup.Item {...size} id="lime" value="lime" />
+          </RadioGroup>
+          <Form.Trigger
+            onPress={() => {
+              submissions.push('press')
+            }}
+          >
+            <span>Send</span>
+          </Form.Trigger>
+        </Form>
       </ThestralUIProvider>
     )
   )

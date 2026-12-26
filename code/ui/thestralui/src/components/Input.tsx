@@ -129,18 +129,24 @@ export const Input: SizedField<typeof UiInput.__tama> = createStyledHOC(
   }
 )
 
-export const TextArea: SizedField<typeof UiTextArea.__tama> = createStyledHOC(
-  TextAreaFrame,
-  function TextArea(props, ref) {
-    if (!isWeb && shouldRenderNativePlatform(props.native))
-      return <UiTextArea {...props} ref={ref} />
-    return (
-      <Theme name={'TextArea' as ThemeName}>
-        <TextAreaFrame ref={ref} {...props} />
-      </Theme>
-    )
-  }
-)
+// Preserve the platform's primary call signature when adding the size variant.
+// On web this gives inline handlers a textarea target, while the regular styled
+// signature still accepts handlers annotated for the earlier Input binding.
+type TextAreaCall = typeof UiTextArea extends {
+  (props: infer Primary): unknown
+  (props: never): unknown
+}
+  ? React.FunctionComponent<Primary & { size?: InputSize }>
+  : unknown
+export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
+  if (!isWeb && shouldRenderNativePlatform(props.native))
+    return <UiTextArea {...props} ref={ref} />
+  return (
+    <Theme name={'TextArea' as ThemeName}>
+      <TextAreaFrame ref={ref} {...props} />
+    </Theme>
+  )
+}) as TextAreaCall & SizedField<typeof UiTextArea.__tama>
 
 export type InputProps = GetProps<typeof Input>
 export type TextAreaProps = GetProps<typeof TextArea>

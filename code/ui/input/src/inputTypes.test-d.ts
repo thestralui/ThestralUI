@@ -256,3 +256,21 @@ describe('InputProps derivation', () => {
     expectTypeOf<TextAreaProps>().toEqualTypeOf<Derived>()
   })
 })
+
+test('TextArea infers the rendered DOM element and accepts legacy annotated handlers', () => {
+  TextArea({
+    onChange(event) {
+      expectTypeOf(event.currentTarget).toMatchTypeOf<HTMLTextAreaElement>()
+      expectTypeOf(event.currentTarget).not.toHaveProperty('files')
+    },
+    onScroll(event) {
+      expectTypeOf(event.currentTarget).toMatchTypeOf<HTMLTextAreaElement>()
+      expectTypeOf(event.currentTarget).not.toHaveProperty('checked')
+    },
+  })
+  TextArea({
+    onChange(event: React.ChangeEvent<HTMLInputElement>) {
+      return event.currentTarget.value
+    },
+  })
+})

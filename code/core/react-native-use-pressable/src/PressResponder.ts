@@ -327,7 +327,17 @@ export class PressResponder {
               if (this.grant) this._receiveSignal(RESPONDER_TERMINATED, this.grant)
             }
             const release = (native: KeyboardEvent) => {
-              if (native.key !== key) return
+              if (native.key !== key) {
+                // Releasing a different activation key interrupts this
+                // gesture. Ordinary modifier releases are unrelated.
+                if (
+                  native.key === 'Enter' ||
+                  native.key === ' ' ||
+                  native.key === 'Spacebar'
+                )
+                  cancel()
+                return
+              }
               if (
                 native.target !== owner ||
                 !owner.isConnected ||

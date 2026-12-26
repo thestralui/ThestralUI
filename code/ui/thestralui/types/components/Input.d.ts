@@ -5,7 +5,13 @@ type SizedField<Field extends typeof UiInput.__tama | typeof UiTextArea.__tama> 
     size?: InputSize;
 }, Field[5]>;
 export declare const Input: SizedField<typeof UiInput.__tama>;
-export declare const TextArea: SizedField<typeof UiTextArea.__tama>;
+type TextAreaCall = typeof UiTextArea extends {
+    (props: infer Primary): unknown;
+    (props: never): unknown;
+} ? React.FunctionComponent<Primary & {
+    size?: InputSize;
+}> : unknown;
+export declare const TextArea: TextAreaCall & SizedField<typeof UiTextArea.__tama>;
 export type InputProps = GetProps<typeof Input>;
 export type TextAreaProps = GetProps<typeof TextArea>;
 export {};

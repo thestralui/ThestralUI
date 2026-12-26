@@ -26,14 +26,24 @@ test('secondary and modified primary pointer presses cannot toggle a dropdown', 
 }) => {
   await ready(page, 'menu')
   const trigger = page.locator('#trigger')
-  for (const props of [{ button: 2 }, { button: 1 }, { button: 0, ctrlKey: true }]) {
+  for (const props of [
+    { button: 2 },
+    { button: 1 },
+    { button: 0, ctrlKey: true },
+    { button: 0, altKey: true },
+    { button: 0, metaKey: true },
+    { button: 0, shiftKey: true },
+  ]) {
     await trigger.dispatchEvent('pointerdown', {
       pointerType: 'mouse',
       isPrimary: true,
       ...props,
     })
+    await trigger.dispatchEvent('click', { detail: 0, ...props })
   }
   expect(await page.evaluate(() => eventMenu.events)).toEqual([])
+  await trigger.dispatchEvent('click', { detail: 0, button: 0 })
+  expect(await page.evaluate(() => eventMenu.events)).toEqual(['open'])
 })
 test('disabling a trigger cancels its pending hover request', async ({ page }) => {
   await ready(page, 'hover')

@@ -2190,13 +2190,13 @@ export function createComponent<
               if (process.env.THESTRALUI_TARGET === 'web') {
                 // @ts-ignore
                 onClick?.(e)
-                // matches RN pressable behavior - only when an explicit press
-                // handler is set, so a press clause alone doesn't swallow clicks
-                if (onPress || onClick) {
-                  e.stopPropagation()
-                }
               }
+              // A form control must be able to tell a consumer's explicit
+              // stopPropagation from this host's default press isolation.
               onPress?.(e)
+              if (process.env.THESTRALUI_TARGET === 'web' && (onPress || onClick)) {
+                e.stopPropagation()
+              }
               if (isWeb && !onPress && !onClick && onLongPress && e.detail === 0) {
                 e.stopPropagation()
                 onLongPress(e)

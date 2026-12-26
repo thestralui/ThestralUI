@@ -106,7 +106,16 @@ export function show(withButtons = true) {
         <input aria-label="Other" id="other" />
         {withButtons &&
           (
-            ['button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'menuitem'] as const
+            [
+              'button',
+              'link',
+              'checkbox',
+              'radio',
+              'switch',
+              'tab',
+              'option',
+              'menuitem',
+            ] as const
           ).map((role) => (
             <Pressable
               key={role}

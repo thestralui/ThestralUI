@@ -89,6 +89,21 @@ test('an interrupted keyboard press cannot activate a later target', async ({ pa
     )
     .toEqual(['button'])
 })
+test('a mismatched activation release cancels the press on its original host', async ({
+  page,
+}) => {
+  const button = page.locator('#button')
+  await button.focus()
+  await page.keyboard.down('Space')
+  await button.dispatchEvent('keyup', { key: 'Enter', bubbles: true })
+  await expect.poll(() => interactions(page)).toEqual(['down', 'up'])
+  await page.keyboard.up('Space')
+  expect(await interactions(page)).toEqual(['down', 'up'])
+  await button.press('Enter')
+  await expect
+    .poll(async () => (await interactions(page)).slice(2).sort())
+    .toEqual(['button', 'down', 'up'])
+})
 test('editors, modifier shortcuts and IME commits cannot press an ancestor', async ({
   page,
 }) => {
@@ -106,7 +121,7 @@ test('an ARIA link without href activates on Enter', async ({ page }) => {
     .toEqual(['down', 'link', 'up'])
 })
 test('Space activates custom selection and menu roles', async ({ page }) => {
-  for (const role of ['checkbox', 'radio', 'switch', 'tab', 'menuitem']) {
+  for (const role of ['checkbox', 'radio', 'switch', 'tab', 'option', 'menuitem']) {
     await page.locator('#' + role).press('Space')
     await expect.poll(() => interactions(page)).toContain(role)
   }

@@ -159,6 +159,8 @@ test('scroll events retain a snapshot of offsets and the inner viewport', async 
       el.scrollTop = 60
       await view.nextLayout()
       const event = view.events[0]
+      if (!event.persist) throw new Error('Missing persist on a dispatched scroll event')
+      event.persist()
       el.scrollTop = 130
       return [
         event.nativeEvent.contentOffset.y,
@@ -181,6 +183,24 @@ test('paging snaps to the viewport regardless of row height', async ({ page }) =
     )
   ).toBe(true)
 })
+
+for (const rtl of [false, true]) {
+  test(`a shorter ${rtl ? 'horizontal RTL' : 'vertical'} list releases obsolete pages`, async ({
+    page,
+  }) => {
+    await mount(page, { paging: true, rtl })
+    const scroll = page.locator('#scroll')
+    await expect(scroll).toHaveJSProperty('tabIndex', 0)
+    await page.evaluate((rtl) => view.render({ rows: 1, paging: true, rtl }), rtl)
+    await expect(scroll).toHaveJSProperty('tabIndex', -1)
+    expect(
+      await scroll.evaluate((node) => [
+        node.scrollWidth - node.clientWidth,
+        node.scrollHeight - node.clientHeight,
+      ])
+    ).toEqual([0, 0])
+  })
+}
 
 test('sticky header indices count rendered rows only', async ({ page }) => {
   await mount(page, { sticky: true })

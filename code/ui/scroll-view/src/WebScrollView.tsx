@@ -41,6 +41,8 @@ export type WebScrollEvent = {
     layoutMeasurement: { width: number; height: number }
   }
   timeStamp: number
+  /** Present on dispatched events. Older caller-created snapshots can omit it. */
+  persist?(): void
 }
 
 // native consumers receive native events; web exposes their common scroll payload.
@@ -235,13 +237,19 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
     const [pageCount, setPageCount] = React.useState(0)
     useIsomorphicLayoutEffect(() => {
       const node: HTMLElement | null = scrollNodeRef.current
-      const content = innerViewRef.current
+      const content: HTMLElement | null = innerViewRef.current
       const trackFocus = scrollEnabled && rest.tabIndex == null
       if (!node || !content || (!trackFocus && !pagingEnabled)) return
       const measure = () => {
         const viewport = horizontal ? node.clientWidth : node.clientHeight
-        const extent = horizontal ? node.scrollWidth : node.scrollHeight
         if (!viewport) return
+        // The old snap anchors can extend beyond the new content after a list
+        // shrinks. Measuring the scrollport would count those obsolete pages.
+        const extent = pagingEnabled
+          ? pageExtent(node, content, horizontal)
+          : horizontal
+            ? node.scrollWidth
+            : node.scrollHeight
         if (trackFocus) node.tabIndex = extent > viewport ? 0 : -1
         if (pagingEnabled) setPageCount(Math.ceil(extent / viewport))
       }
@@ -452,3 +460,27 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
 )
 
 WebScrollView.displayName = 'ScrollView'
+
+function pageExtent(node: HTMLElement, content: HTMLElement, horizontal = false) {
+  const view = node.ownerDocument.defaultView!
+  const portStyle = view.getComputedStyle(node)
+  const contentStyle = view.getComputedStyle(content)
+  if (horizontal) {
+    const start =
+      portStyle.direction === 'rtl'
+        ? node.clientWidth - content.offsetLeft - content.offsetWidth
+        : content.offsetLeft
+    return (
+      start +
+      Math.max(content.offsetWidth, content.scrollWidth) +
+      parseFloat(contentStyle.marginInlineEnd) +
+      parseFloat(portStyle.paddingInlineEnd)
+    )
+  }
+  return (
+    content.offsetTop +
+    Math.max(content.offsetHeight, content.scrollHeight) +
+    parseFloat(contentStyle.marginBottom) +
+    parseFloat(portStyle.paddingBottom)
+  )
+}

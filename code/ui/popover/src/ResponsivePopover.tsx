@@ -32,6 +32,7 @@ export function ResponsivePopover({
   width: requestedWidth = 360,
   offset: gap = 8,
   labelledBy,
+  interactions,
   anchorRef,
   anchorRect,
   children,
@@ -180,22 +181,39 @@ export function ResponsivePopover({
         <RemoveScroll enabled={open && enableRemoveScroll}>
           <Dismissable
             disableOutsidePointerEvents={open}
-            forceUnmount={!open}
+            forceUnmount={!open || interactions?.alwaysDisable?.dismiss}
+            onEscapeKeyDown={interactions?.onEscapeKeyDown}
+            onInteractOutside={interactions?.onInteractOutside}
             onPointerDownOutside={(details) => {
+              interactions?.onPointerDownOutside?.(details)
               const event = details.event
               if (event?.button === 2 || (event?.button === 0 && event.ctrlKey)) {
                 details.cancel()
               }
             }}
-            onFocusOutside={(event) => event.cancel()}
+            onFocusOutside={(event) => {
+              interactions?.onFocusOutside?.(event)
+              event.cancel()
+            }}
             onDismiss={() => dismissible && onOpenChange(false)}
           >
             <FocusScope
-              loop
-              enabled={open}
-              trapped={open}
+              loop={interactions?.trapFocus !== false}
+              enabled={
+                open &&
+                !interactions?.disableFocusScope &&
+                !interactions?.alwaysDisable?.focus
+              }
+              trapped={open && interactions?.trapFocus !== false}
               forceUnmount={!open}
+              onMountAutoFocus={interactions?.onOpenAutoFocus}
               onUnmountAutoFocus={(event) => {
+                if (interactions?.onCloseAutoFocus === false) {
+                  event.cancel()
+                  return
+                }
+                interactions?.onCloseAutoFocus?.(event)
+                if (event.isCanceled) return
                 if (returnFocus.current?.isConnected) {
                   event.cancel()
                   returnFocus.current.focus({ preventScroll: true })

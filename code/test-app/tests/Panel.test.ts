@@ -97,3 +97,19 @@ test('responsive panels honor the requested width, placement and anchor gap', as
     )
     .toEqual([230, 148])
 })
+
+test('responsive content can veto Escape and outside presses and observe focus', async ({
+  page,
+}) => {
+  const panel = await show(page, 'responsive')
+  await expect(page.locator('#first')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeVisible()
+  await page.mouse.click(8, 8)
+  await expect(panel).toBeVisible()
+  await page.locator('#end').click()
+  await expect(panel).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => panels.events))
+    .toEqual(['opened', 'escape-key', 'outside-press', 'pointer', 'closed'])
+})

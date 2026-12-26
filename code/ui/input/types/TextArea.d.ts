@@ -49,9 +49,11 @@ declare const TextAreaFrame: ThestralUIComponent<import("@thestralui/web").TamaD
     readonly isInput: true;
 } & import("@thestralui/web").StaticConfigPublic>;
 type Frame = typeof TextAreaFrame.__tama;
-type TextAreaDOM = React.TextareaHTMLAttributes<HTMLTextAreaElement & HTMLInputElement>;
-type TextAreaEvents = Pick<TextAreaDOM, Extract<keyof React.DOMAttributes<HTMLTextAreaElement>, `on${string}`> | 'cols' | 'wrap'>;
-export declare const TextArea: ThestralUIComponent<Frame[0], Frame[1], Omit<Frame[2], keyof TextAreaEvents> & Pick<InputNativeProps, 'onKeyPress' | 'onScroll'> & TextAreaEvents, Frame[3], Frame[4], Frame[5]>;
+type TextAreaEvents<Host> = Pick<React.TextareaHTMLAttributes<Host>, Extract<keyof React.DOMAttributes<Host>, `on${string}`> | 'cols' | 'wrap'>;
+type TextAreaComponent = ThestralUIComponent<Frame[0], Frame[1], Omit<Frame[2], keyof TextAreaEvents<HTMLTextAreaElement>> & Pick<InputNativeProps, 'onKeyPress' | 'onScroll'> & TextAreaEvents<HTMLTextAreaElement & HTMLInputElement>, Frame[3], Frame[4], Frame[5]>;
+type WebEvents = TextAreaEvents<HTMLTextAreaElement>;
+type WebTextArea = React.FunctionComponent<Omit<React.ComponentProps<TextAreaComponent>, keyof WebEvents> & WebEvents>;
+export declare const TextArea: WebTextArea & TextAreaComponent;
 export type TextAreaProps = GetProps<typeof TextArea>;
 export {};
 //# sourceMappingURL=TextArea.d.ts.map

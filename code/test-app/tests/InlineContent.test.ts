@@ -53,6 +53,15 @@ test('the spinner rotates inside its viewport and retains the chosen ink', async
   expect(result.scroll).toEqual([20, 20])
 })
 
+test('styled spinner wrappers pass explicit colors to each ring', async ({ page }) => {
+  await page.evaluate(() => inlineContent.showStrokes())
+  expect(
+    await page
+      .locator('main svg circle:first-child')
+      .evaluateAll((circles) => circles.map((circle) => getComputedStyle(circle).stroke))
+  ).toEqual(['rgb(144, 32, 10)', 'rgb(0, 128, 128)', 'rgb(11, 33, 44)', 'rgb(255, 0, 0)'])
+})
+
 test('decorative rules expose no separator orientation', async ({ page }) => {
   expect(await page.locator('#rule').getAttribute('aria-orientation')).toBeNull()
 })

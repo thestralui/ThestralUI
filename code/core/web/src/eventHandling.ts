@@ -37,7 +37,6 @@ export function getWebEvents<E extends EventLikeObject>(
   }
   if (!events.onPressIn && !events.onPressOut && !events.onLongPress) return handlers
 
-  if (instance.webPress) instance.webPress.onLongPress = events.onLongPress
   const begin = (e: any, touch: boolean) => {
     const press = (instance.webPress ??= {})
     if (touch) press.lastTouch = e.timeStamp
@@ -55,8 +54,10 @@ export function getWebEvents<E extends EventLikeObject>(
       end(event, true)
     }
     press.suppressClick = false
-    press.onLongPress = events.onLongPress
-    if (press.onLongPress) {
+    // The contact belongs to the record that received it. A virtualized
+    // list can rebind the same DOM node to a new callback mid-gesture.
+    const onLongPress = events.onLongPress
+    if (onLongPress) {
       const host = e.currentTarget as HTMLElement
       const { id } = host
       const identity = host.getAttribute('data-testid')
@@ -84,7 +85,7 @@ export function getWebEvents<E extends EventLikeObject>(
           return
         }
         press.suppressClick = true
-        press.onLongPress?.(held)
+        onLongPress(held)
       }, hostProps.delayLongPress ?? 500)
     }
     events.onPressIn?.(e)

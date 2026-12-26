@@ -139,3 +139,27 @@ test.each([true, false])(
     expect(inputs[0].name).not.toBe(inputs[2].name)
   }
 )
+
+test('activating a nested radio cannot select its enclosing radio', () => {
+  const outer = vi.fn()
+  const inner = vi.fn()
+  const page = render(
+    wrap(
+      <RadioGroup value="one" onValueChange={outer}>
+        <RadioGroup.Item value="one" />
+        <RadioGroup.Item value="two" render="div">
+          <RadioGroup value="a" onValueChange={inner}>
+            <RadioGroup.Item value="a" />
+            <RadioGroup.Item id="nested" value="b" />
+          </RadioGroup>
+        </RadioGroup.Item>
+      </RadioGroup>
+    )
+  )
+  const radio = page.container.querySelector('#nested')!
+  fireEvent.keyDown(radio, { key: ' ' })
+  fireEvent.keyUp(radio, { key: ' ' })
+  fireEvent.click(radio)
+  expect(inner).toHaveBeenCalledExactlyOnceWith('b')
+  expect(outer).not.toHaveBeenCalled()
+})

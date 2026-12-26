@@ -147,7 +147,9 @@ export function useCheckbox<R, P extends CheckboxBehaviorProps>(
         setChecked((previous) => (isIndeterminate(previous) ? true : !previous))
       }
       if (isFormControl) {
-        activation.current = true
+        activation.current =
+          process.env.THESTRALUI_TARGET !== 'web' ||
+          !('isPropagationStopped' in event && event.isPropagationStopped())
         event.stopPropagation?.()
         queueMicrotask(() => {
           activation.current = false

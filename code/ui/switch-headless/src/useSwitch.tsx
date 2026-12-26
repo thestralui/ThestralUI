@@ -88,7 +88,9 @@ export function useSwitch<
     const toggle = (event: GestureResponderEvent) => {
       setChecked((prevChecked) => !prevChecked)
       if (isFormControl) {
-        activation.current = true
+        activation.current =
+          process.env.THESTRALUI_TARGET !== 'web' ||
+          !('isPropagationStopped' in event && event.isPropagationStopped())
         event.stopPropagation?.()
         queueMicrotask(() => {
           activation.current = false

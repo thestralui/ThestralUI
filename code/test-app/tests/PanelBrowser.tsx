@@ -7,6 +7,7 @@ import { useState } from 'react'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 const root = createRoot(document.body.appendChild(document.createElement('main')))
+export const events: string[] = []
 function Scene({ mode }: { mode: string }) {
   const [open, change] = useState(false)
   const script = mode === 'script'
@@ -40,6 +41,19 @@ function Scene({ mode }: { mode: string }) {
         )}
         <Popover.Content
           aria-label="Route actions"
+          {...(mode === 'responsive' && {
+            onOpenAutoFocus: () => events.push('opened'),
+            onCloseAutoFocus: () => events.push('closed'),
+            onEscapeKeyDown: (details) => {
+              events.push(details.reason)
+              details.cancel()
+            },
+            onPointerDownOutside: (details) => {
+              events.push(details.reason)
+              details.cancel()
+            },
+            onInteractOutside: (details) => events.push(details.interaction),
+          })}
           backgroundColor="white"
           padding={12}
           {...(mode === 'size' && { width: 230 })}

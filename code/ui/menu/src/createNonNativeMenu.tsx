@@ -717,12 +717,14 @@ export function createNonNativeMenu() {
                 //@ts-ignore
                 props[pressEvent],
                 (event) => {
-                  // only call handler if it's the left button (mousedown gets triggered by all mouse buttons)
-                  // but not when the control key is pressed (avoiding MacOS right click)
+                  // Leave context clicks and modified presses to the host.
                   if (!disabled) {
                     if (
                       isWeb &&
-                      ((event.button != null && event.button !== 0) || event.ctrlKey)
+                      ((event.button != null && event.button !== 0) ||
+                        event.ctrlKey ||
+                        (process.env.THESTRALUI_TARGET === 'web' &&
+                          (event.altKey || event.metaKey || event.shiftKey)))
                     )
                       return
                     toggleSelf()
@@ -741,7 +743,9 @@ export function createNonNativeMenu() {
                     !disabled &&
                     event.detail === 0 &&
                     event.button === 0 &&
-                    !event.ctrlKey
+                    !event.ctrlKey &&
+                    (process.env.THESTRALUI_TARGET !== 'web' ||
+                      !(event.altKey || event.metaKey || event.shiftKey))
                   )
                     toggleSelf()
                 }),

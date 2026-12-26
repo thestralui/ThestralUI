@@ -51,3 +51,38 @@ test('labels preserve inline runs, text alignment and single-line ellipsis', asy
   expect(layout.ellipsis).toBe('ellipsis')
   expect(layout.clipped).toBe(true)
 })
+
+test('Enter in a multi-field form activates the visible trigger exactly once', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => formCase.checkout())
+  await page.locator('input[name=first]').press('Enter')
+  expect(await page.evaluate(() => formCase.submissions)).toEqual(['press', 'submit'])
+})
+
+test('choice validation inputs cover their visible controls', async ({ page }) => {
+  await load(page)
+  await page.evaluate(() => formCase.checkout())
+  const proxies = page.locator('form input[aria-hidden=true]')
+  await expect(proxies).toHaveCount(4)
+  await expect
+    .poll(() =>
+      proxies.evaluateAll((nodes: HTMLInputElement[]) =>
+        nodes.map((input) => {
+          const id = input.type === 'radio' ? input.value : input.name
+          const host = document.getElementById(id)!.getBoundingClientRect()
+          const box = input.getBoundingClientRect()
+          return (
+            host.width > 0 &&
+            host.height > 0 &&
+            host.x === box.x &&
+            host.y === box.y &&
+            host.width === box.width &&
+            host.height === box.height
+          )
+        })
+      )
+    )
+    .toEqual([true, true, true, true])
+})

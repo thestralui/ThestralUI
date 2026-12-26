@@ -195,3 +195,27 @@ test('a web select restores its original selection on reset', async () => {
   await act(async () => form.reset())
   expect(select.value).toBe('pear')
 })
+
+test('stopped choice presses cannot leak proxy clicks into an enclosing action', () => {
+  const clicked = vi.fn()
+  const view = render(
+    wrap(
+      <form onClick={clicked}>
+        <Switch name="toggle" onPress={(event) => event.stopPropagation()} />
+        <Checkbox name="check" onPress={(event) => event.stopPropagation()} />
+        <RadioGroup name="radio">
+          <RadioGroup.Item value="first" onPress={(event) => event.stopPropagation()} />
+        </RadioGroup>
+        <Switch name="veto" onPress={(event) => event.preventDefault()} />
+      </form>
+    )
+  )
+  const [toggle, veto] = view.getAllByRole('switch')
+  for (const target of [toggle, view.getByRole('checkbox'), view.getByRole('radio')]) {
+    fireEvent.click(target)
+    expect(target.getAttribute('aria-checked')).toBe('true')
+  }
+  fireEvent.click(veto)
+  expect(veto.getAttribute('aria-checked')).toBe('false')
+  expect(clicked).not.toHaveBeenCalled()
+})

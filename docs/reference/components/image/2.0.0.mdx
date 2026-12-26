@@ -69,6 +69,31 @@ ThestralUI converts a string `src` to `source={{ uri: src }}` on native. Layout
 dimensions stay in `style`; they are not copied into the native source metadata.
 React Native `source` objects remain supported for migration, but `src` is preferred.
 
+## Measuring images on the web
+
+`Image.getSize(url)` and `Image.getSizeWithHeaders(url, {})` read the image
+dimensions directly. Both support promises and completion callbacks.
+
+A browser image element cannot attach custom request headers. If your app
+needs them, supply a loader in the settings you pass to `createThestralUI`.
+The loader controls which URLs may receive credentials and returns a blob
+for the browser to measure.
+
+```tsx
+const settings = {
+  async loadImageWithHeaders(uri: string, headers: Record<string, string>) {
+    const url = new URL(uri, location.href)
+    if (url.origin !== location.origin) throw new Error('Unexpected image origin')
+    const response = await fetch(url, { headers })
+    if (!response.ok) throw new Error('Image unavailable')
+    return response.blob()
+  },
+}
+```
+
+Without a loader, requests with nonempty headers reject or call the error
+callback. This prevents a silent request without the required credentials.
+
 ## Using with expo-image
 
 For better performance and features like blurhash placeholders and transitions,

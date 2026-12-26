@@ -14,8 +14,23 @@ import { createRoot } from 'react-dom/client'
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 const root = createRoot(document.body.appendChild(document.createElement('main')))
 const Ring = styled(Spinner, { displayName: 'Ring' })
+const Ink = styled(Spinner, { displayName: 'Ink', color: 'tomato' })
+const Tint = styled(Ink, { displayName: 'Tint' })
 export let measurable = false
 export let pressed = 0
+
+export function showStrokes() {
+  flushSync(() =>
+    root.render(
+      <ThestralUIProvider config={config}>
+        <Ring color="rgb(144, 32, 10)" />
+        <Ink color="teal" />
+        <Tint color="rgb(11, 33, 44)" />
+        <Ring color="red" />
+      </ThestralUIProvider>
+    )
+  )
+}
 
 export function show() {
   flushSync(() =>

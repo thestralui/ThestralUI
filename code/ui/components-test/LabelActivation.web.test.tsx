@@ -109,3 +109,30 @@ test('custom targets and non-label captions activate the named owner', () => {
   expect(click).toHaveBeenCalledOnce()
   expect(view.container.querySelector('input')!.checked).toBe(true)
 })
+
+test('implicit button-backed controls receive exactly one label activation', () => {
+  function ButtonTarget({ activate }: { activate(): void }) {
+    const [target, setTarget] = useState<HTMLButtonElement | null>(null)
+    const label = useLabelContext(target)
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-labelledby={label}
+        ref={setTarget}
+        onClick={activate}
+      />
+    )
+  }
+  const activate = vi.fn()
+  const view = render(
+    wrap(
+      <Label>
+        <span>Notifications</span>
+        <ButtonTarget activate={activate} />
+      </Label>
+    )
+  )
+  fireEvent.click(view.getByText('Notifications'))
+  expect(activate).toHaveBeenCalledOnce()
+})

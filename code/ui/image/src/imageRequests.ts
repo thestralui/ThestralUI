@@ -1,4 +1,5 @@
 import { ImageLoader } from '@thestralui/react-native-web-internals'
+import { getSetting } from '@thestralui/web'
 import type { ImageStatics } from './types'
 
 type Dimensions = { width: number; height: number }
@@ -36,26 +37,41 @@ function readSize(
   success?: Success,
   failure?: Failure
 ) {
-  const size = new Promise<Dimensions>((resolve, reject) => {
-    if (Object.keys(headers).length) {
-      reject(new Error('Browser image elements do not support custom request headers'))
-      return
-    }
-    if (!uri || typeof window === 'undefined') {
-      reject(new Error('Image measurement requires a URL and a browser'))
-      return
-    }
-    ImageLoader.getSize(
-      uri,
-      (width, height) => resolve({ width, height }),
-      () => reject(new Error('Unable to measure image'))
-    )
-  })
+  const size = measure(uri, headers)
   if (!success) return size
   void size.then(
     ({ width, height }) => success(width, height),
     (error) => failure?.(error)
   )
+}
+
+async function measure(
+  uri: string,
+  headers: Record<string, string>
+): Promise<Dimensions> {
+  if (!uri || typeof window === 'undefined') {
+    throw new Error('Image measurement requires a URL and a browser')
+  }
+  // An img cannot send custom headers. The application owns authenticated
+  // requests, while ImageLoader owns decoding and measuring the bytes.
+  let objectURL: string | undefined
+  if (Object.keys(headers).length) {
+    const load = getSetting('loadImageWithHeaders')
+    if (!load)
+      throw new Error('Configure settings.loadImageWithHeaders to send image headers')
+    objectURL = URL.createObjectURL(await load(uri, headers))
+  }
+  try {
+    return await new Promise<Dimensions>((resolve, reject) => {
+      ImageLoader.getSize(
+        objectURL ?? uri,
+        (width, height) => resolve({ width, height }),
+        () => reject(new Error('Unable to measure image'))
+      )
+    })
+  } finally {
+    if (objectURL) URL.revokeObjectURL(objectURL)
+  }
 }
 
 // Only report successful prefetches while we retain their decoded images.

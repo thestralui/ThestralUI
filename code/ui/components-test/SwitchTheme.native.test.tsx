@@ -28,6 +28,13 @@ afterEach(async () => {
   focus.mockClear()
 })
 
+test('a custom drawn switch frame receives labeledBy on native', async () => {
+  const Frame = vi.fn((_props: Record<string, unknown>) => <View />)
+  const Custom = createSwitch({ Frame })
+  await mount(<Custom labeledBy="field-label" />)
+  expect(Frame.mock.calls.at(-1)?.[0].labeledBy).toBe('field-label')
+})
+
 test.each([
   ['green', 'green'],
   [null, null],

@@ -659,10 +659,18 @@ export const PopoverContent = createStyledHOC(
     }
 
     if (context.native && !context.breakpointActive) {
+      if (isWeb) {
+        // The responsive dialog owns focus and dismissal. Its inner layout
+        // frame must not receive these callbacks as unknown DOM listeners.
+        for (const key of systemOwnedContentProps)
+          Reflect.deleteProperty(contentImplProps, key)
+        delete contentImplProps.alwaysDisable
+      }
       return (
         <ResponsivePopover
           {...(isWeb && {
             contentId: context.contentId,
+            interactions: props,
             offset: typeof offset === 'number' ? offset : undefined,
             width: typeof props.width === 'number' ? props.width : undefined,
             labelledBy: props['aria-labelledby'],

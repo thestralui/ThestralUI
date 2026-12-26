@@ -1,5 +1,11 @@
 import { createRef, type ComponentProps } from 'react'
-import { Anchor, Surface, Tabs, Dialog as StyledDialog } from 'thestralui'
+import {
+  Anchor,
+  Surface,
+  Tabs,
+  Dialog as StyledDialog,
+  TextArea as StyledTextArea,
+} from 'thestralui'
 import {
   ThestralUIProvider,
   Slot,
@@ -10,7 +16,7 @@ import { Dialog } from '@thestralui/dialog'
 import { focusFocusable, useFocusable } from '@thestralui/focusable'
 import { Image } from '@thestralui/image'
 import { Menu } from '@thestralui/menu'
-import { Input } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/input'
 import { Popover } from '@thestralui/popover'
 import { Sheet } from '@thestralui/sheet'
 import { Spacer } from '@thestralui/spacer'
@@ -34,6 +40,15 @@ const wrongHost = createRef<{ unrelated: string }>()
   Choice
 </Menu.RadioItem>
 ;<Input onCopy={() => {}} onPaste={() => {}} onCut={() => {}} />
+function readTextArea(host: HTMLTextAreaElement & { files?: never }) {
+  return host.value
+}
+;<TextArea cols={20} onChange={(event) => readTextArea(event.currentTarget)} />
+;<StyledTextArea
+  size="sm"
+  wrap="soft"
+  onChange={(event) => readTextArea(event.currentTarget)}
+/>
 ;<Spacer size={true} />
 ;<Spinner>
   <span>Fetching</span>

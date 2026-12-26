@@ -181,7 +181,14 @@ function syncTabStop(tab: HTMLElement | null) {
 }
 
 function moveFocus(event: React.KeyboardEvent, dir?: Direction) {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return
   const list = event.currentTarget.closest('[role="tablist"]')
   if (!list) return
   const vertical = list.getAttribute('aria-orientation') === 'vertical'
@@ -292,9 +299,12 @@ export function useTab(props: UseTabProps) {
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
             // Enter already dispatches a cancelable click for a real anchor.
             if (event.key === 'Enter' && event.currentTarget?.matches?.('a[href]')) return
-            if (!keyboardNavigation && event.currentTarget instanceof HTMLElement) {
-              // Dispatch the same cancelable press that pointer users receive.
-              event.currentTarget.click()
+            const host = event.currentTarget as HTMLElement
+            if (host?.isConnected && typeof host.click === 'function') {
+              // Both headless and styled tabs map presses to the host click.
+              // A nested control owns its own keyboard activation.
+              if (event.target !== host) return
+              host.click()
             } else requestSelection()
             event.preventDefault()
           }

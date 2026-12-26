@@ -1,5 +1,6 @@
 import type { ThestralUIElement } from '@thestralui/core';
 import type { ReactNode, RefObject } from 'react';
+import type { PopoverContentProps } from './Popover.js';
 export interface ResponsivePopoverProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -8,6 +9,7 @@ export interface ResponsivePopoverProps {
     offset?: number;
     width?: number;
     labelledBy?: string;
+    interactions?: Pick<PopoverContentProps, 'onEscapeKeyDown' | 'onPointerDownOutside' | 'onFocusOutside' | 'onInteractOutside' | 'onOpenAutoFocus' | 'onCloseAutoFocus' | 'disableFocusScope' | 'trapFocus' | 'alwaysDisable'>;
     anchorID?: string;
     anchorRef: RefObject<ThestralUIElement | null>;
     anchorRect?: {

@@ -34,6 +34,8 @@ export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;

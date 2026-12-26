@@ -75,9 +75,9 @@ native form submission or `trigger-press` for Form.Trigger.
 
 ## Validation and focus
 
-Form validates every registered field before calling `onSubmit`. Async
-validators are started but never delay the submit attempt. Synchronous
-validation and previously committed errors can stop submission.
+Form validates every registered field and waits for asynchronous validators
+before calling `onSubmit`. If a validation fails or a newer edit supersedes
+the pending check, the form does not submit.
 
 When a field is invalid, Form focuses the first registered control. Text inputs
 are also selected on web. Native focus uses the `@thestralui/focusable` registry.
@@ -187,7 +187,7 @@ Accepts [ThestralUI Props](/docs/core/style-props), plus:
     {
       name: 'onSubmit',
       type: '(values, details) => void | Promise<void>',
-      description: `Called after synchronous validation passes with projected Field values and submit details.`,
+      description: `Called after all field validation passes with projected Field values and submit details.`,
     },
     {
       name: 'scope',

@@ -35,6 +35,56 @@ test('size methods read dimensions and complete both request forms', async ({ pa
   })
 })
 
+test('image sizing sends the supplied headers and reports request failures', async ({
+  page,
+}) => {
+  await page.route('https://pictures.test/**', (route) => {
+    const request = route.request()
+    if (request.isNavigationRequest()) {
+      return route.fulfill({ contentType: 'text/html', body: '<main></main>' })
+    }
+    if (request.headers()['x-photo-id'] !== 'lake') return route.fulfill({ status: 403 })
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="23" height="11"/>',
+    })
+  })
+  await page.goto('https://pictures.test/')
+  await load(page)
+  const result = await page.evaluate(async () => {
+    const headers = { 'x-photo-id': 'lake' }
+    const missing = await pictures.Image.getSizeWithHeaders('/photo', headers).then(
+      () => '',
+      (error: Error) => error.message
+    )
+    pictures.configureProtectedImages()
+    const size = await pictures.Image.getSizeWithHeaders('/photo', headers)
+    const callback = await new Promise<number[]>((resolve, reject) => {
+      pictures.Image.getSizeWithHeaders(
+        '/photo',
+        headers,
+        (w, h) => resolve([w, h]),
+        reject
+      )
+    })
+    const failed = await new Promise<boolean>((resolve) => {
+      pictures.Image.getSizeWithHeaders(
+        '/photo',
+        { 'x-photo-id': 'unknown' },
+        () => resolve(false),
+        () => resolve(true)
+      )
+    })
+    return { size, callback, failed, missing }
+  })
+  expect(result).toEqual({
+    missing: expect.stringContaining('loadImageWithHeaders'),
+    size: { width: 23, height: 11 },
+    callback: [23, 11],
+    failed: true,
+  })
+})
+
 test('prefetch only reports successfully loaded images as cached', async ({ page }) => {
   const result = await page.evaluate(async () => {
     const { Image, photo } = pictures

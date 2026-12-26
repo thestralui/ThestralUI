@@ -54,6 +54,8 @@ WebScrollEvent = export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 WebScrollEventHandler = export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;
@@ -114,6 +116,8 @@ WebScrollEvent = export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 WebScrollEventHandler = export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;
@@ -188,6 +192,8 @@ WebScrollEvent = export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 WebScrollEventHandler = export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;

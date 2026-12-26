@@ -28,3 +28,20 @@ test('conditional text shadows preserve baseline values and dimensions', () => {
   expect(css).toContain('4px 5px 2px blue')
   expect(css).toMatch(/:hover[^}]*4px 5px 2px red/)
 })
+
+test('a hover radius changes only the conditional shadow', () => {
+  const result = simplifiedGetSplitStyles(Text, {
+    textShadowColor: 'red',
+    textShadowRadius: '1px hover:10px',
+    textShadowOffset: { width: 2, height: 2 },
+  })
+  const rules = Object.values(result.rulesToInsert || {})
+    .flatMap((rule) => rule[4] || [])
+    .filter((rule) => rule.includes('text-shadow'))
+  expect(rules.filter((rule) => !rule.includes(':hover')).join('')).toContain(
+    '2px 2px 1px red'
+  )
+  expect(rules.filter((rule) => rule.includes(':hover')).join('')).toContain(
+    '2px 2px 10px red'
+  )
+})

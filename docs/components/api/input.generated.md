@@ -504,179 +504,179 @@ Inherits [thestralui:View](base-view.generated.md).
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
-| `onAbort?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAbortCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationEnd?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationEndCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationIteration?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationIterationCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationStart?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationStartCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAuxClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAuxClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBlur?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBlurCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayThrough?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayThroughCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onChange?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, HTMLTextAreaElement> \| undefined` |
-| `onChangeCapture?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, Element> \| undefined` |
+| `onAbort?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAbortCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationEnd?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationEndCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationIteration?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationIterationCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationStart?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationStartCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAuxClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAuxClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ToggleEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBlur?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBlurCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayThrough?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayThroughCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onChange?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, HTMLTextAreaElement> \| undefined or ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement> \| undefined` |
+| `onChangeCapture?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, Element> \| undefined or ChangeEventHandler<HTMLTextAreaElement, Element> \| undefined` |
 | `onChangeText?` | `((text: string) => void) \| undefined` |
-| `onClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionEnd?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionEndCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionStart?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionStartCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionUpdate?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionUpdateCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionEnd?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionEndCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionStart?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionStartCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionUpdate?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionUpdateCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onContentSizeChange?` | `((e: { nativeEvent: { contentSize: { width: number; height: number; }; }; }) => void) \| undefined` |
-| `onContextMenu?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onContextMenuCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCopy?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCopyCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCut?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCutCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDoubleClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDoubleClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDrag?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnd?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEndCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnter?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnterCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragExit?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragExitCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragLeave?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragLeaveCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragOver?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragOverCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragStart?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragStartCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDrop?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDropCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDurationChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDurationChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEmptied?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEmptiedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEncrypted?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEncryptedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onContextMenu?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onContextMenuCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCopy?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCopyCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCut?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCutCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDoubleClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDoubleClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDrag?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnd?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEndCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnter?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnterCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragExit?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragExitCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragLeave?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragLeaveCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragOver?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragOverCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragStart?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragStartCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDrop?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDropCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDurationChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDurationChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEmptied?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEmptiedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEncrypted?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEncryptedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onEndEditing?` | `((e: { nativeEvent: { text: string; }; }) => void) \| undefined` |
-| `onEnded?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEndedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onError?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onErrorCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onFocus?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onFocusCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onGotPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onGotPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInvalid?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInvalidCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyDown?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyDownCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyPress?` | `(((e: { nativeEvent: { key: string; }; }) => void) & KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined` |
-| `onKeyPressCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyUp?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyUpCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoad?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadStart?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadStartCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedData?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedDataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedMetadata?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedMetadataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLostPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLostPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseDown?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseDownCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseEnter?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseLeave?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseMove?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseMoveCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOut?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOutCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOver?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOverCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseUp?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseUpCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPaste?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPasteCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPause?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPauseCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlaying?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlayingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerCancel?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerCancelCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerDown?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerDownCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerEnter?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerLeave?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerMove?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerMoveCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOut?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOutCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOver?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOverCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerUp?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerUpCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onProgress?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onProgressCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onRateChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onRateChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onReset?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onResetCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScroll?` | `(((e: { nativeEvent: { contentOffset: { x: number; y: number; }; }; }) => void) & UIEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined` |
-| `onScrollCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScrollEnd?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScrollEndCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeeked?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeekedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeeking?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeekingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSelect?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSelectCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onEnded?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEndedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onError?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onErrorCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onFocus?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onFocusCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onGotPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onGotPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInvalid?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInvalidCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyDown?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyDownCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyPress?` | `(((e: { nativeEvent: { key: string; }; }) => void) & KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyPressCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyUp?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyUpCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoad?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadStart?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadStartCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedData?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedDataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedMetadata?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedMetadataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLostPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLostPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseDown?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseDownCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseEnter?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseLeave?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseMove?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseMoveCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOut?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOutCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOver?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOverCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseUp?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseUpCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPaste?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPasteCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPause?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPauseCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlaying?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlayingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerCancel?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerCancelCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerDown?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerDownCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerEnter?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerLeave?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerMove?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerMoveCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOut?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOutCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOver?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOverCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerUp?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerUpCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onProgress?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onProgressCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onRateChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onRateChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onReset?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onResetCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScroll?` | `(((e: { nativeEvent: { contentOffset: { x: number; y: number; }; }; }) => void) & UIEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollEnd?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollEndCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeeked?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeekedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeeking?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeekingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSelect?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSelectCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onSelectionChange?` | `((e: { nativeEvent: { selection: { start: number; end: number; }; }; }) => void) \| undefined` |
-| `onStalled?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onStalledCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSubmit?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSubmitCapture?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onStalled?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onStalledCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSubmit?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or SubmitEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSubmitCapture?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or SubmitEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onSubmitEditing?` | `((e: { nativeEvent: { text: string; }; }) => void) \| undefined` |
-| `onSuspend?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSuspendCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTimeUpdate?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTimeUpdateCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchCancel?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchCancelCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchEnd?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchEndCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchMove?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchMoveCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchStart?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchStartCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionCancel?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionCancelCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionEnd?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionEndCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionRun?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionRunCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionStart?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionStartCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onVolumeChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onVolumeChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWaiting?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWaitingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWheel?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWheelCapture?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onSuspend?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSuspendCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTimeUpdate?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTimeUpdateCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ToggleEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchCancel?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchCancelCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchEnd?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchEndCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchMove?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchMoveCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchStart?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchStartCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionCancel?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionCancelCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionEnd?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionEndCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionRun?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionRunCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionStart?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionStartCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onVolumeChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onVolumeChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWaiting?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWaitingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWheel?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or WheelEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWheelCapture?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or WheelEventHandler<HTMLTextAreaElement> \| undefined` |
 | `part?` | `string \| undefined` |
 | `passwordRules?` | `string \| null \| undefined` |
 | `pattern?` | `string \| undefined` |
@@ -1247,179 +1247,179 @@ Inherits [thestralui:View](base-view.generated.md).
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |
 | `nonce?` | `string \| undefined` |
 | `numberOfLines?` | `number \| undefined` |
-| `onAbort?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAbortCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationEnd?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationEndCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationIteration?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationIterationCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationStart?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAnimationStartCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAuxClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onAuxClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBeforeToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBlur?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onBlurCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayThrough?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCanPlayThroughCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onChange?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, HTMLTextAreaElement> \| undefined` |
-| `onChangeCapture?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, Element> \| undefined` |
+| `onAbort?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAbortCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationEnd?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationEndCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationIteration?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationIterationCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationStart?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAnimationStartCapture?` | `AnimationEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or AnimationEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAuxClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onAuxClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBeforeToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ToggleEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBlur?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onBlurCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayThrough?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCanPlayThroughCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onChange?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, HTMLTextAreaElement> \| undefined or ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement> \| undefined` |
+| `onChangeCapture?` | `ChangeEventHandler<HTMLTextAreaElement & HTMLInputElement, Element> \| undefined or ChangeEventHandler<HTMLTextAreaElement, Element> \| undefined` |
 | `onChangeText?` | `((text: string) => void) \| undefined` |
-| `onClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionEnd?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionEndCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionStart?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionStartCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionUpdate?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCompositionUpdateCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionEnd?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionEndCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionStart?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionStartCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionUpdate?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCompositionUpdateCapture?` | `CompositionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or CompositionEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onContentSizeChange?` | `((e: { nativeEvent: { contentSize: { width: number; height: number; }; }; }) => void) \| undefined` |
-| `onContextMenu?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onContextMenuCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCopy?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCopyCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCut?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onCutCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDoubleClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDoubleClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDrag?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnd?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEndCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnter?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragEnterCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragExit?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragExitCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragLeave?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragLeaveCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragOver?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragOverCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragStart?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDragStartCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDrop?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDropCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDurationChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onDurationChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEmptied?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEmptiedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEncrypted?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEncryptedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onContextMenu?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onContextMenuCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCopy?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCopyCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCut?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onCutCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDoubleClick?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDoubleClickCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDrag?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnd?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEndCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnter?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragEnterCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragExit?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragExitCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragLeave?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragLeaveCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragOver?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragOverCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragStart?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDragStartCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDrop?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDropCapture?` | `DragEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or DragEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDurationChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onDurationChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEmptied?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEmptiedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEncrypted?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEncryptedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onEndEditing?` | `((e: { nativeEvent: { text: string; }; }) => void) \| undefined` |
-| `onEnded?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onEndedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onError?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onErrorCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onFocus?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onFocusCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onGotPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onGotPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInvalid?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onInvalidCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyDown?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyDownCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyPress?` | `(((e: { nativeEvent: { key: string; }; }) => void) & KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined` |
-| `onKeyPressCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyUp?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onKeyUpCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoad?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadStart?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadStartCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedData?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedDataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedMetadata?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLoadedMetadataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLostPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onLostPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseDown?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseDownCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseEnter?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseLeave?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseMove?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseMoveCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOut?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOutCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOver?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseOverCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseUp?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onMouseUpCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPaste?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPasteCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPause?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPauseCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlaying?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPlayingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerCancel?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerCancelCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerDown?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerDownCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerEnter?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerLeave?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerMove?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerMoveCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOut?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOutCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOver?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerOverCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerUp?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onPointerUpCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onProgress?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onProgressCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onRateChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onRateChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onReset?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onResetCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScroll?` | `(((e: { nativeEvent: { contentOffset: { x: number; y: number; }; }; }) => void) & UIEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined` |
-| `onScrollCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScrollEnd?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onScrollEndCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeeked?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeekedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeeking?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSeekingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSelect?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSelectCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onEnded?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onEndedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onError?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onErrorCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onFocus?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onFocusCapture?` | `FocusEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or FocusEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onGotPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onGotPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInput?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInputCapture?` | `InputEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or InputEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInvalid?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onInvalidCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyDown?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyDownCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyPress?` | `(((e: { nativeEvent: { key: string; }; }) => void) & KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyPressCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyUp?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onKeyUpCapture?` | `KeyboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or KeyboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoad?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadStart?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadStartCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedData?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedDataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedMetadata?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLoadedMetadataCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLostPointerCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onLostPointerCaptureCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseDown?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseDownCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseEnter?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseLeave?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseMove?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseMoveCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOut?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOutCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOver?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseOverCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseUp?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onMouseUpCapture?` | `MouseEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or MouseEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPaste?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPasteCapture?` | `ClipboardEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ClipboardEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPause?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPauseCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlay?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlayCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlaying?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPlayingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerCancel?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerCancelCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerDown?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerDownCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerEnter?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerLeave?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerMove?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerMoveCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOut?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOutCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOver?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerOverCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerUp?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onPointerUpCapture?` | `PointerEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or PointerEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onProgress?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onProgressCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onRateChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onRateChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onReset?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onResetCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScroll?` | `(((e: { nativeEvent: { contentOffset: { x: number; y: number; }; }; }) => void) & UIEventHandler<HTMLTextAreaElement & HTMLInputElement>) \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollEnd?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onScrollEndCapture?` | `UIEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or UIEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeeked?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeekedCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeeking?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSeekingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSelect?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSelectCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onSelectionChange?` | `((e: { nativeEvent: { selection: { start: number; end: number; }; }; }) => void) \| undefined` |
-| `onStalled?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onStalledCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSubmit?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSubmitCapture?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onStalled?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onStalledCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSubmit?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or SubmitEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSubmitCapture?` | `SubmitEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or SubmitEventHandler<HTMLTextAreaElement> \| undefined` |
 | `onSubmitEditing?` | `((e: { nativeEvent: { text: string; }; }) => void) \| undefined` |
-| `onSuspend?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onSuspendCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTimeUpdate?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTimeUpdateCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchCancel?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchCancelCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchEnd?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchEndCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchMove?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchMoveCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchStart?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTouchStartCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionCancel?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionCancelCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionEnd?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionEndCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionRun?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionRunCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionStart?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onTransitionStartCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onVolumeChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onVolumeChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWaiting?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWaitingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWheel?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
-| `onWheelCapture?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined` |
+| `onSuspend?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onSuspendCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTimeUpdate?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTimeUpdateCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onToggle?` | `ToggleEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ToggleEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchCancel?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchCancelCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchEnd?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchEndCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchMove?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchMoveCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchStart?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTouchStartCapture?` | `TouchEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TouchEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionCancel?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionCancelCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionEnd?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionEndCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionRun?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionRunCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionStart?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onTransitionStartCapture?` | `TransitionEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or TransitionEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onVolumeChange?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onVolumeChangeCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWaiting?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWaitingCapture?` | `ReactEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or ReactEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWheel?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or WheelEventHandler<HTMLTextAreaElement> \| undefined` |
+| `onWheelCapture?` | `WheelEventHandler<HTMLTextAreaElement & HTMLInputElement> \| undefined or WheelEventHandler<HTMLTextAreaElement> \| undefined` |
 | `part?` | `string \| undefined` |
 | `passwordRules?` | `string \| null \| undefined` |
 | `pattern?` | `string \| undefined` |
@@ -1450,7 +1450,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `selectionColor?` | `Color \| undefined` |
 | `selectionHandleColor?` | `(string & {}) \| Color \| undefined` |
 | `showSoftInputOnFocus?` | `boolean \| undefined` |
-| `size?` | `FlatStyleValue<NonNullable<InputSize \| undefined>> \| undefined` |
+| `size?` | `FlatStyleValue<NonNullable<InputSize \| undefined>> \| undefined or InputSize \| undefined` |
 | `slot?` | `string \| undefined` |
 | `smartInsertDelete?` | `boolean \| undefined` |
 | `spellCheck?` | `boolean \| undefined` |

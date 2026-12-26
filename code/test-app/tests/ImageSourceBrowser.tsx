@@ -16,6 +16,21 @@ const bad = 'data:image/png;base64,Zg=='
 export const events: string[] = []
 export { Image }
 
+export function configureProtectedImages() {
+  const defaults = getDefaultThestralUIConfig('web')
+  createThestralUI({
+    ...defaults,
+    settings: {
+      ...defaults.settings,
+      async loadImageWithHeaders(uri: string, headers: Record<string, string>) {
+        const response = await fetch(uri, { headers })
+        if (!response.ok) throw new Error(`Image request failed (${response.status})`)
+        return response.blob()
+      },
+    },
+  })
+}
+
 const Adapter = createImage({
   Component: ({
     loading,

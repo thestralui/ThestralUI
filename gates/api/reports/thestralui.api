@@ -4506,7 +4506,7 @@ TabsTabFrame = TabsTabFrame: import("@thestralui/web").ThestralUIComponent<impor
 TabsTabProps = export type TabsTabProps = React.ComponentPropsWithoutRef<typeof TabsTabFrame> & TabsTabExtraProps;
 TabsTriggerLayout = export type TabsTriggerLayout = LayoutRectangle;
 Text = Text: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").RNThestralUITextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {}, import("@thestralui/core").StaticConfigPublic>
-TextArea = TextArea: SizedField<typeof UiTextArea.__tama>
+TextArea = TextArea: TextAreaCall & SizedField<typeof UiTextArea.__tama>
 TextAreaProps = export type TextAreaProps = GetProps<typeof TextArea>;
 TextContextStyles = export type TextContextStyles = {
     color?: SizableTextProps['color'];
@@ -5048,6 +5048,8 @@ WebScrollEvent = export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 WebScrollEventHandler = export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;
@@ -9878,7 +9880,7 @@ rounded = rounded: {
 Input = Input: SizedField<typeof UiInput.__tama>
 InputProps = export type InputProps = GetProps<typeof Input>;
 InputSize = export type InputSize = ComponentSize | boolean;
-TextArea = TextArea: SizedField<typeof UiTextArea.__tama>
+TextArea = TextArea: TextAreaCall & SizedField<typeof UiTextArea.__tama>
 TextAreaProps = export type TextAreaProps = GetProps<typeof TextArea>;
 [./label types] types/components/Label.d.ts
 Label = Label: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUITextElement, import("@thestralui/core").TextNonStyleProps, import("@thestralui/core").TextStylePropsBase, {
@@ -15063,7 +15065,7 @@ TabsTabFrame = TabsTabFrame: import("@thestralui/web").ThestralUIComponent<impor
 TabsTabProps = export type TabsTabProps = React.ComponentPropsWithoutRef<typeof TabsTabFrame> & TabsTabExtraProps;
 TabsTriggerLayout = export type TabsTriggerLayout = LayoutRectangle;
 Text = Text: RNThestralUIText
-TextArea = TextArea: ThestralUIComponent<Frame[0], Frame[1], Omit<Frame[2], keyof TextAreaEvents> & Pick<InputNativeProps, 'onKeyPress' | 'onScroll'> & TextAreaEvents, Frame[3], Frame[4], Frame[5]>
+TextArea = TextArea: WebTextArea & TextAreaComponent
 TextAreaProps = export type TextAreaProps = GetProps<typeof TextArea>;
 TextContextStyles = export type TextContextStyles = {
     color?: SizableTextProps['color'];
@@ -15579,6 +15581,8 @@ WebScrollEvent = export type WebScrollEvent = {
         };
     };
     timeStamp: number;
+    /** Present on dispatched events. Older caller-created snapshots can omit it. */
+    persist?(): void;
 };
 WebScrollEventHandler = export type WebScrollEventHandler = {
     onScroll(event: WebScrollEvent): void;

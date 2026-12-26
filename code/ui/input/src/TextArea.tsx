@@ -17,23 +17,28 @@ const TextAreaFrame = styled(Input, {
 // Styling an Input preserves its props. Override the host-specific DOM
 // handlers here while keeping the cross-platform editor events and styles.
 type Frame = typeof TextAreaFrame.__tama
-// Existing callers can supply callbacks annotated for the former input
-// binding. React's bivariant event handlers accept both those callbacks and
-// handlers written for the actual textarea DOM node.
-type TextAreaDOM = React.TextareaHTMLAttributes<HTMLTextAreaElement & HTMLInputElement>
-type TextAreaEvents = Pick<
-  TextAreaDOM,
-  Extract<keyof React.DOMAttributes<HTMLTextAreaElement>, `on${string}`> | 'cols' | 'wrap'
+type TextAreaEvents<Host> = Pick<
+  React.TextareaHTMLAttributes<Host>,
+  Extract<keyof React.DOMAttributes<Host>, `on${string}`> | 'cols' | 'wrap'
 >
-export const TextArea = TextAreaFrame.resolve(resolveTextAreaSize) as ThestralUIComponent<
+type TextAreaComponent = ThestralUIComponent<
   Frame[0],
   Frame[1],
-  Omit<Frame[2], keyof TextAreaEvents> &
+  Omit<Frame[2], keyof TextAreaEvents<HTMLTextAreaElement>> &
     Pick<InputNativeProps, 'onKeyPress' | 'onScroll'> &
-    TextAreaEvents,
+    TextAreaEvents<HTMLTextAreaElement & HTMLInputElement>,
   Frame[3],
   Frame[4],
   Frame[5]
 >
+
+// Infer the real host for inline handlers. The compatibility overload
+// retains callbacks explicitly annotated for the original Input binding.
+type WebEvents = TextAreaEvents<HTMLTextAreaElement>
+type WebTextArea = React.FunctionComponent<
+  Omit<React.ComponentProps<TextAreaComponent>, keyof WebEvents> & WebEvents
+>
+export const TextArea = TextAreaFrame.resolve(resolveTextAreaSize) as WebTextArea &
+  TextAreaComponent
 
 export type TextAreaProps = GetProps<typeof TextArea>
