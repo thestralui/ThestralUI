@@ -72,6 +72,32 @@ for (const mode of ['scroll', 'manual'])
     else await page.locator('#scroller').evaluate((e) => (e.scrollTop = 70))
     await expect(page.getByRole('tooltip')).toHaveCount(0)
   })
+test('a small scroll dismisses the hint while the pointer remains over its trigger', async ({
+  page,
+}) => {
+  const target = await open(page, 'scroll')
+  await target.hover()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+  const point = await target.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  })
+  await page.locator('#scroller').evaluate((el) => (el.scrollTop = 7))
+  await expect.poll(() => page.evaluate(() => hints.changes.includes(false))).toBe(true)
+  // WebKit hit-tests the stationary pointer again on the next paint.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  )
+  expect(
+    await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, point)
+  ).toBe('target')
+  expect(await page.evaluate(() => hints.changes)).toEqual([true, false])
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await page.mouse.move(3, 3)
+  await target.hover()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+})
+
 test('pending hover checks if the trigger is still enabled', async ({ page }) => {
   const target = await open(page, 'disable')
   await target.hover()
