@@ -1,9 +1,16 @@
 import { expect, test } from 'bun:test'
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { rosterSuites } from './roster-suites'
 import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test'
 import { recordRoster } from './test-roster.gate'
+
+async function prepareVitestFixture(root: string) {
+  await symlink(join(import.meta.dir, '../../node_modules'), join(root, 'node_modules'))
+  await mkdir(join(root, 'gates'), { recursive: true })
+  await writeFile(join(root, 'package.json'), '{"type":"module"}')
+  return join(root, 'gates/test-roster.json')
+}
 
 test('uses the checkout ignore rules when a parent directory ignores docs', async () => {
   await withGateFixture(
@@ -56,13 +63,7 @@ test('collects parameterized and skipped registrations and rejects replacements,
     'test-roster',
     async (root) => {
       const file = join(root, 'cases.test.ts')
-      const manifest = join(root, 'gates/test-roster.json')
-      await symlink(
-        join(import.meta.dir, '../../node_modules'),
-        join(root, 'node_modules')
-      )
-      await mkdir(dirname(manifest), { recursive: true })
-      await writeFile(join(root, 'package.json'), '{"type":"module"}')
+      const manifest = await prepareVitestFixture(root)
       const suite = (rows: string[]) =>
         `import { describe, test } from 'vitest'
        describe('registrations', () => {
@@ -87,6 +88,72 @@ test('collects parameterized and skipped registrations and rejects replacements,
       expect(after.output).toMatch(/\[unregistered-case\].*case new/)
       await expect(recordRoster(root)).rejects.toThrow(/missing-case/)
       expect(await readFile(manifest, 'utf8')).toBe(snapshot)
+    }
+  )
+}, 90_000)
+
+test('rosters named and standalone Vitest type cases and rejects missing or empty type tests', async () => {
+  await withGateFixture(
+    join(import.meta.dir, 'fixtures/source'),
+    'test-roster',
+    async (root) => {
+      const manifest = await prepareVitestFixture(root)
+      const file = join(root, 'props.test-d.ts')
+      const header = "import { expectTypeOf } from 'vitest'"
+      const first = "expectTypeOf<{ id: string }>().toHaveProperty('id')"
+      const second = "expectTypeOf<{ id: string }>().not.toHaveProperty('name')"
+      await writeFile(file, [header, first, second].join('\n'))
+      await writeFile(
+        join(root, 'mixed.test-d.ts'),
+        `import { describe, it, expectTypeOf } from 'vitest'
+         describe('props', () => {
+           it('has an id', () => { ${first} })
+         })
+         ${second}
+         // ${first}`
+      )
+      await recordRoster(root)
+      const snapshot = JSON.parse(await readFile(manifest, 'utf8'))
+      expect(snapshot.vitest.unit).toEqual({
+        'props.test-d.ts': [first, second].sort(),
+        'mixed.test-d.ts': ['props > has an id', second].sort(),
+      })
+      const before = runFixtureGate(root, ['test-roster'])
+      await writeFile(file, [header, first].join('\n'))
+      proveGateRejection(
+        'test-roster',
+        before,
+        runFixtureGate(root, ['test-roster']),
+        /props\.test-d\.ts \[missing-case\].*toHaveProperty\('name'\)/
+      )
+      for (const empty of [header, '']) {
+        await writeFile(file, empty)
+        proveGateRejection(
+          'test-roster',
+          before,
+          runFixtureGate(root, ['test-roster']),
+          /No registered cases in vitest file props\.test-d\.ts/
+        )
+      }
+    }
+  )
+}, 90_000)
+
+test('reports the workspace build step and the unresolved import when collection fails', async () => {
+  await withGateFixture(
+    join(import.meta.dir, 'fixtures/source'),
+    'test-roster',
+    async (root) => {
+      const manifest = await prepareVitestFixture(root)
+      await writeFile(manifest, '{}')
+      await writeFile(
+        join(root, 'case.test.ts'),
+        "import { test } from 'vitest'\nimport './dist/missing.mjs'\ntest('case', () => {})"
+      )
+      const result = runFixtureGate(root, ['test-roster'])
+      expect(result.status).toBe(1)
+      expect(result.output).toContain('bun run build:js')
+      expect(result.output).toContain('dist/missing.mjs')
     }
   )
 }, 90_000)

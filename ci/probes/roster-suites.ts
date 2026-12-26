@@ -76,6 +76,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         : /['"](?:@playwright\/test|playwright\/test)['"]/.test(content)
           ? 'playwright'
           : /['"]vitest(?:-native)?['"]/.test(content) ||
+              (file.includes('.test-d.') && !content.trim()) ||
               (!file.includes('.test-d.') &&
                 (pkg === 'code/compiler/static-tests' ||
                   (existsSync(join(cwd, 'vitest.config.ts')) &&
@@ -136,7 +137,11 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       } else if (pkg === 'code/tests/v3-canary' || pkg === 'registry/ci/blank-expo') {
         env.THESTRALUI_TARGET = 'native'
       }
-      if (file.includes('.test-d.')) options.push('--typecheck')
+      if (file.includes('.test-d.')) {
+        options.push('--typecheck')
+        if (pkg === 'code/core/dom')
+          options.push('--typecheck.tsconfig', 'tsconfig.test.json')
+      }
     }
     if (runner === 'playwright' && pkg === 'code/sandbox') env.TEST_MODE = 'both'
     for (const project of runner === 'detox'

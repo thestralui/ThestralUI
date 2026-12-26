@@ -149,6 +149,7 @@
     "gates:release-evidence": "bun run gates release-evidence",
     "gates:test-reports": "bun run gates test-reports",
     "gates:test-roster": "bun run gates test-roster",
+    "gates:test-roster:self-test": "tsc -p ci/probes && bun test ./ci/probes/test-roster.test.ts",
     "gates:test-integrity": "tsc -p ci/probes && bun run gates:gate-canaries && bun run gates:no-weakening && bun run gates:budget-integrity && bun run gates:release-evidence && bun run gates:test-roster && bun run gates:test-reports",
     "gates:web-budget-policy": "bun run gates web-budget-policy",
     "gates:web-entries": "bun run gates web-entries",
