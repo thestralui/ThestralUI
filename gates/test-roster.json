@@ -2978,6 +2978,7 @@
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",
@@ -4579,6 +4580,7 @@
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",
@@ -5873,6 +5875,7 @@
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
         "a hidden card action adds no horizontal scroll and appears on focus",
+        "a pressed accent button keeps the contrast of its foreground and fill",
         "regular Glass retains dark label contrast when tinted",
         "regular Glass retains light label contrast when tinted",
         "the Glass color well paints the selected swatch",

@@ -21,6 +21,7 @@ import {
   createStyledContext,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   type ResolvedSizing,
   type SizingEnv,
@@ -130,7 +131,9 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   borderStyle: 'solid',
   borderWidth: 1,
   cursor: 'web:pointer',
-  opacity: 'press:0.7 disabled:1',
+  // The light tint ramp already stops at the AA limit on press.
+  // Fading the whole button into the page breaks that pairing.
+  opacity: isWeb ? 'press:1 dark:press:0.7 disabled:1' : 'press:0.7 disabled:1',
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',

@@ -147,6 +147,27 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+test('a pressed accent button keeps the contrast of its foreground and fill', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'ThemeFixture', type: 'useCase' })
+  const button = page.getByRole('button', { name: 'Change accent' })
+  await button.hover()
+  await page.mouse.down()
+  try {
+    const foreground = await textColor(button.getByText('Change accent'))
+    const alpha = await button.evaluate((node) => Number(getComputedStyle(node).opacity))
+    const surface = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+    const box = (await button.boundingBox())!
+    const background = surface.data.subarray(0, 3)
+    const ink = foreground.map((c, i) => alpha * c + (1 - alpha) * background[i])
+    const fill = pixel(surface, Math.floor(box.x) + 6, Math.floor(box.y) + 15)
+    expect(contrast(luminance(ink), fill)).toBeGreaterThanOrEqual(4.5)
+  } finally {
+    await page.mouse.up()
+  }
+})
+
 test('the Glass range paints a contrasting rail', async ({ page }) => {
   for (const theme of ['light', 'dark'] as const) {
     await setupPage(page, { name: 'GlassSystemInputsFixture', type: 'useCase', theme })
