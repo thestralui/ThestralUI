@@ -89,8 +89,8 @@ ${pressTarget} { position: relative; isolation: isolate; }
 @media (hover: none) {
   ${activeTarget}, :where(${enabledTarget}[data-press-key]) { opacity: .72; }
 }
-:where(${enabledTarget}):focus-visible { outline: 2px solid currentColor; }
-:where(${pressTarget},input.is_View,textarea.is_View):focus-visible { outline-offset: -2px; }
+:where(${enabledTarget}):where(:focus-visible) { outline: 2px solid currentColor; }
+:where(${pressTarget},input.is_View,textarea.is_View):where(:focus-visible) { outline-offset: -2px; }
 :where(${pressTarget},.t_image_target):not(:where(${inlineLink}))::before { content: ''; position: absolute; inset: min(0px, calc(50% - 12px)); z-index: -1; }
 @media (forced-colors: active) {
   :where(${pressTarget}):is([role=checkbox],[role=radio]):is([aria-checked=true],[aria-checked=mixed]), [data-slider-fill] { forced-color-adjust: none; background-color: Highlight !important; color: HighlightText !important; }
