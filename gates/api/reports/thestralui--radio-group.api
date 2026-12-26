@@ -1,18 +1,18 @@
 # @thestralui/radio-group
 
 [. types] types/index.d.ts
-RadioGroup = RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof RadioGroupExtraProps> & RadioGroupExtraProps, import("@thestralui/core").StackStyleBase, Omit<{
+RadioGroup = RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, keyof RadioGroupExtraProps> & RadioGroupExtraProps, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, keyof RadioGroupExtraProps>, import("@thestralui/core").StaticConfigPublic>, {
+}, "orientation">, keyof RadioGroupExtraProps>, import("@thestralui/core").StaticConfigPublic>, {
     Item: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof RadioGroupItemExtraProps> & RadioGroupItemExtraProps, import("@thestralui/core").StackStyleBase, Omit<{
         disabled?: boolean | undefined;
     }, keyof RadioGroupItemExtraProps>, import("@thestralui/core").StaticConfigPublic>;
     Indicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "forceMount"> & RadioGroupIndicatorExtraProps, import("@thestralui/core").StackStyleBase, Omit<{}, "forceMount">, import("@thestralui/core").StaticConfigPublic>;
 }>
 RadioGroupContext = RadioGroupContext: React.Context<RadioGroupContextValue>
-RadioGroupFrame = RadioGroupFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
-    orientation?: "horizontal" | "vertical" | undefined;
-}, import("@thestralui/core").StaticConfigPublic>
+RadioGroupFrame = RadioGroupFrame: WithDeclaredVariants<typeof RadioGroupFrameBase, 'orientation'>
 RadioGroupIndicatorFrame = RadioGroupIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>
 RadioGroupIndicatorProps = export type RadioGroupIndicatorProps = GetProps<typeof RadioGroupIndicatorFrame> & RadioGroupIndicatorExtraProps;
 RadioGroupItemContext = RadioGroupItemContext: React.Context<RadioGroupItemContextValue>
