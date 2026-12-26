@@ -187,32 +187,18 @@ as well as `SizableText` and `Paragraph`. The `ellipsis` prop is a shorthand for
 The base text component from `@thestralui/core`. Accepts all [ThestralUI style props](/docs/core/style-props) for text elements.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'ellipsis',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean | "unset" | undefined>',
       description: `When true, truncates text to a single line with an ellipsis. Equivalent to numberOfLines={1}.`,
     },
     {
       name: 'numberOfLines',
       required: false,
-      type: 'number',
+      type: 'FlatStyleValue<number | "unset" | undefined>',
       description: `Clamps text to the specified number of lines. Overflow is hidden. On web uses -webkit-line-clamp; on native uses the React Native numberOfLines prop.`,
     },
   ]}
@@ -223,40 +209,26 @@ The base text component from `@thestralui/core`. Accepts all [ThestralUI style p
 Extends Text with the `size` prop for theme-aware font sizing.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: 'SizeTokens | true',
+      type: 'FlatStyleValue<GetFontSizedInput>',
       description: `Sets font size, line height, letter spacing, and font weight from your theme's font configuration. Accepts any size token (e.g., "4") or true for the default size.`,
     },
     {
       name: 'ellipsis',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean | "unset" | undefined>',
       description: `When true, truncates text to a single line with an ellipsis.`,
     },
     {
       name: 'numberOfLines',
       required: false,
-      type: 'number',
+      type: 'FlatStyleValue<number | "unset" | undefined>',
       description: `Clamps text to the specified number of lines.`,
     },
   ]}
@@ -267,41 +239,27 @@ Extends Text with the `size` prop for theme-aware font sizing.
 Extends SizableText with semantic defaults. Renders as `<p>` on web, uses theme color, and sets `userSelect: 'auto'` and `whiteSpace: 'normal'`.
 
 <PropsTable
+  inherits="style view text accessibility events"
   data={[
     { name: 'onLayout', type: 'OnLayout', description: 'Runs when the text first lays out or its position or size changes.' },
     { name: 'onTextLayout', type: 'OnTextLayout', description: 'On native, receives the measured lines after text layout.' },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'size',
       required: false,
-      type: 'SizeTokens | true',
+      type: 'FlatStyleValue<GetFontSizedInput>',
       default: 'true',
       description: `Sets font size from your theme. Defaults to the theme's base size.`,
     },
     {
       name: 'ellipsis',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean | "unset" | undefined>',
       description: `When true, truncates text to a single line with an ellipsis.`,
     },
     {
       name: 'numberOfLines',
       required: false,
-      type: 'number',
+      type: 'FlatStyleValue<number | "unset" | undefined>',
       description: `Clamps text to the specified number of lines.`,
     },
   ]}
