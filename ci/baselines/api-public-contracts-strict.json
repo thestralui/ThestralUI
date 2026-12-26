@@ -2025,38 +2025,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2e48b76f8bbe43684dd34ef4e744a7c970ba2e90ff4ab3977f2f334e0d5e2c77",
-      "path": "code/core/cubic-bezier-animator/src/cubicBezier.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'aX' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4ba20e75c9b0a4d4f981177419d69eb8b08d53ed67209a7e305f67a9eea21e87",
-      "path": "code/core/cubic-bezier-animator/src/index.tsx",
-      "rule": "TS7005",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Variable 'start' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "11a5969bc8fd252f8e2f34639783b7b0f480917de58d94a1e6c529145ace6db8",
-      "path": "code/core/cubic-bezier-animator/src/index.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'timestamp' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2b601a49e734f2519f26e50919222cfbdfa16c33ba5d8c9a37ef960dcc088a4",
-      "path": "code/core/cubic-bezier-animator/src/index.tsx",
-      "rule": "TS7034",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Variable 'start' implicitly has type 'any' in some locations where its type cannot be determined.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "0cbe287c51cd752328daa7337892b92ed98f212dd379fce964cc8011ba60ff81",
       "path": "code/core/eslint-plugin/test/fixtures/invalid.tsx",
       "rule": "TS2322",
