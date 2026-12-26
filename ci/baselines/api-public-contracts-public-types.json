@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "601b18bd75761ad0a6080cc2c78f0266d483ec657e307033927cc9ac2ff50205",
-      "path": "code/ui/adapt/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/adapt . ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "df7ffe1f8e38a57da6a207eda6b91043622a729f7dd6d6d6274f02181e193326",
       "path": "code/ui/alert-dialog/types/index.d.ts",
       "rule": "any-component-prop",
@@ -46,30 +38,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/avatar . AvatarImage.inlist exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "207612e8727a6600aa24ade8169bd6d81e50f89e7f2e6a48b666b0b49eb413d1",
-      "path": "code/core/core/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/core . ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bc78d3ae9192a294e37dda635bdf5616c29966dcfa59586f18972206b7192c38",
-      "path": "code/core/core/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/core ./native ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7139ff28f27cbfb755fc151f51828f13c9a025260b34a7240fce7a5044c2cf67",
-      "path": "code/core/core/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/core ./native-test ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -145,14 +113,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c4392d60a3504e9061b3a0583a731a6183b8898ee84625320fa160d4c6905e35",
-      "path": "code/packages/next-theme/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/next-theme . NextThemeProvider.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9c7a4cd645844c562bd3f486558a2a9ae545fb66f2ce771bfd5935d31ee80697",
       "path": "code/ui/popover/types/index.d.ts",
       "rule": "any-component-prop",
@@ -225,14 +185,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "479bbfd60b63f884c9805bf863687cde6a1d69ec1fc41ac609335c548be235d9",
-      "path": "code/core/react-native-web-internals/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-web-internals . LocaleProvider.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "58be5133ad75bc37d4b1645a7d631ab7f00620c19b04ab0efce2685f372dab43",
       "path": "code/core/react-native-web-internals/types/index.d.ts",
       "rule": "any-export",
@@ -249,43 +201,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b0ea33e1e9da03181f2b57a94d2dc55bc5dbe8033d83ad862f86d2b53b5ef868",
-      "path": "code/ui/select/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/select . ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ea237c64e3f3be13a8dd0e20785754fde2060e02ef22466dcccecf605231503d",
       "path": "code/ui/shapes/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "@thestralui/shapes . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "390f26337fa4f18ba377ff922ebb9a08cdb3209564b920009a1e28d808d926c7",
-      "path": "code/ui/tooltip/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/tooltip . TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5dd19031c1d88af637844904ea44a1243795b4dbafd088b596f0c7ec343911d4",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a01ba2a208b48793715471cc6d8460aa5719db165ea2de20d3a43345ac0f3be7",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -409,43 +329,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "46755cea7ca75dfa02f1b6a8e9c39394ff625762e452e917a6cbff88e83872b1",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7cac1cc60657faf9eb0df5d4a5668657c136193bd4a1c5c253bf620cc01dc0f2",
       "path": "code/ui/ui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c0fc812131e3e2e5ac765a4bcb708532721f530655f13629cbfea33b882b6828",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b143be6c75c00204e3c182bb918bdbad7f81bf0828e0dbcc418d965cf8298514",
-      "path": "code/core/use-did-finish-ssr/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/use-did-finish-ssr . ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "28b4478253ecc0c8ec76669c3faa791d4de740380766459d028e58413a65506c",
-      "path": "code/core/web/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/web . ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -521,22 +409,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0ffefcf43cf6f6b27aca306b56982c024557a260b76dd6743d61447da8525c5d",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d61abfc859f8770f5277f27ddfa03e6485bef7c4d287bbeb74da98b619697fd8",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "728cfcfead830f8a2ada0873a5648c0ea71d9f1ad620696312204127140b671d",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -593,27 +465,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0d3fbe517bb992456b3a59e7ee0068b3d1150285a3915cdaf980a7b4f59ec0e1",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b855429ab1411507fe748fc8b4878cb08ec63e803b998e2de91ccae516fccbc3",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui . getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a331068cd4436deebac527b2d588515e66d4f25ea1f103fe8741982fd8d084e9",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -681,22 +537,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f49190926ffc5a8d99297a1327a8b930af672a591ad879fc1ffeb64051934f26",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4470bbbb2dc9f9bcd276f4a0c084bf168fdd95907442caf80af3f76638085592",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f99586252a2a9d5d9c0f3862593f454239569f809eb924e245e1d76a94ba3775",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -753,27 +593,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8a9f0ec8a39f5c53d466756af6a0164befe2e8723758e27370a086994b6eb4bb",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "c4bd875dc4ff1bbfe1abbbbe6a52241b67560a479fd89db682df02f6aecfe85d",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./web getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f9f91db2fe9951a74514e6f20a131031c4a8408d6f7a46288da493122c1e1de1",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -841,22 +665,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8977826b1b1606fe12c0569d07261c54b7ec77b59a07b60f2efea7686b8e6ac3",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2ee8fd7a7d328261b197dc94774d867546beb386f51cb652f46eb0085afc0a61",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7441b5c3529803c5b2f94bd044dcd520c469cfb469d08db827cc1ab8b1e0ea2e",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -913,27 +721,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ca8cad0df7abff4c275b64cf29d422a5ab838f0c89af161b9870d8306444ec9b",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "983e5b924f69b60a3bf1545b79c1b01ac138761f9f08eb11df04f9c7e82cd7ec",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./native getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "60339ec975fd05576e81f49e56f11f094b6940a1c93a9cfb7f6f978ef1eb1aac",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -1001,22 +793,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1536aeb78738420e51c79827021bcbdb6ad2089ce7fe1dd410b64f0b035a5d80",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f4871086509b4c60ee1e26fbae1f36cb64e69582fcd6b1763e75f6a624df3b41",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "7f11449e4ee2bf23f9c1c2b808aa4fb811bf1222641802a125b88287fedb9f9f",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-component-prop",
@@ -1073,27 +849,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "99379af7b493d5b25430a88ad3ff66314999dff8fd7ce854a9cecbefb6c7b2b7",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f45b3f0733a73edf60e8595f8fc6138d48de47abde9bf6b7ab0ba031b4314524",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "72f24d36090949463a783b5dfafb2e3b6cdfcab42c9607df527845926de30e7e",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -1174,22 +934,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./toggle-group ToggleGroupItem.activeTheme exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "90c33323259bf0374d9024f3f208630952b2e357ad951ae23d437c7d5466a3d6",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled ClientOnly.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "95486301129f5caf346ad7b3a984e7dfcd79b0f7c01eb890281cf918101dfdfd",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled ProvideAdaptContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -1313,27 +1057,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "094dc43cbdd45081c42e2125772014feccf419965bb3a91c6d070a36c520adf6",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled ForwardSelectContext.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "83509c930ddae07070810eaced5b4672ce82ae39c5fd7c64792a934e6dd45ec6",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-export",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled getShapeSize resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1a5c5e3d72f22cc1b9cadbcb98b6eaa3bf93c85b37254cd7c6219bbf4dd181fb",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled TooltipGroup.children exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     }
   ]

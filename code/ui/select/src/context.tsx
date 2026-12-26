@@ -1,6 +1,6 @@
 import { createStyledContext } from '@thestralui/core'
 import { usesTeleport } from './usesTeleport'
-import { createContext, type ComponentType } from 'react'
+import { createContext, type ComponentType, type ReactNode } from 'react'
 import type { SelectContextValue, SelectItemParentContextValue } from './types'
 
 // zIndex flows from root Select prop to SelectContent portal
@@ -25,10 +25,10 @@ export const ForwardSelectContext = ({
   itemContext,
   children,
 }: {
-  children?: any
+  children?: ReactNode
   context: SelectContextValue
   itemContext: SelectItemParentContextValue
-}) => {
+}): ReactNode => {
   // when teleport is enabled, context is automatically preserved
   // so we can skip the forwarding logic for better performance
   if (usesTeleport()) {

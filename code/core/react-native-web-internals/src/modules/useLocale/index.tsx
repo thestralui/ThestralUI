@@ -22,7 +22,7 @@ type LocaleValue = {
 }
 
 type ProviderProps = {
-  children: any
+  children: React.ReactNode
 } & LocaleValue
 
 const defaultLocale = {
@@ -36,7 +36,7 @@ export function getLocaleDirection(locale: Locale): WritingDirection {
   return isLocaleRTL(locale) ? 'rtl' : 'ltr'
 }
 
-export function LocaleProvider(props: ProviderProps) {
+export function LocaleProvider(props: ProviderProps): React.ReactNode {
   const { direction, locale, children } = props
   const needsContext = direction || locale
 

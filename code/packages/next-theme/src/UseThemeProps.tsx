@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { ValueObject } from './types'
 
 export interface UseThemeProps {
@@ -17,7 +18,7 @@ export interface UseThemeProps {
 }
 
 export interface ThemeProviderProps {
-  children?: any
+  children?: ReactNode
   /** List of all available theme names */
   themes?: string[]
   /** Forced theme name for the current page */

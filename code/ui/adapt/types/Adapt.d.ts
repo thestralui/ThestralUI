@@ -95,7 +95,7 @@ type AdaptContextKey = keyof typeof adaptDefaults;
 export declare const AdaptContext: StyledContext<AdaptParentContextI, AdaptContextKey>;
 export declare const useAdaptTargetScope: () => string | null;
 export declare const ProvideAdaptContext: ({ children, ...context }: AdaptParentContextI & {
-    children: any;
+    children: React.ReactNode;
 }) => React.JSX.Element;
 export declare const useAdaptContext: (scope?: string) => AdaptParentContextI;
 /**

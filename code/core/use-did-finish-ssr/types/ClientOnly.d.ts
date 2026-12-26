@@ -1,6 +1,6 @@
 export declare const ClientOnlyContext: React.Context<boolean>;
 export declare const ClientOnly: ({ children, enabled }: {
-	children: any;
+	children: React.ReactNode;
 	enabled?: boolean;
 }) => React.ReactNode;
 
