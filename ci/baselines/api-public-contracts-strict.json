@@ -1393,46 +1393,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2fe91720b4b5ab8107a5d4c65e0d7eb660fe8b8514d16cc4591fc778d87c9c5e",
-      "path": "code/core/language-service/src/check.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module 'sucrase/dist/parser/index.js'. 'node_modules/sucrase/dist/parser/index.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "eba5a5a11acaf1e2bed9c29449af960b98ee65f742f2ea040e972da0fb431b7b",
-      "path": "code/core/language-service/src/check.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module 'sucrase/dist/parser/tokenizer/types.js'. 'node_modules/sucrase/dist/parser/tokenizer/types.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0c217c9f1e091ac7b53cca3a75eb65a4bc630cbc4c26eaf1c5a84b839c526812",
-      "path": "code/core/language-service/test/fixtures/check-project/screen.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ bg: string; }' is not assignable to type 'IntrinsicAttributes & Omit<RNThestralUIViewNonStyleProps, never> & Omit<WithThemeValues<Omit<StackStyleBase, never>> &…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "846a4769060f09ad39d2f4324b773446523245453c85cd33ed8c485714f76b21",
-      "path": "code/core/language-service/test/fixtures/check-project/screen.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ bg: string; }' is not assignable to type 'IntrinsicAttributes & Omit<RNThestralUIViewNonStyleProps, never> & Omit<WithThemeValues<Omit<StackStyleBase, never>> &…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "af2fe5d725385ca7a28a98053bcf03bcaef4ced97dd4804bdaa74a1256321864",
-      "path": "code/core/language-service/test/fixtures/check-project/screen.tsx",
-      "rule": "TS2353",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Object literal may only specify known properties, and 'bg' does not exist in type 'StyledOptions<RNThestralUIView, StaticConfigPublic, VariantDefinitions<RNThestralUIView,…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5a51b93f3011d2ad77209780f0b25dae7e6f45988056ab530c3b8f5f0d459998",
       "path": "code/core/native-registry/src/processStyleColors.native.ts",
       "rule": "TS2307",

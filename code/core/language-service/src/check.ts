@@ -1,3 +1,5 @@
+/// <reference path="./sucrase.d.ts" />
+
 // The project checker behind `thestralui check`.
 //
 // Node-only entry: walks a project's source files, extracts every static flat

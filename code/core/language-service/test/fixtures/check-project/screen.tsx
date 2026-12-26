@@ -4,7 +4,7 @@ const Card = styled(View, {
   bg: 'hver:blue',
 })
 
-export const Screen = () => (
+export const Screen = (): React.JSX.Element => (
   <>
     <Card bg="blue/150" />
     <View padding="4 sm:blue" />
