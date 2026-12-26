@@ -65,3 +65,43 @@ test.each([
     expect(transforms.translateX ?? 0).toBe(x)
   }
 )
+
+test('a taller drawn switch centers its thumb without changing checked or RTL travel', async () => {
+  const directions = ['ltr', 'rtl'] as const
+  const switches = (checked: boolean) =>
+    directions.map((dir) => (
+      <Switch
+        key={dir}
+        testID={dir}
+        dir={dir}
+        checked={checked}
+        width={64}
+        height={40}
+        padding={2}
+      >
+        <Switch.Thumb testID={`thumb-${dir}`} width={18} height={18} />
+      </Switch>
+    ))
+  const root = await mount(switches(false))
+  for (const dir of directions) {
+    const track = root
+      .find((n) => Object.is(n.type, 'View') && n.props.testID === dir)
+      .find((n) => Object.is(n.type, 'View') && !n.props.testID && !!n.props.onLayout)
+    await act(async () =>
+      track.props.onLayout({ nativeEvent: { layout: { width: 60, height: 36 } } })
+    )
+    const style = Object.assign({}, ...[track.props.style].flat(Infinity))
+    expect(style.justifyContent).toBe('center')
+  }
+  await act(async () =>
+    tree.update(<ThestralUIProvider config={config}>{switches(true)}</ThestralUIProvider>)
+  )
+  for (const dir of directions) {
+    const thumb = root.find(
+      (n) => Object.is(n.type, 'View') && n.props.testID === `thumb-${dir}`
+    )
+    const style = Object.assign({}, ...[thumb.props.style].flat(Infinity))
+    const transforms = Object.assign({}, ...(style.transform ?? []))
+    expect(transforms.translateX).toBe(dir === 'ltr' ? 42 : -42)
+  }
+})
