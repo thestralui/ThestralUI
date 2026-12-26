@@ -57,46 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "07aa73ec906e6a91f7b5581dfab7a22a0f240fc63ff422e74f0f8b86a0bfbfdc",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'mod' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bb9fa2687b6f2b74c34b39df8c112f82a85001bcccf5a3360f7e6d5b02496bd3",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'callback' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cb017c7fb10ec70c550da924063226f765055c674b3a91c3fb7aae7ec0c924d6",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'moduleName' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f27350431ed9b9034c7f0f79c27753ec562404be0222773edb62553f04610e76",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'moduleName' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b44f6372ee4f67e6830271c988c22c64703381c06fce600b9caad1bdcd9fe95f",
-      "path": "code/core/generate-themes/src/generate-themes.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"stack\"' can't be used to index type '{}'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5a51b93f3011d2ad77209780f0b25dae7e6f45988056ab530c3b8f5f0d459998",
       "path": "code/core/native-registry/src/processStyleColors.native.ts",
       "rule": "TS2307",
