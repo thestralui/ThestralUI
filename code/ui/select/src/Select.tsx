@@ -1,7 +1,11 @@
 import { guardDrawnControl } from '@thestralui/core'
 import { Adapt, AdaptParent, useAdaptIsActive } from '@thestralui/adapt'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import {
+  isIos,
+  isWeb as runtimeIsWeb,
+  useIsomorphicLayoutEffect,
+} from '@thestralui/constants'
 import type { GetProps, ThestralUIChangeEventDetails } from '@thestralui/core'
 import {
   createChangeEventDetails,
@@ -63,6 +67,8 @@ import type {
   SelectValueForMode,
   SelectValueChangeDetails,
 } from './types'
+
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 export type SelectValue<
   Value extends string = string,

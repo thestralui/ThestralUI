@@ -160,33 +160,20 @@ function htmlSource(): string {
   const components = TAG_NAMES.map((tag) => {
     const { backing } = TAGS[tag]
     const isText = backing !== 'view' && backing !== 'image'
-    const base = isText ? 'htmlTextStaticConfig' : 'htmlStaticConfig'
-    const element = isText ? 'ThestralUITextElement' : 'ThestralUIElement'
-    const props = isText ? 'HtmlTextProps' : 'HtmlViewProps'
-    const nonStyle = isText ? 'TextNonStyleProps' : 'StackNonStyleProps'
+    const factory = isText ? 'textTag' : 'viewTag'
     const defaults = Object.entries(defaultsFor(tag))
       .map(([key, value]) => `${key}: ${defaultValue(key, value)}`)
       .join(', ')
-
-    return [
-      `const ${tag} = createComponent<`,
-      `  MergeHTMLProps<${propsFor(tag)}, ${props}, ${nonStyle}>,`,
-      `  ${element},`,
-      `  MergeHTMLProps<${propsFor(tag)}, ${nonStyle}, ${nonStyle}>,`,
-      `  ThestralUIStyleProps`,
-      `>({`,
-      `  ...${base},`,
-      structuralTags.some((name) => name === tag)
-        ? `  Component: tag(htmlTemplates.${tag}.type),`
-        : `  Component: tag('${tag}'),`,
-      `  displayName: '${tag}',`,
-      // a text-entry control takes the text style props and the native input path
-      ...(backing === 'textinput' ? ['  isInput: true,'] : []),
-      // only the semantic defaults: the browser-stylesheet undo is the
-      // :where(.is_DOM) reset, not atomic default props
-      ...(defaults ? [`  defaultProps: { ${defaults} },`] : []),
-      `})`,
-    ].join('\n')
+    const options: string[] = []
+    if (backing === 'textinput') options.push('isInput: true')
+    if (defaults) options.push(`defaultProps: { ${defaults} }`)
+    const args = [literal(tag)]
+    if (options.length) args.push(`{ ${options.join(', ')} }`)
+    if (structuralTags.some((name) => name === tag)) {
+      if (!options.length) args.push('undefined')
+      args.push(`htmlTemplates.${tag}.type`)
+    }
+    return `${tag}: ${factory}<${propsFor(tag)}>(${args.join(', ')}),`
   })
 
   const interfaces = [...new Set(TAG_NAMES.map(propsFor))].sort()
@@ -215,13 +202,6 @@ function htmlSource(): string {
     '',
     // Embed the Strict DOM defaults while generating the web components.
     `const htmlTypography = ${JSON.stringify(htmlTypography)} as const`,
-    '',
-    '/**',
-    ' * `StaticConfig.Component` is typed for component values, but a literal tag',
-    ' * string is what the web frontend renders and what `createComponent` already',
-    ' * handles.',
-    ' */',
-    `const tag = (name: string) => name as unknown as StaticConfig['Component']`,
     '',
     '/** regular ThestralUI non-style props win when the strict DOM contract names the same prop */',
     'type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<',
@@ -252,10 +232,28 @@ function htmlSource(): string {
     ' * `@thestralui/dom` records where the defaults differ from React Strict DOM',
     ' * and why.',
     ' */',
-    components.join('\n\n'),
+    'function createTagFactory<Props extends object, Ref extends ThestralUIElement, NonStyle>(base: StaticConfig) {',
+    "  return function createTag<DOMProps>(name: string, options?: Pick<StaticConfig, 'isInput' | 'defaultProps'>, component = name) {",
+    '    return createComponent<',
+    '      MergeHTMLProps<DOMProps, Props, NonStyle>,',
+    '      Ref,',
+    '      MergeHTMLProps<DOMProps, NonStyle, NonStyle>,',
+    '      ThestralUIStyleProps',
+    '    >({',
+    '      ...base,',
+    '      // The web renderer accepts a literal HTML tag as the host component.',
+    "      Component: component as unknown as StaticConfig['Component'],",
+    '      displayName: name,',
+    '      ...options,',
+    '    })',
+    '  }',
+    '}',
+    '',
+    'const textTag = createTagFactory<HtmlTextProps, ThestralUITextElement, TextNonStyleProps>(htmlTextStaticConfig)',
+    'const viewTag = createTagFactory<HtmlViewProps, ThestralUIElement, StackNonStyleProps>(htmlStaticConfig)',
     '',
     'export const html = {',
-    TAG_NAMES.map((tag) => `  ${tag},`).join('\n'),
+    components.join('\n'),
     '}',
     '',
   ].join('\n')}`

@@ -57,6 +57,7 @@ function useNativeCaption(id?: string): string | undefined {
   return useSyncExternalStore(subscribe, read, () => undefined)
 }
 
-export const useNativeControlLabel = isWeb
-  ? (_id?: string) => undefined
-  : useNativeCaption
+export const useNativeControlLabel =
+  process.env.THESTRALUI_TARGET === 'web' || isWeb
+    ? (_id?: string) => undefined
+    : useNativeCaption

@@ -1305,6 +1305,7 @@ const FieldLabel = createStyledHOC(
 
     if (floatsLabel && plain && association.embeddedLabel) return null
     if (
+      process.env.THESTRALUI_TARGET !== 'web' &&
       isIos &&
       plain &&
       association.horizontal &&

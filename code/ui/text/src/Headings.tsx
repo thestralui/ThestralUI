@@ -16,104 +16,27 @@ export const Heading = styled(Paragraph, {
 
 export type HeadingProps = GetProps<typeof Heading>
 
-export const H1 = styled(Heading, {
-  displayName: 'H1',
-  render: 'h1',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '10',
-      },
+// Keep the environment read inside the factory so an unused heading can
+// be removed together with its variants and default props.
+function createHeading(
+  level: 1 | 2 | 3 | 4 | 5 | 6,
+  size: '5' | '6' | '7' | '8' | '9' | '10'
+) {
+  return styled(Heading, {
+    displayName: `H${level}`,
+    render: `h${level}` as const,
+    variants: {
+      unstyled: { false: { size } },
+    } as const,
+    defaultVariants: {
+      unstyled: process.env.THESTRALUI_HEADLESS === '1',
     },
-  } as const,
+  })
+}
 
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
-
-export const H2 = styled(Heading, {
-  displayName: 'H2',
-  render: 'h2',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '9',
-      },
-    },
-  } as const,
-
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
-
-export const H3 = styled(Heading, {
-  displayName: 'H3',
-  render: 'h3',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '8',
-      },
-    },
-  } as const,
-
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
-
-export const H4 = styled(Heading, {
-  displayName: 'H4',
-  render: 'h4',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '7',
-      },
-    },
-  } as const,
-
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
-
-export const H5 = styled(Heading, {
-  displayName: 'H5',
-  render: 'h5',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '6',
-      },
-    },
-  } as const,
-
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
-
-export const H6 = styled(Heading, {
-  displayName: 'H6',
-  render: 'h6',
-
-  variants: {
-    unstyled: {
-      false: {
-        size: '5',
-      },
-    },
-  } as const,
-
-  defaultVariants: {
-    unstyled: process.env.THESTRALUI_HEADLESS === '1' ? true : false,
-  },
-})
+export const H1 = /* @__PURE__ */ createHeading(1, '10')
+export const H2 = /* @__PURE__ */ createHeading(2, '9')
+export const H3 = /* @__PURE__ */ createHeading(3, '8')
+export const H4 = /* @__PURE__ */ createHeading(4, '7')
+export const H5 = /* @__PURE__ */ createHeading(5, '6')
+export const H6 = /* @__PURE__ */ createHeading(6, '5')

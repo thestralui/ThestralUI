@@ -10,7 +10,11 @@ import {
 import { Collapsible } from '@thestralui/collapsible'
 import { createCollection } from '@thestralui/collection'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isAndroid, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import {
+  isAndroid,
+  isWeb as runtimeIsWeb,
+  useIsomorphicLayoutEffect,
+} from '@thestralui/constants'
 import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core'
 import { View, createStyledContext, styled } from '@thestralui/core'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
@@ -20,6 +24,8 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import { useKeyboardTarget } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
+
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 type Direction = 'ltr' | 'rtl'
 
@@ -646,25 +652,27 @@ const AccordionTrigger = createStyledHOC(
         ? 'accordion-horizontal'
         : 'accordion-vertical',
       false,
-      (key) => {
-        if (disabled || !host) return
-        let cancelled = false
-        const event = {
-          ...key,
-          target: host,
-          currentTarget: host,
-          type: 'keydown',
-          nativeEvent: key,
-          get defaultPrevented() {
-            return cancelled
-          },
-          preventDefault() {
-            cancelled = true
-          },
-        } as unknown as Parameters<NonNullable<AccordionImplProps['onKeyDown']>>[0]
-        triggerProps.onKeyDown?.(event)
-        if (!cancelled) accordionContext.onTriggerKey(event)
-      }
+      isWeb
+        ? () => {}
+        : (key) => {
+            if (disabled || !host) return
+            let cancelled = false
+            const event = {
+              ...key,
+              target: host,
+              currentTarget: host,
+              type: 'keydown',
+              nativeEvent: key,
+              get defaultPrevented() {
+                return cancelled
+              },
+              preventDefault() {
+                cancelled = true
+              },
+            } as unknown as Parameters<NonNullable<AccordionImplProps['onKeyDown']>>[0]
+            triggerProps.onKeyDown?.(event)
+            if (!cancelled) accordionContext.onTriggerKey(event)
+          }
     )
     const { registerLabel } = itemContext
     useIsomorphicLayoutEffect(() => registerLabel(labelId), [labelId, registerLabel])
@@ -701,7 +709,7 @@ export function withAccordionTriggerSkin(DrawnTrigger: typeof AccordionTrigger) 
     function AccordionTriggerSkin(props: ScopedProps<AccordionTriggerProps>, ref) {
       const { native } = useAccordionContext(props.__scopeAccordion)
       const { open } = useAccordionItemContext(props.__scopeAccordion)
-      if (!native || props.asChild || props.onLongPress) {
+      if (isWeb || !native || props.asChild || props.onLongPress) {
         return <DrawnTrigger {...props} ref={ref} />
       }
       // Decide from the rendered label, and pass it through so Collapsible

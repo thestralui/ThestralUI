@@ -72,7 +72,8 @@ const _Collapsible = createRefComponent<
     onChange: onOpenChange,
   })
 
-  const platform = shouldRenderNativePlatform(native)
+  const platform =
+    process.env.THESTRALUI_TARGET === 'web' ? null : shouldRenderNativePlatform(native)
   const [panels, setPanels] = React.useState<string[]>([])
   const registerContent = React.useCallback((id: string) => {
     setPanels((current) => [...current, id])
@@ -158,7 +159,7 @@ const CollapsibleTrigger = createStyledHOC(
     const triggerRef = useComposedRefs(forwardedRef, context.triggerRef)
     const content =
       typeof children === 'function' ? children({ open: context.open }) : children
-    if (context.disclosure) {
+    if (process.env.THESTRALUI_TARGET !== 'web' && context.disclosure) {
       const label = controlLabel(content, true)
       if (label && !props.asChild && !props.onLongPress) {
         const {

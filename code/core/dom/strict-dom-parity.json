@@ -427,7 +427,7 @@
       "thestraluiSources": [
         "code/core/dom/src/tables/tags.ts:1-546",
         "code/core/dom/src/props.ts:1-699",
-        "code/core/web/src/dom/html.tsx:638-688"
+        "code/core/web/src/dom/html.tsx:93-206"
       ],
       "thestraluiTests": [
         "code/core/dom/src/__tests__/conformance.test.ts",
@@ -450,7 +450,7 @@
       ],
       "thestraluiSources": [
         "code/compiler/static/src/compilerHost.ts:762-827",
-        "code/core/web/src/dom/html.tsx:638-688"
+        "code/core/web/src/dom/html.tsx:70-206"
       ],
       "thestraluiTests": [
         "code/compiler/static-tests/tests/domConformance.web.test.tsx",
@@ -762,7 +762,7 @@
         "apps/platform-tests/README.md:1-3"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/html.tsx:638-688",
+        "code/core/web/src/dom/html.tsx:100-206",
         "code/core/web/src/dom/primitives.native.tsx:421-616"
       ],
       "thestraluiTests": [

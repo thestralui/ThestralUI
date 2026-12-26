@@ -1,5 +1,5 @@
 import { createRefComponent } from '@thestralui/compose-refs'
-import { isWeb, isAndroid } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb, isAndroid } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
 import { withStaticProperties } from '@thestralui/helpers'
 import { RovingFocusGroup } from '@thestralui/roving-focus'
@@ -26,6 +26,8 @@ import { NativeToggleGroup } from './NativeToggleGroup'
 import type { ToggleActiveProps } from './Toggle'
 import { Toggle, ToggleFrame } from './Toggle'
 import { context as ToggleContext } from './context'
+
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 const TOGGLE_GROUP_NAME = 'ToggleGroup'
 const TOGGLE_GROUP_ITEM_NAME = 'ToggleGroupItem'

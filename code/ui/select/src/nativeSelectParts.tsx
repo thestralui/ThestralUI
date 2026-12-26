@@ -10,11 +10,11 @@ import React, {
 } from 'react'
 
 type Publish = (key: string, part: ReactElement | null) => void
-const Source = createContext<Publish | null>(null)
+const Source = /* @__PURE__ */ createContext<Publish | null>(null)
 
 // An app component must run under React so its hooks and context are live.
 // The source may render several choices, or none after a conditional change.
-export const PartSource = memo(function PartSource({
+export const PartSource = /* @__PURE__ */ memo(function PartSource({
   source,
   register,
 }: {
@@ -29,7 +29,7 @@ export const PartSource = memo(function PartSource({
 })
 
 export function collectiblePart<T extends React.ComponentType<any>>(Part: T): T {
-  if (isWeb) return Part
+  if (process.env.THESTRALUI_TARGET === 'web' || isWeb) return Part
   function Collectible(props: React.ComponentProps<T>) {
     const publish = useContext(Source)
     const key = useId()
