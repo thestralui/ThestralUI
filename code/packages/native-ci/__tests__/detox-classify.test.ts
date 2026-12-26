@@ -116,6 +116,19 @@ test('strips ANSI color codes before matching', () => {
   expect(flakeFiles).toEqual(['e2e/PointerEvents.test.ts'])
 })
 
+test('matches a header and timeout split by SGR parameters and resets', () => {
+  const output =
+    'FA\u001b[1;31mIL\u001b[m e2e/Example.test.ts\n  timed \u001b[0mout after 70000ms'
+  expect(classifyDetoxFailures(output).flakeFiles).toEqual(['e2e/Example.test.ts'])
+})
+
+test('keeps non-SGR controls, malformed escapes and plain brackets in the output', () => {
+  for (const token of ['\u001b[2K', '\u001b[?1m', '\u001b', '[31m', '\u001b\u001b[0m']) {
+    const output = 'FA' + token + 'IL e2e/Example.test.ts\n  timed out after 70000ms'
+    expect(classifyDetoxFailures(output).failedFiles).toEqual([])
+  }
+})
+
 test('all-pass output yields no failures', () => {
   const passing = `
 PASS e2e/PointerEvents.test.ts (120 s)
