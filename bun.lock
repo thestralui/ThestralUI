@@ -1124,7 +1124,7 @@
     },
     "code/core/react-native-web-internals": {
       "name": "@thestralui/react-native-web-internals",
-      "version": "3.4.0",
+      "version": "4.0.0",
       "dependencies": {
         "@thestralui/normalize-css-color": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",

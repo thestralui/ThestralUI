@@ -4,7 +4,7 @@ export { rgba } from './rgba'
 
 // vite/webpack compat
 const norm = normalizeColor.default || normalizeColor
-export const normalizeCSSColor = norm as (color: string) => number | null
+export const normalizeCSSColor = norm as (color: string | number) => number | null
 
 // alphabetic strings RN's normalize-color accepts are exactly the named colors
 export function isKnownColorName(color: string): boolean {

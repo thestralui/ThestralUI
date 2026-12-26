@@ -23,14 +23,6 @@
       "owner": "thestral-ui",
       "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "dd64fd91e00f7a738aa7d093796a94bbb093554fd23032eb5f020d927187b1db",
-      "path": "code/core/react-native-web-internals/src/modules/processColor/index.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
     }
   ]
 }

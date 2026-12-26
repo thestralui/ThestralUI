@@ -56,6 +56,13 @@
     "note": "The default node keeps its string textContent getter. Use ReadOnlyNode<string | null> for code that accepts both ordinary nodes and ReactNativeDocument, and handle null before reading text."
   },
   {
+    "package": "@thestralui/react-native-web-internals",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types processColor",
+    "note": "Check the result with color != null before using it as a number. Null passes through, and missing or invalid colors return undefined."
+  },
+  {
     "package": "@thestralui/scroll-view",
     "from": "3.3.3",
     "to": "4.0.0",

@@ -1,9 +1,9 @@
 # @thestralui/normalize-css-color
 
 [. types] types/index.d.ts
-default = export declare function normalizeCSSColor(color: string): number | null;
+default = export declare function normalizeCSSColor(color: string | number): number | null;
 isKnownColorName = export declare function isKnownColorName(color: string): boolean;
-normalizeCSSColor = export declare function normalizeCSSColor(color: string): number | null;
+normalizeCSSColor = export declare function normalizeCSSColor(color: string | number): number | null;
 rgba = export declare function rgba(colorInt: number): {
     r: number;
     g: number;
