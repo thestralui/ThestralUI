@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react-native'
 import { Breadcrumbs, type BreadcrumbsProps } from '@thestralui/breadcrumbs'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
+import { normalizeCSSColor, rgba } from '@thestralui/normalize-css-color'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { beforeEach, expect, test, vi } from 'vitest'
 
@@ -20,6 +21,8 @@ const config = createThestralUI({
   ...base,
   themes: {
     ...base.themes,
+    light_brand: { ...base.themes.light, color: '#faf9fb', background: '#1c1b1e' },
+    dark_brand: { ...base.themes.dark, color: '#1c1b1e', background: '#faf9fb' },
     dark_accent: { ...base.themes.dark, color: '#eec001' },
   },
 })
@@ -46,6 +49,40 @@ function textHost(root: ReactTestInstance, text: string) {
 function style(node: ReactTestInstance) {
   return Object.assign({}, ...[node.props.style].flat(Infinity))
 }
+
+test('keeps RTL links and the current page readable when a nested theme reverses the page colors', () => {
+  const items = [{ label: 'المكتبة', href: '/library' }, { label: 'الطيور' }]
+  for (const scheme of ['light', 'dark'] as const) {
+    const app = render(
+      <ThestralUIProvider config={config} defaultTheme={scheme}>
+        <Theme name="brand">
+          <Breadcrumbs testID="trail" dir="rtl" size="sm" items={items} />
+        </Theme>
+      </ThestralUIProvider>
+    )
+    const page = scheme === 'light' ? '#faf9fb' : '#1c1b1e'
+    const surface = style(app.getByTestId('trail')).backgroundColor
+    const fill = rgba(
+      normalizeCSSColor(surface?.dynamic?.[scheme] ?? surface ?? 'transparent')!
+    )
+    const outer = rgba(normalizeCSSColor(page)!)
+    function luminance(alpha: number) {
+      const channel = (key: 'r' | 'g' | 'b') => {
+        const value = (fill[key] * alpha + outer[key] * (1 - alpha)) / 255
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel('r') + 0.7152 * channel('g') + 0.0722 * channel('b')
+    }
+    for (const { label } of items) {
+      const ink = style(textHost(app.UNSAFE_root, label)).color
+      expect(ink?.dynamic?.[scheme] ?? ink).toBe(page)
+    }
+    const text = luminance(0) + 0.05
+    const backing = luminance(fill.a) + 0.05
+    expect(Math.max(text, backing) / Math.min(text, backing)).toBeGreaterThanOrEqual(4.5)
+    app.unmount()
+  }
+})
 
 test('exposes native link and current page state and hides RTL separators', () => {
   const onPress = vi.fn()

@@ -12,7 +12,7 @@ const Frame = styled(View, {
   render: 'nav',
   // A nested theme can reverse the ink on a transparent trail. Use only
   // enough of its own surface for the labels to contrast in either scheme.
-  ...(isWeb && { backgroundColor: 'background/61 dark:background/47' }),
+  backgroundColor: 'background/61 dark:background/47',
 })
 const List = styled(View, {
   render: 'ol',
