@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentRef,
   type ReactNode,
   type SyntheticEvent,
@@ -174,7 +175,8 @@ export function NavigationButton({
         })}
       style={({ pressed }) => [
         styles.control,
-        style,
+        // The router supplies native style arrays to the platform-specific host.
+        style as ComponentProps<typeof View>['style'],
         clip,
         {
           ...(link && { color: colors.text, textDecorationLine: 'none' }),

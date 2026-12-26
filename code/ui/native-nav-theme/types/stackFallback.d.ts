@@ -1,8 +1,8 @@
-import { type ReactNode } from 'react';
-import type { ViewStyle } from 'react-native';
+import { type ReactNode, type ComponentProps } from 'react';
+import { View } from './navigationPrimitives.js';
 import type { NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
 export declare function DrawnNavigationBar({ title, minimumTopInset, subtitle, titleMenu, titleRole, backgroundColor, foregroundColor, largeTitle, back, leading, trailing, columnStyle, compactTitle, toolbarSlot, }: NavigationBarProps & {
-    columnStyle?: ViewStyle;
+    columnStyle?: ComponentProps<typeof View>['style'];
     compactTitle?: boolean;
     toolbarSlot?: ReactNode;
 }): import("react").JSX.Element;

@@ -22,7 +22,7 @@ type ImageBackgroundProps = ImageProps & {
   style?: ViewProps['style']
 }
 
-const emptyObject = {}
+const emptyObject: ViewProps['style'] = {}
 
 /**
  * Very simple drop-in replacement for <Image> which supports nesting views.

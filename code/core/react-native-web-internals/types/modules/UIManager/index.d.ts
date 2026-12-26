@@ -6,13 +6,14 @@
  *
  * @noflow
  */
+import { type MeasureCb, type MeasureInWindowCb } from '@thestralui/use-element-layout';
 export declare const UIManager: {
-    blur(node: any): void;
-    focus(node: any): void;
-    measure(node: any, callback: any): Promise<import("@thestralui/use-element-layout").LayoutValue | null>;
-    measureInWindow(node: any, callback: any): Promise<import("@thestralui/use-element-layout").WindowLayout | null>;
-    measureLayout(node: HTMLElement, relativeToNativeNode: HTMLElement | undefined, onFail: () => void, onSuccess: (x: number, y: number, width: number, height: number) => void): Promise<any>;
-    configureNextLayoutAnimation(config: any, onAnimationDidEnd: any): void;
+    blur(node: object): void;
+    focus(node: object): void;
+    measure(node: HTMLElement, callback: MeasureCb): Promise<import("@thestralui/use-element-layout").LayoutValue | null>;
+    measureInWindow(node: HTMLElement, callback: MeasureInWindowCb): Promise<import("@thestralui/use-element-layout").WindowLayout | null>;
+    measureLayout(node: HTMLElement | null, relativeToNativeNode: HTMLElement | null | undefined, _onFail: (() => void) | null | undefined, onSuccess: MeasureCb): void;
+    configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void): void;
     setLayoutAnimationEnabledExperimental(): void;
 };
 //# sourceMappingURL=index.d.ts.map
