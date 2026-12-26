@@ -27,7 +27,11 @@ import {
   createViteThestralUILoader,
   THESTRALUI_EVALUATION_ENVIRONMENT,
 } from '../src/loadThestralUI'
-import { thestraluiNativePlugin, thestraluiPlugin } from '../src/plugin'
+import {
+  createThestralUIPlugins,
+  thestraluiNativePlugin,
+  thestraluiPlugin,
+} from '../src/plugin'
 
 const execFileAsync = promisify(execFile)
 const { root: fixtureRoot, dispose } = createTestWorkspace('module-runner-', {
@@ -1934,3 +1938,63 @@ export function App() {
     await rm(path.join(fixtureRoot, '.thestralui'), { recursive: true, force: true })
   }
 }, 20_000)
+
+test('dev server close waits for the pending compiler generation', async () => {
+  const { loader, plugins } = createThestralUIPlugins({
+    root: fixtureRoot,
+    config: 'thestralui.config.ts',
+    components: fixtureComponents,
+    disableExtraction: true,
+    outputCSS: path.join(watchOutputRoot, 'on-close.css'),
+  })
+  const server = await createServer({
+    configFile: false,
+    root: fixtureRoot,
+    logLevel: 'silent',
+    server: { middlewareMode: true, watch: null },
+    resolve: { alias: fixtureAliases },
+    plugins: [...fixturePlugins(), ...plugins],
+  })
+  servers.push(server)
+  const initial = loader.getEnvironment()
+  await server.restart()
+  expect(loader.getEnvironment()).not.toBe(initial)
+  expect(loader.getEnvironment()).toBe(
+    server.environments[THESTRALUI_EVALUATION_ENVIRONMENT]
+  )
+
+  const started = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  const draining = Promise.withResolvers<void>()
+  const load = Static.loadThestralUIFromModules
+  const cleanup = loader.cleanup
+  const writer = vi
+    .spyOn(Static, 'loadThestralUIFromModules')
+    .mockImplementationOnce(async (...args) => {
+      started.resolve()
+      await release.promise
+      return load(...args)
+    })
+  const close = vi.spyOn(loader, 'cleanup').mockImplementation(async () => {
+    draining.resolve()
+    await cleanup()
+  })
+  const order: string[] = []
+  loader.invalidate()
+  const generation = loader.ensureFullConfigLoaded().then(() => order.push('written'))
+  try {
+    await Promise.race([started.promise, generation])
+    expect(writer).toHaveBeenCalledOnce()
+    const closed = server.close().then(() => order.push('closed'))
+    await Promise.race([draining.promise, closed])
+    release.resolve()
+    await Promise.all([generation, closed])
+    expect(order).toEqual(['written', 'closed'])
+    expect(loader.getEnvironment()).toBeNull()
+  } finally {
+    release.resolve()
+    writer.mockRestore()
+    close.mockRestore()
+    await generation
+  }
+})

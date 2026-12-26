@@ -1139,6 +1139,12 @@ export function createThestralUIPlugins({
       watchedDependencies = new Set()
     },
 
+    async closeServer({ reason }) {
+      // Watch updates can still be writing config artifacts after Vite closes
+      // its watcher. On restart the replacement server already owns the loader.
+      if (reason === 'close') await thestraluiLoader.cleanup()
+    },
+
     async buildEnd() {
       await releaseBuildEnvironment(this.environment)
     },
