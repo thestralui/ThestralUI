@@ -37,7 +37,7 @@ function blockOutsidePointerEvents(
   }
 }
 
-export function getDelay(
+function getDelay(
   value: Delay | undefined,
   prop: 'open' | 'close',
   pointerType?: string
