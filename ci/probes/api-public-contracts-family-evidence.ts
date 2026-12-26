@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
+import { createProcessor } from '@mdx-js/mdx'
 import ts from 'typescript-api'
 
 export const storyPattern = /^code\/test-app\/src\/(?:families|usecases)\/.+\.tsx?$/
@@ -123,16 +124,24 @@ export function evidenceIndex(paths: string[], fixtures: string[]) {
   return references
 }
 
-// The website uses literal MDX PropsTable arrays. Parse the JSX expression, never execute page code.
-export function mdxTables(path: string) {
-  const text = readFileSync(path, 'utf8').replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '')
-  return [...text.matchAll(/<PropsTable\b/g)].map((match) => {
-    const heading =
-      [...text.slice(0, match.index).matchAll(/^#{2,5}\s+(.+)$/gm)].pop()?.[1] ?? ''
-    const tail = text.slice(match.index)
+// Only rendered top-level tables count. MDX comments, inline examples and
+// fenced code can contain the same JSX. Never execute page code.
+const mdx = createProcessor()
+export function mdxTables(page: string) {
+  const text = page.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+  const tables: { heading: string; jsx: string }[] = []
+  let heading = ''
+  for (const node of mdx.parse(text).children) {
+    const { start, end } = node.position!
+    if (node.type === 'heading')
+      heading = text.slice(start.offset, end.offset).replace(/^#+\s*/, '')
+    if (node.type === 'mdxJsxFlowElement' && node.name === 'PropsTable')
+      tables.push({ heading, jsx: text.slice(start.offset, end.offset) })
+  }
+  return tables.map(({ heading, jsx }) => {
     const file = ts.createSourceFile(
       'table.tsx',
-      tail,
+      jsx,
       ts.ScriptTarget.Latest,
       true,
       ts.ScriptKind.TSX
@@ -140,42 +149,68 @@ export function mdxTables(path: string) {
     const statement = file.statements[0]
     const table =
       statement && ts.isExpressionStatement(statement) ? statement.expression : undefined
-    // Adjacent MDX can follow the element and be parsed as a binary expression. Find its first opening tag.
-    function first(n: ts.Node): ts.JsxOpeningLikeElement | undefined {
-      if (ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) return n
-      return ts.forEachChild(n, first)
+    const tag =
+      table &&
+      (ts.isJsxSelfClosingElement(table)
+        ? table
+        : ts.isJsxElement(table)
+          ? table.openingElement
+          : undefined)
+    let dynamic = !tag
+    const attributes = new Map<string, ts.JsxAttribute>()
+    for (const attr of tag?.attributes.properties ?? []) {
+      if (!ts.isJsxAttribute(attr) || attributes.has(attr.name.getText())) dynamic = true
+      else attributes.set(attr.name.getText(), attr)
     }
-    const tag = table && first(table)
-    const attr = tag?.attributes.properties.find(
-      (p) => ts.isJsxAttribute(p) && p.name.getText() === 'data'
-    )
-    const expr =
-      attr &&
-      ts.isJsxAttribute(attr) &&
-      attr.initializer &&
-      ts.isJsxExpression(attr.initializer)
-        ? attr.initializer.expression
-        : undefined
-    const rows: { name: string; type: string }[] = []
-    let dynamic = !expr || !ts.isArrayLiteralExpression(expr)
+    function literal(name: string) {
+      const attr = attributes.get(name)
+      if (!attr) return ''
+      if (attr.initializer && ts.isStringLiteral(attr.initializer))
+        return attr.initializer.text
+      dynamic = true
+      return ''
+    }
+    const component = literal('component')
+    const inherits = literal('inherits').split(/\s+/).filter(Boolean)
+    const data = attributes.get('data')?.initializer
+    const expr = data && ts.isJsxExpression(data) ? data.expression : undefined
+    const rows: { name: string; type: string; defaultValue?: string }[] = []
+    if (!expr || !ts.isArrayLiteralExpression(expr)) dynamic = true
     if (expr && ts.isArrayLiteralExpression(expr))
       for (const element of expr.elements) {
         if (!ts.isObjectLiteralExpression(element)) {
           dynamic = true
           continue
         }
-        const props = new Map(
-          element.properties.flatMap((p) =>
-            ts.isPropertyAssignment(p) && ts.isStringLiteralLike(p.initializer)
-              ? [[p.name.getText(), p.initializer.text] as const]
-              : []
+        const props = new Map<string, string>()
+        for (const p of element.properties) {
+          if (!ts.isPropertyAssignment(p) || ts.isComputedPropertyName(p.name)) {
+            dynamic = true
+            continue
+          }
+          const key = ts.isStringLiteral(p.name) ? p.name.text : p.name.getText()
+          if (!['name', 'type', 'default'].includes(key)) continue
+          const value = p.initializer
+          if (props.has(key)) dynamic = true
+          if (ts.isStringLiteralLike(value)) props.set(key, value.text)
+          else if (
+            key === 'default' &&
+            (ts.isNumericLiteral(value) ||
+              value.kind === ts.SyntaxKind.TrueKeyword ||
+              value.kind === ts.SyntaxKind.FalseKeyword)
           )
-        )
-        if (props.has('name') && props.has('type'))
-          rows.push({ name: props.get('name')!, type: props.get('type')! })
+            props.set(key, value.getText())
+          else dynamic = true
+        }
+        if (props.get('name') && props.get('type'))
+          rows.push({
+            name: props.get('name')!,
+            type: props.get('type')!,
+            defaultValue: props.get('default'),
+          })
         else dynamic = true
       }
-    return { heading, rows, dynamic }
+    return { heading, component, inherits, rows, dynamic }
   })
 }
 

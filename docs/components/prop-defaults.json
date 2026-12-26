@@ -1,0 +1,176 @@
+{
+  "Accordion": {
+    "native": "false",
+    "asChild": "false"
+  },
+  "Accordion.Item": {
+    "asChild": "false"
+  },
+  "Accordion.Header": {
+    "asChild": "false"
+  },
+  "Accordion.Trigger": {
+    "asChild": "false"
+  },
+  "Accordion.Content": {
+    "asChild": "false"
+  },
+  "Card": {
+    "native": "false",
+    "variant": "filled"
+  },
+  "Checkbox": {
+    "native": "false"
+  },
+  "ContextMenu": {
+    "modal": "true",
+    "stayInFrame": "{ padding: 10 }",
+    "allowFlip": "{ padding: 10 }",
+    "offset": "10",
+    "resize": "true"
+  },
+  "ContextMenu.Trigger": {
+    "action": "longPress"
+  },
+  "ContextMenu.Item": {
+    "disabled": "false"
+  },
+  "ContextMenu.CheckboxItem": {
+    "disabled": "false"
+  },
+  "ContextMenu.Arrow": {
+    "size": "7"
+  },
+  "Dialog": {
+    "native": "false",
+    "cancelable": "true",
+    "modal": "true"
+  },
+  "Dialog.FocusScope": {
+    "loop": "true",
+    "noFocus": "false",
+    "focusOnIdle": "true"
+  },
+  "Field": {
+    "disabled": "false",
+    "invalid": "false",
+    "validationDebounceTime": "0"
+  },
+  "Field.Item": {
+    "disabled": "false"
+  },
+  "FocusScope": {
+    "forceUnmount": "false"
+  },
+  "Form": {
+    "validationMode": "onSubmit"
+  },
+  "LinearGradient": {
+    "start": "{ x: 0.5, y: 0.0 }",
+    "end": "{ x: 0.5, y: 1.0 }"
+  },
+  "ListItem": {
+    "native": "false"
+  },
+  "Menu": {
+    "modal": "true",
+    "stayInFrame": "{ padding: 10 }",
+    "allowFlip": "{ padding: 10 }",
+    "offset": "10",
+    "resize": "true"
+  },
+  "Menu.Trigger": {
+    "action": "press"
+  },
+  "Menu.Item": {
+    "disabled": "false"
+  },
+  "Menu.CheckboxItem": {
+    "disabled": "false"
+  },
+  "Menu.RadioItem": {
+    "disabled": "false"
+  },
+  "Menu.Arrow": {
+    "size": "7"
+  },
+  "Popover": {
+    "stayInFrame": "true",
+    "strategy": "absolute",
+    "disableFocus": "!hoverable"
+  },
+  "Popover.FocusScope": {
+    "trapped": "false",
+    "noFocus": "false",
+    "focusOnIdle": "true"
+  },
+  "Progress": {
+    "native": "false"
+  },
+  "RadioGroup": {
+    "native": "false"
+  },
+  "Select": {
+    "multiple": "false"
+  },
+  "Select.FocusScope": {
+    "loop": "false",
+    "trapped": "true",
+    "noFocus": "false",
+    "focusOnIdle": "true"
+  },
+  "Separator": {
+    "native": "false",
+    "opaque": "false"
+  },
+  "Sheet": {
+    "dismissOnOverlayPress": "true",
+    "disableRemoveScroll": "false",
+    "moveOnKeyboardChange": "false",
+    "preferAdaptParentOpenState": "false",
+    "disableHideWhenClosed": "false",
+    "unmountChildrenWhenHidden": "false"
+  },
+  "Slider": {
+    "native": "false",
+    "orientation": "horizontal"
+  },
+  "Tabs": {
+    "native": "false",
+    "orientation": "horizontal",
+    "activationMode": "automatic",
+    "size": "md"
+  },
+  "Tabs.List": {
+    "loop": "true"
+  },
+  "Tabs.Content": {
+    "forceMount": "false"
+  },
+  "Paragraph": {
+    "size": "true"
+  },
+  "Toast.Viewport": {
+    "offset": "16",
+    "hotkey": "['altKey', 'KeyT']"
+  },
+  "ToggleGroup": {
+    "native": "false",
+    "orientation": "horizontal",
+    "disabled": "false",
+    "loop": "true",
+    "disableDeactivation": "false",
+    "rovingFocus": "true"
+  },
+  "ToggleGroup.Item": {
+    "disabled": "false"
+  },
+  "Tooltip": {
+    "stayInFrame": "true"
+  },
+  "TooltipGroup": {
+    "delay": "0",
+    "timeoutMs": "0",
+    "preventAnimation": "false"
+  }
+}

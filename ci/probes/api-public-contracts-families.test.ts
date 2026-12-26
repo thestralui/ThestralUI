@@ -3,7 +3,10 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { proveGateRejection, runFixtureGate } from './self-test'
-import { apiReports } from './api-public-contracts-family-api'
+import ts from 'typescript-api'
+import { apiReports, readBindings } from './api-public-contracts-family-api'
+import { inheritedProps } from './api-public-contracts-prop-groups'
+import { checkWebsite } from './api-public-contracts-families.gate'
 
 test('the packed family gate rejects independent inventory, prop, scenario and evidence mutations', async () => {
   const root = await mkdtemp(
@@ -192,4 +195,124 @@ test('common Text props and the text family have separate paths on every filesys
     '(base-text.generated.md)'
   )
   expect(reports.get('docs/components/api/base-text.generated.md')).toContain('number')
+})
+
+function checkReference(table: string) {
+  const filename = 'components.d.ts'
+  const source = ts.createSourceFile(
+    filename,
+    `
+    interface Host { inherited?: string; label?: string }
+    interface Own extends Host {
+      label?: string
+      /** @default false */
+      active?: boolean
+    }
+    export declare function View(props: Host): null
+    export declare function Button(props: Own): null
+    export declare namespace Button { function Icon(props: { tone?: "one or two" }): null }
+  `,
+    ts.ScriptTarget.Latest,
+    true
+  )
+  const options = { strict: true, noLib: true, types: [] }
+  const host = ts.createCompilerHost(options)
+  host.getSourceFile = (path) => (path === filename ? source : undefined)
+  const checker = ts.createProgram([filename], options, host).getTypeChecker()
+  const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(source)!)
+  const bindings = readBindings(
+    checker,
+    ['thestralui', '@thestralui/core'].map((name) => ({
+      pkg: { name, version: '1', dir: 'code/core', packed: '.' },
+      subpath: '.',
+      path: filename,
+      conditions: [],
+      file: source,
+      exports,
+    }))
+  )
+  const { membership, markdown } = inheritedProps(bindings)
+  const errors: string[] = []
+  checkWebsite(
+    {
+      id: 'button',
+      owner: 'thestral-ui',
+      exports: ['thestralui:Button'],
+      doc: 'docs/reference/components/button/1.0.0.mdx',
+      stories: [],
+      tests: [],
+    },
+    bindings,
+    (_, rule, detail) => errors.push(rule + ' ' + detail),
+    checker,
+    membership,
+    {},
+    '---\ncomponent: Button\n---\n## Button\n' + table
+  )
+  return { errors, markdown }
+}
+
+const reference = `<PropsTable inherits="view" data={[
+  {name:'label', type:'string'},
+  {name:'active', type:'boolean', default:false},
+]} />`
+
+test('a referenced host group covers props derived from the packed component type', () => {
+  const { errors, markdown } = checkReference(reference)
+  expect(errors).toEqual([])
+  expect(markdown).toContain('`inherited`')
+})
+
+test('a component must document own props even when a host declares the same name and type', () => {
+  const { errors } = checkReference(
+    reference.replace("{name:'label', type:'string'},", '')
+  )
+  expect(errors).toEqual(['S-39-site-missing Button label'])
+  const icon = `<PropsTable component="Button.Icon" data={[{name:'tone',type:'"one or two"'}]} />`
+  expect(checkReference(icon).errors).toEqual(['S-39-site-table Button'])
+  expect(checkReference(reference + '\n\n' + icon).errors).toEqual([])
+  expect(
+    checkReference(reference + '\n\n' + icon.replace(' or ', ' | ')).errors.join()
+  ).toContain('S-39-site-type')
+})
+
+test('a table without its inherited group must document the inherited prop itself', () => {
+  const { errors } = checkReference(reference.replace('inherits="view"', ''))
+  expect(errors).toEqual(['S-39-site-missing Button inherited'])
+})
+
+test('an inheritance link cannot hide a wrong inline type or declared default', () => {
+  const inline = reference.replace('data={[', "data={[{name:'inherited', type:'number'},")
+  expect(checkReference(inline).errors).toEqual([
+    'S-39-site-type Button.inherited = number / string | undefined',
+  ])
+  expect(
+    checkReference(reference.replace('boolean', 'boolean)')).errors.join()
+  ).toContain('S-39-site-type')
+  const broken = reference
+    .replace('default:false', 'default:true')
+    .replace("type:'string'", "type:'number'")
+  expect(checkReference(broken).errors).toEqual([
+    'S-39-site-type Button.label = number / string | undefined',
+    'S-39-site-default Button.active = true / false',
+  ])
+})
+
+test('an unknown, computed or example-only group cannot satisfy the reference', () => {
+  const hidden = '<PropsTable inherits="view" data={[]} />'
+  const unlinked = reference.replace('inherits="view"', '')
+  for (const example of [
+    '{/* ' + hidden + ' */}',
+    '`' + hidden + '`',
+    '~~~mdx\n' + hidden + '\n~~~',
+  ]) {
+    expect(checkReference(example + '\n\n' + unlinked).errors).toEqual([
+      'S-39-site-missing Button inherited',
+    ])
+  }
+  for (const attr of ['inherits="unknown"', 'inherits={dynamic}', '']) {
+    const mdx =
+      '```tsx\n' + reference + '\n```\n' + reference.replace('inherits="view"', attr)
+    expect(checkReference(mdx).errors).toContain('S-39-site-missing Button inherited')
+  }
 })
