@@ -63,6 +63,20 @@
     "note": "Check the result with color != null before using it as a number. Null passes through, and missing or invalid colors return undefined."
   },
   {
+    "package": "@thestralui/react-native-web-internals",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types preprocess",
+    "note": "Use the return type of preprocess for processed styles. Read boxShadow and textShadow as optional CSS strings. Native shadow fields and nullish values are removed."
+  },
+  {
+    "package": "@thestralui/react-native-web-internals",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types processStyle",
+    "note": "Use the return type of processStyle for processed styles. Read boxShadow and textShadow as optional CSS strings. Native shadow fields and nullish values are removed."
+  },
+  {
     "package": "@thestralui/scroll-view",
     "from": "3.3.3",
     "to": "4.0.0",

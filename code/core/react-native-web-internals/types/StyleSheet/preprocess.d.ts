@@ -6,11 +6,33 @@
  *
  * @flow
  */
-export declare const createBoxShadowValue: (style: object) => void | string;
-export declare const createTextShadowValue: (style: object) => void | string;
+import type { ShadowStyles } from '../styleTypes.js';
+type BoxShadowStyle = {
+    shadowColor?: string | number | null;
+    shadowOffset?: ShadowStyles['shadowOffset'] | null;
+    shadowOpacity?: number;
+    shadowRadius?: ShadowStyles['shadowRadius'];
+};
+type TextShadowStyle = {
+    textShadowColor?: BoxShadowStyle['shadowColor'];
+    textShadowOffset?: BoxShadowStyle['shadowOffset'];
+    textShadowRadius?: BoxShadowStyle['shadowRadius'];
+};
+type CSSShadows = {
+    boxShadow?: string;
+    textShadow?: string;
+};
+type Style = Record<string, unknown> & BoxShadowStyle & TextShadowStyle & {
+    boxShadow?: string | null;
+    textShadow?: string | null;
+};
+type ProcessedStyle<T> = Partial<Omit<T, keyof BoxShadowStyle | keyof TextShadowStyle | keyof CSSShadows>> & CSSShadows;
+export declare const createBoxShadowValue: (style: BoxShadowStyle) => void | string;
+export declare const createTextShadowValue: (style: TextShadowStyle) => void | string;
 /**
  * Preprocess styles
  */
-export declare const preprocess: <T extends { [K in string]: any; }>(originalStyle: T) => T;
+export declare const preprocess: <T extends Style>(originalStyle: T) => ProcessedStyle<T>;
 export declare const processStyle: typeof preprocess;
+export {};
 //# sourceMappingURL=preprocess.d.ts.map

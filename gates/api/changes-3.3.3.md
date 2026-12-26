@@ -98,7 +98,7 @@ The 64 candidates below use the 3.3.3 reference. The 494 newly versioned additio
 | `@thestralui/native` | Load the Android typography XML plugin from the Node-based Expo prebuild configuration. |
 | `@thestralui/react-native-svg` | The native SVG renderer uses the application-installed react-native-svg peer ^15.16.0. The web entry renders browser SVG components. |
 | `@thestralui/react-native-use-responder-events` | setResponderId accepts the optional previous responder ID during replacement. |
-| `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. Check `processColor` results for both `null` and `undefined` before using them as numbers. |
+| `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. Check `processColor` results for both `null` and `undefined` before using them as numbers. Read the optional CSS strings `boxShadow` and `textShadow` from `preprocess` and `processStyle` results. |
 
 ## Standalone Glass imports in 4.0.0
 

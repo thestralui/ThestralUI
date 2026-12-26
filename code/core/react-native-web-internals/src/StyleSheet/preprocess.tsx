@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,10 +7,38 @@
  * @flow
  */
 
+import type { ShadowStyles } from '../styleTypes'
 import { normalizeColor } from './compiler/normalizeColor'
 import { normalizeValueWithProperty } from './compiler/normalizeValueWithProperty'
 
-const emptyObject = {}
+type BoxShadowStyle = {
+  shadowColor?: string | number | null
+  shadowOffset?: ShadowStyles['shadowOffset'] | null
+  shadowOpacity?: number
+  shadowRadius?: ShadowStyles['shadowRadius']
+}
+
+type TextShadowStyle = {
+  textShadowColor?: BoxShadowStyle['shadowColor']
+  textShadowOffset?: BoxShadowStyle['shadowOffset']
+  textShadowRadius?: BoxShadowStyle['shadowRadius']
+}
+
+type CSSShadows = { boxShadow?: string; textShadow?: string }
+type Style = Record<string, unknown> &
+  BoxShadowStyle &
+  TextShadowStyle & {
+    boxShadow?: string | null
+    textShadow?: string | null
+  }
+
+// Nullish values are dropped. Native shadow properties become CSS strings.
+type ProcessedStyle<T> = Partial<
+  Omit<T, keyof BoxShadowStyle | keyof TextShadowStyle | keyof CSSShadows>
+> &
+  CSSShadows
+
+const emptyObject: Style = {}
 
 /**
  * Shadows
@@ -19,7 +46,7 @@ const emptyObject = {}
 
 const defaultOffset = { height: 0, width: 0 }
 
-export const createBoxShadowValue = (style: object): void | string => {
+export const createBoxShadowValue = (style: BoxShadowStyle): void | string => {
   const { shadowColor, shadowOffset, shadowOpacity, shadowRadius } = style
   const { height, width } = shadowOffset || defaultOffset
   const offsetX = normalizeValueWithProperty(width)
@@ -31,7 +58,7 @@ export const createBoxShadowValue = (style: object): void | string => {
   }
 }
 
-export const createTextShadowValue = (style: object): void | string => {
+export const createTextShadowValue = (style: TextShadowStyle): void | string => {
   const { textShadowColor, textShadowOffset, textShadowRadius } = style
   const { height, width } = textShadowOffset || defaultOffset
   const radius = textShadowRadius || 0
@@ -54,15 +81,9 @@ export const createTextShadowValue = (style: object): void | string => {
 /**
  * Preprocess styles
  */
-export const preprocess = <
-  T extends {
-    [K in string]: any
-  },
->(
-  originalStyle: T
-): T => {
-  const style = originalStyle || emptyObject
-  const nextStyle = {}
+export const preprocess = <T extends Style>(originalStyle: T): ProcessedStyle<T> => {
+  const style: Style = originalStyle || emptyObject
+  const nextStyle: Record<string, unknown> & CSSShadows = {}
 
   for (const originalProp in style) {
     const originalValue = style[originalProp]
@@ -109,8 +130,8 @@ export const preprocess = <
     nextStyle[prop] = value
   }
 
-  // $FlowIgnore
-  return nextStyle
+  // The dynamic keys above retain their input values except for the two shadow groups.
+  return nextStyle as ProcessedStyle<T>
 }
 
 export const processStyle = preprocess

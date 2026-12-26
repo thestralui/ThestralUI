@@ -258,12 +258,12 @@ colorProps = colorProps: {
     textDecorationColor: boolean;
     textShadowColor: boolean;
 }
-createBoxShadowValue = createBoxShadowValue: (style: object) => void | string
+createBoxShadowValue = createBoxShadowValue: (style: BoxShadowStyle) => void | string
 createDOMProps = createDOMProps: (elementType: any, props: any, options?: any) => any
 createEventHandle = export declare function createEventHandle(type: string, options?: EventOptions | null): EventHandle;
 createReactDOMStyle = createReactDOMStyle: (style: Style, isInline?: boolean) => Style
 createSheet = export declare function createSheet(root?: HTMLElement, id?: string): Sheet;
-createTextShadowValue = createTextShadowValue: (style: object) => void | string
+createTextShadowValue = createTextShadowValue: (style: TextShadowStyle) => void | string
 createTransformValue = createTransformValue: (style: Style) => string
 defaultProps = defaultProps: {
     children: boolean;
@@ -593,7 +593,7 @@ normalizeColor = normalizeColor: (color: number | string | null | undefined, opa
 pick = export declare function pick(obj: object, list: {
     [K in string]: boolean;
 }): object;
-preprocess = preprocess: <T extends { [K in string]: any; }>(originalStyle: T) => T
+preprocess = preprocess: <T extends Style>(originalStyle: T) => ProcessedStyle<T>
 processColor = processColor: (color?: string | number | null) => number | null | undefined
 processStyle = processStyle: typeof preprocess
 registerAsset = export declare function registerAsset(asset: PackagerAsset): number;
