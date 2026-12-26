@@ -224,6 +224,9 @@ for (const placement of ['default', 'center']) {
     await expect(keep).toBeVisible()
     await expect(share).toBeVisible()
     await expect.poll(() => isBelow(keep, share)).toBe(false)
+    for (const button of [keep, share]) {
+      await expectTextFits(button.locator('span'), button)
+    }
     await setScale(page, 'fontSize', true)
     await expect.poll(() => isBelow(keep, share)).toBe(true)
     await expectTextFits(
@@ -242,5 +245,18 @@ for (const placement of ['default', 'center']) {
     await expect.poll(() => isBelow(keep, share)).toBe(false)
     await share.click()
     await expect(page.getByTestId('result')).toHaveText('Shared')
+    await expect(share).toBeHidden()
+
+    await show.click()
+    await setScale(page, 'fontSize', true)
+    await expect.poll(() => isBelow(keep, share)).toBe(true)
+    const close = page.getByRole('button', { name: 'Close toast' })
+    await expect(close).toBeInViewport({ ratio: 1 })
+    // A single tall card must scroll as well as an expanded stack.
+    await page.setViewportSize({ width: 320, height: 360 })
+    await share.click({ trial: true })
+    await expect(share).toBeInViewport({ ratio: 1 })
+    await close.click()
+    await expect(close).toBeHidden()
   })
 }
