@@ -681,9 +681,9 @@ export declare const fonts: {
     };
 };
 /** v6 theme keys are hyphenated, so the v5 spelling in ./settings does not apply */
-export declare const selectionStyles: (theme: Record<string, string>) => {
+export declare const selectionStyles: (theme: Partial<Record<string, string>>) => {
     backgroundColor: string;
-    color: string;
+    color: string | undefined;
 } | null;
 export declare const settings: {
     mediaQueryDefaultActive: {

@@ -145,7 +145,7 @@ export const fonts = {
 } satisfies NonNullable<CreateThestralUIProps['fonts']>
 
 /** v6 theme keys are hyphenated, so the v5 spelling in ./settings does not apply */
-export const selectionStyles = (theme: Record<string, string>) =>
+export const selectionStyles = (theme: Partial<Record<string, string>>) =>
   theme['color-5']
     ? {
         backgroundColor: theme['color-5'],
