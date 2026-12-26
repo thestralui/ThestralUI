@@ -16597,6 +16597,7 @@
         "a plain field label floats once in the Material editor and stays separate on iOS",
         "an explicit input label or multiple editors preserve a separate caption",
         "custom row content stays interactive in the documented fallback",
+        "drawn Tabs follow the device direction and honor local and provider overrides",
         "hidden native progress suppresses its inner reader on both platforms",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",

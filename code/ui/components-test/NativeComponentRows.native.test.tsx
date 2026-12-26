@@ -23,6 +23,11 @@ const { I18nManager } = vi.hoisted(() => {
   rn.I18nManager ??= { isRTL: false }
   return rn
 })
+// Keep the ES module used for drawn layout in sync with the native host mock.
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  I18nManager,
+}))
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const android = getNativeCapabilities().platform === 'android'
@@ -468,6 +473,43 @@ test('unsupported native editor options keep selection and submit callbacks', as
   editor.props.onSubmitEditing({ nativeEvent: { text: 'Ada' } })
   expect(submit).toHaveBeenCalledOnce()
   expect(warning).toHaveBeenCalledWith(expect.stringContaining('Input native'))
+})
+
+test('drawn Tabs follow the device direction and honor local and provider overrides', async () => {
+  const previous = I18nManager.isRTL
+  I18nManager.isRTL = true
+  const list = (id: string, dir?: 'ltr' | 'rtl') => (
+    <Tabs defaultValue="a" dir={dir} testID={id}>
+      <Tabs.List>
+        <Tabs.Tab value="a">Map</Tabs.Tab>
+        <Tabs.Tab value="b">List</Tabs.Tab>
+      </Tabs.List>
+    </Tabs>
+  )
+  try {
+    const root = await mount(
+      <>
+        {list('device')}
+        {list('local', 'ltr')}
+        <DirectionProvider dir="ltr">
+          {list('provider')}
+          {list('override', 'rtl')}
+        </DirectionProvider>
+      </>
+    )
+    const direction = (id: string) => {
+      const frame = root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === id
+      )
+      return flattenStyle(frame.props.style).direction
+    }
+    expect(direction('device')).toBe('rtl')
+    expect(direction('local')).toBe('ltr')
+    expect(direction('provider')).toBe('ltr')
+    expect(direction('override')).toBe('rtl')
+  } finally {
+    I18nManager.isRTL = previous
+  }
 })
 
 test('native Tabs inherit the app direction unless the row has an override', async () => {
