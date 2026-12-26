@@ -97,22 +97,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "02c7253ea8a2036c2eeb4eb540c35331d0d35f630ca959817d97e3227eb092c8",
-      "path": "code/ui/thestralui/types/components/ToggleGroup.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./toggle-group ToggleGroupItem.activeStyle exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3d0242c28c85369e74435f30ce51e4cb718338532ab35146e072f8a1598fcaca",
-      "path": "code/ui/thestralui/types/components/ToggleGroup.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./toggle-group ToggleGroupItem.activeTheme exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "83509c930ddae07070810eaced5b4672ce82ae39c5fd7c64792a934e6dd45ec6",
       "path": "code/ui/thestralui/types/unstyled.d.ts",
       "rule": "any-export",
