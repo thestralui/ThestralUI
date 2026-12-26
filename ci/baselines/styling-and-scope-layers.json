@@ -5,23 +5,23 @@
       "path": "code/core/config/src/v6.ts",
       "rule": "default-css-outside-thestralui-layer",
       "owner": "thestral-ui",
-      "reason": "The v6 generator now nests the prefers-contrast query inside the shared theme rule. The default CSS stays unlayered unless THESTRALUI_CSS_LAYER is set, preserving precedence for existing consumers.",
+      "reason": "An earlier unlayered * { box-sizing: content-box } reset would override :where(.is_View) in v6. A 100px View with 10px padding and a 1px border would become 122px wide. Keep full-sheet layering opt-in via THESTRALUI_CSS_LAYER.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d80ef285ff815e6080600d43f9cbc8068fe21e956f7eb33a147eafd99e23251f",
+      "fingerprint": "a31593898e80482ba0215bf8051c57f189a179848e1b719f8cb3e5da975f0d7d",
       "path": "code/core/config/src/v5.ts",
       "rule": "default-css-outside-thestralui-layer",
       "owner": "thestral-ui",
-      "reason": "The default config emits unlayered CSS unless THESTRALUI_CSS_LAYER is set. Changing the default precedence needs a consumer compatibility decision.",
+      "reason": "An earlier unlayered * { box-sizing: content-box } reset would override :where(.is_View) in v5. A 100px View with 10px padding and a 1px border would become 122px wide. Keep full-sheet layering opt-in via THESTRALUI_CSS_LAYER.",
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "f306c3c5c4320f534991f71c96043ea1ab8e69ea4eb72ced9ea0d36e6d90f271",
+      "fingerprint": "520324563fee8e4a8ebfcbef88d7536ae346edb031bb19a276f759f427286403",
       "path": "code/core/config/src/v5-subtle.ts",
       "rule": "default-css-outside-thestralui-layer",
       "owner": "thestral-ui",
-      "reason": "The default config emits unlayered CSS unless THESTRALUI_CSS_LAYER is set. Changing the default precedence needs a consumer compatibility decision.",
+      "reason": "An earlier unlayered * { box-sizing: content-box } reset would override :where(.is_View) in v5-subtle. A 100px View with 10px padding and a 1px border would become 122px wide. Keep full-sheet layering opt-in via THESTRALUI_CSS_LAYER.",
       "expires": "2027-03-01"
     }
   ]
