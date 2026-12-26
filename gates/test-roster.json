@@ -14055,7 +14055,9 @@
       ],
       "code/ui/components-test/A11yDialogReturn.native.test.tsx": [
         "closing after the native Dialog trigger unmounts does not send a focus event",
-        "closing the native Dialog restores screen-reader focus to the trigger"
+        "closing the native Dialog restores screen-reader focus to the trigger",
+        "drawn AlertDialog lets the owner cancel focus return for one opening",
+        "drawn Dialog lets the owner cancel focus return for one opening"
       ],
       "code/ui/components-test/A11yDialogReturn.web.test.tsx": [
         "Dialog recovers focus when the active action is replaced and dismisses on Escape",
