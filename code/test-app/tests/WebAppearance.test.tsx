@@ -402,3 +402,22 @@ test('the trip example keeps its first label and last action reachable', async (
   await pass.scrollIntoViewIfNeeded()
   await expect(pass).toBeInViewport({ ratio: 1 })
 })
+
+test('the reset keyboard ring stays at the first passing blue in both themes', async ({
+  page,
+}) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'AccordionFixture', type: 'useCase', theme })
+    const button = page.getByRole('button').first()
+    await page.keyboard.press('Shift')
+    await button.focus()
+    await expect(button).toHaveCSS('outline-offset', '1px')
+    const { x, y, width } = (await button.boundingBox())!
+    const image = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+    const sample = (offset: number) =>
+      pixel(image, Math.floor(x + width / 2), Math.round(y) - offset)
+    const ratio = contrast(sample(2), sample(4))
+    expect(ratio).toBeGreaterThanOrEqual(3)
+    expect(ratio).toBeLessThan(3.02)
+  }
+})

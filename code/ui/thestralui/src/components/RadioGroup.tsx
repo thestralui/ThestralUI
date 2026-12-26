@@ -65,7 +65,7 @@ const DrawnRadioItem = styled(RadioItemControl, {
   // Selection inverts the theme. Keep the mauve ring on the page
   // side of the border so the two strokes remain distinct.
   outlineColor: isWeb
-    ? 'focus-visible:color-mix(in srgb, outline-color 43%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    ? 'focus-visible:color-mix(in srgb, outline-color 44%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
     : 'focus-visible:outline-color disabled:border-color-disabled',
   ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineStyle: 'focus-visible:solid',

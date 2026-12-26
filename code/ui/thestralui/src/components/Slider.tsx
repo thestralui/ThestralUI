@@ -109,7 +109,7 @@ export const SliderThumbFrame = styled(ThumbControl, {
   // During a drag the inset ring touches both the surface and the pressed
   // fill. Compensate for the web press fade without changing the fill.
   outlineColor: isWeb
-    ? 'focus-visible:outline-color light:focus-visible:hover:color-mix(in srgb, outline-color 77%, placeholder-color) light:focus-visible:press:color-mix(in srgb, placeholder-color 86%, color) disabled:border-color-disabled'
+    ? 'focus-visible:outline-color light:focus-visible:hover:color-mix(in srgb, outline-color 82%, placeholder-color) light:focus-visible:press:color-mix(in srgb, placeholder-color 86%, color) disabled:border-color-disabled'
     : 'focus-visible:outline-color disabled:border-color-disabled',
   variants: {
     size: {
