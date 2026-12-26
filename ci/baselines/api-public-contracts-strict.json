@@ -57,14 +57,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0daaad3403f40749db01d4da211fb0e76a27e116e78022c6f2fac9d0d4e223b3",
-      "path": "code/core/normalize-css-color/src/index.native.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module '@react-native/normalize-color'. 'node_modules/@react-native/normalize-color/index.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "1d4300ce05394301543781fe43e9a5340babfb896cbfd2baec3431df644ec7f1",
       "path": "code/core/react-native-media-driver/src/matchQuery.ts",
       "rule": "TS18047",
