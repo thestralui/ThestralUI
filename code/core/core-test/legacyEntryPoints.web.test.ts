@@ -52,7 +52,11 @@ const fallbacks = [
   require.resolve('../../ui/thestralui/web.cjs'),
 ]
 
-test.each(fallbacks)('legacy entry %s forwards to the published subpath', (path) => {
+const entries = fallbacks.map((path) => ({
+  name: basename(dirname(path)) + '/' + basename(path),
+  path,
+}))
+test.each(entries)('legacy entry $name forwards to the published subpath', ({ path }) => {
   const root = dirname(path)
   const file = basename(path)
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
