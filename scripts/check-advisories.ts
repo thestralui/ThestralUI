@@ -75,3 +75,5 @@ const total = Object.values(report).reduce((n, a) => n + a.length, 0)
 console.log(
   `✓ no critical advisories (${total} high/moderate/low, run \`bun audit\` to review)`
 )
+
+export {}
