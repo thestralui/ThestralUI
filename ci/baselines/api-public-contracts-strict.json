@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "d37feae8383e0876df973871e22e11db62e3e0fe908c6f6df5a246422cb336e6",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "TS18047",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'captures' is possibly 'null'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "66015a5c02e522364dba8ec3c73c72bb4d9a91f586d9903012663a0caeb4e1eb",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'ratio' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }
