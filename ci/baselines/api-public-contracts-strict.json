@@ -15,14 +15,6 @@
       "owner": "thestral-ui",
       "reason": "Existing package input requires strict migration. Parameter 'ratio' implicitly has an 'any' type.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aa7439d81a3d121b2fb3cb4091efef8522c7bc0130ed85cd9478bb989e8f1318",
-      "path": "code/tests/zero-runtime/src/rules/theme-legacy.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ background: string; children: Element; }' is not assignable to type 'IntrinsicAttributes & ThemeProps & { deopt?: boolean | undefined; passThrough?: boolean | undefined;…",
-      "expires": "2027-03-01"
     }
   ]
 }
