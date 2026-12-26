@@ -2137,14 +2137,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8e7f557e8683154b6df39740a921bcd41956a3f4e30b5d1a6f15b8e22d90652e",
-      "path": "code/core/helpers-thestralui/src/prevent.tsx",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'e' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "2fe91720b4b5ab8107a5d4c65e0d7eb660fe8b8514d16cc4591fc778d87c9c5e",
       "path": "code/core/language-service/src/check.ts",
       "rule": "TS7016",
