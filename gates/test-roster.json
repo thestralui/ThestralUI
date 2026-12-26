@@ -2452,6 +2452,7 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
@@ -4066,6 +4067,7 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",
@@ -5373,6 +5375,7 @@
       "code/test-app/tests/PressTarget.test.tsx": [
         "activates a compact list item and toast actions by their extended targets",
         "activates a dialog close and sheet handle by their extended targets",
+        "compact breadcrumbs keep readable labels in nested themes",
         "exposes visible text and explicit names on the interactive elements",
         "forced colors keep the selected tab visible as the selection and palette change",
         "keeps compact visuals and accepts the four corners of the 24 px target",

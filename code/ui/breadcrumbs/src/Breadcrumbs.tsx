@@ -7,7 +7,13 @@ import { SymbolSlot } from './SymbolSlot'
 import type { ComponentType } from 'react'
 import type { BreadcrumbItem, BreadcrumbsProps, OverflowProps } from './types'
 
-const Frame = styled(View, { displayName: 'Breadcrumbs', render: 'nav' })
+const Frame = styled(View, {
+  displayName: 'Breadcrumbs',
+  render: 'nav',
+  // A nested theme can reverse the ink on a transparent trail. Use only
+  // enough of its own surface for the labels to contrast in either scheme.
+  ...(isWeb && { backgroundColor: 'background/61 dark:background/47' }),
+})
 const List = styled(View, {
   render: 'ol',
   flexDirection: 'row',

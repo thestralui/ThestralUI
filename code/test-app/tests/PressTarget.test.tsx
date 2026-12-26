@@ -81,6 +81,39 @@ test('keeps each control target hittable across the size scale', async ({ page }
   }
 })
 
+test('compact breadcrumbs keep readable labels in nested themes', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'BreadcrumbsFixture', type: 'useCase', theme })
+    const trail = page.getByRole('navigation', { name: 'موقع الدليل' })
+    const ratios = await trail.evaluate((nav) => {
+      const canvas = document.createElement('canvas').getContext('2d')!
+      function luminance(...layers: string[]) {
+        canvas.clearRect(0, 0, 1, 1)
+        for (const color of layers) {
+          canvas.fillStyle = color
+          canvas.fillRect(0, 0, 1, 1)
+        }
+        const [r, g, b] = Array.from(canvas.getImageData(0, 0, 1, 1).data, (channel) => {
+          const c = channel / 255
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const layers: string[] = []
+      for (let node: Element | null = nav; node; node = node.parentElement) {
+        layers.unshift(getComputedStyle(node).backgroundColor)
+      }
+      const bg = luminance(...layers)
+      return Array.from(nav.querySelectorAll('a, [aria-current="page"]'), (label) => {
+        const fg = luminance(getComputedStyle(label).color)
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+      })
+    })
+    expect(ratios).toHaveLength(2)
+    for (const ratio of ratios) expect.soft(ratio, theme).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
 test('activates a compact list item and toast actions by their extended targets', async ({
   page,
 }) => {
