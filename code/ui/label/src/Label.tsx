@@ -1,5 +1,5 @@
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { createContext } from '@thestralui/create-context'
 import { focusFocusable } from '@thestralui/focusable'
 import { SizableText } from '@thestralui/text'
@@ -7,6 +7,8 @@ import type { GetProps } from '@thestralui/web'
 import { createStyledHOC as styledHOC, styled } from '@thestralui/web'
 import { registerNativeControlLabel } from '@thestralui/web/internal-runtime'
 import * as React from 'react'
+
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
 const NAME = 'Label'
 
