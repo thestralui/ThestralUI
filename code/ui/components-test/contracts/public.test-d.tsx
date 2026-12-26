@@ -9,6 +9,7 @@ import {
 import {
   ThestralUIProvider,
   Slot,
+  View,
   createTokens,
   px,
   type ThestralUIElement,
@@ -29,6 +30,8 @@ import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
 const host = createRef<ThestralUIElement>()
 const wrongHost = createRef<{ unrelated: string }>()
 ;<Surface ref={host} />
+;<View render="a" rel="noreferrer" download="guide.txt" />
+;<View render="a" download />
 ;<Anchor href="/guide" download="guide.txt" />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
@@ -67,6 +70,8 @@ type Reject<T extends false> = T
 type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 
 export type InvalidPublicBindings = [
+  Reject<number extends ComponentProps<typeof View>['download'] ? true : false>,
+  Reject<boolean extends ComponentProps<typeof View>['rel'] ? true : false>,
   Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,

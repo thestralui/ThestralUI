@@ -9,8 +9,8 @@ export interface RNExtraProps {
     onLayout?: OnLayout;
 }
 export interface RNViewProps extends GestureResponderHandlers, RNExtraProps {
-    rel?: any;
-    download?: any;
+    rel?: string;
+    download?: boolean | string;
 }
 export interface RNTextProps extends RNExtraProps {
     dir?: 'ltr' | 'rtl' | 'auto';
