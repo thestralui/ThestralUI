@@ -168,6 +168,54 @@ test('a pressed accent button keeps the contrast of its foreground and fill', as
   }
 })
 
+test('the reset leaves a visible, operable browser checkbox', async ({ page }) => {
+  await setupPage(page, { name: 'CoreSystemControlsFixture', type: 'useCase' })
+  const checkbox = page.getByRole('checkbox')
+  await expect(checkbox).toBeVisible()
+  await checkbox.click()
+  await expect(checkbox).toBeChecked()
+})
+
+test('the select and disclosure leave room for the adjacent targets', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'CoreSystemControlsFixture', type: 'useCase' })
+  const select = (await page.getByRole('combobox').boundingBox())!
+  const summary = (await page.locator('summary').boundingBox())!
+  const label = (await page.getByText('Show items', { exact: true }).boundingBox())!
+  expect.soft(select.height).toBeGreaterThanOrEqual(24)
+  expect.soft(summary.height).toBeGreaterThanOrEqual(24)
+  expect.soft(summary.y - label.y - label.height / 2).toBeGreaterThanOrEqual(12)
+})
+
+test('a field label reserves its hit area without overlapping the next control', async ({
+  page,
+}) => {
+  await setupPage(page, { name: 'FieldModesCase', type: 'useCase' })
+  const label = page.locator('label[for]').first()
+  const previous = page.getByRole('button').first()
+  const field = page.locator('input').first()
+  const bounds = (await label.boundingBox())!
+  expect.soft(bounds.height).toBeGreaterThanOrEqual(24)
+  for (const [node, edge] of [
+    [previous, 'bottom'],
+    [field, 'top'],
+  ] as const) {
+    expect
+      .soft(
+        await node.evaluate((control, side) => {
+          const rect = control.getBoundingClientRect()
+          const y = side === 'bottom' ? rect.bottom - 1 : rect.top + 1
+          return control.contains(
+            document.elementFromPoint(rect.left + rect.width / 2, y)
+          )
+        }, edge),
+        edge
+      )
+      .toBe(true)
+  }
+})
+
 test('inherited RTL progress starts at its supplied value on the first frame', async ({
   page,
 }) => {

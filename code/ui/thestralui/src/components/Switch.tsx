@@ -8,6 +8,7 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   styled,
 } from '@thestralui/core'
@@ -25,6 +26,14 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
     width: Math.round(sizing.square * 1.9),
     height: sizing.square,
     minHeight: sizing.square,
+    // Reserve the space once so margin collapse cannot shrink the gap between
+    // block siblings. Centre the track inside the space reserved for its 24px
+    // press target, plus the half pixel needed at each edge for hit-test rounding.
+    ...(isWeb &&
+      sizing.square < 24 && {
+        marginBottom: 25 - sizing.square,
+        top: (25 - sizing.square) / 2,
+      }),
   }
 })
 

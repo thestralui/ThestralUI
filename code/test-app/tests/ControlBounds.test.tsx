@@ -87,6 +87,29 @@ test('RTL slider endpoints mirror the thumb inset at both ends', async ({ page }
   }
 })
 
+test('compact fields own all four corners of their 24 px targets beside other rows', async ({
+  page,
+}) => {
+  const ownsCorners = (node: Element) => {
+    node.scrollIntoView({ block: 'center' })
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return [-11.5, 11.5].every((dx) =>
+      [-11.5, 11.5].every((dy) =>
+        node.contains(document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy))
+      )
+    )
+  }
+  for (const name of ['Inherited', 'Overridden']) {
+    const control = page.getByRole('switch', { name })
+    expect.soft(await control.evaluate(ownsCorners), name).toBe(true)
+  }
+  await setupPage(page, { name: 'FieldModesCase', type: 'useCase' })
+  for (const role of ['checkbox', 'switch']) {
+    const field = page.locator(`[role="${role}"][aria-readonly="true"]`)
+    expect.soft(await field.evaluate(ownsCorners), role).toBe(true)
+  }
+})
+
 test('a long localized toggle label wraps inside its group with sizing disabled', async ({
   page,
 }) => {

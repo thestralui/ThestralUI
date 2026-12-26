@@ -6,6 +6,7 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   styled,
   withStaticProperties,
@@ -23,6 +24,13 @@ const getCheckboxSize = styled.dynamic<CheckboxSize>((val, env) => {
     width: sizing.square,
     height: sizing.square,
     borderRadius: sizing.radius,
+    // Keep the 24px press target on-screen. An extra half pixel above and
+    // below prevents the next label taking the last row after hit-test rounding.
+    ...(isWeb &&
+      sizing.square < 24 && {
+        marginHorizontal: (24 - sizing.square) / 2,
+        marginVertical: (25 - sizing.square) / 2,
+      }),
   }
 })
 

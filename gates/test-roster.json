@@ -1875,6 +1875,7 @@
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
@@ -2993,6 +2994,7 @@
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
         "inherited RTL progress starts at its supplied value on the first frame",
@@ -3007,6 +3009,8 @@
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
         "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
         "the unchecked system toggle has a contrasting edge in both themes"
       ]
@@ -3494,6 +3498,7 @@
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
@@ -4612,6 +4617,7 @@
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
         "inherited RTL progress starts at its supplied value on the first frame",
@@ -4626,6 +4632,8 @@
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
         "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
         "the unchecked system toggle has a contrasting edge in both themes"
       ]
@@ -4806,6 +4814,7 @@
         "a controlled RTL switch moves left inside the track and back",
         "a long localized toggle label wraps inside its group with sizing disabled",
         "a switch inherits HTML direction and honors an explicit override",
+        "compact fields own all four corners of their 24 px targets beside other rows",
         "the default slider reserves room for its thumb"
       ],
       "code/test-app/tests/ControlSizes.test.tsx": [
@@ -5924,6 +5933,7 @@
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
       ],
       "code/test-app/tests/WebAppearance.test.tsx": [
+        "a field label reserves its hit area without overlapping the next control",
         "a hidden card action adds no horizontal scroll and appears on focus",
         "a pressed accent button keeps the contrast of its foreground and fill",
         "inherited RTL progress starts at its supplied value on the first frame",
@@ -5938,6 +5948,8 @@
         "the dark prominent Glass title contrasts with its painted tint",
         "the light prominent Glass title contrasts with its painted tint",
         "the prominent Glass focus ring contrasts on both sides over artwork",
+        "the reset leaves a visible, operable browser checkbox",
+        "the select and disclosure leave room for the adjacent targets",
         "the system toggle has a contrasting keyboard outline",
         "the unchecked system toggle has a contrasting edge in both themes"
       ],

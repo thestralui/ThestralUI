@@ -42,6 +42,23 @@ h6 {
   }
 }
 
+/* Resetting appearance removes the browser's check mark and radio dot.
+   Keep the native widgets usable when a form mixes them with styled inputs. */
+:where(input[type='checkbox'], input[type='radio']) {
+  appearance: auto;
+}
+
+/* A short select immediately above a disclosure can overlap its hit area.
+   WebKit ignores min-height on a closed select. Keep room for large text. */
+:where(select:not([size], [multiple], .is_View, .is_DOM)) {
+  appearance: menulist-button;
+  height: max(24px, 1.5em);
+}
+
+:where(summary) {
+  min-height: 24px;
+}
+
 /* Apply border-box after the zero-specificity reset above. */
 * {
   box-sizing: border-box;
