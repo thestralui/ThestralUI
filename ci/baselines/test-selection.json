@@ -295,14 +295,6 @@
       "owner": "thestral-ui",
       "reason": "The enter/exit fixture is documented as flaky locally. Stabilize the transition oracle across environments.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5049a683bca18138a309e20fe9e619f634ea00dfdfe2ab4f857732a0bd0b840d",
-      "path": "code/tests/integration/tests/simple.integration.test.js",
-      "rule": "test-selection/fixme",
-      "owner": "thestral-ui",
-      "reason": "Runtime CSS layer interop must land before the Tailwind D3 layer-order contract can pass.",
-      "expires": "2027-03-01"
     }
   ]
 }

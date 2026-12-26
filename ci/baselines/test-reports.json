@@ -679,14 +679,6 @@
       "owner": "thestral-ui",
       "reason": "Skips itself under Reanimated via testInfo.project.name === 'animated-reanimated': reanimated hover timing causes close events during trigger switch.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "56e6bf5145239b0767706df4cce4f8c08935871497492a6c31e225a8a931f5ff",
-      "path": "code/tests/integration/tests/simple.integration.test.js",
-      "rule": "skip-playwright-chromium",
-      "owner": "thestral-ui",
-      "reason": "Declared test.fixme for every project: runtime CSS layer interop is the named unblocker; until it lands, unlayered ThestralUI rules win over layered Tailwind CSS.",
-      "expires": "2027-03-01"
     }
   ]
 }

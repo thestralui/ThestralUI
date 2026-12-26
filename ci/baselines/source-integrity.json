@@ -295,14 +295,6 @@
       "owner": "thestral-ui",
       "reason": "The enter/exit transition props suite is marked fixme pending its implementation.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2b6ca8f033773c47b223e01c763f96b37b0e5ce7db8077b30c30faaec69bb79",
-      "path": "code/tests/integration/tests/simple.integration.test.js",
-      "rule": "test-modifier",
-      "owner": "thestral-ui",
-      "reason": "The Tailwind integration suite defers its D3 layer contract during the DOM grammar migration.",
-      "expires": "2027-03-01"
     }
   ]
 }

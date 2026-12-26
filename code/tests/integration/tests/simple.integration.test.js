@@ -1,11 +1,10 @@
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, test as base } from '@playwright/test'
-import waitPort from 'wait-port'
 
 const host = '127.0.0.1'
 const devPort = 5008
@@ -30,47 +29,6 @@ const test = base.extend({
 })
 
 test.describe.configure({ mode: 'serial' })
-
-function spawnServer(script, port) {
-  const proc = spawn('bun', ['run', script, '--host', host, '--port', String(port)], {
-    cwd: process.cwd(),
-    stdio: 'pipe',
-    detached: true,
-  })
-  proc.stdout.on('data', (d) => process.stdout.write(d))
-  proc.stderr.on('data', (d) => console.log(d.toString()))
-  return proc
-}
-
-async function killServer(proc) {
-  if (proc.exitCode !== null || proc.signalCode) return
-
-  await new Promise((resolve) => {
-    let timeout
-    let forceTimeout
-    const finish = () => {
-      clearTimeout(timeout)
-      clearTimeout(forceTimeout)
-      resolve()
-    }
-    timeout = setTimeout(() => {
-      try {
-        process.kill(-proc.pid, 'SIGKILL')
-      } catch {
-        // process may have exited between the timeout and the signal
-      }
-    }, 5000)
-    forceTimeout = setTimeout(finish, 7000)
-
-    proc.once('exit', finish)
-    try {
-      // Kill the entire process group so child processes release the port too.
-      process.kill(-proc.pid, 'SIGTERM')
-    } catch {
-      finish()
-    }
-  })
-}
 
 async function waitForContent(page, port) {
   const pageErrors = []
@@ -219,11 +177,13 @@ test.afterAll(async () => {
 test(`loads dev mode no error or warning logs`, async ({ developmentPort, page }) => {
   const receipts = []
   page.on('console', async (message) => {
-    const values = await Promise.all(
-      message.args().map(async (argument) => await argument.jsonValue())
-    )
-    if (values[0] === '🔹 ThestralUI style receipt' || values[0] === 'receipt') {
-      receipts.push(values[1])
+    // Verbose render diagnostics can include circular React trees. Only read
+    // the serializable payload of the receipt messages under test.
+    if (!/^(?:🔹 ThestralUI style receipt|receipt)\b/.test(message.text())) return
+    const [label, receipt] = message.args()
+    const name = await label.jsonValue()
+    if (name === '🔹 ThestralUI style receipt' || name === 'receipt') {
+      receipts.push(await receipt.jsonValue())
     }
   })
   await waitForContent(page, developmentPort)
@@ -306,26 +266,17 @@ test(`updates passthrough candidates on add, remove, and re-add`, async ({
   }
 })
 
-// The design note referenced below is archived in revision dee0f5a7.
-test.fixme(
-  'D3 layers runtime ThestralUI CSS with grammar-owned and passthrough Tailwind rules',
-  // plans/dom-tailwind-flat-values.md:940-951: runtime layer interop is the
-  // named unblocker; until then unlayered ThestralUI rules win over layered CSS.
-  async ({ page }) => {
-    const server = spawnServer('dev', devPort)
-    try {
-      await waitPort({ port: devPort, host })
-      await page.goto(`http://${host}:${devPort}`)
-      await expect(page.locator('#hybrid-grid')).toHaveCSS('display', 'grid')
-      await expect(page.locator('#hybrid-cascade')).toHaveCSS(
-        'background-color',
-        'oklch(0.623 0.214 259.815)'
-      )
-    } finally {
-      await killServer(server)
-    }
-  }
-)
+test('D3 layers runtime ThestralUI CSS with grammar-owned and passthrough Tailwind rules', async ({
+  page,
+  developmentPort,
+}) => {
+  await page.goto(`http://${host}:${developmentPort}`)
+  await expect(page.locator('#hybrid-grid')).toHaveCSS('display', 'grid')
+  await expect(page.locator('#hybrid-cascade')).toHaveCSS(
+    'background-color',
+    'oklch(0.623 0.214 259.815)'
+  )
+})
 
 async function checkProductionPreview(page, port) {
   const { preview } = await import('vite')
