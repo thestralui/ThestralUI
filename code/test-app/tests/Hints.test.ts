@@ -37,6 +37,11 @@ test('start alignment follows the document direction', async ({ page }) => {
 test('long help text fits inside a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 226, height: 340 })
   await open(page, 'narrow')
+  const text = page.getByRole('tooltip').getByText('Information about available')
+  // The text leaves room for padding and the inset on both sides.
+  await expect
+    .poll(() => text.evaluate((el) => el.getBoundingClientRect().width))
+    .toBeLessThanOrEqual(226 - 64)
   await expect
     .poll(() =>
       page.getByRole('tooltip').evaluate((e) => {
@@ -63,6 +68,7 @@ test('an independent dismiss option leaves keyboard focus outside the hint', asy
   await expect(page.getByRole('tooltip')).toBeVisible()
   await page.locator('#editor').focus()
   await expect(page.locator('#editor')).toBeFocused()
+  expect(await page.evaluate(() => hints.focusEvents)).toEqual([])
 })
 for (const mode of ['scroll', 'manual'])
   test('dismiss open hints via ' + mode, async ({ page }) => {
