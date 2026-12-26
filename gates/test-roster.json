@@ -18459,7 +18459,8 @@
         "a taller drawn switch centers its thumb without changing checked or RTL travel",
         "changing selection in ltr with track width 14 respects the track bounds",
         "changing selection in ltr with track width undefined respects the track bounds",
-        "changing selection in rtl with track width 48 respects the track bounds"
+        "changing selection in rtl with track width 48 respects the track bounds",
+        "drawn switch travel follows the device direction and respects explicit overrides"
       ],
       "code/ui/components-test/SwitchUnavailable.android.test.tsx": [
         "an unavailable OS host leaves no active label binding"
