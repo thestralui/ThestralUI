@@ -19,7 +19,19 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 -    AsyncFunction("toastAsync") { (options: ToastOptions) -> Void in
 +    AsyncFunction("toastAsync") { [weak self] (options: ToastOptions) -> Void in
        var preset: SPIndicatorIconPreset?
-@@ -234,2 +241,29 @@
+@@ -219,3 +226,10 @@
+       }
+-      let view = (preset != nil) ? SPIndicatorView(title: options.title, message: options.message, preset: preset ?? .done):  SPIndicatorView(title: options.title, message: options.message)
++      let view: SPIndicatorView
++      if options.presentationID != nil {
++        view = preset.map { BurntToastView(title: options.title, message: options.message, preset: $0) }
++          ?? BurntToastView(title: options.title, message: options.message)
++      } else {
++        view = preset.map { SPIndicatorView(title: options.title, message: options.message, preset: $0) }
++          ?? SPIndicatorView(title: options.title, message: options.message)
++      }
+       
+@@ -234,2 +248,29 @@
 +      if let id = options.presentationID, let self = self {
 +        // A replacement can arrive while the previous indicator is exiting.
 +        // Leave untagged Burnt notices and SPAlert dialogs alone.
@@ -49,7 +61,7 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +      // replacement can remove the outgoing indicator before presenting.
 +      self.currentToast?.dismiss()
      }.runOnQueue(.main)
-@@ -268 +302,30 @@
+@@ -268 +309,83 @@
  }
 +
 +// SPIndicator calls its completion on both timeout and drag, after two
@@ -78,5 +90,58 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +    guard !bounds.intersects(frame), let callback = notify else { return }
 +    notify = nil
 +    callback(id)
++  }
++}
++
++// SPIndicator scales an already preferred font again and always reserves
++// 50 points. Measure the same lines we place inside the material instead.
++private final class BurntToastView: SPIndicatorView {
++  private var labels: [UILabel] { [titleLabel, subtitleLabel].compactMap { $0 } }
++  private var iconSpace: CGFloat { iconView == nil ? 0 : layout.iconSize.width + 16 }
++
++  private func measure(_ width: CGFloat) -> [CGFloat] {
++    let textWidth = max(1, width - layout.margins.left - layout.margins.right - iconSpace)
++    return labels.map { label in
++      label.numberOfLines = subtitleLabel == nil ? 2 : 1
++      return ceil(label.sizeThatFits(CGSize(width: textWidth, height: .greatestFiniteMagnitude)).height)
++    }
++  }
++
++  override func sizeThatFits(_ size: CGSize) -> CGSize {
++    let preferred = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traitCollection)
++    for label in labels {
++      label.font = .systemFont(ofSize: preferred.pointSize, weight: .semibold)
++    }
++    var result = super.sizeThatFits(size)
++    let margins = layout.margins
++    if let window = presentWindow {
++      let available = window.bounds.inset(by: window.safeAreaInsets).width - 32
++      let text = labels.map { $0.intrinsicContentSize.width }.max() ?? 0
++      let needed = ceil(text + margins.left + margins.right + iconSpace)
++      result.width = min(max(1, available), max(result.width, needed))
++    }
++    let lines = measure(result.width).reduce(0, +) + (subtitleLabel == nil ? 0 : 1)
++    let content = max(lines, iconView == nil ? 0 : layout.iconSize.height)
++    result.height = max(result.height, content + margins.top + margins.bottom)
++    return result
++  }
++
++  override func layoutSubviews() {
++    super.layoutSubviews()
++    // The upstream label column depends on the icon's vertical position.
++    // Use its actual width so a taller toast doesn't squeeze its text.
++    let margins = layout.margins
++    let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
++    let width = max(1, bounds.width - margins.left - margins.right - iconSpace)
++    let heights = measure(bounds.width)
++    var y = (bounds.height - heights.reduce(0, +) - (subtitleLabel == nil ? 0 : 1)) / 2
++    if let icon = iconView {
++      icon.frame.origin.x = rtl ? bounds.width - margins.right - icon.frame.width : margins.left
++    }
++    for (label, height) in zip(labels, heights) {
++      label.textAlignment = iconView == nil ? .center : (rtl ? .right : .left)
++      label.frame = CGRect(x: margins.left + (rtl ? 0 : iconSpace), y: y, width: width, height: height)
++      y += height + 1
++    }
 +  }
 +}
