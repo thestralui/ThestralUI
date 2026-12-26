@@ -73,14 +73,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0679ebf9c7eaa4b763fc616b675f56e59b47f8404730f14367ec1bf1318f39fb",
-      "path": "code/core/create-thestralui/tsconfig.json",
-      "rule": "TS5108",
-      "owner": "thestral-ui",
-      "reason": "Legacy project configuration requires strict migration. Option 'moduleResolution=node10' has been removed. Please remove it from your configuration.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "abb432386bf14b835329a0ffa4db43528b353fb6eef9d1a8e17594e6405577fc",
       "path": "code/core/font-cherry-bomb/subset.ts",
       "rule": "TS7016",
