@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "bf002ad8d55f7512ff1e27edf1e3d0638821eb124285ef99ed5e8938d4b4658e",
-      "path": "code/core/cli/src/add.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module 'marked-terminal'. 'node_modules/marked-terminal/index.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d37feae8383e0876df973871e22e11db62e3e0fe908c6f6df5a246422cb336e6",
       "path": "code/core/react-native-media-driver/src/matchQuery.ts",
       "rule": "TS18047",
