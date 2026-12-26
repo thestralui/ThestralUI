@@ -5,9 +5,7 @@
  */
 export declare const canUseDOM: boolean;
 export declare const getBoundingClientRect: (node: HTMLElement | null) => void | DOMRect;
-/**
- * Store the responderId on a host node
- */
+/** Multiple hooks can register independent responders on the same host. */
 export declare function setResponderId(node: any, id: any, previousId?: any): void;
 /**
  * Filter the event path to contain only the nodes attached to the responder system

@@ -15,6 +15,7 @@ export type CheckboxExtraProps = {
      */
     onCheckedChange?(checked: CheckedState): void;
     labelledBy?: string;
+    form?: string;
     name?: string;
     value?: string;
 };

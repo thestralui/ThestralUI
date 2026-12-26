@@ -35,10 +35,13 @@
     "check-circular-deps": "npx madge --circular ./src/index.ts"
   },
   "dependencies": {
+    "@thestralui/core": "workspace:*",
+    "@thestralui/react-native-pan-responder": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/react-native-use-pressable": "workspace:*",
     "@thestralui/react-native-use-responder-events": "workspace:*",
     "@thestralui/react-native-web-lite": "workspace:*",
+    "@thestralui/use-element-layout": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
 import {
   createThestralUI,
+  getSetting,
+  useIsClientOnly,
   ComponentContext,
   ThestralUIProvider,
   useConfiguration,
@@ -41,5 +43,28 @@ test('embedded providers inherit menu ownership and attach late inset trackers',
       tree?.unmount()
       safe.set(original)
     })
+  }
+})
+
+test('a local provider does not change the native client-only setting', async () => {
+  const global = !!getSetting('disableSSR')
+  const local = { ...config, settings: { ...config.settings, disableSSR: !global } }
+  const observed: boolean[] = []
+  function Probe() {
+    observed.push(useIsClientOnly())
+    return null
+  }
+  let tree!: Renderer.ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = Renderer.create(
+        <ThestralUIProvider config={local}>
+          <Probe />
+        </ThestralUIProvider>
+      )
+    })
+    expect(new Set(observed)).toEqual(new Set([global]))
+  } finally {
+    await act(async () => tree?.unmount())
   }
 })

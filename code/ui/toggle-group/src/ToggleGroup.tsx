@@ -58,7 +58,11 @@ const ToggleGroupItem = createStyledHOC(
     const toggleContext = ToggleContext.useStyledContext(__scopeToggleGroup)
     const active = valueContext.value.includes(value)
     const color = (props.color as typeof toggleContext.color) || toggleContext.color
-    const disabled = context.disabled || props.disabled || false
+    const disabled = !!(
+      context.disabled ||
+      props.disabled ||
+      (isWeb && (props['aria-disabled'] === true || props.accessibilityState?.disabled))
+    )
 
     // A nested Text has its own wrapping policy. Let a long word shrink
     // below its intrinsic width, while preserving explicit author choices.
@@ -79,6 +83,10 @@ const ToggleGroupItem = createStyledHOC(
         // so a tabIndex here wins the merge and puts every toggle back in the tab
         // order. off that path nothing else makes the toggle focusable.
         {...(context.rovingFocus ? null : { tabIndex: disabled ? -1 : 0 })}
+        {...(isWeb &&
+          typeof children === 'string' && {
+            overflowWrap: 'anywhere' as const,
+          })}
         {...itemProps}
         {...(!isWeb && {
           'aria-selected': active,

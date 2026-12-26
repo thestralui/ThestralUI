@@ -1,3 +1,5 @@
+import { ButtonNestingContext } from '@thestralui/stacks'
+import { NativeTriggerContext, type NativeTriggerState } from './nativeSelectParts'
 import { registerFocusable } from '@thestralui/focusable'
 import { useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
@@ -11,7 +13,6 @@ import {
   type GetProps,
 } from '@thestralui/core'
 import { composeEventHandlers } from '@thestralui/helpers'
-import { LabelFrame } from '@thestralui/label'
 import * as React from 'react'
 
 import { useSelectContext, useSelectItemParentContext } from './context'
@@ -29,6 +30,31 @@ export const SelectTriggerFrame = styled(View, {
 })
 
 export type SelectTriggerProps = SelectScopedProps<GetProps<typeof SelectTriggerFrame>>
+
+function findPlaceholder(children: React.ReactNode): string | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (
+      !React.isValidElement<{
+        placeholder?: React.ReactNode
+        children?: React.ReactNode
+      }>(child)
+    )
+      continue
+    if (typeof child.props.placeholder === 'string') return child.props.placeholder
+    const nested = findPlaceholder(child.props.children)
+    if (nested) return nested
+  }
+}
+
+function NativeTrigger({ disabled, placeholder, label, labelledBy }: NativeTriggerState) {
+  const publish = React.useContext(NativeTriggerContext)
+  React.useLayoutEffect(() => {
+    if (!publish) return
+    publish({ disabled, placeholder, label, labelledBy })
+    return () => publish(null)
+  }, [publish, disabled, placeholder, label, labelledBy])
+  return null
+}
 
 export const SelectTrigger = createStyledHOC(
   SelectTriggerFrame,
@@ -77,20 +103,12 @@ export const SelectTrigger = createStyledHOC(
       const labelledBy =
         triggerProps['aria-labelledby'] ?? triggerProps.accessibilityLabelledBy
       return (
-        <LabelFrame
-          id={triggerProps.id === itemParentContext.id ? undefined : triggerProps.id}
-          position="absolute"
-          width={1}
-          height={1}
-          overflow="hidden"
-          clipPath="inset(50%)"
-          htmlFor={itemParentContext.id}
-          aria-labelledby={Array.isArray(labelledBy) ? labelledBy.join(' ') : labelledBy}
-        >
-          {triggerProps['aria-label'] ??
-            triggerProps.accessibilityLabel ??
-            triggerProps.children}
-        </LabelFrame>
+        <NativeTrigger
+          disabled={disabled === true}
+          placeholder={findPlaceholder(triggerProps.children)}
+          labelledBy={Array.isArray(labelledBy) ? labelledBy.join(' ') : labelledBy}
+          label={triggerProps['aria-label'] ?? triggerProps.accessibilityLabel}
+        />
       )
     }
 
@@ -223,8 +241,17 @@ export const SelectTrigger = createStyledHOC(
         {...interactionProps}
         ref={composedRefs}
       >
-        {children}
+        {isWeb &&
+        !triggerProps.asChild &&
+        (triggerProps.render == null || triggerProps.render === 'button') ? (
+          <ButtonNestingContext.Provider value>{children}</ButtonNestingContext.Provider>
+        ) : (
+          children
+        )}
       </SelectTriggerFrame>
     )
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )

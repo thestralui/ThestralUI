@@ -306,6 +306,7 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
       )
     }
     const handleKeyDown = composeEventHandlers(props.onKeyDown, (event) => {
+      if (isWeb && event.defaultPrevented) return
       const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent ?? event
       if (
         altKey ||
@@ -317,8 +318,21 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
         return
       const target = event.target as HTMLElement
       const triggerCollection = getItems().filter((item) => {
-        const el = item.ref.current as { disabled?: boolean } | null
-        return !!el && !item.disabled && !el.disabled
+        const el = item.ref.current as (HTMLElement & { disabled?: boolean }) | undefined
+        if (!el || item.disabled || el.disabled) return false
+        if (!isWeb) return true
+        if (el.closest('[inert],[hidden],:disabled')) return false
+        // Expanded, non-collapsible triggers use aria-disabled to indicate
+        // that they cannot be collapsed, but remain keyboard destinations.
+        if (
+          el.getAttribute('aria-disabled') === 'true' &&
+          el.getAttribute('aria-expanded') !== 'true'
+        )
+          return false
+        return (
+          el.checkVisibility?.({ visibilityProperty: true }) ??
+          getComputedStyle(el).display !== 'none'
+        )
       })
       const triggerIndex = triggerCollection.findIndex(
         (item) => item.ref.current === target

@@ -4,4 +4,11 @@ export declare const PartSource: React.MemoExoticComponent<({ source, register, 
     register: (source: ReactElement, key: string, part: ReactElement | null) => void;
 }) => React.JSX.Element>;
 export declare function collectiblePart<T extends React.ComponentType<any>>(Part: T): T;
+export type NativeTriggerState = {
+    disabled?: boolean;
+    placeholder?: string;
+    label?: string;
+    labelledBy?: string;
+};
+export declare const NativeTriggerContext: React.Context<React.Dispatch<React.SetStateAction<NativeTriggerState | null>> | null>;
 //# sourceMappingURL=nativeSelectParts.d.ts.map

@@ -93,6 +93,50 @@ export const CheckboxContext = React.createContext<{
   disabled: false,
 })
 
+const outerProperty =
+  /^(margin.*|alignSelf|justifySelf|placeSelf|position|inset.*|top|left|bottom|right|start|end|zIndex|order|flex|flexBasis|flexShrink|flexGrow|gridArea|gridColumn.*|gridRow.*)$/
+
+function takeLayout(properties: Record<string, unknown>) {
+  const layout: Record<string, unknown> = {}
+  for (const key of Object.keys(properties)) {
+    if (outerProperty.test(key)) {
+      layout[key] = properties[key]
+      delete properties[key]
+    }
+  }
+  return layout
+}
+
+// styled(Checkbox) passes compiled classes and their slot entries instead
+// of the original style props. Keep both representations on the same host.
+function splitWebLayout(input: Record<string, unknown>) {
+  const layout = takeLayout(input)
+  if (input.style && typeof input.style === 'object' && !Array.isArray(input.style)) {
+    const style = { ...input.style }
+    layout.style = takeLayout(style)
+    input.style = style
+  }
+  const marker = 'data-thestralui-hoc-class'
+  const binding = input[marker] as
+    | [Record<string, string>, Map<string, unknown> | undefined]
+    | undefined
+  if (binding) {
+    const classes = { ...binding[0] }
+    const outer = takeLayout(classes)
+    const slots = new Map(binding[1])
+    const outerSlots = new Map<string, unknown>()
+    for (const [key, entries] of slots) {
+      if (outerProperty.test(key)) {
+        outerSlots.set(key, entries)
+        slots.delete(key)
+      }
+    }
+    input[marker] = [classes, slots]
+    layout[marker] = [outer, outerSlots]
+  }
+  return layout
+}
+
 const CheckboxComponent = createStyledHOC(
   CheckboxFrame,
   function Checkbox(
@@ -122,10 +166,14 @@ const CheckboxComponent = createStyledHOC(
 
     const target = React.useRef<React.ComponentRef<typeof CheckboxFrame>>(null)
     const { checkboxProps, checkboxRef, bubbleInput } = useCheckbox(
-      props,
+      isWeb ? { ...props, checked: checkedProp, defaultChecked } : props,
       [checked, setChecked],
       useComposedRefs(forwardedRef, target)
     )
+    if (isWeb) {
+      delete (checkboxProps as CheckboxProps).checked
+      delete (checkboxProps as CheckboxProps).defaultChecked
+    }
     const messages = useMessages()
     const platform = shouldRenderNativePlatform(native)
     const mobile = platform === 'ios' || platform === 'android'
@@ -228,11 +276,15 @@ const CheckboxComponent = createStyledHOC(
     }
     if (platform === 'web') {
       const { labelledBy, 'aria-labelledby': ariaLabelledBy, ...inputProps } = props
+      // The label is the flex/grid item. Leave the glyph dimensions and
+      // form events on the input, and position the outer box only once.
+      const layout = splitWebLayout(inputProps)
       return (
         <LabelFrame
           htmlFor={props.id ?? generatedId}
           display="inline-flex"
           className="t_press_target"
+          {...layout}
         >
           <View
             {...inputProps}
@@ -245,6 +297,7 @@ const CheckboxComponent = createStyledHOC(
             render={
               <input
                 type="checkbox"
+                style={{ appearance: 'auto' }}
                 aria-labelledby={
                   labelledBy ?? ariaLabelledBy ?? checkboxProps['aria-labelledby']
                 }

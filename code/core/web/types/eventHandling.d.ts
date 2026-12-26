@@ -7,7 +7,7 @@ type EventKeys = keyof ThestralUIComponentEvents;
 type EventLikeObject = {
     [key in EventKeys]?: any;
 };
-export declare function getWebEvents<E extends EventLikeObject>(events: E, instance: ThestralUIComponentStateRef, hostProps: Record<string, any>, webStyle?: boolean): {
+export declare function getWebEvents<E extends EventLikeObject>(events: E, instance: Pick<ThestralUIComponentStateRef, 'webPress'>, hostProps: Record<string, any>, webStyle?: boolean): {
     [x: string]: any;
     onMouseEnter: any;
     onMouseLeave: any;

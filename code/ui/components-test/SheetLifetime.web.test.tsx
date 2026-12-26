@@ -55,6 +55,45 @@ test('samples the viewport only while a sheet is connected and samples again on 
   expect(outstanding()).toBe(0)
 }, 20000)
 
+test('releasing a drag past the bottom stop requests dismissal exactly once', () => {
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, 0, 320, 400)
+  )
+  const onOpenChange = vi.fn()
+  const view = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <Sheet
+        modal
+        open
+        snapPoints={[50]}
+        dismissOnSnapToBottom
+        onOpenChange={onOpenChange}
+      >
+        <Sheet.Handle testID="handle" />
+        <Sheet.Container />
+      </Sheet>
+    </ThestralUIProvider>
+  )
+  const handle = view.getByTestId('handle')
+  const drag = (type: string, clientY: number, timeStamp: number) => {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      buttons: type === 'mouseup' ? 0 : 1,
+      clientX: 160,
+      clientY,
+    })
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp })
+    fireEvent(handle, event)
+  }
+  drag('mousedown', 400, 100)
+  drag('mousemove', 430, 150)
+  drag('mousemove', 760, 450)
+  expect(onOpenChange).not.toHaveBeenCalled()
+  drag('mouseup', 760, 500)
+  expect(onOpenChange.mock.calls).toEqual([[false]])
+})
+
 test('releases document selection when navigation interrupts a sheet drag', () => {
   function Body() {
     const { scrollBridge, setFrameSize } = useSheetContext()

@@ -217,6 +217,15 @@ describe('InputRef type', () => {
 // =============================================================================
 
 describe('TextArea types', () => {
+  test('TextArea supplies textarea-specific attributes and DOM event targets', () => {
+    expectTypeOf<TextAreaProps>().toHaveProperty('cols')
+    expectTypeOf<TextAreaProps>().toHaveProperty('wrap')
+    type Change = EventParam<NonNullable<TextAreaProps['onChange']>>
+    type Scroll = EventParam<NonNullable<TextAreaProps['onScroll']>>
+    expectTypeOf<Change['currentTarget']>().toMatchTypeOf<HTMLTextAreaElement>()
+    expectTypeOf<Scroll['currentTarget']>().toMatchTypeOf<HTMLTextAreaElement>()
+  })
+
   test('TextArea has rows prop', () => {
     expectTypeOf<TextAreaProps>().toHaveProperty('rows')
   })
@@ -245,5 +254,23 @@ describe('InputProps derivation', () => {
   test('TextAreaProps equals GetProps<typeof TextArea>', () => {
     type Derived = GetProps<typeof TextArea>
     expectTypeOf<TextAreaProps>().toEqualTypeOf<Derived>()
+  })
+})
+
+test('TextArea infers the rendered DOM element and accepts legacy annotated handlers', () => {
+  TextArea({
+    onChange(event) {
+      expectTypeOf(event.currentTarget).toMatchTypeOf<HTMLTextAreaElement>()
+      expectTypeOf(event.currentTarget).not.toHaveProperty('files')
+    },
+    onScroll(event) {
+      expectTypeOf(event.currentTarget).toMatchTypeOf<HTMLTextAreaElement>()
+      expectTypeOf(event.currentTarget).not.toHaveProperty('checked')
+    },
+  })
+  TextArea({
+    onChange(event: React.ChangeEvent<HTMLInputElement>) {
+      return event.currentTarget.value
+    },
   })
 })

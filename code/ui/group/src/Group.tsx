@@ -4,6 +4,8 @@ import {
   isThestralUIElement,
   mergeSlotStyleProps,
   styled,
+  Slot,
+  isWeb,
   Text,
 } from '@thestralui/core'
 import type { Scope } from '@thestralui/create-context'
@@ -165,6 +167,11 @@ function createGroup(verticalDefault: boolean) {
         >
           <GroupFrame
             ref={ref}
+            {...(isWeb &&
+              (restProps['aria-label'] ||
+                restProps['aria-labelledby'] ||
+                restProps.accessibilityLabel ||
+                restProps.accessibilityLabelledBy) && { role: 'group' as const })}
             direction={inlineDirection}
             flexDirection={vertical ? 'column' : 'row'}
             flexWrap={vertical ? undefined : 'wrap'}
@@ -263,6 +270,10 @@ function GroupItem(
       onLayout?.(event)
     }
   }
+  // Raw HTML controls need the same press mapping and cancellation
+  // semantics as other slotted web hosts.
+  if (isWeb && typeof children.type === 'string')
+    return <Slot {...groupProps}>{children}</Slot>
   const mergedProps = mergeSlotStyleProps(groupProps, children.props as any)
 
   return React.cloneElement(children, mergedProps)

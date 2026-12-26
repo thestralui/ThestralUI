@@ -1,5 +1,6 @@
-import { useEffect, type DragEvent } from 'react'
-import { View } from '@thestralui/core'
+import { useCallback, useEffect, useId, useState, type DragEvent } from 'react'
+import { Text, View, type ThestralUIElement } from '@thestralui/core'
+import { ButtonFrame } from '@thestralui/button'
 import type { PropsWithChildren } from 'react'
 import type {
   AppCommand,
@@ -16,6 +17,109 @@ export function ReaderRevealGroup({ children }: ReaderRevealGroupProps) {
   return <>{children}</>
 }
 
+type CardMove = {
+  source: HTMLElement
+  value: string
+  finish(): void
+}
+
+const moves = new WeakMap<Document, CardMove>()
+const moveChanged = 'thestralui:card-move'
+
+function CardMoveAction({
+  label,
+  value,
+  onDragChange,
+  onDrop,
+}: Omit<CardInteractionProps, 'children'> & { label: string }) {
+  const [control, setControl] = useState<HTMLElement | null>(null)
+  const attach = useCallback((node: ThestralUIElement | null) => {
+    setControl(node && 'accessKey' in node ? node : null)
+  }, [])
+  const [focused, setFocused] = useState(false)
+  const [move, setMove] = useState<CardMove>()
+  const source = move?.source === control
+  const available = !!(value || (move && onDrop))
+
+  useEffect(() => {
+    if (!control) return
+    const doc = control.ownerDocument
+    const sync = () => setMove(moves.get(doc))
+    sync()
+    doc.addEventListener(moveChanged, sync)
+    return () => {
+      doc.removeEventListener(moveChanged, sync)
+      const current = moves.get(doc)
+      if (current?.source === control) current.finish()
+    }
+  }, [control, value])
+
+  function activate() {
+    if (!control) return
+    const doc = control.ownerDocument
+    const current = moves.get(doc)
+    if (current) {
+      try {
+        if (current.source !== control && onDrop) onDrop(current.value)
+      } finally {
+        current.finish()
+      }
+      if (current.source === control || onDrop) return
+    }
+    if (!value) return
+
+    const announce = () => doc.dispatchEvent(new Event(moveChanged))
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return
+      event.preventDefault()
+      event.stopPropagation()
+      finish()
+      control?.focus()
+    }
+    function finish() {
+      if (moves.get(doc)?.source !== control) return
+      moves.delete(doc)
+      doc.removeEventListener('keydown', cancel, true)
+      announce()
+      onDragChange?.(false)
+    }
+
+    moves.set(doc, { source: control, value, finish })
+    doc.addEventListener('keydown', cancel, true)
+    onDragChange?.(true)
+    announce()
+  }
+
+  // A separate control leaves any existing links or controls in the card
+  // accessible. Reveal the action on focus without changing the card's size.
+  return (
+    <ButtonFrame
+      ref={attach}
+      tabIndex={available ? 0 : -1}
+      disabled={!available}
+      aria-labelledby={label + '-action ' + label}
+      aria-pressed={value ? source : undefined}
+      aria-keyshortcuts={source ? 'Escape' : undefined}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onClick={activate}
+      style={{
+        position: 'absolute',
+        insetInlineEnd: 0,
+        top: 0,
+        zIndex: 1,
+        ...(focused || source
+          ? {}
+          : { clipPath: 'inset(50%)', width: 1, height: 1, padding: 0, border: 0 }),
+      }}
+    >
+      <Text id={label + '-action'}>
+        {source ? 'Cancel move' : move && onDrop ? 'Drop here' : 'Move'}
+      </Text>
+    </ButtonFrame>
+  )
+}
+
 export function CardInteraction({
   children,
   value,
@@ -23,8 +127,10 @@ export function CardInteraction({
   onDragChange,
   onDrop,
 }: CardInteractionProps) {
+  const label = useId()
   return (
     <View
+      id={label}
       testID={testID}
       {...{ draggable: value ? true : undefined }}
       onDragStart={
@@ -60,6 +166,14 @@ export function CardInteraction({
           : undefined
       }
     >
+      {(value || onDrop) && (
+        <CardMoveAction
+          label={label}
+          value={value}
+          onDrop={onDrop}
+          onDragChange={onDragChange}
+        />
+      )}
       {children}
     </View>
   )

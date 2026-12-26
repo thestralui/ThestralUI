@@ -16,8 +16,10 @@ export function ResponsiveGrid({
 }: ResponsiveGridProps) {
   return (
     <WebGrid
-      {...props}
+      // Slotted hosts receive explicit styles but not frame defaults.
+      display="grid"
       gridTemplateColumns={`repeat(auto-fill, minmax(min(100%, ${Math.max(1, minColumnWidth)}px), 1fr))`}
+      {...props}
       gap={Math.max(0, gap)}
     />
   )

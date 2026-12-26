@@ -10,7 +10,6 @@ import type { ResponsivePopoverProps } from './responsivePopoverTypes'
 export const popoverContentInset = {}
 
 const margin = 16
-const gap = 8
 const compactWidth = 640
 const arrowSize = 12
 
@@ -28,11 +27,18 @@ export function ResponsivePopover({
   open,
   onOpenChange,
   anchorID,
+  contentId,
+  placement = 'bottom-end',
+  width: requestedWidth = 360,
+  offset: gap = 8,
+  labelledBy,
+  interactions,
   anchorRef,
   anchorRect,
   children,
   label,
   dismissible,
+  enableRemoveScroll,
   keepMounted,
 }: ResponsivePopoverProps) {
   const theme = useTheme()
@@ -68,20 +74,33 @@ export function ResponsivePopover({
         return
       }
       const rect = anchorRect ?? trigger?.getBoundingClientRect()
-      const panelWidth = Math.min(360, width - 2 * margin)
+      const panelWidth = Math.min(requestedWidth, width - 2 * margin)
       const panelHeight = Math.min(panel?.offsetHeight || 0, height - 2 * margin)
-      const x = rect
-        ? Math.max(
-            left + margin,
-            Math.min(rect.x + rect.width - panelWidth, left + width - margin - panelWidth)
-          )
-        : left + (width - panelWidth) / 2
+      const [side, align] = placement.split('-')
+      const rtl =
+        getComputedStyle(trigger ?? document.documentElement).direction === 'rtl'
+      const alignLeft = align === (rtl ? 'end' : 'start')
+      const anchorX = !rect
+        ? left + (width - panelWidth) / 2
+        : rect.x +
+          (align
+            ? alignLeft
+              ? 0
+              : rect.width - panelWidth
+            : (rect.width - panelWidth) / 2)
+      const x = Math.max(
+        left + margin,
+        Math.min(anchorX, left + width - margin - panelWidth)
+      )
       const below = rect ? rect.y + rect.height + gap : 0
-      const y = rect
-        ? below + panelHeight <= top + height - margin
-          ? below
-          : rect.y - panelHeight - gap
-        : top + (height - panelHeight) / 2
+      const above = rect ? rect.y - panelHeight - gap : 0
+      const fitsBelow = below + panelHeight <= top + height - margin
+      const fitsAbove = above >= top + margin
+      const y = !rect
+        ? top + (height - panelHeight) / 2
+        : (side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove)
+          ? above
+          : below
       const panelTop = Math.max(
         top + margin,
         Math.min(y, top + height - panelHeight - margin)
@@ -129,7 +148,7 @@ export function ResponsivePopover({
       window.visualViewport?.removeEventListener('resize', layout)
       window.visualViewport?.removeEventListener('scroll', layout)
     }
-  }, [open, anchorID, anchorRect, anchorRef, panel])
+  }, [open, anchorID, anchorRect, anchorRef, panel, placement, requestedWidth, gap])
 
   if (!open && !keepMounted) return null
   return (
@@ -159,25 +178,42 @@ export function ResponsivePopover({
             zIndex={2}
           />
         )}
-        <RemoveScroll enabled={open}>
+        <RemoveScroll enabled={open && enableRemoveScroll}>
           <Dismissable
             disableOutsidePointerEvents={open}
-            forceUnmount={!open}
+            forceUnmount={!open || interactions?.alwaysDisable?.dismiss}
+            onEscapeKeyDown={interactions?.onEscapeKeyDown}
+            onInteractOutside={interactions?.onInteractOutside}
             onPointerDownOutside={(details) => {
+              interactions?.onPointerDownOutside?.(details)
               const event = details.event
               if (event?.button === 2 || (event?.button === 0 && event.ctrlKey)) {
                 details.cancel()
               }
             }}
-            onFocusOutside={(event) => event.cancel()}
+            onFocusOutside={(event) => {
+              interactions?.onFocusOutside?.(event)
+              event.cancel()
+            }}
             onDismiss={() => dismissible && onOpenChange(false)}
           >
             <FocusScope
-              loop
-              enabled={open}
-              trapped={open}
+              loop={interactions?.trapFocus !== false}
+              enabled={
+                open &&
+                !interactions?.disableFocusScope &&
+                !interactions?.alwaysDisable?.focus
+              }
+              trapped={open && interactions?.trapFocus !== false}
               forceUnmount={!open}
+              onMountAutoFocus={interactions?.onOpenAutoFocus}
               onUnmountAutoFocus={(event) => {
+                if (interactions?.onCloseAutoFocus === false) {
+                  event.cancel()
+                  return
+                }
+                interactions?.onCloseAutoFocus?.(event)
+                if (event.isCanceled) return
                 if (returnFocus.current?.isConnected) {
                   event.cancel()
                   returnFocus.current.focus({ preventScroll: true })
@@ -187,6 +223,8 @@ export function ResponsivePopover({
               <View
                 ref={setPanel as React.Ref<any>}
                 role="dialog"
+                id={contentId}
+                aria-labelledby={labelledBy}
                 aria-modal={open}
                 aria-label={label}
                 data-state={open ? 'open' : 'closed'}

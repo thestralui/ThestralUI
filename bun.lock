@@ -542,6 +542,7 @@
         "@thestralui/helpers": "workspace:*",
         "@thestralui/react-native-media-driver": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",
+        "@thestralui/react-native-use-responder-events": "workspace:*",
         "@thestralui/use-element-layout": "workspace:*",
         "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
@@ -2830,6 +2831,7 @@
       "dependencies": {
         "@thestralui/compose-refs": "workspace:*",
         "@thestralui/use-event": "workspace:*",
+        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2972,6 +2974,7 @@
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
+        "@thestralui/react-native-web-internals": "workspace:*",
         "@thestralui/text": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
@@ -3313,10 +3316,13 @@
       "name": "@thestralui/react-native-web",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/core": "workspace:*",
+        "@thestralui/react-native-pan-responder": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",
         "@thestralui/react-native-use-responder-events": "workspace:*",
         "@thestralui/react-native-web-lite": "workspace:*",
+        "@thestralui/use-element-layout": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3330,6 +3336,9 @@
     "code/ui/remove-scroll": {
       "name": "@thestralui/remove-scroll",
       "version": "3.3.3",
+      "dependencies": {
+        "@thestralui/web": "workspace:*",
+      },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
         "react": "19.3.0",

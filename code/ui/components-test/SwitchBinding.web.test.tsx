@@ -1,0 +1,37 @@
+import { cleanup, render } from '@testing-library/react'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Switch } from '@thestralui/switch'
+import { useSwitch } from '@thestralui/switch-headless'
+import type { ViewInstance } from '@thestralui/react-native-types'
+import { useImperativeHandle, useState } from 'react'
+import { afterEach, expect, test } from 'vitest'
+
+const config = createThestralUI(getDefaultThestralUIConfig())
+const wrap = (children: React.ReactNode) => (
+  <ThestralUIProvider config={config}>{children}</ThestralUIProvider>
+)
+afterEach(cleanup)
+
+test('the web switch retains its owner role, roving tabindex and label props', () => {
+  const page = render(wrap(<Switch tabIndex={-1} role="checkbox" labeledBy="caption" />))
+  const host = page.container.querySelector('button')!
+  expect(host.getAttribute('role')).toBe('checkbox')
+  expect(host.tabIndex).toBe(-1)
+  expect(host.getAttribute('aria-labelledby')).toBe('caption')
+  expect(host.hasAttribute('labeledby')).toBe(false)
+  page.rerender(wrap(<Switch accessibilityLabelledBy="name" />))
+  expect(host.getAttribute('aria-labelledby')).toBe('name')
+})
+
+test('a measurement-only switch ref is not a DOM button', () => {
+  function Handle() {
+    const { switchRef } = useSwitch({}, useState(false), null)
+    useImperativeHandle(switchRef, () => {
+      const handle: Partial<ViewInstance> = { measure() {} }
+      return handle as ViewInstance
+    }, [])
+    return <span>Mounted</span>
+  }
+  expect(render(wrap(<Handle />)).getByText('Mounted')).toBeTruthy()
+})

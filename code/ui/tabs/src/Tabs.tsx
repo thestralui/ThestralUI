@@ -133,11 +133,11 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
-type Choice = { value: string; disabled: boolean; labelId?: string }
+type Choice = { value: string; disabled: boolean; labelId?: string; panelId?: string }
 const RegisterChoices = React.createContext<
   ((choices: Choice[]) => () => void) | undefined
 >(undefined)
-const NativeChoices = React.createContext<Choice[]>([])
+const MountedChoices = React.createContext<Choice[]>([])
 
 // A native strip owns all of its choices. A drawn strip may compose them
 // through arbitrary children, so register those as individual mounted tabs.
@@ -156,10 +156,10 @@ function useChoices(
   React.useLayoutEffect(() => {
     if (controlled || selected === undefined) {
       previous.current = undefined
-    } else if (mounted.some((item) => item.value === selected)) {
+    } else if (mounted.some((item) => !item.panelId && item.value === selected)) {
       previous.current = selected
     } else if (previous.current === selected) {
-      const next = mounted.find((item) => !item.disabled)
+      const next = mounted.find((item) => !item.panelId && !item.disabled)
       if (next) {
         previous.current = undefined
         select(next.value)
@@ -352,6 +352,14 @@ export const TabsList = createStyledHOC(
   }
 )
 
+// Slot gives its owner's ID precedence. Register an authored host ID before
+// generating one so both the external link and the tab association resolve.
+function slottedId(children: React.ReactNode) {
+  if (!React.isValidElement<{ id?: string }>(children)) return
+  const id = children.props.id
+  return id && !/\s/.test(id) ? id : undefined
+}
+
 export const TabsTab = createStyledHOC(
   TabsTabFrame,
   function TabsTab(propsIn: TabsTabExtraProps, forwardedRef) {
@@ -427,9 +435,13 @@ export const TabsTab = createStyledHOC(
     // Several lists can mirror one selection. Each drawn native tab needs
     // its own label target even when it controls the same panel.
     const instanceId = React.useId()
-    const labelId = isWeb
-      ? undefined
-      : (triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value))
+    const labelId =
+      triggerProps.id ??
+      triggerProps.nativeID ??
+      (isWeb && triggerProps.asChild ? slottedId(triggerProps.children) : undefined) ??
+      makeTriggerId(instanceId, value)
+    const choices = React.useContext(MountedChoices)
+    const panelId = choices.find((item) => item.value === value && item.panelId)?.panelId
     React.useLayoutEffect(
       () => register?.([{ value, disabled, labelId }]),
       [register, value, disabled, labelId]
@@ -445,40 +457,55 @@ export const TabsTab = createStyledHOC(
       if (!host || !isWeb) return
 
       const element = host as unknown as HTMLElement
-
+      const list =
+        element.closest<HTMLElement>('[role="tablist"]') ?? element.parentElement
+      if (!list) return
       function updateTriggerSize() {
-        const next = {
-          width: element.offsetWidth,
-          height: element.offsetHeight,
-          x: element.offsetLeft,
-          y: element.offsetTop,
-        }
+        if (!list) return
+        const origin = list.getBoundingClientRect()
+        const rect = element.getBoundingClientRect()
+        const next = element.getClientRects().length
+          ? {
+              width: rect.width,
+              height: rect.height,
+              x: rect.left - origin.left,
+              y: rect.top - origin.top,
+            }
+          : {
+              width: element.offsetWidth,
+              height: element.offsetHeight,
+              x: element.offsetLeft,
+              y: element.offsetTop,
+            }
         setLayout((previous) =>
           previous && isEqualShallow(previous, next) ? previous : next
         )
       }
-
       updateTriggerSize()
       const observer = new ResizeObserver(updateTriggerSize)
       observer.observe(element)
-      // x and y are offsets within the offsetParent, so they go stale whenever
-      // that box changes even though the tab itself never resizes. a window
-      // resize that only reflows the list is exactly that case, and it left a
-      // roving indicator sitting at the old position until something unrelated
-      // happened to resize a tab.
-      const offsetParent = element.offsetParent
-      if (offsetParent) {
-        observer.observe(offsetParent)
-      }
-
+      if (!subscribed) return () => observer.disconnect()
+      observer.observe(list)
       const positions = new MutationObserver(updateTriggerSize)
-      const list = element.closest('[role="tablist"]') ?? element.parentElement
-      if (list) positions.observe(list, { childList: true, subtree: true })
+      positions.observe(list, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+      })
+      // Sticky tabs move in the viewport without changing their layout box.
+      const doc = list.ownerDocument
+      doc.addEventListener('scroll', updateTriggerSize, true)
+      list.addEventListener('transitionend', updateTriggerSize)
+      list.addEventListener('animationend', updateTriggerSize)
       return () => {
+        doc.removeEventListener('scroll', updateTriggerSize, true)
+        list.removeEventListener('transitionend', updateTriggerSize)
+        list.removeEventListener('animationend', updateTriggerSize)
         positions.disconnect()
         observer.disconnect()
       }
-    }, [host, context.triggersCount])
+    }, [host, context.triggersCount, subscribed])
 
     React.useLayoutEffect(() => {
       if (isSelected) return () => emitInteraction('select', null)
@@ -523,7 +550,8 @@ export const TabsTab = createStyledHOC(
           theme={isSelected ? (activeTheme ?? null) : null}
           {...groupItemProps}
           {...triggerProps}
-          {...(!isWeb && { id: labelId })}
+          id={labelId}
+          {...(isWeb && { 'aria-controls': panelId })}
           // after triggerProps so active styles beat base styles from styled() skins
           style={[triggerProps.style, isSelected && activeStyle]}
           ref={triggerRef}
@@ -562,7 +590,7 @@ export const TabsContent = createStyledHOC(
     const props: TabsContentProps = propsIn
     const { __scopeTabs, value, forceMount, ...contentProps } = props
     const context = useTabsContext(__scopeTabs)
-    const choices = React.useContext(NativeChoices)
+    const choices = React.useContext(MountedChoices)
     const labelId = choices.find(
       (choice) => choice.value === value && choice.labelId
     )?.labelId
@@ -577,15 +605,31 @@ export const TabsContent = createStyledHOC(
       forceMount,
     })
 
+    const register = React.useContext(RegisterChoices)
+    const panelId =
+      contentProps.id ??
+      contentProps.nativeID ??
+      (isWeb && contentProps.asChild ? slottedId(contentProps.children) : undefined) ??
+      headlessContentProps.id
+    React.useLayoutEffect(() => {
+      if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
+    }, [value, register, shouldMount, panelId])
+    const selectedTriggerId = choices.find(
+      (item) => item.value === context.value && item.labelId
+    )?.labelId
     const restoreFocus = React.useRef<Document | null>(null)
     React.useLayoutEffect(() => {
       const doc = restoreFocus.current
       if (!doc || isSelected) return
       restoreFocus.current = null
       if (doc.activeElement === doc.body && context.value) {
-        doc.getElementById(makeTriggerId(context.baseId, context.value))?.focus()
+        doc
+          .getElementById(
+            selectedTriggerId ?? makeTriggerId(context.baseId, context.value)
+          )
+          ?.focus()
       }
-    }, [isSelected, context.value, context.baseId])
+    }, [isSelected, context.value, context.baseId, selectedTriggerId])
     if (!shouldMount) {
       return null
     }
@@ -597,6 +641,7 @@ export const TabsContent = createStyledHOC(
         {...headlessContentProps}
         {...(labelId && { 'aria-labelledby': labelId })}
         {...contentProps}
+        {...(isWeb && { id: panelId })}
         {...(!isSelected && { display: 'none' as const, 'aria-hidden': true })}
         {...(isWeb && {
           onFocusCapture: (event: React.SyntheticEvent | { currentTarget: unknown }) => {
@@ -663,11 +708,7 @@ const TabsComponent = createStyledHOC(
         dir={tabDirection}
       >
         <RegisterChoices.Provider value={register}>
-          {isWeb ? (
-            frame
-          ) : (
-            <NativeChoices.Provider value={mounted}>{frame}</NativeChoices.Provider>
-          )}
+          <MountedChoices.Provider value={mounted}>{frame}</MountedChoices.Provider>
         </RegisterChoices.Provider>
       </TabsProvider>
     )

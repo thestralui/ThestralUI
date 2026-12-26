@@ -36,16 +36,13 @@ export const createVariable = <A extends string | number | Variable = any>(
     finalVal = Number.parseFloat(val)
     needsPx = true
   }
+  const cssName = skipHash ? name : simpleHash(name, 40)
   const variable: Variable<A> = {
     isVar: true,
     key,
-    name: skipHash ? name : simpleHash(name, 40),
+    name: cssName,
     val: finalVal,
-    variable: isWeb
-      ? skipHash
-        ? constructCSSVariableName(name)
-        : createCSSVariable(name)
-      : '',
+    variable: isWeb ? constructCSSVariableName(cssName) : '',
   }
   if (needsPx && isWeb) {
     variable.needsPx = true

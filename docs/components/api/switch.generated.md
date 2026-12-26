@@ -12,6 +12,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `checked?` | `boolean \| undefined` |
 | `defaultChecked?` | `boolean \| undefined` |
 | `dir?` | `"ltr" \| "rtl" \| undefined` |
+| `form?` | `string \| undefined` |
 | `frameWidth?` | `FlatStyleValue<number> \| undefined` |
 | `labeledBy?` | `string \| undefined` |
 | `native?` | `NativeValue<"android" \| "ios" \| "mobile"> \| undefined` |

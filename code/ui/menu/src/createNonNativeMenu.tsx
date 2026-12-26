@@ -104,23 +104,18 @@ const MenuTriggerGroup = createStyledHOC(
     })
     const activate = useEvent((entry: TriggerGroupEntry) => {
       const previous = active.current
-      if (!isWeb) {
-        const owner = previous?.openRef.current
-          ? previous
-          : [...entries.current.values()].find((item) => item.openRef.current)
-        if (owner && owner.openRef !== entry.openRef) {
-          // A controlled owner can reject a close. Check its committed state
-          // before transferring the anchor or requesting the next panel.
-          setHandoff(entry)
-          owner.onOpenChange(false)
-          return false
-        }
+      const owner = previous?.openRef.current
+        ? previous
+        : [...entries.current.values()].find((item) => item.openRef.current)
+      if (owner && owner.openRef !== entry.openRef) {
+        // Wait for the requested close to commit. A controlled owner can
+        // reject it, in which case its panel keeps exclusive ownership.
+        setHandoff(entry)
+        owner.onOpenChange(false)
+        return false
       }
       active.current = entry
       setTabStopId(entry.id)
-      if (previous && previous.openRef !== entry.openRef && previous.openRef.current) {
-        previous.onOpenChange(false)
-      }
       entry.activate()
       return true
     })
@@ -156,8 +151,7 @@ const MenuTriggerGroup = createStyledHOC(
       const next = ordered[(index + step + ordered.length) % ordered.length]
       next.ref.current?.focus?.()
       if (open) {
-        activate(next)
-        next.onOpenChange(true)
+        if (activate(next)) next.onOpenChange(true)
         requestAnimationFrame(() => {
           if (active.current === next && next.openRef.current) next.focusContent()
         })
@@ -207,7 +201,9 @@ type MenuFocusTarget = {
 }
 
 type MenuContextValue = {
-  triggerId: string
+  triggerId?: string
+  setTriggerId(id: string | undefined): void
+  setContentId(id: string | undefined): void
   triggerRef: React.RefObject<ThestralUIElement | null>
   restoreFocusRef: React.RefObject<MenuFocusTarget | null>
   contentRef: React.RefObject<ThestralUIElement | null>
@@ -425,6 +421,22 @@ export function createNonNativeMenu() {
   const { Provider: MenuProvider, useStyledContext: useMenuContext } =
     createStyledContext<MenuContextValue>()
 
+  // A controlled menu may be launched by a regular button. Keep that
+  // opener as the positioning reference while this presentation is open.
+  const MenuOpener = ({ scope }: { scope: string }) => {
+    const { refs } = usePopperContextSlow(scope)
+    React.useLayoutEffect(() => {
+      const opener = document.activeElement
+      if (!opener || opener === document.body || refs.reference.current) return
+      const isCurrentOpener = () => refs.reference.current === opener
+      refs.setReference(opener)
+      return () => {
+        if (isCurrentOpener()) refs.setReference(null)
+      }
+    }, [refs])
+    return null
+  }
+
   const MenuComp = (props: ScopedProps<MenuProps>) => {
     const {
       scope,
@@ -453,6 +465,11 @@ export function createNonNativeMenu() {
     const { activeGroup, ...triggers } = useMenuTriggerSetup(open, setOpen)
     const contentRef = React.useRef<ThestralUIElement>(null)
 
+    const defaultTriggerId = useId()
+    const defaultContentId = useId()
+    const [triggerId, setTriggerId] = React.useState<string>()
+    const [contentId, setContentId] = React.useState<string>()
+
     // Cover the gap while asynchronous content has no dismissable layer.
     React.useEffect(() => {
       if (!isWeb || !open) return
@@ -478,17 +495,18 @@ export function createNonNativeMenu() {
         doc.removeEventListener('pointerdown', dismiss)
       }
     }, [open, setOpen, triggers.activeGroupRef])
-    const effectiveModal =
-      outerGroup || activeGroup ? !isWeb && props.modal === true : modal
+    const effectiveModal = outerGroup || activeGroup ? props.modal === true : modal
 
     return (
       <MenuProvider
         scope={scope}
-        triggerId={useId()}
+        triggerId={isWeb ? triggerId : defaultTriggerId}
+        setTriggerId={setTriggerId}
+        setContentId={setContentId}
         triggerRef={triggerRef}
         restoreFocusRef={restoreFocusRef}
         contentRef={contentRef}
-        contentId={useId()}
+        contentId={contentId ?? defaultContentId}
         openRef={openRef}
         onOpenChange={setOpen}
         onOpenToggle={React.useCallback(
@@ -506,6 +524,7 @@ export function createNonNativeMenu() {
           modal={effectiveModal}
           {...rest}
         >
+          {isWeb && open && <MenuOpener scope={scope || DROPDOWN_MENU_CONTEXT} />}
           {children}
         </Menu>
       </MenuProvider>
@@ -543,7 +562,23 @@ export function createNonNativeMenu() {
 
       // multi-trigger: per-trigger open state
       const triggerId = React.useId()
+      // The slotted id names this control, so it must also be the slot
+      // owner's id when the menu did not declare a different one.
+      const hostId =
+        props.id ??
+        (asChild && React.isValidElement<{ id?: string }>(children)
+          ? children.props.id
+          : undefined) ??
+        triggerId
       const [triggerOpen, setTriggerOpen] = React.useState(false)
+
+      const { setTriggerId } = context
+      React.useLayoutEffect(() => {
+        if (!isWeb || !triggerOpen) return
+        // Read the resolved host, including an id supplied by a slotted child.
+        setTriggerId((triggerElRef.current as HTMLElement | null)?.id)
+        return () => setTriggerId(undefined)
+      }, [triggerOpen, setTriggerId, props.id, children])
 
       // extract stable refs so re-registration doesn't happen when context object changes
       const { registerTrigger } = context
@@ -568,8 +603,8 @@ export function createNonNativeMenu() {
         }
       })
       const focusContent = useEvent(() => {
-        document
-          .getElementById(context.contentId)
+        const panel = context.contentRef.current as HTMLElement | null
+        panel
           ?.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')
           ?.focus()
       })
@@ -588,7 +623,11 @@ export function createNonNativeMenu() {
       entry.current.disabled = disabled
       entry.current.onOpenChange = context.onOpenChange
       const registerGroup = group?.register
-      React.useEffect(() => registerGroup?.(entry.current), [registerGroup])
+      const disabledOnWeb = isWeb && disabled
+      React.useEffect(
+        () => registerGroup?.(entry.current),
+        [registerGroup, disabledOnWeb]
+      )
       const openSelf = () => {
         if (group) return group.activate(entry.current)
         activateSelf()
@@ -620,8 +659,18 @@ export function createNonNativeMenu() {
             asChild={asChild}
             {...(group && { minWidth: 0, maxWidth: '100%', flexShrink: 1 })}
             role={group ? 'menuitem' : 'button'}
-            tabIndex={group ? (group.tabStopId === triggerId ? 0 : -1) : undefined}
-            id={context.triggerId}
+            tabIndex={
+              group
+                ? (!isWeb || !disabled) && group.tabStopId === triggerId
+                  ? 0
+                  : -1
+                : isWeb
+                  ? disabled
+                    ? -1
+                    : 0
+                  : undefined
+            }
+            id={isWeb ? hostId : context.triggerId}
             aria-haspopup="menu"
             aria-expanded={triggerOpen}
             aria-controls={triggerOpen ? context.contentId : undefined}
@@ -659,8 +708,7 @@ export function createNonNativeMenu() {
               composeEventHandlers(props.onMouseEnter, () => {
                 if (group?.isOpen() && !triggerOpen) {
                   triggerElRef.current?.focus?.()
-                  openSelf()
-                  context.onOpenChange(true)
+                  if (openSelf()) context.onOpenChange(true)
                 }
               })?.(event)
             }}
@@ -669,14 +717,14 @@ export function createNonNativeMenu() {
                 //@ts-ignore
                 props[pressEvent],
                 (event) => {
-                  // only call handler if it's the left button (mousedown gets triggered by all mouse buttons)
-                  // but not when the control key is pressed (avoiding MacOS right click)
+                  // Leave context clicks and modified presses to the host.
                   if (!disabled) {
                     if (
                       isWeb &&
-                      event instanceof PointerEvent &&
-                      event.button !== 0 &&
-                      event.ctrlKey === true
+                      ((event.button != null && event.button !== 0) ||
+                        event.ctrlKey ||
+                        (process.env.THESTRALUI_TARGET === 'web' &&
+                          (event.altKey || event.metaKey || event.shiftKey)))
                     )
                       return
                     toggleSelf()
@@ -687,9 +735,24 @@ export function createNonNativeMenu() {
                 }
               ),
             }}
+            {...(isWeb &&
+              !isTouchDevice && {
+                // Screen readers and element.click() activate without pointerdown.
+                onClick: composeEventHandlers(props.onClick, (event) => {
+                  if (
+                    !disabled &&
+                    event.detail === 0 &&
+                    event.button === 0 &&
+                    !event.ctrlKey &&
+                    (process.env.THESTRALUI_TARGET !== 'web' ||
+                      !(event.altKey || event.metaKey || event.shiftKey))
+                  )
+                    toggleSelf()
+                }),
+              })}
             {...(isWeb && {
               onKeyDown: composeEventHandlers(onKeyDown, (event) => {
-                if (disabled) return
+                if (disabled || event.nativeEvent.isComposing) return
                 if (group && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
                   group.move(triggerId, event.key, group.isOpen())
                   event.preventDefault()
@@ -699,8 +762,7 @@ export function createNonNativeMenu() {
                   toggleSelf()
                 }
                 if (event.key === 'ArrowDown') {
-                  openSelf()
-                  context.onOpenChange(true)
+                  if (openSelf()) context.onOpenChange(true)
                 }
                 // prevent keydown from scrolling window / first focused item to execute
                 // that keydown (inadvertently closing the menu)
@@ -757,11 +819,21 @@ export function createNonNativeMenu() {
       const { scope, ...contentProps } = props
       const context = useMenuContext(scope)
       const hasInteractedOutsideRef = React.useRef(false)
+      const { setContentId } = context
+      React.useLayoutEffect(() => {
+        if (!isWeb || !props.id) return
+        setContentId(props.id)
+        return () => setContentId(undefined)
+      }, [setContentId, props.id])
 
       return (
         <Menu.Content
           id={context.contentId}
-          aria-labelledby={context.triggerId}
+          aria-labelledby={
+            isWeb && (props['aria-label'] || props.accessibilityLabel)
+              ? undefined
+              : context.triggerId
+          }
           scope={scope || DROPDOWN_MENU_CONTEXT}
           {...contentProps}
           ref={useComposedRefs(forwardedRef, context.contentRef)}
@@ -783,23 +855,49 @@ export function createNonNativeMenu() {
               event.preventDefault()
             }
           })}
+          {...(isWeb && {
+            onEscapeKeyDown: composeEventHandlers(props.onEscapeKeyDown, () => {
+              hasInteractedOutsideRef.current = false
+            }),
+          })}
           onCloseAutoFocus={composeEventHandlers(props.onCloseAutoFocus, (event) => {
             if (!hasInteractedOutsideRef.current) {
               const target = context.restoreFocusRef.current
+              // Triggerless menus use the focus scope's saved return target.
+              if (isWeb && !target?.trigger.current && !context.triggerRef.current) return
               // A sibling may take ownership before this frame, even after it has closed.
-              requestAnimationFrame(() => {
+              const restore = () => {
                 if (
                   (context.openRef.current && context.contentRef.current) ||
                   target !== context.restoreFocusRef.current ||
                   (target?.group && !target.group.isActive(context.openRef))
                 )
                   return
-                const activeEl = document.activeElement
-                if (!activeEl || activeEl === document.body) {
-                  const trigger = target?.trigger ?? context.triggerRef
-                  trigger.current?.focus()
+                const trigger = (target?.trigger ?? context.triggerRef)
+                  .current as HTMLElement | null
+                if (!trigger?.isConnected) return
+                const doc = trigger.ownerDocument
+                // A dialog opened by the command may isolate the trigger before
+                // this frame. Give it the full focus lifetime, then return only
+                // if nothing else has claimed focus when isolation is released.
+                const isolated = trigger.closest('[inert]')
+                if (isolated && !isolated.contains(doc.activeElement)) {
+                  const Observer = doc.defaultView?.MutationObserver
+                  if (!Observer) return
+                  const observer = new Observer(() => {
+                    if (isolated.hasAttribute('inert')) return
+                    observer.disconnect()
+                    requestAnimationFrame(restore)
+                  })
+                  observer.observe(isolated, {
+                    attributes: true,
+                    attributeFilter: ['inert'],
+                  })
+                  return
                 }
-              })
+                if (!doc.activeElement || doc.activeElement === doc.body) trigger.focus()
+              }
+              requestAnimationFrame(restore)
             }
             hasInteractedOutsideRef.current = false
             // Always prevent auto focus because we either focus manually or want user agent focus
@@ -815,17 +913,22 @@ export function createNonNativeMenu() {
             const ctrlLeftClick =
               originalEvent.button === 0 && originalEvent.ctrlKey === true
             const isRightClick = originalEvent.button === 2 || ctrlLeftClick
-            if (!context.modal || isRightClick) hasInteractedOutsideRef.current = true
+            if (!context.modal || isRightClick) {
+              hasInteractedOutsideRef.current = true
+              if (isWeb) {
+                // A controlled menu can reject this close. Do not carry the
+                // rejection into an unrelated keyboard dismissal.
+                requestAnimationFrame(() => {
+                  if (context.openRef.current) hasInteractedOutsideRef.current = false
+                })
+              }
+            }
           })}
           style={isWeb ? [props.style, menuContentVariables] : props.style}
         >
-          {isWeb ? (
-            contentProps.children
-          ) : (
-            <TriggerGroupContext.Provider value={null}>
-              {contentProps.children}
-            </TriggerGroupContext.Provider>
-          )}
+          <TriggerGroupContext.Provider value={null}>
+            {contentProps.children}
+          </TriggerGroupContext.Provider>
         </Menu.Content>
       )
     }
@@ -890,6 +993,7 @@ export function createNonNativeMenu() {
    * -----------------------------------------------------------------------------------------------*/
 
   const MenuScrollView = styled(ScrollView, {
+    ...(isWeb && { 'data-thestralui-menu-scroll': '' }),
     flexShrink: 1,
     alignSelf: 'stretch',
     maxHeight: 'web:var(--thestralui-menu-content-available-height)',

@@ -12,6 +12,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `checked?` | `CheckedState \| undefined` |
 | `children?` | `ReactNode` |
 | `defaultChecked?` | `CheckedState \| undefined` |
+| `form?` | `string \| undefined` |
 | `labelledBy?` | `string \| undefined` |
 | `native?` | `NativeValue \| undefined` |
 | `onCheckedChange?` | `((checked: CheckedState) => void) \| undefined` |
@@ -95,6 +96,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `children?` | `ReactNode` |
 | `defaultChecked?` | `CheckedState \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
+| `form?` | `string \| undefined` |
 | `labelledBy?` | `string \| undefined` |
 | `native?` | `NativeValue<NativePlatform> \| undefined` |
 | `onCheckedChange?` | `((checked: CheckedState) => void) \| undefined` |

@@ -133,16 +133,19 @@ function createCollection<ItemElement extends ThestralUIElement, ItemData = {}>(
 
       const collectionNode = context.collectionRef.current as HTMLElement
       if (!collectionNode) return []
-      const orderedNodes = Array.from(
-        collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`)
-      )
-      const items = Array.from(context.itemMap.values())
-      const orderedItems = items.sort(
-        (a, b) =>
-          orderedNodes.indexOf(a.ref.current! as HTMLElement) -
-          orderedNodes.indexOf(b.ref.current! as HTMLElement)
-      )
-      return orderedItems
+      // Some hosts forward a ref but consume data attributes. Order the
+      // mounted hosts themselves, without searching a marker list per comparison.
+      return Array.from(context.itemMap.values())
+        .filter((item) => {
+          const node = item.ref.current as HTMLElement | undefined
+          return node && collectionNode.contains(node)
+        })
+        .sort((left, right) => {
+          const a = left.ref.current as HTMLElement
+          const b = right.ref.current as HTMLElement
+          if (a === b) return 0
+          return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+        })
     }, [context.collectionRef, context.itemMap])
 
     return getItems

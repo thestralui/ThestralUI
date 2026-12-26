@@ -6,7 +6,10 @@ test('Glass actions share the bookmark state and expose the station dialog', asy
 }) => {
   await setupPage(page, { name: 'GlassActionsFixture', type: 'useCase' })
   await page.getByRole('button', { name: 'Day route' }).click()
-  await page.getByRole('menuitemcheckbox', { name: 'Night route' }).click()
+  await expect(page.getByRole('menuitemradio', { name: 'Day route' })).toBeChecked()
+  const night = page.getByRole('menuitemradio', { name: 'Night route' })
+  await expect(night).not.toBeChecked()
+  await night.click()
   await expect(page.getByRole('button', { name: 'Night route' })).toBeVisible()
   await page.getByRole('button', { name: 'Stop actions' }).click()
   await page.getByRole('menuitem', { name: 'Bookmark stop' }).click()

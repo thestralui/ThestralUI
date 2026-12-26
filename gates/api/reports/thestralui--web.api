@@ -4849,6 +4849,10 @@ style = export declare function style(_definition: StyleDefinition): CompiledSty
 [./inject-styles types] types/inject-styles.d.ts
 injectStyles = injectStyles: ({ filePath, css }: InjectStylesOptions) => void
 [./internal-runtime types] types/internal-runtime.d.ts
+ChoiceInput = ChoiceInput: FunctionComponent<ChoiceInputProps>
+DocumentMarker = export declare function DocumentMarker({ ref }: {
+    ref: Ref<HTMLTemplateElement>;
+}): import("react").JSX.Element;
 FrontendClassPlan = export type FrontendClassPlan = 'raw' | null | readonly FrontendClassPlanEntry[] | {
     entries: readonly FrontendClassPlanEntry[];
     preserveRawClass: boolean;
@@ -4936,6 +4940,7 @@ getThemeCSSRules = getThemeCSSRules: (props: {
     hasDarkLight?: boolean;
     useMutatedVariables?: boolean;
 }) => string[]
+listenForReset = listenForReset: (input: HTMLInputElement | HTMLSelectElement, reset: (event: Event) => void) => (() => void) | undefined
 mergeFrontendCondition = export declare function mergeFrontendCondition(previous: unknown, value: unknown, condition: string | undefined): unknown;
 normalizeValueWithProperty = normalizeValueWithProperty: (value: any, property?: string) => any
 parseFont = parseFont: (definition: Record<string, any>) => any

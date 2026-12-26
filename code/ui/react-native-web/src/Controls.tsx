@@ -3,7 +3,6 @@
 import type {
   FunctionComponent,
   InputHTMLAttributes,
-  KeyboardEvent,
   RefAttributes,
   ReactElement,
   SyntheticEvent,
@@ -192,12 +191,6 @@ const SwitchControl: BrowserControl<BrowserSwitchProps> = ({
       accessibilityRole="switch"
       accessibilityChecked={value}
       disabled={locked}
-      onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-        if (!locked && event.key === ' ') {
-          event.preventDefault()
-          if (!event.repeat) event.currentTarget.click()
-        }
-      }}
       onPress={(event: { target: EventTarget | null }) => {
         if (locked) return
         onChange?.({ nativeEvent: { value: !value, target: event.target } })

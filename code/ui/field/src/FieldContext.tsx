@@ -1,6 +1,7 @@
 import { createStyledContext } from '@thestralui/core'
 import * as React from 'react'
 import type { FieldControlContextValue, FieldState, FieldStyleState } from './types'
+import { useEditor } from './useEditor'
 import { createDefaultValidityState } from './validation'
 
 const noop = () => {}
@@ -38,7 +39,7 @@ export const FieldControlContext =
 export const FieldControlProvider = FieldControlContext.Provider
 
 export function useFieldControl() {
-  return React.useContext(FieldControlContext)
+  return useEditor(React.useContext(FieldControlContext))
 }
 
 export const FieldStateContext = React.createContext<FieldState>(defaultFieldState)

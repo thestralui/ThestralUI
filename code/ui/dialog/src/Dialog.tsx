@@ -172,6 +172,7 @@ const DialogTrigger = createStyledHOC(
       <ButtonNestingContext.Provider value={props.asChild ? isInsideButton : true}>
         <DialogTriggerFrame
           render={isInsideButton ? 'span' : 'button'}
+          {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
           aria-haspopup="dialog"
           aria-expanded={context.open}
           aria-controls={context.contentId}
@@ -1022,7 +1023,9 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
           onPointerDownOutside={onPointerDownOutside}
           onFocusOutside={onFocusOutside}
           onInteractOutside={onInteractOutside}
-          onDismiss={() => context?.onOpenChange?.(false)}
+          onDismiss={() => {
+            if (context.cancelable !== false) context.onOpenChange(false)
+          }}
         >
           <FocusScope
             loop
@@ -1155,10 +1158,12 @@ const DialogClose = createStyledHOC(
       <DialogCloseFrame
         // visible words name the close; only an icon or a bare symbol needs the label
         {...(!closeProps.accessibilityLabel &&
+          (!isWeb || !closeProps['aria-label']) &&
           !closeProps.accessibilityLabelledBy &&
           !closeProps['aria-labelledby'] &&
           getPressLabelProps(closeProps.children, messages['dialog.close']))}
         render={isInsideButton ? 'span' : 'button'}
+        {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
         {...closeProps}
         ref={forwardedRef}
         onPress={composeEventHandlers(props.onPress as any, () => {

@@ -4,6 +4,7 @@ import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import { variableToString } from '../createVariable'
 import type { CreateThestralUIProps, ThemeParsed, Variable } from '../types'
 import { getOrCreateVariable, getOrCreateMutatedVariable } from './registerCSSVariable'
+import { isUnitlessVariableKey } from './variableValue'
 import { sortString } from './sortString'
 import {
   getAuthoredThemeScheme,
@@ -74,9 +75,14 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
     const variable = theme[themeKey] as Variable
     // needsPx values (px() config variables, "Npx" theme strings) must keep
     // their unit in CSS while staying numeric for native
-    const value = variableCreator(
-      variable.needsPx ? `${variable.val}px` : variable.val
-    ).variable
+    // Looking up a unitless scale by numeric value can alias a length token
+    // with the same number (for example a 2px spacing token).
+    const value =
+      typeof variable.val === 'number' &&
+      !variable.needsPx &&
+      isUnitlessVariableKey(themeKey)
+        ? variableCreator(String(variable.val)).variable
+        : variableCreator(variable.needsPx ? `${variable.val}px` : variable.val).variable
     // Hash themeKey in case it has invalid chars too
     const name = simpleHash(themeKey, 40)
     if (name !== themeKey) keys[name] = themeKey
@@ -200,11 +206,12 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
     const selectors = [...selectorsSet].sort(sortString)
     const authoredScheme = getAuthoredThemeScheme(theme)
 
-    // only do our :root attach if it's not light/dark - not support sub themes on root saves a lot of effort/size
+    // A theme can be pinned to the document or used as a nested override.
     const selectorsString =
       selectors
         .map((x) => {
-          const addTo = getSetting('addThemeClassName')
+          const addTo = config.settings?.addThemeClassName
+          if (addTo === 'html' && !x.includes(' ')) return `:root${x}, :root ${x}`
           const isOnRoot = isBaseTheme(x) && (addTo === 'html' || addTo === 'body')
           if (!isOnRoot) return `:root ${x}`
           return `${addTo === 'body' ? 'body' : ':root'}${x}`

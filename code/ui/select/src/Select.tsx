@@ -5,6 +5,7 @@ import { isIos, isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { GetProps, ThestralUIChangeEventDetails } from '@thestralui/core'
 import {
   createChangeEventDetails,
+  html,
   shouldRenderNativePlatform,
   createStyledHOC,
   createStyledContext,
@@ -31,7 +32,11 @@ import {
 } from './context'
 import { SelectContent } from './SelectContent'
 import { NativeSelectValue, SelectInlineImpl, useNativeSelectLabel } from './SelectImpl'
-import { collectiblePart } from './nativeSelectParts'
+import {
+  collectiblePart,
+  NativeTriggerContext,
+  type NativeTriggerState,
+} from './nativeSelectParts'
 import { NativeSelectPicker } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
@@ -40,6 +45,7 @@ import { SelectTrigger } from './SelectTrigger'
 import { SelectViewport } from './SelectViewport'
 import {
   activeChangeDetails,
+  getSelectLabelText,
   createSelectItemRegistry,
   toggleSelectedValue,
   getInitialActiveIndex,
@@ -66,6 +72,40 @@ export type SelectValue<
 /* -------------------------------------------------------------------------------------------------
  * SelectValue
  * -----------------------------------------------------------------------------------------------*/
+
+// A closed sheet and a lazily mounted list have no registered option
+// hosts yet. Read declared labels without mounting the list or running
+// application components. Mounted labels always take precedence.
+const DeferredLabels = React.createContext<React.ReactNode>(null)
+function declaredLabel(children: React.ReactNode, value: string): React.ReactNode {
+  for (const child of React.Children.toArray(children)) {
+    if (
+      !React.isValidElement<{
+        value?: string
+        textValue?: string
+        children?: React.ReactNode
+      }>(child)
+    )
+      continue
+    const { props } = child
+    if (props.value === value) {
+      const label = React.Children.toArray(props.children).find(
+        (part) =>
+          React.isValidElement(part) &&
+          (part.type === SelectItemText ||
+            (part.type as { staticConfig?: { displayName?: string } }).staticConfig
+              ?.displayName === 'SelectItemText')
+      )
+      if (React.isValidElement<{ children?: React.ReactNode }>(label))
+        return label.props.children
+      if (props.textValue) return props.textValue
+    }
+    if (props.children) {
+      const nested = declaredLabel(props.children, value)
+      if (nested != null) return nested
+    }
+  }
+}
 
 const VALUE_NAME = 'SelectValue'
 
@@ -112,6 +152,11 @@ export const SelectValue = createStyledHOC(
       [itemParentContext.registry]
     )
 
+    const declarations = React.useContext(DeferredLabels)
+    const labelFor = (value: string) =>
+      itemParentContext.registry.getItem(value)?.label ??
+      (declarations && declaredLabel(declarations, value))
+
     // renderValue is synchronous for ssr and lazy item mounting
     let children = childrenProp
     if (children === undefined) {
@@ -121,13 +166,11 @@ export const SelectValue = createStyledHOC(
         children = context.selectedValues.map((value, index) => (
           <React.Fragment key={value}>
             {index ? separator : null}
-            {itemParentContext.registry.getItem(value)?.label ?? value}
+            {labelFor(value) ?? value}
           </React.Fragment>
         ))
       } else {
-        children =
-          itemParentContext.registry.getItem(context.selectedValues[0])?.label ??
-          context.value
+        children = labelFor(context.selectedValues[0]) ?? context.value
       }
     }
 
@@ -180,7 +223,10 @@ export const SelectItemIndicator = createStyledHOC(
     return itemContext.isSelected ? (
       <SelectItemIndicatorFrame aria-hidden {...itemIndicatorProps} ref={forwardedRef} />
     ) : null
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )
 
 /* -------------------------------------------------------------------------------------------------
@@ -263,57 +309,122 @@ const NativeSelect = NativeSelectFrame as any
 
 type SelectGroupProps = SelectScopedProps<GetProps<typeof SelectGroupFrame>>
 
+const WebNativeGroup = React.createContext(false)
+
+// A web-native Select owns one HTML field. Its options can be direct
+// children, grouped, or wrapped in the usual Content and Viewport parts.
+function NativeField({
+  scope,
+  children,
+  controlled,
+}: SelectScopedProps<{ children?: React.ReactNode; controlled: boolean }>) {
+  const context = useSelectContext(scope)
+  const itemParentContext = useSelectItemParentContext(scope)
+  const [trigger, setTrigger] = React.useState<NativeTriggerState | null>(null)
+  // Preserve the control props on a single group used as the native field.
+  const groups = React.Children.toArray(children).filter(
+    (child): child is React.ReactElement<SelectGroupProps> =>
+      React.isValidElement<SelectGroupProps>(child) &&
+      (child.type === SelectGroup ||
+        (child.type as { staticConfig?: { displayName?: string } }).staticConfig
+          ?.displayName === 'SelectGroup')
+  )
+  const {
+    ref: forwardedRef,
+    ...groupProps
+  }: SelectGroupProps & {
+    ref?: Parameters<typeof useNativeSelectLabel>[0]
+  } = groups.length === 1 ? groups[0].props : {}
+  delete groupProps.scope
+  delete groupProps.children
+  const StyledNativeSelect = React.useContext(SelectNativeComponentContext)
+  const multiple = context.mode === 'multiple'
+  const reflow = useConfiguration().largeText && !multiple
+  const useSelectionName =
+    !trigger &&
+    !(
+      groupProps['aria-label'] ||
+      groupProps['aria-labelledby'] ||
+      groupProps.accessibilityLabel ||
+      groupProps.accessibilityLabelledBy
+    )
+  const nativeField = useNativeSelectLabel(
+    forwardedRef,
+    controlled,
+    itemParentContext,
+    useSelectionName
+  )
+
+  return (
+    <NativeTriggerContext.Provider value={setTrigger}>
+      <WebNativeGroup.Provider value={true}>
+        <LabelFrame
+          display={reflow ? 'inline-grid' : 'inline-flex'}
+          {...(reflow && { maxWidth: '100%', gridTemplateColumns: 'minmax(0, 1fr)' })}
+          className="t_press_target"
+        >
+          <NativeSelect
+            {...(reflow && { gridColumn: '1', gridRow: '1', alignSelf: 'stretch' })}
+            {...(StyledNativeSelect && {
+              render: StyledNativeSelect,
+              size: itemParentContext.size,
+              style: { appearance: 'none' },
+            })}
+            {...nativeField}
+            aria-label={trigger?.label ?? nativeField['aria-label']}
+            aria-labelledby={trigger?.labelledBy}
+            {...groupProps}
+            disabled={trigger?.disabled || groupProps.disabled}
+            value={context.value}
+            multiple={multiple}
+            name={itemParentContext.name}
+            form={itemParentContext.form}
+            id={itemParentContext.id}
+            onChange={
+              ((event: React.ChangeEvent<HTMLSelectElement>) => {
+                const value = multiple
+                  ? Array.from(
+                      event.currentTarget.selectedOptions,
+                      (option) => option.value
+                    )
+                  : event.currentTarget.value
+                itemParentContext.changeNativeValue(value, event.nativeEvent)
+              }) as any
+            }
+          >
+            {!multiple && !context.value && trigger?.placeholder && (
+              <html.option value="">{trigger.placeholder}</html.option>
+            )}
+            {children}
+          </NativeSelect>
+          {reflow && <NativeSelectValue key={context.selectedValues[0]} />}
+        </LabelFrame>
+      </WebNativeGroup.Provider>
+    </NativeTriggerContext.Provider>
+  )
+}
+
 export const SelectGroup = createStyledHOC(
   SelectGroupFrame,
   (propsIn: SelectScopedProps<{}>, forwardedRef) => {
     const props: SelectGroupProps = propsIn
     const { scope, ...groupProps } = props
     const groupId = React.useId()
-
-    const context = useSelectContext(scope)
-    const itemParentContext = useSelectItemParentContext(scope)
-    const StyledNativeSelect = React.useContext(SelectNativeComponentContext)
-    const multiple = context.mode === 'multiple'
-    const reflow = useConfiguration().largeText && !multiple
-    const nativeField = useNativeSelectLabel(forwardedRef, groupProps)
-
-    const content = itemParentContext.shouldRenderWebNative ? (
-      <LabelFrame
-        display={reflow ? 'inline-grid' : 'inline-flex'}
-        {...(reflow && { maxWidth: '100%', gridTemplateColumns: 'minmax(0, 1fr)' })}
-        className="t_press_target"
-      >
-        <NativeSelect
-          {...(reflow && { gridColumn: '1', gridRow: '1', alignSelf: 'stretch' })}
-          {...(StyledNativeSelect && {
-            render: StyledNativeSelect,
-            size: itemParentContext.size,
-            style: { appearance: 'none' },
-          })}
-          {...nativeField}
-          {...groupProps}
-          // @ts-ignore it's ok since render="select"
-          value={context.value}
-          multiple={multiple}
-          name={itemParentContext.name}
-          form={itemParentContext.form}
-          id={itemParentContext.id}
-          onChange={
-            ((event: React.ChangeEvent<HTMLSelectElement>) => {
-              const value = multiple
-                ? Array.from(
-                    event.currentTarget.selectedOptions,
-                    (option) => option.value
-                  )
-                : event.currentTarget.value
-              itemParentContext.changeNativeValue(value, event.nativeEvent)
-            }) as any
-          }
-        >
-          {props.children}
-        </NativeSelect>
-        {reflow && <NativeSelectValue key={context.selectedValues[0]} />}
-      </LabelFrame>
+    const native = React.useContext(WebNativeGroup)
+    const label =
+      native &&
+      React.Children.toArray(props.children).find(
+        (part) => React.isValidElement(part) && part.type === SelectLabel
+      )
+    const groupLabel =
+      native &&
+      (props['aria-label'] ?? props.accessibilityLabel ?? getSelectLabelText(label))
+    const content = native ? (
+      groupLabel ? (
+        <html.optgroup label={groupLabel}>{props.children}</html.optgroup>
+      ) : (
+        <>{props.children}</>
+      )
     ) : (
       <SelectGroupFrame
         // @ts-ignore
@@ -329,7 +440,10 @@ export const SelectGroup = createStyledHOC(
         {content}
       </SelectGroupContextProvider>
     )
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )
 
 SelectGroup.displayName = GROUP_NAME
@@ -366,7 +480,10 @@ export const SelectLabel = createStyledHOC(
         ref={forwardedRef}
       />
     )
-  }
+  },
+  // Web select/optgroup/option elements cannot contain Theme host spans.
+  // The drawn frame receives the original theme prop directly.
+  { disableTheme: isWeb }
 )
 
 /* -------------------------------------------------------------------------------------------------
@@ -450,7 +567,11 @@ export function SelectRoot<
       }
       open={open}
       state={
-        process.env.THESTRALUI_TARGET === 'native' && isIos ? selectAdaptState : undefined
+        isWeb
+          ? { enableRemoveScroll: !props.disablePreventBodyScroll }
+          : process.env.THESTRALUI_TARGET === 'native' && isIos
+            ? selectAdaptState
+            : undefined
       }
       onOpenChange={handleAdaptOpenChange}
     >
@@ -637,6 +758,13 @@ function SelectInner(
   const registeredItemCount = registry.getItems().length
   React.useEffect(() => {
     if (open) {
+      // A selection or list update is not a new opening. A live keyboard
+      // destination must stay active until the user moves it.
+      const active = activeIndexRef.current
+      if (isWeb && active != null) {
+        const item = registry.getItems()[active]
+        if (item && !item.disabled) return
+      }
       const nextIndex = getInitialActiveIndex(registry, pendingSelection.current)
       if (nextIndex >= 0) {
         setActiveIndex(nextIndex, activeChangeDetails('list-navigation', nextIndex))
@@ -765,12 +893,22 @@ function SelectInner(
         renderValue={renderValue}
         lazyMount={lazyMount}
       >
-        {shouldRenderWebNative || isAdapted ? (
-          children
-        ) : (
-          <SelectInlineImpl scope={scope} open={open} listContentRef={listContentRef}>
+        {shouldRenderWebNative ? (
+          <NativeField scope={scope} controlled={valueProp !== undefined}>
             {children}
-          </SelectInlineImpl>
+          </NativeField>
+        ) : (
+          <DeferredLabels.Provider
+            value={isWeb && !renderValue && (isAdapted || lazyMount) ? children : null}
+          >
+            {isAdapted ? (
+              children
+            ) : (
+              <SelectInlineImpl scope={scope} open={open} listContentRef={listContentRef}>
+                {children}
+              </SelectInlineImpl>
+            )}
+          </DeferredLabels.Provider>
         )}
       </SelectProvider>
       {(process.env.THESTRALUI_TARGET === 'web' || isWeb) &&

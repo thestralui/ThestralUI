@@ -48,8 +48,16 @@ function FocusScopeController(props: ScopedProps<FocusScopeControllerProps>) {
       loop={loop}
       trapped={trapped}
       noFocus={noFocus}
-      onMountAutoFocus={stableOnMountAutoFocus}
-      onUnmountAutoFocus={stableOnUnmountAutoFocus}
+      onMountAutoFocus={
+        process.env.THESTRALUI_TARGET === 'native' || onMountAutoFocus
+          ? stableOnMountAutoFocus
+          : undefined
+      }
+      onUnmountAutoFocus={
+        process.env.THESTRALUI_TARGET === 'native' || onUnmountAutoFocus
+          ? stableOnUnmountAutoFocus
+          : undefined
+      }
       forceUnmount={forceUnmount}
       focusOnIdle={focusOnIdle}
     >

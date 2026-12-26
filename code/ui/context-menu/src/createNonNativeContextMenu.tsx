@@ -227,6 +227,11 @@ export function createNonNativeContextMenu() {
       const virtualRef = React.useMemo(
         () => ({
           current: {
+            get contextElement() {
+              return isWeb
+                ? ((context.triggerRef.current as HTMLElement | null) ?? undefined)
+                : undefined
+            },
             getBoundingClientRect: () => {
               if (isWeb) {
                 // A programmatic open has no pointer coordinates. The trigger
@@ -257,6 +262,8 @@ export function createNonNativeContextMenu() {
         [measureAnchor, context.triggerRef, pointRef.current?.x, pointRef.current?.y]
       )
       const longPressTimerRef = React.useRef(0)
+      const pressOrigin = React.useRef<Point | null>(null)
+      const consumeClick = React.useRef(false)
       const clearLongPress = React.useCallback(
         () => window.clearTimeout(longPressTimerRef.current),
         []
@@ -318,7 +325,8 @@ export function createNonNativeContextMenu() {
       return (
         <Menu.Anchor asChild scope={scope || CONTEXTMENU_CONTEXT} virtualRef={virtualRef}>
           <Comp
-            render="span"
+            {...(!isWeb || !asChild ? { render: 'span' as const } : {})}
+            {...(isWeb && !asChild && { tabIndex: disabled ? -1 : 0 })}
             className={`is_${TRIGGER_NAME} ${className || ''}`.trim()}
             id={context.triggerId}
             data-state={context.open ? 'open' : 'closed'}
@@ -326,35 +334,83 @@ export function createNonNativeContextMenu() {
             {...(!isWeb && React.Children.count(children) > 1 && { accessible: false })}
             {...triggerProps}
             ref={composeRefs(forwardedRef, context.triggerRef)}
-            style={isWeb ? { WebkitTouchCallout: 'none', ...(style as object) } : style}
+            style={
+              isWeb
+                ? {
+                    WebkitTouchCallout: 'none',
+                    WebkitUserSelect: 'none',
+                    userSelect: 'none',
+                    ...(style as object),
+                  }
+                : style
+            }
             {...(isWeb && {
               'aria-haspopup': 'menu',
               'aria-expanded': context.open,
               'aria-disabled': disabled || props['aria-disabled'],
+              onKeyDown: composeEventHandlers(
+                props.onKeyDown,
+                (event: React.KeyboardEvent) => {
+                  if (
+                    disabled ||
+                    !(
+                      event.key === 'ContextMenu' ||
+                      (event.shiftKey && event.key === 'F10')
+                    )
+                  )
+                    return
+                  const open = createOpenChangeEvent()
+                  context.onOpenChange(true, open)
+                  if (!open.defaultPrevented) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                  }
+                }
+              ),
+              onClickCapture: (
+                event: Parameters<NonNullable<ViewProps['onClickCapture']>>[0]
+              ) => {
+                props.onClickCapture?.(event)
+                if (
+                  consumeClick.current &&
+                  (event as unknown as React.MouseEvent).detail > 0
+                ) {
+                  consumeClick.current = false
+                  event.preventDefault()
+                  event.stopPropagation()
+                }
+              },
               onContextMenu: disabled
                 ? props.onContextMenu
                 : composeEventHandlers(props.onContextMenu, (event: any) => {
                     clearLongPress()
                     const openChangeEvent = handleOpen(event)
                     if (!openChangeEvent.defaultPrevented) {
+                      event.stopPropagation()
                       event.preventDefault()
                     }
                   }),
               onPointerDown: disabled
                 ? props.onPointerDown
                 : composeEventHandlers(props.onPointerDown, (event: any) => {
+                    consumeClick.current = false
                     if (event.pointerType === 'mouse') return
                     clearLongPress()
-                    longPressTimerRef.current = window.setTimeout(
-                      () => handleOpen(event),
-                      700
-                    )
+                    pressOrigin.current = { x: event.clientX, y: event.clientY }
+                    longPressTimerRef.current = window.setTimeout(() => {
+                      consumeClick.current = !handleOpen(event).defaultPrevented
+                    }, 700)
                   }),
               onPointerMove: disabled
                 ? props.onPointerMove
                 : composeEventHandlers(props.onPointerMove, (event: any) => {
                     if (event.pointerType === 'mouse') return
-                    clearLongPress()
+                    const origin = pressOrigin.current
+                    if (
+                      origin &&
+                      Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 10
+                    )
+                      clearLongPress()
                   }),
               onPointerCancel: disabled
                 ? props.onPointerCancel
@@ -464,7 +520,18 @@ export function createNonNativeContextMenu() {
           {...contentProps}
           ref={forwardedRef}
           onCloseAutoFocus={composeEventHandlers(props.onCloseAutoFocus, (event) => {
-            if (!hasInteractedOutsideRef.current) context.triggerRef.current?.focus()
+            if (!hasInteractedOutsideRef.current) {
+              if (!isWeb) context.triggerRef.current?.focus()
+              else {
+                const trigger = context.triggerRef.current as HTMLElement | null
+                requestAnimationFrame(() => {
+                  if (!trigger?.isConnected) return
+                  const doc = trigger.ownerDocument
+                  if (!doc.activeElement || doc.activeElement === doc.body)
+                    trigger.focus()
+                })
+              }
+            }
             hasInteractedOutsideRef.current = false
             event.cancel()
           })}

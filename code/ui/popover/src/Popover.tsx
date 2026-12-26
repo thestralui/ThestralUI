@@ -78,7 +78,9 @@ type ScopedPopoverProps<P> = Omit<P, 'scope'> & {
 
 const needsRepropagation = needsPortalRepropagation()
 
-const NativePopoverPlacement = React.createContext<PopoverProps['placement']>(undefined)
+const NativePopoverPlacement = React.createContext<
+  Pick<PopoverProps, 'placement' | 'offset'> & { hovered?: boolean }
+>({})
 
 const openPopovers = new Set<React.Dispatch<React.SetStateAction<boolean>>>()
 
@@ -418,7 +420,7 @@ const PopoverTriggerComponent = createRefComponent<
 >(function PopoverTrigger(props, forwardedRef) {
   const { scope, disablePressTrigger, ...rest } = props
   const triggerContext = usePopoverTriggerContext(scope)
-  const { hoverable } = usePopoverContext(scope)
+  const { hoverable, native, contentId, breakpointActive } = usePopoverContext(scope)
   const popperContext = usePopperContextSlow(scope)
   const triggerId = React.useId()
   const [open, setOpen] = React.useState(false)
@@ -512,7 +514,15 @@ const PopoverTriggerComponent = createRefComponent<
   return triggerContext.hasCustomAnchor ? (
     wrappedTrigger
   ) : (
-    <PopperAnchor {...(virtualRef && { virtualRef })} scope={scope} asChild>
+    <PopperAnchor
+      {...(virtualRef && { virtualRef })}
+      scope={scope}
+      asChild
+      {...(isWeb &&
+        (native || breakpointActive) && {
+          'aria-controls': open && !breakpointActive ? contentId : undefined,
+        })}
+    >
       {wrappedTrigger}
     </PopperAnchor>
   )
@@ -564,7 +574,12 @@ export const PopoverContent = createStyledHOC(
     } = props
 
     const appearance = useThemeScheme()
-    const parentPlacement = React.useContext(NativePopoverPlacement)
+    const {
+      placement: parentPlacement,
+      offset,
+      hovered,
+    } = React.useContext(NativePopoverPlacement)
+    const modal = isWeb && trapFocus === true && !hovered
     const placement =
       'placement' in props && typeof props.placement === 'string'
         ? props.placement
@@ -644,8 +659,22 @@ export const PopoverContent = createStyledHOC(
     }
 
     if (context.native && !context.breakpointActive) {
+      if (isWeb) {
+        // The responsive dialog owns focus and dismissal. Its inner layout
+        // frame must not receive these callbacks as unknown DOM listeners.
+        for (const key of systemOwnedContentProps)
+          Reflect.deleteProperty(contentImplProps, key)
+        delete contentImplProps.alwaysDisable
+      }
       return (
         <ResponsivePopover
+          {...(isWeb && {
+            contentId: context.contentId,
+            interactions: props,
+            offset: typeof offset === 'number' ? offset : undefined,
+            width: typeof props.width === 'number' ? props.width : undefined,
+            labelledBy: props['aria-labelledby'],
+          })}
           open={open}
           onOpenChange={(next) => context.onOpenChange(next, 'press')}
           placement={placement}
@@ -655,6 +684,9 @@ export const PopoverContent = createStyledHOC(
           }
           anchorRect={context.anchorTo}
           dismissible={!context.disableDismissable}
+          enableRemoveScroll={
+            props.enableRemoveScroll !== false && !props.alwaysDisable?.['remove-scroll']
+          }
           label={props['aria-label']}
           keepMounted={Boolean(forceMount || context.keepChildrenMounted)}
         >
@@ -692,6 +724,7 @@ export const PopoverContent = createStyledHOC(
 
     return (
       <PopoverPortal
+        modal={modal}
         disableEscape={contentImplProps.alwaysDisable?.dismiss}
         passThrough={context.breakpointActive}
         context={context}
@@ -714,16 +747,31 @@ export const PopoverContent = createStyledHOC(
             scope={scope}
             // we make sure we're not trapping once it's been closed
             // (closed !== unmounted when animating out)
-            trapFocus={trapFocus ?? open}
-            disableOutsidePointerEvents
+            trapFocus={isWeb ? modal : (trapFocus ?? open)}
+            {...(isWeb && hovered && { disableFocusScope: true })}
+            {...(modal && { 'aria-modal': true })}
+            disableOutsidePointerEvents={!isWeb || modal}
             onCloseAutoFocus={
               !isWeb || props.onCloseAutoFocus === false
                 ? props.onCloseAutoFocus
                 : composeEventHandlers(props.onCloseAutoFocus, (event) => {
                     if (event.isCanceled) return
+                    const trigger = context.triggerRef.current
+                    // A programmatically opened panel lets FocusScope restore
+                    // the actual opener when it has no registered trigger.
+                    if (!trigger && !isRightClickOutsideRef.current) return
                     event.cancel()
-                    if (!isRightClickOutsideRef.current)
-                      context.triggerRef.current?.focus()
+                    if (isRightClickOutsideRef.current || !trigger?.isConnected) return
+                    if (trigger.closest?.('[inert]')) {
+                      queueMicrotask(() => {
+                        if (
+                          trigger.isConnected &&
+                          trigger.ownerDocument.activeElement ===
+                            trigger.ownerDocument.body
+                        )
+                          trigger.focus()
+                      })
+                    } else trigger.focus()
                   })
             }
             onPointerDownOutside={composeEventHandlers(
@@ -743,7 +791,8 @@ export const PopoverContent = createStyledHOC(
             onFocusOutside={composeEventHandlers(
               props.onFocusOutside,
               (event) => {
-                if (context.disableDismissable || (trapFocus ?? open)) event.cancel()
+                if (context.disableDismissable || (isWeb ? modal : (trapFocus ?? open)))
+                  event.cancel()
               },
               { checkDefaultPrevented: false }
             )}
@@ -823,6 +872,7 @@ const PortalAdaptSafe = ({
 }
 
 function PopoverPortal({
+  modal,
   context,
   open,
   visuallyActive,
@@ -833,6 +883,7 @@ function PopoverPortal({
   disableEscape,
 }: Pick<PopoverContentProps, 'zIndex' | 'passThrough' | 'children' | 'onPress'> & {
   disableEscape?: boolean
+  modal: boolean
   context: PopoverContextValue
   open: boolean
   // true while open or still animating out - hides the portal host when false
@@ -860,6 +911,7 @@ function PopoverPortal({
       stackZIndex
       zIndex={zIndex}
       hidden={!visuallyActive}
+      {...(isWeb && modal && { accessibilityViewIsModal: open && !passThrough })}
       {...(!isWeb && {
         accessibilityViewIsModal: open && !passThrough,
         accessibilityElementsHidden: !open,
@@ -871,7 +923,7 @@ function PopoverPortal({
     >
       {/* forceClassName avoids forced re-mount renders for some reason... see the HeadMenu as you change tints a few times */}
       {/* without this you'll see the site menu re-rendering. It must be something in wrapping children in Theme */}
-      {!!open && !context.breakpointActive && (!isWeb || !context.hoverable) && (
+      {!!open && !context.breakpointActive && (!isWeb || modal) && (
         <YStack
           position="absolute"
           inset={0}
@@ -950,6 +1002,10 @@ type PopoverContentImplInteralProps = PopoverContentImplProps & {
   setIsFullyHidden: React.Dispatch<React.SetStateAction<boolean>>
 }
 
+// AnimatePresence retains an exiting element with its last set of props.
+// Context still follows the current open state throughout that retained tree.
+const PopoverInteractionState = React.createContext(false)
+
 const PopoverContentImpl = createRefComponent<
   PopoverContentImplElement,
   PopoverContentImplInteralProps
@@ -996,7 +1052,7 @@ const PopoverContentImpl = createRefComponent<
     setIsFullyHidden?.(true)
   }, [setIsFullyHidden])
 
-  let contents = (
+  const contents = (
     <ResetPresence disable={context.breakpointActive}>{children}</ResetPresence>
   )
 
@@ -1011,45 +1067,43 @@ const PopoverContentImpl = createRefComponent<
     [context]
   )
 
-  // i want to avoid reparenting but react-remove-scroll makes it hard
-  // TODO its removed now so we can probable do it now
-  if (!context.breakpointActive) {
-    if (process.env.THESTRALUI_TARGET !== 'native') {
-      if (!alwaysDisable || !alwaysDisable.focus) {
-        contents = (
+  const wrapWebInteractions = (active: boolean) => {
+    let child = contents
+    if (!context.breakpointActive) {
+      if (!alwaysDisable?.focus) {
+        child = (
           <FocusScope
             loop={trapFocus !== false}
-            enabled={context.breakpointActive ? false : disableFocusScope ? false : open}
-            trapped={context.breakpointActive ? false : trapFocus}
+            enabled={active && !disableFocusScope}
+            forceUnmount={!active}
+            trapped={active && trapFocus}
             onMountAutoFocus={onOpenAutoFocus}
             onUnmountAutoFocus={onCloseAutoFocus === false ? undefined : onCloseAutoFocus}
           >
-            {contents}
+            {child}
           </FocusScope>
         )
       }
-
-      if (!alwaysDisable || !alwaysDisable['remove-scroll']) {
-        contents = (
-          <RemoveScroll
-            enabled={context.breakpointActive ? false : enableRemoveScroll ? open : false}
-          >
-            {contents}
-          </RemoveScroll>
+      if (!alwaysDisable?.['remove-scroll']) {
+        child = (
+          <RemoveScroll enabled={!!enableRemoveScroll && active}>{child}</RemoveScroll>
         )
       }
     }
+    return wrapDismissable(child, active)
   }
 
   const directSlot = contentProps.asChild && !context.breakpointActive
   const dismissSlot = !isWeb && directSlot
-  const wrapDismissable = (child: React.ReactElement) =>
+  const wrapDismissable = (child: React.ReactElement, active = open) =>
     context.breakpointActive || alwaysDisable?.dismiss ? (
       child
     ) : (
       <Dismissable
         branches={context.branches}
-        forceUnmount={disableDismissable || (forceUnmount ?? !open)}
+        forceUnmount={
+          disableDismissable || (isWeb && !active) || (forceUnmount ?? !active)
+        }
         onEscapeKeyDown={onEscapeKeyDown}
         onPointerDownOutside={onPointerDownOutside}
         onFocusOutside={onFocusOutside}
@@ -1074,11 +1128,19 @@ const PopoverContentImpl = createRefComponent<
       {directSlot ? (
         children
       ) : (
-        <PortalAdaptSafe context={context}>{wrapDismissable(contents)}</PortalAdaptSafe>
+        <PortalAdaptSafe context={context}>
+          {isWeb ? (
+            <PopoverInteractionState.Consumer>
+              {wrapWebInteractions}
+            </PopoverInteractionState.Consumer>
+          ) : (
+            wrapDismissable(contents)
+          )}
+        </PortalAdaptSafe>
       )}
     </PopperContent>
   )
-  return (
+  const animated = (
     <Animate
       type="presence"
       present={Boolean(open)}
@@ -1089,6 +1151,13 @@ const PopoverContentImpl = createRefComponent<
     >
       {dismissSlot ? wrapDismissable(panel) : panel}
     </Animate>
+  )
+  return isWeb ? (
+    <PopoverInteractionState.Provider value={open}>
+      {animated}
+    </PopoverInteractionState.Provider>
+  ) : (
+    animated
   )
 })
 
@@ -1394,7 +1463,13 @@ const PopoverInner = createRefComponent<
         hoverable={hoverable}
         closeReasonRef={closeReasonRef}
       >
-        <NativePopoverPlacement.Provider value={restProps.placement}>
+        <NativePopoverPlacement.Provider
+          value={{
+            placement: restProps.placement,
+            offset: restProps.offset,
+            hovered: isWeb && !!hoverable && openedViaRef.current === 'hover',
+          }}
+        >
           {children}
         </NativePopoverPlacement.Provider>
       </PopoverContextProvider>

@@ -420,16 +420,15 @@ ActivityIndicator = ActivityIndicator: {
     } & RefAttributes<HTMLElement>): ReactElement;
 }
 Animated = Animated: {
-    View: import("@thestralui/web").ThestralUIComponent<Omit<import("@thestralui/web").ViewProps, "children"> & {
-        children?: import("react").ReactNode;
-    }, import("@thestralui/web").ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "children"> & {
-        children?: import("react").ReactNode;
-    }, import("@thestralui/web").StackStyleBase>;
-    Text: import("@thestralui/web").ThestralUIComponent<Omit<import("@thestralui/web").TextProps, "children"> & {
-        children?: import("react").ReactNode;
-    }, import("@thestralui/web").ThestralUITextElement, Omit<import("@thestralui/web").TextNonStyleProps, "children"> & {
-        children?: import("react").ReactNode;
-    }, import("@thestralui/web").TextStylePropsBase>;
+    View: typeof import('./Hosts.js').View;
+    Text: typeof import('./Hosts.js').Text;
+    Value: typeof AnimatedValue;
+    timing: Animate;
+    spring: Animate;
+    delay(ms: number): Animation;
+    sequence(items: Animation[]): Animation;
+    parallel(items: Animation[]): Animation;
+    createAnimatedComponent<T>(component: T): T;
 }
 Dimensions = Dimensions: {
     get(dimension: DimensionKey, owner?: Window | undefined): DisplayMetrics;
@@ -459,9 +458,26 @@ Image = Image: {
         }) => void;
     } & RefAttributes<HTMLElement>): ReactElement;
 }
-Keyboard = Keyboard: {}
-Linking = Linking: {}
-PanResponder = PanResponder: () => null
+Keyboard = Keyboard: {
+    dismiss(): void;
+    addListener(name: string, listener: (event: Event) => void): {
+        remove(): void;
+    };
+    removeAllListeners(name: string): void;
+}
+Linking = Linking: {
+    canOpenURL(url: string): Promise<boolean>;
+    getInitialURL(): Promise<string>;
+    openURL(url: string, target?: string): Promise<object | void>;
+}
+PanResponder = PanResponder: (() => null) & {
+    create(options: PanResponderConfig): {
+        panHandlers: GestureResponderHandlers & {
+            onClickCapture(event: SyntheticEvent): void;
+        };
+        getInteractionHandle(): number | undefined;
+    };
+}
 Platform = Platform: {
     OS: string;
     select(obj: any): any;
@@ -532,7 +548,12 @@ ScrollView = ScrollView: {
     (props: BrowserViewProps & Pick<ScrollViewProps, "centerContent" | "children" | "contentContainerStyle" | "horizontal" | "onContentSizeChange" | "onScroll" | "pagingEnabled" | "scrollEnabled" | "scrollEventThrottle" | "showsHorizontalScrollIndicator" | "showsVerticalScrollIndicator" | "stickyHeaderIndices"> & RefAttributes<ScrollHost>): ReactElement;
 }
 StyleSheet = StyleSheet: {
-    create(obj: any): any;
+    create<T>(styles: T): T;
+    flatten(styles: unknown): Record<string, unknown>;
+    compose(first: unknown, second: unknown): Record<string, unknown>;
+    hairlineWidth: number;
+    absoluteFill: React.CSSProperties;
+    absoluteFillObject: React.CSSProperties;
 }
 Switch = Switch: {
     (): null;
@@ -545,8 +566,8 @@ Switch = Switch: {
         }) => void;
     } & RefAttributes<HTMLElement>): ReactElement;
 }
-Text = export type Text = BaseText;
-Text: ThestralUIComponent<WithChildren<TextProps>, Text, WithChildren<TextNonStyleProps>, TextStylePropsBase>
+Text = export type Text = Hosts.Text;
+Text: typeof Hosts.Text
 TextInput = TextInput: {
     (): null;
     (props: Pick<InputHTMLAttributes<InputHost>, "autoComplete" | "autoFocus" | "defaultValue" | "disabled" | "inputMode" | "maxLength" | "onBlur" | "onChange" | "onFocus" | "placeholder" | "readOnly" | "value"> & Pick<ViewProps, "accessibilityLabel" | "id" | "style" | "testID"> & {
@@ -562,8 +583,8 @@ TouchHistory = export type TouchHistory = {
     numberActiveTouches: number;
     touchBank: Array<TouchRecord>;
 };
-View = export type View = BaseView;
-View: ThestralUIComponent<WithChildren<ViewProps>, View, WithChildren<StackNonStyleProps>, StackStyleBase>
+View = export type View = Hosts.View;
+View: typeof Hosts.View
 canUseDOM = canUseDOM: boolean
 getBoundingClientRect = getBoundingClientRect: (node: HTMLElement | null) => void | DOMRect
 getLowestCommonAncestor = export declare function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any;

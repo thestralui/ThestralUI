@@ -1,6 +1,7 @@
 import {
   View as ThestralUIView,
   useEvent,
+  useIsomorphicLayoutEffect,
   setRef,
   type RNViewProps,
   type StackNonStyleProps,
@@ -40,6 +41,8 @@ export type WebScrollEvent = {
     layoutMeasurement: { width: number; height: number }
   }
   timeStamp: number
+  /** Present on dispatched events. Older caller-created snapshots can omit it. */
+  persist?(): void
 }
 
 // native consumers receive native events; web exposes their common scroll payload.
@@ -77,36 +80,27 @@ export type WebScrollViewProps = Omit<StackNonStyleProps, 'onScroll' | 'style'> 
     onMomentumScrollEnd?: WebScrollEventHandler
   }
 
-function normalizeScrollEvent(e: any) {
-  const target = e.target
+function logicalX(node: HTMLElement, offset: number) {
+  if (!offset) return 0
+  return node.ownerDocument.defaultView?.getComputedStyle(node).direction === 'rtl'
+    ? -offset
+    : offset
+}
+
+function normalizeScrollEvent(e: React.UIEvent<HTMLElement>) {
+  const target = e.currentTarget
   return {
     nativeEvent: {
       contentOffset: {
-        get x() {
-          return target.scrollLeft
-        },
-        get y() {
-          return target.scrollTop
-        },
+        x: logicalX(target, target.scrollLeft),
+        y: target.scrollTop,
       },
-      contentSize: {
-        get height() {
-          return target.scrollHeight
-        },
-        get width() {
-          return target.scrollWidth
-        },
-      },
-      layoutMeasurement: {
-        get height() {
-          return target.offsetHeight
-        },
-        get width() {
-          return target.offsetWidth
-        },
-      },
+      contentSize: { width: target.scrollWidth, height: target.scrollHeight },
+      layoutMeasurement: { width: target.clientWidth, height: target.clientHeight },
     },
-    timeStamp: Date.now(),
+    timeStamp: e.timeStamp,
+    // The values are copied during dispatch and are already safe to retain.
+    persist() {},
   }
 }
 
@@ -143,18 +137,16 @@ const styles = {
     zIndex: 10,
   },
   pagingEnabledHorizontal: {
+    position: 'relative',
     scrollSnapType: 'x mandatory',
   },
   pagingEnabledVertical: {
+    position: 'relative',
     scrollSnapType: 'y mandatory',
-  },
-  pagingEnabledChild: {
-    scrollSnapAlign: 'start',
   },
   scrollDisabled: {
     overflowX: 'hidden',
     overflowY: 'hidden',
-    touchAction: 'none',
   },
 } as const
 
@@ -242,13 +234,41 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
 
     const scrollNodeRef = React.useRef<any>(null)
     const innerViewRef = React.useRef<any>(null)
+    const [pageCount, setPageCount] = React.useState(0)
+    useIsomorphicLayoutEffect(() => {
+      const node: HTMLElement | null = scrollNodeRef.current
+      const content: HTMLElement | null = innerViewRef.current
+      const trackFocus = scrollEnabled && rest.tabIndex == null
+      if (!node || !content || (!trackFocus && !pagingEnabled)) return
+      const measure = () => {
+        const viewport = horizontal ? node.clientWidth : node.clientHeight
+        if (!viewport) return
+        // The old snap anchors can extend beyond the new content after a list
+        // shrinks. Measuring the scrollport would count those obsolete pages.
+        const extent = pagingEnabled
+          ? pageExtent(node, content, horizontal)
+          : horizontal
+            ? node.scrollWidth
+            : node.scrollHeight
+        if (trackFocus) node.tabIndex = extent > viewport ? 0 : -1
+        if (pagingEnabled) setPageCount(Math.ceil(extent / viewport))
+      }
+      measure()
+      const Observer = node.ownerDocument.defaultView?.ResizeObserver
+      if (!Observer) return
+      const observer = new Observer(measure)
+      observer.observe(node)
+      observer.observe(content)
+      return () => observer.disconnect()
+    }, [horizontal, scrollEnabled, rest.tabIndex, pagingEnabled])
+
     const scrollRef = React.useRef<{
       timer?: ReturnType<typeof setTimeout>
       lastTick: number
     }>({
       lastTick: 0,
     })
-    const emitScroll = useEvent((event: any) => onScroll?.(normalizeScrollEvent(event)))
+    const emitScroll = useEvent((event: WebScrollEvent) => onScroll?.(event))
     const tracksScroll = !!onScroll
     React.useEffect(() => {
       const scroll = scrollRef.current
@@ -258,27 +278,51 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
       }
     }, [tracksScroll])
 
-    const scrollTo = (options?: { x?: number; y?: number; animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const { x = 0, y = 0, animated = true } = options || {}
-      if (typeof node.scroll === 'function') {
-        node.scroll({ top: y, left: x, behavior: animated ? 'smooth' : 'auto' })
-      } else {
-        node.scrollLeft = x
-        node.scrollTop = y
-      }
-    }
+    const scrollTo = React.useCallback(
+      (
+        options?:
+          | number
+          | (ScrollToOptions & { x?: number; y?: number; animated?: boolean }),
+        top?: number
+      ) => {
+        const node = scrollNodeRef.current
+        if (node == null) return
+        // The ref is also a DOM element. Preserve both standard overloads and
+        // their physical coordinates when augmenting it with native methods.
+        if (typeof options === 'number') return node.scroll(options, top)
+        if (options && ('top' in options || 'left' in options || 'behavior' in options)) {
+          return node.scroll(options)
+        }
+        const { x: offset = 0, y = 0, animated = true } = options || {}
+        const x = logicalX(node, offset)
+        if (typeof node.scroll === 'function') {
+          const reduceMotion = node.ownerDocument.defaultView?.matchMedia?.(
+            '(prefers-reduced-motion: reduce)'
+          ).matches
+          node.scroll({
+            top: y,
+            left: x,
+            behavior: reduceMotion ? 'instant' : animated ? 'smooth' : 'auto',
+          })
+        } else {
+          node.scrollLeft = x
+          node.scrollTop = y
+        }
+      },
+      []
+    )
 
-    const scrollToEnd = (options?: { animated?: boolean }) => {
-      const node = scrollNodeRef.current
-      if (node == null) return
-      const animated = (options && options.animated) !== false
-      const rtl = horizontal && getComputedStyle(node).direction === 'rtl'
-      const x = horizontal ? node.scrollWidth * (rtl ? -1 : 1) : 0
-      const y = horizontal ? 0 : node.scrollHeight
-      scrollTo({ x, y, animated })
-    }
+    const scrollToEnd = React.useCallback(
+      (options?: { animated?: boolean }) => {
+        const node = scrollNodeRef.current
+        if (node == null) return
+        const animated = (options && options.animated) !== false
+        const x = horizontal ? node.scrollWidth : 0
+        const y = horizontal ? 0 : node.scrollHeight
+        scrollTo({ x, y, animated })
+      },
+      [horizontal, scrollTo]
+    )
 
     const setScrollNodeRef = React.useCallback(
       (node: any) => {
@@ -295,18 +339,19 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
         }
         setRef(forwardedRef, node)
       },
-      [forwardedRef, horizontal]
+      [forwardedRef, scrollTo, scrollToEnd]
     )
 
-    function handleScroll(e: any) {
+    function handleScroll(e: React.UIEvent<HTMLElement>) {
       e.stopPropagation()
       if (!tracksScroll || e.target !== scrollNodeRef.current) return
       const scroll = scrollRef.current
+      const event = normalizeScrollEvent(e)
       const first = scroll.timer === undefined
       clearTimeout(scroll.timer)
       scroll.timer = setTimeout(() => {
         scroll.timer = undefined
-        emitScroll(e)
+        emitScroll(event)
       }, 100)
       const now = Date.now()
       if (
@@ -314,32 +359,60 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
         (scrollEventThrottle > 0 && now - scroll.lastTick >= scrollEventThrottle)
       ) {
         scroll.lastTick = now
-        emitScroll(e)
+        emitScroll(event)
       }
     }
 
+    const lastContentSize = React.useRef<{ width: number; height: number } | null>(null)
+    const tracksContentSize = !!onContentSizeChange
+    useIsomorphicLayoutEffect(() => {
+      if (!tracksContentSize) lastContentSize.current = null
+    }, [tracksContentSize])
     const handleContentLayout = onContentSizeChange
       ? (e: any) => {
           const { width, height } = e.nativeEvent.layout
+          const previous = lastContentSize.current
+          if (previous && previous.width === width && previous.height === height) return
+          lastContentSize.current = { width, height }
           onContentSizeChange(width, height)
         }
       : undefined
 
     const hasStickyHeaderIndices = !horizontal && Array.isArray(stickyHeaderIndices)
-    const renderedChildren =
-      hasStickyHeaderIndices || pagingEnabled
-        ? React.Children.map(children, (child, i) => {
-            const isSticky = hasStickyHeaderIndices && stickyHeaderIndices.indexOf(i) > -1
-            if (child != null && (isSticky || pagingEnabled)) {
-              const resolvedStyle = resolveStyles(
-                isSticky && styles.stickyHeader,
-                pagingEnabled && styles.pagingEnabledChild
-              )
-              return <View style={resolvedStyle}>{child}</View>
-            }
-            return child
-          })
-        : children
+    const renderedChildren = hasStickyHeaderIndices
+      ? React.Children.toArray(children).map((child, i) =>
+          stickyHeaderIndices.includes(i) ? (
+            <View
+              key={React.isValidElement(child) ? child.key : i}
+              style={styles.stickyHeader}
+            >
+              {child}
+            </View>
+          ) : (
+            child
+          )
+        )
+      : children
+
+    // CSS scroll snapping needs one anchor per viewport, independent of the
+    // number, size or identity of the rows. Keep the anchors out of layout.
+    const pages =
+      pagingEnabled &&
+      Array.from({ length: pageCount }, (_, index) => (
+        <View
+          key={index}
+          aria-hidden
+          style={{
+            position: 'absolute',
+            pointerEvents: 'none',
+            scrollSnapAlign: 'start',
+            width: 1,
+            height: 1,
+            insetInlineStart: horizontal ? index * 100 + '%' : 0,
+            top: horizontal ? 0 : index * 100 + '%',
+          }}
+        />
+      ))
 
     const contentStyle = resolveStyles(
       horizontal && styles.contentContainerHorizontal,
@@ -369,32 +442,45 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
       style,
       !scrollEnabled && styles.scrollDisabled
     )
-    const scrollView = (
+    return (
       <View
         {...rest}
-        tabIndex={rest.tabIndex ?? (scrollEnabled ? 0 : undefined)}
+        tabIndex={rest.tabIndex ?? (scrollEnabled ? 0 : -1)}
         className={joinClassNames(rest.className, extraClassName)}
         ref={setScrollNodeRef}
         onScroll={handleScroll}
         style={scrollStyle}
       >
+        {refreshControl}
         {contentContainer}
+        {pages}
       </View>
     )
-
-    if (refreshControl) {
-      const refreshStyle = resolveStyles({ flexGrow: 1, flexShrink: 1 }, baseStyle, style)
-      return React.cloneElement(
-        refreshControl,
-        {
-          style: refreshStyle,
-        },
-        scrollView
-      )
-    }
-
-    return scrollView
   }
 )
 
 WebScrollView.displayName = 'ScrollView'
+
+function pageExtent(node: HTMLElement, content: HTMLElement, horizontal = false) {
+  const view = node.ownerDocument.defaultView!
+  const portStyle = view.getComputedStyle(node)
+  const contentStyle = view.getComputedStyle(content)
+  if (horizontal) {
+    const start =
+      portStyle.direction === 'rtl'
+        ? node.clientWidth - content.offsetLeft - content.offsetWidth
+        : content.offsetLeft
+    return (
+      start +
+      Math.max(content.offsetWidth, content.scrollWidth) +
+      parseFloat(contentStyle.marginInlineEnd) +
+      parseFloat(portStyle.paddingInlineEnd)
+    )
+  }
+  return (
+    content.offsetTop +
+    Math.max(content.offsetHeight, content.scrollHeight) +
+    parseFloat(contentStyle.marginBottom) +
+    parseFloat(portStyle.paddingBottom)
+  )
+}

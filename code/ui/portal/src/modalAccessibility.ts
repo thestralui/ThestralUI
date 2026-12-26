@@ -29,6 +29,9 @@ export function setModalOwner(host: HTMLElement, owner: string) {
   }
 }
 
+const announcements =
+  '[aria-live="polite"],[aria-live="assertive"],[role="status"],[role="alert"],[role="log"]'
+
 function update(doc: Document, state: ModalState) {
   // Child layout effects can run before their parent's. Always prefer a nested
   // modal over its ancestor, then use the paint order among independent modals.
@@ -38,19 +41,26 @@ function update(doc: Document, state: ModalState) {
     if (!parents.has(modal.id) && (!top || modal.zIndex >= top.zIndex)) top = modal
   }
 
+  const isolate = new Set<Element>()
+  function collect(root: Element) {
+    for (const node of root.children) {
+      if (owners.get(node) === top?.id || node.matches(announcements)) continue
+      if (node.querySelector(announcements)) collect(node)
+      else isolate.add(node)
+    }
+  }
+  if (top) collect(doc.body)
   for (const node of state.isolated) {
-    if (!top || node.parentElement !== doc.body || owners.get(node) === top.id) {
+    if (!isolate.has(node)) {
       node.removeAttribute('inert')
       state.isolated.delete(node)
     }
   }
-
-  if (top) {
-    for (const node of doc.body.children) {
-      if (owners.get(node) !== top.id && !node.hasAttribute('inert')) {
-        node.setAttribute('inert', '')
-        state.isolated.add(node)
-      }
+  for (const node of isolate) {
+    // Don't claim an inert attribute authored by the application.
+    if (!node.hasAttribute('inert')) {
+      node.setAttribute('inert', '')
+      state.isolated.add(node)
     }
   }
 }
@@ -65,7 +75,11 @@ export function registerModal(doc: Document, modal: Modal) {
     state = { modals: [], isolated: new Set(), observer }
     documents.set(doc, state)
     // Portals, including ones owned by the active modal, can mount after it.
-    observer.observe(doc.body, { childList: true })
+    observer.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['role', 'aria-live'],
+    })
   }
   const current = state
   current.modals.push(modal)

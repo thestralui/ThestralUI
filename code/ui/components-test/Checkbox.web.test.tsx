@@ -214,3 +214,22 @@ describe('given a controlled `checked` Checkbox', () => {
     })
   })
 })
+
+it('preserves the system checkmark and places outer spacing on the web wrapper', () => {
+  const page = render(
+    <CheckboxTest native="web" marginLeft={40} alignSelf="flex-end" defaultChecked />
+  )
+  const input = page.getByRole('checkbox')
+  const label = input.closest('label')!
+  const stylesheet = document.createElement('style')
+  stylesheet.textContent = conf.getCSS()
+  document.head.appendChild(stylesheet)
+  try {
+    expect(getComputedStyle(label).marginLeft).toBe('40px')
+    expect(getComputedStyle(label).alignSelf).toBe('flex-end')
+    expect(getComputedStyle(input).appearance).toBe('auto')
+    expect(getComputedStyle(input).marginLeft).not.toBe('40px')
+  } finally {
+    stylesheet.remove()
+  }
+})

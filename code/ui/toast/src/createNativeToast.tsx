@@ -10,13 +10,16 @@ export const createNativeToast: CreateNativeToastsFn = (
 
   if (Notification.permission !== 'granted') return false
 
-  const notification = new Notification(title, {
-    body: message,
-    ...notificationOptions,
-  })
-
-  return {
-    nativeToastRef: notification,
+  try {
+    const notification = new Notification(title, {
+      body: message,
+      ...notificationOptions,
+    })
+    return { nativeToastRef: notification }
+  } catch {
+    // Permission can be granted in a browser that only supports notifications
+    // from service workers. Keep the message available in the app in that case.
+    return false
   }
 }
 

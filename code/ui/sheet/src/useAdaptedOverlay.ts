@@ -11,6 +11,8 @@ type OverlayContent = {
   'aria-describedby'?: string
   accessibilityLabel?: string
   trapFocus?: boolean
+  enableRemoveScroll?: boolean
+  alwaysDisable?: { 'remove-scroll'?: boolean }
   disableFocusScope?: boolean
   onOpenAutoFocus?: FocusScopeProps['onMountAutoFocus']
   onCloseAutoFocus?: FocusScopeProps['onUnmountAutoFocus'] | false
@@ -45,8 +47,17 @@ export function useAdaptedOverlay() {
   const scope = useAdaptTargetScope()
   const adapt = useAdaptContext(scope ?? undefined)
   if (!adapt.active || scope !== adapt.scopeName) return
-  const overlay = (adapt.state as { overlay?: Overlay } | undefined)?.overlay
-  if (!overlay) return
+  const state = adapt.state as
+    | { overlay?: Overlay; enableRemoveScroll?: boolean }
+    | undefined
+  const overlay = state?.overlay
+  if (!overlay) {
+    // Select adapts its option list directly, without a Content panel.
+    if (state?.enableRemoveScroll != null) {
+      return { enableRemoveScroll: state.enableRemoveScroll } as OverlayContent
+    }
+    return
+  }
   const content = findContent(overlay.children, overlay.panel)
   return {
     ...content,

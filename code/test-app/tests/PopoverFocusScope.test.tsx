@@ -6,7 +6,9 @@ test.describe('Popover Focus Scope', () => {
     await setupPage(page, { name: 'PopoverFocusScopeCase', type: 'useCase' })
   })
 
-  test('traps focus within popover when trapFocus is true', async ({ page }) => {
+  test('the default panel follows field order and returns focus on close', async ({
+    page,
+  }) => {
     await page.waitForLoadState('networkidle')
 
     // Open the basic popover
@@ -40,14 +42,6 @@ test.describe('Popover Focus Scope', () => {
     const saveButton = popoverContent.getByTestId('popover-save-button')
     await expect(saveButton).toBeFocused()
 
-    // Tab should wrap back to first input (loop)
-    await page.keyboard.press('Tab')
-    await expect(nameInput).toBeFocused()
-
-    // Shift+Tab should go backwards and loop
-    await page.keyboard.press('Shift+Tab')
-    await expect(saveButton).toBeFocused()
-
     // Close popover
     await cancelButton.click()
     await expect(popoverContent).not.toBeVisible()
@@ -55,6 +49,27 @@ test.describe('Popover Focus Scope', () => {
     // Focus should return to trigger
     await expect(trigger).toBeFocused()
   })
+
+  for (const [key, boundary] of [
+    ['Tab', 'popover-save-button'],
+    ['Shift+Tab', 'popover-name-input'],
+  ]) {
+    test(`the default panel lets ${key} leave at its boundary`, async ({ page }) => {
+      await page.getByTestId('basic-popover-trigger').click()
+      const dialog = page.getByTestId('basic-popover-content')
+      await expect(dialog.getByTestId('popover-name-input')).toBeFocused()
+      await dialog.getByTestId(boundary).focus()
+      await expect(dialog.getByTestId(boundary)).toBeFocused()
+      await page.keyboard.press(key)
+      expect(
+        await page.evaluate(
+          () =>
+            document.activeElement?.closest('[data-testid="basic-popover-content"]') ==
+            null
+        )
+      ).toBe(true)
+    })
+  }
 
   test('does not trap focus when trapFocus is false', async ({ page }) => {
     await page.waitForLoadState('networkidle')
@@ -144,18 +159,20 @@ test.describe('Popover Focus Scope', () => {
     const nestedPopover = page.getByTestId('nested-popover-content')
     await expect(nestedPopover).toBeVisible({ timeout: 5000 })
 
-    // Focus should be trapped in nested popover
+    // Opening moves focus into the nested panel.
     await page.waitForTimeout(300)
     const nestedInput = nestedPopover.getByTestId('nested-popover-input')
     await expect(nestedInput).toBeFocused()
 
-    // Tab should stay within nested popover
+    // Tab follows the nested panel’s controls before leaving at the end.
     await page.keyboard.press('Tab')
     const nestedClose = nestedPopover.getByTestId('nested-popover-close')
     await expect(nestedClose).toBeFocused()
 
     await page.keyboard.press('Tab')
-    await expect(nestedInput).toBeFocused() // Should loop back
+    expect(
+      await nestedPopover.evaluate((node) => node.contains(document.activeElement))
+    ).toBe(false)
 
     // Close nested popover
     await nestedClose.click()

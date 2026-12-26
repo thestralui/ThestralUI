@@ -93,7 +93,7 @@ describe('conditional clauses on a variant prop', () => {
     const css = cssFor({ size: 'large hover:small' })
     expect(shape(css)).toEqual([
       '._class{width:200px}',
-      '@media (hover: hover) {._class:where(:hover){width:50px}}',
+      '@media (hover: hover) {._class:where(:hover):where(:not(:disabled,[aria-disabled=true])){width:50px}}',
     ])
   })
 
@@ -101,7 +101,7 @@ describe('conditional clauses on a variant prop', () => {
     const css = cssFor({ size: 'large hover:sm:small' })
     expect(shape(css)).toEqual([
       '._class{width:200px}',
-      '@media (hover: hover) {@media (max-width: 800px) {._class:where(:hover){width:50px}}}',
+      '@media (hover: hover) {@media (max-width: 800px) {._class:where(:hover):where(:not(:disabled,[aria-disabled=true])){width:50px}}}',
     ])
   })
 
@@ -122,7 +122,7 @@ describe('conditional clauses on a variant prop', () => {
   test('an unresolvable modifier drops only its clause', () => {
     expect(shape(cssFor({ size: 'large notARealModifier:small hover:small' }))).toEqual([
       '._class{width:200px}',
-      '@media (hover: hover) {._class:where(:hover){width:50px}}',
+      '@media (hover: hover) {._class:where(:hover):where(:not(:disabled,[aria-disabled=true])){width:50px}}',
     ])
   })
 })

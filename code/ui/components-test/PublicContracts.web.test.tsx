@@ -158,6 +158,11 @@ test('headless tabs expose one tab stop and skip disabled peers on arrows, Home 
   const tabs = page.getAllByRole('tab')
   expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1])
   tabs[0].focus()
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+    expect(fireEvent.keyDown(tabs[0], { key: 'ArrowRight', [modifier]: true })).toBe(true)
+    expect(tabs[0]).toHaveFocus()
+    expect(choose).not.toHaveBeenCalled()
+  }
   fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
   expect(tabs[2]).toHaveFocus()
   expect(choose).toHaveBeenCalledWith('C')

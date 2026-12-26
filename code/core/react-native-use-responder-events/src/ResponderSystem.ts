@@ -85,7 +85,14 @@ const scrollRegistration = [
   'onScrollShouldSetResponder',
   { bubbles: false },
 ]
+const selectionRegistration = [
+  'onSelectionChangeShouldSetResponderCapture',
+  'onSelectionChangeShouldSetResponder',
+  { bubbles: true },
+]
 const shouldSetResponderEvents = {
+  select: selectionRegistration,
+  selectionchange: selectionRegistration,
   touchstart: startRegistration,
   mousedown: startRegistration,
   touchmove: moveRegistration,
@@ -166,6 +173,16 @@ function eventListener(domEvent: any) {
   if (eventType === 'touchmove' || state.trackedTouchCount > 1) {
     state.isEmulatingMouseEvents = false
   }
+  if (
+    eventType === 'mousemove' &&
+    domEvent.buttons === 0 &&
+    state.trackedTouchCount > 0 &&
+    !state.isEmulatingMouseEvents
+  ) {
+    // A release outside the document may not produce a mouseup here.
+    terminateResponder(doc)
+    return
+  }
   // Ignore various events in particular circumstances
   if (
     // Ignore browser emulated mouse events
@@ -220,7 +237,7 @@ function eventListener(domEvent: any) {
   let wantsResponder
 
   // If an event occured that might change the current responder...
-  if (isStartEvent || isMoveEvent || (isScrollEvent && state.trackedTouchCount > 0)) {
+  if (isStartEvent || isMoveEvent || isScrollEvent || isSelectionChangeEvent) {
     // If there is already a responder, prune the event paths to the lowest common ancestor
     // of the existing responder and deepest target of the event.
     const currentResponderIdPath = state.currentResponder.idPath
@@ -394,11 +411,9 @@ function findWantsResponder(
         }
       }
     } else {
-      const id = idPath[0]
-      const node = nodePath[0]
-      const target = domEvent.target
-      if (target === node) {
-        return check(id, node, shouldSetCallbackBubbleName)
+      for (let i = 0; i < nodePath.length && domEvent.target === nodePath[i]; i++) {
+        const result = check(idPath[i], nodePath[i], shouldSetCallbackBubbleName)
+        if (result || responderEvent.isPropagationStopped()) return result
       }
     }
   }
@@ -467,7 +482,13 @@ const documentEventsBubblePhase = [
 
 function listen(doc: Document, method: 'addEventListener' | 'removeEventListener') {
   doc.defaultView?.[method]('blur', eventListener)
-  for (const type of documentEventsBubblePhase) doc[method](type, eventListener)
+  for (const type of documentEventsBubblePhase) {
+    const cancelable = type === 'touchstart' || type === 'touchmove'
+    if (cancelable) {
+      const options = { passive: false, capture: false }
+      doc[method](type, eventListener, options)
+    } else doc[method](type, eventListener)
+  }
   for (const type of documentEventsCapturePhase) doc[method](type, eventListener, true)
 }
 

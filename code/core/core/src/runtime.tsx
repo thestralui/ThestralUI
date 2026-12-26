@@ -12,7 +12,8 @@
  * pull in the regular inline-style frontend's public bindings.
  */
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useContext } from 'react'
+import { isValidElement, useContext } from 'react'
+import { useResponderEvents } from '@thestralui/react-native-use-responder-events'
 import {
   measure,
   measureInWindow,
@@ -88,7 +89,7 @@ export const createThestralUI: typeof createThestralUIWebType = (conf) => {
 
 const baseViews = process.env.THESTRALUI_TARGET === 'native' ? getBaseViews() : undefined
 
-// DOM hosts handle layout separately and do not accept native responder callbacks.
+// Forward responder events to the document bridge before stripping non-DOM props.
 const nativeHostProp =
   /^(?:collapsable|focusable|accessible|accessibilityDisabled|on(?:Responder(?:End|Grant|Move|Reject|Release|Start|Terminate|TerminationRequest)|(?:Move|Scroll|SelectionChange|Start)ShouldSetResponder(?:Capture)?))$/
 
@@ -111,10 +112,14 @@ setupHooks({
   usePropsTransform:
     process.env.THESTRALUI_TARGET === 'web'
       ? function usePropsTransform(elementType, propsIn, stateRef) {
-          const domProps = typeof elementType === 'string' && propsIn
+          // A JSX render target is cloned after this hook runs. Subscribe
+          // to its layout here, just as we do for a string host.
+          const tag = isValidElement(elementType) ? elementType.type : elementType
+          const domProps = typeof tag === 'string' && propsIn
 
           const { onLayout, hrefAttrs, ...plainDOMProps } = domProps || {}
           useElementLayout(stateRef, onLayout)
+          useResponderEvents(stateRef, domProps || undefined)
           if (!domProps) return
 
           for (const key in plainDOMProps) {

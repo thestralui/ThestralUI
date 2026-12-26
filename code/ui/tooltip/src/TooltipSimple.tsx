@@ -21,32 +21,21 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
     'use no memo'
 
     const { isGrouped } = useDelayGroupContext()
-    const child = React.Children.only(children)
 
-    if (label == null || label === false || label === '') {
+    if (disabled || !children || label == null || label === false || label === '') {
       return children
     }
 
     return (
       <Tooltip
-        disableRTL
         offset={15}
         delay={isGrouped ? undefined : 40}
         // ensure tooltips appear above dialogs and other portaled content
         zIndex={1_000_000}
         {...tooltipProps}
-        {...(disabled ? { open: false } : null)}
       >
-        <Tooltip.Trigger
-          scope={tooltipProps.scope}
-          {...((typeof label === 'string' || typeof label === 'number') && {
-            'aria-label': String(label),
-          })}
-          asChild="except-style"
-        >
-          {ref && React.isValidElement(child)
-            ? React.cloneElement(child, { ref } as any)
-            : child}
+        <Tooltip.Trigger scope={tooltipProps.scope} asChild="except-style" ref={ref}>
+          {React.Children.only(children)}
         </Tooltip.Trigger>
 
         <Tooltip.Content
@@ -74,7 +63,7 @@ export const TooltipSimple: React.FC<TooltipSimpleProps> = createRefComponent(
             borderColor="border-color"
           />
           <Paragraph
-            maxWidth={350}
+            maxWidth="min(350px, calc(100vw - 64px))"
             overflow="hidden"
             textAlign="center"
             textWrap="web:balance"

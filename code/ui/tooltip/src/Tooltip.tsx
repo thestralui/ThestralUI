@@ -66,7 +66,6 @@ const TooltipContent = createStyledHOC(
     return (
       <PopoverContent
         scope={props.scope || TOOLTIP_SCOPE}
-        alwaysDisable={ALWAYS_DISABLE_TOOLTIP}
         backgroundColor="background"
         alignItems="center"
         pointerEvents="none"
@@ -75,6 +74,10 @@ const TooltipContent = createStyledHOC(
         borderRadius="2"
         {...(zIndexFromContext !== undefined && { zIndex: zIndexFromContext })}
         {...props}
+        alwaysDisable={{
+          ...(props.enableRemoveScroll ? { focus: true } : ALWAYS_DISABLE_TOOLTIP),
+          ...props.alwaysDisable,
+        }}
         {...(preventAnimation &&
           (isInstant
             ? { transition: null, 'data-instant': '' }
@@ -185,7 +188,6 @@ function TooltipComponent(props: TooltipProps) {
   } = props
   // The mobile renderer consumes this option. Keep it off the web popper.
   void native
-  const inheritedZIndex = React.useContext(TooltipZIndexContext)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const closeReasonRef = React.useRef<OpenChangeReason | undefined>(undefined)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)
@@ -205,6 +207,12 @@ function TooltipComponent(props: TooltipProps) {
 
   if (!open && isInstant) setIsInstant(false)
 
+  // Group ownership follows a committed opening. A controlled owner can
+  // reject the request without disturbing a different member's active hint.
+  React.useLayoutEffect(() => {
+    if (open) setCurrentId(id)
+  }, [id, open, setCurrentId])
+
   const onOpenChange = useEvent((openVal: boolean) => {
     if (openVal) {
       if (currentId != null && currentId !== id) {
@@ -212,28 +220,24 @@ function TooltipComponent(props: TooltipProps) {
       } else {
         setIsInstant(false)
       }
-      setCurrentId(id)
     } else {
       setIsInstant(false)
     }
     setOpen(openVal)
   })
 
-  // Auto close when document scroll
+  // Manual dismissal is independent of the optional scroll listener.
   React.useEffect(() => {
     if (!open) return
-    if (disableAutoCloseOnScroll) return
-    if (typeof document === 'undefined') return
-    const closeIt = () => {
-      setOpen(false)
-    }
     setOpens.add(setOpen)
-    document.documentElement.addEventListener('scroll', closeIt)
+    const owner = triggerRef.current?.ownerDocument ?? document
+    const closeIt = () => setOpen(false)
+    if (!disableAutoCloseOnScroll) owner.addEventListener('scroll', closeIt, true)
     return () => {
       setOpens.delete(setOpen)
-      document.documentElement.removeEventListener('scroll', closeIt)
+      owner.removeEventListener('scroll', closeIt, true)
     }
-  }, [open, disableAutoCloseOnScroll])
+  }, [open, disableAutoCloseOnScroll, setOpen])
 
   // use the shared floating context from popover — gives us multi-trigger
   // hover coordination (onHoverReference/onLeaveReference + grace period)
@@ -244,7 +248,7 @@ function TooltipComponent(props: TooltipProps) {
     closeReasonRef,
     disable: false,
     disableFocus: false,
-    hoverable: true,
+    hoverable: { mouseOnly: true },
     role: 'tooltip',
     focus,
     groupId: id,
@@ -278,7 +282,7 @@ function TooltipComponent(props: TooltipProps) {
   )
 
   return (
-    <TooltipZIndexContext.Provider value={zIndex ?? inheritedZIndex}>
+    <TooltipZIndexContext.Provider value={zIndex}>
       <TooltipInstantContext.Provider value={isInstant}>
         {content}
       </TooltipInstantContext.Provider>

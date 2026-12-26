@@ -176,4 +176,55 @@ describe('Slider measurement interval', () => {
     expect(start).toHaveBeenCalledWith(expect.anything(), 'thumb')
     expect(page.getByRole('button')).toHaveFocus()
   })
+  it('preserves page scrolling and declines disabled gestures', async () => {
+    const { Slider } = await import('@thestralui/slider')
+    const grant = vi.fn()
+    const scene = (disabled: boolean) => (
+      <ThestralUIProvider config={conf}>
+        <Slider disabled={disabled} onResponderGrant={grant} testID="rail">
+          <Slider.Track testID="track" />
+        </Slider>
+      </ThestralUIProvider>
+    )
+    const page = render(scene(true))
+    const track = page.getByTestId('track')
+    fireEvent.mouseDown(track, { button: 0, buttons: 1 })
+    fireEvent.mouseUp(track)
+    expect(grant).not.toHaveBeenCalled()
+    const touch = { target: track, identifier: 1, pageX: 20, pageY: 20 }
+    expect(
+      fireEvent.touchStart(track, { touches: [touch], changedTouches: [touch] })
+    ).toBe(true)
+    fireEvent.touchEnd(track, { touches: [], changedTouches: [touch] })
+    page.rerender(scene(false))
+    expect(
+      fireEvent.touchStart(track, { touches: [touch], changedTouches: [touch] })
+    ).toBe(true)
+    fireEvent.touchEnd(track, { touches: [], changedTouches: [touch] })
+  })
+
+  it('Home and End change the thumb the user is operating', async () => {
+    const { Slider } = await import('@thestralui/slider')
+    const view = render(
+      <ThestralUIProvider config={conf}>
+        <Slider defaultValue={[10, 60]}>
+          <Slider.Thumb index={0} />
+          <Slider.Thumb index={1} />
+        </Slider>
+      </ThestralUIProvider>
+    )
+    const [first, second] = view.getAllByRole('slider')
+    act(() => second.focus())
+    fireEvent.keyDown(second, { key: 'Home' })
+    expect([first, second].map((el) => el.getAttribute('aria-valuenow'))).toEqual([
+      '0',
+      '10',
+    ])
+    act(() => first.focus())
+    fireEvent.keyDown(first, { key: 'End' })
+    expect([first, second].map((el) => el.getAttribute('aria-valuenow'))).toEqual([
+      '10',
+      '100',
+    ])
+  })
 })

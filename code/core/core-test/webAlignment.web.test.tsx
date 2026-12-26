@@ -1,8 +1,8 @@
 /**
  * Web Alignment Tests - Web Platform
  *
- * These tests verify that ThestralUI v2 uses web-standard props exclusively.
- * RN-specific accessibility props are no longer converted - use aria-* directly.
+ * Native accessibility aliases supply DOM attributes when an explicit web
+ * value is absent. The DOM host itself receives web-standard props.
  */
 
 import { View, Text, createThestralUI } from '@thestralui/core'
@@ -189,6 +189,8 @@ describe('Web Alignment - Accessibility Props', () => {
       })
 
       expect(viewProps['aria-describedby']).toBeUndefined()
+      expect(viewProps['aria-description']).toBe('Test hint')
+      expect(viewProps).not.toHaveProperty('accessibilityHint')
       const explicit = simplifiedGetSplitStyles(View, {
         'aria-describedby': 'hint-id',
         accessibilityHint: 'Read the instructions',
@@ -196,12 +198,13 @@ describe('Web Alignment - Accessibility Props', () => {
       expect(explicit.viewProps['aria-describedby']).toBe('hint-id')
     })
 
-    test('accessibilityElementsHidden is NOT converted to aria-hidden', () => {
+    test('accessibilityElementsHidden maps to aria-hidden', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         accessibilityElementsHidden: true,
       })
 
-      expect(viewProps['aria-hidden']).toBeUndefined()
+      expect(viewProps['aria-hidden']).toBe(true)
+      expect(viewProps).not.toHaveProperty('accessibilityElementsHidden')
       const explicit = simplifiedGetSplitStyles(View, {
         'aria-hidden': false,
         accessibilityElementsHidden: true,
@@ -209,13 +212,13 @@ describe('Web Alignment - Accessibility Props', () => {
       expect(explicit.viewProps['aria-hidden']).toBe(false)
     })
 
-    test('nativeID is NOT converted to id (use id instead)', () => {
+    test('nativeID supplies a fallback DOM id', () => {
       const { viewProps } = simplifiedGetSplitStyles(View, {
         nativeID: 'my-element',
       })
 
-      // nativeID is no longer converted - use id directly
-      expect(viewProps.id).toBeUndefined()
+      expect(viewProps.id).toBe('my-element')
+      expect(viewProps).not.toHaveProperty('nativeID')
       const explicit = simplifiedGetSplitStyles(View, {
         id: 'dom-id',
         nativeID: 'native-id',
@@ -224,30 +227,33 @@ describe('Web Alignment - Accessibility Props', () => {
     })
   })
 
-  describe('RN accessibility props are NOT converted (v2)', () => {
+  describe('native accessibility aliases on text', () => {
     test('accessibilityHint is NOT converted to aria-describedby', () => {
-      const { viewProps } = simplifiedGetSplitStyles(View, {
+      const { viewProps } = simplifiedGetSplitStyles(Text, {
         accessibilityHint: 'Test hint',
       })
 
       expect(viewProps['aria-describedby']).toBeUndefined()
+      expect(viewProps['aria-description']).toBe('Test hint')
+      expect(viewProps).not.toHaveProperty('accessibilityHint')
     })
 
-    test('accessibilityElementsHidden is NOT converted to aria-hidden', () => {
-      const { viewProps } = simplifiedGetSplitStyles(View, {
+    test('accessibilityElementsHidden maps to aria-hidden', () => {
+      const { viewProps } = simplifiedGetSplitStyles(Text, {
         accessibilityElementsHidden: true,
       })
 
-      expect(viewProps['aria-hidden']).toBeUndefined()
+      expect(viewProps['aria-hidden']).toBe(true)
+      expect(viewProps).not.toHaveProperty('accessibilityElementsHidden')
     })
 
-    test('nativeID is NOT converted to id (use id instead)', () => {
-      const { viewProps } = simplifiedGetSplitStyles(View, {
+    test('nativeID supplies a fallback DOM id', () => {
+      const { viewProps } = simplifiedGetSplitStyles(Text, {
         nativeID: 'my-element',
       })
 
-      // nativeID is no longer converted - use id directly
-      expect(viewProps.id).toBeUndefined()
+      expect(viewProps.id).toBe('my-element')
+      expect(viewProps).not.toHaveProperty('nativeID')
     })
   })
 })

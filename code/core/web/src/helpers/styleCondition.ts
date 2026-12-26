@@ -114,7 +114,15 @@ function resolveConditionModifier(
   }
   if (kind === 4) {
     if (process.env.THESTRALUI_TARGET === 'native') condition[conditionTheme] = name
-    if (buildCSS) condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
+    if (buildCSS) {
+      condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
+      // A nested scheme starts a new boundary, even if a matching scheme
+      // exists further up the document.
+      if (name === 'light' || name === 'dark') {
+        const opposite = name === 'light' ? 'dark' : 'light'
+        appendConditionWrapper(condition, `@scope (.t_${name}) to (.t_${opposite})`)
+      }
+    }
     if (
       state.flatThemeName !== name &&
       state.flatThemeName?.startsWith(`${name}_`) !== true
@@ -172,21 +180,30 @@ function resolveConditionModifier(
   }
   if (kind === 5) {
     const groupName = modifier[4]!
-    if (buildCSS) {
-      condition[conditionSelector] += `:where(.t_group_${groupName}${selector} *)`
-    }
     const component = state.componentState.group?.[groupName]
     const context = state.flatGroupContext?.[groupName]
-    if (
-      !(component?.pseudo ?? context?.state.pseudo)?.[
-        (rank === 1
-          ? 'focusWithin'
-          : rank === 3
-            ? 'focusVisible'
-            : modifier[5]) as keyof NonNullable<NonNullable<typeof component>['pseudo']>
-      ]
-    ) {
-      condition[conditionValue] &= ~1
+    const active = (component?.pseudo ?? context?.state.pseudo)?.[
+      (rank === 1
+        ? 'focusWithin'
+        : rank === 3
+          ? 'focusVisible'
+          : modifier[5]) as keyof NonNullable<NonNullable<typeof component>['pseudo']>
+    ]
+    if (!active) condition[conditionValue] &= ~1
+    if (buildCSS) {
+      // Keep CSS state local to the nearest group of this name. A portal can
+      // match through its React subscription even when the DOM chain ends.
+      // Both branches have zero specificity so a later clause still wins.
+      const group = `.t_group_${groupName}`
+      const owner = `${group}${selector}`
+      const blocked = `${owner} ${group}:not(${selector}) *`
+      const marker = `[data-t-group-state~="${name}"]`
+      condition[conditionSelector] +=
+        `:is(:where(${owner} *):where(:not(${blocked})),:where(${marker}))`
+      if (active && context) {
+        const current = state.viewProps['data-t-group-state']
+        state.viewProps['data-t-group-state'] = current ? `${current} ${name}` : name
+      }
     }
     ;(state.flatGroupKeys ||= new Set()).add(groupName)
   } else {
@@ -200,6 +217,9 @@ function resolveConditionModifier(
     if (buildCSS) {
       condition[conditionSelector] +=
         `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
+      if (name === 'hover' || name === 'press') {
+        condition[conditionSelector] += ':where(:not(:disabled,[aria-disabled=true]))'
+      }
       // Browsers propagate :active through ancestors, including a panel
       // that did not receive the press. Keep the ownership check separate
       // from the state selector and give it zero specificity as well.

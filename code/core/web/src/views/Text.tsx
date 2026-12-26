@@ -3,6 +3,7 @@ import { stylePropsTextOnly, validStyles } from '@thestralui/helpers'
 import { createComponent } from '../createComponent'
 import { resolveVariantStyle } from '../helpers/resolveVariantStyle'
 import { styledDynamic } from '../helpers/styledDynamic'
+import { warnOnce } from '../helpers/warnOnce'
 import type {
   StaticConfig,
   ThestralUITextElement,
@@ -16,6 +17,7 @@ export type Text = ThestralUITextElement
 const ellipsisStyle =
   process.env.THESTRALUI_TARGET === 'web'
     ? {
+        display: 'inline-block',
         maxWidth: '100%',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
@@ -38,9 +40,25 @@ const textConfig: StaticConfig & { variantStyleResolver: typeof resolveVariantSt
         },
 
   inlineProps: new Set(['maxFontSizeMultiplier']),
+  ...(process.env.THESTRALUI_TARGET === 'web' && {
+    neverSkipProps: { ellipsizeMode: 1 as const },
+  }),
 
   variants: {
     ...(process.env.THESTRALUI_TARGET === 'web' && {
+      ellipsizeMode: styledDynamic<string>((mode) => {
+        // CSS draws a single-line ellipsis at the inline end. Inverting
+        // direction moves it to the beginning without rewriting the text.
+        if (mode === 'head') return { direction: 'rtl', textAlign: 'left' }
+        if (mode === 'clip') return { textOverflow: 'clip' }
+        if (mode === 'middle' && process.env.NODE_ENV !== 'production') {
+          warnOnce(
+            'text-middle-ellipsis',
+            'Web Text cannot truncate the middle of a line. Using a trailing ellipsis.'
+          )
+        }
+        return null
+      }),
       numberOfLines: styledDynamic<number | false>((numberOfLines) => {
         if (!numberOfLines) {
           return {
@@ -55,7 +73,7 @@ const textConfig: StaticConfig & { variantStyleResolver: typeof resolveVariantSt
         }
         if (numberOfLines === 1) {
           return {
-            display: 'unset',
+            display: 'inline-block',
             WebkitLineClamp: 'unset',
             WebkitBoxOrient: 'unset',
             maxWidth: '100%',

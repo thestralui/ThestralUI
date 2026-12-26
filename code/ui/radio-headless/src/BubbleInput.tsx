@@ -1,55 +1,28 @@
+import { useComposedRefs } from '@thestralui/compose-refs'
+import { listenForReset } from '@thestralui/web/internal-runtime'
 import React from 'react'
 
-interface BubbleInputProps extends Omit<React.HTMLProps<HTMLInputElement>, 'checked'> {
-  checked: boolean
-  bubbles: boolean
-  isHidden?: boolean
+interface BubbleInputProps extends React.ComponentPropsWithRef<'input'> {
   accentColor?: string
+  reset?: () => void
 }
 
-export const BubbleInput = (props: BubbleInputProps) => {
-  const { checked, bubbles = true, isHidden, accentColor, ...inputProps } = props
+export const BubbleInput = ({ accentColor, reset, ...props }: BubbleInputProps) => {
   const ref = React.useRef<HTMLInputElement>(null)
-  const previous = React.useRef(checked)
-
-  // Only the hidden form proxy needs a synthetic click. A visible radio
-  // receives real input events and is controlled directly by React.
-  React.useEffect(() => {
-    if (!isHidden || previous.current === checked) return
-    previous.current = checked
+  const composed = useComposedRefs(ref, props.ref)
+  React.useLayoutEffect(() => {
     const input = ref.current!
-    const setChecked = Object.getOwnPropertyDescriptor(
-      window.HTMLInputElement.prototype,
-      'checked'
-    )?.set
-    if (setChecked) {
-      setChecked.call(input, checked)
-      input.dispatchEvent(new Event('click', { bubbles }))
-    }
-  }, [checked, bubbles, isHidden])
-
+    return listenForReset(input, () => {
+      if (reset) reset()
+      else input.checked = !!props.checked
+    })
+  })
   return (
     <input
       type="radio"
-      {...inputProps}
-      {...(isHidden ? { defaultChecked: checked, tabIndex: -1 } : { checked })}
-      ref={ref}
-      aria-hidden={isHidden}
-      style={{
-        ...(isHidden
-          ? {
-              position: 'absolute',
-              pointerEvents: 'none',
-              opacity: 0,
-              margin: 0,
-            }
-          : {
-              appearance: 'auto',
-              accentColor,
-            }),
-
-        ...props.style,
-      }}
+      {...props}
+      ref={composed}
+      style={{ appearance: 'auto', accentColor, ...props.style }}
     />
   )
 }

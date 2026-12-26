@@ -147,11 +147,18 @@ function createSwitch(createProps: SwitchFactoryProps) {
       const measureRef = useComposedRefs(frame, trackRef)
       const [frameWidth, setFrameInnerWidth] = React.useState(0)
       const { switchProps, bubbleInput, switchRef } = useSwitch(
-        { ...props, disabled } as any,
+        {
+          ...props,
+          disabled,
+          ...(isWeb && { checked: checkedProp, defaultChecked }),
+        } as any,
         [checked, setChecked],
         // @ts-ignore TODO thestralui react 19 type error
         forwardedRef
       )
+      // useSwitch maps this alias to aria-labelledby on the DOM. A custom
+      // drawn native frame can still use the original prop.
+      if (isWeb) delete props.labeledBy
       const nativeOptions = {
         rootProps: props,
         direction,

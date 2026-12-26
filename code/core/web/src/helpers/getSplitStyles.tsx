@@ -422,14 +422,15 @@ function contributeProp(
 
   if (keyInit === HOC_CLASSNAME_MARKER) {
     if (valInit) {
-      const [hocClassNames, hocSlots] = valInit as HOCClassNames
+      const [hocClassNames, hocSlots, fromSlot] = valInit as HOCClassNames
       const direct = styleState as DirectState
       const layers = (direct.flatPropertyLayers ||= new Map())
       for (const property in hocClassNames) {
         if (hocSlots?.has(property)) continue
+        if (fromSlot && (layers.get(property) ?? 0) >= sourceLayerProps) continue
         clearDirectStyle(styleState, property)
         styleState.classNames[property] = hocClassNames[property]
-        layers.set(property, pass[passSourceLayer])
+        layers.set(property, fromSlot ? sourceLayerResolver : pass[passSourceLayer])
       }
       // a slot class (flex, border, padding...) covers several properties, so
       // the outer styled's entries merge per property with this frame's own
@@ -445,7 +446,9 @@ function contributeProp(
             // this frame's own definition but below the props this frame passes
             // itself. otherwise a skin's size resolver outranks the corner
             // zeroing a Group injects as props (Tabs inside a Group)
-            pass[passSourceLayer] = Math.max(entry[7]! >> 5, sourceLayerResolver)
+            pass[passSourceLayer] = fromSlot
+              ? sourceLayerResolver
+              : Math.max(entry[7]! >> 5, sourceLayerResolver)
             if (!ownsSourceLayer(styleState, entry[0], !!entry[2])) continue
             if (
               !isHOC &&
@@ -777,6 +780,34 @@ function contributeProp(
         }
       }
 
+      // Ellipsis is the one-line shorthand. An explicit line limit owns
+      // wrapping and clipping in both prop orders, as on native Text.
+      if (isText && keyInit === 'ellipsis' && props.numberOfLines != null) return
+      if (!isHOC && keyInit === 'nativeID') {
+        viewProps.id ??= valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessible') return
+      if (!isHOC && keyInit === 'accessibilityHint') {
+        // A hint is plain text. aria-describedby is reserved for ID references.
+        viewProps['aria-description'] ??= valInit
+        return
+      }
+      if (!isHOC && keyInit === 'accessibilityValue') {
+        for (const part of ['min', 'max', 'now', 'text'] as const) {
+          if (valInit?.[part] != null) viewProps['aria-value' + part] ??= valInit[part]
+        }
+        return
+      }
+      if (
+        !isHOC &&
+        (keyInit === 'accessibilityElementsHidden' ||
+          keyInit === 'importantForAccessibility')
+      ) {
+        if (valInit === true || valInit === 'no-hide-descendants')
+          viewProps['aria-hidden'] ??= true
+        return
+      }
       if (!isHOC && keyInit === 'accessibilityLabel') {
         viewProps['aria-label'] ??= valInit
         return
@@ -798,7 +829,15 @@ function contributeProp(
         return
       }
       if (!isHOC && keyInit === 'accessibilityState') {
-        const role = props.role ?? props.accessibilityRole
+        // State is expressed by the final host. A slotted tab can be
+        // pressable without becoming a toggle button.
+        const target = props.asChild ? props.children : props.render
+        const host =
+          target && typeof target === 'object' && 'props' in target
+            ? (target.props as { role?: string; accessibilityRole?: string })
+            : undefined
+        const role =
+          host?.role ?? host?.accessibilityRole ?? props.role ?? props.accessibilityRole
         const toggle = role === 'togglebutton'
         const button =
           role === 'button' ||
@@ -1765,6 +1804,13 @@ export const getSplitStyles: StyleSplitter = (
       const style = styleState.style
 
       if (process.env.THESTRALUI_TARGET === 'web') {
+        // Inline styles cannot express descendant hit testing. Keep the box
+        // policy for the base stylesheet and emit a browser value on the host.
+        const pointer = style?.pointerEvents
+        if (!isHOC && style && (pointer === 'box-only' || pointer === 'box-none')) {
+          viewProps['data-t-pointer-events'] = pointer
+          style.pointerEvents = pointer === 'box-only' ? 'auto' : 'none'
+        }
         // merge className and style back into viewProps:
         // only emit font class if fontFamily was explicitly in props (not from defaults)
         const fontFamily = isText || isInput ? styleState.fontFamily : null
@@ -1781,19 +1827,24 @@ export const getSplitStyles: StyleSplitter = (
             ? 'is_Text'
             : 'is_View'
         if (fontFamilyClassName) finalClassName += ` ${fontFamilyClassName}`
+        // Pass structured declarations through a styled slot boundary.
+        // Raw class strings cannot resolve child precedence independently
+        // of which rule was first inserted in the document.
+        const passClassNames = isHOC || (asChild && isThestralUIElement(props.children))
         let hasPropertyClassNames = false
         if (classNames) {
           for (const key in classNames) {
             hasPropertyClassNames = true
-            if (!isHOC) finalClassName += ` ${classNames[key]}`
+            if (!passClassNames) finalClassName += ` ${classNames[key]}`
           }
         }
         if (groupClassName) finalClassName += ` ${groupClassName}`
         if (className) finalClassName += ` ${className}`
-        if (isHOC && hasPropertyClassNames) {
+        if (passClassNames && hasPropertyClassNames) {
           viewProps[HOC_CLASSNAME_MARKER] = [
             classNames,
             (styleState as DirectState).flatCapturedSlots,
+            !!asChild,
           ] satisfies HOCClassNames
         }
         if (finalClassName) {
@@ -2280,6 +2331,7 @@ export type MergeStyle = (
 type HOCClassNames = [
   classNames: ClassNamesObject,
   slots: Map<string, AtomicSlotEntry[]> | undefined,
+  fromSlot: boolean,
 ]
 
 export const windowDependentStyles = new WeakSet<GetStyleResult>()
@@ -2303,6 +2355,7 @@ type DirectState = GetStyleState & {
   flatDynamicColors?: Record<string, Record<string, any>>
   flatDynamicThemeAccess?: boolean
   flatTextShadow?: Record<string, any>
+  flatConditionalTextShadows?: Map<Condition, Record<string, any>>
   flatWebShadow?: any[]
   // native style stability: inline-compared during the style loop
   flatPrevStyle?: Record<string, any> | null
@@ -2460,9 +2513,13 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
   const slots = direct.flatSlots
   if (!slots) return
 
-  const capture = state.staticConfig.isHOC
-    ? (direct.flatCapturedSlots ||= new Map())
-    : undefined
+  const capture =
+    state.staticConfig.isHOC ||
+    (process.env.THESTRALUI_TARGET === 'web' &&
+      state.props.asChild &&
+      isThestralUIElement(state.props.children))
+      ? (direct.flatCapturedSlots ||= new Map())
+      : undefined
   for (const [property, entries] of slots) {
     let cssEntries: AtomicSlotEntry[] | undefined
     let inlineWinner: AtomicSlotEntry | undefined
@@ -2962,21 +3019,42 @@ function emitWebTextShadow(
   state: DirectState,
   property: string,
   value: any,
+  cursor: Condition | null,
   originalValue: any,
   contextOnly: boolean
 ) {
-  const shadow = (state.flatTextShadow ||= {})
-  shadow[property] = value
-  const offset = shadow.textShadowOffset || { width: 0, height: 0 }
-  if (!shadow.textShadowColor) return
-  emitProperty(
-    state,
-    'textShadow',
-    webShadow(offset, shadow.textShadowRadius, shadow.textShadowColor),
-    null,
-    originalValue,
-    contextOnly
-  )
+  const base = (state.flatTextShadow ||= {})
+  const emit = (condition: Condition | null, parts: Record<string, any>) => {
+    const color = parts.textShadowColor ?? base.textShadowColor
+    if (!color) return
+    emitProperty(
+      state,
+      'textShadow',
+      webShadow(
+        parts.textShadowOffset ?? base.textShadowOffset,
+        parts.textShadowRadius ?? base.textShadowRadius,
+        color
+      ),
+      condition,
+      originalValue,
+      contextOnly
+    )
+  }
+  if (cursor) {
+    const shadows = (state.flatConditionalTextShadows ||= new Map())
+    const parts = shadows.get(cursor) ?? {}
+    shadows.set(cursor, parts)
+    parts[property] = value
+    emit(cursor, parts)
+  } else {
+    // A later base offset or radius also applies to existing conditional
+    // colors, but a conditional part must never leak into the base shadow.
+    base[property] = value
+    emit(null, base)
+    state.flatConditionalTextShadows?.forEach((parts, condition) =>
+      emit(condition, parts)
+    )
+  }
 }
 
 function emitValue(
@@ -3097,6 +3175,7 @@ function emitValue(
             state as DirectState,
             property,
             value,
+            cursor,
             originalValue,
             contextOnly
           )

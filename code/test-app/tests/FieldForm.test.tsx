@@ -65,7 +65,9 @@ test('validates on blur and revalidates on change after submit', async ({ page }
   )
 })
 
-test('does not wait for an async validator before submitting', async ({ page }) => {
+test('waits for async validation and only submits an accepted username', async ({
+  page,
+}) => {
   await page.getByTestId('signup-first-name').fill('Ada')
   await page.getByTestId('signup-last-name').fill('Lovelace')
   await page.getByTestId('signup-email').fill('ada@example.com')
@@ -73,11 +75,18 @@ test('does not wait for an async validator before submitting', async ({ page }) 
 
   await page.getByTestId('signup-submit').click()
 
-  await expect(page.getByTestId('signup-status')).toHaveText('submitted: trigger-press', {
-    timeout: 250,
-  })
+  const status = page.getByTestId('signup-status')
+  const username = page.getByTestId('signup-username')
+  await expect(status).toHaveText('idle', { timeout: 250 })
   await expect(page.getByText('Username is reserved')).not.toBeVisible()
   await expect(page.getByText('Username is reserved')).toBeVisible()
+  await expect(status).toHaveText('idle')
+  await expect(username).toBeFocused()
+  await expect(username).toHaveAttribute('aria-invalid', 'true')
+
+  await username.fill('available')
+  await page.getByTestId('signup-submit').click()
+  await expect(status).toHaveText('submitted: trigger-press', { timeout: 250 })
 })
 
 test('injects server errors, focuses the first invalid field, and clears on edit', async ({

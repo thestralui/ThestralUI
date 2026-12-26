@@ -1,8 +1,8 @@
+import { useThemeWithState } from '@thestralui/web/internal-runtime'
 import {
   createStyledHOC,
   getVariableValue,
   styled,
-  useTheme,
   useThemeScheme,
   withStaticProperties,
 } from '@thestralui/core'
@@ -60,11 +60,15 @@ function getMode() {
 // Default to opaque until the client can read reduced-transparency preferences.
 const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => 'solid')
 
-const useTintWarning: (tint: GlassProps['tint'], reason?: string) => void =
+const useTintWarning: (
+  tint: GlassProps['tint'],
+  reason?: string,
+  name?: GlassProps['theme']
+) => void =
   process.env.NODE_ENV === 'production'
     ? () => {}
-    : function useDevelopmentTintWarning(tint, reason) {
-        const theme = useTheme()
+    : function useDevelopmentTintWarning(tint, reason, name) {
+        const [theme] = useThemeWithState({ name })
         if (tint != null)
           warnIfOpaqueGlassTint(
             tint,
@@ -86,6 +90,7 @@ export const Glass: GlassComponent = withStaticProperties(
     (
       {
         glassStyle = 'regular',
+        materialAppearance: _materialAppearance,
         tint,
         opaqueTint,
         interactive,
@@ -94,7 +99,7 @@ export const Glass: GlassComponent = withStaticProperties(
       }: GlassProps,
       ref
     ) => {
-      useTintWarning(tint, opaqueTint)
+      useTintWarning(tint, opaqueTint, rest.theme)
       const mode = useGlassMode()
       const scheme = useThemeScheme()
       const fill =
@@ -114,7 +119,10 @@ export const Glass: GlassComponent = withStaticProperties(
           backdropFilter={mode === 'solid' ? undefined : filter}
         />
       )
-    }
+    },
+    // Pass the local theme through to both the warning and the surface.
+    // The default HOC would move it to the host after the warning ran.
+    { disableTheme: true }
   ),
   { Group: GlassGroup }
 )

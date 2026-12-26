@@ -8,7 +8,7 @@ import {
   variableToCSS,
 } from './registerCSSVariable'
 import { getConfigMaybe } from '../config'
-import { htmlResetCSS } from '../dom/htmlReset'
+import { getBaseCSS } from '../dom/baseCSS'
 import { getSharedThemeCSSRule, getThemeCSSRules } from './getThemeCSSRules'
 import { getAllRules, wrapStyleRules } from './insertStyleRule'
 
@@ -71,7 +71,8 @@ export function createFontCSS(
     const sortedFontKeys = Object.keys(fontsParsed).sort()
     for (const key of sortedFontKeys) {
       const fontParsed = fontsParsed[key]
-      const [name, language] = key.includes('_') ? key.split('_') : [key]
+      // Only the first underscore separates a font key from its locale.
+      const [name, language] = key.split(/_(.*)/, 2)
       const fontVars = registerFontVariables(fontParsed)
       fontDeclarations[key] = {
         name,
@@ -105,7 +106,7 @@ function getWebPressSelectionCSS() {
 @supports (-webkit-nbsp-mode: space) {
   :where(${pressTarget} ${text}) { -webkit-user-select: text; }
   :where(${pressTarget} span${text}) { display: inline-block; }
-  :where(${pressTarget})::before { display: grid; }
+  :where(${pressTarget},.t_image_target)::before { display: grid; }
   :where(:root:active:has(${pressTarget}:active):not(:has(${selectionOrigin})) ${pressTarget} ${text}) { -webkit-user-select: none; user-select: inherit !important; }
 }
 }`
@@ -172,7 +173,9 @@ export function buildCSSRuleSets(
         // These are defaults, so an atomic style prop must be able to override
         // them regardless of stylesheet insertion order.
         const sharedSelectors = `:where(${[...fontSelectors, '.is_View'].join(', ')})`
-        cssRuleSets.push(`${sharedSelectors}${sep}{font-family:${sep}var(--f-family)}`)
+        cssRuleSets.push(
+          `${sharedSelectors}${sep}{font-family:${sep}var(--${process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''}f-family)}`
+        )
       }
     }
 
@@ -289,52 +292,7 @@ const getStaticCSS = (
   const autoVariableCSS = getAutoVariableCSS()
   const autoVarCSS = autoVariableCSS ? `:root{${autoVariableCSS}}` : ''
 
-  // notes:
-  // @scope (.is_Text) to (.is_View) - inherit text styles in nested Text without View boundary
-  // display: inline breaks css transform styles
-
-  // !important or else random css easily overrides, the prop is absolute (local-first styling)
-  const hideScrollBarsCSS = `._hsb-x::-webkit-scrollbar:horizontal { display: none !important; }
-._hsb-y::-webkit-scrollbar:vertical { display: none !important; }
-._hsb-x { scrollbar-width: none !important; }
-._hsb-y { scrollbar-width: none !important; }`
-  const pointerEventsCSS = `:where(._pe-boxonly)>* {pointer-events:none;}
-:where(._pe-boxnone)>* {pointer-events:auto;}`
-
-  const webTargetSize = 24
-  const enabledTarget = `${pressTarget}:not(:disabled,[aria-disabled=true])`
-  const editable = ':is(input,textarea,[contenteditable]:not([contenteditable=false]))'
-  const hoveredTarget = `:where(${enabledTarget}:hover:not(:has(${pressTarget}:hover)))`
-  const activeTarget = `:where(${enabledTarget}:active:not(:has(${pressTarget}:active)))`
-  const baseDesignSystem = `._ovs-contain {overscroll-behavior:contain;}
-.t_unmounted .is_View, .t_unmounted .is_Text, .t_unmounted .is_DOM { transition: none !important; }
-:where(.is_View) { display: flex; align-items: stretch; flex-direction: column; flex-basis: auto; box-sizing: border-box; min-height: 0; min-width: 0; flex-shrink: 0; }
-:where(.is_Text) { display: inline; box-sizing: border-box; word-wrap: break-word; white-space: pre-wrap; margin: 0; }
-${htmlResetCSS}
-@scope (.is_Text) to (.is_View) { :where(.is_Text) { white-space: inherit; word-wrap: inherit; } }
-@layer thestralui {
-:where(.t_sub_theme) { color: var(--${process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''}color); }
-${pressTarget} { position: relative; isolation: isolate; }
-:where(${pressTarget}:not(${editable})) { -webkit-user-select: none; user-select: none; }
-:where(${pressTarget} ${editable}) { -webkit-user-select: text; user-select: text; }
-@media (hover: hover) {
-  ${hoveredTarget} { opacity: .88; }
-  ${activeTarget}:where(:hover) { opacity: .72; }
-}
-@media (hover: none) {
-  ${activeTarget} { opacity: .72; }
-}
-:where(${enabledTarget}):focus-visible { outline: 2px solid currentColor; }
-:where(${pressTarget},input.is_View,textarea.is_View):focus-visible { outline-offset: -2px; }
-:where(${pressTarget})::before { content: ''; position: absolute; inset: min(0px, calc(50% - ${webTargetSize / 2}px)); z-index: -1; }
-@media (forced-colors: active) {
-  :where(${pressTarget}):where([aria-selected=true],[aria-pressed=true])::after { content: ''; position: absolute; inset: 3px; border: 2px solid Highlight; border-radius: inherit; pointer-events: none; }
-}
-}
-._dsp_contents {display:contents;}
-._no_backdrop::backdrop {display: none;}
-${pointerEventsCSS}
-${hideScrollBarsCSS}`
+  const baseDesignSystem = getBaseCSS()
   const designSystem = `${
     isProd || process.env.NODE_ENV === 'production'
       ? baseDesignSystem
