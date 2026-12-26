@@ -290,7 +290,11 @@ const DialogPortal = createRefComponent<ThestralUIElement, DialogPortalProps>(
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const isVisible = context.open || context.hasPresentParts
 
-    const zIndex = getExpandedShorthand('zIndex', props)
+    // The configured alias is a second spelling of the same YStack prop.
+    const zIndex = getExpandedShorthand<'zIndex', Pick<DialogPortalProps, 'zIndex'>>(
+      'zIndex',
+      props
+    )
 
     const contents = (
       <StackZIndexContext zIndex={resolveViewZIndex(zIndex)}>
