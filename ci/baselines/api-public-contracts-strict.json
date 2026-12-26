@@ -33,22 +33,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "3325c5eea817df02afa2e689e29f85fa396ca2202e1ed851312c40a653960858",
-      "path": "code/tests/zero-runtime/src/rules/animated-number.full.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'hostRef' is missing in type '{ value: UniversalAnimatedNumber<any>; }' but required in type '{ value: UniversalAnimatedNumber<any>; hostRef: RefObject<ThestralUIElement>; }'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a580c0a67de9a11c2a8adfafc98d3d61a1c68acde32e8e9fdd0be49a904f68aa",
-      "path": "code/tests/zero-runtime/src/rules/animated-number.tsx",
-      "rule": "TS2741",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Property 'hostRef' is missing in type '{ value: UniversalAnimatedNumber<any>; }' but required in type '{ value: UniversalAnimatedNumber<any>; hostRef: RefObject<ThestralUIElement>; }'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "aa7439d81a3d121b2fb3cb4091efef8522c7bc0130ed85cd9478bb989e8f1318",
       "path": "code/tests/zero-runtime/src/rules/theme-legacy.tsx",
       "rule": "TS2322",
