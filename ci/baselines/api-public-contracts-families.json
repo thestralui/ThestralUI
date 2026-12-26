@@ -449,14 +449,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "fcfdca775d325533f7abd9b4cfb2e98582e2bbc2b0bf6f1c89512983cbf47939",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Content.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "251659932c09faae0196a1f32fbad54e16a86f33a2b0d3205686b87a191b6278",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -473,27 +465,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2d7b23f1b94b55d80dc22dba5c9c2a35e6039f11cb8027d7ea85f627f1cf458a",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.ItemTitle.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "34242debfab158134564d77f50ada21326443e0146ac355010ab891688b93066",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: ContextMenu.ItemTitle KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df3f765c3de6a790c3633b421961003dd22ecb7ad613aaa61061ead291b80f17",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.ItemIcon.children.",
       "expires": "2027-03-01"
     },
     {
@@ -513,27 +489,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "136f017b5bdafb1d1064b176e1696e01869876867fd2cd2086351810c2fa435b",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.ItemSubtitle.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "87f563e6a25450bca10e4c3615660c55dc5f83ff15c32186da64b73e2ac3bff2",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: ContextMenu.ItemSubtitle KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d17f28844b5207b146d731fa4fa7b5dab2ed75ccdc89dd9610ce94330cef7933",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Group.children.",
       "expires": "2027-03-01"
     },
     {
@@ -553,27 +513,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "991d85a13022fee6cf8cfd7b36651dc1b64437300fe6a2341d30d6db00a67403",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.ItemIndicator.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "9e10ec7e0fcfe3c19e08ae97862f9081d5c18c74bfc1558ccaca148a6d279955",
       "path": "docs/reference/components/context-menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: ContextMenu.ItemIndicator KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cfccf64413fbd142e89ed6875acd1ad945e2c78d7802f7a50beb97ef82578920",
-      "path": "docs/reference/components/context-menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: ContextMenu.Label.children.",
       "expires": "2027-03-01"
     },
     {
@@ -1321,14 +1265,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d04349af4e7269b5882794fbeb56c3eeee8b07575fd37f59923351df21afdf70",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Content.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "594885c09527106a5c3faafde54d5ff6059dfa2eba495d63280fcfc7058a59ca",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
@@ -1345,27 +1281,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "d8d931c5786b387905e7ad9dc95199aa6087730a5c4619b758058164d08a39fd",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.ItemTitle.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "16119c74683babba3f58d78efe6cc0befbe7b378d90de1018d3b267ab5225ec7",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Menu.ItemTitle KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "95aa4e8896ee3b77013fc83b70260cd214aabeddae9b19ac8bce4661fca986ff",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.ItemIcon.children.",
       "expires": "2027-03-01"
     },
     {
@@ -1385,27 +1305,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "4d627863f8680dd279c8f08b8101576708c07e3f60c7e3464c287408e599094d",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.ItemSubtitle.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "032cfb533bdd6c7c0a775e2058a38610c0fef2df3ac7b5b46f6512e5a0a8a397",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Menu.ItemSubtitle KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d72034a5cabc5fe52f34c41121cbe792391162b5e4c573b009de6e1386bb5d45",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Group.children.",
       "expires": "2027-03-01"
     },
     {
@@ -1422,14 +1326,6 @@
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Menu.CheckboxItem KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7d4dae56cbce84425666c1ec8980674124181134689b21b34aaa1330c07f9b10",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.RadioGroup.children.",
       "expires": "2027-03-01"
     },
     {
@@ -1457,27 +1353,11 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2550c5d4f094b41ddb39bfd7db908417ca66d2ebc53929def3e97587a0f9ebae",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.ItemIndicator.children.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "f8066bf77ec6977b20af09dacf6df1cbfe831b90c129bf7098e431ef86163b46",
       "path": "docs/reference/components/menu/2.0.0.mdx",
       "rule": "S-39-site-missing",
       "owner": "thestral-ui",
       "reason": "The curated website table omits properties exposed by the packed declaration: Menu.ItemIndicator KhtmlBoxAlign,.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a2f79f206012c40db42f5729fcfe6b610504639c9b48aa8f0bc030b1843f7784",
-      "path": "docs/reference/components/menu/2.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: Menu.Label.children.",
       "expires": "2027-03-01"
     },
     {
