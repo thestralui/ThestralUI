@@ -6,7 +6,27 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import AppState from '..'
+import { AppState as WebAppState } from '..'
+
+// Require the upstream subscription contract only for change events.
+// Invalid events must still throw in the implementation itself.
+function subscribe(type: 'change', handler: () => void): { remove(): void }
+function subscribe(type: string, handler: () => void): unknown
+function subscribe(type: string, handler: () => void) {
+  const subscription: unknown = WebAppState.addEventListener(type, handler)
+  if (
+    type === 'change' &&
+    (!subscription ||
+      typeof subscription !== 'object' ||
+      !('remove' in subscription) ||
+      typeof subscription.remove !== 'function')
+  ) {
+    throw new TypeError('AppState did not return a removable subscription')
+  }
+  return subscription
+}
+
+const AppState = { addEventListener: subscribe }
 
 describe('apis/AppState', () => {
   const handler = () => {}

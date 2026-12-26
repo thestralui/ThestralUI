@@ -17,14 +17,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ac1bf27ef78f20d1bedfefa47f8e72c53fe27736f7dc63b7cbceee5ee131e1f7",
-      "path": "code/packages/react-native-web-lite/src/AppState/__tests__/index-test.tsx",
-      "rule": "TS2613",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Module '\"code/packages/react-native-web-lite/src/AppState/index\"' has no default export. Did you mean to use 'import { AppState } from…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "aa7439d81a3d121b2fb3cb4091efef8522c7bc0130ed85cd9478bb989e8f1318",
       "path": "code/tests/zero-runtime/src/rules/theme-legacy.tsx",
       "rule": "TS2322",
