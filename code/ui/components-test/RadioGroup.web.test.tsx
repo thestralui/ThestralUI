@@ -96,6 +96,9 @@ test('a controlled native radio change does not feed clicks back into the owner'
   expect(change).not.toHaveBeenCalled()
   fireEvent.click(first)
   expect(change).toHaveBeenCalledExactlyOnceWith('one')
+  // The owner declined the edit, so the browser must retain its selection.
+  expect(first).not.toBeChecked()
+  expect(second).toBeChecked()
 })
 
 test.each(['group', 'item'])('the indicator inherits its %s disabled state', (source) => {
