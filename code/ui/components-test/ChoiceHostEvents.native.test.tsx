@@ -42,3 +42,17 @@ test('headless checkbox notifies once per accepted press including the mixed tra
   act(press)
   expect(change.mock.calls).toEqual([[true], [false]])
 })
+
+test('a headless checkbox calls only the latest press handler after a rerender', () => {
+  const original = vi.fn()
+  const current = vi.fn()
+  const { result, rerender } = renderHook(
+    (onPress: () => void) =>
+      useCheckbox({ onPress }, useState<CheckedState>(false), undefined),
+    { initialProps: original }
+  )
+  rerender(current)
+  act(() => result.current.checkboxProps.onPress?.({} as never))
+  expect(current).toHaveBeenCalledOnce()
+  expect(original).not.toHaveBeenCalled()
+})
