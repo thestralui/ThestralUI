@@ -2975,6 +2975,15 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass filter paints its label above the fill in both states",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the prominent Glass focus ring contrasts on both sides over artwork"
       ]
     },
     "chromium": {
@@ -4560,6 +4569,15 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass filter paints its label above the fill in both states",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the prominent Glass focus ring contrasts on both sides over artwork"
       ]
     },
     "firefox": {
@@ -5838,6 +5856,15 @@
       "code/test-app/tests/VariantsOrder.test.tsx": [
         "variant chaining: child variant (test2) translates to parent variant (test) and propagates via context",
         "variants apply below default props but above parent defaultvariants/props as you nest styled()"
+      ],
+      "code/test-app/tests/WebAppearance.test.tsx": [
+        "a hidden card action adds no horizontal scroll and appears on focus",
+        "regular Glass retains dark label contrast when tinted",
+        "regular Glass retains light label contrast when tinted",
+        "the Glass filter paints its label above the fill in both states",
+        "the dark prominent Glass title contrasts with its painted tint",
+        "the light prominent Glass title contrasts with its painted tint",
+        "the prominent Glass focus ring contrasts on both sides over artwork"
       ],
       "code/test-app/visual/families.visual.spec.ts": [
         "Accordion-dark-desktop",
