@@ -8,7 +8,7 @@ export const exportedLabel = 'exported styled definition'
 export const ExportedCard = styled(View, {
   name: 'ExportedCard',
   backgroundColor: '#047857',
-  padding: 12,
+  p: 12,
 })
 
 export function CardPanel() {

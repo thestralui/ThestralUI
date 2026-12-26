@@ -3,8 +3,8 @@ import { Text, View } from 'thestralui'
 
 function Rule7Fixed() {
   return (
-    <View data-testid="zero-root" padding={24}>
-      <Text data-testid="zero-text" color="$background">
+    <View data-testid="zero-root" p={24}>
+      <Text data-testid="zero-text" color="background">
         static
       </Text>
     </View>

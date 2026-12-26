@@ -3,7 +3,7 @@ import { Text } from 'thestralui'
 
 function Rule3Fixed() {
   return (
-    <Text data-testid="zero-text" fontFamily="$body">
+    <Text data-testid="zero-text" fontFamily="body">
       static font
     </Text>
   )

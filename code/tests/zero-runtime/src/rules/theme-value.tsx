@@ -7,7 +7,7 @@ const runtimeBackground = window.getComputedStyle(document.body).backgroundColor
 function DynamicThemeValue() {
   return (
     <ThemeUpdate background={runtimeBackground}>
-      <View data-testid="zero-root" backgroundColor="$background" padding={24} />
+      <View data-testid="zero-root" backgroundColor="background" p={24} />
     </ThemeUpdate>
   )
 }

@@ -4,7 +4,7 @@ import { ThemeUpdate, View } from 'thestralui'
 function StaticThemeValue() {
   return (
     <ThemeUpdate background="#123456">
-      <View data-testid="zero-root" backgroundColor="$background" padding={24} />
+      <View data-testid="zero-root" backgroundColor="background" p={24} />
     </ThemeUpdate>
   )
 }

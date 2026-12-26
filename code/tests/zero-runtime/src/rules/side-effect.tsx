@@ -5,7 +5,7 @@ import '@thestralui/core'
 import { View } from 'thestralui'
 
 function SideEffect() {
-  return <View data-testid="zero-root" padding={24} />
+  return <View data-testid="zero-root" p={24} />
 }
 
 createRoot(document.getElementById('root')!).render(<SideEffect />)

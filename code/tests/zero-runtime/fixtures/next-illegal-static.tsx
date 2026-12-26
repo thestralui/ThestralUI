@@ -5,7 +5,7 @@ import SheetIsland from '../src/islands/SheetIsland'
 
 export default function IllegalStaticPage() {
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <Text data-testid="zero-text">illegal static island import</Text>
       <SheetIsland />
     </View>

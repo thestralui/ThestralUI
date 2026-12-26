@@ -14,16 +14,22 @@ const payload = (case_) =>
 const literal = (value) =>
   typeof value === 'string' ? JSON.stringify(value) : `{${JSON.stringify(value)}}`
 
+// Emit the configured v6 spelling while keeping the oracle's CSS property.
+const styleProp = (property) =>
+  ({ width: 'w', height: 'h', padding: 'p', borderRadius: 'rounded', marginLeft: 'ml' })[
+    property
+  ] ?? property
+
 const prop = (name, value) => `${name}=${literal(value)}`
 
 function declaration(case_, index) {
   if (case_.placement === 'definition') {
-    return `const Differential${index} = styled(View, { ${case_.property}: ${JSON.stringify(payload(case_))} })`
+    return `const Differential${index} = styled(View, { ${styleProp(case_.property)}: ${JSON.stringify(payload(case_))} })`
   }
   if (case_.placement === 'styled-call' || case_.placement === 'nested-definition') {
-    const first = `const Differential${index}Base = styled(View, { ${case_.property}: ${JSON.stringify(case_.property === 'backgroundColor' ? '#7f1d1d' : 31)} })`
+    const first = `const Differential${index}Base = styled(View, { ${styleProp(case_.property)}: ${JSON.stringify(case_.property === 'backgroundColor' ? '#7f1d1d' : 31)} })`
     if (case_.placement === 'nested-definition') {
-      return `${first}\nconst Differential${index} = styled(Differential${index}Base, { ${case_.property}: ${JSON.stringify(payload(case_))} })`
+      return `${first}\nconst Differential${index} = styled(Differential${index}Base, { ${styleProp(case_.property)}: ${JSON.stringify(payload(case_))} })`
     }
     return first
   }
@@ -39,8 +45,9 @@ function element(case_, index) {
     'data-differential-probe=""',
     `data-differential-id=${JSON.stringify(case_.id)}`,
     `data-differential-expected={${JSON.stringify(JSON.stringify(case_.expected))}}`,
-    'minWidth={24}',
-    'minHeight={24}',
+    ...(case_.placement === 'tailwind'
+      ? ['style={{ minWidth: 24, minHeight: 24 }}']
+      : ['minW={24}', 'minH={24}']),
   ]
   if (case_.action) {
     attributes.push(`data-differential-action=${JSON.stringify(case_.action)}`)
@@ -57,9 +64,9 @@ function element(case_, index) {
     component = `Differential${index}`
   } else if (case_.placement === 'styled-call') {
     component = `Differential${index}Base`
-    attributes.push(prop(case_.property, payload(case_)))
+    attributes.push(prop(styleProp(case_.property), payload(case_)))
   } else if (case_.placement === 'prop') {
-    attributes.push(prop(case_.property, payload(case_)))
+    attributes.push(prop(styleProp(case_.property), payload(case_)))
   } else if (case_.placement === 'dynamic-prop') {
     attributes.push(`${case_.property}={differential${index}Value}`)
   } else if (case_.placement === 'style-object') {

@@ -200,7 +200,7 @@ const original = readFileSync(islandFile, 'utf8')
 let perturbedIdentity
 let perturbationError
 try {
-  writeFileSync(islandFile, original.replace('width={137}', 'width={141}'))
+  writeFileSync(islandFile, original.replace('w={137}', 'w={141}'))
   await buildIsland('perturbed island')
   const perturbed = await buildZero()
   if (!perturbed.ok) throw new Error(`perturbed zero bundle failed:\n${perturbed.output}`)

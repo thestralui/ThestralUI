@@ -1,6 +1,6 @@
 import { Text, ZStack } from 'thestralui'
 
-const runtimeFont = (globalThis as any).__fixtureFont as string
+const runtimeFont = globalThis.__fixtureFont
 
 export function Beta() {
   return (

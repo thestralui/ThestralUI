@@ -8,7 +8,7 @@ const themeName = new URLSearchParams(location.search).get('theme') || 'light'
 function DynamicThemeName() {
   return (
     <Theme name={themeName}>
-      <View data-testid="zero-root" padding={24} />
+      <View data-testid="zero-root" p={24} />
     </Theme>
   )
 }

@@ -40,7 +40,7 @@ function AnimatedNumberFixture() {
   }, [offset, scale])
 
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <div data-testid="animated-box" style={style}>
         animated
       </div>

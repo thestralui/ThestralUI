@@ -3,7 +3,7 @@ import { Text } from 'thestralui'
 
 // Rule 3. fontFamily carries runtime font resolution, so a value the compiler
 // cannot evaluate has no build-time lowering.
-const runtimeFont = (globalThis as any).__fixtureFont as string
+const runtimeFont = globalThis.__fixtureFont
 
 function Rule3() {
   return (

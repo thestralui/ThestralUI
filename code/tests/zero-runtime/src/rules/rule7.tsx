@@ -5,7 +5,7 @@ import { Text, useTheme, View } from 'thestralui'
 function Rule7() {
   const theme = useTheme()
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <Text data-testid="zero-text">{theme.background?.val}</Text>
     </View>
   )

@@ -4,7 +4,7 @@ import { Theme, View } from 'thestralui'
 function ProviderlessRoot() {
   return (
     <Theme name="dark">
-      <View data-testid="zero-root" padding={24} />
+      <View data-testid="zero-root" p={24} />
     </Theme>
   )
 }

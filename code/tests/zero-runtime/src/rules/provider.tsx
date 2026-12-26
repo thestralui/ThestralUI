@@ -7,7 +7,7 @@ import config from '../../thestralui.config'
 function ProviderRoot() {
   return (
     <ThestralUIProvider config={config} defaultTheme="dark">
-      <View data-testid="zero-root" padding={24} />
+      <View data-testid="zero-root" p={24} />
     </ThestralUIProvider>
   )
 }

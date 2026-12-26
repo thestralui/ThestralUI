@@ -18,19 +18,19 @@ import { styled, View } from 'thestralui'
 const DefinitionBox = styled(View, {
   transition: 'lazy',
   backgroundColor: '#1d4ed8',
-  height: 20,
+  h: 20,
 })
 
 const PlainBox = styled(View, {
   backgroundColor: '#1d4ed8',
-  height: 20,
+  h: 20,
 })
 
 export function StaticTransition() {
   const [wide, setWide] = useState(false)
 
   return (
-    <View data-testid="zero-root" padding={24}>
+    <View data-testid="zero-root" p={24}>
       <button
         type="button"
         data-testid="transition-toggle"
@@ -42,11 +42,11 @@ export function StaticTransition() {
         data-testid="transition-box"
         transition="medium"
         backgroundColor="#1d4ed8"
-        height={20}
-        width={wide ? 200 : 50}
+        h={20}
+        w={wide ? 200 : 50}
       />
-      <DefinitionBox data-testid="definition-box" width={wide ? 200 : 50} />
-      <PlainBox data-testid="call-site-box" transition="quick" width={wide ? 200 : 50} />
+      <DefinitionBox data-testid="definition-box" w={wide ? 200 : 50} />
+      <PlainBox data-testid="call-site-box" transition="quick" w={wide ? 200 : 50} />
     </View>
   )
 }
