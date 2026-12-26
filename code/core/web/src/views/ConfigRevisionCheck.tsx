@@ -1,4 +1,4 @@
-import { htmlHosts } from '../dom/htmlHosts'
+import { htmlTemplates } from '../dom/htmlHosts'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
 import {
@@ -52,18 +52,20 @@ function useDevelopmentRevision(config: ThestralUIInternalConfig) {
   return { ref, client, clientParts }
 }
 
-export function ConfigRevisionCheck({ config }: { config: ThestralUIInternalConfig }) {
+export function ConfigRevisionCheck({
+  config,
+}: {
+  config: ThestralUIInternalConfig
+}): React.JSX.Element | null {
   const marker = useRevisionMarker(config)
   if (!marker) return null
   const { ref, client, clientParts } = marker
 
-  return (
-    <htmlHosts.span
-      ref={ref}
-      aria-hidden
-      hidden
-      data-thestralui-config-revision={client.revision}
-      data-thestralui-config-revision-parts={clientParts}
-    />
-  )
+  return React.cloneElement(htmlTemplates.span, {
+    ref,
+    'aria-hidden': true,
+    hidden: true,
+    'data-thestralui-config-revision': client.revision,
+    'data-thestralui-config-revision-parts': clientParts,
+  })
 }

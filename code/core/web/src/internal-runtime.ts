@@ -7,7 +7,7 @@
  * module reexports. That keeps the private declaration entry narrow and avoids
  * reconnecting the regular root barrel.
  */
-import type { FunctionComponent } from 'react'
+import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'react'
 import { styleNonce } from './helpers/insertStyleRule'
 
 export const getStyleNonce = (): string => styleNonce
@@ -16,7 +16,7 @@ import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
-import { htmlHosts as domHosts } from './dom/htmlHosts'
+import { htmlTemplates as domTemplates } from './dom/htmlHosts'
 import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
 import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
@@ -40,7 +40,16 @@ import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUI
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
 
-export const htmlHosts: { readonly [K in TagName]: K } = domHosts
+// No root entry exports these structural elements. The DOM module owns the
+// tags, and callers only add props or supply an element as a render template.
+export const htmlTemplates: {
+  readonly div: ReactElement<
+    ComponentPropsWithRef<'div'> & { 'data-remove-scroll-container'?: boolean },
+    string
+  >
+  readonly span: ReactElement<unknown, string>
+  readonly select: ReactElement<unknown, string>
+} = domTemplates
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 

@@ -1,6 +1,6 @@
-import { htmlHosts } from '../dom/htmlHosts'
+import { htmlTemplates } from '../dom/htmlHosts'
 import { useDidFinishSSR } from '@thestralui/use-did-finish-ssr'
-import { useEffect, useState } from 'react'
+import { cloneElement, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getThemeState } from '../hooks/useThemeState'
 import type { ThemeProps, ThemeState } from '../types'
@@ -72,16 +72,18 @@ function DevelopmentThemeDebug({
   return (
     <>
       {createPortal(
-        <htmlHosts.code
-          style={{
-            whiteSpace: 'pre',
-            maxWidth: 250,
-            overflow: 'auto',
-            padding: 5,
-          }}
-        >
-          &lt;Theme {themeState.id} /&gt;&nbsp;
-          {JSON.stringify(
+        cloneElement(
+          htmlTemplates.code,
+          {
+            style: {
+              whiteSpace: 'pre',
+              maxWidth: 250,
+              overflow: 'auto',
+              padding: 5,
+            },
+          },
+          `<Theme ${themeState.id} />\u00a0`,
+          JSON.stringify(
             {
               name: themeState.name,
               'color-1': themeState.theme['color-1'].val,
@@ -98,12 +100,12 @@ function DevelopmentThemeDebug({
             },
             null,
             2
-          )}
-        </htmlHosts.code>,
+          )
+        ),
         node
       )}
 
-      <htmlHosts.div style={{ color: 'red' }}>{themeState.id}</htmlHosts.div>
+      {cloneElement(htmlTemplates.div, { style: { color: 'red' } }, themeState.id)}
 
       {children}
     </>

@@ -17,7 +17,7 @@ import type {
   ThestralUIElement,
   ViewProps,
 } from '@thestralui/core'
-import { htmlHosts } from '@thestralui/web/internal-runtime'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import {
   createChangeEventDetails,
   createStyledHOC,
@@ -756,9 +756,14 @@ const DialogContent = createStyledHOC(
     // pointer-events lock for the whole exit animation
     return (
       <RemoveScroll enabled={context.open && context.modal}>
-        <htmlHosts.div data-remove-scroll-container className="_dsp_contents">
-          {body}
-        </htmlHosts.div>
+        {React.cloneElement(
+          htmlTemplates.div,
+          {
+            'data-remove-scroll-container': true,
+            className: '_dsp_contents',
+          },
+          body
+        )}
       </RemoveScroll>
     )
   }

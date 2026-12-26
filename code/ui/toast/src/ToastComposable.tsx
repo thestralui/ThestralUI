@@ -1,6 +1,6 @@
 import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
-import { htmlHosts } from '@thestralui/web/internal-runtime'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { AnimatePresence } from '@thestralui/animate-presence'
 import { isIos, isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { wrapToastGesture } from './toastGesture'
@@ -943,10 +943,11 @@ function DragWrapper({
 }: DragWrapperProps) {
   const scrolling = React.useContext(ScrollableToastContext)
   if (isWeb) {
-    return (
-      <htmlHosts.div
-        ref={dragRef}
-        style={{
+    return React.cloneElement(
+      htmlTemplates.div,
+      {
+        ref: dragRef,
+        style: {
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -954,11 +955,10 @@ function DragWrapper({
           WebkitUserSelect: 'none',
           touchAction: scrolling ? 'pan-y' : 'none',
           cursor: 'default',
-        }}
-        {...gestureHandlers}
-      >
-        {children}
-      </htmlHosts.div>
+        },
+        ...gestureHandlers,
+      },
+      children
     )
   }
 

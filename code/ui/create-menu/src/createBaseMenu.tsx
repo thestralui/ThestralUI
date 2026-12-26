@@ -1,7 +1,7 @@
 'use client'
 
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
-import { htmlHosts } from '@thestralui/web/internal-runtime'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { Animate } from '@thestralui/animate'
 import {
   AnimatePresence as Presence,
@@ -1450,7 +1450,7 @@ export function createBaseMenu() {
           indicatorContext.checked === true ? (
             <View
               className={`is_${ITEM_INDICATOR_NAME} ${className || ''}`.trim()}
-              render={htmlHosts.span}
+              render={isWeb ? htmlTemplates.span : htmlTemplates.span.type}
               {...itemIndicatorProps}
               ref={forwardedRef}
               data-state={getCheckedState(indicatorContext.checked)}

@@ -28,7 +28,7 @@ import type {
   TextNonStyleProps,
   WithThemeAndShorthands,
 } from '../types'
-import { htmlHosts } from './htmlHosts'
+import { htmlTemplates } from './htmlHosts'
 import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'
 import type { ThestralUIStyleProps } from './styleTypes'
 
@@ -81,7 +81,7 @@ const a = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.a),
+  Component: tag('a'),
   displayName: 'a',
 })
 
@@ -92,7 +92,7 @@ const article = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.article),
+  Component: tag('article'),
   displayName: 'article',
 })
 
@@ -103,7 +103,7 @@ const aside = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.aside),
+  Component: tag('aside'),
   displayName: 'aside',
 })
 
@@ -114,7 +114,7 @@ const b = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.b),
+  Component: tag('b'),
   displayName: 'b',
   defaultProps: { fontWeight: 'bold' },
 })
@@ -126,7 +126,7 @@ const bdi = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.bdi),
+  Component: tag('bdi'),
   displayName: 'bdi',
 })
 
@@ -137,7 +137,7 @@ const bdo = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.bdo),
+  Component: tag('bdo'),
   displayName: 'bdo',
 })
 
@@ -148,7 +148,7 @@ const blockquote = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.blockquote),
+  Component: tag('blockquote'),
   displayName: 'blockquote',
 })
 
@@ -159,7 +159,7 @@ const br = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.br),
+  Component: tag('br'),
   displayName: 'br',
 })
 
@@ -170,7 +170,7 @@ const button = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.button),
+  Component: tag('button'),
   displayName: 'button',
   defaultProps: { borderWidth: 1 },
 })
@@ -182,7 +182,7 @@ const code = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.code),
+  Component: tag(htmlTemplates.code.type),
   displayName: 'code',
   defaultProps: {
     fontFamily: htmlTypography.codeFamily,
@@ -197,7 +197,7 @@ const del = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.del),
+  Component: tag('del'),
   displayName: 'del',
   defaultProps: { textDecorationLine: 'line-through' },
 })
@@ -209,7 +209,7 @@ const div = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.div),
+  Component: tag(htmlTemplates.div.type),
   displayName: 'div',
 })
 
@@ -220,7 +220,7 @@ const em = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.em),
+  Component: tag('em'),
   displayName: 'em',
   defaultProps: { fontStyle: 'italic' },
 })
@@ -232,7 +232,7 @@ const fieldset = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.fieldset),
+  Component: tag('fieldset'),
   displayName: 'fieldset',
 })
 
@@ -243,7 +243,7 @@ const footer = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.footer),
+  Component: tag('footer'),
   displayName: 'footer',
 })
 
@@ -254,7 +254,7 @@ const form = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.form),
+  Component: tag('form'),
   displayName: 'form',
 })
 
@@ -265,7 +265,7 @@ const h1 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h1),
+  Component: tag('h1'),
   displayName: 'h1',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -277,7 +277,7 @@ const h2 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h2),
+  Component: tag('h2'),
   displayName: 'h2',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -289,7 +289,7 @@ const h3 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h3),
+  Component: tag('h3'),
   displayName: 'h3',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -301,7 +301,7 @@ const h4 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h4),
+  Component: tag('h4'),
   displayName: 'h4',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -313,7 +313,7 @@ const h5 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h5),
+  Component: tag('h5'),
   displayName: 'h5',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -325,7 +325,7 @@ const h6 = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.h6),
+  Component: tag('h6'),
   displayName: 'h6',
   defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
 })
@@ -337,7 +337,7 @@ const header = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.header),
+  Component: tag('header'),
   displayName: 'header',
 })
 
@@ -348,7 +348,7 @@ const hr = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.hr),
+  Component: tag('hr'),
   displayName: 'hr',
   defaultProps: {
     backgroundColor: 'black',
@@ -366,7 +366,7 @@ const i = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.i),
+  Component: tag('i'),
   displayName: 'i',
   defaultProps: { fontStyle: 'italic' },
 })
@@ -378,7 +378,7 @@ const img = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.img),
+  Component: tag('img'),
   displayName: 'img',
   defaultProps: { objectFit: 'fill', height: 'auto', maxWidth: '100%' },
 })
@@ -390,7 +390,7 @@ const input = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.input),
+  Component: tag('input'),
   displayName: 'input',
   isInput: true,
   defaultProps: { borderWidth: 1 },
@@ -403,7 +403,7 @@ const ins = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.ins),
+  Component: tag('ins'),
   displayName: 'ins',
   defaultProps: { textDecorationLine: 'underline' },
 })
@@ -415,7 +415,7 @@ const kbd = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.kbd),
+  Component: tag('kbd'),
   displayName: 'kbd',
   defaultProps: {
     fontFamily: htmlTypography.codeFamily,
@@ -430,7 +430,7 @@ const label = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.label),
+  Component: tag('label'),
   displayName: 'label',
 })
 
@@ -441,7 +441,7 @@ const li = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.li),
+  Component: tag('li'),
   displayName: 'li',
 })
 
@@ -452,7 +452,7 @@ const main = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.main),
+  Component: tag('main'),
   displayName: 'main',
 })
 
@@ -463,7 +463,7 @@ const mark = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.mark),
+  Component: tag('mark'),
   displayName: 'mark',
   defaultProps: { backgroundColor: 'yellow', color: 'black' },
 })
@@ -475,7 +475,7 @@ const nav = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.nav),
+  Component: tag('nav'),
   displayName: 'nav',
 })
 
@@ -486,7 +486,7 @@ const ol = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.ol),
+  Component: tag('ol'),
   displayName: 'ol',
 })
 
@@ -497,7 +497,7 @@ const optgroup = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.optgroup),
+  Component: tag('optgroup'),
   displayName: 'optgroup',
 })
 
@@ -508,7 +508,7 @@ const option = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.option),
+  Component: tag('option'),
   displayName: 'option',
 })
 
@@ -519,7 +519,7 @@ const p = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.p),
+  Component: tag('p'),
   displayName: 'p',
 })
 
@@ -530,7 +530,7 @@ const pre = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.pre),
+  Component: tag('pre'),
   displayName: 'pre',
   defaultProps: {
     fontFamily: htmlTypography.codeFamily,
@@ -546,7 +546,7 @@ const s = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.s),
+  Component: tag('s'),
   displayName: 's',
   defaultProps: { textDecorationLine: 'line-through' },
 })
@@ -558,7 +558,7 @@ const section = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.section),
+  Component: tag('section'),
   displayName: 'section',
 })
 
@@ -569,7 +569,7 @@ const select = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.select),
+  Component: tag(htmlTemplates.select.type),
   displayName: 'select',
 })
 
@@ -580,7 +580,7 @@ const span = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.span),
+  Component: tag(htmlTemplates.span.type),
   displayName: 'span',
 })
 
@@ -591,7 +591,7 @@ const strong = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.strong),
+  Component: tag('strong'),
   displayName: 'strong',
   defaultProps: { fontWeight: 'bold' },
 })
@@ -603,7 +603,7 @@ const sub = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.sub),
+  Component: tag('sub'),
   displayName: 'sub',
 })
 
@@ -614,7 +614,7 @@ const sup = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.sup),
+  Component: tag('sup'),
   displayName: 'sup',
 })
 
@@ -625,7 +625,7 @@ const textarea = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.textarea),
+  Component: tag('textarea'),
   displayName: 'textarea',
   isInput: true,
   defaultProps: { borderWidth: 1 },
@@ -638,7 +638,7 @@ const u = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlTextStaticConfig,
-  Component: tag(htmlHosts.u),
+  Component: tag('u'),
   displayName: 'u',
   defaultProps: { textDecorationLine: 'underline' },
 })
@@ -650,7 +650,7 @@ const ul = createComponent<
   ThestralUIStyleProps
 >({
   ...htmlStaticConfig,
-  Component: tag(htmlHosts.ul),
+  Component: tag('ul'),
   displayName: 'ul',
 })
 
