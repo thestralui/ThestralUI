@@ -145,6 +145,34 @@ struct EmptyInputTests {
     removedWheel.delegate?.pickerView?(removedWheel, didSelectRow: 1, inComponent: 0)
     removedList.delegate?.collectionView?(removedList, didSelectItemAt: IndexPath(item: 1, section: 0))
     verify(events.isEmpty, "a detached picker changed the replacement selection")
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    let amount = SystemInputContent(frame: CGRect(x: 0, y: 0, width: 160, height: 44))
+    window.addSubview(amount)
+    var reported = amount.bounds.size
+    amount.measured = { reported = $0 }
+    for category in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge, .large] {
+      window.traitOverrides.preferredContentSizeCategory = category
+      window.updateTraitsIfNeeded()
+      amount.apply(["kind": "stepper", "showValue": true, "min": 0.0, "max": 9_999_999.0,
+                    "value": 1_234_567.0, "step": 1.0])
+      for width: CGFloat in [160, 370, 160] {
+        amount.frame.size.width = width
+        amount.layoutIfNeeded()
+        amount.frame.size.height = reported.height
+        amount.layoutIfNeeded()
+        let stepper = amount.widget as! UIStepper
+        let stack = stepper.superview as! UIStackView
+        let label = stack.arrangedSubviews[0] as! UILabel
+        let number = label.convert(label.bounds, to: amount)
+        let buttons = stepper.convert(stepper.bounds, to: amount)
+        let slot = amount.bounds.insetBy(dx: -0.5, dy: -0.5)
+        verify(slot.contains(number) && slot.contains(buttons) && !buttons.intersects(number),
+          "The stepper value and buttons must fit their \(width) pt card at \(category.rawValue)")
+        verify(label.text == stepper.accessibilityValue && stepper.value == 1_234_567 &&
+          (label.intrinsicContentSize.width <= number.width + 0.5 || label.adjustsFontSizeToFitWidth ||
+           label.numberOfLines != 1), "Fitting the stepper must preserve its complete number")
+      }
+    }
     print("Empty choices, recovery, fixed ranges and detached-control event failures", failures)
     if failures > 0 { exit(EXIT_FAILURE) }
   }

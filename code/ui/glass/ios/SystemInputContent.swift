@@ -541,6 +541,9 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
           stack.spacing = PlatformLayout.accessoryGap
           addSubview(stack)
           centerControl(stack)
+          // Even after stacking, a localized number can exceed the card at large text sizes.
+          label.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor).isActive = true
+          label.adjustsFontSizeToFitWidth = true
           stepperStack = stack
           stepperValue = label
         }
