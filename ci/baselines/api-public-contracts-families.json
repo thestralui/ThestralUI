@@ -7969,14 +7969,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6c7e18cd2e6f47472c20742475b2a4894d749ff245fc2f3ac8c737061dc01f89",
-      "path": "docs/reference/components/radio-group/3.0.0.mdx",
-      "rule": "S-39-site-type",
-      "owner": "thestral-ui",
-      "reason": "The hand-authored website type differs from the packed declaration: RadioGroup.orientation.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "290b3cd624df102733165147c3f71d9d9864a7315cac4ed1732976ccbf057be8",
       "path": "docs/reference/components/radio-group/3.0.0.mdx",
       "rule": "S-39-site-missing",
