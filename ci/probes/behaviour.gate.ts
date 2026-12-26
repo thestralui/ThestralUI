@@ -22,6 +22,7 @@ export default {
         'bun',
         [
           'x',
+          '--no-install',
           'vitest',
           'run',
           '--config',

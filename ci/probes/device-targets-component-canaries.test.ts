@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { cp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { withComponentFixture } from './component-fixture'
 import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test'
 
 test.each([
@@ -21,33 +22,15 @@ test.each([
 ] as const)(
   '%s rejects the rendered regression',
   async (gate, file, original, mutation, diagnostic) => {
-    await withGateFixture('ci/probes/fixtures/source', gate, async (root) => {
-      const workspace = 'code/ui/components-test'
-      const dir = join(root, workspace)
-      await cp(workspace, dir, {
-        recursive: true,
-        filter: (entry) => !entry.endsWith('/node_modules'),
-      })
-      await mkdir(join(root, 'scripts'), { recursive: true })
-      for (const entry of [
-        'tsconfig.json',
-        'node_modules',
-        'scripts/lib',
-        'code/core',
-        'code/packages',
-        'code/test-app',
-        'code/ui/dialog',
-        'code/ui/spinner',
-      ]) {
-        await symlink(resolve(entry), join(root, entry))
-      }
+    await withComponentFixture(gate, async (root) => {
+      await symlink(resolve('code/test-app'), join(root, 'code/test-app'))
       if (gate === 'touch-target-native') {
         await mkdir(join(root, 'ci/baselines'), { recursive: true })
         const baseline = 'ci/baselines/touch-target-native.json'
         await cp(baseline, join(root, baseline))
       }
       const before = runFixtureGate(root, [gate])
-      const path = join(dir, file)
+      const path = join(root, 'code/ui/components-test', file)
       const contents = await readFile(path, 'utf8')
       expect(contents).toContain(original)
       await writeFile(path, contents.replace(original, mutation))
@@ -56,3 +39,25 @@ test.each([
   },
   180_000
 )
+
+test('touch-target-native reports the Vitest exit code and setup error', async () => {
+  const gate = 'touch-target-native'
+  await withGateFixture('ci/probes/fixtures/source', gate, async (root) => {
+    await mkdir(join(root, 'code/ui/components-test'), { recursive: true })
+    await writeFile(
+      join(root, 'bun'),
+      "#!/bin/sh\nprintf '\\nVitest starting\\n'\necho 'Setup failed' >&2\nexit 7\n",
+      { mode: 0o755 }
+    )
+    const result = runFixtureGate(root, [gate], {
+      ...process.env,
+      PATH: `${root}:${process.env.PATH}`,
+    })
+    expect(result.status, result.output).toBe(1)
+    expect(result.output).toContain(
+      'FAIL touch-target-native — Vitest failed for TouchTarget.native.test.tsx (exit 7)'
+    )
+    expect(result.output).toContain('Vitest starting')
+    expect(result.output).toContain('Setup failed')
+  })
+})
