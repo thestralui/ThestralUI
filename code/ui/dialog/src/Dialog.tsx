@@ -1038,20 +1038,17 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
 
     if (!isWeb) {
       return (
-        <Dismissable
-          forceUnmount={!context.open || forceUnmount}
-          onEscapeKeyDown={onEscapeKeyDown}
-          onDismiss={() => {
-            if (context.cancelable !== false) context.onOpenChange(false)
-          }}
-        >
-          {dialogViewport(
-            <NativeDialogTitleRef.Provider value={titleRef}>
-              {contents}
-            </NativeDialogTitleRef.Provider>,
-            !!context.open
-          )}
-        </Dismissable>
+        <NativeDialogTitleRef.Provider value={titleRef}>
+          <Dismissable
+            forceUnmount={!context.open || forceUnmount}
+            onEscapeKeyDown={onEscapeKeyDown}
+            onDismiss={() => {
+              if (context.cancelable !== false) context.onOpenChange(false)
+            }}
+          >
+            {dialogViewport(contents, !!context.open)}
+          </Dismissable>
+        </NativeDialogTitleRef.Provider>
       )
     }
 
