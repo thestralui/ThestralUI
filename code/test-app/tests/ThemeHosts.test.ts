@@ -57,6 +57,7 @@ test('custom classes and direct semantic children survive theming', async ({ pag
   await show(page, 'markup')
   await expect(page.locator('.site-root .night')).toHaveCount(1)
   await expect(page.getByRole('group', { name: 'Departure time' })).toHaveCount(1)
+  await expect(page.locator('details > summary')).toHaveCount(1)
   await page.locator('details > summary').click()
   await expect(page.locator('details')).toHaveAttribute('open', '')
 })
