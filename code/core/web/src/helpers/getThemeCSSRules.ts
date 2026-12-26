@@ -100,6 +100,9 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
 
   const contrastRules: string[] = []
   if (config.highContrastThemes) {
+    // In a configured layer the contrast selector already wins. A legacy
+    // unlayered theme needs a priority override only for the requested tokens.
+    const priority = process.env.THESTRALUI_CSS_LAYER ? '' : '!important'
     const groups = new Map<string, string[]>()
     for (const name of props.names) {
       const values = getHighContrastValues(name, config.highContrastThemes)
@@ -114,7 +117,7 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
           scopes.some((scope) => scope?.[target] !== undefined)
             ? `var(${themeVarName(target)})`
             : target
-        declarations += `${themeVarName(key)}:${value};`
+        declarations += `${themeVarName(key)}:${value}${priority};`
       }
       if (!declarations) continue
       const names = groups.get(declarations)
@@ -139,7 +142,8 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
   return [...renderThemeRules(props, vars), ...contrastRules]
 
   function wrapContrast(content: string) {
-    return `@media(prefers-contrast:more){${content}}`
+    const media = `@media(prefers-contrast:more){${content}}`
+    return process.env.THESTRALUI_CSS_LAYER ? media : `@layer thestralui{${media}}`
   }
 
   function renderThemeRules(
@@ -234,17 +238,9 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
             const root = schemeRoot.exec(selector)
             if (!root) return selector.trim()
             if (root[1] !== baseName) return ''
-            if (selector === CNP + baseName) return ':root'
-            const relative = selector.slice(root[0].length).trim()
-            // Inherited themes carry every prefix on the same element. A
-            // deduplicated child can precede its parent in the sheet, so
-            // match that hierarchy as well as legacy single-class markup.
-            if (!relative.startsWith(CNP) || relative.includes(' ')) return relative
-            let hierarchy = ''
-            for (let i = CNP.length; i < relative.length; i++) {
-              if (relative[i] === '_') hierarchy += relative.slice(0, i)
-            }
-            return hierarchy ? `${relative}, ${hierarchy}${relative}` : relative
+            return selector === CNP + baseName
+              ? ':root'
+              : selector.slice(root[0].length).trim()
           })
           .filter(Boolean)
           .join(', ')

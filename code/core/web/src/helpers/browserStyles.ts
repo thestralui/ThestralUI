@@ -17,6 +17,8 @@ export function getRootStyle() {
 // CSSOMs without cascade layers drop the whole block, including the theme
 // metadata needed for hydration. Use the same capability for text and CSSOM.
 export function getCSSLayer() {
+  const layer = process.env.THESTRALUI_CSS_LAYER
+  if (!layer) return ''
   if (
     typeof document !== 'undefined' &&
     (typeof CSSLayerBlockRule === 'undefined' ||
@@ -24,7 +26,7 @@ export function getCSSLayer() {
       !CSS.supports?.('color', 'revert-layer'))
   )
     return ''
-  return process.env.THESTRALUI_CSS_LAYER || 'thestralui'
+  return layer
 }
 
 export function createRuntimeSheet(nonce: string) {
@@ -50,9 +52,7 @@ export function writeFontStyle(name: string, fontVars: string[]) {
   const styleElement: HTMLStyleElement =
     document.querySelector(`style[${FONT_DATA_ATTRIBUTE_NAME}="${name}"]`) ||
     document.createElement('style')
-  const layer = getCSSLayer()
-  const rule = `:root .font_${name} {${fontVars.join(';')}}`
-  styleElement.innerText = layer ? `@layer ${layer} {${rule}}` : rule
+  styleElement.innerText = `:root .font_${name} {${fontVars.join(';')}}`
   styleElement.setAttribute(FONT_DATA_ATTRIBUTE_NAME, name)
   document.head.appendChild(styleElement)
 }

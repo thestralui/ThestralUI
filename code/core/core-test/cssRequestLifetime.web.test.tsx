@@ -61,12 +61,12 @@ test('parallel React DOM streams keep independent rules and incremental extracti
       const css = extract()
       expect(extract()).toBe('')
       updateRules('late', ['.late {}'])
-      expect(extract()).toBe('@layer thestralui {\n.late {}\n}')
+      expect(extract()).toBe('.late {}')
       return css
     })
   expect(await Promise.all([stream('one'), stream('two')])).toEqual([
-    '@layer thestralui {\n.one { color: green }\n}',
-    '@layer thestralui {\n.two { color: green }\n}',
+    '.one { color: green }',
+    '.two { color: green }',
   ])
   expect(getAllRules().join('')).not.toContain('.late')
 })

@@ -1812,6 +1812,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -3452,6 +3453,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -4785,6 +4787,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -11458,7 +11461,7 @@
       "code/core/web/src/helpers/insertStyleRule.test.ts": [
         "a CSSOM without layer support keeps the rules it can parse",
         "reads theme class names without specificity qualifiers",
-        "server CSS uses the public layer unless a host names another layer"
+        "server CSS stays unlayered unless the host opts into a layer"
       ],
       "code/core/web/src/helpers/mergeProps.test.ts": [
         "mergeComponentProps > defined values still override and record context overrides",

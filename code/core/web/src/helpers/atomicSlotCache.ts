@@ -224,15 +224,9 @@ export function createAtomicRules(
       }
       break
     }
-    default: {
-      // A host reset can unset every layered button property. Protect the
-      // keyboard ring's authored stroke while leaving its size and ink open
-      // to application CSS.
-      const focusStroke =
-        property === 'outlineStyle' && condition.includes(':focus-visible')
-      body = declaration(property, value, focusStroke)
+    default:
+      body = declaration(property, value)
       if (direct) body = body.slice(0, -1)
-    }
   }
 
   // A custom keyboard action has no browser :active state. Give its

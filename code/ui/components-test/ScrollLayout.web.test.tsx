@@ -39,7 +39,7 @@ test('enabled scrollports take keyboard focus and preserve an explicit opt-out',
 
 test('the base stylesheet keeps a press target focus indicator inside clipped bounds', () => {
   expect(config.getCSS()).toMatch(
-    /:where\([^{}]*\.t_press_target[^{}]*\):where\(:focus-visible\)\s*\{\s*outline-offset:\s*-2px;\s*\}/
+    /:where\([^{}]*\.t_press_target[^{}]*\):focus-visible\s*\{\s*outline-offset:\s*-2px;\s*\}/
   )
 })
 

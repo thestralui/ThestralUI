@@ -14,15 +14,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('server CSS uses the public layer unless a host names another layer', () => {
+test('server CSS stays unlayered unless the host opts into a layer', () => {
   vi.stubEnv('THESTRALUI_CSS_LAYER', undefined)
-  expect(wrapStyleRules('.a{}')).toBe('@layer thestralui {\n.a{}\n}')
+  expect(wrapStyleRules('.a{}')).toBe('.a{}')
   expect(wrapStyleRules('')).toBe('')
   vi.stubEnv('THESTRALUI_CSS_LAYER', 'components')
   expect(wrapStyleRules('.a{}')).toBe('@layer components {\n.a{}\n}')
 })
 
 test('a CSSOM without layer support keeps the rules it can parse', () => {
+  vi.stubEnv('THESTRALUI_CSS_LAYER', 'components')
   vi.stubGlobal('document', {})
   vi.stubGlobal('CSSLayerBlockRule', undefined)
   expect(wrapStyleRules('.a{}')).toBe('.a{}')
