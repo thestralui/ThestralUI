@@ -194,7 +194,7 @@ nonAnimatableWebViewProps = nonAnimatableWebViewProps: {
     transformStyle: true;
     willChange: true;
 }
-prevent = prevent: (e: any) => any[]
+prevent = prevent: (e: Pick<Event, 'preventDefault' | 'stopPropagation'>) => void[]
 propToTokenCategoryCode = propToTokenCategoryCode: Readonly<Record<string, number>>
 reservedThemeProps = reservedThemeProps: Record<string, true>
 shouldRenderNativePlatform = export declare function shouldRenderNativePlatform(nativeProp?: NativeValue): ExplicitNativePlatform | null;
