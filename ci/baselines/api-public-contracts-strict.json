@@ -9,38 +9,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "ea8ca5b6f3aaa19ad21488d5459d3bad5bb19a59d36002ec16a5a66f3fd4f5ad",
-      "path": "code/core/cli/src/build.ts",
-      "rule": "TS7016",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Could not find a declaration file for module 'micromatch'. 'node_modules/micromatch/index.js' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "bdd670370ef99cea3cbb2fd90e6e31b3f82a874e13d513f1f9b61ac41ff6d13b",
-      "path": "code/core/cli/src/cli.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Record<\"add\" | \"build\" | \"check\" | \"generate\" | \"generate-css\" | \"generate-prompt\"…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "df2e0e05ddcde2967c19a2393934229471e7b5a5bad3c96f61aac553b195c25e",
-      "path": "code/core/cli/src/generate.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'never[] | NameToPaths'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c52dfbfa2897df15ea960191605c4900833169f3009c4bdf56a92bec838e6230",
-      "path": "code/core/cli/src/update-template.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'message' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d37feae8383e0876df973871e22e11db62e3e0fe908c6f6df5a246422cb336e6",
       "path": "code/core/react-native-media-driver/src/matchQuery.ts",
       "rule": "TS18047",

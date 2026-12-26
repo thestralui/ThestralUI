@@ -20,7 +20,7 @@ async function getTypes(options: CLIResolvedOptions) {
     throw new Error(`No thestralui config`)
   }
 
-  const nameToPaths = thestralui.nameToPaths || []
+  const nameToPaths = thestralui.nameToPaths || {}
   const uniqueViewExportingPaths = new Set(
     Object.keys(nameToPaths).map((name) => {
       return `${[...nameToPaths[name]][0]}.ts*`
