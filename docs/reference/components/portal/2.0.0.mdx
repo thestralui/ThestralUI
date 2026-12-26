@@ -164,6 +164,10 @@ every context you use.
 
 <PropsTable
   data={[
+    { name: 'children', type: 'ReactNode', description: 'Content to render in the portal.' },
+    { name: 'open', type: 'boolean', description: 'Enables pointer events on the web host when true. Set false to exclude a closed portal from automatic stacking.' },
+    { name: 'hidden', type: 'boolean', description: 'On web, hides the host while keeping its content mounted and measurable.' },
+    { name: 'style', type: 'CSSProperties', description: 'Inline styles for the portal host on web.' },
     { name: 'onRequestClose', type: '(() => void) | undefined', description: 'Runs when the native presentation requests dismissal.' },
     {
       name: 'accessibilityElementsHidden',
@@ -179,12 +183,12 @@ every context you use.
     },
     {
       name: 'zIndex',
-      type: 'FlatStyleValue<"unset" | GetThemeValueForKey<"zIndex"> | undefined>',
+      type: 'number',
       description: `Fixed z-index value for the portal.`,
     },
     {
       name: 'stackZIndex',
-      type: 'StackZIndexProp',
+      type: `boolean | number | 'global'`,
       description: (
         <span>
           Enable automatic z-index stacking. ThestralUI intelligently stacks z-index both
@@ -200,10 +204,6 @@ every context you use.
       type: 'boolean',
       description: `When true, renders children directly without portal behavior.`,
     },
-    { name: 'children', type: 'ReactNode' },
-    { name: 'hidden', type: 'boolean' },
-    { name: 'open', type: 'boolean' },
-    { name: 'style', type: 'CSSProperties' },
   ]}
 />
 
@@ -217,6 +217,7 @@ On web, `PortalItem` uses the nearest root host by default. A provider that moun
 
 <PropsTable
   data={[
+    { name: 'children', type: 'ReactNode | ReactNode[]', required: true, description: 'The part of the app that shares this provider’s portal hosts.' },
     {
       name: 'shouldAddRootHost',
       type: 'boolean',
@@ -229,7 +230,6 @@ On web, `PortalItem` uses the nearest root host by default. A provider that moun
       default: `'root'`,
       description: `Name of the root PortalHost.`,
     },
-    { name: 'children', type: 'ReactNode | ReactNode[]', required: true },
   ]}
 />
 

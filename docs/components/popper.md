@@ -18,8 +18,6 @@
 
 Popper measures an anchor and positions floating content and its arrow relative to that anchor. Consumers choose the placement and configure collision handling.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/popper/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

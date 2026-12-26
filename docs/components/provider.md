@@ -18,8 +18,6 @@
 
 Public ClientOnly bindings for thestralui.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/provider/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

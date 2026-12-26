@@ -18,8 +18,6 @@
 
 Public ActivityIndicator bindings for @thestralui/react-native-web.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/react-native-web/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

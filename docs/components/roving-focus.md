@@ -18,8 +18,6 @@
 
 Public RovingFocusGroup bindings for @thestralui/roving-focus.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/roving-focus/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

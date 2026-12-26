@@ -139,7 +139,7 @@
       "@thestralui/ui:Animate",
       "thestralui:Animate"
     ],
-    "doc": "docs/reference/components/animate/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/AnimateDemoFixture.tsx"
     ],
@@ -158,7 +158,7 @@
       "thestralui:AnimatePresence",
       "thestralui:PresenceChild"
     ],
-    "doc": "docs/reference/components/animate-presence/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/AnimatePresenceDemoFixture.tsx"
     ],
@@ -324,7 +324,7 @@
       "thestralui:CollapsibleTrigger",
       "thestralui:CollapsibleTriggerFrame"
     ],
-    "doc": "docs/reference/components/collapsible/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/CollapsibleDemoFixture.tsx"
     ],
@@ -824,7 +824,7 @@
       "thestralui:webOnlyStylePropsView",
       "thestralui:withStaticProperties"
     ],
-    "doc": "docs/reference/components/core/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/CoreInputFixture.tsx",
       "code/test-app/src/families/CoreSystemControlsFixture.tsx"
@@ -925,7 +925,7 @@
       "@thestralui/dismissable:useHasDismissableLayers",
       "@thestralui/dismissable:useIsInsideDismissable"
     ],
-    "doc": "docs/reference/components/dismissable/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/DismissableDemoFixture.tsx"
     ],
@@ -940,7 +940,7 @@
     "exports": [
       "thestralui:EnsureFlexed"
     ],
-    "doc": "docs/reference/components/ensure-flexed/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/EnsureFlexedDemoFixture.tsx"
     ],
@@ -1023,7 +1023,7 @@
     "exports": [
       "thestralui:Fieldset"
     ],
-    "doc": "docs/reference/components/fieldset/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/FieldsetDemoFixture.tsx"
     ],
@@ -1039,7 +1039,7 @@
       "@thestralui/focus-guard:Root",
       "@thestralui/focus-guard:useFocusGuards"
     ],
-    "doc": "docs/reference/components/focus-guard/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/FocusGuardDemoFixture.tsx"
     ],
@@ -1458,7 +1458,7 @@
       "thestralui:usePopperContext",
       "thestralui:usePopperContextSlow"
     ],
-    "doc": "docs/reference/components/popper/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/PopperDemoFixture.tsx"
     ],
@@ -1573,7 +1573,7 @@
       "thestralui:PresenceContext",
       "thestralui:ResetPresence"
     ],
-    "doc": "docs/reference/components/provider/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/ProviderDemoFixture.tsx"
     ],
@@ -1647,7 +1647,7 @@
       "@thestralui/react-native-web:Switch",
       "@thestralui/react-native-web:TextInput"
     ],
-    "doc": "docs/reference/components/react-native-web/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/ReactNativeWebDemoFixture.tsx"
     ],
@@ -1661,7 +1661,7 @@
     "exports": [
       "@thestralui/remove-scroll:RemoveScroll"
     ],
-    "doc": "docs/reference/components/remove-scroll/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/RemoveScrollDemoFixture.tsx"
     ],
@@ -1676,7 +1676,7 @@
       "@thestralui/roving-focus:RovingFocusGroup",
       "@thestralui/roving-focus:RovingFocusGroupItem"
     ],
-    "doc": "docs/reference/components/roving-focus/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/RovingFocusDemoFixture.tsx"
     ],
@@ -2009,7 +2009,7 @@
       "@thestralui/core:Slot",
       "@thestralui/core:Slottable"
     ],
-    "doc": "docs/reference/components/slot/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/SlotDemoFixture.tsx"
     ],
@@ -2025,7 +2025,7 @@
       "@thestralui/ui:Spacer",
       "thestralui:Spacer"
     ],
-    "doc": "docs/reference/components/spacer/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/SpacerDemoFixture.tsx"
     ],
@@ -2230,7 +2230,7 @@
     "exports": [
       "thestralui:ThestralUIProvider"
     ],
-    "doc": "docs/reference/components/thestralui-provider/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/ThestralUIProviderDemoFixture.tsx"
     ],
@@ -2324,7 +2324,7 @@
       "thestralui:Theme",
       "thestralui:ThemeUpdate"
     ],
-    "doc": "docs/reference/components/theme/3.0.0.mdx",
+    "doc": null,
     "stories": [
       "code/test-app/src/families/ThemeFixture.tsx",
       "code/test-app/src/families/ThemeDemoFixture.tsx"

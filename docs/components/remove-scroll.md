@@ -21,8 +21,6 @@
 
 On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/remove-scroll/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

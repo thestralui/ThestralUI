@@ -18,8 +18,6 @@
 
 On web, FocusGuards installs a focusable sentinel at each end of the document body so focus transitions at the document boundaries can be observed. On native it renders its children directly. Root is an alias for FocusGuards.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/focus-guard/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

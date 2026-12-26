@@ -18,8 +18,6 @@
 
 Public Slot bindings for @thestralui/core.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/slot/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |

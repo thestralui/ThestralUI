@@ -73,8 +73,8 @@ Contains every component for the tooltip.
     },
     {
       name: 'children',
-      type: 'ReactNode',
-      required: false,
+      type: 'React.ReactNode',
+      required: true,
       description: `Must contain Tooltip.Content`,
     },
     {
@@ -91,7 +91,7 @@ Contains every component for the tooltip.
     },
     {
       name: 'delay',
-      type: 'number | { open?: number | undefined; close?: number | undefined; }',
+      type: `number | { open?: number; close?: number }`,
       required: false,
       description: `Time to wait before showing (can be set independently for open/close).`,
     },
@@ -109,20 +109,20 @@ Contains every component for the tooltip.
     },
     {
       name: 'onOpenChange',
-      type: '((open: boolean) => void)',
+      type: '(open: boolean) => void',
       required: false,
       description: `Event handler called when the open state changes.`,
     },
     {
       name: 'stayInFrame',
-      type: 'boolean | { padding?: Padding | undefined; mainAxis?: boolean | undefined; crossAxis?: boolean | undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } | undefined; rootBoundary?: RootBoundary | undefined; elementContext?: ElementContext | undefined; altBoundary?: boolean | undefined; boundary?: Boundary | undefined; } | Derivable<{ padding?: Padding | undefined; mainAxis?: boolean | undefined; crossAxis?: boolean | undefined; limiter?: { fn: (state: MiddlewareState) => Coords; options?: any; } | undefined; rootBoundary?: RootBoundary | undefined; elementContext?: ElementContext | undefined; altBoundary?: boolean | undefined; boundary?: Boundary | undefined; }>',
+      type: 'ShiftProps | boolean',
       required: false,
       default: '{ padding: 10 }',
       description: `Shifts the tooltip horizontally to stay within viewport bounds. Pass an object to customize shift behavior (mainAxis, crossAxis, padding).`,
     },
     {
       name: 'allowFlip',
-      type: 'boolean | { padding?: Padding | undefined; mainAxis?: boolean | undefined; crossAxis?: boolean | "alignment" | undefined; rootBoundary?: RootBoundary | undefined; elementContext?: ElementContext | undefined; altBoundary?: boolean | undefined; fallbackPlacements?: Placement[] | undefined; fallbackStrategy?: "initialPlacement" | "bestFit" | undefined; fallbackAxisSideDirection?: "start" | "end" | "none" | undefined; flipAlignment?: boolean | undefined; boundary?: Boundary | undefined; } | Derivable<{ padding?: Padding | undefined; mainAxis?: boolean | undefined; crossAxis?: boolean | "alignment" | undefined; rootBoundary?: RootBoundary | undefined; elementContext?: ElementContext | undefined; altBoundary?: boolean | undefined; fallbackPlacements?: Placement[] | undefined; fallbackStrategy?: "initialPlacement" | "bestFit" | undefined; fallbackAxisSideDirection?: "start" | "end" | "none" | undefined; flipAlignment?: boolean | undefined; boundary?: Boundary | undefined; }>',
+      type: 'FlipProps',
       required: false,
       description: `See floating-ui flip().`,
     },
@@ -138,13 +138,6 @@ Contains every component for the tooltip.
       required: false,
       description: `Sets the z-index of the tooltip portal. Only needed for global/scoped tooltips mounted at the root - inline tooltips automatically participate in z-index stacking. See the Scoping section below.`,
     },
-    { name: 'disableAutoCloseOnScroll', type: 'boolean' },
-    { name: 'disableRTL', type: 'boolean' },
-    { name: 'focus', type: '{ enabled?: boolean | undefined; visibleOnly?: boolean | undefined; }' },
-    { name: 'passThrough', type: 'boolean' },
-    { name: 'resize', type: 'boolean | Omit<{ padding?: Padding | undefined; rootBoundary?: RootBoundary | undefined; elementContext?: ElementContext | undefined; altBoundary?: boolean | undefined; boundary?: Boundary | undefined; apply?: ((args: { x: number; y: number; platform: { detectOverflow: (state: MiddlewareState, options?: DetectOverflowOptions | Derivable<DetectOverflowOptions> | undefined) => Promise<SideObject>; } & Platform; placement: Placement; strategy: Strategy; initialPlacement: Placement; middlewareData: MiddlewareData; rects: ElementRects; elements: Elements; } & { availableWidth: number; availableHeight: number; }) => Promisable<void>) | undefined; }, "apply">' },
-    { name: 'scope', type: 'string' },
-    { name: 'strategy', type: 'Strategy' },
   ]}
 />
 
@@ -171,6 +164,11 @@ See the [Floating UI docs](https://floating-ui.com/docs/floatingdelaygroup) for 
 <PropsTable
   data={[
     {
+      name: 'children',
+      type: 'any',
+      description: 'Wrap the tooltips that should share opening and closing delays.',
+    },
+    {
       name: 'delay',
       type: 'Delay',
       default: 0,
@@ -191,7 +189,6 @@ See the [Floating UI docs](https://floating-ui.com/docs/floatingdelaygroup) for 
       required: false,
       description: `Will disable the enter/exit animations while the group is active, but not for the initial enter animation of the first hovered tooltip.`,
     },
-    { name: 'children', type: 'any' },
   ]}
 />
 

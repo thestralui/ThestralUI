@@ -18,8 +18,6 @@
 
 Spacer reserves layout space horizontally, vertically, or in both directions. Its size accepts a numeric dimension or a space token from the active configuration.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/spacer/3.0.0.mdx).
-
 ## Slots
 
 | Slot | Requirement | Omission |
