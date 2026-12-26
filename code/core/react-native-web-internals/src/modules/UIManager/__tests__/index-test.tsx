@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import UIManager from '..'
+import { UIManager } from '..'
 
 function createStyledNode(): HTMLDivElement
 function createStyledNode<T extends keyof HTMLElementTagNameMap>(
@@ -27,6 +27,19 @@ const componentStub = {
     _currentElement: { _owner: {} },
     _debugID: 1,
   },
+}
+
+// The upstream suite also checks updateView, which is not part of the
+// declared web manager. Verify that capability before invoking it.
+function updateView(
+  node: HTMLElement,
+  props: Record<string, unknown>,
+  component?: typeof componentStub
+) {
+  if (!('updateView' in UIManager) || typeof UIManager.updateView !== 'function') {
+    throw new TypeError('UIManager.updateView is unavailable')
+  }
+  UIManager.updateView(node, props, component)
 }
 
 describe('apis/UIManager', () => {
@@ -57,14 +70,14 @@ describe('apis/UIManager', () => {
     test('supports className alias for class', () => {
       const node = createStyledNode()
       const props = { className: 'extra' }
-      UIManager.updateView(node, props, componentStub)
+      updateView(node, props, componentStub)
       expect(node.getAttribute('class')).toEqual('extra')
     })
 
     test('adds correct DOM styles to existing style', () => {
       const node = createStyledNode('div', { color: 'red' })
       const props = { style: { marginTop: 0, marginBottom: 0, opacity: 0 } }
-      UIManager.updateView(node, props, componentStub)
+      updateView(node, props, componentStub)
       expect(node.getAttribute('style')).toEqual(
         'color: red; margin-top: 0px; margin-bottom: 0px; opacity: 0;'
       )
@@ -76,17 +89,17 @@ describe('apis/UIManager', () => {
       const textProp = { text: 'expected-text' }
       const valueProp = { value: 'expected-value' }
 
-      UIManager.updateView(node, textProp)
+      updateView(node, textProp)
       expect(node.value).toEqual('expected-text')
 
-      UIManager.updateView(node, valueProp)
+      updateView(node, valueProp)
       expect(node.value).toEqual('expected-value')
     })
 
     test('sets other attribute values', () => {
       const node = createStyledNode()
       const props = { 'aria-level': '4', 'data-of-type': 'string' }
-      UIManager.updateView(node, props)
+      updateView(node, props)
       expect(node.getAttribute('aria-level')).toEqual('4')
       expect(node.getAttribute('data-of-type')).toEqual('string')
     })
