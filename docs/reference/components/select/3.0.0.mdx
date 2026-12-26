@@ -325,6 +325,8 @@ Extends [YStack](/docs/components/stacks).
 
 ### Select.Viewport
 
+Set `size` on the Select root to size the control and its option rows.
+
 Extends [YStack](/docs/components/stacks). Contains scrollable content items as children.
 On web it includes `data-state="open" | "closed"`.
 
@@ -568,16 +570,3 @@ export default () => (
   </Select>
 )
 ```
-
-## Declared but ignored
-
-These props appear in the published types. Setting them has no effect.
-
-### `Select.Viewport`
-
-<PropsTable
-  component="Select.Viewport"
-  data={[
-    { name: 'size', type: 'string | boolean', description: 'Set size on Select to size the control and option rows.' },
-  ]}
-/>

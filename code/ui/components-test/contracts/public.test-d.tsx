@@ -114,6 +114,7 @@ type Includes<T, K extends PropertyKey> = K extends keyof T ? true : false
 type DialogPolicy = 'trapFocus' | 'disableOutsidePointerEvents' | 'branches'
 
 export type InvalidPublicBindings = [
+  Reject<Includes<ComponentProps<typeof StyledSelect.Viewport>, 'size'>>,
   Reject<
     Includes<
       ComponentProps<typeof StyledSelect.Content>,

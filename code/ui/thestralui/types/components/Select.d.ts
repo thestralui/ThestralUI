@@ -41,12 +41,11 @@ export declare const SelectItemIndicator: import("@thestralui/core").ThestralUIC
 export declare const SelectIndicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
     scope?: import("@thestralui/select").SelectScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
-export declare const SelectViewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope" | "size"> & {
-    size?: string | boolean;
+export declare const SelectViewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope"> & {
     disableScroll?: boolean;
 } & {
     scope?: import("@thestralui/select").SelectScopes;
-}, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope" | "size">, import("@thestralui/core").StaticConfigPublic>;
+}, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope">, import("@thestralui/core").StaticConfigPublic>;
 export declare const SelectScrollUpButton: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
     scope?: import("@thestralui/select").SelectScopes;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
@@ -111,12 +110,11 @@ export declare const selectParts: {
     }, import("@thestralui/core").TextStylePropsBase, {
         size?: SelectSize | undefined;
     }, import("@thestralui/core").StaticConfigPublic>;
-    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope" | "size"> & {
-        size?: string | boolean;
+    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope"> & {
         disableScroll?: boolean;
     } & {
         scope?: import("@thestralui/select").SelectScopes;
-    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope" | "size">, import("@thestralui/core").StaticConfigPublic>;
+    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope">, import("@thestralui/core").StaticConfigPublic>;
 };
 export declare const Select: import("@thestralui/core").Combined<typeof SelectRoot, {
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
@@ -171,12 +169,11 @@ export declare const Select: import("@thestralui/core").Combined<typeof SelectRo
     }, import("@thestralui/core").TextStylePropsBase, {
         size?: SelectSize | undefined;
     }, import("@thestralui/core").StaticConfigPublic>;
-    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope" | "size"> & {
-        size?: string | boolean;
+    Viewport: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "disableScroll" | "scope"> & {
         disableScroll?: boolean;
     } & {
         scope?: import("@thestralui/select").SelectScopes;
-    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope" | "size">, import("@thestralui/core").StaticConfigPublic>;
+    }, import("@thestralui/core").StackStyleBase, Omit<{}, "disableScroll" | "scope">, import("@thestralui/core").StaticConfigPublic>;
     Root: typeof SelectRoot;
 }>;
 //# sourceMappingURL=Select.d.ts.map

@@ -11534,5 +11534,103 @@
     "to": "4.0.0",
     "change": "Narrowed type ./web types AlertDialogProps",
     "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "@thestralui/select",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "@thestralui/select",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types SelectViewportExtraProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types SelectViewportProps",
+    "note": "Move size to the Select root. The viewport consumes no size override."
   }
 ]

@@ -220,8 +220,6 @@ export interface SelectContextValue {
 }
 
 export type SelectViewportExtraProps = SelectScopedProps<{
-  /** a skin-owned size name, threaded opaquely to the skin parts */
-  size?: string | boolean
   disableScroll?: boolean
 }>
 

@@ -35,7 +35,7 @@ function SelectExample() {
           <Select.Icon testID="chevron" />
         </Select.Trigger>
         <Select.Content>
-          <Select.Viewport size testID="viewport" minWidth={280}>
+          <Select.Viewport testID="viewport" minWidth={280}>
             <Select.Group>
               <Select.Item value="one" testID="option">
                 <Select.ItemText>Save</Select.ItemText>

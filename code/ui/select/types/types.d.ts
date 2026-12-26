@@ -174,8 +174,6 @@ export interface SelectContextValue {
     lazyMount?: boolean;
 }
 export type SelectViewportExtraProps = SelectScopedProps<{
-    /** a skin-owned size name, threaded opaquely to the skin parts */
-    size?: string | boolean;
     disableScroll?: boolean;
 }>;
 export type SelectViewportProps = ViewProps & SelectViewportExtraProps;

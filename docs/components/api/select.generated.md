@@ -107,7 +107,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `disableScroll?` | `boolean \| undefined` |
 | `scope?` | `string \| undefined` |
-| `size?` | `string \| boolean \| undefined` |
 
 ## `@thestralui/select:Select.FocusScope`, `@thestralui/ui:Select.FocusScope`, `thestralui:Select.FocusScope`
 
