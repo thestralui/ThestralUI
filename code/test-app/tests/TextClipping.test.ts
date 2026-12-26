@@ -73,3 +73,20 @@ test('clipped links leave the tab order until resizing exposes them', async ({
   await page.keyboard.press(tabStopKey(page, 'Tab'))
   await expect(clipped).toBeFocused()
 })
+
+test('a responsive one-line clamp wraps after the viewport narrows', async ({ page }) => {
+  const text = page.locator('#responsive')
+  await page.setViewportSize({ width: 1200, height: 600 })
+  await expect(text).toHaveCSS('-webkit-line-clamp', '1')
+  expect(await text.evaluate((node) => node.clientHeight)).toBe(22)
+  await page.setViewportSize({ width: 340, height: 600 })
+  await expect(text).toHaveCSS('-webkit-line-clamp', '3')
+  await expect(text).toHaveCSS('white-space', 'normal')
+  expect(await text.evaluate((node) => node.clientHeight)).toBe(66)
+})
+
+test('single-line clipping keeps an earlier explicit maximum width', async ({ page }) => {
+  for (const id of ['limited-ellipsis', 'limited-single']) {
+    await expect(page.locator('#' + id)).toHaveCSS('max-width', '83px')
+  }
+})
