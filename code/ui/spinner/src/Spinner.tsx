@@ -12,6 +12,8 @@ import { YStack } from '@thestralui/stacks'
 import * as React from 'react'
 import { spinnerSize } from './spinnerSize'
 
+const activityIndicator = { tint: '#1976D2', turnDuration: 750 }
+
 type SpinnerExtraProps = {
   size?: 'small' | 'large'
   color?: (ColorTokens | ThemeTokens | (string & {})) | null
@@ -47,7 +49,11 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
       if (!node || !hydrated || reducedMotion) return
       const animation = node.animate?.(
         [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-        { duration: 750, iterations: Number.POSITIVE_INFINITY, easing: 'linear' }
+        {
+          duration: activityIndicator.turnDuration,
+          iterations: Number.POSITIVE_INFINITY,
+          easing: 'linear',
+        }
       )
       return () => animation?.cancel()
     },
@@ -66,7 +72,7 @@ export const Spinner = createStyledHOC(YStack, (props: SpinnerProps, ref) => {
             : 'progressbar'
           : undefined
       }
-      color={color ?? '#1976D2'}
+      color={color ?? activityIndicator.tint}
       alignItems="center"
       justifyContent="center"
       {...stackProps}

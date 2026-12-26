@@ -13,7 +13,7 @@ export async function generateTypes(options: CLIResolvedOptions) {
   })
 }
 
-export async function getTypes(options: CLIResolvedOptions) {
+async function getTypes(options: CLIResolvedOptions) {
   const thestralui = await loadThestralUI(options.thestraluiOptions)
 
   if (!thestralui) {
@@ -58,20 +58,4 @@ export async function getTypes(options: CLIResolvedOptions) {
       })
     })
   )
-
-  // console.log(
-  //   'project',
-  //   files.map((x) => x.getFilePath()),
-  //   files.map((x) => {
-  //     return x.getExportedDeclarations()
-  //   }),
-  //   Object.fromEntries(
-  //     files.flatMap((x) => {
-  //       return [...x.getExportedDeclarations()].map(([k, v]) => {
-  //         return [k, v[0].getType().getApparentType().getText()]
-  //       })
-  //     })
-  //   ),
-
-  //   // files.map((f) => f.getExportSymbols())
 }

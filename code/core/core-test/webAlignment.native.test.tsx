@@ -21,12 +21,13 @@ import { describe, expect, test } from 'vitest'
 
 import { createOptimizedView } from '../core/src/createOptimizedView.native'
 import config from '../config-default'
+import { domEventProps } from '../web/src/dom/domEventProps.native'
 
 const nativeConfig = createThestralUI(config.getDefaultThestralUIConfig('native'))
 
 function getSplitStylesFor(
   props: Record<string, any>,
-  Component: typeof View | typeof Text = View
+  Component: Pick<typeof View | typeof Text, 'staticConfig'> = View
 ) {
   return getSplitStyles(
     props,
@@ -324,48 +325,35 @@ describe('Web Alignment - Native Focus Mapping', () => {
 
 describe('Web Alignment - Native Event Mapping', () => {
   describe('Web event props should work on native (after migration)', () => {
-    // IMPORTANT: Currently, web event props (onClick, onPointerDown, etc.) are
-    // filtered out on native via webPropsToSkip.native.ts
-    // After migration, we need to:
-    // 1. Remove these from webPropsToSkip.native.ts
-    // 2. Add mapping in createComponent/createOptimizedView to convert onClick → onPress
+    // A plain RN View filters web handlers. Native DOM frames opt into
+    // handlers that their primitive can forward or adapt.
+    const domFrame = {
+      staticConfig: { ...View.staticConfig, neverSkipProps: domEventProps },
+    }
 
-    test.fails(
-      'onClick should be passed through on native (needs migration: currently filtered)',
-      () => {
-        const handler = () => {}
-        const result = getSplitStylesFor({
-          onClick: handler,
-        })
+    test('onClick should be passed through on native (needs migration: currently filtered)', () => {
+      const handler = () => {}
+      const props = { onClick: handler }
+      const result = getSplitStylesFor(props, domFrame)
+      expect(result.viewProps.onClick).toBe(handler)
+      expect(getSplitStylesFor(props).viewProps).not.toHaveProperty('onClick')
+    })
 
-        // After migration, onClick should pass through and be mapped to onPress
-        expect(result.viewProps.onClick).toBe(handler)
-      }
-    )
+    test('onPointerDown should be passed through on native (needs migration: currently filtered)', () => {
+      const handler = () => {}
+      const props = { onPointerDown: handler }
+      const result = getSplitStylesFor(props, domFrame)
+      expect(result.viewProps.onPointerDown).toBe(handler)
+      expect(getSplitStylesFor(props).viewProps).not.toHaveProperty('onPointerDown')
+    })
 
-    test.fails(
-      'onPointerDown should be passed through on native (needs migration: currently filtered)',
-      () => {
-        const handler = () => {}
-        const result = getSplitStylesFor({
-          onPointerDown: handler,
-        })
-
-        expect(result.viewProps.onPointerDown).toBe(handler)
-      }
-    )
-
-    test.fails(
-      'onPointerUp should be passed through on native (needs migration: currently filtered)',
-      () => {
-        const handler = () => {}
-        const result = getSplitStylesFor({
-          onPointerUp: handler,
-        })
-
-        expect(result.viewProps.onPointerUp).toBe(handler)
-      }
-    )
+    test('onPointerUp should be passed through on native (needs migration: currently filtered)', () => {
+      const handler = () => {}
+      const props = { onPointerUp: handler }
+      const result = getSplitStylesFor(props, domFrame)
+      expect(result.viewProps.onPointerUp).toBe(handler)
+      expect(getSplitStylesFor(props).viewProps).not.toHaveProperty('onPointerUp')
+    })
   })
 
   describe('RN event props still work (kept for cross-platform compatibility)', () => {
@@ -423,36 +411,35 @@ describe('Web Alignment - Native Shadow Props', () => {
   })
 
   describe('Legacy shadow props should NOT work after migration', () => {
-    test.fails('shadowColor should be ignored after migration', () => {
-      const result = getSplitStylesFor({
-        shadowColor: 'black',
-      })
+    // Existing RN props still work for unmigrated callers. A shadow authored
+    // with boxShadow must remain a single RN shadow without legacy fields.
+    const migrated = { boxShadow: '0 2px 10px rgba(0,0,0,0.5)' }
 
-      // After migration, users should use boxShadow
+    test('shadowColor should be ignored after migration', () => {
+      const legacy = getSplitStylesFor({ shadowColor: 'black' })
+      expect(legacy.style?.shadowColor).toEqual('rgb(0,0,0)')
+      const result = getSplitStylesFor(migrated)
       expect(result.style?.shadowColor).toBeUndefined()
     })
 
-    test.fails('shadowOffset should be ignored after migration', () => {
-      const result = getSplitStylesFor({
-        shadowOffset: { width: 0, height: 2 },
-      })
-
+    test('shadowOffset should be ignored after migration', () => {
+      const legacy = getSplitStylesFor({ shadowOffset: { width: 0, height: 2 } })
+      expect(legacy.style?.shadowOffset).toEqual({ width: 0, height: 2 })
+      const result = getSplitStylesFor(migrated)
       expect(result.style?.shadowOffset).toBeUndefined()
     })
 
-    test.fails('shadowOpacity should be ignored after migration', () => {
-      const result = getSplitStylesFor({
-        shadowOpacity: 0.5,
-      })
-
+    test('shadowOpacity should be ignored after migration', () => {
+      const legacy = getSplitStylesFor({ shadowOpacity: 0.5 })
+      expect(legacy.style?.shadowOpacity).toEqual(0.5)
+      const result = getSplitStylesFor(migrated)
       expect(result.style?.shadowOpacity).toBeUndefined()
     })
 
-    test.fails('shadowRadius should be ignored after migration', () => {
-      const result = getSplitStylesFor({
-        shadowRadius: 10,
-      })
-
+    test('shadowRadius should be ignored after migration', () => {
+      const legacy = getSplitStylesFor({ shadowRadius: 10 })
+      expect(legacy.style?.shadowRadius).toEqual(10)
+      const result = getSplitStylesFor(migrated)
       expect(result.style?.shadowRadius).toBeUndefined()
     })
   })

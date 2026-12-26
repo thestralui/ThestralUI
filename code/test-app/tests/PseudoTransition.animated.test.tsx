@@ -224,15 +224,15 @@ test.describe('Pseudo Transition Tests', () => {
   test('scenario 6: repeated hover cycles keep slow exit timing (reanimated regression)', async ({
     page,
   }) => {
-    const driver = (test.info().project?.metadata as any)?.animationDriver
-    test.skip(
-      driver !== 'reanimated',
-      'Reanimated-specific config cache regression coverage'
-    )
-
-    // Sample the finite JavaScript transition at each elapsed browser time.
-    await page.clock.install({ time: 0 })
-    await page.clock.pauseAt(60_000)
+    // The Playwright clock controls Reanimated's JS frames. CSS and WAAPI
+    // transitions advance on the browser's own animation timeline.
+    const manualClock = test.info().project.metadata.animationDriver === 'reanimated'
+    if (manualClock) {
+      await page.clock.install({ time: 0 })
+      await page.clock.pauseAt(60_000)
+    }
+    const advance = (ms: number) =>
+      manualClock ? page.clock.runFor(ms) : page.waitForTimeout(ms)
 
     const target = page.getByTestId('scenario-6-target')
     const initialOpacity = await getOpacity(page, 'scenario-6-target')
@@ -240,7 +240,7 @@ test.describe('Pseudo Transition Tests', () => {
 
     const runCycle = async () => {
       await target.hover()
-      await page.clock.runFor(350)
+      await advance(350)
       const hoveredOpacity = await getOpacity(page, 'scenario-6-target')
       expect(
         hoveredOpacity,
@@ -248,14 +248,14 @@ test.describe('Pseudo Transition Tests', () => {
       ).toBeGreaterThan(0.7)
 
       await page.mouse.move(0, 0)
-      await page.clock.runFor(300)
+      await advance(300)
       const midExitOpacity = await getOpacity(page, 'scenario-6-target')
       expect(
         midExitOpacity,
         'Exit should still be in progress at 300ms (base 1000ms transition)'
       ).toBeGreaterThan(0.5)
 
-      await page.clock.runFor(900)
+      await advance(900)
       const finalOpacity = await getOpacity(page, 'scenario-6-target')
       expect(finalOpacity, 'Cycle should return to base opacity').toBeCloseTo(0.3, 1)
     }

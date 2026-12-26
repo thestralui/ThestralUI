@@ -1,4 +1,3 @@
-export declare const lineStyles: Set<string>;
 export declare function splitComponents(value: string): string[];
 export declare function startsValueFunction(value: string): boolean;
 export type BorderComponents = {

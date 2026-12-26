@@ -11,6 +11,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
+import { compile as compileWithNode } from '@tailwindcss/node'
 
 import { thestraluiPlugin } from '../vite'
 import {
@@ -81,6 +82,24 @@ describe('the official Tailwind scanner state', () => {
       true
     )
     expect(state.css).toContain('.columns-2')
+  })
+
+  test('the host compiler matches the Node adapter for layered utilities', async () => {
+    const root = await createRoot()
+    const app = path.join(root, 'App.tsx')
+    const input = `@layer thestralui, theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);`
+    const reference = await compileWithNode(input, { base: root, onDependency() {} })
+    const dependencies = new Set<string>()
+    const state = createTailwindScannerState()
+    const utilities = ['columns-2', 'md:columns-3', 'hover:columns-4']
+    await writeFile(app, '<div class="' + utilities.join(' ') + '" />')
+    await state.configure(root, 0, {}, (file) => dependencies.add(file))
+    expect(state.css).toBe(reference.build(utilities))
+    for (const stylesheet of ['theme.css', 'utilities.css']) {
+      expect(dependencies).toContain(require.resolve('tailwindcss/' + stylesheet))
+    }
   })
 
   test('registers scanner-owned sources and rebuilds them through watch changes', async () => {

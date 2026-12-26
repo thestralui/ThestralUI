@@ -87,7 +87,7 @@ describe('4 — existing raw hover color + flat hover clause follow authored ord
       const styles = splitTailwindStyles(View, props as any)
       const className = styles.classNames.background
       const rule = styles.rulesToInsert[className]?.[4]?.[0]
-      const prefix = `@media (hover: hover) {.${className}:where(:hover){background-color:`
+      const prefix = `@media (hover: hover) {.${className}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:`
       return rule?.startsWith(prefix) && rule.endsWith('}}')
         ? rule.slice(prefix.length, -2)
         : null

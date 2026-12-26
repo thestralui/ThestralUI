@@ -1,8 +1,7 @@
 // cost of config.getCSS(), the per-request SSR path (audit item 22). run with:
-//   GETCSS_BENCH=1 THESTRALUI_TARGET=web npx vitest --run \
+//   THESTRALUI_TARGET=web npx vitest --run \
 //     --config ../../packages/vite-plugin-internal/src/vite.config.ts \
 //     getCSSBench.web.test.tsx
-// this benchmark runs on demand.
 
 import { appendFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
@@ -11,11 +10,12 @@ import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI } from '../web/src'
 import { getAllRules, updateRules } from '../web/src/helpers/insertStyleRule'
 
-const LOG = process.env.GETCSS_BENCH_OUT || '/tmp/getcss-bench.txt'
-const out = (line: string) => appendFileSync(LOG, `${line}\n`)
+const LOG = process.env.GETCSS_BENCH_OUT
+const out = (line: string) =>
+  LOG ? appendFileSync(LOG, `${line}\n`) : console.info(line)
 
-test.runIf(process.env.GETCSS_BENCH)('getCSS cost', { timeout: 120_000 }, () => {
-  writeFileSync(LOG, '')
+test('getCSS cost', { timeout: 120_000 }, () => {
+  if (LOG) writeFileSync(LOG, '')
   const conf = createThestralUI(defaultConfig as any) as any
   out(`themes: ${Object.keys(conf.themes).length}`)
 

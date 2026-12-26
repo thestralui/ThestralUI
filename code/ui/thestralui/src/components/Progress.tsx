@@ -12,15 +12,18 @@ import {
   type ProgressExtraProps,
 } from '@thestralui/progress'
 
+// Both paints and the saturated corner stay independent of the spacing scale.
+const progressSkin = { track: 'background', fill: 'color', pill: 100_000 } as const
+
 export const ProgressIndicator = styled(UiProgressIndicator, {
   displayName: 'ProgressIndicator',
-  backgroundColor: 'color',
+  backgroundColor: progressSkin.fill,
 })
 
 const ProgressFrame = styled(UiProgress, {
   displayName: 'Progress',
-  backgroundColor: 'background',
-  borderRadius: 100_000,
+  backgroundColor: progressSkin.track,
+  borderRadius: progressSkin.pill,
 })
 
 export const Progress = withStaticProperties(ProgressFrame, {

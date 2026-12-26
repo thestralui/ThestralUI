@@ -8,6 +8,19 @@ import type { ResponderEvent } from './createResponderEvent'
 import { createResponderEvent } from './createResponderEvent'
 import { ResponderTouchHistoryStore } from './ResponderTouchHistoryStore'
 import {
+  BLUR,
+  CONTEXT_MENU,
+  MOUSE_DOWN,
+  MOUSE_MOVE,
+  MOUSE_UP,
+  MOUSE_CANCEL,
+  TOUCH_START,
+  TOUCH_MOVE,
+  TOUCH_END,
+  TOUCH_CANCEL,
+  SCROLL,
+  SELECT,
+  SELECTION_CHANGE,
   isCancelish,
   isEndish,
   isMoveish,
@@ -91,13 +104,13 @@ const selectionRegistration = [
   { bubbles: true },
 ]
 const shouldSetResponderEvents = {
-  select: selectionRegistration,
-  selectionchange: selectionRegistration,
-  touchstart: startRegistration,
-  mousedown: startRegistration,
-  touchmove: moveRegistration,
-  mousemove: moveRegistration,
-  scroll: scrollRegistration,
+  [SELECT]: selectionRegistration,
+  [SELECTION_CHANGE]: selectionRegistration,
+  [TOUCH_START]: startRegistration,
+  [MOUSE_DOWN]: startRegistration,
+  [TOUCH_MOVE]: moveRegistration,
+  [MOUSE_MOVE]: moveRegistration,
+  [SCROLL]: scrollRegistration,
 }
 
 const emptyResponder = { id: null, idPath: null, node: null }
@@ -166,15 +179,15 @@ function eventListener(domEvent: any) {
    */
 
   // Flag when browser may produce emulated events
-  if (eventType === 'touchstart') {
+  if (eventType === TOUCH_START) {
     state.isEmulatingMouseEvents = true
   }
   // Remove flag when browser will not produce emulated events
-  if (eventType === 'touchmove' || state.trackedTouchCount > 1) {
+  if (eventType === TOUCH_MOVE || state.trackedTouchCount > 1) {
     state.isEmulatingMouseEvents = false
   }
   if (
-    eventType === 'mousemove' &&
+    eventType === MOUSE_MOVE &&
     domEvent.buttons === 0 &&
     state.trackedTouchCount > 0 &&
     !state.isEmulatingMouseEvents
@@ -186,15 +199,15 @@ function eventListener(domEvent: any) {
   // Ignore various events in particular circumstances
   if (
     // Ignore browser emulated mouse events
-    (eventType === 'mousedown' && state.isEmulatingMouseEvents) ||
-    (eventType === 'mousemove' && state.isEmulatingMouseEvents) ||
+    (eventType === MOUSE_DOWN && state.isEmulatingMouseEvents) ||
+    (eventType === MOUSE_MOVE && state.isEmulatingMouseEvents) ||
     // Ignore mousemove if a mousedown didn't occur first
-    (eventType === 'mousemove' && state.trackedTouchCount < 1)
+    (eventType === MOUSE_MOVE && state.trackedTouchCount < 1)
   ) {
     return
   }
   // Remove flag after emulated events are finished
-  if (state.isEmulatingMouseEvents && eventType === 'mouseup') {
+  if (state.isEmulatingMouseEvents && eventType === MOUSE_UP) {
     if (state.trackedTouchCount === 0) {
       state.isEmulatingMouseEvents = false
     }
@@ -294,11 +307,11 @@ function eventListener(domEvent: any) {
       const isTerminateEvent =
         isCancelish(eventType) ||
         // native context menu
-        eventType === 'contextmenu' ||
+        eventType === CONTEXT_MENU ||
         // window blur
-        (eventType === 'blur' && eventTarget === doc.defaultView) ||
+        (eventType === BLUR && eventTarget === doc.defaultView) ||
         // responder (or ancestors) blur
-        (eventType === 'blur' &&
+        (eventType === BLUR &&
           eventTarget.contains(node) &&
           domEvent.relatedTarget !== node) ||
         // native scroll without using a pointer
@@ -326,9 +339,9 @@ function eventListener(domEvent: any) {
 
         // Responders can still avoid termination but only for these events.
         if (
-          eventType === 'contextmenu' ||
-          eventType === 'scroll' ||
-          eventType === 'selectionchange'
+          eventType === CONTEXT_MENU ||
+          eventType === SCROLL ||
+          eventType === SELECTION_CHANGE
         ) {
           // Only call this function is it wasn't already called during negotiation.
           if (wasNegotiated) {
@@ -462,28 +475,28 @@ function attemptTransfer(
  * Use native events as ReactDOM doesn't have a non-plugin API to implement
  * this system.
  */
-const documentEventsCapturePhase = ['blur', 'scroll']
+const documentEventsCapturePhase = [BLUR, SCROLL]
 const documentEventsBubblePhase = [
   // mouse
-  'mousedown',
-  'mousemove',
-  'mouseup',
-  'dragstart',
+  MOUSE_DOWN,
+  MOUSE_MOVE,
+  MOUSE_UP,
+  MOUSE_CANCEL,
   // touch
-  'touchstart',
-  'touchmove',
-  'touchend',
-  'touchcancel',
+  TOUCH_START,
+  TOUCH_MOVE,
+  TOUCH_END,
+  TOUCH_CANCEL,
   // other
-  'contextmenu',
-  'select',
-  'selectionchange',
+  CONTEXT_MENU,
+  SELECT,
+  SELECTION_CHANGE,
 ]
 
 function listen(doc: Document, method: 'addEventListener' | 'removeEventListener') {
-  doc.defaultView?.[method]('blur', eventListener)
+  doc.defaultView?.[method](BLUR, eventListener)
   for (const type of documentEventsBubblePhase) {
-    const cancelable = type === 'touchstart' || type === 'touchmove'
+    const cancelable = type === TOUCH_START || type === TOUCH_MOVE
     if (cancelable) {
       const options = { passive: false, capture: false }
       doc[method](type, eventListener, options)
@@ -528,7 +541,7 @@ export function removeNode(id: ResponderId, node: any) {
  * more complex requirements, such as use with other React libraries for working
  * with scroll views, input views, etc.
  */
-export function terminateResponder(doc?: Document) {
+function terminateResponder(doc?: Document) {
   doc ??= defaultDocument()
   if (!doc) return
   const state = systemFor(doc)

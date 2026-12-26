@@ -5,10 +5,11 @@
       --t-focus-ring: light-dark(#4b91f4, #1e6c9d);
     }
 
-    /* mimic the native viewport full width/height + flex */
-    body,
-    #root,
-    #__next {
+    /* The opt-in reset follows the importing scope, which defaults to the
+       document root. Keep :scope at zero specificity for host overrides. */
+    :where(:scope) body,
+    :where(:scope) #root,
+    :where(:scope) #__next {
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -16,12 +17,7 @@
       margin: 0;
     }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
+    :where(:scope) :is(h1, h2, h3, h4, h5, h6) {
       margin: 0;
       padding: 0;
     }
@@ -33,7 +29,7 @@
       outline: revert;
     }
 
-    :where(p, input, textarea, button, ul, ol, li, pre, dialog) {
+    :where(:scope) :where(p, input, textarea, button, ul, ol, li, pre, dialog) {
       all: unset;
 
       /* Leave placement and stacking of press targets to the component or its caller. */
@@ -67,7 +63,8 @@
     }
 
     /* Apply border-box after the zero-specificity reset above. */
-    * {
+    :where(:scope),
+    :where(:scope) * {
       box-sizing: border-box;
     }
 
@@ -82,7 +79,7 @@
       display: inline;
     }
 
-    a {
+    :where(:scope) a {
       color: inherit;
     }
 

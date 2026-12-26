@@ -1,0 +1,25 @@
+{
+  "private": true,
+  "skipPublish": true,
+  "name": "@thestralui/lsp-linux-x64-gnu",
+  "version": "2.7.7",
+  "description": "The linux-x64 binary for @thestralui/lsp",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thestralui/ThestralUI",
+    "directory": "code/lsp/npm/lsp-linux-x64-gnu"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "files": [
+    "thestralui-lsp"
+  ]
+}

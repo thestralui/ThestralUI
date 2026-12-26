@@ -39,7 +39,6 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   publishedState = null
   for (const key of mediaKeys) {
     delete mediaQueryConfig[key]
-    delete cachedMediaKeyToQuery[key]
   }
   mediaKeys.clear()
   setMediaState({} as MediaQueryState)
@@ -72,7 +71,7 @@ function unlisten() {
  * *and then* re-render with the actual media query state.
  */
 let setupVersion = -1
-export function setupMediaListeners() {
+function setupMediaListeners() {
   if (isWeb && isServer) return
   if (process.env.IS_STATIC) return
 
@@ -530,13 +529,4 @@ export function getMediaState(mediaGroups: Set<string>, layout: WidthHeight) {
     disableMediaTouch = false
   }
   return res
-}
-
-const cachedMediaKeyToQuery: Record<string, string> = {}
-
-export function mediaKeyToQuery(key: string) {
-  return (
-    cachedMediaKeyToQuery[key] ||
-    (cachedMediaKeyToQuery[key] = mediaObjectToString(mediaQueryConfig[key]))
-  )
 }

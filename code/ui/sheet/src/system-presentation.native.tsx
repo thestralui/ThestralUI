@@ -33,6 +33,9 @@ import {
 import { SheetNativeSystemContext } from './SheetContext'
 import type { SystemPresentationProps } from './system-presentation'
 
+// Scrolling and self-scrolling dialog bodies share the system sheet inset.
+const dialogBody = { inset: 20 }
+
 export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
   return getNativeCapabilities().platform === 'ios' && !!controlHost(control)
 }
@@ -226,7 +229,7 @@ function MountedPresentation({
     ) : ownsVerticalScroll(children) ? (
       <View
         flex={1}
-        padding={kind === 'dialog' ? 20 : undefined}
+        padding={kind === 'dialog' ? dialogBody.inset : undefined}
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout
           setMeasuredWidth(width)
@@ -240,7 +243,9 @@ function MountedPresentation({
         keyboardShouldPersistTaps="handled"
         // The system form sheet clips its corners. Inset the scrolling body
         // so the first line and the bottom action both clear the mask.
-        contentContainerStyle={kind === 'dialog' ? { padding: 20 } : undefined}
+        contentContainerStyle={
+          kind === 'dialog' ? { padding: dialogBody.inset } : undefined
+        }
         onContentSizeChange={(nextWidth, nextHeight) => {
           setMeasuredWidth(nextWidth)
           setMeasuredHeight(nextHeight)

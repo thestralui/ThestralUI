@@ -20,15 +20,20 @@ import {
   useSheetContext,
 } from '@thestralui/sheet'
 
-const handleHeight = 10
+const handleMetrics = {
+  height: 10,
+  pill: 1000,
+  sideSpace: '35%',
+  roundingAllowance: 1,
+} as const
 
 const SheetHandleFrame = styled(SheetBehavior.Handle, {
   displayName: 'SheetHandle',
-  height: handleHeight,
-  borderRadius: 1000,
+  height: handleMetrics.height,
+  borderRadius: handleMetrics.pill,
   backgroundColor: 'color-5',
   zIndex: process.env.THESTRALUI_TARGET === 'native' ? 0 : 10,
-  marginHorizontal: '35%',
+  marginHorizontal: handleMetrics.sideSpace,
   marginBottom: '2',
   // Handle opacity aesthetics live in the skin, not the behavior package.
   opacity: '0.5 hover:0.7',
@@ -60,14 +65,14 @@ export const SheetHandle = createRefComponent<
           0,
           Math.ceil(
             (nativeControlTarget.minimum -
-              (typeof props.height === 'number' ? props.height : handleHeight)) /
+              (typeof props.height === 'number' ? props.height : handleMetrics.height)) /
               2
           )
         )
       : 0
   // Android floors hit insets to whole physical pixels. At fractional
   // densities leave a point for the rounding of both the mark and its slop.
-  const inset = needed > 0 ? needed + 1 : 0
+  const inset = needed > 0 ? needed + handleMetrics.roundingAllowance : 0
   return (
     <SheetHandleFrame
       ref={ref}

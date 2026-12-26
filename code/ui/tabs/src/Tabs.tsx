@@ -33,6 +33,7 @@ const isWeb =
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
 const TABS_CONTEXT = 'TabsContext'
+const systemTabs = { alignmentInset: isIos ? 1 : undefined }
 
 export const TabsFrame = styled(View, {
   displayName: 'Tabs',
@@ -296,7 +297,7 @@ export const TabsList = createStyledHOC(
         return (
           <View
             alignSelf="stretch"
-            marginVertical={isIos ? 1 : undefined}
+            marginVertical={systemTabs.alignmentInset}
             {...frame}
             asChild
             ref={forwardedRef}

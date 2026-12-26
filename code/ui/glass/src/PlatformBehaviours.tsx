@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState, type DragEvent } from 'react'
-import { Text, View, type ThestralUIElement } from '@thestralui/core'
+import { Text, useMessages, View, type ThestralUIElement } from '@thestralui/core'
 import { ButtonFrame } from '@thestralui/button'
 import type { PropsWithChildren } from 'react'
 import type {
@@ -26,6 +26,14 @@ type CardMove = {
 const moves = new WeakMap<Document, CardMove>()
 const moveChanged = 'thestralui:card-move'
 
+// These web-only actions accept provider overrides without requiring new keys
+// from applications that supply their own message catalog.
+const moveLabels = {
+  'card.move': 'Move',
+  'card.cancelMove': 'Cancel move',
+  'card.dropHere': 'Drop here',
+}
+
 function CardMoveAction({
   label,
   value,
@@ -38,7 +46,14 @@ function CardMoveAction({
   }, [])
   const [focused, setFocused] = useState(false)
   const [move, setMove] = useState<CardMove>()
+  const messages: ReturnType<typeof useMessages> & Partial<typeof moveLabels> =
+    useMessages()
   const source = move?.source === control
+  const action = source
+    ? 'card.cancelMove'
+    : move && onDrop
+      ? 'card.dropHere'
+      : 'card.move'
   const available = !!(value || (move && onDrop))
 
   useEffect(() => {
@@ -120,9 +135,7 @@ function CardMoveAction({
             }
       }
     >
-      <Text id={label + '-action'}>
-        {source ? 'Cancel move' : move && onDrop ? 'Drop here' : 'Move'}
-      </Text>
+      <Text id={label + '-action'}>{messages[action] ?? moveLabels[action]}</Text>
     </ButtonFrame>
   )
 }

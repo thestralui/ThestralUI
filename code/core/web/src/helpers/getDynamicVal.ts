@@ -1,4 +1,4 @@
-export function getOppositeScheme(scheme: string) {
+function getOppositeScheme(scheme: string) {
   return scheme === 'dark' ? 'light' : 'dark'
 }
 

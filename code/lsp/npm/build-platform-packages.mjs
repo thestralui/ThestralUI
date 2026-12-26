@@ -82,7 +82,9 @@ for (const target of wanted) {
   )
 
   const exe = target.os === 'win32' ? 'thestralui-lsp.exe' : 'thestralui-lsp'
-  const outDir = join(here, target.pkg)
+  // Development workspaces stay private, even after a local build.
+  // Only stage complete platform packages for the separate LSP release.
+  const outDir = join(here, 'dist', target.pkg)
   mkdirSync(outDir, { recursive: true })
 
   const manifest = {
@@ -90,7 +92,7 @@ for (const target of wanted) {
     version: umbrella.version,
     description: `The ${target.os}-${target.cpu} binary for @thestralui/lsp`,
     license: umbrella.license,
-    repository: umbrella.repository,
+    repository: { ...umbrella.repository, directory: `code/lsp/npm/${target.pkg}` },
     // npm reads these to decide whether this optional dependency applies
     os: [target.os],
     cpu: [target.cpu],
@@ -104,6 +106,7 @@ for (const target of wanted) {
   copyFileSync(built, dest)
   if (target.os !== 'win32') chmodSync(dest, 0o755)
 
+  copyFileSync(dest, join(here, target.pkg, exe))
   console.info(`  -> ${dest}`)
 }
 
@@ -123,11 +126,11 @@ if (JSON.stringify(declared) !== JSON.stringify(expected)) {
 // these pins exist, which would otherwise publish an umbrella depending on
 // leaves that were never published at that version.
 const stale = Object.entries(umbrella.optionalDependencies).filter(
-  ([, range]) => range !== umbrella.version
+  ([, range]) => range !== `workspace:${umbrella.version}`
 )
 if (stale.length > 0) {
   for (const [name, range] of stale) {
-    umbrella.optionalDependencies[name] = umbrella.version
+    umbrella.optionalDependencies[name] = `workspace:${umbrella.version}`
     console.info(`  repinned ${name} ${range} -> ${umbrella.version}`)
   }
   writeFileSync(
@@ -136,3 +139,18 @@ if (stale.length > 0) {
   )
 }
 console.info(`umbrella pins ${declared.length} leaves at ${umbrella.version}`)
+
+// npm does not expand workspace protocols. Stage the same exact pins Bun
+// writes into the packed workspace, alongside the versioned binaries.
+const staging = join(here, 'dist', 'thestralui-lsp')
+mkdirSync(staging, { recursive: true })
+for (const file of [...umbrella.files, 'LICENSE']) {
+  copyFileSync(join(here, 'thestralui-lsp', file), join(staging, file))
+}
+const optionalDependencies = Object.fromEntries(
+  declared.map((name) => [name, umbrella.version])
+)
+writeFileSync(
+  join(staging, 'package.json'),
+  `${JSON.stringify({ ...umbrella, optionalDependencies }, null, 2)}\n`
+)

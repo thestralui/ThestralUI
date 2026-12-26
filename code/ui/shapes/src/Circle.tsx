@@ -1,12 +1,12 @@
 import type { GetProps } from '@thestralui/web'
 import { styled } from '@thestralui/web'
 
-import { SquareFrame } from './Square'
+import { shapeRadius, SquareFrame } from './Square'
 import { withShape } from './withShape'
 
 const CircleFrame = styled(SquareFrame, {
   displayName: 'Circle',
-  borderRadius: 100_000_000,
+  borderRadius: shapeRadius.circle,
 })
 
 export const Circle = withShape(CircleFrame, true)

@@ -68,7 +68,7 @@ describe('tailwind components render through the shared renderer', () => {
     const cls = styles.classNames.background
     expect(rules[0]).toBe(`.${cls}{background-color:red}`)
     expect(rules[1]).toBe(
-      `@media (hover: hover) {.${cls}:where(:hover){background-color:blue}}`
+      `@media (hover: hover) {.${cls}:where(:hover):where(:not(:disabled,[aria-disabled=true])){background-color:blue}}`
     )
   })
 

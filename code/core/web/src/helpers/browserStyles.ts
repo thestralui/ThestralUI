@@ -14,6 +14,21 @@ export function getRootStyle() {
   return getComputedStyle(document.documentElement)
 }
 
+// CSSOMs without cascade layers drop the whole block, including the theme
+// metadata needed for hydration. Use the same capability for text and CSSOM.
+export function getCSSLayer() {
+  const layer = process.env.THESTRALUI_CSS_LAYER
+  if (!layer) return ''
+  if (
+    typeof document !== 'undefined' &&
+    (typeof CSSLayerBlockRule === 'undefined' ||
+      typeof CSS === 'undefined' ||
+      !CSS.supports?.('color', 'revert-layer'))
+  )
+    return ''
+  return layer
+}
+
 export function createRuntimeSheet(nonce: string) {
   if (typeof document === 'undefined' || !document.head) return null
   const styleTag = document.createElement('style')
@@ -22,7 +37,7 @@ export function createRuntimeSheet(nonce: string) {
     styleTag.nonce = nonce
   }
   const rootSheet = document.head.appendChild(styleTag).sheet
-  const layer = process.env.THESTRALUI_CSS_LAYER
+  const layer = getCSSLayer()
   if (rootSheet && layer) {
     const index = rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
     const layerRule = rootSheet.cssRules[index]

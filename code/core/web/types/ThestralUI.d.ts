@@ -10,6 +10,4 @@ export declare const ThestralUI: {
     get allSelectors(): Record<string, string>;
     get identifierToValue(): Map<string, any>;
 } | undefined;
-export declare const getValueFromIdentifier: (identifier: string) => any;
-export declare const setIdentifierValue: (identifier: string, value: any) => void;
 //# sourceMappingURL=ThestralUI.d.ts.map

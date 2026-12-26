@@ -1,9 +1,11 @@
 import type { AnimationDriver } from '../types'
 
 const noAnimationDriver = (method: string): any => {
-  console.warn(
-    `No animation driver configured. To use ${method}, you must pass \`animations\` to createThestralUI. See: https://github.com/roopism/thestralUI`
-  )
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      `No animation driver configured. To use ${method}, you must pass \`animations\` to createThestralUI. See: https://github.com/roopism/thestralUI`
+    )
+  }
 }
 
 const createEmptyAnimationDriver = (): AnimationDriver => ({

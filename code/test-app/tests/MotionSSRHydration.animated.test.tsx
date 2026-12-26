@@ -16,12 +16,15 @@ import { setupPage } from './test-utils'
  * it reports CLEAN only if no frame ever lost the SSR-painted values.
  */
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name === 'animated-reanimated',
-    'Reanimated hydrates through a different path (hasAnimationThatNeedsHydrate)'
-  )
-  await setupPage(page, { name: 'MotionSSRHydrationCase', type: 'useCase' })
+test.beforeEach(async ({ page }) => {
+  await setupPage(page, {
+    name: 'MotionSSRHydrationCase',
+    type: 'useCase',
+    searchParams:
+      test.info().project.metadata.animationDriver === 'reanimated'
+        ? { trackHostReplacement: '1' }
+        : {},
+  })
 })
 
 test('SSR-painted transition element never loses its styles across hydration', async ({

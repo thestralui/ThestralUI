@@ -27,20 +27,15 @@ import {
 } from './legacyConditions'
 
 const grammar = styleGrammarTooling
+const { defaultMediaKeys, grammarEntries, standaloneValueProps } = grammar
 
 export const {
   assessFlatConversion,
   createModifierRegistry,
-  defaultMediaKeys,
-  evaluateProgram,
   expandToLonghands,
-  grammarEntries,
   grammarPlatformNames,
-  legacyPartComposite,
   mergeProgramValues,
   parseValue,
-  programEligibility,
-  standaloneValueProps,
   parseTransformString,
 } = grammar
 

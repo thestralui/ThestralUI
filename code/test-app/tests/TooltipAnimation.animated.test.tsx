@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { getComputedTranslateY, setupPage } from './test-utils'
 
 /**
- * TOOLTIP CSS ANIMATION TESTS
+ * TOOLTIP ANIMATION TESTS
  *
- * Validates that CSS tooltip animations have proper intermediate states:
+ * Validates that tooltip animations have proper intermediate states:
  * 1. Enter animation should animate y translation AND opacity smoothly
  * 2. Exit animation should animate y translation AND opacity smoothly
  * 3. First show should behave identically to subsequent shows
@@ -46,14 +46,7 @@ function isIntermediate(
 }
 
 test.describe('Tooltip animation', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    // These tests validate CSS transition intermediate states using transition="lazy"
-    // which is CSS-specific. Skip for non-CSS animation drivers.
-    const animationDriver = testInfo.project.metadata?.animationDriver
-    if (animationDriver && animationDriver !== 'css') {
-      test.skip()
-    }
-
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, {
       name: 'TooltipAnimationCase',
       type: 'useCase',
@@ -231,21 +224,34 @@ test.describe('Tooltip animation', () => {
     expect(await elementExists(page, 'tooltip-content'), 'Hidden after exit').toBe(false)
   })
 
-  // TEST 5: Arrow size validation - SKIPPED pending Tooltip arrow sizing fix
-  test.skip('arrow has proper size (not tiny)', async ({ page }) => {
-    // Show tooltip
+  // TEST 5: Arrow geometry
+  test('arrow has proper size (not tiny)', async ({ page }) => {
+    // Arrow sizes are pixels. Check the two authored sizes and the painted
+    // diagonal of the square after Popper rotates it by 45 degrees.
     await page.getByTestId('tooltip-trigger').hover()
-    await page.waitForTimeout(1500)
+    const smallArrow = page.getByTestId('tooltip-arrow')
+    await expect(smallArrow).toHaveCSS('width', '4px')
+    await expect(smallArrow).toHaveCSS('height', '4px')
+    await expect(page.getByTestId('tooltip-content')).toHaveCSS('opacity', '1')
+    const smallBox = await smallArrow.boundingBox()
+    expect(smallBox?.width).toBeCloseTo(4 * Math.SQRT2, 2)
+    expect(smallBox?.height).toBeCloseTo(4 * Math.SQRT2, 2)
 
-    const arrowSize = await page.evaluate(() => {
-      const arrow = document.querySelector('[data-testid="tooltip-arrow"]')
-      if (!arrow) return { width: 0, height: 0, exists: false }
-      const rect = arrow.getBoundingClientRect()
-      return { width: rect.width, height: rect.height, exists: true }
+    await page.mouse.move(0, 0)
+    await expect(smallArrow).toHaveCount(0)
+    await page.getByTestId('tooltip-trigger-quick').hover()
+    const arrow = page.getByTestId('tooltip-arrow-quick')
+    await expect(arrow).toHaveCSS('width', '6px')
+    await expect(arrow).toHaveCSS('height', '6px')
+    await expect(page.getByTestId('tooltip-content-quick')).toHaveCSS('opacity', '1')
+    const arrowSize = await arrow.evaluate((node) => {
+      const rect = node.getBoundingClientRect()
+      return { width: rect.width, height: rect.height, exists: node.isConnected }
     })
 
     expect(arrowSize.exists, 'Arrow element exists').toBe(true)
-    // Arrow should have reasonable size (size="2" should be ~16px, not tiny)
+    expect(arrowSize.width).toBeCloseTo(6 * Math.SQRT2, 2)
+    expect(arrowSize.height).toBeCloseTo(6 * Math.SQRT2, 2)
     expect(arrowSize.width, 'Arrow width should not be tiny').toBeGreaterThan(8)
     expect(arrowSize.height, 'Arrow height should not be tiny').toBeGreaterThan(8)
   })

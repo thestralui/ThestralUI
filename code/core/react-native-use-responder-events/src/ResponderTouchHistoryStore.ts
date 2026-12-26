@@ -115,7 +115,7 @@ function timestampForTouch(touch: Touch): number {
 }
 
 function getTouchIdentifier({ identifier }: Touch): number {
-  if (identifier == null) {
+  if (process.env.NODE_ENV !== 'production' && identifier == null) {
     console.error('Touch object is missing identifier.')
   }
   if (process.env.NODE_ENV === 'development') {

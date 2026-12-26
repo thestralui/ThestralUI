@@ -12,6 +12,12 @@ type Probe = {
   render: (level: number, target: string) => ReactElement
 }
 
+// Each presence phase replaces the base transition. Keep the original probes
+// available and let the phase tests opt into per-property timings within each phase.
+const explicitPhaseTiming =
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).has('phaseTiming')
+
 const probes: Probe[] = [
   {
     id: '01',
@@ -686,7 +692,14 @@ const probes: Probe[] = [
         testID={target}
         size={40}
         bg="blue-600"
-        transition={{ enter: '300ms', exit: '100ms', opacity: '500ms' }}
+        transition={
+          explicitPhaseTiming
+            ? {
+                enter: { duration: '300ms', opacity: '500ms' },
+                exit: { duration: '100ms', opacity: '500ms' },
+              }
+            : { enter: '300ms', exit: '100ms', opacity: '500ms' }
+        }
         opacity="enter:0 exit:0"
         scale="enter:0.5 exit:0.5"
       />
@@ -702,7 +715,14 @@ const probes: Probe[] = [
         testID={target}
         size={40}
         bg="blue-600"
-        transition={{ enter: '300ms', exit: '100ms', delay: 200 }}
+        transition={
+          explicitPhaseTiming
+            ? {
+                enter: { duration: '300ms', delay: 200 },
+                exit: { duration: '100ms', delay: 200 },
+              }
+            : { enter: '300ms', exit: '100ms', delay: 200 }
+        }
         opacity="enter:0 exit:0"
         scale="enter:0.5 exit:0.5"
       />

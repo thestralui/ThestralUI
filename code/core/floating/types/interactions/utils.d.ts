@@ -22,9 +22,6 @@ export declare function enqueueFocus(el: HTMLElement | null, options?: {
     sync?: boolean;
 }): void;
 type DisabledIndices = Array<number> | ((index: number) => boolean);
-export declare function isListIndexDisabled(listRef: {
-    current: Array<HTMLElement | null>;
-}, index: number, disabledIndices?: DisabledIndices): boolean;
 export declare function findNonDisabledListIndex(listRef: {
     current: Array<HTMLElement | null>;
 }, { startingIndex, decrement, disabledIndices, amount, }?: {

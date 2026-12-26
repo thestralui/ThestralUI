@@ -37,6 +37,8 @@ import { isValidElement } from 'react'
 
 export type ButtonSize = ComponentSize | boolean
 
+const buttonMetrics = { lineWidth: 1, circularRadius: 1000 } as const
+
 const ButtonContext = createStyledContext<
   { size?: ButtonSize } & Pick<ButtonBehaviorProps, 'color' | 'fontWeight'>
 >({ size: 'md', color: undefined, fontWeight: undefined })
@@ -54,7 +56,7 @@ const buttonIconSize = (size?: ButtonSize) => buttonSizing(size)?.icon ?? 16
 const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
-  const borderedHeight = sizing.height + 2
+  const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
   return {
     // At accessibility sizes give the title the whole interior. A joining
     // script can gain width when the last letter takes its final form.
@@ -130,7 +132,7 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   // height below accounts for, so the variants line up
   borderColor: 'transparent',
   borderStyle: 'solid',
-  borderWidth: 1,
+  borderWidth: buttonMetrics.lineWidth,
   cursor: 'web:pointer',
   // The light tint ramp already stops at the AA limit on press.
   // Fading the whole button into the page breaks that pairing.
@@ -167,12 +169,12 @@ export const ButtonFrame = ButtonFrameBase.resolve((props, env) => {
   const sizing = buttonSizing(props.size as ButtonSize, env)
   if (!sizing) return
   // the control height plus the frame's 1px border on each side
-  const borderedHeight = sizing.height + 2
+  const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
   const side = GlassButton
     ? Math.max(nativeControlTarget.minimum, borderedHeight)
     : borderedHeight
   return {
-    borderRadius: 1000,
+    borderRadius: buttonMetrics.circularRadius,
     paddingHorizontal: 0,
     height: side,
     maxHeight: side,

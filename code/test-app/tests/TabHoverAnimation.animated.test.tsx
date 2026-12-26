@@ -211,15 +211,7 @@ test('exit completes: no ghost content after mouse leaves', async ({ page }) => 
   await expect(slideContent).toHaveCount(0, { timeout: 2000 })
 })
 
-test('exit completes: rapid sweep then leave has no ghosts', async ({
-  page,
-}, testInfo) => {
-  // reanimated driver doesn't complete exit after rapid sweep (known limitation)
-  test.skip(
-    testInfo.project.name === 'animated-reanimated',
-    'reanimated exit incomplete after rapid sweep'
-  )
-
+test('exit completes: rapid sweep then leave has no ghosts', async ({ page }) => {
   // rapidly sweep across all tabs
   await sweepTabs(page, TAB_IDS, 30)
   await page.waitForTimeout(100)
@@ -394,13 +386,7 @@ async function realisticMouseMove(
 
 test('trigger switch race: no close events during realistic switching', async ({
   page,
-}, testInfo) => {
-  // reanimated driver has different animation timing that causes brief close/reopen cycles
-  // during multi-trigger hover switching - this is a known limitation on web
-  test.skip(
-    testInfo.project.name === 'animated-reanimated',
-    'reanimated hover timing causes close events during trigger switch'
-  )
+}) => {
   await page.evaluate(() => {
     ;(window as any).__popoverCloseCount = 0
   })

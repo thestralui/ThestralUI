@@ -18,11 +18,7 @@ import { setupPage } from './test-utils'
  * runs in test-app without rebuilding the whole site.
  */
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name === 'animated-reanimated',
-    'Reanimated driver has larger frame jumps during rapid position changes on web'
-  )
+test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'LogoDotInterruptCase', type: 'useCase' })
   await page.waitForTimeout(500)
 })

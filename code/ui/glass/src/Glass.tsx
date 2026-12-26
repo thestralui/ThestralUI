@@ -104,7 +104,7 @@ export const Glass: GlassComponent = withStaticProperties(
       const scheme = useThemeScheme()
       const fill =
         scheme === 'dark' && glassStyle === 'regular'
-          ? 'rgba(0,0,0,0.6)'
+          ? defaultTint.regularDark
           : defaultTint[glassStyle]
       const filter =
         glassStyle === 'regular' ? mode : mode === regularBlur ? clearBlur : 'blur(8px)'

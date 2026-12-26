@@ -495,9 +495,11 @@ export class PressResponder {
     }
 
     if (nextState == null || nextState === ERROR) {
-      console.error(
-        `PressResponder: Invalid signal ${signal} for state ${prevState} on responder`
-      )
+      if (process.env.NODE_ENV !== 'production') {
+        console.error(
+          `PressResponder: Invalid signal ${signal} for state ${prevState} on responder`
+        )
+      }
     } else if (prevState !== nextState) {
       this._performTransitionSideEffects(prevState, nextState, signal, event)
 

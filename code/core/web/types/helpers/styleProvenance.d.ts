@@ -1,4 +1,3 @@
-export declare const STYLE_TOKEN_PROVENANCE_KEY = "thestralui.styleTokenProvenance";
 export type StyleTokenBinding = {
     /** original token string before resolution, e.g. 'background' or 'color-9' */
     token: string;

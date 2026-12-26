@@ -264,8 +264,7 @@ test.describe('Sheet Animation - CSS Driver', () => {
     }
   })
 
-  // transitionConfig not working reliably with CSS driver
-  test.skip('transitionConfig prop works without animation prop', async ({ page }) => {
+  test('transitionConfig prop works without animation prop', async ({ page }) => {
     const frame = page.getByTestId('transitionConfig-only-frame').first()
     const trigger = page.getByTestId('transitionConfig-only-trigger')
     const closeButton = page.getByTestId('transitionConfig-only-close')
@@ -360,7 +359,7 @@ test.describe('Sheet Animation - Reanimated Driver (default)', () => {
     await setupPage(page, {
       name: 'SheetAnimationCase',
       type: 'useCase',
-      // No animationDriver param = default reanimated
+      searchParams: { animationDriver: 'reanimated' },
     })
   })
 
@@ -383,9 +382,6 @@ test.describe('Sheet Animation - Reanimated Driver (default)', () => {
   })
 
   test('transitionConfig prop works', async ({ page }) => {
-    // transitionConfig only works with JS animation drivers, not CSS
-    const driver = (test.info().project?.metadata as any)?.animationDriver
-    test.skip(driver === 'css', 'transitionConfig not supported by CSS animation driver')
     const frame = page.getByTestId('transitionConfig-only-frame').first()
     const trigger = page.getByTestId('transitionConfig-only-trigger')
     const closeButton = page.getByTestId('transitionConfig-only-close')
@@ -399,9 +395,6 @@ test.describe('Sheet Animation - Reanimated Driver (default)', () => {
   })
 
   test('transitionConfig overrides transition prop', async ({ page }) => {
-    // transitionConfig only works with JS animation drivers, not CSS
-    const driver = (test.info().project?.metadata as any)?.animationDriver
-    test.skip(driver === 'css', 'transitionConfig not supported by CSS animation driver')
     // transition="quick" (fast) + transitionConfig={type:'timing',duration:1000} (slow)
     // if override works, the 1000ms config should make it measurably slower than the 100ms baseline
     const baselineDuration = await measureSheetAnimationDuration(

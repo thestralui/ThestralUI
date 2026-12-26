@@ -64,13 +64,6 @@ export async function getOptions({
   }
 }
 
-export function ensure(condition: boolean, message: string) {
-  if (!condition) {
-    console.error(chalk.red.bold('Error:'), chalk.yellow(`${message}`))
-    process.exit(1)
-  }
-}
-
 const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
 let cachedPath = ''
 
@@ -98,14 +91,4 @@ export const loadThestralUI = async (
     config: opts.config ?? (await getDefaultThestralUIConfigPath()),
   })
   return loaded
-}
-
-const disposers = new Set<Function>()
-
-export function registerDispose(cb: () => void) {
-  disposers.add(cb)
-}
-
-export function disposeAll() {
-  disposers.forEach((cb) => cb())
 }

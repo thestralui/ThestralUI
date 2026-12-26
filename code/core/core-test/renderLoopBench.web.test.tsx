@@ -1,8 +1,7 @@
 // render-loop cost of the style split, refereeing hot-path changes. run with:
-//   RENDER_BENCH=1 THESTRALUI_TARGET=web npx vitest --run \
+//   THESTRALUI_TARGET=web npx vitest --run \
 //     --config ../../packages/vite-plugin-internal/src/vite.config.ts \
 //     renderLoopBench.web.test.tsx
-// this benchmark runs on demand.
 
 import { beforeAll, expect, test } from 'vitest'
 
@@ -25,7 +24,7 @@ const cases: Record<string, Record<string, any>> = {
   'transform numerics (family programs)': { x: 10, y: 20, scale: 2 },
 }
 
-test.runIf(process.env.RENDER_BENCH)('render-loop split cost', () => {
+test('render-loop split cost', () => {
   const results: string[] = []
   for (const [name, props] of Object.entries(cases)) {
     // warmup fills the parse and lowered-program caches: steady-state is what

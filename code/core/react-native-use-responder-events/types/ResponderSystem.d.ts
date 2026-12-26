@@ -29,12 +29,6 @@ export type ResponderConfig = {
 export declare function addNode(id: ResponderId, node: any, config: ResponderConfig): void;
 export declare function removeNode(id: ResponderId, node: any): void;
 /**
- * Allow the current responder to be terminated from within components to support
- * more complex requirements, such as use with other React libraries for working
- * with scroll views, input views, etc.
- */
-export declare function terminateResponder(doc?: Document): void;
-/**
  * Allow unit tests to inspect the current responder in the system.
  * FOR TESTING ONLY.
  */

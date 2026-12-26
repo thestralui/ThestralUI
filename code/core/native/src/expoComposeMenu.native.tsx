@@ -18,6 +18,9 @@ type MenuColors = {
 // Match Expo's edge-to-edge popup positioning near the bottom system bar.
 const popupProperties = { clippingEnabled: false }
 
+// Compose renders state indicators in the trailing icon slot.
+const stateGlyphs = { mixed: '−', on: '✓' }
+
 type ComposeMenuProps = ExpoMenuViewProps & { ref?: React.Ref<{ show(): void }> }
 
 // The community menu doesn't expose its container and resets the slot text
@@ -137,9 +140,7 @@ export function createComposeMenu(
         )}
         {(state === 'on' || state === 'mixed') && (
           <DropdownMenuItem.TrailingIcon>
-            <Text style={{ typography: 'labelLarge' }}>
-              {state === 'mixed' ? '−' : '✓'}
-            </Text>
+            <Text style={{ typography: 'labelLarge' }}>{stateGlyphs[state]}</Text>
           </DropdownMenuItem.TrailingIcon>
         )}
       </DropdownMenuItem>

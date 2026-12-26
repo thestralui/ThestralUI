@@ -18,6 +18,8 @@ import { type RefComponent, styled, type ThestralUIElement } from '@thestralui/c
  * Styled parts — the default skin over the unstyled @thestralui/toast primitives.
  * -----------------------------------------------------------------------------------------------*/
 
+const toastElevation = { ink: 'rgba(0, 0, 0, 0.15)', offset: 4, blur: 12 } as const
+
 export const ToastItem = styled(ToastBehavior.Item, {
   displayName: 'ToastItem',
   backgroundColor: 'background',
@@ -26,9 +28,9 @@ export const ToastItem = styled(ToastBehavior.Item, {
   paddingVertical: '3',
   borderWidth: 1,
   borderColor: 'border-color',
-  shadowColor: 'rgba(0, 0, 0, 0.15)',
-  shadowOffset: { width: 0, height: 4 },
-  shadowRadius: 12,
+  shadowColor: toastElevation.ink,
+  shadowOffset: { width: 0, height: toastElevation.offset },
+  shadowRadius: toastElevation.blur,
   outlineWidth: 'focus-visible:2px',
   outlineColor: 'focus-visible:color-8',
   outlineStyle: 'focus-visible:solid',

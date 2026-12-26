@@ -22,6 +22,8 @@ import {
   styled,
 } from '@thestralui/web'
 
+const hiddenBox = { side: 1 } as const
+
 // Standard "sr-only" visually-hidden style block:
 // - position: absolute + 1x1 clipped box so it consumes no layout
 // - overflow: hidden + clip so the content isn't painted
@@ -34,9 +36,9 @@ const VisuallyHiddenFrame = styled(Text, {
   displayName: 'VisuallyHidden',
 
   position: 'absolute',
-  width: 1,
-  height: 1,
-  margin: -1,
+  width: hiddenBox.side,
+  height: hiddenBox.side,
+  margin: -hiddenBox.side,
   padding: 0,
   borderWidth: 0,
   zIndex: -10000,
@@ -56,9 +58,9 @@ const VisuallyHiddenFrame = styled(Text, {
     preserveDimensions: {
       false: {
         position: 'absolute',
-        width: 1,
-        height: 1,
-        margin: -1,
+        width: hiddenBox.side,
+        height: hiddenBox.side,
+        margin: -hiddenBox.side,
       },
       true: {
         margin: 0,

@@ -482,15 +482,17 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
  * ToastViewport
  * -----------------------------------------------------------------------------------------------*/
 
+const viewportMetrics = { center: '50%', edge: '100%', width: 356 } as const
+
 const ToastViewportFrame = styled(View, {
   displayName: 'ToastViewport',
   position: isWeb ? ('fixed' as any) : 'absolute',
   zIndex: 100000,
   pointerEvents: 'box-none',
-  maxWidth: '100%',
+  maxWidth: viewportMetrics.edge,
   // The items are absolute. Android clips accessible and touch bounds to
   // their parent, so give them the safe screen height to lay out inside.
-  ...(isWeb ? { width: 356 } : { top: 'safe', bottom: 'safe' }),
+  ...(isWeb ? { width: viewportMetrics.width } : { top: 'safe', bottom: 'safe' }),
   minHeight: 1,
 })
 
@@ -623,7 +625,10 @@ const ToastViewport = createStyledHOC(
     // web center keeps its 50% + translate centering (margins would uncenter it)
     const centerStyle =
       isWeb && xPosition === 'center'
-        ? { left: '50%', transform: 'translateX(-50%)' }
+        ? {
+            left: viewportMetrics.center,
+            transform: `translateX(-${viewportMetrics.center})`,
+          }
         : null
 
     const { setExpanded } = ctx
@@ -1375,7 +1380,9 @@ const ToastItemInner = createStyledHOC(
                   right={0}
                   height={gapFillerHeight}
                   pointerEvents="auto"
-                  {...(isTop ? { top: '100%' } : { bottom: '100%' })}
+                  {...(isTop
+                    ? { top: viewportMetrics.edge }
+                    : { bottom: viewportMetrics.edge })}
                 />
               )}
               {rest.asChild ? <Slottable>{children}</Slottable> : children}

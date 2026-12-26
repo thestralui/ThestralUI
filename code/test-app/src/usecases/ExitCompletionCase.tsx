@@ -20,6 +20,12 @@ type ExitProbe = {
   target: (id: string) => ReactElement
 }
 
+// Motion produces one CSS transform per host. Give that property its full
+// timing, and use separate hosts when translation and scale need different clocks.
+const motionTransforms =
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).has('motionTransforms')
+
 const probes: ExitProbe[] = [
   {
     name: '01-basic-exit',
@@ -162,7 +168,11 @@ const probes: ExitProbe[] = [
         opacity="exit:0"
         testID={id}
         key={id}
-        transition={{ scale: '500ms', duration: '100ms' }}
+        transition={
+          motionTransforms
+            ? { opacity: '100ms', duration: '500ms' }
+            : { scale: '500ms', duration: '100ms' }
+        }
       />
     ),
   },
@@ -197,17 +207,22 @@ const probes: ExitProbe[] = [
   },
   {
     name: '53-transform-subkeys',
-    target: (id) => (
-      <Square
-        bg="blue-600"
-        size={36}
-        y="exit:50px"
-        scale="exit:0.5"
-        testID={id}
-        key={id}
-        transition={{ y: '500ms', scale: '100ms', duration: '100ms' }}
-      />
-    ),
+    target: (id) =>
+      motionTransforms ? (
+        <Square testID={id} key={id} size={36} y="exit:50px" transition="500ms">
+          <Square bg="blue-600" size={36} scale="exit:0.5" transition="100ms" />
+        </Square>
+      ) : (
+        <Square
+          bg="blue-600"
+          size={36}
+          y="exit:50px"
+          scale="exit:0.5"
+          testID={id}
+          key={id}
+          transition={{ y: '500ms', scale: '100ms', duration: '100ms' }}
+        />
+      ),
   },
   {
     name: '55-zero-animatable',

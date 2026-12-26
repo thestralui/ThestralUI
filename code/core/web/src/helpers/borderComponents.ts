@@ -3,7 +3,7 @@
 // expansion) routes through it so they cannot disagree on what counts as a
 // width, a line style, or a color
 
-export const lineStyles = new Set([
+const lineStyles = new Set([
   'none',
   'hidden',
   'dotted',

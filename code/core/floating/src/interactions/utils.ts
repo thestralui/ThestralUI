@@ -172,7 +172,7 @@ export function enqueueFocus(
 
 type DisabledIndices = Array<number> | ((index: number) => boolean)
 
-export function isListIndexDisabled(
+function isListIndexDisabled(
   listRef: { current: Array<HTMLElement | null> },
   index: number,
   disabledIndices?: DisabledIndices

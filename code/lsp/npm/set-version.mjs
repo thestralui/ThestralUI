@@ -41,7 +41,14 @@ if (leaves.length === 0) {
   console.error('the umbrella declares no optionalDependencies to repin')
   process.exit(1)
 }
-for (const name of leaves) umbrella.optionalDependencies[name] = version
+for (const name of leaves) {
+  const leafPath = join(here, name.split('/')[1], 'package.json')
+  const leaf = JSON.parse(readFileSync(leafPath, 'utf8'))
+  if (leaf.name !== name) throw new Error(`incorrect platform package at ${leafPath}`)
+  leaf.version = version
+  writeFileSync(leafPath, `${JSON.stringify(leaf, null, 2)}\n`)
+  umbrella.optionalDependencies[name] = `workspace:${version}`
+}
 
 writeFileSync(path, `${JSON.stringify(umbrella, null, 2)}\n`)
 console.info(`@thestralui/lsp and its ${leaves.length} leaves set to ${version}`)

@@ -25,11 +25,13 @@ export function mergeRefs(
         ref.current = node
         return
       }
-      console.error(
-        `mergeRefs cannot handle Refs of type boolean, number or string, received ref ${String(
-          ref
-        )}`
-      )
+      if (process.env.NODE_ENV !== 'production') {
+        console.error(
+          `mergeRefs cannot handle Refs of type boolean, number or string, received ref ${String(
+            ref
+          )}`
+        )
+      }
     })
   }
 }

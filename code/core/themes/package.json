@@ -83,7 +83,7 @@
   "scripts": {
     "generate": "node ./scripts/generate.mjs",
     "check:v5-color-scales": "bun ./scripts/generate-v5-color-scales.ts --check",
-    "test": "bun test tests/themes.test.ts",
+    "test": "bun scripts/check-palettes.ts && bun test tests/themes.test.ts",
     "test:types": "vitest --typecheck --run tests/themes.test-d.ts",
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",

@@ -1,11 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.metadata?.animationDriver !== 'motion',
-    'Motion driver linked-value profile'
-  )
+test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'MotionLinkedBenchmarkCase', type: 'useCase' })
 })
 

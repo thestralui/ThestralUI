@@ -18,7 +18,12 @@ import {
 
 export type SwitchSize = ComponentSize | boolean
 
-const THUMB_INSET = 2
+const switchMetrics = {
+  thumbInset: 2,
+  aspect: 1.9,
+  pill: 1000,
+  thumbElevation: '0 1px 2px rgba(0,0,0,0.18)',
+} as const
 
 // the track is the ladder's square stretched into a pill (1.9 wide), so a
 // switch and a checkbox at the same size read as the same weight
@@ -27,7 +32,7 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
   if (!sizing) return
   const target = isWeb && compactTarget(sizing.square)
   return {
-    width: Math.round(sizing.square * 1.9),
+    width: Math.round(sizing.square * switchMetrics.aspect),
     height: sizing.square,
     minHeight:
       process.env.THESTRALUI_TARGET === 'web' && sizing.square < 24
@@ -42,7 +47,7 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
 const getSwitchThumbSize = styled.dynamic<SwitchSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
-  const side = sizing.square - THUMB_INSET * 2
+  const side = sizing.square - switchMetrics.thumbInset * 2
   return {
     width: side,
     height: side,
@@ -51,8 +56,8 @@ const getSwitchThumbSize = styled.dynamic<SwitchSize>((val, env) => {
 
 export const SwitchFrame = styled(SwitchBehaviorFrame, {
   displayName: 'Switch',
-  borderRadius: 1000,
-  padding: THUMB_INSET,
+  borderRadius: switchMetrics.pill,
+  padding: switchMetrics.thumbInset,
   // Selection inverts the theme. Keep the mauve ring on the page
   // side of the border so the two strokes remain distinct.
   outlineColor: isWeb
@@ -87,8 +92,8 @@ export const SwitchFrame = styled(SwitchBehaviorFrame, {
 export const SwitchThumbFrame = styled(SwitchBehaviorThumbFrame, {
   displayName: 'SwitchThumb',
   opacity: 'disabled:0.45',
-  borderRadius: 1000,
-  boxShadow: '0 1px 2px rgba(0,0,0,0.18)',
+  borderRadius: switchMetrics.pill,
+  boxShadow: switchMetrics.thumbElevation,
   variants: {
     size: getSwitchThumbSize,
 

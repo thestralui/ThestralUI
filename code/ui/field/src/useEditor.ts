@@ -1,12 +1,23 @@
 import * as React from 'react'
 import type { FieldControlContextValue } from './types'
 
-// A provider can own more than one editor. Keep each editor's generated ID
-// and edit history independent of the caption's current target.
+// Before effects run the caption already points at the provider's default ID.
+// Reserve that ID for the first editor only. The registration callback is
+// stable for each Field or Item, even as its active caption target changes.
+const primaryEditors = new WeakMap<
+  FieldControlContextValue['registerControl'],
+  { owner: string; id: string }
+>()
 export function useEditor(context: FieldControlContextValue): FieldControlContextValue {
-  const generated = React.useId()
+  const owner = React.useId()
   const current = React.useRef<string | undefined>(undefined)
   const register = context.registerControl
+  let primary = primaryEditors.get(register)
+  if (!primary && context.ariaProps.id) {
+    primary = { owner, id: context.ariaProps.id }
+    primaryEditors.set(register, primary)
+  }
+  const generated = primary?.owner === owner ? primary.id : owner
   const registerControl = React.useCallback<FieldControlContextValue['registerControl']>(
     (control) => {
       const id = control.id ?? generated

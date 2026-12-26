@@ -31,7 +31,6 @@ export type TouchEvent = {
 };
 export declare const BLUR = "blur";
 export declare const CONTEXT_MENU = "contextmenu";
-export declare const FOCUS_OUT = "focusout";
 export declare const MOUSE_DOWN = "mousedown";
 export declare const MOUSE_MOVE = "mousemove";
 export declare const MOUSE_UP = "mouseup";

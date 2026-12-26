@@ -4,7 +4,6 @@
  */
 
 import { type GestureState } from '@thestralui/native'
-import { updateGestureState } from './updateGestureState'
 
 export type { GestureState as GestureHandlerState } from '@thestralui/native'
 
@@ -37,20 +36,3 @@ export function isGestureHandlerEnabled(): boolean {
 export function getGestureHandlerState(): GestureState {
   return getSheetGestureHandlerState()
 }
-
-export function setGestureHandlerState(updates: Partial<GestureState>): void {
-  const g = globalThis as typeof globalThis & {
-    [SHEET_GESTURE_STATE_KEY]?: GestureState
-  }
-
-  const sheetState = g[SHEET_GESTURE_STATE_KEY]
-  if (sheetState) {
-    Object.assign(sheetState, updates)
-    return
-  }
-
-  updateGestureState(getSheetGestureHandlerState(), updates)
-}
-
-// alias for backward compatibility
-export const setGestureState = setGestureHandlerState

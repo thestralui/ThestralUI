@@ -23,13 +23,23 @@ test('single-axis indicator suppression leaves the other scrollbar available', a
       const scrollport = view.node()
       // Some browser profiles hide scrollbars by default. Check the actual
       // author rules too, so a hidden platform scrollbar cannot mask a bug.
-      const hidesBothAxes = Array.from(document.styleSheets).some((sheet) =>
-        Array.from(sheet.cssRules).some(
-          (rule) =>
+      // Runtime rules can be inserted directly into a cascade layer.
+      function hasScrollbarRule(rules: CSSRuleList): boolean {
+        return Array.from(rules).some((rule) => {
+          if (
+            typeof CSSLayerBlockRule !== 'undefined' &&
+            rule instanceof CSSLayerBlockRule
+          )
+            return hasScrollbarRule(rule.cssRules)
+          return (
             rule instanceof CSSStyleRule &&
             rule.style.scrollbarWidth === 'none' &&
             scrollport.matches(rule.selectorText)
-        )
+          )
+        })
+      }
+      const hidesBothAxes = Array.from(document.styleSheets).some((sheet) =>
+        hasScrollbarRule(sheet.cssRules)
       )
       return { width: getComputedStyle(scrollport).scrollbarWidth, hidesBothAxes }
     })

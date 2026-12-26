@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 import type { TouchHistory } from '@thestralui/react-native-use-responder-events';
-export declare const noCentroid = -1;
 export declare function currentCentroidXOfTouchesChangedAfter(touchHistory: TouchHistory, touchesChangedAfter: number): number;
 export declare function currentCentroidYOfTouchesChangedAfter(touchHistory: TouchHistory, touchesChangedAfter: number): number;
 export declare function previousCentroidXOfTouchesChangedAfter(touchHistory: TouchHistory, touchesChangedAfter: number): number;

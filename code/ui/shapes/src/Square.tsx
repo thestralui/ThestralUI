@@ -4,6 +4,10 @@ import { styled, type GetProps } from '@thestralui/web'
 import { getShapeSize } from './getShapeSize'
 import { withShape } from './withShape'
 
+// Keep the saturated corners independent of the host radius scale. These
+// are the historical maximum radii for each shape, in layout units.
+export const shapeRadius = { circle: 100_000_000, circularSquare: 100_000 } as const
+
 export const SquareFrame = styled(
   YStack,
   {
@@ -17,7 +21,7 @@ export const SquareFrame = styled(
       // shape modifiers formerly inherited from ThemeableStack (now removed).
       circular: {
         true: {
-          borderRadius: 100_000,
+          borderRadius: shapeRadius.circularSquare,
         },
       },
 

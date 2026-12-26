@@ -1,4 +1,4 @@
-import { animationsCSS } from '@thestralui/config/animations-css'
+import { animationsCSS } from './animations'
 import { createV6Config } from '@thestralui/config/v6-base'
 import { createThestralUI } from '@thestralui/core'
 

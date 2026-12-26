@@ -29,6 +29,8 @@ import React, { useMemo } from 'react'
 
 import { CheckboxStyledContext } from './CheckboxStyledContext'
 
+const mobileMark = { side: 28, lineWidth: 1, corner: 6 } as const
+
 const INDICATOR_NAME = 'CheckboxIndicator'
 
 export const CheckboxIndicatorFrame = styled(View, {
@@ -324,10 +326,10 @@ const CheckboxComponent = createStyledHOC(
           render="button"
           ref={checkboxRef}
           {...(platform && {
-            width: 28,
-            height: 28,
-            borderWidth: 1,
-            borderRadius: 6,
+            width: mobileMark.side,
+            height: mobileMark.side,
+            borderWidth: mobileMark.lineWidth,
+            borderRadius: mobileMark.corner,
             borderColor: 'color',
           })}
           theme={isActive ? (activeTheme ?? null) : null}

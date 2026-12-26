@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { animationPresets } from '@thestralui/animation-helpers'
+import { springToLinearEasing } from '@thestralui/style-grammar/transitions'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -99,4 +101,23 @@ test('the island mounts on demand and runs the full runtime', async ({ page }) =
   await runtimeInline.hover()
   await expect(runtimeInline).toHaveCSS('width', '147px')
   await expect(runtimeInline).toHaveAttribute('style', /width:\s*147px/)
+
+  // The positioning host animates the sheet. Compare its computed duration
+  // with the preset, then check both dismissal paths and focus restoration.
+  const { durationMs } = springToLinearEasing(animationPresets.quick)
+  const duration = await page.getByTestId('island-frame').evaluate((frame) => {
+    for (let node = frame.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node)
+      if (style.transform !== 'none') return style.transitionDuration
+    }
+    return null
+  })
+  expect(duration).toBe(`${Math.round(durationMs) / 1000}s`)
+  const trigger = page.getByTestId('island-open')
+  await page.getByTestId('island-close').click()
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(page.getByTestId('island-close')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
 })

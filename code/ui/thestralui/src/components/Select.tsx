@@ -28,6 +28,15 @@ import { SizableText } from '@thestralui/text'
 
 export type SelectSize = ComponentSize | boolean
 
+// The menu uses the same dimensions with the v5 and v6 trigger scales.
+const menuMetrics = {
+  labelInline: 10,
+  labelBlock: 6,
+  itemCorner: 6,
+  gutter: 4,
+  elevation: '0 12px 28px rgba(0, 0, 0, 0.2)',
+} as const
+
 const SelectContext = createStyledContext<{ size?: SelectSize; disabled?: boolean }>({
   size: 'md',
   disabled: undefined,
@@ -170,8 +179,8 @@ export const SelectLabel = styled(SelectBehavior.Label, {
   displayName: 'SelectLabel',
   color: 'color-10',
   fontWeight: '600',
-  paddingHorizontal: 10,
-  paddingVertical: 6,
+  paddingHorizontal: menuMetrics.labelInline,
+  paddingVertical: menuMetrics.labelBlock,
   ...selectText,
 })
 
@@ -183,7 +192,7 @@ export const SelectItem = styled(SelectBehavior.Item, {
   overflow: 'hidden',
   cursor: 'default',
   outlineOffset: -1,
-  borderRadius: 6,
+  borderRadius: menuMetrics.itemCorner,
   backgroundColor: 'hover:background-hover press:background-press focus:background-focus',
   outlineWidth: 'focus-visible:1px',
   // Limit the hover fade while the keyboard ring is visible.
@@ -215,7 +224,7 @@ export const SelectItemIndicator = styled(SelectBehavior.ItemIndicator, {
 export const SelectIndicator = styled(SelectBehavior.Indicator, {
   displayName: 'SelectIndicator',
   backgroundColor: 'background-focus',
-  borderRadius: 6,
+  borderRadius: menuMetrics.itemCorner,
 })
 
 export const SelectViewport = styled(SelectBehavior.Viewport, {
@@ -225,8 +234,8 @@ export const SelectViewport = styled(SelectBehavior.Viewport, {
   borderRadius: '5',
   borderWidth: 1,
   maxHeight: 300,
-  padding: 4,
-  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.2)',
+  padding: menuMetrics.gutter,
+  boxShadow: menuMetrics.elevation,
 })
 
 const scrollButtonStyle = {
@@ -252,7 +261,7 @@ export const SelectSeparator = styled(SelectBehavior.Separator, {
   displayName: 'SelectSeparator',
   backgroundColor: 'border-color',
   height: 1,
-  marginVertical: 4,
+  marginVertical: menuMetrics.gutter,
 })
 
 export type SelectRootProps<

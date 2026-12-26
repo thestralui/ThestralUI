@@ -66,7 +66,14 @@ async function elementExists(page: Page, testId: string): Promise<boolean> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await setupPage(page, { name: 'ExitCompletionCase', type: 'useCase' })
+  await setupPage(page, {
+    name: 'ExitCompletionCase',
+    type: 'useCase',
+    searchParams:
+      test.info().project.metadata.animationDriver === 'motion'
+        ? { motionTransforms: '1' }
+        : {},
+  })
   await page.waitForTimeout(500) // let initial render settle
   await resetExitTracking(page)
 })
@@ -242,17 +249,7 @@ test.describe('Timing Validation', () => {
 })
 
 test.describe('Per-Property Exit', () => {
-  test('scenario 10: per-property exit waits for longest animation', async ({
-    page,
-  }, testInfo) => {
-    // motion driver can't differentiate transform sub-keys (scale becomes transform)
-    // so per-property timing for scale vs opacity doesn't work
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver === 'motion') {
-      test.skip()
-      return
-    }
-
+  test('scenario 10: per-property exit waits for longest animation', async ({ page }) => {
     // this test catches finding #1: emitter-driven keys not tracked
     // opacity=100ms, scale=500ms - should wait for scale
     await page.getByTestId('exit-10-trigger').click()
@@ -274,14 +271,7 @@ test.describe('Per-Property Exit', () => {
 
   test('scenario 11: mixed duration exit completes after slowest property', async ({
     page,
-  }, testInfo) => {
-    // motion driver can't differentiate transform sub-keys
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver === 'motion') {
-      test.skip()
-      return
-    }
-
+  }) => {
     // opacity=100ms, scale/y=400ms
     await page.getByTestId('exit-11-trigger').click()
 
@@ -331,14 +321,7 @@ test.describe('Element removal timing', () => {
 test.describe('Property Lists & Transform Sub-Keys', () => {
   test('scenario 51: a property list excludes scale from pending set', async ({
     page,
-  }, testInfo) => {
-    // this test uses CSS-style duration strings which only CSS driver supports
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'css') {
-      test.skip()
-      return
-    }
-
+  }) => {
     // properties: 'opacity' with scale=500ms, opacity=100ms
     // should complete based on opacity timing (~100ms), not scale
     await page.getByTestId('exit-51-trigger').click()
@@ -365,14 +348,7 @@ test.describe('Property Lists & Transform Sub-Keys', () => {
 
   test('scenario 53: transform sub-keys with different durations wait for longest', async ({
     page,
-  }, testInfo) => {
-    // this test uses CSS-style duration strings ('100ms', '500ms') which only CSS driver supports
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'css') {
-      test.skip()
-      return
-    }
-
+  }) => {
     // scale=100ms, y=500ms - should wait for y
     await page.getByTestId('exit-53-trigger').click()
 
