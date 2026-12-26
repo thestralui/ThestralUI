@@ -72,6 +72,15 @@ test('a triggerless panel restores the actual opener', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.locator('#launch')).toBeFocused()
+
+  // Keep the opener separate from the anchor and move focus into the panel.
+  await page.evaluate(() => panels.show('anchored'))
+  await page.locator('#launch').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#first')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('#launch')).toBeFocused()
 })
 test('a responsive panel aligns its logical end and exposes its actual control id', async ({
   page,

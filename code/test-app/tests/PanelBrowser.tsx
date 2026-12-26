@@ -10,7 +10,7 @@ const root = createRoot(document.body.appendChild(document.createElement('main')
 export const events: string[] = []
 function Scene({ mode }: { mode: string }) {
   const [open, change] = useState(false)
-  const script = mode === 'script'
+  const script = mode === 'script' || mode === 'anchored'
   const responsive = mode === 'rtl' || mode === 'size' || mode === 'responsive'
   return (
     <>
@@ -28,6 +28,9 @@ function Scene({ mode }: { mode: string }) {
         open={open}
         onOpenChange={change}
       >
+        {mode === 'anchored' && (
+          <Popover.Anchor position="fixed" left={460} top={176} width={40} height={20} />
+        )}
         {!script && (
           <Popover.Trigger asChild>
             <button
