@@ -86,7 +86,10 @@ test('a small scroll dismisses the hint while the pointer remains over its trigg
   await expect.poll(() => page.evaluate(() => hints.changes.includes(false))).toBe(true)
   // WebKit hit-tests the stationary pointer again on the next paint.
   await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    () =>
+      new Promise((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      })
   )
   expect(
     await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, point)
