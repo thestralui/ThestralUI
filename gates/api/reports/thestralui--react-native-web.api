@@ -480,7 +480,9 @@ PanResponder = PanResponder: (() => null) & {
 }
 Platform = Platform: {
     OS: string;
-    select(obj: any): any;
+    select<T extends object>(obj: T & {
+        web?: unknown;
+    }): WebSelection<T>;
 }
 PressResponderConfig = export type PressResponderConfig = {
     cancelable?: boolean | null;
