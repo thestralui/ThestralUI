@@ -12,7 +12,7 @@
 | --- | --- |
 | `_outerTheme?` | `string \| null \| undefined` |
 | `_themeUpdate?` | `ThemeUpdateState \| undefined` |
-| `children?` | `any` |
+| `children?` | `ReactNode` |
 | `className?` | `string \| undefined` |
 | `contain?` | `boolean \| undefined` |
 | `debug?` | `DebugProp \| undefined` |
@@ -30,7 +30,7 @@
 
 | Property | Type |
 | --- | --- |
-| `children?` | `any` |
+| `children?` | `ReactNode` |
 | `className?` | `string \| undefined` |
 | `isSubtreeRoot?` | `boolean \| undefined` |
 | `defaultTheme` | `string \| null \| undefined` |

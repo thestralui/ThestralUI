@@ -6,13 +6,10 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children?` | `ReactNode` |
-| `download?` | `string \| boolean \| undefined` |
 | `glassStyle?` | `"clear" \| "regular" \| undefined` |
 | `interactive?` | `boolean \| undefined` |
 | `materialAppearance?` | `"dark" \| "light" \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
-| `rel?` | `string \| undefined` |
 | `surface?` | `Color \| undefined` |
 | `tint?` | `Color \| undefined` |
 
@@ -22,9 +19,6 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children?` | `ReactNode` |
-| `download?` | `string \| boolean \| undefined` |
-| `rel?` | `string \| undefined` |
 | `spacing?` | `Space \| undefined` |
 
 ## `thestralui:GlassButton`
@@ -35,12 +29,10 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `aria-pressed?` | `boolean \| undefined` |
 | `buttonVariant?` | `"filled" \| "bordered" \| "destructive" \| "glass" \| "plain" \| "tinted" \| undefined` |
-| `children?` | `ReactNode` |
 | `compactHeight?` | `number \| undefined` |
 | `compactWidth?` | `number \| undefined` |
 | `contentSizeCategory?` | `"accessibilityExtraExtraExtraLarge" \| undefined` |
 | `disabledForegroundColor?` | `Color \| undefined` |
-| `download?` | `string \| boolean \| undefined` |
 | `filled?` | `boolean \| undefined` |
 | `filterChip?` | `boolean \| undefined` |
 | `foregroundColor?` | `Color \| undefined` |
@@ -56,7 +48,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onPress?` | `(() => void) \| undefined` |
 | `opaqueTint?` | `string \| undefined` |
 | `prominent?` | `boolean \| undefined` |
-| `rel?` | `string \| undefined` |
 | `shape?` | `"circle" \| "capsule" \| "roundedRectangle" \| undefined` |
 | `size?` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| undefined` |
 | `surface?` | `Color \| undefined` |

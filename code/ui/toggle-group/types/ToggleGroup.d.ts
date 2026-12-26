@@ -1,11 +1,9 @@
 import { RovingFocusGroup } from '@thestralui/roving-focus';
 import type { GetProps, NativeValue, RNViewProps, ThestralUIElement } from '@thestralui/web';
 import React from 'react';
-import type { ToggleProps } from './Toggle.js';
+import type { ToggleActiveProps } from './Toggle.js';
 import { ToggleFrame } from './Toggle.js';
-type ToggleGroupItemExtraProps = {
-    activeStyle?: ToggleProps['activeStyle'];
-    activeTheme?: ToggleProps['activeTheme'];
+type ToggleGroupItemExtraProps = ToggleActiveProps & {
     value: string;
     id?: string;
     disabled?: boolean;
@@ -29,12 +27,16 @@ interface ToggleGroupGeneralProps extends ToggleGroupImplProps {
 }
 type ToggleGroupProps = ToggleGroupSingleProps | ToggleGroupMultipleProps | ToggleGroupGeneralProps;
 declare const ToggleGroup: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<ThestralUIElement, ScopedProps<ToggleGroupProps>>, {
-    Item: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "__scopeToggleGroup" | keyof ToggleGroupItemExtraProps> & ToggleGroupItemExtraProps & {
+    Item: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "__scopeToggleGroup" | "disabled" | "id" | "value" | keyof ToggleActiveProps> & ToggleActiveProps & {
+        value: string;
+        id?: string;
+        disabled?: boolean;
+    } & {
         __scopeToggleGroup?: string;
     }, import("@thestralui/web").StackStyleBase, Omit<{
         active?: boolean | undefined;
         defaultActiveStyle?: boolean | undefined;
-    }, "__scopeToggleGroup" | keyof ToggleGroupItemExtraProps>, import("@thestralui/web").StaticConfigPublic>;
+    }, "__scopeToggleGroup" | "disabled" | "id" | "value" | keyof ToggleActiveProps>, import("@thestralui/web").StaticConfigPublic>;
 }>;
 interface ToggleGroupImplSingleProps extends ToggleGroupImplProps {
     /** The controlled stateful value of the item that is pressed. */

@@ -7,7 +7,7 @@
  * module reexports. That keeps the private declaration entry narrow and avoids
  * reconnecting the regular root barrel.
  */
-import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'react';
+import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
 export declare const getStyleNonce: () => string;
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
@@ -47,7 +47,33 @@ export declare const useThemeWithState: (props: any, isRoot?: boolean, forThemeV
 export declare const plainValueToPayload: (value: unknown, property: string) => string | null;
 export declare const createThestralUI: (config: any) => any;
 export declare const setupHooks: (hooks: Record<string, any>) => void;
-export declare const ThestralUIProvider: FunctionComponent<any>;
+type RuntimeProviderConfig = {
+    parsed: boolean;
+    themes: Record<string, object>;
+    settings: {
+        disableSSR?: boolean;
+    };
+    getCSS(): string;
+};
+type RuntimeProviderProps = {
+    className?: string;
+    defaultTheme?: string | null;
+    disableInjectCSS?: boolean;
+    insets?: {
+        top: number;
+        right: number;
+        bottom: number;
+        left: number;
+    };
+    isSubtreeRoot?: boolean;
+} & ({
+    config: RuntimeProviderConfig;
+    children?: ReactNode;
+} | {
+    config?: undefined;
+    children: ReactNode;
+});
+export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps>;
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons

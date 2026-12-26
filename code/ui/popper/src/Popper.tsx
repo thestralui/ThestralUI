@@ -81,7 +81,7 @@ export type PopperContextShared = {
     centerOffset: number
   }
   placement?: Placement
-  arrowRef: any
+  arrowRef: React.Ref<ThestralUIElement>
   onArrowSize?: (val: number) => void
   transformOrigin?: { x: string; y: string }
 }

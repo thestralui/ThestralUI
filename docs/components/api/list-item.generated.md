@@ -67,7 +67,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `accessory?` | `"none" \| "checkmark" \| "disclosure" \| "detail" \| undefined` |
 | `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `checked?` | `boolean \| undefined` |
-| `children?` | `ReactNode` |
 | `color?` | `((GetThemeValueForKey<"color"> \| FlatStyleObject<GetThemeValueForKey<"color"> \| undefined>) & Color) \| undefined` |
 | `dir?` | `"ltr" \| "rtl" \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |

@@ -11,7 +11,9 @@ import type { InputNativeProps } from './InputNativeProps.js';
 type HTMLInputProps = React.InputHTMLAttributes<HTMLInputElement>;
 type InputTextStyleProps = Pick<TextStyle, 'color' | 'fontFamily' | 'fontSize' | 'fontStyle' | 'fontWeight' | 'letterSpacing' | 'textAlign' | 'textTransform'>;
 type OverlappingNativeProps = 'autoCorrect' | 'autoCapitalize' | 'spellCheck';
-export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 'children' | 'className' | keyof InputTextStyleProps | OverlappingNativeProps> & Partial<InputTextStyleProps> & Omit<InputNativeProps, OverlappingNativeProps> & {
+export type InputExtraProps = Omit<HTMLInputProps, 'size' | 'color' | 'style' | 'children' | 'className' | 'inlist' | keyof InputTextStyleProps | OverlappingNativeProps> & Partial<InputTextStyleProps> & Omit<InputNativeProps, OverlappingNativeProps> & {
+    /** RDFa list marker. Use an empty string to emit the attribute. */
+    inlist?: string;
     /**
      * Controls automatic spelling correction.
      *

@@ -65,7 +65,7 @@ LayoutValue = export type LayoutValue = {
     width: number;
     height: number;
 };
-LocaleProvider = export declare function LocaleProvider(props: ProviderProps): any;
+LocaleProvider = export declare function LocaleProvider(props: ProviderProps): React.ReactNode;
 Modality = export type Modality = 'keyboard' | 'mouse' | 'touch' | 'pen';
 PackagerAsset = export type PackagerAsset = {
     __packager_asset: boolean;
@@ -95,7 +95,7 @@ PointValue = export type PointValue = {
     x: number;
     y: number;
 };
-PressResponderConfig = export type PressResponderConfig = any;
+PressResponderConfig = export type PressResponderConfig = ConstructorParameters<typeof PressResponder>[0];
 ResponderConfig = export type ResponderConfig = {
     onResponderEnd?: ((e: ResponderEvent) => void) | null;
     onResponderGrant?: ((e: ResponderEvent) => void | boolean) | null;

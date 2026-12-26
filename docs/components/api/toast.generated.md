@@ -46,7 +46,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children` | `any` |
+| `children` | `ReactNode` |
 | `index` | `number` |
 | `toast` | `ToastT` |
 | Excluded inherited properties | `children` |

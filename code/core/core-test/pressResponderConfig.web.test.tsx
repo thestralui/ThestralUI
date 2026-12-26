@@ -1,7 +1,33 @@
 import { renderHook } from '@testing-library/react'
 import { useLayoutEffect } from 'react'
-import { expect, test, vi } from 'vitest'
-import { usePressEvents } from '../react-native-use-pressable/src'
+import { expect, expectTypeOf, test, vi } from 'vitest'
+import {
+  usePressEvents,
+  type PressResponderConfig,
+} from '../react-native-use-pressable/src'
+
+test('press configuration types the contact, click and activation callbacks', () => {
+  expectTypeOf<PressResponderConfig>().not.toBeAny()
+  expectTypeOf<NonNullable<PressResponderConfig['onPressChange']>>().toEqualTypeOf<
+    (pressed: boolean) => void
+  >()
+  type Click = Parameters<NonNullable<PressResponderConfig['onPress']>>[0]
+  expectTypeOf<Click>().toExtend<React.SyntheticEvent<HTMLElement>>()
+  expectTypeOf<Click['nativeEvent']>().toEqualTypeOf<MouseEvent | KeyboardEvent>()
+  type Move = Parameters<NonNullable<PressResponderConfig['onPressMove']>>[0]
+  expectTypeOf<Move['nativeEvent']['pageX']>().toEqualTypeOf<number>()
+  expectTypeOf<Move>().toExtend<
+    Pick<
+      React.SyntheticEvent,
+      | 'persist'
+      | 'preventDefault'
+      | 'stopPropagation'
+      | 'isDefaultPrevented'
+      | 'isPropagationStopped'
+    >
+  >()
+  expectTypeOf<{ delayLongPress: string }>().not.toExtend<PressResponderConfig>()
+})
 
 test('omitting the optional press configuration is safe on the first contact', () => {
   const { result } = renderHook(() => usePressEvents(null))

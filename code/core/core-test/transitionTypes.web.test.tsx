@@ -1,6 +1,10 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expectTypeOf, test } from 'vitest'
+import type {
+  resolveTransition,
+  TransitionPropInput,
+} from '@thestralui/animation-helpers'
 import { createAnimations } from '@thestralui/animations-css/extras'
 import {
   createThestralUI,
@@ -10,6 +14,15 @@ import {
 import config from '../config-default'
 
 describe('transition type inference', () => {
+  test('the public transition input matches the resolver and accepts web props', () => {
+    expectTypeOf<TransitionPropInput>().toEqualTypeOf<
+      Parameters<typeof resolveTransition>[0]
+    >()
+    expectTypeOf<TransitionProp>().toExtend<TransitionPropInput>()
+    expectTypeOf<{ duration: boolean }>().not.toExtend<TransitionPropInput>()
+    expectTypeOf<number>().not.toExtend<TransitionPropInput>()
+  })
+
   test('InferThestralUIConfig extracts animation keys from AnimationDriver', () => {
     const defaults = config.getDefaultThestralUIConfig()
     const base = createThestralUI(defaults)

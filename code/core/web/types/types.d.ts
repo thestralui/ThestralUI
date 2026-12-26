@@ -63,7 +63,7 @@ export type ThestralUIComponentPropsBaseBase = {
     dangerouslySetInnerHTML?: {
         __html: string;
     };
-    children?: any | any[];
+    children?: ReactNode;
     debug?: DebugProp;
     disabled?: boolean;
     /**
@@ -218,7 +218,7 @@ export type FontLanguageProps = LanguageContextType & {
 export type ThemeProviderProps = {
     className?: string;
     defaultTheme: string | null | undefined;
-    children?: any;
+    children?: ReactNode;
     /**
      * This provider is mounted inside a page it does not own, so it must not write
      * its theme class onto `html` or `body`. Its theme class goes on its own node
@@ -660,7 +660,7 @@ export type FontLanguages = ArrayIntersection<ThestralUIConfig['fontLanguages']>
 export interface ThemeProps {
     className?: string;
     name?: Exclude<ThemeName, number> | null;
-    children?: any;
+    children?: ReactNode;
     debug?: DebugProp;
     forceClassName?: boolean;
     shallow?: boolean;
@@ -1862,9 +1862,10 @@ export type GetProps<A extends StylableComponent> = A extends {
         any
     ];
 } ? Props extends TamaDefer ? GetFinalProps<NonStyledProps, BaseStyles, VariantProps> : Props : InferGenericComponentProps<A>;
+type WithComponentBase<Props> = Props extends unknown ? ('children' extends keyof Props ? Omit<ThestralUIComponentPropsBaseBase, 'children'> : ThestralUIComponentPropsBaseBase) & Props : never;
 export type GetNonStyledProps<A extends StylableComponent> = A extends {
     __tama: [any, any, infer B, any, any, any];
-} ? B : ThestralUIComponentPropsBaseBase & GetProps<A>;
+} ? B : WithComponentBase<GetProps<A>>;
 export type GetBaseStyles<A, B> = A extends {
     __tama: [any, any, any, infer C, any, any];
 } ? B extends {

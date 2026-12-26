@@ -50,7 +50,11 @@ export const AnimatePresence: FunctionComponent<
   const presentKeys = new Set(presentChildren.map(getChildKey))
   const pendingPresentChildren = useRef(presentChildren)
   const exits = useConstant(
-    () => new Map<ComponentKey, { complete: boolean; custom: unknown }>()
+    () =>
+      new Map<
+        ComponentKey,
+        { complete: boolean; custom: AnimatePresenceProps['custom'] }
+      >()
   )
   // Initially closed children have never been present, so they have no exit to finish.
   const retained = useConstant(

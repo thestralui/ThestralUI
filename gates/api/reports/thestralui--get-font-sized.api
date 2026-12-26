@@ -2,4 +2,4 @@
 
 [. types] types/index.d.ts
 GetFontSizedInput = export type GetFontSizedInput = FontSizeTokens | number | true;
-getFontSized = getFontSized: import("@thestralui/web/types/types").StyledDynamicFn<GetFontSizedInput, Record<string, any>>
+getFontSized = getFontSized: ReturnType<typeof styled.dynamic<GetFontSizedInput>>

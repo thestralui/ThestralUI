@@ -105,7 +105,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `inert?` | `boolean \| undefined` |
 | `inlineImageLeft?` | `string \| undefined` |
 | `inlineImagePadding?` | `number \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputAccessoryViewButtonLabel?` | `string \| undefined` |
 | `inputAccessoryViewID?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
@@ -319,7 +319,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `radioGroup?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `rejectResponderTermination?` | `boolean \| null \| undefined` |
-| `rel?` | `string \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `resource?` | `string \| undefined` |
 | `results?` | `number \| undefined` |
@@ -476,7 +475,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `inert?` | `boolean \| undefined` |
 | `inlineImageLeft?` | `string \| undefined` |
 | `inlineImagePadding?` | `number \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputAccessoryViewButtonLabel?` | `string \| undefined` |
 | `inputAccessoryViewID?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
@@ -690,7 +689,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `radioGroup?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `rejectResponderTermination?` | `boolean \| null \| undefined` |
-| `rel?` | `string \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `resource?` | `string \| undefined` |
 | `results?` | `number \| undefined` |
@@ -847,7 +845,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `inert?` | `boolean \| undefined` |
 | `inlineImageLeft?` | `string \| undefined` |
 | `inlineImagePadding?` | `number \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputAccessoryViewButtonLabel?` | `string \| undefined` |
 | `inputAccessoryViewID?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
@@ -1061,7 +1059,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `radioGroup?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `rejectResponderTermination?` | `boolean \| null \| undefined` |
-| `rel?` | `string \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `resource?` | `string \| undefined` |
 | `results?` | `number \| undefined` |
@@ -1219,7 +1216,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `inert?` | `boolean \| undefined` |
 | `inlineImageLeft?` | `string \| undefined` |
 | `inlineImagePadding?` | `number \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputAccessoryViewButtonLabel?` | `string \| undefined` |
 | `inputAccessoryViewID?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
@@ -1433,7 +1430,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `radioGroup?` | `string \| undefined` |
 | `readOnly?` | `boolean \| undefined` |
 | `rejectResponderTermination?` | `boolean \| null \| undefined` |
-| `rel?` | `string \| undefined` |
 | `required?` | `boolean \| undefined` |
 | `resource?` | `string \| undefined` |
 | `results?` | `number \| undefined` |

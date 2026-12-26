@@ -11275,5 +11275,75 @@
     "to": "4.0.0",
     "change": "Changed value contract ./unstyled types createImage",
     "note": "Pass every required prop of the component supplied to createImage, including any adapter-specific authentication or cache props. Derive wrapper props from React.ComponentProps<typeof AdaptedImage>. Only call static methods such as prefetch when the supplied component implements them. Use the standard Image export for its built-in loading methods."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "@thestralui/core",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "@thestralui/web",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./web types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./native-test types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract ./unstyled types styled",
+    "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
   }
 ]

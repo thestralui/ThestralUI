@@ -32,7 +32,7 @@ export type TooltipProps = ScopedProps<PopperProps & {
     zIndex?: number;
 }>;
 export declare const TooltipGroup: ({ children, delay, preventAnimation, timeoutMs, }: {
-    children?: any;
+    children?: React.ReactNode;
     delay?: Delay;
     preventAnimation?: boolean;
     timeoutMs?: number;

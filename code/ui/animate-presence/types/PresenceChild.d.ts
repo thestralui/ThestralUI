@@ -1,11 +1,11 @@
 import * as React from 'react';
-import type { VariantLabels } from './types.js';
+import type { AnimatePresenceProps, VariantLabels } from './types.js';
 interface PresenceChildProps {
     children: React.ReactElement<any>;
     isPresent: boolean;
     onExitComplete?: () => void;
     initial?: false | VariantLabels;
-    custom?: any;
+    custom?: AnimatePresenceProps['custom'];
     presenceAffectsLayout?: boolean;
     passThrough?: boolean;
 }

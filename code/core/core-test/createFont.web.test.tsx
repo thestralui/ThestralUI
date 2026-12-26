@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 
 import { createFont } from '../core/src'
 import type { GenericFont } from '../core/src'
@@ -130,6 +130,14 @@ describe('createFont', () => {
 })
 
 describe('getFontSized', () => {
+  test('the published dynamic size accepts font keys, pixels and the default', () => {
+    type Published = typeof import('@thestralui/get-font-sized').getFontSized
+    expectTypeOf<Published>().not.toBeAny()
+    expectTypeOf<Parameters<Published>[0]>().toEqualTypeOf<
+      import('@thestralui/get-font-sized').GetFontSizedInput
+    >()
+  })
+
   // tokens are keyed by strings like "4" / "9", so a numeric size has no
   // entry in the size/lineHeight maps. Build a font with both so we can compare
   // the token path against a raw-number override.

@@ -2,7 +2,7 @@
 
 [. types] types/index.d.ts
 ClientOnly = ClientOnly: ({ children, enabled }: {
-	children: any;
+	children: React.ReactNode;
 	enabled?: boolean;
 }) => React.ReactNode
 ClientOnlyContext = ClientOnlyContext: React.Context<boolean>

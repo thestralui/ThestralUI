@@ -33,7 +33,6 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children?` | `ReactNode` |
 | `circular?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `ellipsis?` | `FlatStyleValue<boolean \| "unset" \| undefined>` |
 | `font?` | `FlatStyleValue<string \| undefined>` |

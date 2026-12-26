@@ -4,6 +4,7 @@ import {
   Platform,
   Text,
   View,
+  type usePressEvents,
   type PressResponderConfig,
 } from 'thestralui/react-native-web'
 import { Text as HostText, View as HostView } from '@thestralui/web'
@@ -16,6 +17,12 @@ test('the compatibility subpath keeps the shared hosts and their renderable chil
   expectTypeOf<ComponentProps<typeof Text>['children']>().toEqualTypeOf<ReactNode>()
   expectTypeOf<PressResponderConfig>().not.toBeAny()
   expectTypeOf<PressResponderConfig['onPress']>().not.toBeAny()
+  type Move = Parameters<NonNullable<PressResponderConfig['onPressMove']>>[0]
+  expectTypeOf<Move['currentTarget']>().toExtend<HTMLElement>()
+  expectTypeOf<Move['nativeEvent']['pageX']>().toEqualTypeOf<number>()
+  expectTypeOf<PressResponderConfig>().toExtend<
+    NonNullable<Parameters<typeof usePressEvents>[1]>
+  >()
 })
 
 test('the browser PanResponder creates handlers and tracks the current interaction', () => {

@@ -11,6 +11,7 @@ import { Animate } from '@thestralui/animate'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type {
+  FrameFocusCaptureProps,
   GetProps,
   NativeValue,
   OnTransition,
@@ -572,11 +573,12 @@ export const DialogContentFrame = styled(YStack, {
   } as const,
 })
 
-type DialogContentFrameProps = GetProps<typeof DialogContentFrame>
-
-type DialogContentExtraProps = ScopedProps<
-  Omit<DialogContentImplExtraProps, 'context' | 'onPointerDownCapture'>
+type DialogContentFrameProps = Omit<
+  GetProps<typeof DialogContentFrame>,
+  keyof FrameFocusCaptureProps
 >
+
+type DialogContentExtraProps = ScopedProps<Omit<DialogContentImplExtraProps, 'context'>>
 
 type DialogContentProps = DialogContentFrameProps & DialogContentExtraProps
 
@@ -920,29 +922,33 @@ const DialogContentNonModal = createRefComponent<
 
 /* -----------------------------------------------------------------------------------------------*/
 
-type DialogContentImplExtraProps = Omit<DismissableProps, 'onDismiss'> & {
-  /**
-   * When `true`, focus cannot escape the `Content` via keyboard,
-   * pointer, or a programmatic focus.
-   * @defaultValue false
-   */
-  trapFocus?: FocusScopeProps['trapped']
+type DialogContentImplExtraProps = Omit<
+  DismissableProps,
+  'onDismiss' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps
+> &
+  FrameFocusCaptureProps & {
+    /**
+     * When `true`, focus cannot escape the `Content` via keyboard,
+     * pointer, or a programmatic focus.
+     * @defaultValue false
+     */
+    trapFocus?: FocusScopeProps['trapped']
 
-  /**
-   * Event handler called when auto-focusing on open.
-   * Can be canceled.
-   */
-  onOpenAutoFocus?: FocusScopeProps['onMountAutoFocus']
+    /**
+     * Event handler called when auto-focusing on open.
+     * Can be canceled.
+     */
+    onOpenAutoFocus?: FocusScopeProps['onMountAutoFocus']
 
-  /**
-   * Event handler called when auto-focusing on close.
-   * Can be canceled.
-   */
-  onCloseAutoFocus?: FocusScopeProps['onUnmountAutoFocus']
+    /**
+     * Event handler called when auto-focusing on close.
+     * Can be canceled.
+     */
+    onCloseAutoFocus?: FocusScopeProps['onUnmountAutoFocus']
 
-  context: DialogContextValue
-  onTransition?: OnTransition
-}
+    context: DialogContextValue
+    onTransition?: OnTransition
+  }
 
 type DialogContentImplProps = DialogContentFrameProps & DialogContentImplExtraProps
 

@@ -5,7 +5,9 @@ import {
   type SizeTokens,
 } from '@thestralui/web'
 
-export const getShapeSize = styled.dynamic<SizeTokens | number>((size, env) => {
+type GetSize = ReturnType<typeof styled.dynamic<SizeTokens | number>>
+
+export const getShapeSize: GetSize = styled.dynamic<SizeTokens | number>((size, env) => {
   // a number is px, a string is a size token key (v6: `4` is 16px).
   // without a size the shape fits its content, like any stack.
   const key = typeof size === 'string' ? size.replace(/^\$/, '') : size

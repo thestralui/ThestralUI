@@ -198,7 +198,7 @@
 | `caret?` | `FlatStyleValue<Caret \| undefined>` |
 | `caretColor?` | `FlatStyleValue<GetThemeValueForKey<"caretColor"> \| undefined>` |
 | `caretShape?` | `FlatStyleValue<CaretShape \| undefined>` |
-| `children?` | `any` |
+| `children?` | `ReactNode` |
 | `className?` | `string \| undefined` |
 | `clear?` | `FlatStyleValue<Clear \| undefined>` |
 | `clip?` | `FlatStyleValue<Clip \| undefined>` |
@@ -252,7 +252,7 @@
 | `disabled?` | `boolean \| undefined` |
 | `display?` | `FlatStyleValue<"flex" \| "grid" \| "none" \| "inherit" \| "unset" \| "block" \| "inline" \| "inline-block" \| "inline-flex" \| "inline-grid" \| "contents" \| undefined>` |
 | `dominantBaseline?` | `FlatStyleValue<DominantBaseline \| undefined>` |
-| `download?` | `any` |
+| `download?` | `string \| boolean \| undefined` |
 | `emptyCells?` | `FlatStyleValue<EmptyCells \| undefined>` |
 | `end?` | `FlatStyleValue<DimensionValue \| undefined>` |
 | `experimental_accessibilityOrder?` | `string[] \| undefined` |
@@ -603,7 +603,7 @@
 | `quotes?` | `FlatStyleValue<Quotes \| undefined>` |
 | `r?` | `FlatStyleValue<R<string \| number> \| undefined>` |
 | `ref?` | `Ref<ThestralUIElement> \| undefined` |
-| `rel?` | `any` |
+| `rel?` | `string \| undefined` |
 | `removeClippedSubviews?` | `boolean \| undefined` |
 | `render?` | `(string & {}) \| keyof HTMLElementTagNameMap \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| ((props: Record<string, any> & { ref?: Ref<any> \| undefined; }, state: ThestralUIComponentState) => ReactElement<unknown, string \| JSXElementConstructor<any>>) \| undefined` |
 | `renderToHardwareTextureAndroid?` | `boolean \| undefined` |

@@ -11,7 +11,7 @@ Tooltip = Tooltip: import("@thestralui/helpers").Combined<typeof TooltipComponen
 }>
 TooltipContentProps = export type TooltipContentProps = ScopedProps<PopoverContentProps>;
 TooltipGroup = TooltipGroup: ({ children, delay, preventAnimation, timeoutMs, }: {
-    children?: any;
+    children?: React.ReactNode;
     delay?: Delay;
     preventAnimation?: boolean;
     timeoutMs?: number;

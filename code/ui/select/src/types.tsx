@@ -181,7 +181,7 @@ export interface SelectContextValue {
   dir?: SelectDirection
   scopeName: string
   adaptScope: string
-  value: any
+  value: SelectSelection
   mode: SelectMode
   selectedValues: string[]
   selectedIndex: number

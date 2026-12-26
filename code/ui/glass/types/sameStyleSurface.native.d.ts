@@ -18,7 +18,7 @@ export declare const SolidFrame: import("@thestralui/core").ThestralUIComponent<
     intensity?: number;
     minimumTitleInset?: number;
     renderInsetTitle?: (padding: React.ComponentProps<typeof View>['style']) => React.ReactNode;
-}, any, any> | import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/core").ThestralUIElementMethods), import("@thestralui/core").ThestralUIComponentPropsBaseBase & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & RefProp<ThestralUIElement> & {
+}, any, any> | import("@thestralui/react-native-types").ViewInstance | (HTMLElement & import("@thestralui/core").ThestralUIElementMethods), Omit<import("@thestralui/core").ThestralUIComponentPropsBaseBase, "children"> & Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, never> & Omit<import("@thestralui/core").WithThemeValues<Omit<import("@thestralui/core").StackStyleBase, never>> & import("@thestralui/core").WithFlatVariantValues<{}> & import("@thestralui/core").WithShorthands<import("@thestralui/core").WithThemeValues<import("@thestralui/core").StackStyleBase>>, keyof import("@thestralui/core").RNThestralUIViewNonStyleProps> & RefProp<ThestralUIElement> & {
     materialColor?: GlassProps['tint'];
     solidColor?: GlassProps['surface'];
     opaqueTint?: string;

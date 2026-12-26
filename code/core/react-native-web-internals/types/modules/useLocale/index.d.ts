@@ -1,3 +1,11 @@
+import React from 'react'; /**
+ * Copyright (c) Nicolas Gallagher.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow strict
+ */
 type Locale = string;
 type WritingDirection = 'ltr' | 'rtl';
 type LocaleValue = {
@@ -5,10 +13,10 @@ type LocaleValue = {
     locale: Locale | null;
 };
 type ProviderProps = {
-    children: any;
+    children: React.ReactNode;
 } & LocaleValue;
 export declare function getLocaleDirection(locale: Locale): WritingDirection;
-export declare function LocaleProvider(props: ProviderProps): any;
+export declare function LocaleProvider(props: ProviderProps): React.ReactNode;
 export declare function useLocaleContext(): LocaleValue;
 export {};
 //# sourceMappingURL=index.d.ts.map

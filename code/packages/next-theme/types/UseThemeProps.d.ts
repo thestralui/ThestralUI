@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ValueObject } from "./types.js";
 export interface UseThemeProps {
 	/** List of all available theme names */
@@ -15,7 +16,7 @@ export interface UseThemeProps {
 	systemTheme?: "dark" | "light";
 }
 export interface ThemeProviderProps {
-	children?: any;
+	children?: ReactNode;
 	/** List of all available theme names */
 	themes?: string[];
 	/** Forced theme name for the current page */

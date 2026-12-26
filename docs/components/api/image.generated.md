@@ -71,7 +71,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `focusable?` | `boolean \| undefined` |
 | `hidden?` | `boolean \| undefined` |
 | `inert?` | `boolean \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
 | `internal_analyticTag?` | `string \| undefined` |
 | `is?` | `string \| undefined` |
@@ -205,7 +205,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `property?` | `string \| undefined` |
 | `radioGroup?` | `string \| undefined` |
 | `referrerPolicy?` | `"no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url" \| undefined` |
-| `rel?` | `string \| undefined` |
 | `resizeMethod?` | `"scale" \| "resize" \| "none" \| "auto" \| undefined` |
 | `resizeMode?` | `ImageResizeMode \| undefined` |
 | `resizeMultiplier?` | `number \| undefined` |

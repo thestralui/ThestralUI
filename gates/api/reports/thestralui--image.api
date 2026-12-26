@@ -38,6 +38,8 @@ CreateImageOptions = export type CreateImageOptions<C extends ComponentType<any>
 Image = Image: ImageType
 ImageProps = export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onError' | 'objectFit'> & {
     ref?: React.Ref<ThestralUIElement>;
+    /** RDFa list marker. Use an empty string to emit the attribute. */
+    inlist?: string;
     onLoad?(event: ImageEvent<'onLoad'>): void;
     onError?(event: ImageEvent<'onError'>): void;
     style?: ViewProps['style'] | RNImageProps['style'];
@@ -68,6 +70,6 @@ ImageProps = export type ImageProps = Omit<ViewProps, 'style' | 'onLoad' | 'onEr
      * On native, requires expo-image or similar for full support.
      */
     objectPosition?: React.CSSProperties['objectPosition'];
-} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'style' | KeyofViewProps | keyof RNImageProps | 'src' | 'onLoad' | 'onError'>;
+} & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'inlist' | 'style' | KeyofViewProps | keyof RNImageProps | 'src' | 'onLoad' | 'onError'>;
 ImageType = export type ImageType = React.FC<Partial<ImageProps>> & ImageStatics;
 createImage = export declare function createImage<C extends ComponentType<any>>(options: CreateImageOptions<C>): ImageAdapter<C>;

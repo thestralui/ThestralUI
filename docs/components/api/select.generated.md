@@ -4,7 +4,7 @@
 
 | Property | Type |
 | --- | --- |
-| `children?` | `any` |
+| `children?` | `ReactNode` |
 | `context` | `SelectContextValue` |
 | `itemContext` | `SelectItemParentContextValue` |
 
@@ -216,7 +216,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 | `upArrowRef?` | `MutableRefObject<HTMLDivElement \| null> \| undefined` |
 | `update?` | `(() => void) \| undefined` |
 | `updateScrollArrows?` | `(() => void) \| undefined` |
-| `value?` | `any` |
+| `value?` | `SelectSelection \| undefined` |
 | `valueNode?` | `Element \| null \| undefined` |
 | `value` | `SelectContextValue` |
 

@@ -146,7 +146,7 @@ export const TooltipGroup = ({
   preventAnimation = false,
   timeoutMs,
 }: {
-  children?: any
+  children?: React.ReactNode
   delay?: Delay
   preventAnimation?: boolean
   timeoutMs?: number

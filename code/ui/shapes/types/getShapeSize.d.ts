@@ -1,2 +1,5 @@
-export declare const getShapeSize: import("@thestralui/web/types/types").StyledDynamicFn<number | import("@thestralui/web").Size, Record<string, any>>;
+import { styled, type SizeTokens } from '@thestralui/web';
+type GetSize = ReturnType<typeof styled.dynamic<SizeTokens | number>>;
+export declare const getShapeSize: GetSize;
+export {};
 //# sourceMappingURL=getShapeSize.d.ts.map

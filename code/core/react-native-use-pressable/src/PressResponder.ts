@@ -59,29 +59,38 @@ const Transitions = Object.freeze({
 type State = keyof typeof Transitions
 type Signal = keyof (typeof Transitions)[State]
 type Point = { pageX: number; pageY: number }
-type PressEvent = {
+// Contact callbacks share these methods across React key events and
+// normalized touch responders. Only movement guarantees coordinates.
+type PressEvent = Pick<
+  React.SyntheticEvent,
+  | 'persist'
+  | 'isDefaultPrevented'
+  | 'isPropagationStopped'
+  | 'preventDefault'
+  | 'stopPropagation'
+> & {
   nativeEvent: Partial<Point> & {
-    type: string
+    type?: string
     key?: string
     changedTouches?: ArrayLike<Point>
     touches?: ArrayLike<Point>
   }
-  persist(): void
 }
 type MoveEvent = PressEvent & { nativeEvent: Point }
 type KeyPress = React.KeyboardEvent<HTMLElement> & { target: HTMLElement }
+type KeyRelease = KeyboardEvent & React.SyntheticEvent<HTMLElement, KeyboardEvent>
 type Config = {
   disabled?: boolean | null
   cancelable?: boolean | null
   delayPressStart?: number | null
   delayPressEnd?: number | null
   delayLongPress?: number | null
-  onPressStart?: (event: PressEvent) => void
-  onPressEnd?: (event: PressEvent) => void
+  onPressStart?(event: PressEvent): void
+  onPressEnd?(event: PressEvent): void
   onPressChange?: (pressed: boolean) => void
-  onLongPress?: (event: PressEvent) => void
-  onPressMove?: (event: MoveEvent) => void
-  onPress?: (event: React.MouseEvent<HTMLElement> | KeyboardEvent) => void
+  onLongPress?(event: PressEvent): void
+  onPressMove?(event: MoveEvent): void
+  onPress?: (event: React.MouseEvent<HTMLElement> | KeyRelease) => void
 }
 
 const isActiveSignal = (signal: State) =>
@@ -112,7 +121,7 @@ function keyboardPress(event: KeyboardEvent, owner: HTMLElement) {
       const value = Reflect.get(target, key, target)
       return typeof value === 'function' ? value.bind(target) : value
     },
-  }) as KeyboardEvent & PressEvent
+  }) as KeyRelease
 }
 
 const spaceRoles = new Set<string | null>([

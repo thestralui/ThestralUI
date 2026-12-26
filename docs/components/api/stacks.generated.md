@@ -1,6 +1,6 @@
 # stacks public props
 
-## `@thestralui/core:View`, `@thestralui/stacks:XStack`, `@thestralui/stacks:YStack`, `@thestralui/stacks:ZStack`, `@thestralui/ui:View`, `@thestralui/ui:XStack`, `@thestralui/ui:YStack`, `@thestralui/ui:ZStack`, `thestralui:View`, `thestralui:XStack`, `thestralui:YStack`, `thestralui:ZStack`
+## `@thestralui/core:View`, `@thestralui/stacks:ContentContainer`, `@thestralui/stacks:XStack`, `@thestralui/stacks:YStack`, `@thestralui/stacks:ZStack`, `@thestralui/ui:ContentContainer`, `@thestralui/ui:View`, `@thestralui/ui:XStack`, `@thestralui/ui:YStack`, `@thestralui/ui:ZStack`, `thestralui:ContentContainer`, `thestralui:View`, `thestralui:XStack`, `thestralui:YStack`, `thestralui:ZStack`
 
 Inherits [thestralui:View](base-view.generated.md).
 
@@ -11,7 +11,6 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children?` | `ReactNode` |
 | Excluded inherited properties | `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `rel` |
 
 ## `@thestralui/stacks:ButtonNestingContext`, `@thestralui/stacks:ButtonNestingContext.Provider`, `@thestralui/ui:ButtonNestingContext`, `@thestralui/ui:ButtonNestingContext.Provider`, `thestralui:ButtonNestingContext`, `thestralui:ButtonNestingContext.Provider`
@@ -27,24 +26,11 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `children` | `(value: boolean) => ReactNode` |
 
-## `@thestralui/stacks:ContentContainer`, `@thestralui/ui:ContentContainer`, `thestralui:ContentContainer`
-
-Inherits [thestralui:View](base-view.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `children?` | `ReactNode` |
-| `download?` | `string \| boolean \| undefined` |
-| `rel?` | `string \| undefined` |
-
 ## `@thestralui/stacks:ResponsiveGrid`, `@thestralui/ui:ResponsiveGrid`, `thestralui:ResponsiveGrid`
 
 Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `children?` | `ReactNode` |
-| `download?` | `string \| boolean \| undefined` |
 | `gap?` | `number \| undefined` |
 | `minColumnWidth?` | `number \| undefined` |
-| `rel?` | `string \| undefined` |

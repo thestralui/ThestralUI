@@ -1,5 +1,6 @@
 export * from '@thestralui/react-native-use-responder-events'
 export { usePressEvents } from '@thestralui/react-native-use-pressable'
+import type { PressResponderConfig as PressConfig } from '@thestralui/react-native-use-pressable'
 import { Text as CoreText, View as CoreView } from '@thestralui/core'
 import { enable } from '@thestralui/use-element-layout'
 import type * as Hosts from './Hosts'
@@ -34,20 +35,17 @@ type Animate = (
   }
 ) => Animation
 
-type PressHandler = (event: SyntheticEvent<HTMLElement>) => void
+// ResponderSystem sets the DOM host before dispatching. Its normalized
+// touch payload supplies coordinates for move events.
+type Contact = 'onPressStart' | 'onPressEnd' | 'onLongPress' | 'onPressMove'
+type WebContact<K extends Contact> = Parameters<NonNullable<PressConfig[K]>>[0] &
+  Omit<SyntheticEvent<HTMLElement>, 'nativeEvent' | 'type'> & { type?: string }
 
-export type PressResponderConfig = {
-  cancelable?: boolean | null
-  disabled?: boolean | null
-  delayLongPress?: number | null
-  delayPressStart?: number | null
-  delayPressEnd?: number | null
-  onPress?: PressHandler
-  onLongPress?: PressHandler
-  onPressMove?: PressHandler
-  onPressStart?: PressHandler
-  onPressEnd?: PressHandler
-  onPressChange?: (active: boolean) => void
+export interface PressResponderConfig extends Omit<PressConfig, Contact> {
+  onPressStart?(event: WebContact<'onPressStart'>): void
+  onPressEnd?(event: WebContact<'onPressEnd'>): void
+  onLongPress?(event: WebContact<'onLongPress'>): void
+  onPressMove?(event: WebContact<'onPressMove'>): void
 }
 
 export * from './Dimensions'

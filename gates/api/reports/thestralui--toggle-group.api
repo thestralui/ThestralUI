@@ -1,13 +1,21 @@
 # @thestralui/toggle-group
 
 [. types] types/index.d.ts
+ToggleActiveProps = export type ToggleActiveProps = {
+    activeStyle?: StylePiece | null;
+    activeTheme?: string | null;
+};
 ToggleGroup = ToggleGroup: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs").RefComponent<ThestralUIElement, ScopedProps<ToggleGroupProps>>, {
-    Item: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "__scopeToggleGroup" | keyof ToggleGroupItemExtraProps> & ToggleGroupItemExtraProps & {
+    Item: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, ThestralUIElement, Omit<import("@thestralui/web").StackNonStyleProps, "__scopeToggleGroup" | "disabled" | "id" | "value" | keyof ToggleActiveProps> & ToggleActiveProps & {
+        value: string;
+        id?: string;
+        disabled?: boolean;
+    } & {
         __scopeToggleGroup?: string;
     }, import("@thestralui/web").StackStyleBase, Omit<{
         active?: boolean | undefined;
         defaultActiveStyle?: boolean | undefined;
-    }, "__scopeToggleGroup" | keyof ToggleGroupItemExtraProps>, import("@thestralui/web").StaticConfigPublic>;
+    }, "__scopeToggleGroup" | "disabled" | "id" | "value" | keyof ToggleActiveProps>, import("@thestralui/web").StaticConfigPublic>;
 }>
 ToggleGroupItemProps = type ToggleGroupItemProps = GetProps<typeof ToggleFrame> & ToggleGroupItemExtraProps;
 ToggleGroupMultipleProps = interface ToggleGroupMultipleProps extends ToggleGroupImplMultipleProps {

@@ -9,8 +9,8 @@ import { styled } from '@thestralui/web'
  */
 export type GetFontSizedInput = FontSizeTokens | number | true
 
-export const getFontSized = styled.dynamic<GetFontSizedInput>(
-  (sizeTokenIn = true, env) => {
+export const getFontSized: ReturnType<typeof styled.dynamic<GetFontSizedInput>> =
+  styled.dynamic<GetFontSizedInput>((sizeTokenIn = true, env) => {
     const { font, fontFamily } = env
     if (!font) {
       return {
@@ -58,5 +58,4 @@ export const getFontSized = styled.dynamic<GetFontSizedInput>(
       lineHeight,
       textTransform,
     }
-  }
-)
+  })

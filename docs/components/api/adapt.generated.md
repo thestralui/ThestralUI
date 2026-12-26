@@ -93,7 +93,7 @@
 | `state?` | `unknown` |
 | `Contents` | `Component` |
 | `active` | `boolean` |
-| `children` | `any` |
+| `children` | `ReactNode` |
 | `handoff` | `AdaptTargetHandoff` |
 | `registerContents` | `() => void` |
 | `registerRenderCallback` | `() => void` |

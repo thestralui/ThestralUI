@@ -7,7 +7,12 @@
  * module reexports. That keeps the private declaration entry narrow and avoids
  * reconnecting the regular root barrel.
  */
-import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'react'
+import type {
+  ComponentPropsWithRef,
+  FunctionComponent,
+  ReactElement,
+  ReactNode,
+} from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 import { styleNonce } from './helpers/insertStyleRule'
 
@@ -131,7 +136,27 @@ export const plainValueToPayload = (value: unknown, property: string): string | 
 // private declaration entry does not reconnect those modules' public type graph.
 export const createThestralUI: (config: any) => any = createThestralUIImpl
 export const setupHooks: (hooks: Record<string, any>) => void = setupHooksImpl
-export const ThestralUIProvider: FunctionComponent<any> = ThestralUIProviderImpl
+
+// Frontends pass the initialized config through unchanged. Describe the provider's
+// inputs here so importing the private entry doesn't load the full style graph.
+type RuntimeProviderConfig = {
+  parsed: boolean
+  themes: Record<string, object>
+  settings: { disableSSR?: boolean }
+  getCSS(): string
+}
+type RuntimeProviderProps = {
+  className?: string
+  defaultTheme?: string | null
+  disableInjectCSS?: boolean
+  insets?: { top: number; right: number; bottom: number; left: number }
+  isSubtreeRoot?: boolean
+} & (
+  | { config: RuntimeProviderConfig; children?: ReactNode }
+  | { config?: undefined; children: ReactNode }
+)
+export const ThestralUIProvider =
+  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>
 
 export function createFrontendStyled(
   frontend: StyleFrontend

@@ -42,8 +42,8 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `__scopeToggleGroup?` | `string \| undefined` |
 | `active?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
-| `activeStyle?` | `any` |
-| `activeTheme?` | `any` |
+| `activeStyle?` | `StylePiece \| null \| undefined` |
+| `activeTheme?` | `string \| null \| undefined` |
 | `defaultActiveStyle?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<ToggleGroupSize \| undefined>> \| undefined` |
 | `value` | `string` |

@@ -37,15 +37,18 @@ export const ToggleFrame = styled(View, {
 
 type ToggleFrameProps = GetProps<typeof ToggleFrame>
 
-type ToggleItemExtraProps = {
+export type ToggleActiveProps = {
+  activeStyle?: StylePiece | null
+  activeTheme?: string | null
+}
+
+type ToggleItemExtraProps = ToggleActiveProps & {
   orientation?: 'horizontal' | 'vertical'
   defaultValue?: string
   disabled?: boolean
   active?: boolean
   defaultActive?: boolean
   onActiveChange?(active: boolean): void
-  activeStyle?: StylePiece | null
-  activeTheme?: string | null
 }
 
 export type ToggleProps = ToggleFrameProps & ToggleItemExtraProps

@@ -23,7 +23,7 @@ import {
 import React from 'react'
 
 import { NativeToggleGroup } from './NativeToggleGroup'
-import type { ToggleProps } from './Toggle'
+import type { ToggleActiveProps } from './Toggle'
 import { Toggle, ToggleFrame } from './Toggle'
 import { context as ToggleContext } from './context'
 
@@ -38,9 +38,7 @@ const TOGGLE_GROUP_CONTEXT = 'ToggleGroup'
 const { Provider: ToggleGroupContext, useStyledContext: useToggleGroupContext } =
   createStyledContext<ToggleGroupContextValue>({}, TOGGLE_GROUP_CONTEXT)
 
-type ToggleGroupItemExtraProps = {
-  activeStyle?: ToggleProps['activeStyle']
-  activeTheme?: ToggleProps['activeTheme']
+type ToggleGroupItemExtraProps = ToggleActiveProps & {
   value: string
   id?: string
   disabled?: boolean

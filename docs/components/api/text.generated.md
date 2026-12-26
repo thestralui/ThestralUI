@@ -5,16 +5,7 @@
 Inherits [thestralui:Text](base-text.generated.md).
 
 
-## `@thestralui/react-native-web:Text`
-
-Inherits [thestralui:Text](base-text.generated.md).
-
-| Property | Type |
-| --- | --- |
-| `children?` | `ReactNode` |
-| Excluded inherited properties | `dir`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture` |
-
-## `@thestralui/text:Em`, `@thestralui/text:Span`, `@thestralui/text:Strong`, `@thestralui/ui:Em`, `@thestralui/ui:Span`, `@thestralui/ui:Strong`, `thestralui:Em`, `thestralui:Span`, `thestralui:Strong`
+## `@thestralui/react-native-web:Text`, `@thestralui/text:Em`, `@thestralui/text:Span`, `@thestralui/text:Strong`, `@thestralui/ui:Em`, `@thestralui/ui:Span`, `@thestralui/ui:Strong`, `thestralui:Em`, `thestralui:Span`, `thestralui:Strong`
 
 Inherits [thestralui:Text](base-text.generated.md).
 

@@ -26,7 +26,7 @@
 | Property | Type |
 | --- | --- |
 | `enabled?` | `boolean \| undefined` |
-| `children` | `any` |
+| `children` | `ReactNode` |
 
 ## `@thestralui/core:ClientOnlyContext`, `@thestralui/core:ClientOnlyContext.Provider`
 

@@ -173,7 +173,7 @@ export const useAdaptTargetScope = () => useContext(AdaptTargetScope)
 export const ProvideAdaptContext = ({
   children,
   ...context
-}: AdaptParentContextI & { children: any }) => {
+}: AdaptParentContextI & { children: React.ReactNode }) => {
   const scope = context.scopeName || ''
   const hostScope = useContext(LastAdaptContextScope)
   // A portal can land under a different Adapt parent (e.g. a Select sheet

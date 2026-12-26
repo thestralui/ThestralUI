@@ -36,7 +36,9 @@ function ToastCase() {
         <Toast.List
           renderItem={({ toast: item, index }) => (
             <Toast.Item toast={item} index={index} testID="toast-item">
-              <Toast.Title>{item.title}</Toast.Title>
+              <Toast.Title>
+                {typeof item.title === 'function' ? item.title() : item.title}
+              </Toast.Title>
             </Toast.Item>
           )}
         />

@@ -284,7 +284,7 @@ export type ThestralUIComponentPropsBaseBase = {
   asChild?: boolean | 'except-style' | 'except-style-web' | 'web'
 
   dangerouslySetInnerHTML?: { __html: string }
-  children?: any | any[]
+  children?: ReactNode
 
   debug?: DebugProp
 
@@ -484,7 +484,7 @@ export type FontLanguageProps = LanguageContextType & {
 export type ThemeProviderProps = {
   className?: string
   defaultTheme: string | null | undefined
-  children?: any
+  children?: ReactNode
   /**
    * This provider is mounted inside a page it does not own, so it must not write
    * its theme class onto `html` or `body`. Its theme class goes on its own node
@@ -1229,7 +1229,7 @@ export type FontLanguages = ArrayIntersection<ThestralUIConfig['fontLanguages']>
 export interface ThemeProps {
   className?: string
   name?: Exclude<ThemeName, number> | null
-  children?: any
+  children?: ReactNode
   debug?: DebugProp
   // on the web, for portals we need to re-insert className
   forceClassName?: boolean
@@ -3189,11 +3189,20 @@ export type GetProps<A extends StylableComponent> = A extends {
     : Props
   : InferGenericComponentProps<A>
 
+// A plain receiver can consume its own children (for example a render
+// callback). Only add the default ReactNode prop where none is declared.
+type WithComponentBase<Props> = Props extends unknown
+  ? ('children' extends keyof Props
+      ? Omit<ThestralUIComponentPropsBaseBase, 'children'>
+      : ThestralUIComponentPropsBaseBase) &
+      Props
+  : never
+
 export type GetNonStyledProps<A extends StylableComponent> = A extends {
   __tama: [any, any, infer B, any, any, any]
 }
   ? B
-  : ThestralUIComponentPropsBaseBase & GetProps<A>
+  : WithComponentBase<GetProps<A>>
 
 export type GetBaseStyles<A, B> = A extends {
   __tama: [any, any, any, infer C, any, any]

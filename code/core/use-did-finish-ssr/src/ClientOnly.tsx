@@ -8,7 +8,7 @@ export const ClientOnly = ({
   children,
   enabled,
 }: {
-  children: any
+  children: React.ReactNode
   enabled?: boolean
 }): React.ReactNode => {
   const existingValue = useContext(ClientOnlyContext)

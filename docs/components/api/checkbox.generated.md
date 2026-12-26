@@ -10,7 +10,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activeStyle?` | `StylePiece \| undefined` |
 | `activeTheme?` | `string \| null \| undefined` |
 | `checked?` | `CheckedState \| undefined` |
-| `children?` | `ReactNode` |
 | `defaultChecked?` | `CheckedState \| undefined` |
 | `form?` | `string \| undefined` |
 | `labelledBy?` | `string \| undefined` |
@@ -93,7 +92,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `activeStyle?` | `StylePiece \| undefined` |
 | `activeTheme?` | `string \| null \| undefined` |
 | `checked?` | `CheckedState \| undefined` |
-| `children?` | `ReactNode` |
 | `defaultChecked?` | `CheckedState \| undefined` |
 | `disabled?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `form?` | `string \| undefined` |
