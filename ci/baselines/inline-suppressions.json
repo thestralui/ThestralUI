@@ -31,14 +31,6 @@
       "owner": "thestral-ui",
       "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ea97c3ed24e82ac94d197dd82c76d4437e3282995c4d7d4de83851576c422327",
-      "path": "code/packages/react-native-web-lite/src/FlatList.tsx",
-      "rule": "@ts-nocheck",
-      "owner": "thestral-ui",
-      "reason": "The vendored React Native Web implementation uses unchecked JavaScript signatures. Port those signatures before restoring file-level type checking.",
-      "expires": "2027-03-01"
     }
   ]
 }
