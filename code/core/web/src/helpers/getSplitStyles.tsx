@@ -135,6 +135,8 @@ const isProd = process.env.NODE_ENV === 'production'
 
 export type SplitStyles = ReturnType<typeof getSplitStyles>
 
+// Keep the development check at each call site so production bundlers can
+// discard the recording helpers even when the opt-in flag is read at runtime.
 const shouldTrackStyleTokenProvenance =
   !isProd &&
   process.env.NODE_ENV === 'development' &&
@@ -506,18 +508,20 @@ function contributeProp(
           styleState,
           style
         )
-        const pieceOriginals = shouldTrackStyleTokenProvenance
-          ? styleOriginalValues.get(style[stylePieceSymbol].styleObject)
-          : undefined
+        const pieceOriginals =
+          process.env.NODE_ENV === 'development' && shouldTrackStyleTokenProvenance
+            ? styleOriginalValues.get(style[stylePieceSymbol].styleObject)
+            : undefined
         for (const key in resolvedPiece) {
           if (resolvedPiece[key] == null) continue
           contributeValue(styleState, key, resolvedPiece[key], pieceOriginals?.[key])
         }
         continue
       }
-      const styleOriginals = shouldTrackStyleTokenProvenance
-        ? styleOriginalValues.get(style)
-        : undefined
+      const styleOriginals =
+        process.env.NODE_ENV === 'development' && shouldTrackStyleTokenProvenance
+          ? styleOriginalValues.get(style)
+          : undefined
       for (const authoredKey in style) {
         const value = style[authoredKey]
         if (value == null) continue
@@ -1678,7 +1682,12 @@ export const getSplitStyles: StyleSplitter = (
   // (and non-className web) this is the same identity assigned to viewProps.style,
   // so a consumer inspecting the host node's style can recover the token + theme
   // behind each resolved value without any enumerable-key or RN-output change.
-  if (shouldTrackStyleTokenProvenance && styleState.style && styleState.tokenProvenance) {
+  if (
+    process.env.NODE_ENV === 'development' &&
+    shouldTrackStyleTokenProvenance &&
+    styleState.style &&
+    styleState.tokenProvenance
+  ) {
     const provenance: StyleTokenProvenance = {}
     let hasProvenance = false
     for (const key in styleState.tokenProvenance) {
@@ -2212,7 +2221,7 @@ function mergeStyle(
       }
       styleState.style ||= {}
       ;(styleState.style as Record<string, unknown>)[key] = out
-      if (shouldTrackStyleTokenProvenance) {
+      if (process.env.NODE_ENV === 'development' && shouldTrackStyleTokenProvenance) {
         // dev-tools token provenance: this write is the current winner for `key`,
         // so record the token that produced it, or clear a prior token when a
         // literal wins, keeping literal-over-token exact.
