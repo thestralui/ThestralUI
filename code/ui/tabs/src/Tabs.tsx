@@ -352,6 +352,14 @@ export const TabsList = createStyledHOC(
   }
 )
 
+// Slot gives its owner's ID precedence. Register an authored host ID before
+// generating one so both the external link and the tab association resolve.
+function slottedId(children: React.ReactNode) {
+  if (!React.isValidElement<{ id?: string }>(children)) return
+  const id = children.props.id
+  return id && !/\s/.test(id) ? id : undefined
+}
+
 export const TabsTab = createStyledHOC(
   TabsTabFrame,
   function TabsTab(propsIn: TabsTabExtraProps, forwardedRef) {
@@ -428,7 +436,10 @@ export const TabsTab = createStyledHOC(
     // its own label target even when it controls the same panel.
     const instanceId = React.useId()
     const labelId =
-      triggerProps.id ?? triggerProps.nativeID ?? makeTriggerId(instanceId, value)
+      triggerProps.id ??
+      triggerProps.nativeID ??
+      (isWeb && triggerProps.asChild ? slottedId(triggerProps.children) : undefined) ??
+      makeTriggerId(instanceId, value)
     const choices = React.useContext(MountedChoices)
     const panelId = choices.find((item) => item.value === value && item.panelId)?.panelId
     React.useLayoutEffect(
@@ -595,7 +606,11 @@ export const TabsContent = createStyledHOC(
     })
 
     const register = React.useContext(RegisterChoices)
-    const panelId = contentProps.id ?? contentProps.nativeID ?? headlessContentProps.id
+    const panelId =
+      contentProps.id ??
+      contentProps.nativeID ??
+      (isWeb && contentProps.asChild ? slottedId(contentProps.children) : undefined) ??
+      headlessContentProps.id
     React.useLayoutEffect(() => {
       if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
     }, [value, register, shouldMount, panelId])
