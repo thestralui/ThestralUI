@@ -251,6 +251,7 @@ ListItem extends View, inheriting all the
 [ThestralUI standard props](/docs/core/style-props), plus:
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
     {
       name: 'native',
@@ -276,29 +277,12 @@ ListItem extends View, inheriting all the
     {
       name: 'separator',
       type: 'boolean',
-      default: 'true',
-      description: 'Show the divider below the native row.',
+      description: 'Show the divider below the native row. It starts visible on iOS and hidden on Android.'
     },
     {
       name: 'onLayout',
       type: '((event: any) => void)',
       description: 'Called when the row first lays out or its layout changes.',
-    },
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
     },
     {
       name: 'checked',
@@ -330,14 +314,14 @@ ListItem extends View, inheriting all the
     {
       name: 'color',
       required: false,
-      type: 'ColorTokens | string',
+      type: "GetProps<typeof ListItem>['color']",
       description:
         'Color token or CSS color inherited by `ListItem.Icon` children and the icon props.',
     },
     {
       name: 'variant',
       required: false,
-      type: "'outlined'",
+      type: 'FlatStyleValue<"outlined">',
       description:
         'Visual variant style. Currently supports "outlined" (transparent background with border).',
     },
@@ -372,9 +356,14 @@ ListItem extends View, inheriting all the
     {
       name: 'disabled',
       required: false,
-      type: 'boolean',
+      type: 'FlatStyleValue<boolean>',
       description: 'Disables pointer events and applies disabled text, border and background colors.',
     },
+    { name: 'active', type: 'FlatStyleValue<boolean>', description: 'Apply the active appearance to the row.' },
+    { name: 'children', type: 'ReactNode', description: 'Custom content for the row.' },
+    { name: 'maxFontSizeMultiplier', type: 'number', description: 'Limit text scaling in generated labels on native.' },
+    { name: 'noTextWrap', type: 'boolean', description: 'Render children without adding a text wrapper.' },
+    { name: 'textProps', type: "GetProps<typeof ListItem>['textProps']", description: 'Props for the text wrapper around plain children.' },
   ]}
 />
 
@@ -391,7 +380,7 @@ ListItem and ListItem part beneath it.
     {
       name: 'color',
       required: false,
-      type: 'ColorTokens | string',
+      type: 'Color',
       description: 'Color token to pass to icons in children ListItems.',
     },
     {
@@ -406,6 +395,9 @@ ListItem and ListItem part beneath it.
       type: "'outlined'",
       description: 'Variant to apply to children ListItems.',
     },
+    { name: 'scope', type: 'string', description: 'Share styles only with items in the same scope.' },
+    { name: 'children', type: 'ReactNode', description: 'Rows that inherit these settings.' },
+    { name: 'value', type: "GetProps<typeof ListItem.Apply>['value']", description: 'Context value in the React provider signature. Pass individual style props when using Apply.' },
   ]}
 />
 

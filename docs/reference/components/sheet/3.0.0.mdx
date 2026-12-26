@@ -59,7 +59,9 @@ export default () => (
 
 ### Sheet
 
-Contains every component for the sheet.
+The root coordinates the sheet and its parts. When you omit `snapPoints`,
+the default depends on `snapPointsMode`. Percent mode uses `[80]`, constant
+mode uses `[256]`, and fit and mixed modes use `['fit']`.
 
 <PropsTable
   data={[
@@ -89,8 +91,8 @@ Contains every component for the sheet.
     },
     {
       name: 'onOpenChange',
-      type: '(open: boolean) => void',
-      description: `Called on change open, controlled or uncontrolled.`,
+      type: 'OpenChangeHandler',
+      description: `Called when the sheet opens or closes, in controlled or uncontrolled mode.`,
     },
     {
       name: 'position',
@@ -105,13 +107,12 @@ Contains every component for the sheet.
     {
       name: 'snapPoints',
       type: '(string | number)[]',
-      default: `[80]`,
       description: `Array of pixels or percents the sheet moves to when dragged. The first is the topmost and default when first opened. Use "open" prop for fully closed.`,
     },
     {
       name: 'onPositionChange',
-      type: '(position: number) => void',
-      description: `Called on change position, controlled or uncontrolled.`,
+      type: 'PositionChangeHandler',
+      description: `Called when the snap point changes, in controlled or uncontrolled mode.`,
     },
     {
       name: 'dismissOnOverlayPress',
@@ -170,8 +171,8 @@ Contains every component for the sheet.
     },
     {
       name: 'onTransition',
-      type: `(e: { phase: 'start' | 'end', cause: 'open' | 'close' | 'snap', position: number, finished?: boolean }) => void`,
-      description: `Fires at the start and end of the custom sheet's position transition. cause is "open" when moving from closed, "close" when moving off screen, and "snap" when moving between snap points while open. On the end phase, finished is false when the transition was interrupted (e.g. a close canceled by a re-open). position is the resolved translateY target in px from the top of the screen. Replaces the old onAnimationComplete prop. The native iOS system sheet does not expose this lifecycle.`,
+      type: '(e: SheetTransitionEvent) => void',
+      description: 'Reports the start and end of each open, close or snap transition. position is the target offset in pixels from the top. Interrupted transitions end with finished set to false. Replaces onAnimationComplete. Unavailable on the iOS system sheet.',
     },
     {
       name: 'disableHideWhenClosed',
@@ -205,28 +206,14 @@ Contains the sheet content and layout props. Extends
 [YStack](/docs/components/stacks).
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'adjustPaddingForOffscreenContent',
       type: 'boolean',
       description: `Adds padding for currently offscreen content so flex children size to the visible sheet area.`,
     },
+    { name: 'scope', type: 'string', description: 'Use the same scope on Sheet and its parts to connect them.' },
   ]}
 />
 
@@ -241,28 +228,14 @@ and `shadow*` on `Sheet.Background`; keep layout props like
 `padding`, `gap`, and `maxHeight` on `Sheet.Container`.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'disableHideBottomOverflow',
       type: 'boolean',
       description: `Disables the default background extension below the sheet.`,
     },
+    { name: 'scope', type: 'string', description: 'Use the same scope on Sheet and its parts to connect them.' },
   ]}
 />
 

@@ -168,7 +168,7 @@ every context you use.
     { name: 'open', type: 'boolean', description: 'Enables pointer events on the web host when true. Set false to exclude a closed portal from automatic stacking.' },
     { name: 'hidden', type: 'boolean', description: 'On web, hides the host while keeping its content mounted and measurable.' },
     { name: 'style', type: 'CSSProperties', description: 'Inline styles for the portal host on web.' },
-    { name: 'onRequestClose', type: '(() => void) | undefined', description: 'Runs when the native presentation requests dismissal.' },
+    { name: 'onRequestClose', type: '() => void', description: 'Runs when the native presentation requests dismissal.' },
     {
       name: 'accessibilityElementsHidden',
       required: false,
@@ -183,12 +183,12 @@ every context you use.
     },
     {
       name: 'zIndex',
-      type: 'number',
+      type: "ViewProps['zIndex']",
       description: `Fixed z-index value for the portal.`,
     },
     {
       name: 'stackZIndex',
-      type: `boolean | number | 'global'`,
+      type: 'StackZIndexProp',
       description: (
         <span>
           Enable automatic z-index stacking. ThestralUI intelligently stacks z-index both

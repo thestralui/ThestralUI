@@ -148,7 +148,7 @@ toast.promise(saveData(), {
     { name: 'toasterId', type: 'string', description: 'Shows only toasts sent to this ID. Omit it to receive untargeted toasts.' },
     {
       name: 'position',
-      type: "'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'",
+      type: 'ToastPosition',
       default: "'bottom-right'",
       description: 'Position of the toast viewport.',
     },
@@ -171,7 +171,7 @@ toast.promise(saveData(), {
       description: 'Maximum number of visible toasts.',
     },
     { name: 'expand', type: 'boolean', default: 'false', description: 'Keeps the stack expanded even when the pointer leaves it.' },
-    { name: 'toastHeight', type: 'number', default: '72', description: 'Card height in pixels for native stacking and a fallback while measuring cards on web.' },
+    { name: 'toastHeight', type: 'number', description: 'Card height for native stacking and a fallback during web measurement. The runtime uses 72 pixels by default, although the declaration says 56.' },
     { name: 'reducedMotion', type: 'boolean', description: 'Overrides the system preference for reduced motion.' },
     {
       name: 'swipeDirection',
@@ -205,28 +205,13 @@ toast.promise(saveData(), {
 The portal container for toasts. Extends View.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'offset',
-      type: 'number | { top?: number, right?: number, bottom?: number, left?: number }',
+      type: "GetProps<typeof Toast.Viewport>['offset']",
       default: '16',
-      description: 'Offset from screen edge.',
+      description: 'Distance from the screen edges. Pass a number for all edges or set top, right, bottom and left separately.',
     },
     {
       name: 'hotkey',
@@ -237,9 +222,10 @@ The portal container for toasts. Extends View.
     {
       name: 'label',
       type: 'string',
-      default: "'Notifications'",
-      description: 'Aria label for the viewport.',
+      description: 'Localized accessible name for the viewport. The English fallback is Notifications.',
     },
+    { name: 'portalToRoot', type: 'boolean', description: 'Render the viewport in the root portal. Set false to render it in place.' },
+    { name: 'portalZIndex', type: 'number', description: 'Stacking order of the portal that hosts the viewport.' },
   ]}
 />
 
@@ -248,23 +234,8 @@ The portal container for toasts. Extends View.
 Individual toast wrapper with stacking and drag support. Extends View.
 
 <PropsTable
+  inherits="style view accessibility events"
   data={[
-    { name: 'delayLongPress', type: 'number', description: 'Time in milliseconds before a held press fires onLongPress.' },
-    { name: 'delayPressIn', type: 'number', description: 'Delay in milliseconds before native press-in feedback.' },
-    { name: 'delayPressOut', type: 'number', description: 'Delay in milliseconds before native press-out feedback.' },
-    { name: 'pressRetentionOffset', type: 'number | Insets | null', description: 'How far a touch can move outside the hit area and keep the press active on native.' },
-    {
-      name: 'onHoverIn',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer enters the component.',
-    },
-    {
-      name: 'onHoverOut',
-      required: false,
-      type: 'MouseEventHandler<HTMLDivElement>',
-      description: 'Runs when the pointer leaves the component.',
-    },
     {
       name: 'toast',
       type: 'ToastT',
@@ -277,6 +248,7 @@ Individual toast wrapper with stacking and drag support. Extends View.
       required: true,
       description: 'Index in the toast list (for stacking).',
     },
+    { name: 'children', type: 'ReactNode', required: true, description: 'Content of the toast, such as its title, description and actions.' },
   ]}
 />
 
