@@ -281,5 +281,15 @@ test.describe('Popover Focus Scope', () => {
     await expect(after).toBeFocused()
     await page.keyboard.press('Shift+Tab')
     await expect(content).toBeVisible()
+
+    // This panel lets focus enter the content and return to its trigger on Escape.
+    await after.focus()
+    await expect(content).not.toBeVisible()
+    await page.keyboard.press('Tab')
+    const action = page.getByTestId('focus-restore-action')
+    await expect(action).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('focus-restore-trigger')).toBeFocused()
+    await expect(action).not.toBeVisible()
   })
 })

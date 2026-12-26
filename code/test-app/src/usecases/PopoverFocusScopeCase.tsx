@@ -100,6 +100,14 @@ export function PopoverFocusScopeCase() {
         </Popover.Content>
       </Popover>
       <Button testID="focus-return-after">Next</Button>
+      <Popover disableFocus={false}>
+        <Popover.Trigger asChild>
+          <Button testID="focus-restore-trigger">Restore focus</Button>
+        </Popover.Trigger>
+        <Popover.Content>
+          <Button testID="focus-restore-action">Action</Button>
+        </Popover.Content>
+      </Popover>
     </YStack>
   )
 }
