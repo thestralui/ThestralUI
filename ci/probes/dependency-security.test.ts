@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
 import {
   mkdtempSync,
   mkdirSync,
@@ -9,11 +9,12 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { tmpdir } from 'node:os'
 import type { PackageManifest } from '../../scripts/v3-release-dry-run-lib'
 import { prepareLockedCanary } from '../../scripts/lib/locked-canary'
 import { packWorkspace } from '../../scripts/lib/workspace-archive'
+import { bunFixtureTree } from './packaging-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 async function fixture(
@@ -191,15 +192,53 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     expect(readFileSync(join(dir, '.npmrc'), 'utf8')).toContain(
       '@thestralui:registry=https://registry.invalid/'
     )
-    execFileSync(
-      'bun',
-      ['install', '--frozen-lockfile', '--offline', '--ignore-scripts'],
-      { cwd: dir, stdio: 'pipe' }
-    )
+    const lockPath = join(dir, 'bun.lock')
+    const original = readFileSync(lockPath, 'utf8')
+    const locked = JSON.parse(original)
+    const path = relative(dir, tarball)
+    const entry = name + '@' + path
+    const integrity =
+      'sha512-' + createHash('sha512').update(readFileSync(tarball)).digest('base64')
+    expect(manifest.dependencies[name]).toBe('file:' + path)
+    expect(manifest.overrides[name]).toBe('file:' + path)
+    expect(locked.workspaces[''].dependencies).toEqual(manifest.dependencies)
+    expect(locked.overrides).toEqual(manifest.overrides)
+    expect(locked.packages).toEqual({ [name]: [entry, {}, integrity] })
+
+    const install = () =>
+      spawnSync(
+        'bun',
+        ['install', '--frozen-lockfile', '--offline', '--ignore-scripts'],
+        {
+          cwd: dir,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            BUN_INSTALL_CACHE_DIR: join(root, 'cache'),
+            BUN_CONFIG_REGISTRY: 'https://registry.invalid/',
+          },
+        }
+      )
+    // Start cold so an already linked package cannot hide a bad lockfile digest.
+    locked.packages[name][2] = 'sha512-' + Buffer.alloc(64, 7).toString('base64')
+    const corruptLock = JSON.stringify(locked)
+    writeFileSync(lockPath, corruptLock)
+    const rejected = install()
+    expect(rejected.status, rejected.stderr).toBe(1)
+    expect(rejected.stderr).toMatch(/integrity/i)
+    writeFileSync(lockPath, original)
+    const installed = install()
+    expect(installed.status, installed.stderr).toBe(0)
+    expect(readFileSync(lockPath, 'utf8')).toBe(original)
+    expect(bunFixtureTree(dir)).toContain(entry)
     expect(
       JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json'), 'utf8'))
         .name
     ).toBe(name)
+    expect(
+      JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json'), 'utf8'))
+        .version
+    ).toBe(artifact.version)
     expect(
       JSON.parse(readFileSync(join(root, 'release-sbom.json'), 'utf8')).components
     ).toHaveLength(1)
@@ -215,18 +254,15 @@ test('the frozen canary installs a verified archive with the scope blocked and r
         dependencies: { [name]: 'workspace:*' },
       })
     )
-    const locked = JSON.parse(readFileSync(join(dir, 'bun.lock'), 'utf8'))
     const canonical = join(root, 'gates/packed-canary.lock')
-    writeFileSync(canonical, JSON.stringify(locked))
+    writeFileSync(canonical, original)
     const clean = runFixtureGate(root, ['dependency-integrity'])
     expect(clean.status, clean.output).toBe(0)
-    const expectedDigest = locked.packages[name][2]
-    locked.packages[name][2] = 'sha512-' + Buffer.alloc(64, 7).toString('base64')
-    writeFileSync(canonical, JSON.stringify(locked))
+    writeFileSync(canonical, corruptLock)
     const replaced = runFixtureGate(root, ['dependency-integrity'])
     expect(replaced.status, replaced.output).toBe(1)
     expect(replaced.output).toContain('Reviewed canary archive digest mismatch')
-    locked.packages[name][2] = expectedDigest
+    locked.packages[name][2] = integrity
     locked.packages[name][0] = name + '@1.0.0'
     writeFileSync(canonical, JSON.stringify(locked))
     const substituted = runFixtureGate(root, ['dependency-integrity'])
