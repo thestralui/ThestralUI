@@ -41,30 +41,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1d4300ce05394301543781fe43e9a5340babfb896cbfd2baec3431df644ec7f1",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "TS18047",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'captures' is possibly 'null'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "210a46f77d18333fef1f89c307bc61acb1e42e1e3e8820297deb3150c1a29f72",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "TS18047",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'feature' is possibly 'null'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "b76d1051865f7e10f7beb651b11166493f5fea1d804ac76d219845cbe0b3cc81",
-      "path": "code/core/react-native-media-driver/src/matchQuery.ts",
-      "rule": "TS18047",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. 'feature' is possibly 'null'.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "d37feae8383e0876df973871e22e11db62e3e0fe908c6f6df5a246422cb336e6",
       "path": "code/core/react-native-media-driver/src/matchQuery.ts",
       "rule": "TS18047",
