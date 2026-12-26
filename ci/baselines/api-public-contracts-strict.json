@@ -81,22 +81,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "944a97f3339876b193aafcfbbc44304e4e552f24ea8a014ff0ad7f9a0e7bbe68",
-      "path": "scripts/release-npm-registry.test.ts",
-      "rule": "TS2352",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Conversion of type '() => Promise<Response>' to type 'typeof fetch' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ef07b4fdf9e46ece25720a8b783f8fbf8a5c9a25233cb30976226b6d161d8dc4",
-      "path": "scripts/release-npm-registry.test.ts",
-      "rule": "TS2352",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Conversion of type '() => Promise<Response>' to type 'typeof fetch' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "44930e4301c7e94353656cebb800a3c11c9b90fd9de5c0d491ee8d5478c6d6b6",
       "path": "scripts/release.ts",
       "rule": "TS7006",
