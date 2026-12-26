@@ -545,14 +545,15 @@ const ToastViewport = createStyledHOC(
 
     const ctx = useToastContext('Toast.Viewport')
     const [screenBottom, setScreenBottom] = React.useState<number>()
+    const hasToasts = ctx.toasts.length > 0
     const [viewportHeight, setViewportHeight] = React.useState(0)
     React.useEffect(() => {
-      if (!isWeb || !ctx.expanded) return
+      if (!isWeb || !hasToasts) return
       const resize = () => setViewportHeight(window.innerHeight)
       resize()
       window.addEventListener('resize', resize)
       return () => window.removeEventListener('resize', resize)
-    }, [ctx.expanded])
+    }, [hasToasts])
     const listRef = React.useRef<ThestralUIElement>(null)
     const viewportRef = useComposedRefs(ref, listRef, ctx.rootRef)
     const hoverTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -591,6 +592,9 @@ const ToastViewport = createStyledHOC(
           isWeb || ctx.accessibleLayout ? measured || ctx.toastHeight : ctx.toastHeight
         stackHeight += height + (i ? ctx.gap : 0)
       }
+    } else if (hasToasts) {
+      // Even a single card can outgrow the viewport when its actions stack.
+      stackHeight = ctx.heights[toastKey(ctx.toasts[0].id)] ?? 0
     }
     const overflow = available > 0 && stackHeight > available
 
@@ -632,7 +636,6 @@ const ToastViewport = createStyledHOC(
         : null
 
     const { setExpanded } = ctx
-    const hasToasts = ctx.toasts.length > 0
     React.useEffect(() => {
       if (!isWeb || !hasToasts || !hotkey.length) return
       const viewport = listRef.current as HTMLElement | null
@@ -937,48 +940,53 @@ function DefaultToastContent({
     if (!action) return null
     return (
       <parts.Action
+        {...(isWeb && { flexShrink: 1, minWidth: 0 })}
         {...parts[kind]?.button}
         onPress={(event: any) => {
           action.onClick?.(event)
           if (kind === 'cancel' || !event.defaultPrevented) handleClose()
         }}
       >
-        <SizableText size="2" flexShrink={1} {...parts[kind]?.label}>
+        <SizableText
+          size="2"
+          flexShrink={1}
+          minWidth={0}
+          overflowWrap="anywhere"
+          {...parts[kind]?.label}
+        >
           {action.label}
         </SizableText>
       </parts.Action>
     )
   }
 
-  const direction = ctx.accessibleLayout ? 'column' : 'row'
   const cancel = actionButton('cancel')
   const action = actionButton('action')
+  // Keep the close control in the header so actions can use the full card width.
   return (
-    <XStack
-      flexDirection={direction}
-      alignItems={ctx.accessibleLayout ? 'stretch' : 'flex-start'}
-      gap="3"
-    >
-      <ToastIcon />
-      <YStack flex={ctx.accessibleLayout ? undefined : 1} minWidth={0} gap="1">
-        {contentText(parts.Title, title)}
-        {contentText(parts.Description, description)}
-        {(cancel || action) && (
-          <XStack
-            flexDirection={direction}
-            flexWrap={ctx.accessibleLayout ? undefined : 'wrap'}
-            gap="2"
-            marginTop="2"
-          >
-            {cancel}
-            {action}
-          </XStack>
+    <>
+      <XStack alignItems="flex-start" gap="3">
+        <ToastIcon />
+        <YStack flex={1} minWidth={0} gap="1">
+          {contentText(parts.Title, title)}
+          {contentText(parts.Description, description)}
+        </YStack>
+        {(toast.closeButton ?? ctx.closeButton) && toast.dismissible !== false && (
+          <parts.Close alignSelf="flex-start" />
         )}
-      </YStack>
-      {(toast.closeButton ?? ctx.closeButton) && toast.dismissible !== false && (
-        <parts.Close alignSelf="flex-start" />
+      </XStack>
+      {(cancel || action) && (
+        <XStack
+          flexDirection={ctx.accessibleLayout ? 'column' : 'row'}
+          flexWrap={!isWeb && !ctx.accessibleLayout ? 'wrap' : undefined}
+          gap="2"
+          marginTop="3"
+        >
+          {cancel}
+          {action}
+        </XStack>
       )}
-    </XStack>
+    </>
   )
 }
 
