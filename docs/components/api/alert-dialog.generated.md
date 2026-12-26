@@ -1,6 +1,6 @@
 # alert-dialog public props
 
-## `@thestralui/alert-dialog:AlertDialog`, `@thestralui/ui:AlertDialog`
+## `@thestralui/alert-dialog:AlertDialog`, `@thestralui/ui:AlertDialog`, `thestralui:AlertDialog`
 
 | Property | Type |
 | --- | --- |
@@ -9,7 +9,6 @@
 | `defaultOpen?` | `boolean \| undefined` |
 | `disableRemoveScroll?` | `boolean \| undefined` |
 | `keepChildrenMounted?` | `boolean \| undefined` |
-| `modal?` | `boolean \| undefined` |
 | `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
 | `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
 | `onOpenChange?` | `((open: boolean) => void) \| undefined` |
@@ -88,20 +87,3 @@ Inherits [thestralui:Text](base-text.generated.md).
 | --- | --- |
 | `scope?` | `string \| undefined` |
 | `size?` | `FlatStyleValue<NonNullable<GetFontSizedInput \| undefined>> \| undefined` |
-
-## `thestralui:AlertDialog`
-
-| Property | Type |
-| --- | --- |
-| `cancelable?` | `boolean \| undefined` |
-| `children?` | `ReactNode` |
-| `defaultOpen?` | `boolean \| undefined` |
-| `disableRemoveScroll?` | `boolean \| undefined` |
-| `keepChildrenMounted?` | `boolean \| undefined` |
-| `modal?` | `boolean \| undefined` |
-| `native?` | `(NativeValue<"android" \| "ios" \| "mobile"> & boolean) \| undefined` |
-| `onAnimationComplete?` | `((info: { open: boolean; }) => void) \| undefined` |
-| `onOpenChange?` | `((open: boolean) => void) \| undefined` |
-| `open?` | `boolean \| undefined` |
-| `ref?` | `Ref<ThestralUIElement> \| undefined` |
-| `scope?` | `string \| undefined` |

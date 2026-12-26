@@ -11485,5 +11485,54 @@
     "to": "4.0.0",
     "change": "Narrowed type ./web types DialogContentProps",
     "note": "Remove trapFocus, disableOutsidePointerEvents and branches from Content. Set modal on Dialog to control focus trapping and outside pointer input. Render related controls inside the panel."
+  },
+  {
+    "package": "@thestralui/alert-dialog",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "@thestralui/ui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./native-test types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./unstyled types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
+  },
+  {
+    "package": "thestralui",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type ./web types AlertDialogProps",
+    "note": "Remove modal from AlertDialog. Use Dialog with modal={false} for a non-modal panel. Attach refs to the trigger or content."
   }
 ]

@@ -26,7 +26,7 @@ below a flexing scroll view to keep it reachable while typing.
 
 | Package | Consumer change |
 | --- | --- |
-| `@thestralui/dialog`, `@thestralui/alert-dialog` and `@thestralui/popover` | Remove `branches` from Content. Popover registers its triggers internally. Set `modal` on Dialog to control trapping and outside pointer events. Alert dialogs always enforce both. |
+| `@thestralui/dialog`, `@thestralui/alert-dialog` and `@thestralui/popover` | Remove `branches` from Content. Popover registers its triggers internally. Set `modal` on Dialog to control trapping and outside pointer events. Alert dialogs always enforce both. Remove `modal` from AlertDialog and attach refs to its trigger or content. |
 | `@thestralui/focus-scope` | Dialog, Popover and Select expose their controller props through the public package entry. Set `asChild` directly on `FocusScope`. Its controller only passes focus settings to descendants. |
 | `@thestralui/radio-group` | `RadioGroup` accepts optional `dir`. Forward `'ltr'` or `'rtl'`, or omit the prop to inherit direction. Derive wrapper props from the current component. |
 | `@thestralui/select` | `SelectValue` and `Select.Value` accept optional `separator`. Omit it for the catalog's multi-selection separator. Derive component statics from this release. The selection-value type still uses its single-value and multiple-value modes. `SelectContextValue` also has optional sheet viewport ID and change callback members. |

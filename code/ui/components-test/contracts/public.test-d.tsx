@@ -137,6 +137,7 @@ export type InvalidPublicBindings = [
   Reject<number extends ComponentProps<typeof Anchor>['download'] ? true : false>,
   Reject<typeof wrongHost extends ComponentProps<typeof Surface>['ref'] ? true : false>,
   Reject<Includes<ComponentProps<typeof Dialog>, 'ref'>>,
+  Reject<Includes<ComponentProps<typeof AlertDialog>, 'modal' | 'ref'>>,
   Reject<Includes<ComponentProps<typeof StyledDialog>, 'ref'>>,
   Reject<Includes<ComponentProps<typeof Tooltip>, 'ref'>>,
   Reject<{} extends ComponentProps<typeof ThestralUIProvider> ? true : false>,

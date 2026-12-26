@@ -5,7 +5,7 @@ export type AlertDialogScopes = string;
 type ScopedProps<P> = Omit<P, 'scope'> & {
     scope?: AlertDialogScopes;
 };
-type AlertDialogProps = ScopedProps<DialogProps> & {
+type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>> & {
     native?: boolean;
 };
 type AlertDialogTriggerProps = ScopedProps<DialogTriggerProps>;

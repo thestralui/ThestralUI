@@ -202,7 +202,7 @@ AlertDialogOverlay = AlertDialogOverlay: import("@thestralui/core").ThestralUICo
 AlertDialogOverlayProps = type AlertDialogOverlayProps = AlertDialogOverlayExtraProps & DialogOverlayProps;
 AlertDialogPortal = AlertDialogPortal: React.FC<AlertDialogPortalProps>
 AlertDialogPortalProps = type AlertDialogPortalProps = ScopedProps<DialogPortalProps>;
-AlertDialogProps = type AlertDialogProps = ScopedProps<DialogProps> & {
+AlertDialogProps = type AlertDialogProps = ScopedProps<Omit<DialogProps, 'modal'>> & {
     native?: boolean;
 };
 AlertDialogScopes = export type AlertDialogScopes = string;

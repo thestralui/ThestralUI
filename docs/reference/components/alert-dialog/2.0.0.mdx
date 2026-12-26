@@ -55,7 +55,7 @@ export default () => (
 
 ### AlertDialog
 
-An alert dialog always blocks interaction with the rest of the page. Use [Dialog](/docs/components/dialog#api-reference) for a non-modal panel.
+An alert dialog always blocks interaction with the rest of the page. Use [Dialog](/docs/components/dialog#api-reference) for a non-modal panel. Attach a ref to the trigger or content to access its host element.
 
 <PropsTable
   data={[
@@ -223,17 +223,3 @@ A destructive action button for the AlertDialog. When using `native` mode on iOS
 ### PortalProvider
 
 See [PortalProvider](/docs/components/portal#portalprovider) for root host setup and the `shouldAddRootHost` prop.
-
-## Declared but ignored
-
-These props appear in the published types. Setting them has no effect.
-
-### `AlertDialog`
-
-<PropsTable
-  component="AlertDialog"
-  data={[
-    { name: 'modal', type: 'boolean', description: 'AlertDialog always opens as a modal. Use Dialog for a non-modal panel.' },
-    { name: 'ref', type: 'Ref<ThestralUIElement>', description: 'The root has no host element. Attach a ref to the trigger or content instead.' },
-  ]}
-/>
