@@ -10,6 +10,23 @@ import {
 
 test('compiler stats reports are deterministic, relative, and machine readable', () => {
   const root = resolve('/repo')
+  const repeatedDiagnostics = [
+    {
+      code: 'local/unsupported-target',
+      message: '/machine/workspace/code/ui/button.mjs#Button does not accept className',
+      component: 'Button',
+      span: { id: '/machine/workspace/App.tsx', start: 0, end: 1 },
+    },
+    {
+      code: 'local/unsupported-target',
+      message: '/machine/workspace/code/ui/button.mjs#Button does not accept className',
+      component: 'Button',
+      kind: 'local',
+    },
+  ] satisfies (CompilerModuleReport['diagnostics'][number] & {
+    span?: { id: string; start: number; end: number }
+    kind?: 'local'
+  })[]
   const reports = new Map<string, CompilerModuleReport>([
     [
       resolve(root, 'src/z.tsx'),
@@ -27,22 +44,7 @@ test('compiler stats reports are deterministic, relative, and machine readable',
       resolve(root, 'src/a.tsx'),
       {
         stats: { found: 3, lowered: 1, flattened: 1, styled: 0, bailed: 2 },
-        diagnostics: [
-          {
-            code: 'local/unsupported-target',
-            message:
-              '/machine/workspace/code/ui/button.mjs#Button does not accept className',
-            component: 'Button',
-            span: { id: '/machine/workspace/App.tsx', start: 0, end: 1 },
-          },
-          {
-            code: 'local/unsupported-target',
-            message:
-              '/machine/workspace/code/ui/button.mjs#Button does not accept className',
-            component: 'Button',
-            kind: 'local',
-          },
-        ] as CompilerModuleReport['diagnostics'],
+        diagnostics: repeatedDiagnostics,
       },
     ],
     [
