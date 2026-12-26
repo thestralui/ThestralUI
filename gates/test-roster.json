@@ -18604,6 +18604,7 @@
       ],
       "code/ui/components-test/TabSemantics.web.test.tsx": [
         "a stable tab ref stays attached when the title changes",
+        "server HTML connects the selected tab and panel before registration",
         "slotted tabs register the actual host IDs and respect explicit owner IDs",
         "the list announces its own orientation and hides inactive force-mounted panels"
       ],
