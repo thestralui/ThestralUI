@@ -2631,6 +2631,10 @@
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
+      ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
         "preserves close behavior through the copied parts",
@@ -4241,6 +4245,10 @@
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
       ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
+      ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
         "preserves close behavior through the copied parts",
@@ -5543,6 +5551,10 @@
         "Escape closes only the top-most nested modal sheet",
         "Sheet.Overlay starts its CSS fade when inserted",
         "Sheet.Overlay updates caller props while rendered in the sheet root"
+      ],
+      "code/test-app/tests/SheetSectionRail.test.tsx": [
+        "a section rail keeps its requested width when space permits and caps it in narrow sheets",
+        "the section rail leaves all four sides of the keyboard focus ring visible"
       ],
       "code/test-app/tests/SheetSkin.test.tsx": [
         "applies app-owned surface, handle, overlay, and spacing aesthetics",
