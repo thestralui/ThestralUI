@@ -38,13 +38,6 @@ const htmlTypography = {
   headingSize: '1.5rem',
 } as const
 
-/**
- * `StaticConfig.Component` is typed for component values, but a literal tag
- * string is what the web frontend renders and what `createComponent` already
- * handles.
- */
-const tag = (name: string) => name as unknown as StaticConfig['Component']
-
 /** regular ThestralUI non-style props win when the strict DOM contract names the same prop */
 type MergeHTMLProps<DOMProps, ThestralUIProps, ThestralUINonStyleProps> = Omit<
   DOMProps,
@@ -74,634 +67,140 @@ type HtmlViewProps = StackNonStyleProps & HtmlStyle
  * `@thestralui/dom` records where the defaults differ from React Strict DOM
  * and why.
  */
-const a = createComponent<
-  MergeHTMLProps<StrictDOMAnchorProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMAnchorProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('a'),
-  displayName: 'a',
-})
+function createTagFactory<Props extends object, Ref extends ThestralUIElement, NonStyle>(
+  base: StaticConfig
+) {
+  return function createTag<DOMProps>(
+    name: string,
+    options?: Pick<StaticConfig, 'isInput' | 'defaultProps'>,
+    component = name
+  ) {
+    return createComponent<
+      MergeHTMLProps<DOMProps, Props, NonStyle>,
+      Ref,
+      MergeHTMLProps<DOMProps, NonStyle, NonStyle>,
+      ThestralUIStyleProps
+    >({
+      ...base,
+      // The web renderer accepts a literal HTML tag as the host component.
+      Component: component as unknown as StaticConfig['Component'],
+      displayName: name,
+      ...options,
+    })
+  }
+}
 
-const article = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('article'),
-  displayName: 'article',
-})
-
-const aside = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('aside'),
-  displayName: 'aside',
-})
-
-const b = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('b'),
-  displayName: 'b',
-  defaultProps: { fontWeight: 'bold' },
-})
-
-const bdi = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('bdi'),
-  displayName: 'bdi',
-})
-
-const bdo = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('bdo'),
-  displayName: 'bdo',
-})
-
-const blockquote = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('blockquote'),
-  displayName: 'blockquote',
-})
-
-const br = createComponent<
-  MergeHTMLProps<StrictDOMVoidProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMVoidProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('br'),
-  displayName: 'br',
-})
-
-const button = createComponent<
-  MergeHTMLProps<StrictDOMButtonProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMButtonProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('button'),
-  displayName: 'button',
-  defaultProps: { borderWidth: 1 },
-})
-
-const code = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag(htmlTemplates.code.type),
-  displayName: 'code',
-  defaultProps: {
-    fontFamily: htmlTypography.codeFamily,
-    fontSize: htmlTypography.surroundingSize,
-  },
-})
-
-const del = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('del'),
-  displayName: 'del',
-  defaultProps: { textDecorationLine: 'line-through' },
-})
-
-const div = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag(htmlTemplates.div.type),
-  displayName: 'div',
-})
-
-const em = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('em'),
-  displayName: 'em',
-  defaultProps: { fontStyle: 'italic' },
-})
-
-const fieldset = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('fieldset'),
-  displayName: 'fieldset',
-})
-
-const footer = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('footer'),
-  displayName: 'footer',
-})
-
-const form = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('form'),
-  displayName: 'form',
-})
-
-const h1 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h1'),
-  displayName: 'h1',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const h2 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h2'),
-  displayName: 'h2',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const h3 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h3'),
-  displayName: 'h3',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const h4 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h4'),
-  displayName: 'h4',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const h5 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h5'),
-  displayName: 'h5',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const h6 = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('h6'),
-  displayName: 'h6',
-  defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
-})
-
-const header = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('header'),
-  displayName: 'header',
-})
-
-const hr = createComponent<
-  MergeHTMLProps<StrictDOMVoidProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMVoidProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('hr'),
-  displayName: 'hr',
-  defaultProps: {
-    backgroundColor: 'black',
-    height: 1,
-    borderStyle: 'none',
-    borderWidth: 0,
-    boxSizing: 'border-box',
-  },
-})
-
-const i = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('i'),
-  displayName: 'i',
-  defaultProps: { fontStyle: 'italic' },
-})
-
-const img = createComponent<
-  MergeHTMLProps<StrictDOMImageProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMImageProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('img'),
-  displayName: 'img',
-  defaultProps: { objectFit: 'fill', height: 'auto', maxWidth: '100%' },
-})
-
-const input = createComponent<
-  MergeHTMLProps<StrictDOMInputProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMInputProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('input'),
-  displayName: 'input',
-  isInput: true,
-  defaultProps: { borderWidth: 1 },
-})
-
-const ins = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('ins'),
-  displayName: 'ins',
-  defaultProps: { textDecorationLine: 'underline' },
-})
-
-const kbd = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('kbd'),
-  displayName: 'kbd',
-  defaultProps: {
-    fontFamily: htmlTypography.codeFamily,
-    fontSize: htmlTypography.surroundingSize,
-  },
-})
-
-const label = createComponent<
-  MergeHTMLProps<StrictDOMLabelProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMLabelProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('label'),
-  displayName: 'label',
-})
-
-const li = createComponent<
-  MergeHTMLProps<StrictDOMListItemProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMListItemProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('li'),
-  displayName: 'li',
-})
-
-const main = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('main'),
-  displayName: 'main',
-})
-
-const mark = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('mark'),
-  displayName: 'mark',
-  defaultProps: { backgroundColor: 'yellow', color: 'black' },
-})
-
-const nav = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('nav'),
-  displayName: 'nav',
-})
-
-const ol = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('ol'),
-  displayName: 'ol',
-})
-
-const optgroup = createComponent<
-  MergeHTMLProps<StrictDOMOptionGroupProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMOptionGroupProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('optgroup'),
-  displayName: 'optgroup',
-})
-
-const option = createComponent<
-  MergeHTMLProps<StrictDOMOptionProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMOptionProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('option'),
-  displayName: 'option',
-})
-
-const p = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('p'),
-  displayName: 'p',
-})
-
-const pre = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('pre'),
-  displayName: 'pre',
-  defaultProps: {
-    fontFamily: htmlTypography.codeFamily,
-    fontSize: htmlTypography.surroundingSize,
-    overflow: 'auto',
-  },
-})
-
-const s = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('s'),
-  displayName: 's',
-  defaultProps: { textDecorationLine: 'line-through' },
-})
-
-const section = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('section'),
-  displayName: 'section',
-})
-
-const select = createComponent<
-  MergeHTMLProps<StrictDOMSelectProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMSelectProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag(htmlTemplates.select.type),
-  displayName: 'select',
-})
-
-const span = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag(htmlTemplates.span.type),
-  displayName: 'span',
-})
-
-const strong = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('strong'),
-  displayName: 'strong',
-  defaultProps: { fontWeight: 'bold' },
-})
-
-const sub = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('sub'),
-  displayName: 'sub',
-})
-
-const sup = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('sup'),
-  displayName: 'sup',
-})
-
-const textarea = createComponent<
-  MergeHTMLProps<StrictDOMTextAreaProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMTextAreaProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('textarea'),
-  displayName: 'textarea',
-  isInput: true,
-  defaultProps: { borderWidth: 1 },
-})
-
-const u = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlTextProps, TextNonStyleProps>,
-  ThestralUITextElement,
-  MergeHTMLProps<StrictDOMProps, TextNonStyleProps, TextNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlTextStaticConfig,
-  Component: tag('u'),
-  displayName: 'u',
-  defaultProps: { textDecorationLine: 'underline' },
-})
-
-const ul = createComponent<
-  MergeHTMLProps<StrictDOMProps, HtmlViewProps, StackNonStyleProps>,
-  ThestralUIElement,
-  MergeHTMLProps<StrictDOMProps, StackNonStyleProps, StackNonStyleProps>,
-  ThestralUIStyleProps
->({
-  ...htmlStaticConfig,
-  Component: tag('ul'),
-  displayName: 'ul',
-})
+const textTag = createTagFactory<HtmlTextProps, ThestralUITextElement, TextNonStyleProps>(
+  htmlTextStaticConfig
+)
+const viewTag = createTagFactory<HtmlViewProps, ThestralUIElement, StackNonStyleProps>(
+  htmlStaticConfig
+)
 
 export const html = {
-  a,
-  article,
-  aside,
-  b,
-  bdi,
-  bdo,
-  blockquote,
-  br,
-  button,
-  code,
-  del,
-  div,
-  em,
-  fieldset,
-  footer,
-  form,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  header,
-  hr,
-  i,
-  img,
-  input,
-  ins,
-  kbd,
-  label,
-  li,
-  main,
-  mark,
-  nav,
-  ol,
-  optgroup,
-  option,
-  p,
-  pre,
-  s,
-  section,
-  select,
-  span,
-  strong,
-  sub,
-  sup,
-  textarea,
-  u,
-  ul,
+  a: textTag<StrictDOMAnchorProps>('a'),
+  article: viewTag<StrictDOMProps>('article'),
+  aside: viewTag<StrictDOMProps>('aside'),
+  b: textTag<StrictDOMProps>('b', { defaultProps: { fontWeight: 'bold' } }),
+  bdi: textTag<StrictDOMProps>('bdi'),
+  bdo: textTag<StrictDOMProps>('bdo'),
+  blockquote: viewTag<StrictDOMProps>('blockquote'),
+  br: textTag<StrictDOMVoidProps>('br'),
+  button: viewTag<StrictDOMButtonProps>('button', { defaultProps: { borderWidth: 1 } }),
+  code: textTag<StrictDOMProps>(
+    'code',
+    {
+      defaultProps: {
+        fontFamily: htmlTypography.codeFamily,
+        fontSize: htmlTypography.surroundingSize,
+      },
+    },
+    htmlTemplates.code.type
+  ),
+  del: textTag<StrictDOMProps>('del', {
+    defaultProps: { textDecorationLine: 'line-through' },
+  }),
+  div: viewTag<StrictDOMProps>('div', undefined, htmlTemplates.div.type),
+  em: textTag<StrictDOMProps>('em', { defaultProps: { fontStyle: 'italic' } }),
+  fieldset: viewTag<StrictDOMProps>('fieldset'),
+  footer: viewTag<StrictDOMProps>('footer'),
+  form: viewTag<StrictDOMProps>('form'),
+  h1: textTag<StrictDOMProps>('h1', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  h2: textTag<StrictDOMProps>('h2', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  h3: textTag<StrictDOMProps>('h3', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  h4: textTag<StrictDOMProps>('h4', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  h5: textTag<StrictDOMProps>('h5', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  h6: textTag<StrictDOMProps>('h6', {
+    defaultProps: { fontSize: htmlTypography.headingSize, fontWeight: 'bold' },
+  }),
+  header: viewTag<StrictDOMProps>('header'),
+  hr: viewTag<StrictDOMVoidProps>('hr', {
+    defaultProps: {
+      backgroundColor: 'black',
+      height: 1,
+      borderStyle: 'none',
+      borderWidth: 0,
+      boxSizing: 'border-box',
+    },
+  }),
+  i: textTag<StrictDOMProps>('i', { defaultProps: { fontStyle: 'italic' } }),
+  img: viewTag<StrictDOMImageProps>('img', {
+    defaultProps: { objectFit: 'fill', height: 'auto', maxWidth: '100%' },
+  }),
+  input: textTag<StrictDOMInputProps>('input', {
+    isInput: true,
+    defaultProps: { borderWidth: 1 },
+  }),
+  ins: textTag<StrictDOMProps>('ins', {
+    defaultProps: { textDecorationLine: 'underline' },
+  }),
+  kbd: textTag<StrictDOMProps>('kbd', {
+    defaultProps: {
+      fontFamily: htmlTypography.codeFamily,
+      fontSize: htmlTypography.surroundingSize,
+    },
+  }),
+  label: textTag<StrictDOMLabelProps>('label'),
+  li: viewTag<StrictDOMListItemProps>('li'),
+  main: viewTag<StrictDOMProps>('main'),
+  mark: textTag<StrictDOMProps>('mark', {
+    defaultProps: { backgroundColor: 'yellow', color: 'black' },
+  }),
+  nav: viewTag<StrictDOMProps>('nav'),
+  ol: viewTag<StrictDOMProps>('ol'),
+  optgroup: viewTag<StrictDOMOptionGroupProps>('optgroup'),
+  option: textTag<StrictDOMOptionProps>('option'),
+  p: textTag<StrictDOMProps>('p'),
+  pre: textTag<StrictDOMProps>('pre', {
+    defaultProps: {
+      fontFamily: htmlTypography.codeFamily,
+      fontSize: htmlTypography.surroundingSize,
+      overflow: 'auto',
+    },
+  }),
+  s: textTag<StrictDOMProps>('s', {
+    defaultProps: { textDecorationLine: 'line-through' },
+  }),
+  section: viewTag<StrictDOMProps>('section'),
+  select: viewTag<StrictDOMSelectProps>('select', undefined, htmlTemplates.select.type),
+  span: textTag<StrictDOMProps>('span', undefined, htmlTemplates.span.type),
+  strong: textTag<StrictDOMProps>('strong', { defaultProps: { fontWeight: 'bold' } }),
+  sub: textTag<StrictDOMProps>('sub'),
+  sup: textTag<StrictDOMProps>('sup'),
+  textarea: textTag<StrictDOMTextAreaProps>('textarea', {
+    isInput: true,
+    defaultProps: { borderWidth: 1 },
+  }),
+  u: textTag<StrictDOMProps>('u', { defaultProps: { textDecorationLine: 'underline' } }),
+  ul: viewTag<StrictDOMProps>('ul'),
 }
