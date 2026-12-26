@@ -1,38 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "42eabadbe2e3029fbe2ed17f665ee6d4c431a4ed282ac5d05c0897394534ce1a",
-      "path": "code/comparisons/thestralui-bench/src/checkpoint-processor.ts",
-      "rule": "TS2740",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Type '{}' is missing the following properties from type 'GetStyleResult': style, classNames, rulesToInsert, viewProps, and 2 more.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c0d361b86789dc99df81745b8a5b3c038f2eceb25e57748c05c5b49eb7d8fb91",
-      "path": "code/comparisons/thestralui-bench/src/index.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Type '{ key: number; \"data-bench-scenario-item\": string; tone: string; elevated: true; disabled: boolean; animation: \"quick\"; width: \"24px web:28px sm:32px\"; height: \"24px web:28px…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "fdcb67c3cb618be2c301584e57b3c33c0b7e504292f750174fc8194781d6c972",
-      "path": "code/comparisons/thestralui-bench/vite.config.ts",
-      "rule": "TS2353",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Object literal may only specify known properties, and 'optimize' does not exist in type 'ThestralUIVitePluginOptions'.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f3d58bbcbda643e7fedcc4cf2afeed84a85c7a954230a37cad1fcea210c23579",
-      "path": "code/comparisons/thestralui-bench/vite.config.ts",
-      "rule": "TS2769",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. No overload matches this call.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "bf002ad8d55f7512ff1e27edf1e3d0638821eb124285ef99ed5e8938d4b4658e",
       "path": "code/core/cli/src/add.ts",
       "rule": "TS7016",

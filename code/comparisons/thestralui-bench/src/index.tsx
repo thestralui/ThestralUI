@@ -207,7 +207,7 @@ const FlatFrame = styled(
         },
       },
     },
-  } as any,
+  } as const,
   {
     acceptsClassName: false,
   }
