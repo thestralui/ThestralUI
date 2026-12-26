@@ -52,18 +52,26 @@ export const SwitchFrame = styled(SwitchBehaviorFrame, {
   displayName: 'Switch',
   borderRadius: 1000,
   padding: THUMB_INSET,
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // Selection inverts the theme. Keep the mauve ring on the page
+  // side of the border so the two strokes remain distinct.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 49%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {
     size: getSwitchTrackSize,
 
-    // off is a low-contrast trough the page barely registers. on swaps the whole
-    // control onto the brand theme, so `background` here is the inverse fill and
-    // the thumb's `color` is the matching foreground.
+    // The off track must contrast with both the page and the white thumb.
+    // On switches to the brand theme and its matching foreground.
     active: {
       true: { backgroundColor: 'background disabled:background/45' },
-      false: { backgroundColor: 'color-4 hover:color-5 disabled:color-4/45' },
+      false: {
+        backgroundColor: isWeb
+          ? 'outline-color/94 hover:outline-color/95 dark:color-4 dark:hover:color-5 disabled:color-4/45 dark:disabled:color-4/45'
+          : 'color-4 hover:color-5 disabled:color-4/45',
+      },
     },
 
     disabled: {

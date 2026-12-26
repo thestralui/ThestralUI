@@ -63,6 +63,30 @@ test('a hidden card action adds no horizontal scroll and appears on focus', asyn
   expect(action.y + action.height).toBeCloseTo(card.y, 0)
 })
 
+test('the list item keyboard ring stays inside the viewport', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await setupPage(page, { name: 'ControlBoundsCase', type: 'useCase', theme })
+    const item = page.getByRole('button', { name: /Save Details/ })
+    await page.getByRole('button', { name: 'Change switch' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(item).toBeFocused()
+    const box = (await item.boundingBox())!
+    const image = PNG.sync.read(await page.screenshot({ scale: 'css' }))
+    const x = Math.round(box.x)
+    const y = Math.floor(box.y + box.height / 2)
+    // This row starts at the left edge. Both pixels must be visible
+    // against the row fill, including the outermost pixel of the row.
+    expect(x).toBe(0)
+    for (const stroke of [x + 1, x + 2]) {
+      for (const adjacent of [x, x + 3]) {
+        expect
+          .soft(contrast(pixel(image, stroke, y), pixel(image, adjacent, y)), theme)
+          .toBeGreaterThanOrEqual(3)
+      }
+    }
+  }
+})
+
 test('the prominent Glass focus ring contrasts on both sides over artwork', async ({
   page,
 }) => {

@@ -57,9 +57,12 @@ const inputSkin = {
   color: 'color disabled:placeholder-color',
   placeholderTextColor: 'placeholder-color',
   backgroundColor: 'background disabled:background/45',
-  borderColor:
-    'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'outline-color/94 dark:border-color-hover/98 hover:outline-color/95 dark:hover:border-color-hover focus:outline-color dark:focus:border-color-focus disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : 'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
   borderWidth: 1,
+  // Leave the surface visible between the focused border and the ring.
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',

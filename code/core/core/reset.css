@@ -40,6 +40,18 @@ h6 {
     /* WebKit omits the outline style on readonly text fields. */
     outline-style: auto;
   }
+
+  /* Give unstyled pressables a solid fallback. Drawn buttons already
+     supply a complete ring that fits their container without a gap. */
+  &:where(
+    [data-pressable],
+    .t_press_target,
+    :is(button, [role='button']):is(.is_View, .is_Text, .is_DOM)
+  ):where(:focus-visible):not(:where(.tm-button)) {
+    outline: revert-layer;
+    outline-color: light-dark(#4b91f4, #1e6c9d);
+    outline-offset: 1px;
+  }
 }
 
 /* Resetting appearance removes the browser's check mark and radio dot.

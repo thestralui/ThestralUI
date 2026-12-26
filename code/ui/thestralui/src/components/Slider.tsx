@@ -56,7 +56,10 @@ const sliderTrackSize = {
 export const SliderTrackFrame = styled(UiSlider.Track, {
   displayName: 'SliderTrack',
   context: SliderSizeContext,
-  backgroundColor: 'background-press',
+  // The rail must contrast with both the surface and the filled range.
+  backgroundColor: isWeb
+    ? 'outline-color/94 dark:border-color-hover/98'
+    : 'background-press',
   borderRadius: 100_000,
 }).resolve((props) => {
   const size = props.size as SliderSize | undefined
@@ -92,13 +95,18 @@ export const SliderThumbFrame = styled(ThumbControl, {
   displayName: 'SliderThumb',
   context: SliderSizeContext,
   borderWidth: 2,
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'outline-color/94 dark:border-color-hover/98 hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/64 dark:press:placeholder-color/83 disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : 'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // During a drag the inset ring touches both the surface and the pressed
+  // fill. Compensate for the web press fade without changing the fill.
+  outlineColor: isWeb
+    ? 'focus-visible:outline-color light:focus-visible:hover:color-mix(in srgb, outline-color 77%, placeholder-color) light:focus-visible:press:color-mix(in srgb, placeholder-color 86%, color) disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
   variants: {
     size: {
       ...sliderThumbSize,

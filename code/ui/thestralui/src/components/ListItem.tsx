@@ -12,6 +12,7 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   SystemControlFrame,
   SystemListItem,
@@ -113,6 +114,9 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
   borderColor: 'border-color disabled:border-color-disabled',
   color: 'color',
   cursor: 'default',
+  // A row can be flush with a scrollport. Keep both pixels of its
+  // keyboard ring inside the row with a pixel of surface to spare.
+  ...(isWeb && { outlineOffset: 'focus-visible:-3px' }),
 
   variants: {
     size: getListItemFrameSize,

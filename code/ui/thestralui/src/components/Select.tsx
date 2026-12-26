@@ -79,12 +79,24 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
+// At rest the light outline and dark hover tokens need only a partial tint
+// to reach 3:1. A native select also inherits the label's hover/press fade.
+const webControlBorder = 'outline-color/94 dark:border-color-hover/98'
+const nativeSelectBorder =
+  `${webControlBorder} hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/67 dark:press:color/39 disabled:border-color-disabled dark:disabled:border-color-disabled` as const
+
 const SelectNative = styled(SizableText, {
   displayName: 'SelectNative',
   render: 'select',
   backgroundColor: 'background hover:background-hover disabled:background/45',
-  borderColor: 'border-color disabled:border-color-disabled',
+  borderColor: isWeb ? nativeSelectBorder : 'border-color disabled:border-color-disabled',
   borderWidth: 1,
+  ...(isWeb && {
+    outlineStyle: 'focus-visible:solid',
+    outlineColor: 'focus-visible:#4b91f4 dark:focus-visible:#1e6c9d',
+    outlineWidth: 'focus-visible:2px',
+    outlineOffset: 'focus-visible:1px',
+  }),
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
 })
@@ -125,9 +137,12 @@ export const SelectTrigger = styled(SelectBehavior.Trigger, {
   ...(!isWeb && { flexShrink: 1, minWidth: 0 }),
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
-  borderColor: 'border-color hover:border-color-hover disabled:border-color-disabled',
+  borderColor: isWeb
+    ? `${webControlBorder} hover:outline-color/95 dark:hover:border-color-hover disabled:border-color-disabled dark:disabled:border-color-disabled`
+    : 'border-color hover:border-color-hover disabled:border-color-disabled',
   borderWidth: 1,
   outlineWidth: 'focus-visible:2px',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   ...selectSizing(frameSize),
 })
 
@@ -172,6 +187,8 @@ export const SelectItem = styled(SelectBehavior.Item, {
   borderRadius: 6,
   backgroundColor: 'hover:background-hover press:background-press focus:background-focus',
   outlineWidth: 'focus-visible:1px',
+  // Limit the hover fade while the keyboard ring is visible.
+  ...(isWeb && { opacity: 'light:focus:hover:0.93' }),
   ...selectSizing(
     ({ paddingInline: paddingHorizontal, paddingBlock: paddingVertical }) => ({
       gap: paddingVertical,

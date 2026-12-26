@@ -85,6 +85,7 @@ const getButtonTextSize = styled.dynamic<ButtonSize>((val, env) => {
 })
 
 const borderedVariant = {
+  ...(isWeb && { outlineOffset: 'dark:focus-visible:1px' as const }),
   borderColor: 'border-color disabled:border-color-disabled',
   opacity: 'disabled:1',
 } as const
@@ -134,7 +135,11 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   // The light tint ramp already stops at the AA limit on press.
   // Fading the whole button into the page breaks that pairing.
   opacity: isWeb ? 'press:1 dark:press:0.7 disabled:1' : 'press:0.7 disabled:1',
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // In a reversed light theme the usual ring is too pale for the page.
+  // On ordinary light buttons these two tokens have the same value.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 15%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {

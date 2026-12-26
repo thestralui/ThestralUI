@@ -14,5 +14,6 @@ export const manifest = {
     'border-color-hover',
     'border-color-press',
     'outline-color',
+    'placeholder-color',
   ],
 } satisfies SkinManifest
