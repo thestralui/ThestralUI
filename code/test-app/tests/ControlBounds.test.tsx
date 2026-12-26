@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { tabStopKey } from './a11y/keys'
 import { setupPage } from './test-utils'
 
 test.beforeEach(async ({ page }) => {
@@ -119,4 +120,18 @@ test('a long localized toggle label wraps inside its group with sizing disabled'
   const label = (await action.getByText(/Benachrichtigung/).boundingBox())!
   expect(label.x).toBeGreaterThanOrEqual(bounds.x)
   expect(label.x + label.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+})
+
+test('Tab reaches the selected native radio and arrow keys move to its sibling', async ({
+  page,
+}) => {
+  const group = page.getByRole('radiogroup', { name: 'Native' })
+  await page
+    .getByRole('radiogroup', { name: 'Drawn' })
+    .getByRole('radio', { name: 'Save' })
+    .focus()
+  await page.keyboard.press(tabStopKey(page, 'Tab'))
+  await expect(group.getByRole('radio', { name: 'Save' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(group.getByRole('radio', { name: 'Details' })).toBeChecked()
 })

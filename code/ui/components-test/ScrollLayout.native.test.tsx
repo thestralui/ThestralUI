@@ -1,11 +1,49 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import {
+  createThestralUI,
+  getMedia,
+  setMediaState,
+  style,
+  ThestralUIProvider,
+  updateMediaListeners,
+  View,
+} from '@thestralui/core'
 import { ScrollView } from '@thestralui/scroll-view'
 import { Profiler } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
+
+test('scroll content follows a breakpoint change without a parent render', async () => {
+  const previous = getMedia()
+  const content = style({ opacity: '1 sm:0.5' })
+  let tree!: TestRenderer.ReactTestRenderer
+  const opacity = () =>
+    tree.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'feed'
+    ).props.contentContainerStyle.opacity
+  try {
+    setMediaState({ ...previous, sm: false })
+    await act(async () => {
+      tree = TestRenderer.create(
+        <ThestralUIProvider config={config}>
+          <ScrollView testID="feed" contentContainerStyle={content} />
+        </ThestralUIProvider>
+      )
+    })
+    expect(opacity()).toBe(1)
+    await act(async () => {
+      setMediaState({ ...previous, sm: true })
+      updateMediaListeners()
+    })
+    expect(opacity()).toBe(0.5)
+  } finally {
+    await act(async () => tree?.unmount())
+    setMediaState(previous)
+    updateMediaListeners()
+  }
+})
 
 test('a named scrollport preserves control order and delivers scroll events without React commits', async () => {
   const onScroll = vi.fn()

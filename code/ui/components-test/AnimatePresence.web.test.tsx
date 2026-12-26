@@ -51,6 +51,35 @@ function participants() {
   return { Participant, finish, custom }
 }
 
+test('unkeyed siblings and literal text keep their positions across updates', () => {
+  const row = (value: string) => (
+    <AnimatePresence>
+      <span>Count</span>: <span>{value}</span> items
+    </AnimatePresence>
+  )
+  const view = render(row('2'))
+  expect(view.container.textContent).toBe('Count: 2 items')
+  view.rerender(row('3'))
+  expect(view.container.textContent).toBe('Count: 3 items')
+})
+
+test('an exit pending without layout changes calls the latest completion handler', () => {
+  const { Participant, finish } = participants()
+  const first = vi.fn()
+  const next = vi.fn()
+  const scene = (visible: boolean, complete: () => void) => (
+    <AnimatePresence presenceAffectsLayout={false} onExitComplete={complete}>
+      {visible && <Participant key="a" name="a" />}
+    </AnimatePresence>
+  )
+  const view = render(scene(true, first))
+  view.rerender(scene(false, first))
+  view.rerender(scene(false, next))
+  act(() => finish.get('a')!())
+  expect(first).not.toHaveBeenCalled()
+  expect(next).toHaveBeenCalledOnce()
+})
+
 test('wait keeps unchanged siblings and re-entry releases previously completed exits', () => {
   const { Participant, finish } = participants()
   const complete = vi.fn()

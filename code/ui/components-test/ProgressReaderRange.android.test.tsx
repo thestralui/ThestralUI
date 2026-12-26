@@ -16,3 +16,20 @@ test('large Android progress values use a bounded integer scale and preserve the
   expect(now / max).toBe(0.75)
   expect(props.accessibilityValue?.text ?? props['aria-valuetext']).toBe('75%')
 })
+
+test('the Material progress bar inherits the direction of an RTL track', () => {
+  const page = mount(<Progress native direction="rtl" value={25} />)
+  const bar = page.UNSAFE_root.findByType('MaterialProgressView' as never)
+  let node: typeof bar | null = bar
+  while (node) {
+    if (typeof node.type === 'string') {
+      const style = Object.assign({}, ...[node.props.style].flat(Infinity))
+      if (style.direction) {
+        expect(style.direction).toBe('rtl')
+        return
+      }
+    }
+    node = node.parent
+  }
+  throw new Error('The progress track lost its direction')
+})

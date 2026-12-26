@@ -14,6 +14,7 @@ import {
   PopperContent,
   PopperProviderFast,
   PopperProviderSlow,
+  usePopperContext,
 } from '@thestralui/popper'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -304,4 +305,35 @@ test('turning resize off removes size middleware constraints, including late wri
   expect(frame.style.maxWidth).toBe('350px')
   expect(frame.style.maxHeight).toBe('')
   expect(middleware.some((item) => item.name === 'hide')).toBe(true)
+})
+
+test('a mounted resize boundary can be reused without serializing the DOM', () => {
+  const boundary = render(<div />).container.firstElementChild!
+  const scene = () => (
+    <ThestralUIProvider config={config}>
+      <Popper resize={{ boundary }}>
+        <PopperAnchor>Trigger</PopperAnchor>
+        <PopperContent>Panel</PopperContent>
+      </Popper>
+    </ThestralUIProvider>
+  )
+  const view = render(scene())
+  view.rerender(scene())
+  expect(view.getByText('Panel')).toBeTruthy()
+})
+
+test('positioned content is open for measurement by default', () => {
+  function Probe() {
+    return <output>{String(usePopperContext().open)}</output>
+  }
+  const view = render(
+    <ThestralUIProvider config={config}>
+      <Popper>
+        <PopperContent>
+          <Probe />
+        </PopperContent>
+      </Popper>
+    </ThestralUIProvider>
+  )
+  expect(view.getByRole('status', { hidden: true }).textContent).toBe('true')
 })

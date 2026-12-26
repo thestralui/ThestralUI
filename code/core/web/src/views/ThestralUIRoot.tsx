@@ -27,7 +27,9 @@ export function ThestralUIRoot({
   style?: React.CSSProperties
 }) {
   const config = useThemeConfig()
-  const defaultFontClass = config.defaultFont ? `font_${config.defaultFont}` : ''
+  const defaultFontClass = config.defaultFontToken
+    ? `font_${config.defaultFontToken}`
+    : ''
   const hydrated = useDidFinishSSR()
   const documentTheme = config.settings.addThemeClassName
   const paintTheme =

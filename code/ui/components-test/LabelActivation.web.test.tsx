@@ -26,6 +26,26 @@ function Target({ disabled, onClick }: { disabled?: boolean; onClick(): void }) 
 }
 afterEach(cleanup)
 
+test('clearing htmlFor releases the previous custom control', () => {
+  const click = vi.fn()
+  const scene = (htmlFor?: string) =>
+    wrap(
+      <>
+        <Label id="caption" htmlFor={htmlFor}>
+          Subscribe
+        </Label>
+        <div id="option" role="checkbox" onClick={click} />
+      </>
+    )
+  const view = render(scene('option'))
+  const option = view.getByRole('checkbox')
+  expect(option.getAttribute('aria-labelledby')).toBe('caption')
+  view.rerender(scene())
+  fireEvent.click(view.getByText('Subscribe'))
+  expect(click).not.toHaveBeenCalled()
+  expect(option.hasAttribute('aria-labelledby')).toBe(false)
+})
+
 test('disabled captions and disabled custom controls cannot forward clicks', () => {
   const click = vi.fn()
   const view = render(

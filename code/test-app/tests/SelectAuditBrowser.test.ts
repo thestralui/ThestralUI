@@ -119,3 +119,32 @@ test('the floating list follows a trigger moving in an inner scroller', async ({
   await page.locator('#scroller').evaluate((el) => (el.scrollTop = 48))
   await expect.poll(offset).toBe(initial)
 })
+
+test('an extra-large native select leaves room for text in an 80px card', async ({
+  page,
+}) => {
+  await load(page)
+  await page.evaluate(() => selectAudit.renderNative('ltr'))
+  const inset = await page.getByRole('combobox').evaluate((field) => {
+    const style = getComputedStyle(field)
+    return [
+      style.paddingLeft,
+      style.paddingRight,
+      style.borderLeftWidth,
+      style.borderRightWidth,
+    ].reduce((total, value) => total + parseFloat(value), 0)
+  })
+  expect(inset).toBeLessThan(80)
+})
+
+test('an RTL native select reserves its arrow inset on the left', async ({ page }) => {
+  await load(page)
+  await page.evaluate(() => selectAudit.renderNative('rtl'))
+  const field = page.getByRole('combobox')
+  await expect(field).toHaveCSS('direction', 'rtl')
+  const [left, right] = await field.evaluate((node) => {
+    const style = getComputedStyle(node)
+    return [parseFloat(style.paddingLeft), parseFloat(style.paddingRight)]
+  })
+  expect(left).toBeGreaterThan(right)
+})

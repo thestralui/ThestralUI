@@ -24,6 +24,10 @@ export function fieldsets() {
           <Fieldset id="plain">
             <span>Billing</span>
           </Fieldset>
+          <Fieldset id="horizontal" horizontal>
+            <div>City</div>
+            <div>State</div>
+          </Fieldset>
         </div>
       </ThestralUIProvider>
     )

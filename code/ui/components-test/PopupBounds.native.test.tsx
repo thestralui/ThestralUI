@@ -4,6 +4,7 @@ import { getSafeArea } from '@thestralui/native'
 import type { Middleware } from '@thestralui/floating'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { createBaseMenu } from '@thestralui/create-menu'
 import { FloatingOverrideContext, type UseFloatingProps } from '@thestralui/floating'
 import { Popper, PopperContent, setupPopper, type PopperProps } from '@thestralui/popper'
 import { useDirection } from '@thestralui/use-direction'
@@ -38,7 +39,7 @@ const refs = { floating: { current: null }, setFloating: vi.fn() }
 function Read() {
   return <View testID="reader" accessibilityLabel={useDirection()} />
 }
-async function show(props: PopperProps = {}) {
+async function mountPanel(panel: React.ReactNode) {
   const scene = (
     <ThestralUIProvider config={config}>
       <FloatingOverrideContext.Provider
@@ -48,9 +49,7 @@ async function show(props: PopperProps = {}) {
         }}
       >
         <Read />
-        <Popper open placement="bottom-start" stayInFrame {...props}>
-          <PopperContent testID="bubble" />
-        </Popper>
+        {panel}
       </FloatingOverrideContext.Provider>
     </ThestralUIProvider>
   )
@@ -58,6 +57,13 @@ async function show(props: PopperProps = {}) {
     if (tree) tree.update(scene)
     else tree = create(scene)
   })
+}
+function show(props: PopperProps = {}) {
+  return mountPanel(
+    <Popper open placement="bottom-start" stayInFrame {...props}>
+      <PopperContent testID="bubble" />
+    </Popper>
+  )
 }
 function frame() {
   let host = tree!.root.find(
@@ -145,6 +151,19 @@ test('positions are localized to an inline native parent in window coordinates',
     } as never)
   ).toMatchObject({ x: 62, y: 50 })
 })
+test('a drawn menu constrains its panel to the viewport by default', async () => {
+  const { Menu } = createBaseMenu()
+  await mountPanel(<Menu open />)
+  const constrain = middleware('viewportBounds')
+  expect(constrain).toBeDefined()
+  const bounds = await constrain.fn({
+    platform: { getClippingRect: () => ({ x: 0, y: 0, width: 320, height: 780 }) },
+    middlewareData: {},
+    elements,
+  } as never)
+  expect(bounds.data).toMatchObject({ maxWidth: 300 })
+})
+
 test('native resize constrains an oversized drawn surface to its available frame', async () => {
   await show({ resize: true })
   const bounds = await middleware('viewportBounds').fn({

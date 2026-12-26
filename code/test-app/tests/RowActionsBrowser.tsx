@@ -14,6 +14,16 @@ function render(children: ReactNode) {
   )
 }
 
+export function narrow() {
+  render(
+    <div style={{ width: 170 }}>
+      <ListItem id="narrow" iconAfter={<span id="arrow">→</span>}>
+        {'VeryLongUnbrokenLabel'.repeat(5)}
+      </ListItem>
+    </div>
+  )
+}
+
 export function keys() {
   render(
     <ul>

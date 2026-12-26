@@ -2,14 +2,16 @@ import '@testing-library/jest-dom'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { Select } from '@thestralui/select'
+import { Select as StyledSelect } from 'thestralui/select'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
-function renderSelect(onActiveChange?: (value: string) => void) {
-  // jsdom has no scrollIntoView, which the open effect calls
-  Element.prototype.scrollIntoView ??= () => {}
+// jsdom has no scrollIntoView, which the open effect calls
+Element.prototype.scrollIntoView ??= () => {}
+
+function renderSelect(onActiveChange?: (value: string) => void, size?: boolean) {
   return render(
     <ThestralUIProvider config={config} defaultTheme="light">
       <Select defaultValue="a" defaultOpen onActiveChange={onActiveChange}>
@@ -17,7 +19,7 @@ function renderSelect(onActiveChange?: (value: string) => void) {
           <Select.Value />
         </Select.Trigger>
         <Select.Content>
-          <Select.Viewport>
+          <Select.Viewport size={size}>
             {['a', 'b', 'c'].map((value) => (
               <Select.Item key={value} value={value} aria-label={value}>
                 <Select.ItemText>{value}</Select.ItemText>
@@ -57,4 +59,46 @@ test('two arrow presses before a frame focus only the latest active item', async
   await waitFor(() => expect(c).toHaveFocus())
   expect(focusB).not.toHaveBeenCalled()
   expect(active).toEqual(['b', 'c'])
+})
+
+test('the open listbox is named by the trigger', async () => {
+  const view = renderSelect()
+  expect(await view.findByRole('listbox')).toHaveAccessibleName('pick')
+})
+
+test('the viewport consumes boolean size before reaching the DOM', async () => {
+  const error = vi.spyOn(console, 'error')
+  try {
+    const view = renderSelect(undefined, true)
+    expect(await view.findByRole('listbox')).not.toHaveAttribute('size')
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(/\bsize\b/)
+  } finally {
+    error.mockRestore()
+  }
+})
+
+test('an RTL trigger and its selected option leave space at inline start', async () => {
+  const view = render(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <StyledSelect dir="rtl" defaultValue="a" defaultOpen>
+        <StyledSelect.Trigger>
+          <StyledSelect.Value />
+          <StyledSelect.Icon testID="chevron" />
+        </StyledSelect.Trigger>
+        <StyledSelect.Content>
+          <StyledSelect.Viewport>
+            <StyledSelect.Item value="a">
+              <StyledSelect.ItemText>A</StyledSelect.ItemText>
+              <StyledSelect.ItemIndicator testID="check" />
+            </StyledSelect.Item>
+          </StyledSelect.Viewport>
+        </StyledSelect.Content>
+      </StyledSelect>
+    </ThestralUIProvider>
+  )
+  expect(await view.findByRole('listbox')).toHaveAttribute('dir', 'rtl')
+  for (const id of ['chevron', 'check']) {
+    const host = await view.findByTestId(id)
+    expect(getComputedStyle(host).marginInlineStart).toBe('auto')
+  }
 })

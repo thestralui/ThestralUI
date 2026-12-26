@@ -15,6 +15,22 @@ function mount(children: React.ReactNode) {
 }
 afterEach(cleanup)
 
+test('a stable form ref stays attached while its contents change', () => {
+  const ref = vi.fn()
+  const scene = (caption: string) => (
+    <ThestralUIProvider config={config}>
+      <Form ref={ref}>{caption}</Form>
+    </ThestralUIProvider>
+  )
+  const page = render(scene('Create'))
+  const form = page.container.querySelector('form')
+  expect(form).toBeInstanceOf(HTMLFormElement)
+  page.rerender(scene('Edit'))
+  expect(ref).toHaveBeenCalledExactlyOnceWith(form)
+  page.unmount()
+  expect(ref).toHaveBeenLastCalledWith(null)
+})
+
 test('a React portal cannot submit its parent form', () => {
   const outer = vi.fn(),
     inner = vi.fn()

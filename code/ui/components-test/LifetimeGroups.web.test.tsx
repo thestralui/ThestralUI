@@ -276,3 +276,33 @@ test.each(['scoped', 'plain', 'group only', 'root only'])(
     expect.soft(changed).toHaveBeenCalledWith('select', null)
   }
 )
+
+test('a tab reports focus before measurement and clears hover on removal', () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  )
+  const interaction = vi.fn()
+  const view = render(
+    wrap(
+      <Tabs activationMode="manual" defaultValue="a">
+        <Tabs.List>
+          <Tabs.Tab value="a">First</Tabs.Tab>
+          <Tabs.Tab value="b" ref={(node) => node?.focus()} onInteraction={interaction}>
+            Second
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
+    )
+  )
+  const tab = view.getByRole('tab', { name: 'Second' })
+  expect(document.activeElement).toBe(tab)
+  expect(interaction).toHaveBeenCalledWith('focus', expect.any(Object))
+  fireEvent.mouseEnter(tab)
+  expect(interaction).toHaveBeenCalledWith('hover', expect.any(Object))
+  view.unmount()
+  expect(interaction).toHaveBeenCalledWith('hover', null)
+})
