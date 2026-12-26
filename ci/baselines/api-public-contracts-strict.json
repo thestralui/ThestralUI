@@ -745,30 +745,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0549cbca6318e18ab50a5db548e026c7782882f6347a712768bcd22a617f9ccf",
-      "path": "code/core/calc/src/index.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ '+': (a: number, b: number) => number; '-': (a: number, b: number) => number; '/':…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "419ccf118f8f6d62bfeb9a01d6299888b09d618a1cc14b6f922de260fd0f6ba8",
-      "path": "code/core/calc/src/index.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ '+': (a: number, b: number) => number; '-': (a: number, b: number) => number; '/':…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ed62457823c7a37f16d62921a29b1330b35a69a6ab76c9fdec90ac88bb2ad918",
-      "path": "code/core/calc/src/index.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ '+': (a: number, b: number) => number; '-': (a: number, b: number) => number; '/':…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "bf002ad8d55f7512ff1e27edf1e3d0638821eb124285ef99ed5e8938d4b4658e",
       "path": "code/core/cli/src/add.ts",
       "rule": "TS7016",
