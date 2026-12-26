@@ -1,11 +1,11 @@
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type ViteUserConfig } from 'vitest/config'
 
 const packageRoot = fileURLToPath(new URL('.', import.meta.url))
 
-export default defineConfig({
+const config: ViteUserConfig = defineConfig({
   resolve: {
     alias: {
       '@thestralui/compiler-core': resolve(packageRoot, '../compiler-core/src/index.ts'),
@@ -19,3 +19,5 @@ export default defineConfig({
     hookTimeout: 120_000,
   },
 })
+
+export default config
