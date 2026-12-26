@@ -221,13 +221,21 @@ test('generated list captions follow the styled title and subtitle scale', async
 })
 
 test('equivalent adjacent string runs use the same checked label layout', async () => {
-  const renderTitle = async (children: React.ReactNode) => {
-    const root = await mount(<ListItem checked>{children}</ListItem>)
+  const renderTitle = async (children: React.ReactNode, onPress?: () => void) => {
+    const root = await mount(
+      <ListItem checked onPress={onPress}>
+        {children}
+      </ListItem>
+    )
     let parent = label(root, 'Some text').parent
     while (parent && typeof parent.type !== 'string') parent = parent.parent
     return style(parent!).flexGrow
   }
   expect(await renderTitle(['Some ', 'text'])).toEqual(await renderTitle('Some text'))
+  const press = vi.fn()
+  expect(await renderTitle(['Some ', 'text'], press)).toEqual(
+    await renderTitle('Some text', press)
+  )
 })
 
 test('prop icons receive the list item theme', async () => {

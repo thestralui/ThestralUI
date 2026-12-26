@@ -45,6 +45,20 @@ test('ListItem forwards the action, row style and ref to the supplied host', () 
   expect(ref).toHaveBeenCalled()
 })
 
+test('a decorated ListItem keeps the supplied host and its action', () => {
+  const page = scene(
+    <ListItem asChild icon={<Text>+</Text>} testID="action" onPress={vi.fn()}>
+      <View accessibilityHint="Save changes">
+        <Text>Save</Text>
+      </View>
+    </ListItem>
+  )
+  const host = page.getByTestId('action')
+  expect(host.props.accessibilityHint).toBe('Save changes')
+  expect(host.props.onResponderGrant ?? host.props.onPress).toBeTypeOf('function')
+  expect(page.getByText('+')).toBeTruthy()
+})
+
 test('Toast.Item slots its one host and retains the toast context through decorations', () => {
   const page = scene(
     <Toast expand>

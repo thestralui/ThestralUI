@@ -38,6 +38,17 @@ test('glass menu and group expose their own accessible names', async ({ page }) 
 test('a drawn glass menu opens on its first actionable row', async ({ page }) => {
   await open(page)
   await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  const menu = page.getByRole('menu')
+  await expect(menu).toHaveCount(0)
+
+  // A constrained menu is itself a tab stop unless it opts out.
+  await page.addStyleTag({ content: '[role="menu"] { max-height: 80px }' })
+  await page.getByRole('button', { name: 'Actions' }).click()
+  await expect
+    .poll(() => menu.evaluate((el) => el.scrollHeight > el.clientHeight))
+    .toBe(true)
+  await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused()
 })
 test('glass menu arrows skip disabled rows and support Home and End', async ({
   page,

@@ -14,7 +14,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test'
 import { assertNoTestOutputs, testInputs } from './test-outputs'
-import { browserCases, matchCases, stampReport, unitCases } from './test-report-cases'
+import {
+  browserCases,
+  instrumentationCases,
+  matchCases,
+  stampReport,
+  unitCases,
+} from './test-report-cases'
 
 const root = resolve(import.meta.dir, '../..')
 const file = 'code/core/style-grammar/src/__tests__/spring.test.ts'
@@ -212,6 +218,30 @@ function detoxReport(path: string) {
     testResults: [{ name: path, status: 'passed', assertionResults: [entry] }],
   }
 }
+
+test('Android instrumentation requires an uninterrupted pass for each registered method', () => {
+  const file = 'src/androidTest/java/demo/ControlsTest.java'
+  const roster = { android: { [file]: ['opens'] } }
+  const event = (code: number, method = 'opens') =>
+    [
+      'INSTRUMENTATION_STATUS: class=demo.ControlsTest',
+      'INSTRUMENTATION_STATUS: current=1',
+      'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner',
+      'INSTRUMENTATION_STATUS: test=' + method,
+      'INSTRUMENTATION_STATUS_CODE: ' + code,
+    ].join('\n')
+  const check = (...events: string[]) => {
+    const report = [...events, 'OK (1 test)', 'INSTRUMENTATION_CODE: -1'].join('\n')
+    return matchCases('instrumentation', roster, instrumentationCases(report, [file]))
+  }
+  expect(check(event(1), event(0))).toEqual([])
+  expect(() => check(event(0))).toThrow('Missing start')
+  expect(() => check(event(1))).toThrow('Incomplete')
+  expect(() => check(event(1), event(-3))).toThrow('Unsuccessful')
+  expect(() => check(event(1), event(0, 'other'))).toThrow('Mismatched')
+  expect(() => check(event(1, 'other'), event(0, 'other'))).toThrow('Unexpected')
+  expect(() => check(event(1), event(0), event(1), event(0))).toThrow('index')
+})
 
 test('Detox JSON requires the original successful invocation and consistent totals', () => {
   const report = detoxReport(resolve(root, file))

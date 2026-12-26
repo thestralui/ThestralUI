@@ -38,6 +38,15 @@ export function keys() {
       <ListItem checked id="jsx" onPress={report('jsx')} render={<div />}>
         Join
       </ListItem>
+      <ListItem
+        checked
+        id="jsx-listener"
+        onKeyDown={(event) => log.push(event.key)}
+        onPress={report('jsx-listener')}
+        render={<div />}
+      >
+        Notify
+      </ListItem>
       <ListItem checked id="plain" onPress={report('plain')}>
         Leave
       </ListItem>

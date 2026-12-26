@@ -13,6 +13,8 @@ test('listeners and JSX hosts preserve checked row keyboard actions', async ({
   await page.locator('#listen').press('Enter')
   await page.locator('#jsx').press('Space')
   expect(await page.evaluate(() => rows.log)).toEqual(['Enter', 'listen', 'jsx'])
+  await page.locator('#jsx-listener').press('Space')
+  expect(await page.evaluate(() => rows.log.slice(3))).toEqual([' ', 'jsx-listener'])
 })
 test('checked rows honor cancellation, shortcuts and repeat', async ({ page }) => {
   await page.evaluate(() => rows.keys())

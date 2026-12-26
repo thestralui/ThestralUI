@@ -101,13 +101,15 @@ test('a retained Android sheet keeps one Fabric body while hidden, nested and re
     await act(async () => {
       tree = create(scene(false))
     })
-    const host = () =>
-      tree.root.find(
+    const snapshot = (open: boolean, nested: boolean) => {
+      const hosts = tree.root.findAll(
         (node) =>
           typeof node.type === 'string' &&
           node.type.includes('MaterialPresentationWindow')
       )
-    const initial = host()
+      return { hosts, props: hosts[0]?.props, open, nested }
+    }
+    const snapshots = [snapshot(false, false)]
     const update = (open: boolean, nested: boolean) =>
       act(async () => tree.update(scene(open, nested)))
     for (const [open, nested] of [
@@ -117,10 +119,14 @@ test('a retained Android sheet keeps one Fabric body while hidden, nested and re
       [true, false],
     ]) {
       await update(open, nested)
-      expect(host()).toBe(initial)
-      expect(host().props).toMatchObject({ open, readerHidden: !open || nested })
+      snapshots.push(snapshot(open, nested))
     }
     expect(mounted).toHaveBeenCalledOnce()
+    for (const { hosts, props, open, nested } of snapshots) {
+      expect(hosts).toHaveLength(1)
+      expect(hosts[0]).toBe(snapshots[0].hosts[0])
+      expect(props).toMatchObject({ open, readerHidden: !open || nested })
+    }
   } finally {
     await act(async () => tree?.unmount())
     module.retainedPortals = previous

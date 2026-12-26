@@ -107,10 +107,16 @@ for (const mode of ['edge', 'lazy']) {
         })
       )
       .toBeGreaterThanOrEqual(-0.5)
-    if (mode === 'lazy')
+    if (mode === 'lazy') {
       await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport({
         ratio: 1,
       })
+      // Late content can grow wider than twice the distance to the viewport edge.
+      await content.evaluate((node) => {
+        node.style.minWidth = '160px'
+      })
+      await expect(content).toBeInViewport({ ratio: 1 })
+    }
   })
 }
 

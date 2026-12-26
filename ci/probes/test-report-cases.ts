@@ -22,6 +22,42 @@ export interface ReportCase {
 
 export type ProjectRoster = Record<string, Record<string, string[]>>
 
+// AndroidJUnitRunner emits one start and one terminal status per method with
+// "am instrument -w -r". A successful process exit alone can include skips.
+export function instrumentationCases(output: string, files: string[]) {
+  const cases: ReportCase[] = []
+  const fields = new Map<string, string>()
+  let running: string | undefined
+  for (const line of output.split(/\r?\n/)) {
+    const field = /^INSTRUMENTATION_STATUS: (\w+)=(.*)$/.exec(line)
+    if (field) fields.set(field[1]!, field[2]!)
+    if (!line.startsWith('INSTRUMENTATION_STATUS_CODE:')) continue
+    const name = title(fields.get('test'))
+    const suffix = '/java/' + title(fields.get('class')).replaceAll('.', '/') + '.java'
+    const file = files.find((path) => path.endsWith(suffix))
+    assert(file, 'Unregistered instrumentation class ' + suffix)
+    const id = file + '#' + name
+    assert.equal(fields.get('id'), 'AndroidJUnitRunner')
+    assert.equal(fields.get('current'), String(cases.length + 1), 'Unexpected test index')
+    if (!running) {
+      assert.equal(line, 'INSTRUMENTATION_STATUS_CODE: 1', 'Missing start for ' + id)
+      running = id
+    } else {
+      assert.equal(running, id, 'Mismatched instrumentation result')
+      assert.equal(line, 'INSTRUMENTATION_STATUS_CODE: 0', 'Unsuccessful case ' + id)
+      cases.push({ project: 'android', file, name, skipped: false })
+      running = undefined
+    }
+    fields.clear()
+  }
+  assert(!running && cases.length && !fields.size, 'Incomplete instrumentation run')
+  const summary = output
+    .trimEnd()
+    .match(/OK \((\d+) tests?\)\s+INSTRUMENTATION_CODE: -1$/)
+  assert.equal(Number(summary?.[1]), cases.length, 'Incorrect instrumentation summary')
+  return cases
+}
+
 function object(value: unknown): Record<string, unknown> {
   assert(
     value && typeof value === 'object' && !Array.isArray(value),

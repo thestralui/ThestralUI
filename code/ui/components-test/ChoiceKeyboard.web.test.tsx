@@ -182,6 +182,7 @@ test('activating a nested radio cannot select its enclosing radio', () => {
   )
   const radio = page.container.querySelector('#nested')!
   fireEvent.keyDown(radio, { key: ' ' })
+  expect(outer).not.toHaveBeenCalled()
   fireEvent.keyUp(radio, { key: ' ' })
   fireEvent.click(radio)
   expect(inner).toHaveBeenCalledExactlyOnceWith('b')

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-export type Runner = 'vitest' | 'playwright' | 'detox'
+export type Runner = 'vitest' | 'playwright' | 'detox' | 'bun' | 'instrumentation'
 
 export interface Suite {
   runner: Runner
@@ -43,10 +43,29 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       .map((file) => dirname(resolve(root, file)))
   )
   const groups = new Map<string, Suite>()
+  function addSuite(runner: Runner, project: string, files: string[]) {
+    if (files.length)
+      groups.set(runner, { runner, project, files, cwd: root, args: [], env: {} })
+  }
+  addSuite(
+    'instrumentation',
+    'android',
+    paths.filter(
+      (file) => file.includes('/src/androidTest/java/') && file.endsWith('Test.java')
+    )
+  )
+  const bunFiles: string[] = []
   for (const file of paths) {
     if (!/\.(?:test(?:-d)?|spec)\.[mc]?[jt]sx?$/.test(file)) continue
     const content = readFileSync(join(root, file), 'utf8')
-    if (/['"](?:bun:test|node:test)['"]/.test(content)) continue
+    if (/['"](?:bun:test|node:test)['"]/.test(content)) {
+      if (
+        (file.startsWith('docs/site/') || file.startsWith('ci/probes/test-')) &&
+        /['"]bun:test['"]/.test(content)
+      )
+        bunFiles.push(file)
+      continue
+    }
     let cwd = dirname(resolve(root, file))
     while (cwd !== root && !existsSync(join(cwd, 'package.json'))) cwd = dirname(cwd)
     const pkg = relative(root, cwd)
@@ -154,6 +173,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       }
     }
   }
+  addSuite('bun', 'unit', bunFiles)
   const suites = [...groups.values()]
   for (const cwd of playwrightPackages) {
     // A new project may register every test through shared fixtures or custom testMatch.

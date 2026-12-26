@@ -32,7 +32,38 @@ async function discoverSuite(suite: Suite, output: string) {
   const env = { ...process.env, NODE_ENV: 'test', ...suite.env }
   const options = { cwd: suite.cwd, env, maxBuffer: 32 * 1024 * 1024 }
   const rows: Registration[] = []
-  if (suite.runner === 'vitest') {
+  if (suite.runner === 'instrumentation') {
+    for (const path of suite.files) {
+      const file = resolve(suite.cwd, path)
+      const source = await readFile(file, 'utf8')
+      for (const match of source.matchAll(
+        /@(?:org\.junit\.)?Test\s+public\s+void\s+(\w+)\s*\(/g
+      ))
+        rows.push({ file, title: match[1]!, project: suite.project })
+    }
+  } else if (suite.runner === 'bun') {
+    // Collect registrations without executing the docs examples or their assertions.
+    await run(
+      'bun',
+      [
+        'test',
+        '--test-name-pattern=(?!)',
+        '--pass-with-no-tests',
+        '--reporter=junit',
+        '--reporter-outfile',
+        output,
+        ...suite.files,
+      ],
+      options
+    )
+    const { stdout } = await run(
+      'python3',
+      [join(import.meta.dir, 'test-report-junit.py'), output, '--list'],
+      options
+    )
+    for (const { file, title } of JSON.parse(stdout))
+      rows.push({ file: resolve(suite.cwd, file), title, project: suite.project })
+  } else if (suite.runner === 'vitest') {
     await run(
       'node',
       [join(import.meta.dir, 'vitest-registrations.mjs'), output, ...suite.args],
@@ -179,7 +210,7 @@ function counts(roster: Roster) {
     throw Error('Invalid roster')
   for (const [runner, projects] of orderedEntries(roster)) {
     if (
-      !['vitest', 'playwright', 'detox'].includes(runner) ||
+      !['vitest', 'playwright', 'detox', 'bun', 'instrumentation'].includes(runner) ||
       !Object.keys(projects).length
     )
       throw Error(`Invalid roster runner ${runner}`)
@@ -265,8 +296,7 @@ export async function recordRoster(root = process.cwd()) {
 
 export default {
   name: 'test-roster',
-  description:
-    'Check every registered Vitest, Playwright and Detox case against the committed roster.',
+  description: 'Check registered cases against the committed roster for each runner.',
   async run() {
     const expected = JSON.parse(await readFile(rosterPath, 'utf8'))
     const actual = await discoverRoster()
