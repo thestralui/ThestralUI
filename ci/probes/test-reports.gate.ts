@@ -316,9 +316,14 @@ function executeSuites(
       ['code/tests/v3-canary', 'registry/ci/blank-expo'].includes(
         relative(root, suite.cwd)
       )
-    const command = nativeVitest
-      ? join(root, 'node_modules/vitest-native/vitest.mjs')
-      : join(root, 'node_modules/.bin', runner)
+    // Use the same type-test registrations for collection and compiler reports.
+    const typecheck = runner === 'vitest' && options.includes('--typecheck')
+    if (typecheck) args.unshift(join(import.meta.dir, 'vitest-registrations.mjs'))
+    const command = typecheck
+      ? 'node'
+      : nativeVitest
+        ? join(root, 'node_modules/vitest-native/vitest.mjs')
+        : join(root, 'node_modules/.bin', runner)
     // Next writes into the app it serves. The Turbopack suite already creates
     // a disposable app for both the browser server and its unit tests.
     const scratch = [

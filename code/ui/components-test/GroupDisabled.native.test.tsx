@@ -89,7 +89,7 @@ test.each([{ 'aria-disabled': true }, { accessibilityState: { disabled: true } }
 )
 
 test.each([Square, Circle])(
-  'disabled pressable shape exposes its disabled state',
+  'disabled pressable shape exposes its disabled state: $displayName',
   (Shape) => {
     const item = mount(<Shape testID="item" disabled onPress={vi.fn()} />).getByTestId(
       'item'
