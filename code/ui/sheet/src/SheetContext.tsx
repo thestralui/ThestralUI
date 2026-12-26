@@ -6,7 +6,7 @@ import React from 'react'
 
 import type { SheetContextValue } from './useSheetProviderProps'
 
-export const SheetContext = createStyledContext<SheetContextValue>({}, 'Sheet__')
+const SheetContext = createStyledContext<SheetContextValue>({}, 'Sheet__')
 
 export const { Provider: SheetProvider, useStyledContext: useSheetContext } = SheetContext
 

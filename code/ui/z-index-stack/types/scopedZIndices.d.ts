@@ -18,7 +18,6 @@ type Entry = {
     allocate: (slot: number) => void;
 };
 type Registry = Record<string, Entry[]>;
-export declare const ZIndicesByContext: Registry;
 export declare const ZIndexRegistryContext: import("react").Context<Registry>;
 export declare function registerScopedZIndex(registry: Registry, key: number | string, base: number, path: number[], allocate: (slot: number) => void): {
     update(offset: number, fixed?: number): void;

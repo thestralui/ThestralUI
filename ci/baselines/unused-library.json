@@ -641,102 +641,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "418a2ffd80c5375cae97da12c11f6990d841db6896e3d60745b6b591a98b1231",
-      "path": "code/ui/create-menu/src/createNativeMenu/utils.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of utils.tsx before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "0d63acc086ca9371067a029f4c020a017c0b6b6092bb08644e1a9f88de9c94a0",
-      "path": "code/ui/input/src/shared.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of INPUT_NAME in shared.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "2f14c868fd6b93a51f4125ab6ebe0f4636d9888b154a8cef25fab2bcb2304f0d",
-      "path": "code/ui/input/vitest.config.d.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Check test discovery and package fixture entrypoints for vitest.config.d.ts before removing the source.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "7d8dfe8e337b1b679189571b6c87579cd63bd0ddcce5f665b65f88fac20d1f0d",
-      "path": "code/ui/select/src/constants.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of WINDOW_PADDING in constants.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "81ba52c142c6d1a84b0ef8269935846443966b95afec363fb522b778723431fb",
-      "path": "code/ui/select/src/constants.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of SELECT_NAME in constants.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "949fa4d7797dd143e3f03578288f5181d8dae8de95478414099e1487182f6417",
-      "path": "code/ui/select/src/constants.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of FALLBACK_THRESHOLD in constants.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a144c4292a7e97df3959f92403d1e3fbf31bca2438a71d5258285cf8c5d27b71",
-      "path": "code/ui/select/src/constants.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of MIN_HEIGHT in constants.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f80e7ec22f481eb80f5b45d89235fd21b57a635524779605a67abb10b326264b",
-      "path": "code/ui/select/src/constants.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of SCROLL_ARROW_VELOCITY in constants.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "58ef0b32e3dd53b6f8759dc2246d8a53f9bbc00fae19606de688a6d62520fe52",
-      "path": "code/ui/sheet/src/gestureState.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of setGestureHandlerState in gestureState.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d15b7a9205847802b614871bce49a6a85688f5e86b168d23f788e0aaa4ccf904",
-      "path": "code/ui/sheet/src/gestureState.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of setGestureState in gestureState.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8f06da33765db5209ef703e20548ebaaa856352967db5bff45f5d1582108cd39",
-      "path": "code/ui/sheet/src/SheetContext.tsx",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of SheetContext in SheetContext.tsx across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "958c12115f4122cc70b887b9ee08987aa194631d6b66b514dd2df27efc1ee850",
-      "path": "code/ui/sheet/src/webViewport.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of getWebKeyboardHeight in webViewport.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4e7b668735a9537e0426bc025734d288218e864754311930123053d0e6cc151c",
       "path": "code/ui/thestralui/native-test.cjs",
       "rule": "unused-file",
@@ -961,22 +865,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "9d6fae578c1c90e93c8d894f8a85f03818c2c8af84430bcdebaeaf2a5089378e",
-      "path": "code/ui/thestralui/src/toast.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of toast.ts before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f11fa3dc4d4b1cf1553698fd4ed893b2744b69404f300b42f29d15711c6d553b",
-      "path": "code/ui/thestralui/src/views/VisuallyHidden.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of VisuallyHidden.tsx before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "da49f2e10448a5212d5f372360c7c8814e299f4c82ac916b1d3d17ae4cf485e9",
       "path": "code/ui/thestralui/thestralui.config.ts",
       "rule": "unused-file",
@@ -990,14 +878,6 @@
       "rule": "unused-file",
       "owner": "thestral-ui",
       "reason": "Verify build entrypoints and installed-package consumers of web.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "344cc49ee7d53dbebc6a7502ea8f56ad0e4069ac2246cc651f2ecf4e0aa159d6",
-      "path": "code/ui/toggle-group/src/types.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of types.tsx before retiring this unreferenced file.",
       "expires": "2027-03-01"
     },
     {

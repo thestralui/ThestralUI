@@ -39,5 +39,4 @@ export declare function getWebVisualViewportOffsetTop(): number;
  * visual viewport during focus, offsetTop reduces the bottom-hidden area.
  */
 export declare function getWebKeyboardBottomInset(): number;
-export { getWebKeyboardResizeHeight as getWebKeyboardHeight };
 //# sourceMappingURL=webViewport.d.ts.map

@@ -147,5 +147,3 @@ export function getWebVisualViewportOffsetTop(): number {
 export function getWebKeyboardBottomInset(): number {
   return getViewportInset(getWebVisualViewportOffsetTop())
 }
-
-export { getWebKeyboardResizeHeight as getWebKeyboardHeight }
