@@ -5,7 +5,7 @@
     "isolatedDeclarations": true
   },
   "exclude": [
-    "subset.ts",
+    "scripts/subset.ts",
     "types",
     "dist",
     "**/__tests__"

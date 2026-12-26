@@ -145,22 +145,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "a4def2f5efe8c80ae0f4f8a47a3be3452f0b564ca3aecc80be4a5e6bb69ec6c1",
-      "path": "code/core/font-cherry-bomb/subset.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of subset.ts before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "9fd7c2c095d74ba17e3c734739c351d232b1ab05d858e5586edc2a2049f35edf",
-      "path": "code/core/font-inter/subset.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of subset.ts before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "4f91bed2af4df0157370e45458f1a465c1480d77b292eccdac2d58b408503840",
       "path": "code/core/native/gesture-handler.cjs",
       "rule": "unused-file",
