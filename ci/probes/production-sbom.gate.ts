@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readLock, sha512 } from '../../scripts/lib/production-dependencies'
+import { graph, readLock, sha512 } from '../../scripts/lib/production-dependencies'
 import { productionSbom } from '../../scripts/lib/production-sbom'
 import { discoverPublicWorkspacePackages } from '../../scripts/v3-release-dry-run-lib'
 import type { Gate } from './run'
@@ -26,7 +26,26 @@ export default {
       >()
       const packages = await discoverPublicWorkspacePackages(root)
       const prepared = preparedArchives(root, packages)
-      for (const pkg of packages) {
+      // Include private build inputs reachable from a published package,
+      // such as the LSP binary for each supported host. Verify their actual
+      // archives with the same identity, hash and licence checks.
+      const inputs = packages.map(({ name, version, dir, relativeDir }) => ({
+        name,
+        version,
+        dir,
+        relativeDir,
+      }))
+      const names = inputs.map((pkg) => pkg.name)
+      const publicNames = new Set(names)
+      for (const key of graph(lock, names).keys()) {
+        const [, relativeDir] = lock.packages[key]![0].split('@workspace:')
+        if (!relativeDir) continue
+        const { name, version } = lock.workspaces[relativeDir]!
+        if (!name || !version || name !== key) throw Error('Invalid workspace: ' + key)
+        if (!publicNames.has(name))
+          inputs.push({ name, version, relativeDir, dir: join(root, relativeDir) })
+      }
+      for (const pkg of inputs) {
         const item = prepared?.packages.get(pkg.relativeDir)
         const archive = item?.archive ?? join(dir, 'package.tgz')
         if (!item) packWorkspace(pkg.dir, archive)

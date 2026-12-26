@@ -1,12 +1,15 @@
 import { View, styled, Text } from '@thestralui/core'
 
+// Keep both compiler fixtures on the same named CSS color.
+const fixturePalette = { surface: 'green' } as const
+
 export const MyStack = styled(View, {
-  backgroundColor: 'green',
+  backgroundColor: fixturePalette.surface,
 })
 
 export const MySizableText = styled(Text, {
   displayName: 'MySizableText',
-  backgroundColor: 'green',
+  backgroundColor: fixturePalette.surface,
 })
 
 // a variant whose value carries a media clause. this is the v3 flat-value form

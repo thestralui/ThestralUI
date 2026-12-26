@@ -1,3 +1,4 @@
+import { logoArtwork } from './artwork'
 import { YStack } from '@thestralui/stacks'
 import { ThestralUIIconSvg } from './ThestralUILogoSvg'
 import type { JSX } from 'react/jsx-runtime'
@@ -14,14 +15,14 @@ export const LogoIcon = ({
       render="span"
       className="unselectable"
       alignSelf="center"
-      marginVertical={-10}
+      marginVertical={logoArtwork.iconMargin}
       opacity="press:0.7"
       scaleX="press:-1"
     >
       <ThestralUIIconSvg
         className="thestralui-icon"
-        width={450 / 8 / downscale}
-        height={420 / 8 / downscale}
+        width={logoArtwork.iconWidth / logoArtwork.scale / downscale}
+        height={logoArtwork.iconHeight / logoArtwork.scale / downscale}
         color={color}
       />
     </YStack>

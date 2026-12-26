@@ -17,6 +17,18 @@ import type { Direction, SliderProps } from './types'
 
 export const iosRangeThumbSize = 28
 
+// System colors used by the drawn range when no per-part tint is supplied.
+const iosRangePalette = {
+  track: '#78788033',
+  active: { dark: '#0A84FF', light: '#007AFF' },
+  thumb: '#FFFFFF',
+  shadow: '#000000',
+}
+
+function trackRadius(thickness: number) {
+  return thickness / 2
+}
+
 type SliderPart = {
   children?: React.ReactNode
   index?: number
@@ -168,12 +180,12 @@ export function IOSRangeParts({
         {...(orientation === 'horizontal'
           ? { height: trackHeight }
           : { width: trackHeight })}
-        borderRadius={trackHeight / 2}
-        backgroundColor={track ?? '#78788033'}
+        borderRadius={trackRadius(trackHeight)}
+        backgroundColor={track ?? iosRangePalette.track}
       >
         <SliderActive
           __scopeSlider={scope}
-          backgroundColor={active ?? (dark ? '#0A84FF' : '#007AFF')}
+          backgroundColor={active ?? iosRangePalette.active[dark ? 'dark' : 'light']}
         />
       </SliderTrack>
       {Array.from({ length: count }, (_, index) => (
@@ -190,8 +202,8 @@ export function IOSRangeParts({
           width={thumbSize}
           height={thumbSize}
           circular
-          backgroundColor={thumb ?? '#FFFFFF'}
-          shadowColor="#000000"
+          backgroundColor={thumb ?? iosRangePalette.thumb}
+          shadowColor={iosRangePalette.shadow}
           shadowOpacity={0.16}
           shadowRadius={3}
           shadowOffset={{ width: 0, height: 1 }}

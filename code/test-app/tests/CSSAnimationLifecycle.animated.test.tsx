@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.metadata?.animationDriver !== 'css',
-    'CSS driver lifecycle contract'
-  )
-  await setupPage(page, { name: 'CSSAnimationLifecycleCase', type: 'useCase' })
+test.beforeEach(async ({ page }) => {
+  // This fixture reads the CSS driver's numeric style and WAAPI completion
+  // promises directly. Reanimated and Motion expose different host objects.
+  await setupPage(page, {
+    name: 'CSSAnimationLifecycleCase',
+    type: 'useCase',
+    searchParams: { animationDriver: 'css' },
+  })
 })
 
 test('host renders once while linked consumers receive interpolated values', async ({

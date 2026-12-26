@@ -38,6 +38,37 @@ test('uses button behavior without framework aesthetics', async ({ page }) => {
   await expect(page.getByTestId('button-skin-press-count')).toHaveText('presses:1')
 })
 
+test('host button resets preserve control padding, borders and fill', async ({
+  page,
+}) => {
+  const button = page.getByTestId('button-skin-default')
+  const surface = page.getByTestId('stroke-surface')
+  const controls = [
+    button,
+    surface.getByRole('checkbox'),
+    surface.getByRole('switch'),
+    surface.getByRole('radio'),
+    surface.getByLabel('Region'),
+  ]
+  const styles = () =>
+    Promise.all(
+      controls.map((control) =>
+        control.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return [style.padding, style.borderTop, style.backgroundColor]
+        })
+      )
+    )
+  const before = await styles()
+  await page.addStyleTag({ content: ':where(button) { background: red }' })
+  expect(await styles()).toEqual(before)
+  await page.addStyleTag({ content: 'button { all: unset }' })
+  expect(await styles()).toEqual(before)
+  await page.addStyleTag({ content: 'button.host-action { background: red }' })
+  await button.evaluate((element) => element.classList.add('host-action'))
+  await expect(button).toHaveCSS('background-color', 'rgb(255, 0, 0)')
+})
+
 test('disables press and focus behavior', async ({ page }) => {
   const button = page.getByTestId('button-skin-disabled')
 

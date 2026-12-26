@@ -52,6 +52,8 @@ export const ModalContent = /*#__PURE__*/ React.forwardRef((props, forwardedRef)
     )
   )
 })
+// Modal can be rendered before a theme provider is mounted.
+const modalSurface = { opaque: 'white', transparent: 'transparent' }
 var styles = StyleSheet.create({
   modal: {
     position: 'fixed',
@@ -61,10 +63,10 @@ var styles = StyleSheet.create({
     left: 0,
   },
   modalTransparent: {
-    backgroundColor: 'transparent',
+    backgroundColor: modalSurface.transparent,
   },
   modalOpaque: {
-    backgroundColor: 'white',
+    backgroundColor: modalSurface.opaque,
   },
   container: {
     top: 0,

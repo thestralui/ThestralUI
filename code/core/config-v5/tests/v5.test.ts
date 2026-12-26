@@ -2,6 +2,10 @@ import { describe, expect, test } from 'bun:test'
 
 import { createV5Theme, subtleChildrenThemes } from '@thestralui/config-v5'
 
+import { applyMask } from '../src/create-theme/applyMask'
+import { createTheme } from '../src/create-theme/createTheme'
+import { createStrengthenMask, createWeakenMask } from '../src/create-theme/masks'
+
 const lightPalette = [
   '#ffffff',
   '#f8f8f8',
@@ -58,4 +62,28 @@ describe('@thestralui/config-v5', () => {
     expect(themes.light.yellow1).toBe(subtleChildrenThemes.yellow.light.yellow1)
     expect(themes.dark.blue12).toBe(subtleChildrenThemes.blue.dark.blue12)
   })
+})
+
+test('theme masks move palette positions from either end', () => {
+  const palette = ['0', '1', '2', '3', '-3', '-2', '-1', '-0']
+  const template = { bg: 1, fg: -1 }
+
+  const strongerMask = createStrengthenMask()
+  const weakerMask = createWeakenMask()
+
+  const theme = createTheme(palette, template)
+  expect(theme.bg).toBe('1')
+  expect(theme.fg).toBe('-1')
+
+  const str = applyMask(theme, strongerMask)
+  expect(str.bg).toBe('0')
+  expect(str.fg).toBe('-0')
+
+  const weak = applyMask(theme, weakerMask)
+  expect(weak.bg).toBe('2')
+  expect(weak.fg).toBe('-2')
+
+  const weak2 = applyMask(theme, weakerMask, { strength: 2 })
+  expect(weak2.bg).toBe('3')
+  expect(weak2.fg).toBe('-3')
 })

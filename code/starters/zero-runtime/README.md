@@ -18,6 +18,17 @@ That narrowing is the CSS-size lever the mode gives an app: the v6 default pack
 ships 128 themes and 306 color tokens, and theme CSS is what a zero-runtime
 build transfers instead of JavaScript.
 
+The island imports the sheet parts it renders by name. Its CSS driver in
+`animations.ts` uses the standard animated-number hooks and computes the
+sheet's CSS easing and spring physics from the same `quick` preset. The
+dashboard resolves its `medium` transition at build time. If you need to
+parse arbitrary transition expressions in the browser, use the general
+`@thestralui/config/animations-css` driver.
+
+The Metro production build collects the island's named ThestralUI imports
+and prebundles those dependencies as shared ES modules. Metro still owns
+the app transformation, React handoff and stylesheet.
+
 ## Measuring it
 
 ```sh
@@ -58,7 +69,7 @@ Runs the same Playwright spec against all three builds: first paint from the
 generated stylesheet, the static CSS transition, theme switching, and the
 island mounting on demand.
 
-## Measured, 2026-08-18
+## Measured on macOS arm64 with Node 24.22.3, 2026-12-26
 
 JavaScript is the gzip of every script the page loads. On Next that includes
 Next's own framework, main, webpack-runtime and polyfill chunks, which is why
@@ -68,12 +79,12 @@ only a user interaction pulls, so it is never folded into the page figure.
 
 | Integration | Tier | Modules | ThestralUI modules | Forbidden | Violations | JS gzip | CSS gzip | Island JS gzip |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Vite | base | 16 | 0 | 0 | 0 | 58,178 | 2,714 | - |
-| Vite | islands | 17 | 0 | 0 | 0 | 59,124 | 2,745 | 90,413 |
-| Next webpack | base | 132 | 0 | 0 | 0 | 138,979 | 2,714 | - |
-| Next webpack | islands | 135 | 0 | 0 | 0 | 140,015 | 2,745 | 90,103 |
-| Metro web | base | 13 | 0 | 0 | 0 | 60,150 | 2,714 | - |
-| Metro web | islands | 14 | 0 | 0 | 0 | 60,916 | 2,883 | 381,006 |
+| Vite | base | 16 | 0 | 0 | 0 | 68,416 | 3,634 | - |
+| Vite | islands | 17 | 0 | 0 | 0 | 69,351 | 3,657 | 77,233 |
+| Next webpack | base | 135 | 0 | 0 | 0 | 150,987 | 3,534 | - |
+| Next webpack | islands | 138 | 0 | 0 | 0 | 152,003 | 3,557 | 77,655 |
+| Metro web | base | 13 | 0 | 0 | 0 | 70,420 | 3,534 | - |
+| Metro web | islands | 14 | 0 | 0 | 0 | 71,216 | 3,557 | 81,887 |
 
 Zero ThestralUI modules in every graph: the page's JavaScript is React, the
 renderer, and this app.
@@ -83,6 +94,3 @@ renderer, and this app.
 - A `transition` written inside a `styled()` definition emits no transition CSS
   and reports no violation. Author it at the call site, as `Dashboard.tsx`
   does.
-- Metro's island bundle is about 4.2x the gzip of the same island on Vite or
-  Next, because Metro does no export-level shaking, so the island carries every
-  module of every package it touches.

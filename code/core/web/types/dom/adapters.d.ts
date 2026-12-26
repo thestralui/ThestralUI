@@ -27,8 +27,6 @@ type ImageEvent = {
  * two cancel methods do nothing. `compatibility.ts` records this.
  */
 export declare const clickFromPress: (onClick: (event: DOMClickEvent) => void) => (event: PressEvent) => void;
-export declare const changeFromText: (onChange: (event: DOMChangeEvent) => void) => (event: TextEvent) => void;
-export declare const inputFromText: (onInput: (event: DOMInputEvent) => void) => (event: TextEvent) => void;
 /** react native reports the key that was pressed, and reports submit as Enter */
 export declare const keyFromKeyPress: (onKeyDown: (event: DOMKeyEvent) => void) => (event: TextEvent) => void;
 export declare const loadFromImage: (onLoad: (event: DOMImageLoadEvent) => void) => (event: ImageEvent) => void;

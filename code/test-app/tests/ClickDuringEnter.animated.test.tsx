@@ -11,11 +11,7 @@ import { setupPage } from './test-utils'
  * its pre-animation inline styles for one frame.
  */
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name === 'animated-css',
-    'CSS transitions handle mid-flight interruption differently — this tests WAAPI behavior'
-  )
+test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'ClickDuringEnterCase', type: 'useCase' })
   await page.waitForTimeout(500)
 })

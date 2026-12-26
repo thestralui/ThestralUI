@@ -19,7 +19,7 @@
 // `Symbol.for(STYLE_TOKEN_PROVENANCE_KEY)` — which shares one global registry
 // per realm, so no shared module import is required.
 
-export const STYLE_TOKEN_PROVENANCE_KEY = 'thestralui.styleTokenProvenance'
+const STYLE_TOKEN_PROVENANCE_KEY = 'thestralui.styleTokenProvenance'
 
 const provenanceSymbol = /* @__PURE__ */ Symbol.for(STYLE_TOKEN_PROVENANCE_KEY)
 

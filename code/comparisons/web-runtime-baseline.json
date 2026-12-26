@@ -1,14 +1,51 @@
 {
-  "system": "PENDING-MEASUREMENT",
+  "system": {
+    "processor": "Apple M3 Ultra",
+    "platform": "darwin",
+    "arch": "arm64",
+    "os": "24.6.0",
+    "browser": "159.0.8154.6",
+    "throttle": 4,
+    "dataset": 5000,
+    "mountCycles": 24,
+    "scrollSamples": 40
+  },
   "budgets": {
-    "openStressPageP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 40.3 },
-    "typingP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 16.7 },
-    "typingMaxCommits": { "baseline": "PENDING-MEASUREMENT", "allowance": 1 },
-    "themeSwitchP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 16.7 },
-    "pressToStyleP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 16.7 },
-    "scrollTwoFramesP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 33.4 },
-    "peakRows": { "baseline": "PENDING-MEASUREMENT", "allowance": 8 },
-    "heapGrowthKiB": { "baseline": "PENDING-MEASUREMENT", "allowance": 1536 },
-    "motionFrameP95Ms": { "baseline": "PENDING-MEASUREMENT", "allowance": 16.7 }
+    "openStressPageP95Ms": {
+      "baseline": 455.09999990463257,
+      "allowance": 40.3
+    },
+    "typingP95Ms": {
+      "baseline": 50.39999985694885,
+      "allowance": 16.7
+    },
+    "typingMaxCommits": {
+      "baseline": 1,
+      "allowance": 1
+    },
+    "themeSwitchP95Ms": {
+      "baseline": 92.70000004768372,
+      "allowance": 16.7
+    },
+    "pressToStyleP95Ms": {
+      "baseline": 192.89999985694885,
+      "allowance": 16.7
+    },
+    "scrollTwoFramesP95Ms": {
+      "baseline": 35.700000047683716,
+      "allowance": 33.4
+    },
+    "peakRows": {
+      "baseline": 20,
+      "allowance": 8
+    },
+    "heapGrowthKiB": {
+      "baseline": 1099.54296875,
+      "allowance": 1536
+    },
+    "motionFrameP95Ms": {
+      "baseline": 16.700000000000728,
+      "allowance": 16.7
+    }
   }
 }

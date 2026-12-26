@@ -15,8 +15,8 @@ import { isWeb, withStaticProperties, isIos, useThemeScheme } from '@thestralui/
 import { useDirection } from '@thestralui/use-direction'
 import type { FC } from 'react'
 import React from 'react'
-import { materialContextMenu } from './materialContextMenu'
-import { uiKitMenu } from './uiKitMenu'
+import { materialContextMenu } from './materialContextMenu.native'
+import { uiKitMenu } from './uiKitMenu.native'
 import type {
   ContextMenuPreviewProps,
   NativeContextMenuAuxiliaryProps,

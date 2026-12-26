@@ -11,17 +11,10 @@ import { setupPage } from './test-utils'
  * - Position instability after multiple open/close cycles
  */
 test.describe('Popover scoped position glitch detection', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'css' && driver !== 'motion') {
-      test.skip()
-      return
-    }
-
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, {
       name: 'PopoverHoverableScopedCase',
       type: 'useCase',
-      searchParams: { animationDriver: driver },
     })
     await page.waitForLoadState('networkidle')
   })

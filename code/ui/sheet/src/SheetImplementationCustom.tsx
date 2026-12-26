@@ -1498,50 +1498,32 @@ function resolveSnapPoint(
     return point === 0 ? screenSize : screenSize - Math.min(screenSize, frameSize)
   }
 
-  if (mixed) {
-    if (typeof point === 'string' && point.endsWith('%')) {
-      const position = getPercentPosition(point.slice(0, -1), screenSize)
-      if (position === null)
-        return () =>
-          console.warn(
-            formatDiagnostic(
-              'THESTRALUI_SHEET_SNAP_POINT',
-              'Sheet',
-              'snapPoints contains an invalid percentage string',
-              'Use "fit", a pixel number, or a percentage such as "50%"',
-              'snapPoint',
-              point
-            )
-          )
-      return position
-    }
-    return () =>
-      console.warn(
-        formatDiagnostic(
-          'THESTRALUI_SHEET_SNAP_POINT',
-          'Sheet',
-          'snapPoints contains an unsupported mixed-mode value',
-          'Use "fit", a pixel number, or a percentage such as "50%"',
-          'snapPoint',
-          point
-        )
-      )
-  }
+  const percentString = typeof point === 'string' && point.endsWith('%')
+  const position = mixed
+    ? percentString
+      ? getPercentPosition(point.slice(0, -1), screenSize)
+      : null
+    : getPercentPosition(point, screenSize)
+  if (position !== null) return position
+  if (process.env.NODE_ENV === 'production') return 0
 
-  const position = getPercentPosition(point, screenSize)
-  if (position === null)
-    return () =>
-      console.warn(
-        formatDiagnostic(
-          'THESTRALUI_SHEET_SNAP_POINT',
-          'Sheet',
-          'snapPoints contains a value that cannot be converted to a percentage',
-          'Use a numeric percentage such as 50',
-          'snapPoint',
-          point
-        )
+  return () =>
+    console.warn(
+      formatDiagnostic(
+        'THESTRALUI_SHEET_SNAP_POINT',
+        'Sheet',
+        !mixed
+          ? 'snapPoints contains a value that cannot be converted to a percentage'
+          : percentString
+            ? 'snapPoints contains an invalid percentage string'
+            : 'snapPoints contains an unsupported mixed-mode value',
+        mixed
+          ? 'Use "fit", a pixel number, or a percentage such as "50%"'
+          : 'Use a numeric percentage such as 50',
+        'snapPoint',
+        point
       )
-  return position
+    )
 }
 
 function getPercentPosition(point: string | number, screenSize: number) {

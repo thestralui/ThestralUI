@@ -18,17 +18,7 @@ test.describe('Driver disableAnimationProps className optimization', () => {
     'flexDirection',
   ]
 
-  // props that should be animated (kept as inline styles)
-
   test.beforeEach(async ({ page }) => {
-    const driver = (test.info().project?.metadata as any)?.animationDriver
-    // this optimization only applies to inline animation drivers that accept className
-    // css already uses class names, while reanimated's Animated.View does not forward it
-    test.skip(
-      driver === 'css' || driver === 'reanimated',
-      'only motion driver benefits from this optimization on web'
-    )
-
     await setupPage(page, {
       name: 'DriverDisableAnimationPropsCase',
       type: 'useCase',
@@ -73,12 +63,24 @@ test.describe('Driver disableAnimationProps className optimization', () => {
       'should have multiple atomic CSS classes'
     ).toBeGreaterThan(1)
 
-    // non-animatable props should NOT be in inline style
-    for (const prop of NON_ANIMATABLE) {
-      expect(
-        result?.inlineNonAnimatable[prop],
-        `${prop} should not be in inline style (should be className)`
-      ).toBeFalsy()
+    // Animated.View owns the style object on Reanimated. Drivers that accept
+    // atomic class names must leave every one of these properties out of it.
+    if (test.info().project.metadata.animationDriver === 'reanimated') {
+      expect(result?.inlineNonAnimatable).toEqual({
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
+        overflow: 'hidden',
+        flexDirection: 'column',
+      })
+    } else {
+      for (const prop of NON_ANIMATABLE) {
+        expect(
+          result?.inlineNonAnimatable[prop],
+          `${prop} should not be in inline style (should be className)`
+        ).toBeFalsy()
+      }
     }
   })
 

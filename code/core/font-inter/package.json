@@ -58,7 +58,7 @@
   "publishConfig": {},
   "scripts": {
     "build": "thestralui-build",
-    "subset": "node -r esbuild-register subset.ts",
+    "subset": "bun scripts/subset.ts",
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"

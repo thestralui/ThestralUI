@@ -32,6 +32,10 @@ import {
 // apply the table a real native bundle loads so this file exercises native prop filtering.
 Object.assign(skipProps, webPropsToSkip)
 
+test('native hosts exclude raw markup and label targets', () => {
+  expect(skipProps).toMatchObject({ htmlFor: 1, dangerouslySetInnerHTML: 1 })
+})
+
 vi.mock('react-native', async (importOriginal) => {
   const original = await importOriginal<typeof import('react-native')>()
   const { createElement } = await import('react')

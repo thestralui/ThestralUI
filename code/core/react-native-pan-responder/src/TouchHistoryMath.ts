@@ -7,7 +7,7 @@
 
 import type { TouchHistory } from '@thestralui/react-native-use-responder-events'
 
-export const noCentroid = -1
+const noCentroid = -1
 
 type Coordinate = 'currentPageX' | 'currentPageY' | 'previousPageX' | 'previousPageY'
 

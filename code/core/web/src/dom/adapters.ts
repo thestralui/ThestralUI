@@ -52,15 +52,14 @@ export const clickFromPress =
     })
   }
 
-export const changeFromText =
+const changeFromText =
   (onChange: (event: DOMChangeEvent) => void) => (event: TextEvent) => {
     onChange({ target: { value: event.nativeEvent.text ?? '' }, type: 'change' })
   }
 
-export const inputFromText =
-  (onInput: (event: DOMInputEvent) => void) => (event: TextEvent) => {
-    onInput({ target: { value: event.nativeEvent.text ?? '' }, type: 'input' })
-  }
+const inputFromText = (onInput: (event: DOMInputEvent) => void) => (event: TextEvent) => {
+  onInput({ target: { value: event.nativeEvent.text ?? '' }, type: 'input' })
+}
 
 /** react native reports the key that was pressed, and reports submit as Enter */
 export const keyFromKeyPress =

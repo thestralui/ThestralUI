@@ -1,6 +1,6 @@
 import { v6ThemeNameReplacements } from '@thestralui/style-grammar/tooling'
 
-export const v6CodemodBuiltInNameReplacements = {
+const v6CodemodBuiltInNameReplacements = {
   ...v6ThemeNameReplacements,
   // v3 removed backgroundActive after its component defaults had already
   // stopped resolving; press is the corrected active-state default

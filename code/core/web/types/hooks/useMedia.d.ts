@@ -1,7 +1,6 @@
 export { mediaKeyMatch } from '../helpers/mediaState.js';
 import type { DebugProp, MediaQueryState, ThestralUIInternalConfig, UseMediaState, WidthHeight } from '../types.js';
 export declare const configureMedia: (config: ThestralUIInternalConfig) => void;
-export declare function setupMediaListeners(): void;
 type MediaListener = (state: MediaQueryState) => void;
 /**
  * instrumentation for the media render-count fixture. `notified` counts
@@ -44,5 +43,4 @@ export declare function syncMediaSnapshot(ref: MediaRef, forceUpdate: () => void
 export declare function readMediaSnapshot(ref: MediaRef, emitter?: MediaEmitter, debug?: DebugProp, uid?: object): UseMediaState;
 export declare function _disableMediaTouch(val: boolean): void;
 export declare function getMediaState(mediaGroups: Set<string>, layout: WidthHeight): Record<string, boolean>;
-export declare function mediaKeyToQuery(key: string): string;
 //# sourceMappingURL=useMedia.d.ts.map

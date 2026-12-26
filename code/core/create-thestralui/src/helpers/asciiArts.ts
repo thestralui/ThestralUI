@@ -2,9 +2,6 @@ import chalk from 'chalk'
 
 import { rainbowColors } from './rainbowChalk'
 
-export const thestraluiAsciiArt = `▀█▀ ▄▀█ █▀▄▀█ ▄▀█ █▀▀ █ █ █
- █  █▀█ █ ▀ █ █▀█ █▄█ █▄█ █`
-
 export const thestraluiRainbowAsciiArt = (function () {
   const char0_1 = chalk.hex(rainbowColors[0])('▀█▀')
   const char0_2 = chalk.hex(rainbowColors[0])(' █ ')

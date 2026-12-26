@@ -7,11 +7,7 @@ import { setupPage } from './test-utils'
  * We detect this by sampling translateX every frame and checking for smooth interpolation.
  */
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name === 'animated-reanimated',
-    'Reanimated driver has larger frame jumps during rapid position changes on web'
-  )
+test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'TabHoverAnimationCase', type: 'useCase' })
   await page.waitForTimeout(500)
 })

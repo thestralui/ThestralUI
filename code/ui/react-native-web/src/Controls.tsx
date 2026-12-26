@@ -171,6 +171,17 @@ type BrowserSwitchProps = Pick<
   }) => void
 }
 
+const switchTrack = {
+  width: 40,
+  height: 24,
+  thumbGap: 2,
+  active: '#1673cf',
+  inactive: '#737373',
+  thumb: 'white',
+}
+const switchThumbSize = switchTrack.height - 2 * switchTrack.thumbGap
+const switchRadii = { track: switchTrack.height / 2, thumb: switchThumbSize / 2 }
+
 // The lite package has no Switch. Give its focusable press target a checked
 // state and a visible thumb. A switch also activates on Space.
 const SwitchControl: BrowserControl<BrowserSwitchProps> = ({
@@ -198,14 +209,14 @@ const SwitchControl: BrowserControl<BrowserSwitchProps> = ({
       }}
       style={[
         {
-          width: 40,
-          height: 24,
-          borderRadius: 12,
-          padding: 2,
+          width: switchTrack.width,
+          height: switchTrack.height,
+          borderRadius: switchRadii.track,
+          padding: switchTrack.thumbGap,
           alignItems: value ? 'flex-end' : 'flex-start',
           backgroundColor: value
-            ? (trackColor?.true ?? '#1673cf')
-            : (trackColor?.false ?? '#737373'),
+            ? (trackColor?.true ?? switchTrack.active)
+            : (trackColor?.false ?? switchTrack.inactive),
           opacity: locked ? 0.5 : 1,
         },
         style,
@@ -213,10 +224,10 @@ const SwitchControl: BrowserControl<BrowserSwitchProps> = ({
     >
       <Browser.View
         style={{
-          width: 20,
-          height: 20,
-          borderRadius: 10,
-          backgroundColor: thumbColor ?? 'white',
+          width: switchThumbSize,
+          height: switchThumbSize,
+          borderRadius: switchRadii.thumb,
+          backgroundColor: thumbColor ?? switchTrack.thumb,
         }}
       />
     </Browser.Pressable>

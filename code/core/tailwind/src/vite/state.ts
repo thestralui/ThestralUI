@@ -1,4 +1,3 @@
-import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
 import {
   createGrammarConfigView,
@@ -29,7 +28,8 @@ const TAILWIND_INPUT = `@layer thestralui, theme, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);`
 
-type TailwindCompiler = Awaited<ReturnType<typeof compile>>
+type Tailwind = typeof import('tailwindcss')
+type TailwindCompiler = Awaited<ReturnType<Tailwind['compile']>>
 
 export type TailwindScannerState = ReturnType<typeof createTailwindScannerState>
 
@@ -157,9 +157,21 @@ export function createTailwindScannerState() {
   }
 
   async function createCompiler() {
+    // The plugin owns both CSS imports. Resolve them from the same pinned
+    // host as the compiler, without loading a second CSS optimizer.
+    const fromRoot = createRequire(path.join(root, 'package.json'))
+    const { compile }: Tailwind = fromRoot('tailwindcss')
     return compile(TAILWIND_INPUT, {
       base: root,
-      onDependency: addDependency,
+      async loadStylesheet(id) {
+        const file = fromRoot.resolve(id)
+        addDependency(file)
+        return {
+          path: file,
+          base: path.dirname(file),
+          content: await readFile(file, 'utf8'),
+        }
+      },
     })
   }
 

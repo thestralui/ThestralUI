@@ -11,6 +11,13 @@ const isProd = process.env.NODE_ENV === 'production'
 let host: HTMLDivElement | undefined
 let users = 0
 
+// The inspector remains legible even when the inspected theme is missing.
+const inspector = { padding: 5, marker: 'red', border: '1px solid #888', inset: '30px' }
+
+function formatThemeTag(id: ThemeState['id']) {
+  return `<Theme ${id} />\u00a0`
+}
+
 function createInspector() {
   const node = document.createElement('div')
   Object.assign(node.style, {
@@ -18,11 +25,11 @@ function createInspector() {
     overflowY: 'scroll',
     position: 'fixed',
     zIndex: '10000000',
-    bottom: '30px',
-    left: '30px',
-    right: '30px',
+    bottom: inspector.inset,
+    left: inspector.inset,
+    right: inspector.inset,
     display: 'flex',
-    border: '1px solid #888',
+    border: inspector.border,
     flexDirection: 'row',
     background: 'var(--background)',
   })
@@ -78,10 +85,10 @@ export function ThemeDebug({
               whiteSpace: 'pre',
               maxWidth: 250,
               overflow: 'auto',
-              padding: 5,
+              padding: inspector.padding,
             },
           },
-          `<Theme ${themeState.id} />\u00a0`,
+          formatThemeTag(themeState.id),
           JSON.stringify(
             {
               name: themeState.name,
@@ -103,7 +110,11 @@ export function ThemeDebug({
         node
       )}
 
-      {cloneElement(htmlTemplates.div, { style: { color: 'red' } }, themeState.id)}
+      {cloneElement(
+        htmlTemplates.div,
+        { style: { color: inspector.marker } },
+        themeState.id
+      )}
 
       {children}
     </>

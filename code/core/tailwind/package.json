@@ -59,7 +59,6 @@
     "test": "bun run test:web && bun run test:native"
   },
   "dependencies": {
-    "@tailwindcss/node": "4.3.0",
     "@tailwindcss/oxide": "4.3.0",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
@@ -69,6 +68,7 @@
     "@thestralui/vite-plugin": "workspace:*"
   },
   "devDependencies": {
+    "@tailwindcss/node": "4.3.0",
     "@thestralui/build": "workspace:*",
     "@thestralui/config": "workspace:*",
     "@thestralui/config-default": "workspace:*",

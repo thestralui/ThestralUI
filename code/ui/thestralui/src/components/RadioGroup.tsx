@@ -33,6 +33,8 @@ export const RadioGroupFrame = styled(RadioGroupBehavior, {
   displayName: 'RadioGroup',
 })
 
+const radioMetrics = { ring: 1, dot: '50%', circularRadius: 1000 } as const
+
 const surface =
   'background hover:background-hover press:background-press disabled:background/45'
 
@@ -60,8 +62,8 @@ const DrawnRadioItem = styled(RadioItemControl, {
   // alongside the indicator in the behavior instead.
   ...(!nativeControlTarget.host && { backgroundColor: surface }),
   borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
-  borderRadius: 1000,
-  borderWidth: 1,
+  borderRadius: radioMetrics.circularRadius,
+  borderWidth: radioMetrics.ring,
   // Selection inverts the theme. Keep the mauve ring on the page
   // side of the border so the two strokes remain distinct.
   outlineColor: isWeb
@@ -99,9 +101,9 @@ export const RadioGroupItem =
 
 export const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {
   displayName: 'RadioGroupIndicator',
-  width: '50%',
-  height: '50%',
-  borderRadius: 1000,
+  width: radioMetrics.dot,
+  height: radioMetrics.dot,
+  borderRadius: radioMetrics.circularRadius,
   backgroundColor: 'color',
 })
 

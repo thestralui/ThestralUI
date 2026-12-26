@@ -42,12 +42,28 @@ export function MotionSSRHydrationCase() {
       report('Missing server-rendered sample')
       return
     }
+    // Reanimated mounts an Animated.View in place of each server host. Check
+    // both sides of that handoff, including the first frame of the new host.
+    const trackReplacement = new URLSearchParams(location.search).has(
+      'trackHostReplacement'
+    )
+    let replacement: Element | undefined
     let failure = '',
       mid = false,
       count = 0
     function inspect() {
-      const rest = getComputedStyle(steady!),
-        fade = getComputedStyle(entering!)
+      const liveSteady = trackReplacement
+        ? container!.querySelector('[data-testid="ssr-pill"]')
+        : steady
+      const liveEntering = trackReplacement
+        ? container!.querySelector('[data-testid="ssr-enter-pill"]')
+        : entering
+      if (!liveSteady || !liveEntering) {
+        failure ||= `Missing host on frame ${count}`
+        return -1
+      }
+      const rest = getComputedStyle(liveSteady),
+        fade = getComputedStyle(liveEntering)
       if (
         rest.backgroundColor !== 'rgb(255, 0, 0)' ||
         rest.borderTopLeftRadius !== '1000px' ||
@@ -62,6 +78,12 @@ export function MotionSSRHydrationCase() {
         failure ||= `Entering sample lost its paint on frame ${count}`
       }
       const opacity = Number(fade.opacity)
+      if (trackReplacement && liveEntering !== entering) {
+        replacement ??= liveEntering
+        if (liveEntering !== replacement || liveSteady === steady || opacity !== 1) {
+          failure ||= `Unstable replacement host on frame ${count}`
+        }
+      }
       mid ||= opacity > 0.05 && opacity < 0.95
       count++
       return opacity
@@ -81,7 +103,7 @@ export function MotionSSRHydrationCase() {
       }
       report(
         failure ||
-          (mid && opacity === 1
+          ((trackReplacement ? replacement !== undefined : mid) && opacity === 1
             ? `CLEAN (${count} frames)`
             : `Missing fade or final opacity (${opacity})`)
       )

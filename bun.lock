@@ -167,7 +167,6 @@
         "@thestralui/types": "workspace:*",
         "@thestralui/web": "workspace:*",
         "browserslist": "^4.28.1",
-        "check-dependency-version-consistency": "^4.1.0",
         "esbuild": "0.28.1",
         "esbuild-register": "^3.6.0",
         "fast-glob": "^3.2.11",
@@ -417,7 +416,7 @@
         "marked": "^14.1.2",
         "marked-terminal": "^5.2.0",
         "micromatch": "^4.0.7",
-        "opener": "^1.5.2",
+        "open": "10.2.0",
         "prompts": "2.1.0",
         "ts-morph": "^28.0.0",
         "typescript": "7.0.2",
@@ -427,7 +426,6 @@
         "@thestralui/build": "workspace:*",
         "@types/chokidar": "^2.1.3",
         "@types/marked": "^5.0.0",
-        "@types/opener": "^1.4.3",
         "vitest": "4.1.11",
       },
     },
@@ -1137,9 +1135,12 @@
       },
       "devDependencies": {
         "@jest/globals": "29.7.0",
+        "@testing-library/react": "^16.1.0",
         "@thestralui/build": "workspace:*",
+        "jsdom": "28.1.0",
         "react": "19.3.0",
         "react-dom": "19.3.0",
+        "vitest": "4.1.11",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -1186,7 +1187,6 @@
       "name": "@thestralui/tailwind",
       "version": "4.0.0",
       "dependencies": {
-        "@tailwindcss/node": "4.3.0",
         "@tailwindcss/oxide": "4.3.0",
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
@@ -1196,6 +1196,7 @@
         "@thestralui/vite-plugin": "workspace:*",
       },
       "devDependencies": {
+        "@tailwindcss/node": "4.3.0",
         "@thestralui/build": "workspace:*",
         "@thestralui/config": "workspace:*",
         "@thestralui/config-default": "workspace:*",
@@ -1497,6 +1498,38 @@
         "react-dom": "*",
       },
     },
+    "code/lsp/npm/lsp-darwin-arm64": {
+      "name": "@thestralui/lsp-darwin-arm64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-darwin-x64": {
+      "name": "@thestralui/lsp-darwin-x64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-arm64-gnu": {
+      "name": "@thestralui/lsp-linux-arm64-gnu",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-arm64-musl": {
+      "name": "@thestralui/lsp-linux-arm64-musl",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-x64-gnu": {
+      "name": "@thestralui/lsp-linux-x64-gnu",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-linux-x64-musl": {
+      "name": "@thestralui/lsp-linux-x64-musl",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-win32-arm64": {
+      "name": "@thestralui/lsp-win32-arm64",
+      "version": "2.7.7",
+    },
+    "code/lsp/npm/lsp-win32-x64": {
+      "name": "@thestralui/lsp-win32-x64",
+      "version": "2.7.7",
+    },
     "code/lsp/npm/thestralui-lsp": {
       "name": "@thestralui/lsp",
       "version": "2.7.7",
@@ -1504,14 +1537,14 @@
         "thestralui-lsp": "./bin.js",
       },
       "optionalDependencies": {
-        "@thestralui/lsp-darwin-arm64": "2.7.7",
-        "@thestralui/lsp-darwin-x64": "2.7.7",
-        "@thestralui/lsp-linux-arm64-gnu": "2.7.7",
-        "@thestralui/lsp-linux-arm64-musl": "2.7.7",
-        "@thestralui/lsp-linux-x64-gnu": "2.7.7",
-        "@thestralui/lsp-linux-x64-musl": "2.7.7",
-        "@thestralui/lsp-win32-arm64": "2.7.7",
-        "@thestralui/lsp-win32-x64": "2.7.7",
+        "@thestralui/lsp-darwin-arm64": "workspace:2.7.7",
+        "@thestralui/lsp-darwin-x64": "workspace:2.7.7",
+        "@thestralui/lsp-linux-arm64-gnu": "workspace:2.7.7",
+        "@thestralui/lsp-linux-arm64-musl": "workspace:2.7.7",
+        "@thestralui/lsp-linux-x64-gnu": "workspace:2.7.7",
+        "@thestralui/lsp-linux-x64-musl": "workspace:2.7.7",
+        "@thestralui/lsp-win32-arm64": "workspace:2.7.7",
+        "@thestralui/lsp-win32-x64": "workspace:2.7.7",
       },
     },
     "code/packages/babel-plugin-fully-specified": {
@@ -1921,12 +1954,18 @@
       "name": "zero-runtime-starter",
       "version": "3.3.3",
       "dependencies": {
+        "@thestralui/animation-helpers": "workspace:*",
+        "@thestralui/animations-css": "workspace:*",
         "@thestralui/config": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/sheet": "workspace:*",
+        "@thestralui/style-grammar": "workspace:*",
+        "@thestralui/use-presence": "workspace:*",
+        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
       "devDependencies": {
+        "@babel/core": "^7.25.2",
         "@babel/preset-react": "^7.24.7",
         "@babel/preset-typescript": "^7.26.0",
         "@playwright/test": "1.65.2",
@@ -1934,6 +1973,7 @@
         "@thestralui/next-plugin": "workspace:*",
         "@thestralui/static": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
+        "esbuild": "0.28.1",
         "metro": "0.84.4",
         "metro-config": "0.84.4",
         "next": "16.4.6",
@@ -5425,21 +5465,21 @@
 
     "@thestralui/lsp": ["@thestralui/lsp@workspace:code/lsp/npm/thestralui-lsp"],
 
-    "@thestralui/lsp-darwin-arm64": ["@thestralui/lsp-darwin-arm64@2.7.7", "", { "os": "darwin", "cpu": "arm64" }, "sha512-/SzIaJeqdHUHgVZpXlLDCwBO1KwOVpJbKawEwn/CLz5n6cP6G+OJ65CfoIOkNJcGFEyokYTJZhRzwGA03F1IdA=="],
+    "@thestralui/lsp-darwin-arm64": ["@thestralui/lsp-darwin-arm64@workspace:code/lsp/npm/lsp-darwin-arm64"],
 
-    "@thestralui/lsp-darwin-x64": ["@thestralui/lsp-darwin-x64@2.7.7", "", { "os": "darwin", "cpu": "x64" }, "sha512-1DZjVkGKHSEtV+QJOrCrEcHfj/V1xwN1yf1WSz6CV23g0zCSo95UYRTGWrDpB//iPBZYlgULqC0rYTOv+ghwdw=="],
+    "@thestralui/lsp-darwin-x64": ["@thestralui/lsp-darwin-x64@workspace:code/lsp/npm/lsp-darwin-x64"],
 
-    "@thestralui/lsp-linux-arm64-gnu": ["@thestralui/lsp-linux-arm64-gnu@2.7.7", "", { "os": "linux", "cpu": "arm64" }, "sha512-+jr1uZa1JCsKG7dONRctizJg1JUkhSV+slpoXMG6EAAxAiR2UFef6eXvQfF9Gv9fVLcuIFtHiSmvhC74Sw2gqg=="],
+    "@thestralui/lsp-linux-arm64-gnu": ["@thestralui/lsp-linux-arm64-gnu@workspace:code/lsp/npm/lsp-linux-arm64-gnu"],
 
-    "@thestralui/lsp-linux-arm64-musl": ["@thestralui/lsp-linux-arm64-musl@2.7.7", "", { "os": "linux", "cpu": "arm64" }, "sha512-fusBW6pvcDHNv6KI8MSaTfh9WOtcvVWMAx8JeSLRDVI8K4LXB8oNNs7Ve7gl1dIbtvsaVUh7bUEc2IiDQbS5Lg=="],
+    "@thestralui/lsp-linux-arm64-musl": ["@thestralui/lsp-linux-arm64-musl@workspace:code/lsp/npm/lsp-linux-arm64-musl"],
 
-    "@thestralui/lsp-linux-x64-gnu": ["@thestralui/lsp-linux-x64-gnu@2.7.7", "", { "os": "linux", "cpu": "x64" }, "sha512-5Y4m91dwF1QOlj8Zq1tevsri9AIeCXB7sXCHJNdhZO3AcKxnz2vRGpuN/l9k4SQ2RIQK1JB2Ab7HnsxwhKDOIA=="],
+    "@thestralui/lsp-linux-x64-gnu": ["@thestralui/lsp-linux-x64-gnu@workspace:code/lsp/npm/lsp-linux-x64-gnu"],
 
-    "@thestralui/lsp-linux-x64-musl": ["@thestralui/lsp-linux-x64-musl@2.7.7", "", { "os": "linux", "cpu": "x64" }, "sha512-8e6yzjsgV379XIGcArIptWeintpGVGgY68GnUm+z9u3BTtE5vttD4h18ApuSU7DiRbIKzCPo+247wJmYG7220g=="],
+    "@thestralui/lsp-linux-x64-musl": ["@thestralui/lsp-linux-x64-musl@workspace:code/lsp/npm/lsp-linux-x64-musl"],
 
-    "@thestralui/lsp-win32-arm64": ["@thestralui/lsp-win32-arm64@2.7.7", "", { "os": "win32", "cpu": "arm64" }, "sha512-1i0WhBbFZPGqbDHDebeQR/rrH5fz7iG6NgxFCtiCgefbswGGZHw1hs65OsidRaTe0A4HO09YGPDXm85634dWnw=="],
+    "@thestralui/lsp-win32-arm64": ["@thestralui/lsp-win32-arm64@workspace:code/lsp/npm/lsp-win32-arm64"],
 
-    "@thestralui/lsp-win32-x64": ["@thestralui/lsp-win32-x64@2.7.7", "", { "os": "win32", "cpu": "x64" }, "sha512-B1UlRDEYd8xGgNGds+xCrIH6Ub6Xq5W0yOlRSqO1r186rt6x+F5xCPpx24j+NDGt0Yoq1am5w9a1QJsI1aBWvQ=="],
+    "@thestralui/lsp-win32-x64": ["@thestralui/lsp-win32-x64@workspace:code/lsp/npm/lsp-win32-x64"],
 
     "@thestralui/menu": ["@thestralui/menu@workspace:code/ui/menu"],
 
@@ -5734,8 +5774,6 @@
     "@types/ms": ["@types/ms@2.1.0", "", {}, "sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA=="],
 
     "@types/node": ["@types/node@22.20.4", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-zJRE40jpHtKqE/C4fgHrAKQLJuSpzEnP9ff9Y7YtoR3Wd2pwqzlekDeEuUQXjRd+QCYnVnNwuJYmhdk9XV8gvA=="],
-
-    "@types/opener": ["@types/opener@1.4.3", "", { "dependencies": { "@types/node": "*" } }, "sha512-g7TYSmy2RKZkU3QT/9pMISrhVmQtMNaYq6Aojn3Y6pht29Nu9VuijJCYIjofRj7ZaFtKdxh1I8xf3vdW4l86fg=="],
 
     "@types/parse5": ["@types/parse5@6.0.3", "", {}, "sha512-SuT16Q1K51EAVPz1K29DJ/sXjhSQ0zjvsypYJ6tlwVsRV9jwW5Adq2ch8Dq8kDBCkYnELS7N7VNCSB5nC56t/g=="],
 
@@ -6128,8 +6166,6 @@
     "character-entities-legacy": ["character-entities-legacy@3.0.0", "", {}, "sha512-RpPp0asT/6ufRm//AJVwpViZbGM/MkjQFxJccQRHmISF/22NBtsHqAWmL+/pmkPWoIUJdWyeVleTl1wydHATVQ=="],
 
     "character-reference-invalid": ["character-reference-invalid@2.0.1", "", {}, "sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw=="],
-
-    "check-dependency-version-consistency": ["check-dependency-version-consistency@4.1.1", "", { "dependencies": { "@types/js-yaml": "^4.0.5", "chalk": "^5.2.0", "commander": "^11.0.0", "edit-json-file": "^1.7.0", "globby": "^13.1.4", "js-yaml": "^4.1.0", "semver": "^7.5.1", "table": "^6.8.1", "type-fest": "^4.30.0" }, "bin": { "check-dependency-version-consistency": "dist/bin/check-dependency-version-consistency.js" } }, "sha512-9YqYued0IoqiaM0H3pOKSygvnvmm+7dCqzpRMS6lP0OZU3SScp4ps55irbEEnC0Owihn9elbEQngCCfxQir11A=="],
 
     "chokidar": ["chokidar@3.6.0", "", { "dependencies": { "anymatch": "~3.1.2", "braces": "~3.0.2", "glob-parent": "~5.1.2", "is-binary-path": "~2.1.0", "is-glob": "~4.0.1", "normalize-path": "~3.0.0", "readdirp": "~3.6.0" }, "optionalDependencies": { "fsevents": "~2.3.2" } }, "sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw=="],
 
@@ -7323,8 +7359,6 @@
 
     "open": ["open@10.2.0", "", { "dependencies": { "default-browser": "^5.2.1", "define-lazy-prop": "^3.0.0", "is-inside-container": "^1.0.0", "wsl-utils": "^0.1.0" } }, "sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA=="],
 
-    "opener": ["opener@1.5.2", "", { "bin": { "opener": "bin/opener-bin.js" } }, "sha512-ur5UIdyw5Y7yEj9wLzhqXiy6GZ3Mwx0yGI+5sMn2r0N0v3cKJvUmFH5yPP+WXh9e0xfyzyJX95D8l088DNFj7A=="],
-
     "optionator": ["optionator@0.9.4", "", { "dependencies": { "deep-is": "^0.1.3", "fast-levenshtein": "^2.0.6", "levn": "^0.4.1", "prelude-ls": "^1.2.1", "type-check": "^0.4.0", "word-wrap": "^1.2.5" } }, "sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g=="],
 
     "ora": ["ora@3.4.0", "", { "dependencies": { "chalk": "^2.4.2", "cli-cursor": "^2.1.0", "cli-spinners": "^2.0.0", "log-symbols": "^2.2.0", "strip-ansi": "^5.2.0", "wcwidth": "^1.0.1" } }, "sha512-eNwHudNbO1folBP3JsZ19v9azXWtQZjICdr3Q0TDPIaeBQ3mXLrh54wM+er0+hSp+dWKf+Z8KM58CYzEyIYxYg=="],
@@ -8423,8 +8457,6 @@
 
     "@types/node/undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
 
-    "@types/opener/@types/node": ["@types/node@26.6.2", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-X1P21scMv4zGKLYqjdGjaKa7COa0RKVYYZZN/NfvLQ1JegxFhdhpZG/Lyn8AXx6CDUavKAd11v6BvfpkDByK8g=="],
-
     "@types/pngjs/@types/node": ["@types/node@26.6.2", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-X1P21scMv4zGKLYqjdGjaKa7COa0RKVYYZZN/NfvLQ1JegxFhdhpZG/Lyn8AXx6CDUavKAd11v6BvfpkDByK8g=="],
 
     "@types/send/@types/node": ["@types/node@26.6.2", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-X1P21scMv4zGKLYqjdGjaKa7COa0RKVYYZZN/NfvLQ1JegxFhdhpZG/Lyn8AXx6CDUavKAd11v6BvfpkDByK8g=="],
@@ -8466,10 +8498,6 @@
     "burnt/sf-symbols-typescript": ["sf-symbols-typescript@1.0.0", "", {}, "sha512-DkS7q3nN68dEMb4E18HFPDAvyrjDZK9YAQQF2QxeFu9gp2xRDXFMF8qLJ1EmQ/qeEGQmop4lmMM1WtYJTIcCMw=="],
 
     "chalk/ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
-
-    "check-dependency-version-consistency/chalk": ["chalk@5.6.2", "", {}, "sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA=="],
-
-    "check-dependency-version-consistency/commander": ["commander@11.1.0", "", {}, "sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ=="],
 
     "clean-css/source-map": ["source-map@0.6.1", "", {}, "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g=="],
 
@@ -9100,8 +9128,6 @@
     "@types/jest/pretty-format/react-is": ["react-is@18.3.1", "", {}, "sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg=="],
 
     "@types/jsdom/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
-
-    "@types/opener/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "@types/pngjs/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 

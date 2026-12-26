@@ -841,8 +841,7 @@ test('boxShadow with a token extracts correctly', async () => {
   expect(output?.styles).toContain('var(--')
 })
 
-// Skip until RN supports border shorthand - use borderWidth/borderColor/borderStyle for cross-platform
-test.skip('border with a token extracts correctly', async () => {
+test('border with a token extracts correctly', async () => {
   const output = await extractForWeb(
     `
     import { View } from '@thestralui/core'

@@ -2,7 +2,6 @@ import type { Variable, VariableVal } from '../types.js';
 export declare const getVariableGeneration: () => number;
 export declare const registerCSSVariable: (v: Variable | VariableVal) => void;
 export declare const variableToCSS: (v: Variable, unitless?: boolean) => string;
-export declare const tokensValueToVariable: Map<any, any>;
 export declare const autoVariables: Variable[];
 export declare const getAutoVariableCSS: () => string;
 export declare const getOrCreateVariable: (val: any) => Variable;

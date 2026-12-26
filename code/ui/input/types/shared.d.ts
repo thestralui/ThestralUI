@@ -1,7 +1,3 @@
-export declare const defaultStyles: {
-    readonly tabIndex: 0;
-    readonly minWidth: 0;
-};
 export declare const textAreaDefaults: {
     readonly tabIndex: 0;
     readonly minWidth: 0;
@@ -24,7 +20,6 @@ export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
 export declare const resolveMultilineInputSize: (props: Record<string, any>, env: Parameters<typeof resolveTextAreaSize>[1]) => {
     height: number | undefined;
 } | undefined;
-export declare const INPUT_NAME = "Input";
 export declare const styledBody: readonly [{
     readonly tabIndex: 0;
     readonly minWidth: 0;

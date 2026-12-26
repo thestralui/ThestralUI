@@ -1,7 +1,8 @@
-import { Sheet } from '@thestralui/sheet'
+import { SheetRoot, SheetContainer, SheetOverlay } from '@thestralui/sheet'
 import { useState } from 'react'
 import { styled, Text, View } from '@thestralui/core'
 import { Button } from 'thestralui/button'
+import { sheetTransition, sheetSpring } from '../../animations'
 
 const RuntimeFrame = styled(View, {})
 
@@ -18,15 +19,16 @@ export default function DetailsIsland() {
       <Button data-testid="island-open" onPress={() => setOpen(true)}>
         open details
       </Button>
-      <Sheet
+      <SheetRoot
         modal
         open={open}
         onOpenChange={setOpen}
         snapPoints={[60]}
-        transition="quick"
+        transition={sheetTransition}
+        transitionConfig={sheetSpring}
       >
-        <Sheet.Overlay />
-        <Sheet.Container data-testid="island-frame" backgroundColor="background">
+        <SheetOverlay />
+        <SheetContainer data-testid="island-frame" backgroundColor="background">
           <RuntimeFrame
             data-testid="island-runtime-inline"
             width={`${runtimeWidth}px hover:${runtimeWidth + 10}px`}
@@ -40,8 +42,8 @@ export default function DetailsIsland() {
               close
             </Button>
           </RuntimeFrame>
-        </Sheet.Container>
-      </Sheet>
+        </SheetContainer>
+      </SheetRoot>
     </View>
   )
 }

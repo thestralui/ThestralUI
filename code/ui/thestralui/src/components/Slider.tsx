@@ -50,6 +50,9 @@ const sliderThumbSize = {
   xl: thumbBox(28),
 } as const
 
+// An unsized track and its fill both keep rounded ends.
+const railMetrics = { pill: 100_000 } as const
+
 // the track is a thin bar: the control height over six, rounded
 const sliderTrackSize = {
   xs: 4,
@@ -64,7 +67,7 @@ export const SliderTrackFrame = styled(UiSlider.Track, {
   context: SliderSizeContext,
   // The rail must contrast with both the surface and the filled range.
   backgroundColor: isWeb ? 'border-color' : 'background-press',
-  borderRadius: 100_000,
+  borderRadius: railMetrics.pill,
 }).resolve((props) => {
   const size = props.size as SliderSize | undefined
   if (size == null || size === false) return
@@ -80,7 +83,7 @@ export const SliderTrack = SliderTrackFrame
 export const SliderActiveFrame = styled(UiSlider.TrackActive, {
   displayName: 'SliderTrackActive',
   backgroundColor: 'color',
-  borderRadius: 100_000,
+  borderRadius: railMetrics.pill,
 })
 
 export const SliderActive = SliderActiveFrame

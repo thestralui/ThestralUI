@@ -126,7 +126,7 @@ test('a spaced Material group keeps each outlined button’s native contour', as
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
     const { Group } = await import('@thestralui/group')
-    const { Button } = await import('thestralui')
+    const { Button } = await import('thestralui/button')
     return (
       <Group orientation="horizontal">
         {['Day', 'Week', 'Month'].map((period) => (

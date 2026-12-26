@@ -6,8 +6,7 @@ test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'PopoverAnimatePositionCase', type: 'useCase' })
 })
 
-// TODO: test passes on actual site but fails here - likely test setup difference
-test.skip('popover with animatePosition shows correct position on re-open', async ({
+test('popover with animatePosition shows correct position on re-open', async ({
   page,
 }) => {
   await page.waitForLoadState('networkidle')

@@ -37,7 +37,9 @@ const invalidMultiValueShortforms = {
 }
 
 function error(message) {
-  console.error(message)
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(message)
+  }
 }
 
 export function validate(obj: object) {

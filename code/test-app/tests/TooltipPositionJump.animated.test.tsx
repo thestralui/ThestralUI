@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { setupPage } from './test-utils'
 
 /**
- * TOOLTIP POSITION JUMP TEST (Motion Driver Only)
+ * TOOLTIP POSITION JUMP TEST
  *
  * Bug: When using animatePosition with a scoped tooltip,
  * rapidly moving between triggers causes the tooltip to JUMP to wrong position
@@ -11,15 +11,36 @@ import { setupPage } from './test-utils'
  * Key: Must actually MOVE the mouse across, not just call hover() which teleports.
  */
 
-test.describe('Tooltip Position Jump', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    // only test with motion driver - this is where the bug manifests
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'motion') {
-      test.skip()
-      return
+// The positioner can transform an ancestor or use independent CSS translate.
+// Read the painted content rect so all drivers supply actual viewport coordinates.
+async function trackTooltip(page: Page) {
+  const tracker = await page.evaluateHandle(() => {
+    const positions: Array<{ x: number; y: number; time: number }> = []
+    let frame: number
+    function track(time: number) {
+      const tooltip = document.querySelector('[data-testid="tooltip-jump-content"]')
+      if (tooltip) {
+        const { x, y } = tooltip.getBoundingClientRect()
+        positions.push({ x, y, time })
+      }
+      frame = requestAnimationFrame(track)
     }
+    frame = requestAnimationFrame(track)
+    return () => {
+      cancelAnimationFrame(frame)
+      return positions
+    }
+  })
+  return async () => {
+    const positions = await tracker.evaluate((stop) => stop())
+    await tracker.dispose()
+    expect(positions.length, 'Sampled tooltip frames').toBeGreaterThan(1)
+    return positions
+  }
+}
 
+test.describe('Tooltip Position Jump', () => {
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, { name: 'TooltipPositionJumpCase', type: 'useCase' })
     await page.waitForTimeout(500)
   })
@@ -40,36 +61,7 @@ test.describe('Tooltip Position Jump', () => {
       throw new Error('Could not find button positions')
     }
 
-    // inject position tracking script
-    await page.evaluate(() => {
-      ;(window as any).__tooltipPositions = []
-      ;(window as any).__trackTooltip = () => {
-        const el = document.querySelector(
-          '[data-testid="tooltip-jump-content"]'
-        ) as HTMLElement
-        if (!el) return null
-
-        const style = getComputedStyle(el)
-        const transform = style.transform
-        if (!transform || transform === 'none') return null
-
-        const match = transform.match(
-          /matrix\([^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([^,]+),\s*([^)]+)\)/
-        )
-        if (!match) return null
-
-        const pos = { x: parseFloat(match[1]), y: parseFloat(match[2]), time: Date.now() }
-        ;(window as any).__tooltipPositions.push(pos)
-        return pos
-      }
-
-      // start tracking at 60fps
-      const track = () => {
-        ;(window as any).__trackTooltip()
-        requestAnimationFrame(track)
-      }
-      requestAnimationFrame(track)
-    })
+    const stopTracking = await trackTooltip(page)
 
     // step 1: hover on rightmost button (RIGHT) and wait for tooltip to fully appear
     const rightCenter = {
@@ -102,7 +94,7 @@ test.describe('Tooltip Position Jump', () => {
     await page.waitForTimeout(300)
 
     // analyze for jumps
-    const positions = await page.evaluate(() => (window as any).__tooltipPositions)
+    const positions = await stopTracking()
     const jumps: any[] = []
 
     for (let i = 1; i < positions.length; i++) {
@@ -144,32 +136,7 @@ test.describe('Tooltip Position Jump', () => {
       throw new Error('Could not find button positions')
     }
 
-    // inject tracking
-    await page.evaluate(() => {
-      ;(window as any).__tooltipPositions = []
-      const track = () => {
-        const el = document.querySelector(
-          '[data-testid="tooltip-jump-content"]'
-        ) as HTMLElement
-        if (el) {
-          const transform = getComputedStyle(el).transform
-          if (transform && transform !== 'none') {
-            const match = transform.match(
-              /matrix\([^,]+,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([^,]+),\s*([^)]+)\)/
-            )
-            if (match) {
-              ;(window as any).__tooltipPositions.push({
-                x: parseFloat(match[1]),
-                y: parseFloat(match[2]),
-                time: Date.now(),
-              })
-            }
-          }
-        }
-        requestAnimationFrame(track)
-      }
-      requestAnimationFrame(track)
-    })
+    const stopTracking = await trackTooltip(page)
 
     const rightCenter = {
       x: rightBox.x + rightBox.width / 2,
@@ -206,7 +173,7 @@ test.describe('Tooltip Position Jump', () => {
 
     await page.waitForTimeout(300)
 
-    const positions = await page.evaluate(() => (window as any).__tooltipPositions)
+    const positions = await stopTracking()
     const jumps: any[] = []
 
     for (let i = 1; i < positions.length; i++) {

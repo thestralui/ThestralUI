@@ -11,13 +11,7 @@ import { measurePaintedHorizontalMove } from './utils'
  */
 
 test.describe('Tooltip Global Pattern', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'motion') {
-      test.skip()
-      return
-    }
-
+  test.beforeEach(async ({ page }) => {
     await setupPage(page, { name: 'TooltipGlobalPatternCase', type: 'useCase' })
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(500)

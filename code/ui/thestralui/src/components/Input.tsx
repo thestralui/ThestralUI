@@ -89,6 +89,11 @@ const intrinsicInputSize = {
   containIntrinsicInlineSize: '12em',
 } as const
 
+// Reserve three quarters of a narrow field for its text.
+function narrowFieldPadding(width: number) {
+  return width / 8
+}
+
 const InputFrame = styled(UiInput, {
   displayName: 'Input',
   className: 'is_Input',
@@ -102,7 +107,7 @@ const InputFrame = styled(UiInput, {
     props.width >= 0 &&
     props.width < nativeControlTarget.minimum
   ) {
-    return { minWidth: 0, paddingInline: props.width / 8 }
+    return { minWidth: 0, paddingInline: narrowFieldPadding(props.width) }
   }
   if (
     !isWeb ||

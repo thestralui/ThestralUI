@@ -30,7 +30,7 @@ export const variableToCSS = (v: Variable, unitless = false) => {
   return ''
 }
 
-export const tokensValueToVariable = new Map<any, any>()
+const tokensValueToVariable = new Map<any, any>()
 
 // auto-generated vars for theme values not in tokens. this CSS session owns at
 // most 10,000 variable declarations. later values stay literal, because

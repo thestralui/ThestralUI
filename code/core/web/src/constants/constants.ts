@@ -1,6 +1,5 @@
 const isProd = process.env.NODE_ENV === 'production'
 
-export const THEME_NAME_SEPARATOR = '_'
 export const THEME_CLASSNAME_PREFIX = 't_'
 export const FONT_DATA_ATTRIBUTE_NAME = 'data-thestralui-font'
 

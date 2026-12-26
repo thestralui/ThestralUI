@@ -15,6 +15,10 @@ import * as React from 'react'
 // thestralui View without fighting the strict styled-view prop types.
 const View = ThestralUIView as any
 
+function pageOffset(index: number) {
+  return `${index * 100}%`
+}
+
 // clean-room web ScrollView: an overflow-scrolling thestralui View that maps the
 // subset of the react-native ScrollView API that thestralui + its consumers use.
 // this replaces the previous dependency on react-native (aliased to
@@ -408,8 +412,8 @@ export const WebScrollView = React.forwardRef<ScrollViewRef, WebScrollViewProps>
             scrollSnapAlign: 'start',
             width: 1,
             height: 1,
-            insetInlineStart: horizontal ? index * 100 + '%' : 0,
-            top: horizontal ? 0 : index * 100 + '%',
+            insetInlineStart: horizontal ? pageOffset(index) : 0,
+            top: horizontal ? 0 : pageOffset(index),
           }}
         />
       ))

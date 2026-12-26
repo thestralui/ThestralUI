@@ -9,7 +9,6 @@ import { pascalCase } from 'change-case'
 import { copy, ensureDir, readFileSync } from 'fs-extra'
 import { marked } from 'marked'
 import TerminalRenderer from 'marked-terminal'
-import open from 'opener'
 import prompts from 'prompts'
 
 marked.setOptions({
@@ -19,7 +18,7 @@ marked.setOptions({
 const home = homedir()
 const thestraluiDir = path.join(home, '.thestralui')
 
-export const generatedPackageTypes = ['font', 'icon'] as const
+const generatedPackageTypes = ['font', 'icon'] as const
 export const installGeneratedPackage = async (type: string, packagesPath?: string) => {
   packagesPath = packagesPath || path.join(process.cwd(), 'packages')
   if (!generatedPackageTypes.includes(type as (typeof generatedPackageTypes)[number])) {
@@ -63,7 +62,8 @@ export const installGeneratedPackage = async (type: string, packagesPath?: strin
             }. Check 🥡 ThestralUI Takeout (https://github.com/roopism/thestralUI) for more info.`
           )
         )
-        open('https://github.com/roopism/thestralUI')
+        const { default: open } = await import('open')
+        await open('https://github.com/roopism/thestralUI')
         process.exit(0)
       }
       throw error

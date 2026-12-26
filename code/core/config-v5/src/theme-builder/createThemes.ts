@@ -192,14 +192,8 @@ export function createThemes<
     getTheme: getTheme as any,
   })
 
-  lastBuilder = builder.themeBuilder
-
   return builder.themes
 }
-
-let lastBuilder: ThemeBuilder | null = null
-
-export const getLastBuilder = () => lastBuilder
 
 /**
  * V4 version of createThemes - uses v4 theme ordering for backwards compatibility.
@@ -259,8 +253,6 @@ export function createV4Themes<
       : Record<keyof GrandChildrenThemes, any>,
     getTheme: getTheme as any,
   })
-
-  lastBuilder = builder.themeBuilder
 
   return builder.themes
 }
@@ -552,7 +544,7 @@ function getThemesPalettes(props: CreateThemesProps<any, any>): BuildPalettes {
   }
 }
 
-export const getComponentThemes = (components: SimpleThemesDefinition) => {
+const getComponentThemes = (components: SimpleThemesDefinition) => {
   return Object.fromEntries(
     Object.entries(components).map(([componentName, { template }]) => {
       return [

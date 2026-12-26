@@ -387,13 +387,29 @@ describe('Web Alignment - Shadow Props', () => {
   })
 
   describe('RN shadow props should NOT work after migration', () => {
-    // Note: These currently get converted to boxShadow, which is the desired behavior
-    // But in v2, we want users to use boxShadow directly
-    // For now, we may keep the conversion as a convenience, or deprecate it
-
-    test.skip('shadowColor/shadowOffset/shadowOpacity/shadowRadius should be deprecated', () => {
-      // This is more of a documentation test - the actual behavior may still work
-      // but we want to discourage usage via deprecation warnings
+    test('shadowColor/shadowOffset/shadowOpacity/shadowRadius should be deprecated', () => {
+      // Keep compatibility for RN callers while only emitting the web standard.
+      const { rulesToInsert, viewProps } = simplifiedGetSplitStyles(View, {
+        shadowColor: 'red',
+        shadowOffset: { width: 2, height: 4 },
+        shadowOpacity: 0.5,
+        shadowRadius: 10,
+      })
+      const shadows = Object.values(rulesToInsert).filter(
+        (rule) => rule[0] === 'boxShadow'
+      )
+      expect(shadows).toHaveLength(1)
+      expect(shadows[0]?.[4].join('')).toContain(
+        'box-shadow:2px 4px 10px color-mix(in srgb, red 50%, transparent)'
+      )
+      for (const key of [
+        'shadowColor',
+        'shadowOffset',
+        'shadowOpacity',
+        'shadowRadius',
+      ]) {
+        expect(viewProps).not.toHaveProperty(key)
+      }
     })
   })
 })

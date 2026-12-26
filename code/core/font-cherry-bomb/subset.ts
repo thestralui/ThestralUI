@@ -31,18 +31,3 @@ export async function subset({
     })
   )
 }
-
-const characters = {
-  en: {
-    minimal: `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()-=_+{}[]|\\/.,<>;:'"\``,
-  },
-}
-
-const inputFiles = [join('files', `cherry-bomb.ttf`)]
-
-subset({
-  inputFiles,
-  outputDir: 'files',
-  targetFormat: 'woff2',
-  characters: characters.en.minimal,
-})

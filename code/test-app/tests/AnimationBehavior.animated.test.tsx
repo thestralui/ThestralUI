@@ -372,14 +372,7 @@ test.describe('Animation Behavior', () => {
 
   test('object format WITHOUT default: only specified properties animate', async ({
     page,
-  }, testInfo) => {
-    // this test is CSS-driver specific - other drivers may handle transitions differently
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
-    if (driver !== 'css') {
-      test.skip()
-      return
-    }
-
+  }) => {
     // transition={{ opacity: '200ms' }} - NO default key
     // opacity should animate, scale should snap instantly
     const OPACITY_END = 0.5

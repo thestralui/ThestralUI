@@ -1,5 +1,8 @@
 import { styled } from '@thestralui/core'
 import { describe, expect, test } from 'vitest'
+import { KeyboardAvoidingView } from '../src/keyboard'
+import { KeyboardAvoidingView as WebKeyboardContainer } from '../src/KeyboardAvoidingView'
+import { hasSystemPresentation, SystemPresentation } from '../src/system-presentation'
 import { Sheet } from '../src/Sheet'
 import { isSheetOverlayComponent } from '../src/SheetImplementationCustom'
 
@@ -33,4 +36,18 @@ describe('Sheet public behavior parts', () => {
     expect(isSheetOverlayComponent(OrdinaryPart)).toBe(false)
     expect(isSheetOverlayComponent(UntypedOptIn)).toBe(false)
   })
+})
+
+test('web provides a keyboard container and declines system presentation', () => {
+  expect(KeyboardAvoidingView).toBe(WebKeyboardContainer)
+  expect(hasSystemPresentation('Sheet')).toBe(false)
+  expect(hasSystemPresentation('Popover')).toBe(false)
+  expect(
+    SystemPresentation({
+      kind: 'sheet',
+      open: true,
+      onOpenChange() {},
+      children: 'Content',
+    })
+  ).toBeNull()
 })

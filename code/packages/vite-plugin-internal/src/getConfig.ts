@@ -122,6 +122,8 @@ export function getConfig(thestraluiPlugin: any) {
     },
 
     resolve: {
+      // Linked list packages must share the renderer’s React dispatcher.
+      dedupe: ['react', 'react-dom', 'use-sync-external-store'],
       alias: isNative
         ? [
             {
@@ -173,13 +175,14 @@ export function getConfig(thestraluiPlugin: any) {
       // happy-dom has issues with components-test
       environment: process.env.TEST_ENVIRONMENT || 'happy-dom',
       include: ['**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-      server: isNative
-        ? {
-            deps: {
-              inline: [/react-native-(?:reanimated|worklets)/, /@legendapp\/list/],
-            },
-          }
-        : undefined,
+      server: {
+        deps: {
+          inline: [
+            /@legendapp\/list/,
+            ...(isNative ? [/react-native-(?:reanimated|worklets)/] : []),
+          ],
+        },
+      },
       // increase teardown timeout to avoid worker cleanup issues
       teardownTimeout: 10000,
     },

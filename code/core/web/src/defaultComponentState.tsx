@@ -15,8 +15,3 @@ export const defaultComponentStateMounted: ThestralUIComponentState = {
   ...defaultComponentState,
   unmounted: false,
 }
-
-export const defaultComponentStateShouldEnter: ThestralUIComponentState = {
-  ...defaultComponentState,
-  unmounted: 'should-enter',
-}

@@ -60,7 +60,6 @@
     "@thestralui/types": "workspace:*",
     "@thestralui/web": "workspace:*",
     "browserslist": "^4.28.1",
-    "check-dependency-version-consistency": "^4.1.0",
     "esbuild": "0.28.1",
     "esbuild-register": "^3.6.0",
     "fast-glob": "^3.2.11",

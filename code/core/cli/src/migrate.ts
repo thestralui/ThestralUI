@@ -4,7 +4,7 @@ export function printMigrationPrompt({ from }: { from?: string }) {
   process.stdout.write(getMigrationPrompt({ from }))
 }
 
-export function getMigrationPrompt({ from }: { from?: string } = {}) {
+function getMigrationPrompt({ from }: { from?: string } = {}) {
   const source = normalizeFrom(from)
 
   if (source === 'v1') {

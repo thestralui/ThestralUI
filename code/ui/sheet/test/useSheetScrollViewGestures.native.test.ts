@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 
-vi.mock('react', () => ({ useRef: (current: unknown) => ({ current }) }))
+// Each case constructs one set of handlers with one persistent gesture state.
+vi.mock('react', () => ({ useState: (initialize: () => unknown) => [initialize()] }))
 
 import { useSheetScrollViewGestures } from '../src/useSheetScrollViewGestures.native'
 

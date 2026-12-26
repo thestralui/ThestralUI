@@ -6,7 +6,7 @@ import { getVariableValue, resolveTextMetrics } from '@thestralui/core'
 // size. Theme decoration (palette, border, background, font family, hover/focus
 // color styling) lives there too. The behavior primitive keeps tab focusability
 // and the flex-overflow fix.
-export const defaultStyles = {
+const defaultStyles = {
   tabIndex: 0,
 
   // this fixes a flex bug where it overflows container
@@ -109,7 +109,7 @@ export const resolveMultilineInputSize = (
   if (!(props.rows > 1 || props.multiline || props.numberOfLines > 1)) return
   return resolveTextAreaSize(props, env)
 }
-export const INPUT_NAME = 'Input'
+const INPUT_NAME = 'Input'
 
 export const styledBody = [
   {

@@ -933,7 +933,15 @@
         "Tooltip toolbar row (shared tooltip across adjacent triggers) > recenters when the open tooltip content resizes"
       ],
       "code/test-app/tests/TransitionEnterExit.animated.test.tsx": [
-        "Enter/Exit Transition Props"
+        "Enter/Exit Transition Props",
+        "Enter/Exit Transition Props > enter animation timing differs from exit timing",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - enter uses slow animation",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - exit uses fast animation",
+        "Enter/Exit Transition Props > scenario 43: enter-only transition - enter uses specified, exit uses default",
+        "Enter/Exit Transition Props > scenario 44: exit-only transition - exit uses specified 500ms (slow)",
+        "Enter/Exit Transition Props > scenario 45: enter/exit/default - property changes use default animation",
+        "Enter/Exit Transition Props > scenario 46: enter/exit with per-property config - opacity uses its own animation",
+        "Enter/Exit Transition Props > scenario 47: enter/exit with delay - animations start after delay"
       ]
     },
     "animated-motion": {
@@ -1331,7 +1339,15 @@
         "Tooltip toolbar row (shared tooltip across adjacent triggers) > recenters when the open tooltip content resizes"
       ],
       "code/test-app/tests/TransitionEnterExit.animated.test.tsx": [
-        "Enter/Exit Transition Props"
+        "Enter/Exit Transition Props",
+        "Enter/Exit Transition Props > enter animation timing differs from exit timing",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - enter uses slow animation",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - exit uses fast animation",
+        "Enter/Exit Transition Props > scenario 43: enter-only transition - enter uses specified, exit uses default",
+        "Enter/Exit Transition Props > scenario 44: exit-only transition - exit uses specified 500ms (slow)",
+        "Enter/Exit Transition Props > scenario 45: enter/exit/default - property changes use default animation",
+        "Enter/Exit Transition Props > scenario 46: enter/exit with per-property config - opacity uses its own animation",
+        "Enter/Exit Transition Props > scenario 47: enter/exit with delay - animations start after delay"
       ]
     },
     "animated-reanimated": {
@@ -1729,7 +1745,15 @@
         "Tooltip toolbar row (shared tooltip across adjacent triggers) > recenters when the open tooltip content resizes"
       ],
       "code/test-app/tests/TransitionEnterExit.animated.test.tsx": [
-        "Enter/Exit Transition Props"
+        "Enter/Exit Transition Props",
+        "Enter/Exit Transition Props > enter animation timing differs from exit timing",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - enter uses slow animation",
+        "Enter/Exit Transition Props > scenario 42: different enter/exit transitions - exit uses fast animation",
+        "Enter/Exit Transition Props > scenario 43: enter-only transition - enter uses specified, exit uses default",
+        "Enter/Exit Transition Props > scenario 44: exit-only transition - exit uses specified 500ms (slow)",
+        "Enter/Exit Transition Props > scenario 45: enter/exit/default - property changes use default animation",
+        "Enter/Exit Transition Props > scenario 46: enter/exit with per-property config - opacity uses its own animation",
+        "Enter/Exit Transition Props > scenario 47: enter/exit with delay - animations start after delay"
       ]
     },
     "behavior-webkit": {
@@ -1788,6 +1812,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -3428,6 +3453,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -4761,6 +4787,7 @@
         "disabled control borders have 3:1 contrast on the dark surface",
         "disabled control borders have 3:1 contrast on the light surface",
         "disables press and focus behavior",
+        "host button resets preserve control padding, borders and fill",
         "nested button is a non-interactive presentation part",
         "plumbs leading and trailing icons around wrapped text",
         "soft bar fills its row and keeps a regular label and hairline border",
@@ -7235,6 +7262,10 @@
         "setup-prompt > emits shorthand props on View in setup template",
         "setup-prompt > passes explicit syntax through"
       ],
+      "code/core/cli/tests/generateTypes.test.ts": [
+        "generates property types for the exported declarations in the configured files",
+        "rejects a missing project before writing any declarations"
+      ],
       "code/core/cli/tests/iconsCli.test.ts": [
         "thestralui icons add > fails on unknown icons and mismatched options without writing",
         "thestralui icons add > generates themed components and an index from a folder of svgs"
@@ -7259,6 +7290,10 @@
         "thestralui migrate > prints concise command help",
         "thestralui migrate > prints the v1 to v3 migration prompt with a v1 to v2 pass first",
         "thestralui migrate > prints the v2 to v3 migration prompt"
+      ],
+      "code/core/cli/tests/previewTheme.test.ts": [
+        "preview sends the full encoded theme to the default browser once",
+        "printing the preview URL does not open a browser"
       ],
       "code/core/cli/tests/toTailwindCli.test.ts": [
         "thestralui to-tailwind CLI > --config that fails to load ABORTS, no write",
@@ -7562,6 +7597,7 @@
         "compiled runtime frames keep the DOM events their primitives adapt",
         "core and DOM bind inherited font channels and local sizes shadow them",
         "core and DOM text share semantic leading through mixed nesting and updates",
+        "native hosts exclude raw markup and label targets",
         "native hover, focus and active events drive context style transitions",
         "resolved inherited text styles cross view and component boundaries",
         "standalone DOM context styles recompute for theme, media and interaction"
@@ -8051,6 +8087,50 @@
         "sm:dark:@sm/layout:bg-collision matches the full flat container program output",
         "sm:dark:group-hover/card:bg-collision matches the full flat group program output",
         "unknown and non-size descendants remain Tailwind passthrough"
+      ],
+      "code/core/core-test/legacyEntryPoints.web.test.ts": [
+        "legacy entry 'config/animations-css.cjs' forwards to the published subpath",
+        "legacy entry 'config/animations-css.d.ts' forwards to the published subpath",
+        "legacy entry 'config/animations-motion.cjs' forwards to the published subpath",
+        "legacy entry 'config/animations-motion.d.ts' forwards to the published subpath",
+        "legacy entry 'config/animations-reanimated.cjs' forwards to the published subpath",
+        "legacy entry 'config/animations-reanimated.d.ts' forwards to the published subpath",
+        "legacy entry 'config/animations-rn.cjs' forwards to the published subpath",
+        "legacy entry 'config/animations-rn.d.ts' forwards to the published subpath",
+        "legacy entry 'config/v6-base.cjs' forwards to the published subpath",
+        "legacy entry 'config/v6-base.d.ts' forwards to the published subpath",
+        "legacy entry 'config/v6-builder.cjs' forwards to the published subpath",
+        "legacy entry 'config/v6-builder.d.ts' forwards to the published subpath",
+        "legacy entry 'config/v6.cjs' forwards to the published subpath",
+        "legacy entry 'config/v6.d.ts' forwards to the published subpath",
+        "legacy entry 'core/inject-styles.cjs' forwards to the published subpath",
+        "legacy entry 'core/native-test.cjs' forwards to the published subpath",
+        "legacy entry 'core/native-test.d.ts' forwards to the published subpath",
+        "legacy entry 'core/native.cjs' forwards to the published subpath",
+        "legacy entry 'core/native.d.ts' forwards to the published subpath",
+        "legacy entry 'core/reactNativeTypes.cjs' forwards to the published subpath",
+        "legacy entry 'native/gesture-handler.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-burnt.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-expo-ui-menu.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-gesture-handler.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-keyboard-controller.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-one-portal.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-safe-area.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-teleport.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-worklets.cjs' forwards to the published subpath",
+        "legacy entry 'native/setup-zeego.cjs' forwards to the published subpath",
+        "legacy entry 'shorthands/v4.cjs' forwards to the published subpath",
+        "legacy entry 'shorthands/v4.d.ts' forwards to the published subpath",
+        "legacy entry 'shorthands/v5.cjs' forwards to the published subpath",
+        "legacy entry 'shorthands/v5.d.ts' forwards to the published subpath",
+        "legacy entry 'shorthands/v6.cjs' forwards to the published subpath",
+        "legacy entry 'shorthands/v6.d.ts' forwards to the published subpath",
+        "legacy entry 'thestralui/native-test.cjs' forwards to the published subpath",
+        "legacy entry 'thestralui/native-test.d.ts' forwards to the published subpath",
+        "legacy entry 'thestralui/native.cjs' forwards to the published subpath",
+        "legacy entry 'thestralui/native.d.ts' forwards to the published subpath",
+        "legacy entry 'thestralui/react-native-web.cjs' forwards to the published subpath",
+        "legacy entry 'thestralui/web.cjs' forwards to the published subpath"
       ],
       "code/core/core-test/mediaEmitAfterEnter.web.test.tsx": [
         "avoidReRenders media emitter lifecycle > a media change emits once per subscribed sibling, never per sibling pair",
@@ -9286,6 +9366,12 @@
         "processStyleColors > reads a negative (android) packed int as the same channels",
         "processStyleColors > runs react native style processors before values reach fabric",
         "processStyleColors > unpacks a color into an srgb map with each channel a float"
+      ],
+      "code/core/react-native-web-internals/src/__tests__/internals.test.ts": [
+        "atomic width classes hash the same normalized CSS for numbers and pixel strings",
+        "cache eviction keeps referenced images and drops the oldest released image",
+        "cancelling one idle callback leaves other queued work intact",
+        "the shadow compiler and preprocessing agree on signed offsets and alpha"
       ],
       "code/core/style-grammar/src/__tests__/backgroundFamily.test.ts": [
         "background family splitting > configured color tokens classify before resolution",
@@ -11368,8 +11454,14 @@
         "fontVariant in an as-const variant > the control variant behaves the same",
         "fontVariant in an as-const variant > the variant survives inference"
       ],
+      "code/core/web/src/helpers/getShorthandValue.test.ts": [
+        "a missing or nullish longhand falls back to its configured shorthand",
+        "a supplied longhand wins even when its value is falsy"
+      ],
       "code/core/web/src/helpers/insertStyleRule.test.ts": [
-        "reads theme class names without specificity qualifiers"
+        "a CSSOM without layer support keeps the rules it can parse",
+        "reads theme class names without specificity qualifiers",
+        "server CSS stays unlayered unless the host opts into a layer"
       ],
       "code/core/web/src/helpers/mergeProps.test.ts": [
         "mergeComponentProps > defined values still override and record context overrides",
@@ -12115,6 +12207,9 @@
         "retains a parent offset of 284 when it supersedes an RTL pager’s scheduled first placement",
         "retains the only measured RTL extent across a direction change before parent attachment",
         "selecting another RTL tab page restores child order without a resize or a second scroll"
+      ],
+      "code/ui/components-test/FieldLifetime.web.test.tsx": [
+        "a server-rendered caption targets only the first sibling editor"
       ],
       "code/ui/components-test/FitVisibleItems.android.test.tsx": [
         "Android focus at either end fits complete action labels at fractional density",
@@ -13432,6 +13527,7 @@
         "a local drag retains its identifier, and external text is ignored",
         "an app navigation chord reaches the command scope from an editor that stops bubbling",
         "keyboard commands preserve text editing and modal focus",
+        "keyboard move actions follow the surrounding message catalog",
         "undo restores the preceding list and a new edit clears redo"
       ],
       "code/ui/components-test/PopoverTrigger.web.test.tsx": [
@@ -14739,7 +14835,8 @@
       ],
       "code/ui/sheet/test/Sheet.test.tsx": [
         "Sheet public behavior parts > keeps the callable root and direct part aliases",
-        "Sheet public behavior parts > recognizes named styled overlays through their ancestry"
+        "Sheet public behavior parts > recognizes named styled overlays through their ancestry",
+        "web provides a keyboard container and declines system presentation"
       ],
       "code/ui/sheet/test/SheetContext.test.tsx": [
         "Sheet.useAnimatedPosition > explains how to leave the native iOS system sheet",

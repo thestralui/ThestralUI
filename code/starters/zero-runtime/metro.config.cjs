@@ -29,6 +29,9 @@ module.exports = (async () => {
   // writing one artifact would let whichever built last decide what the other's
   // assertions read
   const island = process.env.THESTRALUI_ZERO_ISLAND
+  if (island && process.env.NODE_ENV === 'production') {
+    config.resolver.resolveRequest = await require('./metro-island-deps.cjs')(island)
+  }
   return withThestralUI(config, {
     zeroPublicDir: 'public-metro',
     ...(island && { zeroIslandBuild: island }),

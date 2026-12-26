@@ -9,11 +9,6 @@ import { resolveStyleValueSyntax } from './resolve-style-value-syntax'
 
 export { resolveStyleValueSyntax }
 
-export async function setupPrompt(options?: any) {
-  const { generatePrompt } = require('./generate-prompt')
-  return await generatePrompt(options)
-}
-
 export function printSetupPrompt(syntax?: 'string' | 'object' | 'both') {
   if (syntax) {
     process.stdout.write(getSetupPrompt(syntax))

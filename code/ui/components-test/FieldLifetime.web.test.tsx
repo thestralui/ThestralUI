@@ -46,6 +46,7 @@ test('Field SSR links the real label, description and active error before regist
   )
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const input = doc.querySelector('input')!
+  expect(doc.querySelector('label')?.control).toBe(input)
   expect(doc.getElementById(input.getAttribute('aria-labelledby')!)?.textContent).toBe(
     'Email'
   )
@@ -56,6 +57,22 @@ test('Field SSR links the real label, description and active error before regist
       .map((id) => doc.getElementById(id)?.textContent)
   ).toEqual(['Private', 'Invalid'])
 })
+test('a server-rendered caption targets only the first sibling editor', () => {
+  const html = renderToString(
+    wrap(
+      <Field>
+        <Field.Label>Contact</Field.Label>
+        <Editor name="home" />
+        <Editor name="work" />
+      </Field>
+    )
+  )
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const [home, work] = doc.querySelectorAll('input')
+  expect(doc.querySelector('label')?.control).toBe(home)
+  expect(work.id).not.toBe(home.id)
+})
+
 test('Field.Item SSR points to the ID rendered on the item label', () => {
   const html = renderToString(
     wrap(

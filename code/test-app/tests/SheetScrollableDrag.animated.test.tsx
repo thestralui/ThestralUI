@@ -453,10 +453,7 @@ test.describe('SheetScrollableDrag - RNGH Web Equivalent', () => {
 
   test('CRITICAL: trusted touch can drag to scroll to drag to scroll without lifting', async ({
     page,
-    browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'trusted touch dispatch uses Chromium CDP')
-
     await page.getByTestId('sheet-scrollable-drag-trigger').click()
     await page.waitForTimeout(600)
 
@@ -517,10 +514,7 @@ test.describe('SheetScrollableDrag - RNGH Web Equivalent', () => {
 
   test('CRITICAL: trusted touch can scroll to drag to scroll to reverse-scroll without lifting', async ({
     page,
-    browserName,
   }) => {
-    test.skip(browserName !== 'chromium', 'trusted touch dispatch uses Chromium CDP')
-
     await page.getByTestId('sheet-scrollable-drag-trigger').click()
     await page.waitForTimeout(600)
 
