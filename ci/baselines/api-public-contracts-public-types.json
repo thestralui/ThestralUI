@@ -65,14 +65,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "c4d1e67ee662bd950603f284c1d7d490b41cd5a4893401bdfacd42b074916058",
-      "path": "code/ui/select/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/select . SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ea237c64e3f3be13a8dd0e20785754fde2060e02ef22466dcccecf605231503d",
       "path": "code/ui/shapes/types/index.d.ts",
       "rule": "any-export",
@@ -86,14 +78,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "@thestralui/ui . PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5e42515c3b833a651058e03d9b18ad5f58ce871e79e1a27395b14f9b816e5981",
-      "path": "code/ui/ui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/ui . SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -121,14 +105,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "7b1a44754f1c37add92645afd8c977b251da7a19b83710331223fec83f7e23c6",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui . SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b855429ab1411507fe748fc8b4878cb08ec63e803b998e2de91ccae516fccbc3",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
@@ -142,14 +118,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./web PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "15fbd02b906baa6e14b5aa5f89f23e95ba2309521c987f1e45f43086e6c9c019",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./web SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -169,14 +137,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "6290a4a0f7dc99cc2436104d4e5d57b8392ba33726d63c18296b8af303330071",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "983e5b924f69b60a3bf1545b79c1b01ac138761f9f08eb11df04f9c7e82cd7ec",
       "path": "code/ui/thestralui/types/index.d.ts",
       "rule": "any-export",
@@ -190,14 +150,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./native-test PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "590e1f68fa42adaa034ff7fb099ab00f01de9dea40b345465a9e0e10393e9b82",
-      "path": "code/ui/thestralui/types/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./native-test SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
@@ -230,14 +182,6 @@
       "rule": "any-component-prop",
       "owner": "thestral-ui",
       "reason": "thestralui ./unstyled PresenceChild.custom exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "651b7cc8c8c397c2a1d9477a363de68e0f30e777cc8284093fc08b92599034da",
-      "path": "code/ui/thestralui/types/unstyled.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "thestralui ./unstyled SelectProvider.value exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
     },
     {
