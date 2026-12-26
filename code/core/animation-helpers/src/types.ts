@@ -45,9 +45,9 @@ export type AnimationConfig = {
 
 /**
  * Input format for the `transition` prop: a CSS transition string, a preset
- * name, or a config object. See `@thestralui/style-grammar/transitions`.
- *
- * Note: uses `any` to stay compatible with the `TransitionProp` type from
- * `@thestralui/web`, which carries the full style-key union.
+ * name, or a config object. A nullish input clears the transition.
  */
-export type TransitionPropInput = any
+export type TransitionPropInput =
+  | import('@thestralui/style-grammar/transitions').TransitionObjectValue
+  | null
+  | undefined

@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "741daddaeec98b3049553dec0dbf8dd426758ce0bfc4136255a095dd9119ad55",
-      "path": "code/core/animation-helpers/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/animation-helpers . TransitionPropInput resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ed08ea0c8b97dbfe74f4e5be34440d5dd28ff910da402cf411f93a8743f26180",
       "path": "code/core/react-native-types/src/legacy.d.ts",
       "rule": "any-component-prop",
