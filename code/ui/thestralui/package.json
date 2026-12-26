@@ -322,6 +322,7 @@
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
+    "registry:tokens": "bun scripts/registry.ts",
     "test:registry": "bun test ./test/registry.test.ts",
     "check": "bun run check-circular-deps",
     "check-circular-deps": "npx madge --circular ./src/index.ts"
