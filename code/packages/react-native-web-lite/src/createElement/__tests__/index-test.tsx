@@ -21,12 +21,18 @@ function getProperty(container, prop) {
 describe('exports/createElement/index.js', () => {
   test('renders different DOM elements', () => {
     let { container } = render(createElement('span', {}))
-    expect(container.firstChild).toMatchSnapshot()
+    expect(container.firstChild).toMatchInlineSnapshot(`<span />`)
     ;({ container } = render(createElement('main', {})))
-    expect(container.firstChild).toMatchSnapshot()
+    expect(container.firstChild).toMatchInlineSnapshot(`<main />`)
     const svgProps = { children: createElement('image', { href: '#href' }) }
     ;({ container } = render(createElement('svg', svgProps)))
-    expect(container.firstChild).toMatchSnapshot()
+    expect(container.firstChild).toMatchInlineSnapshot(`
+      <svg>
+        <image
+          href="#href"
+        />
+      </svg>
+    `)
   })
 
   describe('prop "accessibilityRole"', () => {
@@ -611,6 +617,12 @@ describe('exports/createElement/index.js', () => {
 
       const { container: isTrue } = render(createElement('div', { focusable: true }))
       expect(getAttribute(isTrue, 'tabindex')).toBe('0')
+      expect(getAttribute(isTrue, 'focusable')).toBeNull()
+
+      const { container: explicit } = render(
+        createElement('div', { focusable: true, tabIndex: -1 })
+      )
+      expect(getAttribute(explicit, 'tabindex')).toBe('-1')
 
       const { container: isFalseNativelyFocusable } = render(
         createElement('button', { type: 'button', focusable: false })

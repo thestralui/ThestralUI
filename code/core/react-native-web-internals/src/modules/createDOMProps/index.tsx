@@ -19,7 +19,6 @@ const reactNativeOnlyProps: Record<string, boolean> = {
   contentContainerStyle: true,
   contentOffset: true,
   decelerationRate: true,
-  focusable: true,
   maintainVisibleContentPosition: true,
   onLayout: true,
   onMomentumScrollBegin: true,
@@ -150,6 +149,7 @@ export const createDOMProps: (elementType: any, props: any, options?: any) => an
     accessibilityValueNow,
     accessibilityValueText,
     dataSet,
+    focusable,
     nativeID,
     style,
     testID,
@@ -361,7 +361,10 @@ export const createDOMProps: (elementType: any, props: any, options?: any) => an
     elementType === 'select' ||
     elementType === 'textarea'
   ) {
-    if (accessibilityDisabled === true) {
+    if (
+      accessibilityDisabled === true ||
+      (focusable === false && domProps.tabIndex == null)
+    ) {
       domProps.tabIndex = '-1'
     }
   } else if (
@@ -374,8 +377,10 @@ export const createDOMProps: (elementType: any, props: any, options?: any) => an
     role === 'switch'
   ) {
     if (domProps.tabIndex == null) {
-      domProps.tabIndex = '0'
+      domProps.tabIndex = focusable === false ? '-1' : '0'
     }
+  } else if (focusable === true && domProps.tabIndex == null) {
+    domProps.tabIndex = '0'
   }
 
   // Resolve styles
