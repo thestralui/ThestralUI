@@ -1,3 +1,4 @@
+import { fixturePalette } from './fixturePalette'
 import { View, YStack, styled } from 'thestralui'
 
 // no `export * from '@thestralui/toast'`: thestralui already re-exports the toast
@@ -16,7 +17,7 @@ export * from './views'
 export const SimpleTest = styled(View, {
   width: 100,
   height: 100,
-  backgroundColor: 'blue press:red',
+  backgroundColor: `${fixturePalette.surface} press:${fixturePalette.pressed}`,
 })
 
 export const Test14Component = styled(YStack, {

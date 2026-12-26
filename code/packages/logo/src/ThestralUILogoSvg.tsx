@@ -1,3 +1,4 @@
+import { logoArtwork } from './artwork'
 import type { JSX } from 'react/jsx-runtime'
 
 type ThestralUIIconSvgProps = React.SVGProps<SVGSVGElement> & {
@@ -5,7 +6,7 @@ type ThestralUIIconSvgProps = React.SVGProps<SVGSVGElement> & {
 }
 
 export const ThestralUIIconSvg = ({
-  color = '#ECD20A',
+  color = logoArtwork.fill,
   ...props
 }: ThestralUIIconSvgProps): JSX.Element => (
   <svg width="160px" height="160px" viewBox="0 0 160 160" {...props}>
@@ -17,7 +18,7 @@ export const ThestralUIIconSvg = ({
           id="Combined-Shape"
           fill={color}
         ></path>
-        <g id="Group" transform="translate(80, 30)" fill="#000000">
+        <g id="Group" transform="translate(80, 30)" fill={logoArtwork.ink}>
           <rect id="Rectangle-Copy-117" x="0" y="10" width="10" height="10"></rect>
           <rect id="Rectangle-Copy-141" x="30" y="0" width="10" height="10"></rect>
         </g>

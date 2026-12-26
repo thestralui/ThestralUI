@@ -1,9 +1,10 @@
+import { fixturePalette } from './fixturePalette'
 import { Text, styled } from '@thestralui/core'
 
 export const SandboxHeading = styled(Text, {
   render: 'h1',
   color: 'color',
-  backgroundColor: 'background press:red',
+  backgroundColor: `background press:${fixturePalette.pressed}`,
   variants: {
     size: {
       large: {

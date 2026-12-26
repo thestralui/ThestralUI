@@ -1,3 +1,4 @@
+import { logoArtwork } from './artwork'
 import type { JSX } from 'react/jsx-runtime'
 import { XStack, YStack, type XStackProps } from '@thestralui/stacks'
 import { LogoIcon } from './LogoIcon'
@@ -30,7 +31,7 @@ export const ThestralUILogo = ({
     >
       <LogoIcon downscale={(downscale ?? 1) * (showWords ? 2 : 1.5)} color={color} />
       {showWords && (
-        <YStack render="span" marginBottom={-4}>
+        <YStack render="span" marginBottom={logoArtwork.wordmarkMargin}>
           <LogoWords animated={animated} downscale={downscale ?? 2} />
         </YStack>
       )}
