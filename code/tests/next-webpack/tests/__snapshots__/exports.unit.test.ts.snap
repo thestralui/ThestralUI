@@ -11,7 +11,7 @@ exports[`Package.json exports support > should build app package for both web an
   Label,
   Paragraph,
   Select,
-  type SelectProps,
+  type SelectRootProps,
   Separator,
   Sheet,
   toast,
@@ -25,36 +25,36 @@ import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'
-function __ThestralUINativeStyle661() { return __ThestralUINativeStyle661._ ?? (__ThestralUINativeStyle661._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle661();
+function __ThestralUINativeStyle665() { return __ThestralUINativeStyle665._ ?? (__ThestralUINativeStyle665._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle665();
 const __ThestralUINativeView = require('react-native').View;
-function __ThestralUINativeStyle684() { return __ThestralUINativeStyle684._ ?? (__ThestralUINativeStyle684._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle684();
+function __ThestralUINativeStyle688() { return __ThestralUINativeStyle688._ ?? (__ThestralUINativeStyle688._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle688();
 function __ThestralUINativeStyle893() { return __ThestralUINativeStyle893._ ?? (__ThestralUINativeStyle893._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle893();
-function __ThestralUINativeStyle2280() { return __ThestralUINativeStyle2280._ ?? (__ThestralUINativeStyle2280._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle2280();
-function __ThestralUINativeStyle3654() { return __ThestralUINativeStyle3654._ ?? (__ThestralUINativeStyle3654._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3654();
-function __ThestralUINativeStyle4220() { return __ThestralUINativeStyle4220._ ?? (__ThestralUINativeStyle4220._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4220();
-function __ThestralUINativeStyle5314() { return __ThestralUINativeStyle5314._ ?? (__ThestralUINativeStyle5314._ = {"flexDirection":"column","flex":1,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5314();
-const __ThestralUIStableView5314 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5314._ ?? __ThestralUINativeStyle5314(), { "backgroundColor": _theme["background"]?.get() }], true, false);
-function __ThestralUINativeStyle5773() { return __ThestralUINativeStyle5773._ ?? (__ThestralUINativeStyle5773._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5773();
-function __ThestralUINativeStyle6034() { return __ThestralUINativeStyle6034._ ?? (__ThestralUINativeStyle6034._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle6034();
-function __ThestralUINativeStyle6059() { return __ThestralUINativeStyle6059._ ?? (__ThestralUINativeStyle6059._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle6059();
+function __ThestralUINativeStyle2279() { return __ThestralUINativeStyle2279._ ?? (__ThestralUINativeStyle2279._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle2279();
+function __ThestralUINativeStyle3540() { return __ThestralUINativeStyle3540._ ?? (__ThestralUINativeStyle3540._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3540();
+function __ThestralUINativeStyle4093() { return __ThestralUINativeStyle4093._ ?? (__ThestralUINativeStyle4093._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4093();
+function __ThestralUINativeStyle5187() { return __ThestralUINativeStyle5187._ ?? (__ThestralUINativeStyle5187._ = {"flexDirection":"column","flex":1,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5187();
+const __ThestralUIStableView5187 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5187._ ?? __ThestralUINativeStyle5187(), { "backgroundColor": _theme["background"]?.get() }], true, false);
+function __ThestralUINativeStyle5642() { return __ThestralUINativeStyle5642._ ?? (__ThestralUINativeStyle5642._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5642();
+function __ThestralUINativeStyle5903() { return __ThestralUINativeStyle5903._ ?? (__ThestralUINativeStyle5903._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle5903();
+function __ThestralUINativeStyle5928() { return __ThestralUINativeStyle5928._ ?? (__ThestralUINativeStyle5928._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle5928();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText6059 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6059._ ?? __ThestralUINativeStyle6059(), { "color": _theme["color-11"]?.get() }], true, false);
-function __ThestralUINativeStyle6150() { return __ThestralUINativeStyle6150._ ?? (__ThestralUINativeStyle6150._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6150();
-const __ThestralUIStableText6150 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6150._ ?? __ThestralUINativeStyle6150(), { "color": _theme["color-10"]?.get() }], true, false);
-function __ThestralUINativeStyle6302() { return __ThestralUINativeStyle6302._ ?? (__ThestralUINativeStyle6302._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6302();
-const __ThestralUIStableView6302 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6302._ ?? __ThestralUINativeStyle6302(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
-function __ThestralUINativeStyle6324() { return __ThestralUINativeStyle6324._ ?? (__ThestralUINativeStyle6324._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6324();
-const __ThestralUIStableText6324 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6324._ ?? __ThestralUINativeStyle6324(), { "color": _theme["color"]?.get() }], true, false);
-function __ThestralUINativeStyle6449() { return __ThestralUINativeStyle6449._ ?? (__ThestralUINativeStyle6449._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6449();
-const __ThestralUIStableView6449 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6449._ ?? __ThestralUINativeStyle6449(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
-function __ThestralUINativeStyle7359() { return __ThestralUINativeStyle7359._ ?? (__ThestralUINativeStyle7359._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7359();
-function __ThestralUINativeStyle7388() { return __ThestralUINativeStyle7388._ ?? (__ThestralUINativeStyle7388._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7388();
-const __ThestralUIStableText7388 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7388._ ?? __ThestralUINativeStyle7388(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText5928 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5928._ ?? __ThestralUINativeStyle5928(), { "color": _theme["color-11"]?.get() }], true, false);
+function __ThestralUINativeStyle6019() { return __ThestralUINativeStyle6019._ ?? (__ThestralUINativeStyle6019._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6019();
+const __ThestralUIStableText6019 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6019._ ?? __ThestralUINativeStyle6019(), { "color": _theme["color-10"]?.get() }], true, false);
+function __ThestralUINativeStyle6171() { return __ThestralUINativeStyle6171._ ?? (__ThestralUINativeStyle6171._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6171();
+const __ThestralUIStableView6171 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6171._ ?? __ThestralUINativeStyle6171(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
+function __ThestralUINativeStyle6193() { return __ThestralUINativeStyle6193._ ?? (__ThestralUINativeStyle6193._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6193();
+const __ThestralUIStableText6193 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6193._ ?? __ThestralUINativeStyle6193(), { "color": _theme["color"]?.get() }], true, false);
+function __ThestralUINativeStyle6318() { return __ThestralUINativeStyle6318._ ?? (__ThestralUINativeStyle6318._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6318();
+const __ThestralUIStableView6318 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6318._ ?? __ThestralUINativeStyle6318(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
+function __ThestralUINativeStyle7228() { return __ThestralUINativeStyle7228._ ?? (__ThestralUINativeStyle7228._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7228();
+function __ThestralUINativeStyle7257() { return __ThestralUINativeStyle7257._ ?? (__ThestralUINativeStyle7257._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7257();
+const __ThestralUIStableText7257 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7257._ ?? __ThestralUINativeStyle7257(), { "color": _theme["color"]?.get() }], true, false);
 
 export function SelectDemo() {
   return (
-    <__ThestralUINativeView style={__ThestralUINativeStyle661._ ?? __ThestralUINativeStyle661()}>
-      <__ThestralUINativeView style={__ThestralUINativeStyle684._ ?? __ThestralUINativeStyle684()}  >
+    <__ThestralUINativeView style={__ThestralUINativeStyle665._ ?? __ThestralUINativeStyle665()}>
+      <__ThestralUINativeView style={__ThestralUINativeStyle688._ ?? __ThestralUINativeStyle688()}  >
         <Label htmlFor="select-demo-1" flex={1} minW={80}>
           Custom
         </Label>
@@ -71,7 +71,9 @@ export function SelectDemo() {
   )
 }
 
-export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode }) {
+export function SelectDemoItem(
+  props: SelectRootProps<string> & { trigger?: React.ReactNode }
+) {
   const [val, setVal] = React.useState('apple')
 
   return (
@@ -83,7 +85,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
       {...props}
     >
       {props?.trigger || (
-        <Select.Trigger maxWidth={220} iconAfter={ChevronDown}>
+        <Select.Trigger maxW={220} iconAfter={ChevronDown}>
           <Select.Value placeholder="Something" />
         </Select.Trigger>
       )}
@@ -109,10 +111,10 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
-          <__ThestralUINativeView style={__ThestralUINativeStyle2280._ ?? __ThestralUINativeStyle2280()}>
+          <__ThestralUINativeView style={__ThestralUINativeStyle2279._ ?? __ThestralUINativeStyle2279()}>
             <ChevronUp size={20} />
           </__ThestralUINativeView>
           <LinearGradient
@@ -136,15 +138,11 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
             {/* for longer lists memoizing these is useful */}
             {React.useMemo(
               () =>
-                items.map((item, i) => {
+                items.map((item) => {
                   return (
-                    <Select.Item
-                      index={i}
-                      key={item.name}
-                      value={item.name.toLowerCase()}
-                    >
+                    <Select.Item key={item.name} value={item.name.toLowerCase()}>
                       <Select.ItemText>{item.name}</Select.ItemText>
-                      <Select.ItemIndicator marginLeft="auto">
+                      <Select.ItemIndicator ml="auto">
                         <Check size={16} />
                       </Select.ItemIndicator>
                     </Select.Item>
@@ -156,7 +154,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           {/* Native gets an extra icon */}
           {props.native && (
             <__ThestralUINativeView
-              style={__ThestralUINativeStyle3654._ ?? __ThestralUINativeStyle3654()}
+              style={__ThestralUINativeStyle3540._ ?? __ThestralUINativeStyle3540()}
 
 
 
@@ -174,10 +172,10 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
-          <__ThestralUINativeView style={__ThestralUINativeStyle4220._ ?? __ThestralUINativeStyle4220()}>
+          <__ThestralUINativeView style={__ThestralUINativeStyle4093._ ?? __ThestralUINativeStyle4093()}>
             <ChevronDown size={20} />
           </__ThestralUINativeView>
           <LinearGradient
@@ -225,10 +223,10 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
   })
 
   return (
-    <__ThestralUIStableView5314      >
+    <__ThestralUIStableView5187      >
       <XStack
         position="absolute sm:relative"
-        width="100%"
+        w="100%"
         t="6 sm:0px"
         gap="6"
         justify="center"
@@ -244,7 +242,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
 
       <SelectDemo />
 
-      <__ThestralUINativeView style={__ThestralUINativeStyle5773._ ?? __ThestralUINativeStyle5773()}>
+      <__ThestralUINativeView style={__ThestralUINativeStyle5642._ ?? __ThestralUINativeStyle5642()}>
         <Button
           size="3"
           iconAfter={
@@ -256,18 +254,18 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
           <Button.Text>Inverse</Button.Text>
         </Button>
       </__ThestralUINativeView>
-      <__ThestralUINativeView style={__ThestralUINativeStyle6034._ ?? __ThestralUINativeStyle6034()}>
-        <__ThestralUIStableText6059 role={"heading"}  >
+      <__ThestralUINativeView style={__ThestralUINativeStyle5903._ ?? __ThestralUINativeStyle5903()}>
+        <__ThestralUIStableText5928 role={"heading"}  >
           Welcome to ThestralUI.
-        </__ThestralUIStableText6059>
-        <__ThestralUIStableText6150  >
+        </__ThestralUIStableText5928>
+        <__ThestralUIStableText6019  >
           Here's a basic starter to show navigating from one screen to another.
-        </__ThestralUIStableText6150>
-        <__ThestralUIStableView6302 />
-        <__ThestralUIStableText6324 >
+        </__ThestralUIStableText6019>
+        <__ThestralUIStableView6171 />
+        <__ThestralUIStableText6193 >
           This screen uses the same code on Next.js and React Native.
-        </__ThestralUIStableText6324>
-        <__ThestralUIStableView6449 />
+        </__ThestralUIStableText6193>
+        <__ThestralUIStableView6318 />
       </__ThestralUINativeView>
 
       <Button {...linkProps} theme={'dark'}>
@@ -275,7 +273,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
       </Button>
 
       <SheetDemo />
-    </__ThestralUIStableView5314>
+    </__ThestralUIStableView5187>
   )
 }
 
@@ -305,17 +303,17 @@ function SheetDemo() {
         <Sheet.Handle bg="color-8" />
         <Sheet.Container items="center" justify="center" gap="10">
           <Sheet.Background bg="color-2" />
-          <__ThestralUINativeView style={__ThestralUINativeStyle7359._ ?? __ThestralUINativeStyle7359()}>
-            <__ThestralUIStableText7388 >Made by</__ThestralUIStableText7388>
+          <__ThestralUINativeView style={__ThestralUINativeStyle7228._ ?? __ThestralUINativeStyle7228()}>
+            <__ThestralUIStableText7257 >Made by</__ThestralUIStableText7257>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://example.com/people/john-doe"
               target="_blank"
             >
               John Doe,
             </Anchor>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://github.com/roopism/thestralUI"
               target="_blank"
               rel="noreferrer"
@@ -357,7 +355,7 @@ import {
   Label,
   Paragraph,
   Select,
-  type SelectProps,
+  type SelectRootProps,
   Separator,
   Sheet,
   toast,
@@ -392,7 +390,9 @@ export function SelectDemo() {
   )
 }
 
-export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode }) {
+export function SelectDemoItem(
+  props: SelectRootProps<string> & { trigger?: React.ReactNode }
+) {
   const [val, setVal] = React.useState('apple')
 
   return (
@@ -404,7 +404,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
       {...props}
     >
       {props?.trigger || (
-        <Select.Trigger maxWidth={220} iconAfter={ChevronDown}>
+        <Select.Trigger maxW={220} iconAfter={ChevronDown}>
           <Select.Value placeholder="Something" />
         </Select.Trigger>
       )}
@@ -430,8 +430,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <div className="is_View _f-2057920087 _zi-496988513">
             <ChevronUp size={20} />
@@ -457,15 +457,11 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
             {/* for longer lists memoizing these is useful */}
             {React.useMemo(
               () =>
-                items.map((item, i) => {
+                items.map((item) => {
                   return (
-                    <Select.Item
-                      index={i}
-                      key={item.name}
-                      value={item.name.toLowerCase()}
-                    >
+                    <Select.Item key={item.name} value={item.name.toLowerCase()}>
                       <Select.ItemText>{item.name}</Select.ItemText>
-                      <Select.ItemIndicator marginLeft="auto">
+                      <Select.ItemIndicator ml="auto">
                         <Check size={16} />
                       </Select.ItemIndicator>
                     </Select.Item>
@@ -495,8 +491,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <div className="is_View _f-2057920087 _zi-496988513">
             <ChevronDown size={20} />
@@ -629,14 +625,14 @@ function SheetDemo() {
           <div className="is_View _f-1841970073 _g-924523017">
             <p className="is_Text font_body tm-paragraph _ff-163417665 _us-601593343 _c-1996280471 _ws-974065937 _fs-1530165158 _lh-1535282283 _ta-972680809">Made by</p>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://example.com/people/john-doe"
               target="_blank"
             >
               John Doe,
             </Anchor>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://github.com/roopism/thestralUI"
               target="_blank"
               rel="noreferrer"
@@ -675,7 +671,7 @@ exports[`Package.json exports support > should recognize imports from path-speci
   Label,
   Paragraph,
   Select,
-  type SelectProps,
+  type SelectRootProps,
   Separator,
   Sheet,
   toast,
@@ -689,36 +685,36 @@ import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'
-function __ThestralUINativeStyle661() { return __ThestralUINativeStyle661._ ?? (__ThestralUINativeStyle661._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle661();
+function __ThestralUINativeStyle665() { return __ThestralUINativeStyle665._ ?? (__ThestralUINativeStyle665._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle665();
 const __ThestralUINativeView = require('react-native').View;
-function __ThestralUINativeStyle684() { return __ThestralUINativeStyle684._ ?? (__ThestralUINativeStyle684._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle684();
+function __ThestralUINativeStyle688() { return __ThestralUINativeStyle688._ ?? (__ThestralUINativeStyle688._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle688();
 function __ThestralUINativeStyle893() { return __ThestralUINativeStyle893._ ?? (__ThestralUINativeStyle893._ = {"flexDirection":"row","width":"100%","alignItems":"center","gap":16}); } __ThestralUINativeStyle893();
-function __ThestralUINativeStyle2280() { return __ThestralUINativeStyle2280._ ?? (__ThestralUINativeStyle2280._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle2280();
-function __ThestralUINativeStyle3654() { return __ThestralUINativeStyle3654._ ?? (__ThestralUINativeStyle3654._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3654();
-function __ThestralUINativeStyle4220() { return __ThestralUINativeStyle4220._ ?? (__ThestralUINativeStyle4220._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4220();
-function __ThestralUINativeStyle5314() { return __ThestralUINativeStyle5314._ ?? (__ThestralUINativeStyle5314._ = {"flexDirection":"column","flex":1,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5314();
-const __ThestralUIStableView5314 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5314._ ?? __ThestralUINativeStyle5314(), { "backgroundColor": _theme["background"]?.get() }], true, false);
-function __ThestralUINativeStyle5773() { return __ThestralUINativeStyle5773._ ?? (__ThestralUINativeStyle5773._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5773();
-function __ThestralUINativeStyle6034() { return __ThestralUINativeStyle6034._ ?? (__ThestralUINativeStyle6034._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle6034();
-function __ThestralUINativeStyle6059() { return __ThestralUINativeStyle6059._ ?? (__ThestralUINativeStyle6059._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle6059();
+function __ThestralUINativeStyle2279() { return __ThestralUINativeStyle2279._ ?? (__ThestralUINativeStyle2279._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle2279();
+function __ThestralUINativeStyle3540() { return __ThestralUINativeStyle3540._ ?? (__ThestralUINativeStyle3540._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3540();
+function __ThestralUINativeStyle4093() { return __ThestralUINativeStyle4093._ ?? (__ThestralUINativeStyle4093._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4093();
+function __ThestralUINativeStyle5187() { return __ThestralUINativeStyle5187._ ?? (__ThestralUINativeStyle5187._ = {"flexDirection":"column","flex":1,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5187();
+const __ThestralUIStableView5187 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5187._ ?? __ThestralUINativeStyle5187(), { "backgroundColor": _theme["background"]?.get() }], true, false);
+function __ThestralUINativeStyle5642() { return __ThestralUINativeStyle5642._ ?? (__ThestralUINativeStyle5642._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5642();
+function __ThestralUINativeStyle5903() { return __ThestralUINativeStyle5903._ ?? (__ThestralUINativeStyle5903._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle5903();
+function __ThestralUINativeStyle5928() { return __ThestralUINativeStyle5928._ ?? (__ThestralUINativeStyle5928._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle5928();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText6059 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6059._ ?? __ThestralUINativeStyle6059(), { "color": _theme["color-11"]?.get() }], true, false);
-function __ThestralUINativeStyle6150() { return __ThestralUINativeStyle6150._ ?? (__ThestralUINativeStyle6150._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6150();
-const __ThestralUIStableText6150 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6150._ ?? __ThestralUINativeStyle6150(), { "color": _theme["color-10"]?.get() }], true, false);
-function __ThestralUINativeStyle6302() { return __ThestralUINativeStyle6302._ ?? (__ThestralUINativeStyle6302._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6302();
-const __ThestralUIStableView6302 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6302._ ?? __ThestralUINativeStyle6302(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
-function __ThestralUINativeStyle6324() { return __ThestralUINativeStyle6324._ ?? (__ThestralUINativeStyle6324._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6324();
-const __ThestralUIStableText6324 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6324._ ?? __ThestralUINativeStyle6324(), { "color": _theme["color"]?.get() }], true, false);
-function __ThestralUINativeStyle6449() { return __ThestralUINativeStyle6449._ ?? (__ThestralUINativeStyle6449._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6449();
-const __ThestralUIStableView6449 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6449._ ?? __ThestralUINativeStyle6449(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
-function __ThestralUINativeStyle7359() { return __ThestralUINativeStyle7359._ ?? (__ThestralUINativeStyle7359._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7359();
-function __ThestralUINativeStyle7388() { return __ThestralUINativeStyle7388._ ?? (__ThestralUINativeStyle7388._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7388();
-const __ThestralUIStableText7388 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7388._ ?? __ThestralUINativeStyle7388(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText5928 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5928._ ?? __ThestralUINativeStyle5928(), { "color": _theme["color-11"]?.get() }], true, false);
+function __ThestralUINativeStyle6019() { return __ThestralUINativeStyle6019._ ?? (__ThestralUINativeStyle6019._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6019();
+const __ThestralUIStableText6019 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6019._ ?? __ThestralUINativeStyle6019(), { "color": _theme["color-10"]?.get() }], true, false);
+function __ThestralUINativeStyle6171() { return __ThestralUINativeStyle6171._ ?? (__ThestralUINativeStyle6171._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6171();
+const __ThestralUIStableView6171 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6171._ ?? __ThestralUINativeStyle6171(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
+function __ThestralUINativeStyle6193() { return __ThestralUINativeStyle6193._ ?? (__ThestralUINativeStyle6193._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6193();
+const __ThestralUIStableText6193 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6193._ ?? __ThestralUINativeStyle6193(), { "color": _theme["color"]?.get() }], true, false);
+function __ThestralUINativeStyle6318() { return __ThestralUINativeStyle6318._ ?? (__ThestralUINativeStyle6318._ = {"flexShrink":0,"borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6318();
+const __ThestralUIStableView6318 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6318._ ?? __ThestralUINativeStyle6318(), { "borderTopColor": _theme["background-focus"]?.get(), "borderRightColor": _theme["background-focus"]?.get(), "borderBottomColor": _theme["background-focus"]?.get(), "borderLeftColor": _theme["background-focus"]?.get() }], true, false);
+function __ThestralUINativeStyle7228() { return __ThestralUINativeStyle7228._ ?? (__ThestralUINativeStyle7228._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7228();
+function __ThestralUINativeStyle7257() { return __ThestralUINativeStyle7257._ ?? (__ThestralUINativeStyle7257._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7257();
+const __ThestralUIStableText7257 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7257._ ?? __ThestralUINativeStyle7257(), { "color": _theme["color"]?.get() }], true, false);
 
 export function SelectDemo() {
   return (
-    <__ThestralUINativeView style={__ThestralUINativeStyle661._ ?? __ThestralUINativeStyle661()}>
-      <__ThestralUINativeView style={__ThestralUINativeStyle684._ ?? __ThestralUINativeStyle684()}  >
+    <__ThestralUINativeView style={__ThestralUINativeStyle665._ ?? __ThestralUINativeStyle665()}>
+      <__ThestralUINativeView style={__ThestralUINativeStyle688._ ?? __ThestralUINativeStyle688()}  >
         <Label htmlFor="select-demo-1" flex={1} minW={80}>
           Custom
         </Label>
@@ -735,7 +731,9 @@ export function SelectDemo() {
   )
 }
 
-export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode }) {
+export function SelectDemoItem(
+  props: SelectRootProps<string> & { trigger?: React.ReactNode }
+) {
   const [val, setVal] = React.useState('apple')
 
   return (
@@ -747,7 +745,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
       {...props}
     >
       {props?.trigger || (
-        <Select.Trigger maxWidth={220} iconAfter={ChevronDown}>
+        <Select.Trigger maxW={220} iconAfter={ChevronDown}>
           <Select.Value placeholder="Something" />
         </Select.Trigger>
       )}
@@ -773,10 +771,10 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
-          <__ThestralUINativeView style={__ThestralUINativeStyle2280._ ?? __ThestralUINativeStyle2280()}>
+          <__ThestralUINativeView style={__ThestralUINativeStyle2279._ ?? __ThestralUINativeStyle2279()}>
             <ChevronUp size={20} />
           </__ThestralUINativeView>
           <LinearGradient
@@ -800,15 +798,11 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
             {/* for longer lists memoizing these is useful */}
             {React.useMemo(
               () =>
-                items.map((item, i) => {
+                items.map((item) => {
                   return (
-                    <Select.Item
-                      index={i}
-                      key={item.name}
-                      value={item.name.toLowerCase()}
-                    >
+                    <Select.Item key={item.name} value={item.name.toLowerCase()}>
                       <Select.ItemText>{item.name}</Select.ItemText>
-                      <Select.ItemIndicator marginLeft="auto">
+                      <Select.ItemIndicator ml="auto">
                         <Check size={16} />
                       </Select.ItemIndicator>
                     </Select.Item>
@@ -820,7 +814,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           {/* Native gets an extra icon */}
           {props.native && (
             <__ThestralUINativeView
-              style={__ThestralUINativeStyle3654._ ?? __ThestralUINativeStyle3654()}
+              style={__ThestralUINativeStyle3540._ ?? __ThestralUINativeStyle3540()}
 
 
 
@@ -838,10 +832,10 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
-          <__ThestralUINativeView style={__ThestralUINativeStyle4220._ ?? __ThestralUINativeStyle4220()}>
+          <__ThestralUINativeView style={__ThestralUINativeStyle4093._ ?? __ThestralUINativeStyle4093()}>
             <ChevronDown size={20} />
           </__ThestralUINativeView>
           <LinearGradient
@@ -889,10 +883,10 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
   })
 
   return (
-    <__ThestralUIStableView5314      >
+    <__ThestralUIStableView5187      >
       <XStack
         position="absolute sm:relative"
-        width="100%"
+        w="100%"
         t="6 sm:0px"
         gap="6"
         justify="center"
@@ -908,7 +902,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
 
       <SelectDemo />
 
-      <__ThestralUINativeView style={__ThestralUINativeStyle5773._ ?? __ThestralUINativeStyle5773()}>
+      <__ThestralUINativeView style={__ThestralUINativeStyle5642._ ?? __ThestralUINativeStyle5642()}>
         <Button
           size="3"
           iconAfter={
@@ -920,18 +914,18 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
           <Button.Text>Inverse</Button.Text>
         </Button>
       </__ThestralUINativeView>
-      <__ThestralUINativeView style={__ThestralUINativeStyle6034._ ?? __ThestralUINativeStyle6034()}>
-        <__ThestralUIStableText6059 role={"heading"}  >
+      <__ThestralUINativeView style={__ThestralUINativeStyle5903._ ?? __ThestralUINativeStyle5903()}>
+        <__ThestralUIStableText5928 role={"heading"}  >
           Welcome to ThestralUI.
-        </__ThestralUIStableText6059>
-        <__ThestralUIStableText6150  >
+        </__ThestralUIStableText5928>
+        <__ThestralUIStableText6019  >
           Here's a basic starter to show navigating from one screen to another.
-        </__ThestralUIStableText6150>
-        <__ThestralUIStableView6302 />
-        <__ThestralUIStableText6324 >
+        </__ThestralUIStableText6019>
+        <__ThestralUIStableView6171 />
+        <__ThestralUIStableText6193 >
           This screen uses the same code on Next.js and React Native.
-        </__ThestralUIStableText6324>
-        <__ThestralUIStableView6449 />
+        </__ThestralUIStableText6193>
+        <__ThestralUIStableView6318 />
       </__ThestralUINativeView>
 
       <Button {...linkProps} theme={'dark'}>
@@ -939,7 +933,7 @@ export function HomeScreen({ pagesMode = false }: { pagesMode?: boolean }) {
       </Button>
 
       <SheetDemo />
-    </__ThestralUIStableView5314>
+    </__ThestralUIStableView5187>
   )
 }
 
@@ -969,17 +963,17 @@ function SheetDemo() {
         <Sheet.Handle bg="color-8" />
         <Sheet.Container items="center" justify="center" gap="10">
           <Sheet.Background bg="color-2" />
-          <__ThestralUINativeView style={__ThestralUINativeStyle7359._ ?? __ThestralUINativeStyle7359()}>
-            <__ThestralUIStableText7388 >Made by</__ThestralUIStableText7388>
+          <__ThestralUINativeView style={__ThestralUINativeStyle7228._ ?? __ThestralUINativeStyle7228()}>
+            <__ThestralUIStableText7257 >Made by</__ThestralUIStableText7257>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://example.com/people/john-doe"
               target="_blank"
             >
               John Doe,
             </Anchor>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://github.com/roopism/thestralUI"
               target="_blank"
               rel="noreferrer"
@@ -1019,7 +1013,7 @@ import {
   Label,
   Paragraph,
   Select,
-  type SelectProps,
+  type SelectRootProps,
   Separator,
   Sheet,
   toast,
@@ -1054,7 +1048,9 @@ export function SelectDemo() {
   )
 }
 
-export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode }) {
+export function SelectDemoItem(
+  props: SelectRootProps<string> & { trigger?: React.ReactNode }
+) {
   const [val, setVal] = React.useState('apple')
 
   return (
@@ -1066,7 +1062,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
       {...props}
     >
       {props?.trigger || (
-        <Select.Trigger maxWidth={220} iconAfter={ChevronDown}>
+        <Select.Trigger maxW={220} iconAfter={ChevronDown}>
           <Select.Value placeholder="Something" />
         </Select.Trigger>
       )}
@@ -1092,8 +1088,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <div className="is_View _f-2057920087 _zi-496988513">
             <ChevronUp size={20} />
@@ -1119,15 +1115,11 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
             {/* for longer lists memoizing these is useful */}
             {React.useMemo(
               () =>
-                items.map((item, i) => {
+                items.map((item) => {
                   return (
-                    <Select.Item
-                      index={i}
-                      key={item.name}
-                      value={item.name.toLowerCase()}
-                    >
+                    <Select.Item key={item.name} value={item.name.toLowerCase()}>
                       <Select.ItemText>{item.name}</Select.ItemText>
-                      <Select.ItemIndicator marginLeft="auto">
+                      <Select.ItemIndicator ml="auto">
                         <Check size={16} />
                       </Select.ItemIndicator>
                     </Select.Item>
@@ -1157,8 +1149,8 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
           items="center"
           justify="center"
           position="relative"
-          width="100%"
-          height="3"
+          w="100%"
+          h="3"
         >
           <div className="is_View _f-2057920087 _zi-496988513">
             <ChevronDown size={20} />
@@ -1291,14 +1283,14 @@ function SheetDemo() {
           <div className="is_View _f-1841970073 _g-924523017">
             <p className="is_Text font_body tm-paragraph _ff-163417665 _us-601593343 _c-1996280471 _ws-974065937 _fs-1530165158 _lh-1535282283 _ta-972680809">Made by</p>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://example.com/people/john-doe"
               target="_blank"
             >
               John Doe,
             </Anchor>
             <Anchor
-              color="blue-10"
+              style={{ color: 'blue-10' }}
               href="https://github.com/roopism/thestralUI"
               target="_blank"
               rel="noreferrer"
