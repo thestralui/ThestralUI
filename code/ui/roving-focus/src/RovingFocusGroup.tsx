@@ -87,12 +87,9 @@ const RovingFocusGroupImpl = createRefComponent<
   const pendingFocusDetailsRef = React.useRef<RovingFocusChangeDetails | null>(null)
   // Only expose the entry stop once it can forward focus to registered items.
   const [focusableItemsCount, changeFocusableCount] = React.useReducer(
-    (count: number | null, delta: number) => (count ?? 0) + delta,
-    null
+    (count: number, delta: number) => count + delta,
+    0
   )
-  React.useEffect(() => {
-    changeFocusableCount(0)
-  }, [])
 
   return (
     <RovingFocusProvider
@@ -201,7 +198,9 @@ const RovingFocusGroupItem = createRefComponent<
 
   const { changeFocusableCount } = context
 
-  React.useEffect(() => {
+  // An ancestor can disable every item during layout, before the first Tab.
+  // Update the group's entry stop in the same commit as the item tab indices.
+  React.useLayoutEffect(() => {
     if (focusable) {
       changeFocusableCount(1)
       return () => changeFocusableCount(-1)

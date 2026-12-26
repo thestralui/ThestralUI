@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, act, waitFor } from '@testing-library/react
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { RadioGroup } from '@thestralui/radio-group'
+import { flushSync } from 'react-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
@@ -67,6 +68,29 @@ test('changing the selected radio moves the keyboard entry point to the new valu
   page.rerender(scene('b'))
   expect(first.tabIndex).toBe(-1)
   expect(second.tabIndex).toBe(0)
+})
+
+test('a newly disabled group has no empty tab stop in the frame it mounts', () => {
+  const page = render(wrap(<input />))
+  act(() => {
+    flushSync(() =>
+      page.rerender(
+        wrap(
+          <fieldset disabled>
+            <RadioGroup>
+              <RadioGroup.Item value="a" />
+              <RadioGroup.Item value="b" />
+            </RadioGroup>
+          </fieldset>
+        )
+      )
+    )
+    const fieldset = page.container.querySelector('fieldset')!
+    expect(
+      fieldset.querySelectorAll('[role="radio"][aria-disabled="true"]')
+    ).toHaveLength(2)
+    expect(fieldset.querySelector('[tabindex="0"]')).toBeNull()
+  })
 })
 
 test('a disabled HTML fieldset removes the focus stop and recovers on re-enable', async () => {
