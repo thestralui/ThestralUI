@@ -17811,6 +17811,8 @@
         "a native slider reports the release back at its 'last accepted value'",
         "a native slider reports the release back at its 'starting value'",
         "an owner can reject a UISlider edit while acknowledging its latest position",
+        "iOS multi-select accessibility follows controlled values and preserves item overrides",
+        "iOS multi-select buttons expose each selected state when toggled independently",
         "iOS multi-select segments make room for complete labels at accessibility sizes in a narrow group",
         "multiple selection and range in ltr use a single native track or the declared iOS controls",
         "multiple selection and range in rtl use a single native track or the declared iOS controls",

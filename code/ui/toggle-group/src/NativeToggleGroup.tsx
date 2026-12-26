@@ -26,7 +26,13 @@ type Single = {
   onChange: (value: string) => void
 }
 type Props = { group: Group; ref?: React.Ref<ThestralUIElement> } & (Multiple | Single)
-type Option = { label: string; value: string; disabled: boolean; testID?: string }
+type Option = {
+  label: string
+  value: string
+  disabled: boolean
+  testID?: string
+  accessibilityState?: ToggleGroupItemProps['accessibilityState']
+}
 
 function textOf(node: React.ReactNode): string {
   return React.Children.toArray(node)
@@ -39,7 +45,7 @@ function textOf(node: React.ReactNode): string {
     .join('')
 }
 
-function collectOptions(children: React.ReactNode) {
+function collectOptions(children: React.ReactNode, iosMultiple: boolean) {
   const options: Option[] = []
   let customContent = false
   function visit(nodes: React.ReactNode) {
@@ -59,6 +65,12 @@ function collectOptions(children: React.ReactNode) {
         value: item.value,
         disabled: !!item.disabled,
         testID: item.testID,
+        ...(iosMultiple && {
+          accessibilityState: {
+            ...item.accessibilityState,
+            selected: item['aria-selected'] ?? item.accessibilityState?.selected,
+          },
+        }),
       })
     })
   }
@@ -80,7 +92,8 @@ export function NativeToggleGroup(props: Props) {
   const dark = useThemeScheme() === 'dark'
   const { largeText } = useConfiguration()
   const footnote = useTypography('footnote')
-  const { options, customContent } = collectOptions(children)
+  const iosMultiple = isIos && props.type === 'multiple'
+  const { options, customContent } = collectOptions(children, iosMultiple)
   const label = group['aria-label'] ?? group.accessibilityLabel
   const vertical = orientation === 'vertical'
   const iosSingle = isIos && props.type === 'single'
@@ -103,7 +116,7 @@ export function NativeToggleGroup(props: Props) {
       )
     }
   }, [customContent, iosSingle, vertical, requiresSelection])
-  if (isIos && props.type === 'multiple') {
+  if (iosMultiple) {
     const palette = dark ? segmentPalette.dark : segmentPalette.light
     // Give enlarged labels the full row unless the caller fixed the layout.
     const stacked = vertical || (largeText && group.orientation == null && height == null)
@@ -141,6 +154,10 @@ export function NativeToggleGroup(props: Props) {
               key={option.value}
               testID={option.testID}
               aria-label={option.label}
+              accessibilityState={{
+                ...option.accessibilityState,
+                selected: option.accessibilityState?.selected ?? active,
+              }}
               disabled={disabled}
               active={active}
               opacity={disabled ? 0.4 : 1}
