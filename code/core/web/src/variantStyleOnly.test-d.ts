@@ -7,6 +7,7 @@
  */
 
 import { expectTypeOf, test } from 'vitest'
+import { createStyledHOC } from './createStyledHOC'
 import type { VariantDefinitions } from './types'
 import { styled } from './styled'
 import { View } from './views/View'
@@ -25,6 +26,22 @@ test('a variant value rejects keys that are not styles', () => {
   expectTypeOf<Theme>().not.toExtend<ForView<Theme>>()
   expectTypeOf<Handler>().not.toExtend<ForView<Handler>>()
   expectTypeOf<Unknown>().not.toExtend<ForView<Unknown>>()
+})
+
+test('neither attributes nor a styled HOC allow theme in a variant', () => {
+  const Wrapped = createStyledHOC(View, () => null)
+  type ForWrapped<V extends VariantDefinitions<typeof Wrapped, {}>> = NonNullable<
+    Parameters<typeof styled<typeof Wrapped, {}, V>>[1]
+  >['variants']
+  type Plain = {
+    accent: { true: { 'aria-label': 'accent'; 'data-accent': 'on'; width: 10 } }
+  }
+  type WithTheme = { accent: { true: { theme: 'red'; width: 10 } } }
+  type WithAttributes = Plain & WithTheme
+  expectTypeOf<Plain>().toExtend<ForView<Plain>>()
+  expectTypeOf<WithAttributes>().not.toExtend<ForView<WithAttributes>>()
+  expectTypeOf<Plain>().toExtend<ForWrapped<Plain>>()
+  expectTypeOf<WithTheme>().not.toExtend<ForWrapped<WithTheme>>()
 })
 
 test('a variant value accepts styles, attributes, own variants, and parent variants', () => {
