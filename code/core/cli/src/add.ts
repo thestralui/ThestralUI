@@ -19,7 +19,7 @@ marked.setOptions({
 const home = homedir()
 const thestraluiDir = path.join(home, '.thestralui')
 
-export const generatedPackageTypes = ['font', 'icon'] as const
+const generatedPackageTypes = ['font', 'icon'] as const
 export const installGeneratedPackage = async (type: string, packagesPath?: string) => {
   packagesPath = packagesPath || path.join(process.cwd(), 'packages')
   if (!generatedPackageTypes.includes(type as (typeof generatedPackageTypes)[number])) {

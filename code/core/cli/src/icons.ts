@@ -9,9 +9,9 @@ import path from 'node:path'
 import chalk from 'chalk'
 
 // pinned so a cli release only changes output when these move
-export const LUCIDE_VERSION = '1.49.0'
-export const HEROICONS_VERSION = '2.2.0'
-export const PHOSPHOR_VERSION = '2.1.1'
+const LUCIDE_VERSION = '1.49.0'
+const HEROICONS_VERSION = '2.2.0'
+const PHOSPHOR_VERSION = '2.1.1'
 
 const libraries = ['lucide', 'heroicons', 'phosphor'] as const
 type Library = (typeof libraries)[number]
@@ -219,7 +219,7 @@ const elements: Record<string, string> = {
 // globals a component name would shadow; oxlint/eslint flag these
 const restrictedNames = ['Infinity', 'NaN', 'undefined']
 
-export function svgToComponent(name: string, svg: string) {
+function svgToComponent(name: string, svg: string) {
   const root = parseSvg(svg)
   const used = new Set<string>()
   const ref = (element: string) => (element === name ? `_${element}` : element)

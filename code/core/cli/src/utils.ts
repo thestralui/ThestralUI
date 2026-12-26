@@ -1,4 +1,4 @@
-import type { ThestralUIOptions, ThestralUIProjectInfo } from '@thestralui/static'
+import type { ThestralUIOptions } from '@thestralui/static'
 import type { CLIResolvedOptions, CLIUserOptions } from '@thestralui/types'
 import chalk from 'chalk'
 import { pathExists, readJSON } from 'fs-extra'
@@ -64,13 +64,6 @@ export async function getOptions({
   }
 }
 
-export function ensure(condition: boolean, message: string) {
-  if (!condition) {
-    console.error(chalk.red.bold('Error:'), chalk.yellow(`${message}`))
-    process.exit(1)
-  }
-}
-
 const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
 let cachedPath = ''
 
@@ -84,28 +77,4 @@ async function getDefaultThestralUIConfigPath() {
   }
   cachedPath = found
   return found
-}
-
-export const loadThestralUI = async (
-  opts: Partial<ThestralUIOptions>
-): Promise<ThestralUIProjectInfo | null> => {
-  const {
-    loadThestralUI: loadThestralUIStatic,
-  } = require('@thestralui/static/loadThestralUI')
-  const loaded = await loadThestralUIStatic({
-    components: ['thestralui'],
-    ...opts,
-    config: opts.config ?? (await getDefaultThestralUIConfigPath()),
-  })
-  return loaded
-}
-
-const disposers = new Set<Function>()
-
-export function registerDispose(cb: () => void) {
-  disposers.add(cb)
-}
-
-export function disposeAll() {
-  disposers.forEach((cb) => cb())
 }

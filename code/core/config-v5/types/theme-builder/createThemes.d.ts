@@ -69,7 +69,6 @@ export declare function createThemes<Extra extends ExtraThemeValuesByScheme = Ex
         palette?: string;
     };
 }, GrandChildrenThemes extends undefined ? undefined : Record<keyof GrandChildrenThemes, any>, Accent extends undefined ? false : true, ComponentThemes, Record<string, string>>>['themes'];
-export declare const getLastBuilder: () => ThemeBuilder<import("./ThemeBuilder.js").ThemeBuilderInternalState, Record<string, string>> | null;
 /**
  * V4 version of createThemes - uses v4 theme ordering for backwards compatibility.
  * Use this for v4 themes (like v4-thestralui.ts).
@@ -98,12 +97,6 @@ export declare function createSimpleThemeBuilder<Extra extends ExtraThemeValuesB
 }): {
     themeBuilder: ThemeBuilder<any>;
     themes: Record<ThemeNames, FullTheme & GetThemeReturn>;
-};
-export declare const getComponentThemes: (components: SimpleThemesDefinition) => {
-    [k: string]: {
-        parent: string;
-        template: string;
-    };
 };
 export declare function createPalettes(palettes: BuildPalettes): SimplePaletteDefinitions;
 /**

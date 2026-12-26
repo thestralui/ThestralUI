@@ -1,110 +1,6 @@
 {
   "entries": [
     {
-      "fingerprint": "0e44161212d84bd822f7faa1dc5812ca75531a760939f5c967b2ce095395d1e6",
-      "path": "code/core/cli/run.cjs",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of run.cjs before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "81b8869f0407ef63cd7ce287ad7e7dad8c1aa86041632619ade7e241925d3aeb",
-      "path": "code/core/cli/src/add.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of generatedPackageTypes in add.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3b2d4c80e19a57f2be8b131bdc583eea2e662927e376787ed8c745efb46fcd72",
-      "path": "code/core/cli/src/generate.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of generate.ts before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3c270f8e74bb184c1a378611b119a5d2a5efed57c819a5364680ba3ddc23dfef",
-      "path": "code/core/cli/src/icons.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of HEROICONS_VERSION in icons.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "857703139e25fc29c41ab9ea95b243ae47bea91ea2009c91ddca4f2060da24de",
-      "path": "code/core/cli/src/icons.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of LUCIDE_VERSION in icons.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ecc851f1f4c3755844607ae12ec93b1e23085dc23bacf3ceb2022bae52b6398a",
-      "path": "code/core/cli/src/icons.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of PHOSPHOR_VERSION in icons.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "f1c109461e0e956baf77264bec3f154072413390902ccf88a6755a921e4636c6",
-      "path": "code/core/cli/src/icons.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of svgToComponent in icons.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a051b69dc8aeec9894f4e35185d80c4ccd7f867444004ed8581f21393c510f0b",
-      "path": "code/core/cli/src/migrate.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of getMigrationPrompt in migrate.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6ef1ffd35734a1f3863ef0beea6adb200705573e320872ebd413b2927da373c5",
-      "path": "code/core/cli/src/setup-prompt.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of setupPrompt in setup-prompt.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "8697fb5c8253682b379fce562552080f864676e23296b9baa42287665c9e1433",
-      "path": "code/core/cli/src/update.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of update.ts before retiring this unreferenced file.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "12cbfa62d9f826a583ddd85d5388506bc9b426241e42809477b086e0535ccb0f",
-      "path": "code/core/cli/src/utils.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of registerDispose in utils.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6e3c13ec9ed1df4637eb16153a9be954f9c6b66d9bc0c751fa338549f0234515",
-      "path": "code/core/cli/src/utils.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of ensure in utils.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "4b427c655adc2a0421efb14af2d71e7f51af1055268b1194b8c1b1f48247dc2c",
-      "path": "code/core/cli/src/utils.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of loadThestralUI in utils.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "b2394466e1c5494726c5c056e8d6cb4522c2a46d14bbb3e92c2aa564abd197cf",
       "path": "code/core/codemod-flat-values/src/builtInNames.ts",
       "rule": "unused-export",
@@ -166,38 +62,6 @@
       "rule": "unused-export",
       "owner": "thestral-ui",
       "reason": "Confirm consumers of grammarEntries in grammar.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "212a7facb5a34fd091adc93424203ebd9fce329f69df58fc63994b1aa97939da",
-      "path": "code/core/config-v5/src/create-theme/tests.tsx",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Check test discovery and package fixture entrypoints for tests.tsx before removing the source.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "aad879bfdc04314d4c978eaf7215aeec5245c7fac021133df3c1cade45542cd1",
-      "path": "code/core/config-v5/src/theme-builder/createThemes.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of getLastBuilder in createThemes.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c81b8b77150f437512f40a634f23aa2bef8bcd7c51274cbfb54d815815a206e3",
-      "path": "code/core/config-v5/src/theme-builder/createThemes.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of getComponentThemes in createThemes.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "215b37969ffbc95a243eeb04ad8e04eeb4347a35a05c96f659a5fabc90ed2f6c",
-      "path": "code/core/config-v5/src/theme-builder/helpers.ts",
-      "rule": "unused-export",
-      "owner": "thestral-ui",
-      "reason": "Confirm consumers of objectEntries in helpers.ts across installed package subpaths before removing its export.",
       "expires": "2027-03-01"
     },
     {
@@ -350,14 +214,6 @@
       "rule": "unused-export",
       "owner": "thestral-ui",
       "reason": "Confirm consumers of makeRainbowChalk in rainbowChalk.ts across installed package subpaths before removing its export.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "57467487816c624c98d860b62f3cd37c57d2cd0720811e3c1d33ec539229fc31",
-      "path": "code/core/eslint-plugin/src/validFlatValues.ts",
-      "rule": "unused-file",
-      "owner": "thestral-ui",
-      "reason": "Verify build entrypoints and installed-package consumers of validFlatValues.ts before retiring this unreferenced file.",
       "expires": "2027-03-01"
     },
     {

@@ -1,9 +1,7 @@
 import arg from 'arg'
 import chalk from 'chalk'
 
-import { disposeAll, getOptions } from './utils'
-
-process.on('exit', disposeAll)
+import { getOptions } from './utils'
 
 const COMMAND_MAP = {
   check: {
