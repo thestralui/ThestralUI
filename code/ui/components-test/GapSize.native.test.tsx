@@ -29,6 +29,13 @@ test('negative theme spaces never produce negative spacer dimensions', () => {
   expect(view.getByTestId('gap').props.style).toMatchObject({ width: 0, height: 0 })
 })
 
+test('a shrinking spacer respects a maximum below its preferred size', () => {
+  const page = mount(<Spacer testID="gap" size={120} maxWidth={24} flexShrink={1} />)
+  const style = page.getByTestId('gap').props.style
+  expect(style).toMatchObject({ width: 120, maxWidth: 24, flexShrink: 1 })
+  expect(style.minWidth ?? 0).toBeLessThanOrEqual(24)
+})
+
 test.each(['space.4', '$space.4'])(
   'a qualified gap size %s resolves against the space scale',
   (size) => {
