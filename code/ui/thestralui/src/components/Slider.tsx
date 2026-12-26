@@ -7,6 +7,7 @@
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
+  type WithDeclaredVariants,
   createStyledHOC,
   createRefComponent,
   createStyledContext,
@@ -98,7 +99,7 @@ const ThumbControl = nativeControlTarget.host
     ))
   : UiSlider.Thumb
 
-export const SliderThumbFrame = styled(ThumbControl, {
+const SliderThumbFrameBase = styled(ThumbControl, {
   displayName: 'SliderThumb',
   context: SliderSizeContext,
   borderWidth: 2,
@@ -125,6 +126,10 @@ export const SliderThumbFrame = styled(ThumbControl, {
   },
 })
 
+export const SliderThumbFrame: WithDeclaredVariants<
+  typeof SliderThumbFrameBase,
+  'orientation'
+> = SliderThumbFrameBase
 export const SliderThumb = SliderThumbFrame
 
 // see Dialog.tsx: withStaticProperties assigns in place, so composing onto UiSlider

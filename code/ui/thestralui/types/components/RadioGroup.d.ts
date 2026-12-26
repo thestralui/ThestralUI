@@ -1,6 +1,8 @@
 import { type ComponentSize, type GetProps } from '@thestralui/core';
 export type RadioGroupSize = ComponentSize | boolean;
-export declare const RadioGroupFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof {
+export declare const RadioGroupFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, keyof {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
     value?: string;
     defaultValue?: string;
@@ -20,9 +22,9 @@ export declare const RadioGroupFrame: import("@thestralui/core").ThestralUICompo
     name?: string;
     native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, keyof {
+}, "orientation">, keyof {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
     value?: string;
     defaultValue?: string;
@@ -54,7 +56,9 @@ export declare const RadioGroupItem: import("@thestralui/core").ThestralUICompon
 export declare const RadioGroupIndicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "forceMount"> & {
     forceMount?: boolean;
 }, import("@thestralui/core").StackStyleBase, Omit<{}, "forceMount">, import("@thestralui/core").StaticConfigPublic>;
-export declare const RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof {
+export declare const RadioGroup: import("@thestralui/core").Combined<import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps & {
+    orientation?: import("@thestralui/core").FlatClauseString | NonNullable<"horizontal" | "vertical" | undefined> | import("@thestralui/core").FlatStyleObject<NonNullable<"horizontal" | "vertical" | undefined>> | undefined;
+}, keyof {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
     value?: string;
     defaultValue?: string;
@@ -74,9 +78,9 @@ export declare const RadioGroup: import("@thestralui/core").Combined<import("@th
     name?: string;
     native?: import('@thestralui/core').NativeValue;
     accentColor?: string;
-}, import("@thestralui/core").StackStyleBase, Omit<{
+}, import("@thestralui/core").StackStyleBase, Omit<Omit<{
     orientation?: "horizontal" | "vertical" | undefined;
-}, keyof {
+}, "orientation">, keyof {
     dir?: import("@thestralui/roving-focus").RovingFocusGroupProps['dir'];
     value?: string;
     defaultValue?: string;
