@@ -12689,54 +12689,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "1924fe0578f0704c612af6026a87a5eccf6ac18beee4617f0271e6f0bd14e6bc",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ h: number; p: string; pos: string; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<ThestralUIComponentPropsBaseBase & Omit<StackNonStyleProps, \"onScroll\" | \"style\"> &…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a05e509d0bccd6c8fd7e38b07cc3d6e7e42ca832ae9999be769831cb33b7b51c",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ h: number; bg: string; t: number; pos: string; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps, \"scope\"> & Omit<{}, \"scope\"> & { scope?:…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c82c3dfab545f3250cad5e3ec6c54a95bcfcbf66add12d43e8146d2cbe8d890e",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ h: number; p: string; children: Element[]; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps, \"adjustPaddingForOffscreenContent\" |…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d247f1df4bc8364b55cf7b81e7b801778b7ced4ea21d879494c1e9fe58e717ef",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ bg: string; o: number; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps, \"scope\"> & Omit<{}, \"scope\"> & { scope?: string | undefined; },…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d765d302599d7380f669144ef2113076d95006ba44cfec60e6fa6f3d256934ce",
-      "path": "code/ui/sheet/test/Sheet.test-d.tsx",
-      "rule": "TS2322",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Type '{ bg: string; o: number; }' is not assignable to type 'IntrinsicAttributes & Omit<Omit<RNThestralUIViewNonStyleProps, \"disableHideBottomOverflow\" | \"scope\"> &…",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3678134227503a43c890fe59e0efbdf1614b803c59b4f1ebd6a957eef92eede8",
-      "path": "code/ui/sheet/test/useSheetScrollViewGestures.native.test.ts",
-      "rule": "TS2554",
-      "owner": "thestral-ui",
-      "reason": "Existing test input requires strict migration. Expected 0 arguments, but got 1.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "5b2036cfcac6aeb0f8f873502f7d5098421ed61c7a540cd7aa7506b2d805a85b",
       "path": "scripts/check-advisories.ts",
       "rule": "TS1375",

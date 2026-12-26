@@ -54,7 +54,7 @@ describe('useSheetScrollViewGestures (native)', () => {
     gestures.onResponderMove(touch(360))
     expect(scrollBridge.scrollLock).toBe(true)
 
-    gestures.onResponderRelease(touch(360))
+    gestures.onResponderRelease()
     expect(scrollBridge.scrollLock).toBe(false)
     expect(scrollBridge.release).toHaveBeenCalledTimes(1)
   })

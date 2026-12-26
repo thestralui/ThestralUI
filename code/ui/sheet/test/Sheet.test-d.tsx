@@ -14,6 +14,13 @@ import {
   SheetRoot,
 } from '../src/Sheet'
 
+// These consumers run with the default shorthand map installed.
+declare module '@thestralui/web' {
+  interface ThestralUICustomConfig {
+    shorthands: typeof import('@thestralui/shorthands').shorthands
+  }
+}
+
 const StyledHandle = styled(Sheet.Handle, {
   displayName: 'TypeTestSheetHandle',
   backgroundColor: 'background',
