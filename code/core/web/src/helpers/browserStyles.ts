@@ -14,6 +14,19 @@ export function getRootStyle() {
   return getComputedStyle(document.documentElement)
 }
 
+// CSSOMs without cascade layers drop the whole block, including the theme
+// metadata needed for hydration. Use the same capability for text and CSSOM.
+export function getCSSLayer() {
+  if (
+    typeof document !== 'undefined' &&
+    (typeof CSSLayerBlockRule === 'undefined' ||
+      typeof CSS === 'undefined' ||
+      !CSS.supports?.('color', 'revert-layer'))
+  )
+    return ''
+  return process.env.THESTRALUI_CSS_LAYER || 'thestralui'
+}
+
 export function createRuntimeSheet(nonce: string) {
   if (typeof document === 'undefined' || !document.head) return null
   const styleTag = document.createElement('style')
@@ -22,7 +35,7 @@ export function createRuntimeSheet(nonce: string) {
     styleTag.nonce = nonce
   }
   const rootSheet = document.head.appendChild(styleTag).sheet
-  const layer = process.env.THESTRALUI_CSS_LAYER
+  const layer = getCSSLayer()
   if (rootSheet && layer) {
     const index = rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
     const layerRule = rootSheet.cssRules[index]
@@ -37,7 +50,9 @@ export function writeFontStyle(name: string, fontVars: string[]) {
   const styleElement: HTMLStyleElement =
     document.querySelector(`style[${FONT_DATA_ATTRIBUTE_NAME}="${name}"]`) ||
     document.createElement('style')
-  styleElement.innerText = `:root .font_${name} {${fontVars.join(';')}}`
+  const layer = getCSSLayer()
+  const rule = `:root .font_${name} {${fontVars.join(';')}}`
+  styleElement.innerText = layer ? `@layer ${layer} {${rule}}` : rule
   styleElement.setAttribute(FONT_DATA_ATTRIBUTE_NAME, name)
   document.head.appendChild(styleElement)
 }

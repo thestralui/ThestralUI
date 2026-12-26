@@ -100,9 +100,6 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
 
   const contrastRules: string[] = []
   if (config.highContrastThemes) {
-    // In a configured layer the contrast selector already wins. A legacy
-    // unlayered theme needs a priority override only for the requested tokens.
-    const priority = process.env.THESTRALUI_CSS_LAYER ? '' : '!important'
     const groups = new Map<string, string[]>()
     for (const name of props.names) {
       const values = getHighContrastValues(name, config.highContrastThemes)
@@ -117,7 +114,7 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
           scopes.some((scope) => scope?.[target] !== undefined)
             ? `var(${themeVarName(target)})`
             : target
-        declarations += `${themeVarName(key)}:${value}${priority};`
+        declarations += `${themeVarName(key)}:${value};`
       }
       if (!declarations) continue
       const names = groups.get(declarations)
@@ -142,8 +139,7 @@ export function getThemeCSSRules(props: ThemeCSSProps): string[] {
   return [...renderThemeRules(props, vars), ...contrastRules]
 
   function wrapContrast(content: string) {
-    const media = `@media(prefers-contrast:more){${content}}`
-    return process.env.THESTRALUI_CSS_LAYER ? media : `@layer thestralui{${media}}`
+    return `@media(prefers-contrast:more){${content}}`
   }
 
   function renderThemeRules(

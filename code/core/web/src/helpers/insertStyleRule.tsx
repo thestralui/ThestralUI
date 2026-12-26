@@ -1,4 +1,9 @@
-import { createRuntimeSheet, getDocumentSheets, getRootStyle } from './browserStyles'
+import {
+  createRuntimeSheet,
+  getCSSLayer,
+  getDocumentSheets,
+  getRootStyle,
+} from './browserStyles'
 import { cache } from 'react'
 import type { GetCSSState } from './createDesignSystem'
 import { StyleObjectIdentifier, StyleObjectRules } from '@thestralui/helpers'
@@ -119,7 +124,7 @@ export function getAllRules() {
 }
 
 export function wrapStyleRules(css: string): string {
-  const layer = process.env.THESTRALUI_CSS_LAYER
+  const layer = getCSSLayer()
   return layer && css ? `@layer ${layer} {\n${css}\n}` : css
 }
 
