@@ -1,3 +1,4 @@
+import type { Plugin } from 'esbuild';
 /**
  * alias plugin
  * @description
@@ -11,8 +12,5 @@
  * `import { something } from '/some/absolute/path/xxx'`
  * @param {object} config
  */
-export declare const esbuildAliasPlugin: (config: any) => {
-    name: string;
-    setup(build: any): void;
-};
+export declare const esbuildAliasPlugin: (config: Record<string, string>) => Plugin;
 //# sourceMappingURL=esbuildAliasPlugin.d.ts.map

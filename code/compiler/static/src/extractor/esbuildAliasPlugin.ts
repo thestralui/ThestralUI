@@ -1,3 +1,5 @@
+import type { Plugin } from 'esbuild'
+
 /**
  * alias plugin
  * @description
@@ -11,7 +13,7 @@
  * `import { something } from '/some/absolute/path/xxx'`
  * @param {object} config
  */
-export const esbuildAliasPlugin = (config) => {
+export const esbuildAliasPlugin = (config: Record<string, string>): Plugin => {
   const alias = config && Object.keys(config)
   return {
     name: 'path-alias',

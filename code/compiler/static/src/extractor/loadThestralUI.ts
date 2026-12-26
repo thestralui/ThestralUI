@@ -67,7 +67,9 @@ export async function loadThestralUI(
     const maybeThestralUIConfig = bundleInfo.thestraluiConfig as ThestralUIInternalConfig
     if (maybeThestralUIConfig && !maybeThestralUIConfig.parsed) {
       const { createThestralUI } = requireThestralUICore(props.platform || 'web')
-      bundleInfo.thestraluiConfig = createThestralUI(bundleInfo.thestraluiConfig as any)
+      bundleInfo.thestraluiConfig = createThestralUI(
+        bundleInfo.thestraluiConfig
+      ) as ThestralUIInternalConfig
     }
 
     if (!hasBundledConfigChanged()) {
@@ -379,7 +381,8 @@ export function loadThestralUISync({
   const props = getFilledOptions(propsIn)
   const previousIsStatic = process.env.IS_STATIC
   const previousIsServer = process.env.THESTRALUI_IS_SERVER
-  const previousDev = globalThis['__DEV__' as any]
+  const runtime: typeof globalThis & { __DEV__?: boolean } = globalThis
+  const previousDev = runtime.__DEV__
 
   // lets shim require and avoid importing react-native + react-native-web
   // we just need to read the config around them
@@ -392,7 +395,7 @@ export function loadThestralUISync({
   })
 
   try {
-    globalThis['__DEV__' as any] = process.env.NODE_ENV === 'development'
+    runtime.__DEV__ = process.env.NODE_ENV === 'development'
     // config
     let thestraluiConfig: ThestralUIInternalConfig | null = null
     if (propsIn.config) {
@@ -439,13 +442,16 @@ export function loadThestralUISync({
       nameToPaths: getNameToPaths(),
     } satisfies ThestralUIProjectInfo
 
-    if (thestraluiConfig) {
+    if (info.thestraluiConfig) {
       const { outputCSS } = props
       if (outputCSS) {
-        writeThestralUICSS(outputCSS, thestraluiConfig)
+        writeThestralUICSS(outputCSS, info.thestraluiConfig)
       }
 
-      regenerateConfigSync(props, info)
+      regenerateConfigSync(
+        props,
+        info as typeof info & { thestraluiConfig: typeof info.thestraluiConfig }
+      )
     }
 
     last[key] = {
@@ -459,7 +465,7 @@ export function loadThestralUISync({
     else process.env.IS_STATIC = previousIsStatic
     if (previousIsServer === undefined) delete process.env.THESTRALUI_IS_SERVER
     else process.env.THESTRALUI_IS_SERVER = previousIsServer
-    globalThis['__DEV__' as any] = previousDev
+    runtime.__DEV__ = previousDev
     unregister()
   }
 }

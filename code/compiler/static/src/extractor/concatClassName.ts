@@ -14,7 +14,7 @@ export function concatClassName(_cn: Record<string, any> | null | undefined): st
   let final = ''
 
   const len = args.length
-  let propObjects: any = null
+  let propObjects: Record<string, unknown>[] | null = null
   for (let x = len; x >= 0; x--) {
     const cns = args[x]
 
