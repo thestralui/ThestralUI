@@ -9,13 +9,13 @@
 | `children?` | `ReactNode` |
 | `disableOutsidePointerEvents?` | `boolean \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
-| `onBlurCapture?` | `any` |
+| `onBlurCapture?` | `FocusEventHandler<HTMLElement> \| undefined` |
 | `onDismiss?` | `((details: DismissableDismissDetails) => void) \| undefined` |
 | `onEscapeKeyDown?` | `((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void) \| undefined` |
-| `onFocusCapture?` | `any` |
+| `onFocusCapture?` | `FocusEventHandler<HTMLElement> \| undefined` |
 | `onFocusOutside?` | `((details: FocusOutsideDetails) => void) \| undefined` |
 | `onInteractOutside?` | `((details: InteractOutsideDetails) => void) \| undefined` |
-| `onPointerDownCapture?` | `any` |
+| `onPointerDownCapture?` | `PointerEventHandler<HTMLElement> \| undefined` |
 | `onPointerDownOutside?` | `((details: PointerDownOutsideDetails) => void) \| undefined` |
 | `ref?` | `Ref<HTMLElement> \| undefined` |
 

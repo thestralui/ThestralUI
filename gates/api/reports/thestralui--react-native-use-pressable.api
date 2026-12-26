@@ -1,5 +1,5 @@
 # @thestralui/react-native-use-pressable
 
 [. types] types/index.d.ts
-PressResponderConfig = export type PressResponderConfig = any;
+PressResponderConfig = export type PressResponderConfig = ConstructorParameters<typeof PressResponder>[0];
 usePressEvents = export declare function usePressEvents(_: unknown, config?: PressResponderConfig): any;

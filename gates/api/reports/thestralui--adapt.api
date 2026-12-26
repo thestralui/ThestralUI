@@ -74,7 +74,7 @@ AdaptTargetTransitionEvent = export type AdaptTargetTransitionEvent = {
 };
 AdaptWhen = export type AdaptWhen = MediaQueryKeyString | boolean | null;
 ProvideAdaptContext = ProvideAdaptContext: ({ children, ...context }: AdaptParentContextI & {
-    children: any;
+    children: React.ReactNode;
 }) => React.JSX.Element
 useAdaptContext = useAdaptContext: (scope?: string) => AdaptParentContextI
 useAdaptIsActive = useAdaptIsActive: (scope?: string) => boolean

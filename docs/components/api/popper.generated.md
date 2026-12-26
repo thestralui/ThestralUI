@@ -63,10 +63,10 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `arrowRef?` | `any` |
+| `arrowRef?` | `Ref<ThestralUIElement> \| undefined` |
 | `arrowStyle?` | `(Partial<Coords> & { centerOffset: number; }) \| undefined` |
 | `children?` | `ReactNode` |
-| `context?` | `any` |
+| `context?` | `FloatingInteractionContext \| undefined` |
 | `elements?` | `{ reference: ReferenceType \| null; floating: HTMLElement \| null; } \| undefined` |
 | `floatingStyles?` | `CSSProperties \| undefined` |
 | `getFloatingProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
@@ -128,7 +128,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | --- | --- |
 | `arrowStyle?` | `(Partial<Coords> & { centerOffset: number; }) \| undefined` |
 | `children?` | `ReactNode` |
-| `context?` | `any` |
+| `context?` | `FloatingInteractionContext \| undefined` |
 | `getFloatingProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
 | `getReferenceProps?` | `((props: { [key: string]: any; ref: any; }) => any) \| undefined` |
 | `onArrowSize?` | `((val: number) => void) \| undefined` |
@@ -137,7 +137,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `scope?` | `string \| undefined` |
 | `transformOrigin?` | `{ x: string; y: string; } \| undefined` |
 | `triggerElements?` | `PopupTriggerMap \| undefined` |
-| `arrowRef` | `any` |
+| `arrowRef` | `Ref<ThestralUIElement>` |
 | `elements` | `{ reference: ReferenceType \| null; floating: HTMLElement \| null; }` |
 | `floatingStyles` | `CSSProperties` |
 | `hasFloating` | `boolean` |

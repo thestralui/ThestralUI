@@ -1,7 +1,7 @@
 # @thestralui/scroll-view
 
 [. browser types] types/index.d.ts
-ScrollView = ScrollView: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("./WebScrollView.js").ScrollViewRef, import("@thestralui/web").ThestralUIComponentPropsBaseBase & Omit<import("@thestralui/web").StackNonStyleProps, "onScroll" | "style"> & import("@thestralui/web").RNViewProps & Omit<import("@thestralui/react-native-types").ScrollViewProps, "contentContainerStyle" | "keyboardShouldPersistTaps" | "onMomentumScrollBegin" | "onMomentumScrollEnd" | "onScrollBeginDrag" | "onScrollEndDrag" | "onScrollToTop" | "pointerEvents" | "refreshControl" | keyof import("@thestralui/web").RNViewProps | keyof import("@thestralui/web").StackNonStyleProps> & {
+ScrollView = ScrollView: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("./WebScrollView.js").ScrollViewRef, Omit<import("@thestralui/web").ThestralUIComponentPropsBaseBase, "children"> & Omit<import("@thestralui/web").StackNonStyleProps, "onScroll" | "style"> & import("@thestralui/web").RNViewProps & Omit<import("@thestralui/react-native-types").ScrollViewProps, "contentContainerStyle" | "keyboardShouldPersistTaps" | "onMomentumScrollBegin" | "onMomentumScrollEnd" | "onScrollBeginDrag" | "onScrollEndDrag" | "onScrollToTop" | "pointerEvents" | "refreshControl" | keyof import("@thestralui/web").RNViewProps | keyof import("@thestralui/web").StackNonStyleProps> & {
     pointerEvents?: import("@thestralui/web").ViewProps['pointerEvents'];
     style?: import("@thestralui/web").StackNonStyleProps['style'];
     contentContainerStyle?: import("@thestralui/web").StylePiece | import("@thestralui/web").StackNonStyleProps['style'];
@@ -139,7 +139,7 @@ WebScrollViewProps = export type WebScrollViewProps = Omit<StackNonStyleProps, '
 };
 [. types] types/index.d.ts
 [./web types] types/web.d.ts
-ScrollView = ScrollView: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("./WebScrollView.js").ScrollViewRef, import("@thestralui/web").ThestralUIComponentPropsBaseBase & Omit<import("@thestralui/web").StackNonStyleProps, "onScroll" | "style"> & import("@thestralui/web").RNViewProps & Omit<import("@thestralui/react-native-types").ScrollViewProps, "contentContainerStyle" | "keyboardShouldPersistTaps" | "onMomentumScrollBegin" | "onMomentumScrollEnd" | "onScrollBeginDrag" | "onScrollEndDrag" | "onScrollToTop" | "pointerEvents" | "refreshControl" | keyof import("@thestralui/web").RNViewProps | keyof import("@thestralui/web").StackNonStyleProps> & {
+ScrollView = ScrollView: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("./WebScrollView.js").ScrollViewRef, Omit<import("@thestralui/web").ThestralUIComponentPropsBaseBase, "children"> & Omit<import("@thestralui/web").StackNonStyleProps, "onScroll" | "style"> & import("@thestralui/web").RNViewProps & Omit<import("@thestralui/react-native-types").ScrollViewProps, "contentContainerStyle" | "keyboardShouldPersistTaps" | "onMomentumScrollBegin" | "onMomentumScrollEnd" | "onScrollBeginDrag" | "onScrollEndDrag" | "onScrollToTop" | "pointerEvents" | "refreshControl" | keyof import("@thestralui/web").RNViewProps | keyof import("@thestralui/web").StackNonStyleProps> & {
     pointerEvents?: import("@thestralui/web").ViewProps['pointerEvents'];
     style?: import("@thestralui/web").StackNonStyleProps['style'];
     contentContainerStyle?: import("@thestralui/web").StylePiece | import("@thestralui/web").StackNonStyleProps['style'];

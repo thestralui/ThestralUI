@@ -201,7 +201,7 @@
 | `caret?` | `FlatStyleValue<Caret \| undefined>` |
 | `caretColor?` | `FlatStyleValue<GetThemeValueForKey<"caretColor"> \| undefined>` |
 | `caretShape?` | `FlatStyleValue<CaretShape \| undefined>` |
-| `children?` | `any` |
+| `children?` | `ReactNode` |
 | `className?` | `string \| undefined` |
 | `clear?` | `FlatStyleValue<Clear \| undefined>` |
 | `clip?` | `FlatStyleValue<Clip \| undefined>` |

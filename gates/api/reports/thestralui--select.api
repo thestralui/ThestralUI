@@ -3,10 +3,10 @@
 [. types] types/index.d.ts
 EmitterSubscriber = export type EmitterSubscriber<Val> = (cb: (val: Val) => void) => DisposeFn;
 ForwardSelectContext = ForwardSelectContext: ({ context, itemContext, children, }: {
-    children?: any;
+    children?: ReactNode;
     context: SelectContextValue;
     itemContext: SelectItemParentContextValue;
-}) => any
+}) => ReactNode
 ITEM_TEXT_NAME = ITEM_TEXT_NAME = "SelectItemText"
 Select = Select: import("@thestralui/helpers").Combined<typeof SelectRoot, {
     Root: typeof SelectRoot;
@@ -74,7 +74,7 @@ SelectContextValue = export interface SelectContextValue {
     dir?: SelectDirection;
     scopeName: string;
     adaptScope: string;
-    value: any;
+    value: SelectSelection;
     mode: SelectMode;
     selectedValues: string[];
     selectedIndex: number;
@@ -177,7 +177,7 @@ SelectItemParentContextValue = export interface SelectItemParentContextValue {
     search: (text: string, event?: unknown) => void;
 }
 SelectItemParentProvider = SelectItemParentProvider: import("react").Provider<SelectItemParentContextValue> & import("react").ProviderExoticComponent<Partial<SelectItemParentContextValue> & {
-    children?: import("react").ReactNode;
+    children?: ReactNode;
     scope?: string;
 }>
 SelectItemProps = export interface SelectItemProps extends Omit<GetProps<typeof SelectItemFrame>, keyof SelectItemExtraProps>, SelectItemExtraProps {
@@ -254,7 +254,7 @@ SelectProps = export interface SelectProps<Value extends string = string, Multip
     zIndex?: number;
 }
 SelectProvider = SelectProvider: import("react").Provider<SelectContextValue> & import("react").ProviderExoticComponent<Partial<SelectContextValue> & {
-    children?: import("react").ReactNode;
+    children?: ReactNode;
     scope?: string;
 }>
 SelectRoot = export declare function SelectRoot<Value extends string = string, Multiple extends boolean | undefined = false>(props: SelectScopedProps<SelectProps<Value, Multiple>>): React.JSX.Element;

@@ -44,7 +44,7 @@ BorderValue = export type BorderValue = BorderPreset | (string & {});
 BoxShadowValue = export type BoxShadowValue = BoxShadowPreset | (string & {});
 CallbackSetState = export type CallbackSetState<State> = (next: (cb: State) => State) => void;
 ClientOnly = ClientOnly: ({ children, enabled }: {
-	children: any;
+	children: React.ReactNode;
 	enabled?: boolean;
 }) => React.ReactNode
 ClientOnlyContext = ClientOnlyContext: React.Context<boolean>
@@ -386,8 +386,8 @@ RNTextProps = export interface RNTextProps extends RNExtraProps {
     onTextLayout?: OnTextLayout;
 }
 RNViewProps = export interface RNViewProps extends GestureResponderHandlers, RNExtraProps {
-    rel?: any;
-    download?: any;
+    rel?: string;
+    download?: boolean | string;
 }
 Radius = export type Radius = GetTokenString<keyof Tokens['radius']> | ThemeValueFallbackRadius | number | RemString | true;
 RadiusTokens = export type RadiusTokens = Radius;
@@ -668,7 +668,7 @@ ThemeParsed = export type ThemeParsed = {
 ThemeProps = export interface ThemeProps {
     className?: string;
     name?: Exclude<ThemeName, number> | null;
-    children?: any;
+    children?: ReactNode;
     debug?: DebugProp;
     forceClassName?: boolean;
     shallow?: boolean;
@@ -677,7 +677,7 @@ ThemeProvider = ThemeProvider: (props: ThemeProviderProps) => import("react").JS
 ThemeProviderProps = export type ThemeProviderProps = {
     className?: string;
     defaultTheme: string | null | undefined;
-    children?: any;
+    children?: ReactNode;
     /**
      * This provider is mounted inside a page it does not own, so it must not write
      * its theme class onto `html` or `body`. Its theme class goes on its own node
@@ -761,7 +761,7 @@ ThestralUIComponentPropsBaseBase = export type ThestralUIComponentPropsBaseBase 
     dangerouslySetInnerHTML?: {
         __html: string;
     };
-    children?: any | any[];
+    children?: ReactNode;
     debug?: DebugProp;
     disabled?: boolean;
     /**
@@ -4933,7 +4933,7 @@ TargetKey = export type TargetKey = {
     metaKey?: boolean;
     repeat?: boolean;
 };
-ThestralUIProvider = ThestralUIProvider: FunctionComponent<any>
+ThestralUIProvider = ThestralUIProvider: FunctionComponent<RuntimeProviderProps>
 androidMediaSize = export declare function androidMediaSize(_value: unknown, _frame: Record<string, unknown>): {
     size: number;
     origin: number;

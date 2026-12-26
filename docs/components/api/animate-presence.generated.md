@@ -17,7 +17,7 @@
 
 | Property | Type |
 | --- | --- |
-| `custom?` | `any` |
+| `custom?` | `object \| undefined` |
 | `initial?` | `false \| VariantLabels \| undefined` |
 | `onExitComplete?` | `(() => void) \| undefined` |
 | `passThrough?` | `boolean \| undefined` |

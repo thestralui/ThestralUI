@@ -17,4 +17,4 @@ Square = Square: import("@thestralui/web").ThestralUIComponent<import("@thestral
     memo: true;
 }>
 SquareProps = export type SquareProps = GetProps<typeof SquareFrame>;
-getShapeSize = getShapeSize: import("@thestralui/web/types/types").StyledDynamicFn<number | import("@thestralui/web").Size, Record<string, any>>
+getShapeSize = getShapeSize: GetSize

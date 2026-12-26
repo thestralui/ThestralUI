@@ -55,10 +55,10 @@ Inherits [thestralui:View](base-view.generated.md).
 | `disableOutsidePointerEvents?` | `boolean \| undefined` |
 | `elevate?` | `FlatStyleValue<NonNullable<boolean \| undefined>> \| undefined` |
 | `forceUnmount?` | `boolean \| undefined` |
-| `onBlurCapture?` | `any` |
+| `onBlurCapture?` | `((event: FrameFocusEvent<"onBlurCapture">) => void) \| undefined` |
 | `onCloseAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
 | `onEscapeKeyDown?` | `((details: ThestralUIChangeEventDetails<"escape-key", KeyboardEvent<Element>>) => void) \| undefined` |
-| `onFocusCapture?` | `any` |
+| `onFocusCapture?` | `((event: FrameFocusEvent<"onFocusCapture">) => void) \| undefined` |
 | `onFocusOutside?` | `((details: FocusOutsideDetails) => void) \| undefined` |
 | `onOpenAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
 | `scope?` | `string \| undefined` |

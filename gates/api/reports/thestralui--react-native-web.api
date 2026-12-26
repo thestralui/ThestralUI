@@ -484,19 +484,12 @@ Platform = Platform: {
         web?: unknown;
     }): WebSelection<T>;
 }
-PressResponderConfig = export type PressResponderConfig = {
-    cancelable?: boolean | null;
-    disabled?: boolean | null;
-    delayLongPress?: number | null;
-    delayPressStart?: number | null;
-    delayPressEnd?: number | null;
-    onPress?: PressHandler;
-    onLongPress?: PressHandler;
-    onPressMove?: PressHandler;
-    onPressStart?: PressHandler;
-    onPressEnd?: PressHandler;
-    onPressChange?: (active: boolean) => void;
-};
+PressResponderConfig = export interface PressResponderConfig extends Omit<PressConfig, Contact> {
+    onPressStart?(event: WebContact<'onPressStart'>): void;
+    onPressEnd?(event: WebContact<'onPressEnd'>): void;
+    onLongPress?(event: WebContact<'onLongPress'>): void;
+    onPressMove?(event: WebContact<'onPressMove'>): void;
+}
 Pressable = Pressable: {
     (): null;
     (props: Omit<BrowserViewProps, "style"> & Pick<PressableProps, "accessibilityRole" | "accessibilityState" | "aria-disabled" | "children" | "delayLongPress" | "disabled" | "onBlur" | "onFocus" | "onHoverIn" | "onHoverOut" | "onLongPress" | "onPressIn" | "onPressMove" | "onPressOut" | "style"> & {

@@ -245,8 +245,6 @@ Inherits [thestralui:View](base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
-| `download?` | `string \| boolean \| undefined` |
-| `rel?` | `string \| undefined` |
 | `sectionPaddingVertical?` | `number \| undefined` |
 | `sectionTrailingSpace?` | `number \| undefined` |
 | `contentLabel` | `string` |

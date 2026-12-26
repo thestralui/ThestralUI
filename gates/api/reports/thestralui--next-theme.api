@@ -5,7 +5,7 @@ ColorScheme = export type ColorScheme = "dark" | "light";
 MEDIA = MEDIA = "(prefers-color-scheme: dark)"
 NextThemeProvider = NextThemeProvider: React.FunctionComponent<ThemeProviderProps>
 ThemeProviderProps = export interface ThemeProviderProps {
-	children?: any;
+	children?: ReactNode;
 	/** List of all available theme names */
 	themes?: string[];
 	/** Forced theme name for the current page */

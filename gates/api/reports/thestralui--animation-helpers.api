@@ -72,7 +72,7 @@ ResolvedTransition = export interface ResolvedTransition {
 	exit: ResolvedTransition | null;
 	diagnostics: readonly TransitionDiagnostic[];
 }
-TransitionPropInput = export type TransitionPropInput = any;
+TransitionPropInput = export type TransitionPropInput = import("@thestralui/style-grammar/transitions").TransitionObjectValue | null | undefined;
 TransitionResolver = export type TransitionResolver = {
 	resolve: (value: any, options: {
 		animations?: any;

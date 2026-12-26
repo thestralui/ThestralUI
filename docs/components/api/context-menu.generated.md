@@ -189,7 +189,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `onSelect?` | `((event?: Event \| undefined) => void) \| undefined` |
 | `scope?` | `string \| undefined` |
 | `textValue?` | `string \| undefined` |
-| `children` | `any` |
+| `children` | `ReactNode` |
 | `key` | `string` |
 | Excluded inherited properties | `children`, `download`, `onLayout`, `onMoveShouldSetResponder`, `onMoveShouldSetResponderCapture`, `onResponderEnd`, `onResponderGrant`, `onResponderMove`, `onResponderReject`, `onResponderRelease`, `onResponderStart`, `onResponderTerminate`, `onResponderTerminationRequest`, `onScrollShouldSetResponder`, `onScrollShouldSetResponderCapture`, `onSelectionChangeShouldSetResponder`, `onSelectionChangeShouldSetResponderCapture`, `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `ref`, `rel` |
 
@@ -299,7 +299,7 @@ Inherits [thestralui:View](base-view.generated.md).
 | `focusable?` | `boolean \| undefined` |
 | `hidden?` | `boolean \| undefined` |
 | `inert?` | `boolean \| undefined` |
-| `inlist?` | `any` |
+| `inlist?` | `string \| undefined` |
 | `inputMode?` | `"search" \| "none" \| "text" \| "email" \| "tel" \| "url" \| "numeric" \| "decimal" \| undefined` |
 | `internal_analyticTag?` | `string \| undefined` |
 | `ios?` | `{ style?: { tint?: string \| undefined; } \| undefined; lazy?: boolean \| undefined; } \| undefined` |
@@ -434,7 +434,6 @@ Inherits [thestralui:View](base-view.generated.md).
 | `property?` | `string \| undefined` |
 | `radioGroup?` | `string \| undefined` |
 | `referrerPolicy?` | `"no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url" \| undefined` |
-| `rel?` | `string \| undefined` |
 | `resizeMethod?` | `"scale" \| "resize" \| "none" \| "auto" \| undefined` |
 | `resizeMode?` | `ImageResizeMode \| undefined` |
 | `resizeMultiplier?` | `number \| undefined` |

@@ -44,7 +44,7 @@ BorderValue = export type BorderValue = BorderPreset | (string & {});
 BoxShadowValue = export type BoxShadowValue = BoxShadowPreset | (string & {});
 CallbackSetState = export type CallbackSetState<State> = (next: (cb: State) => State) => void;
 ClientOnly = ClientOnly: ({ children, enabled }: {
-	children: any;
+	children: React.ReactNode;
 	enabled?: boolean;
 }) => React.ReactNode
 ClientOnlyContext = ClientOnlyContext: React.Context<boolean>
@@ -159,6 +159,10 @@ FontTokens = export type FontTokens = GetTokenString<keyof ThestralUIConfig['fon
 FontTransformTokens = export type FontTransformTokens = GetTokenString<GetTokenFontKeysFor<'transform'>> | RNTextStyle['textTransform'];
 FontWeightTokens = export type FontWeightTokens = GetTokenString<GetTokenFontKeysFor<'weight'>> | FontWeightValues;
 Fonts = export type Fonts = RegisteredFont<ThestralUIConfig['fonts'], DefaultFont>;
+FrameFocusCaptureProps = export interface FrameFocusCaptureProps {
+    onBlurCapture?(event: FrameFocusEvent<'onBlurCapture'>): void;
+    onFocusCapture?(event: FrameFocusEvent<'onFocusCapture'>): void;
+}
 GenericFont = export type GenericFont<Key extends GenericFontKey = GenericFontKey> = {
     size: {
         [key in Key]: number | Variable;
@@ -399,8 +403,8 @@ RNThestralUITextNonStyleProps = export interface RNThestralUITextNonStyleProps e
 RNThestralUIViewNonStyleProps = export interface RNThestralUIViewNonStyleProps extends StackNonStyleProps, RNExclusiveViewProps {
 }
 RNViewProps = export interface RNViewProps extends GestureResponderHandlers, RNExtraProps {
-    rel?: any;
-    download?: any;
+    rel?: string;
+    download?: boolean | string;
 }
 Radius = export type Radius = GetTokenString<keyof Tokens['radius']> | ThemeValueFallbackRadius | number | RemString | true;
 RadiusTokens = export type RadiusTokens = Radius;
@@ -680,7 +684,7 @@ ThemeParsed = export type ThemeParsed = {
 ThemeProps = export interface ThemeProps {
     className?: string;
     name?: Exclude<ThemeName, number> | null;
-    children?: any;
+    children?: ReactNode;
     debug?: DebugProp;
     forceClassName?: boolean;
     shallow?: boolean;
@@ -689,7 +693,7 @@ ThemeProvider = ThemeProvider: (props: ThemeProviderProps) => import("react").JS
 ThemeProviderProps = export type ThemeProviderProps = {
     className?: string;
     defaultTheme: string | null | undefined;
-    children?: any;
+    children?: ReactNode;
     /**
      * This provider is mounted inside a page it does not own, so it must not write
      * its theme class onto `html` or `body`. Its theme class goes on its own node
@@ -773,7 +777,7 @@ ThestralUIComponentPropsBaseBase = export type ThestralUIComponentPropsBaseBase 
     dangerouslySetInnerHTML?: {
         __html: string;
     };
-    children?: any | any[];
+    children?: ReactNode;
     debug?: DebugProp;
     disabled?: boolean;
     /**
@@ -4940,8 +4944,8 @@ RNTextProps = export interface RNTextProps extends RNExtraProps {
     onTextLayout?: OnTextLayout;
 }
 RNViewProps = export interface RNViewProps extends GestureResponderHandlers, RNExtraProps {
-    rel?: any;
-    download?: any;
+    rel?: string;
+    download?: boolean | string;
 }
 [./static-resolve types] types/static-resolve.d.ts
 StaticConfig = export type StaticConfig = StaticConfigBase & {

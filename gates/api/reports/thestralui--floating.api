@@ -345,7 +345,7 @@ UseFloatingProps = export type UseFloatingProps = InferFloatingProps & {
     sameScrollView?: boolean;
 };
 UseFloatingReturn = export type UseFloatingReturn = Floating.UseFloatingReturn & {
-    context?: any;
+    context?: FloatingInteractionContext;
     getFloatingProps?: (props: {
         ref: any;
         [key: string]: any;

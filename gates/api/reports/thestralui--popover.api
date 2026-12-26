@@ -27,7 +27,7 @@ PopoverArrowProps = export type PopoverArrowProps = PopperArrowProps;
 PopoverClose = PopoverClose: import("@thestralui/compose-refs").RefComponent<ThestralUIElement, PopoverCloseProps>
 PopoverCloseProps = export type PopoverCloseProps = ScopedPopoverProps<YStackProps>;
 PopoverContent = PopoverContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof PopoverContentTypeProps> & PopoverContentTypeProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof PopoverContentTypeProps>, import("@thestralui/core").StaticConfigPublic>
-PopoverContentImplProps = export type PopoverContentImplProps = PopperContentProps & Omit<DismissableProps, 'onDismiss' | 'children' | 'onPointerDownCapture'> & {
+PopoverContentImplProps = export type PopoverContentImplProps = Omit<PopperContentProps, keyof FrameFocusCaptureProps> & Omit<DismissableProps, 'onDismiss' | 'children' | 'onPointerDownCapture' | keyof FrameFocusCaptureProps> & FrameFocusCaptureProps & {
     /**
      * Rather than mount the content immediately, mounts it in a useEffect
      * inside a startTransition to clear the main thread
