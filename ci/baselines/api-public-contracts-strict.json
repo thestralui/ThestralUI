@@ -401,14 +401,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "580ad66408fca565e7b9c547c678bd26494d8afe197bc29c31bcae45523370b5",
-      "path": "code/compiler/loader/src/ThestralUIPlugin.ts",
-      "rule": "TS7053",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Element implicitly has an 'any' type because expression of type '\"crypto\"' can't be used to index type '{ alias: string | false | string[]; name: string; onlyModule?: boolean |…",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "25c976730bb04d473cc716763a08693a3163bf39b0ae687a280e01afc3e8904a",
       "path": "code/compiler/metro-plugin/test/frontend.test.ts",
       "rule": "TS2322",
