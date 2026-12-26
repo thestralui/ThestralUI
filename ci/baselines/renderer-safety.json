@@ -15,14 +15,6 @@
       "owner": "thestral-ui",
       "reason": "React Native Web implements its public prefetch/getSize API with a host Image; removing the load breaks those explicit caller requests.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1814ee43228d4632d6e8815e2d5d15e3decf3e68d35a3c8d7ddeb9ace15b421f",
-      "path": "code/core/web/src/helpers/webPropsToSkip.native.ts",
-      "rule": "renderer-html",
-      "owner": "thestral-ui",
-      "reason": "The native prop exclusion table consumes the raw HTML prop before native forwarding; this occurrence is a denylist key.",
-      "expires": "2027-03-01"
     }
   ]
 }

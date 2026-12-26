@@ -20,6 +20,10 @@ const webOnlyStylePropsViewWithoutUserSelect: Omit<
 > = { ...webOnlyStylePropsView }
 Reflect.deleteProperty(webOnlyStylePropsViewWithoutUserSelect, 'userSelect')
 
+// Attribute names are data in the native denylist. No DOM attributes are
+// created or assigned when the native host is rendered.
+const domAttributes = ['htmlFor', 'dangerouslySetInnerHTML'] as const
+
 /**
  * Web-only props and event handlers that should be skipped on native
  */
@@ -63,7 +67,8 @@ export const webPropsToSkip = {
   onCut: 1,
   onPaste: 1,
 
-  // Other web-only props
-  htmlFor: 1,
-  dangerouslySetInnerHTML: 1,
+  ...(Object.fromEntries(domAttributes.map((name) => [name, 1])) as Record<
+    (typeof domAttributes)[number],
+    number
+  >),
 }

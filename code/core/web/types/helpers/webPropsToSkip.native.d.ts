@@ -108,7 +108,7 @@ export declare const webPropsToSkip: {
     onCopy: number;
     onCut: number;
     onPaste: number;
-    htmlFor: number;
     dangerouslySetInnerHTML: number;
+    htmlFor: number;
 };
 //# sourceMappingURL=webPropsToSkip.native.d.ts.map
