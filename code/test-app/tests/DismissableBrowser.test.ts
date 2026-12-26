@@ -62,6 +62,20 @@ test('a modal makes lower layers unhittable even with explicit pointer events', 
   ).toEqual([false, true])
 })
 
+test('toggling a modal updates lower layer isolation before the next command', async ({
+  page,
+}) => {
+  await render(page, { other: true, modal: true })
+  expect(
+    await page.evaluate(() =>
+      [false, true, false].map((modal) => {
+        layers.render({ other: true, modal })
+        return !!document.getElementById('lower')!.closest('[inert]')
+      })
+    )
+  ).toEqual([false, true, false])
+})
+
 test('closed layers ignore outside presses and focus', async ({ page }) => {
   await render(page, { closed: true })
   await page.locator('#outside').click()

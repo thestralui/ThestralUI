@@ -332,8 +332,10 @@ const Dismissable = createRefComponent<
    * pointer-events style. It reruns on every `disableOutsidePointerEvents`
    * transition, and the cleanup fully reverses the setup, so a true->false->true
    * toggle never leaves a stale Set entry or a divergent count.
+   * Update the underlying layers in the same commit. A menu can synchronously
+   * release its isolation and focus a field in the dialog beneath it.
    */
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!node) return
     if (forceUnmount) return
     if (!disableOutsidePointerEvents) return
