@@ -1,3 +1,5 @@
+'use client'
+
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   createSwitch,
@@ -24,7 +26,10 @@ const getSwitchTrackSize = styled.dynamic<SwitchSize>((val, env) => {
   return {
     width: Math.round(sizing.square * 1.9),
     height: sizing.square,
-    minHeight: sizing.square,
+    minHeight:
+      process.env.THESTRALUI_TARGET === 'web' && sizing.square < 24
+        ? `${sizing.square}px touchable:24px`
+        : sizing.square,
   }
 })
 

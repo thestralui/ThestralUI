@@ -24,7 +24,6 @@ function findRuleValue(rulesToInsert: Record<string, any>, property: string): an
 let lightTheme: any
 
 beforeAll(() => {
-  // @ts-ignore
   createThestralUI(config.getDefaultThestralUIConfig())
   lightTheme = getConfig().themes.light
 })

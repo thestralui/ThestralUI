@@ -74,5 +74,8 @@ export const SheetRootTypeTest = () => <Sheet.Root defaultOpen />
 
 export const SheetControlledTypeTest = () => <Sheet.Controlled defaultOpen />
 
-// @ts-expect-error Sheet.Controlled receives its open state from SheetController or Adapt
-export const SheetControlledOpenTypeTest = () => <Sheet.Controlled open />
+// Sheet.Controlled receives its open state from SheetController or Adapt.
+type MustBeFalse<T extends false> = T
+export type SheetControlledOpenTypeTest = MustBeFalse<
+  { open: true } extends React.ComponentProps<typeof Sheet.Controlled> ? true : false
+>

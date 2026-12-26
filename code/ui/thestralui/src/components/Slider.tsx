@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Slider = the unstyled @thestralui/ui Slider behavior + the default v2-look
 // skin (track color, fill color, thumb border/background) and the size table.
 // The behavior frames keep fill/clip/positioning and the thumb math. Single skin
@@ -33,7 +35,11 @@ const resolveSliderSize = (size: unknown): keyof typeof sliderThumbSize =>
 
 // the thumb is a line-height tall circle
 function thumbBox(side: number) {
-  return { width: side, height: side, minWidth: side, minHeight: side }
+  const minimum =
+    process.env.THESTRALUI_TARGET === 'web' && side < 24
+      ? `${side}px touchable:24px`
+      : side
+  return { width: side, height: side, minWidth: minimum, minHeight: minimum }
 }
 
 const sliderThumbSize = {

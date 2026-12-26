@@ -7,8 +7,7 @@
  * @flow strict
  */
 
-export const canUseDOM = !!(
-  typeof window !== 'undefined' &&
-  window.document &&
-  window.document.createElement
-)
+import { hasDocument } from './browserCapabilities'
+
+export const canUseDOM =
+  typeof window !== 'undefined' && typeof document !== 'undefined' && hasDocument()

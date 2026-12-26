@@ -138,11 +138,7 @@ export const SelectValue = createStyledHOC(
     // We ignore `className` and `style` as this part shouldn't be styled.
     const itemParentContext = useSelectItemParentContext(scope)
 
-    const composedRefs = useComposedRefs(
-      // @ts-ignore react 19 ref type mismatch
-      forwardedRef,
-      context.onValueNodeChange as any
-    )
+    const composedRefs = useComposedRefs(forwardedRef, context.onValueNodeChange as any)
 
     // the label comes from the registry, which items fill in after mount and
     // outside any context value, so this is the one registry subscriber
@@ -188,7 +184,6 @@ export const SelectValue = createStyledHOC(
 
 export const SelectIcon = styled(View, {
   displayName: 'SelectIcon',
-  // @ts-ignore
   'aria-hidden': true,
 })
 
@@ -427,7 +422,6 @@ export const SelectGroup = createStyledHOC(
       )
     ) : (
       <SelectGroupFrame
-        // @ts-ignore
         role="group"
         aria-labelledby={groupId}
         {...groupProps}
@@ -752,7 +746,8 @@ function SelectInner(
   )
 
   React.useEffect(() => {
-    return () => clearTimeout(typeaheadRef.current.timeout)
+    const typeahead = typeaheadRef.current
+    return () => clearTimeout(typeahead.timeout)
   }, [])
 
   const registeredItemCount = registry.getItems().length

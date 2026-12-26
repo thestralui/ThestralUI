@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, rmdir, writeFile } from 'fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'fs/promises'
 import { basename, join } from 'path'
 
 import subsetFont from 'subset-font'
@@ -16,7 +16,9 @@ export async function subset({
 }) {
   try {
     await rm(outputDir, { recursive: true })
-  } catch {}
+  } catch {
+    // The output directory may not exist on the first run.
+  }
   await mkdir(outputDir)
   console.info(`Subsetting`, inputFiles)
   await Promise.all(

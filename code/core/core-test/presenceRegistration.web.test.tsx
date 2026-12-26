@@ -3,25 +3,24 @@ process.env.THESTRALUI_TARGET = 'web'
 import { PresenceContext, usePresence } from '@thestralui/use-presence'
 import type { PresenceContextProps } from '@thestralui/web'
 import { render } from '@testing-library/react'
-import { memo, useRef } from 'react'
+import { memo, useMemo } from 'react'
 import { describe, expect, test, vi } from 'vitest'
 
 const AnimatedChild = memo(() => {
-  const registration = useRef({ shouldRegisterPresence: true })
-  usePresence(registration.current)
+  const registration = useMemo(() => ({ shouldRegisterPresence: true }), [])
+  usePresence(registration)
   return null
 })
 
 function PlainChild() {
-  const registration = useRef({ shouldRegisterPresence: false })
-  usePresence(registration.current)
+  const registration = useMemo(() => ({ shouldRegisterPresence: false }), [])
+  usePresence(registration)
   return null
 }
 
 function LateAnimatedChild({ animated }: { animated: boolean }) {
-  const registration = useRef({ shouldRegisterPresence: animated })
-  registration.current.shouldRegisterPresence = animated
-  usePresence(registration.current)
+  const registration = useMemo(() => ({ shouldRegisterPresence: animated }), [animated])
+  usePresence(registration)
   return null
 }
 

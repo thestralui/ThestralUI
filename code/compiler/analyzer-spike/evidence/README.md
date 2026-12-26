@@ -1,9 +1,9 @@
 # Evidence protocol
 
-The E1 decision uses one command from this directory after dependencies are locked:
+The E1 decision uses one command from the analyzer-spike workspace after dependencies are locked:
 
 ```sh
-bun --expose-gc src/harness/run.ts
+bun --expose-gc src/fixture.ts
 ```
 
 The command checks binding, re-export, spread, workspace, source JSX, compiled JSX, and

@@ -32,7 +32,9 @@ async function readMetrics(): Promise<Metrics> {
     if (attributes.text !== before.text) {
       return JSON.parse(attributes.text)
     }
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100)
+    })
   }
   throw new Error('native fast path metrics did not refresh')
 }

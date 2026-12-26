@@ -2,7 +2,6 @@ import { isWeb } from '@thestralui/constants'
 import { MISSING_THEME_MESSAGE } from './constants/constants'
 import type {
   AnimationDriver,
-  ConfigListener,
   GenericThestralUISettings,
   ThestralUIInternalConfig,
   Token,

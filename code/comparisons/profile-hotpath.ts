@@ -63,7 +63,9 @@ function findSourceMap(directory: string): string {
     if (entry.isDirectory()) {
       try {
         return findSourceMap(path)
-      } catch {}
+      } catch {
+        // Continue searching sibling directories for a source map.
+      }
     } else if (entry.name.endsWith('.js.map')) {
       return path
     }
@@ -85,7 +87,9 @@ async function waitForServer(port: number) {
   while (Date.now() - start < 60_000) {
     try {
       if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return
-    } catch {}
+    } catch {
+      // Retry transient failures while the profiler starts.
+    }
     await Bun.sleep(250)
   }
   throw new Error(`preview did not start on port ${port}`)

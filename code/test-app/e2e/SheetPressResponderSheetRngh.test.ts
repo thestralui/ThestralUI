@@ -10,7 +10,10 @@ import { by, element, expect, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp } from './utils/detox'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 const testElement = (id: string) => element(by.id(id)).atIndex(0)
 
 async function openSheet() {

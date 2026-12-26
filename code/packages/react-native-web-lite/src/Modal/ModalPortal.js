@@ -11,30 +11,16 @@ import * as React from 'react'
 import ReactDOM from 'react-dom'
 import { canUseDOM } from '@thestralui/react-native-web-internals'
 
-export function ModalPortal(props) {
-  var children = props.children
-  var elementRef = React.useRef(null)
+export function ModalPortal({ children }) {
+  const [element] = React.useState(() =>
+    canUseDOM && document.body ? document.createElement('div') : null
+  )
 
-  if (canUseDOM && !elementRef.current) {
-    var element = document.createElement('div')
+  React.useInsertionEffect(() => {
+    if (!element) return
+    document.body.appendChild(element)
+    return () => element.remove()
+  }, [element])
 
-    if (element && document.body) {
-      document.body.appendChild(element)
-      elementRef.current = element
-    }
-  }
-
-  React.useEffect(() => {
-    if (canUseDOM) {
-      return () => {
-        if (document.body && elementRef.current) {
-          document.body.removeChild(elementRef.current)
-          elementRef.current = null
-        }
-      }
-    }
-  }, [])
-  return elementRef.current && canUseDOM
-    ? /*#__PURE__*/ ReactDOM.createPortal(children, elementRef.current)
-    : null
+  return element ? ReactDOM.createPortal(children, element) : null
 }

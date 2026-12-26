@@ -1,3 +1,5 @@
+'use client'
+
 // via radix-ui
 import { useCallbackRef } from '@thestralui/use-callback-ref'
 import React from 'react'
@@ -31,18 +33,21 @@ function keyboardEvent(event: KeyboardEvent): React.KeyboardEvent {
  */
 export function useEscapeKeydown(
   onEscapeKeyDownProp?: React.KeyboardEventHandler,
-  ownerDocument: Document = globalThis?.document
+  ownerDocument?: Document
 ): void {
   const onEscapeKeyDown = useCallbackRef(onEscapeKeyDownProp)
 
   React.useEffect(() => {
+    const target =
+      ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
+    if (!target) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
         onEscapeKeyDown(keyboardEvent(event))
       }
     }
 
-    ownerDocument.addEventListener('keydown', handleKeyDown)
-    return () => ownerDocument.removeEventListener('keydown', handleKeyDown)
+    target.addEventListener('keydown', handleKeyDown)
+    return () => target.removeEventListener('keydown', handleKeyDown)
   }, [onEscapeKeyDown, ownerDocument])
 }

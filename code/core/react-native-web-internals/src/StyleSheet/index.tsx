@@ -8,14 +8,6 @@
  * @flow
  */
 
-const staticStyleMap: WeakMap<object, object> = new WeakMap()
-
-function insertRules(compiledOrderedRules) {}
-
-function compileAndInsertAtomic(style) {}
-
-function compileAndInsertReset(style, key) {}
-
 /* ----- API ----- */
 
 const absoluteFillObject = {
@@ -75,7 +67,8 @@ function getSheet(): { id: string; textContent: string } {
 type StyleProps = [string, { [key: string]: any } | null]
 type Options = { writingDirection: 'ltr' | 'rtl' }
 
-export function StyleSheet(styles: any, options?: Options): StyleProps {}
+export function StyleSheet(styles: any, options?: Options): StyleProps
+export function StyleSheet(_styles: any, _options?: Options): StyleProps {}
 
 StyleSheet.absoluteFill = absoluteFill
 StyleSheet.absoluteFillObject = absoluteFillObject

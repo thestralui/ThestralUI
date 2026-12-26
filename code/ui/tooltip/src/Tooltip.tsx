@@ -151,12 +151,13 @@ export const TooltipGroup = ({
   preventAnimation?: boolean
   timeoutMs?: number
 }) => {
+  const fixed = typeof delay === 'number' ? delay : undefined
+  const open = typeof delay === 'object' ? delay.open : undefined
+  const close = typeof delay === 'object' ? delay.close : undefined
+  const groupDelay = React.useMemo(() => fixed ?? { open, close }, [fixed, open, close])
   return (
     <PreventTooltipAnimationContext.Provider value={preventAnimation}>
-      <FloatingDelayGroup
-        timeoutMs={timeoutMs}
-        delay={React.useMemo(() => delay, [JSON.stringify(delay)])}
-      >
+      <FloatingDelayGroup timeoutMs={timeoutMs} delay={groupDelay}>
         {children}
       </FloatingDelayGroup>
     </PreventTooltipAnimationContext.Provider>

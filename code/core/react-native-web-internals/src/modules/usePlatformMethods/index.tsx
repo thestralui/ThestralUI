@@ -7,6 +7,8 @@
  * @flow
  */
 
+'use client'
+
 import {
   createMeasure,
   createMeasureInWindow,
@@ -23,6 +25,10 @@ export function usePlatformMethods({
   pointerEvents,
   style,
 }: {
+  style?: GenericStyleProp<unknown>
+  pointerEvents?: any
+}): (hostNode: any) => void
+export function usePlatformMethods(_props: {
   style?: GenericStyleProp<unknown>
   pointerEvents?: any
 }): (hostNode: any) => void {

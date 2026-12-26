@@ -4,6 +4,9 @@ import type { Direction, SliderContextValue } from './types'
 
 export const SLIDER_NAME = 'Slider'
 
+export const sliderTouchAction = (orientation: SliderContextValue['orientation']) =>
+  orientation === 'vertical' ? 'pan-x pinch-zoom' : 'pan-y pinch-zoom'
+
 const sliderContextKeys = ['size', 'min', 'max', 'orientation'] as const
 
 export const SliderContext = createStyledContext<

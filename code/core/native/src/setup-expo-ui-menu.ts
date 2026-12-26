@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Setup Expo UI for ThestralUI native Menu and ContextMenu components.
  *

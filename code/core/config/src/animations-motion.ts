@@ -1,6 +1,36 @@
-import { createAnimations } from '@thestralui/animations-motion'
 import { animationPresets } from '@thestralui/animation-helpers'
+import {
+  ResetPresence,
+  usePresence,
+  useAnimations,
+  useAnimatedNumber,
+  useAnimatedNumberReaction,
+  useAnimatedNumberStyle,
+  useAnimatedNumbersStyle,
+  View,
+  Text,
+  onMount,
+} from './motion-animation-hooks'
 
-export const animationsMotion = createAnimations(animationPresets)
+// Keep preset data available on the server and resolve the driver hooks on the client.
+const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
+  typeof animationPresets
+> = {
+  animations: animationPresets,
+  avoidReRenders: true,
+  inputStyle: 'css',
+  outputStyle: 'inline',
+  ResetPresence,
+  usePresence,
+  useAnimations,
+  useAnimatedNumber,
+  useAnimatedNumberReaction,
+  useAnimatedNumberStyle,
+  useAnimatedNumbersStyle,
+  View,
+  Text,
+  onMount,
+}
 
-export const animations = animationsMotion
+export const animationsMotion = driver
+export const animations = driver

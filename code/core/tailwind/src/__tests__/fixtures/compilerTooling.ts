@@ -1,1 +1,1 @@
-export { createThestralUICompilerHost } from '../../../../../compiler/static/dist/esm/compilerHost.mjs'
+export { createThestralUICompilerHost } from '@thestralui/static'

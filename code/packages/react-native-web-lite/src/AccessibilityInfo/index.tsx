@@ -9,7 +9,7 @@
 import { canUseDOM } from '@thestralui/react-native-web-internals'
 
 function isScreenReaderEnabled(): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     resolve(true)
   })
 }
@@ -20,28 +20,32 @@ const prefersReducedMotionMedia =
     : null
 
 function isReduceMotionEnabled(): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     resolve(prefersReducedMotionMedia ? prefersReducedMotionMedia.matches : true)
   })
 }
 
-function addChangeListener(fn) {
+function addChangeListener(fn: (event: MediaQueryListEvent) => void) {
   if (prefersReducedMotionMedia != null) {
-    prefersReducedMotionMedia.addEventListener != null
-      ? prefersReducedMotionMedia.addEventListener('change', fn)
-      : prefersReducedMotionMedia.addListener(fn)
+    if (prefersReducedMotionMedia.addEventListener != null) {
+      prefersReducedMotionMedia.addEventListener('change', fn)
+    } else {
+      prefersReducedMotionMedia.addListener(fn)
+    }
   }
 }
 
-function removeChangeListener(fn) {
+function removeChangeListener(fn: (event: MediaQueryListEvent) => void) {
   if (prefersReducedMotionMedia != null) {
-    prefersReducedMotionMedia.removeEventListener != null
-      ? prefersReducedMotionMedia.removeEventListener('change', fn)
-      : prefersReducedMotionMedia.removeListener(fn)
+    if (prefersReducedMotionMedia.removeEventListener != null) {
+      prefersReducedMotionMedia.removeEventListener('change', fn)
+    } else {
+      prefersReducedMotionMedia.removeListener(fn)
+    }
   }
 }
 
-const handlers = {}
+const handlers = new WeakMap<Function, (event: MediaQueryListEvent) => void>()
 
 export const AccessibilityInfo = {
   /**
@@ -73,12 +77,11 @@ export const AccessibilityInfo = {
       if (!prefersReducedMotionMedia) {
         return
       }
-      const listener = (event) => {
+      const listener = (event: MediaQueryListEvent) => {
         handler(event.matches)
       }
       addChangeListener(listener)
-      // @ts-ignore
-      handlers[handler] = listener
+      handlers.set(handler, listener)
     }
 
     return {
@@ -89,24 +92,24 @@ export const AccessibilityInfo = {
   /**
    * Set accessibility focus to a react component.
    */
-  setAccessibilityFocus: function (reactTag: number): void {},
+  setAccessibilityFocus: function (_reactTag: number): void {},
 
   /**
    * Post a string to be announced by the screen reader.
    */
-  announceForAccessibility: function (announcement: string): void {},
+  announceForAccessibility: function (_announcement: string): void {},
 
   /**
    * Remove an event handler.
    */
   removeEventListener: function (eventName: string, handler: Function): void {
     if (eventName === 'reduceMotionChanged') {
-      // @ts-ignore
-      const listener = handlers[handler]
+      const listener = handlers.get(handler)
       if (!listener || !prefersReducedMotionMedia) {
         return
       }
       removeChangeListener(listener)
+      handlers.delete(handler)
     }
     return
   },

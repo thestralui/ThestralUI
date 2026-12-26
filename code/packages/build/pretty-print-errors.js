@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 /**
  * Pretty print esbuild errors with file location and code snippets
  * @param {Error & { errors?: any[], warnings?: any[] }} err

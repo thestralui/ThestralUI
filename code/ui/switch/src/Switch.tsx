@@ -153,8 +153,8 @@ function createSwitch(createProps: SwitchFactoryProps) {
           ...(isWeb && { checked: checkedProp, defaultChecked }),
         } as any,
         [checked, setChecked],
-        // @ts-ignore TODO thestralui react 19 type error
-        forwardedRef
+        // The headless web frame below renders a button. Native forwards the ref unchanged.
+        forwardedRef as React.Ref<HTMLButtonElement>
       )
       // useSwitch maps this alias to aria-labelledby on the DOM. A custom
       // drawn native frame can still use the original prop.

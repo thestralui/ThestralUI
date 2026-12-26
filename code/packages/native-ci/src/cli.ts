@@ -17,15 +17,9 @@ import {
   loadCache,
 } from './cache'
 import { setGitHubOutput, isGitHubActions, isCI } from './runner'
-import {
-  checkDeps,
-  ensureIosDeps,
-  ensureAndroidDeps,
-  ensureMaestro,
-  printDepsStatus,
-} from './deps'
+import { ensureIosDeps, ensureAndroidDeps, ensureMaestro, printDepsStatus } from './deps'
 import { withMetro } from './metro'
-import { parseDetoxArgs, runDetoxTests } from './detox'
+import { runDetoxTests } from './detox'
 import {
   ensureIOSFolder,
   ensureIOSApp,

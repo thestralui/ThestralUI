@@ -1,3 +1,5 @@
+'use client'
+
 import { createRefComponent } from '@thestralui/compose-refs'
 // via radix
 

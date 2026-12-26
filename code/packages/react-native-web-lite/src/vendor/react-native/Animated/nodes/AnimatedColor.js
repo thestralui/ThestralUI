@@ -22,7 +22,6 @@ const processColorObject = (color) => {
   return color
 }
 
-/* eslint no-bitwise: 0 */
 function processColor(color) {
   if (color === undefined || color === null) {
     return null

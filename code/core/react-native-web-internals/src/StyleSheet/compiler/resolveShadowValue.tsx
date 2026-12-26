@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -14,7 +13,17 @@ import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 const defaultOffset = { height: 0, width: 0 }
 
 export const resolveShadowValue = (style: object): void | string => {
-  const { shadowColor, shadowOffset, shadowOpacity, shadowRadius } = style
+  const {
+    shadowColor,
+    shadowOffset,
+    shadowOpacity,
+    shadowRadius,
+  }: {
+    shadowColor?: string | number
+    shadowOffset?: typeof defaultOffset
+    shadowOpacity?: number
+    shadowRadius?: number
+  } = style
   const { height, width } = shadowOffset || defaultOffset
   const offsetX = normalizeValueWithProperty(width)
   const offsetY = normalizeValueWithProperty(height)

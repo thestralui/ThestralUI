@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useMemo, useRef } from 'react'
 
 import type {
@@ -30,11 +32,11 @@ export function useFocus(
   context: FloatingInteractionContext,
   props: UseFocusProps = {}
 ): ElementProps {
-  const { open, onOpenChange, events, dataRef, elements } = context
+  const { open, onOpenChange, events, elements } = context
   const { enabled = true, visibleOnly = true } = props
 
   const blockFocusRef = useRef(false)
-  const timeoutRef = useRef(-1)
+  const timeoutRef = useRef<number | ReturnType<typeof setTimeout>>(-1)
   const keyboardModalityRef = useRef(true)
 
   // if the reference was focused and the user left the tab/window, and the
@@ -43,7 +45,10 @@ export function useFocus(
   useEffect(() => {
     if (!enabled) return
 
-    const win = getDocument(elements.domReference).defaultView || window
+    const win =
+      getDocument(elements.domReference)?.defaultView ??
+      (typeof window === 'undefined' ? undefined : window)
+    if (!win) return
 
     function onBlur() {
       if (
@@ -135,10 +140,8 @@ export function useFocus(
         const nativeEvent = event.nativeEvent
 
         // wait for the window blur listener to fire
-        timeoutRef.current = window.setTimeout(() => {
-          const activeEl = activeElement(
-            elements.domReference ? elements.domReference.ownerDocument : document
-          )
+        timeoutRef.current = setTimeout(() => {
+          const activeEl = activeElement(getDocument(elements.domReference))
 
           // focus left the page, keep it open
           if (!relatedTarget && activeEl === elements.domReference) return

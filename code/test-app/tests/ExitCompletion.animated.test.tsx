@@ -184,9 +184,7 @@ test.describe('Timing Validation', () => {
   }) => {
     await page.getByTestId('exit-07-trigger').click()
 
-    const startTime = Date.now()
     await waitForExitComplete(page, '07-long-animation', 2000)
-    const elapsed = Date.now() - startTime
 
     const data = await getExitTrackingData(page)
     const completionTime = data.times['07-long-animation']?.[0] || 0
@@ -399,9 +397,7 @@ test.describe('Property Lists & Transform Sub-Keys', () => {
     // transition="none" means nothing should animate, immediate completion
     await page.getByTestId('exit-55-trigger').click()
 
-    const startTime = Date.now()
     await waitForExitComplete(page, '55-zero-animatable', 1000)
-    const elapsed = Date.now() - startTime
 
     const data = await getExitTrackingData(page)
     const completionTime = data.times['55-zero-animatable']?.[0] || 0

@@ -9,10 +9,9 @@ export const getIcon = (
   }
 ) => {
   if (!el) return el
-  if (React.isValidElement(el)) {
+  if (React.isValidElement<Record<string, unknown>>(el)) {
     return React.cloneElement(el, {
       ...props,
-      // @ts-expect-error
       ...el.props,
     })
   }

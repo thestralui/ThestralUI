@@ -1,4 +1,4 @@
-import { useWindowDimensions } from 'react-native'
+import { useWindowDimensions } from '../components/fixtureHosts'
 import { Button, Dialog, H1, Sheet, YStack } from 'thestralui'
 
 export function TestModal({ ordinal = 1 }: { ordinal?: number }) {

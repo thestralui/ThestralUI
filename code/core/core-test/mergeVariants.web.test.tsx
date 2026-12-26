@@ -87,7 +87,7 @@ describe('mergeVariants', () => {
       },
     }
 
-    const sizeFunction = (val: any, config: any) => ({
+    const sizeFunction = (val: any, _config: any) => ({
       fontSize: val === 'tiny' ? 8 : 14,
     })
     const ourVariants = {
@@ -220,11 +220,11 @@ describe('mergeVariants', () => {
         small: { fontSize: 12 },
         medium: { fontSize: 16 },
       },
-      color: ((val: any, config: any) => ({ color: val })) as any,
+      color: ((val: any, _config: any) => ({ color: val })) as any,
     }
 
     const ourVariants = {
-      size: ((val: any, config: any) => ({ fontSize: val === 'tiny' ? 8 : 20 })) as any, // function overrides object
+      size: ((val: any, _config: any) => ({ fontSize: val === 'tiny' ? 8 : 20 })) as any, // function overrides object
       color: {
         primary: { color: 'blue' }, // object will merge with parent function, but object wins due to spread order
       },

@@ -15,13 +15,11 @@ export async function writeGeneratedThemes(
     console.info(`Generated themes:`, JSON.stringify(generatedOutput, null, 2))
   }
 
-  const newContent = `// @ts-nocheck\n` + generated
-
   // Skip writing if contents are unchanged
   const existingContent = await fs.readFile(outPath, 'utf-8').catch(() => null)
-  if (existingContent === newContent) {
+  if (existingContent === generated) {
     return
   }
 
-  await fs.writeFile(outPath, newContent)
+  await fs.writeFile(outPath, generated)
 }

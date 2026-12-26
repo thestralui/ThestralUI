@@ -54,9 +54,10 @@ function reduce(source: string): Receipt {
 
 describe('flat value clause identity', () => {
   test('reports authored clause spans and canonical slots in one scan', () => {
-    const { pending: _pending, ...receipt } = reduce(
+    const { pending, ...receipt } = reduce(
       '  red  active: blue  sm:group-active/card: green  '
     )
+    expect(pending).toEqual(['sm', 'group-active/card'])
     expect(receipt).toEqual({
       source: '  red  active: blue  sm:group-active/card: green  ',
       base: 'red',

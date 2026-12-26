@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react'
 
 import * as Floating from './Floating'
@@ -37,8 +39,7 @@ export const useFloating = (props: UseFloatingProps): UseFloatingReturn => {
   return (context || Floating.useFloating)?.({
     ...props,
     middleware: [
-      // @ts-ignore
-      ...props.middleware,
+      ...(props.middleware ?? []),
       {
         name: `rounded`,
         fn({ x, y }) {

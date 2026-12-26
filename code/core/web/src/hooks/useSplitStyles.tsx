@@ -10,9 +10,12 @@ import { insertStyleRules } from '../helpers/insertStyleRule'
 import { useNativePressSemantics } from './useNativePressSemantics'
 
 // on native no need to insert any css
-const useInsertEffectCompat = isWeb
-  ? React.useInsertionEffect || useIsomorphicLayoutEffect
-  : () => {}
+const useInsertEffectCompat =
+  isWeb &&
+  process.env.THESTRALUI_RUNTIME !== 'island' &&
+  process.env.THESTRALUI_TARGET !== 'native'
+    ? React.useInsertionEffect || useIsomorphicLayoutEffect
+    : () => {}
 
 // perf: ...args a bit expensive on native
 export const useSplitStyles: StyleSplitter = (
@@ -57,16 +60,10 @@ export const useSplitStyles: StyleSplitter = (
     }
   }
 
-  if (
-    process.env.THESTRALUI_RUNTIME !== 'island' &&
-    process.env.THESTRALUI_TARGET !== 'native'
-  ) {
-    useInsertEffectCompat(() => {
-      if (res) {
-        insertStyleRules(res.rulesToInsert)
-      }
-    }, [res?.rulesToInsert])
-  }
+  const rules = res?.rulesToInsert
+  useInsertEffectCompat(() => {
+    if (rules) insertStyleRules(rules)
+  }, [rules])
 
   return res
 }

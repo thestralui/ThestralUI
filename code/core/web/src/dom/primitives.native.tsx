@@ -32,8 +32,8 @@ import type {
   DOMViewProps,
 } from './contract'
 import { createComponent } from '../createComponent'
-import { textStaticConfig } from '../views/Text'
-import { viewStaticConfig } from '../views/View'
+import { textStaticConfig } from '../views/textStaticConfig'
+import { viewStaticConfig } from '../views/viewStaticConfig'
 import { ComponentContext } from '../contexts/ComponentContext'
 import { getConfig } from '../config'
 import { NativeTextBinding } from '../helpers/NativeTextBinding'
@@ -281,8 +281,8 @@ export function createDOMRefCallback(
 }
 
 function resolveDOMMetadata<T extends DOMMetadata>(props: T, viewportScale = 1): T {
-  const { __inherit: _, __tag, ref, ...rest } = props
-  if (!__tag && !props.__inherit) return props
+  const { __inherit, __tag, ref, ...rest } = props
+  if (!__tag && !__inherit) return props
   const next = rest as T
   if (__tag === 'br' && next.children === undefined) next.children = '\n'
   if (ref) {
@@ -462,7 +462,7 @@ function resolvedDOMTextInput(props: DOMTextInputProps) {
     : renderDOMTextInput(resolveDOMMetadata(props))
 }
 
-function withViewportRef<T extends DOMMetadata>(
+function useViewportRef<T extends DOMMetadata>(
   render: (props: T) => ReturnType<typeof jsx>,
   props: T
 ) {
@@ -526,7 +526,7 @@ export function DOMView(props: DOMViewProps) {
 }
 
 function DOMViewWithViewportRef(props: DOMViewProps) {
-  return withViewportRef(resolvedDOMView, props)
+  return useViewportRef(resolvedDOMView, props)
 }
 
 function hasPressHandler(props: Record<string, any>) {
@@ -546,12 +546,9 @@ function renderDOMView(resolved: DOMViewProps) {
   ) {
     return jsx(hasPressHandler(resolved) ? Pressable : View, resolved)
   }
-  const {
-    __inheritedStyles: _,
-    __textMetrics: _metrics,
-    onClick,
-    ...hostProps
-  } = resolved
+  const { onClick, ...hostProps } = resolved
+  Reflect.deleteProperty(hostProps, '__inheritedStyles')
+  delete hostProps.__textMetrics
   if (onClick === undefined) {
     return jsx(hasPressHandler(hostProps) ? Pressable : View, hostProps)
   }
@@ -575,7 +572,7 @@ export function DOMText(props: DOMTextProps) {
 }
 
 function DOMTextWithViewportRef(props: DOMTextProps) {
-  return withViewportRef(resolvedDOMText, props)
+  return useViewportRef(resolvedDOMText, props)
 }
 
 function renderDOMText(resolved: DOMTextProps) {
@@ -586,12 +583,9 @@ function renderDOMText(resolved: DOMTextProps) {
   ) {
     return jsx(Text, resolved)
   }
-  const {
-    __inheritedStyles: _,
-    __textMetrics: _metrics,
-    onClick,
-    ...hostProps
-  } = resolved
+  const { onClick, ...hostProps } = resolved
+  Reflect.deleteProperty(hostProps, '__inheritedStyles')
+  delete hostProps.__textMetrics
   if (onClick === undefined)
     return jsx(Text, hostProps)
     // react native's Text presses on its own, so this stays one element
@@ -605,7 +599,7 @@ export function DOMImage(props: DOMImageProps) {
 }
 
 function DOMImageWithViewportRef(props: DOMImageProps) {
-  return withViewportRef(renderDOMImage, props)
+  return useViewportRef(renderDOMImage, props)
 }
 
 function renderDOMImage(resolved: DOMImageProps) {
@@ -618,14 +612,9 @@ function renderDOMImage(resolved: DOMImageProps) {
   ) {
     return jsx(Image, resolved)
   }
-  const {
-    __inheritedStyles: _,
-    __textMetrics: _metrics,
-    onClick,
-    onLoad,
-    onError,
-    ...hostProps
-  } = resolved
+  const { onClick, onLoad, onError, ...hostProps } = resolved
+  Reflect.deleteProperty(hostProps, '__inheritedStyles')
+  delete hostProps.__textMetrics
   if (onClick === undefined && onLoad === undefined && onError === undefined) {
     return jsx(Image, hostProps)
   }
@@ -642,7 +631,7 @@ export function DOMTextInput(props: DOMTextInputProps) {
 }
 
 function DOMTextInputWithViewportRef(props: DOMTextInputProps) {
-  return withViewportRef(resolvedDOMTextInput, props)
+  return useViewportRef(resolvedDOMTextInput, props)
 }
 
 function renderDOMTextInput(resolved: DOMTextInputProps) {
@@ -655,14 +644,9 @@ function renderDOMTextInput(resolved: DOMTextInputProps) {
   ) {
     return jsx(TextInput, resolved)
   }
-  const {
-    __inheritedStyles: _,
-    __textMetrics: _metrics,
-    onChange,
-    onInput,
-    onKeyDown,
-    ...hostProps
-  } = resolved
+  const { onChange, onInput, onKeyDown, ...hostProps } = resolved
+  Reflect.deleteProperty(hostProps, '__inheritedStyles')
+  delete hostProps.__textMetrics
   if (onChange === undefined && onInput === undefined && onKeyDown === undefined) {
     return jsx(TextInput, hostProps)
   }

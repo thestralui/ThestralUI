@@ -284,6 +284,36 @@ export const useAnimatedNumbersStyle = (
   return getStyle(...vals.map((v) => v.getInstance()))
 }
 
+// Keep the last committed animation plan for equivalent serialized styles.
+// Runners close over the graph they were built for, so replacing the plan
+// on each new style object would restart an animation in flight.
+function createPlanCache<T>() {
+  let current: { inputs: readonly unknown[]; plan: T } | undefined
+  return {
+    read(inputs: readonly unknown[]) {
+      const entry = current
+      if (
+        entry &&
+        entry.inputs.length === inputs.length &&
+        inputs.every((value, i) => Object.is(entry.inputs[i], value))
+      )
+        return entry.plan
+    },
+    commit(inputs: readonly unknown[], plan: T) {
+      current = { inputs, plan }
+    },
+  }
+}
+
+function useAnimationPlan<T>(build: () => T, inputs: readonly unknown[]): T {
+  const [cache] = React.useState(createPlanCache<T>)
+  const plan = cache.read(inputs) ?? build()
+  useIsomorphicLayoutEffect(() => {
+    cache.commit(inputs, plan)
+  })
+  return plan
+}
+
 export function createAnimations<A extends AnimationsConfig>(
   animations: A,
   options?: CreateAnimationsOptions
@@ -532,7 +562,7 @@ export function createAnimations<A extends AnimationsConfig>(
         inheritedText,
       ]
 
-      const res = React.useMemo(() => {
+      const res = useAnimationPlan(() => {
         const runners: (() => Promise<void>)[] = []
 
         // Determine animation state for enter/exit transitions
@@ -1024,7 +1054,7 @@ export function createAnimations<A extends AnimationsConfig>(
 
       // avoidReRenders: receive style changes imperatively from thestralui
       // and update Animated.Values directly without React re-renders
-      // reuses the same update() + runner pattern as the useMemo path
+      // reuses the same update() + runner pattern as the render path
       // the fourth argument is the emitted style's own nativeTextMetrics: the
       // emitter re-runs getSplitStyles outside render, so the ratio that
       // describes the style it hands over is never the ratio the last render
@@ -1337,7 +1367,7 @@ function getAnimationConfig(
   return entry ? entryToRN(entry) : snapConfig
 }
 
-function getValue(input: number | string, isColor = false) {
+function getValue(input: number | string, _isColor = false) {
   if (typeof input !== 'string') {
     return [input] as const
   }
@@ -1346,6 +1376,6 @@ function getValue(input: number | string, isColor = false) {
   // `[-0-9]+` followed by a required unit read "1.5deg" as 5 and gave NaN for
   // "0.95", and an Animated animation toward NaN never calls its completion
   // callback, which strands whatever waits on it.
-  const [_, number, after] = input.match(/(-?(?:\d+\.?\d*|\.\d+))(deg|%|px)?/) ?? []
+  const [, number, after] = input.match(/(-?(?:\d+\.?\d*|\.\d+))(deg|%|px)?/) ?? []
   return [+number, after] as const
 }

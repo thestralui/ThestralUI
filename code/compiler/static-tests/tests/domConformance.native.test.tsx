@@ -237,7 +237,7 @@ test('every declared event either lowers or produces its documented native diagn
       }))
       .sort((left, right) => left.message.localeCompare(right.message))
   )
-  for (const { name, row } of entries) {
+  for (const { name } of entries) {
     expect(output.code, name).toContain(name)
   }
 })

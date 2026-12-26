@@ -484,7 +484,6 @@ const PopoverTriggerComponent = createRefComponent<
       // (a manual id would point at the inner frame, not the dialog element)
       data-state={getState(open)}
       {...rest}
-      // @ts-ignore
       ref={composedTriggerRef}
       onPress={composeEventHandlers(rest.onPress as any, () => {
         if (disablePressTrigger && (isWeb || !hoverable)) return
@@ -828,6 +827,10 @@ const useParentContexts = (scope: string) => {
 
 type ParentContexts = ReturnType<typeof useParentContexts>
 
+// Capture the parent providers before moving children to a different host.
+// Renderers with native context propagation need no extra subscriptions.
+const usePortalParentContexts = needsRepropagation ? useParentContexts : () => null
+
 function RepropagateParentContexts({
   adaptContext,
   children,
@@ -857,8 +860,8 @@ const PortalAdaptSafe = ({
 }) => {
   'use no memo'
 
-  if (needsRepropagation) {
-    const parentContexts = useParentContexts(context.popoverScope)
+  const parentContexts = usePortalParentContexts(context.popoverScope)
+  if (parentContexts) {
     return (
       <AdaptPortalContents scope={context.adaptScope}>
         <RepropagateParentContexts {...parentContexts}>
@@ -896,8 +899,8 @@ function PopoverPortal({
   let content = children
 
   // native without teleport
-  if (needsRepropagation) {
-    const parentContexts = useParentContexts(context.popoverScope)
+  const parentContexts = usePortalParentContexts(context.popoverScope)
+  if (parentContexts) {
     content = (
       <RepropagateParentContexts {...parentContexts}>{content}</RepropagateParentContexts>
     )
@@ -1015,7 +1018,6 @@ const PopoverContentImpl = createRefComponent<
     scope,
     onOpenAutoFocus,
     onCloseAutoFocus,
-    disableOutsidePointerEvents,
     disableFocusScope,
     onEscapeKeyDown,
     onPointerDownOutside,
@@ -1033,6 +1035,7 @@ const PopoverContentImpl = createRefComponent<
     ...contentProps
   } = props
 
+  delete contentProps.disableOutsidePointerEvents
   const { disableDismissable } = context
   // A lazy Animate subtree can attach its panel after the opening effect.
   // Observe the mounted host so that focus follows the panel in either order.
@@ -1350,9 +1353,6 @@ const PopoverInner = createRefComponent<
 >(function PopoverInner(props, forwardedRef) {
   const {
     children,
-    open: _openProp,
-    defaultOpen: _defaultOpen,
-    onOpenChange: _onOpenChange,
     scope = DEFAULT_SCOPE,
     keepChildrenMounted: keepChildrenMountedProp,
     hoverable,
@@ -1370,6 +1370,8 @@ const PopoverInner = createRefComponent<
     openedViaRef,
     ...restProps
   } = props
+  delete restProps.defaultOpen
+  delete restProps.onOpenChange
 
   const triggerRef = React.useRef<ThestralUIElement>(null)
   const [hasCustomAnchor, setHasCustomAnchor] = React.useState(false)

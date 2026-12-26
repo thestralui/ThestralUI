@@ -91,7 +91,7 @@ export { useWindowDimensions } from './useWindowDimensions/index'
 // // useful internals
 export * from '@thestralui/react-native-web-internals'
 
-export function requireNativeComponent(name: string) {
+export function requireNativeComponent(_name: string) {
   return function FakeComponent() {
     return null
   }
@@ -157,7 +157,7 @@ class AnimatedValue {
     callback?.(this._value)
   }
 
-  interpolate(config: any) {
+  interpolate(_config: any) {
     return new AnimatedValue(this._value)
   }
 
@@ -248,12 +248,12 @@ export const Animated = {
   stagger: () => noopAnim,
   loop: () => noopAnim,
   event: () => () => {},
-  add: (a: any, b: any) => new AnimatedValue(0),
-  subtract: (a: any, b: any) => new AnimatedValue(0),
-  multiply: (a: any, b: any) => new AnimatedValue(0),
-  divide: (a: any, b: any) => new AnimatedValue(0),
-  modulo: (a: any, b: any) => new AnimatedValue(0),
-  diffClamp: (a: any, min: number, max: number) => new AnimatedValue(0),
+  add: (_a: any, _b: any) => new AnimatedValue(0),
+  subtract: (_a: any, _b: any) => new AnimatedValue(0),
+  multiply: (_a: any, _b: any) => new AnimatedValue(0),
+  divide: (_a: any, _b: any) => new AnimatedValue(0),
+  modulo: (_a: any, _b: any) => new AnimatedValue(0),
+  diffClamp: (_a: any, _min: number, _max: number) => new AnimatedValue(0),
   delay: () => noopAnim,
   createAnimatedComponent: (c: any) => c,
 }
@@ -279,7 +279,7 @@ export const Easing = {
   inOut: (fn: any) => fn,
 }
 
-export const findNodeHandle = (component: any) => {
+export const findNodeHandle = (_component: any) => {
   throw new Error('not supported - use ref instead')
 }
 

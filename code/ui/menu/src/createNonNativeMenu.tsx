@@ -351,16 +351,9 @@ type MenuItemProps = BaseMenuItemProps
 
 type MenuCheckboxItemProps = BaseMenuCheckboxItemProps
 
-type MenuRadioGroupElement = ThestralUIElement
 type MenuRadioGroupProps = BaseMenuRadioGroupProps
 type MenuRadioItemProps = BaseMenuRadioItemProps
 type MenuItemIndicatorProps = BaseMenuItemIndicatorProps
-
-/* -------------------------------------------------------------------------------------------------
- * MenuSeparator
- * -----------------------------------------------------------------------------------------------*/
-
-type MenuSeparatorProps = BaseMenuSeparatorProps
 
 /* -------------------------------------------------------------------------------------------------
  * MenuArrow
@@ -426,6 +419,7 @@ export function createNonNativeMenu() {
   const MenuOpener = ({ scope }: { scope: string }) => {
     const { refs } = usePopperContextSlow(scope)
     React.useLayoutEffect(() => {
+      if (typeof document === 'undefined') return
       const opener = document.activeElement
       if (!opener || opener === document.body || refs.reference.current) return
       const isCurrentOpener = () => refs.reference.current === opener
@@ -461,7 +455,9 @@ export function createNonNativeMenu() {
       },
     })
     const openRef = React.useRef(open)
-    openRef.current = open
+    React.useLayoutEffect(() => {
+      openRef.current = open
+    }, [open])
     const { activeGroup, ...triggers } = useMenuTriggerSetup(open, setOpen)
     const contentRef = React.useRef<ThestralUIElement>(null)
 
@@ -647,7 +643,33 @@ export function createNonNativeMenu() {
 
       // Use onClick for touch devices to avoid race condition with Dismissable
       // Use onPointerDown for mouse for faster feedback
-      const pressEvent = isWeb ? (isTouchDevice ? 'onClick' : 'onPointerDown') : 'onPress'
+      const handlePress = (event: {
+        preventDefault(): void
+        button?: number
+        ctrlKey?: boolean
+        altKey?: boolean
+        metaKey?: boolean
+        shiftKey?: boolean
+      }) => {
+        // Leave context clicks and modified presses to the host.
+        if (disabled) return
+        if (
+          isWeb &&
+          ((event.button != null && event.button !== 0) ||
+            event.ctrlKey ||
+            (process.env.THESTRALUI_TARGET === 'web' &&
+              (event.altKey || event.metaKey || event.shiftKey)))
+        )
+          return
+        toggleSelf()
+        // Let the menu take focus without competing with the trigger.
+        if (!context.openRef.current) event.preventDefault()
+      }
+      const pressProps = !isWeb
+        ? { onPress: composeEventHandlers(props.onPress, handlePress) }
+        : isTouchDevice
+          ? { onClick: composeEventHandlers(props.onClick, handlePress) }
+          : { onPointerDown: composeEventHandlers(props.onPointerDown, handlePress) }
 
       return (
         <MenuTriggerFrame
@@ -712,29 +734,7 @@ export function createNonNativeMenu() {
                 }
               })?.(event)
             }}
-            {...{
-              [pressEvent]: composeEventHandlers(
-                //@ts-ignore
-                props[pressEvent],
-                (event) => {
-                  // Leave context clicks and modified presses to the host.
-                  if (!disabled) {
-                    if (
-                      isWeb &&
-                      ((event.button != null && event.button !== 0) ||
-                        event.ctrlKey ||
-                        (process.env.THESTRALUI_TARGET === 'web' &&
-                          (event.altKey || event.metaKey || event.shiftKey)))
-                    )
-                      return
-                    toggleSelf()
-                    // prevent trigger focusing when opening
-                    // this allows the content to be given focus without competition
-                    if (!context.openRef.current) event.preventDefault()
-                  }
-                }
-              ),
-            }}
+            {...pressProps}
             {...(isWeb &&
               !isTouchDevice && {
                 // Screen readers and element.click() activate without pointerdown.
@@ -1016,7 +1016,7 @@ export function createNonNativeMenu() {
     RadioGroup: Menu.RadioGroup,
     RadioItem: Menu.RadioItem,
     ItemIndicator: Menu.ItemIndicator,
-    Separator: Menu.Separator,
+    Separator: Menu.Separator satisfies React.ComponentType<BaseMenuSeparatorProps>,
     Arrow: Menu.Arrow,
     Sub: MenuSub,
     SubTrigger: Menu.SubTrigger,

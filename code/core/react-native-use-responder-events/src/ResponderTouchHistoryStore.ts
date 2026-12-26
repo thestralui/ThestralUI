@@ -24,7 +24,7 @@ export class ResponderTouchHistoryStore {
   }
 
   recordTouchTrack(topLevelType: string, nativeEvent: TouchEvent): void {
-    const touchHistory = this._touchHistory
+    const touchHistory: TouchHistory = this._touchHistory
     let indices = slots.get(this)
     if (!indices) slots.set(this, (indices = new Map()))
     const slot = (touch: Touch) => {
@@ -60,7 +60,6 @@ export class ResponderTouchHistoryStore {
         const { touchBank } = touchHistory
         for (let i = 0; i < touchBank.length; i++) {
           const touchTrackToCheck = touchBank[i]
-          //  @ts-ignore
           if (touchTrackToCheck?.touchActive) {
             touchHistory.indexOfSingleActiveTouch = i
             break
@@ -68,7 +67,6 @@ export class ResponderTouchHistoryStore {
         }
         if (process.env.NODE_ENV === 'development') {
           const activeRecord = touchBank[touchHistory.indexOfSingleActiveTouch]
-          //  @ts-ignore
           if (!activeRecord?.touchActive) {
             console.error('Cannot find single active touch.')
           }

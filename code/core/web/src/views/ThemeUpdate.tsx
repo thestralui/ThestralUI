@@ -10,14 +10,8 @@ import {
   updateRules,
   registerLiveRules,
 } from '../helpers/insertStyleRule'
-import type { ThemeUpdateState } from '../helpers/themeUpdateState'
-import {
-  getInlineValuesFromProps,
-  getInlineValuesKey,
-  getMergedInlineTheme,
-  getVariablesCSSRules,
-  type InlineValues,
-} from '../helpers/variables'
+import { createThemeUpdateState } from '../helpers/inlineTheme'
+import { getInlineValuesFromProps, getVariablesCSSRules } from '../helpers/variables'
 import type { ReservedThemePropName, ThemeKeys, VariableValIn } from '../types'
 import { Theme } from './Theme'
 
@@ -33,25 +27,7 @@ const useInsertEffectCompat = isWeb
   ? React.useInsertionEffect || useIsomorphicLayoutEffect
   : () => {}
 
-const updateStates = new WeakMap<InlineValues, ThemeUpdateState>()
-
-export function createThemeUpdateState(
-  values: InlineValues,
-  className?: string
-): ThemeUpdateState {
-  const cached = updateStates.get(values)
-  if (cached && cached.className === className) return cached
-  const state: ThemeUpdateState = {
-    key: getInlineValuesKey(values),
-    className,
-    values,
-    getTheme(parentTheme, themeName, config) {
-      return getMergedInlineTheme(parentTheme, values, themeName, config) as any
-    },
-  }
-  updateStates.set(values, state)
-  return state
-}
+export { createThemeUpdateState }
 
 // A live palette edit can generate a new rule every frame. Scope its CSS to
 // the lifetime of the mounted consumers instead of the permanent atomic cache.

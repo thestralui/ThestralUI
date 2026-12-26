@@ -28,7 +28,9 @@ export async function navigateToTestCase(
     .withTimeout(180000)
 
   // small delay for UI to settle before tapping
-  await new Promise((r) => setTimeout(r, 500))
+  await new Promise((r) => {
+    setTimeout(r, 500)
+  })
 
   // tap toggle button to expand the quick-nav section
   await withSync(() => element(by.id('toggle-test-cases')).tap())
@@ -42,7 +44,9 @@ export async function navigateToTestCase(
   await withSync(() => element(by.id(`detox-nav-${testCaseName}`)).tap())
 
   // wait for stack screen transition animation to complete
-  await new Promise((r) => setTimeout(r, 800))
+  await new Promise((r) => {
+    setTimeout(r, 800)
+  })
 
   // wait for the target screen to load
   if (waitForElementId) {
@@ -87,7 +91,9 @@ export async function remountDirectUseCase(
     .withTimeout(15000)
 
   // small settle for the fresh mount's first layout/animation frame
-  await new Promise((r) => setTimeout(r, 300))
+  await new Promise((r) => {
+    setTimeout(r, 300)
+  })
 
   if (waitForElementId) {
     await waitFor(element(by.id(waitForElementId)))

@@ -7,7 +7,6 @@ import type { ThestralUIRegistry } from './specs/ThestralUIRegistry.nitro'
 import type {
   LinkHandle,
   RegistryStats,
-  Unlink,
   ViewSlots,
   ViewStateSnapshot,
   ViewStateUpdate,

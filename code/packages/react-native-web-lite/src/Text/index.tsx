@@ -141,11 +141,13 @@ const Text = React.forwardRef<HTMLElement & PlatformMethods, TextProps>(
     const platformMethodsRef = usePlatformMethods(supportedProps)
     const setRef = useMergeRefs(hostRef, platformMethodsRef, forwardedRef)
 
-    supportedProps.ref = setRef
-
-    const element = useCreateElement(component, supportedProps, {
-      writingDirection,
-    })
+    const element = useCreateElement(
+      component,
+      { ...supportedProps, ref: setRef },
+      {
+        writingDirection,
+      }
+    )
 
     return hasTextAncestor ? (
       element

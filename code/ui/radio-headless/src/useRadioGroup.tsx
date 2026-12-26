@@ -1,3 +1,5 @@
+'use client'
+
 import { ChoiceInput, useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb } from '@thestralui/constants'
@@ -7,7 +9,7 @@ import { useLabelContext } from '@thestralui/label'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import type { ViewProps } from '@thestralui/web'
 import type { ReactElement } from 'react'
-import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import type {
   GestureResponderEvent,
   PressableProps,
@@ -203,6 +205,21 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
     return registerFocusable(id, control)
   }, [id, value, isDisabled, onChange, checked])
 
+  const handleFocus = useCallback<
+    import('@thestralui/helpers').EventHandler<RadioEvent<'onFocus'>>
+  >(
+    (event: RadioEvent<'onFocus'>) => {
+      if ('relatedTarget' in event) onFocus?.(event)
+      if (event.defaultPrevented || ('isCanceled' in event && event.isCanceled)) return
+      // Roving focus moves on arrows. Click to fire the usual radio change event.
+      if (isArrowKeyPressedRef.current) {
+        isArrowKeyPressedRef.current = false
+        button?.click()
+      }
+    },
+    [button, onFocus]
+  )
+
   const selectItem = () => {
     if (!checked) onChange?.(value)
   }
@@ -272,22 +289,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
         // HTML buttons already activate on Enter and Space. The press path
         // owns selection so an inner editor or a canceled press cannot edit.
         onKeyDown: handleKeyDown,
-        onFocus: composeEventHandlers(
-          (event: RadioEvent<'onFocus'>) => {
-            if ('relatedTarget' in event) onFocus?.(event)
-          },
-          () => {
-            /**
-             * Our `RovingFocusGroup` will focus the radio when navigating with arrow keys
-             * and we need to "check" it in that case. We click it to "check" it (instead
-             * of updating `context.value`) so that the radio change event fires.
-             */
-            if (isArrowKeyPressedRef.current) {
-              isArrowKeyPressedRef.current = false
-              button?.click()
-            }
-          }
-        ),
+        onFocus: handleFocus,
       }),
       ...(!isWeb && { onKeyDown, onFocus }),
     },

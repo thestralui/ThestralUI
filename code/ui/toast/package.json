@@ -43,7 +43,8 @@
     "@thestralui/portal": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",
     "@thestralui/stacks": "workspace:*",
-    "@thestralui/text": "workspace:*"
+    "@thestralui/text": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

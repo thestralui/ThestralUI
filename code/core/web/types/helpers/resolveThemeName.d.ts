@@ -1,0 +1,2 @@
+export declare function resolveThemeName(parentName: string, name: string | undefined, themes: Record<string, any>, forceUpdate?: boolean): string | null;
+//# sourceMappingURL=resolveThemeName.d.ts.map

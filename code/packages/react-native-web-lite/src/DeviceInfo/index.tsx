@@ -45,8 +45,13 @@ export const DeviceInfo = {
   },
 
   get totalMemory(): number | void {
-    // @ts-ignore
-    return canUseDOM ? navigator.deviceMemory : undefined
+    if (
+      canUseDOM &&
+      'deviceMemory' in navigator &&
+      typeof navigator.deviceMemory === 'number'
+    ) {
+      return navigator.deviceMemory
+    }
   },
 
   get userAgent(): string {

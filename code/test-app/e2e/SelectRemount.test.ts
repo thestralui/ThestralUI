@@ -10,7 +10,7 @@
  * block sync) but enable it briefly around each tap interaction.
  */
 
-import { by, device, element, expect, waitFor } from 'detox'
+import { by, device, element, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp, withSync } from './utils/detox'
 

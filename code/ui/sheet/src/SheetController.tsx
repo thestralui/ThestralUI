@@ -1,7 +1,10 @@
-import React, { useId, useRef } from 'react'
+'use client'
+
+import React, { useId } from 'react'
 import { useEvent } from '@thestralui/core'
 import type { ReactNode } from 'react'
 
+import { useSheetReveal } from './useSheetReveal'
 import type { SheetControllerContextValue } from './useSheetController'
 import { SheetControllerContext } from './useSheetController'
 
@@ -20,12 +23,7 @@ export const SheetController = ({
 
   // track hidden transitions to signal adapt handoff
   // when hidden goes from true -> false while open, the sheet should skip animation
-  const wasHiddenRef = useRef(hidden)
-  let skipNextAnimation = false
-  if (wasHiddenRef.current && !hidden && open) {
-    skipNextAnimation = true
-  }
-  wasHiddenRef.current = hidden
+  const skipNextAnimation = useSheetReveal(hidden, open)
 
   const memoValue = React.useMemo(
     () => ({

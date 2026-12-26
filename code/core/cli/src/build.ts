@@ -201,7 +201,9 @@ export const build = async (
             paths: [dirname(importer), root],
           })
           if (!resolved.endsWith('.d.ts')) return resolved
-        } catch {}
+        } catch {
+          // Try the next resolution strategy when this candidate is unavailable.
+        }
       }
       try {
         return require.resolve(specifier, { paths: [dirname(importer), root] })
@@ -722,7 +724,9 @@ async function runCommand(
       void (async () => {
         const childExited =
           child.exitCode === null && child.signalCode === null
-            ? new Promise<void>((resolveExit) => child.once('exit', () => resolveExit()))
+            ? new Promise<void>((resolveExit) => {
+                child.once('exit', () => resolveExit())
+              })
             : Promise.resolve()
         child.kill(signal)
         await childExited

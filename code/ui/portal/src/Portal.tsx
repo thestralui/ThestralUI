@@ -1,3 +1,5 @@
+'use client'
+
 import { DocumentMarker } from '@thestralui/web/internal-runtime'
 import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'

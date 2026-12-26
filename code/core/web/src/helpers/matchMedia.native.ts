@@ -26,7 +26,7 @@ function matchMediaFallback(query: string): MediaQueryList {
     )
   }
   return {
-    match: (a, b) => false,
+    match: (_a, _b) => false,
     addListener: () => {},
     removeListener: () => {},
     matches: false,
@@ -46,6 +46,5 @@ export function setupMatchMedia(_: MatchMedia) {
   }
 
   matchMediaImpl = _
-  // @ts-ignore
-  globalThis['matchMedia'] = _
+  Object.assign(globalThis, { matchMedia: _ })
 }

@@ -12,7 +12,6 @@ import type { EventRow, TagName } from './types'
  * so nothing may be promised about it cross-platform.
  */
 
-const TEXT_ENTRY: readonly TagName[] = ['input', 'textarea']
 const FORM_CONTROLS: readonly TagName[] = ['input', 'select', 'textarea']
 
 /** react native carries these pointer, mouse and scroll events on host views */

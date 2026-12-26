@@ -15,7 +15,6 @@ import {
   unwrapExpression,
   yukuFactory,
   type CompilerTarget,
-  type ResolvedModuleId,
 } from '@thestralui/compiler-core'
 import {
   createThestralUICompilerHost,
@@ -1592,7 +1591,7 @@ export const App = ({ tone }) => <View backgroundColor={\`\${tone && 'red'}\`} p
 
     expect(codes(plan)).toEqual([])
     expect(plan.stats).toMatchObject({ lowered: 1, flattened: 0, bailed: 0 })
-    expect(output.code).toContain("backgroundColor={`${tone && 'red'}`}")
+    expect(output.code).toContain(`backgroundColor={\`\${tone && 'red'}\`}`)
     expect(compactCss(plan.css)).toContain('padding:12px')
     expect(compactCss(plan.css)).not.toContain('background-color')
   })

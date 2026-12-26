@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "evidence": "bun --expose-gc src/harness/run.ts"
+    "evidence": "bun --expose-gc src/fixture.ts"
   },
   "dependencies": {
     "@jridgewell/trace-mapping": "0.3.31",

@@ -1,6 +1,6 @@
 import { addTheme, updateTheme } from '@thestralui/theme'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Linking } from 'react-native'
+import { Linking } from '../components/fixtureHosts'
 import {
   Button,
   Square,

@@ -346,7 +346,6 @@ export const Input = createStyledHOC(
       // caretColor is web-only as a CSS prop; on native forward to
       // cursorColor (Android) + selectionColor (iOS+Android caret) unless
       // those are explicitly set.
-      // @ts-ignore - caretColor is typed as web-only in core
       caretColor,
       cursorColor: cursorColorProp,
       selectionColor: selectionColorProp,

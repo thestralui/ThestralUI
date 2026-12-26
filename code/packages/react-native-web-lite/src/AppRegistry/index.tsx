@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  * Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -17,7 +16,7 @@ import { renderApplication, getApplication } from './renderApplication'
 type AppParams = object
 
 type Runnable = {
-  getApplication?: (appParams: AppParams) => {
+  getApplication?: (appParams?: AppParams) => {
     element: ReactNode
     getStyleElement: (arg0: any) => ReactNode
   }
@@ -68,8 +67,7 @@ export class AppRegistry {
         'This is either due to an import error during initialization or failure to call AppRegistry.registerComponent.'
     )
 
-    // @ts-ignore
-    return runnables[appKey]?.getApplication?.(appParameters)
+    return runnables[appKey].getApplication!(appParameters)
   }
 
   static registerComponent(appKey: string, componentProvider: ComponentProvider): string {
@@ -102,16 +100,18 @@ export class AppRegistry {
         AppRegistry.registerRunnable(appKey, run)
       } else {
         invariant(component, 'No component provider passed in')
-        // @ts-ignore
-        AppRegistry.registerComponent(appKey, component)
+        AppRegistry.registerComponent(appKey, component!)
       }
     })
   }
 
   // TODO: fix style sheet creation when using this method
   static registerRunnable(appKey: string, run: Function): string {
-    // @ts-ignore
-    runnables[appKey] = { run }
+    runnables[appKey] = {
+      run(appParameters) {
+        return run.call(this, appParameters)
+      },
+    }
     return appKey
   }
 

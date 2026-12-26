@@ -39,10 +39,11 @@ export const CheckboxPartsTypeTest = () => (
   </CheckboxSkin>
 )
 
-export const CheckboxRejectsPlainActiveStyle = () => (
-  // @ts-expect-error activeStyle accepts only a style() piece
-  <Checkbox activeStyle={{ opacity: 0.5 }} />
-)
+type ActiveStyle = React.ComponentProps<typeof Checkbox>['activeStyle']
+type MustBeFalse<T extends false> = T
+export type CheckboxRejectsPlainActiveStyle = MustBeFalse<
+  { opacity: 0.5 } extends ActiveStyle ? true : false
+>
 
 export const CheckboxDirectStyleTypeTest = () => (
   <Checkbox width={20} height={20} borderRadius="2">

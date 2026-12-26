@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react'
+import { Button, XGroup } from 'thestralui'
 import { useRef, useState, type PropsWithChildren } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import {
@@ -271,6 +272,51 @@ test('a controller disabled during a position sample skips its queued geometry',
     vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(rect)
     resize(node)
     expect(changed).toHaveBeenCalled()
+  } finally {
+    page.unmount()
+  }
+})
+
+test('intrinsic JSX hosts deliver layout to grouped controls without leaking onLayout to the DOM', async () => {
+  const { createThestralUI, ThestralUIProvider, View } = await import('@thestralui/core')
+  const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+  const config = createThestralUI(getDefaultThestralUIConfig('web'))
+  const error = vi.spyOn(console, 'error')
+  const first = vi.fn()
+  const second = vi.fn()
+  const third = vi.fn()
+  const page = render(
+    <ThestralUIProvider config={config}>
+      <XGroup>
+        <XGroup.Item>
+          <Button disabled onLayout={first}>
+            Back
+          </Button>
+        </XGroup.Item>
+        <XGroup.Item>
+          <Button onLayout={second}>Next</Button>
+        </XGroup.Item>
+      </XGroup>
+      <View render={<button type="button" />} onLayout={third}>
+        Apply
+      </View>
+    </ThestralUIProvider>
+  )
+  try {
+    for (const [name, listener] of [
+      ['Back', first],
+      ['Next', second],
+      ['Apply', third],
+    ] as const) {
+      const node = page.getByRole('button', { name })
+      vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(new DOMRect(15, 8, 80, 36))
+      resize(node)
+      expect(listener.mock.lastCall?.[0].nativeEvent.layout).toMatchObject({
+        width: 80,
+        height: 36,
+      })
+    }
+    expect(error.mock.calls.flat().join(' ')).not.toContain('onLayout')
   } finally {
     page.unmount()
   }

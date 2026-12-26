@@ -57,7 +57,7 @@ const plugins = [
   },
 ]
 
-export default (name, { defaultConfig }) => {
+export default (_name, { defaultConfig: _defaultConfig }) => {
   /** @type {import('next').NextConfig} */
   let config = {
     agentRules: false,

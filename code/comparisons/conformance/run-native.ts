@@ -65,7 +65,10 @@ function screenshot(): Buffer {
   execFileSync('xcrun', ['simctl', 'io', UDID, 'screenshot', SHOT])
   return readFileSync(SHOT)
 }
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise((r) => {
+    setTimeout(r, ms)
+  })
 
 // the native #cfm-root self-measures (measureInWindow) and POSTs its on-screen rect here on each
 // render, so we crop the screenshot to the EXACT element (matching the web #cfm-root crop) instead
@@ -78,7 +81,9 @@ Bun.serve({
     if (req.method === 'POST') {
       try {
         lastRect = (await req.json()) as Rect
-      } catch {}
+      } catch {
+        // Ignore malformed reports and keep waiting for a valid rectangle.
+      }
     }
     return new Response('ok', { headers: { 'access-control-allow-origin': '*' } })
   },
@@ -150,7 +155,10 @@ async function main() {
   // warm up: load the app + first case (bundle may already be built)
   lastRect = null
   deepLink(selected[0].name)
-  for (let i = 0; i < 60 && !lastRect; i++) await sleep(250)
+  for (let i = 0; i < 60; i++) {
+    if (lastRect) break
+    await sleep(250)
+  }
 
   const results: {
     name: string
@@ -167,7 +175,10 @@ async function main() {
     // remount the case and wait for the app to report #cfm-root's exact rect
     lastRect = null
     deepLink(c.name)
-    for (let i = 0; i < 40 && !lastRect; i++) await sleep(150)
+    for (let i = 0; i < 40; i++) {
+      if (lastRect) break
+      await sleep(150)
+    }
     const dir = join(OUT, c.name)
     mkdirSync(dir, { recursive: true })
     const oracle = readFileSync(oraclePath)

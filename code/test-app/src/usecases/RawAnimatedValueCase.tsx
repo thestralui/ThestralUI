@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Animated, View as NativeView } from 'react-native'
+import { Animated, View as NativeView } from '../components/fixtureHosts'
 import { Button, XStack, YStack } from 'thestralui'
 
 const Marker = Animated.createAnimatedComponent(NativeView)

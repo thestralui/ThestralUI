@@ -2,6 +2,8 @@
 // usage: import { setupNativePortal } from '@thestralui/portal/native-portal'
 // call setupNativePortal() early in your app to enable native portals
 
+import { loadPortalRenderer } from './portalRenderer'
+
 const IS_FABRIC =
   typeof global !== 'undefined' &&
   Boolean((global as any)._IS_FABRIC ?? (global as any).nativeFabricUIManager)
@@ -19,8 +21,9 @@ export const setupNativePortal = (): void => {
 
   if (IS_FABRIC) {
     try {
-      const mod = require('react-native/Libraries/Renderer/shims/ReactFabric')
-      g.__thestralui_portal_create = mod?.default?.createPortal ?? mod.createPortal
+      const mod = loadPortalRenderer(true)
+      if (mod)
+        g.__thestralui_portal_create = mod.default?.createPortal ?? mod.createPortal
     } catch (err) {
       console.info(`Note: error importing fabric portal, native portals disabled`, err)
     }
@@ -28,8 +31,8 @@ export const setupNativePortal = (): void => {
   }
 
   try {
-    const mod = require('react-native/Libraries/Renderer/shims/ReactNative')
-    g.__thestralui_portal_create = mod?.default?.createPortal ?? mod.createPortal
+    const mod = loadPortalRenderer(false)
+    if (mod) g.__thestralui_portal_create = mod.default?.createPortal ?? mod.createPortal
   } catch (err) {
     console.info(`Note: error importing native portal, native portals disabled`, err)
   }

@@ -1,5 +1,5 @@
 import type { GestureReponderEvent, ThestralUIElement } from '@thestralui/core'
-import type { Scope } from '@thestralui/create-context'
+
 import type { YStackProps } from '@thestralui/stacks'
 
 export type ScopedProps<P> = P & { __scopeSlider?: string }

@@ -1,12 +1,15 @@
-import React, { useContext } from 'react'
+'use client'
+
+import React, { use, useContext } from 'react'
 import { getConfigMaybe } from './config'
 import { ComponentContext } from './contexts/ComponentContext'
 import { hooks } from './setupHooks'
 import { useNativeTextStyle } from './contexts/NativeTextStyle'
 import { getVariable } from './createVariable'
+import { firstEnumerableKey } from './helpers/firstEnumerableKey'
 import type { NativeTextMetrics } from './helpers/nativeTextMetrics'
-import { useMedia } from './hooks/useMedia'
-import { useTheme } from './hooks/useTheme'
+import { useMedia } from './hooks/useMediaSubscription'
+import { useThemeWithState } from './hooks/useTheme'
 import { ThemeStateContext } from './hooks/useThemeState'
 
 const isProd = process.env.NODE_ENV === 'production'
@@ -16,6 +19,14 @@ const isProd = process.env.NODE_ENV === 'production'
 const EMPTY_EXPRESSIONS: any[] = []
 const EMPTY_THEME = {}
 const FALLBACK_THEME_CACHE = new WeakMap<object, Record<string, any>>()
+
+const DISABLED_THEME = { disable: true, passThrough: true }
+function useStyleTheme(hasParent: boolean) {
+  // A duplicate runtime may have a config but no provider in this context.
+  // In that case skip subscriptions and let the wrapper use the config below.
+  const [theme] = useThemeWithState(hasParent ? EMPTY_THEME : DISABLED_THEME, !hasParent)
+  return hasParent ? theme : null
+}
 
 export const _withStableStyle = (
   Component: any,
@@ -28,18 +39,17 @@ export const _withStableStyle = (
 ) => {
   const views = hasThemeKeys && hooks.textStyle ? hooks.getBaseViews?.() : undefined
   const text = !!views && Component === views.Text
+  // These choices belong to the compiled wrapper and never vary per render.
+  const useCompiledTheme = hasThemeKeys ? useStyleTheme : () => null
+  const useCompiledMedia = hasMediaKeys ? useMedia : () => null
   const Stable = React.memo(function WithStableStyle(props: any) {
     const { ref, _expressions = EMPTY_EXPRESSIONS, style, ...rest } = props
 
     const parentId = useContext(ThemeStateContext)
 
-    // compile-time constants per wrapper, so conditional hooks are stable
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const theme = hasThemeKeys && parentId ? useTheme() : null
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const media = hasMediaKeys ? useMedia() : null
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const componentContext = textMetrics ? useContext(ComponentContext) : null
+    const theme = useCompiledTheme(!!parentId)
+    const media = useCompiledMedia()
+    const componentContext = textMetrics ? use(ComponentContext) : null
 
     const resolvedExpressions = media
       ? _expressions.map((expr: any) =>
@@ -58,8 +68,9 @@ export const _withStableStyle = (
       const config = getConfigMaybe()
       const themes = config?.themes
       if (themes) {
-        for (const k in themes) {
-          const fallbackTheme = themes.light || themes.dark || themes[k]
+        const first = firstEnumerableKey(themes)
+        if (first !== undefined) {
+          const fallbackTheme = themes.light || themes.dark || themes[first]
           let gettableTheme = FALLBACK_THEME_CACHE.get(fallbackTheme)
           if (!gettableTheme) {
             gettableTheme = {}
@@ -76,7 +87,6 @@ export const _withStableStyle = (
             FALLBACK_THEME_CACHE.set(fallbackTheme, gettableTheme)
           }
           resolvedTheme = gettableTheme
-          break
         }
       }
       if (!isProd && process.env.NODE_ENV === 'development') {

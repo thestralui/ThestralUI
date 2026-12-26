@@ -89,7 +89,7 @@ export async function prewarmBundle(platform: Platform): Promise<void> {
         console.info('No bundle URL found in manifest, skipping pre-warm')
       }
     }
-  } catch (error) {
+  } catch {
     // Non-fatal - continue even if pre-warm fails
     console.info('Bundle pre-warm completed (with error, continuing)')
   }

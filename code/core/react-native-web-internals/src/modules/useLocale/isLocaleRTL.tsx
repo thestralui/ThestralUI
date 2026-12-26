@@ -57,12 +57,10 @@ export function isLocaleRTL(locale: string): boolean {
     return cachedRTL
   }
 
-  let isRTL = false
-  // @ts-ignore
+  let isRTL: boolean
   if (Intl.Locale) {
-    // @ts-ignore
     const script = new Intl.Locale(locale).maximize().script
-    isRTL = rtlScripts.has(script as any)
+    isRTL = script != null && rtlScripts.has(script)
   } else {
     // Fallback to inferring from language
     const lang = locale.split('-')[0]

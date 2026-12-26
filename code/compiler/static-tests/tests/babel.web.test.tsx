@@ -912,7 +912,7 @@ test('non-static testID with template literal is rewritten to data-testid', asyn
   )
 
   // should be rewritten to data-testid (not raw testID) and only emitted once.
-  expect(output?.js).toContain('data-testid={`a-${x}`}')
+  expect(output?.js).toContain(`data-testid={\`a-\${x}\`}`)
   expect(output?.js?.match(/data-testid=/g)?.length).toBe(1)
   expect(output?.js?.match(/\btestID=/g) ?? []).toHaveLength(0)
 })

@@ -343,7 +343,6 @@ const Progress = withStaticProperties(
             aria-valuemin={0}
             aria-valuenow={readerValue}
             aria-valuetext={isNumber(value) ? getValueLabel(value, max) : undefined}
-            // @ts-ignore
             role="progressbar"
             data-state={getProgressState(value, max)}
             data-value={value ?? undefined}

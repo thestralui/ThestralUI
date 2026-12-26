@@ -51,7 +51,7 @@ export declare function loadThestralUISync({ forceExports, cacheKey, ...propsIn 
     cacheKey?: string;
 }): ThestralUIProjectInfo;
 export declare function getOptions({ root, tsconfigPath, thestraluiOptions, host, debug, }?: Partial<CLIUserOptions>): Promise<CLIResolvedOptions>;
-export declare function resolveWebOrNativeSpecificEntry(entry: string, platform?: string): string;
+export { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry.js';
 export type { ThestralUIProjectInfo };
 export declare function esbuildWatchFiles(entry: string, onChanged: () => void): Promise<() => void>;
 //# sourceMappingURL=loadThestralUI.d.ts.map

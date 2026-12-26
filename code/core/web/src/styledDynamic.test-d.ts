@@ -5,6 +5,7 @@ import type {
   GetProps,
   StyledDynamicEnv,
   VariantDefinitionFromProps,
+  VariantDefinitions,
 } from './types'
 import { styled } from './styled'
 import { View } from './views/View'
@@ -58,15 +59,12 @@ describe('styled.dynamic', () => {
       },
     })
 
-    styled(View, {
-      variants: {
-        tone: styled.dynamic<'neutral' | 'critical'>(),
-      },
-      defaultVariants: {
-        // @ts-expect-error not an accepted value
-        tone: 'loud',
-      },
-    })
+    const variants = { tone: styled.dynamic<'neutral' | 'critical'>() }
+    type Options = NonNullable<
+      Parameters<typeof styled<typeof View, {}, typeof variants>>[1]
+    >
+    type Defaults = NonNullable<Options['defaultVariants']>
+    expectTypeOf<'loud'>().not.toExtend<Defaults['tone']>()
   })
 
   test('legacy resolver keys are exact and unbranded functions are rejected', () => {
@@ -81,12 +79,8 @@ describe('styled.dynamic', () => {
     type ExactProps = GetProps<typeof Exact>
     expectTypeOf<ExactProps['size']>().toEqualTypeOf<Cond<'Size'>>()
 
-    styled(View, {
-      variants: {
-        // @ts-expect-error value-to-style functions must be branded with styled.dynamic
-        size: (value: number) => ({ width: value }),
-      },
-    })
+    type Resolver = (value: number) => { width: number }
+    expectTypeOf<Resolver>().not.toExtend<VariantDefinitions<typeof View, {}>['size']>()
   })
 })
 

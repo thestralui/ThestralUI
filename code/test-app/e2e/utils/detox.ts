@@ -78,7 +78,10 @@ const DISABLE_SYNC_TIMEOUT_MS = 20000
 // project_detox_app_connect_runaway.
 let appLaunchUnrecoverable = false
 
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const sleep = (ms: number) =>
+  new Promise<void>((r) => {
+    setTimeout(r, ms)
+  })
 type LaunchAppParams = Parameters<typeof device.launchApp>[0]
 
 let lastLaunchParams: LaunchAppParams | undefined

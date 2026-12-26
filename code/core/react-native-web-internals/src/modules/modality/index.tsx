@@ -7,6 +7,8 @@
  * @flow
  */
 
+'use client'
+
 import { canUseDOM } from '../canUseDOM'
 import { createEventHandle } from '../createEventHandle/index'
 
@@ -20,7 +22,7 @@ let modality = 'keyboard'
 let previousModality
 let previousActiveModality
 let isEmulatingMouseEvents = false
-const listeners = new Set()
+const listeners = new Set<Parameters<typeof addModalityListener>[0]>()
 
 const KEYBOARD = 'keyboard'
 const MOUSE = 'mouse'
@@ -105,7 +107,7 @@ function onKeyDown(event) {
 }
 
 function onVisibilityChange() {
-  if (document.visibilityState !== 'hidden') {
+  if (typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
     restoreModality()
   }
 }
@@ -197,9 +199,8 @@ if (canUseDOM) {
 }
 
 function callListeners() {
-  const value = { activeModality, modality }
+  const value = { activeModality: getActiveModality(), modality: getModality() }
   listeners.forEach((listener) => {
-    // @ts-ignore
     listener(value)
   })
 }

@@ -589,7 +589,7 @@ describe('thestralui-build integration test', () => {
       writeFileSync(simplePackageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`)
       writeFileSync(
         srcFilePath,
-        originalSource.replace('Hello, ${name}!', 'Changed, ${name}!')
+        originalSource.replace(`Hello, \${name}!`, `Changed, \${name}!`)
       )
 
       let failed = false
@@ -627,11 +627,7 @@ describe('thestralui-build integration test', () => {
       expect(readFileSync(outsideFile, 'utf-8')).toBe('keep\n')
       expect(existsSync(linkedDir)).toBe(false)
     } finally {
-      try {
-        unlinkSync(linkedDir)
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-      }
+      rmSync(linkedDir, { force: true })
       rmSync(outsideDir, { force: true, recursive: true })
     }
   })

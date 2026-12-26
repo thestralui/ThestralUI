@@ -435,8 +435,7 @@ test.describe('Animation Behavior', () => {
 
   test('a property list with an exit clause has intermediate values during exit animation', async ({
     page,
-  }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
+  }) => {
     const START_OPACITY = 1,
       END_OPACITY = 0
 
@@ -481,8 +480,7 @@ test.describe('Animation Behavior', () => {
 
   test('a property list with enter and exit clauses animates correctly', async ({
     page,
-  }, testInfo) => {
-    const driver = (testInfo.project?.metadata as any)?.animationDriver
+  }) => {
     const END_OPACITY = 1
 
     // scroll to the element first

@@ -185,6 +185,11 @@ describe('flat value program SSR', () => {
     container.innerHTML = html
     document.body.appendChild(container)
 
+    const marker = container.querySelector('span[data-thestralui-config-revision]')
+    expect(marker?.hasAttribute('hidden')).toBe(true)
+    expect(marker?.getAttribute('aria-hidden')).toBe('true')
+    expect(marker?.className).toBe('')
+
     const clientConfig = createThestralUI({
       ...base,
       themes: {
@@ -201,9 +206,12 @@ describe('flat value program SSR', () => {
           <div>revision diagnostic</div>
         </ThestralUIProvider>
       )
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
+    expect(container.querySelector('[data-thestralui-config-revision]')).toBe(marker)
     expect(
       consoleError.mock.calls
         .flat()
@@ -274,7 +282,9 @@ describe('flat value program SSR', () => {
 
     await act(async () => {
       root = hydrateRoot(container, clientTree)
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
     expect(consoleError).not.toHaveBeenCalled()
@@ -301,7 +311,9 @@ describe('flat value program SSR', () => {
           <Text data-testid="late" {...lateProps} />
         </ThestralUIProvider>
       )
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
     })
 
     expect(container.querySelector('[data-testid="late"]')).not.toBeNull()

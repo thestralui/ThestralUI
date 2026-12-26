@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '../../../config-default/src'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   View as CoreView,
   createThestralUI,

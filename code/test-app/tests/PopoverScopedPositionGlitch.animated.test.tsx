@@ -43,7 +43,7 @@ test.describe('Popover scoped position glitch detection', () => {
     })
 
     // reasonable bounds: content should be within viewport, near the triggers
-    const viewportWidth = await page.evaluate(() => window.innerWidth)
+    await page.evaluate(() => window.innerWidth)
     const viewportHeight = await page.evaluate(() => window.innerHeight)
     const triggerMinX = Math.min(...triggerBounds.map((t) => t.x))
     const triggerMaxRight = Math.max(...triggerBounds.map((t) => t.right))

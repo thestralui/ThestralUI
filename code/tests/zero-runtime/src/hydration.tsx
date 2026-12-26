@@ -152,7 +152,9 @@ async function run() {
     onRecoverableError: (error: any) => recoverable.push(String(error?.message ?? error)),
   })
   // a hydration mismatch surfaces after the recovery render
-  await new Promise((resolve) => setTimeout(resolve, 100))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100)
+  })
   console.error = originalError
 
   const clientValues = themeValues(clientConfig, 'light')

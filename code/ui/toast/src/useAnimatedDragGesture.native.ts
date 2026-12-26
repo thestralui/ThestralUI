@@ -131,8 +131,6 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
   const isHorizontal =
     direction === 'left' || direction === 'right' || direction === 'horizontal'
 
-  const gestureRef = React.useRef<any>(null)
-
   const onDragMove = useEvent(options.onDragMove)
   const onDragStart = useEvent(options.onDragStart)
   const onDismiss = useEvent(options.onDismiss)
@@ -148,10 +146,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
     const { Gesture } = getGestureHandler().state
     if (!Gesture) return null
 
-    const pan = Gesture.Pan()
-      .withRef(gestureRef)
-      .shouldCancelWhenOutside(false)
-      .runOnJS(true)
+    const pan = Gesture.Pan().shouldCancelWhenOutside(false).runOnJS(true)
 
     if (isHorizontal) {
       pan.activeOffsetX([-activation, activation])

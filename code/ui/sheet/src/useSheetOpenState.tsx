@@ -1,9 +1,12 @@
+'use client'
+
 import { useAdaptContext, useAdaptTarget, useAdaptTargetScope } from '@thestralui/adapt'
 import React from 'react'
 import type { ThestralUIChangeEventDetails } from '@thestralui/core'
 import { useControllableState } from '@thestralui/use-controllable-state'
 
 import type { SheetProps } from './types'
+import { useSheetReveal } from './useSheetReveal'
 import type { SheetControllerContextValue } from './useSheetController'
 import { useSheetController } from './useSheetController'
 
@@ -24,7 +27,6 @@ export const useSheetOpenState = (
   // hidden state must come from the Adapt parent context even before a target
   // can register through useAdaptTarget().
   const isHidden = shouldUseAdapt ? !adaptContext.active : controllerIsHidden
-  const wasHiddenRef = React.useRef(isHidden)
   // when the adapt target is exiting (media flipped off while the dialog stays
   // open), Adapt keeps `active` true so the sheet stays mounted, and signals
   // the close through handoff.hidden: drive the sheet's open state to false so
@@ -32,14 +34,10 @@ export const useSheetOpenState = (
   const controllerOpen = shouldUseAdapt
     ? Boolean(adaptContext.open) && !adaptContext.handoff.hidden
     : legacyController?.open
-  const localSkipNextAnimation = Boolean(
-    wasHiddenRef.current && !isHidden && controllerOpen
-  )
+  const localSkipNextAnimation = useSheetReveal(isHidden, controllerOpen)
   const skipNextAnimation =
     (shouldUseAdapt ? adapt?.handoff.skipNextAnimation : undefined) ??
     localSkipNextAnimation
-
-  wasHiddenRef.current = isHidden
 
   const adaptController = React.useMemo<SheetControllerContextValue | null>(() => {
     if (!adapt || !shouldUseAdapt) return null

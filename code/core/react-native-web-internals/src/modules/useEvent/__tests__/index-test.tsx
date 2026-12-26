@@ -365,16 +365,16 @@ describe('use-event', () => {
       const targetRef = React.createRef()
       const childRef = React.createRef()
 
-      const listener = jest.fn((e) => {
+      const listener = jest.fn((_e) => {
         log.push(['bubble', 'target'])
       })
-      const listenerAlt = jest.fn((e) => {
+      const listenerAlt = jest.fn((_e) => {
         log.push(['bubble', 'target-alt'])
       })
-      const listenerCapture = jest.fn((e) => {
+      const listenerCapture = jest.fn((_e) => {
         log.push(['capture', 'target'])
       })
-      const listenerCaptureAlt = jest.fn((e) => {
+      const listenerCaptureAlt = jest.fn((_e) => {
         log.push(['capture', 'target-alt'])
       })
 

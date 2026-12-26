@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, View as NativeView } from 'react-native'
+import { StyleSheet, View as NativeView } from '../components/fixtureHosts'
 import { Button, Text, View, XStack, YStack, styled } from 'thestralui'
 import { TimedRender } from '../components/TimedRender'
 

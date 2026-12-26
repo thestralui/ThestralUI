@@ -86,7 +86,10 @@ export function setupNativeSheet(
         labelledBy ? 'aria-labelledby:' + labelledBy : undefined
       )
       const state = useSheetOpenState(props, 'prop-wins')
-      const { maxContentSize, ...sheetState } = useSheetState(props, state)
+      const sheetState: Omit<ReturnType<typeof useSheetState>, 'maxContentSize'> & {
+        maxContentSize?: number
+      } = { ...useSheetState(props, state) }
+      delete sheetState.maxContentSize
       const { open, setOpen, onNativeDismiss } = state
       const openRef = useRef(open)
       openRef.current = open
@@ -175,13 +178,9 @@ export function setupNativeSheet(
         // A sheet without a Container has no layout event to wait for.
         if (waitingForFit && !contentRef.current) setMeasured('body')
       }, [waitingForFit, open, finishDismissal, contentRef])
-      const {
-        defaultOpen,
-        defaultPosition,
-        unmountChildrenWhenHidden,
-        children,
-        ...rendererProps
-      } = props
+      const { unmountChildrenWhenHidden, children, ...rendererProps } = props
+      delete rendererProps.defaultOpen
+      delete rendererProps.defaultPosition
       return (
         <SheetNativeSystemContext.Provider value={entry}>
           <NativeGrabberContext.Provider value={registerGrabber}>

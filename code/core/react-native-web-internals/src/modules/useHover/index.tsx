@@ -7,6 +7,8 @@
  * @flow
  */
 
+'use client'
+
 import { getModality } from '../modality/index'
 import { useEvent } from '../useEvent/index'
 import { useLayoutEffectImpl as useLayoutEffect } from '../useLayoutEffect/index'
@@ -46,6 +48,7 @@ function dispatchCustomEvent(
     }
   }
 ) {
+  if (typeof document === 'undefined') return
   const event = document.createEvent('CustomEvent')
   const { bubbles = true, cancelable = true, detail } = payload || emptyObject
   event.initCustomEvent(type, bubbles, cancelable, detail)

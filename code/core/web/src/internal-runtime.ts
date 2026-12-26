@@ -7,7 +7,8 @@
  * module reexports. That keeps the private declaration entry narrow and avoids
  * reconnecting the regular root barrel.
  */
-import type { FunctionComponent } from 'react'
+import type { ComponentPropsWithRef, FunctionComponent, ReactElement } from 'react'
+import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 import { styleNonce } from './helpers/insertStyleRule'
 
 export const getStyleNonce = (): string => styleNonce
@@ -16,6 +17,7 @@ import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
+import { htmlTemplates as domTemplates } from './dom/htmlHosts'
 import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
 import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
@@ -36,9 +38,29 @@ import { setupHooks as setupHooksImpl } from './setupHooks'
 import { createFrontendStyled as createFrontendStyledImpl } from './styled'
 import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
-import { textStaticConfig } from './views/Text'
-import { viewStaticConfig } from './views/View'
+import { textStaticConfig } from './views/textStaticConfig'
+import { viewStaticConfig } from './views/viewStaticConfig'
 
+// Generated island entries pass this opaque layer straight to Theme. Keep
+// the regular provider and theme type graph out of the private declaration.
+export const createCompiledThemeUpdateState: (
+  values: {
+    values: Record<string, string | number>
+    themes?: Record<string, Record<string, string | number>>
+  },
+  className: string
+) => unknown = createThemeUpdateStateImpl
+
+// No root entry exports these structural elements. The DOM module owns the
+// tags, and callers only add props or supply an element as a render template.
+export const htmlTemplates: {
+  readonly div: ReactElement<
+    ComponentPropsWithRef<'div'> & { 'data-remove-scroll-container'?: boolean },
+    string
+  >
+  readonly span: ReactElement<unknown, string>
+  readonly select: ReactElement<unknown, string>
+} = domTemplates
 export { DocumentMarker } from './dom/DocumentMarker'
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'

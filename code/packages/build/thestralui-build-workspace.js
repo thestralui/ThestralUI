@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 
 const { spawn } = require('node:child_process')
 const os = require('node:os')
@@ -157,7 +156,8 @@ function enqueue(item) {
 }
 
 function drainQueue() {
-  while (!shuttingDown && running < concurrency && queue.length) {
+  if (shuttingDown) return
+  while (running < concurrency && queue.length) {
     const item = queue.shift()
     running++
 

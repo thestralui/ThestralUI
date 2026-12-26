@@ -15,7 +15,6 @@ import { simplifiedGetSplitStyles } from './utils'
 let lightTheme: any
 
 beforeAll(() => {
-  // @ts-ignore
   createThestralUI(config.getDefaultThestralUIConfig())
   lightTheme = getConfig().themes.light
 })

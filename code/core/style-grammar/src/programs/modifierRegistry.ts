@@ -17,7 +17,6 @@ import {
 import {
   compileModifierVocabulary,
   forEachModifierName,
-  isRootThemeName,
   modifierKindMedia,
   modifierKindPlatform,
   modifierKindState,

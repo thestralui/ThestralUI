@@ -27,7 +27,7 @@ class Linking {
   _dispatchEvent(event: string, ...data: any) {
     const listeners = this._eventCallbacks[event]
     if (listeners != null && Array.isArray(listeners)) {
-      listeners.map((listener) => {
+      listeners.forEach((listener) => {
         listener(...data)
       })
     }
@@ -98,11 +98,9 @@ class Linking {
 
 const open = (url, target) => {
   if (canUseDOM) {
-    // @ts-ignore
-    const urlToOpen = new URL(url, window.location).toString()
+    const urlToOpen = new URL(url, window.location.href).toString()
     if (urlToOpen.indexOf('tel:') === 0) {
-      // @ts-ignore
-      window.location = urlToOpen
+      window.location.href = urlToOpen
     } else {
       window.open(urlToOpen, target, 'noopener')
     }

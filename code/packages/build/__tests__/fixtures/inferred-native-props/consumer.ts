@@ -1,12 +1,17 @@
 import { props } from './types'
 
-const valid: typeof props = {
+export const valid: typeof props = {
   scrollEnabled: true,
   contentContainerStyle: { minWidth: '100%' },
 }
-// @ts-expect-error scrollEnabled requires a boolean
-const wrongValue: typeof props = { scrollEnabled: 'yes' }
-// @ts-expect-error plain content styles use React Native property names
-const shorthand: typeof props = { contentContainerStyle: { miw: '100%' } }
-// @ts-expect-error native scroll props have no arbitrary property
-const unknownProp: typeof props = { madeUpProp: true }
+
+type MustBeFalse<T extends false> = T
+export type RejectStringFlag = MustBeFalse<
+  'yes' extends typeof props.scrollEnabled ? true : false
+>
+export type RejectShorthand = MustBeFalse<
+  { miw: '100%' } extends typeof props.contentContainerStyle ? true : false
+>
+export type RejectUnknownProp = MustBeFalse<
+  'madeUpProp' extends keyof typeof props ? true : false
+>

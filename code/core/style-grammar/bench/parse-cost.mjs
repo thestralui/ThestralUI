@@ -92,7 +92,7 @@ function benchmark(name, operation) {
   )
 }
 
-console.log(`Bun ${Bun.version} ${process.platform}/${process.arch}`)
+console.log(`Bun ${globalThis.Bun.version} ${process.platform}/${process.arch}`)
 console.log('')
 
 benchmark('parse: plain', () => parseValue(inputs.plain, registry))

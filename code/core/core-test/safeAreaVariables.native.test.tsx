@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
+import { useLayoutEffect } from 'react'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { safeAreaVariableNames } from '@thestralui/style-grammar/runtime'
 import { act, render } from '@testing-library/react-native'
@@ -27,7 +28,9 @@ let updateInsets: React.Dispatch<React.SetStateAction<typeof initialInsets>>
 
 function SafeAreaHarness({ children }: { children: React.ReactNode }) {
   const [insets, setInsets] = React.useState(initialInsets)
-  updateInsets = setInsets
+  useLayoutEffect(() => {
+    updateInsets = setInsets
+  }, [])
 
   return (
     <SafeAreaFrameContext.Provider value={initialFrame}>

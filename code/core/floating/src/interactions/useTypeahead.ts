@@ -1,3 +1,5 @@
+'use client'
+
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useEvent } from '@thestralui/use-event'
 import type { ElementProps, FloatingInteractionContext, UseTypeaheadProps } from './types'
@@ -25,7 +27,7 @@ export function useTypeahead(
 
   const initialIndex = selectedIndex ?? activeIndex ?? -1
   const bufferRef = useRef({
-    timer: 0,
+    timer: 0 as number | ReturnType<typeof setTimeout>,
     text: '',
     start: initialIndex as number | null,
     match: null as number | null,
@@ -105,7 +107,7 @@ export function useTypeahead(
 
     buffer.text += key
     clearTimeout(buffer.timer)
-    buffer.timer = window.setTimeout(() => {
+    buffer.timer = setTimeout(() => {
       buffer.text = ''
       buffer.start = buffer.match
       setTypingChange(false)

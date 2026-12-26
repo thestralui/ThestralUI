@@ -6,7 +6,6 @@ import { describe, expect, test } from 'vitest'
 import { thestraluiToTailwind } from '../transform'
 
 // helper: normalize whitespace for comparison
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 describe('thestraluiToTailwind', () => {
   describe('simple props', () => {

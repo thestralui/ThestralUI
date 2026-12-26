@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 
 /**
  * thestralui-build - build tool for thestralui packages
@@ -176,7 +175,7 @@ function getPackageSideEffects(packageName) {
     return packageSideEffectsCache.get(packageName)
   }
 
-  let found = null
+  let found
 
   try {
     const packageJsonPath = require.resolve(`${packageName}/package.json`, {
@@ -621,7 +620,7 @@ const getJsEntryAliasPath = (entry) => {
   }
   return null
 }
-const cjsMainAliasPath = getJsEntryAliasPath(pkgMain)
+
 const esmAliasPaths = [
   getJsEntryAliasPath(pkgModule),
   getJsEntryAliasPath(pkgModuleJSX),
@@ -870,7 +869,9 @@ async function withPackageBuildLock(run) {
         await FSE.remove(packageBuildLock)
         continue
       }
-      await new Promise((resolve) => setTimeout(resolve, 25))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 25)
+      })
     }
   }
 
@@ -1584,7 +1585,7 @@ async function esbuildWriteIfChanged(
         const isMap = path.endsWith('.js.map')
 
         if (path.endsWith('.js') || isMap) {
-          const [_, extPlatform] =
+          const [, extPlatform] =
             path.match(/(web|native|ios|android)\.js(\.map)?$/) ?? []
 
           if (platform === 'native') {

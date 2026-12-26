@@ -35,6 +35,7 @@ const ImageBackground = forwardRef<React.ElementRef<typeof View>, ImageBackgroun
     return (
       <View ref={forwardedRef} style={style}>
         <Image
+          aria-label={props.accessibilityLabel ?? undefined}
           {...rest}
           ref={imageRef}
           style={[

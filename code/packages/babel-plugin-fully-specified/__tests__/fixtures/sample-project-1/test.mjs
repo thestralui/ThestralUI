@@ -11,3 +11,5 @@ import { foo as packageFoo } from '@my-org/my-pkg'
 import { someStuff } from '@my-org/my-pkg/lib'
 // import { someOtherStuff } from '@my-org/my-pkg/lib/index' // TODO: Fix me
 import { exampleFunction } from '@my-org/my-pkg/lib/exampleFunction'
+
+export { foo, bar, foo2, someModule, cjsFoo, packageFoo, someStuff, exampleFunction }

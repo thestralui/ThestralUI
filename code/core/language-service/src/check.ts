@@ -173,8 +173,9 @@ export function checkStyleFiles(options: CheckStyleFilesOptions): CheckStyleFile
             break
           }
           visited.push(directory)
+          const candidate = directory
           if (
-            projectMarkers.some((marker) => existsSync(join(directory, marker))) ||
+            projectMarkers.some((marker) => existsSync(join(candidate, marker))) ||
             existsSync(join(directory, '.thestralui', 'thestralui.config.json'))
           ) {
             nestedProject = directory

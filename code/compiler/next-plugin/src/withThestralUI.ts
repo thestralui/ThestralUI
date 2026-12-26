@@ -47,10 +47,9 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
       webpack: (webpackConfig: any, options: any) => {
         const { dir, config, dev, isServer, webpack } = options
 
-        // @ts-ignore
-        if (typeof globalThis['__DEV__'] === 'undefined') {
-          // @ts-ignore
-          globalThis['__DEV__'] = dev
+        const runtime: typeof globalThis & { __DEV__?: boolean } = globalThis
+        if (runtime.__DEV__ === undefined) {
+          runtime.__DEV__ = dev
         }
 
         const prefix = `${isServer ? ' ssr ' : ' web '} |`
@@ -157,8 +156,15 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
            * CSS Support
            */
           const cssLoader = getGlobalCssLoader(
-            // @ts-ignore
             {
+              hasAppDir: Boolean(isAppDir),
+              supportedBrowsers: undefined,
+              rootDirectory: dir,
+              customAppFile: undefined,
+              sassOptions: config.sassOptions,
+              productionBrowserSourceMaps: Boolean(config.productionBrowserSourceMaps),
+              serverSourceMaps: Boolean(config.experimental?.serverSourceMaps),
+              transpilePackages: config.transpilePackages,
               assetPrefix:
                 nextConfig.assetPrefix ||
                 options.config.assetPrefix ||
@@ -172,8 +178,7 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
               isServer,
               isDevelopment: dev,
             },
-            // @ts-ignore
-            () => lazyPostCSS(dir, getSupportedBrowsers(dir, dev)),
+            () => lazyPostCSS(dir, getSupportedBrowsers(dir, dev), undefined, undefined),
             []
           )
           if (!isAppDir) {

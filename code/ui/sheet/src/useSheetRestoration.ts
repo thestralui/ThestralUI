@@ -1,3 +1,5 @@
+'use client'
+
 import { getNativeCapabilities } from '@thestralui/constants'
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 

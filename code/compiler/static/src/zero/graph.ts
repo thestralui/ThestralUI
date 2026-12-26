@@ -83,7 +83,7 @@ export function owningPackageOfDir(from: string): OwningPackage | null {
     visited.push(dir)
     const manifest = path.join(dir, 'package.json')
     if (existsSync(manifest)) {
-      let owner: OwningPackage | null = null
+      let owner: OwningPackage | null
       try {
         owner = {
           name: JSON.parse(readFileSync(manifest, 'utf8')).name ?? null,

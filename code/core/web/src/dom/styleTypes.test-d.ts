@@ -143,42 +143,23 @@ check({
   textWrapStyle: 'balance',
 })
 
-// @ts-expect-error not a style property
-check({ notAStyleProperty: 1 })
-// @ts-expect-error padding takes a length, not a boolean
-check({ padding: true })
-// @ts-expect-error one transform function per entry
-check({ transform: [{ scale: 2, rotate: '45deg' }] })
-// @ts-expect-error fontStyle has a fixed set of values
-check({ fontStyle: 'oblique' })
+// Check rejected values independently of the broader property coverage above.
+type Reject<Value, Allowed> = Value extends Allowed ? false : true
+export type _rejectBooleanPadding = Assert<Reject<true, ThestralUIStyleProps['padding']>>
+export type _singleTransformPerEntry = Assert<
+  Reject<[{ scale: 2; rotate: '45deg' }], ThestralUIStyleProps['transform']>
+>
+export type _rejectOblique = Assert<Reject<'oblique', ThestralUIStyleProps['fontStyle']>>
 
-// the removed keys are absent, not deprecated and not optional
-// @ts-expect-error marginHorizontal is marginInline on web
-check({ marginHorizontal: 4 })
-// @ts-expect-error marginVertical is marginBlock on web
-check({ marginVertical: 4 })
-// @ts-expect-error paddingHorizontal is paddingInline on web
-check({ paddingHorizontal: 4 })
-// @ts-expect-error paddingVertical is paddingBlock on web
-check({ paddingVertical: 4 })
-// @ts-expect-error elevation is boxShadow on web
-check({ elevation: 4 })
-// @ts-expect-error the 4-part shadow is one boxShadow string on web
-check({ shadowColor: 'red', shadowOpacity: 0.5, shadowRadius: 4 })
-// @ts-expect-error the 4-part shadow is one boxShadow string on web
-check({ shadowOffset: { width: 0, height: 2 } })
-// @ts-expect-error textAlignVertical is verticalAlign on web
-check({ textAlignVertical: 'center' })
-// @ts-expect-error includeFontPadding has no web spelling
-check({ includeFontPadding: false })
-// @ts-expect-error writingDirection is direction on web
-check({ writingDirection: 'ltr' })
+// Native aliases and top-level transform spellings must be absent even when optional.
+type RejectedKeys =
+  | RemovedWebKeys
+  | 'notAStyleProperty'
+  | 'translateX'
+  | 'translateY'
+  | 'rotation'
+  | 'transformMatrix'
 
-// @ts-expect-error use x for the top-level translateX authoring prop
-check({ translateX: 4 })
-// @ts-expect-error use y for the top-level translateY authoring prop
-check({ translateY: 4 })
-// @ts-expect-error use rotate for the top-level rotation authoring prop
-check({ rotation: 45 })
-// @ts-expect-error matrix belongs in transform
-check({ transformMatrix: [1, 0, 0, 1, 0, 0] })
+export type _rejectUnsupportedKeys = Assert<
+  [Extract<RejectedKeys, keyof ThestralUIStyleProps>] extends [never] ? true : false
+>

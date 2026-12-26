@@ -1,3 +1,5 @@
+'use client'
+
 import { ClientOnly } from '@thestralui/use-did-finish-ssr'
 import React from 'react'
 import { ComponentContext } from '../contexts/ComponentContext'

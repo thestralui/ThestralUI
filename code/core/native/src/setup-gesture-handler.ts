@@ -57,7 +57,7 @@ export function setupGestureHandler(config?: GestureHandlerConfig): void {
   }
 
   // allow re-running setup to change config
-  const isFirstRun = !g.__thestralui_native_gesture_setup_complete
+
   g.__thestralui_native_gesture_setup_complete = true
 
   try {

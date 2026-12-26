@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react'
+'use client'
+
+import { useInsertionEffect, useMemo } from 'react'
 import type { HTMLProps } from 'react'
 import type { ElementProps } from './types'
 
@@ -11,12 +13,39 @@ type PropGetter = (userProps?: Record<string, any>) => Record<string, any>
 // the getters are memoized on the hook outputs so a consumer can hold the
 // result in context: every interaction hook memoizes its props, so a render
 // that changes none of them keeps the same getters
+function createPropGetterCache(key: keyof ElementProps) {
+  type Entry = {
+    outputs: Array<ElementProps[keyof ElementProps] | undefined>
+    getter: PropGetter
+  }
+  let committed: Entry | undefined
+  return {
+    read(list: Array<ElementProps | void>): Entry {
+      const outputs = list.map((props) => props?.[key])
+      const last = committed
+      if (
+        last &&
+        outputs.length === last.outputs.length &&
+        outputs.every((value, index) => Object.is(value, last.outputs[index]))
+      ) {
+        return last
+      }
+      return { outputs, getter: (props) => mergeProps(outputs, props, key === 'item') }
+    },
+    commit(entry: Entry) {
+      committed = entry
+    },
+  }
+}
+
 function usePropGetter(list: Array<ElementProps | void>, key: keyof ElementProps) {
-  const outputs = list.map((props) => props?.[key])
-  return useCallback<PropGetter>(
-    (props) => mergeProps(outputs, props, key === 'item'),
-    outputs
-  )
+  // A suspended render must not replace the getter used by the committed tree.
+  const cache = useMemo(() => createPropGetterCache(key), [key])
+  const entry = cache.read(list)
+  useInsertionEffect(() => {
+    cache.commit(entry)
+  }, [cache, entry])
+  return entry.getter
 }
 
 export function useInteractions(propsList: Array<ElementProps | void>) {

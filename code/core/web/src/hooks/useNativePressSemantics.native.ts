@@ -57,3 +57,7 @@ export function useNativePressSemantics(
     viewProps.tabIndex = 0
   }
 }
+
+export function useInsideNativeMenu(): boolean {
+  return isAndroid && use(NativeMenuContext)
+}

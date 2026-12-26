@@ -1,6 +1,6 @@
-import { basename, dirname, extname, join, relative, resolve } from 'node:path'
+import { compileFunction } from 'node:vm'
+import { join, relative, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-// @ts-ignore why
 import { Color, colorLog } from '@thestralui/cli-color'
 import type {
   CLIResolvedOptions,
@@ -181,7 +181,9 @@ export const generateThemesAndLog = async (options: ThestralUIOptions, force = f
   if (!options.themeBuilder) return
   try {
     waiting = true
-    await new Promise((res) => setTimeout(res, 30))
+    await new Promise((res) => {
+      setTimeout(res, 30)
+    })
     const didGenerate = await generateThestralUIThemes(options, force)
 
     // only logs when changed
@@ -256,7 +258,9 @@ const esbuildBuildConfigLoader: BuildConfigLoader = async (absolutePath, root) =
 
   const module = { exports: {} as Record<string, unknown> }
   const projectRequire = createRequire(absolutePath)
-  const fn = new Function('module', 'exports', 'require', 'process', code)
+  const fn = compileFunction(code, ['module', 'exports', 'require', 'process'], {
+    filename: absolutePath,
+  })
   fn(module, module.exports, projectRequire, process)
 
   return {
@@ -472,7 +476,7 @@ export async function getOptions({
 
   try {
     pkgJson = await fsExtra.readJSON(join(root, 'package.json'))
-  } catch (err) {
+  } catch {
     // ok
   }
 
@@ -500,19 +504,7 @@ export async function getOptions({
   }
 }
 
-export function resolveWebOrNativeSpecificEntry(entry: string, platform?: string) {
-  const workspaceRoot = resolve()
-  const resolved = nodeRequire.resolve(entry, { paths: [workspaceRoot] })
-  const ext = extname(resolved)
-  const fileName = basename(resolved).replace(ext, '')
-  const target = platform || process.env.THESTRALUI_TARGET || 'web'
-  const specificExt = target === 'web' ? 'web' : 'native'
-  const specificFile = join(dirname(resolved), fileName + '.' + specificExt + ext)
-  if (fsExtra.existsSync(specificFile)) {
-    return specificFile
-  }
-  return entry
-}
+export { resolveWebOrNativeSpecificEntry } from './resolvePlatformEntry'
 
 const defaultPaths = ['thestralui.config.ts', join('src', 'thestralui.config.ts')]
 let hasWarnedOnce = false

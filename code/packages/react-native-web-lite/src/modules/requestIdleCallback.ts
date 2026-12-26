@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-const _requestIdleCallback = function (cb: Function, options?: any) {
+const _requestIdleCallback = function (cb: Function, _options?: any) {
   return setTimeout(() => {
     const start = Date.now()
     cb({

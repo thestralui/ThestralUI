@@ -436,7 +436,9 @@ export const buildEnvironment = {
         updateFinished = true
         return result
       })
-      await new Promise((resolve) => setTimeout(resolve, 20))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20)
+      })
       expect(updateFinished).toBe(false)
       releaseScan()
       await Promise.all([rescan, updateDuringScan])

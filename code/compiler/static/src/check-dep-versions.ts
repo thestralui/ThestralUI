@@ -66,8 +66,6 @@ function calculateVersionsForEachDependency(
   }
   return dependenciesToVersionsSeen
 }
-
-// eslint-disable-next-line complexity
 function recordDependencyVersionsForPackageJson(
   dependenciesToVersionsSeen: DependenciesToVersionsSeen,
   package_: Package,
@@ -318,9 +316,7 @@ function getPackages(
   const packages = accumulatePackages(root, ['.'])
 
   for (const ignoredPackage of ignorePackages) {
-    if (
-      !Package.some(packages, (package_) => package_.name === ignoredPackage) // eslint-disable-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive
-    ) {
+    if (!Package.some(packages, (package_) => package_.name === ignoredPackage)) {
       throw new Error(
         `Specified option '--ignore-package ${ignoredPackage}', but no such package detected in workspace.`
       )
@@ -329,7 +325,6 @@ function getPackages(
 
   for (const ignoredPackagePattern of ignorePackagePatterns) {
     if (
-      // eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive
       !Package.some(packages, (package_) => ignoredPackagePattern.test(package_.name))
     ) {
       throw new Error(
@@ -342,7 +337,6 @@ function getPackages(
 
   for (const ignoredPath of ignorePaths) {
     if (
-      // eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive
       !Package.some(packages, (package_) => package_.pathRelative.includes(ignoredPath))
     ) {
       throw new Error(
@@ -353,7 +347,6 @@ function getPackages(
 
   for (const ignoredPathPattern of ignorePathPatterns) {
     if (
-      // eslint-disable-next-line unicorn/no-array-method-this-argument,unicorn/no-array-callback-reference -- false positive
       !Package.some(packages, (package_) =>
         ignoredPathPattern.test(package_.pathRelative)
       )

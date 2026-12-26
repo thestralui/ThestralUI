@@ -6,8 +6,9 @@ import { Menu } from '../src'
 
 createBaseMenu()
 
-// @ts-expect-error aesthetic frame injection is no longer part of the behavior factory
-createBaseMenu({ Item: Menu.Item })
+// The behavior factory takes no frame overrides.
+type NoArguments<T extends []> = T
+export type MenuFactoryArguments = NoArguments<Parameters<typeof createBaseMenu>>
 
 styled(Menu.Content, {
   backgroundColor: 'background',

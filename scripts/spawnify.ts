@@ -22,18 +22,16 @@ export const spawnify = async (
       shell: true,
       ...spawnOpts,
     })
-    const outStr = []
-    const errStr = []
+    const outStr: string[] = []
+    const errStr: string[] = []
     if (!avoidLog && !interactive) {
       child.stdout?.pipe(process.stdout)
       child.stderr?.pipe(process.stderr)
     }
     child.stdout?.on('data', (out) => {
-      // @ts-ignore
       outStr.push(`${out}`)
     })
     child.stderr?.on('data', (out) => {
-      // @ts-ignore
       errStr.push(`${out}`)
     })
     child.on('error', (err) => {

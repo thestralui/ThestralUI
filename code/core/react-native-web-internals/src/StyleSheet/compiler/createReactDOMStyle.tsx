@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Copyright (c) Nicolas Gallagher.
  *
@@ -8,6 +7,7 @@
  * @flow
  */
 
+import { supportsTextDecoration } from '../../modules/browserCapabilities'
 import { canUseDOM } from '../../modules/canUseDOM'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 
@@ -28,14 +28,9 @@ type Style = {
 
 const emptyObject = {}
 
-const supportsCSS3TextDecoration =
-  !canUseDOM ||
-  (window.CSS != null &&
-    window.CSS.supports != null &&
-    (window.CSS.supports('text-decoration-line', 'none') ||
-      window.CSS.supports('-webkit-text-decoration-line', 'none')))
+const supportsCSS3TextDecoration = !canUseDOM || supportsTextDecoration()
 
-const ignoredProps = {
+const ignoredProps: Record<string, boolean> = {
   elevation: true,
   overlayColor: true,
   resizeMode: true,
@@ -47,7 +42,7 @@ const MONOSPACE_FONT_STACK = 'monospace,monospace'
 const SYSTEM_FONT_STACK =
   '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
 
-const STYLE_SHORT_FORM_EXPANSIONS = {
+const STYLE_SHORT_FORM_EXPANSIONS: Record<string, string[]> = {
   borderColor: [
     'borderTopColor',
     'borderRightColor',
@@ -87,7 +82,7 @@ const STYLE_SHORT_FORM_EXPANSIONS = {
 // { scale: 2 } => 'scale(2)'
 // { translateX: 20 } => 'translateX(20px)'
 // { matrix: [1,2,3,4,5,6] } => 'matrix(1,2,3,4,5,6)'
-const mapTransform = (transform: object): string => {
+const mapTransform = (transform: Style): string => {
   const type = Object.keys(transform)[0]
   const value = transform[type]
   if (type === 'matrix' || type === 'matrix3d') {
@@ -115,7 +110,7 @@ export const createReactDOMStyle = (style: Style, isInline?: boolean): Style => 
     return emptyObject
   }
 
-  const resolvedStyle = {}
+  const resolvedStyle: Style = {}
 
   for (const prop in style) {
     const value = style[prop]
@@ -198,7 +193,7 @@ export const createReactDOMStyle = (style: Style, isInline?: boolean): Style => 
           resolvedStyle.paddingBottom = value
         }
       } else if (longFormProperties) {
-        longFormProperties.forEach((longForm, i) => {
+        longFormProperties.forEach((longForm) => {
           // The value of any longform property in the original styles takes
           // precedence over the shortform's value.
           if (style[longForm] == null) {

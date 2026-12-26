@@ -1,3 +1,5 @@
+'use client'
+
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
@@ -73,6 +75,10 @@ const CheckboxControl = nativeControlTarget.host
 
 const DrawnCheckbox = styled(CheckboxControl, {
   displayName: 'Checkbox',
+  ...(process.env.THESTRALUI_TARGET === 'web' && {
+    minWidth: 'touchable:24px',
+    minHeight: 'touchable:24px',
+  }),
   // checked swaps the whole frame onto the brand theme, so the fill, the border
   // and the check glyph (icons read theme.color, they do not inherit CSS color)
   // all move together. the same convention drives Switch and ToggleGroup.Item.

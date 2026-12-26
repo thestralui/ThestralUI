@@ -3,7 +3,7 @@
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
-import { dirname, isAbsolute, join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { execFileSync, execSync } from 'node:child_process'
 import { $ } from 'bun'
 import { isCI } from './runner'
@@ -66,7 +66,8 @@ export function ensureBootedSimulator(): void {
     console.info('Simulator booted.')
   } catch (err) {
     throw new Error(
-      `Failed to boot iOS simulator: ${err instanceof Error ? err.message : err}`
+      `Failed to boot iOS simulator: ${err instanceof Error ? err.message : err}`,
+      { cause: err }
     )
   }
 }
@@ -174,7 +175,6 @@ export async function ensureAppInstalled(opts: {
   console.info(`App ${bundleId} not installed, building...`)
   await ensureIOSFolder()
 
-  const appPath = getIOSAppPath(projectRoot, 'ios.sim.debug')
   const fullAppPath = getIOSFullAppPath(projectRoot, 'ios.sim.debug')
 
   if (!isIOSAppBundleReady(fullAppPath)) {
@@ -202,7 +202,9 @@ export function getMaestroBundleId(projectRoot: string): string {
         const match = content.match(/^appId:\s*(.+)$/m)
         if (match) return match[1].trim()
       }
-    } catch {}
+    } catch {
+      // Continue to the fallback bundle identifier lookup.
+    }
   }
 
   // fall back to app.json
@@ -233,11 +235,9 @@ async function installExpoGo(udid: string): Promise<void> {
   mkdirSync(tmpDir, { recursive: true })
 
   // get the download URL from expo's version API
-  const { getVersionsAsync } =
-    // @ts-ignore - no type declarations for internal expo module
-    require('@expo/cli/build/src/api/getVersions') as {
-      getVersionsAsync: () => Promise<any>
-    }
+  const { getVersionsAsync } = require('@expo/cli/build/src/api/getVersions') as {
+    getVersionsAsync: () => Promise<any>
+  }
   const versions = await getVersionsAsync()
 
   // find the latest SDK version that has an iOS client URL
@@ -310,7 +310,7 @@ export async function ensureIOSFolder(): Promise<void> {
       console.info('iOS folder generated!')
     } catch (error) {
       const err = error as Error
-      throw new Error(`Failed to generate ios folder: ${err.message}`)
+      throw new Error(`Failed to generate ios folder: ${err.message}`, { cause: error })
     }
   } else {
     console.info('iOS folder already exists (Podfile found)')
@@ -385,7 +385,7 @@ export async function ensureIOSApp(config: string = 'ios.sim.debug'): Promise<vo
   try {
     const result = await generateFingerprint({ platform: 'ios', projectRoot })
     currentFingerprint = result.hash
-  } catch (err) {
+  } catch {
     // if fingerprint generation fails, skip rebuild (app exists)
     console.warn('Could not generate fingerprint, using existing app')
     console.info(`iOS app found at ${appPath}`)

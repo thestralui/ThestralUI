@@ -1,10 +1,11 @@
 import type { Focusable } from './focusable'
 
-export const registerFocusable = (id: string, input: Focusable) => () => {
-  // noop focus is handed natively
-}
+export const registerFocusable: (id: string, input: Focusable) => () => void =
+  (_id, _input) => () => {
+    // noop focus is handed natively
+  }
 
-export const unregisterFocusable = (id: string) => {
+export const unregisterFocusable: (id: string) => void = (_id) => {
   // noop focus is handed natively
 }
 

@@ -1,5 +1,5 @@
 import { isAndroid } from '@thestralui/constants'
-import { getDefaultThestralUIConfig } from '../../../config-default/src'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI } from '@thestralui/web'
 import { beforeAll, describe, expect, test } from 'vitest'
 

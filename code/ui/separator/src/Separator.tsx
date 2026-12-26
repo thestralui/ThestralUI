@@ -18,7 +18,6 @@ export const Separator = styled(
     displayName: 'Separator',
     ...(isWeb && {
       role: 'separator',
-      // @ts-ignore
       'aria-orientation': 'horizontal',
       'data-orientation': 'horizontal',
     }),
@@ -49,7 +48,6 @@ export const Separator = styled(
           borderBottomWidth: 0,
           borderRightWidth: 1,
           ...(isWeb && {
-            // @ts-ignore
             'aria-orientation': 'vertical',
             'data-orientation': 'vertical',
           }),

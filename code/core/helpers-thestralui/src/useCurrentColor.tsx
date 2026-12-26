@@ -1,3 +1,5 @@
+'use client'
+
 import type { ColorTokens, UnionableString, Variable } from '@thestralui/web'
 import { getVariable, useTheme } from '@thestralui/web'
 import type { TextStyle } from '@thestralui/react-native-types'

@@ -32,7 +32,7 @@ function useMergeRefs(...refs) {
         }
       }
     },
-    [...refs] // eslint-disable-line react-hooks/exhaustive-deps
+    [...refs]
   )
 }
 

@@ -19,7 +19,6 @@ const reactNativeOnlyProps: Record<string, boolean> = {
   contentContainerStyle: true,
   contentOffset: true,
   decelerationRate: true,
-  focusable: true,
   maintainVisibleContentPosition: true,
   onLayout: true,
   onMomentumScrollBegin: true,
@@ -42,6 +41,7 @@ const reactNativeOnlyProps: Record<string, boolean> = {
   onSelectionChangeShouldSetResponderCapture: true,
   onStartShouldSetResponder: true,
   onStartShouldSetResponderCapture: true,
+  pointerEvents: true,
   refreshControl: true,
   removeClippedSubviews: true,
   scrollEnabled: true,
@@ -90,11 +90,26 @@ function flattenStyle(style: any): any {
   return result
 }
 
-let pointerEventsStyles
-
 export const stylesFromProps = new WeakMap<any, StyleObject[]>()
 
-export const createDOMProps = (elementType, props, options?) => {
+type IDRefs = Parameters<typeof processIDRefList>[0]
+type NativeDOMProps = Record<string, unknown> & {
+  accessibilityControls?: IDRefs
+  accessibilityDescribedBy?: IDRefs
+  accessibilityFlowTo?: IDRefs
+  accessibilityLabelledBy?: IDRefs
+  accessibilityOwns?: IDRefs
+  accessibilityRole?: string
+  className?: string
+  dataSet?: Record<string, unknown> & { className?: string; id?: string }
+}
+
+// Keep the JS entry compatible with arbitrary host components and extra props.
+export const createDOMProps: (elementType: any, props: any, options?: any) => any = (
+  elementType: unknown,
+  props: NativeDOMProps | undefined | null,
+  _options?: unknown
+): Record<string, unknown> => {
   if (!props) {
     props = emptyObject
   }
@@ -147,8 +162,8 @@ export const createDOMProps = (elementType, props, options?) => {
     accessibilityValueNow,
     accessibilityValueText,
     dataSet,
+    focusable,
     nativeID,
-    pointerEvents,
     style,
     testID,
     id,
@@ -359,7 +374,10 @@ export const createDOMProps = (elementType, props, options?) => {
     elementType === 'select' ||
     elementType === 'textarea'
   ) {
-    if (accessibilityDisabled === true) {
+    if (
+      accessibilityDisabled === true ||
+      (focusable === false && domProps.tabIndex == null)
+    ) {
       domProps.tabIndex = '-1'
     }
   } else if (
@@ -377,8 +395,10 @@ export const createDOMProps = (elementType, props, options?) => {
     role === 'switch'
   ) {
     if (domProps.tabIndex == null) {
-      domProps.tabIndex = '0'
+      domProps.tabIndex = focusable === false ? '-1' : '0'
     }
+  } else if (focusable === true && domProps.tabIndex == null) {
+    domProps.tabIndex = '0'
   }
 
   // Resolve styles

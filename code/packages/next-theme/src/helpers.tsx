@@ -8,7 +8,7 @@ export const getTheme = (key: string, fallback?: string): any => {
   let theme
   try {
     theme = localStorage.getItem(key) || undefined
-  } catch (e) {
+  } catch {
     // Unsupported
   }
   return theme || fallback

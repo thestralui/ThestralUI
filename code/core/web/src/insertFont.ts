@@ -1,6 +1,6 @@
 import { isAndroid } from '@thestralui/constants'
 import { setConfigFont } from './config'
-import { FONT_DATA_ATTRIBUTE_NAME } from './constants/constants'
+import { writeFontStyle } from './helpers/browserStyles'
 import { createFont } from './createFont'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
@@ -23,12 +23,7 @@ export function insertFont<A extends GenericFont>(
     typeof document !== 'undefined'
   ) {
     const fontVars = registerFontVariables(parsed)
-    const styleElement: HTMLStyleElement =
-      document.querySelector(`style[${FONT_DATA_ATTRIBUTE_NAME}="${name}"]`) ||
-      document.createElement('style')
-    styleElement.innerText = `:root .font_${name} {${fontVars.join(';')}}`
-    styleElement.setAttribute(FONT_DATA_ATTRIBUTE_NAME, name)
-    document.head.appendChild(styleElement)
+    writeFontStyle(name, fontVars)
   }
   setConfigFont(name, tokened, parsed)
   return parsed

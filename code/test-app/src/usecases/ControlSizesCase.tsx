@@ -1,4 +1,4 @@
-import { isAndroid } from '@thestralui/constants'
+import { isAndroid, isWeb } from '@thestralui/constants'
 import { ChevronRight } from '@thestralui/local-icons'
 import {
   Avatar,
@@ -93,13 +93,15 @@ function SizeSamples({ size }: { size?: Size }) {
       <Avatar circular size="4" testID={id('avatar')}>
         <Avatar.Fallback bg="blue-500" />
       </Avatar>
-      <ListItem
-        title="Item"
-        subTitle="Sub"
-        width={140}
-        testID={id('listitem')}
-        size={size}
-      />
+      <YStack render="ul" margin={0} padding={0} passThrough={!isWeb}>
+        <ListItem
+          title="Item"
+          subTitle="Sub"
+          width={140}
+          testID={id('listitem')}
+          size={size}
+        />
+      </YStack>
     </XStack>
   )
 }

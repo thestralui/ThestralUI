@@ -5,7 +5,7 @@
 import { stylePropsAll, stylePropsText, stylePropsView } from '@thestralui/helpers'
 import type { UnprefixedCSSProperties } from './dom/styleTypes'
 import { describe, expect, expectTypeOf, test } from 'vitest'
-import { cssStyleProps } from '../../helpers/src/cssStyleProps'
+import { generatedCSSKeys } from '../test/generatedCSSKeys'
 import { createStyledHOC } from './createStyledHOC'
 import { createStyledContext } from './helpers/createStyledContext'
 import { styled } from './styled'
@@ -57,19 +57,26 @@ describe('grammar-era style keys: runtime tables and public types agree', () => 
   })
 
   test('the public types carry the same keys', () => {
-    // pick fails to compile when a required key is absent from the style type.
-    type _stackPin = Pick<StackStyleBase, (typeof sharedAdditions)[number]>
-    type _textPin = Pick<
-      TextStylePropsBase,
-      (typeof sharedAdditions)[number] | (typeof textAdditions)[number]
-    >
-    type _allStackCss = Pick<PublicStackProps, keyof UnprefixedCSSProperties>
-    type _allTextCss = Pick<PublicTextProps, keyof UnprefixedCSSProperties>
+    expectTypeOf<
+      Exclude<(typeof sharedAdditions)[number], keyof StackStyleBase>
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<
+        (typeof sharedAdditions)[number] | (typeof textAdditions)[number],
+        keyof TextStylePropsBase
+      >
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<keyof UnprefixedCSSProperties, keyof PublicStackProps>
+    >().toEqualTypeOf<never>()
+    expectTypeOf<
+      Exclude<keyof UnprefixedCSSProperties, keyof PublicTextProps>
+    >().toEqualTypeOf<never>()
     expectTypeOf<
       Exclude<keyof UnprefixedCSSProperties, keyof typeof stylePropsAll>
     >().toEqualTypeOf<never>()
     expectTypeOf<
-      Exclude<keyof typeof cssStyleProps, keyof UnprefixedCSSProperties>
+      Exclude<(typeof generatedCSSKeys)[number], keyof UnprefixedCSSProperties>
     >().toEqualTypeOf<never>()
   })
 
@@ -138,7 +145,7 @@ describe('grammar-era style keys: runtime tables and public types agree', () => 
   })
 
   test('generated CSS additions are unprefixed and recognized by every browser host', () => {
-    for (const key of Object.keys(cssStyleProps)) {
+    for (const key of generatedCSSKeys) {
       expect(key).not.toMatch(/^(Webkit|Moz|ms)/)
       expect(key in stylePropsAll, key).toBe(true)
       expect(key in stylePropsView, key).toBe(true)

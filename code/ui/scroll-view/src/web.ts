@@ -1,3 +1,5 @@
+'use client'
+
 // cycle-free entry for react-native-web-lite: always the web implementation,
 // never the .native file (which imports 'react-native' — in bundling contexts
 // where react-native aliases to lite, importing the package root from lite

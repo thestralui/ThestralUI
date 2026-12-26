@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../../../config-default/src'
+import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, getConfig } from '@thestralui/web'
 import { html as regularHtml } from '@thestralui/core'
 import { html, styled } from '../index'

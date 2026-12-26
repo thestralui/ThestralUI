@@ -21,7 +21,7 @@ export const UIManager = {
   blur(node) {
     try {
       node.blur()
-    } catch (err) {
+    } catch {
       //
     }
   },
@@ -36,7 +36,7 @@ export const UIManager = {
         node.setAttribute('tabIndex', '-1')
       }
       node.focus()
-    } catch (err) {
+    } catch {
       //
     }
   },

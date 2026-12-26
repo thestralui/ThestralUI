@@ -289,10 +289,10 @@ const ToggleGroupImplMultiple = createRefComponent<
     value: valueProp,
     defaultValue,
     onValueChange,
-    disableDeactivation,
     native,
     ...toggleGroupMultipleProps
   } = props
+  delete toggleGroupMultipleProps.disableDeactivation
 
   const [value = [], setValue] = useControllableState({
     notifyOnEdit: true,

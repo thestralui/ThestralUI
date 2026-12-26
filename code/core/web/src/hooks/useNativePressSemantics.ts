@@ -5,3 +5,7 @@ export function useNativePressSemantics(
   _config: StaticConfig,
   _disabled: boolean | undefined
 ) {}
+
+export function useInsideNativeMenu(): boolean {
+  return false
+}

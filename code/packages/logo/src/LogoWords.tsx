@@ -17,16 +17,6 @@ const defaultColors = [
   'var(--blue-9)',
 ]
 
-const hoveredColors = [
-  'var(--yellow-9)',
-  'var(--yellow-9)',
-  'var(--yellow-9)',
-  'var(--color-12)',
-  'var(--red-9)',
-  'var(--green-9)',
-  'var(--blue-9)',
-]
-
 export const LogoWords: React.MemoExoticComponent<
   ({
     downscale,

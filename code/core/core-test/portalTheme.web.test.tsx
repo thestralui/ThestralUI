@@ -9,7 +9,7 @@ import {
   useThemeName,
 } from '@thestralui/core'
 import { act, render } from '@testing-library/react'
-import { memo, useState } from 'react'
+import { useLayoutEffect, memo, useState } from 'react'
 import { describe, expect, test } from 'vitest'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
@@ -50,7 +50,9 @@ describe('web theme .get() vs .val through the portal wrapper', () => {
     let setName: (n: string) => void = () => {}
     function Harness() {
       const [name, _set] = useState('blue')
-      setName = _set
+      useLayoutEffect(() => {
+        setName = _set
+      }, [])
       return (
         <Theme name={name}>
           <PortalItemSim>

@@ -10,7 +10,6 @@ import { useRouter } from 'next/router'
 import { useMemo } from 'react'
 import { ThestralUIProvider } from 'thestralui'
 
-import Head from 'next/head'
 import config from '../thestralui.config'
 
 if (process.env.NODE_ENV === 'production') {
@@ -22,10 +21,9 @@ Error.stackTraceLimit = Number.POSITIVE_INFINITY
 // prevent next.js from prefetching stuff
 if (typeof navigator !== 'undefined') {
   try {
-    // @ts-ignore
-    navigator.connection = navigator.connection || {}
-    // @ts-ignore
-    navigator.connection['saveData'] = true
+    const browser = navigator as Navigator & { connection?: { saveData?: boolean } }
+    browser.connection = browser.connection || {}
+    browser.connection.saveData = true
   } catch {
     // ignore err
   }
@@ -52,7 +50,7 @@ export default function App(props: AppProps) {
 
   const inner = useMemo(
     () => <AppContents {...props} theme={theme} setTheme={setTheme} />,
-    [theme, props]
+    [theme, props, setTheme]
   )
 
   return (
@@ -87,11 +85,11 @@ function AppContents(
 }
 
 function ContentInner({ Component, pageProps }: AppProps) {
-  const getLayout = (Component as any).getLayout || ((page) => page)
   const router = useRouter()
   const path = router.asPath
 
   return useMemo(() => {
+    const getLayout = (Component as any).getLayout || ((page) => page)
     return getLayout(<Component {...pageProps} />, pageProps, path)
-  }, [pageProps])
+  }, [Component, pageProps, path])
 }

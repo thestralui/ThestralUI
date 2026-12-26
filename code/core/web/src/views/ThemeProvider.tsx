@@ -1,5 +1,7 @@
+'use client'
+
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useId, useRef } from 'react'
+import { useId, useRef, type ComponentProps } from 'react'
 import { DocumentMarker } from '../dom/DocumentMarker'
 import { getSetting } from '../config'
 import { highContrastName } from '../helpers/themes'
@@ -8,6 +10,11 @@ import { useThemeConfig } from '../contexts/ThemeConfigContext'
 import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
 import { Theme } from './Theme'
+
+// The provider alone supplies the root marker consumed by ActiveTheme.
+const RootTheme: (
+  props: ComponentProps<typeof Theme> & { _isRoot: typeof useId }
+) => React.ReactNode = Theme
 
 function usePlatformTheme(name: ThemeProviderProps['defaultTheme']) {
   const config = useThemeConfig()
@@ -71,15 +78,14 @@ export const ThemeProvider = (props: ThemeProviderProps) => {
     placement === undefined ||
     (process.env.THESTRALUI_TARGET === 'web' && placement === false)
   const contents = (
-    <Theme
+    <RootTheme
       className={props.className}
       name={name}
       forceClassName={ownsScheme}
-      // @ts-expect-error
       _isRoot={useId}
     >
       {props.children}
-    </Theme>
+    </RootTheme>
   )
   if (process.env.THESTRALUI_TARGET !== 'web') return contents
   return (

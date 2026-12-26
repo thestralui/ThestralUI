@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm'
 import { transform } from 'esbuild'
 import * as ReactModule from 'react'
 import * as JSXRuntime from 'react/jsx-runtime'
@@ -164,12 +165,9 @@ async function executeCompiled(
     }
     throw new Error(`Unexpected compiled dependency: ${specifier}`)
   }
-  Function(
-    'require',
-    'module',
-    'exports',
-    transformed.code
-  )(localRequire, compiledModule, compiledModule.exports)
+  compileFunction(transformed.code, ['require', 'module', 'exports'], {
+    filename: 'themedFlatten.native.test.tsx.compiled.cjs',
+  })(localRequire, compiledModule, compiledModule.exports)
   return { exports: compiledModule.exports, code: output.code, stats: output.stats }
 }
 
@@ -361,7 +359,9 @@ test('missing theme values resolve to null in every lazily filled state', async 
   let setTheme: (name: 'dark' | 'light') => void = () => {}
   function Harness() {
     const [name, setName] = ReactModule.useState<'dark' | 'light'>('dark')
-    setTheme = setName
+    ReactModule.useLayoutEffect(() => {
+      setTheme = setName
+    })
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <Theme name={name}>{ReactModule.createElement(compiled.Test!)}</Theme>
@@ -457,7 +457,9 @@ test('compiler table states equal runtime-mode pushes after color processing', a
   let setCompilerSub: (name: 'red' | 'blue') => void = () => {}
   function CompilerHarness() {
     const [sub, setSub] = ReactModule.useState<'red' | 'blue'>('red')
-    setCompilerSub = setSub
+    ReactModule.useLayoutEffect(() => {
+      setCompilerSub = setSub
+    })
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <Theme name={sub}>{ReactModule.createElement(compiled.Test!)}</Theme>
@@ -484,7 +486,9 @@ test('compiler table states equal runtime-mode pushes after color processing', a
   let setSub: (name: 'red' | 'blue') => void = () => {}
   function RuntimeHarness() {
     const [sub, setSubState] = ReactModule.useState<'red' | 'blue'>('red')
-    setSub = setSubState
+    ReactModule.useLayoutEffect(() => {
+      setSub = setSubState
+    })
     const square = ReactModule.useMemo(
       () => <RuntimeSquare bg="background" borderColor="color" padding={8} />,
       []
@@ -887,7 +891,9 @@ test('a text with an expression child flattens and gives element children its me
         '@thestralui/core': Core,
         thestralui: Core,
       })[specifier]
-    Function('require', 'module', 'exports', cjs)(localRequire, mod, mod.exports)
+    compileFunction(cjs, ['require', 'module', 'exports'], {
+      filename: 'themedFlatten.native.test.tsx.compiled.cjs',
+    })(localRequire, mod, mod.exports)
     const Test = mod.exports.Test!
     let renderer: ReactTestRenderer
     await act(async () => {

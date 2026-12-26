@@ -242,10 +242,6 @@ function pendingCodes(site: SiteReport): string[] {
   return [...new Set(site.pending.map((flag) => flag.code))]
 }
 
-function assessmentVerdicts(site: SiteReport): string[] {
-  return [...new Set(site.assessments.map((assessment) => assessment.verdict))]
-}
-
 const { registry } = createModifierRegistry({
   mediaNames: codemodMediaNames,
   themeNames: new Set(['light', 'dark']),
@@ -333,13 +329,13 @@ export const Fixture = () => (
 
     expect(written).toContain('lineHeight: "1.5px"')
     expect(written).toContain('lh: "14px"')
-    expect(written).toContain('lineHeight: `${oldHeight}px`')
+    expect(written).toContain(`lineHeight: \`\${oldHeight}px\``)
     expect(written).toContain('Text.style({ lineHeight: "15px" })')
-    expect(written).toContain('Text.resolve(() => ({ lineHeight: `${oldHeight}px` }))')
+    expect(written).toContain(`Text.resolve(() => ({ lineHeight: \`\${oldHeight}px\` }))`)
     expect(written).toContain('styled.dynamic(() => ({ lineHeight: "17px" }))')
     expect(written).toContain('lineHeight="24px"')
     expect(written).toContain('lineHeight="-2px"')
-    expect(written).toContain('lh={`${oldHeight}px`}')
+    expect(written).toContain(`lh={\`\${oldHeight}px\`}`)
     expect(written).toContain('{ lineHeight: "16px" }')
     expect(written).toContain('{ lh: "20px" }')
     expect(written).toContain('lineHeight="hover:11px"')
@@ -628,9 +624,9 @@ export const Fixture = ({ active }) => (
     expect(site.warnings[0]?.detail).toContain('`red10`')
     expect(pendingCodes(site)).toEqual([])
     expect(programs(site)).toEqual({
-      color: '${active ? "red10" : "blue10"}',
+      color: `\${active ? "red10" : "blue10"}`,
     })
-    expect(site.after).toBe('color={`${active ? "red10" : "blue10"}`}')
+    expect(site.after).toBe(`color={\`\${active ? "red10" : "blue10"}\`}`)
   })
 
   test('does not warn for custom or absolute palette names', () => {
@@ -870,7 +866,7 @@ export const Fixture = ({ active }) => (
 
     expect(codes(site)).toEqual([])
     expect(programs(site)).toEqual({
-      color: '${active ? "red10" : "blue10"} hover:green10',
+      color: `\${active ? "red10" : "blue10"} hover:green10`,
     })
     expect(site.programs[0].dynamic).toBe(true)
   })
@@ -886,7 +882,7 @@ const GREEN = 'rgb(27, 122, 61)'
     )
 
     expect(codes(site)).toEqual([])
-    expect(programs(site)).toEqual({ backgroundColor: '${GREEN} disabled:${GREY}' })
+    expect(programs(site)).toEqual({ backgroundColor: `\${GREEN} disabled:\${GREY}` })
     // the parser is paren aware, so a color function with spaces stays one payload
     expect(
       resolve1('rgb(27, 122, 61) disabled:rgb(217, 215, 210)', { states: ['disabled'] })
@@ -903,7 +899,7 @@ export const Fixture = ({ going }) => (
 
     expect(codes(site)).toEqual([])
     expect(programs(site)).toEqual({
-      x: 'enter:${going > 0 ? 80 : -80}px',
+      x: `enter:\${going > 0 ? 80 : -80}px`,
       opacity: 'enter:0',
     })
   })
@@ -1154,7 +1150,7 @@ export const Fixture = () => (
 
     expect(codes(site)).toEqual([])
     expect(programs(site)).toEqual({
-      transform: '${transform} hover:scale(2)',
+      transform: `\${transform} hover:scale(2)`,
     })
   })
 
@@ -1528,7 +1524,7 @@ describe('styled variants', () => {
     )
 
     expect(codes(site)).toEqual([])
-    expect(programs(site)).toEqual({ x: 'exit:${going < 0 ? 100 : -100}px' })
+    expect(programs(site)).toEqual({ x: `exit:\${going < 0 ? 100 : -100}px` })
     expect(resolve1('exit:100px', {})).toBe(null)
   })
 
@@ -1548,7 +1544,7 @@ const Frame = styled(View, {
     expect(output).toContain('going: styled.dynamic<number>')
     expect(output).not.toContain("':number'")
     expect(output).not.toContain('exitStyle')
-    expect(output).toContain('exit:${going < 0 ? 100 : -100}px')
+    expect(output).toContain(`exit:\${going < 0 ? 100 : -100}px`)
   })
 })
 
@@ -1880,7 +1876,7 @@ describe('token context', () => {
     )
 
     expect(codes(site)).toEqual([])
-    expect(programs(site).color).toBe('${`accent${n}`} hover:red')
+    expect(programs(site).color).toBe(`\${\`accent\${n}\`} hover:red`)
   })
 })
 

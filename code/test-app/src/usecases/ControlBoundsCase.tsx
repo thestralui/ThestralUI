@@ -42,7 +42,7 @@ export function ControlBoundsCase() {
           </Switch>
         </div>
       </DirectionProvider>
-      <div dir="rtl">
+      <div dir="rtl" style={{ display: 'grid', gap: 4 }}>
         <Switch checked={checked} aria-label="Inherited">
           <Switch.Thumb id="inherited-knob" />
         </Switch>

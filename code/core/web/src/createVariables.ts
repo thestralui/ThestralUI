@@ -19,10 +19,14 @@ const cache = new WeakMap()
 
 // recursive...
 
-export const createVariables = <A extends DeepTokenObject>(
+export const createVariables: <A extends DeepTokenObject>(
+  tokens: A,
+  parentPath?: string,
+  isFont?: boolean
+) => DeepVariableObject<A> = <A extends DeepTokenObject>(
   tokens: A,
   parentPath = '',
-  isFont = false
+  _isFont = false
 ): DeepVariableObject<A> => {
   if (cache.has(tokens)) return tokens
 

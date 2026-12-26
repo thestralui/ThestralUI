@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react'
 
 export const isServerSide: boolean =
@@ -6,7 +8,6 @@ export const isServerSide: boolean =
 const idFn = () => {}
 
 export function useForceUpdate(): () => void {
-  return isServerSide
-    ? idFn
-    : (React.useReducer((x) => Math.random(), 0)[1] as () => void)
+  const [, update] = React.useReducer(() => Math.random(), 0)
+  return isServerSide ? idFn : update
 }

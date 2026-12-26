@@ -25,7 +25,9 @@ async function cdpMouseMove(
       modifiers: 0,
     })
     if (delayMs > 0 && i < steps) {
-      await new Promise((r) => setTimeout(r, delayMs))
+      await new Promise((r) => {
+        setTimeout(r, delayMs)
+      })
     }
   }
 }
@@ -169,7 +171,7 @@ test.describe('Tooltip rapid trigger switch bugs', () => {
     const cdp = await page.context().newCDPSession(page)
 
     const a = await getTriggerCenter(page, 'tip-trigger-a')
-    const b = await getTriggerCenter(page, 'tip-trigger-b')
+    await getTriggerCenter(page, 'tip-trigger-b')
     const c = await getTriggerCenter(page, 'tip-trigger-c')
 
     // move into trigger A with zero-delay CDP events (maximum speed)
@@ -241,7 +243,6 @@ test.describe('Tooltip rapid trigger switch bugs', () => {
       }
     })
 
-    const content = page.locator('#tip-content')
     const cdp = await page.context().newCDPSession(page)
 
     const a = await getTriggerCenter(page, 'tip-trigger-a')

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ScrollView } from 'react-native'
+import { ScrollView } from '../components/fixtureHosts'
 import { Text, View, XStack, YStack, styled } from 'thestralui'
 
 const topics = [

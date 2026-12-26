@@ -1,3 +1,4 @@
+import { createRuntimeSheet, getDocumentSheets, getRootStyle } from './browserStyles'
 import { cache } from 'react'
 import type { GetCSSState } from './createDesignSystem'
 import { StyleObjectIdentifier, StyleObjectRules } from '@thestralui/helpers'
@@ -153,7 +154,7 @@ export function scanAllSheets(
       colorVarToVal[token.name] = token.val
     }
 
-    const sheets = document.styleSheets || []
+    const sheets = getDocumentSheets()
     const prev = lastScannedSheets
     const current = new Set(sheets as any as CSSStyleSheet[])
 
@@ -353,10 +354,10 @@ function addThemesFromCSS(cssStyleRule: CSSStyleRule): HydratedTheme | undefined
       typeof document !== 'undefined' &&
       typeof getComputedStyle === 'function'
     ) {
-      rootComputedStyle ||= getComputedStyle(document.documentElement)
+      rootComputedStyle ||= getRootStyle()
       value =
         colorVarToVal[alias] ??
-        (rootComputedStyle.getPropertyValue('--' + alias).trim() || value)
+        (rootComputedStyle?.getPropertyValue('--' + alias).trim() || value)
     }
     values[name] = value
   }
@@ -486,22 +487,8 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
     return
   }
 
-  if (!sheet && document.head) {
-    const styleTag = document.createElement('style')
-    styleTag.id = '_thestralui-styles'
-    if (nonce) {
-      styleTag.nonce = nonce
-    }
-    const rootSheet = document.head.appendChild(styleTag).sheet
-    const layer = process.env.THESTRALUI_CSS_LAYER
-    sheet = rootSheet
-    if (rootSheet && layer) {
-      const index = rootSheet.insertRule(`@layer ${layer} {}`, rootSheet.cssRules.length)
-      const layerRule = rootSheet.cssRules[index]
-      if ('cssRules' in layerRule && 'insertRule' in layerRule)
-        sheet = layerRule as CSSGroupingRule
-    }
-  }
+  if (typeof document === 'undefined') return
+  sheet ??= createRuntimeSheet(nonce)
 
   if (!sheet) return
 
@@ -522,7 +509,7 @@ export function insertStyleRules(rulesToInsert: RulesToInsert) {
       allSelectors[identifier] = rules.join('\n')
       totalSelectorsInserted[identifier] = (totalSelectorsInserted[identifier] || 0) + 1
       updateRules(identifier, rules)
-    } catch (err) {
+    } catch {
       // A multi-rule style is one insertion. A later valid attempt must not
       // see either the partial CSS or a successful insertion count.
       while (sheet.cssRules.length > start) sheet.deleteRule(start)

@@ -1,3 +1,5 @@
+'use client'
+
 import type { GetProps } from '@thestralui/web'
 import { styled } from '@thestralui/web'
 

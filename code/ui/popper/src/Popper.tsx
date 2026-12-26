@@ -1,5 +1,5 @@
 // adapted from radix-ui popper
-import { flushSync } from 'react-dom'
+import { flushSync } from './flushSync'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import type { ThestralUIElement, ViewProps } from '@thestralui/core'
@@ -134,10 +134,11 @@ export const PopperProvider = ({
   children,
   ...context
 }: PopperContextValue & { scope?: string; children?: React.ReactNode }) => {
-  // single ref holds all unstable functions — updated every render so the
-  // stable wrappers below always forward to the latest version
+  // Stable wrappers should only expose callbacks from a committed render.
   const fns = React.useRef(context)
-  fns.current = context
+  React.useInsertionEffect(() => {
+    fns.current = context
+  })
 
   // Stable wrapper identities let the provider reuse its context value when only
   // the underlying callbacks change.
@@ -550,7 +551,7 @@ export function Popper(props: PopperProps) {
       (disableRTL ?? setupOptions.disableRTL)
         ? {
             ...platform,
-            isRTL(element) {
+            isRTL(_element) {
               return false
             },
           }

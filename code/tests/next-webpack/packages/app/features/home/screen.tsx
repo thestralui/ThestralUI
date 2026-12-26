@@ -122,7 +122,7 @@ export function SelectDemoItem(props: SelectProps & { trigger?: React.ReactNode 
                     </Select.Item>
                   )
                 }),
-              [items]
+              []
             )}
           </Select.Group>
           {/* Native gets an extra icon */}

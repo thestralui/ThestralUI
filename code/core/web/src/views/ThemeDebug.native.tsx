@@ -8,9 +8,8 @@ export function ThemeDebug({
   themeState: ThemeState
   themeProps: ThemeProps
   children: any
-}) {
-  // empty
-
+}): any
+export function ThemeDebug({ children }: { children: any }) {
   return children
 }
 

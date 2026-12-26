@@ -49,7 +49,9 @@ export class Clipboard {
       try {
         document.execCommand('copy')
         success = true
-      } catch (e) {}
+      } catch {
+        // Clipboard access can be denied. Report the failed copy below.
+      }
 
       // remove selection and node
       selection.removeAllRanges()

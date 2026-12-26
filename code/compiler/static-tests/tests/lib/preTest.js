@@ -31,7 +31,6 @@ const alias = {
   'react-dom': path.resolve(require.resolve('react-dom').replace('.web.js', '.js')),
 }
 
-// @ts-ignore
 process.env.NODE_ENV = 'test'
 process.env.THESTRALUI_TARGET = 'web'
 

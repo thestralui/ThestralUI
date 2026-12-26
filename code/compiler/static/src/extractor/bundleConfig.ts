@@ -12,7 +12,6 @@ import {
   sep,
 } from 'node:path'
 import { pathToFileURL } from 'node:url'
-// @ts-ignore why
 import { Color, colorLog } from '@thestralui/cli-color'
 import { type StaticConfig, type ThestralUIInternalConfig } from '@thestralui/web'
 import esbuild from 'esbuild'
@@ -89,7 +88,9 @@ function cleanupTempFiles() {
   for (const f of activeTempFiles) {
     try {
       unlinkSync(f)
-    } catch {}
+    } catch {
+      // Another build may already have removed this temporary file.
+    }
   }
   activeTempFiles.clear()
 }
@@ -361,7 +362,7 @@ function owningPackageName(file: string): string | null {
     walked.push(directory)
     const manifest = join(directory, 'package.json')
     if (existsSync(manifest)) {
-      let name: string | null = null
+      let name: string | null
       try {
         name = JSON.parse(readFileSync(manifest, 'utf-8')).name ?? null
       } catch {
@@ -1032,7 +1033,8 @@ export function loadComponentsInnerSync(
   })
 
   try {
-    const info: LoadedComponents[] = componentsModules.flatMap((name) => {
+    const info: LoadedComponents[] = []
+    for (const name of componentsModules) {
       const extension = extname(name)
       const isLocal = Boolean(extension)
       const isDynamic = isLocal && forceExports
@@ -1111,8 +1113,8 @@ export function loadComponentsInnerSync(
       }
 
       try {
-        const res = attemptLoad({ forceExports: isDynamic })
-        return res
+        info.push(attemptLoad({ forceExports: isDynamic }))
+        continue
       } catch (err) {
         if (!isDynamic) {
           throw new Error(
@@ -1129,7 +1131,7 @@ export function loadComponentsInnerSync(
       }
 
       try {
-        return attemptLoad({ forceExports: false })
+        info.push(attemptLoad({ forceExports: false }))
       } catch (err) {
         throw new Error(
           `[thestralui] Failed to statically evaluate configured component module "${name}" at "${loadModule}". ${err instanceof Error ? err.message : String(err)}`,
@@ -1138,7 +1140,7 @@ export function loadComponentsInnerSync(
       } finally {
         dispose()
       }
-    })
+    }
     cacheComponents[key] = info
     return info
   } finally {
@@ -1170,7 +1172,8 @@ export function getComponentStaticConfigByName(name: string, exported: any) {
     const found = getThestralUIComponent(key, exported[key])
     if (found) {
       // remove non-stringifyable
-      const { Component, ...sc } = found.staticConfig
+      const sc = { ...found.staticConfig }
+      delete sc.Component
       components[key] = {
         staticConfig: sc,
         ...(found.displayName && { displayName: found.displayName }),

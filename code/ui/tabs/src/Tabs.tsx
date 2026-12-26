@@ -637,7 +637,6 @@ export const TabsContent = createStyledHOC(
     return (
       <TabsContentFrame
         key={value}
-        // @ts-ignore hidden is a web-only accessibility attribute
         {...headlessContentProps}
         {...(labelId && { 'aria-labelledby': labelId })}
         {...contentProps}

@@ -6,7 +6,7 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules"],
   "references": [{ "path": "../compiler-core" }]
 }

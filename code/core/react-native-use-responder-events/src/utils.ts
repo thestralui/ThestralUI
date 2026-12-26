@@ -97,7 +97,7 @@ export function getResponderPaths(domEvent: any): {
  */
 export function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): any {
   let pathALength = pathA.length
-  let pathBLength = pathB.length
+  const pathBLength = pathB.length
   if (
     // If either path is empty
     pathALength === 0 ||
@@ -125,7 +125,6 @@ export function getLowestCommonAncestor(pathA: Array<any>, pathB: Array<any>): a
   if (pathBLength - pathALength > 0) {
     indexB = pathBLength - pathALength
     itemB = pathB[indexB]
-    pathBLength = pathALength
   }
 
   // Walk in lockstep until a match is found

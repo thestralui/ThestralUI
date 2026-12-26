@@ -1,3 +1,5 @@
+'use client'
+
 import { styled } from '@thestralui/core'
 import type { ResponsiveGridProps } from './gridProps'
 import { YStack } from './Stacks'

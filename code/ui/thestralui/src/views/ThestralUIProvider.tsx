@@ -1,3 +1,5 @@
+'use client'
+
 import type { ThestralUIProviderProps } from '@thestralui/core'
 import { ThestralUIProvider as OGProvider } from '@thestralui/core'
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'

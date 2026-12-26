@@ -10,8 +10,11 @@ export function ThestralUIProvider({ children }: { children: React.ReactNode }) 
   const [theme, setTheme] = useRootTheme()
 
   useServerInsertedHTML(() => {
-    // @ts-ignore
-    const rnwStyle = StyleSheet.getSheet()
+    // The web alias provides the server sheet in addition to the native API.
+    const webSheet = StyleSheet as typeof StyleSheet & {
+      getSheet(): { id: string; textContent: string }
+    }
+    const rnwStyle = webSheet.getSheet()
     return (
       <>
         {/* Pre-generated CSS from thestralui build */}

@@ -1,3 +1,4 @@
+const { compileFunction } = require('node:vm')
 const { readFileSync } = require('node:fs')
 const { dirname, join, resolve } = require('node:path')
 const Module = require('node:module')
@@ -50,12 +51,11 @@ function load(filename) {
       [require.resolve('@react-native/babel-preset'), { enableBabelRuntime: false }],
     ],
   })
-  Function(
-    'require',
-    'module',
-    'exports',
-    output.code
-  )(compiled.require, compiled, compiled.exports)
+  compileFunction(output.code, ['require', 'module', 'exports'], { filename: filename })(
+    compiled.require,
+    compiled,
+    compiled.exports
+  )
   return compiled.exports
 }
 

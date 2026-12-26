@@ -82,7 +82,7 @@ export async function generateThestralUIThemes(
         const next = generatedOutput.generated
         const current = await FS.readFile(outPath, 'utf-8')
         return next !== current
-      } catch (err) {
+      } catch {
         // ok
       }
       return true
@@ -197,8 +197,8 @@ function transformConfig(config: BundledConfig, platform: ThestralUIPlatform) {
       const compDefinition = { ...component.nameToInfo[_] }
       component.nameToInfo[_] = compDefinition
 
-      const { parentStaticConfig, ...rest } = compDefinition.staticConfig
-      compDefinition.staticConfig = rest
+      compDefinition.staticConfig = { ...compDefinition.staticConfig }
+      delete compDefinition.staticConfig.parentStaticConfig
     }
   }
 
@@ -209,15 +209,16 @@ function transformConfig(config: BundledConfig, platform: ThestralUIPlatform) {
   }
 
   // remove stuff we dont need to send
-  const {
-    fontsParsed,
-    getCSS,
-    tokensParsed,
-    themeConfig,
-    shorthands: _shorthands,
-    userShorthands,
-    ...cleanedConfig
-  } = next.thestraluiConfig
+  const { userShorthands, ...cleanedConfig } = next.thestraluiConfig
+  for (const key of [
+    'fontsParsed',
+    'getCSS',
+    'tokensParsed',
+    'themeConfig',
+    'shorthands',
+  ]) {
+    Reflect.deleteProperty(cleanedConfig, key)
+  }
 
   return {
     components,

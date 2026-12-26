@@ -27,7 +27,7 @@ type ObjectStringKeys<A extends object | undefined> = A extends object
   ? Exclude<keyof A, symbol | number>
   : never
 
-type GetGeneratedThemeFromTemplate<Template, TD> = {
+type GetGeneratedThemeFromTemplate<Template> = {
   [key in keyof Template]: string
 }
 
@@ -51,7 +51,7 @@ type GetGeneratedTheme<TD, S extends ThemeBuilderInternalState> = TD extends {
     ? GetGeneratedTheme<GetParentTheme<P, S['themes']>, S>
     : TD extends { template: infer T }
       ? T extends keyof S['templates']
-        ? GetGeneratedThemeFromTemplate<S['templates'][T], TD>
+        ? GetGeneratedThemeFromTemplate<S['templates'][T]>
         : TD
       : TD
 
@@ -279,7 +279,7 @@ export class ThemeBuilder<
       }
     }
 
-    const childThemes = Object.fromEntries(namesWithDefinitions) as any as ChildThemes
+    const childThemes = Object.fromEntries(namesWithDefinitions)
 
     const next = {
       // as {} prevents generic string key merge messing up types
@@ -287,7 +287,6 @@ export class ThemeBuilder<
       ...childThemes,
     }
 
-    // @ts-ignore
     this.state.themes = next
 
     return this as any as ThemeBuilder<

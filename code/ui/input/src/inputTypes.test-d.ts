@@ -203,12 +203,11 @@ describe('Input cross-platform props', () => {
 
 describe('InputRef type', () => {
   test('InputRef accepts TextInput', () => {
-    const _ref: InputRef = {} as TextInput
+    expectTypeOf<TextInput>().toExtend<InputRef>()
   })
 
   test('InputRef rejects plain HTMLDivElement', () => {
-    // @ts-expect-error - HTMLDivElement should not be assignable to InputRef
-    const _ref: InputRef = {} as HTMLDivElement
+    expectTypeOf<HTMLDivElement>().not.toExtend<InputRef>()
   })
 })
 

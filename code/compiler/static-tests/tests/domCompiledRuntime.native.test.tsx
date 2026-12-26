@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm'
 import './lib/nativeTarget'
 
 import { transform } from 'esbuild'
@@ -107,12 +108,9 @@ async function executeCompiled(
       return NativeDOM
     throw new Error(`Unexpected compiled dependency: ${specifier}`)
   }
-  Function(
-    'require',
-    'module',
-    'exports',
-    transformed.code
-  )(localRequire, compiledModule, compiledModule.exports)
+  compileFunction(transformed.code, ['require', 'module', 'exports'], {
+    filename: 'domCompiledRuntime.native.test.tsx.compiled.cjs',
+  })(localRequire, compiledModule, compiledModule.exports)
   return compiledModule.exports
 }
 
@@ -449,10 +447,9 @@ test('compiled native mouse and scroll handlers coexist with runtime hover state
     renderer!.root.findAll((node) => styleValue(node, 'opacity') !== undefined).at(-1)!
   expect(styleValue(styledHost(), 'opacity')).toBe(1)
 
+  const tree = renderer!
   for (const name of names) {
-    act(() =>
-      findTestIDEvent(renderer!, 'native-events', name).props[name]({ type: name })
-    )
+    act(() => findTestIDEvent(tree, 'native-events', name).props[name]({ type: name }))
     expect(handlers[name], name).toHaveBeenCalledOnce()
     if (name === 'onMouseEnter') {
       expect(styleValue(styledHost(), 'opacity')).toBe(0.5)

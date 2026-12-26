@@ -1,3 +1,5 @@
+'use client'
+
 import { useTypographyOptions } from './typographyOptions'
 import { composeRefs, setRef } from '@thestralui/compose-refs'
 import {
@@ -9,7 +11,6 @@ import {
   supportsDynamicColorIOS,
   useIsomorphicLayoutEffect,
 } from '@thestralui/constants'
-import { NativeMenuContext } from '@thestralui/native'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { isEqualShallow } from '@thestralui/is-equal-shallow'
 import React, { ReactElement, ReactNode, useMemo } from 'react'
@@ -53,8 +54,10 @@ import {
 import { getStyleTags } from './helpers/wrapStyleTags'
 import { getReducedMotion } from './hooks/useReducedMotion'
 import { useComponentState } from './hooks/useComponentState'
+import { useInsideNativeMenu } from './hooks/useNativePressSemantics'
 import { useSplitStyles } from './hooks/useSplitStyles'
-import { setMediaShouldUpdate, useMedia } from './hooks/useMedia'
+import { setMediaShouldUpdate } from './hooks/useMedia'
+import { useMedia } from './hooks/useMediaSubscription'
 import { useThemeWithState } from './hooks/useTheme'
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import { hooks } from './setupHooks'
@@ -480,17 +483,8 @@ export function createComponent<
         : isAndroid && baseViews?.TextAncestor && React.use(baseViews.TextAncestor))
     )
 
-    // on Android, skip RNGH GestureDetector inside native menus and use direct
-    // press events instead. GestureDetector consumes touches before they reach the
-    // native menu handler, preventing the menu from opening. NativeMenuContext only
-    // affects Android RNGH press arbitration inside native menus (see
-    // eventHandling.native.ts:182). isAndroid is constant for the whole app run,
-    // so on iOS we skip this context read for every component. the branch
-    // never flips at runtime, so hook order stays stable (rules-of-hooks safe).
-    const isInsideNativeMenu =
-      process.env.THESTRALUI_TARGET === 'native' && isAndroid
-        ? React.use(NativeMenuContext)
-        : false
+    // Android native menus must receive direct press events before RNGH.
+    const isInsideNativeMenu = useInsideNativeMenu()
 
     // pick up globalThis.time if set externally (e.g. by a profiling harness)
     if (
@@ -502,7 +496,7 @@ export function createComponent<
       time = (globalThis as any).time
     }
     if (!isProd && process.env.NODE_ENV === 'development' && time)
-      time`non-thestralui time (ignore)`
+      void time`non-thestralui time (ignore)`
 
     useInspectorEffect(() => {
       if (process.env.NODE_ENV === 'development') {
@@ -525,7 +519,7 @@ export function createComponent<
 
           if (show) {
             if (overlay) return
-            overlay = document.createElement('span')
+            overlay = node.ownerDocument.createElement('span')
             overlay.style.inset = '0px'
             overlay.style.zIndex = '1000000'
             overlay.style.position = 'absolute'
@@ -536,7 +530,7 @@ export function createComponent<
             const dataAt = node.getAttribute('data-at') || ''
             const dataIn = node.getAttribute('data-in') || ''
 
-            const tooltip = document.createElement('span')
+            const tooltip = node.ownerDocument.createElement('span')
             tooltip.style.position = 'absolute'
             tooltip.style.top = '0px'
             tooltip.style.left = '0px'
@@ -599,17 +593,10 @@ export function createComponent<
       state,
       stateRef,
       inputStyle,
-      outputStyle,
       startedUnhydrated,
     } = componentState
     let { groupName } = componentState
-    let {
-      hasEnterStyle,
-      isAnimated,
-      willBeAnimated,
-      willBeAnimatedClient,
-      platformPseudo,
-    } = componentState
+    let { hasEnterStyle, isAnimated, willBeAnimated, platformPseudo } = componentState
 
     // adopt the props object useComponentState resolved: on the enter/exit presence
     // path it injects presence variants onto a fresh copy instead of mutating our
@@ -685,7 +672,7 @@ export function createComponent<
     const baseSetStateShallow = componentState.setStateShallow
     let setStateShallow = baseSetStateShallow
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`use-state`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`use-state`
 
     // web-only - string-style not valid for native
     const renderProp = props.asChild ? undefined : props.render
@@ -761,7 +748,7 @@ export function createComponent<
     const disableTheme =
       disableThemeProp || (isHOC && process.env.THESTRALUI_TARGET !== 'native')
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`theme-props`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`theme-props`
 
     const themeStateProps: UseThemeWithStateProps & {
       _needsStyleUpdate?: () => boolean
@@ -853,11 +840,12 @@ export function createComponent<
       }
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`pre-theme-media`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`pre-theme-media`
 
     const [theme, themeState] = useThemeWithState(themeStateProps)
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`theme`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`theme`
 
     // don't replace the animated driver component (set above) with the base element,
     // the render string is forwarded to it via viewProps.render instead
@@ -872,12 +860,12 @@ export function createComponent<
 
     setDidGetVariableValue(false)
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`media`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`media`
 
     const resolveValues =
       // if HOC + mounted + has animation prop, resolve as value so it passes non-variable to child
       (isAnimated && inputStyle !== 'css') ||
-      (isHOC && state.unmounted == false && hasAnimationProp)
+      (isHOC && state.unmounted === false && hasAnimationProp)
         ? 'value'
         : 'auto'
 
@@ -911,7 +899,7 @@ export function createComponent<
     const themeName = themeState?.name || ''
 
     if (!isProd && process.env.NODE_ENV === 'development' && time)
-      time`split-styles-prepare`
+      void time`split-styles-prepare`
 
     const splitStyles = useSplitStyles(
       props,
@@ -937,7 +925,7 @@ export function createComponent<
     hasEnterStyle = finalizedComponentState.hasEnterStyle
     isAnimated = finalizedComponentState.isAnimated
     willBeAnimated = finalizedComponentState.willBeAnimated
-    willBeAnimatedClient = finalizedComponentState.willBeAnimatedClient
+    const willBeAnimatedClient = finalizedComponentState.willBeAnimatedClient
     platformPseudo = finalizedComponentState.platformPseudo
 
     groupName = (splitStyles?.frontendGroup ?? groupName) as typeof groupName
@@ -1334,17 +1322,11 @@ export function createComponent<
       function updateGroupListeners() {
         const updatedState = stateRef.current.nextState!
         if (groupContext) {
-          const {
-            group,
-            hasDynGroupChildren,
-            unmounted,
-            transition,
-            ...childrenGroupState
-          } = updatedState
+          // notifyGroupSubscribers already copies only the tracked pseudo keys.
           notifyGroupSubscribers(
             groupContext,
             stateRef.current.group || null,
-            childrenGroupState
+            updatedState
           )
         }
       }
@@ -1426,7 +1408,7 @@ export function createComponent<
       }
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`split-styles`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`split-styles`
 
     // hide strategy will set this opacity = 0 until measured
     if (splitStyles) {
@@ -1496,7 +1478,6 @@ export function createComponent<
     const {
       asChild,
       children,
-      themeShallow,
       onPress,
       onLongPress,
       onPressIn,
@@ -1510,11 +1491,7 @@ export function createComponent<
       onFocus,
       onBlur,
       onTransition,
-      separator,
-      // ignore from here on out
       passThrough,
-      forceStyle: _forceStyle,
-      // @ts-ignore  for next/link compat etc
       onClick,
       theme: _themeProp,
       ...nonThestralUIProps
@@ -1522,6 +1499,10 @@ export function createComponent<
 
     // these can ultimately be for DOM or custom animated views, so the type is loose
     let viewProps = nonThestralUIProps
+    // Keep framework-only props out of the host copy, including explicit undefined.
+    if ('themeShallow' in viewProps) delete viewProps.themeShallow
+    if ('separator' in viewProps) delete viewProps.separator
+    if ('forceStyle' in viewProps) delete viewProps.forceStyle
     if (
       process.env.THESTRALUI_TARGET === 'web' &&
       (viewProps.role === 'none' || viewProps.role === 'presentation')
@@ -1663,7 +1644,6 @@ export function createComponent<
       if (process.env.THESTRALUI_TARGET === 'native')
         animatedText = animations.textChannel
       if (animations.ref) {
-        // @ts-ignore
         animatedRef = animations.ref
       }
 
@@ -1710,7 +1690,7 @@ export function createComponent<
       )
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`destructure`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`destructure`
 
     if (
       !isPassthrough &&
@@ -1752,7 +1732,10 @@ export function createComponent<
 
     viewProps =
       hooks.usePropsTransform?.(
-        elementType,
+        // A JSX host is merged later, but DOM layout events must be handled here.
+        process.env.THESTRALUI_TARGET === 'web' && React.isValidElement(elementType)
+          ? elementType.type
+          : elementType,
         nonThestralUIProps,
         stateRef,
         stateRef.current.willHydrate
@@ -1858,7 +1841,7 @@ export function createComponent<
       }
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-hooks`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`events-hooks`
 
     const unPress = () => {
       setStateShallow(releasedPress)
@@ -2035,7 +2018,7 @@ export function createComponent<
       (!asChild || !isWeb || webSlotHost) &&
       (attachFocus || attachPress || attachHover || runtimeHoverStyle)
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`events-setup`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`events-setup`
 
     if (!isProd && process.env.NODE_ENV === 'development' && debugProp === 'verbose') {
       log(`🪩 events()`, {
@@ -2188,7 +2171,6 @@ export function createComponent<
                 if (componentContext.androidMenuHold.current) return
               }
               if (process.env.THESTRALUI_TARGET === 'web') {
-                // @ts-ignore
                 onClick?.(e)
               }
               // A form control must be able to tell a consumer's explicit
@@ -2351,7 +2333,7 @@ export function createComponent<
       Object.assign(viewProps, getWebEvents(events, stateRef.current, viewPropsIn))
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`events`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`events`
 
     if (!isProd && process.env.NODE_ENV === 'development' && debugProp === 'verbose') {
       log(`events`, { events, attachHover, attachPress })
@@ -2389,7 +2371,7 @@ export function createComponent<
       hasRealPressEvents
     )
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`hooks`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`hooks`
 
     if (process.env.THESTRALUI_TARGET === 'web' && keyRole) {
       webPressKeys(viewProps, keyRole, events?.onPressIn, events?.onPressOut)
@@ -2439,7 +2421,8 @@ export function createComponent<
       }
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`spaced-as-child`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`spaced-as-child`
 
     let content: ReactNode | undefined
 
@@ -2647,7 +2630,8 @@ export function createComponent<
         }
       }
 
-      if (!isProd && process.env.NODE_ENV === 'development' && time) time`use-children`
+      if (!isProd && process.env.NODE_ENV === 'development' && time)
+        void time`use-children`
     }
 
     // wrap with GestureDetector for RNGH press handling (native only, no-op on web)
@@ -2690,7 +2674,8 @@ export function createComponent<
       content = <ResetPresence disabled={!needsReset}>{content}</ResetPresence>
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`create-element`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`create-element`
 
     if (
       process.env.THESTRALUI_TARGET === 'web' &&
@@ -2780,7 +2765,8 @@ export function createComponent<
       )
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`group-context`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`group-context`
 
     if (!isProd && process.env.NODE_ENV === 'development' && debugProp === 'visualize') {
       content = (
@@ -2798,7 +2784,8 @@ export function createComponent<
       )
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`themed-children`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`themed-children`
 
     if (overriddenContextProps && contextForOverride) {
       const Provider = contextForOverride.Provider!
@@ -2817,7 +2804,8 @@ export function createComponent<
       )
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`context-override`
+    if (!isProd && process.env.NODE_ENV === 'development' && time)
+      void time`context-override`
 
     // SSR style support - for non compiled styles we render them inline until client takes over
     // on client we then switch over to our global sheet insert, because rendering inline is expensive
@@ -2836,7 +2824,7 @@ export function createComponent<
       )
     }
 
-    if (!isProd && process.env.NODE_ENV === 'development' && time) time`style-tags`
+    if (!isProd && process.env.NODE_ENV === 'development' && time) void time`style-tags`
 
     if (!isProd && process.env.NODE_ENV === 'development') {
       if (debugProp && debugProp !== 'profile') {
@@ -2896,7 +2884,7 @@ export function createComponent<
     }
 
     if (!isProd && process.env.NODE_ENV === 'development' && time) {
-      time`rest`
+      void time`rest`
       const timing = globalThis as typeof globalThis & { willPrint?: boolean }
       if (!timing.willPrint) {
         timing.willPrint = true
