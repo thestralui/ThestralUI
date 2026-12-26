@@ -1056,7 +1056,7 @@ Dialog = Dialog: import("@thestralui/core").Combined<typeof DialogRoot, {
     } & {
         scope?: import("@thestralui/dialog").DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "displayWhenAdapted" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
@@ -2953,7 +2953,7 @@ Popover: import("@thestralui/core").Combined<import("@thestralui/core").RefCompo
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/core").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, import("@thestralui/popover").PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>
 PopoverAnchor = PopoverAnchor: typeof PopoverAnchorComponent
 PopoverAnchorProps = export type PopoverAnchorProps = ScopedPopoverProps<YStackProps>;
@@ -3542,7 +3542,7 @@ Select = Select: import("@thestralui/core").Combined<typeof SelectRoot, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
@@ -5586,7 +5586,7 @@ selectParts = selectParts: {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
@@ -9563,7 +9563,7 @@ Dialog = Dialog: import("@thestralui/core").Combined<typeof DialogRoot, {
     } & {
         scope?: import("@thestralui/dialog").DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "displayWhenAdapted" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
@@ -10066,7 +10066,7 @@ Popover: import("@thestralui/core").Combined<import("@thestralui/core").RefCompo
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/core").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, import("@thestralui/popover").PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>
 PopoverArrow = PopoverArrow: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof import("@thestralui/popper").PopperArrowExtraProps> & import("@thestralui/popper").PopperArrowExtraProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof import("@thestralui/popper").PopperArrowExtraProps>, import("@thestralui/core").StaticConfigPublic>
 PopoverContent = PopoverContent: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, keyof import("@thestralui/popover").PopoverContentTypeProps> & import("@thestralui/popover").PopoverContentTypeProps, import("@thestralui/core").StackStyleBase, Omit<{}, keyof import("@thestralui/popover").PopoverContentTypeProps>, import("@thestralui/core").StaticConfigPublic>
@@ -10580,7 +10580,7 @@ Select = Select: import("@thestralui/core").Combined<typeof SelectRoot, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
@@ -10699,7 +10699,7 @@ selectParts = selectParts: {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     Content: ({ children, scope, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...focusScopeProps }: import("@thestralui/select").SelectContentProps & import("@thestralui/focus-scope").FocusScopeProps) => import("react").JSX.Element | null;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Group: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("@thestralui/select").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
@@ -12084,7 +12084,7 @@ Dialog = Dialog: import("@thestralui/helpers").Combined<(props: DialogProps) => 
     } & {
         scope?: DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "displayWhenAdapted" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Adapt: import("@thestralui/helpers").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
@@ -13729,7 +13729,7 @@ Popover: import("@thestralui/helpers").Combined<import("@thestralui/compose-refs
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/compose-refs").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>
 PopoverAnchor = PopoverAnchor: typeof PopoverAnchorComponent
 PopoverAnchorProps = export type PopoverAnchorProps = ScopedPopoverProps<YStackProps>;
@@ -14257,7 +14257,7 @@ Select = Select: import("@thestralui/helpers").Combined<typeof SelectRoot, {
     Indicator: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, Omit<import("@thestralui/core").RNThestralUIViewNonStyleProps, "scope"> & {
         scope?: import("./types.js").SelectScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>
 SelectActiveChangeDetails = export type SelectActiveChangeDetails = ThestralUIEventDetails<'item-hover' | 'list-navigation' | 'keyboard', unknown, {
     index: number;

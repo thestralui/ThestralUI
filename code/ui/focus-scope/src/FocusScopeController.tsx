@@ -9,7 +9,16 @@ const FOCUS_SCOPE_CONTROLLER_NAME = 'FocusScopeController'
 const [createFocusScopeControllerContext, createFocusScopeControllerScope] =
   createContextScope('FocusScope')
 
-type FocusScopeControllerContextValue = Omit<FocusScopeProps, 'children'>
+// The controller only supplies overrides. The child overlay chooses its own
+// activation, keyboard loop and trapping defaults.
+type FocusScopeControllerContextValue = Omit<
+  FocusScopeProps,
+  'children' | 'asChild' | 'enabled' | 'loop' | 'trapped'
+> & {
+  enabled?: FocusScopeProps['enabled']
+  loop?: FocusScopeProps['loop']
+  trapped?: FocusScopeProps['trapped']
+}
 
 const [FocusScopeControllerProvider, useFocusScopeControllerContext] =
   createFocusScopeControllerContext<FocusScopeControllerContextValue>(
@@ -20,11 +29,13 @@ const [FocusScopeControllerProvider, useFocusScopeControllerContext] =
  * FocusScopeController
  * -----------------------------------------------------------------------------------------------*/
 
-export interface FocusScopeControllerProps extends FocusScopeControllerContextValue {
+// Keep the scope key inside the public interface. Otherwise compound components
+// emit an import of ScopedProps from the private types/types subpath.
+export interface FocusScopeControllerProps extends ScopedProps<FocusScopeControllerContextValue> {
   children?: React.ReactNode
 }
 
-function FocusScopeController(props: ScopedProps<FocusScopeControllerProps>) {
+function FocusScopeController(props: FocusScopeControllerProps) {
   const {
     __scopeFocusScope,
     children,

@@ -76,7 +76,7 @@ export declare const Dialog: import("@thestralui/core").Combined<typeof DialogRo
     } & {
         scope?: import("@thestralui/dialog").DialogScopes;
     }, import("@thestralui/core").StackStyleBase, Omit<{}, "displayWhenAdapted" | "scope">, import("@thestralui/core").StaticConfigPublic>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
     Adapt: import("@thestralui/core").Combined<(props: import("@thestralui/adapt").AdaptProps) => React.JSX.Element, {
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;

@@ -167,8 +167,18 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popover:Popover.FocusScope`, `@thestralui/ui:Popover.FocusScope`, `thestralui:Popover.FocusScope`
 
-
-The declaration exposes no named props.
+| Property | Type |
+| --- | --- |
+| `__scopeFocusScope?` | `Scope` |
+| `children?` | `ReactNode` |
+| `enabled?` | `boolean \| undefined` |
+| `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
+| `forceUnmount?` | `boolean \| undefined` |
+| `loop?` | `boolean \| undefined` |
+| `noFocus?` | `boolean \| undefined` |
+| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
+| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
+| `trapped?` | `boolean \| undefined` |
 
 ## `@thestralui/popover:PopoverContext`, `@thestralui/ui:PopoverContext`, `thestralui:PopoverContext`
 

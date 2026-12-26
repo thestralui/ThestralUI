@@ -11366,5 +11366,26 @@
     "to": "4.0.0",
     "change": "Changed value contract ./unstyled types styled",
     "note": "Pass renderable React nodes as children of styled hosts. If a wrapped component consumes a render function, declare that callback on its own children prop before calling styled. Derive wrapper props from the resulting component to preserve the callback signature."
+  },
+  {
+    "package": "@thestralui/focus-scope",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Narrowed type . types FocusScopeControllerProps",
+    "note": "Remove asChild from the controller or provider. Set it directly on FocusScope to use its child as the focus container. Derive controller props from FocusScopeControllerProps, which includes the optional scope key."
+  },
+  {
+    "package": "@thestralui/focus-scope",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types FocusScopeController",
+    "note": "Remove asChild from the controller or provider. Set it directly on FocusScope to use its child as the focus container. Derive controller props from FocusScopeControllerProps, which includes the optional scope key."
+  },
+  {
+    "package": "@thestralui/focus-scope",
+    "from": "3.3.3",
+    "to": "4.0.0",
+    "change": "Changed value contract . types FocusScopeControllerProvider",
+    "note": "Remove asChild from the controller or provider. Set it directly on FocusScope to use its child as the focus container. Derive controller props from FocusScopeControllerProps, which includes the optional scope key."
   }
 ]

@@ -463,6 +463,21 @@ Provides access to the underlying FocusScope component used by Select for focus 
       type: '(details: ThestralUIChangeEventDetails<"focus-out", Event>) => void',
       description: `Call details.cancel() to prevent automatic focus on unmount.`,
     },
+    {
+      name: 'forceUnmount',
+      type: 'boolean',
+      description: 'Deactivate the scope and run focus restoration before an exit animation finishes.',
+    },
+    {
+      name: 'children',
+      type: 'ReactNode',
+      description: 'The content that receives these focus settings.',
+    },
+    {
+      name: '__scopeFocusScope',
+      type: 'Scope',
+      description: 'Internal context key for a group of focus scopes.',
+    },
   ]}
 />
 

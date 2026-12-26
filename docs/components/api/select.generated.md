@@ -115,8 +115,18 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/select:Select.FocusScope`, `@thestralui/ui:Select.FocusScope`, `thestralui:Select.FocusScope`
 
-
-The declaration exposes no named props.
+| Property | Type |
+| --- | --- |
+| `__scopeFocusScope?` | `Scope` |
+| `children?` | `ReactNode` |
+| `enabled?` | `boolean \| undefined` |
+| `focusOnIdle?` | `number \| boolean \| { min?: number \| undefined; max?: number \| undefined; } \| undefined` |
+| `forceUnmount?` | `boolean \| undefined` |
+| `loop?` | `boolean \| undefined` |
+| `noFocus?` | `boolean \| undefined` |
+| `onMountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"trigger-focus", Event>) => void) \| undefined` |
+| `onUnmountAutoFocus?` | `((details: ThestralUIChangeEventDetails<"focus-out", Event>) => void) \| undefined` |
+| `trapped?` | `boolean \| undefined` |
 
 ## `@thestralui/select:SelectItemContextProvider`, `@thestralui/ui:SelectItemContextProvider`, `thestralui:SelectItemContextProvider`
 

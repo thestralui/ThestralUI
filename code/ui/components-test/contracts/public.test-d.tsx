@@ -4,6 +4,8 @@ import {
   Surface,
   Tabs,
   Dialog as StyledDialog,
+  Popover as StyledPopover,
+  Select as StyledSelect,
   TextArea as StyledTextArea,
 } from 'thestralui'
 import {
@@ -50,6 +52,23 @@ declare const frameFocus: Pick<
 >
 ;<Dialog.Content {...frameFocus} />
 ;<Popover.Content {...frameFocus} />
+// Each compound component must retain the controller signature through the
+// public package entry, including the event detail types used for cancellation.
+for (const Controller of [
+  StyledDialog.FocusScope,
+  StyledPopover.FocusScope,
+  StyledSelect.FocusScope,
+]) {
+  ;<Controller
+    enabled
+    loop
+    trapped
+    noFocus={false}
+    focusOnIdle={{ min: 10, max: 50 }}
+    onMountAutoFocus={(details) => details.cancel()}
+    onUnmountAutoFocus={(details) => details.cancel()}
+  />
+}
 ;<Anchor href="/guide" download="guide.txt" />
 ;<Anchor href="/guide" hrefLang="en" referrerPolicy="origin" download type="text/plain" />
 ;<Tabs.Frame />
@@ -154,6 +173,20 @@ type RuntimeProps = ComponentProps<
 type ToggleItem = ComponentProps<typeof import('thestralui/toggle-group').ToggleGroupItem>
 
 export type InvalidForwardedProps = [
+  Reject<
+    number extends ComponentProps<typeof StyledDialog.FocusScope>['loop'] ? true : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof StyledPopover.FocusScope>['trapped']
+      ? true
+      : false
+  >,
+  Reject<
+    string extends ComponentProps<typeof StyledSelect.FocusScope>['enabled']
+      ? true
+      : false
+  >,
+  Reject<Includes<ComponentProps<typeof StyledDialog.FocusScope>, 'asChild'>>,
   Reject<typeof wrongHost extends LogoProps['ref'] ? true : false>,
   Reject<typeof wrongHost extends PopupProps['arrowRef'] ? true : false>,
   Reject<string extends PopupProps['context'] ? true : false>,

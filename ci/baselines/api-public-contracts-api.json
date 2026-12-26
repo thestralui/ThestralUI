@@ -217,14 +217,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "8aaace9fb77ba1fb9da3138cde07cebeed08e187cfb0a20286ca7bd1c5cd5e50",
-      "path": "code/ui/focus-scope/package.json",
-      "rule": "version-advance",
-      "owner": "thestral-ui",
-      "reason": "The checkout matches its pinned npm stable version. The release preview requires a distinct staged version before producing publish commands.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "de00b358a33210ba59f16f6b0450b0fb8f0422b38fd358a58295d5aecf1fb67e",
       "path": "code/ui/focusable/package.json",
       "rule": "version-advance",

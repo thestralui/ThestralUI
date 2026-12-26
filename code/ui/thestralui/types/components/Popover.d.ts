@@ -13,6 +13,6 @@ export declare const Popover: import("@thestralui/core").Combined<import("@thest
         Contents: typeof import("@thestralui/adapt").AdaptContents;
     }>;
     ScrollView: import("@thestralui/core").RefComponent<import("@thestralui/scroll-view").ScrollViewRef, import("@thestralui/popover").PopoverScrollViewProps>;
-    FocusScope: (props: import("@thestralui/focus-scope/types/types").ScopedProps<import("@thestralui/focus-scope").FocusScopeControllerProps>) => React.JSX.Element;
+    FocusScope: (props: import("@thestralui/focus-scope").FocusScopeControllerProps) => React.JSX.Element;
 }>;
 //# sourceMappingURL=Popover.d.ts.map
