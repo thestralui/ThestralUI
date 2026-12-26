@@ -75,7 +75,8 @@ function props(page: string, heading: string) {
 }
 
 test('accordion and group examples supply the required item structure', () => {
-  expect(reference('accordion')).toMatch(
+  const anatomy = reference('accordion').split('## Anatomy\n')[1]?.split('\n## ')[0]
+  expect(anatomy).toMatch(
     /<Accordion type="single"[^>]*>\s*<Accordion.Item value="[^"]+">/
   )
   const group = reference('group')
