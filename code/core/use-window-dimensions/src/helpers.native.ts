@@ -14,7 +14,7 @@ const ensureListening = () => {
   // lazy-register: on Hermes, evaluating Dimensions.addEventListener at module
   // top-level can fire before RN's Dimensions module finishes wiring up its
   // event interface, throwing ReferenceError. Defer until first subscriber.
-  Dimensions.addEventListener('change', ({ window }) => {
+  Dimensions.addEventListener('change', ({ window }: { window: WindowSize }) => {
     cbs.forEach((cb) => cb(window))
   })
 }

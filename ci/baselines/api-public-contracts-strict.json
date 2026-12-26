@@ -8993,14 +8993,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "b8d7054a22b1c9fc20f6d075fef1a7bc735f284decca02810b60fa0ebe015274",
-      "path": "code/core/use-window-dimensions/src/helpers.native.ts",
-      "rule": "TS7031",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Binding element 'window' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "93897f42bb2c3ddff608dfe3a371acefb448770807cb59ce237f10419a7a2620",
       "path": "code/core/web/src/config.ts",
       "rule": "TS7053",
