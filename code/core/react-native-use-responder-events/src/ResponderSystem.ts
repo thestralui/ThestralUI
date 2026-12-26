@@ -41,9 +41,13 @@ import {
 
 type ResponderId = string
 
+// Hooks register string IDs. Hosts can also register numeric IDs directly.
+type PathId = ResponderId | number
+type ResponderPaths = { idPath: PathId[]; nodePath: EventTarget[] }
+
 type ActiveResponderInstance = {
-  id: ResponderId
-  idPath: ResponderId[]
+  id: PathId
+  idPath: PathId[]
   node: EventTarget
 }
 
@@ -121,7 +125,7 @@ const shouldSetResponderEvents: Partial<Record<string, Registration>> = {
 
 const emptyResponder = { id: null, idPath: null, node: null }
 class ResponderState {
-  readonly responderListenersMap = new Map<ResponderId, ResponderConfig>()
+  readonly responderListenersMap = new Map<PathId, ResponderConfig>()
   isEmulatingMouseEvents = false
   trackedTouchCount = 0
   currentResponder: ResponderInstance = emptyResponder
@@ -139,7 +143,7 @@ function systemFor(doc: Document) {
   return state
 }
 
-function getResponderConfig(state: ResponderState, id: ResponderId): ResponderConfig {
+function getResponderConfig(state: ResponderState, id: PathId): ResponderConfig {
   const config = state.responderListenersMap.get(id)
   return config != null ? config : emptyObject
 }
@@ -248,8 +252,7 @@ function eventListener(domEvent: any) {
    * Responder System logic
    */
 
-  let eventPaths: ReturnType<typeof getResponderPaths> | null =
-    getResponderPaths(domEvent)
+  let eventPaths: ResponderPaths | null = getResponderPaths(domEvent)
   let wasNegotiated = false
   let wantsResponder
 
@@ -375,7 +378,7 @@ function eventListener(domEvent: any) {
  */
 function findWantsResponder(
   state: ResponderState,
-  eventPaths: ReturnType<typeof getResponderPaths>,
+  eventPaths: ResponderPaths,
   domEvent: Event,
   responderEvent: ResponderEvent
 ) {
@@ -388,11 +391,7 @@ function findWantsResponder(
     const shouldSetCallbackBubbleName = shouldSetCallbacks[1]
     const { bubbles } = shouldSetCallbacks[2]
 
-    const check = (
-      id: ResponderId,
-      node: EventTarget,
-      callbackName: NegotiationHandler
-    ) => {
+    const check = (id: PathId, node: EventTarget, callbackName: NegotiationHandler) => {
       const config = getResponderConfig(state, id)
       const shouldSetCallback = config[callbackName]
       if (shouldSetCallback != null) {
