@@ -15,22 +15,6 @@
       "owner": "thestral-ui",
       "reason": "@thestralui/react-native-types . ReadOnlyNodeBase(props) exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "1c4c3fd4a76cf882aebc1d65ccbcf6837bf3a653740be92c0faed4adae464793",
-      "path": "code/core/react-native-use-pressable/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-use-pressable . PressResponderConfig resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "58be5133ad75bc37d4b1645a7d631ab7f00620c19b04ab0efce2685f372dab43",
-      "path": "code/core/react-native-web-internals/types/index.d.ts",
-      "rule": "any-export",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-web-internals . PressResponderConfig resolves to any in the installed entry. Replacing the legacy public binding requires consumer and declaration compatibility review.",
-      "expires": "2027-03-01"
     }
   ]
 }

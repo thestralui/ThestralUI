@@ -14,8 +14,7 @@ import React from 'react'
 
 import { PressResponder } from './PressResponder'
 
-// todo
-export type PressResponderConfig = any
+export type PressResponderConfig = ConstructorParameters<typeof PressResponder>[0]
 
 export function usePressEvents(_: unknown, config: PressResponderConfig = {}): any {
   const [pressResponder] = React.useState(() => new PressResponder(config))
