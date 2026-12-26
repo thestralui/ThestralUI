@@ -11977,14 +11977,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "0df6c008f71074ee43f0e7bcc4d136b9a920a0f5b4d5ca116fc0ef2c41c4a8a9",
-      "path": "code/starters/remix/tsconfig.json",
-      "rule": "TS5102",
-      "owner": "thestral-ui",
-      "reason": "Legacy project configuration requires strict migration. Option 'baseUrl' has been removed. Please remove it from your configuration.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "dcfef50d1c6889156542b68c8b6a73f98916ad9b86140c634d1359e79c00229c",
       "path": "code/starters/zero-runtime/src/Dashboard.tsx",
       "rule": "TS2322",
