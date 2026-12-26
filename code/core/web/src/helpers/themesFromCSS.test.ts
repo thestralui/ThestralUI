@@ -19,6 +19,51 @@ afterEach(() => {
   document.head.innerHTML = ''
 })
 
+test('scheme body colors survive a shared base, parent and child palette', () => {
+  process.env.THESTRALUI_TARGET = 'web'
+  const light = { background: '#ffffff', color: '#111111' }
+  const config = createThestralUI({
+    tokens: { color: {} },
+    themes: { light, light_panel: light, light_panel_Button: light },
+    settings: { shouldAddPrefersColorThemes: true },
+  })
+  expect(config.getCSS()).toMatch(
+    /@media\(prefers-color-scheme:light\)\{\s*body\{background:var\(--background\);color:var\(--color\)\}/
+  )
+})
+
+test('relative classes keep the child palette when two parents alias each other’s children', () => {
+  process.env.THESTRALUI_TARGET = 'web'
+  const blue = { background: '#0000ff' }
+  const red = { background: '#ff0000' }
+  const themes = {
+    light: { background: '#ffffff' },
+    light_blue: blue,
+    light_red: red,
+    light_blue_Button: red,
+    light_red_Button: blue,
+  }
+  const config = createThestralUI({ tokens: { color: {} }, themes })
+  const style = document.createElement('style')
+  style.textContent = config.getCSS()
+  document.head.append(style)
+  const scope = document.createElement('div')
+  scope.className = 't_light'
+  document.body.append(scope)
+  try {
+    for (const parent of ['blue', 'red'] as const) {
+      const button = document.createElement('button')
+      button.className = `t_sub_theme t_${parent} t_${parent}_Button`
+      scope.append(button)
+      expect(getComputedStyle(button).getPropertyValue('--background')).toBe(
+        themes[`light_${parent}_Button`].background
+      )
+    }
+  } finally {
+    scope.remove()
+  }
+})
+
 test('split palette overrides keep authored names and numeric types across stylesheets', () => {
   process.env.THESTRALUI_TARGET = 'web'
   const key = 'theme key with spaces and a very long name that must be hashed'

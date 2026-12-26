@@ -13842,6 +13842,8 @@
         "splitStyleProps > uses a filter map to select canonical style keys and extra props"
       ],
       "code/core/web/src/helpers/themesFromCSS.test.ts": [
+        "relative classes keep the child palette when two parents alias each other’s children",
+        "scheme body colors survive a shared base, parent and child palette",
         "split palette overrides keep authored names and numeric types across stylesheets",
         "themes rebuilt from the generated css keep the scheme each theme was authored with"
       ],

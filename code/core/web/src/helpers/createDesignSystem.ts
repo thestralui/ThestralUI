@@ -1,6 +1,11 @@
 import { webPressTarget as pressTarget } from './pressTarget'
 import { isWeb } from '@thestralui/constants'
-import type { CreateThestralUIProps, Variable } from '../types'
+import type {
+  CreateThestralUIProps,
+  DedupedThemes,
+  ThemeParsed,
+  Variable,
+} from '../types'
 import {
   getAutoVariableCSS,
   getVariableGeneration,
@@ -185,6 +190,41 @@ export function buildCSSRuleSets(
   return []
 }
 
+// Relative classes share a host and have equal specificity. A child can be
+// deduped into an earlier palette (e.g. light_white_Button into light_Button),
+// so emit its ancestors first, keeping adjacent aliases in one rule. Visit
+// names individually because two palettes can alias each other's children.
+function orderThemeCSS(groups: DedupedThemes): DedupedThemes {
+  const pending = new Map<string, ThemeParsed>()
+  for (const { names, theme } of groups) {
+    for (const name of names) pending.set(name, theme)
+  }
+
+  const ordered: DedupedThemes = []
+  function emit(name: string) {
+    const theme = pending.get(name)
+    if (!theme) return
+    pending.delete(name)
+    const last = ordered[ordered.length - 1]
+    if (last?.theme === theme) last.names.push(name)
+    else ordered.push({ names: [name], theme })
+  }
+
+  for (const { names } of groups) {
+    // The first name owns the scheme's body colors and root selectors.
+    if (names[0] === 'light' || names[0] === 'dark') emit(names[0])
+    for (const name of names) {
+      for (let i = name.indexOf('_'); i !== -1; i = name.indexOf('_', i + 1)) {
+        const parent = name.slice(0, i)
+        // The implicit scheme lives on the document, never on the child.
+        if (parent !== 'light' && parent !== 'dark') emit(parent)
+      }
+    }
+    for (const name of names) emit(name)
+  }
+  return ordered
+}
+
 /**
  * Generates theme CSS rules
  */
@@ -213,6 +253,9 @@ export function createThemeCSS(
       const sharedRule = getSharedThemeCSSRule(colorTokens, sharedKeys)
       if (sharedRule) themeRuleSets.push(sharedRule)
 
+      if (process.env.THESTRALUI_TARGET !== 'native') {
+        dedupedThemes = orderThemeCSS(dedupedThemes)
+      }
       const first = Object.keys(configIn.themes ?? {})[0]
       for (const { names, theme } of dedupedThemes) {
         const nextRules = getThemeCSSRules({
