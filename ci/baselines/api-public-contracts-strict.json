@@ -89,54 +89,6 @@
       "expires": "2027-03-01"
     },
     {
-      "fingerprint": "2d6da877e6f00aa0e1cf449b2e9924ad63f53f617e7c887a2a5200f22e33c952",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'a' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "5b7adcf5b489dce7fd496b2eb2b707b7b0e23cdda0dd4f6709dbf3321efa6a1b",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'attr' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "a680199984d3765f6e5746b505f044621b420ea7a5e23e84712809634b84cdb5",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'attr' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c997c6bd4bfabb4848fdfe058b8b73bd3f55961e1dda53877ff61eac84f9bb04",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'attr' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "cab0286e53329b453ab17b18efca7ecb6fd9c9be8cdf532c7d2439d11f1b998e",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'path' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "ce7143921fb7c1bb8a2ee707621858bf1b782180368c0f11621c195a7314e3d3",
-      "path": "code/core/to-tailwind/src/transform.ts",
-      "rule": "TS7006",
-      "owner": "thestral-ui",
-      "reason": "Existing package input requires strict migration. Parameter 'path' implicitly has an 'any' type.",
-      "expires": "2027-03-01"
-    },
-    {
       "fingerprint": "ac1bf27ef78f20d1bedfefa47f8e72c53fe27736f7dc63b7cbceee5ee131e1f7",
       "path": "code/packages/react-native-web-lite/src/AppState/__tests__/index-test.tsx",
       "rule": "TS2613",

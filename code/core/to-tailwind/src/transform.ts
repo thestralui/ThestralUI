@@ -24,8 +24,8 @@ import { componentToTag } from './maps/componentToTag'
 // ESM-undefined / non-reentrant hazard as the tokens require.)
 import { shorthands as canonicalShorthands } from '@thestralui/shorthands/v4'
 
-const traverse = (_traverse as any).default ?? _traverse
-const generate = (_generate as any).default ?? _generate
+const traverse = (_traverse as { default?: typeof _traverse }).default ?? _traverse
+const generate = (_generate as { default?: typeof _generate }).default ?? _generate
 
 const defaultShorthands = canonicalShorthands as Record<string, string>
 const removedV6ThemeNames = new Set<string>(v6RemovedThemeNames)
