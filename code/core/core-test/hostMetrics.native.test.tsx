@@ -10,6 +10,7 @@ import {
 import { VisuallyHidden } from '@thestralui/visually-hidden'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'
+import { passiveAndroidCaption } from './passiveAndroidCaption'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const StyledText = styled(Text, {})
@@ -34,52 +35,66 @@ test.each([
 })
 
 test('preserving layout hides the glyphs without hiding the accessible text', () => {
-  const tree = render(
-    <ThestralUIProvider config={config} defaultTheme="light">
-      <VisuallyHidden testID="hidden" preserveDimensions>
-        Payment pending
-      </VisuallyHidden>
-    </ThestralUIProvider>
-  )
-  const host = tree.getByTestId('hidden')
-  expect(StyleSheet.flatten(host.props.style)).toMatchObject({
-    position: 'relative',
-    color: 'transparent',
-  })
-  expect(host.props.accessible).toBe(true)
+  for (const onPress of [undefined, () => {}]) {
+    const tree = render(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <VisuallyHidden onPress={onPress} testID="hidden" preserveDimensions>
+          Payment pending
+        </VisuallyHidden>
+      </ThestralUIProvider>
+    )
+    const host = tree.getByTestId('hidden')
+    expect(StyleSheet.flatten(host.props.style)).toMatchObject({
+      position: 'relative',
+      color: 'transparent',
+    })
+    if (isAndroid && !onPress) {
+      expect(host.props).toMatchObject(passiveAndroidCaption)
+      continue
+    }
+    expect(host.props.accessible).toBe(true)
+  }
 })
 
 test('preserved native captions hide the whole painted subtree including shadows and nested ink', () => {
-  const tree = render(
-    <ThestralUIProvider config={config} defaultTheme="light">
-      <VisuallyHidden
-        testID="hidden"
-        preserveDimensions
-        color="red"
-        style={{ textShadowColor: 'red', textShadowRadius: 4 }}
-      >
-        Payment <Text color="blue">pending</Text>
-      </VisuallyHidden>
-    </ThestralUIProvider>
-  )
-  const host = tree.getByTestId('hidden')
-  expect(host.props.accessible).toBe(true)
-  expect(StyleSheet.flatten(host.props.style).opacity).not.toBe(0)
-  if (isAndroid) {
-    // A colored Android span draws over an inherited transparent foreground.
-    // Mask the composed paragraph without hiding its accessibility node.
-    expect(StyleSheet.flatten(host.props.style).filter).toBe('opacity(0)')
+  for (const onPress of [undefined, () => {}]) {
+    const tree = render(
+      <ThestralUIProvider config={config} defaultTheme="light">
+        <VisuallyHidden
+          onPress={onPress}
+          testID="hidden"
+          preserveDimensions
+          color="red"
+          style={{ textShadowColor: 'red', textShadowRadius: 4 }}
+        >
+          Payment <Text color="blue">pending</Text>
+        </VisuallyHidden>
+      </ThestralUIProvider>
+    )
+    const host = tree.getByTestId('hidden')
+    expect(StyleSheet.flatten(host.props.style).opacity).not.toBe(0)
+    if (isAndroid) {
+      // A colored Android span draws over an inherited transparent foreground.
+      // Mask the composed paragraph without hiding its accessibility node.
+      expect(StyleSheet.flatten(host.props.style).filter).toBe('opacity(0)')
+    }
+    const inner = tree.getByText('Payment pending')
+    const span = inner.findAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.opacity === 0
+    )
+    expect(span).toHaveLength(1)
+    expect(StyleSheet.flatten(span[0].props.style)).toMatchObject({
+      textShadowColor: 'transparent',
+      textShadowRadius: 0,
+    })
+    if (isAndroid && !onPress) {
+      expect(host.props).toMatchObject(passiveAndroidCaption)
+      continue
+    }
+    expect(host.props.accessible).toBe(true)
   }
-  const inner = tree.getByText('Payment pending')
-  const span = inner.findAll(
-    (node) =>
-      typeof node.type === 'string' && StyleSheet.flatten(node.props.style)?.opacity === 0
-  )
-  expect(span).toHaveLength(1)
-  expect(StyleSheet.flatten(span[0].props.style)).toMatchObject({
-    textShadowColor: 'transparent',
-    textShadowRadius: 0,
-  })
 })
 
 test('visible restores the paint of a preserved native caption', () => {
