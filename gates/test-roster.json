@@ -11691,6 +11691,7 @@
       ],
       "code/core/react-native-web-internals/src/StyleSheet/__tests__/resolution.test.ts": [
         "StyleSheet resolves nested compiled and inline styles in precedence order",
+        "compose preserves style identity and the boundary between compiled and inline styles",
         "created logical styles resolve inline for the requested writing direction",
         "getSheet returns the shared server stylesheet and create leaves it unchanged"
       ],
@@ -14580,7 +14581,8 @@
         "browser compatibility controls expose an editable, scrollable group of real controls",
         "browser refs point to the labeled hosts and update callers with real values",
         "disabled browser controls reject presses, keyboard activation and edits",
-        "legacy calls with no arguments stay empty while JSX with empty props mounts real controls"
+        "legacy calls with no arguments stay empty while JSX with empty props mounts real controls",
+        "the browser StyleSheet adapter composes nested styles into a flat record"
       ],
       "code/ui/components-test/CompatibilityPublic.web.test.tsx": [
         "Platform.select returns only a present web value",
