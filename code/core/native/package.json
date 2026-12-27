@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/native",
-  "version": "3.4.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "description": "Native setup modules for ThestralUI - portals, gesture handler, worklets, and more",
   "type": "module",

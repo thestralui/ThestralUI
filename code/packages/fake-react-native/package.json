@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/fake-react-native",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "main": "index.js",
   "module": "index.mjs",

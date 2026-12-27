@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/config-default",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [

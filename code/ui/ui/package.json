@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/ui",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "description": "Unstyled, behavior-first UI primitives for ThestralUI (web and native)",
   "repository": {

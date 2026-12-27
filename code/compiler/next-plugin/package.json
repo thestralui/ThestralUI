@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/next-plugin",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "description": "Legacy webpack compatibility plugin for Next.js",
   "license": "UNLICENSED",
   "source": "src/index.ts",
