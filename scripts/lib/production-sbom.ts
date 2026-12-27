@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { Violation } from './exceptions'
 import { fixtureOnly, productionLicense, runtimePaths, verifiedMit } from './licences'
 import {
@@ -18,6 +18,43 @@ interface Artifact {
   version: string
   integrity: string
   license?: unknown
+}
+
+// Bun's hoisted linker can invert the nested and top-level versions in
+// bun.lock. Resolve each edge from its actual issuer, including packages
+// that do not export package.json. Never search past a conflicting version.
+function installedLicenses(root: string, lock: BunLock, edges: Map<string, string[]>) {
+  root = resolve(root)
+  const locations = new Map<string, string>()
+  const licenses = new Map<string, unknown>()
+  for (const key of edges.keys()) {
+    const workspace = lock.packages[key][0].split('@workspace:')[1]
+    if (workspace) locations.set(join(root, workspace), key)
+  }
+  for (const [issuer, key] of locations) {
+    for (const dep of edges.get(key)!) {
+      const [id] = lock.packages[dep]
+      if (id.includes('@workspace:')) continue
+      const alias = packageParts(dep).at(-1)!
+      for (let dir = issuer; ; dir = dirname(dir)) {
+        const path = join(dir, 'node_modules', alias)
+        if (existsSync(join(path, 'package.json'))) {
+          const installed = readManifest(path)
+          if (installed.name + '@' + installed.version !== id)
+            throw Error(
+              'Installed identity disagrees with bun.lock: ' + key + ' -> ' + dep
+            )
+          if (licenses.has(dep) && licenses.get(dep) !== installed.license)
+            throw Error('Conflicting installed licences: ' + id)
+          licenses.set(dep, installed.license)
+          locations.set(path, dep)
+          break
+        }
+        if (dir === root || dir === dirname(dir)) break
+      }
+    }
+  }
+  return licenses
 }
 
 export function productionSbom(
@@ -51,6 +88,7 @@ export function productionSbom(
   const keyToRef = new Map<string, string>()
   const edges = graph(lock, roots)
   const paths = runtimePaths(roots, edges)
+  const installed = installedLicenses(root, lock, edges)
   for (const key of edges.keys()) {
     const [id, , , sri] = lock.packages[key]
     const split = id.lastIndexOf('@')
@@ -68,14 +106,8 @@ export function productionSbom(
     let license: unknown
     if (workspace) license = artifact?.license
     else {
-      const parts = packageParts(key)
-      const path = join(root, ...parts.map((part) => 'node_modules/' + part))
-      if (existsSync(join(path, 'package.json'))) {
-        const installed = readManifest(path)
-        if (installed.name !== name || installed.version !== version)
-          throw Error('Installed identity disagrees with bun.lock: ' + key)
-        license = installed.license
-      } else if (platform[id]?.integrity === sri) license = platform[id].license
+      if (installed.has(key)) license = installed.get(key)
+      else if (platform[id]?.integrity === sri) license = platform[id].license
       else
         throw Error(
           'Missing installed manifest or integrity-bound platform license metadata: ' + id

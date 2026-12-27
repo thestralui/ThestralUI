@@ -1,5 +1,5 @@
 import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createStyledHOC, createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer'
 import { Button, Text, View } from 'thestralui'
 import { expect, test } from 'vitest'
@@ -43,6 +43,20 @@ test('a native press host owns the current visible label and preserves explicit 
     expect(host().props.accessibilityLabel).toBe('Trips (12)')
     await act(async () => tree.update(render(12, 'All trips')))
     expect(host().props.accessibilityLabel).toBe('All trips')
+
+    // Unlike the native Text wrapper, arbitrary wrappers can replace their
+    // caption. Let the platform read the mounted text instead of guessing.
+    const Translated = createStyledHOC(Text, () => <Text>Voyages</Text>)
+    await act(async () =>
+      tree.update(
+        <ThestralUIProvider config={config} defaultTheme="light">
+          <Button testID="trips" onPress={() => {}}>
+            <Translated>Trips</Translated>
+          </Button>
+        </ThestralUIProvider>
+      )
+    )
+    expect(host().props.accessibilityLabel).toBeUndefined()
   } finally {
     await act(async () => tree?.unmount())
   }

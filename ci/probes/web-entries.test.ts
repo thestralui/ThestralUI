@@ -142,3 +142,43 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
     await rm(root, { recursive: true, force: true })
   }
 }, 120_000)
+
+test('only the explicit RN web adapter may retain web-lite, and native files still fail', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'packed-web-adapter-'))
+  try {
+    const adapter = '@thestralui/react-native-web'
+    const lite = '@thestralui/react-native-web-lite'
+    const fixture = join(root, 'code/comparisons/thestralui-bench/src')
+    await mkdir(fixture, { recursive: true })
+    await cp('.node-version', join(root, '.node-version'))
+    await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir')
+    await writeFile(join(fixture, 'baseline-styled-view.ts'), 'globalThis.fixtureView = 1')
+    for (const name of [adapter, lite, 'component']) {
+      const dir = join(root, 'code', name === lite ? 'packages' : 'ui', name)
+      await mkdir(dir, { recursive: true })
+      await writeFile(
+        join(dir, 'package.json'),
+        JSON.stringify({
+          name,
+          version: '1.0.0',
+          exports: { '.': './index.js' },
+          dependencies: name === lite ? {} : { [lite]: '1.0.0' },
+        })
+      )
+      await writeFile(
+        join(dir, 'index.js'),
+        name === lite
+          ? "export const View = 1; export * from './helper.native.js'"
+          : `export * from '${lite}'`
+      )
+      if (name === lite)
+        await writeFile(join(dir, 'helper.native.js'), 'export const Platform = 2')
+    }
+    const leaks = measureEntries(root).violations.map((v) => v.snippet)
+    expect(leaks).toContain(`component node_modules/${lite}/index.js`)
+    expect(leaks).not.toContain(`${adapter} node_modules/${lite}/index.js`)
+    expect(leaks).toContain(`${adapter} node_modules/${lite}/helper.native.js`)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)

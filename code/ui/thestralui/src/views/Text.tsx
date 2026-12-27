@@ -27,3 +27,11 @@ export const Text =
         { disableTheme: true }
       )
     : TextFrame
+
+// The native wrapper chooses a host but preserves its text. Keep this marker
+// non-enumerable so a HOC that replaces its children never inherits it.
+if (process.env.THESTRALUI_TARGET === 'native' && Text !== TextFrame) {
+  Object.defineProperty(Text.staticConfig, Symbol.for('thestralui.forwardsText'), {
+    value: true,
+  })
+}

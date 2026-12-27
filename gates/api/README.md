@@ -24,5 +24,13 @@ preview runs the same declaration, subpath, CSS class, token and version
 checks on the staged tarballs with their packed dependencies before
 producing publish commands. Source-tree exceptions apply only to development.
 
+For a new package with no historical release, record its exact initial version
+in `migrations.json` on the release branch. Set `from` to JSON `null`, `change`
+to `Initial release`, and include a consumer note. Review the packed declaration
+report in the same change. The preview checks the report against the staged
+tarball and rejects missing declarations, drift, and unplanned versions.
+After publication, pin the registry release as usual. An initial release
+record cannot override a pinned contract.
+
 The [changes since 3.3.3](./changes-3.3.3.md) list the candidate versions,
 additions and component or ref updates for consumers.

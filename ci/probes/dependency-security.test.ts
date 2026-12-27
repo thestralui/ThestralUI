@@ -353,3 +353,39 @@ test('a platform binding needs the exact source-reviewed digest for missing meta
   ).toBeUndefined()
   expect(verifiedMit('unreviewed@0.6.1', platform[label].integrity)).toBeUndefined()
 })
+
+test('licence gate follows the issuer when Bun swaps hoisted and nested versions', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const integrity = 'sha512-' + Buffer.alloc(64, 1).toString('base64')
+    const dependencies = { first: '1.0.0', second: '1.0.0' }
+    writeFileSync(
+      join(root, 'code/stub/package.json'),
+      JSON.stringify({ ...pkg, dependencies })
+    )
+    for (const [key, dir, version, fields] of [
+      ['first', 'first', '1.0.0', { dependencies: { child: '1.0.0' } }],
+      ['second', 'second', '1.0.0', { dependencies: { child: '2.0.0' } }],
+      ['child', 'first/node_modules/child', '1.0.0', {}],
+      ['second/child', 'child', '2.0.0', {}],
+    ] as const) {
+      const name = key.split('/').at(-1)!
+      lock.packages[key] = [name + '@' + version, '', fields, integrity]
+      const path = join(root, 'node_modules', dir)
+      mkdirSync(path, { recursive: true })
+      writeFileSync(
+        join(path, 'package.json'),
+        JSON.stringify({ name, version, license: 'MIT' })
+      )
+    }
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const before = runFixtureGate(root, ['production-sbom'])
+    rmSync(join(root, 'node_modules/first/node_modules/child/package.json'))
+    const after = runFixtureGate(root, ['production-sbom'])
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /Installed identity disagrees.*first -> child/
+    )
+  })
+}, 30000)
