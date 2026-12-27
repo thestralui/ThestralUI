@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { checkDefaultApp } from '../../code/comparisons/check-default-app.mjs'
-import { checkEntries } from './web-entries.gate'
+import { checkEntries, packedReferences } from './web-entries.gate'
 import {
   readStarterBudgets,
   validateWebBudgets,
@@ -142,6 +142,34 @@ test('P-34 rejects raised or removed budgets, even when the candidate fits its n
 })
 
 const policy: WebBudgets = JSON.parse(readFileSync('ci/web-budgets.json', 'utf8'))
+
+test('new packed exports require exact first measurements and cannot replace old budgets', () => {
+  const key = 'example#Control'
+  const entry = { gzip: 1000, brotli: 800, probe: 'function' }
+  const candidate = { ...policy, entries: { [key]: entry } }
+  const base = { node: 'pinned', zlib: 'pinned', entries: {} }
+  const reference = packedReferences(base, candidate)
+  const measured = { ...structuredClone(reference), marginal: {}, violations: [] }
+  const run = () => checkEntries(measured, reference, {}, base)
+  expect(run().violations).toEqual([])
+  expect(() => packedReferences(reference, candidate)).toThrow(/Duplicate packed entry/)
+  for (const metric of ['gzip', 'brotli'] as const) {
+    measured.entries[key][metric]++
+    expect(run).toThrow(/first-packed-measurement/)
+    measured.entries[key][metric]--
+    const raised = structuredClone(candidate)
+    raised.entries[key][metric]++
+    expect(() => validateWebBudgets(raised, candidate)).toThrow(/Increased packed entry/)
+  }
+  expect(() => validateWebBudgets({ ...candidate, entries: {} }, candidate)).toThrow(
+    /Removed packed entry/
+  )
+  const changed = structuredClone(candidate)
+  changed.entries[key].probe = 'object'
+  expect(() => validateWebBudgets(changed, candidate)).toThrow(/Changed packed export/)
+  measured.entries[key].gzip = 1101
+  expect(() => checkEntries(measured, reference, {}, reference)).toThrow(/ceiling 1100 B/)
+})
 
 test('every reviewed family has a hard one-byte boundary independent of packed export budgets', () => {
   const reference = { node: 'pinned', zlib: 'pinned', entries: {} }

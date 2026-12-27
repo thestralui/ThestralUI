@@ -9,11 +9,13 @@ const policyFile = 'ci/web-budgets.json'
 const metrics = ['libraryGzip', 'coldGzip'] as const
 type Budget = { before: number; measured: number; ceiling: number; reason: string }
 type InventoryChange = { added: string[]; removed: string[] }
+export type PackedEntry = { gzip: number; brotli: number; probe?: string }
 export type WebBudgets = {
   owner: string
   decision: string
   starter: Record<(typeof metrics)[number], Budget>
   families: Record<string, Budget & { band: string }>
+  entries?: Record<string, PackedEntry>
   inventory: { js: InventoryChange; styledView: InventoryChange }
 }
 
@@ -53,6 +55,14 @@ export function validateWebBudgets(candidate: WebBudgets, base?: WebBudgets) {
     validateRow(key, row, base?.families[key])
     if (!row.band || (base && row.band !== base.families[key].band))
       throw Error(`Changed reviewed band for ${key}`)
+  }
+  for (const [key, previous] of Object.entries(base?.entries ?? {})) {
+    const entry = candidate.entries?.[key]
+    if (!entry) throw Error('Removed packed entry budget for ' + key)
+    if (entry.gzip > previous.gzip || entry.brotli > previous.brotli)
+      throw Error('Increased packed entry budget for ' + key)
+    if (entry.probe !== previous.probe)
+      throw Error('Changed packed export type for ' + key)
   }
 }
 
