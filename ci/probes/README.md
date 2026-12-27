@@ -26,7 +26,7 @@ The writer creates `ci/baselines/<name>.json` once and refuses to replace an exi
 
 ## Review dependency and web size policy
 
-[Licence choices](../licences.toml) apply by package name and declared alternatives. Check the [third-party notice](../../LICENSE) when changing an attribution. The production SBOM follows the packed manifests through locked dependencies, peers and optional dependencies. A consumer fixture may use the listed build tools only outside that production graph.
+[Licence choices](../licences.toml) apply by package name and declared alternatives. Check the [third-party notice](../../LICENSE) when changing an attribution. Classify every published package in `[published]`. Use `runtime` for any app entry and `tooling` for build-machine tools. The production SBOM follows packed dependencies and optional dependencies. A runtime path always wins over a tooling path. Only unmodified registry distributions of the listed CSS compiler and separate image libraries qualify for the tooling allowance. Resolved peers stay in the inventory with their digests. Components reachable only through peers have `thestralui:license-scope` set to `consumer`, so the consumer evaluates their licences.
 
 [Web budgets](../web-budgets.json) record the two starter measurements and 23 family costs in gzip bytes. The starter inventory lists the exact changes from the [previous basket](../../code/comparisons/default-app-size-baseline.json). Both the build and Chromium transfer gates enforce the cold limit. The packed gate applies the reviewed family ceilings alongside the existing checks for named imports, export types and retained modules. All other families keep their standard bands.
 

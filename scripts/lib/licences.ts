@@ -7,7 +7,8 @@ interface Tooling {
 }
 interface Policy {
   allowed: string[]
-  fixture_only: string[]
+  tooling_only: string[]
+  published: Record<string, 'runtime' | 'tooling'>
   choice: Record<string, string>
   conjunction: { expression: string; packages: string[] }
   attribution: Record<string, string>
@@ -27,13 +28,33 @@ for (const credit of [
   'https://creativecommons.org/licenses/by/4.0/',
   'lightningcss',
   'MPL-2.0',
+  'sharp',
   'libvips',
   'LGPL-3.0-or-later',
 ]) {
   if (!notices.includes(credit)) throw Error('Missing third-party notice: ' + credit)
 }
 
-export const fixtureOnly = (name: string) => policy.fixture_only.includes(name)
+export const toolingOnly = (name: string) => policy.tooling_only.includes(name)
+
+export function packageClass(name: string) {
+  const kind = policy.published[name]
+  if (kind !== 'runtime' && kind !== 'tooling')
+    throw Error('Unclassified published package in ci/licences.toml: ' + name)
+  return kind
+}
+
+export function toolingLicense(name: string, declaration: unknown, fixture?: string) {
+  if (typeof declaration !== 'string' || /\bA?GPL-/i.test(declaration)) return
+  for (const tool of [policy.lightningcss, policy.sharp]) {
+    if (
+      (fixture === undefined || tool.fixtures.includes(fixture)) &&
+      tool.packages.includes(name) &&
+      tool.expressions.includes(declaration)
+    )
+      return declaration
+  }
+}
 
 const allowed = (id: string) =>
   !/^(?:A?GPL|LGPL|MPL)(?:-|$)/i.test(id) && policy.allowed.includes(id)
@@ -79,16 +100,10 @@ export function fixtureTooling(
   const archive = name.split('/').at(-1) + '-' + version + '.tgz'
   if (distribution !== 'https://registry.npmjs.org/' + name + '/-/' + archive)
     return false
-  return [policy.lightningcss, policy.sharp].some(
-    (tool) =>
-      tool.fixtures.includes(fixture) &&
-      tool.packages.includes(name) &&
-      tool.expressions.includes(expression)
-  )
+  return Boolean(toolingLicense(name, expression, fixture))
 }
 
-// The union of all published roots, including transitive, peer and optional
-// edges. Keep one shortest path to each component for actionable diagnostics.
+// Keep one shortest path to each component in the supplied graph.
 export function runtimePaths(roots: string[], edges: ReadonlyMap<string, string[]>) {
   const paths = new Map(roots.map((root) => [root, root]))
   for (const [key, path] of paths) {
