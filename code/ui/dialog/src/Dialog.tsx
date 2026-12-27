@@ -41,7 +41,12 @@ import { Dismissable } from '@thestralui/dismissable'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { needsPortalRepropagation, Portal, resolveViewZIndex } from '@thestralui/portal'
+import {
+  isTeleportEnabled,
+  needsPortalRepropagation,
+  Portal,
+  resolveViewZIndex,
+} from '@thestralui/portal'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { YStackProps } from '@thestralui/stacks'
@@ -262,14 +267,27 @@ const DialogPortalItem = ({
   const themeName = useThemeName()
   const adaptContext = useAdaptContext(context.adaptScope)
   const isAdapted = adaptContext.active
+  const publishInSheet = !isWeb && isAdapted && isTeleportEnabled()
 
   let content = <Theme name={themeName}>{children}</Theme>
 
   // not just adapted - both sheet and portal for modal need it
-  if (needsRepropagation) {
+  if (needsRepropagation || publishInSheet) {
     content = (
       <ProvideAdaptContext {...adaptContext}>
-        <DialogProvider {...context}>{content}</DialogProvider>
+        <DialogProvider scope={context.dialogScope} {...context}>
+          {content}
+        </DialogProvider>
+      </ProvideAdaptContext>
+    )
+  }
+
+  // A named Teleport host has no intrinsic height. Publish the dialog body
+  // into the live slot so Yoga can size a fitted sheet around its controls.
+  if (publishInSheet) {
+    return (
+      <ProvideAdaptContext {...adaptContext} portalName={undefined}>
+        <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
       </ProvideAdaptContext>
     )
   }

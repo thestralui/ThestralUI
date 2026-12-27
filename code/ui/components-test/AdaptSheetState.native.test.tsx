@@ -2,6 +2,7 @@ import { createRef, useImperativeHandle } from 'react'
 import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
+import { Dialog } from '@thestralui/dialog'
 import { Select } from '@thestralui/select'
 import { getPortal } from '@thestralui/native'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
@@ -10,6 +11,47 @@ import { test, expect, vi } from 'vitest'
 import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
+
+test('an adapted Dialog lays its live content out in the sheet with Teleport', async () => {
+  const previous = getPortal().state
+  vi.stubGlobal('__thestralui_teleport', {
+    Portal: 'TeleportItem',
+    PortalHost: 'TeleportHost',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  const scene = (revision: number) => (
+    <ThestralUIProvider config={config}>
+      <Dialog open>
+        <Adapt when>
+          <View testID="sheet">
+            <Adapt.Contents />
+          </View>
+        </Adapt>
+        <Dialog.Portal>
+          <Dialog.Content>
+            <View testID="record" height={100 + revision} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(0))
+    })
+    const record = () =>
+      tree.root.findByProps({ testID: 'sheet' }).findByProps({ testID: 'record' })
+    const instance = record()
+    await act(async () => tree.update(scene(1)))
+    expect(record()).toBe(instance)
+    expect(record().props.height).toBe(101)
+  } finally {
+    await act(async () => tree?.unmount())
+    getPortal().set(previous)
+    vi.unstubAllGlobals()
+  }
+})
 
 test('the Select viewport stays in the adapted sheet until the close completes', async () => {
   const target = createRef<AdaptTarget>()
