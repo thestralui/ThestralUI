@@ -3765,7 +3765,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/text-test": {
       "name": "@thestralui/text-test",

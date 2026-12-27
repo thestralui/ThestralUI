@@ -51,7 +51,13 @@
     "react": "19.3.0"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "module:jsx": "dist/jsx"
 }
