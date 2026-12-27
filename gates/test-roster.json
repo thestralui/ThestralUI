@@ -8450,6 +8450,7 @@
       ],
       "code/compiler/metro-plugin/test/frontend.test.ts": [
         "E4 Metro compiler frontend > includes the local compiler build in Metro’s transformed-module cache",
+        "E4 Metro compiler frontend > keeps resolved web style helpers in an island bundle",
         "E4 Metro compiler frontend > keeps the plan-cache options hash stable when a sibling bundler re-emits content-hashed output",
         "E4 Metro compiler frontend > plans project source when the Metro entry lives in node_modules",
         "E4 Metro compiler frontend > publishes and applies native dynamic opacity plans with direct shorthands",

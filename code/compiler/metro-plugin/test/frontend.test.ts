@@ -710,6 +710,31 @@ export const buildEnvironment = {
     }
   })
 
+  test('keeps resolved web style helpers in an island bundle', async () => {
+    const projectRoot = projectDirectory('metro-island-resolver-')
+    await write(join(projectRoot, 'Panel.tsx'), 'export default () => null')
+    const filePath = join(projectRoot, 'getCSSStylesAtomic.mjs')
+    await write(filePath, 'export function getCSSStylesAtomic() { return [] }')
+    const resolved = { type: 'sourceFile', filePath }
+    const config = withThestralUI(
+      {
+        projectRoot,
+        resolver: { resolveRequest: () => resolved },
+        transformer: { babelTransformerPath: transformerPath },
+      },
+      {
+        compilerCacheRoot: join(projectRoot, 'cache'),
+        config: thestraluiConfigPath,
+        outputCSS: './styles.css',
+        experimental: { zeroRuntime: { islands: ['Panel.tsx'] } },
+        zeroIslandBuild: 'Panel',
+      }
+    )
+    const resolveRequest = config.resolver.resolveRequest
+    expect(resolveRequest({}, './getCSSStylesAtomic.mjs', 'web')).toEqual(resolved)
+    expect(resolveRequest({}, 'react', 'web').filePath).not.toBe(filePath)
+  })
+
   test('includes the local compiler build in Metro’s transformed-module cache', async () => {
     const cacheRoot = projectDirectory('compiler-key-')
     const config = withThestralUI(

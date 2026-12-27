@@ -110,32 +110,9 @@ export function withThestralUI(
   // `report` runs the analysis through the frontend and changes nothing else,
   // so it never installs the serializer that owns the artifact and the gate.
   if (zero?.isEnforcing) {
+    // The transformer inlines the runtime literal in the web style helpers.
+    // Keep Metro's resolved paths so the graph uses the published modules.
     applyMetroZeroRuntime(metroConfig, zero)
-    const resolveRequest = metroConfig.resolver.resolveRequest
-    metroConfig.resolver.resolveRequest = (
-      context: any,
-      moduleName: string,
-      platform: string
-    ) => {
-      const resolved = resolveRequest
-        ? resolveRequest(context, moduleName, platform)
-        : context.resolveRequest(context, moduleName, platform)
-      if (
-        resolved?.type === 'sourceFile' &&
-        /(^|\/)(?:directStyleCSS|getCSSStylesAtomic)\.(?:c?js|mjs)$/.test(
-          resolved.filePath
-        )
-      ) {
-        return {
-          ...resolved,
-          filePath: resolved.filePath.replace(
-            /(?:directStyleCSS|getCSSStylesAtomic)(?=\.)/,
-            (name: string) => `${name}Compiled`
-          ),
-        }
-      }
-      return resolved
-    }
   }
 
   if (!options.disable) {
