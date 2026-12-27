@@ -1,18 +1,18 @@
 {
   "owner": "thestral-ui",
   "decision": "Use the actual starter and the 23 reviewed family costs after removing native-only browser code. Freeze each gzip ceiling at its measured byte count with zero headroom. Keep the standard bands for every other family and independent limits for named imports.",
-  "comparison": "Rebuilt 1a2d1db6f and bf2d2d157 with Node 24.22.3 and zlib 1.3.2.1-motley-285e94b. The old exception text predates the current component set. Family costs include exported CSS and are marginal to styled View.",
+  "comparison": "Rebuilt 1a2d1db6f for the before column and 1c60903e for the measured column with Node 24.22.3 and zlib 1.3.2.1-motley-285e94b. The measured build includes the second iPhone fix batch and the Select and Slider changes. Family costs include exported CSS and are marginal to styled View.",
   "starter": {
     "libraryGzip": {
       "before": 140366,
-      "measured": 139896,
-      "ceiling": 139896,
+      "measured": 139893,
+      "ceiling": 139893,
       "reason": "Keep the full themed tabs, dialog, input, select and sheet interactions with React peers external."
     },
     "coldGzip": {
       "before": 209743,
-      "measured": 209269,
-      "ceiling": 209269,
+      "measured": 209247,
+      "ceiling": 209247,
       "reason": "Include React and the DOM renderer in the same starter. Chromium must receive exactly the measured JS and CSS and successfully save the edited name."
     }
   },
@@ -118,8 +118,8 @@
     "@thestralui/select": {
       "band": "heavy",
       "before": 35079,
-      "measured": 34961,
-      "ceiling": 34961,
+      "measured": 34927,
+      "ceiling": 34927,
       "reason": "The select entry includes item collections, positioning and sheet adaptations."
     },
     "@thestralui/sheet": {
@@ -167,15 +167,15 @@
     "@thestralui/ui": {
       "band": "heavy",
       "before": 156764,
-      "measured": 156227,
-      "ceiling": 156227,
+      "measured": 156206,
+      "ceiling": 156206,
       "reason": "The UI root namespace exports all component families."
     },
     "thestralui": {
       "band": "heavy",
       "before": 189674,
-      "measured": 189141,
-      "ceiling": 189141,
+      "measured": 189101,
+      "ceiling": 189101,
       "reason": "The documented root namespace exports the full styled component catalog."
     }
   },
