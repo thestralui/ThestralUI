@@ -18,7 +18,12 @@ type Group = Omit<
   ToggleGroupSingleProps,
   'type' | 'value' | 'defaultValue' | 'onValueChange'
 >
-type Multiple = { type: 'multiple'; value: string[]; onChange: (value: string[]) => void }
+type Multiple = {
+  type: 'multiple'
+  value: string[]
+  onChange: (value: string[]) => void
+  onToggle: (item: string) => void
+}
 type Single = {
   type: 'single'
   value: string
@@ -175,13 +180,8 @@ export function NativeToggleGroup(props: Props) {
               minHeight={segment.minHeight}
               borderRadius={segment.corner}
               backgroundColor={active ? palette.selected : 'transparent'}
-              onActiveChange={(checked) => {
-                if (disabled) return
-                props.onChange(
-                  checked
-                    ? [...props.value, option.value]
-                    : props.value.filter((item) => item !== option.value)
-                )
+              onActiveChange={() => {
+                if (!disabled) props.onToggle(option.value)
               }}
             >
               <Text

@@ -18840,6 +18840,11 @@
       "code/ui/components-test/ToggleFocus.native.test.tsx": [
         "programmatic focus reaches the native group without selecting a value"
       ],
+      "code/ui/components-test/TogglePressOrder.native.test.tsx": [
+        "a rejected iOS multi-select edit is discarded before the next activation",
+        "iOS multi-select combines rapid edits when controlled is false",
+        "iOS multi-select combines rapid edits when controlled is true"
+      ],
       "code/ui/components-test/ToggleRows.native.test.tsx": [
         "a horizontal ToggleGroup can wrap at its minimum button width"
       ],
