@@ -6,7 +6,7 @@ export declare function setupHooks(next: InternalHooks): void;
 type InternalHooks = {
     textStyle?: {
         Context: typeof NativeTextStyleContext;
-        PressLabel: typeof NativePressLabel;
+        PressLabel?: typeof NativePressLabel;
         useStyle: typeof useNativeTextStyle;
         compiled: WeakSet<object>;
     };

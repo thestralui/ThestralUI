@@ -22,7 +22,7 @@ type InternalHooks = {
   // Keep the context and its reader on the same runtime as compiled hosts.
   textStyle?: {
     Context: typeof NativeTextStyleContext
-    PressLabel: typeof NativePressLabel
+    PressLabel?: typeof NativePressLabel
     useStyle: typeof useNativeTextStyle
     compiled: WeakSet<object>
   }
