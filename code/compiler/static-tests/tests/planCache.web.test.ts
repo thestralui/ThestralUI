@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 
 import {
@@ -222,12 +222,22 @@ describe('compiler project stamp', () => {
       config: resolve(import.meta.dirname, 'lib/thestralui.config.cjs'),
       components: ['@thestralui/core'],
     })
-    const stampSources = project?.stampSources ?? []
+    const sources = project?.stampSources ?? []
     const engineRoot = dirname(
       createRequire(import.meta.url).resolve('@thestralui/web/package.json')
     )
-    const engineFiles = stampSources.filter((file) => file.startsWith(`${engineRoot}/`))
+    const engineFiles = sources.filter((file) => file.startsWith(`${engineRoot}/`))
     expect(engineFiles.length).toBeGreaterThan(0)
+
+    // Other workers import this entry while the test runs. Only edit a private
+    // copy so no reader can observe an empty module during writeFile's truncate.
+    const root = await mkdtemp(join(tmpdir(), 'thestralui-stamp-engine-'))
+    temporaryRoots.push(root)
+    const entry = engineFiles[0]!
+    const engineFile = join(root, basename(entry))
+    const original = await readFile(entry)
+    await writeFile(engineFile, original)
+    const stampSources = sources.map((file) => (file === entry ? engineFile : file))
 
     const base = {
       hostVersions: [],
@@ -241,10 +251,9 @@ describe('compiler project stamp', () => {
     const before = compilerProjectStamp({ ...base, stampSources })
     expect(before).toBeTruthy()
 
-    const engineFile = engineFiles[0]!
-    const original = await readFile(engineFile)
     try {
       await writeFile(engineFile, Buffer.concat([original, Buffer.from('\n//edit\n')]))
+      expect(await readFile(entry)).toEqual(original)
       expect(compilerProjectStamp({ ...base, stampSources })).not.toBe(before)
     } finally {
       await writeFile(engineFile, original)
