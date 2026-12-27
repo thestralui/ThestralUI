@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "816d0511f3961919ace5d17244945d50173cb50a58c91403ca6ddf63e4251111",
-      "path": "code/core/constants/src/controlCapabilities.ts",
-      "rule": "renderer-console",
-      "owner": "thestral-ui",
-      "reason": "NativeControlContract requires one production diagnostic per failed bridge even before a host subscribes. Only this fixed instruction may reach device logs. The rejection payload stays on the host listener, verified by the production redaction test.",
-      "expires": "2027-02-01"
-    },
-    {
-      "fingerprint": "486d67023afa96ff229447c8bf7ef45eb49dd034e3f9d3b23efc473dcc03bbcb",
-      "path": "code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx",
-      "rule": "renderer-network",
-      "owner": "thestral-ui",
-      "reason": "React Native Web implements its public prefetch/getSize API with a host Image; removing the load breaks those explicit caller requests.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

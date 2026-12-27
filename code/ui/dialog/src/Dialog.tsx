@@ -239,6 +239,19 @@ function requestEscape(content: DialogContextValue['contentRef'], dismiss: () =>
   escapeHandlers.get(content)?.(event)
   if (!event.isCanceled) dismiss()
 }
+
+const usePortalBack = isWeb ? () => {} : useNativePortalBack
+
+function useNativePortalBack(
+  active: boolean,
+  contentRef: DialogContextValue['contentRef'],
+  setOpen: (open: boolean) => void,
+  cancelable: boolean
+) {
+  const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
+  useDialogBack(active, requestBack, cancelable)
+}
+
 const DialogPortalItem = ({
   context,
   children,
@@ -261,12 +274,10 @@ const DialogPortalItem = ({
     )
   }
 
-  // until we can use react-native portals natively
-  // have to re-propogate context, sketch
-  // when adapted we publish to the Adapt live slot, otherwise we portal to root modal if needed
-  return isAdapted ? (
+  // On web DialogPortal owns the root portal. Only adapted content uses this slot.
+  return isWeb || isAdapted ? (
     <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
-  ) : context.modal || !isWeb ? (
+  ) : (
     <Portal
       stackZIndex
       open={!!context.open}
@@ -279,8 +290,6 @@ const DialogPortalItem = ({
     >
       {content}
     </Portal>
-  ) : (
-    content
   )
 }
 
@@ -628,6 +637,53 @@ function nativeDialogName(children: React.ReactNode): string | undefined {
   }
 }
 
+// Web delegates focus and Escape to FocusScope and Dismissable. Only the
+// platform window has an interactive dismissal that can be reversed.
+const useWindowPresentation = isWeb ? () => undefined : useNativeWindowPresentation
+
+function useNativeWindowPresentation(
+  context: DialogContextValue,
+  props: DialogContentInput,
+  isAdapted: boolean
+) {
+  useNativeCloseAutoFocus(
+    context.open,
+    context.triggerRef,
+    context.native || isAdapted ? undefined : props.onCloseAutoFocus
+  )
+  useIsomorphicLayoutEffect(() => {
+    if (!context.open || !props.onEscapeKeyDown) return
+    escapeHandlers.set(context.contentRef, props.onEscapeKeyDown)
+    return () => {
+      escapeHandlers.delete(context.contentRef)
+    }
+  }, [context.contentRef, context.open, props.onEscapeKeyDown])
+  const onTransitionProp = props.onTransition
+  const [interactiveExit, setInteractiveExit] = React.useState(false)
+  const onWindowTransition = React.useCallback<OnTransition>(
+    (event) => {
+      // A swipe can begin and reverse while the controlled dialog stays open.
+      if (event.phase === 'start')
+        setInteractiveExit(event.cause === 'exit' && context.open)
+      else if (event.finished === false) setInteractiveExit(false)
+      onTransitionProp?.(event)
+    },
+    [context.open, onTransitionProp]
+  )
+  const ignored =
+    process.env.NODE_ENV !== 'production' && context.native && !isAdapted
+      ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
+      : ''
+  React.useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' && ignored)
+      console.warn(
+        `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus and window shape.`
+      )
+  }, [ignored])
+
+  return { interactiveExit, onWindowTransition }
+}
+
 const DialogContent = createStyledHOC(
   DialogContentFrame,
   function DialogContent(propsIn: DialogContentExtraProps, forwardedRef) {
@@ -635,34 +691,12 @@ const DialogContent = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
-    useNativeCloseAutoFocus(
-      context.open,
-      context.triggerRef,
-      context.native || isAdapted ? undefined : props.onCloseAutoFocus
-    )
-    useIsomorphicLayoutEffect(() => {
-      if (isWeb || !context.open || !props.onEscapeKeyDown) return
-      escapeHandlers.set(context.contentRef, props.onEscapeKeyDown)
-      return () => {
-        escapeHandlers.delete(context.contentRef)
-      }
-    }, [context.contentRef, context.open, props.onEscapeKeyDown])
+    const windowState = useWindowPresentation(context, props, isAdapted)
     useIsomorphicLayoutEffect(() => {
       if (context.open && (isAdapted || (!context.native && !props.transition)))
         reporter.onEnterComplete()
     }, [context.open, context.native, isAdapted, props.transition, reporter])
     const onTransitionProp = props.onTransition
-    const [interactiveExit, setInteractiveExit] = React.useState(false)
-    const onWindowTransition = React.useCallback<OnTransition>(
-      (event) => {
-        // A swipe can begin and reverse while the controlled dialog stays open.
-        if (event.phase === 'start')
-          setInteractiveExit(event.cause === 'exit' && context.open)
-        else if (event.finished === false) setInteractiveExit(false)
-        onTransitionProp?.(event)
-      },
-      [context.open, onTransitionProp]
-    )
     const onTransition = React.useCallback<OnTransition>(
       (event) => {
         if (event.phase === 'end' && event.cause === 'enter') {
@@ -673,18 +707,8 @@ const DialogContent = createStyledHOC(
       [reporter, onTransitionProp]
     )
     const presence = useDialogPartPresence(context, isAdapted, context.forceMount)
-    const ignored =
-      process.env.NODE_ENV !== 'production' && context.native && !isAdapted
-        ? systemOwnedContentProps.filter((key) => props[key] != null).join(', ')
-        : ''
-    React.useEffect(() => {
-      if (process.env.NODE_ENV !== 'production' && ignored)
-        console.warn(
-          `[ThestralUI] Dialog.Content ignores ${ignored} in a native presentation. Use cancelable and onOpenChange for dismissal, or omit native for custom focus and window shape.`
-        )
-    }, [ignored])
-
-    if (!isWeb && context.native && !isAdapted) {
+    if (!isWeb && windowState && context.native && !isAdapted) {
+      const { interactiveExit, onWindowTransition } = windowState
       if (!presence.shouldRender) return null
       const { theme, ...frame } = props
       delete frame.onTransition
@@ -1118,14 +1142,14 @@ const DialogTitle = createStyledHOC(
     useDialogLabel(context.setTitlePresent)
     const titleRef = React.useContext(NativeDialogTitleRef)
     const composed = useComposedRefs(forwardedRef, titleRef)
-    if (context.native && !forwardedRef) {
+    if (!isWeb && context.native && !forwardedRef) {
       const label = dialogSystemTitle(titleProps, context.titleId)
       if (label) return label
     }
     return (
       <DialogTitleFrame
         id={context.titleId}
-        {...(context.native && dialogTitleStyle)}
+        {...(!isWeb && context.native && dialogTitleStyle)}
         {...titleProps}
         ref={titleRef ? composed : forwardedRef}
       />
@@ -1345,8 +1369,7 @@ const Dialog = withStaticProperties(
     }, [open, presentPartCount, animations])
 
     const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
-    const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
-    useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
+    usePortalBack(!!open && modal && !systemModal, contentRef, setOpen, cancelable)
     const requestTriggerFocus = useNativeFocusReturn(
       !!open || presentPartCount > 0,
       triggerRef

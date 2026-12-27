@@ -13,6 +13,7 @@ import { join, relative } from 'node:path'
 import { tmpdir } from 'node:os'
 import type { PackageManifest } from '../../scripts/v3-release-dry-run-lib'
 import { prepareLockedCanary } from '../../scripts/lib/locked-canary'
+import { productionLicense, verifiedMit } from '../../scripts/lib/licences'
 import { packWorkspace } from '../../scripts/lib/workspace-archive'
 import { bunFixtureTree } from './packaging-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
@@ -39,7 +40,7 @@ async function fixture(
         join(root, 'ci/probes', gate + '.gate.ts')
       )
     const rootPkg = { name: 'workspace', private: true, workspaces: ['code/*'] }
-    const pkg = { name: '@thestralui/stub', version: '1.0.0', license: 'MIT' }
+    const pkg = { name: '@thestralui/button', version: '1.0.0', license: 'MIT' }
     const lock = {
       lockfileVersion: 3,
       configVersion: 1,
@@ -96,8 +97,8 @@ test('rejects registry substitution of a scoped name, unsigned guest packages an
   await fixture(async (root, pkg, lock) => {
     const before = runFixtureGate(root, ['dependency-integrity'])
     expect(before.status, before.output).toBe(0)
-    lock.packages['@thestralui/stub'] = [
-      '@thestralui/stub@1.0.0',
+    lock.packages['@thestralui/button'] = [
+      '@thestralui/button@1.0.0',
       '',
       {},
       'sha512-' + Buffer.alloc(64, 1).toString('base64'),
@@ -124,7 +125,7 @@ test('rejects registry substitution of a scoped name, unsigned guest packages an
 
 test('a frozen release consumer roots the exact reviewed optional peer', async () => {
   await fixture(async (root, pkg, lock) => {
-    const name = '@thestralui/stub'
+    const name = '@thestralui/button'
     const source = join(root, 'code/stub')
     const peer = { name: 'guest', version: '2.1.0', license: 'MIT' }
     const guestDir = join(root, 'node_modules/guest')
@@ -171,9 +172,9 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     const dir = join(root, 'consumer')
     mkdirSync(dir)
     mkdirSync(join(root, 'artifacts'))
-    const tarball = join(root, 'artifacts/thestralui-stub-1.0.0.tgz')
+    const tarball = join(root, 'artifacts/thestralui-button-1.0.0.tgz')
     packWorkspace(join(root, 'code/stub'), tarball)
-    const name = '@thestralui/stub'
+    const name = '@thestralui/button'
     const artifact = {
       name,
       version: '1.0.0',
@@ -271,6 +272,211 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     writeFileSync(tarball, 'changed bytes')
     await expect(prepareLockedCanary(root, dir, manifest, [artifact])).rejects.toThrow(
       'digest mismatch'
+    )
+  })
+}, 30000)
+
+test('resolved peers stay in the inventory while non-peer optional paths enforce runtime licences', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const dependencies = { bridge: '1.0.0' }
+    for (const [name, version, license, fields] of [
+      ['bridge', '1.0.0', 'MIT', { optionalDependencies: { lightningcss: '1.33.0' } }],
+      ['lightningcss', '1.33.0', 'MPL-2.0', {}],
+    ] as const) {
+      lock.packages[name] = [
+        name + '@' + version,
+        '',
+        fields,
+        'sha512-' + Buffer.alloc(64, 1).toString('base64'),
+      ]
+      const path = join(root, 'node_modules', name)
+      mkdirSync(path, { recursive: true })
+      writeFileSync(
+        join(path, 'package.json'),
+        JSON.stringify({ name, version, license })
+      )
+    }
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const manifest = join(root, 'code/stub/package.json')
+    writeFileSync(manifest, JSON.stringify({ ...pkg, devDependencies: dependencies }))
+    const before = runFixtureGate(root, ['production-sbom'])
+    // Deliberately leave the workspace lock stale. The shipping manifest
+    // controls the graph, including optional peers that have a resolution.
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        ...pkg,
+        peerDependencies: dependencies,
+        peerDependenciesMeta: { bridge: { optional: true } },
+      })
+    )
+    const path = join(root, 'bom.json')
+    const peer = runFixtureGate(root, ['production-sbom'], {
+      ...process.env,
+      THESTRALUI_SBOM_PATH: path,
+    })
+    expect(peer.status, peer.output).toBe(0)
+    const bom = JSON.parse(readFileSync(path, 'utf8'))
+    expect(bom.components).toContainEqual(
+      expect.objectContaining({
+        name: 'lightningcss',
+        properties: [{ name: 'thestralui:license-scope', value: 'consumer' }],
+        licenses: [{ license: { name: 'MPL-2.0' } }],
+      })
+    )
+    writeFileSync(
+      manifest,
+      JSON.stringify({ ...pkg, dependencies, peerDependencies: dependencies })
+    )
+    const after = runFixtureGate(root, ['production-sbom'])
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /published-runtime-license.*@thestralui\/button -> bridge -> lightningcss/
+    )
+    expect(after.output).toContain('component-license')
+  })
+}, 30000)
+
+test('production licences require every conjunct and a valid recorded choice', () => {
+  expect(productionLicense('node-forge', '(BSD-3-Clause OR GPL-2.0)')).toBe(
+    'BSD-3-Clause'
+  )
+  expect(productionLicense('@swc/core-darwin-x64', 'Apache-2.0 AND MIT')).toBe(
+    'Apache-2.0 AND MIT'
+  )
+  for (const declaration of [
+    'AGPL-3.0-only',
+    'GPL-2.0',
+    'MPL-2.0',
+    'LGPL-3.0-or-later',
+    'MIT AND GPL-2.0',
+    'UNKNOWN',
+  ]) {
+    expect(productionLicense('lightningcss', declaration)).toBeUndefined()
+    expect(productionLicense('@swc/core-darwin-x64', declaration)).toBeUndefined()
+    expect(productionLicense('type-fest', declaration)).toBeUndefined()
+  }
+})
+
+test('a platform binding needs the exact source-reviewed digest for missing metadata', () => {
+  const label = '@yuku-analyzer/binding-darwin-arm64@0.6.1'
+  const platform = JSON.parse(
+    readFileSync(join(import.meta.dir, '../../gates/platform-licenses.json'), 'utf8')
+  )
+  expect(verifiedMit(label, platform[label].integrity)).toBe('MIT')
+  expect(
+    verifiedMit(label, 'sha512-' + Buffer.alloc(64, 1).toString('base64'))
+  ).toBeUndefined()
+  expect(verifiedMit('unreviewed@0.6.1', platform[label].integrity)).toBeUndefined()
+})
+
+test('licence gate follows the issuer when Bun swaps hoisted and nested versions', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const integrity = 'sha512-' + Buffer.alloc(64, 1).toString('base64')
+    const dependencies = { first: '1.0.0', second: '1.0.0' }
+    writeFileSync(
+      join(root, 'code/stub/package.json'),
+      JSON.stringify({ ...pkg, dependencies })
+    )
+    for (const [key, dir, version, fields] of [
+      ['first', 'first', '1.0.0', { dependencies: { child: '1.0.0' } }],
+      ['second', 'second', '1.0.0', { dependencies: { child: '2.0.0' } }],
+      ['child', 'first/node_modules/child', '1.0.0', {}],
+      ['second/child', 'child', '2.0.0', {}],
+    ] as const) {
+      const name = key.split('/').at(-1)!
+      lock.packages[key] = [name + '@' + version, '', fields, integrity]
+      const path = join(root, 'node_modules', dir)
+      mkdirSync(path, { recursive: true })
+      writeFileSync(
+        join(path, 'package.json'),
+        JSON.stringify({ name, version, license: 'MIT' })
+      )
+    }
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const before = runFixtureGate(root, ['production-sbom'])
+    rmSync(join(root, 'node_modules/first/node_modules/child/package.json'))
+    const after = runFixtureGate(root, ['production-sbom'])
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /Installed identity disagrees.*first -> child/
+    )
+  })
+}, 30000)
+
+test('production SBOM rejects an unclassified published package', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const before = runFixtureGate(root, ['production-sbom'])
+    const name = '@thestralui/unclassified'
+    const added = { ...pkg, name }
+    mkdirSync(join(root, 'code/new'))
+    writeFileSync(join(root, 'code/new/package.json'), JSON.stringify(added))
+    lock.workspaces['code/new'] = added
+    lock.packages[name] = [name + '@workspace:code/new']
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const after = runFixtureGate(root, ['production-sbom'])
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /Unclassified published package.*@thestralui\/unclassified/
+    )
+  })
+}, 30000)
+
+test('production SBOM rejects a runtime LGPL path even when the same binary is allowed for tooling', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const name = '@img/sharp-libvips-darwin-arm64'
+    const version = '1.3.4'
+    const source = join(root, 'node_modules', name)
+    mkdirSync(source, { recursive: true })
+    const binary = join(source, 'package.json')
+    const setLicense = (license: string) =>
+      writeFileSync(binary, JSON.stringify({ name, version, license }))
+    setLicense('LGPL-3.0-or-later')
+    lock.packages[name] = [
+      name + '@' + version,
+      '',
+      {},
+      'sha512-' + Buffer.alloc(64, 1).toString('base64'),
+    ]
+    const dependencies = { [name]: version }
+    const tool = { ...pkg, name: '@thestralui/static', dependencies }
+    mkdirSync(join(root, 'code/tool'))
+    writeFileSync(join(root, 'code/tool/package.json'), JSON.stringify(tool))
+    lock.workspaces['code/tool'] = tool
+    lock.packages[tool.name] = [tool.name + '@workspace:code/tool']
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const run = () => runFixtureGate(root, ['production-sbom'])
+    const before = run()
+    for (const license of ['GPL-3.0-only', 'AGPL-3.0-only']) {
+      setLicense(license)
+      proveGateRejection('production-sbom', before, run(), /published-tooling-license/)
+    }
+    setLicense('LGPL-3.0-or-later')
+    writeFileSync(
+      join(root, 'bun.lock'),
+      JSON.stringify({
+        ...lock,
+        patchedDependencies: { [name + '@' + version]: 'local.patch' },
+      })
+    )
+    proveGateRejection('production-sbom', before, run(), /published-tooling-license/)
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    writeFileSync(
+      join(root, 'code/stub/package.json'),
+      JSON.stringify({ ...pkg, dependencies })
+    )
+    const after = run()
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /published-runtime-license.*@thestralui\/button -> @img\/sharp-libvips-darwin-arm64.*LGPL-3.0-or-later/
     )
   })
 }, 30000)

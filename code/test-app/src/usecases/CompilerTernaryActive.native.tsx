@@ -12,14 +12,21 @@ function __ThestralUINativeStyle254() {
       gap: 12,
       padding: 16,
       flex: 1,
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 0,
     })
   )
 }
 __ThestralUINativeStyle254()
 const __ThestralUINativeView = require('react-native').View
+// Metro retains the CLI's callback parameter names when it removes type annotations.
 const __ThestralUIStableView254 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeView,
-  (_theme: Record<string, { get(): unknown }>, _expressions: unknown[]) => [
+  (
+    _theme: Record<string, { get(): unknown }>,
+    expressions: unknown[]
+  ): typeof expressions => [
     __ThestralUINativeStyle254._ ?? __ThestralUINativeStyle254(),
     { backgroundColor: _theme['background']?.get() },
   ],
@@ -36,7 +43,10 @@ __ThestralUINativeStyle346()
 const __ThestralUINativeText = require('react-native').Text
 const __ThestralUIStableText346 = require('@thestralui/core')._withStableStyle(
   __ThestralUINativeText,
-  (_theme: Record<string, { get(): unknown }>, _expressions: unknown[]) => [
+  (
+    _theme: Record<string, { get(): unknown }>,
+    expressions: unknown[]
+  ): typeof expressions => [
     __ThestralUINativeStyle346._ ?? __ThestralUINativeStyle346(),
     { color: _theme['color']?.get() },
   ],

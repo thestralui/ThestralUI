@@ -66,7 +66,12 @@ function publicEntry(pkg: Workspace, entry: string) {
 function isolatedViteAdapters(project: Project, byName: Map<string, Workspace>) {
   const adapters = new Map<
     Workspace,
-    { entry: Source; plugin: Workspace; aliasesEntry: (target: unknown) => boolean }
+    {
+      entry: Source
+      plugin: Workspace
+      manifestEdge: string
+      aliasesEntry: (target: unknown) => boolean
+    }
   >()
   for (const pkg of project.packages) {
     const { exports, peerDependencies, peerDependenciesMeta, dependencies } = pkg.manifest
@@ -120,11 +125,19 @@ function isolatedViteAdapters(project: Project, byName: Map<string, Workspace>) 
         !plugin?.dir.startsWith('code/compiler/') ||
         !plugin.manifest.peerDependencies?.vite ||
         !publicEntry(plugin, '.') ||
-        project.resolve(entry, specifier)?.pkg !== plugin ||
-        !dependencies?.[specifier]
+        project.resolve(entry, specifier)?.pkg !== plugin
       )
         continue
-      adapters.set(pkg, { entry, plugin, aliasesEntry })
+      const optionalPeer =
+        peerDependencies[specifier] && peerDependenciesMeta[specifier]?.optional === true
+      if (!dependencies?.[specifier] && !optionalPeer) continue
+      const field = dependencies?.[specifier] ? 'dependencies' : 'peerDependencies'
+      adapters.set(pkg, {
+        entry,
+        plugin,
+        manifestEdge: field + ' ' + specifier,
+        aliasesEntry,
+      })
     }
   }
 
@@ -199,7 +212,7 @@ export function checkBoundaries(project: Project): Finding[] {
     const tooling =
       adapter?.plugin === target &&
       ((path === adapter.entry.path && edge === target.name) ||
-        (path === source.dir + '/package.json' && edge === 'dependencies ' + target.name))
+        (path === source.dir + '/package.json' && edge === adapter.manifestEdge))
     const sourceLayer = tooling ? 4 : layer(source)
     if (sourceLayer < layer(target)) {
       findings.push({

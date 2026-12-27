@@ -163,94 +163,76 @@ export const SelectItem = createStyledHOC(
 
     const composedRefs = useComposedRefs(forwardedRef, refCallback)
 
-    const handleSelect = React.useCallback(
-      (event?: any, reason: 'item-press' | 'keyboard' = 'item-press') => {
-        if (disabled) return
-        const nativeEvent = event?.nativeEvent || event
-        selectValue(
-          value,
-          createChangeEventDetails(
-            reason,
-            nativeEvent,
-            event?.currentTarget
-          ) as SelectValueChangeDetails
-        )
-      },
-      [disabled, selectValue, value]
-    )
+    function handleSelect(event?: any, reason: 'item-press' | 'keyboard' = 'item-press') {
+      if (disabled) return
+      const nativeEvent = event?.nativeEvent || event
+      selectValue(
+        value,
+        createChangeEventDetails(
+          reason,
+          nativeEvent,
+          event?.currentTarget
+        ) as SelectValueChangeDetails
+      )
+    }
 
-    const handleMouseMove = React.useCallback(
-      (event: any) => {
-        if (disabled) return
-        const index = registry.getIndex(value)
-        if (index < 0) return
-        const last = lastPointerRef.current
-        if (event.clientX === last.x && event.clientY === last.y) return
-        last.x = event.clientX
-        last.y = event.clientY
-        setActiveIndex(
+    function handleMouseMove(event: any) {
+      if (disabled) return
+      const index = registry.getIndex(value)
+      if (index < 0) return
+      const last = lastPointerRef.current
+      if (event.clientX === last.x && event.clientY === last.y) return
+      last.x = event.clientX
+      last.y = event.clientY
+      setActiveIndex(
+        index,
+        activeChangeDetails(
+          'item-hover',
           index,
-          activeChangeDetails(
-            'item-hover',
-            index,
-            event.nativeEvent || event,
-            event.currentTarget
-          )
+          event.nativeEvent || event,
+          event.currentTarget
         )
-        // focus within the same event so the active flip and the focus styles land
-        // in one commit. the emitter's rAF focus only lands in that commit where
-        // the engine aligns mousemove with the frame (Chromium, Firefox); WebKit
-        // committed twice per hover.
-        if (isWeb) itemNodeRef.current?.focus?.()
-      },
-      [disabled, lastPointerRef, registry, setActiveIndex, value]
-    )
+      )
+      // focus within the same event so the active flip and the focus styles land
+      // in one commit. the emitter's rAF focus only lands in that commit where
+      // the engine aligns mousemove with the frame (Chromium, Firefox); WebKit
+      // committed twice per hover.
+      if (isWeb) itemNodeRef.current?.focus?.()
+    }
 
-    const handleKeyDown = React.useCallback(
-      (event: any) => {
-        if (disabled) return
-        const key = event.key ?? event.nativeEvent?.key
-        if (!getItemProps && (key === 'Home' || key === 'End')) {
-          event.preventDefault()
-          event.stopPropagation()
-          const index = registry.nextEnabledIndex(null, key === 'Home' ? 1 : -1)
-          if (index >= 0) {
-            setActiveIndex(
-              index,
-              activeChangeDetails('keyboard', index, event.nativeEvent || event)
-            )
-          }
-          return
+    function handleKeyDown(event: any) {
+      if (disabled) return
+      const key = event.key ?? event.nativeEvent?.key
+      if (!getItemProps && (key === 'Home' || key === 'End')) {
+        event.preventDefault()
+        event.stopPropagation()
+        const index = registry.nextEnabledIndex(null, key === 'Home' ? 1 : -1)
+        if (index >= 0) {
+          setActiveIndex(
+            index,
+            activeChangeDetails('keyboard', index, event.nativeEvent || event)
+          )
         }
-        if (key === 'Enter' || key === ' ') {
-          event.preventDefault()
-          handleSelect(event, 'keyboard')
-          return
-        }
-        if (key === 'ArrowDown' || key === 'ArrowUp') {
-          event.preventDefault()
-          event.stopPropagation()
-          moveActive(key === 'ArrowDown' ? 1 : -1, event.nativeEvent || event)
-          return
-        }
-        if (!getItemProps && key?.length === 1 && !event.metaKey && !event.ctrlKey) {
-          search(key, event.nativeEvent || event)
-        }
-        if (allowSelectRef) {
-          allowSelectRef.current = true
-        }
-      },
-      [
-        allowSelectRef,
-        disabled,
-        handleSelect,
-        getItemProps,
-        moveActive,
-        registry,
-        search,
-        setActiveIndex,
-      ]
-    )
+        return
+      }
+      if (key === 'Enter' || key === ' ') {
+        event.preventDefault()
+        handleSelect(event, 'keyboard')
+        return
+      }
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault()
+        event.stopPropagation()
+        moveActive(key === 'ArrowDown' ? 1 : -1, event.nativeEvent || event)
+        return
+      }
+      if (!getItemProps && key?.length === 1 && !event.metaKey && !event.ctrlKey) {
+        search(key, event.nativeEvent || event)
+      }
+      if (allowSelectRef) {
+        allowSelectRef.current = true
+      }
+    }
 
     function getSelectItemProps() {
       const compose = (name: keyof typeof restProps, handler: (event: any) => void) =>

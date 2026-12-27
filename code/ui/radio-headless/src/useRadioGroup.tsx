@@ -2,7 +2,7 @@
 
 import { ChoiceInput, useNativeControlLabel } from '@thestralui/web/internal-runtime'
 import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb } from '@thestralui/constants'
+import { isWeb as runtimeIsWeb } from '@thestralui/constants'
 import { registerFocusable } from '@thestralui/focusable'
 import { composeEventHandlers } from '@thestralui/helpers'
 import { useLabelContext } from '@thestralui/label'
@@ -17,6 +17,7 @@ import type {
 import { BubbleInput } from './BubbleInput'
 import { getState } from './utils'
 
+const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 const resetRadioGroup = Symbol('resetRadioGroup')
 
 interface UseRadioGroupParams {
@@ -111,6 +112,34 @@ type RadioEvent<K extends 'onKeyDown' | 'onFocus'> =
   | Parameters<NonNullable<ViewProps[K]>>[0]
   | Parameters<NonNullable<PressableProps[K]>>[0]
 
+// The browser already associates the label and focuses the radio button.
+// Only native hosts subscribe to captions and register focus callbacks.
+const useRadioBinding =
+  process.env.THESTRALUI_TARGET === 'web' ? () => undefined : useNativeRadioBinding
+
+function useNativeRadioBinding(
+  id: string | undefined,
+  value: string,
+  isDisabled: boolean | undefined,
+  onChange: RadioGroupContextValue['onChange'],
+  checked: boolean
+) {
+  const caption = useNativeControlLabel(id)
+  useEffect(() => {
+    if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
+
+    const control = {
+      disabled: isDisabled,
+      activate: () => {
+        if (!checked) onChange?.(value)
+      },
+      focus: () => {},
+    }
+    return registerFocusable(id, control)
+  }, [id, value, isDisabled, onChange, checked])
+  return caption
+}
+
 export const useRadioGroupItem = (params: UseRadioItemParams) => {
   const {
     radioGroupContext,
@@ -153,7 +182,7 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
   const isDisabled = disabled || itemDisabled
 
   const labelId = useLabelContext(button)
-  const caption = useNativeControlLabel(id)
+  const caption = useRadioBinding(id, value, isDisabled, onChange, checked)
   const labelProps = {
     'aria-label': params['aria-label'] ?? caption,
     'aria-labelledby': ariaLabelledby || labelId,
@@ -191,19 +220,6 @@ export const useRadioGroupItem = (params: UseRadioItemParams) => {
       }
     }
   }, [button])
-
-  useEffect(() => {
-    if (process.env.THESTRALUI_TARGET !== 'native' || !id) return
-
-    const control = {
-      disabled: isDisabled,
-      activate: () => {
-        if (!checked) onChange?.(value)
-      },
-      focus: () => {},
-    }
-    return registerFocusable(id, control)
-  }, [id, value, isDisabled, onChange, checked])
 
   const handleFocus = useCallback<
     import('@thestralui/helpers').EventHandler<RadioEvent<'onFocus'>>

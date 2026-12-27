@@ -412,6 +412,7 @@
   "peerDependencies": {
     "expo-blur": "*",
     "expo-glass-effect": "*",
+    "expo-modules-core": "*",
     "react": ">=19",
     "react-native-safe-area-context": "*",
     "react-native-screens": "*"
@@ -421,6 +422,9 @@
       "optional": true
     },
     "expo-glass-effect": {
+      "optional": true
+    },
+    "expo-modules-core": {
       "optional": true
     },
     "react-native-safe-area-context": {

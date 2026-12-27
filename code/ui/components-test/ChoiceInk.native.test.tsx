@@ -9,6 +9,7 @@ import {
 import { Checkbox, RadioGroup } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
+import { paintedStyle } from './nativePaint'
 const config = createThestralUI(defaultConfig)
 function Ink({ size = 24 }: { size?: number }) {
   const palette = useTheme()
@@ -52,14 +53,12 @@ test.each(['light', 'dark'])(
       </ThestralUIProvider>
     )
     const paint = (id: string) =>
-      Object.assign(
-        {},
-        ...[
-          page
-            .getByTestId(id)
-            .find((n) => typeof n.type === 'string' && n.props.style?.backgroundColor)
-            ?.props.style,
-        ].flat(Infinity)
+      paintedStyle(
+        page
+          .getByTestId(id)
+          .find((n) => typeof n.type === 'string' && n.props.style?.backgroundColor)
+          ?.props.style,
+        theme
       )
     const box = paint('box'),
       radio = paint('radio'),
@@ -86,11 +85,14 @@ test.each(['light', 'dark'])(
       </ThestralUIProvider>
     )
     const paint = (id: string) =>
-      page
-        .getByTestId(id)
-        .find(
-          (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
-        ).props.style.backgroundColor
+      paintedStyle(
+        page
+          .getByTestId(id)
+          .find(
+            (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
+          ).props.style,
+        theme
+      ).backgroundColor
     const ink = paint('dot'),
       fill = paint('selected')
     expect(contrast(ink, fill)).toBeGreaterThanOrEqual(3)

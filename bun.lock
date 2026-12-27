@@ -558,8 +558,12 @@
         "vitest": "4.1.11",
       },
       "peerDependencies": {
+        "expo-modules-core": "*",
         "react": ">=19",
       },
+      "optionalPeers": [
+        "expo-modules-core",
+      ],
     },
     "code/core/core-test": {
       "name": "@thestralui/core-test",
@@ -1193,7 +1197,6 @@
         "@thestralui/helpers": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
         "@thestralui/style-grammar": "workspace:*",
-        "@thestralui/vite-plugin": "workspace:*",
       },
       "devDependencies": {
         "@tailwindcss/node": "4.3.0",
@@ -1204,6 +1207,7 @@
         "@thestralui/react-native-web-lite": "workspace:*",
         "@thestralui/static": "workspace:*",
         "@thestralui/to-tailwind": "workspace:*",
+        "@thestralui/vite-plugin": "workspace:*",
         "@thestralui/web": "workspace:*",
         "react": "19.3.0",
         "typescript": "7.0.2",
@@ -1211,11 +1215,13 @@
         "vitest": "4.1.11",
       },
       "peerDependencies": {
+        "@thestralui/vite-plugin": "workspace:*",
         "react": ">=19",
         "tailwindcss": "4.3.0",
         "vite": "^8.0.3",
       },
       "optionalPeers": [
+        "@thestralui/vite-plugin",
         "tailwindcss",
         "vite",
       ],
@@ -2808,7 +2814,11 @@
       "peerDependencies": {
         "react": ">=19",
         "react-dom": "*",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/empty": {
       "name": "@thestralui/empty",
@@ -3135,7 +3145,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/menu": {
       "name": "@thestralui/menu",
@@ -3162,7 +3176,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/native-nav-theme": {
       "name": "@thestralui/native-nav-theme",
@@ -3374,7 +3392,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/remove-scroll": {
       "name": "@thestralui/remove-scroll",
@@ -3640,7 +3662,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/switch": {
       "name": "@thestralui/switch",
@@ -3730,7 +3756,6 @@
       "version": "4.0.0",
       "dependencies": {
         "@thestralui/get-font-sized": "workspace:*",
-        "@thestralui/helpers-thestralui": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -3739,7 +3764,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/text-test": {
       "name": "@thestralui/text-test",
@@ -3837,6 +3866,7 @@
       "peerDependencies": {
         "expo-blur": "*",
         "expo-glass-effect": "*",
+        "expo-modules-core": "*",
         "react": ">=19",
         "react-native-safe-area-context": "*",
         "react-native-screens": "*",
@@ -3844,6 +3874,7 @@
       "optionalPeers": [
         "expo-blur",
         "expo-glass-effect",
+        "expo-modules-core",
         "react-native-safe-area-context",
         "react-native-screens",
       ],

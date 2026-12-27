@@ -177,7 +177,7 @@ export const SelectValue = createStyledHOC(
     }
 
     useRenderedSelectValue(
-      context.lazyMount && context.renderValue && context.selectedValues.length
+      !isWeb && context.lazyMount && context.renderValue && context.selectedValues.length
         ? children
         : null
     )
@@ -685,8 +685,13 @@ function SelectInner(
 
   // Accumulate multiple choices from the same event. A controlled owner can
   // decline every edit without rendering, so expire its uncommitted proposal.
-  function rememberSelection(next: SelectSelection) {
-    const proposed = selectedValuesFromSelection(next)
+  function requestSelection(
+    next: SelectSelection,
+    details: SelectValueChangeDetails,
+    normalized = next
+  ) {
+    const previous = pendingSelection.current
+    const proposed = selectedValuesFromSelection(normalized)
     pendingSelection.current = proposed
     if (multiple && valueProp !== undefined) {
       queueMicrotask(() => {
@@ -694,6 +699,8 @@ function SelectInner(
           pendingSelection.current = selectedValues
       })
     }
+    requestValueChange(next, details)
+    if (details.isCanceled) pendingSelection.current = previous
   }
 
   // the active index is a ref plus an emitter, never React state: hover and
@@ -738,36 +745,27 @@ function SelectInner(
     }
   )
 
-  const moveActive = React.useCallback(
-    (direction: 1 | -1, event?: unknown) => {
-      const nextIndex = registry.nextEnabledIndex(activeIndexRef.current, direction)
-      if (nextIndex >= 0) {
-        setActiveIndex(nextIndex, activeChangeDetails('keyboard', nextIndex, event))
-      }
-    },
-    [registry, setActiveIndex]
-  )
-
   const typeaheadRef = React.useRef({ text: '', timeout: null as any })
-  const search = React.useCallback(
-    (text: string, event?: unknown) => {
+  const moveActive = useEvent((key: 1 | -1 | string, event?: unknown) => {
+    const active = activeIndexRef.current
+    let index: number
+    if (typeof key === 'number') {
+      index = registry.nextEnabledIndex(active, key)
+    } else {
       const typeahead = typeaheadRef.current
       clearTimeout(typeahead.timeout)
-      typeahead.text += text
-      let nextIndex = registry.findTypeaheadIndex(typeahead.text, activeIndexRef.current)
-      if (nextIndex < 0 && typeahead.text.length > 1) {
-        typeahead.text = text
-        nextIndex = registry.findTypeaheadIndex(text, activeIndexRef.current)
+      typeahead.text += key
+      index = registry.findTypeaheadIndex(typeahead.text, active)
+      if (index < 0 && typeahead.text.length > 1) {
+        typeahead.text = key
+        index = registry.findTypeaheadIndex(key, active)
       }
       typeahead.timeout = setTimeout(() => {
         typeahead.text = ''
       }, 750)
-      if (nextIndex >= 0) {
-        setActiveIndex(nextIndex, activeChangeDetails('keyboard', nextIndex, event))
-      }
-    },
-    [registry, setActiveIndex]
-  )
+    }
+    if (index >= 0) setActiveIndex(index, activeChangeDetails('keyboard', index, event))
+  })
 
   React.useEffect(() => {
     const typeahead = typeaheadRef.current
@@ -797,15 +795,11 @@ function SelectInner(
     (nextItemValue: string, details: SelectValueChangeDetails) => {
       const item = registry.getItem(nextItemValue)
       if (!item || item.disabled) return
-      const previous = pendingSelection.current
-      const nextValue = toggleSelectedValue(mode, previous, nextItemValue)
-      rememberSelection(nextValue)
-      requestValueChange(nextValue, details)
-      if (details.isCanceled) {
-        pendingSelection.current = previous
-        return
-      }
-      if (!multiple) {
+      requestSelection(
+        toggleSelectedValue(mode, pendingSelection.current, nextItemValue),
+        details
+      )
+      if (!multiple && !details.isCanceled) {
         requestOpenChange(
           false,
           createChangeEventDetails(
@@ -823,10 +817,7 @@ function SelectInner(
       'native-change',
       event
     ) as SelectValueChangeDetails
-    const previous = pendingSelection.current
-    rememberSelection(normalizeSelectSelection(mode, nextValue))
-    requestValueChange(nextValue, details)
-    if (details.isCanceled) pendingSelection.current = previous
+    requestSelection(nextValue, details, normalizeSelectSelection(mode, nextValue))
   })
 
   if (
@@ -885,7 +876,7 @@ function SelectInner(
       lastPointerRef={lastPointerRef}
       listRef={listRef}
       moveActive={moveActive}
-      search={search}
+      search={moveActive}
     >
       <SelectProvider
         scope={scope}
