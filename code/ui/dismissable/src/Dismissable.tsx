@@ -373,7 +373,10 @@ const Dismissable = createRefComponent<
     }
   }, [node, disableOutsidePointerEvents, forceUnmount, context])
 
-  React.useEffect(() => {
+  // Subscribe in the layout phase so a layer mounted in the same commit as a
+  // modal re-renders, and goes inert, before the first paint. A passive
+  // subscription re-rendered a frame late, leaving the lower layer clickable.
+  useIsomorphicLayoutEffect(() => {
     const handleUpdate = () => {
       // only force re-render if we need to track layer positions for pointer-events
       // this avoids N^2 re-renders when multiple dismissables mount/unmount

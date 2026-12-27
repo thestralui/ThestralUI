@@ -62,6 +62,20 @@ test('a modal makes lower layers unhittable even with explicit pointer events', 
   ).toEqual([false, true])
 })
 
+test('a modal isolates layers mounted in the same commit before the first paint', async ({
+  page,
+}) => {
+  expect(
+    await page.evaluate(() => {
+      layers.render({ other: true, modal: true })
+      return [
+        !!document.getElementById('lower')!.closest('[inert]'),
+        getComputedStyle(document.getElementById('upper')!).pointerEvents,
+      ]
+    })
+  ).toEqual([true, 'auto'])
+})
+
 test('toggling a modal updates lower layer isolation before the next command', async ({
   page,
 }) => {
