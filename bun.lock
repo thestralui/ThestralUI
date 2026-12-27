@@ -558,8 +558,12 @@
         "vitest": "4.1.11",
       },
       "peerDependencies": {
+        "expo-modules-core": "*",
         "react": ">=19",
       },
+      "optionalPeers": [
+        "expo-modules-core",
+      ],
     },
     "code/core/core-test": {
       "name": "@thestralui/core-test",
@@ -3837,6 +3841,7 @@
       "peerDependencies": {
         "expo-blur": "*",
         "expo-glass-effect": "*",
+        "expo-modules-core": "*",
         "react": ">=19",
         "react-native-safe-area-context": "*",
         "react-native-screens": "*",
@@ -3844,6 +3849,7 @@
       "optionalPeers": [
         "expo-blur",
         "expo-glass-effect",
+        "expo-modules-core",
         "react-native-safe-area-context",
         "react-native-screens",
       ],

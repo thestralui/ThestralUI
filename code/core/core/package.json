@@ -154,6 +154,12 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
+    "expo-modules-core": "*",
     "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "expo-modules-core": {
+      "optional": true
+    }
   }
 }
