@@ -111,6 +111,20 @@ test('exposes native link and current page state and hides RTL separators', () =
   expect(separator.props.importantForAccessibility).toBe('no-hide-descendants')
 })
 
+test('keeps the iOS overflow ellipsis inside its fixed RTL target at large text sizes', () => {
+  const items = ['Library', 'Field guides', 'Birds', 'Wetlands'].map((label) => ({
+    label,
+    onPress: vi.fn(),
+  }))
+  const app = render(trail({ items, dir: 'rtl', maxItems: 3 }, 'dark'))
+  const trigger = app.UNSAFE_root.findByType('GlassButtonView' as never)
+  expect(trigger.props).toMatchObject({
+    systemImage: 'ellipsis',
+    systemImageSize: 17,
+    style: { width: 44, height: 44 },
+  })
+})
+
 test('opens the native overflow and activates a hidden destination once', () => {
   const onPress = vi.fn()
   const items = [

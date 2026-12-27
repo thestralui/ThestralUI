@@ -125,3 +125,63 @@ test.each([
     }
   }
 )
+
+test.each(['return', 'reopen', 'replace', 'detach', 'unmount'] as const)(
+  'drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (%s)',
+  async (action) => {
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    const launcher = { isConnected: true }
+    const replacement = { isConnected: true }
+    const scene = (open: boolean, id = 'launcher') => (
+      <ThestralUIProvider config={config}>
+        <Dialog open={open}>
+          <Dialog.Trigger key={id} testID={id} />
+          <Dialog.Content>
+            <Dialog.Title>Nested editor</Dialog.Title>
+          </Dialog.Content>
+        </Dialog>
+      </ThestralUIProvider>
+    )
+    const frames = new Map<number, () => void>()
+    let id = 0
+    let tree!: ReturnType<typeof create>
+    try {
+      vi.stubGlobal('requestAnimationFrame', (next: () => void) => {
+        frames.set(++id, next)
+        return id
+      })
+      vi.stubGlobal('cancelAnimationFrame', (key: number) => frames.delete(key))
+      await act(async () => {
+        tree = create(scene(true), {
+          createNodeMock: ({ props }) => {
+            const tag = (props as { testID?: string }).testID
+            return tag === 'launcher'
+              ? launcher
+              : tag === 'replacement'
+                ? replacement
+                : null
+          },
+        })
+      })
+      sendAccessibilityEvent.mockClear()
+      await act(async () => tree.update(scene(false)))
+      expect(sendAccessibilityEvent).not.toHaveBeenCalled()
+      if (action === 'reopen') await act(async () => tree.update(scene(true)))
+      if (action === 'replace')
+        await act(async () => tree.update(scene(false, 'replacement')))
+      if (action === 'detach') launcher.isConnected = false
+      if (action === 'unmount') await act(async () => tree.unmount())
+      await act(async () => {
+        for (const next of frames.values()) next()
+      })
+      if (action === 'return') {
+        expect(sendAccessibilityEvent).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+      } else {
+        expect(sendAccessibilityEvent).not.toHaveBeenCalled()
+      }
+    } finally {
+      await act(async () => tree?.unmount())
+      vi.unstubAllGlobals()
+    }
+  }
+)

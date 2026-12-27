@@ -74,6 +74,15 @@ export function useNativeFocusReturn(
           // The Material bridge moves TalkBack's cursor. Plain focus events
           // only move the Android keyboard target.
           void material.requestReaderFocus(tag).catch(() => {})
+        } else if (platform === 'ios' && !connected && 'isConnected' in node) {
+          // Fabric can restore focus before VoiceOver sees the trigger collapse.
+          // Wait for that commit to reach UIKit and recheck the opening's owner.
+          const frame = requestAnimationFrame(() => {
+            if (trigger.current === target && node.isConnected) {
+              AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
+            }
+          })
+          return () => cancelAnimationFrame(frame)
         } else {
           AccessibilityInfo?.sendAccessibilityEvent?.(node, 'focus')
         }

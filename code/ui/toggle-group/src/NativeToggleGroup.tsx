@@ -18,7 +18,12 @@ type Group = Omit<
   ToggleGroupSingleProps,
   'type' | 'value' | 'defaultValue' | 'onValueChange'
 >
-type Multiple = { type: 'multiple'; value: string[]; onChange: (value: string[]) => void }
+type Multiple = {
+  type: 'multiple'
+  value: string[]
+  onChange: (value: string[]) => void
+  onToggle: (item: string) => void
+}
 type Single = {
   type: 'single'
   value: string
@@ -31,6 +36,8 @@ type Option = {
   value: string
   disabled: boolean
   testID?: string
+  accessibilityLabel?: string
+  accessibilityHint?: string
   accessibilityState?: ToggleGroupItemProps['accessibilityState']
 }
 
@@ -63,9 +70,15 @@ function collectOptions(children: React.ReactNode, iosMultiple: boolean) {
       options.push({
         label,
         value: item.value,
-        disabled: !!item.disabled,
+        disabled: !!(
+          item.disabled ||
+          (iosMultiple &&
+            (item['aria-disabled'] === true || item.accessibilityState?.disabled))
+        ),
         testID: item.testID,
         ...(iosMultiple && {
+          accessibilityLabel: item['aria-label'] ?? item.accessibilityLabel,
+          accessibilityHint: item.accessibilityHint,
           accessibilityState: {
             ...item.accessibilityState,
             selected: item['aria-selected'] ?? item.accessibilityState?.selected,
@@ -153,7 +166,8 @@ export function NativeToggleGroup(props: Props) {
             <Toggle
               key={option.value}
               testID={option.testID}
-              aria-label={option.label}
+              aria-label={option.accessibilityLabel?.trim() || option.label}
+              accessibilityHint={option.accessibilityHint}
               accessibilityState={{
                 ...option.accessibilityState,
                 selected: option.accessibilityState?.selected ?? active,
@@ -166,13 +180,8 @@ export function NativeToggleGroup(props: Props) {
               minHeight={segment.minHeight}
               borderRadius={segment.corner}
               backgroundColor={active ? palette.selected : 'transparent'}
-              onActiveChange={(checked) => {
-                if (disabled) return
-                props.onChange(
-                  checked
-                    ? [...props.value, option.value]
-                    : props.value.filter((item) => item !== option.value)
-                )
+              onActiveChange={() => {
+                if (!disabled) props.onToggle(option.value)
               }}
             >
               <Text

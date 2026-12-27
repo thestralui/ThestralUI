@@ -1,11 +1,12 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { Input, TextArea } from '@thestralui/input'
-import { Input as SkinnedInput } from 'thestralui'
+import { Input as SkinnedInput, TextArea as SkinnedTextArea } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { createRef, createElement } from 'react'
+import { createContext, createRef, createElement, use } from 'react'
 import type { TextInputProps } from 'react-native'
+import * as Native from 'react-native'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
@@ -440,6 +441,44 @@ test('row sizing resolves a prefixed line-height token', async () => {
 test('row sizing follows the selected font size', async () => {
   const props = await editor({ rows: 3, fontSize: 'xl' })
   expect(flat(props).height).toBe(84)
+})
+
+test('multiline editors keep the requested rows visible at large text sizes', async () => {
+  const Scale = createContext(1)
+  const dimensions = vi.spyOn(Native, 'useWindowDimensions').mockImplementation(() => ({
+    width: 402,
+    height: 874,
+    scale: 3,
+    fontScale: use(Scale),
+  }))
+  const scale = vi.spyOn(Native.PixelRatio, 'getFontScale')
+  // Keep the editors mounted and change only the window's font scale.
+  const editors = (
+    <>
+      <SkinnedTextArea width={240} placeholder="Record details" />
+      <TextArea native rows={3} lineHeight="20px" />
+      <Input native rows={2} lineHeight="20px" maxFontSizeMultiplier={1.5} />
+      <TextArea rows={2} lineHeight="20px" allowFontScaling={false} />
+      <TextArea rows={3} lineHeight="20px" height={88} />
+    </>
+  )
+  const heightsAt = async (fontScale: number) => {
+    scale.mockReturnValue(fontScale)
+    const root = await mount(<Scale value={fontScale}>{editors}</Scale>)
+    return root.findAllByType('TextInput' as never).map((node) => flat(node.props).height)
+  }
+  try {
+    const regular = await heightsAt(1)
+    expect(regular.slice(1)).toEqual([60, 40, 40, 88])
+    const enlarged = await heightsAt(3.571)
+    expect(enlarged[0] - regular[0]).toBeCloseTo(3 * 20 * (3.571 - 1))
+    expect(enlarged[1]).toBeCloseTo(3 * 20 * 3.571)
+    expect(enlarged.slice(2)).toEqual([60, 40, 88])
+    expect(await heightsAt(1)).toEqual(regular)
+  } finally {
+    scale.mockRestore()
+    dimensions.mockRestore()
+  }
 })
 
 test('explicit native font scaling limits are preserved', async () => {

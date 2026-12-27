@@ -352,3 +352,28 @@ test('the iPhone combobox keeps its button host, name and current choice through
     accessibilityState: { expanded: true, disabled: true },
   })
 })
+
+test('a lazy iPhone combobox speaks the rendered choice while its options are unmounted', async () => {
+  const names = { airport_389: 'Lisbon', airport_627: 'Berlin' }
+  const control = (value: keyof typeof names) => (
+    <Select value={value} lazyMount renderValue={(key) => names[key]}>
+      <Select.Trigger testID="destination" aria-label="Destination">
+        <Select.Value />
+      </Select.Trigger>
+      <Select.Content>
+        <Select.Viewport>
+          <Select.Item value="airport_389">
+            <Select.ItemText>Lisbon</Select.ItemText>
+          </Select.Item>
+          <Select.Item value="airport_627">
+            <Select.ItemText>Berlin</Select.ItemText>
+          </Select.Item>
+        </Select.Viewport>
+      </Select.Content>
+    </Select>
+  )
+  for (const value of ['airport_389', 'airport_627'] as const) {
+    await mount(control(value))
+    expect(host('destination').props.accessibilityValue).toEqual({ text: names[value] })
+  }
+})

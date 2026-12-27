@@ -27,7 +27,8 @@ export const resolveTextAreaSize = (
   env: {
     font?: { size: Record<string, any>; lineHeight?: Record<string, any> }
     fonts: Record<string, { size: Record<string, any>; lineHeight?: Record<string, any> }>
-  }
+  },
+  fontScale: number
 ) => {
   if (
     props.multiline === false ||
@@ -93,9 +94,17 @@ export const resolveTextAreaSize = (
     length(props.borderTopWidth ?? props.borderBlockStartWidth ?? props.btw ?? border) +
     length(props.borderBottomWidth ?? props.borderBlockEndWidth ?? props.bbw ?? border)
 
+  // React Native scales the glyphs and line height but leaves the numeric
+  // row budget and field padding in layout points.
+  const scale =
+    props.allowFontScaling === false || fontScale <= 1
+      ? 1
+      : props.maxFontSizeMultiplier >= 1
+        ? Math.min(fontScale, props.maxFontSizeMultiplier)
+        : fontScale
   const height =
     typeof lines === 'number' && typeof metrics.lineHeight === 'number'
-      ? lines * metrics.lineHeight + insets
+      ? lines * metrics.lineHeight * scale + insets
       : undefined
   return {
     height,
@@ -104,10 +113,11 @@ export const resolveTextAreaSize = (
 
 export const resolveMultilineInputSize = (
   props: Record<string, any>,
-  env: Parameters<typeof resolveTextAreaSize>[1]
+  env: Parameters<typeof resolveTextAreaSize>[1],
+  fontScale: number
 ) => {
   if (!(props.rows > 1 || props.multiline || props.numberOfLines > 1)) return
-  return resolveTextAreaSize(props, env)
+  return resolveTextAreaSize(props, env, fontScale)
 }
 const INPUT_NAME = 'Input'
 

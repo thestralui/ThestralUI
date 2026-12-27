@@ -11,6 +11,7 @@ export type NativeSelectPickerProps = {
     dir?: SelectDirection;
 };
 export declare function NativeSelectPicker(_props: NativeSelectPickerProps): null;
+export declare function useRenderedSelectValue(_value: ReactNode): void;
 export type VoiceOverTriggerProps = {
     registry: SelectItemRegistry;
     selection: readonly string[];

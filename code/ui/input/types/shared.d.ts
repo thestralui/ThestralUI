@@ -14,10 +14,10 @@ export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
         size: Record<string, any>;
         lineHeight?: Record<string, any>;
     }>;
-}) => {
+}, fontScale: number) => {
     height: number | undefined;
 } | undefined;
-export declare const resolveMultilineInputSize: (props: Record<string, any>, env: Parameters<typeof resolveTextAreaSize>[1]) => {
+export declare const resolveMultilineInputSize: (props: Record<string, any>, env: Parameters<typeof resolveTextAreaSize>[1], fontScale: number) => {
     height: number | undefined;
 } | undefined;
 export declare const styledBody: readonly [{
