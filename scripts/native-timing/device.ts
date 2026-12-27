@@ -76,7 +76,12 @@ export async function withDevice<T>(
     process.env.ANDROID_HOME ||
     process.env.ANDROID_SDK_ROOT ||
     join(homedir(), 'Library/Android/sdk')
-  const home = mkdtempSync(join(tmpdir(), 'thestralui-native-timing-budgets-low-end-')),
+  const home = mkdtempSync(
+      join(
+        process.env.ANDROID_AVD_HOME || tmpdir(),
+        'thestralui-native-timing-budgets-low-end-'
+      )
+    ),
     name = home.split('/').pop()!
   const consolePort = process.env.NATIVE_TIMING_BUDGETS_EMULATOR_PORT
   if (consolePort) {
@@ -171,6 +176,7 @@ export async function withDevice<T>(
       child.once('close', () => ok())
       child.once('error', () => ok())
     })
+    let ownedSerial: string | undefined
     try {
       let serial: string | undefined
       const deadline = Date.now() + 300000
@@ -191,10 +197,11 @@ export async function withDevice<T>(
           assert.equal(serial, 'emulator-' + consolePort, 'Unexpected ADB transport')
         if (
           serial &&
-          read('-s', serial, 'emu', 'avd', 'name').split('\n')[0].trim() === name &&
-          read('-s', serial, 'shell', 'getprop', 'sys.boot_completed') === '1'
-        )
-          break
+          read('-s', serial, 'emu', 'avd', 'name').split('\n')[0].trim() === name
+        ) {
+          ownedSerial = serial
+          if (read('-s', serial, 'shell', 'getprop', 'sys.boot_completed') === '1') break
+        }
         serial = undefined
         await sleep(1000)
       }
@@ -236,7 +243,19 @@ export async function withDevice<T>(
       shell('svc', 'power', 'stayon', 'true')
       return await run(device, h, child.pid)
     } finally {
-      child.kill('SIGTERM')
+      try {
+        if (
+          ownedSerial &&
+          child.exitCode === null &&
+          !child.signalCode &&
+          read('-s', ownedSerial, 'emu', 'avd', 'name').split('\n')[0].trim() === name
+        ) {
+          console.log(ownedSerial, name, read('-s', ownedSerial, 'emu', 'kill'))
+        } else child.kill('SIGTERM')
+      } catch (error) {
+        console.error('Could not stop the owned AVD via adb', error)
+        child.kill('SIGTERM')
+      }
       const killer = setTimeout(() => child.kill('SIGKILL'), 10000)
       try {
         await done

@@ -12,12 +12,47 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { apkIdentity } from './identity'
 
 export const appId = 'com.thestralui.thestraluitestapp'
 export const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
 const source = resolve(import.meta.dir, '../..')
+const preinstalled = process.env.NATIVE_TIMING_BUDGETS_PREINSTALLED === '1'
+
+// Keep the hoisted workspace links relative to each archived revision. Sharing
+// node_modules via a symlink would silently bundle the current checkout twice.
+function copyDependencies(commit: string, root: string) {
+  execFileSync('git', [
+    'diff',
+    '--exit-code',
+    commit,
+    '--',
+    'bun.lock',
+    'bunfig.toml',
+    'package.json',
+    '*/package.json',
+    'patches',
+  ])
+  const manifests = execFileSync(
+    'git',
+    ['ls-files', '-z', 'package.json', '*/package.json'],
+    {
+      encoding: 'utf8',
+    }
+  )
+  for (const path of manifests.split('\0').filter(Boolean)) {
+    const modules = join(dirname(path), 'node_modules')
+    const installed = join(source, modules)
+    if (existsSync(installed))
+      execFileSync('cp', [
+        process.platform === 'darwin' ? '-cR' : '-R',
+        installed,
+        join(root, modules),
+      ])
+  }
+}
+
 function packageHash(dir: string) {
   const hash = createHash('sha256')
   const files = readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -64,6 +99,9 @@ export function buildTestApp(root: string, apk: string) {
       '--platform',
       'android',
       '--no-install',
+      ...(preinstalled
+        ? ['--template', join(root, 'node_modules/expo/template.tgz')]
+        : []),
       '--skip-dependency-update',
       'react,react-native',
     ],
@@ -93,6 +131,7 @@ export function buildTestApp(root: string, apk: string) {
     './gradlew',
     [
       ':app:assembleRelease',
+      ...(preinstalled ? ['-Pandroid.builder.sdkDownload=false'] : []),
       '-PreactNativeArchitectures=' + abi,
       '-Pkotlin.compiler.execution.strategy=in-process',
       '--no-daemon',
@@ -139,13 +178,12 @@ export function buildRevision(ref: string, apk: string) {
     const archive = join(temp, 'source.tar')
     execFileSync('git', ['archive', '--output', archive, commit])
     execFileSync('tar', ['-xf', archive, '-C', root])
-    for (const args of [
-      ['install', '--frozen-lockfile', '--ignore-scripts'],
-      ['run', 'build:js'],
-      ['install', '--frozen-lockfile'],
-    ]) {
+    const run = (...args: string[]) =>
       execFileSync('bun', args, { cwd: root, stdio: 'inherit' })
-    }
+    if (preinstalled) copyDependencies(commit, root)
+    else run('install', '--frozen-lockfile', '--ignore-scripts')
+    run('run', 'build:js')
+    if (!preinstalled) run('install', '--frozen-lockfile')
     return { commit, ...buildTestApp(root, apk) }
   } finally {
     rmSync(temp, { recursive: true, force: true })
