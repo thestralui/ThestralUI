@@ -9,7 +9,7 @@ import {
 import { Checkbox, RadioGroup } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
-import { paintedColor } from './nativePaint'
+import { paintedStyle } from './nativePaint'
 const config = createThestralUI(defaultConfig)
 function Ink({ size = 24 }: { size?: number }) {
   const palette = useTheme()
@@ -37,7 +37,7 @@ function contrast(a: string, b: string) {
     r = luminance(b)
   return (Math.max(l, r) + 0.05) / (Math.min(l, r) + 0.05)
 }
-test.each(['light', 'dark'] as const)(
+test.each(['light', 'dark'])(
   'a %s checked glyph and empty radio have visible contrast',
   (theme) => {
     const page = render(
@@ -53,38 +53,26 @@ test.each(['light', 'dark'] as const)(
       </ThestralUIProvider>
     )
     const paint = (id: string) =>
-      Object.assign(
-        {},
-        ...[
-          page
-            .getByTestId(id)
-            .find((n) => typeof n.type === 'string' && n.props.style?.backgroundColor)
-            ?.props.style,
-        ].flat(Infinity)
+      paintedStyle(
+        page
+          .getByTestId(id)
+          .find((n) => typeof n.type === 'string' && n.props.style?.backgroundColor)
+          ?.props.style,
+        theme
       )
     const box = paint('box'),
       radio = paint('radio'),
       ink = paint('ink')
     expect
-      .soft(
-        contrast(
-          paintedColor(ink.backgroundColor, theme),
-          paintedColor(box.backgroundColor, theme)
-        )
-      )
+      .soft(contrast(ink.backgroundColor, box.backgroundColor))
       .toBeGreaterThanOrEqual(3)
     expect
-      .soft(
-        contrast(
-          paintedColor(radio.borderTopColor, theme),
-          paintedColor(radio.backgroundColor, theme)
-        )
-      )
+      .soft(contrast(radio.borderTopColor, radio.backgroundColor))
       .toBeGreaterThanOrEqual(3)
   }
 )
 
-test.each(['light', 'dark'] as const)(
+test.each(['light', 'dark'])(
   'the selected radio mark in %s meets non-text contrast',
   (theme) => {
     const page = render(
@@ -97,13 +85,16 @@ test.each(['light', 'dark'] as const)(
       </ThestralUIProvider>
     )
     const paint = (id: string) =>
-      page
-        .getByTestId(id)
-        .find(
-          (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
-        ).props.style.backgroundColor
-    const ink = paintedColor(paint('dot'), theme),
-      fill = paintedColor(paint('selected'), theme)
+      paintedStyle(
+        page
+          .getByTestId(id)
+          .find(
+            (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
+          ).props.style,
+        theme
+      ).backgroundColor
+    const ink = paint('dot'),
+      fill = paint('selected')
     expect(contrast(ink, fill)).toBeGreaterThanOrEqual(3)
   }
 )

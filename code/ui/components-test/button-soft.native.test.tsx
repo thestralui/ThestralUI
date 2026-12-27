@@ -3,13 +3,11 @@ import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import TestRenderer, { act } from 'react-test-renderer'
 import { Button } from 'thestralui'
 import { expect, test } from 'vitest'
-import { paintedColor } from './nativePaint'
+import { paintedStyle } from './nativePaint'
 
 const config = createThestralUI(defaultConfig)
 const hostNodes = (tree: TestRenderer.ReactTestRenderer, type: string) =>
   tree.root.findAll((node) => node.type === type)
-const hostStyle = (node: TestRenderer.ReactTestInstance) =>
-  Object.assign({}, ...[node.props.style].flat(Infinity))
 
 test.each(['light', 'dark'] as const)(
   'soft Button follows the %s palette',
@@ -29,25 +27,23 @@ test.each(['light', 'dark'] as const)(
       )
     })
 
+    const hostStyle = (node: TestRenderer.ReactTestInstance) =>
+      paintedStyle(node.props.style, scheme)
     const [enabled, disabled] = hostNodes(rendered, 'View')
       .filter((node) => node.props.role === 'button')
       .map(hostStyle)
     expect(enabled).toMatchObject({
       width: '100%',
       borderTopWidth: 1,
+      borderTopColor: theme['border-color'],
+      backgroundColor: theme.background,
     })
-    expect(paintedColor(enabled.borderTopColor, scheme)).toBe(theme['border-color'])
-    expect(paintedColor(enabled.backgroundColor, scheme)).toBe(theme.background)
-    expect(paintedColor(disabled.borderTopColor, scheme)).toBe(
-      theme['border-color-disabled']
-    )
-    expect(paintedColor(disabled.backgroundColor, scheme)).not.toBe(
-      paintedColor(enabled.backgroundColor, scheme)
-    )
+    expect(disabled.borderTopColor).toBe(theme['border-color-disabled'])
+    expect(disabled.backgroundColor).not.toBe(enabled.backgroundColor)
     expect(disabled.opacity).toBe(1)
     const texts = hostNodes(rendered, 'Text').map(hostStyle)
     expect(texts.map((style) => style.fontWeight)).toEqual([400, 400])
-    expect(paintedColor(texts[1].color, scheme)).toBe(theme['placeholder-color'])
+    expect(texts[1].color).toBe(theme['placeholder-color'])
     await act(async () => rendered.unmount())
   }
 )

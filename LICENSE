@@ -48,13 +48,15 @@ Ben Briggs and the caniuse-lite contributors. ThestralUI uses the data
 unchanged under CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/.
 See https://github.com/browserslist/caniuse-lite for the source data.
 
-The Vite consumer fixtures use unmodified Lightning CSS (lightningcss and
-its platform binaries) under MPL-2.0 to process CSS.
+The static compiler, build integrations and Vite consumer fixtures use
+unmodified Lightning CSS (lightningcss and its platform binaries) under
+MPL-2.0 to process CSS.
 The source is at https://github.com/parcel-bundler/lightningcss and the
 licence is at https://www.mozilla.org/MPL/2.0/.
 
-The Next consumer fixtures use sharp for image optimization. The @img/sharp
-platform packages include libvips (@img/sharp-libvips-*), which is licensed
+Build tools and Next consumer fixtures use sharp for image optimization.
+They load the prebuilt @img/sharp platform libraries separately. These
+include libvips (@img/sharp-libvips-*), which is licensed
 under LGPL-3.0-or-later. The sharp bindings retain their Apache-2.0 and,
 where applicable, MIT notices.
 See https://github.com/lovell/sharp and https://github.com/libvips/libvips

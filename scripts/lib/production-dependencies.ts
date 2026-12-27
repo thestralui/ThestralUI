@@ -18,6 +18,7 @@ export interface BunLock {
   lockfileVersion: number
   configVersion: number
   workspaces: Record<string, Fields>
+  patchedDependencies?: Record<string, string>
   packages: Record<string, RegistryEntry | WorkspaceEntry>
   overrides?: Record<string, string | Record<string, string>>
 }
@@ -55,11 +56,17 @@ export function resolveKey(lock: BunLock, issuer: string, dep: string) {
   }
 }
 
-export function graph(lock: BunLock, roots: string[], extraRoot?: Fields) {
+export function graph(
+  lock: BunLock,
+  roots: string[],
+  extraRoot?: Fields,
+  { includePeers = true } = {}
+) {
   const edges = new Map<string, string[]>()
   function children(issuer: string, manifest: Fields, dev = false) {
     const found = new Set<string>()
     for (const field of dev ? DEPENDENCY_FIELDS : RUNTIME_DEPENDENCY_FIELDS) {
+      if (!includePeers && field === 'peerDependencies') continue
       for (const dep of Object.keys(manifest[field] ?? {})) {
         const key = resolveKey(lock, issuer, dep)
         if (key) found.add(key)

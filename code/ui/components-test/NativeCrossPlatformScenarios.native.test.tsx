@@ -5,13 +5,25 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react-nativ
 import { join } from 'node:path'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { Dialog } from 'thestralui'
-import { afterAll, afterEach, expect, test } from 'vitest'
+import { afterAll, afterEach, expect, test, vi } from 'vitest'
 import {
   readScenarios,
   runScenario,
   type Target,
 } from '../../test-app/scenarios/contract'
 import * as fixtures from '../../test-app/src/usecases/NativeCrossPlatformScenarios'
+
+// The renderer has no hardware back dispatcher. A mounted Android modal
+// subscribes to it even in scenarios that only inspect the accessibility tree.
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  BackHandler: {
+    addEventListener(event: string) {
+      expect(event).toBe('hardwareBackPress')
+      return { remove() {} }
+    },
+  },
+}))
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 // RNTL uses the CommonJS RN mock to check whether an ancestor's style hides its descendants.

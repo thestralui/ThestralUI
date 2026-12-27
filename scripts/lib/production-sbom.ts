@@ -1,7 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Violation } from './exceptions'
-import { fixtureOnly, productionLicense, runtimePaths, verifiedMit } from './licences'
+import {
+  packageClass,
+  toolingOnly,
+  toolingLicense,
+  productionLicense,
+  runtimePaths,
+  verifiedMit,
+} from './licences'
 import {
   digest,
   graph,
@@ -77,6 +84,7 @@ export function productionSbom(
       name: string
       group?: string
       version: string
+      properties: { name: string; value: string }[]
       hashes: NonNullable<ReturnType<typeof digest>>[]
       licenses?: (
         | { license: { name: string } | { id: string } }
@@ -87,10 +95,20 @@ export function productionSbom(
   const dependencies = new Map<string, Set<string>>()
   const keyToRef = new Map<string, string>()
   const edges = graph(lock, roots)
-  const paths = runtimePaths(roots, edges)
+  // Keep all resolved peers in CycloneDX and check their identities and
+  // digests. Only non-peer paths assign licence responsibility to a root.
+  const owned = graph(lock, roots, undefined, { includePeers: false })
+  const runtime = runtimePaths(
+    roots.filter((name) => packageClass(name) === 'runtime'),
+    owned
+  )
+  const tooling = runtimePaths(
+    roots.filter((name) => packageClass(name) === 'tooling'),
+    owned
+  )
   const installed = installedLicenses(root, lock, edges)
   for (const key of edges.keys()) {
-    const [id, , , sri] = lock.packages[key]
+    const [id, url, , sri] = lock.packages[key]
     const split = id.lastIndexOf('@')
     const sourceName = id.slice(0, split)
     const artifact = artifacts.get(sourceName)
@@ -117,29 +135,41 @@ export function productionSbom(
     if (!workspace && license == null) license = verifiedMit(label, sri)
     if (!hash)
       violations.push({ path: 'bun.lock', rule: 'component-digest', snippet: label })
-    // The component inventory and the published runtime boundary are distinct:
-    // an existing inventory review must never grant a runtime licence.
-    const selected = productionLicense(name, license)
+    const path = runtime.get(key) ?? tooling.get(key)
+    const scope = runtime.has(key) ? 'runtime' : tooling.has(key) ? 'tooling' : 'consumer'
+    const archive = name.split('/').at(-1) + '-' + version + '.tgz'
+    const unmodified =
+      !workspace &&
+      hash &&
+      !lock.patchedDependencies?.[id] &&
+      (url === '' || url === 'https://registry.npmjs.org/' + name + '/-/' + archive)
+    const selected =
+      productionLicense(name, license) ||
+      (scope === 'tooling' && unmodified ? toolingLicense(name, license) : undefined)
     const accepted = selected || (workspace && license === 'UNLICENSED')
     const description = label + ' ' + (license ?? '(missing license)')
-    if (!accepted)
+    if (path && !accepted)
       violations.push({
         path: 'bun.lock',
         rule: 'component-license',
         snippet: description,
       })
-    if (!accepted || fixtureOnly(name)) {
+    if (path && (!accepted || (scope === 'runtime' && toolingOnly(name)))) {
       violations.push({
         path: 'bun.lock',
-        rule: 'published-runtime-license',
-        snippet: paths.get(key) + ' (' + description + ')',
+        rule: 'published-' + scope + '-license',
+        snippet: path + ' (' + description + ')',
       })
     }
-    if (components.has(ref)) continue
+    // One npm identity can occur at multiple lock paths. A peer-only
+    // occurrence must never hide a runtime or build dependency.
+    const prior = components.get(ref)?.properties[0].value
+    if (prior === 'runtime' || (prior && scope === 'consumer')) continue
     const [group, leaf] = name.includes('/') ? name.split('/') : [undefined, name]
     components.set(ref, {
       type: 'library',
       'bom-ref': ref,
+      properties: [{ name: 'thestralui:license-scope', value: scope }],
       group,
       name: leaf,
       version,

@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import type { Violation } from '../../../scripts/lib/exceptions'
 import {
-  fixtureOnly,
+  toolingOnly,
   fixtureTooling,
   productionLicense,
   runtimePaths,
@@ -129,7 +129,7 @@ export function auditComponents(
               fixtureTooling(id, name, component.version, license, distribution))
         )
       : isThestralUIPackage(name) || verifiedMit(snippet, integrity)
-    if (!licensed || (ref && runtime?.has(ref) && fixtureOnly(name))) {
+    if (!licensed || (ref && runtime?.has(ref) && toolingOnly(name))) {
       violations.push({
         path,
         rule: 'consumer-license',

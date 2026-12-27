@@ -12,6 +12,7 @@ import {
   createThestralUI,
   setNativeStyleEngine,
   styled,
+  supportsDynamicColorIOS,
   type NativeStyleEngine,
   type NativeViewStateUpdate,
 } from '@thestralui/core'
@@ -130,7 +131,17 @@ test('v6 config: cold push carries resolved values, never raw tokens', async () 
   const entries = mock.entries()
   expect(entries).toHaveLength(1)
   expect(entries[0].state).toBe('light_green')
-  const props = entries[0].props!
+  const props = { ...entries[0].props! }
+  // Fast scheme changes carry both resolved palette values to the iOS host.
+  if (supportsDynamicColorIOS) {
+    type DynamicColor = { dynamic: { light: string; dark: string } }
+    const background = (props.backgroundColor as DynamicColor).dynamic
+    const border = (props.borderTopColor as DynamicColor).dynamic
+    expect(background.dark).toBe((config.themes.dark_green.background as any).val)
+    expect(border.dark).toBe((config.themes.dark_green.color as any).val)
+    props.backgroundColor = background.light
+    props.borderTopColor = border.light
+  }
   expect(props.backgroundColor).toBe((config.themes.light_green.background as any).val)
   expect(props.borderTopColor).toBe((config.themes.light_green.color as any).val)
   // token-based size props resolve too
