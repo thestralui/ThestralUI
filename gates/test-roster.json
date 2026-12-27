@@ -14664,6 +14664,7 @@
       ],
       "code/ui/components-test/DialogFitRequest.native.test.tsx": [
         "a fitted dialog requests presentation immediately but distinguishes pending layout from an empty body",
+        "a nested dialog list cannot disable scrolling to the parent action",
         "an empty fitted dialog commits an explicit zero instead of waiting for missing content",
         "each presentation owner accepts one physical removal per window lifetime"
       ],

@@ -1,6 +1,7 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { Dialog } from '@thestralui/dialog'
+import { ScrollView } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test } from 'vitest'
 import { isNativeHost } from './nativeRendererHost'
@@ -100,6 +101,43 @@ test('each presentation owner accepts one physical removal per window lifetime',
     await act(async () => lower.props.onRemoved(removed))
     await act(async () => lower.props.onRemoved(removed))
     expect(removals).toEqual(['upper', 'lower'])
+  } finally {
+    await act(async () => tree?.unmount())
+  }
+})
+
+test('a nested dialog list cannot disable scrolling to the parent action', async () => {
+  let tree!: ReactTestRenderer
+  const scene = (childOpen: boolean) => (
+    <ThestralUIProvider config={config}>
+      <Dialog native open>
+        <Dialog.Content height="50%">
+          <Dialog native open={childOpen}>
+            <Dialog.Portal>
+              <Dialog.Content>
+                <ScrollView testID="fares">
+                  <View height={1000} />
+                </ScrollView>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog>
+          <View height={1200} />
+          <Dialog.Close testID="confirm" />
+        </Dialog.Content>
+      </Dialog>
+    </ThestralUIProvider>
+  )
+  try {
+    await act(async () => {
+      tree = create(scene(false))
+    })
+    const parent = tree.root.findByType(ScrollView)
+    expect(parent.findByProps({ testID: 'confirm' })).toBeDefined()
+    await act(async () => tree.update(scene(true)))
+    const scrolls = tree.root.findAllByType(ScrollView)
+    expect(scrolls).toHaveLength(2)
+    expect(scrolls[0]).toBe(parent)
+    expect(scrolls[1].props.testID).toBe('fares')
   } finally {
     await act(async () => tree?.unmount())
   }
