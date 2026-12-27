@@ -39,6 +39,9 @@ export function getPressLabel(
   const config = isThestralUIElement(node) ? node.type.staticConfig : undefined
   if (
     (config && !config.isHOC && !config.Component) ||
+    (process.env.THESTRALUI_TARGET === 'native' &&
+      config?.isText &&
+      Symbol.for('thestralui.forwardsText') in config) ||
     node.type === hosts?.Text ||
     node.type === hosts?.View ||
     node.type === Fragment ||
