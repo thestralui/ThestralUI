@@ -2814,7 +2814,11 @@
       "peerDependencies": {
         "react": ">=19",
         "react-dom": "*",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/empty": {
       "name": "@thestralui/empty",
@@ -3141,7 +3145,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/menu": {
       "name": "@thestralui/menu",
@@ -3168,7 +3176,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/native-nav-theme": {
       "name": "@thestralui/native-nav-theme",
@@ -3380,7 +3392,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/remove-scroll": {
       "name": "@thestralui/remove-scroll",
@@ -3646,7 +3662,11 @@
       },
       "peerDependencies": {
         "react": ">=19",
+        "react-native": "*",
       },
+      "optionalPeers": [
+        "react-native",
+      ],
     },
     "code/ui/switch": {
       "name": "@thestralui/switch",

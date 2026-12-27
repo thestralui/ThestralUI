@@ -47,7 +47,13 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": "*"
+    "react-dom": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "module:jsx": "dist/jsx"
 }
