@@ -1,191 +1,221 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { admitted, json, reserved, save, waitBudget } from './admission'
-import { captureTrial, type TrialRecord } from './android'
+import { timing } from './config'
+import { execFileSync, spawn } from 'node:child_process'
+import { cpSync, mkdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { json, reserved, save } from './admission'
 import { measureBrowser } from './browser'
-import { appId, buildRevision } from './build'
-import { withDevice } from './device'
+import { buildRevision } from './build'
+import { collect } from './collect'
+import type { App } from './evidence'
+import { deriveLimits } from './frames'
+import { budgetPath } from './identity'
 import {
-  calibration,
-  comparePair,
-  pending,
-  protectReference,
-  replay,
-  reuse,
-  roles,
-  verifyBudget,
-  verifySession,
-  type Budget,
-  type Session,
-} from './evidence'
-import { apkIdentity, budgetPath, probeBlobs } from './identity'
+  appendHistory,
+  bisect,
+  breaches,
+  limitsFor,
+  revisionRange,
+  verifyPolicy,
+  type History,
+  type Policy,
+} from './nightly'
+import type { Mode } from './protocol'
+import { verifyRun, type Run } from './relative'
 
-async function android(dir: string, recalibrate: boolean) {
-  const root = process.cwd(),
-    b = json<Budget>(budgetPath),
-    blobs = probeBlobs(root)
-  if (!recalibrate) verifyBudget(b, root)
-  assert.ok(
-    recalibrate || b.reference !== pending,
-    'Use --recalibrate for the initial pending reference'
-  )
-  const apk = (role: string) => join(dir, role + '.apk')
-  const parent = process.env.NATIVE_TIMING_BUDGETS_PARENT_REF || 'HEAD^1'
-  const apps = {
-    parent: buildRevision(parent, apk('parent')),
-    candidate: buildRevision('HEAD', apk('candidate')),
-  }
-  assert.notEqual(
-    apps.parent.commit,
-    apps.candidate.commit,
-    'Expected distinct revisions'
-  )
-  const session: Session = { profile: 'low-end', apps, probes: blobs }
-  save(join(dir, 'session.json'), session)
-  if (process.env.NATIVE_TIMING_BUDGETS_REUSE_FROM) {
-    assert.ok(!recalibrate, 'Calibration requires fresh trials')
-    const source = resolve(process.env.NATIVE_TIMING_BUDGETS_REUSE_FROM)
-    const summary = reuse(source, b, apps.parent, apps.candidate)
-    cpSync(source, join(dir, 'source'), {
-      recursive: true,
-    })
-    save(join(dir, 'reuse.json'), { sourceCommit: apps.parent.commit, summary })
-    return
-  }
-  await withDevice(dir, async (device, h, pid) => {
-    const errors: string[] = [],
-      wait = waitBudget()
-    for (let index = 1; index <= 3; index++)
-      for (const role of roles) {
-        const folder = join(dir, role + '-' + index)
-        mkdirSync(folder)
-        try {
-          if (
-            device('shell', 'pm', 'list', 'packages', appId)
-              .split(/\r?\n/)
-              .includes('package:' + appId)
-          ) {
-            assert.equal(device('uninstall', appId), 'Success')
-          }
-          device('install', apk(role))
-          assert.equal(device('shell', 'pm', 'clear', appId), 'Success')
-          const location = device('shell', 'pm', 'path', appId).match(
-            /^package:(\/[^\n]+\/base\.apk)$/
-          )?.[1]
-          assert.ok(location, 'Expected one installed APK')
-          const pulled = join(dir, 'installed.apk')
-          device('pull', location, pulled)
-          const installed = apkIdentity(pulled)
-          rmSync(pulled)
-          assert.equal(
-            installed.apkSha256,
-            apps[role].apkSha256,
-            'Installed APK differs from built bytes'
-          )
-          const record: TrialRecord = {
-            index,
-            role,
-            serial: h.serial,
-            bootId: h.bootId,
-            installedSha256: installed.apkSha256,
-            start: 0,
-            end: 0,
-            scales: [],
-            steps: [],
-          }
-          await admitted(folder, () => captureTrial(device, h, folder, record), wait, pid)
-        } catch (e) {
-          save(join(folder, 'failure.json'), { error: String(e) })
-          errors.push(role + '-' + index + ' ' + String(e))
-          // A busy host cannot qualify subsequent trials in this reservation.
-          if (/admission timed out|Contaminated host|Host sampling gap/.test(String(e)))
-            throw e
-        }
-      }
-    if (errors.length) throw Error(errors.join('\n'))
-  })
-  const result = replay(dir, blobs)
-  save(join(dir, 'measurements.json'), result.pair)
-  const reference = recalibrate ? calibration(result) : b
-  if (b.limits !== pending) comparePair(result.pair, b.limits)
-  protectReference(reference, b)
-  verifySession(dir, reference)
-  save(join(dir, 'low-end-budget.json'), reference)
+const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+export const mergeBase = () => git('merge-base', 'origin/main', 'HEAD')
+export const head = () => git('rev-parse', 'HEAD')
+
+function revisions(mode: Mode) {
+  if (mode === 'nightly') return { base: git('rev-parse', 'origin/main') }
+  const base = mergeBase()
+  return mode === 'aa' ? { base } : { base, candidate: head() }
 }
 
-export function validateReuse(dir: string, b: Budget) {
-  assert.ok(!existsSync(join(dir, 'final-budget-failure.json')), 'Failed evidence')
-  const { apps, profile, probes } = json<Session>(join(dir, 'session.json'))
-  assert.equal(profile, 'low-end')
-  assert.deepEqual(probes, b.probes)
-  for (const role of roles) {
-    const actual = apkIdentity(join(dir, role + '.apk'))
-    assert.equal(actual.apkSha256, apps[role].apkSha256)
-    assert.equal(actual.entryManifestSha256, apps[role].entryManifestSha256)
-  }
-  assert.deepEqual(json(join(dir, 'reuse.json')), {
-    sourceCommit: apps.parent.commit,
-    summary: reuse(join(dir, 'source'), b, apps.parent, apps.candidate),
+function startWorker() {
+  const worker = spawn(process.execPath, process.argv.slice(1), {
+    detached: true,
+    stdio: 'inherit',
+    env: { ...process.env, NATIVE_TIMING_BUDGETS_LEADER: '1' },
   })
+  // Let the worker shut down its verified emulator via adb before removing the AVD.
+  const interrupt = () => worker.kill('SIGINT')
+  const terminate = () => worker.kill('SIGTERM')
+  process.on('SIGINT', interrupt)
+  process.on('SIGTERM', terminate)
+  worker.once('error', (error) => {
+    throw error
+  })
+  worker.once('close', (code) => process.exit(code ?? 1))
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: { serial: { type: 'string' }, history: { type: 'string' } },
+  })
+  const [command, folder, ...extra] = positionals
+  assert.ok(
+    ['low-end', 'pr', 'aa', 'canary', 'nightly', 'suite', 'browser'].includes(command) &&
+      !extra.length &&
+      (!values.serial || command === 'nightly'),
+    'Usage: bun scripts/native-timing/measure.ts <pr|aa|canary|nightly|suite|browser> [new-directory] [--serial USB_SERIAL] [--history file]'
+  )
+  const home = resolve(process.env.NATIVE_TIMING_HOME || '.thestralui/native-timing')
+  const root = resolve(folder || join(home, command + '-' + Date.now()))
+  mkdirSync(dirname(root), { recursive: true })
+  if (command === 'browser') {
+    await reserved(root, () => measureBrowser(root))
+    return
+  }
+  const policy = json<Policy>(budgetPath)
+  verifyPolicy(policy, process.cwd(), jsonBase())
+  const profile = values.serial ? 'physical-low-end' : 'low-end'
+  // Only share immutable artifacts built in this invocation. Each measurement
+  // owns its reservation and boots a fresh device, even in the validation suite.
+  const builds = new Map<string, { app: App; apk: string }>()
+  function build(commit: string, apk: string, canary = false) {
+    const key = commit + (canary ? '-slow' : '')
+    const prior = builds.get(key)
+    if (prior) {
+      cpSync(prior.apk, apk)
+      return prior.app
+    }
+    const app = buildRevision(commit, apk, canary)
+    builds.set(key, { app, apk })
+    return app
+  }
+  let detectedSlowPress = false
+  async function measure(
+    mode: Mode,
+    dir: string,
+    refs = revisions(mode)
+  ): Promise<'PASS' | 'FAIL' | 'blocked-by-noise' | 'uncalibrated'> {
+    await reserved(dir, async () => {
+      const run: Run = {
+        mode,
+        profile,
+        probes: policy.probes,
+        apps: {
+          parent: build(refs.base, join(dir, 'parent.apk')),
+          ...(refs.candidate && {
+            candidate: build(
+              refs.candidate,
+              join(dir, 'candidate.apk'),
+              mode === 'canary'
+            ),
+          }),
+        },
+      }
+      await collect(dir, run, policy, values.serial)
+    })
+    const replay = await verifyRun(dir, policy, { mode, profile, ...refs })
+    const { result } = replay
+    console.log(mode, result.verdict, dir)
+    if (mode === 'canary') {
+      detectedSlowPress =
+        result.looks
+          .at(-1)
+          ?.metrics.some(
+            (m) =>
+              m.journey === 'press' &&
+              m.metric === 'p95InputToCommitMs' &&
+              m.verdict === 'FAIL'
+          ) ?? false
+      save(join(dir, 'canary.json'), {
+        injectedUs: timing.canaryDelayUs,
+        detectedSlowPress,
+      })
+      console.log('Canary press latency detected', detectedSlowPress)
+    }
+    if (result.verdict === 'measured' && 'median' in result) {
+      const history = resolve(values.history || join(home, 'nightly.jsonl'))
+      mkdirSync(dirname(history), { recursive: true })
+      const limits = limitsFor(policy, profile, replay.h.fingerprint)
+      const failures = limits ? breaches(result.median, limits) : []
+      const entry: History = {
+        at: new Date().toISOString(),
+        profile,
+        fingerprint: replay.h.fingerprint,
+        commit: refs.base,
+        median: result.median,
+        verdict: !limits ? 'uncalibrated' : failures.length ? 'FAIL' : 'PASS',
+        breaches: failures,
+        evidence: dir,
+      }
+      save(join(dir, 'nightly.json'), entry)
+      console.log(JSON.stringify(entry))
+      const range = appendHistory(history, entry)
+      const reference = {
+        source: replay.run.apps.parent,
+        fingerprint: replay.h.fingerprint,
+        rawSha256: replay.rawSha256,
+        trials: result.trials,
+      }
+      const calibration = { reference, limits: deriveLimits(result.median) }
+      save(
+        join(dir, 'proposed-budget.json'),
+        profile === 'low-end'
+          ? { ...policy, reason: undefined, ...calibration }
+          : { ...policy, physical: calibration }
+      )
+      if (failures.length) {
+        const diagnosis =
+          range && range.good !== range.bad
+            ? await bisect(
+                revisionRange(range.good, range.bad),
+                async (base, candidate) => {
+                  const verdict = await measure(
+                    'bisect',
+                    join(dir, 'bisect-' + candidate),
+                    { base, candidate }
+                  )
+                  assert.ok(
+                    verdict === 'PASS' ||
+                      verdict === 'FAIL' ||
+                      verdict === 'blocked-by-noise'
+                  )
+                  return verdict
+                }
+              )
+            : { status: 'no-distinct-last-good' }
+        save(join(dir, 'bisect.json'), diagnosis)
+        console.log('Bisection', JSON.stringify(diagnosis))
+      }
+      return entry.verdict
+    }
+    if (result.verdict === 'measured') throw Error('Missing nightly medians')
+    return result.verdict
+  }
+  if (command === 'suite') {
+    mkdirSync(root)
+    const results: Record<string, string> = {}
+    for (const mode of ['aa', 'canary', 'pr', 'nightly'] as const) {
+      results[mode] = await measure(mode, join(root, mode))
+      save(join(root, 'suite.json'), results)
+    }
+    if (
+      !detectedSlowPress ||
+      results.canary !== 'FAIL' ||
+      results.aa === 'FAIL' ||
+      results.pr !== 'PASS' ||
+      results.nightly !== 'PASS'
+    )
+      process.exitCode = 1
+  } else {
+    const verdict = await measure(command === 'low-end' ? 'pr' : (command as Mode), root)
+    process.exitCode = verdict === 'PASS' ? 0 : verdict === 'blocked-by-noise' ? 2 : 1
+  }
+}
+
+export function jsonBase(): Policy {
+  return JSON.parse(git('show', mergeBase() + ':' + budgetPath))
 }
 
 if (import.meta.main) {
-  const [profile, folder, mode, ...extra] = process.argv.slice(2)
-  assert.ok(
-    ['low-end', 'browser'].includes(profile) &&
-      folder &&
-      !extra.length &&
-      (!mode || (profile === 'low-end' && mode === '--recalibrate')),
-    'Usage: bun scripts/native-timing/measure.ts <low-end|browser> <new-evidence-dir> [--recalibrate]'
-  )
-  if (process.env.NATIVE_TIMING_BUDGETS_LEADER !== '1') {
-    const worker = spawn(process.execPath, process.argv.slice(1), {
-      detached: true,
-      stdio: 'inherit',
-      env: { ...process.env, NATIVE_TIMING_BUDGETS_LEADER: '1' },
-    })
-    const forward = (signal: NodeJS.Signals) => {
-      if (worker.pid) process.kill(-worker.pid, signal)
-    }
-    const interrupt = () => forward('SIGINT'),
-      terminate = () => forward('SIGTERM')
-    process.on('SIGINT', interrupt)
-    process.on('SIGTERM', terminate)
-    const status = await new Promise<number>((ok, fail) => {
-      worker.once('error', fail)
-      worker.once('close', (code) => ok(code ?? 1))
-    })
-    process.off('SIGINT', interrupt)
-    process.off('SIGTERM', terminate)
-    process.exit(status)
-  }
-  const dir = resolve(folder)
-  await reserved(dir, async () => {
-    let verdict = 'failed'
-    try {
-      if (profile === 'browser') await measureBrowser(dir)
-      else {
-        await android(dir, mode === '--recalibrate')
-        if (existsSync(join(dir, 'reuse.json'))) validateReuse(dir, json(budgetPath))
-      }
-      verdict = 'passed'
-    } finally {
-      const file = ['measurements.json', 'reuse.json', 'web-runtime-baseline.json'].find(
-        (f) => existsSync(join(dir, f))
-      )
-      const session = existsSync(join(dir, 'session.json'))
-        ? json<Session>(join(dir, 'session.json'))
-        : undefined
-      save(join(dir, 'history.json'), {
-        profile,
-        verdict,
-        parent: session?.apps.parent.commit,
-        candidate: session?.apps.candidate.commit,
-        result: file ? json(join(dir, file)) : null,
-      })
-    }
-  })
-  console.log('Evidence verified at ' + dir)
+  if (process.env.NATIVE_TIMING_BUDGETS_LEADER !== '1') startWorker()
+  else await main()
 }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { timing } from './config'
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -71,13 +72,13 @@ function verifyScroll(first: string, warmed: string) {
   )
 }
 
-export function verifyWarmup(dir: string, record: TrialRecord) {
+export function verifyWarmup(dir: string, record: TrialRecord, warmPresses: 1 | 2 = 1) {
   assert.deepEqual(record.scales, [1, 1, 1], 'System animation scales')
   const read = (path: string) => readFileSync(join(dir, path), 'utf8')
   const first = read('before.xml'),
     warmed = read('warmed.xml')
   verifyScroll(first, warmed)
-  count(read('pressed.xml'), 13)
+  count(read('pressed.xml'), 12 + warmPresses)
   const launch = read('first-launch.txt')
   assert.match(launch, /^Status: ok$/m)
   const launchMs = Number(launch.match(/^TotalTime: ([1-9]\d*)$/m)?.[1])
@@ -104,6 +105,75 @@ export function verifyWarmup(dir: string, record: TrialRecord) {
   return { launchMs, inputToCommitMs: inputNs / 1e6 }
 }
 
+// Two warm taps and two warm swipes precede gesture 5. The final log
+// snapshot contains the complete journey in native event order.
+export function pressCounters(input: string, canary = false) {
+  const commitsPerPress: number[] = []
+  const layoutsPerPress: number[] = []
+  let presented = false,
+    handled = false,
+    timed = false
+  let lastCommit: number | undefined, lastLayout: number | undefined
+  const finish = () => {
+    assert.ok(handled && presented && timed, 'Missing press handler or visible commit')
+    assert.ok(commitsPerPress.at(-1), 'Missing React Profiler commits')
+    assert.ok(layoutsPerPress.at(-1), 'Missing Fabric layout passes')
+  }
+  for (const line of input.split(/\r?\n/)) {
+    const event = line.match(/\b(UldFrameProbe|ReactNativeJS)\s*:\s*(.+)$/)
+    if (!event) continue
+    const [, tag, value] = event
+    const index = commitsPerPress.length - 1
+    assert.ok(index >= 0 || value === 'gesture=5', 'Event outside measured presses')
+    if (tag === 'ReactNativeJS') {
+      if (value.startsWith('UldCommit ')) {
+        assert.match(value, /^UldCommit [1-9]\d*$/)
+        const commit = Number(value.slice('UldCommit '.length))
+        if (lastCommit !== undefined)
+          assert.equal(commit, lastCommit + 1, 'Missing or repeated commit')
+        lastCommit = commit
+        commitsPerPress[index]++
+      } else if (value.startsWith('UldLayout ')) {
+        assert.match(value, /^UldLayout [1-9]\d*$/)
+        const layout = Number(value.slice('UldLayout '.length))
+        if (lastLayout !== undefined)
+          assert.equal(layout, lastLayout + 1, 'Missing or repeated Fabric pass')
+        lastLayout = layout
+        layoutsPerPress[index]++
+      } else if (value.startsWith('UldPress ')) {
+        assert.equal(
+          value,
+          'UldPress waitUs=' + (canary ? timing.canaryDelayUs : 0),
+          'Wrong press build variant'
+        )
+        assert.ok(!handled, 'Duplicate press handler')
+        handled = true
+      }
+    } else if (value.startsWith('gesture=')) {
+      if (index >= 0) finish()
+      assert.equal(value, 'gesture=' + (index + 6), 'Press gesture order')
+      commitsPerPress.push(0)
+      layoutsPerPress.push(0)
+      handled = presented = timed = false
+    } else if (value.startsWith('presented=')) {
+      assert.equal(value, 'presented=' + (index + 5), 'Unattributed visible commit')
+      assert.ok(handled && !presented, 'Unexpected visible commit')
+      presented = true
+    } else if (value.startsWith('pressToFrameCommitNs=')) {
+      assert.match(value, /^pressToFrameCommitNs=[1-9]\d*$/)
+      assert.ok(presented && !timed, 'Unexpected press timing')
+      timed = true
+    }
+  }
+  assert.equal(commitsPerPress.length, 12, 'Expected 12 press gestures')
+  finish()
+  return { commitsPerPress, layoutsPerPress }
+}
+
+export function readCounters(dir: string, canary = false) {
+  return pressCounters(readFileSync(join(dir, 'press-input.txt'), 'utf8'), canary)
+}
+
 export async function captureTrial(
   device: Device,
   h: Hardware,
@@ -116,8 +186,26 @@ export async function captureTrial(
     writeFileSync(path + '.partial', data + '\n')
     renameSync(path + '.partial', path)
   }
-  const log = () =>
-    device('logcat', '-d', '-v', 'threadtime,usec', '-s', 'UldFrameProbe:I')
+  // Scope logcat to this run's process. Clearing the device-wide buffer would
+  // destroy unrelated diagnostics, particularly on a physical phone.
+  let pid: string
+  const log = (firstGesture: number) => {
+    const lines = device(
+      'logcat',
+      '-d',
+      '-v',
+      'threadtime,usec',
+      '--pid=' + pid,
+      '-s',
+      'UldFrameProbe:I',
+      'ReactNativeJS:I'
+    ).split(/\r?\n/)
+    const marker = new RegExp('UldFrameProbe\\s*: gesture=' + firstGesture + '$')
+    let index = lines.length - 1
+    while (index >= 0 && !marker.test(lines[index])) index--
+    assert.ok(index >= 0, 'Logcat lost gesture ' + firstGesture)
+    return lines.slice(index).join('\n')
+  }
   const frames = () => shell('dumpsys', 'gfxinfo', appId, 'framestats')
   const dump = () => {
     shell('uiautomator', 'dump', '/data/local/tmp/native-timing-budgets-frame.xml')
@@ -128,16 +216,17 @@ export async function captureTrial(
   meta()
   assert.equal(shell('cat', '/proc/sys/kernel/random/boot_id'), h.bootId)
   for (const scale of scales) {
-    shell('settings', 'put', 'global', scale, '1.0')
+    if (h.serial.startsWith('emulator-')) shell('settings', 'put', 'global', scale, '1.0')
     record.scales.push(Number(shell('settings', 'get', 'global', scale)))
     meta()
   }
   assert.deepEqual(record.scales, [1, 1, 1], 'System animation scales')
-  device('logcat', '-c')
   keep(
     'first-launch.txt',
     shell('am', 'start', '-S', '-W', '-n', appId + '/.FrameActivity')
   )
+  pid = shell('pidof', '-s', appId)
+  assert.match(pid, /^[1-9]\d*$/)
   let tree = dump(),
     deadline = Date.now() + 30000
   while (!node(tree, 'frame-review') && Date.now() < deadline) {
@@ -169,20 +258,22 @@ export async function captureTrial(
     )
   tap()
   await sleep(300)
-  keep('first-input.txt', log())
+  keep('first-input.txt', log(1))
   swipe(true)
   const warmed = dump()
   keep('warmed.xml', warmed)
   verifyScroll(tree, warmed)
   swipe(false)
   await sleep(500)
+  // Settle deferred updates from the first interaction after a scroll.
+  tap()
+  await sleep(1000)
   for (const journey of journeys) {
-    device('logcat', '-c')
     shell('dumpsys', 'gfxinfo', appId, 'reset')
     // gfxinfo has a bounded ring. Spool it after each action and deduplicate vsyncs on replay.
     const snapshot = () => {
       appendFileSync(join(dir, journey + '-frames.txt'), frames() + '\n')
-      appendFileSync(join(dir, journey + '-input.txt'), log() + '\n')
+      keep(journey + '-input.txt', log(journey === 'press' ? 5 : 17))
     }
     try {
       for (let i = 0; i < 12; i++) {
@@ -201,5 +292,5 @@ export async function captureTrial(
   }
   record.end = Date.now()
   meta()
-  verifyWarmup(dir, record)
+  verifyWarmup(dir, record, 2)
 }

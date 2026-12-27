@@ -15,7 +15,8 @@ export type Trial = Record<
 
 export function summarize(frames: string, logcat: string) {
   const times: number[] = [],
-    inputs: number[] = []
+    inputs: number[] = [],
+    presented: number[] = []
   const seen = new Set<number>()
   let late = 0
   for (const part of frames.split('---PROFILEDATA---')) {
@@ -49,20 +50,32 @@ export function summarize(frames: string, logcat: string) {
     }
   }
   for (const line of new Set(logcat.split(/\r?\n/))) {
+    const release = line.match(/\bUldFrameProbe\s*: pressToFrameCommitNs=(\d+)\s*$/)
+    if (release) {
+      const latency = Number(release[1])
+      assert.ok(Number.isSafeInteger(latency) && latency > 0, 'Invalid presentation')
+      presented.push(latency / 1e6)
+    }
     const ns = Number(
       line.match(/\bUldFrameProbe\s*: inputToFrameCommitNs=(\d+)\s*$/)?.[1]
     )
     if (Number.isSafeInteger(ns) && ns > 0) inputs.push(ns / 1e6)
+  }
+  // A press is complete when the new label is on screen. DOWN/MOVE samples
+  // are still required, but they can precede the JS handler. Archived probes
+  // and scrolling have no label presentation callbacks.
+  if (presented.length) {
+    assert.equal(presented.length, 12, 'Expected 12 presented presses')
   }
   assert.ok(times.length >= 15, 'Need at least 15 frames')
   assert.ok(inputs.length >= 5, 'Need at least 5 input samples')
   const p95 = (xs: number[]) => xs.sort((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1]
   return {
     frames: times.length,
-    inputs: inputs.length,
+    inputs: presented.length || inputs.length,
     p95FrameMs: p95(times),
     deadlineMissFraction: late / times.length,
-    p95InputToCommitMs: p95(inputs),
+    p95InputToCommitMs: p95(presented.length ? presented : inputs),
   }
 }
 
