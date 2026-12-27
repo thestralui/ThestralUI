@@ -31,6 +31,8 @@ type Option = {
   value: string
   disabled: boolean
   testID?: string
+  accessibilityLabel?: string
+  accessibilityHint?: string
   accessibilityState?: ToggleGroupItemProps['accessibilityState']
 }
 
@@ -63,9 +65,15 @@ function collectOptions(children: React.ReactNode, iosMultiple: boolean) {
       options.push({
         label,
         value: item.value,
-        disabled: !!item.disabled,
+        disabled: !!(
+          item.disabled ||
+          (iosMultiple &&
+            (item['aria-disabled'] === true || item.accessibilityState?.disabled))
+        ),
         testID: item.testID,
         ...(iosMultiple && {
+          accessibilityLabel: item['aria-label'] ?? item.accessibilityLabel,
+          accessibilityHint: item.accessibilityHint,
           accessibilityState: {
             ...item.accessibilityState,
             selected: item['aria-selected'] ?? item.accessibilityState?.selected,
@@ -153,7 +161,8 @@ export function NativeToggleGroup(props: Props) {
             <Toggle
               key={option.value}
               testID={option.testID}
-              aria-label={option.label}
+              aria-label={option.accessibilityLabel?.trim() || option.label}
+              accessibilityHint={option.accessibilityHint}
               accessibilityState={{
                 ...option.accessibilityState,
                 selected: option.accessibilityState?.selected ?? active,

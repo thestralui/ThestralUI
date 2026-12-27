@@ -18826,6 +18826,11 @@
         "a reused toast root drops the previous channel at commit",
         "moving a toast id retires the original card and never inherits its commands"
       ],
+      "code/ui/components-test/ToggleDayLabels.native.test.tsx": [
+        "iOS multi-select keeps distinct accessible names and hints on matching titles",
+        "iOS multi-select skips an unavailable day until re-enabled with { 'aria-disabled': true }",
+        "iOS multi-select skips an unavailable day until re-enabled with { accessibilityState: { disabled: true } }"
+      ],
       "code/ui/components-test/ToggleDirection.native.test.tsx": [
         "a native ToggleGroup applies the direction used by roving focus"
       ],
