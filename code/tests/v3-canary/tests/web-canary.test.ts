@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { fork, spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { cp, readFile, writeFile } from 'node:fs/promises'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
-import { join } from 'node:path'
+import { createTestWorkspace } from './testWorkspace'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 
 let project: ReturnType<typeof createTestWorkspace>
 const devPort = Number(process.env.THESTRALUI_CANARY_PORT ?? 5188)
@@ -162,8 +163,13 @@ async function assertCanary(page: Page, url: string, child: ChildProcess) {
 
 test.describe.serial('v3 integrated canary', () => {
   test.beforeAll(async () => {
+    // The node_modules that resolves Vite: the repository root in the monorepo,
+    // the consumer's own install when the release stages this canary in isolation.
+    const vite = createRequire(join(process.cwd(), 'package.json')).resolve(
+      'vite/package.json'
+    )
     project = createTestWorkspace('v3-canary-', {
-      nodeModules: join(process.cwd(), '../../../node_modules'),
+      nodeModules: dirname(dirname(vite)),
     })
     for (const file of [
       'src',
