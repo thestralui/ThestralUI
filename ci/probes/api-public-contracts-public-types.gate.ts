@@ -8,9 +8,49 @@ import {
   componentProps,
   withPackedDeclarations,
   type Declarations,
+  type DeclarationModule,
 } from './api-public-contracts-declarations'
 
-export async function audit({ packages, checker, modules }: Declarations) {
+// React Native's generated DOM base is the built-in Object constructor. Its
+// (value?: any) call signature is not a component prop. The package exposes
+// this name only through type-only barrels, including the legacy condition.
+function isNativeObjectBase(
+  { pkg, file, subpath }: DeclarationModule,
+  declaration: ts.Declaration,
+  { program, checker }: Declarations
+) {
+  if (
+    pkg.name !== '@thestralui/react-native-types' ||
+    subpath !== '.' ||
+    !['src/index.d.ts', 'src/legacy.d.ts'].includes(
+      relative(pkg.packed, file.fileName)
+    ) ||
+    relative(pkg.packed, declaration.getSourceFile().fileName) !== 'src/generated.d.ts' ||
+    !ts.isVariableDeclaration(declaration) ||
+    !ts.isIdentifier(declaration.name) ||
+    declaration.name.text !== 'ReadOnlyNodeBase' ||
+    !ts.isVariableDeclarationList(declaration.parent) ||
+    !(declaration.parent.flags & ts.NodeFlags.Const) ||
+    !declaration.type ||
+    !ts.isTypeQueryNode(declaration.type) ||
+    !ts.isIdentifier(declaration.type.exprName) ||
+    declaration.type.exprName.text !== 'Object'
+  )
+    return false
+  const base = checker.getSymbolAtLocation(declaration.type.exprName)?.valueDeclaration
+  return (
+    !!base &&
+    program.isSourceFileDefaultLibrary(base.getSourceFile()) &&
+    file.statements.every(
+      (node) =>
+        ts.isTypeAliasDeclaration(node) ||
+        (ts.isExportDeclaration(node) && node.isTypeOnly)
+    )
+  )
+}
+
+export async function audit(data: Declarations) {
+  const { packages, checker, modules } = data
   const violations: Violation[] = []
   const seen = new Set<string>()
   const expected: Record<string, Record<string, unknown>> = JSON.parse(
@@ -18,7 +58,8 @@ export async function audit({ packages, checker, modules }: Declarations) {
   )
   const properties = new Map<ts.Type, Set<string>>()
   let inspected = 0
-  for (const { pkg, subpath, file, exports } of modules) {
+  for (const mod of modules) {
+    const { pkg, subpath, file, exports } = mod
     const surface = [pkg.name, subpath, file.fileName].join(':')
     if (seen.has(surface)) continue
     seen.add(surface)
@@ -44,6 +85,11 @@ export async function audit({ packages, checker, modules }: Declarations) {
       )
         report('non-callable-component', '')
       if (!/^[A-Z]/.test(binding.name)) continue
+      if (
+        binding.name === 'ReadOnlyNodeBase' &&
+        isNativeObjectBase(mod, declaration, data)
+      )
+        continue
       const cached = properties.get(type)
       if (cached) {
         for (const prop of cached) report('any-component-prop', prop)
