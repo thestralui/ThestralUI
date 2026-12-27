@@ -9,7 +9,7 @@ import {
   View,
   type ListRenderItemInfo,
 } from 'react-native'
-import { Square, Theme } from 'thestralui'
+import { Theme, YStack } from 'thestralui'
 import { createRegistryProbe, waitFrames } from './registryProbe'
 import { useRestoreNativeStyleEngine } from './useRestoreNativeStyleEngine'
 
@@ -50,10 +50,13 @@ function Action({
 }
 const Swatch = memo(function Swatch({ id, label }: { id: string; label?: string }) {
   return (
-    <Square
+    <YStack
       testID={testId(id)}
       accessible={label !== undefined}
       accessibilityLabel={label}
+      // Match Square's layout on a host the compiler can lower to the native registry.
+      alignItems="center"
+      justifyContent="center"
       backgroundColor="background"
       borderColor="color"
       borderWidth="2"
