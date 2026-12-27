@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { Violation } from '../../scripts/lib/exceptions'
 import type { Gate } from './run'
 import { bandLimits, readBaseBudget } from './web-budget-base'
+import { readWebBudgets } from './web-size-policy'
 
 const entryFile = 'code/comparisons/entry-size-baseline.json'
 const bandFile = 'code/comparisons/size-bands.json'
@@ -29,7 +30,8 @@ export function checkEntries(
   measured: Measurements,
   reference: References,
   bands: Record<string, string>,
-  base?: References
+  base?: References,
+  policy?: ReturnType<typeof readWebBudgets>
 ) {
   const violations = measured.violations.slice()
   const issue = (rule: string, key: string, message: string, path = entryFile) =>
@@ -91,6 +93,22 @@ export function checkEntries(
       issue('missing-size-band', key, 'Expected a family band for ' + key, bandFile)
       continue
     }
+    const reviewed = policy?.candidate.families[key]
+    if (reviewed) {
+      if (reviewed.band !== band) throw Error('Unexpected family band for ' + key)
+      if (!Number.isSafeInteger(bytes) || bytes < 0)
+        throw Error('Invalid family size for ' + key)
+      if (!policy?.base && bytes !== reviewed.measured)
+        throw Error(`First ${key} family budget must match measured ${bytes} B`)
+      if (bytes > reviewed.ceiling)
+        issue(
+          'family-size-ceiling',
+          key,
+          `${key} adds ${bytes} B gzip, ceiling ${reviewed.ceiling} B`,
+          bandFile
+        )
+      continue
+    }
     const limit = bandLimits[band as keyof typeof bandLimits]
     if (bytes > limit)
       issue(
@@ -100,6 +118,9 @@ export function checkEntries(
         bandFile
       )
   }
+  for (const key of Object.keys(policy?.candidate.families ?? {}))
+    if (!Object.hasOwn(measured.marginal, key))
+      throw Error('Missing reviewed family measurement for ' + key)
   for (const key of Object.keys(bands))
     if (!Object.hasOwn(measured.marginal, key))
       issue('stale-size-band', key, 'No public UI family ' + key, bandFile)
@@ -123,11 +144,13 @@ export default {
   async run() {
     const reference = JSON.parse(readFileSync(entryFile, 'utf8'))
     const bands = JSON.parse(readFileSync(bandFile, 'utf8'))
+    const policy = readWebBudgets()
     return checkEntries(
       measureEntries(process.cwd()),
       reference,
       bands,
-      readBaseBudget(entryFile) as References | undefined
+      readBaseBudget(entryFile) as References | undefined,
+      policy
     )
   },
 } satisfies Gate

@@ -1,8 +1,16 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { checkDefaultApp } from '../../code/comparisons/check-default-app.mjs'
+import { checkEntries } from './web-entries.gate'
+import {
+  readStarterBudgets,
+  validateWebBudgets,
+  type WebBudgets,
+} from './web-size-policy'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 const styled = 'code/comparisons/styled-view-size-baseline.json'
@@ -131,4 +139,68 @@ test('P-34 rejects raised or removed budgets, even when the candidate fits its n
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
+})
+
+const policy: WebBudgets = JSON.parse(readFileSync('ci/web-budgets.json', 'utf8'))
+
+test('every reviewed family has a hard one-byte boundary independent of packed export budgets', () => {
+  const reference = { node: 'pinned', zlib: 'pinned', entries: {} }
+  const familyBands = JSON.parse(readFileSync(bands, 'utf8'))
+  const keys = Object.keys(policy.families)
+  expect(keys).toHaveLength(23)
+  const marginal = Object.fromEntries(
+    keys.map((key) => [key, policy.families[key].ceiling])
+  )
+  const run = (base?: WebBudgets) =>
+    checkEntries(
+      { ...reference, violations: [], marginal },
+      reference,
+      Object.fromEntries(keys.map((key) => [key, familyBands[key]])),
+      reference,
+      { candidate: policy, base }
+    )
+  expect(run().violations).toEqual([])
+  for (const key of keys) {
+    marginal[key]++
+    expect(() => run(policy)).toThrow(/family-size-ceiling/)
+    expect(() => run()).toThrow(/must match measured/)
+    marginal[key]--
+  }
+  delete marginal[keys[0]]
+  expect(() => run(policy)).toThrow(/Missing reviewed family/)
+})
+
+test('reviewed starter budgets preserve both input inventories and reject one extra byte', () => {
+  const { candidate, mode } = readStarterBudgets()
+  const check = (actual: typeof candidate) =>
+    checkDefaultApp(actual, candidate, candidate, mode)
+  expect(check(candidate)).toEqual([])
+  for (const key of ['libraryGzip', 'coldGzip'] as const)
+    expect(() => check({ ...candidate, [key]: candidate[key] + 1 })).toThrow(
+      /exceeding candidate/
+    )
+  expect(
+    check({ ...candidate, inputs: {}, styledViewInputs: [] }).map((row) => row.rule)
+  ).toEqual(['default-inputs', 'styled-view-inputs'])
+})
+
+test('reviewed budgets require evidence, cap headroom and cannot grow or disappear', () => {
+  const key = Object.keys(policy.families)[0]
+  const first = structuredClone(policy)
+  first.starter.libraryGzip.measured--
+  expect(() => validateWebBudgets(first)).toThrow(/recorded measurement/)
+  first.starter.libraryGzip.measured++
+  delete first.families[key]
+  expect(() => validateWebBudgets(first)).toThrow(/23 reviewed/)
+  const change = (mutate: (copy: WebBudgets) => void) => {
+    const copy = structuredClone(policy)
+    mutate(copy)
+    return () => validateWebBudgets(copy, policy)
+  }
+  expect(change((p) => p.starter.libraryGzip.ceiling++)).toThrow(/exceeds base/)
+  expect(change((p) => p.families[key].ceiling++)).toThrow(/exceeds base/)
+  expect(change((p) => delete p.families[key])).toThrow(/Removed/)
+  expect(change((p) => (p.families.new = p.families[key]))).toThrow(/No reviewed/)
+  expect(change((p) => (p.families[key].reason = ''))).toThrow(/Invalid/)
+  expect(change((p) => (p.starter.coldGzip.measured = 1))).toThrow(/Invalid/)
 })

@@ -1,0 +1,271 @@
+{
+  "owner": "thestral-ui",
+  "decision": "Use the actual starter and the 23 reviewed family costs after removing native-only browser code. Freeze each gzip ceiling at its measured byte count with zero headroom. Keep the standard bands for every other family and independent limits for named imports.",
+  "comparison": "Rebuilt 1a2d1db6f and bf2d2d157 with Node 24.22.3 and zlib 1.3.2.1-motley-285e94b. The old exception text predates the current component set. Family costs include exported CSS and are marginal to styled View.",
+  "starter": {
+    "libraryGzip": {
+      "before": 140366,
+      "measured": 139896,
+      "ceiling": 139896,
+      "reason": "Keep the full themed tabs, dialog, input, select and sheet interactions with React peers external."
+    },
+    "coldGzip": {
+      "before": 209743,
+      "measured": 209269,
+      "ceiling": 209269,
+      "reason": "Include React and the DOM renderer in the same starter. Chromium must receive exactly the measured JS and CSS and successfully save the edited name."
+    }
+  },
+  "families": {
+    "@thestralui/accordion": {
+      "band": "inputs",
+      "before": 7224,
+      "measured": 7224,
+      "ceiling": 7224,
+      "reason": "Collapsible panels and collection navigation ship together in the accordion entry."
+    },
+    "@thestralui/adapt": {
+      "band": "primitives",
+      "before": 5715,
+      "measured": 5715,
+      "ceiling": 5715,
+      "reason": "The adaptation entry includes portal and stacking integration."
+    },
+    "@thestralui/alert-dialog": {
+      "band": "overlays",
+      "before": 21534,
+      "measured": 21280,
+      "ceiling": 21280,
+      "reason": "The alert dialog entry includes dialog focus, portal and dismissal behavior."
+    },
+    "@thestralui/checkbox-headless": {
+      "band": "primitives",
+      "before": 1753,
+      "measured": 1751,
+      "ceiling": 1751,
+      "reason": "The headless control includes label association, focus registration and controlled state."
+    },
+    "@thestralui/context-menu": {
+      "band": "heavy",
+      "before": 37346,
+      "measured": 37346,
+      "ceiling": 37346,
+      "reason": "Context menu includes popup placement and the shared menu controller."
+    },
+    "@thestralui/create-menu": {
+      "band": "heavy",
+      "before": 33975,
+      "measured": 33975,
+      "ceiling": 33975,
+      "reason": "The menu factory includes collections, popup placement and menu focus management."
+    },
+    "@thestralui/dialog": {
+      "band": "overlays",
+      "before": 20761,
+      "measured": 20515,
+      "ceiling": 20515,
+      "reason": "The dialog includes portal mounting, focus containment and sheet adaptation."
+    },
+    "@thestralui/field": {
+      "band": "primitives",
+      "before": 10341,
+      "measured": 10340,
+      "ceiling": 10340,
+      "reason": "The field entry includes form registration and programmatic focus support."
+    },
+    "@thestralui/label": {
+      "band": "primitives",
+      "before": 2380,
+      "measured": 2290,
+      "ceiling": 2290,
+      "reason": "The label includes text sizing and control focus association."
+    },
+    "@thestralui/list-item": {
+      "band": "simple",
+      "before": 3918,
+      "measured": 3918,
+      "ceiling": 3918,
+      "reason": "List rows include accessory rendering and press behavior shared with the component surface."
+    },
+    "@thestralui/menu": {
+      "band": "heavy",
+      "before": 39985,
+      "measured": 39985,
+      "ceiling": 39985,
+      "reason": "The menu includes the shared menu factory, popover placement and scrolling."
+    },
+    "@thestralui/popover": {
+      "band": "overlays",
+      "before": 40996,
+      "measured": 40996,
+      "ceiling": 40996,
+      "reason": "The popover includes floating positioning, focus handling and sheet adaptation."
+    },
+    "@thestralui/popper": {
+      "band": "overlays",
+      "before": 11827,
+      "measured": 11827,
+      "ceiling": 11827,
+      "reason": "The popper includes its floating position engine."
+    },
+    "@thestralui/radio-headless": {
+      "band": "primitives",
+      "before": 2537,
+      "measured": 2521,
+      "ceiling": 2521,
+      "reason": "The radio control includes checked state, label association and form integration."
+    },
+    "@thestralui/select": {
+      "band": "heavy",
+      "before": 35079,
+      "measured": 34961,
+      "ceiling": 34961,
+      "reason": "The select entry includes item collections, positioning and sheet adaptations."
+    },
+    "@thestralui/sheet": {
+      "band": "heavy",
+      "before": 25746,
+      "measured": 25746,
+      "ceiling": 25746,
+      "reason": "The sheet includes its gesture controller, scrolling and portal integration."
+    },
+    "@thestralui/slider": {
+      "band": "inputs",
+      "before": 6446,
+      "measured": 6446,
+      "ceiling": 6446,
+      "reason": "The slider includes pointer gestures and keyboard interactions across its range and thumb parts."
+    },
+    "@thestralui/tabs": {
+      "band": "inputs",
+      "before": 8859,
+      "measured": 8800,
+      "ceiling": 8800,
+      "reason": "The tabs family includes selection, focus navigation, lists and panels."
+    },
+    "@thestralui/tabs-headless": {
+      "band": "primitives",
+      "before": 1986,
+      "measured": 1986,
+      "ceiling": 1986,
+      "reason": "The headless tabs entry includes the tab list, tab and panel interaction state."
+    },
+    "@thestralui/text": {
+      "band": "primitives",
+      "before": 1444,
+      "measured": 1444,
+      "ceiling": 1444,
+      "reason": "The text family includes typography variants and font-size resolution."
+    },
+    "@thestralui/tooltip": {
+      "band": "overlays",
+      "before": 42936,
+      "measured": 42936,
+      "ceiling": 42936,
+      "reason": "The tooltip includes the popover positioning and interaction stack."
+    },
+    "@thestralui/ui": {
+      "band": "heavy",
+      "before": 156764,
+      "measured": 156227,
+      "ceiling": 156227,
+      "reason": "The UI root namespace exports all component families."
+    },
+    "thestralui": {
+      "band": "heavy",
+      "before": 189674,
+      "measured": 189141,
+      "ceiling": 189141,
+      "reason": "The documented root namespace exports the full styled component catalog."
+    }
+  },
+  "inventory": {
+    "js": {
+      "added": [
+        "code/core/compose-refs/dist/esm/useRefCache.mjs",
+        "code/core/config-default/dist/esm/css-animation-hooks.mjs",
+        "code/core/core/dist/esm/runtimeHooks.mjs",
+        "code/core/floating/dist/esm/flushSync.mjs",
+        "code/core/use-direction/dist/esm/defaultDirection.mjs",
+        "code/core/web/dist/esm/contexts/ThemeConfigContext.mjs",
+        "code/core/web/dist/esm/dom/DocumentMarker.mjs",
+        "code/core/web/dist/esm/dom/baseCSS.mjs",
+        "code/core/web/dist/esm/dom/html.mjs",
+        "code/core/web/dist/esm/dom/htmlHosts.mjs",
+        "code/core/web/dist/esm/dom/htmlStaticConfig.mjs",
+        "code/core/web/dist/esm/helpers/browserMedia.mjs",
+        "code/core/web/dist/esm/helpers/browserStyles.mjs",
+        "code/core/web/dist/esm/helpers/choiceInput.mjs",
+        "code/core/web/dist/esm/helpers/clippedText.mjs",
+        "code/core/web/dist/esm/helpers/firstEnumerableKey.mjs",
+        "code/core/web/dist/esm/helpers/isThestralUIComponent.mjs",
+        "code/core/web/dist/esm/helpers/isThestralUIElement.mjs",
+        "code/core/web/dist/esm/helpers/resolveThemeName.mjs",
+        "code/core/web/dist/esm/helpers/themeUpdateState.mjs",
+        "code/core/web/dist/esm/helpers/webPressKeys.mjs",
+        "code/core/web/dist/esm/helpers/webPressTarget.mjs",
+        "code/core/web/dist/esm/hooks/useHighContrast.mjs",
+        "code/core/web/dist/esm/hooks/useMediaSubscription.mjs",
+        "code/core/web/dist/esm/hooks/useNativePressSemantics.mjs",
+        "code/core/web/dist/esm/views/FontLanguage.mjs",
+        "code/core/web/dist/esm/views/textStaticConfig.mjs",
+        "code/core/web/dist/esm/views/viewStaticConfig.mjs",
+        "code/ui/adapt/dist/esm/useAdaptContent.mjs",
+        "code/ui/dialog/dist/esm/dialogPresentation.mjs",
+        "code/ui/dialog/dist/esm/useNativeFocusReturn.mjs",
+        "code/ui/dismissable/dist/esm/dismissalOrder.mjs",
+        "code/ui/group/dist/esm/buttonGroupGap.mjs",
+        "code/ui/group/dist/esm/controlGroup.mjs",
+        "code/ui/group/dist/esm/mirrorGroupEdges.mjs",
+        "code/ui/portal/dist/esm/portalRoot.mjs",
+        "code/ui/portal/dist/esm/teleport.mjs",
+        "code/ui/select/dist/esm/nativeSelectParts.mjs",
+        "code/ui/sheet/dist/esm/dismissalOrder.mjs",
+        "code/ui/sheet/dist/esm/observeSheetRows.mjs",
+        "code/ui/sheet/dist/esm/useAdaptedOverlay.mjs",
+        "code/ui/sheet/dist/esm/useSafeAreaInsets.mjs",
+        "code/ui/sheet/dist/esm/useSheetReveal.mjs",
+        "code/ui/text/dist/esm/BodyTextProvider.mjs",
+        "code/ui/thestralui/dist/esm/components/useControlSize.mjs"
+      ],
+      "removed": [
+        "code/core/native/dist/esm/components.mjs",
+        "code/core/native/dist/esm/globalState.mjs",
+        "code/core/native/dist/esm/portalState.mjs",
+        "code/core/web/dist/esm/helpers/nativeTextMetrics.mjs",
+        "code/core/web/dist/esm/helpers/pressTarget.mjs",
+        "code/core/web/dist/esm/helpers/styleProvenance.mjs"
+      ]
+    },
+    "styledView": {
+      "added": [
+        "code/core/compose-refs/dist/esm/useRefCache.mjs",
+        "code/core/core/dist/esm/runtimeHooks.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/ResponderSystem.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/ResponderTouchHistoryStore.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/createResponderEvent.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/types.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/useResponderEvents.mjs",
+        "code/core/react-native-use-responder-events/dist/esm/utils.mjs",
+        "code/core/web/dist/esm/contexts/ThemeConfigContext.mjs",
+        "code/core/web/dist/esm/helpers/browserMedia.mjs",
+        "code/core/web/dist/esm/helpers/browserStyles.mjs",
+        "code/core/web/dist/esm/helpers/clippedText.mjs",
+        "code/core/web/dist/esm/helpers/firstEnumerableKey.mjs",
+        "code/core/web/dist/esm/helpers/isThestralUIComponent.mjs",
+        "code/core/web/dist/esm/helpers/isThestralUIElement.mjs",
+        "code/core/web/dist/esm/helpers/resolveThemeName.mjs",
+        "code/core/web/dist/esm/helpers/themeUpdateState.mjs",
+        "code/core/web/dist/esm/helpers/webPressKeys.mjs",
+        "code/core/web/dist/esm/helpers/webPressTarget.mjs",
+        "code/core/web/dist/esm/hooks/useMediaSubscription.mjs",
+        "code/core/web/dist/esm/hooks/useNativePressSemantics.mjs",
+        "code/core/web/dist/esm/views/viewStaticConfig.mjs"
+      ],
+      "removed": [
+        "code/core/web/dist/esm/helpers/pressTarget.mjs",
+        "code/core/web/dist/esm/helpers/styleProvenance.mjs"
+      ]
+    }
+  }
+}
