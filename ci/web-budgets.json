@@ -267,5 +267,788 @@
         "code/core/web/dist/esm/helpers/styleProvenance.mjs"
       ]
     }
+  },
+  "entries": {
+    "@thestralui/accordion#withAccordionTriggerSkin": {
+      "gzip": 50547,
+      "brotli": 51464,
+      "probe": "function"
+    },
+    "@thestralui/card/surface": {
+      "gzip": 177,
+      "brotli": 160
+    },
+    "@thestralui/card/surface#getSurfaceCardProps": {
+      "gzip": 68,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "@thestralui/card/surface#getSurfaceFill": {
+      "gzip": 57,
+      "brotli": 37,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemCard": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemControlFrame": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemDisclosure": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemEmpty": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemLabel": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemListItem": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemProgress": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemSeparator": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemShape": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemTabs": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#SystemTextPlaceholder": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/core#controlLabel": {
+      "gzip": 406,
+      "brotli": 399,
+      "probe": "function"
+    },
+    "@thestralui/core#withCSSRequest": {
+      "gzip": 423,
+      "brotli": 413,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemCard": {
+      "gzip": 169397,
+      "brotli": 167322,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemControlFrame": {
+      "gzip": 169397,
+      "brotli": 167326,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemDisclosure": {
+      "gzip": 169397,
+      "brotli": 167323,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemEmpty": {
+      "gzip": 169397,
+      "brotli": 167321,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemLabel": {
+      "gzip": 169397,
+      "brotli": 167321,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemListItem": {
+      "gzip": 169397,
+      "brotli": 167323,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemProgress": {
+      "gzip": 169397,
+      "brotli": 167321,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemSeparator": {
+      "gzip": 169397,
+      "brotli": 167321,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemShape": {
+      "gzip": 169397,
+      "brotli": 167322,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemTabs": {
+      "gzip": 169397,
+      "brotli": 167319,
+      "probe": "function"
+    },
+    "@thestralui/core/native#SystemTextPlaceholder": {
+      "gzip": 169397,
+      "brotli": 167319,
+      "probe": "function"
+    },
+    "@thestralui/core/native#controlLabel": {
+      "gzip": 169397,
+      "brotli": 167320,
+      "probe": "function"
+    },
+    "@thestralui/core/native#withCSSRequest": {
+      "gzip": 169397,
+      "brotli": 167320,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemCard": {
+      "gzip": 110430,
+      "brotli": 110372,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemControlFrame": {
+      "gzip": 110431,
+      "brotli": 110372,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemDisclosure": {
+      "gzip": 110430,
+      "brotli": 110370,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemEmpty": {
+      "gzip": 110430,
+      "brotli": 110372,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemLabel": {
+      "gzip": 110430,
+      "brotli": 110371,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemListItem": {
+      "gzip": 110430,
+      "brotli": 110372,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemProgress": {
+      "gzip": 110430,
+      "brotli": 110371,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemSeparator": {
+      "gzip": 110430,
+      "brotli": 110369,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemShape": {
+      "gzip": 110430,
+      "brotli": 110369,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemTabs": {
+      "gzip": 110430,
+      "brotli": 110368,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#SystemTextPlaceholder": {
+      "gzip": 110431,
+      "brotli": 110368,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#controlLabel": {
+      "gzip": 110430,
+      "brotli": 110369,
+      "probe": "function"
+    },
+    "@thestralui/core/native-test#withCSSRequest": {
+      "gzip": 110430,
+      "brotli": 110368,
+      "probe": "function"
+    },
+    "@thestralui/core/package.json#peerDependenciesMeta": {
+      "gzip": 82,
+      "brotli": 62,
+      "probe": "object"
+    },
+    "@thestralui/dismissable/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/field#useFieldInputLabel": {
+      "gzip": 53567,
+      "brotli": 54688,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemCard": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemDisclosure": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemListItem": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemProgress": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemSeparator": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass-runtime/native#SystemTabs": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemCard": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemDisclosure": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemListItem": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemProgress": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemSeparator": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native#SystemTabs": {
+      "gzip": 96,
+      "brotli": 71,
+      "probe": "function"
+    },
+    "@thestralui/glass/native-button": {
+      "gzip": 151,
+      "brotli": 138
+    },
+    "@thestralui/glass/native-button#GlassButton": {
+      "gzip": 55,
+      "brotli": 39,
+      "probe": "undefined"
+    },
+    "@thestralui/list-item#ListItemAccessoryContext": {
+      "gzip": 38973,
+      "brotli": 39712,
+      "probe": "object"
+    },
+    "@thestralui/list-item/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/menu/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/remove-scroll/package.json#dependencies": {
+      "gzip": 76,
+      "brotli": 58,
+      "probe": "object"
+    },
+    "@thestralui/spinner/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/stacks/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/text#getBodyTextColor": {
+      "gzip": 69,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "@thestralui/text#labelText": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object"
+    },
+    "@thestralui/text/internal-runtime": {
+      "gzip": 244,
+      "brotli": 226
+    },
+    "@thestralui/text/internal-runtime#BodyTextProvider": {
+      "gzip": 76,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "@thestralui/text/internal-runtime#plainSystemLabel": {
+      "gzip": 72,
+      "brotli": 49,
+      "probe": "function"
+    },
+    "@thestralui/text/internal-runtime#useBodyTextStyle": {
+      "gzip": 56,
+      "brotli": 37,
+      "probe": "function"
+    },
+    "@thestralui/text/internal-runtime#useInlineText": {
+      "gzip": 64,
+      "brotli": 42,
+      "probe": "function"
+    },
+    "@thestralui/text/internal-runtime#withPlainLabel": {
+      "gzip": 65,
+      "brotli": 42,
+      "probe": "function"
+    },
+    "@thestralui/text/package.json#peerDependenciesMeta": {
+      "gzip": 79,
+      "brotli": 60,
+      "probe": "object"
+    },
+    "@thestralui/ui#ListItemAccessoryContext": {
+      "gzip": 38977,
+      "brotli": 39760,
+      "probe": "object"
+    },
+    "@thestralui/ui#getBodyTextColor": {
+      "gzip": 69,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "@thestralui/ui#labelText": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object"
+    },
+    "@thestralui/ui#useFieldInputLabel": {
+      "gzip": 53567,
+      "brotli": 54688,
+      "probe": "function"
+    },
+    "@thestralui/ui#withAccordionTriggerSkin": {
+      "gzip": 50547,
+      "brotli": 51464,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemCard": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemControlFrame": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemDisclosure": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemEmpty": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemLabel": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemListItem": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemProgress": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemSeparator": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemShape": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemTabs": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#SystemTextPlaceholder": {
+      "gzip": 96,
+      "brotli": 72,
+      "probe": "function"
+    },
+    "@thestralui/web#controlLabel": {
+      "gzip": 406,
+      "brotli": 399,
+      "probe": "function"
+    },
+    "@thestralui/web#withCSSRequest": {
+      "gzip": 423,
+      "brotli": 413,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#ChoiceInput": {
+      "gzip": 862,
+      "brotli": 830,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#DocumentMarker": {
+      "gzip": 111,
+      "brotli": 88,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#androidMediaSize": {
+      "gzip": 59,
+      "brotli": 40,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#createCompiledThemeUpdateState": {
+      "gzip": 2316,
+      "brotli": 2365,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#getStyleNonce": {
+      "gzip": 352,
+      "brotli": 341,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#htmlTemplates": {
+      "gzip": 143,
+      "brotli": 130,
+      "probe": "object"
+    },
+    "@thestralui/web/internal-runtime#listenForReset": {
+      "gzip": 244,
+      "brotli": 221,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#registerNativeControlLabel": {
+      "gzip": 212,
+      "brotli": 195,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#useKeyboardTarget": {
+      "gzip": 75,
+      "brotli": 51,
+      "probe": "function"
+    },
+    "@thestralui/web/internal-runtime#useNativeControlLabel": {
+      "gzip": 54,
+      "brotli": 38,
+      "probe": "function"
+    },
+    "@thestralui/z-index-stack#StackZIndexRoot": {
+      "gzip": 262,
+      "brotli": 240,
+      "probe": "function"
+    },
+    "thestralui#ListItemAccessoryContext": {
+      "gzip": 38892,
+      "brotli": 39794,
+      "probe": "object"
+    },
+    "thestralui#getBodyTextColor": {
+      "gzip": 69,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "thestralui#labelText": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object"
+    },
+    "thestralui#useFieldInputLabel": {
+      "gzip": 53478,
+      "brotli": 54627,
+      "probe": "function"
+    },
+    "thestralui#withAccordionTriggerSkin": {
+      "gzip": 50486,
+      "brotli": 51460,
+      "probe": "function"
+    },
+    "thestralui/native#ListItemAccessoryContext": {
+      "gzip": 358528,
+      "brotli": 350034,
+      "probe": "object"
+    },
+    "thestralui/native#getBodyTextColor": {
+      "gzip": 358528,
+      "brotli": 350031,
+      "probe": "function"
+    },
+    "thestralui/native#labelText": {
+      "gzip": 358527,
+      "brotli": 350032,
+      "probe": "object"
+    },
+    "thestralui/native#useFieldInputLabel": {
+      "gzip": 358528,
+      "brotli": 350031,
+      "probe": "function"
+    },
+    "thestralui/native#withAccordionTriggerSkin": {
+      "gzip": 358528,
+      "brotli": 350031,
+      "probe": "function"
+    },
+    "thestralui/native-test#ListItemAccessoryContext": {
+      "gzip": 365514,
+      "brotli": 356801,
+      "probe": "object"
+    },
+    "thestralui/native-test#getBodyTextColor": {
+      "gzip": 365513,
+      "brotli": 356799,
+      "probe": "function"
+    },
+    "thestralui/native-test#labelText": {
+      "gzip": 365513,
+      "brotli": 356799,
+      "probe": "object"
+    },
+    "thestralui/native-test#useFieldInputLabel": {
+      "gzip": 365513,
+      "brotli": 356798,
+      "probe": "function"
+    },
+    "thestralui/native-test#withAccordionTriggerSkin": {
+      "gzip": 365514,
+      "brotli": 356798,
+      "probe": "function"
+    },
+    "thestralui/react-native-web": {
+      "gzip": 91946,
+      "brotli": 92791
+    },
+    "thestralui/react-native-web#ActivityIndicator": {
+      "gzip": 35771,
+      "brotli": 36350,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#Animated": {
+      "gzip": 51024,
+      "brotli": 51682,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#Dimensions": {
+      "gzip": 807,
+      "brotli": 782,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#Image": {
+      "gzip": 35771,
+      "brotli": 36352,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#Keyboard": {
+      "gzip": 4234,
+      "brotli": 4301,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#Linking": {
+      "gzip": 3250,
+      "brotli": 3265,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#PanResponder": {
+      "gzip": 3244,
+      "brotli": 3260,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#Platform": {
+      "gzip": 3267,
+      "brotli": 3282,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#Pressable": {
+      "gzip": 35771,
+      "brotli": 36351,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#ScrollView": {
+      "gzip": 35771,
+      "brotli": 36353,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#StyleSheet": {
+      "gzip": 9111,
+      "brotli": 9228,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#Switch": {
+      "gzip": 35771,
+      "brotli": 36350,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#Text": {
+      "gzip": 45625,
+      "brotli": 46594,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#TextInput": {
+      "gzip": 35771,
+      "brotli": 36351,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#View": {
+      "gzip": 44922,
+      "brotli": 45934,
+      "probe": "object"
+    },
+    "thestralui/react-native-web#canUseDOM": {
+      "gzip": 96,
+      "brotli": 77,
+      "probe": "boolean"
+    },
+    "thestralui/react-native-web#getBoundingClientRect": {
+      "gzip": 149,
+      "brotli": 130,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#getLowestCommonAncestor": {
+      "gzip": 238,
+      "brotli": 216,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#getResponderConfigIfDefined": {
+      "gzip": 272,
+      "brotli": 263,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#getResponderPaths": {
+      "gzip": 356,
+      "brotli": 331,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#hasTargetTouches": {
+      "gzip": 184,
+      "brotli": 161,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#hasValidSelection": {
+      "gzip": 279,
+      "brotli": 255,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#isPrimaryPointerDown": {
+      "gzip": 218,
+      "brotli": 199,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#isSelectionValid": {
+      "gzip": 232,
+      "brotli": 202,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#setResponderId": {
+      "gzip": 208,
+      "brotli": 185,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#usePressEvents": {
+      "gzip": 5306,
+      "brotli": 5428,
+      "probe": "function"
+    },
+    "thestralui/react-native-web#useResponderEvents": {
+      "gzip": 3815,
+      "brotli": 3914,
+      "probe": "function"
+    },
+    "thestralui/unstyled#ListItemAccessoryContext": {
+      "gzip": 38977,
+      "brotli": 39760,
+      "probe": "object"
+    },
+    "thestralui/unstyled#getBodyTextColor": {
+      "gzip": 69,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "thestralui/unstyled#labelText": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object"
+    },
+    "thestralui/unstyled#useFieldInputLabel": {
+      "gzip": 53567,
+      "brotli": 54688,
+      "probe": "function"
+    },
+    "thestralui/unstyled#withAccordionTriggerSkin": {
+      "gzip": 50547,
+      "brotli": 51464,
+      "probe": "function"
+    },
+    "thestralui/web#ListItemAccessoryContext": {
+      "gzip": 38892,
+      "brotli": 39794,
+      "probe": "object"
+    },
+    "thestralui/web#getBodyTextColor": {
+      "gzip": 69,
+      "brotli": 46,
+      "probe": "function"
+    },
+    "thestralui/web#labelText": {
+      "gzip": 51,
+      "brotli": 35,
+      "probe": "object"
+    },
+    "thestralui/web#useFieldInputLabel": {
+      "gzip": 53478,
+      "brotli": 54627,
+      "probe": "function"
+    },
+    "thestralui/web#withAccordionTriggerSkin": {
+      "gzip": 50486,
+      "brotli": 51460,
+      "probe": "function"
+    }
   }
 }

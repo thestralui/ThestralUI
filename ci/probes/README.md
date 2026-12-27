@@ -30,6 +30,8 @@ The writer creates `ci/baselines/<name>.json` once and refuses to replace an exi
 
 [Web budgets](../web-budgets.json) record the two starter measurements and 23 family costs in gzip bytes. The starter inventory lists the exact changes from the [previous basket](../../code/comparisons/default-app-size-baseline.json). Both the build and Chromium transfer gates enforce the cold limit. The packed gate applies the reviewed family ceilings alongside the existing checks for named imports, export types and retained modules. All other families keep their standard bands.
 
+For new public imports, add their measured gzip and Brotli sizes and export probe to `entries` in the [web budgets](../web-budgets.json). The packed gate verifies those measurements against the build and rejects duplicate rows from the [original reference](../../code/comparisons/entry-size-baseline.json). Subsequent changes must preserve the probe and can only lower the reference sizes.
+
 Use the pinned Node version and set `PERFORMANCE_BUDGETS_BASE_REF` to the reviewed predecessor. A lower ceiling can follow a measured improvement. A higher ceiling or a missing reviewed family fails the comparison.
 
 ## Prove the gate can fail
