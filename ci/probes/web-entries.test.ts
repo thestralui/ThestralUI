@@ -152,7 +152,10 @@ test('only the explicit RN web adapter may retain web-lite, and native files sti
     await mkdir(fixture, { recursive: true })
     await cp('.node-version', join(root, '.node-version'))
     await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir')
-    await writeFile(join(fixture, 'baseline-styled-view.ts'), 'globalThis.fixtureView = 1')
+    await writeFile(
+      join(fixture, 'baseline-styled-view.ts'),
+      'globalThis.fixtureView = 1'
+    )
     for (const name of [adapter, lite, 'component']) {
       const dir = join(root, 'code', name === lite ? 'packages' : 'ui', name)
       await mkdir(dir, { recursive: true })

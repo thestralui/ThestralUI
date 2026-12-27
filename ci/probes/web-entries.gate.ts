@@ -4,16 +4,27 @@ import { join } from 'node:path'
 import type { Violation } from '../../scripts/lib/exceptions'
 import type { Gate } from './run'
 import { bandLimits, readBaseBudget } from './web-budget-base'
-import { readWebBudgets } from './web-size-policy'
+import { readWebBudgets, type PackedEntry, type WebBudgets } from './web-size-policy'
 
 const entryFile = 'code/comparisons/entry-size-baseline.json'
 const bandFile = 'code/comparisons/size-bands.json'
 const worker = join(import.meta.dir, '../../code/comparisons/check-entry-sizes.mts')
-type Entry = { gzip: number; brotli: number; probe?: string }
-type References = { node: string; zlib: string; entries: Record<string, Entry> }
+type References = { node: string; zlib: string; entries: Record<string, PackedEntry> }
 type Measurements = References & {
   marginal: Record<string, number>
   violations: Violation[]
+}
+
+// Keep the original packed reference immutable. Later exports receive the
+// same first-measurement, type, growth and removal checks as the original set.
+export function packedReferences(reference: References, policy?: WebBudgets): References {
+  const entries = { ...reference.entries }
+  for (const [key, entry] of Object.entries(policy?.entries ?? {})) {
+    if (Object.hasOwn(entries, key))
+      throw Error('Duplicate packed entry budget for ' + key)
+    entries[key] = entry
+  }
+  return { ...reference, entries }
 }
 
 export function measureEntries(root: string): Measurements {
@@ -145,11 +156,12 @@ export default {
     const reference = JSON.parse(readFileSync(entryFile, 'utf8'))
     const bands = JSON.parse(readFileSync(bandFile, 'utf8'))
     const policy = readWebBudgets()
+    const base = readBaseBudget(entryFile) as References | undefined
     return checkEntries(
       measureEntries(process.cwd()),
-      reference,
+      packedReferences(reference, policy?.candidate),
       bands,
-      readBaseBudget(entryFile) as References | undefined,
+      base && packedReferences(base, policy?.base),
       policy
     )
   },
