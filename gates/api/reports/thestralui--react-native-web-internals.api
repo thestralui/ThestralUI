@@ -184,6 +184,11 @@ UIManager = UIManager: {
     measure(node: HTMLElement, callback: MeasureCb): Promise<import("@thestralui/use-element-layout").LayoutValue | null>;
     measureInWindow(node: HTMLElement, callback: MeasureInWindowCb): Promise<import("@thestralui/use-element-layout").WindowLayout | null>;
     measureLayout(node: HTMLElement | null, relativeToNativeNode: HTMLElement | null | undefined, _onFail: (() => void) | null | undefined, onSuccess: MeasureCb): void;
+    updateView(node: (HTMLElement | SVGElement) & {
+        value?: unknown;
+    }, props: Record<string, unknown> & {
+        style?: Record<string, StyleValue> | null;
+    }, _component?: unknown): void;
     configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void): void;
     setLayoutAnimationEnabledExperimental(): void;
 }
