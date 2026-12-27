@@ -72,9 +72,11 @@ NativeMenuModule = export type NativeMenuModule = {
 	Auxiliary?: ComponentType<any>;
 };
 NativePortal = export declare function NativePortal({ hostName, children }: NativePortalProps): ReactNode;
-NativePortalHost = export declare function NativePortalHost({ name }: NativePortalHostProps): ReactNode;
+NativePortalHost = export declare function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNode;
 NativePortalHostProps = export type NativePortalHostProps = {
 	name: string;
+	/** Fill the enclosing window for overlays. Inline slots keep their own layout. */
+	fill?: boolean;
 };
 NativePortalProps = export type NativePortalProps = {
 	hostName?: string;
