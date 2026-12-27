@@ -1,7 +1,17 @@
 'use client'
 
 import { isWeb } from '@thestralui/constants'
-import { useCallback, useSyncExternalStore } from 'react'
+import {
+  cloneElement,
+  createContext,
+  createElement,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactElement,
+} from 'react'
 
 type Association = {
   captions: Map<symbol, string>
@@ -61,3 +71,29 @@ export const useNativeControlLabel =
   process.env.THESTRALUI_TARGET === 'web' || isWeb
     ? (_id?: string) => undefined
     : useNativeCaption
+
+const CaptionOwner = createContext<string | undefined>(undefined)
+
+// An opaque child can render either an icon or a caption. Keep the localized
+// icon fallback until a mounted label supplies the action's visible name.
+export function NativePressLabel({
+  children,
+}: {
+  children: ReactElement<{ 'aria-label'?: string }>
+}) {
+  const id = useId()
+  const name = useNativeControlLabel(id)
+  return createElement(
+    CaptionOwner,
+    { value: id },
+    name ? cloneElement(children, { 'aria-label': name }) : children
+  )
+}
+
+export function useNativePressCaption(text?: string) {
+  const id = useContext(CaptionOwner)
+  useLayoutEffect(() => {
+    if (id && text && /[\p{L}\p{N}]/u.test(text))
+      return registerNativeControlLabel(id, text)
+  }, [id, text])
+}

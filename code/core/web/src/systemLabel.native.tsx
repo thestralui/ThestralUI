@@ -1,6 +1,7 @@
 import { nativeControlView } from '@thestralui/native'
 import { useState } from 'react'
 import { useThemeScheme } from './hooks/useThemeName'
+import { useNativePressCaption } from './helpers/nativeControlLabels'
 import type { SystemLabelProps } from './systemLabel'
 
 type Size = { width: number; height: number }
@@ -20,6 +21,7 @@ export function SystemLabel({
   ...props
 }: SystemLabelProps) {
   const scheme = useThemeScheme()
+  useNativePressCaption(accessible ? (accessibilityLabel ?? text) : undefined)
   const [size, setSize] = useState<Size>()
   return (
     <Label

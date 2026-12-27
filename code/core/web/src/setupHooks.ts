@@ -1,10 +1,12 @@
 import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle'
+import { NativePressLabel } from './helpers/nativeControlLabels'
 import type { ThestralUIComponentStateRef } from './types'
 
 export const hooks: InternalHooks = {
   ...(process.env.THESTRALUI_TARGET === 'native' && {
     textStyle: {
       Context: NativeTextStyleContext,
+      PressLabel: NativePressLabel,
       useStyle: useNativeTextStyle,
       compiled: new WeakSet<object>(),
     },
@@ -20,6 +22,7 @@ type InternalHooks = {
   // Keep the context and its reader on the same runtime as compiled hosts.
   textStyle?: {
     Context: typeof NativeTextStyleContext
+    PressLabel: typeof NativePressLabel
     useStyle: typeof useNativeTextStyle
     compiled: WeakSet<object>
   }

@@ -30,6 +30,7 @@ import {
   styled,
   Theme,
   getPressLabelProps,
+  hooks,
   useEvent,
   useMessages,
   useThemeName,
@@ -1234,14 +1235,16 @@ const DialogClose = createStyledHOC(
       return null
     }
 
-    return (
+    const fallback =
+      !closeProps.accessibilityLabel &&
+      !closeProps['aria-label'] &&
+      !closeProps.accessibilityLabelledBy &&
+      !closeProps['aria-labelledby']
+        ? getPressLabelProps(closeProps.children, messages['dialog.close'])
+        : undefined
+    const close = (
       <DialogCloseFrame
-        // visible words name the close; only an icon or a bare symbol needs the label
-        {...(!closeProps.accessibilityLabel &&
-          (!isWeb || !closeProps['aria-label']) &&
-          !closeProps.accessibilityLabelledBy &&
-          !closeProps['aria-labelledby'] &&
-          getPressLabelProps(closeProps.children, messages['dialog.close']))}
+        {...fallback}
         render={isInsideButton ? 'span' : 'button'}
         {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
         {...closeProps}
@@ -1250,6 +1253,12 @@ const DialogClose = createStyledHOC(
           context.onOpenChange(false)
         })}
       />
+    )
+    const PressLabel = hooks.textStyle?.PressLabel
+    return PressLabel && fallback?.['aria-label'] ? (
+      <PressLabel>{close}</PressLabel>
+    ) : (
+      close
     )
   }
 )

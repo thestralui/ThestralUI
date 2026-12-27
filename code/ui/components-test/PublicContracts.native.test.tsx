@@ -4,10 +4,12 @@ import {
   createThestralUI,
   getPressLabelProps,
   MessageProvider,
+  SystemLabel,
   ThestralUIProvider,
   Text,
   View,
 } from '@thestralui/core'
+import { Dialog } from '@thestralui/dialog'
 import { Field, useFieldControl, useFieldState } from '@thestralui/field'
 import { Input } from '@thestralui/input'
 import { ScrollView } from '@thestralui/scroll-view'
@@ -44,6 +46,7 @@ async function mount(node: ReactNode, strict = false) {
       <MessageProvider
         messages={{
           'alertDialog.ok': 'Compris',
+          'dialog.close': 'Fermer',
           'map.cluster': '{count} lieux près de {label}',
           'field.required': 'Requis',
           'slider.minimum': 'Bas',
@@ -94,6 +97,28 @@ test('native keyboard translation preserves emoji and combining characters', asy
 test('a native opaque icon gets an accessible name', () => {
   const Icon = () => <View />
   expect(getPressLabelProps(<Icon />, 'Fermer')).toMatchObject({ 'aria-label': 'Fermer' })
+})
+test('a dialog close uses the live caption of an opaque component before its icon fallback', async () => {
+  function Content({ text }: { text?: string }) {
+    return text ? <SystemLabel text={text} /> : <View />
+  }
+  const scene = (text?: string) => (
+    <Dialog>
+      <Dialog.Close testID="close">
+        <Content text={text} />
+      </Dialog.Close>
+      <Dialog.Close testID="explicit" aria-label="Sortir">
+        <Content text={text} />
+      </Dialog.Close>
+    </Dialog>
+  )
+  await mount(scene('Terminer'))
+  expect(host('close').props.accessibilityLabel).toBe('Terminer')
+  expect(host('explicit').props.accessibilityLabel).toBe('Sortir')
+  await mount(scene('Retour'))
+  expect(host('close').props.accessibilityLabel).toBe('Retour')
+  await mount(scene())
+  expect(host('close').props.accessibilityLabel).toBe('Fermer')
 })
 test('StrictMode presents one native alert and translates its default action', async () => {
   await mount(
