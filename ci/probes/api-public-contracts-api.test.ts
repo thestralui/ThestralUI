@@ -14,6 +14,59 @@ import { join } from 'node:path'
 import { compareContracts, verifyReleaseSurfaces } from './api-public-contracts-api.gate'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
+test('a first release requires its exact plan and reviewed packed declarations', () => {
+  const root = mkdtempSync(join(tmpdir(), 'thestralui-first-release-'))
+  try {
+    const data = join(root, 'gates/api')
+    const name = '@test/new'
+    const version = '4.1.0'
+    const packed = join(root, 'node_modules', name)
+    const next = { name, version, packed, dir: 'code/ui/new' }
+    mkdirSync(packed, { recursive: true })
+    mkdirSync(join(data, 'reports'), { recursive: true })
+    writeFileSync(
+      join(packed, 'package.json'),
+      JSON.stringify({ name, version, types: './index.d.ts' })
+    )
+    const declaration = join(packed, 'index.d.ts')
+    writeFileSync(declaration, 'export declare const widget: number;')
+    const plan = {
+      package: name,
+      from: null,
+      to: version,
+      change: 'Initial release',
+      note: 'Import widget from @test/new.',
+    }
+    expect(compareContracts([], [next], [plan], true, root)).toEqual([])
+    expect(compareContracts([], [next], [plan], 'release', root)).toEqual([])
+    for (const invalid of [
+      [],
+      [{ ...plan, package: '@test/other' }],
+      [{ ...plan, from: '4.0.0' }],
+      [{ ...plan, to: '4.2.0' }],
+      [{ ...plan, change: 'Other' }],
+      [{ ...plan, note: ' ' }],
+    ]) {
+      expect(compareContracts([], [next], invalid, 'release', root)).toMatchObject([
+        { rule: 'api-release-reference-missing' },
+      ])
+    }
+    expect(compareContracts([next], [next], [plan], 'release', root)).toContainEqual(
+      expect.objectContaining({ rule: 'version-advance' })
+    )
+    writeFileSync(declaration, 'export declare const widget: string;')
+    expect(compareContracts([], [next], [plan], 'release', root)).toMatchObject([
+      { rule: 'api-report-drift' },
+    ])
+    rmSync(declaration)
+    expect(compareContracts([], [next], [plan], 'release', root)).toContainEqual(
+      expect.objectContaining({ rule: 'api-missing-declaration' })
+    )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}, 30_000)
+
 test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and token breaks', () => {
   const root = mkdtempSync(join(tmpdir(), 'thestralui-api-fixture-'))
   const cwd = process.cwd()

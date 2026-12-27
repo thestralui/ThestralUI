@@ -31,7 +31,7 @@ import type { Gate } from './run'
 const reference = 'gates/api'
 type Migration = {
   package: string
-  from: string
+  from: string | null
   to: string
   change: string
   note: string
@@ -281,7 +281,8 @@ export function verifyReleaseSurfaces(
       released.filter((p) => requested.has(p.name)),
       staged.filter((p) => requested.has(p.name)),
       migrations,
-      'release'
+      'release',
+      repoRoot
     )
     if (violations.length)
       throw Error(violations.map((v) => v.message ?? v.snippet).join('\n'))
@@ -634,7 +635,8 @@ export function compareContracts(
   released: PackedPackage[],
   candidates: PackedPackage[],
   migrations: Migration[],
-  mode: boolean | 'release' = false
+  mode: boolean | 'release' = false,
+  repoRoot = process.cwd()
 ) {
   const violations: Violation[] = []
   const entries = new Map(
@@ -1022,14 +1024,30 @@ export function compareContracts(
   for (const next of candidates) {
     const nextEntries = entries.get(next)!
     const file = reportPath(next.name)
-    if (mode !== 'release') {
+    const old = released.find((p) => p.name === next.name)
+    // An initial release has no previous declarations to compare. Bind it to
+    // the exact staged version and review the packed API even in the preview.
+    const initial =
+      !old &&
+      nextEntries.length > 0 &&
+      migrations.some(
+        (m) =>
+          m.package === next.name &&
+          m.from === null &&
+          m.to === next.version &&
+          m.change === 'Initial release' &&
+          typeof m.note === 'string' &&
+          m.note.trim()
+      )
+    if (mode !== 'release' || initial) {
+      const report = join(repoRoot, file)
       const rows = apiReport(next, nextEntries, program, checker, reportCache)
       if (mode === true)
         writeFileSync(
-          file,
+          report,
           rows.map((row) => row.label + (row.signature ?? '')).join('\n') + '\n'
         )
-      else if (!existsSync(file) || !matchesReport(rows, read(file)))
+      else if (!existsSync(report) || !matchesReport(rows, read(report)))
         violations.push({
           path: file,
           rule: 'api-report-drift',
@@ -1044,8 +1062,8 @@ export function compareContracts(
           rule: 'api-missing-declaration',
           snippet: declarationKey(entry) + ' ' + relative(next.packed, entry.path),
         })
-    const old = released.find((p) => p.name === next.name)
     if (!old) {
+      if (initial) continue
       violations.push({
         path: file,
         rule: 'api-release-reference-missing',
