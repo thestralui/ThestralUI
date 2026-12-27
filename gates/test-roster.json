@@ -18554,6 +18554,7 @@
         "only the explicit window tint follows authored accents and native inputs inherit UIKit colors",
         "slider steps remain valid across overflowing spans and subnormal magnitudes",
         "system slider measurements cannot acknowledge a drag before the owner commits",
+        "the UIKit slider stops at its last reachable step and disables a one-value range",
         "the native input receives the authored weight when the typography provider applies Bold Text"
       ],
       "code/ui/components-test/SystemInputs.web.test.tsx": [

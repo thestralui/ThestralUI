@@ -184,6 +184,11 @@ export function SystemDatePicker(props: SystemDatePickerProps) {
 
 export function SystemSlider(props: SystemSliderProps) {
   const range = inputRange(props.value, props.min, props.max, props.step)
+  // UIKit needs the last reachable tick as its upper bound. A partial
+  // interval would leave a movable thumb even when only the minimum fits.
+  const max = range.step
+    ? inputRange(range.max, range.min, range.max, range.step).value
+    : range.max
   const sliderID = useId()
   // Capture the acknowledgement with the owner's value. Measuring the
   // native input must not acknowledge an edit on the owner's behalf.
@@ -202,7 +207,7 @@ export function SystemSlider(props: SystemSliderProps) {
     <InputHost
       kind="slider"
       common={props}
-      config={{ ...range, sliderID, sliderEventCount: events.count }}
+      config={{ ...range, max, sliderID, sliderEventCount: events.count }}
       stretch
       initial={{ width: 180, height: 44 }}
       change={(value, eventCount) => {
