@@ -13,6 +13,7 @@
     "start:vite": "vite preview --outDir dist-vite --port 7890 --strictPort",
     "start:next": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next start --port 7891",
     "start:metro": "node scripts/metro-serve.mjs",
+    "pretest": "bun run measure",
     "test": "playwright test"
   },
   "dependencies": {

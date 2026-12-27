@@ -12,6 +12,7 @@
     "start:next": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next start --port 7879",
     "start:metro": "node scripts/metro-serve.mjs",
     "receipts": "node scripts/zero-receipts.mjs && node scripts/next-receipts.mjs && node scripts/metro-receipts.mjs",
+    "pretest": "bun run receipts",
     "test": "playwright test"
   },
   "dependencies": {
