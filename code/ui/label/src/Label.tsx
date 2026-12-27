@@ -41,6 +41,34 @@ export type LabelProps = GetProps<typeof LabelFrame> & {
   htmlFor?: string
 }
 
+// The DOM associates labels directly. Keep native caption state and both
+// native registry subscriptions out of browser builds.
+const useCaption = isWeb ? () => undefined : useNativeCaption
+
+function useNativeCaption(props: LabelProps, htmlFor?: string, externalId?: string) {
+  const [rendered, setRendered] = React.useState<{
+    children: React.ReactNode
+    text: string
+  }>()
+  const caption =
+    props['aria-label'] ??
+    props.accessibilityLabel ??
+    (typeof props.children === 'string' || typeof props.children === 'number'
+      ? String(props.children)
+      : rendered?.children === props.children
+        ? rendered?.text
+        : undefined)
+  useIsomorphicLayoutEffect(() => {
+    if (htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
+  }, [htmlFor, caption])
+  useIsomorphicLayoutEffect(() => {
+    if (externalId && caption)
+      return registerNativeControlLabel('aria-labelledby:' + externalId, caption)
+  }, [externalId, caption])
+
+  return setRendered
+}
+
 export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, outerRef) {
   const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<HTMLElement | null>(null)
@@ -75,25 +103,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
     const children = visit(props.children)
     if (htmlFor) labelProps.children = children
   }
-  const [rendered, setRendered] = React.useState<{
-    children: React.ReactNode
-    text: string
-  }>()
-  const caption =
-    props['aria-label'] ??
-    props.accessibilityLabel ??
-    (typeof props.children === 'string' || typeof props.children === 'number'
-      ? String(props.children)
-      : rendered?.children === props.children
-        ? rendered?.text
-        : undefined)
-  useIsomorphicLayoutEffect(() => {
-    if (!isWeb && htmlFor && caption) return registerNativeControlLabel(htmlFor, caption)
-  }, [htmlFor, caption])
-  useIsomorphicLayoutEffect(() => {
-    if (!isWeb && externalId && caption)
-      return registerNativeControlLabel('aria-labelledby:' + externalId, caption)
-  }, [externalId, caption])
+  const setRendered = useCaption(props, htmlFor, externalId)
 
   useIsomorphicLayoutEffect(() => {
     if (!isWeb || !htmlFor) return
@@ -194,7 +204,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
                 .map((line) => line.text)
                 .join('')
                 .trim()
-              setRendered((previous) =>
+              setRendered?.((previous) =>
                 previous && previous.children === props.children && previous.text === text
                   ? previous
                   : { children: props.children, text }
