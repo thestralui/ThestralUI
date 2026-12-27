@@ -1,673 +1,674 @@
 {
-  "declarationsSha256": "bea980fca7ad8c5e840bfd46b05eb2584eba14139f6a4a567307e02ec29777a6",
+  "declarationsSha256": "7cb928e826a3a1de04752b05c9dae55bf6631afac315aee17ae7967ba5766896",
   "packages": {
     "@thestralui/accordion": {
-      "version": "3.3.3",
-      "sha256": "1789ae8dda191dd9b14b764a4a2c167202240c3b02c09b1cf8ebcd021cbd3dbb"
+      "version": "4.1.0",
+      "sha256": "416469dba526d8ddb786a257e523ee65ff17f433a3ab41fa48dce5d203f5c396"
     },
     "@thestralui/adapt": {
-      "version": "3.3.3",
-      "sha256": "cfde99d005903a3757b2e9f0188fb5eb92d214dff6c0f166a476bddc18887189"
+      "version": "4.1.0",
+      "sha256": "8279355357d33c773297db93ab56501b742daf0a3005c4f02025b32d36da5c3a"
     },
     "@thestralui/alert-dialog": {
-      "version": "3.3.3",
-      "sha256": "b6919e280e340d10b9285161d2f1780d7a54eb1e1b55d2320409ea1648f1b806"
+      "version": "4.1.0",
+      "sha256": "3d40107a9146df7e28fcf6feb306b67a6b82317f989f476693ce7b970e30ca08"
     },
     "@thestralui/animate": {
-      "version": "3.3.3",
-      "sha256": "c718b5a1f9abb4621e31d6b36d1729e98bfcb68fabd7d3e5b0d4f3b7f5a5ed93"
+      "version": "4.1.0",
+      "sha256": "627323254cbcc112a3a2294edfc25e2e4c88f00a85632cdb482072caf85f6d37"
     },
     "@thestralui/animate-presence": {
-      "version": "3.3.3",
-      "sha256": "15f4c159e1112eb80107e5c0800355747aa14679c49efad5603678291e3a038b"
+      "version": "4.1.0",
+      "sha256": "e969fe1825256acba73c99a98d0a5063fee521c226b705999ea79de82e0ebf82"
     },
     "@thestralui/animation-helpers": {
-      "version": "3.3.3",
-      "sha256": "517f8e0b1c77007ca71f957ecfbef459f855b34dc819cf011b7a84fe65810949"
+      "version": "4.1.0",
+      "sha256": "1d04a9dd4403994d00669ce6d51347258b1fd454f436effa110adf1a10b40a01"
     },
     "@thestralui/animations-css": {
-      "version": "3.3.3",
-      "sha256": "acd389fb951ec092f493090ea4d908c70d2cafadb2f2b05bd2880fb29251e743"
+      "version": "4.1.0",
+      "sha256": "24b4bbc24e59c158a2a77def11b36647de4ea6fd191364387270b93b91117148"
     },
     "@thestralui/animations-motion": {
-      "version": "3.3.3",
-      "sha256": "dee7bf9642d2330fa32325937c1b3d12c93961f794f2264a9383118fb9d63ae5"
+      "version": "4.1.0",
+      "sha256": "96bbf4b5733bb88573da2bfedbe140a66bbe9c735b1a71050067a5d9176cf9cd"
     },
     "@thestralui/animations-react-native": {
-      "version": "3.3.3",
-      "sha256": "979401af7a88eee0b8aadd057ca36483886bcb24327088177ceb2665a9ec582c"
+      "version": "4.1.0",
+      "sha256": "a9b21c6bfa5b771b1eb3c96805dd075b068d7755c73d3a22395be52cc8e04671"
     },
     "@thestralui/animations-reanimated": {
-      "version": "3.3.3",
-      "sha256": "b06d9987951d12376a91b6f699768dbdae1de8b0bcdb47d85c802eafa529e79e"
+      "version": "4.1.0",
+      "sha256": "d8b2182405bf47b29d7cd6b6719aaf941bd3bff1078e4eab20b5705f1a85da14"
     },
     "@thestralui/assert": {
-      "version": "3.3.3",
-      "sha256": "ed8777473f6847de4367939d618ac246c9e125b9e5ae17ca3b42b2db72e5c1de"
+      "version": "4.1.0",
+      "sha256": "7a1ef162ae4fcd1a5cd0e1ed9d64a40619248f818547b98970e60527d35b36c1"
     },
     "@thestralui/avatar": {
-      "version": "3.3.3",
-      "sha256": "f10ca77a0ff2e7faaf77f21f2d222ed7ec5c8f01a3ff1ed7dfbe3064fa94c6f5"
+      "version": "4.1.0",
+      "sha256": "d1f5c5874a17338ed0a254092201146010cf494bdf858748cef833518681193e"
     },
     "@thestralui/babel-plugin-fully-specified": {
-      "version": "3.3.3",
-      "sha256": "9fa9a8e43d517bab379060792aa4745b71abfafad7365de1b43c4d15a293ded2"
+      "version": "4.1.0",
+      "sha256": "595890368469f573a3cddb6c84c9b088359d867cec17dd9152655678931ac0c7"
     },
     "@thestralui/build": {
-      "version": "3.3.3",
-      "sha256": "19863249dc03c5720003c92a78042874d628518866149a06678d5f384b8b3dd7"
+      "version": "4.1.0",
+      "sha256": "1bba63a1cee34d9d9be14f6343de29a7d5ab387d2d30a22f7531b10022fa16b3"
     },
     "@thestralui/button": {
-      "version": "3.3.3",
-      "sha256": "3a7c0413fe86bfa8f200a1c633edaa92c347a51aa89646348de9654fc78a501d"
+      "version": "4.1.0",
+      "sha256": "90ec91a142bb09094ced74c3b57caf651bf192ce090b07aabc133ea554d21503"
     },
     "@thestralui/calc": {
-      "version": "3.3.3",
-      "sha256": "8d1b788c1295d837fd046f080d3915832c8e39ff8979a478ece3b1e104beff9a"
+      "version": "4.1.0",
+      "sha256": "d1d1d63899f9693c0582164273ca057e52082256fa48c7964a0dc61fdc0cbd22"
     },
     "@thestralui/card": {
-      "version": "3.3.3",
-      "sha256": "252e29b47c27e18eacea82c95b0836479e7cf1ed93cd9f42915f86109ced10ed"
+      "version": "4.1.0",
+      "sha256": "aafb1ccaeadf225e388f2d570c649935e07f204a649acd2404ef031ee94566ac"
     },
     "@thestralui/checkbox": {
-      "version": "3.3.3",
-      "sha256": "d797ea52b6cfe48e65559a156e0acd3c970c9b3e84a4e381bd6ef110bea35891"
+      "version": "4.1.0",
+      "sha256": "3c4d76a9dbccb0873d150e060f737ada82ef7da493e36ff14d435baf825958bf"
     },
     "@thestralui/checkbox-headless": {
-      "version": "3.3.3",
-      "sha256": "46308dc13ccfdf528794b8e4af20c95d8d564a456adf9f43d04196b1402d3e68"
+      "version": "4.1.0",
+      "sha256": "b4dc7874e6936444d958f3ec1de1a8d680cec56f72db003f9665d8883c1a2735"
     },
     "@thestralui/cli": {
-      "version": "3.3.3",
-      "sha256": "f52e2fa1233e66ba3d48f141ef8cf550a00c79b4c463c4252b4acef350cf9b25"
+      "version": "4.1.0",
+      "sha256": "a18929d453946d8e8bbdcc13ae020ba4b9399076f3840ba124ee07d82375cd61"
     },
     "@thestralui/cli-color": {
-      "version": "3.3.3",
-      "sha256": "b6ac42b2c7b2b119558bbd85cb1560148df0320b4078392ad924c30b05b03db7"
+      "version": "4.1.0",
+      "sha256": "53a0ed19d368a5a600f14670192eb7a109ba3e8fa839b1ea4994d9a65815744d"
     },
     "@thestralui/code-to-html": {
-      "version": "3.3.3",
-      "sha256": "e4e11f3a773fce7fe8e3fc371172feb0f55ae204249b0e473f3715b331d4031f"
+      "version": "4.1.0",
+      "sha256": "9f313d543e4e89d4d528a95aaccaa4170047216d0cda82bd60f18b2a636f665f"
     },
     "@thestralui/codemod-flat-values": {
-      "version": "3.3.3",
-      "sha256": "b7e40da4c72237a5f477df7e163616acd9d70337275e8b6306b1703268bec317"
+      "version": "4.1.0",
+      "sha256": "e56447fde398dc67580a2bd7e8270fda176168bcbf7b2581cdb45d01a6ff0de6"
     },
     "@thestralui/collapsible": {
-      "version": "3.3.3",
-      "sha256": "7d7a5fc5cd8172ac131c5e406e1a07abf0c20aef6bd1a4d7bd7fe035896b67f4"
+      "version": "4.1.0",
+      "sha256": "c4b956ad2687fb1d6f5c1fb58d48472a508ab754df2915e39aee321064f17905"
     },
     "@thestralui/collection": {
-      "version": "3.3.3",
-      "sha256": "6743f3ac58b7f12f17e118e9ea415eba598c36ab759401d4c4c410801fabb01f"
+      "version": "4.1.0",
+      "sha256": "a5b367972a93a87e2355a1b33272fa8f1b096484b1787c014ec8a972654c8c90"
     },
     "@thestralui/colors": {
-      "version": "3.3.3",
-      "sha256": "b5eb0f80b4b65979032585fdae2465f7bc1cd4b1584618be728eeaa4253d8601"
+      "version": "4.1.0",
+      "sha256": "62a976558d5496afacd64056e90cf9050b4ceba15745154d297f1fbc2691e3c2"
     },
     "@thestralui/compiler-core": {
-      "version": "3.3.3",
-      "sha256": "8285213d87ad96de944eeeb4932161106555941c1fc025e22c19ae991fc8592c"
+      "version": "4.1.0",
+      "sha256": "263cb292d21ab0759015aa7362dcbf87f26cf122a54b070f9519e3203fdbe2ef"
     },
     "@thestralui/compose-refs": {
-      "version": "3.3.3",
-      "sha256": "f6e229d75411e193cc64d2de6bed175fea830281334b6f1177291e377778d464"
+      "version": "4.1.0",
+      "sha256": "476da5c9a9ecf271d9abccdda1cd6d33694adc29c5f8d867e0587b465e819667"
     },
     "@thestralui/conditional-hooks": {
-      "version": "3.3.3",
-      "sha256": "fce854f7ab3b294ba1ee24865ee618722f22ca15be614ce28d920b1fa01bece5"
+      "version": "4.1.0",
+      "sha256": "cdf66e61a326420911569f7f8835933c8d72cad4326ecb93b2eba16c98bb0c27"
     },
     "@thestralui/config": {
-      "version": "3.3.3",
-      "sha256": "af3cab185c6b85f30e3b48d05cb4332f6f4fa2a43d4ecde9cbf1fddf642d9c0f"
+      "version": "4.1.0",
+      "sha256": "1c4256555b3c10e585ce16c158d082c70a82d413a85f1bfdab1dcb91d2303039"
     },
     "@thestralui/config-base": {
-      "version": "3.3.3",
-      "sha256": "098ddc52b5bdf46b9c01224be0d253d73a5198373bf7c3c67a92234e027e4a04"
+      "version": "4.1.0",
+      "sha256": "586c3860008624c4314e5b5de29dd29745b529d71592d0ef1b7e202609beb9f2"
     },
     "@thestralui/config-default": {
-      "version": "3.3.3",
-      "sha256": "31b94c8de709de7bad2828e41b9ecd3da63826853d98869901fceb429a38a803"
+      "version": "4.1.0",
+      "sha256": "1485e416d88b6daf2c387bab89bf3b927f462585db371cd78ae1c80d23fc92b1"
     },
     "@thestralui/config-v5": {
-      "version": "3.3.3",
-      "sha256": "3f3a96a8627aa2ce334bcf3693bdac1e5b879debcfda8f6121b5c3e5cd23be78"
+      "version": "4.1.0",
+      "sha256": "135598d31f432bef74a0e36cec10007857abc745f1a75d6eb9aef74d45f1fc48"
     },
     "@thestralui/constants": {
-      "version": "3.3.3",
-      "sha256": "2d79ec312a4a7ffe2b57085f4fe78f2b9ce42d22482e44bc2eabc9f897f9d880"
+      "version": "4.1.0",
+      "sha256": "f279f5ed0e52488de0d72bb259de577b6e77580bbe6a3f15c4afa01c7c0e2a97"
     },
     "@thestralui/context-menu": {
-      "version": "3.3.3",
-      "sha256": "a226201404a3a88b0444eee1a6c27c3b26cb74fcb3038ee0e6b1d9f7b1e668b3"
+      "version": "4.1.0",
+      "sha256": "208712d3a9ed6f83f7c52f3f0742e00d266d0ebf256cda4de5b5989b363be391"
     },
     "@thestralui/core": {
-      "version": "3.3.3",
-      "sha256": "45d2b3feaec43890c296853f9b738eac3abeff8d99ec089c4c303c7357401122"
+      "version": "4.1.0",
+      "sha256": "a19b62f1ad22edb211f0525fdc2b18469f64076a71c274a973b410e10413ca53"
     },
     "@thestralui/create-context": {
-      "version": "3.3.3",
-      "sha256": "f09e7978681f9e6b2fb51a903247dd858cef32eb8e6edc13cff79895d2000043"
+      "version": "4.1.0",
+      "sha256": "b523d40b23e061f1e6be19b7a34ebd2c7402dc49c47826a698f36fde034ca390"
     },
     "@thestralui/create-menu": {
-      "version": "3.3.3",
-      "sha256": "384ddb2c537a190fd28b0ec122e663a7cb3358809e9332d3074fe83182b29adb"
+      "version": "4.1.0",
+      "sha256": "4f2ecca6801de013f19cac32ae9a4cfd5772b50ab6b7ef4b24cf7c08b685c434"
     },
     "@thestralui/create-system-font": {
-      "version": "3.3.3",
-      "sha256": "317aed374b7e4f23d52f5e53463014a2e38ad9a7c2969ec630b008a2e2dab300"
+      "version": "4.1.0",
+      "sha256": "40c5d56d0a22a41b720bd54332407703401bcc30fa8b7afe9e9ea47998c2189f"
     },
     "@thestralui/create-theme": {
-      "version": "3.3.3",
-      "sha256": "082fb3f83c41838b64d150fb78d9392f4a0248f861f62e8b055f3192acea4292"
+      "version": "4.1.0",
+      "sha256": "4e666042450a04dd5208214370937f2728f15982a2e8cfea9fae077e0f12a50c"
+    },
+    "@thestralui/create-thestralui": {
+      "version": "4.1.0",
+      "sha256": "bf48fd0318485152c2155ab6a7fd93e83a04de1a8ac8a1dce7aa39caf6b4de54"
     },
     "@thestralui/cubic-bezier-animator": {
-      "version": "3.3.3",
-      "sha256": "812b6bf93a98f7c4fe5fd12a4d28cf497d73d283d6c20f0a6c71eab5709f21dd"
+      "version": "4.1.0",
+      "sha256": "cdc7c1389c4bed246bbd9c559ee3b4fc9e795558d3e280c09465ac1a217e6c4b"
     },
     "@thestralui/dialog": {
-      "version": "3.3.3",
-      "sha256": "38271210ab5853adcc58f983553901819d3e3ea006151ea8005bc291699fa232"
+      "version": "4.1.0",
+      "sha256": "61cdf6d175562bc7568662477805741afd691b21dda1844c5fdf74cc150cec27"
     },
     "@thestralui/dismissable": {
-      "version": "3.3.3",
-      "sha256": "2eab8963694a5061bf5b17c4aab5440efe1fa1face4f1dad174287bf3f43b079"
+      "version": "4.1.0",
+      "sha256": "50713fff9a8f078777735f0590d8983aeb03ca1c73e17e47e2b0c64595318c6a"
     },
     "@thestralui/dom": {
-      "version": "3.3.3",
-      "sha256": "a9f6e5683cc440131113a2ea19c4ecc1d8ac7b5e69b4373c09ffc6a2d20e9ff8"
+      "version": "4.1.0",
+      "sha256": "0a1203aa1fc6ee6356d007cfa006eee0014d423626939e9090e2cee3c5affc07"
     },
     "@thestralui/element": {
-      "version": "3.3.3",
-      "sha256": "7949470294c58d1b4811ce206c8cee18ebf8b761672ba1baf5992367dc805092"
+      "version": "4.1.0",
+      "sha256": "b3379a9ac3acceb6e26bcb7b349da59a2b09943b637b649f8fc427cc9ccc23ec"
     },
     "@thestralui/eslint-plugin": {
-      "version": "3.3.3",
-      "sha256": "42071ca918be6ce8ec62d9c07aaa51ecbac59531cd80f4292275c3ceda34e978"
+      "version": "4.1.0",
+      "sha256": "6afbf84809fed8953b9a58d21d04edecc8157331d1a5c321859b16d49a5d04e7"
     },
     "@thestralui/fake-react-native": {
-      "version": "3.3.3",
-      "sha256": "6298e19e24da28ed142e2c2e424f142a69bc51e3b9194a5b2bf2bc047a2abb58"
+      "version": "4.1.0",
+      "sha256": "31ebca8ba5d394bc95fd828ecf3627ec9b29b3b067c7fe43fb83969224bd6224"
     },
     "@thestralui/field": {
-      "version": "3.3.3",
-      "sha256": "add440f68167e484dc4703e7ffd1563254a521c1065984c9f40eaae7bf9c24f6"
+      "version": "4.1.0",
+      "sha256": "67ef7ea1a92cd6e10e44c9d0f071c12c9e30c81a5fd3685f5aa9c9b80372e562"
     },
     "@thestralui/floating": {
-      "version": "3.3.3",
-      "sha256": "592e0986256ef121a53aedd370056337347cee7bf4ac453bab82b2f01f2addde"
+      "version": "4.1.0",
+      "sha256": "a9bbd125a3071ab5dc57559b7d14ce2d823130271a6a6368a31825ea13498548"
     },
     "@thestralui/focus-guard": {
-      "version": "3.3.3",
-      "sha256": "6aa005e996cc5d2408f1cabaa37b48e808f24b31de573f53ce31a46f431b07df"
+      "version": "4.1.0",
+      "sha256": "9f9fe78ecfdef06f5b605bb7c5717a417051d8f4b27d60d8985d00f98ef5360a"
     },
     "@thestralui/focus-scope": {
-      "version": "3.3.3",
-      "sha256": "61552149bd36d9e567fc3b198e2f48c781a6bd45788c29c3a9e185ff695342c2"
+      "version": "4.1.0",
+      "sha256": "e9d06e2843b1a6f84d0b9151ff96dae0a7f75a782f15658830af4dff11ef655c"
     },
     "@thestralui/focusable": {
-      "version": "3.3.3",
-      "sha256": "92003183c590d5d3fae15aea402afb4b7083a58f306bc655ce504acf13297da3"
+      "version": "4.1.0",
+      "sha256": "1ffafeae26dba9480b49c31bc040939df412309e9ade48d4fea972a9e28a341c"
     },
     "@thestralui/font": {
-      "version": "3.3.3",
-      "sha256": "c9dbc4f51bf5bcdaadeee3856b36c072d45a14c6d44c39209408a714fafd24cb"
+      "version": "4.1.0",
+      "sha256": "bdbe6bffdbe47e0da6b0db8893006b71a9204e0c0456d107d242b9e7055e0f19"
     },
     "@thestralui/font-cherry-bomb": {
-      "version": "3.3.3",
-      "sha256": "31b8143930e66f3d40e16bb9e0e60765e2d15c42f94ba30c1ae1fa80408f9f0b"
+      "version": "4.1.0",
+      "sha256": "e795d57caae33e321c7076ca459b967d2c328af9aa7579f6623725e1a429a739"
     },
     "@thestralui/font-dm-sans": {
-      "version": "3.3.3",
-      "sha256": "6f07aff18fc846d67cbc5940f5cfa1dbef30c8d0f5e0a1a44994e9b51868d3d3"
+      "version": "4.1.0",
+      "sha256": "1905ddc51fc1ff14ed2e0a564b2160b31edb2de9948ea1905e4b402317912528"
     },
     "@thestralui/font-dm-serif-display": {
-      "version": "3.3.3",
-      "sha256": "719bacbb088134432abcae8f9fd33d638526646ddde5accd52017efff448cb19"
+      "version": "4.1.0",
+      "sha256": "782556a16fe066cf743f5cdac37abafa78b9c66b8c0f307b39aea13c1721cbf2"
     },
     "@thestralui/font-fira-mono": {
-      "version": "3.3.3",
-      "sha256": "f62873be566304ed5396e45a9fd9dddfd3f986b433ee9859ef18ddc7a5a09476"
+      "version": "4.1.0",
+      "sha256": "50cc50cc99b22a6a8aa3cf74f7b5d8e669554cf2edfd45859e0572fb6bdbeb37"
     },
     "@thestralui/font-glusp": {
-      "version": "3.3.3",
-      "sha256": "2bf9708fa52cbd3821d4df6f242fc26702eb3b5d21dc47c9309727e66f48ba18"
+      "version": "4.1.0",
+      "sha256": "986386bc7fa183ff1bef7599eb427518d246a5ffc0bd1cea74137c7290634fbc"
     },
     "@thestralui/font-inter": {
-      "version": "3.3.3",
-      "sha256": "f01e4ae738623b0d9f864bc258006f7d02de58550e3b001c95e3e9a2d42c0319"
+      "version": "4.1.0",
+      "sha256": "3dfba73beeeb330b44b72f0f86aafcadd0dd688433434355d619beeddaf57e2d"
     },
     "@thestralui/font-munro": {
-      "version": "3.3.3",
-      "sha256": "57d3acf6f48a9220b1c4369f0c0660a660f8ea610ce9dd73394122803e8fb166"
+      "version": "4.1.0",
+      "sha256": "84f9e2de6fcf61e6c3d2b119113dc7ee5ba006816c4145039780ef2b01af562f"
     },
     "@thestralui/font-nohemi": {
-      "version": "3.3.3",
-      "sha256": "ce2b17557709babb48417c2e25fda3db5837a2cc7df8d0e311db399e26b08b1f"
+      "version": "4.1.0",
+      "sha256": "afe0fbfae734c0507776da6e21c9eb623b482b27a3ca9190769a05c604188481"
     },
     "@thestralui/font-silkscreen": {
-      "version": "3.3.3",
-      "sha256": "91b8b8736903f9ea9721bb13992b3719305eea5beb9e5050eb5aca0315fc0ab8"
+      "version": "4.1.0",
+      "sha256": "6910161caf52e0e99d9742f32101a9d2ea6dd090a66f82454051c72470d168e8"
     },
     "@thestralui/font-size": {
-      "version": "3.3.3",
-      "sha256": "91656aa1da503df662817cc56253fcfccb2845348ee2836b2e200ce711bd68f0"
+      "version": "4.1.0",
+      "sha256": "364fcb613685186f1242e5b24a175b061b587f05d452236a6d866841e0e9a3a6"
     },
     "@thestralui/form": {
-      "version": "3.3.3",
-      "sha256": "693dc20261de8f2abcd827c2c5964a9252f68561fae302a77324151d48b2931f"
+      "version": "4.1.0",
+      "sha256": "11b089185d2b3e89e0910f4d8783e6f07911ee9509a45b5ac264cb35dc2b268b"
     },
     "@thestralui/generate-themes": {
-      "version": "3.3.3",
-      "sha256": "9d845b05e0c090f2043a2d503c858ca9953c9059af8df91b370a912e316a2c5b"
+      "version": "4.1.0",
+      "sha256": "1f64b73dbaf360e9be2de4e94014ff45d4a335ee0ed9c5b54cdc1f03594b2acb"
     },
     "@thestralui/get-font-sized": {
-      "version": "3.3.3",
-      "sha256": "0a5b174b326c2fb0d0dbb22da76ddb9aceed1df9956f2e296d6e590a2747aa77"
+      "version": "4.1.0",
+      "sha256": "b288c931614e78468b3d145e40416ab947a47642d7f13ce4c63245b0941507a7"
     },
     "@thestralui/get-token": {
-      "version": "3.3.3",
-      "sha256": "1f5d9d23f3a521f74d525685615f802ba36e318c24cd7c081081907451369a3d"
+      "version": "4.1.0",
+      "sha256": "a9cdb2c323739672ceb859ec83bd4ce7ab501d56f106f32cae16a1c5a327a494"
+    },
+    "@thestralui/glass": {
+      "version": "4.1.0",
+      "sha256": "10fc2d23f45bf0797803722afc9f8692e9667ebb80657a4e344bb0f97dafc9fd"
+    },
+    "@thestralui/glass-runtime": {
+      "version": "4.1.0",
+      "sha256": "7228df9c187e5bbb2dbc9dc31402d30cde26e55db09186263903993bd00dbe07"
     },
     "@thestralui/group": {
-      "version": "3.3.3",
-      "sha256": "3e9a79c47b78f94e5fbe6018d02e82b35a1c5849ba917be6ff0222abb3e25672"
+      "version": "4.1.0",
+      "sha256": "f1dd2e5df00db57e240f9ce20e9f7dfb3a8bed633842deff369186353f7ac681"
     },
     "@thestralui/helpers": {
-      "version": "3.3.3",
-      "sha256": "1be90a0a4e6a3e9885ed7c7e6d5043886c70ad95cf53e8f69db937ec32374842"
+      "version": "4.1.0",
+      "sha256": "128ba519fd32801aa5be1c8ba6ed1ee2632b0adaa3bd287b45e60ef74862e218"
     },
     "@thestralui/helpers-icon": {
-      "version": "3.3.3",
-      "sha256": "2d6054be5191eced9c618a4dcdd395c37d2d9b7db21a785a1015d2c9323e927c"
+      "version": "4.1.0",
+      "sha256": "e2746ea6c5944de03cf7cbcd878774a683fd9ee610cde4adfd2bf04f0802d406"
     },
     "@thestralui/helpers-node": {
-      "version": "3.3.3",
-      "sha256": "11899deb82197a9c5c3e8b5358c7201a5f88eefb42595747e5cf1157e2e423ed"
+      "version": "4.1.0",
+      "sha256": "e9915912e4849fff9110771ce53d7e6601eb3bcc17c675cec832cecbd2b857cb"
     },
     "@thestralui/helpers-thestralui": {
-      "version": "3.3.3",
-      "sha256": "93931080bf57434073e1583988fd3df5f131dba4fd89512eef07eec5c24fb1b6"
+      "version": "4.1.0",
+      "sha256": "759fce59fd90f4896bb38787b849420e9e75024aaac431e10290c4827a5a3ec3"
     },
     "@thestralui/image": {
-      "version": "3.3.3",
-      "sha256": "f4c4f1375f89fa65c733c3b749d14a0de5c325309ca6f88ead18622ba14ad697"
+      "version": "4.1.0",
+      "sha256": "fbfee6a33753a1718893b3b6b2f1a336310aeeb8daa5fdf7c6b69921ded06f46"
     },
     "@thestralui/input": {
-      "version": "3.3.3",
-      "sha256": "86ff8334d71a3cde8fdae3533838fa45b09e0b8b4c34983abf9aaeb413a0d741"
+      "version": "4.1.0",
+      "sha256": "bc699e19ef85c0f2b10a966f5522c7da4fedf696b1d863d55487c676bf774133"
     },
     "@thestralui/is-equal-shallow": {
-      "version": "3.3.3",
-      "sha256": "e6acfc983a99d3014e9cbdf2c9207b7ef6eb86074c11f2309289f67bd2bf3f13"
+      "version": "4.1.0",
+      "sha256": "cbe8458228766584c7f068d159656586a0885dc11f80c31c756a942453c80cff"
     },
     "@thestralui/label": {
-      "version": "3.3.3",
-      "sha256": "46ae3f90deaa08b60924df6992fa960468e15652f29ee49e56df46628dfccc46"
+      "version": "4.1.0",
+      "sha256": "5821a8db8327afb3761251d4b075e443942ab36f7225de79d28c32e3730fe137"
     },
     "@thestralui/language-service": {
-      "version": "3.3.3",
-      "sha256": "db492107236b77bc0faffaa537dc7489815010c93cd1d48d71087f20085badfa"
+      "version": "4.1.0",
+      "sha256": "09b7ab88966382e61a9ee066e4c6093a13e7b7a1190babfc31a39139e42716da"
     },
     "@thestralui/linear-gradient": {
-      "version": "3.3.3",
-      "sha256": "bb38d30c8f7495fa24d5f706eb98869b7ebf1efb454012032ee69f757a77a23e"
+      "version": "4.1.0",
+      "sha256": "3b97dca5fd5df524a0092f2c8ac08132520eaa880a1bad1f17a2b94386ee6742"
     },
     "@thestralui/list-item": {
-      "version": "3.3.3",
-      "sha256": "6b5237e50ac30bb609c448f93b0bbe5e296de2fc3bb9b34ac626fbe3e0549734"
+      "version": "4.1.0",
+      "sha256": "74b8d3b7d72c3c6e8b83e3d2789750a54cd5e230141f6f7c9ce40fdf795423e6"
     },
     "@thestralui/local-icons": {
-      "version": "3.3.3",
-      "sha256": "71f80fae5948900d6f06d634a479919f2048c3e44ef4034dc5c5b78023991cff"
+      "version": "4.1.0",
+      "sha256": "9a40469de62d1012ebdaaee85c49cd75a7fec1d5154f5f9e231f642cafa4d8a7"
     },
     "@thestralui/logo": {
-      "version": "3.3.3",
-      "sha256": "e5c09698587bcb614b6400358a364bac7d49d68575b0ad60e577be1fb88ee785"
-    },
-    "@thestralui/lsp": {
-      "version": "2.7.7",
-      "sha256": "03b7b1952fc5a2c981e3ef0fcbf4da2983ddced905d79ae0303cad007edb14e6"
+      "version": "4.1.0",
+      "sha256": "6978f6cec896abd07aac22da8bd0e0672903e276241d3b69ccc6757f7a160e6b"
     },
     "@thestralui/menu": {
-      "version": "3.3.3",
-      "sha256": "4a3cd26b36b8005b89cecf87d9430a3c84e73808a9c602ffa2df8996d035d320"
+      "version": "4.1.0",
+      "sha256": "95c477a1dd3f1f354e770e8dcdaee4aa28331ed239d0be4830e2d0277cd83aea"
     },
     "@thestralui/metro-plugin": {
-      "version": "3.3.3",
-      "sha256": "c99556f86c0eeee1e913160de60e781f57b500a319f77a622b2272bc9f422552"
+      "version": "4.1.0",
+      "sha256": "7d2a3f284e3861249f68ffa7045b31fd6a11e99035b2075d8cdcf8098a1abd75"
     },
     "@thestralui/native": {
-      "version": "3.3.3",
-      "sha256": "dea239a755752113f789b2be7fafeb26fdc69a6bf2d394492fb20268bcec0245"
+      "version": "4.1.0",
+      "sha256": "7c2f85c05b599bd2523bdf6fa56d94039ef57cbef101f82b912e615a589bf4b4"
     },
     "@thestralui/native-bundle": {
-      "version": "3.3.3",
-      "sha256": "ae2c985a2bdc4e1b984b369ada52b1985d28ac0ae721f8cae80273fb0d3f3d88"
+      "version": "4.1.0",
+      "sha256": "c618ae486799121adefe9fc903453c2898213a7bd6b6340c2c4a685aa386a526"
     },
     "@thestralui/native-ci": {
-      "version": "3.3.3",
-      "sha256": "887dcc048eea0386a7db612925bc9027e918bb5cbe322d3199228ff6eea24d89"
+      "version": "4.1.0",
+      "sha256": "488948d5189c381927291d27b817280e18dc3182290c5d06a45b1ae085b93e31"
     },
     "@thestralui/native-registry": {
-      "version": "3.3.3",
-      "sha256": "2179dde1af1212d64e5cb732ce4087daf847094f2792aedbf0804df4bcd85574"
+      "version": "4.1.0",
+      "sha256": "9867f435e74f01126147860a82d24e57b54ad525ac7a4da19b59eadf4ce168ca"
     },
     "@thestralui/next-plugin": {
-      "version": "3.3.3",
-      "sha256": "8f5988f2c655b9b5b326f4d8cbcbfc77d7987f9a903fc967935b37ff15c56b93"
+      "version": "4.1.0",
+      "sha256": "9030c197c0ae34701e1f0cda6a4c4314272f01d288b000bf5d73646c07de71e0"
     },
     "@thestralui/next-theme": {
-      "version": "3.3.3",
-      "sha256": "bcda55b2b5ab77f5e472628eeb57c11757548ebfefcbbf06bf341a2c17b83625"
+      "version": "4.1.0",
+      "sha256": "58db5bc027822355daba7f944037e439428be33d616b2bc31fef20567c970d5e"
     },
     "@thestralui/normalize-css-color": {
-      "version": "3.3.3",
-      "sha256": "1a66775dacf289636e39d64b2575e628003eadac82d3ec2092644d2a6b382a8d"
+      "version": "4.1.0",
+      "sha256": "3c8b8eb988837a147f1e93b5637346ffd6089bae62b6689194cf81fbefd45146"
     },
     "@thestralui/polyfill-dev": {
-      "version": "3.3.3",
-      "sha256": "4f12e690b744374a70fee429bd60a528324bcefc627370347a4a92ea3038bbb6"
+      "version": "4.1.0",
+      "sha256": "39b5c0a9e4b3097a522f5a023c76d94cede0a966d38966bba186bb5d7a33c53b"
     },
     "@thestralui/popover": {
-      "version": "3.3.3",
-      "sha256": "5827b449117d2108d9f4c16284a102d42909bd9a9dfc810577f31457aac90c15"
+      "version": "4.1.0",
+      "sha256": "c47904a7ceb175fe3f31b06fc391a6a284c081e6e016e0b3334c522d5342abea"
     },
     "@thestralui/popper": {
-      "version": "3.3.3",
-      "sha256": "2f8259c5dcedc86cbd29b6d936edaf39fdd966e367e1df1cab70d83d55a95841"
+      "version": "4.1.0",
+      "sha256": "79f3700b89ffbef2bacb8c7242f8bba595f9cde65b44e65e848a3f108be316f5"
     },
     "@thestralui/portal": {
-      "version": "3.3.3",
-      "sha256": "66b41e015c10da4fdc032235ffe62781c8ef8970281e46ffb2a47b73fb9259d2"
+      "version": "4.1.0",
+      "sha256": "db75e78b5a2a2d18c93fb545aa9bde9f2ac70ff09e5991bf95f4e7e29dde8fae"
     },
     "@thestralui/progress": {
-      "version": "3.3.3",
-      "sha256": "4814c8d44ca5c96bc432228276748fc648f22d9c75bc583f2f342f29211e6b73"
+      "version": "4.1.0",
+      "sha256": "c8c0a87800ea85df9d1851ae0eba4dc5f6b787a23f1028da7e1831de8c4e17f9"
     },
     "@thestralui/proxy-worm": {
-      "version": "3.3.3",
-      "sha256": "1f166851deba79ae6f7ccb4b17222aa2d4d18588aaa33778c97e2387ea50ec27"
+      "version": "4.1.0",
+      "sha256": "45724bfb69cac0e5da5d4c765a923918efc1ca8407ad857906241d40154b369c"
     },
     "@thestralui/radio-group": {
-      "version": "3.3.3",
-      "sha256": "eab7df7f4777ee4f70c8f80326600f12830e2a1e3a93a3eb07e52ffab11f4399"
+      "version": "4.1.0",
+      "sha256": "22d40a36a468910ee47fd623d462da589c2b3ba7f6018ea9620ffd59b612e34b"
     },
     "@thestralui/radio-headless": {
-      "version": "3.3.3",
-      "sha256": "2d9f1b26c6f990b060285bbf9afd8bb70bb1b89c41d1702fc5d3b5cfccde8f15"
+      "version": "4.1.0",
+      "sha256": "4e1727361d24c006dbdd2131a04549d426b1ea84cc94f6079f9fd6a314a244c3"
     },
     "@thestralui/react-native-media-driver": {
-      "version": "3.3.3",
-      "sha256": "65276287664908b89bfb3c577d33c921c55337f7de3fd62ca41c71f40a3ee0f3"
+      "version": "4.1.0",
+      "sha256": "dd004ba2fcfc0b1e9665b348215451d8d2638de959d78080a1630c1588c8bce8"
     },
     "@thestralui/react-native-pan-responder": {
-      "version": "3.3.3",
-      "sha256": "1d90960f131b5c4b83539c6e15214502dc8fd715af94b0861916cf1bf8a07500"
+      "version": "4.1.0",
+      "sha256": "9431012f8927ce9945f1bb209473058964391c21b4a1e2343b695aa71dacdeac"
     },
     "@thestralui/react-native-svg": {
-      "version": "3.3.3",
-      "sha256": "83193f02dcfa035895daea0cb62a27019b8a7094d5bd9126e2a7a510b903fa72"
+      "version": "4.1.0",
+      "sha256": "5912c073966f1ca6934a6bf711927e71d3382b5dd99ac9f1f97da989f9c2ee64"
     },
     "@thestralui/react-native-types": {
-      "version": "3.3.3",
-      "sha256": "f6dcaeb0813f6ff3f0642a49a2d0ffd5878f62eb5b1f0c5acbbab37219758d29"
+      "version": "4.1.0",
+      "sha256": "9d30044d6f743ec4de510445daabf5a2f9fb23541ab4f64a310250e5815bd234"
     },
     "@thestralui/react-native-use-pressable": {
-      "version": "3.3.3",
-      "sha256": "065e18ba3a34fe5fec0595cde11a020cbe71b5b31408ad8d549625bc83565ea0"
+      "version": "4.1.0",
+      "sha256": "652522596701f5918e27142005691668bdda83f555a0dc0583cd64dd1d6c13f2"
     },
     "@thestralui/react-native-use-responder-events": {
-      "version": "3.3.3",
-      "sha256": "3465082e8a3fce50c4b9c90866c8e0b3f829e46d21cccc3b564034d4147b1b4e"
+      "version": "4.1.0",
+      "sha256": "7862187decfedce63dfee377e8408e6732b778fa9ab8ce97d212a41db538f145"
     },
     "@thestralui/react-native-web": {
-      "version": "3.3.3",
-      "sha256": "37453a8c1ca0fe3a305513d29616164a32c8d5cc5ebd3aac70dcb18d27646130"
+      "version": "4.1.0",
+      "sha256": "a0a7e66aeaa7eb727764bb3c72a0b64f1cbd1d82c4bb3030569130da951e1685"
     },
     "@thestralui/react-native-web-internals": {
-      "version": "3.3.3",
-      "sha256": "726cf47798900326ea8b98d97309012964d11c6ef4d7196980ca43001e395682"
+      "version": "4.1.0",
+      "sha256": "b8bdefc30a05cb046185ea0b70d4e6164e9f8c0402c6d49ab421a02c15b4d52f"
     },
     "@thestralui/react-native-web-lite": {
-      "version": "3.3.3",
-      "sha256": "3b91f2b5ece4ad6da0c5aae5ee27430ecb25387bfe79037c7cab4bff3bfad99a"
+      "version": "4.1.0",
+      "sha256": "a8c172d45cae7bd58ec940d2f93be2a1d6464746f7e262ba31e6a91c83ee374d"
     },
     "@thestralui/remove-scroll": {
-      "version": "3.3.3",
-      "sha256": "100a299f16f88ec902e8e26c26109324a0f539b01f0fd34587b2b1d15b15f2a9"
+      "version": "4.1.0",
+      "sha256": "da42e3a428f50ef1a8771e3df12f9946e7cd0035b871091193730e2937eeec5a"
     },
     "@thestralui/roving-focus": {
-      "version": "3.3.3",
-      "sha256": "f019f0b7041f57fc056f846576d9e680c1f14d30a3a42b70fe385eecf873f514"
+      "version": "4.1.0",
+      "sha256": "20a786e095653b019c83f30f63206c2e340cf86e2d4ec7e89a0c6711c2ed4a2d"
     },
     "@thestralui/scroll-view": {
-      "version": "3.3.3",
-      "sha256": "1fc6556781ac0ea55fd17c9ad01609d0f2e5ba80cb51dc56afd2177dd5e5cf50"
+      "version": "4.1.0",
+      "sha256": "d097ae8f260c313bce7a8fd722654317cd1f5800c34a9e767b204a040aa10dce"
     },
     "@thestralui/select": {
-      "version": "3.3.3",
-      "sha256": "67778ad09b6f82482c5c91e740e17766d0ccd49ab21cdb6db5703dc74fcf1c9c"
+      "version": "4.1.0",
+      "sha256": "959404977e6a38f9d919c0d47f15c54384b83edea02dbc0a6dd16a968fc8e385"
     },
     "@thestralui/separator": {
-      "version": "3.3.3",
-      "sha256": "88c78d932027ebd9f4ceaabfffbbe1c71c3777a8e683141122925385a7f963e8"
+      "version": "4.1.0",
+      "sha256": "dd67df1a8c64cd1a86e1ab9d56299c398763b097537ca7b06e67d2c02625c7fb"
     },
     "@thestralui/shapes": {
-      "version": "3.3.3",
-      "sha256": "1e46b224c3d1a02615e584162f4d4d22d2fadfd43ba2ff225df61e0a0f508ed4"
+      "version": "4.1.0",
+      "sha256": "333240e8dc35b0b432d3150485413b46de6bbbc6128f16849cf1df613e26c768"
     },
     "@thestralui/sheet": {
-      "version": "3.3.3",
-      "sha256": "487395b136a8743887a33fc28efa33245ef5fc3c79411b32546c01a0ab8cabe8"
+      "version": "4.1.0",
+      "sha256": "7035f55a24641d65f37a2b1a365398a5db618b5881535d753bfbb49f41faf840"
     },
     "@thestralui/shorthands": {
-      "version": "3.3.3",
-      "sha256": "728ad7e76d4df6ab675c20286905f61dea035f776ac3ad4791338241efcd7cd3"
+      "version": "4.1.0",
+      "sha256": "4b56ec27054f559c9eb9169edf3093a0b5691236d6fda24b3a8c08124746009c"
     },
     "@thestralui/simple-hash": {
-      "version": "3.3.3",
-      "sha256": "d33472870c29cee93714fab17c46d88315fedf875f525ccdf0ca18a1978bb9f7"
+      "version": "4.1.0",
+      "sha256": "0d628e0ffa265d2b099e33ce3157e370f1a7b07e539cce12da787c78bfa59bf2"
     },
     "@thestralui/slider": {
-      "version": "3.3.3",
-      "sha256": "3c11ca68b7d411e91b942e6efc8e51a1ef303e354c57de5090a3a901274f5986"
+      "version": "4.1.0",
+      "sha256": "e04014e4210cf0a2aa8e1d260a28f7c21d35b08ebfb7cea81f75193b1ccdc2f7"
     },
     "@thestralui/spacer": {
-      "version": "3.3.3",
-      "sha256": "fa613258eb5d26beb7cf606e14a3f570eecd02d73058ddf36d4d7c3ce5436118"
+      "version": "4.1.0",
+      "sha256": "1e6c6db01d223ef86ce0a9e0af08e15350d3467769d4d6d93a4cebd889a13f63"
     },
     "@thestralui/spinner": {
-      "version": "3.3.3",
-      "sha256": "c72dd90d6cb17c5d9511a9fbf50d61847148af1189d8b1ca1f7def2a5b01001c"
+      "version": "4.1.0",
+      "sha256": "440b1e2c8d0212f56d98fb2b44db7edbc9622659edf4e5df127ddb8833224d24"
     },
     "@thestralui/stacks": {
-      "version": "3.3.3",
-      "sha256": "22cdaed8be41b2bb0a45eabe097e8b90dac1ea68140c390028a0a0dd1a14dfc2"
+      "version": "4.1.0",
+      "sha256": "f6903e76f33c156f8921d1e793de69ed3e3482f1a63221725b7f46be89013052"
     },
     "@thestralui/start-transition": {
-      "version": "3.3.3",
-      "sha256": "adcc1b05af488dca1e423dacfbeb6ec0b389964eb345dce0323c612c0d82d107"
+      "version": "4.1.0",
+      "sha256": "0ad8240828d7bb2652db12c555eb5eab952f3edf1840cf41ccc4ff784471b314"
     },
     "@thestralui/static": {
-      "version": "3.3.3",
-      "sha256": "ead18d67412fab46a5160dc7ba658dc359d561583b99568ffdf7a23f5d1a3462"
+      "version": "4.1.0",
+      "sha256": "c4bda7a8d62938ffcf864981034deb83303c2c1b4f83ae0e765fa123b3e2ea1e"
     },
     "@thestralui/style-grammar": {
-      "version": "3.3.3",
-      "sha256": "16b899ccdb3b40b237933730ffc8948c31e2855125016451148995e633411cee"
+      "version": "4.1.0",
+      "sha256": "2d7aad0768b9debeb0ba081eeb1a7693339e71cb7bafce431de0de1518b1a1ed"
     },
     "@thestralui/switch": {
-      "version": "3.3.3",
-      "sha256": "db8e6656f3d6abd4a4b67ad7c833c2c1a70b625ccd85690f9d0ec4d73bd29a69"
+      "version": "4.1.0",
+      "sha256": "e6109cbab83415a175815f3defe59e84f4d1bcd343adf1e871eab0a113b4f59b"
     },
     "@thestralui/switch-headless": {
-      "version": "3.3.3",
-      "sha256": "a7dd47a5c68ac4d2c4c490acf4cf6ae0b194b9405dfef93f583ee2e0c653c617"
+      "version": "4.1.0",
+      "sha256": "f55fbb336242a39e93b45cb81f6415fdb8262634df90fade9d9f5acc583dd0a8"
     },
     "@thestralui/tabs": {
-      "version": "3.3.3",
-      "sha256": "8ec46a85b16771fefd8b47e54148612d168e37e6b096742764b99287dc73686b"
+      "version": "4.1.0",
+      "sha256": "9472456e35d969e6be229c91df917d28585a8f62577c963b3582f9c5087f9c3b"
     },
     "@thestralui/tabs-headless": {
-      "version": "3.3.3",
-      "sha256": "cde33a6ed86b13a7222003416cb62cd9566b079809ec00b2def94e12f5bc0fcb"
+      "version": "4.1.0",
+      "sha256": "b381e3c9335cdf0d28316a98f392687c6a81d392ae2aef30e8fc0eec70ba17bd"
     },
     "@thestralui/tailwind": {
-      "version": "3.3.3",
-      "sha256": "5d9f4099632e7ce6901fc38bf7f0675b69afc3fbcbced9882c740f8a0124c1f7"
-    },
-    "@thestralui/thestralui-dev-config": {
-      "version": "3.3.3",
-      "sha256": "3b470490976c191fb303b457cde583a45bb3c05ca4f529461e0e4f0302cc1e63"
+      "version": "4.1.0",
+      "sha256": "4ff2519b908949da427e2ffb35ae0a89d5d02d3c1aa3825a0d42d175fc0f08cf"
     },
     "@thestralui/test-design-system": {
-      "version": "3.3.3",
-      "sha256": "8ad5bfa86725223da7323fbd78e93ee5efb8c136ddca6faee39a564e67e633da"
+      "version": "4.1.0",
+      "sha256": "f0ebf3dd8c89a071a2576f6084d6a74a68bb8c3ec1190ff6f548d900c8e852cd"
     },
     "@thestralui/text": {
-      "version": "3.3.3",
-      "sha256": "f12bc7edcf521994dced21390d51a54a25bdb96c60ef9b493cf012c6a8deb15c"
+      "version": "4.1.0",
+      "sha256": "2bb4511108fd2fd954292856fab8ad49c75be21448874c65d02e5d9e06f2ac6c"
     },
     "@thestralui/theme": {
-      "version": "3.3.3",
-      "sha256": "d24c669a33c3162ea3a7ef443102395f23b70adb8ab86d76fee33aabe98b539e"
+      "version": "4.1.0",
+      "sha256": "39bfcd824fd56df0cc19ddf36d5ef0f39e5785438c3d22a4cf9df9cbf86466c2"
     },
     "@thestralui/theme-base": {
-      "version": "3.3.3",
-      "sha256": "5dc01cbd24399c0f34a359c80559d080e79bfd7f8a933f845d885f380e40adec"
+      "version": "4.1.0",
+      "sha256": "220589a935f61b7724bf981c732b653ad96af203d71abcb4ab0305a093a074b5"
     },
     "@thestralui/themes": {
-      "version": "3.3.3",
-      "sha256": "2230b0de94241e067138a8f2b089c282338e0ae2e49daf3b7603faeb31587d79"
+      "version": "4.1.0",
+      "sha256": "cdb74c5da1f3afe42b7ff569c7f0b82a3a5cd218226ddd210213387cdea27ccb"
+    },
+    "@thestralui/thestralui": {
+      "version": "4.1.0",
+      "sha256": "1c22f49737779fb06adaf4256f341b3b9c03154bcb20b682d57283ed7834fc0c"
+    },
+    "@thestralui/thestralui-dev-config": {
+      "version": "4.1.0",
+      "sha256": "b4648a1af753f7d17c91dabc2e7527056b62a1f5bdb43f0fcd1ea002de1a46d4"
+    },
+    "@thestralui/thestralui-loader": {
+      "version": "4.1.0",
+      "sha256": "7c4d3c5966b71c377a714465c60aedaf6e10e442657f8d1de611f10b5a110907"
     },
     "@thestralui/timer": {
-      "version": "3.3.3",
-      "sha256": "7d6b1c4d9789c463ee798809d0df09c634def4e6580c1823ac14218c93df8fd8"
+      "version": "4.1.0",
+      "sha256": "613a0b4e330622d2ed33be4ed0425af5510416aa27a34c5a141b9aac423a8a66"
     },
     "@thestralui/to-tailwind": {
-      "version": "3.3.3",
-      "sha256": "f2674a6903d9f06820c4d4a799a24bc107198478d42c114264f020c42dbcafe9"
+      "version": "4.1.0",
+      "sha256": "652281b43b6ca1e41b41938f30cdc3ceb0085ed3b93fa74cddd1d6c2defba318"
     },
     "@thestralui/toast": {
-      "version": "3.3.3",
-      "sha256": "14de972b37bb2d8cf65801e7abf78f0ede9c3f4fdb9bb4fe06324987cd0caef8"
+      "version": "4.1.0",
+      "sha256": "3380242cc7f947f46234d9189b3ee219789b58ce1365025de4923b5a76bd2ebd"
     },
     "@thestralui/toggle-group": {
-      "version": "3.3.3",
-      "sha256": "0d0d799f21e520b2b62a55a1ffb62ff76335a299fc92664b8ea648cd55fe29d7"
+      "version": "4.1.0",
+      "sha256": "82729c9bd8a17964d4aab7bd9c885b99328d78f4f58b39d55d902f369b2125ed"
     },
     "@thestralui/tooltip": {
-      "version": "3.3.3",
-      "sha256": "12601d6832da935a76a7ac0af48a94a6209f9a37153793110b8131588441bd43"
+      "version": "4.1.0",
+      "sha256": "83711163d6e258c57d64698dab45810bd0671f8f9ab530cb7bbb49b2e71f6d3f"
     },
     "@thestralui/types": {
-      "version": "3.3.3",
-      "sha256": "4d5a96ed725891333362e0a8980d8354a5b3eb9390fb5efc83678cf09655a76f"
+      "version": "4.1.0",
+      "sha256": "e0866f618a2c84ce17aebc45abcaf47b882582ba526f3bc3fa403d1bc8248c33"
     },
     "@thestralui/ui": {
-      "version": "3.3.3",
-      "sha256": "a773fe116c7d8fe4a034f555d64aefb65d2f576a25b6b1d4abcffdfc53cf809a"
+      "version": "4.1.0",
+      "sha256": "ea94ae3c0ee5f5068d26b05368d2e22aa5597944f52e3fbb73cdafe89a25d893"
     },
     "@thestralui/use-async": {
-      "version": "3.3.3",
-      "sha256": "a16c236df249ff139b037ae23822f22a327a2d3ad23623a413188e3b367edeab"
+      "version": "4.1.0",
+      "sha256": "9ee0de6837c765e099b12270d9e05e1afeeeb3b26718cd24e6fbf13231f925bb"
     },
     "@thestralui/use-callback-ref": {
-      "version": "3.3.3",
-      "sha256": "8a1b2af01db111df27483a89acee69f8c31402f342cfbf9898a60c2d56a1aeb5"
+      "version": "4.1.0",
+      "sha256": "2e63705f2018006922f3e28ce70db5599dd43f472145c8928726b75945879740"
     },
     "@thestralui/use-constant": {
-      "version": "3.3.3",
-      "sha256": "f1ac454084d0c26930d3d2bff04a337b1525b29c0e58658c3658c078b13bdbaa"
+      "version": "4.1.0",
+      "sha256": "c9f9ed65e712938da92c123c589401de5487590e821f3f1d94e06e37c57c7c8f"
     },
     "@thestralui/use-controllable-state": {
-      "version": "3.3.3",
-      "sha256": "4708f4d77b0d7d29aaac826ae85c46d887f5a22bab370a4abac750263ab7558b"
+      "version": "4.1.0",
+      "sha256": "c7b5dbeec8ffb10fe8e92e72c9e013022d33fd275600ab700e59d38b080f6b1f"
     },
     "@thestralui/use-debounce": {
-      "version": "3.3.3",
-      "sha256": "c851f9b208c7543befc210d002f07e8c58e856d900ba4ac3beef817595fbdba2"
+      "version": "4.1.0",
+      "sha256": "1f46a972edf2e786a361410ee1f09bd532d4337bc9753202ae677a6b950635be"
     },
     "@thestralui/use-did-finish-ssr": {
-      "version": "3.3.3",
-      "sha256": "a08a7d6b731d01133f2c0b4f982b0f3352bfb9f436369674a8425dc09696a938"
+      "version": "4.1.0",
+      "sha256": "d33cdf537f4372a1c8928e3f9cdf3cd420dfb4a15101a8413fb2ab7d09f4e4fa"
     },
     "@thestralui/use-direction": {
-      "version": "3.3.3",
-      "sha256": "2223a61b5f96dc4e47e12c7a692b450523b315b735ded647eea8cf2981a4af49"
+      "version": "4.1.0",
+      "sha256": "5e931e6b1aaa886c24f1ea273a7c1d1d58e891a16783e4d9b6664b7a7847c669"
     },
     "@thestralui/use-element-layout": {
-      "version": "3.3.3",
-      "sha256": "f5bbb0864e082b30a2663e6e5b21aa4120ce6a953fff07c53e8fa43bbf21c38a"
+      "version": "4.1.0",
+      "sha256": "6275fff002fabe72e55acc7175c6923fbffde4ae62d17c9c4bde489ee8dcde2d"
     },
     "@thestralui/use-escape-keydown": {
-      "version": "3.3.3",
-      "sha256": "62967e2b9e7eba66c31944c654ec7cacc7fd6bf1c306a1ae030f3f80a711c7ec"
+      "version": "4.1.0",
+      "sha256": "502bc2cabfe233bb6596fa1b6929cb3d5d88c9e52886802234cfa83b23af9f47"
     },
     "@thestralui/use-event": {
-      "version": "3.3.3",
-      "sha256": "2a94b2c1d2ea7b1e34a620a0779c828f73e1354d484fce019bc1b120e2cfab66"
+      "version": "4.1.0",
+      "sha256": "07fb6802f449b0f072254cf1ada85eab2ae29dca6bb6f7990a996ef9bb386b01"
     },
     "@thestralui/use-force-update": {
-      "version": "3.3.3",
-      "sha256": "1890489089fecee7f754c4a1761f495bca8f4aaca15d5d784a28cb573c964da7"
+      "version": "4.1.0",
+      "sha256": "09613995ad7afc3b1bd78fe27ec3a7e5ba90632db60a6a781a22e372130e0bf8"
     },
     "@thestralui/use-keyboard-visible": {
-      "version": "3.3.3",
-      "sha256": "88129d189001fb800eeb055f64be40ef02cffec8b927549e0c9a203474ec0602"
+      "version": "4.1.0",
+      "sha256": "4a391b1342ef1e84a7b395ac1b1a671a81ff592071ee425a25bda52b9baf3f82"
     },
     "@thestralui/use-presence": {
-      "version": "3.3.3",
-      "sha256": "d503c74a4f430784464bc44f4a420eba3dfd7b233d6928b60b1c7bd2239c1e79"
+      "version": "4.1.0",
+      "sha256": "2db2ed01a551d440bf482c5f3f786986df31022b0331d2338dfd40771a362d67"
     },
     "@thestralui/use-previous": {
-      "version": "3.3.3",
-      "sha256": "242dae1678da403de297c477f92fbbe70e1c6efa90c4fef9b53e2279b3ed244c"
+      "version": "4.1.0",
+      "sha256": "93b4a253a03df52756b9f9c341c689d213ed5576a1fbe899937298e7958b5353"
     },
     "@thestralui/use-store": {
-      "version": "3.3.3",
-      "sha256": "c2120036748a53f45702b70490b09c6040780628850c41e65e8d59aed7bcf492"
+      "version": "4.1.0",
+      "sha256": "7eb4a0e2730b7cfc7181a1ccd0cb0e91fcf8ede2c42d651d1a0eae7da8b5ed34"
     },
     "@thestralui/use-window-dimensions": {
-      "version": "3.3.3",
-      "sha256": "23f7ba965d40076313e5d8c587abd47e02b2ead532f85b3c327d34665cadc761"
+      "version": "4.1.0",
+      "sha256": "b703d69a9364d9b3ffe66f025cdb6b51052b6a750c87aeb253c452aa35b125e3"
     },
     "@thestralui/visually-hidden": {
-      "version": "3.3.3",
-      "sha256": "71ee5297fc3be068e9504ca42397512834416fd1b99860e48017b8afcecb7f21"
+      "version": "4.1.0",
+      "sha256": "672024e5c2d3c972b382ec0aca941891894c363d0e1424329d5836afbe8001f2"
     },
     "@thestralui/vite-plugin": {
-      "version": "3.3.3",
-      "sha256": "0fac175cc14c17564441b4932c7a1eef648c8f5d4c97f24f58ebfc0469ce2a98"
+      "version": "4.1.0",
+      "sha256": "7b6d364c357e04f82cb036ca12e8b7018ef57dcee7b936981f57062b1f63d400"
     },
     "@thestralui/vite-plugin-cjs": {
-      "version": "3.3.3",
-      "sha256": "194a50e0381581b5b564e5318cd6b12a8e5208484a906c531b175e390a2a5e06"
+      "version": "4.1.0",
+      "sha256": "5072836873303b814f8bfcc1bb7bbf32d104744d3e36c46528b9c658fa28cc7d"
     },
     "@thestralui/web": {
-      "version": "3.3.3",
-      "sha256": "29165984fa21ed610c48ba0df5425c5e5d2babd81ea0d2c04a71614006a803ae"
+      "version": "4.1.0",
+      "sha256": "37d4b75074519bfbaeb65f976a2f1d3f4d9bf61fa898bfb362ebe749f652a7a4"
     },
     "@thestralui/z-index-stack": {
-      "version": "3.3.3",
-      "sha256": "5ea7e81f16b70a1dd19bea9b0fab224e92b9c697fc5f4c762f9ebf28ac721eb9"
-    },
-    "bento-get": {
-      "version": "3.3.3",
-      "sha256": "cf89be691836837b88510db79bb6f9c9f90f60e9314038045d95e52df2dd9dcf"
-    },
-    "create-thestralui": {
-      "version": "3.3.3",
-      "sha256": "79f60b59ae3b6f40e9c6e441d9f1f2da21d37f1d67190daa352db934be12337e"
-    },
-    "thestralui": {
-      "version": "3.3.3",
-      "sha256": "3cb30f3f95563d15ed2bb5d132d543f873bf1fd51537ff4414fbda9ebe71ffb1"
-    },
-    "thestralui-loader": {
-      "version": "3.3.3",
-      "sha256": "0d7ea6bacacfe15b05b31817b8d9cb8bec03b8b2c737860693382098288cc810"
+      "version": "4.1.0",
+      "sha256": "85d7457a57d1cbeb6fbdcbe1f202169363f0048afb87484e542c53c8e94be782"
     }
-  }
+  },
+  "registry": "https://npm.pkg.github.com/"
 }

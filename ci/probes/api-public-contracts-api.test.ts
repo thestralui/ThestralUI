@@ -55,6 +55,31 @@ test('a first release requires its exact plan and reviewed packed declarations',
     expect(compareContracts([next], [next], [plan], 'release', root)).toContainEqual(
       expect.objectContaining({ rule: 'version-advance' })
     )
+    // Outside the release preview a checkout may carry the pinned version.
+    expect(compareContracts([next], [next], [plan], false, root)).not.toContainEqual(
+      expect.objectContaining({ rule: 'version-advance' })
+    )
+    // Unscoped workspace packages match their @thestralui-scoped release pin.
+    const pinned = { ...next, name: '@thestralui/widget' }
+    const unscoped = { ...next, name: 'widget' }
+    expect(
+      compareContracts([pinned], [unscoped], [], false, root).map((v) => v.rule)
+    ).not.toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^(api-release-reference-missing|api-package-removed)$/),
+      ])
+    )
+    // A package the release never publishes needs no release pin.
+    const manifest = join(packed, 'package.json')
+    const original = readFileSync(manifest, 'utf8')
+    writeFileSync(
+      manifest,
+      JSON.stringify({ ...JSON.parse(original), skipPublish: true })
+    )
+    expect(
+      compareContracts([], [next], [], false, root).map((v) => v.rule)
+    ).not.toContain('api-release-reference-missing')
+    writeFileSync(manifest, original)
     writeFileSync(declaration, 'export declare const widget: string;')
     expect(compareContracts([], [next], [plan], 'release', root)).toMatchObject([
       { rule: 'api-report-drift' },

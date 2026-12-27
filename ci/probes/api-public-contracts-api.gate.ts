@@ -45,6 +45,10 @@ const json = (file: string) => JSON.parse(read(file))
 const sha256 = (value: Buffer) => createHash('sha256').update(value).digest('hex')
 const reportPath = (name: string) =>
   join(reference, 'reports', name.replace('@', '').replace('/', '--') + '.api')
+// Unscoped workspace packages publish under the @thestralui scope, so the
+// pinned release may name them that way (scripts/release-npm-registry.ts).
+const sameRelease = (released: string, workspace: string) =>
+  released === workspace || released === '@thestralui/' + workspace
 const declarationKey = (entry: { subpath: string; conditions: string[] }) =>
   [entry.subpath, ...entry.conditions].join(' ')
 
@@ -151,7 +155,8 @@ function policy(
   next: PackedPackage,
   migrations: Migration[],
   violations: Violation[],
-  compiled?: ts.Program
+  compiled?: ts.Program,
+  release = true
 ) {
   const oldParts = old.version.split('.').map(Number)
   const parts = next.version.split('.').map(Number)
@@ -181,7 +186,10 @@ function policy(
   function added(change: string) {
     if (!minor) finding('api-addition-version', change)
   }
-  if (!advance)
+  // A development checkout may still carry the pinned stable version right
+  // after a release. Any API change then fails the version checks below; only
+  // the staged release preview needs a version it can publish.
+  if (!advance && (release || next.version !== old.version))
     finding(
       'version-advance',
       'Candidate ' + next.version + ' must advance past ' + old.version
@@ -656,7 +664,7 @@ export function compareContracts(
   ]
   const roots = new Map<string, string>()
   for (const next of candidates) {
-    const old = released.find((p) => p.name === next.name)
+    const old = released.find((p) => sameRelease(p.name, next.name))
     if (!old) continue
     const from = realpathSync(next.packed),
       to = realpathSync(old.packed)
@@ -1018,7 +1026,7 @@ export function compareContracts(
     return changes
   }
   for (const old of released)
-    if (!candidates.some((p) => p.name === old.name))
+    if (!candidates.some((p) => sameRelease(old.name, p.name)))
       violations.push({
         path: reportPath(old.name),
         rule: 'api-package-removed',
@@ -1027,7 +1035,7 @@ export function compareContracts(
   for (const next of candidates) {
     const nextEntries = entries.get(next)!
     const file = reportPath(next.name)
-    const old = released.find((p) => p.name === next.name)
+    const old = released.find((p) => sameRelease(p.name, next.name))
     // An initial release has no previous declarations to compare. Bind it to
     // the exact staged version and review the packed API even in the preview.
     const initial =
@@ -1066,7 +1074,10 @@ export function compareContracts(
           snippet: declarationKey(entry) + ' ' + relative(next.packed, entry.path),
         })
     if (!old) {
-      if (initial) continue
+      // The release never publishes a skipPublish package (scripts/release.ts),
+      // so no registry release can pin it. Its packed report is still reviewed.
+      if (initial || json(join(next.packed, 'package.json')).skipPublish === true)
+        continue
       violations.push({
         path: file,
         rule: 'api-release-reference-missing',
@@ -1074,7 +1085,14 @@ export function compareContracts(
       })
       continue
     }
-    const { added, breaking } = policy(old, next, migrations, violations, program)
+    const { added, breaking } = policy(
+      old,
+      next,
+      migrations,
+      violations,
+      program,
+      mode === 'release'
+    )
     const nextByKey = new Map(nextEntries.map((e) => [declarationKey(e), e]))
     const oldKeys = new Set<string>()
     for (const entry of entries.get(old)!) {
