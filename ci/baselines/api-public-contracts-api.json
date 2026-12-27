@@ -15,22 +15,6 @@
       "owner": "thestral-ui",
       "reason": "PR #13 retired the bento-get CLI. Remove this row when the stable release reference advances past its 3.3.3 package set.",
       "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c5884d57059c32d75f4ff26754834af659bb5d7ce00b644b5b92acd1f43e7732",
-      "path": "gates/api/reports/thestralui--glass.api",
-      "rule": "api-release-reference-missing",
-      "owner": "thestral-ui",
-      "reason": "The package has no pinned npm stable version. Advance the reference after its first stable release.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "3e3db2053d5732eb204b02f76781233f66ddd371a09d6b8ae65a124de7515066",
-      "path": "gates/api/reports/thestralui--glass-runtime.api",
-      "rule": "api-release-reference-missing",
-      "owner": "thestral-ui",
-      "reason": "First release of the Glass implementation package created by the owner-approved native control split on 2026-12-10. Pin its published declarations after the first stable release.",
-      "expires": "2027-03-01"
     }
   ]
 }

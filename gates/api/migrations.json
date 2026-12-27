@@ -21,6 +21,20 @@
     "note": "Metro now selects the Reanimated driver for the native entry. Install react-native-reanimated@4.7.1 and react-native-worklets@0.13.0 and rebuild. The web entry keeps CSS and both platforms retain the existing presets."
   },
   {
+    "package": "@thestralui/glass",
+    "from": null,
+    "to": "4.1.0",
+    "change": "Initial release",
+    "note": "Import Glass and its surface props from @thestralui/glass. Import action controls from @thestralui/glass/action and other native controls from @thestralui/glass/native."
+  },
+  {
+    "package": "@thestralui/glass-runtime",
+    "from": null,
+    "to": "4.1.0",
+    "change": "Initial release",
+    "note": "Use @thestralui/glass for application imports. Its dependency on @thestralui/glass-runtime provides the platform implementation. Rebuild the native app to link the new module."
+  },
+  {
     "package": "@thestralui/menu",
     "from": "3.3.3",
     "to": "4.1.0",
