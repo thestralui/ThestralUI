@@ -3,14 +3,14 @@
   "totals": {
     "files": 299,
     "failed": 0,
-    "found": 2170,
-    "lowered": 1314,
-    "flattened": 1308,
+    "found": 2172,
+    "lowered": 1315,
+    "flattened": 1309,
     "styled": 33,
-    "bailed": 856
+    "bailed": 857
   },
   "classifications": {
-    "recoverable": 33,
+    "recoverable": 34,
     "structurallyRetained": 823
   },
   "structuralClasses": {
@@ -23,8 +23,8 @@
   },
   "structuralComponents": {
     "Button": 343,
-    "Square": 163,
-    "Input": 53,
+    "Square": 162,
+    "Input": 54,
     "ListItem": 18,
     "Label": 17,
     "Tabs": 12,
@@ -58,15 +58,15 @@
   },
   "reasons": {
     "local/unsupported-target: Button is never flattened (behavior HOC)": 343,
-    "local/unsupported-target: Square is never flattened (behavior HOC)": 163,
-    "local/unsupported-target: Input is never flattened (behavior HOC)": 53,
+    "local/unsupported-target: Square is never flattened (behavior HOC)": 162,
+    "local/unsupported-target: Input is never flattened (behavior HOC)": 54,
     "local/unsafe-style-spread: Unevaluated spread may change style and duplicate-prop precedence": 24,
     "local/unsupported-target: ListItem is never flattened (behavior HOC)": 18,
     "local/unsupported-target: Label is never flattened (behavior HOC)": 17,
     "local/unsupported-target: disableOptimization keeps the component on the runtime path": 15,
     "local/dynamic-style-value: Component resolver prop testID could not be evaluated": 14,
     "local/unsupported-target: Tabs is never flattened (behavior HOC)": 12,
-    "local/unsupported-target: Native accessibility props require runtime ARIA mapping": 11,
+    "local/unsupported-target: Native accessibility props require runtime ARIA mapping": 12,
     "local/unsupported-target: onLayout requires ThestralUI runtime event mapping": 10,
     "local/unsupported-target: ScrollView is never flattened (behavior HOC)": 10,
     "local/unsupported-target: Switch is never flattened (behavior HOC)": 9,
