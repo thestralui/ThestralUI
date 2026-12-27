@@ -16,6 +16,9 @@ import { controlHost, nativeControlView } from '@thestralui/native'
 import { PartSource } from './nativeSelectParts'
 import {
   Children,
+  createContext,
+  useContext,
+  useLayoutEffect,
   isValidElement,
   useState,
   useEffect,
@@ -382,11 +385,26 @@ export function NativeSelectPicker({
 
 const SelectHost = isIos ? nativeControlView('Select') : null
 
+// Lazy options may have no registry entry. Publish the text already produced
+// by Select.Value so an application formatter runs only once per render.
+const RenderedValue = createContext<((text: string) => void) | null>(null)
+
+export function useRenderedSelectValue(value: ReactNode) {
+  const publish = useContext(RenderedValue)
+  const text = publish && getSelectLabelText(value)
+  useLayoutEffect(() => {
+    if (!publish || !text) return
+    publish(text)
+    return () => publish('')
+  }, [publish, text])
+}
+
 // A named trigger needs a separate value. Watch the same item registry
 // as Select.Value so a label that mounts later replaces its raw value.
 function Trigger({ registry, selection, ...props }: VoiceOverTriggerProps) {
   const messages = useMessages()
-  const text = useSyncExternalStore(registry.subscribe, () =>
+  const [rendered, publish] = useState('')
+  const registered = useSyncExternalStore(registry.subscribe, () =>
     selection
       .map((value) => {
         const item = registry.getItem(value)
@@ -394,13 +412,16 @@ function Trigger({ registry, selection, ...props }: VoiceOverTriggerProps) {
       })
       .join(messages['select.valueSeparator'])
   )
+  const text = rendered || registered
   return (
     SelectHost && (
-      <SelectHost
-        selectTrigger
-        {...(text && { accessibilityValue: { text } })}
-        {...props}
-      />
+      <RenderedValue.Provider value={publish}>
+        <SelectHost
+          selectTrigger
+          {...(text && { accessibilityValue: { text } })}
+          {...props}
+        />
+      </RenderedValue.Provider>
     )
   )
 }

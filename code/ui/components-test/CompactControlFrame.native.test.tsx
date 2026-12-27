@@ -28,9 +28,10 @@ test('compact marks retain their sizes and the larger hosts own interaction', as
         <Switch testID="switch" onCheckedChange={toggled}>
           <Switch.Thumb testID="knob" />
         </Switch>
-        <Slider dir="rtl" defaultValue={[20]} width={180}>
+        <Slider dir="rtl" defaultValue={android ? [20] : [20, 80]} width={180}>
           <Slider.Track />
-          <Slider.Thumb index={0} testID="thumb" />
+          {!android && <Slider.Thumb index={0} testID="rtl-start" />}
+          <Slider.Thumb index={android ? 0 : 1} testID="thumb" />
         </Slider>
         {android && (
           <>
@@ -92,6 +93,12 @@ test('compact marks retain their sizes and the larger hosts own interaction', as
       expect(style(host('rtl-end')).right).toBe('80%')
       expect(style(host('rtl-end')).transform).toContainEqual({ translateX: 13 })
     } else {
+      // Both endpoints of one iOS range must mirror their LTR insets.
+      const start = style(host('rtl-start'))
+      expect(start.right).toBe('20%')
+      expect(start.transform).toContainEqual({ translateX: 7 })
+      expect(start.marginStart ?? start.marginLeft).toBe(-(minimum - 20) / 2)
+      expect(thumbStyle.right).toBe('80%')
       expect(thumbStyle.transform).toContainEqual({ translateX: 13 })
     }
     expect(thumbStyle.marginStart ?? thumbStyle.marginLeft).toBe(-(minimum - 20) / 2)

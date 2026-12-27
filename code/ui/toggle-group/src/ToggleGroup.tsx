@@ -332,6 +332,7 @@ const ToggleGroupImplMultiple = createRefComponent<
         type="multiple"
         value={value}
         onChange={setValue}
+        onToggle={toggle}
       />
     )
   }

@@ -17,6 +17,8 @@ export function NativeSelectPicker(_props: NativeSelectPickerProps) {
   return null
 }
 
+export function useRenderedSelectValue(_value: ReactNode) {}
+
 export type VoiceOverTriggerProps = {
   registry: SelectItemRegistry
   selection: readonly string[]

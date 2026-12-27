@@ -6,6 +6,7 @@ type Multiple = {
     type: 'multiple';
     value: string[];
     onChange: (value: string[]) => void;
+    onToggle: (item: string) => void;
 };
 type Single = {
     type: 'single';

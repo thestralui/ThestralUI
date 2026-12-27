@@ -374,3 +374,102 @@ test('system slider measurements cannot acknowledge a drag before the owner comm
     await act(async () => scene.tree.unmount())
   }
 })
+
+test('the UIKit slider stops at its last reachable step and disables a one-value range', async () => {
+  mockGlassPlatform('ios')
+  const change = vi.fn()
+  const scene = await loadGlass(
+    { NativeInput: 'SystemInputView' },
+    'light',
+    undefined,
+    async () => {
+      const { SystemSlider } = await import('@thestralui/glass/native')
+      const guests = { label: 'Guests', value: 8, max: 10, onValueChange: change }
+      return (
+        <>
+          <SystemSlider {...guests} step={4} />
+          <SystemSlider {...guests} step={4} max={3} />
+          <SystemSlider {...guests} min={-0.5} max={0.4} step={0.2} />
+          <SystemSlider {...guests} />
+        </>
+      )
+    }
+  )
+  try {
+    const hosts = scene.find('SystemInputView')
+    expect(
+      hosts.map(({ props }) => {
+        const { min, max, value, disabled } = props.configuration
+        return [min, max, value, disabled]
+      })
+    ).toEqual([
+      [0, 8, 8, false],
+      [0, 0, 0, true],
+      [-0.5, 0.3, 0.3, false],
+      [0, 10, 8, false],
+    ])
+    await act(async () => {
+      hosts[1].props.onInputChange({ nativeEvent: { value: 3 } })
+    })
+    expect(change).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => scene.tree.unmount())
+  }
+})
+
+test.each([true, false])(
+  'a presented UIKit picker cannot edit another field with the same choices (testID=%s)',
+  async (identified) => {
+    mockGlassPlatform('ios')
+    const changed = vi.fn()
+    const owner = createRef<{ edit(person: string): void }>()
+    const scene = await loadGlass(
+      { NativeInput: 'SystemInputView' },
+      'light',
+      undefined,
+      async () => {
+        const { SystemPicker } = await import('@thestralui/glass/native')
+        function Seats() {
+          const [person, edit] = useState('Alice')
+          useImperativeHandle(owner, () => ({ edit }), [])
+          return (
+            <SystemPicker
+              label={identified ? 'Seat' : person}
+              testID={identified ? person : undefined}
+              options={[
+                { label: 'Aisle', value: 'aisle' },
+                { label: 'Window', value: 'window' },
+              ]}
+              value="aisle"
+              onValueChange={(seat) => changed(person, seat)}
+            />
+          )
+        }
+        return <Seats />
+      }
+    )
+    try {
+      const host = () => scene.find('SystemInputView')[0].props
+      const { configuration, onInputChange } = host()
+      const previous = { value: 'window', stepContext: configuration.stepContext }
+      await act(async () => owner.current!.edit('Bob'))
+      await act(async () => {
+        host().onInputChange({ nativeEvent: previous })
+        onInputChange({ nativeEvent: previous })
+      })
+      expect(changed).not.toHaveBeenCalled()
+      const { stepContext } = host().configuration
+      expect(stepContext).toBeTruthy()
+      expect(stepContext).not.toBe(previous.stepContext)
+      await act(async () => {
+        host().onInputChange({ nativeEvent: { value: 'window', stepContext } })
+      })
+      expect(changed).toHaveBeenCalledExactlyOnceWith('Bob', 'window')
+      await act(async () => owner.current!.edit('Alice'))
+      await act(async () => host().onInputChange({ nativeEvent: previous }))
+      expect(changed).toHaveBeenCalledTimes(1)
+    } finally {
+      await act(async () => scene.tree.unmount())
+    }
+  }
+)
