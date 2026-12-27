@@ -14704,6 +14704,7 @@
         "a separator stretches across a centered column and a vertical one across a centered row"
       ],
       "code/ui/components-test/DrawnDirection.native.test.tsx": [
+        "drawn iOS slider endpoints mirror the same inset at either end of a card",
         "drawn progress mirrors the fill translation when the physical origin is on the right",
         "iOS directional sliders use a physical coordinate system inside the responder"
       ],

@@ -693,14 +693,7 @@ const SliderThumb = createStyledHOC(
     // Measure from the logical start, then mirror the complete translation
     // once. Keep the centered touch host inside the rail at either limit.
     const horizontal = context.orientation === 'horizontal'
-    let inset =
-      horizontal && size
-        ? getThumbInBoundsOffset(
-            size,
-            percent,
-            isWeb || isAndroid ? 1 : orientation.direction
-          )
-        : 0
+    let inset = horizontal && size ? getThumbInBoundsOffset(size, percent, 1) : 0
     if (!isWeb && context.iosRange) {
       // Keep the complete knob inside both ends of the track, including RTL.
       inset = (0.5 - percent / 100) * size
