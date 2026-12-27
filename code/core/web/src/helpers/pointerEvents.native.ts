@@ -63,6 +63,12 @@ function endTouch(contacts: Map<number, Contact>, id: number) {
   if (owner?.contact === contact) release(id, owner)
 }
 
+// Fabric exposes nativeEvent, target, currentTarget and type as getter-only
+// properties. Define the pointer fields on the adapter without invoking a setter.
+function pointerEvent(source: any, fields: Record<string, unknown>) {
+  return Object.create(source, Object.getOwnPropertyDescriptors(fields))
+}
+
 export function usePointerEvents(props: any, viewProps: any) {
   const {
     onPointerDown,
@@ -152,7 +158,7 @@ function createPointerBindings() {
       const touch = e.nativeEvent
       const pointerId = touch.identifier ?? 0
       // RN synthetic events have prototype methods that operate on the source event.
-      const event = Object.assign(Object.create(Object.getPrototypeOf(e)), e, {
+      const event = pointerEvent(e, {
         clientX: touch.pageX,
         clientY: touch.pageY,
         pageX: touch.pageX,
@@ -190,7 +196,7 @@ function createPointerBindings() {
           const handler = captured ? onGotPointerCapture : onLostPointerCapture
           if (handler)
             handler(
-              Object.assign(Object.create(event), {
+              pointerEvent(event, {
                 target: host,
                 currentTarget: host,
                 type: captured ? 'gotpointercapture' : 'lostpointercapture',

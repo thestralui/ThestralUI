@@ -36,6 +36,7 @@ async function binding(props: Record<string, unknown>) {
   listeners().onLayout?.({ nativeEvent: { layout: { width: 100, height: 50 } } })
   return {
     host,
+    listeners,
     update: async (handlers: Record<string, unknown>) => {
       await act(async () => tree.update(<Receiver handlers={handlers} />))
     },
@@ -56,6 +57,26 @@ async function binding(props: Record<string, unknown>) {
     },
   }
 }
+test('read-only Fabric event fields survive pointer normalization and capture', async () => {
+  const down = vi.fn()
+  const got = vi.fn()
+  const b = await binding({ onPointerDown: down, onGotPointerCapture: got })
+  const touch = { identifier: 2, locationX: 10, locationY: 12, pageX: 15, pageY: 20 }
+  const event = Object.create(null, {
+    nativeEvent: { get: () => touch },
+    target: { get: () => b.host },
+    currentTarget: { get: () => b.host },
+    type: { get: () => 'touchstart' },
+  })
+  b.listeners().onTouchStart(Object.create(event))
+  const pointer = down.mock.calls[0][0]
+  expect(pointer.nativeEvent).toBe(touch)
+  expect(pointer.target).toBe(b.host)
+  expect(pointer.clientX).toBe(15)
+  pointer.currentTarget.setPointerCapture(pointer.pointerId)
+  expect(got.mock.calls[0][0].type).toBe('gotpointercapture')
+  expect(pointer.type).toBe('touchstart')
+})
 test('touching inside the host dispatches pointer enter before pointer down', async () => {
   const order: string[] = []
   const b = await binding({
