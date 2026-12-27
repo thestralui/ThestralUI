@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { symlinkSync, writeFileSync } from 'node:fs'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from './testWorkspace'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
