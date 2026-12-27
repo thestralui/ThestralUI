@@ -42,10 +42,12 @@ import { Dismissable } from '@thestralui/dismissable'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
+import { NativePortalHost } from '@thestralui/native'
 import {
   isTeleportEnabled,
   needsPortalRepropagation,
   Portal,
+  PortalItem,
   resolveViewZIndex,
 } from '@thestralui/portal'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
@@ -258,6 +260,47 @@ function useNativePortalBack(
   useDialogBack(active, requestBack, cancelable)
 }
 
+// Teleport moves native views only. Keep the React body under its original
+// providers, but reserve its measured height at the sheet's available width.
+// Otherwise a fitted sheet sizes itself around an empty, zero-height host.
+function AdaptedDialogPortal({
+  target,
+  children,
+}: {
+  target: ReturnType<typeof useAdaptContext>
+  children: React.ReactNode
+}) {
+  const name = React.useId()
+  const [width, setWidth] = React.useState<number>()
+  const [height, setHeight] = React.useState<number>()
+  return (
+    <>
+      <ProvideAdaptContext {...target} portalName={undefined}>
+        <AdaptPortalContents scope={target.scopeName}>
+          <View
+            pointerEvents="box-none"
+            alignSelf="stretch"
+            height={height}
+            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+          >
+            <NativePortalHost name={name} fill />
+          </View>
+        </AdaptPortalContents>
+      </ProvideAdaptContext>
+      <PortalItem hostName={name}>
+        <View
+          pointerEvents="box-none"
+          width={width}
+          flexShrink={0}
+          onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+        >
+          {children}
+        </View>
+      </PortalItem>
+    </>
+  )
+}
+
 const DialogPortalItem = ({
   context,
   children,
@@ -268,29 +311,25 @@ const DialogPortalItem = ({
   const themeName = useThemeName()
   const adaptContext = useAdaptContext(context.adaptScope)
   const isAdapted = adaptContext.active
-  const publishInSheet = !isWeb && isAdapted && isTeleportEnabled()
 
   let content = <Theme name={themeName}>{children}</Theme>
 
   // not just adapted - both sheet and portal for modal need it
-  if (needsRepropagation || publishInSheet) {
+  if (needsRepropagation) {
     content = (
       <ProvideAdaptContext {...adaptContext}>
-        <DialogProvider scope={context.dialogScope} {...context}>
-          {content}
-        </DialogProvider>
+        <DialogProvider {...context}>{content}</DialogProvider>
       </ProvideAdaptContext>
     )
   }
 
-  // A named Teleport host has no intrinsic height. Publish the dialog body
-  // into the live slot so Yoga can size a fitted sheet around its controls.
-  if (publishInSheet) {
-    return (
-      <ProvideAdaptContext {...adaptContext} portalName={undefined}>
-        <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
-      </ProvideAdaptContext>
-    )
+  if (
+    !isWeb &&
+    isAdapted &&
+    isTeleportEnabled() &&
+    '__thestralui_teleport' in globalThis
+  ) {
+    return <AdaptedDialogPortal target={adaptContext}>{content}</AdaptedDialogPortal>
   }
 
   // On web DialogPortal owns the root portal. Only adapted content uses this slot.

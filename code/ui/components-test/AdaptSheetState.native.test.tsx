@@ -1,4 +1,4 @@
-import { createRef, useImperativeHandle } from 'react'
+import { createContext, createRef, useContext, useImperativeHandle } from 'react'
 import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
@@ -19,6 +19,10 @@ test('an adapted Dialog lays its live content out in the sheet with Teleport', a
     PortalHost: 'TeleportHost',
   })
   getPortal().set({ enabled: true, type: 'teleport' })
+  const RecordHeight = createContext(0)
+  function RecordBody() {
+    return <View testID="record" height={useContext(RecordHeight)} />
+  }
   const scene = (revision: number) => (
     <ThestralUIProvider config={config}>
       <Dialog open>
@@ -28,9 +32,11 @@ test('an adapted Dialog lays its live content out in the sheet with Teleport', a
           </View>
         </Adapt>
         <Dialog.Portal>
-          <Dialog.Content>
-            <View testID="record" height={100 + revision} />
-          </Dialog.Content>
+          <RecordHeight value={100 + revision}>
+            <Dialog.Content>
+              <RecordBody />
+            </Dialog.Content>
+          </RecordHeight>
         </Dialog.Portal>
       </Dialog>
     </ThestralUIProvider>
@@ -40,12 +46,32 @@ test('an adapted Dialog lays its live content out in the sheet with Teleport', a
     await act(async () => {
       tree = create(scene(0))
     })
-    const record = () =>
-      tree.root.findByProps({ testID: 'sheet' }).findByProps({ testID: 'record' })
+    const sheet = tree.root.findByProps({ testID: 'sheet' })
+    const host = sheet.findByType('TeleportHost' as never)
+    const source = tree.root.findByType('TeleportItem' as never)
+    expect(source.props.hostName).toBe(host.props.name)
+    const record = () => source.findByProps({ testID: 'record' })
     const instance = record()
+    expect(record().props.height).toBe(100)
+    const slot = sheet.find(
+      (node) => typeof node.type === 'string' && node.props.onLayout
+    )
+    const body = source.find(
+      (node) => typeof node.type === 'string' && node.props.onLayout
+    )
+    await act(async () => {
+      slot.props.onLayout({ nativeEvent: { layout: { width: 370, height: 0 } } })
+      body.props.onLayout({ nativeEvent: { layout: { width: 370, height: 100 } } })
+    })
+    expect(body.props.style.width).toBe(370)
+    expect(slot.props.style.height).toBe(100)
     await act(async () => tree.update(scene(1)))
     expect(record()).toBe(instance)
     expect(record().props.height).toBe(101)
+    await act(async () => {
+      body.props.onLayout({ nativeEvent: { layout: { width: 370, height: 101 } } })
+    })
+    expect(slot.props.style.height).toBe(101)
   } finally {
     await act(async () => tree?.unmount())
     getPortal().set(previous)
