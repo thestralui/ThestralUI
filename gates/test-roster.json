@@ -18319,6 +18319,10 @@
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
       ],
+      "code/ui/components-test/SliderContact.native.test.tsx": [
+        "a track drag rejected by the locked endpoint never moves the other thumb",
+        "replacing a range field retires its old contact until a new press"
+      ],
       "code/ui/components-test/SliderNames.native.test.tsx": [
         "caption activation and root focus reach the first available thumb",
         "the slider name follows the adjustable thumbs and preserves explicit labels"

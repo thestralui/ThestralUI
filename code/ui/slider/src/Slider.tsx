@@ -640,7 +640,8 @@ const SliderThumb = createStyledHOC(
     const activeIndex = React.useRef<number | undefined>(undefined)
     const adjustable =
       !isWeb && value !== undefined && !thumbProps.disabled && !context.disabled
-    const androidDrag = isAndroid ? context.androidDrag : undefined
+    // The public context retains its original key for compatibility.
+    const nativeDrag = context.androidDrag
     const present = value !== undefined
     const lockedThumbs = context.lockedThumbs
     React.useInsertionEffect(() => {
@@ -649,9 +650,9 @@ const SliderThumb = createStyledHOC(
       return () => {
         lockedThumbs.delete(index)
         // Re-enabling or replacing an endpoint cannot resume its old drag.
-        if (androidDrag?.index === index) androidDrag.index = null
+        if (nativeDrag?.index === index) nativeDrag.index = null
       }
-    }, [androidDrag, lockedThumbs, present, thumbProps.disabled, index])
+    }, [nativeDrag, lockedThumbs, present, thumbProps.disabled, index])
     useNativeBinding(() => {
       if (!adjustable) return
       activeIndex.current = index
@@ -832,10 +833,10 @@ const SliderComponent = createRefComponent(
     // Reader adjustments and focus events must never retarget an active drag.
     const lockedThumbs = React.useRef(new Set<number>()).current
     const dragRef = React.useRef<SliderContextValue['androidDrag']>(undefined)
-    if (isAndroid && !dragRef.current) {
+    if (!isWeb && !dragRef.current) {
       dragRef.current = { index: 0, locked: lockedThumbs }
     }
-    const androidDrag = isAndroid ? dragRef.current : undefined
+    const nativeDrag = dragRef.current
     const valueIndexToChangeRef = React.useRef<number>(0)
     const isHorizontal = orientation === 'horizontal'
     const direction = useDirection(sliderProps.dir)
@@ -926,12 +927,12 @@ const SliderComponent = createRefComponent(
     // Keep ordinary controlled value updates in the same gesture, but retire
     // a contact whose field, domain, or physical axis has been replaced.
     useNativeBinding(() => {
-      if (!androidDrag) return
+      if (!nativeDrag) return
       return () => {
-        androidDrag.index = null
+        nativeDrag.index = null
       }
     }, [
-      androidDrag,
+      nativeDrag,
       name,
       min,
       max,
@@ -982,7 +983,7 @@ const SliderComponent = createRefComponent(
     }
 
     function handleSlideMove(value: number, event: GestureReponderEvent) {
-      const index = androidDrag ? androidDrag.index : valueIndexToChangeRef.current
+      const index = nativeDrag ? nativeDrag.index : valueIndexToChangeRef.current
       if (index == null || lockedThumbs.has(index)) return
       updateValues(value, index)
       onSlideMove?.(event, value)
@@ -1014,10 +1015,10 @@ const SliderComponent = createRefComponent(
         }
         if (hasMinStepsBetweenValues(nextValues, minStepsBetweenThumbs, step)) {
           const nextIndex =
-            androidDrag && nextValues[atIndex] === nextValue
+            nativeDrag && nextValues[atIndex] === nextValue
               ? atIndex
               : nextValues.indexOf(nextValue)
-          if (androidDrag && typeof value === 'number') androidDrag.index = nextIndex
+          if (nativeDrag && typeof value === 'number') nativeDrag.index = nextIndex
           valueIndexToChangeRef.current = nextIndex
           return String(nextValues) === String(prevValues) ? prevValues : nextValues
         }
@@ -1078,7 +1079,7 @@ const SliderComponent = createRefComponent(
         valueIndexToChangeRef={valueIndexToChangeRef}
         thumbs={thumbRefs.current}
         lockedThumbs={lockedThumbs}
-        {...(isAndroid && { androidDrag })}
+        {...(nativeDrag && { androidDrag: nativeDrag })}
         {...(iosRange && { iosRange })}
         values={values}
         stepThumb={stepThumb}
@@ -1120,10 +1121,10 @@ const SliderComponent = createRefComponent(
           onSlideEnd={
             disabled
               ? undefined
-              : !androidDrag
+              : !nativeDrag
                 ? onSlideEnd
                 : (event, value) => {
-                    if (androidDrag.index !== null) onSlideEnd?.(event, value)
+                    if (nativeDrag.index !== null) onSlideEnd?.(event, value)
                   }
           }
           onSlideStart={
@@ -1134,11 +1135,9 @@ const SliderComponent = createRefComponent(
                     target === 'thumb'
                       ? valueIndexToChangeRef.current
                       : getClosestValueIndex(values, value)
-                  if (androidDrag) {
-                    androidDrag.index = androidDrag.locked.has(index) ? null : index
-                    if (androidDrag.index === null) return
-                  }
-                  if (lockedThumbs.has(index)) return
+                  const locked = lockedThumbs.has(index)
+                  if (nativeDrag) nativeDrag.index = locked ? null : index
+                  if (locked) return
                   // A track press moves immediately. A thumb waits for movement.
                   if (target !== 'thumb') updateValues(value, index)
                   onSlideStart?.(event, value, target)
