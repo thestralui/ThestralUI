@@ -8,9 +8,71 @@ import {
 import { Accordion } from '@thestralui/accordion'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { useLayoutEffect, useRef } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const defaults = getDefaultThestralUIConfig('native')
+
+test('opening retains fractional native layout through the last frame', async () => {
+  const config = createThestralUI({
+    ...defaults,
+    animations: { ...defaults.animations, isStub: false, useAnimations: () => null },
+  })
+  const scene = (open: boolean) => (
+    <ThestralUIProvider config={config}>
+      <Accordion type="single" value={open ? 'one' : ''}>
+        <Accordion.Item value="one">
+          <Accordion.HeightAnimator testID="panel" transition="5000ms">
+            <Accordion.Content>
+              <View />
+            </Accordion.Content>
+          </Accordion.HeightAnimator>
+        </Accordion.Item>
+      </Accordion>
+    </ThestralUIProvider>
+  )
+  const natural = 97 + 1 / 3
+  const layout = (height: number) => ({ nativeEvent: { layout: { height, width: 224 } } })
+  let tree!: ReactTestRenderer
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    await act(async () => {
+      tree = create(scene(false), {
+        createNodeMock: (element) => {
+          const { testID } = element.props as { testID?: string }
+          const height = testID === 'panel' ? 0 : natural
+          return {
+            offsetHeight: Math.round(height),
+            getBoundingClientRect: () => ({ height }),
+          }
+        },
+      })
+    })
+    await act(async () => tree.update(scene(true)))
+    const panel = tree.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'panel'
+    )
+    const measure = panel.find(
+      (node) => node !== panel && typeof node.type === 'string' && !!node.props.onLayout
+    )
+    const style = () => Object.assign({}, ...[panel.props.style].flat(Infinity))
+    await act(async () => measure.props.onLayout(layout(natural)))
+    expect(style().minHeight).toBe(natural)
+    await act(async () => {
+      panel.props.onLayout(layout(natural - 2 / 3))
+      vi.advanceTimersByTime(100)
+    })
+    expect(style().height).toBe(0)
+    await act(async () => {
+      panel.props.onLayout(layout(natural))
+      vi.advanceTimersByTime(100)
+    })
+    expect(style().height).toBe('auto')
+  } finally {
+    await act(async () => tree?.unmount())
+    vi.useRealTimers()
+  }
+})
+
 test.each([
   { transition: undefined, isStub: true },
   { transition: '200ms', isStub: true },
