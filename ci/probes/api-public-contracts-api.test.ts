@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -91,6 +92,8 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
     mkdirSync(old, { recursive: true })
     mkdirSync(join(data, 'reports'), { recursive: true })
     mkdirSync(join(root, 'ci/probes'), { recursive: true })
+    mkdirSync(join(root, 'node_modules/@test'), { recursive: true })
+    symlinkSync('../../retired', join(root, 'node_modules/@test/retired'), 'dir')
     writeFileSync(join(old, 'package.json'), JSON.stringify(manifest))
     writeFileSync(
       join(old, 'api.d.ts'),

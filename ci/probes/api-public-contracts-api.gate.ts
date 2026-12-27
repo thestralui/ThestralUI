@@ -245,6 +245,9 @@ function linkExternalModules(
     if (name.startsWith('.') || internal.has(scope + name)) continue
     const target = join(dir, name),
       source = join(from, name)
+    // A frozen workspace can retain links to packages removed since the last
+    // install. They resolve to no module and cannot supply an external type.
+    if (!existsSync(source)) continue
     if (!scope && name.startsWith('@')) {
       mkdirSync(target, { recursive: true })
       linkExternalModules(target, source, internal, name + '/')
