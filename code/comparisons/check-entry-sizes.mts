@@ -177,9 +177,13 @@ async function batches(
 function leaks(path: string, subject: string) {
   const file = path.replace(/^.*node_modules\/(?:@[^/]+\/)?[^/]+\/?/, '')
   if (/(?:^|[./])native(?:-test)?(?:\.(?:[cm]?[jt]sx?|css)|\/)/.test(file)) return true
+  // The web compatibility entry exposes the browser controls implemented by
+  // web-lite. Ordinary component entries must remain independent of both.
   if (
     subject === '@thestralui/react-native-web' &&
-    path.startsWith('node_modules/' + subject + '/')
+    !path.includes('/node_modules/') &&
+    (path.startsWith('node_modules/' + subject + '/') ||
+      path.startsWith('node_modules/@thestralui/react-native-web-lite/'))
   )
     return false
   return /(?:^|\/)node_modules\/(?:react-native(?:-web|-reanimated)?|@thestralui\/(?:animations-[^/]+|lucide-icons|react-native-web(?:-lite)?))(?:\/|$)/.test(
