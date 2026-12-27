@@ -239,6 +239,19 @@ function requestEscape(content: DialogContextValue['contentRef'], dismiss: () =>
   escapeHandlers.get(content)?.(event)
   if (!event.isCanceled) dismiss()
 }
+
+const usePortalBack = isWeb ? () => {} : useNativePortalBack
+
+function useNativePortalBack(
+  active: boolean,
+  contentRef: DialogContextValue['contentRef'],
+  setOpen: (open: boolean) => void,
+  cancelable: boolean
+) {
+  const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
+  useDialogBack(active, requestBack, cancelable)
+}
+
 const DialogPortalItem = ({
   context,
   children,
@@ -261,12 +274,10 @@ const DialogPortalItem = ({
     )
   }
 
-  // until we can use react-native portals natively
-  // have to re-propogate context, sketch
-  // when adapted we publish to the Adapt live slot, otherwise we portal to root modal if needed
-  return isAdapted ? (
+  // On web DialogPortal owns the root portal. Only adapted content uses this slot.
+  return isWeb || isAdapted ? (
     <AdaptPortalContents scope={context.adaptScope}>{content}</AdaptPortalContents>
-  ) : context.modal || !isWeb ? (
+  ) : (
     <Portal
       stackZIndex
       open={!!context.open}
@@ -279,8 +290,6 @@ const DialogPortalItem = ({
     >
       {content}
     </Portal>
-  ) : (
-    content
   )
 }
 
@@ -1360,8 +1369,7 @@ const Dialog = withStaticProperties(
     }, [open, presentPartCount, animations])
 
     const systemModal = !isWeb && !!shouldRenderNativePlatform(native)
-    const requestBack = useEvent(() => requestEscape(contentRef, () => setOpen(false)))
-    useDialogBack(!!open && modal && !systemModal, requestBack, cancelable)
+    usePortalBack(!!open && modal && !systemModal, contentRef, setOpen, cancelable)
     const requestTriggerFocus = useNativeFocusReturn(
       !!open || presentPartCount > 0,
       triggerRef
