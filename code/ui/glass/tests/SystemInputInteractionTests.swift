@@ -17,6 +17,19 @@ private final class RadioPress: UIPress {
 }
 
 final class SystemInputInteractionTests: XCTestCase {
+  @MainActor func testSwitchTracksBothEdgesOfItsHostTarget() throws {
+    let input = SystemInputContent(frame: CGRect(x: 0, y: 0, width: 64, height: 44))
+    input.apply(["kind": "toggle", "value": false])
+    input.layoutIfNeeded()
+    let toggle = try XCTUnwrap(input.widget as? UISwitch)
+    for y in [CGFloat(0), 43] {
+      let point = CGPoint(x: input.bounds.midX, y: y)
+      XCTAssertTrue(toggle.point(inside: input.convert(point, to: toggle), with: nil))
+    }
+    let outside = CGPoint(x: input.bounds.midX, y: -1)
+    XCTAssertFalse(toggle.point(inside: input.convert(outside, to: toggle), with: nil))
+  }
+
   @MainActor func testRadioCellBubblesAShiftedHardwarePressExactlyOnce() throws {
     for indicator in ["radio", "checkmark"] {
       let input = SystemInputContent()

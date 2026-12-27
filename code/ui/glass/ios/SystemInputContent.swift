@@ -106,6 +106,13 @@ private final class SystemTextEditor: UITextField {
 }
 
 private final class AccessibleSwitch: UISwitch {
+  // The host reserves a full tap target around UIKit's compact switch.
+  // Tracking must accept the same points as the host's hit test.
+  override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+    guard let host = superview, isEnabled else { return super.point(inside: point, with: event) }
+    return host.bounds.contains(convert(point, to: host))
+  }
+
   override func accessibilityActivate() -> Bool {
     guard isEnabled else { return false }
     setOn(!isOn, animated: !UIAccessibility.isReduceMotionEnabled)
