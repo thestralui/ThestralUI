@@ -24,7 +24,10 @@ const cases: Record<string, Record<string, any>> = {
   'transform numerics (family programs)': { x: 10, y: 20, scale: 2 },
 }
 
-test('render-loop split cost', () => {
+// 88,000 measured calls plus warmup: about 2 s on the Studio and 5.4 s on a
+// laptop under the full suite, so the default 5 s limit fails on slower hosts.
+// The assertion does not depend on time; the limit only bounds the loop.
+test('render-loop split cost', { timeout: 60_000 }, () => {
   const results: string[] = []
   for (const [name, props] of Object.entries(cases)) {
     // warmup fills the parse and lowered-program caches: steady-state is what
