@@ -42,7 +42,6 @@ import { Dismissable } from '@thestralui/dismissable'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { NativePortalHost } from '@thestralui/native'
 import {
   isTeleportEnabled,
   needsPortalRepropagation,
@@ -59,6 +58,7 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
 import {
+  NativePortalHost,
   useDialogInsets,
   dialogContentInset,
   dialogDetent,

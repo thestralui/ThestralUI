@@ -1,4 +1,4 @@
-export { controlText as dialogTitleText } from '@thestralui/native'
+export { NativePortalHost, controlText as dialogTitleText } from '@thestralui/native'
 import {
   Keyboard,
   StyleSheet,
