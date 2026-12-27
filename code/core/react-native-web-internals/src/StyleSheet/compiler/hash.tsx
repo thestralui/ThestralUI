@@ -4,7 +4,7 @@
 const encoder = new TextEncoder()
 const multiplier = 0x5bd1e995
 
-export default function hash(input: string): string {
+export function hash(input: string): string {
   const bytes = encoder.encode(input)
   const words = new DataView(bytes.buffer)
   let result = 1 ^ bytes.length
@@ -24,3 +24,5 @@ export default function hash(input: string): string {
   result = Math.imul(result ^ (result >>> 13), multiplier)
   return ((result ^ (result >>> 15)) >>> 0).toString(36)
 }
+
+export default hash

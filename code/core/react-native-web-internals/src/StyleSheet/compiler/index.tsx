@@ -8,7 +8,7 @@
  */
 
 import { createReactDOMStyle } from './createReactDOMStyle'
-import hash from './hash'
+import { hash } from './hash'
 import { hyphenateStyleName } from './hyphenateStyleName'
 import { getLogicalProperties } from './inline'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'

@@ -1,2 +1,3 @@
-export default function hash(input: string): string;
+export declare function hash(input: string): string;
+export default hash;
 //# sourceMappingURL=hash.d.ts.map
