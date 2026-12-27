@@ -31,8 +31,17 @@ describe('control bounds on native hosts', () => {
   })
 
   it('lays out system radio controls side by side', async () => {
-    const first = await frame('first-radio')
-    const second = await frame('second-radio')
+    // UIKit mirrors the cell identifier onto its selection accessory.
+    // Measure the two actionable rows, including their full label area.
+    const radio = (id: string) =>
+      frame(
+        id,
+        device.getPlatform() === 'ios'
+          ? by.id(id).and(by.type('UICollectionViewCell'))
+          : by.id(id)
+      )
+    const first = await radio('first-radio')
+    const second = await radio('second-radio')
     expect(Math.abs(first.y - second.y)).toBeLessThan(2)
     expect(Math.abs(first.x - second.x)).toBeGreaterThanOrEqual(
       Math.min(first.width, second.width) - 1
