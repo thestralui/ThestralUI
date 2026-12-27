@@ -105,12 +105,36 @@ private final class SystemTextEditor: UITextField {
   }
 }
 
-private final class AccessibleSwitch: UISwitch {
+private final class AccessibleSwitch: UISwitch, UIGestureRecognizerDelegate {
+  // UIKit tracks the thumb on the switch's visible face. A hit routed to the
+  // switch itself from the surrounding padding never reaches that recognizer.
+  func enablePaddingTaps() {
+    let tap = UITapGestureRecognizer(target: self, action: #selector(toggleValue))
+    tap.delegate = self
+    addGestureRecognizer(tap)
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    isEnabled && !bounds.contains(touch.location(in: self))
+  }
+
+  // The host reserves a full tap target around UIKit's compact switch.
+  // Tracking must accept the same points as the host's hit test.
+  override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+    guard let host = superview, isEnabled else { return super.point(inside: point, with: event) }
+    return host.bounds.contains(convert(point, to: host))
+  }
+
   override func accessibilityActivate() -> Bool {
     guard isEnabled else { return false }
+    toggleValue()
+    return true
+  }
+
+  @objc private func toggleValue() {
+    guard isEnabled else { return }
     setOn(!isOn, animated: !UIAccessibility.isReduceMotionEnabled)
     sendActions(for: .valueChanged)
-    return true
   }
 }
 
@@ -811,7 +835,10 @@ final class SystemInputContent: UIView, UIPickerViewDataSource, UIPickerViewDele
       control.addTarget(self, action: #selector(sliderBegan(_:)), for: .touchDown)
       control.addTarget(self, action: #selector(sliderEnded(_:)), for: [.touchUpInside, .touchUpOutside, .touchCancel])
     case "stepper": control = UIStepper()
-    case "toggle": control = AccessibleSwitch()
+    case "toggle":
+      let toggle = AccessibleSwitch()
+      toggle.enablePaddingTaps()
+      control = toggle
     case "color":
       let well = NamedColorWell()
       well.supportsAlpha = false

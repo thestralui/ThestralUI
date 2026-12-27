@@ -30,6 +30,7 @@ import {
   styled,
   Theme,
   getPressLabelProps,
+  hooks,
   useEvent,
   useMessages,
   useThemeName,
@@ -41,7 +42,13 @@ import { Dismissable } from '@thestralui/dismissable'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { needsPortalRepropagation, Portal, resolveViewZIndex } from '@thestralui/portal'
+import {
+  isTeleportEnabled,
+  needsPortalRepropagation,
+  Portal,
+  PortalItem,
+  resolveViewZIndex,
+} from '@thestralui/portal'
 import { SystemPresentation } from '@thestralui/sheet/system-presentation'
 import { RemoveScroll } from '@thestralui/remove-scroll'
 import type { YStackProps } from '@thestralui/stacks'
@@ -51,6 +58,7 @@ import { useControllableState } from '@thestralui/use-controllable-state'
 import { StackZIndexContext } from '@thestralui/z-index-stack'
 import * as React from 'react'
 import {
+  NativePortalHost,
   useDialogInsets,
   dialogContentInset,
   dialogDetent,
@@ -252,6 +260,47 @@ function useNativePortalBack(
   useDialogBack(active, requestBack, cancelable)
 }
 
+// Teleport moves native views only. Keep the React body under its original
+// providers, but reserve its measured height at the sheet's available width.
+// Otherwise a fitted sheet sizes itself around an empty, zero-height host.
+function AdaptedDialogPortal({
+  target,
+  children,
+}: {
+  target: ReturnType<typeof useAdaptContext>
+  children: React.ReactNode
+}) {
+  const name = React.useId()
+  const [width, setWidth] = React.useState<number>()
+  const [height, setHeight] = React.useState<number>()
+  return (
+    <>
+      <ProvideAdaptContext {...target} portalName={undefined}>
+        <AdaptPortalContents scope={target.scopeName}>
+          <View
+            pointerEvents="box-none"
+            alignSelf="stretch"
+            height={height}
+            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+          >
+            <NativePortalHost name={name} fill />
+          </View>
+        </AdaptPortalContents>
+      </ProvideAdaptContext>
+      <PortalItem hostName={name}>
+        <View
+          pointerEvents="box-none"
+          width={width}
+          flexShrink={0}
+          onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+        >
+          {children}
+        </View>
+      </PortalItem>
+    </>
+  )
+}
+
 const DialogPortalItem = ({
   context,
   children,
@@ -272,6 +321,15 @@ const DialogPortalItem = ({
         <DialogProvider {...context}>{content}</DialogProvider>
       </ProvideAdaptContext>
     )
+  }
+
+  if (
+    !isWeb &&
+    isAdapted &&
+    isTeleportEnabled() &&
+    '__thestralui_teleport' in globalThis
+  ) {
+    return <AdaptedDialogPortal target={adaptContext}>{content}</AdaptedDialogPortal>
   }
 
   // On web DialogPortal owns the root portal. Only adapted content uses this slot.
@@ -1216,14 +1274,16 @@ const DialogClose = createStyledHOC(
       return null
     }
 
-    return (
+    const fallback =
+      !closeProps.accessibilityLabel &&
+      !closeProps['aria-label'] &&
+      !closeProps.accessibilityLabelledBy &&
+      !closeProps['aria-labelledby']
+        ? getPressLabelProps(closeProps.children, messages['dialog.close'])
+        : undefined
+    const close = (
       <DialogCloseFrame
-        // visible words name the close; only an icon or a bare symbol needs the label
-        {...(!closeProps.accessibilityLabel &&
-          (!isWeb || !closeProps['aria-label']) &&
-          !closeProps.accessibilityLabelledBy &&
-          !closeProps['aria-labelledby'] &&
-          getPressLabelProps(closeProps.children, messages['dialog.close']))}
+        {...fallback}
         render={isInsideButton ? 'span' : 'button'}
         {...(isWeb && !isInsideButton && !props.asChild && { type: 'button' })}
         {...closeProps}
@@ -1232,6 +1292,12 @@ const DialogClose = createStyledHOC(
           context.onOpenChange(false)
         })}
       />
+    )
+    const PressLabel = hooks.textStyle?.PressLabel
+    return PressLabel && fallback?.['aria-label'] ? (
+      <PressLabel>{close}</PressLabel>
+    ) : (
+      close
     )
   }
 )

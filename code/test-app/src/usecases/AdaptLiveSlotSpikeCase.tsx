@@ -177,8 +177,10 @@ function TouchTarget() {
   return (
     <Slot>
       <Parent.Provider value="sheet-dialog-parent-ok">
+        {/* The wrapped context and controls need 341 pt including the frame
+            padding. The sheet gets 72% of the target's inner height. */}
         <YStack
-          height={360}
+          height={500}
           p="3"
           testID="sheet-live-slot-target"
           data-sheet-slot-target="true"

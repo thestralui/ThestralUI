@@ -1,4 +1,4 @@
-export { controlText as dialogTitleText } from '@thestralui/native';
+export { NativePortalHost, controlText as dialogTitleText } from '@thestralui/native';
 import { type StyleProp, type ViewStyle } from 'react-native';
 import { type ReactElement } from 'react';
 export declare function dialogViewport(card: ReactElement<{

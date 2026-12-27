@@ -60,7 +60,7 @@ const config = createThestralUI({
 
 let rendered: TestRenderer.ReactTestRenderer | undefined
 
-const paint = async (transition: string, style: Record<string, unknown>) => {
+const paint = async (transition: string | undefined, style: Record<string, unknown>) => {
   const content = (
     <ThestralUIProvider config={config} defaultTheme="light">
       <View transition={transition} style={style} />
@@ -111,3 +111,30 @@ test.each([
     expect(driverCalls).toContain(driver)
   }
 )
+
+test('a settled accordion releases animated dimensions and follows content growth', async () => {
+  // Fabric merges mapper updates into its animated props registry. Omitting a
+  // dimension leaves its old value on top of the static React style.
+  const registry = await paint('75ms', { height: 0, minHeight: 97 })
+  expect(registry).toMatchObject({ height: 0, minHeight: 97 })
+
+  Object.assign(registry, await paint(undefined, { height: 'auto', minHeight: 97 }))
+  expect(registry).toMatchObject({ height: 'auto', minHeight: 97 })
+
+  Object.assign(registry, await paint(undefined, { height: 'auto', minHeight: 183 }))
+  expect(registry).toMatchObject({ height: 'auto', minHeight: 183 })
+})
+
+test('a dimension can return to auto while other properties still animate', async () => {
+  await paint('75ms', { width: 120, opacity: 0 })
+  const released = await paint('75ms', { width: 'auto', opacity: 1 })
+  expect(released).toMatchObject({ width: 'auto', opacity: 1 })
+})
+
+test('disabling a transition clears absent dimensions without publishing unrelated statics', async () => {
+  await paint('75ms', { maxHeight: 120 })
+  const released = await paint(undefined, { pointerEvents: 'none' })
+  expect(released).toEqual({ maxHeight: null })
+  const restored = await paint(undefined, { maxHeight: 180 })
+  expect(restored).toEqual({ maxHeight: 180 })
+})

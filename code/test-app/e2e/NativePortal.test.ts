@@ -3,7 +3,7 @@
  * Verifies that Portal/Sheet/Popover work correctly when using teleport
  */
 
-import { by, element, expect, waitFor } from 'detox'
+import { by, device, element, expect, waitFor } from 'detox'
 import { remountDirectUseCase } from './utils/navigation'
 import { safeLaunchApp, withSync } from './utils/detox'
 
@@ -23,15 +23,23 @@ async function closeSelect() {
     .withTimeout(10000)
 }
 
+// Native Popper samples its anchor every animation frame while open. On iOS,
+// waiting for Detox to go idle would block the very tap that stops sampling.
+// Keep the remount's sync setting and wait for the actual visibility changes.
+function tapPopover(id: string) {
+  const tap = () => testElement(id).tap()
+  return device.getPlatform() === 'ios' ? tap() : withSync(tap)
+}
+
 async function openPopover() {
-  await withSync(() => testElement('native-portal-popover-trigger').tap())
+  await tapPopover('native-portal-popover-trigger')
   await waitFor(testElement('native-portal-popover-content'))
     .toBeVisible()
     .withTimeout(5000)
 }
 
 async function closePopover() {
-  await withSync(() => testElement('native-portal-popover-close').tap())
+  await tapPopover('native-portal-popover-close')
   await waitFor(testElement('native-portal-popover-content'))
     .not.toBeVisible()
     .withTimeout(3000)

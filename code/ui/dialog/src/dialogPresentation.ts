@@ -17,3 +17,6 @@ export function useDialogInsets() {
 }
 
 export const dialogTitleText = (_children: React.ReactNode): string => ''
+
+export const NativePortalHost: typeof import('./dialogPresentation.native').NativePortalHost =
+  () => null

@@ -1,7 +1,8 @@
-import { createRef, useImperativeHandle } from 'react'
+import { createContext, createRef, useContext, useImperativeHandle } from 'react'
 import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
+import { Dialog } from '@thestralui/dialog'
 import { Select } from '@thestralui/select'
 import { getPortal } from '@thestralui/native'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
@@ -10,6 +11,73 @@ import { test, expect, vi } from 'vitest'
 import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
+
+test('an adapted Dialog lays its live content out in the sheet with Teleport', async () => {
+  const previous = getPortal().state
+  vi.stubGlobal('__thestralui_teleport', {
+    Portal: 'TeleportItem',
+    PortalHost: 'TeleportHost',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  const RecordHeight = createContext(0)
+  function RecordBody() {
+    return <View testID="record" height={useContext(RecordHeight)} />
+  }
+  const scene = (revision: number) => (
+    <ThestralUIProvider config={config}>
+      <Dialog open>
+        <Adapt when>
+          <View testID="sheet">
+            <Adapt.Contents />
+          </View>
+        </Adapt>
+        <Dialog.Portal>
+          <RecordHeight value={100 + revision}>
+            <Dialog.Content>
+              <RecordBody />
+            </Dialog.Content>
+          </RecordHeight>
+        </Dialog.Portal>
+      </Dialog>
+    </ThestralUIProvider>
+  )
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(scene(0))
+    })
+    const sheet = tree.root.findByProps({ testID: 'sheet' })
+    const host = sheet.findByType('TeleportHost' as never)
+    const source = tree.root.findByType('TeleportItem' as never)
+    expect(source.props.hostName).toBe(host.props.name)
+    const record = () => source.findByProps({ testID: 'record' })
+    const instance = record()
+    expect(record().props.height).toBe(100)
+    const slot = sheet.find(
+      (node) => typeof node.type === 'string' && node.props.onLayout
+    )
+    const body = source.find(
+      (node) => typeof node.type === 'string' && node.props.onLayout
+    )
+    await act(async () => {
+      slot.props.onLayout({ nativeEvent: { layout: { width: 370, height: 0 } } })
+      body.props.onLayout({ nativeEvent: { layout: { width: 370, height: 100 } } })
+    })
+    expect(body.props.style.width).toBe(370)
+    expect(slot.props.style.height).toBe(100)
+    await act(async () => tree.update(scene(1)))
+    expect(record()).toBe(instance)
+    expect(record().props.height).toBe(101)
+    await act(async () => {
+      body.props.onLayout({ nativeEvent: { layout: { width: 370, height: 101 } } })
+    })
+    expect(slot.props.style.height).toBe(101)
+  } finally {
+    await act(async () => tree?.unmount())
+    getPortal().set(previous)
+    vi.unstubAllGlobals()
+  }
+})
 
 test('the Select viewport stays in the adapted sheet until the close completes', async () => {
   const target = createRef<AdaptTarget>()

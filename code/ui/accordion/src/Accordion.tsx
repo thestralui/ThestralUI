@@ -866,6 +866,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   useIsomorphicLayoutEffect(() => {
     if (!fixed || !open) return
     const naturalHeight = measuredHeight(innerRef.current)
+    // Fabric rounds offsetHeight to whole points. Keep the precise onLayout
+    // measurement when the synchronous read is just its rounded equivalent.
+    if (!isWeb && naturalHeight && naturalHeight === Math.round(contentHeight)) return
     if (naturalHeight != null && naturalHeight >= 0) recordContentHeight(naturalHeight)
   })
 
@@ -880,6 +883,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
+  // On a native View, scroll clips just like hidden but lets Yoga measure
+  // children independently of the animated height, even when it starts at 0.
+  const clippedOverflow = isWeb ? 'hidden' : 'scroll'
 
   return (
     <View
@@ -891,7 +897,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       // view in flow lets it contribute its intrinsic width while measuring.
       height={fixed && contentPresent && canAnimate ? 0 : 'auto'}
       minHeight={minHeight}
-      overflow={!open || (fixed && canAnimate) ? 'hidden' : rest.overflow}
+      overflow={!open || (fixed && canAnimate) ? clippedOverflow : rest.overflow}
       {...(!open &&
         !contentPresent &&
         (isWeb
@@ -912,7 +918,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
         // a spring overshooting through the target — cancels the release)
         clearTimeout(settleTimerRef.current)
         if (fixed && !pinned && open && contentHeight > 0) {
-          if (Math.abs(outerHeight - contentHeight) < 1) {
+          // Native layout reports both frames on the same pixel grid. A slow
+          // animation can spend several frames one or two pixels short.
+          if (Math.abs(outerHeight - contentHeight) < (isWeb ? 1 : 0.01)) {
             settleTimerRef.current = setTimeout(() => setFixed(false), 100)
           }
         }

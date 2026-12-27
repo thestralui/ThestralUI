@@ -2,6 +2,8 @@ import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { getSafeArea } from '@thestralui/native'
+import { PortalProvider } from '@thestralui/portal'
+import { Sheet } from '@thestralui/sheet'
 import { KeyboardAvoidingView as Form } from '@thestralui/sheet/keyboard-avoiding-view'
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native'
 import { Keyboard, type KeyboardEventName } from 'react-native'
@@ -61,6 +63,9 @@ function safeArea(bottom: number) {
 function show(screenY: number) {
   const name: KeyboardEventName =
     platform.os === 'android' ? 'keyboardDidShow' : 'keyboardWillShow'
+  emitKeyboard(name, screenY)
+}
+function emitKeyboard(name: KeyboardEventName, screenY: number) {
   act(() => {
     for (const [key, fn] of vi.mocked(Keyboard.addListener).mock.calls) {
       if (key === name)
@@ -113,6 +118,43 @@ function mount(
     frameStyle: () => flat(frame.props.style),
   }
 }
+
+test('a fitted sheet freezes its full frame and leaves the scroll viewport inside the safe area', () => {
+  safeArea(34)
+  const scene = render(
+    <ThestralUIProvider config={config}>
+      <PortalProvider shouldAddRootHost>
+        <Sheet modal open moveOnKeyboardChange snapPointsMode="fit">
+          <Sheet.Container testID="fitted-frame">
+            <Sheet.ScrollView testID="fitted-scroll">
+              <View height={671} />
+            </Sheet.ScrollView>
+          </Sheet.Container>
+        </Sheet>
+      </PortalProvider>
+    </ThestralUIProvider>
+  )
+  const style = (props: Record<string, unknown>) =>
+    Object.assign({}, ...[props.style].flat(Infinity))
+  const container = scene.getByTestId('fitted-frame')
+  expect(style(container.props).paddingBottom).toBe(34)
+  let surface = container.parent
+  while (surface && style(surface.props).position !== 'absolute') surface = surface.parent
+  if (!surface) throw new Error('Missing fitted sheet surface')
+  const layout = (height: number) => ({
+    nativeEvent: { layout: { x: 0, y: 0, width: 400, height } },
+  })
+  fireEvent(surface, 'layout', layout(705))
+  const scroll = scene.getByTestId('fitted-scroll')
+  fireEvent(scroll, 'layout', layout(671))
+  show(500)
+  expect(style(surface.props).height).toBe(705)
+  expect(style(scroll.props).height).toBeUndefined()
+  expect(style(scroll.props).flexShrink).toBe(1)
+  emitKeyboard('keyboardWillHide', 800)
+  expect(style(surface.props).height).toBeUndefined()
+})
+
 test('box-none permits a touch through the content wrapper', () => {
   const host = mount({ pointerEvents: 'box-none' })
   expect(host.content.props.pointerEvents ?? host.style().pointerEvents).toBe('box-none')

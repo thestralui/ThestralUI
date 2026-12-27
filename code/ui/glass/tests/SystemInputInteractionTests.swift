@@ -16,7 +16,37 @@ private final class RadioPress: UIPress {
   override var key: UIKey? { testKey }
 }
 
+private final class SwitchTouch: UITouch {
+  var point = CGPoint.zero
+  override func location(in view: UIView?) -> CGPoint { point }
+}
+
 final class SystemInputInteractionTests: XCTestCase {
+  @MainActor func testSwitchTracksBothEdgesOfItsHostTarget() throws {
+    let input = SystemInputContent(frame: CGRect(x: 0, y: 0, width: 64, height: 44))
+    input.apply(["kind": "toggle", "value": false])
+    input.layoutIfNeeded()
+    let toggle = try XCTUnwrap(input.widget as? UISwitch)
+    let tap = try XCTUnwrap(toggle.gestureRecognizers?.first {
+      $0 is UITapGestureRecognizer && $0.delegate === toggle
+    })
+    let touch = SwitchTouch()
+    for y in [CGFloat(0), 43] {
+      let point = CGPoint(x: input.bounds.midX, y: y)
+      XCTAssertTrue(toggle.point(inside: input.convert(point, to: toggle), with: nil))
+      touch.point = input.convert(point, to: toggle)
+      XCTAssertEqual(tap.delegate?.gestureRecognizer?(tap, shouldReceive: touch), true)
+    }
+    touch.point = CGPoint(x: toggle.bounds.midX, y: toggle.bounds.midY)
+    XCTAssertEqual(tap.delegate?.gestureRecognizer?(tap, shouldReceive: touch), false)
+    toggle.isEnabled = false
+    touch.point = CGPoint(x: toggle.bounds.midX, y: -1)
+    XCTAssertEqual(tap.delegate?.gestureRecognizer?(tap, shouldReceive: touch), false)
+    toggle.isEnabled = true
+    let outside = CGPoint(x: input.bounds.midX, y: -1)
+    XCTAssertFalse(toggle.point(inside: input.convert(outside, to: toggle), with: nil))
+  }
+
   @MainActor func testRadioCellBubblesAShiftedHardwarePressExactlyOnce() throws {
     for indicator in ["radio", "checkmark"] {
       let input = SystemInputContent()

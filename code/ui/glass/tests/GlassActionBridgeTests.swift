@@ -5,6 +5,24 @@ import XCTest
 #endif
 
 final class GlassActionBridgeTests: XCTestCase {
+  @MainActor func testLabelIdentifierFollowsTheCaptionAcrossFabricUpdates() throws {
+    let host = SystemLabelView(appContext: nil)
+    host.accessibilityIdentifier = "status"
+    host.configure(["text": "Saved", "label": "Trip saved"])
+    let caption = try XCTUnwrap(host.subviews.first as? UILabel)
+    XCTAssertNil(host.accessibilityIdentifier)
+    XCTAssertEqual(caption.accessibilityIdentifier, "status")
+    XCTAssertEqual(caption.text, "Saved")
+    XCTAssertEqual(caption.accessibilityLabel, "Trip saved")
+
+    host.accessibilityIdentifier = "result"
+    host.configure(["text": "Updated"])
+    XCTAssertEqual(caption.accessibilityIdentifier, "result")
+    XCTAssertEqual(caption.text, "Updated")
+    host.accessibilityIdentifier = nil
+    XCTAssertNil(caption.accessibilityIdentifier)
+  }
+
   @MainActor func testSelectTriggerSurvivesFabricRoleAndStateWritesInTheButtonsRotor() {
     let trigger = SelectTriggerView(appContext: nil)
     trigger.isAccessibilityElement = true

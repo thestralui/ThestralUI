@@ -202,6 +202,16 @@ final class SystemLabelView: ExpoView {
   private var content: UIView?
   private var measured: CGSize?
 
+  // Fabric can assign the identifier before the first configuration. Keep it
+  // on the host only until the UIKit element that owns the text is available.
+  override var accessibilityIdentifier: String? {
+    get { super.accessibilityIdentifier }
+    set {
+      if let content { content.accessibilityIdentifier = newValue }
+      else { super.accessibilityIdentifier = newValue }
+    }
+  }
+
   func configure(_ config: [String: Any]) {
     overrideUserInterfaceStyle = (config["dark"] as? Bool).map { $0 ? .dark : .light } ?? .unspecified
     let text = config["text"] as? String ?? ""
@@ -235,6 +245,8 @@ final class SystemLabelView: ExpoView {
     next.isAccessibilityElement = config["accessible"] as? Bool ?? true
     next.accessibilityElementsHidden = !next.isAccessibilityElement
     if next !== content {
+      next.accessibilityIdentifier = content?.accessibilityIdentifier ?? super.accessibilityIdentifier
+      super.accessibilityIdentifier = nil
       content?.removeFromSuperview()
       addSubview(next)
       content = next
