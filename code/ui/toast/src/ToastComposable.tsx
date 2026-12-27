@@ -482,12 +482,17 @@ const ToastRoot = createRefComponent<ThestralUIElement, ToastRootProps>(
  * ToastViewport
  * -----------------------------------------------------------------------------------------------*/
 
-const viewportMetrics = { center: '50%', edge: '100%', width: 356 } as const
+const viewportMetrics = {
+  center: '50%',
+  edge: '100%',
+  width: 356,
+  zIndex: 100000,
+} as const
 
 const ToastViewportFrame = styled(View, {
   displayName: 'ToastViewport',
   position: isWeb ? ('fixed' as any) : 'absolute',
-  zIndex: 100000,
+  zIndex: viewportMetrics.zIndex,
   pointerEvents: 'box-none',
   maxWidth: viewportMetrics.edge,
   // The items are absolute. Android clips accessible and touch bounds to
@@ -609,6 +614,8 @@ const ToastViewport = createStyledHOC(
             marginBottom: edgeOffset('bottom'),
           }
 
+    const safeEdges = { left: 'safe', marginLeft, right: 'safe', marginRight } as const
+    const capped = !isWeb && rest.width == null && rest.maxWidth != null
     const sideProps =
       isWeb || rest.width != null
         ? xPosition === 'left'
@@ -618,13 +625,14 @@ const ToastViewport = createStyledHOC(
             : isWeb
               ? null
               : { alignSelf: 'center' as const }
-        : // Without an explicit width the native viewport fills both safe edges.
-          {
-            left: 'safe' as const,
-            marginLeft,
-            right: 'safe' as const,
-            marginRight,
-          }
+        : capped
+          ? {
+              width: viewportMetrics.edge,
+              ...(xPosition === 'center'
+                ? { alignSelf: 'center' as const }
+                : { [xPosition]: 0 }),
+            }
+          : safeEdges
 
     // web center keeps its 50% + translate centering (margins would uncenter it)
     const centerStyle =
@@ -816,12 +824,28 @@ const ToastViewport = createStyledHOC(
       </ToastViewportFrame>
     )
 
-    const placed = portalToRoot ? (
-      <Portal zIndex={portalZIndex}>
-        <ToastContext.Provider {...ctx}>{content}</ToastContext.Provider>
-      </Portal>
+    // Yoga pins a max-width absolute child with both edges set to the leading
+    // edge. Fill the safe area separately so the capped card can align inside it.
+    const viewport = capped ? (
+      <View
+        position="absolute"
+        top={0}
+        bottom={0}
+        {...safeEdges}
+        pointerEvents="box-none"
+        zIndex={rest.zIndex ?? viewportMetrics.zIndex}
+      >
+        {content}
+      </View>
     ) : (
       content
+    )
+    const placed = portalToRoot ? (
+      <Portal zIndex={portalZIndex}>
+        <ToastContext.Provider {...ctx}>{viewport}</ToastContext.Provider>
+      </Portal>
+    ) : (
+      viewport
     )
     return !isWeb && yPosition === 'bottom' ? (
       <>

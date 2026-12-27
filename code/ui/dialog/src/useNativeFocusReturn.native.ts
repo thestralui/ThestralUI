@@ -5,9 +5,28 @@ import {
 } from '@thestralui/core'
 import type { FocusScopeProps } from '@thestralui/focus-scope'
 import type { ThestralUIElement } from '@thestralui/core'
-import { useEffect, useReducer, useRef } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
 import { AccessibilityInfo, type View } from 'react-native'
 import * as ReactNative from 'react-native'
+
+// The portal can unmount Content before the last exiting part releases focus.
+// Keep the latest handler for this opening until the dialog root consumes it.
+const closeHandlers = new WeakMap<
+  React.RefObject<ThestralUIElement | null>,
+  NonNullable<FocusScopeProps['onUnmountAutoFocus']>
+>()
+
+export function useNativeCloseAutoFocus(
+  open: boolean | undefined,
+  trigger: React.RefObject<ThestralUIElement | null>,
+  handler: FocusScopeProps['onUnmountAutoFocus']
+) {
+  useLayoutEffect(() => {
+    if (!open) return
+    if (handler) closeHandlers.set(trigger, handler)
+    else closeHandlers.delete(trigger)
+  }, [open, trigger, handler])
+}
 
 export function useNativeFocusReturn(
   open: boolean | undefined,
@@ -30,12 +49,21 @@ export function useNativeFocusReturn(
             >) ?? null)
           : null
     }
-    if (wasOpen.current && !open) {
+    const closing = wasOpen.current && !open
+    wasOpen.current = !!open
+    if (closing) {
       const editor = previous.current
+      previous.current = null
+      const onCloseAutoFocus = closeHandlers.get(trigger)
+      if (onCloseAutoFocus) {
+        closeHandlers.delete(trigger)
+        const event = createChangeEventDetails<'focus-out', Event>('focus-out')
+        onCloseAutoFocus(event)
+        if (event.isCanceled) return
+      }
       const connected =
         editor && (!('isConnected' in editor) || editor.isConnected !== false)
       const target = connected ? editor : trigger.current
-      previous.current = null
       if (connected) editor.focus?.()
       if (target) {
         const { platform, modules } = getNativeCapabilities()
@@ -51,7 +79,6 @@ export function useNativeFocusReturn(
         }
       }
     }
-    wasOpen.current = !!open
   }, [open, trigger, request])
   return requestTriggerFocus
 }

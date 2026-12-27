@@ -1,6 +1,8 @@
+import { AlertDialog } from '@thestralui/alert-dialog'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
+import { Dialog, type DialogContentProps } from '@thestralui/dialog'
+import { PortalProvider } from '@thestralui/portal'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { useNativeFocusReturn } from '../dialog/src/useNativeFocusReturn.native'
@@ -9,6 +11,7 @@ const sendAccessibilityEvent = vi.hoisted(() => vi.fn())
 vi.mock('react-native', async (original) => ({
   ...(await original<typeof import('react-native')>()),
   AccessibilityInfo: { sendAccessibilityEvent },
+  BackHandler: { addEventListener: () => ({ remove() {} }) },
 }))
 
 test('closing the native Dialog restores screen-reader focus to the trigger', async () => {
@@ -67,3 +70,58 @@ test('closing after the native Dialog trigger unmounts does not send a focus eve
     await act(async () => tree?.unmount())
   }
 })
+
+test.each([
+  ['Dialog', Dialog],
+  ['AlertDialog', AlertDialog],
+] as const)(
+  'drawn %s lets the owner cancel focus return for one opening',
+  async (_, Root) => {
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
+    const launcher = { focus() {} }
+    const cancel = vi.fn((event: { cancel(): void }) => event.cancel())
+    const allow = vi.fn()
+    const scene = (
+      open: boolean,
+      onCloseAutoFocus: DialogContentProps['onCloseAutoFocus'] = allow
+    ) => (
+      <ThestralUIProvider config={config}>
+        <PortalProvider>
+          <Root open={open}>
+            <Root.Trigger testID="launcher" />
+            <Root.Portal>
+              <Root.Content onCloseAutoFocus={onCloseAutoFocus}>
+                <Root.Title>Edit trip</Root.Title>
+              </Root.Content>
+            </Root.Portal>
+          </Root>
+        </PortalProvider>
+      </ThestralUIProvider>
+    )
+    let tree!: ReturnType<typeof create>
+    try {
+      await act(async () => {
+        tree = create(scene(true), {
+          createNodeMock: ({ props }) =>
+            (props as { testID?: string }).testID === 'launcher' ? launcher : null,
+        })
+      })
+      await act(async () => tree.update(scene(true, cancel)))
+      expect(cancel).not.toHaveBeenCalled()
+      sendAccessibilityEvent.mockClear()
+      await act(async () => tree.update(scene(false, cancel)))
+      expect(cancel).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ reason: 'focus-out' })
+      )
+      expect(allow).not.toHaveBeenCalled()
+      expect(sendAccessibilityEvent).not.toHaveBeenCalled()
+
+      await act(async () => tree.update(scene(true)))
+      await act(async () => tree.update(scene(false)))
+      expect(allow).toHaveBeenCalledOnce()
+      expect(sendAccessibilityEvent).toHaveBeenCalledExactlyOnceWith(launcher, 'focus')
+    } finally {
+      await act(async () => tree?.unmount())
+    }
+  }
+)

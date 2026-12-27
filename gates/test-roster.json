@@ -14055,7 +14055,9 @@
       ],
       "code/ui/components-test/A11yDialogReturn.native.test.tsx": [
         "closing after the native Dialog trigger unmounts does not send a focus event",
-        "closing the native Dialog restores screen-reader focus to the trigger"
+        "closing the native Dialog restores screen-reader focus to the trigger",
+        "drawn AlertDialog lets the owner cancel focus return for one opening",
+        "drawn Dialog lets the owner cancel focus return for one opening"
       ],
       "code/ui/components-test/A11yDialogReturn.web.test.tsx": [
         "Dialog recovers focus when the active action is replaced and dismisses on Escape",
@@ -14169,6 +14171,7 @@
         "only the first matching Adapt container owns the contents"
       ],
       "code/ui/components-test/AdaptContinuity.native.test.tsx": [
+        "a drawn popover measures its editor inline when there is no adaptation target",
         "native teleport moves the same mounted editor within its source provider",
         "the linked fallback keeps context and the editor owner across two in-flow targets"
       ],
@@ -14202,6 +14205,7 @@
       ],
       "code/ui/components-test/AdaptSheetState.native.test.tsx": [
         "a drawn Sheet stays open when its owner declines a close request",
+        "adapted Select options participate in sheet layout and receive presses with Teleport",
         "an adapted Select preserves escape-key and its cancellation",
         "an adapted Select preserves item-press and its cancellation",
         "an adapted Select preserves keyboard and its cancellation",
@@ -14220,6 +14224,7 @@
       ],
       "code/ui/components-test/Alert.native.test.tsx": [
         "exposes the native announcement separately from the action and dismiss control",
+        "keeps the alert close glyph inside its fixed frame at accessibility sizes",
         "keeps title and description contrast at least 4.5:1 in light, dark and nested themes",
         "scales the banner padding and lays out a row in the requested reading direction"
       ],
@@ -14230,6 +14235,20 @@
       "code/ui/components-test/AlertDialogHostProps.web.test.tsx": [
         "an alert with a mounted description resolves the ID before validation (forceUnmount=false)",
         "an alert with a mounted description resolves the ID before validation (forceUnmount=true)"
+      ],
+      "code/ui/components-test/AlertLifetime.android.test.tsx": [
+        "a keyed replacement waits for the old native window to finish dismissing",
+        "a visible alert dispatches the latest handler and refreshes changed labels safely",
+        "close, immediate reopen and unmount dismiss only the owned native request",
+        "controlled native alert > a controlled alert returns after a declined action or dismissal until its owner closes it",
+        "controlled native alert > a failed native presentation requests close without retrying a retained open prop"
+      ],
+      "code/ui/components-test/AlertLifetime.native.test.tsx": [
+        "a keyed replacement waits for the old native window to finish dismissing",
+        "a visible alert dispatches the latest handler and refreshes changed labels safely",
+        "close, immediate reopen and unmount dismiss only the owned native request",
+        "controlled native alert > a controlled alert returns after a declined action or dismissal until its owner closes it",
+        "controlled native alert > a failed native presentation requests close without retrying a retained open prop"
       ],
       "code/ui/components-test/AlertParts.native.test.tsx": [
         "a native slotted opener receives its ref without dropping the actual view",
@@ -14358,6 +14377,7 @@
       ],
       "code/ui/components-test/Breadcrumbs.native.test.tsx": [
         "exposes native link and current page state and hides RTL separators",
+        "keeps RTL links and the current page readable when a nested theme reverses the page colors",
         "opens only the ancestor URL and ignores the current native destination",
         "opens the native overflow and activates a hidden destination once",
         "resolves text sizes and colors from the active native theme"
@@ -14397,6 +14417,7 @@
         "a long caption can shrink next to a control",
         "a wrapped checkbox activates when the caption is pressed",
         "an unsuccessful native link reports the failure without exposing its destination",
+        "iOS centers linked text in its touch target as lines wrap and scale",
         "passive captions do not advertise a button",
         "passive captions do not intercept presses",
         "split captions assign one identity and ref across fragments",
@@ -14455,6 +14476,7 @@
         "exposes separate accessible native controls for selection and removal",
         "fits the decorative remove symbol to the Chip skin",
         "keeps a trailing disclosure symbol inside one native chip action",
+        "keeps the corners of a wrapped chip clear of its label",
         "updates single selection and wraps native tags without grouping their touch targets",
         "uses one compact UIKit filter and preserves a separate removable action"
       ],
@@ -15951,6 +15973,7 @@
         "same-style · restoring a context preview does not revive a queued Android preview press"
       ],
       "code/ui/components-test/InteractionMenu.native.test.tsx": [
+        "keeps iOS selectable text legible across themes and respects explicit ink",
         "same-style · a drawn row cancels a pending hold on scroll and handles its current item after reuse",
         "same-style · custom selected content exposes the original text and its localized copy command on drawn hosts",
         "the amount field preserves native editing and selectable copy uses a read-only multiline text view"
@@ -16495,6 +16518,7 @@
         "independent native providers do not compete for the global root destination",
         "native teleport releases the nesting state of a button around a panel",
         "pass-through stays at the original location even with teleport installed",
+        "teleport fills each window destination while named slots stay in flow",
         "teleport hosts retain imperative items, lifecycle callbacks and render props",
         "the native fallback carries local theme updates across a portal",
         "the native portal wrapper applies caller styles"
@@ -16573,6 +16597,7 @@
         "a plain field label floats once in the Material editor and stays separate on iOS",
         "an explicit input label or multiple editors preserve a separate caption",
         "custom row content stays interactive in the documented fallback",
+        "drawn Tabs follow the device direction and honor local and provider overrides",
         "hidden native progress suppresses its inner reader on both platforms",
         "native Tabs inherit the app direction unless the row has an override",
         "native card, separator and input use the platform layout and preserve React children",
@@ -16594,9 +16619,12 @@
         "an associated label checks a mixed native checkbox",
         "both disclosure triggers apply only caller-supplied layout around the native row",
         "changing the native mode or adding an indicator preserves an uncontrolled checkbox selection",
+        "compound tooltip keeps the uncontrolled switch value while help is unavailable",
         "contiguous iOS radio rows share one list with a trailing checkmark",
         "custom radio items keep the disabled state and label supplied by their skin",
+        "custom tooltip keeps the uncontrolled switch value while help is unavailable",
         "default compound tooltips show the explanation and preserve the accessible trigger name",
+        "default tooltip keeps the uncontrolled switch value while help is unavailable",
         "disclosures render the platform header and leave expansion and content in React",
         "drawn native checkbox fallbacks distinguish checked, mixed and empty states with symbols",
         "native Tabs keeps content in React, ignores disabled edits and accepts a valid selection",
@@ -16607,9 +16635,11 @@
         "native radio item preserves focus and keyboard handlers, system=false",
         "native radio item preserves focus and keyboard handlers, system=true",
         "native tooltips use the platform interaction, keep a custom hint and respect platform selection",
+        "other platform tooltip keeps the uncontrolled switch value while help is unavailable",
         "platform radio controls follow the horizontal group axis",
         "platform radio controls follow the vertical group axis",
         "rows respect layout direction and resize after native font measurements",
+        "simple tooltip keeps the uncontrolled switch value while help is unavailable",
         "unsupported native interactions warn and preserve the authored React controls",
         "without native, compound controls keep the React hosts and the spoken hint"
       ],
@@ -16976,6 +17006,7 @@
         "a reused dialog reports appearance once per open and never on layout",
         "dialog content receives native transitions including cancellation and retains its style conditions",
         "dialog portals target their own window, including named hosts and nested dialogs",
+        "drawn Dialog measures wrapped text at the final card width",
         "mobile presentations warn for unsupported content props and accept stock frames",
         "native content keeps the accessible title and its trigger relationship",
         "native dialogs use platform titles and resolve iOS percentage heights against the sheet",
@@ -17006,6 +17037,7 @@
         "a reused dialog reports appearance once per open and never on layout",
         "dialog content receives native transitions including cancellation and retains its style conditions",
         "dialog portals target their own window, including named hosts and nested dialogs",
+        "drawn Dialog measures wrapped text at the final card width",
         "iOS Dialog and Popover use the same UIKit presentation host as Sheet",
         "mobile presentations warn for unsupported content props and accept stock frames",
         "native content keeps the accessible title and its trigger relationship",
@@ -17782,6 +17814,9 @@
         "a native slider reports the release back at its 'last accepted value'",
         "a native slider reports the release back at its 'starting value'",
         "an owner can reject a UISlider edit while acknowledging its latest position",
+        "iOS multi-select accessibility follows controlled values and preserves item overrides",
+        "iOS multi-select buttons expose each selected state when toggled independently",
+        "iOS multi-select segments make room for complete labels at accessibility sizes in a narrow group",
         "multiple selection and range in ltr use a single native track or the declared iOS controls",
         "multiple selection and range in rtl use a single native track or the declared iOS controls",
         "native slider thumbs preserve individual disabled flags",
@@ -18421,9 +18456,11 @@
         "the supplemental target follows an OS transform"
       ],
       "code/ui/components-test/SwitchTravel.native.test.tsx": [
+        "a taller drawn switch centers its thumb without changing checked or RTL travel",
         "changing selection in ltr with track width 14 respects the track bounds",
         "changing selection in ltr with track width undefined respects the track bounds",
-        "changing selection in rtl with track width 48 respects the track bounds"
+        "changing selection in rtl with track width 48 respects the track bounds",
+        "drawn switch travel follows the device direction and respects explicit overrides"
       ],
       "code/ui/components-test/SwitchUnavailable.android.test.tsx": [
         "an unavailable OS host leaves no active label binding"
@@ -18766,11 +18803,13 @@
         "an expanded stack that exceeds the window exposes a bounded scroll area"
       ],
       "code/ui/components-test/ToastPlacement.native.test.tsx": [
+        "a capped native toast viewport keeps its corner and shrinks inside its safe edges",
         "explicit native widths keep the selected viewport edge"
       ],
       "code/ui/components-test/ToastPresentation.native.test.tsx": [
         "a drag retires only its own Burnt presentation and disarms the matching timer",
-        "a failed Burnt presentation does not arm an expiry callback"
+        "a failed Burnt presentation does not arm an expiry callback",
+        "replacement and root disposal dismiss the matching iOS indicator without closing alerts"
       ],
       "code/ui/components-test/ToastRootRef.web.test.tsx": [
         "the root ref shares the mounted viewport host and releases it on unmount"
@@ -18870,6 +18909,7 @@
         "a plain native dialog title remains a heading and supplies the dialog label",
         "a visible context menu keeps the row that opened it through dismissal and selection",
         "iOS aligns its own switch and activity indicator while retaining a controlled change handler",
+        "iOS passes tooltip and explicit hints to the accessible switch and clears stale help",
         "long presses use a context interaction, while arbitrary tap targets remain with the registered adapter",
         "ordinary menus attach actions to the visible button, preserving selection and close events",
         "reloading a managed button submenu refreshes its actions without reopening the root",

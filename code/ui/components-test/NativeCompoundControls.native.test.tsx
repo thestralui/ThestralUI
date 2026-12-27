@@ -17,6 +17,7 @@ import {
   ListItem,
   RadioGroup,
   styled,
+  Switch,
   Tabs,
   Text,
   ThestralUIProvider,
@@ -848,6 +849,67 @@ test('native checkbox updates enabled state without replacing the checked value'
   await act(async () => uncheck())
   expect(change).toHaveBeenCalledExactlyOnceWith(false)
 })
+
+test.each(['simple', 'compound', 'default', 'other platform', 'custom'] as const)(
+  '%s tooltip keeps the uncontrolled switch value while help is unavailable',
+  async (kind) => {
+    const changed = vi.fn()
+    const other = android ? 'ios' : 'android'
+    const popup = kind !== 'other platform' && kind !== 'custom'
+    const help = (label: ReactNode, disabled = false) => {
+      const trigger = <Switch testID="reminders" onCheckedChange={changed} />
+      if (kind === 'compound') {
+        return (
+          <Tooltip native>
+            <Tooltip.Trigger>{trigger}</Tooltip.Trigger>
+            <Tooltip.Content>{label}</Tooltip.Content>
+          </Tooltip>
+        )
+      }
+      return (
+        <TooltipSimple
+          native={
+            kind === 'default' ? undefined : kind === 'other platform' ? other : true
+          }
+          delay={kind === 'custom' ? 200 : undefined}
+          label={label}
+          disabled={disabled}
+        >
+          {trigger}
+        </TooltipSimple>
+      )
+    }
+    const root = await mount(help('Send reminders'))
+    const control = () =>
+      root.find(
+        (node) => typeof node.type === 'string' && node.props.testID === 'reminders'
+      )
+    const original = control()
+    await act(async () => {
+      original.props.onResponderGrant(pressEvent())
+      original.props.onResponderRelease(pressEvent())
+    })
+    expect(original.props.accessibilityState.checked).toBe(true)
+    const check = async (label: ReactNode, hint?: string, disabled = false) => {
+      await act(async () => tree!.update(scene(help(label, disabled))))
+      expect(control().props.accessibilityState.checked).toBe(true)
+      expect(control() === original).toBe(true)
+      expect(control().props.accessibilityHint).toBe(hint)
+      const hosts = root.findAllByType(tooltip as never)
+      expect(hosts.map((host) => host.props.text)).toEqual(popup ? [hint ?? ''] : [])
+    }
+    await check('')
+    await check('Keep alerts on', 'Keep alerts on')
+    if (kind !== 'compound') await check('Keep alerts on', undefined, true)
+    await check(0, '0')
+    await check(null)
+    await check(false)
+    await check(<Text>More information</Text>, 'More information')
+    await check(<Text>{''}</Text>)
+    await check('Send reminders', 'Send reminders')
+    expect(changed).toHaveBeenCalledExactlyOnceWith(true)
+  }
+)
 
 test('a native tooltip keeps the same trigger while its stacking override changes', async () => {
   const hint = (zIndex?: number) => (

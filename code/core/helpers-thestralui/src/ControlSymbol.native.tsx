@@ -1,6 +1,6 @@
 'use client'
 
-import { isAndroid, useTheme, View } from '@thestralui/web'
+import { isAndroid, isIos, useTheme, View } from '@thestralui/web'
 import type { ControlSymbolProps } from './controlSymbolTypes'
 import { SystemSymbol } from './SystemSymbol.native'
 
@@ -53,7 +53,9 @@ export function CloseMark({
 }
 
 export function ControlSymbol(props: ControlSymbolProps) {
-  return <ControlGlyph {...props} />
+  // The slot stays square as Dynamic Type grows. Scaled SF Symbol alignment
+  // insets would otherwise leave less room for the glyph at larger text sizes.
+  return <ControlGlyph {...props} fitToFrame={isIos} />
 }
 
 function ControlGlyph({

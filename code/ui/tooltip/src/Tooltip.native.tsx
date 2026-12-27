@@ -31,7 +31,7 @@ function Decoration() {
 function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
   const { hint, mode } = Hint.useStyledContext(scope)
   const native = mode === 'native'
-  const text = hint || label
+  const text = hint || label || ''
   if (process.env.NODE_ENV !== 'production' && native && !text) {
     console.warn(
       '[ThestralUI] Tooltip native needs text content or an aria-label. Keeping the trigger without a popup.'
@@ -79,7 +79,6 @@ function Trigger({ scope, children, 'aria-label': label, testID }: Parts) {
     })
   }
   const target = withHint(children)
-  if (!text) return <>{target}</>
   return mode !== 'hint' && resolveControl('Tooltip').kind !== 'unavailable' ? (
     <Host
       text={mode === 'silent' ? '' : text}
@@ -115,6 +114,7 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
     props.contentProps != null ||
     props.size != null
   let hint = ''
+  let emptyContent = false
   let customContent = false
   function read(parts: ReactNode) {
     Children.forEach(parts, (child) => {
@@ -124,11 +124,16 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
         child.type === Content &&
         (!child.props.scope || child.props.scope === props.scope)
       ) {
-        const text = requested && !custom ? controlLabel(child.props.children) : undefined
+        const content = child.props.children
+        const text = requested && !custom ? controlLabel(content) : undefined
+        hint = text ?? controlText(content)
+        // A text wrapper can stay mounted while its label clears. A standalone
+        // graphic with no children still needs the custom-content fallback.
+        emptyContent =
+          !hint && (!isValidElement<Parts>(content) || 'children' in content.props)
         customContent =
-          !text ||
+          (!text && !emptyContent) ||
           Object.keys(child.props).some((name) => name !== 'children' && name !== 'scope')
-        hint = text ?? controlText(child.props.children)
       } else if (
         child.type !== Root &&
         child.type !== Trigger &&
@@ -151,13 +156,13 @@ function Root(props: TooltipProps & { contentProps?: object; size?: number }) {
   }
   // Existing mobile tooltips already use the system interaction. An explicit
   // request adds platform selection and stricter text-only validation.
-  // A custom stacking level cannot be applied to an OS callout. Keep the
-  // same host around the trigger and disable its callout with empty text.
+  // An empty label or custom stacking level silences the callout. Keep the
+  // same host so the trigger retains focus and uncontrolled input values.
   const mode =
     props.native == null
       ? 'default'
       : requested && !custom && !customContent
-        ? props.zIndex == null
+        ? props.zIndex == null && !emptyContent
           ? 'native'
           : 'silent'
         : 'hint'

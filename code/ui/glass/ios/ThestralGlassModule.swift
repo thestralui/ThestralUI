@@ -196,6 +196,19 @@ final class TooltipView: ExpoView, UIGestureRecognizerDelegate {
     !text.isEmpty && touch.view?.isDescendant(of: self) == true
   }
 
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                         shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+    // A switch starts tracking a stationary hold before the tooltip delay.
+    // Give help priority over that hold while leaving taps and drags alone.
+    guard !text.isEmpty, other is UILongPressGestureRecognizer else { return false }
+    var view = other.view
+    while let current = view, current !== self {
+      if current is UISwitch { return current.isDescendant(of: self) }
+      view = current.superview
+    }
+    return false
+  }
+
   @objc private func pressed() {
     switch hold.state {
     case .began:

@@ -60,6 +60,41 @@ struct EmptyInputTests {
         events.removeAll()
       }
     }
+    let periods: [[String: Any]] = [
+      ["value": "early", "label": "Dawn", "disabled": true],
+      ["value": "am", "label": "Morning"],
+      ["value": "noon", "label": "Midday", "disabled": true],
+      ["value": "pm", "label": "Afternoon", "disabled": true],
+      ["value": "eve", "label": "Evening"],
+      ["value": "late", "label": "Night", "disabled": true]
+    ]
+    for customFont in [false, true] {
+      var config: [String: Any] = ["kind": "wheel", "options": periods, "value": "am"]
+      if customFont { config["typography"] = ["family": "system", "size": 17, "textStyle": "body"] }
+      host.apply(config)
+      let wheel = host.widget as! UIPickerView
+      let value = host.accessibilityElements!.first as! UIAccessibilityElement
+      value.accessibilityIncrement()
+      verify(events as? [String] == ["eve"] && wheel.selectedRow(inComponent: 0) == 4 &&
+        value.accessibilityValue == "Evening, \(5.formatted()) / \(6.formatted())",
+        "VoiceOver increment must skip unavailable times and announce the new position")
+      config["value"] = "eve"
+      host.apply(config)
+      events.removeAll()
+      value.accessibilityIncrement()
+      verify(events.isEmpty && wheel.selectedRow(inComponent: 0) == 4,
+        "VoiceOver must stop at the last available time")
+      value.accessibilityDecrement()
+      verify(events as? [String] == ["am"] && wheel.selectedRow(inComponent: 0) == 1 &&
+        value.accessibilityValue == "Morning, \(2.formatted()) / \(6.formatted())",
+        "VoiceOver decrement must skip unavailable times and announce the new position")
+      config["value"] = "am"
+      host.apply(config)
+      events.removeAll()
+      value.accessibilityDecrement()
+      verify(events.isEmpty && wheel.selectedRow(inComponent: 0) == 1,
+        "VoiceOver must stop at the first available time")
+    }
     host.apply(["kind": "stepper", "min": 0.0, "max": 100.0, "value": 99.0])
     let stepper = host.widget as! UIStepper
     host.apply(["kind": "stepper", "min": 150.0, "max": 150.0, "value": 150.0,
@@ -110,6 +145,34 @@ struct EmptyInputTests {
     removedWheel.delegate?.pickerView?(removedWheel, didSelectRow: 1, inComponent: 0)
     removedList.delegate?.collectionView?(removedList, didSelectItemAt: IndexPath(item: 1, section: 0))
     verify(events.isEmpty, "a detached picker changed the replacement selection")
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    let amount = SystemInputContent(frame: CGRect(x: 0, y: 0, width: 160, height: 44))
+    window.addSubview(amount)
+    var reported = amount.bounds.size
+    amount.measured = { reported = $0 }
+    for category in [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge, .large] {
+      window.traitOverrides.preferredContentSizeCategory = category
+      window.updateTraitsIfNeeded()
+      amount.apply(["kind": "stepper", "showValue": true, "min": 0.0, "max": 9_999_999.0,
+                    "value": 1_234_567.0, "step": 1.0])
+      for width: CGFloat in [160, 370, 160] {
+        amount.frame.size.width = width
+        amount.layoutIfNeeded()
+        amount.frame.size.height = reported.height
+        amount.layoutIfNeeded()
+        let stepper = amount.widget as! UIStepper
+        let stack = stepper.superview as! UIStackView
+        let label = stack.arrangedSubviews[0] as! UILabel
+        let number = label.convert(label.bounds, to: amount)
+        let buttons = stepper.convert(stepper.bounds, to: amount)
+        let slot = amount.bounds.insetBy(dx: -0.5, dy: -0.5)
+        verify(slot.contains(number) && slot.contains(buttons) && !buttons.intersects(number),
+          "The stepper value and buttons must fit their \(width) pt card at \(category.rawValue)")
+        verify(label.text == stepper.accessibilityValue && stepper.value == 1_234_567 &&
+          (label.intrinsicContentSize.width <= number.width + 0.5 || label.adjustsFontSizeToFitWidth ||
+           label.numberOfLines != 1), "Fitting the stepper must preserve its complete number")
+      }
+    }
     print("Empty choices, recovery, fixed ranges and detached-control event failures", failures)
     if failures > 0 { exit(EXIT_FAILURE) }
   }

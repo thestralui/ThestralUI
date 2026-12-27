@@ -6,7 +6,14 @@ import {
   type AdaptTarget,
 } from '@thestralui/adapt'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, MessageProvider, useMessages } from '@thestralui/core'
+import {
+  createThestralUI,
+  MessageProvider,
+  ThestralUIProvider,
+  useMessages,
+  View,
+} from '@thestralui/core'
+import { Popover } from '@thestralui/popover'
 import { getPortal } from '@thestralui/native'
 import {
   createContext,
@@ -18,7 +25,7 @@ import {
 } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
-createThestralUI(getDefaultThestralUIConfig('native'))
+const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
 test('native teleport moves the same mounted editor within its source provider', async () => {
   const Local = createContext('outer')
@@ -144,5 +151,43 @@ test('the linked fallback keeps context and the editor owner across two in-flow 
   } finally {
     await act(async () => tree?.unmount())
     module.portalRelay = previous
+  }
+})
+
+test('a drawn popover measures its editor inline when there is no adaptation target', async () => {
+  const previous = getPortal().state
+  vi.stubGlobal('__thestralui_teleport', {
+    Portal: 'TeleportItem',
+    PortalHost: 'TeleportHost',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  let tree!: ReactTestRenderer
+  try {
+    await act(async () => {
+      tree = create(
+        <ThestralUIProvider config={config}>
+          <Popover open placement="bottom">
+            <Popover.Content testID="panel" padding={16}>
+              <View testID="editor" height={132} />
+            </Popover.Content>
+          </Popover>
+        </ThestralUIProvider>
+      )
+    })
+    const panel = tree.root.find(
+      (node) => typeof node.type === 'string' && node.props.testID === 'panel'
+    )
+    expect(panel.findByProps({ testID: 'editor' })).toBeTruthy()
+    // Teleport takes a named source out of Yoga flow. Only the outer portal
+    // should move, so the panel can measure its children for keyboard avoidance.
+    expect(
+      panel.findAll(
+        (node) => String(node.type) === 'TeleportItem' && !!node.props.hostName
+      )
+    ).toHaveLength(0)
+  } finally {
+    await act(async () => tree?.unmount())
+    getPortal().set(previous)
+    vi.unstubAllGlobals()
   }
 })

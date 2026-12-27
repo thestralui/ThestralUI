@@ -313,6 +313,12 @@ struct SystemInputTests {
     precondition(events.isEmpty)
     host.apply(["kind":"toggle","value":true,"disabled":false,"label":"Alerts","testID":"alerts"])
     precondition(toggle.accessibilityLabel == "Alerts" && toggle.accessibilityIdentifier == "alerts")
+    host.apply(["kind":"toggle","value":true,"label":"Alerts","accessibilityHint":"Notify before departure"])
+    precondition(toggle.accessibilityLabel == "Alerts" && toggle.accessibilityHint == "Notify before departure")
+    host.apply(["kind":"toggle","value":true,"label":"Alerts","accessibilityHint":"Alert at boarding"])
+    precondition(toggle.accessibilityHint == "Alert at boarding")
+    host.apply(["kind":"toggle","value":true,"label":"Alerts","testID":"alerts"])
+    precondition(toggle.accessibilityHint == nil && toggle.isOn && events.isEmpty)
     precondition(host.hitTest(CGPoint(x: 2, y: 2), with: nil) === toggle)
     precondition(host.hitTest(CGPoint(x: -2, y: 2), with: nil) == nil)
     var activated: [Bool] = []

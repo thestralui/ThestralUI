@@ -7,11 +7,38 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +
 +  @Field
    var title: String = ""
-@@ -210,2 +213,3 @@
+@@ -209,3 +212,7 @@
+ public class BurntModule: Module {
++  private weak var currentToast: SPIndicatorView?
++  private var currentToastID: String?
++
    public func definition() -> ModuleDefinition {
 +    Events("onToastDragDismiss")
      Name("Burnt")
-@@ -234,2 +238,14 @@
+@@ -213,2 +220,2 @@
+-    AsyncFunction("toastAsync") { (options: ToastOptions) -> Void in
++    AsyncFunction("toastAsync") { [weak self] (options: ToastOptions) -> Void in
+       var preset: SPIndicatorIconPreset?
+@@ -219,3 +226,10 @@
+       }
+-      let view = (preset != nil) ? SPIndicatorView(title: options.title, message: options.message, preset: preset ?? .done):  SPIndicatorView(title: options.title, message: options.message)
++      let view: SPIndicatorView
++      if options.presentationID != nil {
++        view = preset.map { BurntToastView(title: options.title, message: options.message, preset: $0) }
++          ?? BurntToastView(title: options.title, message: options.message)
++      } else {
++        view = preset.map { SPIndicatorView(title: options.title, message: options.message, preset: $0) }
++          ?? SPIndicatorView(title: options.title, message: options.message)
++      }
+       
+@@ -234,2 +248,29 @@
++      if let id = options.presentationID, let self = self {
++        // A replacement can arrive while the previous indicator is exiting.
++        // Leave untagged Burnt notices and SPAlert dialogs alone.
++        self.currentToast?.removeFromSuperview()
++        self.currentToast = view
++        self.currentToastID = id
++      }
        view.present(haptic: options.haptic.toSPIndicatorHaptic())
 +      // SPIndicator installs a pan at initialization and can add another
 +      // when dismissByDrag changes. Use only the current recognizer.
@@ -25,8 +52,16 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +        // Gesture targets are weak. Keep this one alive for this indicator.
 +        view.completion = { withExtendedLifetime(observer) {} }
 +      }
++    }.runOnQueue(.main)
++
++    AsyncFunction("dismissToastAsync") { [weak self] (id: String) -> Void in
++      guard let self = self, self.currentToastID == id else { return }
++      self.currentToastID = nil
++      // Keep a weak reference through the exit animation so an immediate
++      // replacement can remove the outgoing indicator before presenting.
++      self.currentToast?.dismiss()
      }.runOnQueue(.main)
-@@ -268 +284,30 @@
+@@ -268 +309,87 @@
  }
 +
 +// SPIndicator calls its completion on both timeout and drag, after two
@@ -52,8 +87,65 @@ diff --git a/ios/BurntModule.swift b/ios/BurntModule.swift
 +  }
 +
 +  public func finish(frame: CGRect, bounds: CGRect) {
-+    guard !bounds.intersects(frame), let callback = notify else { return }
++    // SPIndicator's top exit starts at -(top safe inset + 50) even when
++    // Dynamic Type makes the indicator taller than its original 50 points.
++    // A short drag has already returned to its visible model position.
++    let exitingTop = frame.minY <= bounds.minY - 50
++    guard exitingTop || !bounds.intersects(frame), let callback = notify else { return }
 +    notify = nil
 +    callback(id)
++  }
++}
++
++// SPIndicator scales an already preferred font again and always reserves
++// 50 points. Measure the same lines we place inside the material instead.
++private final class BurntToastView: SPIndicatorView {
++  private var labels: [UILabel] { [titleLabel, subtitleLabel].compactMap { $0 } }
++  private var iconSpace: CGFloat { iconView == nil ? 0 : layout.iconSize.width + 16 }
++
++  private func measure(_ width: CGFloat) -> [CGFloat] {
++    let textWidth = max(1, width - layout.margins.left - layout.margins.right - iconSpace)
++    return labels.map { label in
++      label.numberOfLines = subtitleLabel == nil ? 2 : 1
++      return ceil(label.sizeThatFits(CGSize(width: textWidth, height: .greatestFiniteMagnitude)).height)
++    }
++  }
++
++  override func sizeThatFits(_ size: CGSize) -> CGSize {
++    let preferred = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traitCollection)
++    for label in labels {
++      label.font = .systemFont(ofSize: preferred.pointSize, weight: .semibold)
++    }
++    var result = super.sizeThatFits(size)
++    let margins = layout.margins
++    if let window = presentWindow {
++      let available = window.bounds.inset(by: window.safeAreaInsets).width - 32
++      let text = labels.map { $0.intrinsicContentSize.width }.max() ?? 0
++      let needed = ceil(text + margins.left + margins.right + iconSpace)
++      result.width = min(max(1, available), max(result.width, needed))
++    }
++    let lines = measure(result.width).reduce(0, +) + (subtitleLabel == nil ? 0 : 1)
++    let content = max(lines, iconView == nil ? 0 : layout.iconSize.height)
++    result.height = max(result.height, content + margins.top + margins.bottom)
++    return result
++  }
++
++  override func layoutSubviews() {
++    super.layoutSubviews()
++    // The upstream label column depends on the icon's vertical position.
++    // Use its actual width so a taller toast doesn't squeeze its text.
++    let margins = layout.margins
++    let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
++    let width = max(1, bounds.width - margins.left - margins.right - iconSpace)
++    let heights = measure(bounds.width)
++    var y = (bounds.height - heights.reduce(0, +) - (subtitleLabel == nil ? 0 : 1)) / 2
++    if let icon = iconView {
++      icon.frame.origin.x = rtl ? bounds.width - margins.right - icon.frame.width : margins.left
++    }
++    for (label, height) in zip(labels, heights) {
++      label.textAlignment = iconView == nil ? .center : (rtl ? .right : .left)
++      label.frame = CGRect(x: margins.left + (rtl ? 0 : iconSpace), y: y, width: width, height: height)
++      y += height + 1
++    }
 +  }
 +}

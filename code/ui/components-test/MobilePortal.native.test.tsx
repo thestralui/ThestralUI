@@ -175,6 +175,44 @@ test('teleport hosts retain imperative items, lifecycle callbacks and render pro
     vi.unstubAllGlobals()
   }
 })
+test('teleport fills each window destination while named slots stay in flow', async () => {
+  vi.stubGlobal('__thestralui_teleport', {
+    PortalHost: 'TeleportHost',
+    Portal: 'TeleportItem',
+  })
+  getPortal().set({ enabled: true, type: 'teleport' })
+  try {
+    await mount(
+      <>
+        <PortalHost name="inline" />
+        <PortalProvider>
+          <Portal>
+            <View testID="panel" />
+          </Portal>
+        </PortalProvider>
+      </>
+    )
+    const destinations = tree!.root.findAllByType('TeleportHost' as never)
+    const root = tree!.root.findByType('TeleportItem' as never).props.hostName
+    expect(root).not.toBe('app-window')
+    for (const name of ['app-window', root]) {
+      expect(destinations.find((n) => n.props.name === name)?.props.style).toEqual({
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+      })
+    }
+    const inline = tree!.root.find(
+      (n) => String(n.type) === 'TeleportHost' && n.props.name === 'inline'
+    )
+    expect(inline.props.style).toBeUndefined()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 test('an iOS modal portal isolates the entire teleport destination from app siblings', async () => {
   vi.stubGlobal('__thestralui_teleport', {
     PortalHost: 'TeleportHost',

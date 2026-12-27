@@ -246,7 +246,7 @@ export const useNativeAlertDialog = (
     active.current = session
     setPresenting(true)
     let completed = false
-    const complete = (action: () => void) => {
+    const complete = (action: (() => void) | 'failed') => {
       if (completed) return
       completed = true
       if (departing === session) departing = null
@@ -255,8 +255,16 @@ export const useNativeAlertDialog = (
       setPresenting(false)
       // A close followed by a reopen can race the OS dismissal callback.
       // A revoked action must never reach either logical presentation.
-      if (session.revoked) restart()
-      else action()
+      if (session.revoked) return restart()
+      // A rejected request never showed a window. Retrying it could loop.
+      if (action === 'failed') return setOpen(false)
+      try {
+        action()
+      } finally {
+        // The OS already closed the alert. Reconcile the owner's next open
+        // value even when it stays true because the owner declined dismissal.
+        restart()
+      }
     }
     const finish = () => complete(() => setOpen(false))
     const actions = buttons.map((button, index) => ({
@@ -304,7 +312,7 @@ export const useNativeAlertDialog = (
           else actions[index].onPress()
         },
         () => {
-          finish()
+          complete('failed')
           if (process.env.NODE_ENV !== 'production')
             console.warn('AlertDialog could not present a native alert in this window.')
         }

@@ -125,6 +125,31 @@ test('a caption keeps its external native identifier', async () => {
   )
   expect(host().props.nativeID).toBe('external')
 })
+if (!android)
+  test('iOS centers linked text in its touch target as lines wrap and scale', async () => {
+    const onTextLayout = vi.fn()
+    await mount(
+      <Label testID="target" htmlFor="reviewed" onTextLayout={onTextLayout}>
+        Reviewed
+      </Label>
+    )
+    for (const heights of [[16], [20, 20], [54, 54], [20]]) {
+      let top = 0
+      const lines = heights.map((height) => {
+        const y = top
+        top += height
+        return { height, y }
+      })
+      const event = { nativeEvent: { lines } }
+      await act(async () => host().props.onTextLayout(event))
+      expect(onTextLayout).toHaveBeenLastCalledWith(event)
+      const style = flat()
+      expect(style).toMatchObject({ minWidth: 44, minHeight: 44, flexShrink: 1 })
+      const inset = Math.max(0, (44 - top) / 2)
+      expect(style.paddingTop ?? 0).toBe(inset)
+      expect(style.paddingBottom ?? 0).toBe(inset)
+    }
+  })
 test('a held caption cannot activate a replacement row', async () => {
   const focus = vi.fn()
   const remove = registerFocusable('replacement', { focus })

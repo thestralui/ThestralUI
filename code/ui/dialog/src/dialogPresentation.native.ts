@@ -1,21 +1,47 @@
 export { controlText as dialogTitleText } from '@thestralui/native'
-import { Keyboard, useWindowDimensions } from 'react-native'
+import {
+  Keyboard,
+  StyleSheet,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import { getSafeArea } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid, isIos } from '@thestralui/constants'
 import { SystemLabel } from '@thestralui/core'
-import { createElement, type ReactElement } from 'react'
+import { cloneElement, createElement, type ReactElement } from 'react'
 import { ScrollView } from '@thestralui/scroll-view'
 
 // Bound the drawn card at the portal frame. A system dialog and an adapted
 // sheet already own their scrolling viewport.
-export function dialogViewport(children: ReactElement, open: boolean): ReactElement {
+export function dialogViewport(
+  card: ReactElement<{ style?: StyleProp<ViewStyle> }>,
+  open: boolean
+): ReactElement {
+  // A percentage inside a shrink-wrapped ScrollView is applied a second time
+  // after measuring the text. Size the viewport against the portal instead.
+  const style = StyleSheet.flatten(card.props.style)
+  const maxWidth = style?.maxWidth
+  const width = style?.width
+  const relativeMax = typeof maxWidth === 'string' && maxWidth.endsWith('%')
+  const relativeWidth = typeof width === 'string' && width.endsWith('%')
+  if (relativeMax || relativeWidth) {
+    card = cloneElement(card, {
+      style: {
+        ...style,
+        ...(relativeMax && { maxWidth: '100%' }),
+        ...(relativeWidth && { width: '100%' }),
+      },
+    })
+  }
   return createElement(
     ScrollView,
     {
       style: {
         zIndex: 2,
-        maxWidth: '100%',
+        maxWidth: relativeMax ? maxWidth : '100%',
+        ...(relativeWidth && { width }),
         maxHeight: '100%',
         flexGrow: 0,
         flexShrink: 1,
@@ -24,7 +50,7 @@ export function dialogViewport(children: ReactElement, open: boolean): ReactElem
       bounces: false,
       pointerEvents: open ? 'auto' : 'none',
     },
-    children
+    card
   )
 }
 

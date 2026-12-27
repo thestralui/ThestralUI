@@ -60,6 +60,23 @@ function luminance(color: string) {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
+test('keeps the alert close glyph inside its fixed frame at accessibility sizes', async () => {
+  const tree = await renderBanner({ title: 'Saved', onDismiss: vi.fn() })
+  try {
+    const mark = host(tree.root, (node) => node.props.testID === 'symbol-close')
+    expect(mark.props.symbolName).toBe('xmark')
+    expect(mark.props.pointSize).toBeGreaterThan(0)
+    expect(style(mark)).toMatchObject({
+      width: mark.props.pointSize,
+      height: mark.props.pointSize,
+    })
+    expect(mark.props.fitToFrame).toBe(true)
+  } finally {
+    await act(async () => tree.unmount())
+    announce.mockClear()
+  }
+})
+
 test('exposes the native announcement separately from the action and dismiss control', async () => {
   const onDismiss = vi.fn()
   const props: AlertProps = {

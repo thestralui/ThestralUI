@@ -243,6 +243,7 @@ function createSwitch(createProps: SwitchFactoryProps) {
                   ref={measureRef}
                   alignSelf="stretch"
                   flex={1}
+                  justifyContent="center"
                   onLayout={handleLayout}
                 >
                   {props.children}

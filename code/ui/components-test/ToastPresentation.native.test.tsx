@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
 
 const addListener = vi.hoisted(() => vi.fn())
+const dismissToastAsync = vi.hoisted(() => vi.fn())
 vi.mock('@thestralui/constants', async (load) => {
   const original = await load<typeof import('@thestralui/constants')>()
   return {
@@ -11,9 +12,44 @@ vi.mock('@thestralui/constants', async (load) => {
       const capabilities = original.getNativeCapabilities()
       return {
         ...capabilities,
-        modules: { ...capabilities.modules, Burnt: { addListener } },
+        modules: { ...capabilities.modules, Burnt: { addListener, dismissToastAsync } },
       }
     },
+  }
+})
+
+test('replacement and root disposal dismiss the matching iOS indicator without closing alerts', () => {
+  const burnt = getBurnt()
+  const original = { ...burnt.state }
+  const show = vi.fn()
+  const dismissAllAlerts = vi.fn()
+  dismissToastAsync.mockReset()
+  burnt.set({ enabled: true, toast: show, dismissAllAlerts })
+  const first = createNativeToastQueue()
+  const second = createNativeToastQueue()
+  try {
+    const options = { duration: 4000 }
+    first.dispatch({ id: 'status', title: 'Saving', type: 'loading' }, options)
+    first.dispatch({ id: 'status', title: 'Saved' }, options)
+    const [loading, saved] = show.mock.calls.map(([props]) => props.presentationID)
+    expect(loading).toEqual(expect.any(String))
+    expect(saved).not.toBe(loading)
+    expect(dismissToastAsync).toHaveBeenCalledExactlyOnceWith(loading)
+    expect(dismissToastAsync.mock.invocationCallOrder[0]).toBeLessThan(
+      show.mock.invocationCallOrder[1]
+    )
+    second.dispatch({ id: 'other', title: 'Updated' }, options)
+    const latest = show.mock.calls[2][0].presentationID
+    first.dispose()
+    expect(dismissToastAsync).not.toHaveBeenCalledWith(latest)
+    second.dispose()
+    second.dispose()
+    expect(dismissToastAsync.mock.calls).toEqual([[loading], [latest]])
+    expect(dismissAllAlerts).not.toHaveBeenCalled()
+  } finally {
+    first.dispose()
+    second.dispose()
+    burnt.set(original)
   }
 })
 

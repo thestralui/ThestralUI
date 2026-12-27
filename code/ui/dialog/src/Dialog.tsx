@@ -60,7 +60,11 @@ import {
   dialogViewport,
 } from './dialogPresentation'
 import { useDialogBack } from './useDialogBack'
-import { useNativeFocusEnter, useNativeFocusReturn } from './useNativeFocusReturn'
+import {
+  useNativeCloseAutoFocus,
+  useNativeFocusEnter,
+  useNativeFocusReturn,
+} from './useNativeFocusReturn'
 
 // Dist folds the target at build time. Source consumers can resolve prebuilt constants.
 const isWeb =
@@ -631,6 +635,11 @@ const DialogContent = createStyledHOC(
     const context = useDialogContext(scope)
     const isAdapted = useAdaptIsActive(context.adaptScope)
     const reporter = useDialogAnimationReporter(context)
+    useNativeCloseAutoFocus(
+      context.open,
+      context.triggerRef,
+      context.native || isAdapted ? undefined : props.onCloseAutoFocus
+    )
     useIsomorphicLayoutEffect(() => {
       if (isWeb || !context.open || !props.onEscapeKeyDown) return
       escapeHandlers.set(context.contentRef, props.onEscapeKeyDown)
@@ -1029,20 +1038,17 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
 
     if (!isWeb) {
       return (
-        <Dismissable
-          forceUnmount={!context.open || forceUnmount}
-          onEscapeKeyDown={onEscapeKeyDown}
-          onDismiss={() => {
-            if (context.cancelable !== false) context.onOpenChange(false)
-          }}
-        >
-          {dialogViewport(
-            <NativeDialogTitleRef.Provider value={titleRef}>
-              {contents}
-            </NativeDialogTitleRef.Provider>,
-            !!context.open
-          )}
-        </Dismissable>
+        <NativeDialogTitleRef.Provider value={titleRef}>
+          <Dismissable
+            forceUnmount={!context.open || forceUnmount}
+            onEscapeKeyDown={onEscapeKeyDown}
+            onDismiss={() => {
+              if (context.cancelable !== false) context.onOpenChange(false)
+            }}
+          >
+            {dialogViewport(contents, !!context.open)}
+          </Dismissable>
+        </NativeDialogTitleRef.Provider>
       )
     }
 

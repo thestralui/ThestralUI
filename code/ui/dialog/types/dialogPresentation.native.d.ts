@@ -1,6 +1,9 @@
 export { controlText as dialogTitleText } from '@thestralui/native';
+import { type StyleProp, type ViewStyle } from 'react-native';
 import { type ReactElement } from 'react';
-export declare function dialogViewport(children: ReactElement, open: boolean): ReactElement;
+export declare function dialogViewport(card: ReactElement<{
+    style?: StyleProp<ViewStyle>;
+}>, open: boolean): ReactElement;
 export declare const dialogContentInset: {
     padding: number;
 } | {

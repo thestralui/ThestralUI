@@ -10,6 +10,7 @@ import {
   getVariableValue,
 } from '@thestralui/core'
 import { registerFocusable } from '@thestralui/focusable'
+import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
 import {
   findNodeHandle,
@@ -270,5 +271,6 @@ export function useSwitchNative(
 }
 
 export function useThumbDirection(direction: 'ltr' | 'rtl' | undefined) {
-  return { rtl: direction === 'rtl', trackRef: undefined }
+  // Yoga positions the thumb at the device's leading edge without an override.
+  return { rtl: useDirection(direction) === 'rtl', trackRef: undefined }
 }

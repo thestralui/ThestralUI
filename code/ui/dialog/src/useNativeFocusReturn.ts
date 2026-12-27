@@ -20,5 +20,8 @@ export function useNativeFocusReturn(
   return markTrigger
 }
 
+export const useNativeCloseAutoFocus: typeof import('./useNativeFocusReturn.native').useNativeCloseAutoFocus =
+  () => {}
+
 export const useNativeFocusEnter: typeof import('./useNativeFocusReturn.native').useNativeFocusEnter =
   () => {}

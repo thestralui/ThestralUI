@@ -112,6 +112,37 @@ test.each([undefined, other] as const)(
   }
 )
 
+export async function checkDrawnDialogWidth() {
+  const scene = (width?: number | '75%') => (
+    <StyledDialog open>
+      <StyledDialog.Portal>
+        <StyledDialog.Content testID="panel" width={width}>
+          <StyledDialog.Title>Record settings</StyledDialog.Title>
+          <StyledDialog.Close>Done</StyledDialog.Close>
+        </StyledDialog.Content>
+      </StyledDialog.Portal>
+    </StyledDialog>
+  )
+  const app = await mount(scene())
+  for (const width of [undefined, 240, '75%'] as const) {
+    if (width != null) await app.update(scene(width))
+    const [panel] = app.byId('panel')
+    let viewport = panel.parent
+    while (viewport && viewport.props.keyboardShouldPersistTaps !== 'handled')
+      viewport = viewport.parent
+    const style = (node: ReactTestInstance) =>
+      Object.assign({}, ...[node.props.style].flat(Infinity))
+    expect(style(viewport!)).toMatchObject({ maxWidth: '90%', maxHeight: '100%' })
+    expect(style(panel).maxWidth).toBe('100%')
+    if (width === '75%') {
+      expect(style(viewport!).width).toBe(width)
+      expect(style(panel).width).toBe('100%')
+    } else {
+      expect(style(panel).width).toBe(width)
+    }
+  }
+}
+
 test.each([undefined, other] as const)(
   'Popover native=%s keeps its in-app content',
   async (native) => {

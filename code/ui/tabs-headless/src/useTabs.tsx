@@ -62,7 +62,9 @@ export function useTabs(props: UseTabsProps = {}) {
   } = props
 
   const directionOverride = useDirection(dir, null)
-  const direction = directionOverride ?? 'ltr'
+  // Drawn mobile tabs need the device direction. System tabs and web hosts
+  // inherit from their parent unless the caller or provider sets an override.
+  const direction = useDirection(dir, web ? 'ltr' : undefined)
   const baseId = React.useId()
 
   const [value, setValue] = useControllableState({
