@@ -100,7 +100,7 @@ const SheetScrollViewCustom = createRefComponent<ScrollViewRef, SheetScrollViewP
     // constant means the web frame can translate without resizing. applied
     // last in the ordered style array so it wins.
     const keyboardFrozenOverride =
-      hasFit && isKeyboardVisible && frozenFrameHeight > 0
+      isWeb && hasFit && isKeyboardVisible && frozenFrameHeight > 0
         ? { height: frozenFrameHeight, maxHeight: frozenFrameHeight }
         : null
     const scrollViewStyle = [

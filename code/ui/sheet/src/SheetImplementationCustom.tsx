@@ -407,11 +407,8 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       sheetY: position >= 0 ? activePositions[position] : undefined,
     })
 
-    // pin the scroll view to the held (pre-keyboard) frame height while the
-    // keyboard is up on web. on older iOS the consumer's window-derived maxHeight
-    // shrinks with the keyboard, which would clip the scroll view (and the frame)
-    // smaller; this override keeps it at the full height so the frame translates
-    // with the keyboard but never resizes. 0 = no override (use the consumer maxHeight).
+    // Native freezes the sheet surface. On web the scroll view needs to
+    // override a window-derived maxHeight as the visual viewport shrinks.
     const keyboardStableFrameHeight =
       isWebKbSheet && isKeyboardVisible && frameSize > 0
         ? frameSize
@@ -1201,6 +1198,14 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
           `${maxSnapPoint}${isWeb ? (modal ? 'dvh' : '%') : '%'}`
         : maxSnapPoint
 
+    // The measured frame includes the safe-area padding and any fixed rows.
+    // Hold that height on the outer surface so Yoga leaves the scroll view
+    // only the remaining space when keyboard occlusion padding is added.
+    const surfaceHeight =
+      !isWeb && hasScrollView.current && keyboardStableFrameHeight > 0
+        ? keyboardStableFrameHeight
+        : forcedContentHeight
+
     // Bound the whole fitted sheet, including its header and any siblings of the scroll view.
     const fitMaxHeight =
       hasFit && screenSize > 0
@@ -1310,7 +1315,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                       position: 'absolute',
                       zIndex,
                       width: '100%',
-                      height: forcedContentHeight,
+                      height: surfaceHeight,
                       minHeight: forcedContentHeight,
                       maxHeight: fitMaxHeight,
                       ...(applyHidden && { display: 'none' }),
