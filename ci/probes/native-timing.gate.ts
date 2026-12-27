@@ -4,11 +4,19 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { json } from '../../scripts/native-timing/admission'
 import { validateBrowser } from '../../scripts/native-timing/browser'
-import { verifyReleased } from '../../scripts/native-timing/evidence'
+import {
+  calibration,
+  pending,
+  replay,
+  verifyReleased,
+  type Budget,
+  type Session,
+} from '../../scripts/native-timing/evidence'
 import { journeys, metrics } from '../../scripts/native-timing/frames'
 import { budgetPath } from '../../scripts/native-timing/identity'
-import { head, mergeBase } from '../../scripts/native-timing/measure'
+import { head, mergeBase, validateReuse } from '../../scripts/native-timing/measure'
 import { verifyPolicy, type Policy } from '../../scripts/native-timing/nightly'
+import { comparisonReport } from '../../scripts/native-timing/protocol'
 import { verifyRun } from '../../scripts/native-timing/relative'
 import type { Gate } from './run'
 
@@ -54,8 +62,9 @@ export default {
   description:
     'Check interleaved Android rounds, deterministic work and nightly budget integrity.',
   async run() {
-    const budget = checkPolicy()
-    const violations = budget.reference
+    const policy = checkPolicy()
+    const budget = { ...policy, reference: policy.reference ?? pending }
+    const violations = policy.reference
       ? []
       : journeys.flatMap((j) =>
           metrics.map((k) => ({
@@ -67,59 +76,80 @@ export default {
         )
     const notes: string[] = []
     if (violations.length) notes.push('Nightly calibration outstanding. ' + budget.reason)
-    const evidence = process.env.NATIVE_TIMING_BUDGETS_EVIDENCE_DIR
-    if (!evidence && !existsSync('.git')) {
-      notes.push('Source export only. No Android measurement was qualified.')
-      return { violations, notes }
-    }
-    const dir = resolve(
-      evidence ||
-        join(
-          process.env.NATIVE_TIMING_HOME || '.thestralui/native-timing',
-          'pr-' + Date.now()
-        )
-    )
-    if (!evidence) {
+    let evidence = process.env.NATIVE_TIMING_BUDGETS_EVIDENCE_DIR
+    if (!evidence && existsSync('.git')) {
+      evidence = resolve(
+        process.env.NATIVE_TIMING_HOME || '.thestralui/native-timing',
+        'pr-' + Date.now()
+      )
       const measurement = spawnSync(
         process.execPath,
-        ['scripts/native-timing/measure.ts', 'pr', dir],
+        ['scripts/native-timing/measure.ts', 'pr', evidence],
         { stdio: 'inherit' }
       )
       if (measurement.error) throw measurement.error
-      if (measurement.status === 2) throw Error('blocked-by-noise. Evidence in ' + dir)
-      if (measurement.status !== 0)
-        throw Error('Android measurement failed. Evidence in ' + dir)
-    }
-    if (existsSync(join(dir, 'browser-1'))) {
-      verifyReleased(dir)
-      await validateBrowser(dir)
-      notes.push(
-        'Recomputed nine performance-budgets references from three admitted Chromium trials.'
+      // Exit 1 can be a real regression. Replay it so the gate names the
+      // scenario, interaction and counter even when the worker exits nonzero.
+      if (
+        measurement.status !== 0 &&
+        !(measurement.status === 1 && existsSync(join(evidence, 'measurements.json')))
       )
-      throw Error('Browser evidence cannot qualify a native pull request')
+        throw Error('Android measurement failed. Evidence in ' + evidence)
     }
-    const expected = head(),
-      parent = mergeBase()
-    const { result, run: session } = await verifyRun(dir, budget, {
-      mode: 'pr',
-      base: parent,
-      candidate: expected,
-      profile: 'low-end',
-    })
-    assert.equal(
-      session.apps.candidate!.commit,
-      expected,
-      'Evidence belongs to a different candidate revision'
-    )
-    assert.equal(
-      session.apps.parent.commit,
-      parent,
-      'Evidence belongs to a different parent revision'
-    )
-    if (result.verdict !== 'PASS')
-      throw Error(result.verdict + ' ' + JSON.stringify(result.looks.at(-1)))
-    notes.push('Verified Android qualification for ' + expected + ' against ' + parent)
-    notes.push(JSON.stringify(result.looks.at(-1)))
+    if (evidence) {
+      const dir = resolve(evidence)
+      verifyReleased(dir)
+      if (existsSync(join(dir, 'browser-1'))) {
+        assert.equal(
+          budget.reference,
+          pending,
+          'Current Android qualification requires a native evidence directory'
+        )
+        await validateBrowser(dir)
+        throw Error('Browser evidence cannot qualify a native pull request')
+      } else {
+        if (budget.reference === pending) {
+          // Audit any proposed historical reference, but never substitute it
+          // for the reviewed 20-round nightly calibration.
+          const reference = json<Budget>(join(dir, 'low-end-budget.json'))
+          assert.deepEqual(
+            reference,
+            calibration(replay(dir, budget.probes)),
+            'Unverified proposed calibration'
+          )
+          if (existsSync(join(dir, 'reuse.json'))) validateReuse(dir, reference)
+          throw Error('A proposed calibration cannot qualify a native pull request')
+        }
+        const expected = head(),
+          parent = mergeBase()
+        const session = json<Session>(join(dir, 'session.json'))
+        assert.ok(session.apps.candidate, 'Missing candidate')
+        assert.equal(
+          session.apps.candidate.commit,
+          expected,
+          'Evidence belongs to a different candidate revision'
+        )
+        assert.equal(
+          session.apps.parent.commit,
+          parent,
+          'Evidence belongs to a different parent revision'
+        )
+        const { result } = await verifyRun(dir, policy, {
+          mode: 'pr',
+          base: parent,
+          candidate: expected,
+          profile: 'low-end',
+        })
+        const report = comparisonReport(result)
+        if (result.verdict !== 'PASS') throw Error(report.join('\n'))
+        notes.push(
+          'Verified Android qualification for ' + expected + ' against ' + parent,
+          ...report
+        )
+      }
+    } else {
+      notes.push('Source export only. No Android measurement was qualified.')
+    }
     return { violations, notes }
   },
 } satisfies Gate

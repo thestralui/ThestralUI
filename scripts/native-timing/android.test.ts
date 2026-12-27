@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pressCounters } from './android'
+import { pressCounters, scrollCounters } from './android'
 import { summarize } from './frames'
 
 const input = Array.from({ length: 12 }, (_, i) =>
@@ -9,7 +9,7 @@ const input = Array.from({ length: 12 }, (_, i) =>
     'UldFrameProbe: gesture=' + (i + 5),
     'UldFrameProbe: inputToFrameCommitNs=16000000',
     'ReactNativeJS: UldCommit ' + (2 * i + 10),
-    'ReactNativeJS: UldPress waitUs=0',
+    'ReactNativeJS: UldPress extraRender=0',
     'ReactNativeJS: UldCommit ' + (2 * i + 11),
     'ReactNativeJS: UldLayout ' + (i + 12),
     'UldFrameProbe: presented=' + (i + 5),
@@ -42,7 +42,7 @@ test('missing, duplicated and misattributed interaction telemetry cannot qualify
     input.replaceAll('UldCommit', 'missing'),
     input.replace('UldLayout 12', 'missing'),
     input.replace('UldLayout 13', 'UldLayout 12'),
-    input.replace('UldPress waitUs=0', 'missing'),
+    input.replace('UldPress extraRender=0', 'missing'),
     input.replace('pressToFrameCommitNs=29000000', 'pressToFrameCommitNs=0'),
     input.replace('gesture=15', 'missing'),
     input + '\nUldFrameProbe: presented=15',
@@ -51,11 +51,31 @@ test('missing, duplicated and misattributed interaction telemetry cannot qualify
 })
 
 test('a canary must run its injected handler on all 12 measured presses', () => {
-  const canary = input.replaceAll('waitUs=0', 'waitUs=8000')
+  const canary = input.replaceAll('extraRender=0', 'extraRender=1')
   expect(pressCounters(canary, true)).toEqual(pressCounters(input))
   expect(() => pressCounters(canary)).toThrow(/Wrong press build/)
   expect(() => pressCounters(input, true)).toThrow(/Wrong press build/)
-  expect(() => pressCounters(canary.replace('waitUs=8000', 'waitUs=0'), true)).toThrow(
-    /Wrong press build/
-  )
+  expect(() =>
+    pressCounters(canary.replace('extraRender=1', 'extraRender=0'), true)
+  ).toThrow(/Wrong press build/)
+})
+
+test('scroll counters require all 12 committed moves, in order and within bounds', () => {
+  const trace = [
+    'scrollStart',
+    ...Array.from({ length: 12 }, (_, i) => 'scroll=' + (i + 1) + ' frames=' + (i + 2)),
+    'scrollDone=12',
+  ]
+    .map((event) => 'UldFrameProbe: ' + event)
+    .join('\n')
+  expect(scrollCounters(trace)).toEqual(Array.from({ length: 12 }, (_, i) => i + 2))
+  for (const invalid of [
+    trace.replace('scroll=2 ', 'scroll=1 '),
+    trace.replace('frames=2', 'frames=0'),
+    trace.replace('frames=2', 'frames=9007199254740992'),
+    trace.replace('scrollDone=12', 'scrollDone=11'),
+    trace.replace('scrollStart', ''),
+    trace + '\nUldFrameProbe: scroll=13 frames=1',
+  ])
+    expect(() => scrollCounters(invalid)).toThrow()
 })

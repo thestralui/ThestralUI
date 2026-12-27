@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { timing } from './config'
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -143,7 +142,7 @@ export function pressCounters(input: string, canary = false) {
       } else if (value.startsWith('UldPress ')) {
         assert.equal(
           value,
-          'UldPress waitUs=' + (canary ? timing.canaryDelayUs : 0),
+          'UldPress extraRender=' + Number(canary),
           'Wrong press build variant'
         )
         assert.ok(!handled, 'Duplicate press handler')
@@ -170,8 +169,29 @@ export function pressCounters(input: string, canary = false) {
   return { commitsPerPress, layoutsPerPress }
 }
 
+export function scrollCounters(input: string) {
+  const events = Array.from(input.matchAll(/\bUldFrameProbe\s*: (scroll.*)$/gm), (m) =>
+    m[1].trim()
+  )
+  assert.equal(events.length, 14, 'Expected 12 scroll counters and both boundaries')
+  assert.equal(events[0], 'scrollStart')
+  assert.equal(events.at(-1), 'scrollDone=12')
+  return events.slice(1, -1).map((event, i) => {
+    const match = event.match(/^scroll=(\d+) frames=([1-9]\d*)$/)
+    assert.ok(match && Number(match[1]) === i + 1, 'Missing or misordered scroll frames')
+    const frames = Number(match[2])
+    assert.ok(Number.isSafeInteger(frames), 'Invalid scroll frames')
+    return frames
+  })
+}
+
 export function readCounters(dir: string, canary = false) {
-  return pressCounters(readFileSync(join(dir, 'press-input.txt'), 'utf8'), canary)
+  return {
+    ...pressCounters(readFileSync(join(dir, 'press-input.txt'), 'utf8'), canary),
+    framesPerScroll: scrollCounters(
+      readFileSync(join(dir, 'scroll-counters.txt'), 'utf8')
+    ),
+  }
 }
 
 export async function captureTrial(
@@ -289,6 +309,20 @@ export async function captureTrial(
       snapshot()
     }
     if (journey === 'press') keep('pressed.xml', dump())
+  }
+  // After the timed flings, count actual draws for fixed-distance moves.
+  // Keep this trace separate so it cannot affect the calibrated timing sample.
+  shell('input', 'keyevent', 'KEYCODE_F9')
+  deadline = Date.now() + 30000
+  for (;;) {
+    const trace = log(17)
+    if (/UldFrameProbe\s*: scrollDone=12\s*$/m.test(trace)) {
+      keep('scroll-counters.txt', trace)
+      scrollCounters(trace)
+      break
+    }
+    assert.ok(Date.now() < deadline, 'Scroll frame probe did not finish')
+    await sleep(250)
   }
   record.end = Date.now()
   meta()

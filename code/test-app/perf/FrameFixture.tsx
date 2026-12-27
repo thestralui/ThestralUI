@@ -1,4 +1,4 @@
-import { Profiler, useState } from 'react'
+import { Profiler, useLayoutEffect, useState } from 'react'
 import {
   Button,
   Paragraph,
@@ -11,8 +11,8 @@ import config from '../src/thestralui.config'
 
 const Row = styled(Paragraph, { paddingVertical: 10, fontSize: 16 })
 
-// Only the disposable canary replaces this value with the configured delay.
-const pressDelayUs = 0
+// Only the disposable canary build enables the follow-up state update.
+const extraRender = false
 let commits = 0
 function mark(message: string) {
   // Metro may strip console calls in a release build.
@@ -29,6 +29,12 @@ function onRender() {
 
 export default function FrameFixture() {
   const [count, setCount] = useState(0)
+  const [, setRenderedCount] = useState(0)
+  // Updating during the handler would batch both changes into one commit.
+  // Wait until the label has committed, then render the fixture once more.
+  useLayoutEffect(() => {
+    if (extraRender && count > 0) queueMicrotask(() => setRenderedCount(count))
+  }, [count])
   return (
     <Profiler id="frame-fixture" onRender={onRender}>
       <ThestralUIProvider config={config} defaultTheme="light">
@@ -39,13 +45,7 @@ export default function FrameFixture() {
             transition="quick"
             scale="1 press:0.94"
             onPress={() => {
-              if (pressDelayUs) {
-                const until = performance.now() + pressDelayUs / 1000
-                while (performance.now() < until) {
-                  // Burn JS thread time before scheduling the new label.
-                }
-              }
-              mark('UldPress waitUs=' + pressDelayUs)
+              mark('UldPress extraRender=' + Number(extraRender))
               setCount((value) => value + 1)
             }}
           >

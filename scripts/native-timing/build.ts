@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { timing } from './config'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -149,15 +148,12 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
     const fixture = join(perf, 'FrameFixture.tsx')
     const original = readFileSync(fixture, 'utf8')
     assert.ok(
-      original.includes('const pressDelayUs = 0'),
+      original.split('const extraRender = false').length === 2,
       'Missing canary injection point'
     )
     writeFileSync(
       fixture,
-      original.replace(
-        'const pressDelayUs = 0',
-        'const pressDelayUs = ' + timing.canaryDelayUs
-      )
+      original.replace('const extraRender = false', 'const extraRender = true')
     )
   }
   run(

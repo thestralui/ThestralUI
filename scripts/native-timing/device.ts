@@ -119,22 +119,46 @@ function canBind(port: number): Promise<boolean> {
 // including transports listed as offline, before the emulator touches either.
 export async function chooseConsolePort(
   inventories: string[],
-  requested?: string,
+  consolePort?: string,
   free = canBind
 ) {
+  if (consolePort) {
+    const port = Number(consolePort)
+    assert(Number.isInteger(port) && port >= 5700 && port <= 5798 && port % 2 === 0)
+    assert.equal(String(port), consolePort, 'Expected a decimal emulator console port')
+  } else assert.equal(consolePort, undefined, 'Empty emulator console port')
   const used = new Set(
     inventories.flatMap((text) =>
       Array.from(text.matchAll(/^emulator-(\d+)\s/gm), (m) => Number(m[1]))
     )
   )
-  const first = Number(requested ?? 5700)
-  assert(
-    Number.isInteger(first) && first >= 5700 && first <= 5798 && first % 2 === 0,
-    'Expected an even emulator console port in 5700–5798'
-  )
-  for (let port = first; port <= (requested ? first : 5798); port += 2)
+  const first = Number(consolePort ?? 5700)
+  for (let port = first; port <= (consolePort ? first : 5798); port += 2)
     if (!used.has(port) && (await free(port)) && (await free(port + 1))) return port
   throw Error('No free emulator port pair')
+}
+
+// In automatic mode start the local ADB daemon if needed, then check what it
+// actually discovered. Shared hosts must select an explicit, vacant port.
+export function requireEmptyInventory(read: Device) {
+  assert.ok(
+    !read('devices')
+      .split('\n')
+      .slice(1)
+      .some((l) => l.trim()),
+    'Another Android device is attached'
+  )
+}
+
+export function bootTransport(list: string, requested?: string) {
+  const devices = list
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(
+      (line) => line && (!requested || line.split(/\s/)[0] === 'emulator-' + requested)
+    )
+  assert.ok(devices.length <= 1, 'Another device appeared during boot')
+  return devices[0]?.match(/^(emulator-\d+)\s+device$/)?.[1]
 }
 
 export function sdkEmulatorRunning(processes: string, sdk: string) {
@@ -302,15 +326,22 @@ export async function withDevice<T>(
     const renderer = process.platform === 'darwin' ? 'host' : 'swiftshader_indirect'
     const servers = Array.from(new Set([5037, 5137, server]))
     const inventories = await Promise.all(servers.map(inventory))
-    const port = await chooseConsolePort(
-      inventories,
-      process.env.NATIVE_TIMING_BUDGETS_EMULATOR_PORT
-    )
-    const serial = 'emulator-' + port
+    const requested = process.env.NATIVE_TIMING_BUDGETS_EMULATOR_PORT
+    if (!requested) {
+      // Avoid starting or restarting an ADB daemon on a shared host.
+      assert.ok(
+        inventories.every((list) => !list.trim()),
+        'Set NATIVE_TIMING_BUDGETS_EMULATOR_PORT to a vacant port on a shared host'
+      )
+      requireEmptyInventory(read)
+    }
+    const port = await chooseConsolePort(inventories, requested)
+    const consolePort = String(port)
+    const target = 'emulator-' + consolePort
     save(join(dir, 'device-selection.json'), {
       servers,
       occupied: inventories.map((list) => list.match(/^emulator-\d+/gm) ?? []),
-      serial,
+      serial: target,
       name,
     })
     assert(!sdkBusy(sdk), 'A second emulator from this SDK started during provisioning')
@@ -345,7 +376,7 @@ export async function withDevice<T>(
     const running = () => child.pid && child.exitCode === null && !child.signalCode
     const device: Device = (...args) => {
       assert(running(), 'Measured emulator exited')
-      return read('-s', serial, ...args)
+      return read('-s', target, ...args)
     }
     const ownsConsole = () => device('emu', 'avd', 'name').split('\n')[0].trim() === name
     let stopping = false
@@ -354,7 +385,7 @@ export async function withDevice<T>(
       stopping = true
       try {
         if (ownsConsole()) {
-          console.log(serial, name, device('emu', 'kill'))
+          console.log(target, name, device('emu', 'kill'))
           return
         }
       } catch (error) {
@@ -382,25 +413,26 @@ export async function withDevice<T>(
     process.prependOnceListener('exit', interrupted)
     try {
       const bootDeadline = Date.now() + 300000
+      let serial: string | undefined
       while (Date.now() < bootDeadline && running()) {
-        if (
-          (await inventory(server))
-            .split('\n')
-            .some((l) => l.trim() === serial + '\tdevice')
-        ) {
+        if (bootTransport(await inventory(server), requested) === target) {
           assert(ownsConsole(), 'Selected transport does not belong to the measured AVD')
           if (device('shell', 'getprop', 'sys.boot_completed') === '1') {
-            const h = inspect(device, serial, name, renderer)
-            save(join(dir, 'hardware.json'), h)
-            verifyHardware(h)
-            device('shell', 'wm', 'dismiss-keyguard')
-            device('shell', 'svc', 'power', 'stayon', 'true')
-            return await run(device, h, child.pid!)
+            serial = device('get-serialno')
+            break
           }
         }
         await sleep(1000)
       }
-      throw Error('Dedicated headless AVD did not boot')
+      if (serial && consolePort)
+        assert.equal(serial, 'emulator-' + consolePort, 'Unexpected ADB transport')
+      assert.ok(serial && child.pid, 'Dedicated headless AVD did not boot')
+      const h = inspect(device, serial, name, renderer)
+      save(join(dir, 'hardware.json'), h)
+      verifyHardware(h)
+      device('shell', 'wm', 'dismiss-keyguard')
+      device('shell', 'svc', 'power', 'stayon', 'true')
+      return await run(device, h, child.pid)
     } finally {
       stop()
       const killer = setTimeout(() => child.kill('SIGKILL'), 10000)
@@ -411,7 +443,7 @@ export async function withDevice<T>(
         process.off('exit', interrupted)
       }
       const shutdownDeadline = Date.now() + 10000
-      while ((await inventory(server)).includes(serial + '\t')) {
+      while ((await inventory(server)).includes(target + '\t')) {
         assert(Date.now() < shutdownDeadline, 'Owned ADB transport did not exit')
         await sleep(250)
       }

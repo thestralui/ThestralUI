@@ -7,7 +7,6 @@ import { timing } from './config'
 import type { App } from './evidence'
 import { deriveLimits, journeys, metrics, type Limits, type Trial } from './frames'
 import { probeBlobs } from './identity'
-import type { CounterApproval } from './protocol'
 import { medians } from './statistics'
 
 export type Profile = 'low-end' | 'physical-low-end'
@@ -19,7 +18,6 @@ export type Calibration = {
 }
 export type Policy = {
   probes: Record<string, string>
-  counterApprovals: CounterApproval[]
   physical?: { reference: Calibration; limits: Limits }
   reference: Calibration | null
   limits: Limits | null
@@ -35,22 +33,7 @@ export function verifyPolicy(policy: Policy, root: string, previous?: Policy) {
       'native-timing-budgets low-end profile differs from native-cross-platform'
     )
   assert.deepEqual(policy.probes, probeBlobs(root), 'Probe blob mismatch: remeasure')
-  assert.ok(Array.isArray(policy.counterApprovals), 'Missing counter approval ledger')
-  for (const approval of policy.counterApprovals) {
-    assert.equal(approval.owner, 'thestral-ui')
-    assert.match(approval.base, /^[0-9a-f]{40}$/)
-    assert.match(approval.candidate, /^[0-9a-f]{40}$/)
-    assert.ok(
-      ['commitsPerPress', 'layoutsPerPress'].includes(approval.counter) &&
-        Number.isSafeInteger(approval.before) &&
-        approval.before >= 0 &&
-        Number.isSafeInteger(approval.after) &&
-        approval.after > approval.before &&
-        typeof approval.reason === 'string' &&
-        approval.reason.trim().length > 10,
-      'Expected an exact approved counter increase with a reason'
-    )
-  }
+  assert.ok(!('counterApprovals' in policy), 'Counter increases cannot be approved')
   if (previous?.physical) assert.ok(policy.physical, 'Removed phone calibration')
   if (policy.physical) {
     assert.ok(policy.physical.reference && policy.physical.limits)
@@ -190,7 +173,7 @@ export async function bisect(
   const steps = []
   let lo = 0,
     hi = revisions.length - 1
-  // Confirm even the absolute breach by A/B before attributing a commit.
+  // Confirm the absolute breach on the same profile before attributing a commit.
   for (let mid = hi; ; mid = Math.floor((lo + hi) / 2)) {
     const verdict = await test(revisions[0], revisions[mid])
     steps.push({ commit: revisions[mid], verdict })

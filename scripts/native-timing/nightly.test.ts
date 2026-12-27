@@ -13,7 +13,6 @@ import {
   type History,
   type Policy,
 } from './nightly'
-import { approvalsFor, type Run } from './relative'
 import { medians } from './statistics'
 
 const metric = {
@@ -35,7 +34,6 @@ const app = {
 function calibration(): Policy {
   return {
     probes: probeBlobs(process.cwd()),
-    counterApprovals: [],
     reference: {
       source: app,
       rawSha256: 'f'.repeat(64),
@@ -86,31 +84,12 @@ test('nightly verifies calibrated medians, every loose limit and probe identity'
   expect(() => verifyPolicy(b, root)).toThrow(/20 rounds/)
 })
 
-test('counter approval applies only to the exact reviewed revision pair and never to a canary', () => {
-  const b = calibration()
-  const run: Run = {
-    profile: 'low-end',
-    mode: 'pr',
-    apps: { parent: app, candidate: { ...app, commit: 'b'.repeat(40) } },
-    probes: b.probes,
+test('a ledger cannot excuse a counter regression', () => {
+  const exception = {
+    ...calibration(),
+    counterApprovals: [{ counter: 'layoutsPerPress', before: 1, after: 2 }],
   }
-  const review = {
-    counter: 'layoutsPerPress',
-    base: app.commit,
-    candidate: run.apps.candidate!.commit,
-    before: 1,
-    after: 2,
-    owner: 'thestral-ui',
-    reason: 'Approved layout of an additional accessible label',
-  } as const
-  b.counterApprovals = [review]
-  verifyPolicy(b, process.cwd())
-  expect(approvalsFor(run, b)).toEqual([review])
-  expect(approvalsFor({ ...run, mode: 'canary' }, b)).toEqual([])
-  expect(approvalsFor({ ...run, apps: { parent: app, candidate: app } }, b)).toEqual([])
-  expect(() =>
-    verifyPolicy({ ...b, counterApprovals: [{ ...review, reason: ' ' }] }, process.cwd())
-  ).toThrow(/approved/)
+  expect(() => verifyPolicy(exception, process.cwd())).toThrow(/cannot be approved/)
 })
 
 test('append-only history uses matching hardware and brackets the first breach after the last good run', () => {

@@ -1,6 +1,13 @@
 import { expect, test } from 'bun:test'
+import assert from 'node:assert/strict'
 import { roleFor } from './relative'
-import { runProtocol, type Round, type Slot } from './protocol'
+import {
+  comparisonReport,
+  provesCanary,
+  runProtocol,
+  type Round,
+  type Slot,
+} from './protocol'
 
 function example(ms = 20): Round {
   const data = {
@@ -12,7 +19,11 @@ function example(ms = 20): Round {
   }
   return {
     trial: { press: data, scroll: { ...data } },
-    counters: { commitsPerPress: Array(12).fill(3), layoutsPerPress: Array(12).fill(2) },
+    counters: {
+      commitsPerPress: Array(12).fill(3),
+      layoutsPerPress: Array(12).fill(2),
+      framesPerScroll: Array(12).fill(4),
+    },
     durationMs: 20_000,
     spikes: [],
   }
@@ -31,119 +42,186 @@ function harness(round: (slot: Slot, number: number) => Round = () => example())
   }
 }
 
-test('base-only admission and ABBA rounds use one APK per arm and exactly 12 rounds per side', async () => {
-  const driver = harness()
-  const result = await runProtocol('pr', driver)
-  expect(result.verdict).toBe('PASS')
-  expect(driver.slots).toHaveLength(36)
-  expect(driver.slots.slice(0, 12).every((slot) => roleFor(slot) === 'parent')).toBeTrue()
-  const comparison = driver.slots.slice(12)
-  expect(comparison.map(roleFor)).toEqual(
-    Array(6).fill(['parent', 'candidate', 'candidate', 'parent']).flat()
+for (const mode of ['aa', 'pr', 'canary'] as const) {
+  test(mode + ' compares six ABBA pairs and passes identical work', async () => {
+    const driver = harness()
+    const result = await runProtocol(mode, driver)
+    expect(result.verdict).toBe('PASS')
+    expect(result.changes).toEqual([])
+    expect(provesCanary(result)).toBeFalse()
+    expect(driver.slots.map((slot) => slot.arm)).toEqual(
+      Array(3).fill(['parent', 'candidate', 'candidate', 'parent']).flat()
+    )
+    for (const arm of ['parent', 'candidate']) {
+      const side = driver.slots.filter((s) => s.arm === arm)
+      expect(side.map((s) => s.index)).toEqual([1, 2, 3, 4, 5, 6])
+      expect(side.map(roleFor)).toEqual(Array(6).fill(mode === 'aa' ? 'parent' : arm))
+    }
+    expect(driver.waits).toEqual([])
+  })
+
+  test(
+    mode + ' reports intervals even under sustained host spikes and slow timing',
+    async () => {
+      const driver = harness((slot) => {
+        const round = example(slot.arm === 'parent' ? 20 : 60)
+        if (slot.arm === 'candidate') round.trial.scroll.deadlineMissFraction = 0.5
+        round.spikes = ['load/cores', 'other CPU']
+        return round
+      })
+      const result = await runProtocol(mode, driver)
+      expect(result.verdict).toBe('PASS')
+      expect(result.repeats).toBe(0)
+      expect(driver.slots).toHaveLength(12)
+      expect(driver.waits).toEqual([])
+      expect(result.advisory).toHaveLength(6)
+      const report = comparisonReport(result)
+      expect(report[0]).toBe('Exact counters PASS')
+      expect(report).toHaveLength(7)
+      for (const line of report.slice(1))
+        expect(line).toMatch(/^ADVISORY ONLY (press|scroll) .*95% interval \[.+, .+\]\)$/)
+      for (const interval of result.advisory) {
+        const effect =
+          interval.metric === 'deadlineMissFraction'
+            ? interval.journey === 'scroll'
+              ? 50
+              : 0
+            : 3
+        expect(interval.estimate).toBe(effect)
+        expect(interval.lower).toBe(effect)
+        expect(interval.upper).toBe(effect)
+        expect(interval.unit).toBe(
+          interval.metric === 'deadlineMissFraction' ? 'percentage points' : 'head/base'
+        )
+        expect(interval).not.toHaveProperty('verdict')
+      }
+    }
   )
-  expect(comparison.filter((s) => s.arm === 'parent').map((s) => s.index)).toEqual(
-    Array.from({ length: 12 }, (_, i) => i + 1)
+}
+
+for (const [counter, scenario] of [
+  ['commitsPerPress', 'press'],
+  ['layoutsPerPress', 'press'],
+  ['framesPerScroll', 'scroll'],
+  ['jsTasksPerPress', 'press'],
+  ['jsTasksPerScroll', 'scroll'],
+] as const) {
+  test(
+    counter + ' fails a single increase even when another interaction improves',
+    async () => {
+      function compare(increase: boolean) {
+        return runProtocol(
+          'pr',
+          harness((slot) => {
+            const round = example()
+            round.counters[counter] = Array(12).fill(2)
+            if (slot.arm === 'candidate' && slot.index === 6) {
+              round.counters[counter]![0]--
+              if (increase) round.counters[counter]![11]++
+            }
+            return round
+          })
+        )
+      }
+      const failure = await compare(true)
+      expect(failure.verdict).toBe('FAIL')
+      expect(failure.changes).toEqual([
+        { scenario, counter, round: 6, interaction: 1, before: 2, after: 1 },
+        { scenario, counter, round: 6, interaction: 12, before: 2, after: 3 },
+      ])
+      expect(provesCanary(failure)).toBeFalse()
+      expect(comparisonReport(failure)).toContain(
+        scenario + ' ' + counter + ' round 6 interaction 12 2 → 3'
+      )
+      const improvement = await compare(false)
+      expect(improvement.verdict).toBe('PASS')
+      expect(improvement.changes).toEqual(failure.changes.slice(0, 1))
+    }
   )
+}
+
+test('rejects missing, invalid and asymmetric counts on either arm', async () => {
+  for (const arm of ['parent', 'candidate']) {
+    for (const mutate of [
+      (r: Round) => r.counters.commitsPerPress.pop(),
+      (r: Round) => r.counters.layoutsPerPress.fill(1.5),
+      (r: Round) => r.counters.framesPerScroll.fill(0),
+      (r: Round) => r.counters.framesPerScroll.fill(-1),
+      (r: Round) => (r.counters.jsTasksPerPress = Array(12).fill(0)),
+      (r: Round) => (r.counters.jsTasksPerScroll = Array(12).fill(1)),
+    ]) {
+      const driver = harness((slot) => {
+        const round = example()
+        if (slot.arm === arm) mutate(round)
+        return round
+      })
+      await expect(runProtocol('pr', driver)).rejects.toThrow()
+    }
+  }
+  const zeroTasks = harness(() => {
+    const round = example()
+    round.counters.jsTasksPerPress = Array(12).fill(0)
+    round.counters.jsTasksPerScroll = Array(12).fill(0)
+    return round
+  })
+  expect((await runProtocol('pr', zeroTasks)).verdict).toBe('PASS')
 })
 
-test('a spike repeats exactly that position and cannot sink the comparison', async () => {
-  const driver = harness((_, n) =>
-    n === 14 ? { ...example(999), spikes: ['load/cores'] } : example()
-  )
-  const result = await runProtocol('pr', driver)
-  expect(result.verdict).toBe('PASS')
-  expect(result.repeats).toBe(1)
-  expect(driver.slots[13]).toEqual(driver.slots[14])
-  expect(driver.waits).toEqual([5000])
-  const busy = harness(() => ({ ...example(), spikes: ['other CPU'] }))
-  expect((await runProtocol('pr', busy)).verdict).toBe('blocked-by-noise')
-  expect(busy.waits).toHaveLength(48)
-})
-
-test('repeat noisy admission only within the 20 minute wait budget, never call it a regression', async () => {
-  const noisy = harness((s) => example(s.arm === 'candidate' ? 21 : 20))
-  const result = await runProtocol('pr', noisy)
-  expect(result.admissions).toHaveLength(5)
-  expect(result.verdict).toBe('blocked-by-noise')
-  expect(result.looks).toHaveLength(0)
-  expect(noisy.waits).toEqual(Array(4).fill(300000))
-  expect(noisy.slots.every((slot) => roleFor(slot) === 'parent')).toBeTrue()
-  const recovers = harness((s) =>
-    example(s.batch === 1 && s.arm === 'candidate' ? 21 : 20)
-  )
-  expect((await runProtocol('pr', recovers)).verdict).toBe('PASS')
-  expect(recovers.waits).toEqual([300000])
-})
-
-test('sequentially inconclusive results get a single fresh retry and stay blocked at the cap', async () => {
-  const driver = harness((s) =>
-    example(roleFor(s) === 'candidate' && s.index % 2 === 1 ? 24 : 20)
-  )
-  const result = await runProtocol('pr', driver)
-  expect(result.verdict).toBe('blocked-by-noise')
-  expect(result.looks.map((l) => l.rounds)).toEqual([
-    12, 18, 24, 30, 36, 40, 12, 18, 24, 30, 36, 40,
-  ])
-  expect(result.looks.every((l) => l.verdict === 'INCONCLUSIVE')).toBeTrue()
-  expect(result.admissions).toHaveLength(2)
-  expect(driver.waits).toEqual([600000])
-  expect(driver.slots.length).toBe(184)
-})
-
-test('a sustained canary fails timing without a special verdict, a steady change passes', async () => {
-  const driver = harness((s) => example(roleFor(s) === 'candidate' ? 21.5 : 20))
-  const canary = await runProtocol('canary', driver)
-  expect(canary.verdict).toBe('FAIL')
-  expect(canary.looks[0].verdict).toBe('FAIL')
-  expect((await runProtocol('canary', harness())).verdict).toBe('PASS')
-})
-
-test('exact per-press changes cannot cancel, exceptions require the recorded increase', async () => {
+test('canary proof requires an extra React commit at every press, despite noise', async () => {
   const driver = harness((slot) => {
     const round = example()
-    if (roleFor(slot) === 'candidate' && slot.index === 2) {
-      round.counters.commitsPerPress[1]++
-      round.counters.commitsPerPress[2]--
-      round.counters.layoutsPerPress[5]--
+    round.spikes = ['other CPU']
+    if (slot.arm === 'candidate') {
+      round.counters.commitsPerPress.fill(4)
+      round.counters.layoutsPerPress.fill(3)
     }
     return round
   })
-  const first = await runProtocol('pr', driver)
-  expect(first.verdict).toBe('FAIL')
-  expect(first.looks[0].verdict).toBe('PASS')
-  expect(first.looks[0].changes.map((c) => [c.counter, c.press, c.after])).toEqual([
-    ['commitsPerPress', 2, 4],
-    ['commitsPerPress', 3, 2],
-    ['layoutsPerPress', 6, 1],
-  ])
-  const approval = {
-    counter: 'commitsPerPress',
-    before: 3,
-    after: 4,
-    reason: 'Approved extra accessible label update',
-    base: 'a'.repeat(40),
-    candidate: 'b'.repeat(40),
-    owner: 'thestral-ui',
-  } as const
-  expect((await runProtocol('pr', driver, [{ ...approval, after: 5 }])).verdict).toBe(
-    'FAIL'
-  )
-  const reviewed = await runProtocol('pr', driver, [approval])
-  expect(reviewed.verdict).toBe('PASS')
-  expect(reviewed.looks[0].changes[0].reason).toBe(approval.reason)
-  const unstable = harness((slot) => {
-    const round = example()
-    if (slot.arm === 'candidate') round.counters.layoutsPerPress[3]++
-    return round
-  })
-  expect((await runProtocol('aa', unstable)).verdict).toBe('blocked-by-noise')
+  const result = await runProtocol('canary', driver)
+  assert.equal(result.verdict, 'FAIL')
+  expect(result.changes.filter((c) => c.counter === 'commitsPerPress')).toHaveLength(72)
+  expect(provesCanary(result)).toBeTrue()
+  expect(provesCanary({ ...result, verdict: 'PASS' })).toBeFalse()
+  const commits = result.changes.filter((c) => c.counter === 'commitsPerPress')
+  const rest = commits.slice(1)
+  expect(provesCanary({ ...result, changes: rest })).toBeFalse()
+  expect(provesCanary({ ...result, changes: [rest[0], ...rest] })).toBeFalse()
+  expect(
+    provesCanary({ ...result, changes: [{ ...commits[0], after: 5 }, ...rest] })
+  ).toBeFalse()
 })
 
-test('nightly retains twenty clean main rounds and derives its median without an outlier veto', async () => {
-  const driver = harness((_, i) => example(i === 1 ? 100 : 20))
-  const result = await runProtocol('nightly', driver)
-  expect(driver.slots).toHaveLength(20)
-  expect(driver.slots.every((s) => roleFor(s) === 'parent')).toBeTrue()
-  expect(result.verdict).toBe('measured')
-  expect('median' in result && result.median.press.p95FrameMs).toBe(20)
-})
+for (const mode of ['nightly', 'bisect'] as const) {
+  test(
+    mode + ' retries the exact spiked position and measures twenty clean rounds',
+    async () => {
+      const driver = harness((_, i) =>
+        i === 14
+          ? { ...example(999), spikes: ['load/cores'] }
+          : example(i === 1 ? 100 : 20)
+      )
+      const result = await runProtocol(mode, driver)
+      expect(driver.slots).toHaveLength(21)
+      expect(driver.slots.every((s) => roleFor(s) === 'parent')).toBeTrue()
+      expect(driver.slots[13]).toEqual(driver.slots[14])
+      expect(result.repeats).toBe(1)
+      expect(driver.waits).toEqual([5000])
+      assert.equal(result.verdict, 'measured')
+      expect(result.advisory).toEqual([])
+      expect(result.trials.map((t) => t.press.p95FrameMs)).toEqual([
+        100,
+        ...Array(19).fill(20),
+      ])
+      expect(result.median.press.p95FrameMs).toBe(20)
+    }
+  )
+
+  test(
+    mode + ' stops after twenty minutes of spikes without declaring a breach',
+    async () => {
+      const busy = harness(() => ({ ...example(), spikes: ['other CPU'] }))
+      expect((await runProtocol(mode, busy)).verdict).toBe('blocked-by-noise')
+      expect(busy.waits).toEqual(Array(48).fill(5000))
+    }
+  )
+}

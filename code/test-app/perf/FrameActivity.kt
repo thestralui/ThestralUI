@@ -1,8 +1,10 @@
 package com.thestralui.thestraluitestapp
 
 import android.util.Log
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewTreeObserver
+import android.widget.ScrollView
 import android.widget.TextView
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -55,6 +57,68 @@ class FrameActivity : ReactActivity() {
         return true
       }
     })
+  }
+
+  // The timing journey uses real swipes. Their flings span a variable number
+  // of vsyncs, so measure rendering work separately, one viewport at a time.
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.keyCode != KeyEvent.KEYCODE_F9) return super.dispatchKeyEvent(event)
+    if (event.action == KeyEvent.ACTION_UP) measureScrollFrames()
+    return true
+  }
+
+  private fun measureScrollFrames() {
+    val root = window.decorView
+    val list = checkNotNull(root.findViewWithTag<ScrollView>("frame-scroll"))
+    val distance = list.height
+    check(distance > 0 && list.isHardwareAccelerated)
+    list.isVerticalScrollBarEnabled = false // No scrollbar fade animation between moves.
+    Log.i("UldFrameProbe", "scrollStart")
+
+    val probe = object : ViewTreeObserver.OnPreDrawListener, Runnable {
+      // First wait for the last fling to settle, then prime a known starting offset.
+      var step = -1
+      var target = 0
+      var quiet = 0
+      var pending = 0
+      var frames = 0
+
+      override fun onPreDraw(): Boolean {
+        quiet = 0
+        if (step > 0) {
+          pending++
+          root.viewTreeObserver.registerFrameCommitCallback {
+            frames++
+            pending--
+          }
+        }
+        return true
+      }
+
+      override fun run() {
+        // Animation callbacks tick even without a draw. Count only frames
+        // committed by this window and require six quiet ticks between moves.
+        if (pending == 0 && (step <= 0 || frames > 0) && ++quiet >= 6) {
+          if (step >= 0) check(list.scrollY == target)
+          if (step > 0) Log.i("UldFrameProbe", "scroll=$step frames=$frames")
+          if (step == 12) {
+            root.viewTreeObserver.removeOnPreDrawListener(this)
+            Log.i("UldFrameProbe", "scrollDone=$step")
+            return
+          }
+          step++
+          quiet = 0
+          frames = 0
+          target = if (step % 2 == 0) distance else 2 * distance
+          if (step > 0) check(list.scrollY != target)
+          list.scrollTo(0, target)
+          check(list.scrollY == target)
+        }
+        root.postOnAnimation(this)
+      }
+    }
+    root.viewTreeObserver.addOnPreDrawListener(probe)
+    root.postOnAnimation(probe)
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {

@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test'
 import { createServer } from 'node:net'
 import {
+  bootTransport,
   chooseConsolePort,
   inventory,
+  requireEmptyInventory,
   sdkEmulatorRunning,
   verifyHardware,
   type Hardware,
@@ -43,6 +45,28 @@ test('selection checks both inventories and both sockets before choosing a seria
   for (const taken of ['5700', '5702', '5704', '5706', '5588', '5701', '5800']) {
     await expect(chooseConsolePort(lists, taken, free)).rejects.toThrow()
   }
+  for (const invalid of ['', '05700', '5700.0', '5700 ']) {
+    await expect(chooseConsolePort([], invalid, free)).rejects.toThrow()
+  }
+})
+
+test('automatic boot requires an empty daemon and a single transport', () => {
+  const empty = 'List of devices attached\n'
+  requireEmptyInventory(() => empty)
+  for (const line of ['emulator-5600\tdevice', 'phone\toffline']) {
+    expect(() => requireEmptyInventory(() => empty + line)).toThrow(/attached/)
+    expect(() => bootTransport(line + '\nemulator-5700\tdevice')).toThrow(/appeared/)
+  }
+  expect(bootTransport('emulator-5700\tdevice')).toBe('emulator-5700')
+})
+
+test('shared boot rejects ambiguous transports and never selects a peer', () => {
+  const peer = 'emulator-57000\tdevice\nemulator-5600\tdevice\n'
+  const selected = 'emulator-5700\tdevice\n'
+  expect(bootTransport(peer, '5700')).toBeUndefined()
+  expect(bootTransport(peer + 'emulator-5700\toffline', '5700')).toBeUndefined()
+  expect(bootTransport(peer + selected, '5700')).toBe('emulator-5700')
+  expect(() => bootTransport(peer + selected + selected, '5700')).toThrow(/appeared/)
 })
 
 test('an active emulator blocks its own SDK only, including headless QEMU', () => {

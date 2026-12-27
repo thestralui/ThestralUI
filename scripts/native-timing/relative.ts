@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,7 +7,7 @@ import { readCounters, verifyWarmup, type TrialRecord } from './android'
 import { verifyHardware, type Hardware } from './device'
 import { verifyReleased, type App } from './evidence'
 import { journeys, summarize, type Trial } from './frames'
-import { apkIdentity, budgetPath } from './identity'
+import { apkIdentity } from './identity'
 import type { Policy, Profile } from './nightly'
 import { validateNoise, type RoundObservation } from './noise'
 import { runProtocol, type Mode, type Slot } from './protocol'
@@ -91,33 +90,6 @@ export function readRound(
   }
 }
 
-// A commit cannot contain its own SHA. Review the measured candidate first,
-// then allow a follow-up commit changing the approval ledger alone.
-export function approvalsFor(run: Run, policy: Policy) {
-  const candidate = run.apps.candidate?.commit
-  if (!candidate || run.mode !== 'pr') return []
-  return policy.counterApprovals.filter((row) => {
-    if (row.base !== run.apps.parent.commit) return false
-    if (row.candidate === candidate) return true
-    assert.match(candidate, /^[0-9a-f]{40}$/)
-    assert.match(row.candidate, /^[0-9a-f]{40}$/)
-    const git = (...args: string[]) =>
-      spawnSync('git', args, { stdio: 'ignore' }).status === 0
-    return (
-      git('merge-base', '--is-ancestor', row.candidate, candidate) &&
-      git(
-        'diff',
-        '--quiet',
-        row.candidate,
-        candidate,
-        '--',
-        '.',
-        ':(exclude)' + budgetPath
-      )
-    )
-  })
-}
-
 // Do not accept saved summaries on trust. Require exactly the trace sequence
 // that collecting these raw rounds would have produced, including spike retries.
 export async function verifyRun(
@@ -131,6 +103,7 @@ export async function verifyRun(
   }
 ) {
   verifyReleased(dir)
+  assert.ok(!existsSync(join(dir, 'reuse.json')), 'Reused evidence cannot qualify')
   assert.ok(
     !existsSync(join(dir, 'final-budget-failure.json')),
     'Failed or interrupted evidence'
@@ -165,6 +138,24 @@ export async function verifyRun(
     expected.candidate,
     'Evidence belongs to a different candidate revision'
   )
+  if (run.mode === 'pr')
+    assert.notEqual(
+      run.apps.parent.commit,
+      run.apps.candidate?.commit,
+      'Expected distinct revisions'
+    )
+  if (run.mode === 'canary') {
+    assert.equal(
+      run.apps.parent.commit,
+      run.apps.candidate?.commit,
+      'Canary must use the same base'
+    )
+    assert.notEqual(
+      run.apps.parent.entryManifestSha256,
+      run.apps.candidate?.entryManifestSha256,
+      'Unmodified canary APK'
+    )
+  }
   const h = json<Hardware>(join(dir, 'hardware.json'))
   verifyHardware(h, run.profile)
   if (run.profile === 'low-end') {
@@ -194,27 +185,23 @@ export async function verifyRun(
     earliest = reservation.started
   const seen = new Set<string>()
   const raw = createHash('sha256')
-  const result = await runProtocol(
-    run.mode,
-    {
-      delay: async (ms) => {
-        earliest += ms
-      },
-      capture: async (slot) => {
-        const folder = roundPath(dir, ++index)
-        const round = readRound(folder, run, h, reservation.host, slot, earliest, seen)
-        assert.deepEqual(
-          json(join(folder, 'result.json')),
-          round,
-          'Reported round differs from raw evidence'
-        )
-        earliest = round.end
-        raw.update(JSON.stringify(round))
-        return round
-      },
+  const result = await runProtocol(run.mode, {
+    delay: async (ms) => {
+      earliest += ms
     },
-    approvalsFor(run, policy)
-  )
+    capture: async (slot) => {
+      const folder = roundPath(dir, ++index)
+      const round = readRound(folder, run, h, reservation.host, slot, earliest, seen)
+      assert.deepEqual(
+        json(join(folder, 'result.json')),
+        round,
+        'Reported round differs from raw evidence'
+      )
+      earliest = round.end
+      raw.update(JSON.stringify(round))
+      return round
+    },
+  })
   assert.ok(earliest <= end, 'Measurement outside reservation')
   assert.equal(
     readdirSync(dir).filter((p) => p.startsWith('round-')).length,

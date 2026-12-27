@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { waitBudget } from './admission'
 import { timing } from './config'
 import type { Trial } from './frames'
-import { admission, compare, medians } from './statistics'
+import { advisoryIntervals, medians } from './statistics'
 
 export type Mode = 'pr' | 'aa' | 'canary' | 'nightly' | 'bisect'
 type Arm = 'parent' | 'candidate'
@@ -13,15 +13,12 @@ export type Slot = {
   attempt: number
   batch: number
 }
-export type Counters = { commitsPerPress: number[]; layoutsPerPress: number[] }
-export type CounterApproval = {
-  counter: keyof Counters
-  before: number
-  after: number
-  base: string
-  candidate: string
-  owner: 'thestral-ui'
-  reason: string
+export type Counters = {
+  commitsPerPress: number[]
+  layoutsPerPress: number[]
+  framesPerScroll: number[]
+  jsTasksPerPress?: number[]
+  jsTasksPerScroll?: number[]
 }
 export type Round = {
   trial: Trial
@@ -30,12 +27,12 @@ export type Round = {
   durationMs: number
 }
 type Change = {
+  scenario: 'press' | 'scroll'
   counter: keyof Counters
   before: number
   after: number
   round: number
-  press: number
-  reason?: string
+  interaction: number
 }
 type Driver = {
   capture: (slot: Slot) => Promise<Round>
@@ -43,34 +40,46 @@ type Driver = {
   report?: (event: unknown) => void
 }
 
-export function counterChanges(a: Round[], b: Round[], approvals: CounterApproval[]) {
+const scenarios = {
+  commitsPerPress: 'press',
+  layoutsPerPress: 'press',
+  framesPerScroll: 'scroll',
+  jsTasksPerPress: 'press',
+  jsTasksPerScroll: 'scroll',
+} as const
+
+export function counterChanges(a: Round[], b: Round[]) {
   const changes: Change[] = []
-  assert.equal(a.length, b.length)
-  for (const counter of ['commitsPerPress', 'layoutsPerPress'] as const) {
+  assert.equal(a.length, b.length, 'Unpaired counter rounds')
+  for (const counter of Object.keys(scenarios) as (keyof Counters)[]) {
+    const scenario = scenarios[counter]
+    const optional = counter === 'jsTasksPerPress' || counter === 'jsTasksPerScroll'
+    if (optional && [...a, ...b].every((r) => r.counters[counter] === undefined)) continue
+    const validate = (values: number[] | undefined) => {
+      assert.ok(
+        Array.isArray(values) &&
+          values.length === 12 &&
+          Array.from(values).every(
+            (x) => Number.isSafeInteger(x) && x >= (optional ? 0 : 1)
+          ),
+        'Expected 12 valid counts for ' + scenario + ' ' + counter
+      )
+      return values
+    }
     for (let i = 0; i < a.length; i++) {
-      const first = a[i].counters[counter],
-        second = b[i].counters[counter]
-      for (const values of [first, second]) {
-        assert.equal(values.length, 12, 'Expected counts for every press')
-        assert.ok(
-          values.every((x) => Number.isSafeInteger(x) && x >= 0),
-          'Invalid counter'
-        )
-      }
+      const first = validate(a[i].counters[counter])
+      const second = validate(b[i].counters[counter])
       first.forEach((before, p) => {
         const after = second[p]
-        if (before === after) return
-        const approval = approvals.find(
-          (row) => row.counter === counter && row.before === before && row.after === after
-        )
-        changes.push({
-          counter,
-          before,
-          after,
-          round: i + 1,
-          press: p + 1,
-          ...(approval && { reason: approval.reason }),
-        })
+        if (before !== after)
+          changes.push({
+            scenario,
+            counter,
+            before,
+            after,
+            round: i + 1,
+            interaction: p + 1,
+          })
       })
     }
   }
@@ -80,103 +89,90 @@ export function counterChanges(a: Round[], b: Round[], approvals: CounterApprova
 const trials = (rounds: Round[]) => rounds.map((r) => r.trial)
 const abba = ['parent', 'candidate', 'candidate', 'parent'] as const
 
-// Collection and evidence replay drive the same state machine. A spike consumes
-// a trace and the wait budget, never an ABBA position or a statistical look.
-export async function runProtocol(
-  mode: Mode,
-  driver: Driver,
-  approvals: CounterApproval[] = []
-) {
-  const admissions: (ReturnType<typeof admission> & { stableCounters: boolean })[] = []
-  const looks: (ReturnType<typeof compare> & {
-    rounds: number
-    attempt: number
-    changes: Change[]
-  })[] = []
-  const budget = waitBudget()
+// Raw replay and live collection use exactly the same rounds. The two A/A
+// arms run the same installed base. A CPU spike cannot discard a regression.
+export async function runProtocol(mode: Mode, driver: Driver) {
+  const a: Round[] = [],
+    b: Round[] = []
+  if (mode !== 'nightly' && mode !== 'bisect') {
+    const phase = mode === 'aa' ? 'admission' : 'comparison'
+    for (let i = 0; i < 2 * timing.aaRounds; i++) {
+      const arm = abba[i % abba.length]
+      const side = arm === 'parent' ? a : b
+      side.push(
+        await driver.capture({ phase, arm, attempt: 1, batch: 1, index: side.length + 1 })
+      )
+    }
+    const changes = counterChanges(a, b)
+    const verdict = changes.some((c) => c.after > c.before)
+      ? ('FAIL' as const)
+      : ('PASS' as const)
+    const advisory = advisoryIntervals(trials(a), trials(b))
+    return { verdict, changes, advisory, repeats: 0 }
+  }
+
+  // Only absolute timing measurements and breach attribution require a quiet
+  // round. Keep the raw trace of every rejected slot and replay the wait budget.
   let repeats = 0
-  const result = (verdict: 'PASS' | 'FAIL' | 'blocked-by-noise' | 'measured') => ({
-    verdict,
-    admissions,
-    looks,
+  const budget = waitBudget()
+  const changes: Change[] = []
+  const advisory: ReturnType<typeof advisoryIntervals> = []
+  while (a.length < timing.nightlyRounds) {
+    const slot: Slot = {
+      phase: 'nightly',
+      arm: 'parent',
+      index: a.length + 1,
+      attempt: 1,
+      batch: 1,
+    }
+    const round = await driver.capture(slot)
+    if (!round.spikes.length) {
+      a.push(round)
+      continue
+    }
+    repeats++
+    driver.report?.({ repeat: slot, spikes: round.spikes })
+    const cost = round.durationMs + 5000
+    if (cost > budget.remainingMs)
+      return { verdict: 'blocked-by-noise' as const, repeats, changes, advisory }
+    budget.remainingMs -= cost
+    await driver.delay(5000)
+  }
+  return {
+    verdict: 'measured' as const,
     repeats,
-  })
-  const take = async (slot: Slot) => {
-    for (;;) {
-      const round = await driver.capture(slot)
-      if (!round.spikes.length) return round
-      repeats++
-      driver.report?.({ repeat: slot, spikes: round.spikes })
-      const cost = round.durationMs + 5000
-      if (cost > budget.remainingMs) return
-      budget.remainingMs -= cost
-      await driver.delay(5000)
-    }
+    changes,
+    advisory,
+    median: medians(trials(a)),
+    trials: trials(a),
   }
-  if (mode === 'nightly') {
-    const rounds: Round[] = []
-    for (let i = 1; i <= timing.nightlyRounds; i++) {
-      const round = await take({
-        phase: 'nightly',
-        arm: 'parent',
-        index: i,
-        attempt: 1,
-        batch: 1,
-      })
-      if (!round) return result('blocked-by-noise')
-      rounds.push(round)
-    }
-    return {
-      ...result('measured'),
-      median: medians(trials(rounds)),
-      trials: trials(rounds),
-    }
-  }
-  for (let attempt = 1; attempt <= timing.attempts; attempt++) {
-    let batch = 0
-    const fill = async (phase: Slot['phase'], target: number, a: Round[], b: Round[]) => {
-      while (a.length + b.length < 2 * target) {
-        const arm = abba[(a.length + b.length) % 4]
-        const side = arm === 'parent' ? a : b
-        const round = await take({ phase, arm, attempt, batch, index: side.length + 1 })
-        if (!round) return false
-        side.push(round)
-      }
-      return true
-    }
-    for (;;) {
-      batch++
-      const a: Round[] = [],
-        b: Round[] = []
-      if (!(await fill('admission', timing.aaRounds, a, b)))
-        return result('blocked-by-noise')
-      const aa = {
-        ...admission(trials(a), trials(b)),
-        stableCounters: !counterChanges(a, b, []).length,
-      }
-      admissions.push(aa)
-      driver.report?.({ admission: aa })
-      if (aa.admitted && aa.stableCounters) break
-      driver.report?.('noisy host')
-      if (mode === 'aa' || budget.remainingMs < timing.admissionDelayMs)
-        return result('blocked-by-noise')
-      budget.remainingMs -= timing.admissionDelayMs
-      await driver.delay(timing.admissionDelayMs)
-    }
-    if (mode === 'aa') return result('PASS')
-    const a: Round[] = [],
-      b: Round[] = []
-    for (const rounds of timing.looks) {
-      if (!(await fill('comparison', rounds, a, b))) return result('blocked-by-noise')
-      const changes = counterChanges(a, b, approvals)
-      const look = { attempt, rounds, changes, ...compare(trials(a), trials(b)) }
-      looks.push(look)
-      driver.report?.({ look })
-      if (changes.some((c) => c.after > c.before && !c.reason)) return result('FAIL')
-      if (look.verdict !== 'INCONCLUSIVE') return result(look.verdict)
-    }
-    driver.report?.('noisy host')
-    if (attempt < timing.attempts) await driver.delay(timing.retryDelayMs)
-  }
-  return result('blocked-by-noise')
+}
+
+export function provesCanary(result: Awaited<ReturnType<typeof runProtocol>>) {
+  const commits = result.changes.filter((c) => c.counter === 'commitsPerPress')
+  return (
+    result.verdict === 'FAIL' &&
+    commits.length === timing.aaRounds * 12 &&
+    commits.every(
+      (c, i) =>
+        c.scenario === 'press' &&
+        c.round === Math.floor(i / 12) + 1 &&
+        c.interaction === (i % 12) + 1 &&
+        c.after === c.before + 1
+    )
+  )
+}
+
+export function comparisonReport(result: Awaited<ReturnType<typeof runProtocol>>) {
+  return [
+    'Exact counters ' + result.verdict,
+    ...result.changes.map(
+      (c) =>
+        `${c.scenario} ${c.counter} round ${c.round} interaction ${c.interaction} ${c.before} → ${c.after}`
+    ),
+    ...result.advisory.map(
+      (m) =>
+        `ADVISORY ONLY ${m.journey} ${m.metric} ${m.estimate.toFixed(4)} ${m.unit} (95% interval [${m.lower.toFixed(4)}, ${m.upper.toFixed(4)}])`
+    ),
+  ]
 }

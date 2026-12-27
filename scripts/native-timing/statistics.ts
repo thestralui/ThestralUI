@@ -163,3 +163,19 @@ export function admission(base: readonly Limits[], candidate: readonly Limits[])
   })
   return { admitted, metrics: results }
 }
+
+// The live comparison reports only descriptive intervals. The historical
+// classifier above is retained for reproducing the Studio false-alarm study.
+export function advisoryIntervals(base: readonly Limits[], candidate: readonly Limits[]) {
+  assert.equal(base.length, timing.aaRounds, 'Expected six paired rounds')
+  return intervals(base, candidate, timing.alpha).map(
+    ({ journey, metric, estimate, lower, upper }) => ({
+      journey,
+      metric,
+      estimate,
+      lower,
+      upper,
+      unit: metric === 'deadlineMissFraction' ? 'percentage points' : 'head/base',
+    })
+  )
+}
