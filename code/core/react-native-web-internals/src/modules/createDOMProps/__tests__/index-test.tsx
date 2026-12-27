@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { createDOMProps } from '..'
+import { createDOMProps, stylesFromProps } from '..'
 
 const createProps = (props: Record<string, unknown>) => createDOMProps(null, props)
 
@@ -124,6 +124,29 @@ describe('modules/createDOMProps', () => {
     const className = 'external-class-name'
     const props = createProps({ className })
     expect(props.className).toEqual(className)
+  })
+
+  test('omits inline style for empty styles and class-only maps', () => {
+    expect(createProps({ style: {} })).toEqual({})
+    expect(createProps({ style: { $$css: true, '_color-red': '_color-red' } })).toEqual({
+      className: '_color-red',
+    })
+  })
+
+  test('joins dataSet and host classes while retaining inline styles and rules', () => {
+    const props = createProps({
+      dataSet: { className: 'base' },
+      className: 'external',
+      style: [{ $$css: true, '_color-red': '_color-red' }, { marginTop: 12 }],
+    })
+    expect(props).toEqual({
+      className: 'base external _color-red',
+      style: { marginTop: '12px' },
+    })
+    expect(stylesFromProps.get(props)?.map(([key, value]) => [key, value])).toEqual([
+      ['_color-red', '_color-red'],
+      ['marginTop', '12px'],
+    ])
   })
 
   test('prop "nativeID" becomes "id"', () => {

@@ -23,6 +23,7 @@ export function setValueForStyles(
 ) {
   const style = node.style as CSSStyleDeclaration & Record<string, string>
   for (let styleName in styles) {
+    if (!Object.prototype.hasOwnProperty.call(styles, styleName)) continue
     const isCustomProperty = styleName.indexOf('--') === 0
     const styleValue = dangerousStyleValue(styleName, styles[styleName], isCustomProperty)
     if (styleName === 'float') {

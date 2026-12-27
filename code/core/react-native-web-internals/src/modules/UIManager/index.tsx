@@ -13,6 +13,8 @@ import {
   type MeasureCb,
   type MeasureInWindowCb,
 } from '@thestralui/use-element-layout'
+import { setValueForStyles } from '../setValueForStyles'
+import type { StyleValue } from '../setValueForStyles/dangerousStyleValue'
 
 const focusableElements = new Set(['A', 'INPUT', 'SELECT', 'TEXTAREA'])
 
@@ -96,6 +98,24 @@ export const UIManager = {
       const { left, top, width, height } = getRect(node)
       onSuccess(left - origin.left, top - origin.top, width, height, left, top)
     }, 0)
+  },
+
+  updateView(
+    node: (HTMLElement | SVGElement) & { value?: unknown },
+    props: Record<string, unknown> & { style?: Record<string, StyleValue> | null },
+    _component?: unknown
+  ) {
+    for (const prop of Object.keys(props)) {
+      if (prop === 'style') {
+        const { style } = props
+        if (style) setValueForStyles(node, style)
+      } else if (prop === 'text' || prop === 'value') {
+        // Native text inputs use "text" to update the current DOM value.
+        node.value = props[prop]
+      } else {
+        node.setAttribute(prop === 'className' ? 'class' : prop, String(props[prop]))
+      }
+    }
   },
 
   configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void) {
