@@ -1,5 +1,5 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, createThestralUI, isIos } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { cleanup, fireEvent, render, within } from '@testing-library/react-native'
 import { join } from 'node:path'
@@ -110,7 +110,14 @@ for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios')
     )
     const get = (target: Target) => {
       if (target.role === 'text') return app.getByText(target.name, { exact: true })
-      const control = app.getByRole(target.role, { name: target.name })
+      // VoiceOver exposes an adjustable control for a slider. RNTL queries
+      // that native role verbatim, without mapping it to the web role.
+      const role = target.role === 'slider' && isIos ? 'adjustable' : target.role
+      const control = app.getByRole(role, { name: target.name })
+      if (role === 'adjustable') {
+        expect(control.props.accessible).toBe(true)
+        expect(control.props.onAccessibilityAction).toBeTypeOf('function')
+      }
       if (target.role === 'slider' && process.env.TEST_NATIVE_PLATFORM === 'android') {
         // Android maps the slider role directly to SeekBar. Adding the
         // legacy adjustable tag would reject a handled reader action.
