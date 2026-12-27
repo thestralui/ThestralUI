@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Gate } from './run'
 import { bandLimits, readBaseBudget } from './web-budget-base'
+import { readWebBudgets } from './web-size-policy'
 
 type Limits = Map<string, number | null>
 type Manifest = (value: Record<string, unknown>) => Limits
@@ -73,6 +74,7 @@ export default {
   name: 'web-budget-policy',
   description: 'Reject removed or loosened web budgets against the reviewed predecessor.',
   async run() {
+    readWebBudgets()
     const failures: string[] = []
     for (const [path, extract] of Object.entries(manifests)) {
       const candidate = extract(object(JSON.parse(readFileSync(path, 'utf8'))))

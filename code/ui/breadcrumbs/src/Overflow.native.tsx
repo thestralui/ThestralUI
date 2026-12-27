@@ -40,6 +40,8 @@ export function Overflow({ items, label }: OverflowProps) {
         : {
             controlLabel: label,
             systemImage: 'ellipsis',
+            // Keep the default body-size symbol inside the fixed 44 pt menu button.
+            systemImageSize: 17,
             controlShape: 'circle',
             buttonVariant: 'plain',
           })}

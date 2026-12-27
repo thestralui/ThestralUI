@@ -14057,7 +14057,12 @@
         "closing after the native Dialog trigger unmounts does not send a focus event",
         "closing the native Dialog restores screen-reader focus to the trigger",
         "drawn AlertDialog lets the owner cancel focus return for one opening",
-        "drawn Dialog lets the owner cancel focus return for one opening"
+        "drawn Dialog lets the owner cancel focus return for one opening",
+        "drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (detach)",
+        "drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (reopen)",
+        "drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (replace)",
+        "drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (return)",
+        "drawn Dialog waits for the collapsed Fabric trigger before returning VoiceOver focus (unmount)"
       ],
       "code/ui/components-test/A11yDialogReturn.web.test.tsx": [
         "Dialog recovers focus when the active action is replaced and dismisses on Escape",
@@ -14378,6 +14383,7 @@
       "code/ui/components-test/Breadcrumbs.native.test.tsx": [
         "exposes native link and current page state and hides RTL separators",
         "keeps RTL links and the current page readable when a nested theme reverses the page colors",
+        "keeps the iOS overflow ellipsis inside its fixed RTL target at large text sizes",
         "opens only the ancestor URL and ignores the current native destination",
         "opens the native overflow and activates a hidden destination once",
         "resolves text sizes and colors from the active native theme"
@@ -14664,6 +14670,7 @@
       ],
       "code/ui/components-test/DialogFitRequest.native.test.tsx": [
         "a fitted dialog requests presentation immediately but distinguishes pending layout from an empty body",
+        "a nested dialog list cannot disable scrolling to the parent action",
         "an empty fitted dialog commits an explicit zero instead of waiting for missing content",
         "each presentation owner accepts one physical removal per window lifetime"
       ],
@@ -14704,6 +14711,7 @@
         "a separator stretches across a centered column and a vertical one across a centered row"
       ],
       "code/ui/components-test/DrawnDirection.native.test.tsx": [
+        "drawn iOS slider endpoints mirror the same inset at either end of a card",
         "drawn progress mirrors the fill translation when the physical origin is on the right",
         "iOS directional sliders use a physical coordinate system inside the responder"
       ],
@@ -16480,6 +16488,7 @@
         "invalid constraints prevent native submissions and report invalidity",
         "keydown preserves the native target and reported modifiers",
         "multiline editor resolves tokens before passing caret and placeholder colors",
+        "multiline editors keep the requested rows visible at large text sizes",
         "multiline false suppresses the row budget",
         "native editing completion reaches the application",
         "native editor preserves the configured return action or Android label",
@@ -18045,8 +18054,13 @@
       "code/ui/components-test/SelectKeys.android.test.tsx": [
         "hardware focus reaches enabled options and excludes disabled rows"
       ],
+      "code/ui/components-test/SelectRequests.native.test.tsx": [
+        "controlled multiple Select combines one batch but forgets declined choices with native=false",
+        "controlled multiple Select combines one batch but forgets declined choices with native=true"
+      ],
       "code/ui/components-test/SelectSurface.native.test.tsx": [
         "a field name never displaces a visible placeholder or labeled section",
+        "a lazy iPhone combobox speaks the rendered choice while its options are unmounted",
         "a native menu documents unsupported visibility and custom display props on use",
         "a trigger labelled by a separate caption retains the field name",
         "an adapted native list scrolls independently without floating card constraints",
@@ -18293,6 +18307,9 @@
         "VoiceOver describes the actual position in -40…40",
         "VoiceOver describes the actual position in 100…200",
         "VoiceOver describes the actual position in 5…5",
+        "VoiceOver moves to the adjacent tick after the step changes at 10",
+        "VoiceOver moves to the adjacent tick after the step changes at 5",
+        "VoiceOver moves to the adjacent tick after the step changes at 7",
         "a disabled iOS thumb remains an accessible, dimmed adjustable",
         "a drawn slider never emits a partial final interval",
         "a native slider yields touches to its scroll view while it cannot change",
@@ -18315,6 +18332,10 @@
         "native single thumbs retain value text, hint and caption reference",
         "native tracks and thumbs receive authored dimensions and colors, then reset",
         "range speech follows thumb indices, including authored RN accessibility values"
+      ],
+      "code/ui/components-test/SliderContact.native.test.tsx": [
+        "a track drag rejected by the locked endpoint never moves the other thumb",
+        "replacing a range field retires its old contact until a new press"
       ],
       "code/ui/components-test/SliderNames.native.test.tsx": [
         "caption activation and root focus reach the first available thumb",
@@ -18542,10 +18563,13 @@
       "code/ui/components-test/SystemInputs.native.test.tsx": [
         "Material controls track the nested colour scheme and restore the outer theme",
         "UIKit input hosts carry controlled values, layout, appearance and native events",
+        "a presented UIKit picker cannot edit another field with the same choices (testID=false)",
+        "a presented UIKit picker cannot edit another field with the same choices (testID=true)",
         "late native inputs cannot select removed options or edit a fixed range",
         "only the explicit window tint follows authored accents and native inputs inherit UIKit colors",
         "slider steps remain valid across overflowing spans and subnormal magnitudes",
         "system slider measurements cannot acknowledge a drag before the owner commits",
+        "the UIKit slider stops at its last reachable step and disables a one-value range",
         "the native input receives the authored weight when the typography provider applies Bold Text"
       ],
       "code/ui/components-test/SystemInputs.web.test.tsx": [
@@ -18818,6 +18842,11 @@
         "a reused toast root drops the previous channel at commit",
         "moving a toast id retires the original card and never inherits its commands"
       ],
+      "code/ui/components-test/ToggleDayLabels.native.test.tsx": [
+        "iOS multi-select keeps distinct accessible names and hints on matching titles",
+        "iOS multi-select skips an unavailable day until re-enabled with { 'aria-disabled': true }",
+        "iOS multi-select skips an unavailable day until re-enabled with { accessibilityState: { disabled: true } }"
+      ],
       "code/ui/components-test/ToggleDirection.native.test.tsx": [
         "a native ToggleGroup applies the direction used by roving focus"
       ],
@@ -18826,6 +18855,11 @@
       ],
       "code/ui/components-test/ToggleFocus.native.test.tsx": [
         "programmatic focus reaches the native group without selecting a value"
+      ],
+      "code/ui/components-test/TogglePressOrder.native.test.tsx": [
+        "a rejected iOS multi-select edit is discarded before the next activation",
+        "iOS multi-select combines rapid edits when controlled is false",
+        "iOS multi-select combines rapid edits when controlled is true"
       ],
       "code/ui/components-test/ToggleRows.native.test.tsx": [
         "a horizontal ToggleGroup can wrap at its minimum button width"

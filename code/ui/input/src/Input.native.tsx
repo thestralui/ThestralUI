@@ -4,6 +4,7 @@ import React from 'react'
 import { nativeControlView } from '@thestralui/native'
 import {
   TextInput,
+  PixelRatio,
   useWindowDimensions,
   StyleSheet,
   type TextInputProps as RNTextInputProps,
@@ -243,7 +244,30 @@ const StyledInput = styled(
   NativeTextInput,
   { ...styledBody[0], outlineWidth: 0 },
   { ...styledBody[1], neverSkipProps: { onKeyPress: 1 } }
-).resolve(resolveMultilineInputSize)
+)
+
+// Resolve rows on the editor, after the Input hook subscribes to dimension
+// changes. An outer TextArea skin may have already resolved its line height
+// to points. It must not freeze the row height when Dynamic Type changes.
+const StyledEditor = StyledInput.resolve((props, env) => {
+  if (!props.multiline) return
+  const style = StyleSheet.flatten(props.style)
+  return resolveMultilineInputSize(
+    {
+      // Recover the outer skin's typography, without charging its default
+      // padding and border against the authored row budget a second time.
+      fontFamily: style?.fontFamily,
+      fontSize: style?.fontSize,
+      lineHeight:
+        typeof style?.lineHeight === 'number'
+          ? style.lineHeight + 'px'
+          : style?.lineHeight,
+      ...props,
+    },
+    env,
+    PixelRatio.getFontScale()
+  )
+})
 
 /**
  * A web-aligned input component for React Native.
@@ -254,7 +278,7 @@ export type InputProps = GetProps<typeof Input>
 export const Input = createStyledHOC(
   StyledInput,
   (
-    props: Omit<GetProps<typeof StyledInput>, keyof InputExtraProps> & InputExtraProps,
+    props: Omit<GetProps<typeof StyledEditor>, keyof InputExtraProps> & InputExtraProps,
     forwardedRef
   ) => {
     const {
@@ -534,7 +558,7 @@ export const Input = createStyledHOC(
       onScroll ||
       props.onFocus ||
       props.onBlur
-    // Both the drawn and undecorated paths reuse the same keyed StyledInput.
+    // Both the drawn and undecorated paths reuse the same keyed StyledEditor.
     // Only transfer focus when React actually replaces the editor.
     const host = hidden ? 'hidden' : platform && !requiresEditor ? 'system' : 'textInput'
 
@@ -851,7 +875,7 @@ export const Input = createStyledHOC(
           )
         }
         return resolveControl('TextArea').kind === 'native' ? (
-          <StyledInput
+          <StyledEditor
             key={draft.key}
             ref={composedRef}
             {...finalProps}
@@ -871,7 +895,7 @@ export const Input = createStyledHOC(
       )
     }
     if (!guardDrawnControl('Input', 'same-style Input', 'same-style')) return null
-    return <StyledInput key={draft.key} ref={composedRef} {...finalProps} />
+    return <StyledEditor key={draft.key} ref={composedRef} {...finalProps} />
   }
 )
 

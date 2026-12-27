@@ -13,6 +13,7 @@ import { join, relative } from 'node:path'
 import { tmpdir } from 'node:os'
 import type { PackageManifest } from '../../scripts/v3-release-dry-run-lib'
 import { prepareLockedCanary } from '../../scripts/lib/locked-canary'
+import { productionLicense, verifiedMit } from '../../scripts/lib/licences'
 import { packWorkspace } from '../../scripts/lib/workspace-archive'
 import { bunFixtureTree } from './packaging-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
@@ -274,3 +275,81 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     )
   })
 }, 30000)
+
+test('a published optional peer path to build tooling fails independently of inventory review', async () => {
+  await fixture(async (root, pkg, lock) => {
+    const dependencies = { bridge: '1.0.0' }
+    for (const [name, version, license, fields] of [
+      ['bridge', '1.0.0', 'MIT', { optionalDependencies: { lightningcss: '1.33.0' } }],
+      ['lightningcss', '1.33.0', 'MPL-2.0', {}],
+    ] as const) {
+      lock.packages[name] = [
+        name + '@' + version,
+        '',
+        fields,
+        'sha512-' + Buffer.alloc(64, 1).toString('base64'),
+      ]
+      const path = join(root, 'node_modules', name)
+      mkdirSync(path, { recursive: true })
+      writeFileSync(
+        join(path, 'package.json'),
+        JSON.stringify({ name, version, license })
+      )
+    }
+    writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
+    const manifest = join(root, 'code/stub/package.json')
+    writeFileSync(manifest, JSON.stringify({ ...pkg, devDependencies: dependencies }))
+    const before = runFixtureGate(root, ['production-sbom'])
+    // Deliberately leave the workspace lock stale. The shipping manifest
+    // controls the graph, including optional peers that have a resolution.
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        ...pkg,
+        peerDependencies: dependencies,
+        peerDependenciesMeta: { bridge: { optional: true } },
+      })
+    )
+    const after = runFixtureGate(root, ['production-sbom'])
+    proveGateRejection(
+      'production-sbom',
+      before,
+      after,
+      /published-runtime-license.*@thestralui\/stub -> bridge -> lightningcss/
+    )
+    expect(after.output).toContain('component-license')
+  })
+}, 30000)
+
+test('production licences require every conjunct and a valid recorded choice', () => {
+  expect(productionLicense('node-forge', '(BSD-3-Clause OR GPL-2.0)')).toBe(
+    'BSD-3-Clause'
+  )
+  expect(productionLicense('@swc/core-darwin-x64', 'Apache-2.0 AND MIT')).toBe(
+    'Apache-2.0 AND MIT'
+  )
+  for (const declaration of [
+    'AGPL-3.0-only',
+    'GPL-2.0',
+    'MPL-2.0',
+    'LGPL-3.0-or-later',
+    'MIT AND GPL-2.0',
+    'UNKNOWN',
+  ]) {
+    expect(productionLicense('lightningcss', declaration)).toBeUndefined()
+    expect(productionLicense('@swc/core-darwin-x64', declaration)).toBeUndefined()
+    expect(productionLicense('type-fest', declaration)).toBeUndefined()
+  }
+})
+
+test('a platform binding needs the exact source-reviewed digest for missing metadata', () => {
+  const label = '@yuku-analyzer/binding-darwin-arm64@0.6.1'
+  const platform = JSON.parse(
+    readFileSync(join(import.meta.dir, '../../gates/platform-licenses.json'), 'utf8')
+  )
+  expect(verifiedMit(label, platform[label].integrity)).toBe('MIT')
+  expect(
+    verifiedMit(label, 'sha512-' + Buffer.alloc(64, 1).toString('base64'))
+  ).toBeUndefined()
+  expect(verifiedMit('unreviewed@0.6.1', platform[label].integrity)).toBeUndefined()
+})

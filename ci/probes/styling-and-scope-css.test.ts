@@ -6,7 +6,7 @@ import { proveGateRejection, runCanaryProbe } from './self-test'
 import { launchChromium } from './styling-and-scope-chromium'
 import { parityFindings } from './styling-and-scope-css-parity.gate'
 import { drift } from './styling-and-scope-generated.gate'
-import { layerFindings } from './styling-and-scope-layers.gate'
+import { defaultLayerFindings, layerFindings } from './styling-and-scope-layers.gate'
 import { emit } from './styling-and-scope-output'
 
 async function withSheet(css: string, inspect: (file: string) => Promise<void>) {
@@ -66,6 +66,33 @@ test('S-27 catches a rule escaping the layer through a media block', async () =>
     )
   })
 })
+
+test('S-27 defaults preserve the host reset and reject unrelated unlayered rules', async () => {
+  const browser = await launchChromium()
+  try {
+    const page = await browser.newPage()
+    const file = 'code/core/config/src/v6.ts'
+    const css = emit('layer', 'v6')
+    const layered = emit('layer', 'v6', 'thestralui')
+    const inspect = async (input: string, configured = layered) =>
+      (await defaultLayerFindings(page, file, input, configured)).map((v) => v.rule)
+    expect(await inspect(css)).toEqual([])
+    expect(await inspect(layered)).toContain('default-host-box-sizing')
+    expect(await inspect(css + '* { box-sizing: border-box }')).toContain(
+      'default-host-box-sizing'
+    )
+    const leaked = '.unrelated { color: red }'
+    expect(await inspect(css + leaked, layered.replace(/}\s*$/, leaked + '}'))).toContain(
+      'default-css-outside-thestralui-layer'
+    )
+    expect(await inspect(css + ':root { --extra: 1 }')).toContain('default-layer-parity')
+    expect(
+      await inspect(css.replace('var(--color)!important', 'var(--color)'))
+    ).toContain('default-contrast-priority')
+  } finally {
+    await browser.close()
+  }
+}, 60000)
 
 test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
   const { cssStyleProps } = await import('../../code/core/helpers/src/cssStyleProps')

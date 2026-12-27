@@ -41,7 +41,7 @@ import {
   NativeTriggerContext,
   type NativeTriggerState,
 } from './nativeSelectParts'
-import { NativeSelectPicker } from './NativeSelectPicker'
+import { NativeSelectPicker, useRenderedSelectValue } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
 import { SelectScrollDownButton, SelectScrollUpButton } from './SelectScrollButton'
@@ -176,6 +176,11 @@ export const SelectValue = createStyledHOC(
       }
     }
 
+    useRenderedSelectValue(
+      context.lazyMount && context.renderValue && context.selectedValues.length
+        ? children
+        : null
+    )
     return (
       <SelectValueFrame pointerEvents="none" ref={composedRefs} {...props}>
         {context.selectedValues.length ? children : (placeholder ?? children)}
@@ -678,6 +683,19 @@ function SelectInner(
     pendingSelection.current = selectedValues
   })
 
+  // Accumulate multiple choices from the same event. A controlled owner can
+  // decline every edit without rendering, so expire its uncommitted proposal.
+  function rememberSelection(next: SelectSelection) {
+    const proposed = selectedValuesFromSelection(next)
+    pendingSelection.current = proposed
+    if (multiple && valueProp !== undefined) {
+      queueMicrotask(() => {
+        if (pendingSelection.current === proposed)
+          pendingSelection.current = selectedValues
+      })
+    }
+  }
+
   // the active index is a ref plus an emitter, never React state: hover and
   // arrow keys must not re-render the list. an item that has to react (focus,
   // the roving tabindex) subscribes and updates only itself.
@@ -781,7 +799,7 @@ function SelectInner(
       if (!item || item.disabled) return
       const previous = pendingSelection.current
       const nextValue = toggleSelectedValue(mode, previous, nextItemValue)
-      pendingSelection.current = selectedValuesFromSelection(nextValue)
+      rememberSelection(nextValue)
       requestValueChange(nextValue, details)
       if (details.isCanceled) {
         pendingSelection.current = previous
@@ -805,12 +823,10 @@ function SelectInner(
       'native-change',
       event
     ) as SelectValueChangeDetails
+    const previous = pendingSelection.current
+    rememberSelection(normalizeSelectSelection(mode, nextValue))
     requestValueChange(nextValue, details)
-    if (!details.isCanceled) {
-      pendingSelection.current = selectedValuesFromSelection(
-        normalizeSelectSelection(mode, nextValue)
-      )
-    }
+    if (details.isCanceled) pendingSelection.current = previous
   })
 
   if (

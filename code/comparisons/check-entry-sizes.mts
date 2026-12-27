@@ -36,6 +36,9 @@ const opts: BuildOptions & { metafile: true; write: false } = {
   bundle: true,
   format: 'esm',
   platform: 'browser',
+  // Some peer packages (react-native-screens) only ship platform-specific JS.
+  // Keep the usual resolution order and include their web fallback in the measurement.
+  resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.css', '.json', '.web.js'],
   target: 'es2022',
   external,
   nodePaths: [join(root, 'node_modules')],

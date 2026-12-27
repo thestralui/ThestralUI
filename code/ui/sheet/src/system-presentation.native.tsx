@@ -69,9 +69,23 @@ function ownsVerticalScroll(children: ReactNode): boolean {
       type?: ListType
       displayName?: string
       name?: string
+      Trigger?: unknown
+      Content?: unknown
+      Portal?: unknown
+      Adapt?: unknown
+      Container?: unknown
+      Handle?: unknown
+      Overlay?: unknown
     }
     let type = child.type as ListType
     while (type.$$typeof === Symbol.for('react.memo') && type.type) type = type.type
+    // A nested dialog, popover, select or sheet manages a separate viewport,
+    // even while closed. Its list cannot scroll any of this window's content.
+    if (
+      (type.Trigger && type.Content && (type.Portal || type.Adapt)) ||
+      (type.Container && type.Handle && type.Overlay)
+    )
+      return false
     if (
       type === ScrollView ||
       ('FlatList' in ReactNative && type === ReactNative.FlatList) ||

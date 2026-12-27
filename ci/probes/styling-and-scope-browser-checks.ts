@@ -264,10 +264,41 @@ export async function checkCascade(page: Page, layered: boolean) {
         snippet: 'embedded Button versus host display:none',
       })
   }
+  // In layered integrations hosts declare the reset first, above it sit the UI layers.
+  // The default native button must also survive unlayered host preflight. Verify its
+  // actual theme paint before an explicit consumer override can conceal a blank button.
+  const reset = layered
+    ? '@layer host, thestralui; @layer host { button { all: unset } }'
+    : 'button { all: unset; background-color: transparent }'
+  await page.evaluate((css) => {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.prepend(style)
+  }, reset)
+  const paint = await button.evaluate((el) => {
+    if (!(el instanceof HTMLButtonElement) || !el.matches('.my-btn'))
+      throw Error(
+        'Expected the public Button to render a native button with the consumer class'
+      )
+    const probe = document.createElement('span')
+    probe.style.backgroundColor = 'var(--background)'
+    el.append(probe)
+    const expected = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return { expected, actual: getComputedStyle(el).backgroundColor }
+  })
+  if (paint.expected === 'rgba(0, 0, 0, 0)' || paint.actual !== paint.expected) {
+    violations.push({
+      path: componentPath('Button'),
+      rule: layered ? 'T-45-layered-reset-paint' : 'T-45-reset-paint',
+      snippet: 'theme background after host reset',
+      message: `Expected --background (${paint.expected}) after reset, got ${paint.actual}`,
+    })
+  }
   const zero = await page.addStyleTag({ content: ':where(.my-btn) { background: red }' })
   if (
     (await button.evaluate((el) => getComputedStyle(el).backgroundColor)) !==
-    'rgb(255, 0, 0)'
+    (layered ? 'rgb(255, 0, 0)' : paint.expected)
   ) {
     violations.push({
       path: componentPath('Button'),
@@ -276,15 +307,6 @@ export async function checkCascade(page: Page, layered: boolean) {
     })
   }
   await zero.evaluate((el) => el.parentNode?.removeChild(el))
-  // In layered integrations hosts declare the reset first, above it sit the UI layers.
-  const reset = layered
-    ? '@layer host, thestralui; @layer host { button { all: unset } }'
-    : 'button { all: unset }'
-  await page.evaluate((css) => {
-    const style = document.createElement('style')
-    style.textContent = css
-    document.head.prepend(style)
-  }, reset)
   await page.addStyleTag({ content: '.my-btn { background: red }' })
   if (
     (await button.evaluate((el) => getComputedStyle(el).backgroundColor)) !==

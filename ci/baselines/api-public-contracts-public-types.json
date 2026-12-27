@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "ed08ea0c8b97dbfe74f4e5be34440d5dd28ff910da402cf411f93a8743f26180",
-      "path": "code/core/react-native-types/src/legacy.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-types . ReadOnlyNodeBase(props) exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "d09776fed35bc888c961e445551f6f7a44b085fc7a29c3b6e168f2955bacf9d7",
-      "path": "code/core/react-native-types/src/index.d.ts",
-      "rule": "any-component-prop",
-      "owner": "thestral-ui",
-      "reason": "@thestralui/react-native-types . ReadOnlyNodeBase(props) exposes an any-typed prop in the published component contract. Constrain the shared or platform prop after testing its consumers.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

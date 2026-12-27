@@ -1,12 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import {
-  baselinePath,
-  enforceAppCeiling,
-  type DefaultAppReference,
-} from '../../code/comparisons/check-default-app.mjs'
+import { enforceAppCeiling } from '../../code/comparisons/check-default-app.mjs'
 import type { Gate } from './run'
-import { readBaseBudget } from './web-budget-base'
+import { readStarterBudgets } from './web-size-policy'
 
 export default {
   name: 'performance-budgets-cold-transfer',
@@ -18,13 +13,8 @@ export default {
         encoding: 'utf8',
       })
     )
-    const candidate = JSON.parse(readFileSync(baselinePath, 'utf8'))
-    enforceAppCeiling(
-      'coldGzip',
-      receipt.coldGzip,
-      candidate,
-      readBaseBudget(baselinePath) as DefaultAppReference | undefined
-    )
+    const { candidate, base } = readStarterBudgets()
+    enforceAppCeiling('coldGzip', receipt.coldGzip, candidate, base)
     return {
       violations: [],
       notes: [

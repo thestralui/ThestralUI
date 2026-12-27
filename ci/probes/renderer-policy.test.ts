@@ -1,8 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from 'bun:test'
-import { mkdir, mkdtemp, rm, symlink, unlink, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  unlink,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import commitSubject from './commit-subject.gate'
 import rendererSafety from './renderer-safety.gate'
 import { compare } from '../../scripts/lib/exceptions'
@@ -57,6 +65,63 @@ test('production renderer gate rejects seeded network, HTML, evaluation and logg
       'renderer-console',
     ])
       expect(rejected).toContain(rule)
+  })
+})
+
+test('bridge logs require the exact deduplicated instruction and keep payloads off-device', async () => {
+  await fixture(async (root) => {
+    const path = 'code/core/constants/src/controlCapabilities.ts'
+    const source = await readFile(path, 'utf8')
+    const file = join(root, path)
+    await mkdir(dirname(file), { recursive: true })
+    const inspect = async (code: string) => {
+      await writeFile(file, code)
+      return (await rendererSafety.run(root)).violations.map((v) => v.rule)
+    }
+    const message =
+      "console.error('[ThestralUI] Native control failed. See onNativeControlFailure.')"
+    expect(await inspect(source)).toEqual([])
+    expect(await inspect(source.replace(message, 'console.error(failure)'))).toContain(
+      'renderer-console'
+    )
+    expect(await inspect(source.replace(message, message + ';' + message))).toContain(
+      'renderer-console'
+    )
+    expect(await inspect(source.replace('!state.reported.has(key)', 'true'))).toContain(
+      'renderer-console'
+    )
+    expect(await inspect(source.replace(message, ''))).toContain(
+      'missing-redacted-bridge-diagnostic'
+    )
+  })
+})
+
+test('ImageLoader admits one explicit caller URI and rejects unrelated image loads', async () => {
+  await fixture(async (root) => {
+    const path = 'code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx'
+    const source = await readFile(path, 'utf8')
+    const file = join(root, path)
+    await mkdir(dirname(file), { recursive: true })
+    const inspect = async (code: string) => {
+      await writeFile(file, code)
+      return (await rendererSafety.run(root)).violations.map((v) => v.rule)
+    }
+    expect(await inspect(source)).toEqual([])
+    expect(
+      await inspect(source.replace('image.src = uri', 'image.src = "/pixel"'))
+    ).toContain('renderer-network')
+    expect(
+      await inspect(source.replace('image.src = uri', 'uri = "/pixel"; image.src = uri'))
+    ).toContain('renderer-network')
+    expect(
+      await inspect(
+        source.replace(
+          'image.onload = (e) => {',
+          'image.onload = (e) => { image.srcset = "/pixel";'
+        )
+      )
+    ).toContain('renderer-network')
+    expect(await inspect(source + '\nnew window.Image()')).toContain('renderer-network')
   })
 })
 

@@ -138,7 +138,8 @@ export function enforceAppCeiling(
 export function checkDefaultApp(
   actual: DefaultAppReference,
   baseline: DefaultAppReference,
-  base?: DefaultAppReference
+  base?: DefaultAppReference,
+  mode: 'legacy' | 'reviewed' = 'legacy'
 ): Violation[] {
   const violations: Violation[] = []
   const report = (rule: string, snippet: string, message: string) => {
@@ -149,7 +150,9 @@ export function checkDefaultApp(
   for (const metric of ['libraryGzip', 'coldGzip'] as const) {
     const bytes = actual[metric]
     enforceAppCeiling(metric, bytes, baseline, base)
-    if (bytes > 60_000) {
+    // Legacy baskets also have an aspirational target. Reviewed baskets
+    // enforce the two measured limits as hard failures above.
+    if (mode === 'legacy' && bytes > 60_000) {
       report(
         metric + '-60kb',
         'default app over 60000 B',
