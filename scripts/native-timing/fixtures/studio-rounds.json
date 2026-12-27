@@ -1,0 +1,98 @@
+[
+  {
+    "press": {
+      "frames": 299,
+      "inputs": 67,
+      "p95FrameMs": 18.018285,
+      "deadlineMissFraction": 0.020066889632107024,
+      "p95InputToCommitMs": 22.046513
+    },
+    "scroll": {
+      "frames": 485,
+      "inputs": 243,
+      "p95FrameMs": 22.780407,
+      "deadlineMissFraction": 0.010309278350515464,
+      "p95InputToCommitMs": 35.825311
+    }
+  },
+  {
+    "press": {
+      "frames": 298,
+      "inputs": 66,
+      "p95FrameMs": 18.64636,
+      "deadlineMissFraction": 0.010067114093959731,
+      "p95InputToCommitMs": 22.858441
+    },
+    "scroll": {
+      "frames": 491,
+      "inputs": 160,
+      "p95FrameMs": 34.924554,
+      "deadlineMissFraction": 0.008146639511201629,
+      "p95InputToCommitMs": 38.17628
+    }
+  },
+  {
+    "press": {
+      "frames": 306,
+      "inputs": 51,
+      "p95FrameMs": 21.633248,
+      "deadlineMissFraction": 0.006535947712418301,
+      "p95InputToCommitMs": 37.304078
+    },
+    "scroll": {
+      "frames": 477,
+      "inputs": 260,
+      "p95FrameMs": 19.970147,
+      "deadlineMissFraction": 0.012578616352201259,
+      "p95InputToCommitMs": 23.371374
+    }
+  },
+  {
+    "press": {
+      "frames": 298,
+      "inputs": 66,
+      "p95FrameMs": 18.319046,
+      "deadlineMissFraction": 0.006711409395973154,
+      "p95InputToCommitMs": 23.084257
+    },
+    "scroll": {
+      "frames": 491,
+      "inputs": 168,
+      "p95FrameMs": 23.662158,
+      "deadlineMissFraction": 0.008146639511201629,
+      "p95InputToCommitMs": 37.40522
+    }
+  },
+  {
+    "press": {
+      "frames": 303,
+      "inputs": 50,
+      "p95FrameMs": 35.33064,
+      "deadlineMissFraction": 0.013201320132013201,
+      "p95InputToCommitMs": 36.438228
+    },
+    "scroll": {
+      "frames": 480,
+      "inputs": 189,
+      "p95FrameMs": 26.257993,
+      "deadlineMissFraction": 0.008333333333333333,
+      "p95InputToCommitMs": 37.725816
+    }
+  },
+  {
+    "press": {
+      "frames": 294,
+      "inputs": 59,
+      "p95FrameMs": 20.737574,
+      "deadlineMissFraction": 0.01020408163265306,
+      "p95InputToCommitMs": 35.706448
+    },
+    "scroll": {
+      "frames": 483,
+      "inputs": 243,
+      "p95FrameMs": 23.767622,
+      "deadlineMissFraction": 0.008281573498964804,
+      "p95InputToCommitMs": 35.435287
+    }
+  }
+]

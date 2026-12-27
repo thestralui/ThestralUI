@@ -185,8 +185,14 @@
     "gates:native-layout-literals": "bun run gates native-layout-literals",
     "gates:native-glass": "bun run gates native-glass",
     "gates:native-cross-platform": "bun run gates native-lanes",
+    "timing:pr": "bun scripts/native-timing/measure.ts pr",
+    "timing:aa": "bun scripts/native-timing/measure.ts aa",
+    "timing:canary": "bun scripts/native-timing/measure.ts canary",
+    "timing:nightly": "bun scripts/native-timing/measure.ts nightly",
+    "timing:power": "bun test ./scripts/native-timing/power/*.test.ts",
+    "timing:suite": "bun scripts/native-timing/measure.ts suite",
     "gates:native-timing": "bun run gates native-timing",
-    "gates:native-timing-budgets:offline": "tsc -p ci/probes && bun test ./scripts/native-timing/*.test.ts",
+    "gates:native-timing-budgets:offline": "tsc -p ci/probes && bun test ./scripts/native-timing/*.test.ts && bun test ./ci/probes/native-timing.test.ts && bun ci/probes/native-timing.gate.ts --check-reference",
     "gates:native-timing-budgets": "bun run gates:native-timing-budgets:offline && bun run gates:native-timing"
   },
   "devDependencies": {

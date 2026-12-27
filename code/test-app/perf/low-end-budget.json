@@ -1,20 +1,373 @@
 {
-  "reference": "PENDING-HOST-MEASUREMENT",
-  "limits": "PENDING-HOST-MEASUREMENT",
+  "reference": {
+    "source": {
+      "commit": "d81f665d7d20877945413c414e9b79ed9dedbc3e",
+      "apkSha256": "73cc339a7ac2c27afb6e679e5d07cc784cbc3ed7dce053a684202171f7e9a9ab",
+      "entryManifestSha256": "c22b23ef3d902f5f7986aaa88655aee95fad18bfbc7a3451eade0920e495e8e1",
+      "nativeSha256": "b9c4f5675a39be34a9d27490a78fb0aaeed9caa0b98f8fe368773f8b16a4e0cf",
+      "tokensSha256": "4cb1bd38ebc4b699b3f744fe800bc0b865d844f4b07d996a82e677381f41c01f"
+    },
+    "fingerprint": "Android/sdk_phone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:userdebug/test-keys",
+    "rawSha256": "40678c20587e3b6a9fcdc7886b92cd8a3f7edaa7a1be73073b24470b700ab7f4",
+    "trials": [
+      {
+        "press": {
+          "frames": 316,
+          "inputs": 12,
+          "p95FrameMs": 17.842258,
+          "deadlineMissFraction": 0.012658227848101266,
+          "p95InputToCommitMs": 86.823681
+        },
+        "scroll": {
+          "frames": 489,
+          "inputs": 198,
+          "p95FrameMs": 37.832301,
+          "deadlineMissFraction": 0.016359918200409,
+          "p95InputToCommitMs": 50.142602
+        }
+      },
+      {
+        "press": {
+          "frames": 317,
+          "inputs": 12,
+          "p95FrameMs": 22.757161,
+          "deadlineMissFraction": 0.006309148264984227,
+          "p95InputToCommitMs": 116.479349
+        },
+        "scroll": {
+          "frames": 488,
+          "inputs": 235,
+          "p95FrameMs": 23.175472,
+          "deadlineMissFraction": 0.01639344262295082,
+          "p95InputToCommitMs": 35.869977
+        }
+      },
+      {
+        "press": {
+          "frames": 311,
+          "inputs": 12,
+          "p95FrameMs": 22.435271,
+          "deadlineMissFraction": 0.02572347266881029,
+          "p95InputToCommitMs": 102.289791
+        },
+        "scroll": {
+          "frames": 479,
+          "inputs": 209,
+          "p95FrameMs": 37.528621,
+          "deadlineMissFraction": 0.020876826722338204,
+          "p95InputToCommitMs": 48.905797
+        }
+      },
+      {
+        "press": {
+          "frames": 316,
+          "inputs": 12,
+          "p95FrameMs": 21.186706,
+          "deadlineMissFraction": 0.00949367088607595,
+          "p95InputToCommitMs": 101.632471
+        },
+        "scroll": {
+          "frames": 492,
+          "inputs": 268,
+          "p95FrameMs": 17.808081,
+          "deadlineMissFraction": 0.0040650406504065045,
+          "p95InputToCommitMs": 23.252185
+        }
+      },
+      {
+        "press": {
+          "frames": 312,
+          "inputs": 12,
+          "p95FrameMs": 19.654484,
+          "deadlineMissFraction": 0.022435897435897436,
+          "p95InputToCommitMs": 86.736607
+        },
+        "scroll": {
+          "frames": 487,
+          "inputs": 211,
+          "p95FrameMs": 24.394874,
+          "deadlineMissFraction": 0.006160164271047228,
+          "p95InputToCommitMs": 36.656988
+        }
+      },
+      {
+        "press": {
+          "frames": 318,
+          "inputs": 12,
+          "p95FrameMs": 20.823682,
+          "deadlineMissFraction": 0.009433962264150943,
+          "p95InputToCommitMs": 102.62237
+        },
+        "scroll": {
+          "frames": 484,
+          "inputs": 204,
+          "p95FrameMs": 27.198583,
+          "deadlineMissFraction": 0.012396694214876033,
+          "p95InputToCommitMs": 36.971126
+        }
+      },
+      {
+        "press": {
+          "frames": 324,
+          "inputs": 12,
+          "p95FrameMs": 34.832687,
+          "deadlineMissFraction": 0.006172839506172839,
+          "p95InputToCommitMs": 117.677716
+        },
+        "scroll": {
+          "frames": 498,
+          "inputs": 224,
+          "p95FrameMs": 37.908643,
+          "deadlineMissFraction": 0.014056224899598393,
+          "p95InputToCommitMs": 39.206556
+        }
+      },
+      {
+        "press": {
+          "frames": 313,
+          "inputs": 12,
+          "p95FrameMs": 22.014583,
+          "deadlineMissFraction": 0.012779552715654952,
+          "p95InputToCommitMs": 101.931395
+        },
+        "scroll": {
+          "frames": 488,
+          "inputs": 172,
+          "p95FrameMs": 35.066748,
+          "deadlineMissFraction": 0.00819672131147541,
+          "p95InputToCommitMs": 38.727442
+        }
+      },
+      {
+        "press": {
+          "frames": 317,
+          "inputs": 12,
+          "p95FrameMs": 20.574336,
+          "deadlineMissFraction": 0.00946372239747634,
+          "p95InputToCommitMs": 101.968241
+        },
+        "scroll": {
+          "frames": 495,
+          "inputs": 237,
+          "p95FrameMs": 23.560842,
+          "deadlineMissFraction": 0.012121212121212121,
+          "p95InputToCommitMs": 36.240288
+        }
+      },
+      {
+        "press": {
+          "frames": 320,
+          "inputs": 12,
+          "p95FrameMs": 35.731175,
+          "deadlineMissFraction": 0.015625,
+          "p95InputToCommitMs": 115.782642
+        },
+        "scroll": {
+          "frames": 484,
+          "inputs": 209,
+          "p95FrameMs": 24.743421,
+          "deadlineMissFraction": 0.012396694214876033,
+          "p95InputToCommitMs": 36.760274
+        }
+      },
+      {
+        "press": {
+          "frames": 316,
+          "inputs": 12,
+          "p95FrameMs": 22.610457,
+          "deadlineMissFraction": 0.012658227848101266,
+          "p95InputToCommitMs": 117.441905
+        },
+        "scroll": {
+          "frames": 486,
+          "inputs": 146,
+          "p95FrameMs": 24.861242,
+          "deadlineMissFraction": 0.006172839506172839,
+          "p95InputToCommitMs": 38.219827
+        }
+      },
+      {
+        "press": {
+          "frames": 316,
+          "inputs": 12,
+          "p95FrameMs": 21.15155,
+          "deadlineMissFraction": 0.00949367088607595,
+          "p95InputToCommitMs": 99.770333
+        },
+        "scroll": {
+          "frames": 481,
+          "inputs": 264,
+          "p95FrameMs": 17.806686,
+          "deadlineMissFraction": 0.014553014553014554,
+          "p95InputToCommitMs": 23.479714
+        }
+      },
+      {
+        "press": {
+          "frames": 326,
+          "inputs": 12,
+          "p95FrameMs": 20.228505,
+          "deadlineMissFraction": 0.003067484662576687,
+          "p95InputToCommitMs": 100.561428
+        },
+        "scroll": {
+          "frames": 496,
+          "inputs": 147,
+          "p95FrameMs": 24.701363,
+          "deadlineMissFraction": 0.012096774193548387,
+          "p95InputToCommitMs": 38.864186
+        }
+      },
+      {
+        "press": {
+          "frames": 318,
+          "inputs": 12,
+          "p95FrameMs": 35.66658,
+          "deadlineMissFraction": 0.012578616352201259,
+          "p95InputToCommitMs": 116.343941
+        },
+        "scroll": {
+          "frames": 482,
+          "inputs": 157,
+          "p95FrameMs": 27.657408,
+          "deadlineMissFraction": 0.01867219917012448,
+          "p95InputToCommitMs": 37.708196
+        }
+      },
+      {
+        "press": {
+          "frames": 317,
+          "inputs": 12,
+          "p95FrameMs": 19.155729,
+          "deadlineMissFraction": 0.012618296529968454,
+          "p95InputToCommitMs": 86.70012
+        },
+        "scroll": {
+          "frames": 497,
+          "inputs": 183,
+          "p95FrameMs": 35.110424,
+          "deadlineMissFraction": 0.012072434607645875,
+          "p95InputToCommitMs": 37.868791
+        }
+      },
+      {
+        "press": {
+          "frames": 319,
+          "inputs": 12,
+          "p95FrameMs": 21.440022,
+          "deadlineMissFraction": 0.009404388714733543,
+          "p95InputToCommitMs": 101.307883
+        },
+        "scroll": {
+          "frames": 493,
+          "inputs": 183,
+          "p95FrameMs": 25.422621,
+          "deadlineMissFraction": 0.014198782961460446,
+          "p95InputToCommitMs": 37.248722
+        }
+      },
+      {
+        "press": {
+          "frames": 327,
+          "inputs": 12,
+          "p95FrameMs": 22.909844,
+          "deadlineMissFraction": 0,
+          "p95InputToCommitMs": 101.615979
+        },
+        "scroll": {
+          "frames": 479,
+          "inputs": 211,
+          "p95FrameMs": 24.481025,
+          "deadlineMissFraction": 0.010438413361169102,
+          "p95InputToCommitMs": 37.19265
+        }
+      },
+      {
+        "press": {
+          "frames": 318,
+          "inputs": 12,
+          "p95FrameMs": 21.964873,
+          "deadlineMissFraction": 0.009433962264150943,
+          "p95InputToCommitMs": 117.156615
+        },
+        "scroll": {
+          "frames": 497,
+          "inputs": 177,
+          "p95FrameMs": 39.411161,
+          "deadlineMissFraction": 0.01609657947686117,
+          "p95InputToCommitMs": 50.176787
+        }
+      },
+      {
+        "press": {
+          "frames": 319,
+          "inputs": 12,
+          "p95FrameMs": 21.230245,
+          "deadlineMissFraction": 0.009404388714733543,
+          "p95InputToCommitMs": 106.443712
+        },
+        "scroll": {
+          "frames": 472,
+          "inputs": 208,
+          "p95FrameMs": 39.023604,
+          "deadlineMissFraction": 0.014830508474576272,
+          "p95InputToCommitMs": 50.080718
+        }
+      },
+      {
+        "press": {
+          "frames": 315,
+          "inputs": 12,
+          "p95FrameMs": 20.51325,
+          "deadlineMissFraction": 0.015873015873015872,
+          "p95InputToCommitMs": 101.294099
+        },
+        "scroll": {
+          "frames": 485,
+          "inputs": 221,
+          "p95FrameMs": 23.82934,
+          "deadlineMissFraction": 0.008247422680412371,
+          "p95InputToCommitMs": 36.265564
+        }
+      }
+    ]
+  },
+  "limits": {
+    "press": {
+      "p95FrameMs": 26.668916874999997,
+      "p95InputToCommitMs": 127.43727249999999,
+      "deadlineMissFraction": 0.03949367088607595
+    },
+    "scroll": {
+      "p95FrameMs": 31.427414374999998,
+      "p95InputToCommitMs": 46.84807375,
+      "deadlineMissFraction": 0.04239669421487603
+    }
+  },
   "probes": {
-    "code/test-app/perf/FrameActivity.kt": "2f4e9eaf92450e768b59763778f8db9e9a5ece51",
-    "code/test-app/perf/FrameFixture.tsx": "9e38261e7e37b19dbbe67b7cde9ea6ca2f746c2c",
+    "code/test-app/perf/FrameActivity.kt": "35299fc5b4d9a5c645873251bbd32f79cb21fd17",
+    "code/test-app/perf/FrameFixture.tsx": "71741f57b775240e0788cb9ce1a239e7125a3f7c",
     "code/test-app/perf/entry.js": "beb03ba160fd2e58568f7398b98efad2012ec968",
     "code/test-app/perf/low-end-profile.json": "0a645af543d6eb4d85d6935546dde65ff5193e62",
-    "scripts/native-timing/frames.ts": "a4933b2af3198fb4fa6dbc8b6fb095d2e5b2556e",
-    "scripts/native-timing/android.ts": "5742dcc5dfa17ac17057ec128d167e33f254f78a",
-    "scripts/native-timing/build.ts": "61097465d2ec1bd3cbdcc7c2bc4fd0d751c4c076",
-    "scripts/native-timing/device.ts": "f4fd3e14140f8d85d2332507667b47170bad334a",
-    "scripts/native-timing/admission.ts": "364932740e795172e5e5a8e61d964d6f6545f130",
+    "scripts/native-timing/frames.ts": "0c7091a19a4bd379ac103844c4452d3b1e32ba63",
+    "scripts/native-timing/android.ts": "a32c09eebc6082066854ec69a85d34db8034923d",
+    "scripts/native-timing/build.ts": "c1e44e9052b50deadee0f6f6ca34e0cdd11fa555",
+    "scripts/native-timing/device.ts": "fda0a5cf87bd4c24101c616f8aa5d7516a3eec1f",
+    "scripts/native-timing/admission.ts": "2f4754c7f3bb6c4108b6e5f363de626b4394cc33",
     "scripts/native-timing/process-state.ts": "8b97b6f6f9102c0c2d5e6c685d85a6984e900fa5",
-    "scripts/native-timing/measure.ts": "d2c4d4cfe965697067bdd16c718ad169ef69cb2a",
-    "scripts/native-timing/evidence.ts": "cd802103bffae111dd5736840650803b4e94141b",
-    "scripts/native-timing/identity.ts": "8837f04801b6590da8e669cc45527295aadb855b",
+    "scripts/native-timing/measure.ts": "02bfa9dac176955f07924b13327112915b107e7b",
+    "scripts/native-timing/config.ts": "56ce8e1bca84ac62e8987908af60498190d19d30",
+    "scripts/native-timing/statistics.ts": "83ccb1dbb4f4840ffdb8972f7cfef66e97aa5ede",
+    "scripts/native-timing/simulation.ts": "a3e4450b898b7751464258f5052ee674600574d3",
+    "scripts/native-timing/fixtures/studio-rounds.json": "24e05b58f1636a9f63a9cd0d7b6cbf964d8bb43f",
+    "scripts/native-timing/power/power-bar.test.ts": "810b9eee40a630fca771ce6e3e1aa7846131c5c2",
+    "scripts/native-timing/power/calibration.test.ts": "3c85befa9fa71f82e24d527dae8490b3329af307",
+    "scripts/native-timing/noise.ts": "d6cf81964388b0982fb6938b9581ec8c107350f3",
+    "scripts/native-timing/protocol.ts": "f45d602c719ce136530be1f682cf7f2ac260e911",
+    "scripts/native-timing/relative.ts": "2793b78779ec06258e6c18181a729cdd8ea1c105",
+    "scripts/native-timing/nightly.ts": "345a35a4ea874e2462c3a93a9a8d1431a24d0088",
+    "scripts/native-timing/evidence.ts": "e85cd46eda565ef7238b40051b4d25724e377b7b",
+    "scripts/native-timing/identity.ts": "f4a8d4703e2374098c713c52d2109d7d1f4ac952",
     "scripts/native-timing/apk-identity.py": "3e0815830f425e2b27ce973ac468dc4b3906f2c5",
     ".github/scripts/studio-native-timing-budgets-inventory/serve.py": "1e4afdb12c2a383be303d6e4217dd9c8d09e818d",
     ".github/scripts/studio-native-timing-budgets-inventory/timing-state.c": "a3e14e0324de54ed3aaf4c335ff80b411122db5f"

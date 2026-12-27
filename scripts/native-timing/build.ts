@@ -12,12 +12,63 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { apkIdentity } from './identity'
 
 export const appId = 'com.thestralui.thestraluitestapp'
 export const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
 const source = resolve(import.meta.dir, '../..')
+
+// Keep the hoisted workspace links relative to each archived revision. Sharing
+// node_modules via a symlink would silently bundle the current checkout twice.
+function copyDependencies(commit: string, root: string) {
+  execFileSync('git', [
+    'diff',
+    '--exit-code',
+    commit,
+    '--',
+    'bun.lock',
+    'bunfig.toml',
+    'patches',
+  ])
+  // A new timing command changes package.json on its own PR. Only script
+  // changes are immaterial to the installed dependency graph.
+  const changed = execFileSync(
+    'git',
+    ['diff', '--name-only', '-z', commit, '--', 'package.json', '*/package.json'],
+    { encoding: 'utf8' }
+  )
+  for (const path of changed.split('\0').filter(Boolean)) {
+    const manifest = (dir: string) => {
+      const pkg = JSON.parse(readFileSync(join(dir, path), 'utf8'))
+      delete pkg.scripts
+      return pkg
+    }
+    assert.deepEqual(
+      manifest(root),
+      manifest(source),
+      'Preinstalled dependencies differ: ' + path
+    )
+  }
+  const manifests = execFileSync(
+    'git',
+    ['ls-files', '-z', 'package.json', '*/package.json'],
+    {
+      encoding: 'utf8',
+    }
+  )
+  for (const path of manifests.split('\0').filter(Boolean)) {
+    const modules = join(dirname(path), 'node_modules')
+    const installed = join(source, modules)
+    if (existsSync(installed))
+      execFileSync('cp', [
+        process.platform === 'darwin' ? '-cR' : '-R',
+        installed,
+        join(root, modules),
+      ])
+  }
+}
+
 function packageHash(dir: string) {
   const hash = createHash('sha256')
   const files = readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -35,7 +86,7 @@ function packageHash(dir: string) {
 }
 
 // The two disposable release builds use the same measured screen and native event probe.
-export function buildTestApp(root: string, apk: string) {
+function buildTestApp(root: string, apk: string, canary: boolean) {
   // The parent and candidate can use different workspace names for the same probe.
   const apps = readdirSync(join(root, 'code')).filter((name) =>
     existsSync(join(root, 'code', name, 'perf/low-end-budget.json'))
@@ -48,7 +99,13 @@ export function buildTestApp(root: string, apk: string) {
   app.expo.android.package = appId
   writeFileSync(manifestPath, JSON.stringify(app))
 
-  const env = { ...process.env, CI: '1', NODE_ENV: 'production', EXPO_NO_TELEMETRY: '1' }
+  const env = {
+    ...process.env,
+    CI: '1',
+    NODE_ENV: 'production',
+    EXPO_NO_TELEMETRY: '1',
+    EXPO_OFFLINE: '1',
+  }
   const run = (cmd: string, args: string[], cwd: string) =>
     execFileSync(cmd, args, { cwd, env, stdio: 'inherit' })
   const perf = join(testApp, 'perf')
@@ -57,6 +114,48 @@ export function buildTestApp(root: string, apk: string) {
     const src = join(source, 'code/test-app/perf', file)
     if (src !== join(perf, file)) cpSync(src, join(perf, file))
   }
+  // The ordinary production renderer strips Profiler callbacks. Select RN's
+  // production profiling renderer in the disposable copy for BOTH arms.
+  const shim = join(
+    root,
+    'node_modules/react-native/Libraries/Renderer/shims/ReactFabric.js'
+  )
+  const renderer = readFileSync(shim, 'utf8')
+  assert.ok(renderer.includes('ReactFabric-prod'), 'Unknown React Native renderer shim')
+  writeFileSync(shim, renderer.replace('ReactFabric-prod', 'ReactFabric-profiling'))
+  // Count JS-requested Fabric layout passes at the synchronous completeRoot
+  // boundary (completeSurface -> ShadowTree::commit -> layoutIfNeeded). Android
+  // mount notifications can be coalesced or contain no changed layout nodes.
+  const profiler = join(dirname(shim), '../implementations/ReactFabric-profiling.js')
+  const implementation = readFileSync(profiler, 'utf8')
+  const binding = 'completeRoot = reactPrivateInterface.fabricUIManager.completeRoot,'
+  assert.equal(implementation.split(binding).length, 2, 'Unknown Fabric layout binding')
+  writeFileSync(
+    profiler,
+    implementation.replace(
+      binding,
+      `
+    layoutPasses = 0,
+    performLayout = reactPrivateInterface.fabricUIManager.completeRoot,
+    completeRoot = function(root, children) {
+      const result = performLayout(root, children);
+      global.nativeLoggingHook("UldLayout " + (++layoutPasses), 1);
+      return result;
+    },`
+    )
+  )
+  if (canary) {
+    const fixture = join(perf, 'FrameFixture.tsx')
+    const original = readFileSync(fixture, 'utf8')
+    assert.ok(
+      original.split('const extraRender = false').length === 2,
+      'Missing canary injection point'
+    )
+    writeFileSync(
+      fixture,
+      original.replace('const extraRender = false', 'const extraRender = true')
+    )
+  }
   run(
     join(root, 'node_modules/.bin/expo'),
     [
@@ -64,6 +163,8 @@ export function buildTestApp(root: string, apk: string) {
       '--platform',
       'android',
       '--no-install',
+      '--template',
+      join(root, 'node_modules/expo/template.tgz'),
       '--skip-dependency-update',
       'react,react-native',
     ],
@@ -93,6 +194,9 @@ export function buildTestApp(root: string, apk: string) {
     './gradlew',
     [
       ':app:assembleRelease',
+      '--offline',
+      '--build-cache',
+      '-Pandroid.builder.sdkDownload=false',
       '-PreactNativeArchitectures=' + abi,
       '-Pkotlin.compiler.execution.strategy=in-process',
       '--no-daemon',
@@ -127,7 +231,7 @@ export function buildTestApp(root: string, apk: string) {
   }
 }
 
-export function buildRevision(ref: string, apk: string) {
+export function buildRevision(ref: string, apk: string, canary = false) {
   const commit = execFileSync('git', ['log', '-1', '--format=%H', ref, '--'], {
     encoding: 'utf8',
   }).trim()
@@ -139,14 +243,11 @@ export function buildRevision(ref: string, apk: string) {
     const archive = join(temp, 'source.tar')
     execFileSync('git', ['archive', '--output', archive, commit])
     execFileSync('tar', ['-xf', archive, '-C', root])
-    for (const args of [
-      ['install', '--frozen-lockfile', '--ignore-scripts'],
-      ['run', 'build:js'],
-      ['install', '--frozen-lockfile'],
-    ]) {
+    const run = (...args: string[]) =>
       execFileSync('bun', args, { cwd: root, stdio: 'inherit' })
-    }
-    return { commit, ...buildTestApp(root, apk) }
+    copyDependencies(commit, root)
+    run('run', 'build:js')
+    return { commit, ...buildTestApp(root, apk, canary) }
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

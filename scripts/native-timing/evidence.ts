@@ -23,6 +23,8 @@ import {
 } from './frames'
 import { apkIdentity, probeBlobs } from './identity'
 
+// Historical receipts used this three-trial format. Keep their strict replay
+// and mutation tests for audits. Only relative.ts can qualify a new Android run.
 export const pending = 'PENDING-HOST-MEASUREMENT'
 export const roles = ['parent', 'candidate'] as const
 type Role = (typeof roles)[number]

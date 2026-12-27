@@ -53,3 +53,96 @@ test('reports an unresolved conflict', async () => {
   )
 })
 ```
+
+## Native timing
+
+The shared Studio emulator showed about ±25–45% timing variation. A 5% slowdown
+was lost in that noise, and a 95% detection target at the tolerance boundary
+gave no useful protection. Each change now has to pass exact work counters.
+The proof requires a passing base comparison, a failing extra-render canary
+and the existing false-alarm test. Timing intervals are advisory on changes.
+Nightly runs enforce absolute limits.
+
+### Running the gate
+
+Use a clean checkout with dependencies matching `bun.lock`, the Android SDK,
+API 36 default image, Expo template and Gradle artifacts already installed.
+Set `ANDROID_HOME` and `ANDROID_AVD_HOME` to the runner's directories. On the
+shared Studio set `NATIVE_TIMING_BUDGETS_EMULATOR_PORT=5700`. An explicit port
+must be vacant in both ADB inventories and both sockets must be free. Automatic
+selection requires an empty inventory. The runner checks the process, AVD name,
+serial and boot ID. It removes its private AVD on exit.
+
+Each command accepts a new evidence directory. `NATIVE_TIMING_HOME` defaults
+to `.thestralui/native-timing` and holds the evidence and nightly history.
+
+| Command | What it checks |
+| --- | --- |
+| `bun run gates:native-timing-budgets:offline` | Typecheck, parser and protocol tests, replay, gate mutation and probe pins. |
+| `bun run timing:power` | Historical false alarms and paired controls and extra-render injections using recorded Studio timings. |
+| `bun run timing:aa` | Compare the same base APK in both arms. Expect PASS. |
+| `bun run timing:canary` | Build the base with one extra React update after each label commit. Expect FAIL with exit 1 and verify `detectedExtraRender` in `canary.json`. |
+| `bun run timing:pr` | Compare the merge base with `origin/main` against HEAD. Exit 0 on PASS and 1 on a regression or runner error. |
+| `bun run gates:native-timing` | Collect and verify PR evidence, or replay the directory in `NATIVE_TIMING_BUDGETS_EVIDENCE_DIR`. A plain source export checks pins only. |
+| `bun run timing:nightly` | Measure `origin/main` on the emulator. Use `--merged-tip` for an explicit HEAD check, or `--serial USB_SERIAL` for a physical phone. |
+| `bun run timing:suite --merged-tip` | Require A/A PASS, a verified canary FAIL, PR PASS and nightly PASS on HEAD. |
+
+### Exact comparisons
+
+The runner builds archived revisions with identical probes and the production
+profiling renderer. Six adjacent pairs alternate AB and BA. Each round checks
+the installed APK, animation scales, warm interactions, visible label updates
+and gesture order. Each pair compares each of 12 interactions separately.
+
+- `press` counts Profiler commits and JS-requested Fabric layout passes at
+  `completeRoot`. The canary schedules a second state update after the first
+  commit. Its proof requires exactly one additional commit on all 72 presses.
+- `scroll` counts committed frames in which the scroll view draws during
+  each of 12 one-viewport moves. The probe waits for the last timed fling to
+  settle, warms both offsets, then alternates direction and verifies every
+  destination. Each move ends after six quiet display ticks. A cancelled
+  traversal or an unrelated window redraw cannot add a scroll frame.
+- React Native 0.88 exposes long tasks by duration and has no complete count
+  of JS-thread tasks. The comparator requires all interactions on both arms
+  whenever a task counter is supplied.
+
+Any increase fails with scenario, counter, round, interaction and before/after
+counts. Decreases pass and cannot offset another increase. There are no
+counter waivers. Invalid, incomplete, reused or substituted evidence fails
+verification. Replay checks both revisions, probe pins, device and worker
+cleanup and recomputes every result from retained traces.
+
+The six advisory 95% intervals resample adjacent pairs together. Frame and
+input latency use the head/base ratio of median p95s. Deadline misses use the
+difference in median fractions in percentage points. Press latency runs from
+release to the frame showing the updated label. Scroll latency uses the oldest
+batched touch sample. Neither interval width, elapsed time nor a host load
+spike can change a counter verdict or cause a comparison retry.
+
+### Nightly limits and commit search
+
+The emulator reference retains the 20 verified clean rounds from
+`d81f665d7`. The original raw evidence can be audited with the matching
+runner at `56bc235dd`. Each new calibration records the source revision,
+APK identity, fingerprint, raw digest and all trials. Verify a proposed
+budget against its retained evidence with
+`bun ci/probes/native-timing.gate.ts --check-reference <nightly-directory>`.
+The median of 20 clean rounds must stay within 1.25 times the reference
+median for milliseconds and the reference median plus 0.03 for misses.
+The gate rejects raised limits. A separate physical-low-end calibration
+is required for the owner's USB phone. An unfamiliar fingerprint produces
+an uncalibrated result and a proposed budget for review.
+
+Host samples cover each round. Load per core above 0.85 or another process
+above 400% CPU marks a spike. Nightly and commit search retain the trace,
+wait five seconds and retry the same slot within a 20-minute wait budget.
+Exhaustion returns blocked-by-noise with exit 2. Missing samples, gaps over
+15 seconds and concurrent builds in this checkout invalidate evidence.
+
+Keep `nightly.jsonl` across runs or select a series with `--history file`.
+Each entry records revision, profile, fingerprint, medians, breaches and
+evidence path. On a breach, search first-parent history between the last good
+and first bad run on matching hardware. Remeasure the bad endpoint and each
+midpoint against the same absolute limits. Search samples have separate
+receipts and never append to the nightly series. Missing history, an
+unreproduced breach or noise leaves the culprit unresolved.

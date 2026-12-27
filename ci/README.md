@@ -30,8 +30,8 @@ While the laptop sleeps, checks pause. On wake, the supervisor processes missed 
 The core, typescript and ui-library profiles in `cie.toml` cover 59 checks,
 including browser accessibility and production hydration. `studio.json`
 adds six checks. Reviewed instruments and exceptions live in `ci/probes`
-and `ci/baselines`. The pending Android reference runs offline checks on
-PRs and supplies no physical device timing.
+and `ci/baselines`. The [native timing gate](probes/README.md#native-timing) compares exact
+Android counters on PRs. The nightly command enforces calibrated timing limits.
 
 ## Hosted signing
 

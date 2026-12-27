@@ -283,12 +283,22 @@ export async function reserved<T>(
     process.off('SIGTERM', onTerm)
     if (acquired && existsSync(lock)) {
       try {
-        const leftovers = useStudioReader()
-          ? studioProcessIds('leftovers', claim.processGroup)
-          : groupLeftovers(
-              execFileSync('ps', ['-axo', 'pid=,pgid=,comm='], { encoding: 'utf8' }),
-              claim.processGroup
-            )
+        const remaining = () =>
+          useStudioReader()
+            ? studioProcessIds('leftovers', claim.processGroup)
+            : groupLeftovers(
+                execFileSync('ps', ['-axo', 'pid=,pgid=,comm='], { encoding: 'utf8' }),
+                claim.processGroup
+              )
+        // Android's child helpers can outlive qemu by a few seconds. Do not
+        // release the reservation until every worker has actually exited.
+        const deadline =
+          Date.now() + (existsSync(join(dir, 'avd-removed.json')) ? 15000 : 0)
+        let leftovers = remaining()
+        while (leftovers.length && Date.now() < deadline) {
+          await sleep(250)
+          leftovers = remaining()
+        }
         save(join(dir, 'reservation-end.json'), {
           processGroup: claim.processGroup,
           at: Date.now(),
