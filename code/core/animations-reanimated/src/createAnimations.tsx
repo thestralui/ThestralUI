@@ -165,8 +165,9 @@ type AnimationCallback = (finished?: boolean) => void
 
 type MapperState = {
   emitted: Record<string, boolean>
-  // static keys a style emitter has written through the mapper. nothing else
-  // may emit statics: reanimated snapshots this worklet's first-render output
+  // Static keys previously written by the mapper, including dimensions that
+  // stopped animating. Never emit arbitrary render statics on mount:
+  // reanimated snapshots this worklet's first-render output
   // per style handle and re-applies that snapshot under every later style
   // prop, so a static emitted on mount (a disabled mount's pointerEvents:
   // 'none', its opacity) would outlive the render that removed it. render
@@ -2119,35 +2120,42 @@ export function createAnimations<A extends AnimationsConfig>(
 
           const mapperState = mapperStateRef.value
           const config = configRef.value
-          if (config.disableAnimation || config.isHydrating) {
-            // On web Reanimated merges every update into its last DOM style.
-            // Returning {} would repaint stale dimensions over React's new
-            // static values (for example height: auto after an accordion opens).
-            const released: Record<string, unknown> = {}
-            const owned: Record<string, boolean> = {}
-            if (isWeb && !config.isHydrating) {
-              const { statics } = emitterSnapshotRef.value ?? renderSnapshotRef.value
-              const previous = { ...mapperState.emitted, ...mapperState.ownedStatics }
-              for (const key in previous) {
-                const property = key.startsWith('transform:') ? 'transform' : key
-                released[property] = statics[property] ?? ''
-                if (property in statics) owned[property] = true
-              }
-            }
-            updateMapperState(mapperStateRef, {}, owned)
-            return released
-          }
-
           const previouslyEmitted = mapperState.emitted
-          const emitted: Record<string, boolean> = {}
           const previouslyOwned = mapperState.ownedStatics
           const ownedStatics: Record<string, boolean> = {}
-
           const result: Record<string, any> = {}
-
-          // Check if we have avoidRerenders updates from useStyleEmitter
           const emitterSnapshot = emitterSnapshotRef.value
           const snapshot = emitterSnapshot ?? renderSnapshotRef.value
+
+          // Fabric merges each mapper update into its animated props registry.
+          // Omitting a settled dimension leaves the last number painted over
+          // React's style (e.g. height: 0 over an accordion's height: auto).
+          // Keep publishing that dimension even when the transition is gone.
+          if (!isWeb && !config.isHydrating) {
+            for (const key of dimensionKeys) {
+              if (!previouslyEmitted[key] && !previouslyOwned[key]) continue
+              if (key in snapshot.animated) continue
+              result[key] = snapshot.statics[key] ?? null
+              ownedStatics[key] = true
+            }
+          }
+
+          if (config.disableAnimation || config.isHydrating) {
+            // On web Reanimated merges every update into its last DOM style.
+            if (isWeb && !config.isHydrating) {
+              const { statics } = snapshot
+              const previous = { ...previouslyEmitted, ...previouslyOwned }
+              for (const key in previous) {
+                const property = key.startsWith('transform:') ? 'transform' : key
+                result[property] = statics[property] ?? ''
+                if (property in statics) ownedStatics[property] = true
+              }
+            }
+            updateMapperState(mapperStateRef, {}, ownedStatics)
+            return result
+          }
+
+          const emitted: Record<string, boolean> = {}
 
           // Use emitter values if available, otherwise use the committed render snapshot.
           // statics fall back to the render's staticStyles for keys the mapper
