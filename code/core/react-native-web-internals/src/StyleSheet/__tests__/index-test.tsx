@@ -6,11 +6,32 @@
  */
 
 import { describe, expect, test } from 'vitest'
+import { atomic } from '../compiler'
+import { createSheet } from '../dom'
 import { StyleSheet } from '../index'
+import { preprocess } from '../preprocess'
+import './jestSnapshotStrings'
 
 describe('StyleSheet', () => {
-  // test this first because subsequent 'create' calls will change the snapshot
   test('getSheet', () => {
+    const initial = StyleSheet.getSheet()
+    expect(initial).toEqual({
+      id: 'react-native-stylesheet',
+      textContent: [
+        '[stylesheet-group="0"]{}',
+        'body{margin:0;}',
+        'button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0;}',
+        'html{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:rgba(0,0,0,0);}',
+        'input::-webkit-search-cancel-button,input::-webkit-search-decoration,input::-webkit-search-results-button,input::-webkit-search-results-decoration{display:none;}',
+      ].join('\n'),
+    })
+    const { fill } = StyleSheet.create({ fill: StyleSheet.absoluteFill })
+    expect(StyleSheet.getSheet()).toEqual(initial)
+    const sheet = createSheet()
+    const [, groups] = atomic(fill)
+    for (const [rules, order] of groups) {
+      for (const rule of rules) sheet.insert(rule, order)
+    }
     expect(StyleSheet.getSheet()).toMatchInlineSnapshot(`
       {
         "id": "react-native-stylesheet",
@@ -70,7 +91,9 @@ describe('StyleSheet', () => {
     })
 
     test('e2e resolves to classname', () => {
-      const style = StyleSheet.create({ root: { position: 'absolute' } })
+      const created = StyleSheet.create({ root: { position: 'absolute' } })
+      expect(StyleSheet(created.root)).toEqual(['', { position: 'absolute' }])
+      const style = StyleSheet.create({ root: atomic(preprocess(created.root))[0] })
       expect(StyleSheet(style.root)).toMatchInlineSnapshot(`
         [
           "r-position-u8s1d",
@@ -80,7 +103,7 @@ describe('StyleSheet', () => {
     })
 
     test('e2e flattens shadow style properties', () => {
-      const style = StyleSheet.create({
+      const created = StyleSheet.create({
         root: {
           shadowColor: 'rgba(50,60,70,0.5)',
           shadowOffset: { width: 1, height: 2 },
@@ -91,6 +114,14 @@ describe('StyleSheet', () => {
           textShadowRadius: 15,
         },
       })
+      expect(StyleSheet(created.root)).toEqual([
+        '',
+        {
+          boxShadow: '1px 2px 3px rgba(50,60,70,0.25)',
+          textShadow: '5px 10px 15px rgba(50,60,70,0.50)',
+        },
+      ])
+      const style = StyleSheet.create({ root: atomic(preprocess(created.root))[0] })
       expect(StyleSheet(style.root)).toMatchInlineSnapshot(`
         [
           "r-boxShadow-o3ayyy r-textShadow-1x2q051",
@@ -358,8 +389,15 @@ describe('StyleSheet', () => {
         ]
       `)
 
-      // static styles
-      const staticStyle = [a, b, c]
+      const created = [a, b, c]
+      expect(StyleSheet(created)).toEqual(StyleSheet(inlineStyle))
+      expect(StyleSheet(created, { writingDirection })).toEqual(
+        StyleSheet(inlineStyle, { writingDirection })
+      )
+
+      // create() keeps ordinary styles inline. Static classes require
+      // explicit compiler output, just as they do on the server.
+      const staticStyle = created.map((style) => atomic(style)[0])
       expect(StyleSheet(staticStyle)).toMatchInlineSnapshot(`
         [
           "r-left-2s0hu9 r-textAlign-fdjqy7 r-marginRight-zso239",

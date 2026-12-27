@@ -7,6 +7,8 @@
  * @noflow
  */
 
+import valueParser from 'postcss-value-parser'
+
 const invalidShortforms: Partial<Record<string, boolean>> = {
   background: true,
   borderBottom: true,
@@ -73,12 +75,13 @@ export function validate(obj: Record<string, unknown>) {
       } else if (invalidShortforms[prop]) {
         suggestion = 'Please use long-form properties.'
         isInvalid = true
-      } else if (invalidMultiValueShortforms[prop]) {
-        // TODO
-        // if (typeof value === 'string' && valueParser(value).nodes.length > 1) {
-        //   suggestion = `Value is "${value}" but only single values are supported.`
-        //   isInvalid = true
-        // }
+      } else if (
+        invalidMultiValueShortforms[prop] &&
+        typeof value === 'string' &&
+        valueParser(value.trim()).nodes.length > 1
+      ) {
+        suggestion = `Value is "${value}" but only single values are supported.`
+        isInvalid = true
       }
       if (suggestion !== '') {
         error(`Invalid style property of "${prop}". ${suggestion}`)

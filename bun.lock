@@ -1133,9 +1133,9 @@
         "@thestralui/normalize-css-color": "workspace:*",
         "@thestralui/react-native-use-pressable": "workspace:*",
         "@thestralui/react-native-use-responder-events": "workspace:*",
-        "@thestralui/simple-hash": "workspace:*",
         "@thestralui/use-element-layout": "workspace:*",
         "@thestralui/web": "workspace:*",
+        "postcss-value-parser": "^4.2.0",
       },
       "devDependencies": {
         "@jest/globals": "29.7.0",

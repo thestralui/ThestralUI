@@ -5,11 +5,61 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { atomic, classic, inline } from '../compiler'
+import './jestSnapshotStrings'
 
 describe('StyleSheet/compile', () => {
   describe('atomic', () => {
+    test.each(['development', 'production'])(
+      'keeps distinct CSS declarations selectable and stable across compile order in %s',
+      async (mode) => {
+        // Exercise decimal punctuation, colliding variable names, Unicode, and
+        // ambiguous property/value boundaries in both identifier formats.
+        const declarations = [
+          ['opacity', 0.537, 'opacity:0.537'],
+          ['opacity', '0.5%', 'opacity:0.5%'],
+          ['marginRight', 'var(--Aa)', 'margin-right:var(--Aa)'],
+          ['marginRight', 'var(--BB)', 'margin-right:var(--BB)'],
+          ['fontFamily', 'a', 'font-family:a'],
+          ['fontFamily', 'š', 'font-family:š'],
+          ['animation', 'Namefast', 'animation:Namefast'],
+          ['animationName', 'fast', 'animation-name:fast'],
+          ['left', '12.34%', 'left:12.34%'],
+          ['left', '12.35%', 'left:12.35%'],
+        ] as const
+
+        vi.stubEnv('NODE_ENV', mode)
+        try {
+          vi.resetModules()
+          const first = await import('../compiler')
+          const pattern = mode === 'production' ? /^r-[a-z0-9]+$/ : /^r-[\w-]+-[a-z0-9]+$/
+          const names = declarations.map(([property, value, declaration]) => {
+            const [style, rules] = first.atomic({ [property]: value })
+            const name = style[property]
+            expect(name).toMatch(pattern)
+            const element = document.createElement('div')
+            element.className = String(name)
+            expect(element.matches(`.${name}`)).toBe(true)
+            expect(rules).toEqual([[[`.${name}{${declaration};}`], 2.2]])
+            return name
+          })
+          expect(new Set(names).size).toBe(declarations.length)
+          expect(first.atomic({ opacity: 0 })).toEqual(first.atomic({ opacity: '0' }))
+
+          vi.resetModules()
+          const second = await import('../compiler')
+          const reverse = [...declarations]
+            .reverse()
+            .map(([property, value]) => second.atomic({ [property]: value })[0][property])
+          expect(reverse.reverse()).toEqual(names)
+        } finally {
+          vi.unstubAllEnvs()
+          vi.resetModules()
+        }
+      }
+    )
+
     test('converts style to atomic CSS', () => {
       const result = atomic({
         animationDirection: ['alternate', 'alternate-reverse'],
@@ -177,6 +227,13 @@ describe('StyleSheet/compile', () => {
   })
 
   describe('classic', () => {
+    test('escapes punctuation in a developer-supplied style name', () => {
+      const [style, rules] = classic({ padding: 1 }, 'card .title:hover')
+      const name = Object.keys(style).find((key) => key !== '$$css')
+      expect(name).toMatch(/^css-[\w-]+$/)
+      expect(rules).toEqual([[[`.${name}{padding:1px;}`], 1]])
+    })
+
     test('converts style to classic CSS', () => {
       const result = classic(
         {

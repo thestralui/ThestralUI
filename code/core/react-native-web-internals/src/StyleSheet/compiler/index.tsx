@@ -7,9 +7,8 @@
  * @flow strict-local
  */
 
-import { simpleHash } from '@thestralui/simple-hash'
-
 import { createReactDOMStyle } from './createReactDOMStyle'
+import hash from './hash'
 import { hyphenateStyleName } from './hyphenateStyleName'
 import { getLogicalProperties } from './inline'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
@@ -60,14 +59,14 @@ export function atomic(style: Style): CompilerOutput {
 
   function atomicCompile(prop: string, value: Value) {
     const valueString = stringifyValueWithProperty(value, prop)
-    const cacheKey = prop + valueString
+    const cacheKey = prop + '\0' + valueString
     const cachedResult = cache.get(cacheKey)
     let identifier
     if (cachedResult != null) {
       identifier = cachedResult[0]
       compiledRules.push(cachedResult[1])
     } else {
-      identifier = createIdentifier('r', prop, value)
+      identifier = createIdentifier('r', prop, valueString)
       const order = customGroup[prop] || atomicGroup
       const rules = createAtomicRules(identifier, prop, value)
       const orderedRules: RulesData = [rules, order]
@@ -152,7 +151,7 @@ export function classic(style: Style, name: string): CompilerOutput {
   const compiledRules: Rules = []
 
   const { animationKeyframes, ...rest } = style
-  const identifier = createIdentifier('css', name, style)
+  const identifier = createIdentifier('css', name, JSON.stringify(style))
   const selector = `.${identifier}`
   let animationName
   if (animationKeyframes != null) {
@@ -180,7 +179,7 @@ export function stringifyValueWithProperty(
   // e.g., 0 => '0px', 'black' => 'rgba(0,0,0,1)'
   const normalizedValue = normalizeValueWithProperty(value, property)
   return typeof normalizedValue !== 'string'
-    ? JSON.stringify(normalizedValue || '')
+    ? JSON.stringify(normalizedValue ?? '')
     : normalizedValue
 }
 
@@ -290,11 +289,14 @@ function createDeclarationBlock(style: Partial<Style>): string {
 /**
  * An identifier is associated with a unique set of styles.
  */
-function createIdentifier(prefix: string, name: string, value: Value): string {
-  const hashedString = simpleHash(name + stringifyValueWithProperty(value, name))
-  return process.env.NODE_ENV !== 'production'
-    ? `${prefix}-${name}-${hashedString}`
-    : `${prefix}-${hashedString}`
+function createIdentifier(prefix: string, name: string, key: string): string {
+  // Production omits the readable name. Keep the property/value boundary
+  // explicit there, as in the cache, so animation:NameX and animationName:X differ.
+  if (process.env.NODE_ENV === 'production') {
+    return `${prefix}-${hash(name + '\0' + key)}`
+  }
+  const label = name.replace(/[^\w-]/g, '_')
+  return `${prefix}-${label}-${hash(name + key)}`
 }
 
 /**
@@ -302,7 +304,7 @@ function createIdentifier(prefix: string, name: string, value: Value): string {
  */
 function createKeyframes(keyframes: Record<string, Style>): [string, Rules] {
   const prefixes = ['-webkit-', '']
-  const identifier = createIdentifier('r', 'animation', keyframes)
+  const identifier = createIdentifier('r', 'animation', JSON.stringify(keyframes))
 
   const steps =
     '{' +
