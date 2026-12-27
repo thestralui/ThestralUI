@@ -18047,6 +18047,10 @@
       "code/ui/components-test/SelectKeys.android.test.tsx": [
         "hardware focus reaches enabled options and excludes disabled rows"
       ],
+      "code/ui/components-test/SelectRequests.native.test.tsx": [
+        "controlled multiple Select combines one batch but forgets declined choices with native=false",
+        "controlled multiple Select combines one batch but forgets declined choices with native=true"
+      ],
       "code/ui/components-test/SelectSurface.native.test.tsx": [
         "a field name never displaces a visible placeholder or labeled section",
         "a native menu documents unsupported visibility and custom display props on use",
