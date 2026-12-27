@@ -18053,6 +18053,7 @@
       ],
       "code/ui/components-test/SelectSurface.native.test.tsx": [
         "a field name never displaces a visible placeholder or labeled section",
+        "a lazy iPhone combobox speaks the rendered choice while its options are unmounted",
         "a native menu documents unsupported visibility and custom display props on use",
         "a trigger labelled by a separate caption retains the field name",
         "an adapted native list scrolls independently without floating card constraints",

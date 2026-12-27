@@ -41,7 +41,7 @@ import {
   NativeTriggerContext,
   type NativeTriggerState,
 } from './nativeSelectParts'
-import { NativeSelectPicker } from './NativeSelectPicker'
+import { NativeSelectPicker, useRenderedSelectValue } from './NativeSelectPicker'
 import { SelectItem, useSelectItemContext } from './SelectItem'
 import { SelectItemText } from './SelectItemText'
 import { SelectScrollDownButton, SelectScrollUpButton } from './SelectScrollButton'
@@ -176,6 +176,11 @@ export const SelectValue = createStyledHOC(
       }
     }
 
+    useRenderedSelectValue(
+      context.lazyMount && context.renderValue && context.selectedValues.length
+        ? children
+        : null
+    )
     return (
       <SelectValueFrame pointerEvents="none" ref={composedRefs} {...props}>
         {context.selectedValues.length ? children : (placeholder ?? children)}
