@@ -9,6 +9,7 @@ import {
 import { Checkbox, RadioGroup } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
+import { paintedColor } from './nativePaint'
 const config = createThestralUI(defaultConfig)
 function Ink({ size = 24 }: { size?: number }) {
   const palette = useTheme()
@@ -36,7 +37,7 @@ function contrast(a: string, b: string) {
     r = luminance(b)
   return (Math.max(l, r) + 0.05) / (Math.min(l, r) + 0.05)
 }
-test.each(['light', 'dark'])(
+test.each(['light', 'dark'] as const)(
   'a %s checked glyph and empty radio have visible contrast',
   (theme) => {
     const page = render(
@@ -65,15 +66,25 @@ test.each(['light', 'dark'])(
       radio = paint('radio'),
       ink = paint('ink')
     expect
-      .soft(contrast(ink.backgroundColor, box.backgroundColor))
+      .soft(
+        contrast(
+          paintedColor(ink.backgroundColor, theme),
+          paintedColor(box.backgroundColor, theme)
+        )
+      )
       .toBeGreaterThanOrEqual(3)
     expect
-      .soft(contrast(radio.borderTopColor, radio.backgroundColor))
+      .soft(
+        contrast(
+          paintedColor(radio.borderTopColor, theme),
+          paintedColor(radio.backgroundColor, theme)
+        )
+      )
       .toBeGreaterThanOrEqual(3)
   }
 )
 
-test.each(['light', 'dark'])(
+test.each(['light', 'dark'] as const)(
   'the selected radio mark in %s meets non-text contrast',
   (theme) => {
     const page = render(
@@ -91,8 +102,8 @@ test.each(['light', 'dark'])(
         .find(
           (node) => typeof node.type === 'string' && node.props.style?.backgroundColor
         ).props.style.backgroundColor
-    const ink = paint('dot'),
-      fill = paint('selected')
+    const ink = paintedColor(paint('dot'), theme),
+      fill = paintedColor(paint('selected'), theme)
     expect(contrast(ink, fill)).toBeGreaterThanOrEqual(3)
   }
 )
