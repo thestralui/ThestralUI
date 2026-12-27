@@ -641,7 +641,7 @@ const SliderThumb = createStyledHOC(
     const adjustable =
       !isWeb && value !== undefined && !thumbProps.disabled && !context.disabled
     // The public context retains its original key for compatibility.
-    const nativeDrag = context.androidDrag
+    const nativeDrag = isWeb ? undefined : context.androidDrag
     const present = value !== undefined
     const lockedThumbs = context.lockedThumbs
     React.useInsertionEffect(() => {
@@ -829,7 +829,7 @@ const SliderComponent = createRefComponent(
     if (!isWeb && !dragRef.current) {
       dragRef.current = { index: 0, locked: lockedThumbs }
     }
-    const nativeDrag = dragRef.current
+    const nativeDrag = isWeb ? undefined : dragRef.current
     const valueIndexToChangeRef = React.useRef<number>(0)
     const isHorizontal = orientation === 'horizontal'
     const direction = useDirection(sliderProps.dir)
