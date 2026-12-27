@@ -1,5 +1,7 @@
 package com.thestralui.thestraluitestapp
 
+import android.graphics.Canvas
+import android.graphics.drawable.DrawableWrapper
 import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -75,20 +77,31 @@ class FrameActivity : ReactActivity() {
     list.isVerticalScrollBarEnabled = false // No scrollbar fade animation between moves.
     Log.i("UldFrameProbe", "scrollStart")
 
-    val probe = object : ViewTreeObserver.OnPreDrawListener, Runnable {
-      // First wait for the last fling to settle, then prime a known starting offset.
-      var step = -1
+    // The observer belongs to the whole window. Mark only traversals in
+    // which the scroll view renders, then wait for the buffer to commit.
+    class Traversal { var drawn = false }
+    val foreground = list.foreground
+    val probe = object : DrawableWrapper(null), ViewTreeObserver.OnPreDrawListener, Runnable {
+      var traversal: Traversal? = null
+      var step = -3 // Settle the fling, align (-2), warm both directions (-1, 0).
       var target = 0
       var quiet = 0
       var pending = 0
       var frames = 0
 
+      override fun draw(canvas: Canvas) {
+        super.draw(canvas)
+        traversal?.drawn = true
+      }
+
       override fun onPreDraw(): Boolean {
         quiet = 0
-        if (step > 0) {
+        if (step > -3) {
+          val token = Traversal()
+          traversal = token
           pending++
           root.viewTreeObserver.registerFrameCommitCallback {
-            frames++
+            if (token.drawn) frames++
             pending--
           }
         }
@@ -96,27 +109,38 @@ class FrameActivity : ReactActivity() {
       }
 
       override fun run() {
-        // Animation callbacks tick even without a draw. Count only frames
-        // committed by this window and require six quiet ticks between moves.
-        if (pending == 0 && (step <= 0 || frames > 0) && ++quiet >= 6) {
-          if (step >= 0) check(list.scrollY == target)
-          if (step > 0) Log.i("UldFrameProbe", "scroll=$step frames=$frames")
-          if (step == 12) {
-            root.viewTreeObserver.removeOnPreDrawListener(this)
-            Log.i("UldFrameProbe", "scrollDone=$step")
-            return
-          }
-          step++
-          quiet = 0
-          frames = 0
-          target = if (step % 2 == 0) distance else 2 * distance
-          if (step > 0) check(list.scrollY != target)
-          list.scrollTo(0, target)
-          check(list.scrollY == target)
+        if (pending != 0 || (step > -3 && frames == 0) || ++quiet < 6) {
+          root.postOnAnimation(this)
+          return
         }
-        root.postOnAnimation(this)
+        // Start between vsyncs so a previous traversal cannot draw a new
+        // offset before the invalidation scheduled by scrollTo.
+        root.post {
+          if (quiet >= 6 && pending == 0) {
+            if (step > -3) check(list.scrollY == target)
+            if (step > 0) Log.i("UldFrameProbe", "scroll=$step frames=$frames")
+            if (step == 12) {
+              root.viewTreeObserver.removeOnPreDrawListener(this)
+              drawable = null
+              list.foreground = foreground
+              Log.i("UldFrameProbe", "scrollDone=$step")
+              return@post
+            }
+            if (step == -3 && list.scrollY == distance) step = -2
+            step++
+            quiet = 0
+            frames = 0
+            target = if (step % 2 == 0) distance else 2 * distance
+            check(list.scrollY != target)
+            list.scrollTo(0, target)
+            check(list.scrollY == target)
+          }
+          root.postOnAnimation(this)
+        }
       }
     }
+    list.foreground = probe
+    probe.drawable = foreground
     root.viewTreeObserver.addOnPreDrawListener(probe)
     root.postOnAnimation(probe)
   }

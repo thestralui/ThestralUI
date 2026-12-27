@@ -345,7 +345,7 @@
     }
   },
   "probes": {
-    "code/test-app/perf/FrameActivity.kt": "96fb952d0a942dc36170a62c05fc3d8278be123b",
+    "code/test-app/perf/FrameActivity.kt": "35299fc5b4d9a5c645873251bbd32f79cb21fd17",
     "code/test-app/perf/FrameFixture.tsx": "71741f57b775240e0788cb9ce1a239e7125a3f7c",
     "code/test-app/perf/entry.js": "beb03ba160fd2e58568f7398b98efad2012ec968",
     "code/test-app/perf/low-end-profile.json": "0a645af543d6eb4d85d6935546dde65ff5193e62",
@@ -364,7 +364,7 @@
     "scripts/native-timing/power/calibration.test.ts": "3c85befa9fa71f82e24d527dae8490b3329af307",
     "scripts/native-timing/noise.ts": "d6cf81964388b0982fb6938b9581ec8c107350f3",
     "scripts/native-timing/protocol.ts": "f45d602c719ce136530be1f682cf7f2ac260e911",
-    "scripts/native-timing/relative.ts": "001499dc90cffac3e4e52baae47df85dbd7db0e0",
+    "scripts/native-timing/relative.ts": "2793b78779ec06258e6c18181a729cdd8ea1c105",
     "scripts/native-timing/nightly.ts": "345a35a4ea874e2462c3a93a9a8d1431a24d0088",
     "scripts/native-timing/evidence.ts": "e85cd46eda565ef7238b40051b4d25724e377b7b",
     "scripts/native-timing/identity.ts": "f4a8d4703e2374098c713c52d2109d7d1f4ac952",

@@ -79,6 +79,16 @@ export function readRound(
     trial[j] = summarize(frames, events)
   }
   const counters = readCounters(dir, role === 'candidate' && run.mode === 'canary')
+  // The final process-scoped log must continue the exact measured swipe trace.
+  // This prevents swapping in another round's fixed-scroll counters.
+  const scroll = readFileSync(join(dir, 'scroll-counters.txt'), 'utf8')
+  assert.ok(
+    scroll.startsWith(
+      readFileSync(join(dir, 'scroll-input.txt'), 'utf8').trimEnd() + '\n'
+    ),
+    'Scroll counters belong to a different trace'
+  )
+  digests.push(createHash('sha256').update(scroll).digest('hex'))
   return {
     trial,
     counters,

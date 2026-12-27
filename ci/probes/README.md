@@ -97,10 +97,11 @@ and gesture order. Each pair compares each of 12 interactions separately.
 - `press` counts Profiler commits and JS-requested Fabric layout passes at
   `completeRoot`. The canary schedules a second state update after the first
   commit. Its proof requires exactly one additional commit on all 72 presses.
-- `scroll` counts Android window frame commits for each of 12 one-viewport
-  moves. After the timed flings settle, the probe primes the offset, alternates
-  direction and verifies every destination. It waits for six quiet display
-  ticks before closing each count. Fling lengths vary with device speed.
+- `scroll` counts committed frames in which the scroll view draws during
+  each of 12 one-viewport moves. The probe waits for the last timed fling to
+  settle, warms both offsets, then alternates direction and verifies every
+  destination. Each move ends after six quiet display ticks. A cancelled
+  traversal or an unrelated window redraw cannot add a scroll frame.
 - React Native 0.88 exposes long tasks by duration and has no complete count
   of JS-thread tasks. The comparator requires all interactions on both arms
   whenever a task counter is supplied.

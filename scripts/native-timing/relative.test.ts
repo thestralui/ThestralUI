@@ -145,6 +145,15 @@ async function record(dir: string, regression = false) {
           builds: [],
         })),
       })
+      const scroll =
+        Array.from(
+          { length: 12 },
+          (_, i) => 'UldFrameProbe: gesture=' + (17 + i) + '\n'
+        ).join('') +
+        fixture('scroll-input.txt').replace(
+          /Ns=(\d+)/,
+          (_, ns) => 'Ns=' + (Number(ns) + n)
+        )
       for (const [file, contents] of Object.entries({
         'before.xml': xml(0),
         'warmed.xml': xml(1),
@@ -155,22 +164,17 @@ async function record(dir: string, regression = false) {
         'scroll-frames.txt': fixture('scroll-frames.txt'),
         'press-input.txt':
           pressTrace(n) + (regression && n === 2 ? '\nReactNativeJS: UldCommit 13' : ''),
-        'scroll-counters.txt': [
-          'scrollStart',
-          ...Array.from({ length: 12 }, (_, i) => 'scroll=' + (i + 1) + ' frames=1'),
-          'scrollDone=12',
-        ]
-          .map((event) => 'UldFrameProbe: ' + event)
-          .join('\n'),
-        'scroll-input.txt':
-          Array.from(
-            { length: 12 },
-            (_, i) => 'UldFrameProbe: gesture=' + (17 + i) + '\n'
-          ).join('') +
-          fixture('scroll-input.txt').replace(
-            /Ns=(\d+)/,
-            (_, ns) => 'Ns=' + (Number(ns) + n)
-          ),
+        'scroll-counters.txt':
+          scroll.trimEnd() +
+          '\n' +
+          [
+            'scrollStart',
+            ...Array.from({ length: 12 }, (_, i) => 'scroll=' + (i + 1) + ' frames=1'),
+            'scrollDone=12',
+          ]
+            .map((event) => 'UldFrameProbe: ' + event)
+            .join('\n'),
+        'scroll-input.txt': scroll,
       }))
         writeFileSync(join(folder, file), contents)
       const round = readRound(folder, run, hardware, host, slot, at, seen)
@@ -233,6 +237,11 @@ test('PR replay verifies ABBA, the retained spike and the raw evidence behind ev
     )
     await reject(path('scroll-counters.txt'), '', /Expected 12 scroll counters/)
     const counters = readFileSync(path('scroll-counters.txt'), 'utf8')
+    await reject(
+      path('scroll-counters.txt'),
+      readFileSync(join(roundPath(dir, 1), 'scroll-counters.txt'), 'utf8'),
+      /different trace/
+    )
     await reject(
       path('scroll-counters.txt'),
       counters.replace('frames=1', 'frames=2'),
