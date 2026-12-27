@@ -16483,6 +16483,7 @@
         "invalid constraints prevent native submissions and report invalidity",
         "keydown preserves the native target and reported modifiers",
         "multiline editor resolves tokens before passing caret and placeholder colors",
+        "multiline editors keep the requested rows visible at large text sizes",
         "multiline false suppresses the row budget",
         "native editing completion reaches the application",
         "native editor preserves the configured return action or Android label",
