@@ -1028,7 +1028,7 @@ const SliderComponent = createRefComponent(
     const stepThumb = useEvent((index: number, steps: number) => {
       if (disabled) return
       updateValues((previous) => {
-        if (!isAndroid) return previous + step * steps
+        if (isWeb) return previous + step * steps
         // A restored value may predate a change to the step. Count the
         // nearest tick as the first move only when it lies ahead, and
         // never pull a value above the last tick down on an increment.

@@ -265,3 +265,34 @@ test('a drawn slider never emits a partial final interval', () => {
   next()
   expect(change.mock.calls).toEqual([[[9]]])
 })
+
+test.each([
+  { saved: 10, increment: undefined, decrement: 9 },
+  { saved: 7, increment: 9, decrement: 6 },
+  { saved: 5, increment: 6, decrement: 3 },
+])(
+  'VoiceOver moves to the adjacent tick after the step changes at $saved',
+  ({ saved, increment, decrement }) => {
+    const change = vi.fn()
+    const scene = (step: number) => (
+      <ThestralUIProvider config={config}>
+        <Slider max={10} step={step} value={[saved]} onValueChange={change}>
+          <Slider.Thumb testID="limit" />
+        </Slider>
+      </ThestralUIProvider>
+    )
+    const page = render(scene(1))
+    page.rerender(scene(3))
+    const adjust = (actionName: string) =>
+      act(() =>
+        page
+          .getByTestId('limit')
+          .props.onAccessibilityAction({ nativeEvent: { actionName } })
+      )
+    adjust('increment')
+    expect.soft(change.mock.calls).toEqual(increment === undefined ? [] : [[[increment]]])
+    change.mockClear()
+    adjust('decrement')
+    expect(change.mock.calls).toEqual([[[decrement]]])
+  }
+)
