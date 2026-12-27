@@ -43,7 +43,6 @@
   },
   "dependencies": {
     "@thestralui/get-font-sized": "workspace:*",
-    "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
