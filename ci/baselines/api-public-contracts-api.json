@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "c42bb8ae9ce0c3df35b34d01eed8942afd6ec2d4a28f7e340e49580119ad566e",
-      "path": "code/lsp/npm/thestralui-lsp/package.json",
-      "rule": "version-advance",
-      "owner": "thestral-ui",
-      "reason": "The checkout matches its pinned npm stable version. The release preview requires a distinct staged version before producing publish commands.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "6520f1fd8d527067deba2c842d6c81dc710827ed37b2e43d342b999fd8e6acff",
-      "path": "gates/api/reports/bento-get.api",
-      "rule": "api-package-removed",
-      "owner": "thestral-ui",
-      "reason": "PR #13 retired the bento-get CLI. Remove this row when the stable release reference advances past its 3.3.3 package set.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }
