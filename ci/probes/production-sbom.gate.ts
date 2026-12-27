@@ -8,6 +8,7 @@ import type { Gate } from './run'
 import { packWorkspace } from '../../scripts/lib/workspace-archive'
 import {
   preparedArchives,
+  tarInventory,
   verifiedManifest,
 } from '../../scripts/lib/security-supply-chain-archives'
 
@@ -52,6 +53,13 @@ export default {
         const manifest = await verifiedManifest(archive, item?.inventory)
         if (manifest.name !== pkg.name || manifest.version !== pkg.version)
           throw Error('Packed identity mismatch: ' + pkg.name)
+        // Check what would actually ship. A stale lock must not conceal a
+        // dependency in a packed manifest or an embedded dependency tree.
+        lock.workspaces[pkg.relativeDir] = manifest
+        const inventory = item?.inventory ?? tarInventory(archive)
+        const bundled = inventory.find((path) => path.includes('/node_modules/'))
+        if (bundled)
+          throw Error('Unreviewed bundled dependency in ' + pkg.name + ': ' + bundled)
         artifacts.set(pkg.name, {
           version: manifest.version,
           integrity: sha512(readFileSync(archive)),
@@ -59,7 +67,7 @@ export default {
         })
         if (!item) rmSync(archive)
       }
-      const { bom, violations } = productionSbom(root, lock, artifacts)
+      const { bom, violations } = productionSbom(root, lock, artifacts, names)
       if (process.env.THESTRALUI_SBOM_PATH)
         writeFileSync(
           process.env.THESTRALUI_SBOM_PATH,

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Violation } from './exceptions'
+import { fixtureOnly, productionLicense, runtimePaths, verifiedMit } from './licences'
 import {
   digest,
   graph,
@@ -9,16 +10,6 @@ import {
   type BunLock,
 } from './production-dependencies'
 
-const allowed = new Set([
-  'MIT',
-  'Apache-2.0',
-  'BSD-2-Clause',
-  'BSD-3-Clause',
-  'ISC',
-  '0BSD',
-  // Owner record, 09:28: public-domain dedication, no obligations; react-native-svg data
-  'CC0-1.0', // public-domain dedication for react-native-svg data files; more permissive than MIT
-])
 interface PlatformLicense {
   integrity: string
   license: string | null
@@ -32,7 +23,8 @@ interface Artifact {
 export function productionSbom(
   root: string,
   lock: BunLock,
-  artifacts: Map<string, Artifact>
+  artifacts: Map<string, Artifact>,
+  roots = [...artifacts.keys()]
 ) {
   if (!artifacts.size) throw Error('Empty public package inventory')
   const platformFile = join(root, 'gates/platform-licenses.json')
@@ -49,12 +41,16 @@ export function productionSbom(
       group?: string
       version: string
       hashes: NonNullable<ReturnType<typeof digest>>[]
-      licenses?: { license: { name: string } | { id: string } }[]
+      licenses?: (
+        | { license: { name: string } | { id: string } }
+        | { expression: string }
+      )[]
     }
   >()
   const dependencies = new Map<string, Set<string>>()
   const keyToRef = new Map<string, string>()
-  const edges = graph(lock, [...artifacts.keys()])
+  const edges = graph(lock, roots)
+  const paths = runtimePaths(roots, edges)
   for (const key of edges.keys()) {
     const [id, , , sri] = lock.packages[key]
     const split = id.lastIndexOf('@')
@@ -68,7 +64,6 @@ export function productionSbom(
     if (!version) throw Error('Missing packed component: ' + name)
     const ref = 'pkg:npm/' + name.replace('@', '%40') + '@' + version
     keyToRef.set(key, ref)
-    if (components.has(ref)) continue
     const hash = digest(workspace ? artifact?.integrity : sri)
     let license: unknown
     if (workspace) license = artifact?.license
@@ -87,18 +82,28 @@ export function productionSbom(
         )
     }
     const label = name + '@' + version
+    if (!workspace && license == null) license = verifiedMit(label, sri)
     if (!hash)
       violations.push({ path: 'bun.lock', rule: 'component-digest', snippet: label })
-    // First-party packages are private and reserved by their owner; the list covers dependencies.
-    if (
-      typeof license !== 'string' ||
-      !(allowed.has(license) || (workspace && license === 'UNLICENSED'))
-    )
+    // The component inventory and the published runtime boundary are distinct:
+    // an existing inventory review must never grant a runtime licence.
+    const selected = productionLicense(name, license)
+    const accepted = selected || (workspace && license === 'UNLICENSED')
+    const description = label + ' ' + (license ?? '(missing license)')
+    if (!accepted)
       violations.push({
         path: 'bun.lock',
         rule: 'component-license',
-        snippet: label + ' ' + (license ?? '(missing license)'),
+        snippet: description,
       })
+    if (!accepted || fixtureOnly(name)) {
+      violations.push({
+        path: 'bun.lock',
+        rule: 'published-runtime-license',
+        snippet: paths.get(key) + ' (' + description + ')',
+      })
+    }
+    if (components.has(ref)) continue
     const [group, leaf] = name.includes('/') ? name.split('/') : [undefined, name]
     components.set(ref, {
       type: 'library',
@@ -107,9 +112,14 @@ export function productionSbom(
       name: leaf,
       version,
       hashes: hash ? [hash] : [],
-      licenses:
-        typeof license === 'string'
-          ? [{ license: allowed.has(license) ? { id: license } : { name: license } }]
+      licenses: selected
+        ? [
+            selected.includes(' AND ')
+              ? { expression: selected }
+              : { license: { id: selected } },
+          ]
+        : typeof license === 'string'
+          ? [{ license: { name: license } }]
           : undefined,
     })
   }
