@@ -17,7 +17,11 @@ declare module '@thestralui/react-native-web-lite' {
   export const Animated: typeof import('./index').Animated
   export const Keyboard: typeof import('./index').Keyboard
   export const Linking: typeof import('./index').Linking
-  export const StyleSheet: typeof import('./index').StyleSheet
+  export const StyleSheet: Omit<typeof import('./index').StyleSheet, 'compose'> &
+    ((
+      styles: unknown,
+      options?: { writingDirection: 'ltr' | 'rtl' }
+    ) => [string, Record<string, unknown> | null])
   type Controls = typeof import('./Controls')
   type Host<Name extends keyof Controls> = Parameters<Controls[Name]>[0]
 

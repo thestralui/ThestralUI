@@ -30,9 +30,11 @@ const absoluteFillObject = {
 
 const absoluteFill = absoluteFillObject
 
-// The public web adapter exposes compose as a flattened object.
-function compose(style1: unknown, style2: unknown): Style {
-  return flatten(style1, style2)
+// Keep compiled and inline entries separate until resolution applies precedence.
+function compose<T, U>(style1: T, style2: U): T | U | [T, U] {
+  if (style1 == null) return style2
+  if (style2 == null) return style1
+  return [style1, style2]
 }
 
 export function flatten<T extends object = Style>(

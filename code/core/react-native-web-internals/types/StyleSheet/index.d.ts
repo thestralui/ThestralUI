@@ -27,7 +27,7 @@ declare const absoluteFill: {
     top: number;
     bottom: number;
 };
-declare function compose(style1: unknown, style2: unknown): Style;
+declare function compose<T, U>(style1: T, style2: U): T | U | [T, U];
 export declare function flatten<T extends object = Style>(style: GenericStyleProp<T>): Partial<T> & Style;
 export declare function flatten(...styles: unknown[]): Style;
 declare function getSheet(): {
