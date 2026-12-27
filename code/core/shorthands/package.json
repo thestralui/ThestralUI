@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/shorthands",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/use-did-finish-ssr",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "files": [
     "src",

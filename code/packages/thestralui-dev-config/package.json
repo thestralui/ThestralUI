@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/thestralui-dev-config",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "sideEffects": false,
   "license": "UNLICENSED",
   "source": "src/index.ts",

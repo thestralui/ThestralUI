@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/native-bundle",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "description": "Vite-based bundler for creating native CommonJS bundles for ThestralUI packages",
   "license": "UNLICENSED",
   "author": "roopism",

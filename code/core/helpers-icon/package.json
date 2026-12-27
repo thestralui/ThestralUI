@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/helpers-icon",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "description": "Utilities for icon packages",
   "license": "UNLICENSED",
   "source": "src/index.ts",

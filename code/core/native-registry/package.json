@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/native-registry",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Generic native style registry: zero-re-render style updates via Fabric ShadowTree commits",
   "type": "module",
   "sideEffects": false,
