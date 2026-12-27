@@ -50,6 +50,7 @@
         "PORT"
       ],
       "passThroughEnv": [
+        "PLAYWRIGHT_BROWSERS_PATH",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "TEST_NATIVE_PLATFORM",
@@ -71,6 +72,7 @@
         "PORT"
       ],
       "passThroughEnv": [
+        "PLAYWRIGHT_BROWSERS_PATH",
         "THESTRALUI_TARGET",
         "THESTRALUI_TEST_ANIMATION_DRIVER",
         "NODE_ENV",

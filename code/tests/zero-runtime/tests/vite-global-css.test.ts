@@ -59,8 +59,10 @@ test('the runtime generated none of it: the provider injects no sheet', async ({
   // createDesignSystem, getThemeCSSRules and insertFont are compiled out, so
   // the provider omits its style element; the mutates-themes project asserts
   // the opposite against the same source and same entry.
+  // Match both the original resource name and the provider's content-hashed names.
   const injected = await page.evaluate(
-    () => document.querySelector('style[data-href="thestralui-css"]')?.textContent ?? null
+    () =>
+      document.querySelector('style[data-href|="thestralui-css"]')?.textContent ?? null
   )
   expect(injected).toBeNull()
 })

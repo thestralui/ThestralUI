@@ -64,6 +64,8 @@ export const Platform = {
   },
 }
 
+// The public web adapter promises a flat record. Leave the shared resolver's
+// array composition intact for React Native Web callers.
 export const StyleSheet: {
   create<T>(styles: T): T
   flatten(styles: unknown): Record<string, unknown>
@@ -71,7 +73,11 @@ export const StyleSheet: {
   hairlineWidth: number
   absoluteFill: React.CSSProperties
   absoluteFillObject: React.CSSProperties
-} = Browser.StyleSheet
+} = Object.assign(Browser.StyleSheet.bind(null), Browser.StyleSheet, {
+  compose(first: unknown, second: unknown) {
+    return Browser.StyleSheet.flatten([first, second])
+  },
+})
 
 export {
   Pressable,

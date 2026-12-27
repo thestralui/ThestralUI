@@ -1,9 +1,10 @@
+import { Module } from 'node:module'
 import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { TypographyProvider } from '@thestralui/web/typography'
 import { act, createElement, useContext, type PropsWithChildren } from 'react'
 import { normalizeColor } from '@thestralui/web'
 import TestRenderer from 'react-test-renderer'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
 import { scrollViewportForOverlay } from '../src/navigationScroll'
 import {
@@ -123,11 +124,20 @@ const router = {
     }),
   }),
 }
-vi.mock('react-native-screens/experimental', () => ({
-  SafeAreaView: 'section',
-  Split: {},
-  ScrollViewMarker: 'figure',
-}))
+// tabHosts.native loads these optional hosts lazily with require(), outside
+// Vitest's ESM mock registry. Restore the worker's original module after the suite.
+beforeAll(() => {
+  const path = require.resolve('react-native-screens/experimental')
+  const previous = require.cache[path]
+  const screens = new Module(path)
+  screens.exports = { SafeAreaView: 'section', Split: {}, ScrollViewMarker: 'figure' }
+  screens.loaded = true
+  require.cache[path] = screens
+  return () => {
+    if (previous) require.cache[path] = previous
+    else delete require.cache[path]
+  }
+})
 vi.mock('../src/tabHosts', () => ({
   SystemSplitContent: (props: PropsWithChildren) => <summary {...props} />,
   SystemScrollContent: (props: PropsWithChildren) => <figure {...props} />,
@@ -1122,7 +1132,6 @@ test('native Material tabs honor route keys, badges and cancelled tab presses', 
   state.system = false
   const path = require.resolve('expo-modules-core')
   const previous = require.cache[path]
-  const { Module } = require('node:module')
   const module = new Module(path)
   module.exports = {
     requireNativeViewManager: (moduleName: string, view: string) =>

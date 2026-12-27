@@ -404,31 +404,26 @@ export const createDOMProps: (elementType: any, props: any, options?: any) => an
   // Resolve styles
   const flat = flattenStyle(style)
 
-  let className = tmgCN || ''
-
-  if (props.className) {
-    className += ` ${props.className}`
-  }
-
   const stylesAtomic = flat ? getCSSStylesAtomic(flat) : []
 
   stylesFromProps.set(domProps, stylesAtomic)
 
-  domProps.style = stylesAtomic.reduce<Record<string, unknown>>((acc, [key, value]) => {
-    if (key[0] === '_' || key.startsWith('is_') || key.startsWith('font_')) {
-      className += ` ${key}`
-      return acc
-    }
-    if (key === '$$css' || key === '') {
-      return acc
-    }
-    acc[key] = value
-    return acc
-  }, {})
+  const classNames: string[] = []
+  if (tmgCN) classNames.push(tmgCN)
+  if (props.className) classNames.push(props.className)
 
-  if (className) {
-    domProps.className = className
+  let inlineStyle: Record<string, unknown> | undefined
+  for (const [key, value] of stylesAtomic) {
+    if (key[0] === '_' || key.startsWith('is_') || key.startsWith('font_')) {
+      classNames.push(key)
+    } else if (key !== '$$css' && key !== '') {
+      inlineStyle ??= {}
+      inlineStyle[key] = value
+    }
   }
+
+  if (inlineStyle) domProps.style = inlineStyle
+  if (classNames.length) domProps.className = classNames.join(' ')
 
   // OTHER
   // Native element ID

@@ -174,17 +174,33 @@ test('a theme modifier selects its static rule under each scheme', async ({ page
 
   // and the rule the dark placement picks is scoped by the theme class, so
   // nothing had to read the theme in JavaScript to choose it
-  const selectors = await page.evaluate((identifier: string) => {
-    const found: string[] = []
-    for (const sheet of document.styleSheets) {
-      for (const rule of sheet.cssRules) {
-        if (rule.cssText.includes(identifier) && (rule as CSSStyleRule).selectorText) {
-          found.push((rule as CSSStyleRule).selectorText)
+  const { selectors, fallbacks } = await page.evaluate((identifier: string) => {
+    const selectors: string[] = []
+    const fallbacks: string[] = []
+    const collect = (rules: CSSRuleList, media?: string) => {
+      for (const rule of rules) {
+        // Explicit scheme rules live inside @scope. The prefers-color-scheme
+        // fallback in @media only applies when no explicit scheme is present.
+        if (rule instanceof CSSStyleRule) {
+          if (!rule.selectorText.includes(identifier)) continue
+          if (media) fallbacks.push(`${media} ${rule.selectorText}`)
+          else selectors.push(rule.selectorText)
+        } else if (rule instanceof CSSGroupingRule) {
+          collect(
+            rule.cssRules,
+            rule instanceof CSSMediaRule ? rule.conditionText : media
+          )
         }
       }
     }
-    return found
+    for (const sheet of document.styleSheets) collect(sheet.cssRules)
+    return { selectors, fallbacks }
   }, lightClasses[0]!)
   expect(selectors).toHaveLength(2)
   expect(selectors.some((selector) => selector.includes('.t_dark'))).toBe(true)
+  const target = `.${lightClasses[0]}:not(#t_theme_full_name)`
+  expect(selectors).toEqual([`:root ${target}`, `:scope.t_dark ${target}`])
+  expect(fallbacks).toEqual([
+    `(prefers-color-scheme: dark) :root ${target}:not(:where(.t_light, .t_dark) *)`,
+  ])
 })

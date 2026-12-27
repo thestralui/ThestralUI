@@ -29,18 +29,7 @@ const componentStub = {
   },
 }
 
-// The upstream suite also checks updateView, which is not part of the
-// declared web manager. Verify that capability before invoking it.
-function updateView(
-  node: HTMLElement,
-  props: Record<string, unknown>,
-  component?: typeof componentStub
-) {
-  if (!('updateView' in UIManager) || typeof UIManager.updateView !== 'function') {
-    throw new TypeError('UIManager.updateView is unavailable')
-  }
-  UIManager.updateView(node, props, component)
-}
+const { updateView } = UIManager
 
 describe('apis/UIManager', () => {
   describe('focus', () => {
@@ -102,6 +91,32 @@ describe('apis/UIManager', () => {
       updateView(node, props)
       expect(node.getAttribute('aria-level')).toEqual('4')
       expect(node.getAttribute('data-of-type')).toEqual('string')
+    })
+
+    test('updates the current input value without changing the default', () => {
+      const node = createStyledNode('input')
+      node.defaultValue = 'original'
+      updateView(node, { text: 'edited' })
+      expect(node.value).toBe('edited')
+      expect(node.defaultValue).toBe('original')
+    })
+
+    test('applies only own attributes and styles, including custom properties', () => {
+      const node = createStyledNode()
+      const style = Object.assign(Object.create({ color: 'red' }), {
+        marginTop: 4,
+        '--scale': 2,
+      })
+      const props = Object.assign(Object.create({ title: 'inherited' }), {
+        class: 'own',
+        style,
+      })
+      updateView(node, props)
+      expect(node.getAttribute('class')).toBe('own')
+      expect(node.getAttribute('title')).toBeNull()
+      expect(node.style.color).toBe('')
+      expect(node.style.marginTop).toBe('4px')
+      expect(node.style.getPropertyValue('--scale')).toBe('2')
     })
   })
 })

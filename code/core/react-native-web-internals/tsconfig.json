@@ -14,9 +14,6 @@
     },
     {
       "path": "../react-native-use-responder-events"
-    },
-    {
-      "path": "../simple-hash"
     }
   ],
   "exclude": [

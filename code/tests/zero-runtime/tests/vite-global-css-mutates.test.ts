@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { simpleHash } from '@thestralui/web'
 
 /**
  * `THESTRALUI_DOES_SSR_CSS='mutates-themes'` declares runtime theme mutation, so
@@ -18,12 +19,16 @@ test.beforeEach(async ({ page }) => {
 test('the runtime CSS generator stays live and emits the design system', async ({
   page,
 }) => {
-  const injected = await page.evaluate(
-    () => document.querySelector('style[data-href="thestralui-css"]')?.textContent ?? null
-  )
+  const sheet = page.locator('style[data-href|="thestralui-css"]')
+  await expect(sheet).toHaveCount(1)
+  const injected = (await sheet.textContent()) ?? ''
   expect(injected).toContain('.is_View')
   expect(injected).toContain('.t_dark')
   expect(injected).toContain(':root')
+  await expect(sheet).toHaveAttribute(
+    'data-href',
+    'thestralui-css-' + simpleHash(injected, 'strict')
+  )
 })
 
 test('and it still renders correctly', async ({ page }) => {

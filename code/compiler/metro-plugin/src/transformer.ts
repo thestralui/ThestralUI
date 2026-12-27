@@ -74,7 +74,6 @@ export function createMetroCompilerTransformer(config: MetroCompilerTransformerO
     return (
       isCompilerSourceFile(moduleId) &&
       !moduleId.includes(`${join('node_modules')}`) &&
-      !/(?:directStyleCSS|getCSSStylesAtomic)Compiled\.(?:c?js|mjs)$/.test(moduleId) &&
       existsSync(moduleId)
     )
   }

@@ -5,12 +5,21 @@ import {
   Image,
   Pressable,
   ScrollView,
+  StyleSheet,
   Switch,
   TextInput,
 } from '@thestralui/react-native-web'
 import { afterEach, expect, test, vi } from 'vitest'
 
 afterEach(cleanup)
+
+test('the browser StyleSheet adapter composes nested styles into a flat record', () => {
+  expect(StyleSheet).toBeTypeOf('function')
+  expect(StyleSheet.compose({ height: 2, width: 1 }, [{ width: 3 }])).toStrictEqual({
+    height: 2,
+    width: 3,
+  })
+})
 
 test('browser compatibility controls expose an editable, scrollable group of real controls', () => {
   const press = vi.fn()

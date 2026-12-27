@@ -21,6 +21,16 @@ test('getSheet returns the shared server stylesheet and create leaves it unchang
   expect(StyleSheet.getSheet().textContent).toContain(rule)
 })
 
+test('compose preserves style identity and the boundary between compiled and inline styles', () => {
+  const compiled = { $$css: true, width: 'wide', height: 'tall' }
+  const dynamic = [{ width: 12 }]
+  expect(StyleSheet.compose(compiled, undefined)).toBe(compiled)
+  expect(StyleSheet.compose(null, dynamic)).toBe(dynamic)
+  const combined = StyleSheet.compose(compiled, dynamic)
+  expect(combined).toStrictEqual([compiled, dynamic])
+  expect(StyleSheet(combined)).toStrictEqual(['tall', { width: '12px' }])
+})
+
 test('StyleSheet resolves nested compiled and inline styles in precedence order', () => {
   expect(StyleSheet([false, null, undefined, []])).toEqual(['', null])
   const compiled = { $$css: true, width: 'wide', height: 'tall', opacity: 'dim' }

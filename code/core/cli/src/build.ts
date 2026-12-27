@@ -216,7 +216,7 @@ export const build = async (
     const compilerFrontends = new Map<'web' | 'native', CompilerFrontend>()
     const compilerProjects = new Map<'web' | 'native', CompilerProject>()
 
-    for (const target of targets) {
+    const prepareTarget = async (target: 'web' | 'native') => {
       const targetOptions = {
         ...buildOptions,
         platform: target,
@@ -263,9 +263,9 @@ export const build = async (
         }),
       })
       compilerFrontends.set(target, new CompilerFrontend())
-    }
-    if (outputCSSPath) {
-      await recordMtime(outputCSSPath)
+      if (outputCSSPath) {
+        await recordMtime(outputCSSPath)
+      }
     }
 
     const compileTarget = async (
@@ -622,6 +622,9 @@ export const build = async (
     // before switching targets.
     for (const target of targets) {
       process.env.THESTRALUI_TARGET = target
+      // Loading a project publishes its config across core instances. Loading both
+      // up front would make the web pass use native's config without CSS slots.
+      await prepareTarget(target)
       const targetFiles = [...fileToTargets].filter(([, filePlatforms]) =>
         filePlatforms.includes(target)
       )

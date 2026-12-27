@@ -7,12 +7,18 @@
  * @noflow
  */
 import { type MeasureCb, type MeasureInWindowCb } from '@thestralui/use-element-layout';
+import type { StyleValue } from '../setValueForStyles/dangerousStyleValue.js';
 export declare const UIManager: {
     blur(node: object): void;
     focus(node: object): void;
     measure(node: HTMLElement, callback: MeasureCb): Promise<import("@thestralui/use-element-layout").LayoutValue | null>;
     measureInWindow(node: HTMLElement, callback: MeasureInWindowCb): Promise<import("@thestralui/use-element-layout").WindowLayout | null>;
     measureLayout(node: HTMLElement | null, relativeToNativeNode: HTMLElement | null | undefined, _onFail: (() => void) | null | undefined, onSuccess: MeasureCb): void;
+    updateView(node: (HTMLElement | SVGElement) & {
+        value?: unknown;
+    }, props: Record<string, unknown> & {
+        style?: Record<string, StyleValue> | null;
+    }, _component?: unknown): void;
     configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void): void;
     setLayoutAnimationEnabledExperimental(): void;
 };

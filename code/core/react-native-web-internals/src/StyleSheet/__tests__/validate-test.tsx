@@ -40,4 +40,16 @@ describe('validate', () => {
     validate({ margin: 'calc(10 * 1px) var(--test)' })
     expect(console.error).toHaveBeenCalledTimes(3)
   })
+
+  test('removes only multiple top-level values and reports the invalid property', () => {
+    const style = {
+      padding: 'var(--gap, calc(1px + 2px))',
+      margin: 'var(--x) var(--y)',
+    }
+    validate(style)
+    expect(style).toStrictEqual({ padding: 'var(--gap, calc(1px + 2px))' })
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(
+      'Invalid style property of "margin". Value is "var(--x) var(--y)" but only single values are supported.'
+    )
+  })
 })
