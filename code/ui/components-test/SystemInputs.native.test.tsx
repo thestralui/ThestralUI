@@ -416,3 +416,60 @@ test('the UIKit slider stops at its last reachable step and disables a one-value
     await act(async () => scene.tree.unmount())
   }
 })
+
+test.each([true, false])(
+  'a presented UIKit picker cannot edit another field with the same choices (testID=%s)',
+  async (identified) => {
+    mockGlassPlatform('ios')
+    const changed = vi.fn()
+    const owner = createRef<{ edit(person: string): void }>()
+    const scene = await loadGlass(
+      { NativeInput: 'SystemInputView' },
+      'light',
+      undefined,
+      async () => {
+        const { SystemPicker } = await import('@thestralui/glass/native')
+        function Seats() {
+          const [person, edit] = useState('Alice')
+          useImperativeHandle(owner, () => ({ edit }), [])
+          return (
+            <SystemPicker
+              label={identified ? 'Seat' : person}
+              testID={identified ? person : undefined}
+              options={[
+                { label: 'Aisle', value: 'aisle' },
+                { label: 'Window', value: 'window' },
+              ]}
+              value="aisle"
+              onValueChange={(seat) => changed(person, seat)}
+            />
+          )
+        }
+        return <Seats />
+      }
+    )
+    try {
+      const host = () => scene.find('SystemInputView')[0].props
+      const { configuration, onInputChange } = host()
+      const previous = { value: 'window', stepContext: configuration.stepContext }
+      await act(async () => owner.current!.edit('Bob'))
+      await act(async () => {
+        host().onInputChange({ nativeEvent: previous })
+        onInputChange({ nativeEvent: previous })
+      })
+      expect(changed).not.toHaveBeenCalled()
+      const { stepContext } = host().configuration
+      expect(stepContext).toBeTruthy()
+      expect(stepContext).not.toBe(previous.stepContext)
+      await act(async () => {
+        host().onInputChange({ nativeEvent: { value: 'window', stepContext } })
+      })
+      expect(changed).toHaveBeenCalledExactlyOnceWith('Bob', 'window')
+      await act(async () => owner.current!.edit('Alice'))
+      await act(async () => host().onInputChange({ nativeEvent: previous }))
+      expect(changed).toHaveBeenCalledTimes(1)
+    } finally {
+      await act(async () => scene.tree.unmount())
+    }
+  }
+)

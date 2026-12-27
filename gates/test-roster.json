@@ -18550,6 +18550,8 @@
       "code/ui/components-test/SystemInputs.native.test.tsx": [
         "Material controls track the nested colour scheme and restore the outer theme",
         "UIKit input hosts carry controlled values, layout, appearance and native events",
+        "a presented UIKit picker cannot edit another field with the same choices (testID=false)",
+        "a presented UIKit picker cannot edit another field with the same choices (testID=true)",
         "late native inputs cannot select removed options or edit a fixed range",
         "only the explicit window tint follows authored accents and native inputs inherit UIKit colors",
         "slider steps remain valid across overflowing spans and subnormal magnitudes",

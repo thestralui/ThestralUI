@@ -2,7 +2,7 @@ import { SystemTabs } from '@thestralui/web'
 import { useControlTypography } from './useControlTypography'
 import { nativeControlView } from '@thestralui/native'
 import { useDirection } from '@thestralui/use-direction'
-import { useId, useReducer, useState } from 'react'
+import { useId, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import {
   I18nManager,
   StyleSheet,
@@ -60,6 +60,14 @@ function InputHost<T extends Value>({
   stretch?: boolean
 }) {
   const NativeInput = inputControls[kind]
+  const instance = useId()
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const typography = useControlTypography(common.typographyRole)
   const direction = useDirection(common.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const [size, setSize] = useState(initial)
@@ -77,6 +85,7 @@ function InputHost<T extends Value>({
       accessible={false}
       configuration={{
         ...config,
+        ...(config.options && { stepContext: instance }),
         typography: common.typographyRole ? typography.token : undefined,
         kind,
         label: common.label,
@@ -97,9 +106,15 @@ function InputHost<T extends Value>({
         nativeEvent,
       }: NativeSyntheticEvent<{
         value: T
+        stepContext?: string
         sliderID?: string
         sliderEventCount?: number
       }>) => {
+        if (
+          !mounted.current ||
+          (nativeEvent.stepContext != null && nativeEvent.stepContext !== instance)
+        )
+          return
         if (nativeEvent.sliderID != null && nativeEvent.sliderID !== config.sliderID)
           return
         if (
@@ -124,7 +139,8 @@ export function SystemPicker(props: SystemPickerProps) {
     kind === 'wheel' ? 216 : kind === 'inline' ? 48 * props.options.length : 44
   return (
     <InputHost
-      key={kind}
+      // A presented menu can outlive the field whose choices it displays.
+      key={JSON.stringify([kind, props.testID, kind === 'menu' && props.label])}
       kind={kind}
       common={props}
       config={{
