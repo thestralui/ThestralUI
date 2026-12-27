@@ -880,6 +880,9 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   }, [open, contentPresent, pinned, canAnimate])
 
   const minHeight = pinnedHeight ?? (open ? contentHeight : 0)
+  // On a native View, scroll clips just like hidden but lets Yoga measure
+  // children independently of the animated height, even when it starts at 0.
+  const clippedOverflow = isWeb ? 'hidden' : 'scroll'
 
   return (
     <View
@@ -891,7 +894,7 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
       // view in flow lets it contribute its intrinsic width while measuring.
       height={fixed && contentPresent && canAnimate ? 0 : 'auto'}
       minHeight={minHeight}
-      overflow={!open || (fixed && canAnimate) ? 'hidden' : rest.overflow}
+      overflow={!open || (fixed && canAnimate) ? clippedOverflow : rest.overflow}
       {...(!open &&
         !contentPresent &&
         (isWeb
