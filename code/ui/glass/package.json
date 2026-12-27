@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/glass-runtime",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [
@@ -8,7 +8,8 @@
     "types",
     "dist",
     "expo-module.config.json",
-    "android",
+    "android/build.gradle",
+    "android/src/main",
     "ios"
   ],
   "type": "module",

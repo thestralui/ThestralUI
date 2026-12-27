@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { declarationEntries } from './api-public-contracts-declarations'
+import { audit } from './api-public-contracts-public-types.gate'
+import { declarationEntries, readDeclarations } from './api-public-contracts-declarations'
 import { proveGateRejection } from './self-test'
 import { withTypeFixture } from './api-public-contracts-type-fixture'
 
@@ -70,3 +71,50 @@ test('directory types and conditional exports resolve to the same installed decl
     await rm(packed, { recursive: true, force: true })
   }
 })
+
+test('only the generated, type-only RN Object base is exempt from component inference', async () => {
+  const packed = await mkdtemp(join(tmpdir(), 'native-object-base-'))
+  try {
+    const dir = 'code/core/react-native-types'
+    const pkg = { name: '@thestralui/react-native-types', version: '1.0.0', dir, packed }
+    const src = join(packed, 'src')
+    await mkdir(src)
+    await writeFile(
+      join(packed, 'package.json'),
+      JSON.stringify({
+        exports: {
+          '.': { legacy: { types: './src/legacy.d.ts' }, types: './src/index.d.ts' },
+        },
+      })
+    )
+    const generated = join(src, 'generated.d.ts')
+    const barrel = "export type * from './generated.js'"
+    for (const entry of ['legacy', 'index'])
+      await writeFile(join(src, entry + '.d.ts'), barrel)
+    const inspect = async () =>
+      (await audit(readDeclarations({ consumer: packed, packages: [pkg] }))).violations
+    const base = 'export declare const ReadOnlyNodeBase: typeof Object'
+    await writeFile(generated, base)
+    expect(await inspect()).toEqual([])
+    await writeFile(generated, base + '; export declare const Other: typeof Object')
+    expect((await inspect()).map((v) => v.snippet)).toEqual(
+      Array(2).fill(pkg.name + ' . Other(props)')
+    )
+    await writeFile(
+      generated,
+      'export declare const ReadOnlyNodeBase: (props: any) => null'
+    )
+    expect((await inspect()).map((v) => v.rule)).toEqual(
+      Array(2).fill('any-component-prop')
+    )
+    await writeFile(generated, 'declare const Object: (props: any) => null; ' + base)
+    expect(
+      (await inspect()).filter((v) => v.snippet.endsWith('ReadOnlyNodeBase(props)'))
+    ).toHaveLength(2)
+    await writeFile(generated, base)
+    await writeFile(join(src, 'legacy.d.ts'), "export * from './generated.js'")
+    expect((await inspect()).map((v) => v.path)).toEqual([dir + '/src/legacy.d.ts'])
+  } finally {
+    await rm(packed, { recursive: true, force: true })
+  }
+}, 60000)

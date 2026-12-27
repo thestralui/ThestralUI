@@ -1,17 +1,29 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, createThestralUI, isIos } from '@thestralui/core'
 import { PortalProvider } from '@thestralui/portal'
 import { cleanup, fireEvent, render, within } from '@testing-library/react-native'
 import { join } from 'node:path'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { Dialog } from 'thestralui'
-import { afterAll, afterEach, expect, test } from 'vitest'
+import { afterAll, afterEach, expect, test, vi } from 'vitest'
 import {
   readScenarios,
   runScenario,
   type Target,
 } from '../../test-app/scenarios/contract'
 import * as fixtures from '../../test-app/src/usecases/NativeCrossPlatformScenarios'
+
+// The renderer has no hardware back dispatcher. A mounted Android modal
+// subscribes to it even in scenarios that only inspect the accessibility tree.
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  BackHandler: {
+    addEventListener(event: string) {
+      expect(event).toBe('hardwareBackPress')
+      return { remove() {} }
+    },
+  },
+}))
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 // RNTL uses the CommonJS RN mock to check whether an ancestor's style hides its descendants.
@@ -110,7 +122,14 @@ for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios')
     )
     const get = (target: Target) => {
       if (target.role === 'text') return app.getByText(target.name, { exact: true })
-      const control = app.getByRole(target.role, { name: target.name })
+      // VoiceOver exposes an adjustable control for a slider. RNTL queries
+      // that native role verbatim, without mapping it to the web role.
+      const role = target.role === 'slider' && isIos ? 'adjustable' : target.role
+      const control = app.getByRole(role, { name: target.name })
+      if (role === 'adjustable') {
+        expect(control.props.accessible).toBe(true)
+        expect(control.props.onAccessibilityAction).toBeTypeOf('function')
+      }
       if (target.role === 'slider' && process.env.TEST_NATIVE_PLATFORM === 'android') {
         // Android maps the slider role directly to SeekBar. Adding the
         // legacy adjustable tag would reject a handled reader action.

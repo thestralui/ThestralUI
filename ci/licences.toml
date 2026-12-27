@@ -1,0 +1,281 @@
+# Owner decisions for the published graph and locked consumer fixtures.
+# CC0 covers the public-domain data included by react-native-svg.
+allowed = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "CC0-1.0", "BlueOak-1.0.0", "Unlicense", "Python-2.0"]
+
+# The wrappers are also restricted to tooling. In particular, sharp itself
+# declares Apache-2.0 but dynamically loads the LGPL platform binaries.
+tooling_only = ["lightningcss", "sharp"]
+
+# Classify every published root, including unscoped CLIs. A package with
+# both app and compiler entry points is runtime. Only build-machine tools
+# can use the reviewed distributions below. A shared dependency must pass
+# the strictest class that reaches it without crossing a peer edge.
+[published]
+"@thestralui/accordion" = "runtime"
+"@thestralui/adapt" = "runtime"
+"@thestralui/alert-dialog" = "runtime"
+"@thestralui/animate" = "runtime"
+"@thestralui/animate-presence" = "runtime"
+"@thestralui/animation-helpers" = "runtime"
+"@thestralui/animations-css" = "runtime"
+"@thestralui/animations-motion" = "runtime"
+"@thestralui/animations-react-native" = "runtime"
+"@thestralui/animations-reanimated" = "runtime"
+"@thestralui/assert" = "runtime"
+"@thestralui/avatar" = "runtime"
+"@thestralui/babel-plugin-fully-specified" = "tooling"
+"@thestralui/build" = "tooling"
+"@thestralui/button" = "runtime"
+"@thestralui/calc" = "runtime"
+"@thestralui/card" = "runtime"
+"@thestralui/checkbox" = "runtime"
+"@thestralui/checkbox-headless" = "runtime"
+"@thestralui/cli" = "tooling"
+"@thestralui/cli-color" = "tooling"
+"@thestralui/code-to-html" = "runtime"
+"@thestralui/codemod-flat-values" = "tooling"
+"@thestralui/collapsible" = "runtime"
+"@thestralui/collection" = "runtime"
+"@thestralui/colors" = "runtime"
+"@thestralui/compiler-core" = "tooling"
+"@thestralui/compose-refs" = "runtime"
+"@thestralui/conditional-hooks" = "runtime"
+"@thestralui/config" = "runtime"
+"@thestralui/config-base" = "runtime"
+"@thestralui/config-default" = "runtime"
+"@thestralui/config-v5" = "runtime"
+"@thestralui/constants" = "runtime"
+"@thestralui/context-menu" = "runtime"
+"@thestralui/core" = "runtime"
+"@thestralui/create-context" = "runtime"
+"@thestralui/create-menu" = "runtime"
+"@thestralui/create-system-font" = "runtime"
+"@thestralui/create-theme" = "runtime"
+"@thestralui/cubic-bezier-animator" = "runtime"
+"@thestralui/dialog" = "runtime"
+"@thestralui/dismissable" = "runtime"
+"@thestralui/dom" = "runtime"
+"@thestralui/element" = "runtime"
+"@thestralui/eslint-plugin" = "tooling"
+"@thestralui/fake-react-native" = "runtime"
+"@thestralui/field" = "runtime"
+"@thestralui/floating" = "runtime"
+"@thestralui/focus-guard" = "runtime"
+"@thestralui/focus-scope" = "runtime"
+"@thestralui/focusable" = "runtime"
+"@thestralui/font" = "runtime"
+"@thestralui/font-cherry-bomb" = "runtime"
+"@thestralui/font-dm-sans" = "runtime"
+"@thestralui/font-dm-serif-display" = "runtime"
+"@thestralui/font-fira-mono" = "runtime"
+"@thestralui/font-glusp" = "runtime"
+"@thestralui/font-inter" = "runtime"
+"@thestralui/font-munro" = "runtime"
+"@thestralui/font-nohemi" = "runtime"
+"@thestralui/font-silkscreen" = "runtime"
+"@thestralui/font-size" = "runtime"
+"@thestralui/form" = "runtime"
+"@thestralui/generate-themes" = "tooling"
+"@thestralui/get-font-sized" = "runtime"
+"@thestralui/get-token" = "runtime"
+"@thestralui/glass" = "runtime"
+"@thestralui/glass-runtime" = "runtime"
+"@thestralui/group" = "runtime"
+"@thestralui/helpers" = "runtime"
+"@thestralui/helpers-icon" = "runtime"
+"@thestralui/helpers-node" = "tooling"
+"@thestralui/helpers-thestralui" = "runtime"
+"@thestralui/image" = "runtime"
+"@thestralui/input" = "runtime"
+"@thestralui/is-equal-shallow" = "runtime"
+"@thestralui/label" = "runtime"
+"@thestralui/language-service" = "tooling"
+"@thestralui/linear-gradient" = "runtime"
+"@thestralui/list-item" = "runtime"
+"@thestralui/local-icons" = "runtime"
+"@thestralui/logo" = "runtime"
+"@thestralui/lsp" = "tooling"
+"@thestralui/menu" = "runtime"
+"@thestralui/metro-plugin" = "tooling"
+"@thestralui/native" = "runtime"
+"@thestralui/native-bundle" = "tooling"
+"@thestralui/native-ci" = "tooling"
+"@thestralui/native-registry" = "runtime"
+"@thestralui/next-plugin" = "tooling"
+"@thestralui/next-theme" = "runtime"
+"@thestralui/normalize-css-color" = "runtime"
+"@thestralui/polyfill-dev" = "runtime"
+"@thestralui/popover" = "runtime"
+"@thestralui/popper" = "runtime"
+"@thestralui/portal" = "runtime"
+"@thestralui/progress" = "runtime"
+"@thestralui/proxy-worm" = "runtime"
+"@thestralui/radio-group" = "runtime"
+"@thestralui/radio-headless" = "runtime"
+"@thestralui/react-native-media-driver" = "runtime"
+"@thestralui/react-native-pan-responder" = "runtime"
+"@thestralui/react-native-svg" = "runtime"
+"@thestralui/react-native-types" = "runtime"
+"@thestralui/react-native-use-pressable" = "runtime"
+"@thestralui/react-native-use-responder-events" = "runtime"
+"@thestralui/react-native-web" = "runtime"
+"@thestralui/react-native-web-internals" = "runtime"
+"@thestralui/react-native-web-lite" = "runtime"
+"@thestralui/remove-scroll" = "runtime"
+"@thestralui/roving-focus" = "runtime"
+"@thestralui/scroll-view" = "runtime"
+"@thestralui/select" = "runtime"
+"@thestralui/separator" = "runtime"
+"@thestralui/shapes" = "runtime"
+"@thestralui/sheet" = "runtime"
+"@thestralui/shorthands" = "runtime"
+"@thestralui/simple-hash" = "runtime"
+"@thestralui/slider" = "runtime"
+"@thestralui/spacer" = "runtime"
+"@thestralui/spinner" = "runtime"
+"@thestralui/stacks" = "runtime"
+"@thestralui/start-transition" = "runtime"
+"@thestralui/static" = "tooling"
+"@thestralui/style-grammar" = "runtime"
+"@thestralui/switch" = "runtime"
+"@thestralui/switch-headless" = "runtime"
+"@thestralui/tabs" = "runtime"
+"@thestralui/tabs-headless" = "runtime"
+"@thestralui/tailwind" = "runtime"
+"@thestralui/test-design-system" = "runtime"
+"@thestralui/text" = "runtime"
+"@thestralui/theme" = "runtime"
+"@thestralui/theme-base" = "runtime"
+"@thestralui/themes" = "runtime"
+"@thestralui/thestralui-dev-config" = "runtime"
+"@thestralui/timer" = "runtime"
+"@thestralui/to-tailwind" = "tooling"
+"@thestralui/toast" = "runtime"
+"@thestralui/toggle-group" = "runtime"
+"@thestralui/tooltip" = "runtime"
+"@thestralui/types" = "runtime"
+"@thestralui/ui" = "runtime"
+"@thestralui/use-async" = "runtime"
+"@thestralui/use-callback-ref" = "runtime"
+"@thestralui/use-constant" = "runtime"
+"@thestralui/use-controllable-state" = "runtime"
+"@thestralui/use-debounce" = "runtime"
+"@thestralui/use-did-finish-ssr" = "runtime"
+"@thestralui/use-direction" = "runtime"
+"@thestralui/use-element-layout" = "runtime"
+"@thestralui/use-escape-keydown" = "runtime"
+"@thestralui/use-event" = "runtime"
+"@thestralui/use-force-update" = "runtime"
+"@thestralui/use-keyboard-visible" = "runtime"
+"@thestralui/use-presence" = "runtime"
+"@thestralui/use-previous" = "runtime"
+"@thestralui/use-store" = "runtime"
+"@thestralui/use-window-dimensions" = "runtime"
+"@thestralui/visually-hidden" = "runtime"
+"@thestralui/vite-plugin" = "tooling"
+"@thestralui/vite-plugin-cjs" = "tooling"
+"@thestralui/web" = "runtime"
+"@thestralui/z-index-stack" = "runtime"
+"create-thestralui" = "tooling"
+"thestralui" = "runtime"
+"thestralui-loader" = "tooling"
+
+# A conjunction imposes both obligations. The reviewed SWC platform builds
+# declare Apache-2.0 AND MIT, both already permitted. Keep both in the SBOM.
+[conjunction]
+expression = "Apache-2.0 AND MIT"
+packages = [
+  "@swc/core-darwin-arm64",
+  "@swc/core-darwin-x64",
+  "@swc/core-linux-arm64-gnu",
+  "@swc/core-linux-arm64-musl",
+  "@swc/core-linux-ppc64-gnu",
+  "@swc/core-linux-s390x-gnu",
+  "@swc/core-linux-x64-gnu",
+  "@swc/core-linux-x64-musl",
+  "@swc/core-win32-arm64-msvc",
+  "@swc/core-win32-ia32-msvc",
+  "@swc/core-win32-x64-msvc",
+]
+
+# Select MIT where offered to keep the same terms across versions. For
+# node-forge choose the permissive BSD alternative to GPL-2.0. A new name
+# or a declaration no longer offering the recorded option needs review.
+[choice]
+fb-dotslash = "MIT"
+type-fest = "MIT"
+node-forge = "BSD-3-Clause"
+
+# Browser compatibility data may be used with the credit and licence link
+# in the third-party notices. This permission is specific to caniuse-lite.
+[attribution]
+caniuse-lite = "CC-BY-4.0"
+
+# Unmodified npm distributions may process CSS in build tools and Vite fixtures.
+[lightningcss]
+fixtures = ["vite-min", "vite-max"]
+expressions = ["MPL-2.0"]
+packages = [
+  "lightningcss",
+  "lightningcss-android-arm64",
+  "lightningcss-darwin-arm64",
+  "lightningcss-darwin-x64",
+  "lightningcss-freebsd-x64",
+  "lightningcss-linux-arm-gnueabihf",
+  "lightningcss-linux-arm64-gnu",
+  "lightningcss-linux-arm64-musl",
+  "lightningcss-linux-x64-gnu",
+  "lightningcss-linux-x64-musl",
+  "lightningcss-win32-arm64-msvc",
+  "lightningcss-win32-x64-msvc",
+]
+
+# Build tools and Next fixtures may dynamically load these separate prebuilt
+# sharp and libvips libraries. Never bundle the binaries into an archive.
+[sharp]
+fixtures = ["next-min", "next-max"]
+expressions = [
+  "LGPL-3.0-or-later",
+  "Apache-2.0 AND LGPL-3.0-or-later",
+  "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+]
+packages = [
+  "@img/sharp-libvips-darwin-arm64",
+  "@img/sharp-libvips-darwin-x64",
+  "@img/sharp-libvips-linux-arm",
+  "@img/sharp-libvips-linux-arm64",
+  "@img/sharp-libvips-linux-ppc64",
+  "@img/sharp-libvips-linux-riscv64",
+  "@img/sharp-libvips-linux-s390x",
+  "@img/sharp-libvips-linux-x64",
+  "@img/sharp-libvips-linuxmusl-arm64",
+  "@img/sharp-libvips-linuxmusl-x64",
+  "@img/sharp-wasm32",
+  "@img/sharp-win32-arm64",
+  "@img/sharp-win32-ia32",
+  "@img/sharp-win32-x64",
+]
+
+# Supply missing metadata only for the exact reviewed SHA-512 archives.
+# npm omits the legacy licenses array from these two lock records. Both
+# archives contain licenses[0].type = "MIT" and Brian White's MIT LICENSE.
+[verified_mit]
+"busboy@1.6.0" = "sha512-8SFQbg/0hQ9xy3UNTB0YEnsNBbWfhf7RtnzpL7TkBiTBRfrQ9Fxcnz7VJsleJpyp6rVLvXiuORqjlHi5q+PYuA=="
+"streamsearch@1.1.0" = "sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg=="
+
+# The native binding manifests omit the licence. Each digest below matches
+# the subject in the npm provenance for that binding at v0.6.1, built by
+# .github/workflows/publish-to-npm.yml from this MIT-licensed source tree.
+# https://github.com/yuku-toolchain/yuku/blob/d632cf7a93cda039c5891220e1a87d820a6d2b0c/LICENSE
+# https://registry.npmjs.org/-/npm/v1/attestations/@yuku-analyzer%2fbinding-<target>@0.6.1
+"@yuku-analyzer/binding-darwin-arm64@0.6.1" = "sha512-UIR1mV13mSuKKPlStlhY/1G7hlyO4iuZLAH3VYjEm0SaiDEW43vBghEBsqvL/WU/Os+6gIbyMkJqvqe1vbl1cg=="
+"@yuku-analyzer/binding-darwin-x64@0.6.1" = "sha512-zl+Tf6QCBAYCXqyhw6rNd8hQUfcyxUoKc08swYCNZau4DKwlPKAnl/Zp5CBYGSfp4a3qM9Rs4qpR1e0oP5Erew=="
+"@yuku-analyzer/binding-freebsd-x64@0.6.1" = "sha512-8PUqz5mGTr1bM7OX9omnUzgH5xDjTYZW7MdJecevjT7c96xkM1vdF4qTeL2rGzaKHVXfgUFDU3K8rFZanJq+6g=="
+"@yuku-analyzer/binding-linux-arm-gnu@0.6.1" = "sha512-s9Pm7qORjYGbpFpvTe8P9Pg6Fd4C0TPVIKwVEPueqYVyDAhvQ45o/ebrl6tK5qEUvORfLQkKIvvMW0hT08LYvA=="
+"@yuku-analyzer/binding-linux-arm-musl@0.6.1" = "sha512-RrEZf2V6MBl29PVhkSjHeo5i6jeF3cVK1KxBoBsKjfCythdio4B+lsP7J7mB+7IJwNoZ+ZRM35q1D/3EHbFXug=="
+"@yuku-analyzer/binding-linux-arm64-gnu@0.6.1" = "sha512-h3ZhSz+yvCqHHDxZyO3fp2NzVto1tPoxRqJBpQN0niY9k8YfLk3avIEXjubazuWPDKsq47HK8+/kWLbnhzDBtw=="
+"@yuku-analyzer/binding-linux-arm64-musl@0.6.1" = "sha512-LlGM5mazQmEwdSP3FcRUrMfxRyPSr/1Bb49XNwch0vd5ScBOIfpqvynNDirq5odpX9JAOSxlgZYx1qng0TR6VA=="
+"@yuku-analyzer/binding-linux-x64-gnu@0.6.1" = "sha512-zJcTLS2afBf0LdBc8F0bS5qCILJ8HDr8SLsyYDXNG4+IbkwnpUw1qgXHaPVBnFbTEY6AUGV+JgHJLBX031gLfQ=="
+"@yuku-analyzer/binding-linux-x64-musl@0.6.1" = "sha512-XrABg2pUq7con6fnN3EYNBi0xddr+TBjeE8QMG3PhQc3qAUm80ZoDsfwuXpv8jCgeNO/18QdFsfq/z6xNlG/Aw=="
+"@yuku-analyzer/binding-win32-arm64@0.6.1" = "sha512-SPFNyb08ueZZLZsxJ3397lzzzNY4BPei7aCwimF/ugZlSIlgn5q3az3QmcB7O1OBoXKp9iXCWh+doy3enJxdKA=="
+"@yuku-analyzer/binding-win32-x64@0.6.1" = "sha512-AS6PGnurmJ05ZN5GZdEcVBLuEJIcJu4Wqv7nVTSSktJ3iWfU1se+VlHvrA9Ik94FgX28todZ9TEK1Zdha8UAIQ=="

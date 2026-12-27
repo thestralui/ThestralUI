@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/to-tailwind",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "private": false,
   "type": "module",
   "sideEffects": false,

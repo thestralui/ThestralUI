@@ -1,10 +1,20 @@
-# Changes since 3.3.3
+# ThestralUI 4.1.0 candidate
 
-These candidate versions use the npm releases pinned in `releases.json`.
-Exact entry-specific breaking changes and consumer instructions are in
-[`migrations.json`](./migrations.json).
+This batch stages 167 packages for owner review. The last pinned npm release
+for the library is 3.3.3. Consumers upgrading from that release should review
+the [migration notes](./migrations.json) for breaking changes by package and
+entry point.
 
-## Additions in the 3.4.0 and 4.0.0 candidates
+- Native mode uses platform controls on iOS and Android. The standalone Glass
+  entry points separate actions from the other native controls.
+- Web bundles exclude native-only implementations. Tabs and Accordion now
+  label panels in server-rendered HTML, and Popover stays closed after Escape.
+- Component declarations cover platform-specific props and refs. Rebuild
+  typed wrappers against the updated entries.
+- The retired `bento-get` CLI is absent from this batch. The language server
+  ships separately with its platform binaries.
+
+## Additions in 4.1.0
 
 | Package | Public change |
 | --- | --- |
@@ -17,7 +27,7 @@ Exact entry-specific breaking changes and consumer instructions are in
 | `@thestralui/use-keyboard-visible` | `useKeyboardFrame()` returns the native keyboard's end coordinates when available. On web it returns `undefined`. |
 | `@thestralui/themes` | Generated themes expose `border-color-disabled` for disabled borders and outlines. Existing authored themes can omit it. |
 
-## Component contracts in 4.0.0
+## Component contracts in 4.1.0
 
 The new `KeyboardAvoidingView` and its props type are available from
 `thestralui` and `@thestralui/sheet/keyboard-avoiding-view`. Place a trailing action
@@ -35,11 +45,11 @@ below a flexing scroll view to keep it reachable while typing.
 
 ## Native capabilities and Tailwind
 
-`@thestralui/constants` 3.4.0 exports native control capabilities, resolution and validation helpers. Use `getNativeCapabilities` to inspect support and `onNativeControlFailure` to receive failure notifications.
+`@thestralui/constants` 4.1.0 exports native control capabilities, resolution and validation helpers. Use `getNativeCapabilities` to inspect support and `onNativeControlFailure` to receive failure notifications.
 
-`@thestralui/tailwind` 4.0.0 adds an optional `transition` prop to View and Text. Its component types now require all three `staticConfig.styleFrontend` methods. Use a parent from `@thestralui/tailwind` for `styled()`. Preserve the original static configuration when wrapping a component so TypeScript can infer refs, non-style props and variants.
+`@thestralui/tailwind` 4.1.0 adds an optional `transition` prop to View and Text. Its component types now require all three `staticConfig.styleFrontend` methods. Use a parent from `@thestralui/tailwind` for `styled()`. Preserve the original static configuration when wrapping a component so TypeScript can infer refs, non-style props and variants.
 
-## React Native and scroll handles in 4.0.0
+## React Native and scroll handles in 4.1.0
 
 `@thestralui/react-native-types` now defines `InnerViewInstance` as
 `ViewInstance | HTMLDivElement`. Use `React.Ref<InnerViewInstance>` when a
@@ -61,10 +71,10 @@ Ordinary `ReadOnlyNode` values retain a string `textContent`.
 
 | Candidate | Consumer change |
 | --- | --- |
-| `@thestralui/config` and `@thestralui/config-default` 4.0.0 | The v5, v5-subtle, v6, and fallback defaults use Reanimated on iOS/Android and CSS on web. Both platforms retain their shared presets. To use RN Animated without loading Reanimated, compose `@thestralui/config/v6-base` with `@thestralui/themes` and `@thestralui/config/animations-rn`. |
-| `@thestralui/animations-reanimated` 4.0.0 | Install `react-native-reanimated@4.7.1` and `react-native-worklets@0.13.0` in the app. Bare React Native needs `react-native-worklets/plugin` last in Babel. Expo's Babel preset configures it automatically. Rebuild native binaries. |
-| `@thestralui/native-registry` and `thestralui` 4.0.0 | The native UI entry automatically registers an available registry. Include the registry and `react-native-nitro-modules@0.37.1` in the app for autolinking, install iOS pods, and rebuild. Binaries without the module render themes through React. |
-| `@thestralui/web` and `@thestralui/core` 4.0.0, `thestralui` 4.0.0 | `createThestralUI` accepts the optional boolean `settings.nativeStyleEngine`. Set it to `false` to use the React theme path on native. Compiler style-table emission still uses `experimental.nativeFastPath`. |
+| `@thestralui/config` and `@thestralui/config-default` 4.1.0 | The v5, v5-subtle, v6, and fallback defaults use Reanimated on iOS/Android and CSS on web. Both platforms retain their shared presets. To use RN Animated without loading Reanimated, compose `@thestralui/config/v6-base` with `@thestralui/themes` and `@thestralui/config/animations-rn`. |
+| `@thestralui/animations-reanimated` 4.1.0 | Install `react-native-reanimated@4.7.1` and `react-native-worklets@0.13.0` in the app. Bare React Native needs `react-native-worklets/plugin` last in Babel. Expo's Babel preset configures it automatically. Rebuild native binaries. |
+| `@thestralui/native-registry` and `thestralui` 4.1.0 | The native UI entry automatically registers an available registry. Include the registry and `react-native-nitro-modules@0.37.1` in the app for autolinking, install iOS pods, and rebuild. Binaries without the module render themes through React. |
+| `@thestralui/web` and `@thestralui/core` 4.1.0, `thestralui` 4.1.0 | `createThestralUI` accepts the optional boolean `settings.nativeStyleEngine`. Set it to `false` to use the React theme path on native. Compiler style-table emission still uses `experimental.nativeFastPath`. |
 
 ## Native controls and styling
 
@@ -79,15 +89,10 @@ The native changes affect stored component types as well as JSX call sites. Rebu
 
 The browser navigation adapter imports the named `navigation` export from `@thestralui/react-native-web-lite/navigation`. It exposes the browser controls, their element and scroll refs, the direction flag, and the supported press callbacks.
 
-## Native candidate versions
+## Additional public changes
 
-The 65 candidates below use the 3.3.3 reference. The 495 newly versioned additions are listed by package, entry and binding. [Public additions](./additions-3.3.3.json)
-
-| Candidate | Packages |
-| --- | --- |
-| 4.0.0 | `@thestralui/accordion`, `@thestralui/alert-dialog`, `@thestralui/avatar`, `@thestralui/button`, `@thestralui/card`, `@thestralui/checkbox`, `@thestralui/cli`, `@thestralui/collapsible`, `@thestralui/config`, `@thestralui/core`, `@thestralui/create-menu`, `@thestralui/dialog`, `@thestralui/field`, `@thestralui/focus-scope`, `@thestralui/form`, `@thestralui/group`, `@thestralui/image`, `@thestralui/label`, `@thestralui/linear-gradient`, `@thestralui/list-item`, `@thestralui/menu`, `@thestralui/metro-plugin`, `@thestralui/popover`, `@thestralui/popper`, `@thestralui/progress`, `@thestralui/radio-group`, `@thestralui/react-native-web`, `@thestralui/react-native-web-internals`, `@thestralui/select`, `@thestralui/separator`, `@thestralui/shapes`, `@thestralui/sheet`, `@thestralui/slider`, `@thestralui/spacer`, `@thestralui/spinner`, `@thestralui/stacks`, `@thestralui/static`, `@thestralui/switch`, `@thestralui/tabs`, `@thestralui/tailwind`, `@thestralui/test-design-system`, `@thestralui/text`, `@thestralui/toast`, `@thestralui/toggle-group`, `@thestralui/tooltip`, `@thestralui/ui`, `@thestralui/visually-hidden`, `@thestralui/vite-plugin`, `@thestralui/web`, `thestralui` |
-| 3.5.0 | `@thestralui/eslint-plugin` |
-| 3.4.0 | `@thestralui/compiler-core`, `@thestralui/constants`, `@thestralui/context-menu`, `@thestralui/dom`, `@thestralui/helpers`, `@thestralui/helpers-thestralui`, `@thestralui/input`, `@thestralui/logo`, `@thestralui/native`, `@thestralui/portal`, `@thestralui/react-native-svg`, `@thestralui/react-native-use-responder-events`, `@thestralui/react-native-web-lite`, `@thestralui/roving-focus` |
+The [public additions](./additions-3.3.3.json) list 495 changes by package,
+entry point and binding against the 3.3.3 reference.
 
 | Package | Additional public change |
 | --- | --- |
@@ -102,7 +107,7 @@ The 65 candidates below use the 3.3.3 reference. The 495 newly versioned additio
 | `@thestralui/react-native-use-responder-events` | setResponderId accepts the optional previous responder ID during replacement. |
 | `@thestralui/react-native-web-internals` | Re-exports the new optional previous responder ID argument. Check `processColor` results for both `null` and `undefined` before using them as numbers. Read the optional CSS strings `boxShadow` and `textShadow` from `preprocess` and `processStyle` results. |
 
-## Standalone Glass imports in 4.0.0
+## Standalone Glass imports in 4.1.0
 
 The standalone root exports `Glass`, including its `Group` static, and the surface and group prop types. Apps using the native controls from a 4.0.0 preview should update their import paths. The `thestralui` exports for `Glass` and `GlassButton` keep their names.
 
@@ -122,6 +127,7 @@ The public package installs its platform implementation in `@thestralui/glass-ru
 
 ## Rendering, focus and component lifetimes
 
+- Pass `fill` to `NativePortalHost` for full-window overlays. Leave it unset for an inline slot. An explicit host style takes precedence.
 - Wrap a server render and its CSS extractions in `withCSSRequest` from `@thestralui/core` or `@thestralui/web`. For streaming renders, start the request before calling the renderer. Custom overlay hosts can use `StackZIndexRoot` from `@thestralui/z-index-stack` to isolate layer order.
 - `Collection.Slot` forwards host attributes, styles and handlers. Headless tabs accept `dir` and `keyboardNavigation`. Set `keyboardNavigation={false}` when an enclosing focus group already handles arrow keys. Tab press details can include `nativeEvent`.
 - `ResetPresence` accepts `disabled`, and `PresenceChild` accepts `passThrough`. The new `AnimatePresence.present` flag is reserved for internal exit handling.

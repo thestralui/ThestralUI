@@ -1,12 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "8a6816b3d733c9b24cfdc2a59dbd4e4b1a5d11abe21eea889d1a98b7ea3147de",
-      "path": "code/ui/thestralui/src/components/Button.tsx",
-      "rule": "T-45-zero-specificity",
-      "owner": "thestral-ui",
-      "reason": "Button renders a native button on web. Letting a zero-specificity consumer class beat its background means moving that background below unlayered CSS, and an unlayered host reset such as Tailwind v3 preflight (button { background-color: transparent }) would then blank every classed Button. Consumers override the background with a prop, style or a selector of class specificity.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

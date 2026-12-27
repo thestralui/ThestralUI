@@ -1,8 +1,16 @@
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { checkDefaultApp } from '../../code/comparisons/check-default-app.mjs'
+import { checkEntries, packedReferences } from './web-entries.gate'
+import {
+  readStarterBudgets,
+  validateWebBudgets,
+  type WebBudgets,
+} from './web-size-policy'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 const styled = 'code/comparisons/styled-view-size-baseline.json'
@@ -131,4 +139,96 @@ test('P-34 rejects raised or removed budgets, even when the candidate fits its n
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
+})
+
+const policy: WebBudgets = JSON.parse(readFileSync('ci/web-budgets.json', 'utf8'))
+
+test('new packed exports require exact first measurements and cannot replace old budgets', () => {
+  const key = 'example#Control'
+  const entry = { gzip: 1000, brotli: 800, probe: 'function' }
+  const candidate = { ...policy, entries: { [key]: entry } }
+  const base = { node: 'pinned', zlib: 'pinned', entries: {} }
+  const reference = packedReferences(base, candidate)
+  const measured = { ...structuredClone(reference), marginal: {}, violations: [] }
+  const run = () => checkEntries(measured, reference, {}, base)
+  expect(run().violations).toEqual([])
+  expect(() => packedReferences(reference, candidate)).toThrow(/Duplicate packed entry/)
+  for (const metric of ['gzip', 'brotli'] as const) {
+    measured.entries[key][metric]++
+    expect(run).toThrow(/first-packed-measurement/)
+    measured.entries[key][metric]--
+    const raised = structuredClone(candidate)
+    raised.entries[key][metric]++
+    expect(() => validateWebBudgets(raised, candidate)).toThrow(/Increased packed entry/)
+  }
+  expect(() => validateWebBudgets({ ...candidate, entries: {} }, candidate)).toThrow(
+    /Removed packed entry/
+  )
+  const changed = structuredClone(candidate)
+  changed.entries[key].probe = 'object'
+  expect(() => validateWebBudgets(changed, candidate)).toThrow(/Changed packed export/)
+  measured.entries[key].gzip = 1101
+  expect(() => checkEntries(measured, reference, {}, reference)).toThrow(/ceiling 1100 B/)
+})
+
+test('every reviewed family has a hard one-byte boundary independent of packed export budgets', () => {
+  const reference = { node: 'pinned', zlib: 'pinned', entries: {} }
+  const familyBands = JSON.parse(readFileSync(bands, 'utf8'))
+  const keys = Object.keys(policy.families)
+  expect(keys).toHaveLength(23)
+  const marginal = Object.fromEntries(
+    keys.map((key) => [key, policy.families[key].ceiling])
+  )
+  const run = (base?: WebBudgets) =>
+    checkEntries(
+      { ...reference, violations: [], marginal },
+      reference,
+      Object.fromEntries(keys.map((key) => [key, familyBands[key]])),
+      reference,
+      { candidate: policy, base }
+    )
+  expect(run().violations).toEqual([])
+  for (const key of keys) {
+    marginal[key]++
+    expect(() => run(policy)).toThrow(/family-size-ceiling/)
+    expect(() => run()).toThrow(/must match measured/)
+    marginal[key]--
+  }
+  delete marginal[keys[0]]
+  expect(() => run(policy)).toThrow(/Missing reviewed family/)
+})
+
+test('reviewed starter budgets preserve both input inventories and reject one extra byte', () => {
+  const { candidate, mode } = readStarterBudgets()
+  const check = (actual: typeof candidate) =>
+    checkDefaultApp(actual, candidate, candidate, mode)
+  expect(check(candidate)).toEqual([])
+  for (const key of ['libraryGzip', 'coldGzip'] as const)
+    expect(() => check({ ...candidate, [key]: candidate[key] + 1 })).toThrow(
+      /exceeding candidate/
+    )
+  expect(
+    check({ ...candidate, inputs: {}, styledViewInputs: [] }).map((row) => row.rule)
+  ).toEqual(['default-inputs', 'styled-view-inputs'])
+})
+
+test('reviewed budgets require evidence, cap headroom and cannot grow or disappear', () => {
+  const key = Object.keys(policy.families)[0]
+  const first = structuredClone(policy)
+  first.starter.libraryGzip.measured--
+  expect(() => validateWebBudgets(first)).toThrow(/recorded measurement/)
+  first.starter.libraryGzip.measured++
+  delete first.families[key]
+  expect(() => validateWebBudgets(first)).toThrow(/23 reviewed/)
+  const change = (mutate: (copy: WebBudgets) => void) => {
+    const copy = structuredClone(policy)
+    mutate(copy)
+    return () => validateWebBudgets(copy, policy)
+  }
+  expect(change((p) => p.starter.libraryGzip.ceiling++)).toThrow(/exceeds base/)
+  expect(change((p) => p.families[key].ceiling++)).toThrow(/exceeds base/)
+  expect(change((p) => delete p.families[key])).toThrow(/Removed/)
+  expect(change((p) => (p.families.new = p.families[key]))).toThrow(/No reviewed/)
+  expect(change((p) => (p.families[key].reason = ''))).toThrow(/Invalid/)
+  expect(change((p) => (p.starter.coldGzip.measured = 1))).toThrow(/Invalid/)
 })

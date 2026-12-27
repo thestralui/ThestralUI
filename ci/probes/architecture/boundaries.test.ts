@@ -129,6 +129,43 @@ const buildIntegration = {
 const bothEdges =
   /dependencies @thestralui\/compiler[\s\S]*src\/vite\.ts.*@thestralui\/compiler/
 
+const peerManifest = {
+  ...frontendManifest,
+  dependencies: {},
+  peerDependencies: { vite: '*', '@thestralui/compiler': '*' },
+  peerDependenciesMeta: {
+    vite: { optional: true },
+    '@thestralui/compiler': { optional: true },
+  },
+}
+const peerIntegration = {
+  ...buildIntegration,
+  [adapter + '/package.json']: JSON.stringify(peerManifest),
+}
+
+test('S-15 only permits an optional compiler peer in an isolated Vite entry', async () => {
+  await assertViolation(
+    'S-15',
+    peerIntegration,
+    {
+      [adapter + '/package.json']: JSON.stringify({
+        ...peerManifest,
+        peerDependenciesMeta: frontendManifest.peerDependenciesMeta,
+      }),
+    },
+    /peerDependencies @thestralui\/compiler[\s\S]*src\/vite\.ts.*@thestralui\/compiler/
+  )
+})
+
+test('S-15 rejects runtime access to an optional compiler peer', async () => {
+  await assertViolation(
+    'S-15',
+    peerIntegration,
+    { [adapter + '/src/index.ts']: "import '@thestralui/compiler'" },
+    /peerDependencies @thestralui\/compiler[\s\S]*src\/index\.ts.*@thestralui\/compiler/
+  )
+})
+
 test('S-15 requires a public compiler root even for a Vite integration', async () => {
   await assertViolation(
     'S-15',

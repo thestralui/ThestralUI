@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/text",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.tsx",
   "files": [
@@ -43,7 +43,6 @@
   },
   "dependencies": {
     "@thestralui/get-font-sized": "workspace:*",
-    "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
@@ -51,7 +50,13 @@
     "react": "19.3.0"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "module:jsx": "dist/jsx"
 }

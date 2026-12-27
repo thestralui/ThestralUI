@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/proxy-worm",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "sideEffects": false,
   "main": "index.js",

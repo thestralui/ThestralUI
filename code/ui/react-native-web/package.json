@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/react-native-web",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "files": [
     "src",
@@ -49,6 +49,12 @@
     "react": "19.3.0"
   },
   "peerDependencies": {
-    "react": ">=19"
+    "react": ">=19",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   }
 }

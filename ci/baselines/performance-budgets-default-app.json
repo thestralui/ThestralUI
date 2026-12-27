@@ -1,20 +1,3 @@
 {
-  "entries": [
-    {
-      "fingerprint": "17b6b8dea90ec669c1f9fb72a65917f495e590e8cee33b43b88f843dbea74d53",
-      "path": "code/comparisons/default-app.tsx",
-      "rule": "libraryGzip-60kb",
-      "owner": "thestral-ui",
-      "reason": "The default app library measures 115,809 B gzip. The starter retains the new section rail, control symbols, modal isolation, press tracking and viewport handling. React peers are external.",
-      "expires": "2027-03-01"
-    },
-    {
-      "fingerprint": "c9855bae8b1139e404aa93617a331053b1b0db4b78ab522b1a66431373c3638d",
-      "path": "code/comparisons/default-app.tsx",
-      "rule": "coldGzip-60kb",
-      "owner": "thestral-ui",
-      "reason": "The cold browser transfer measures 185,119 B gzip. The hydrated starter renders the same controls with React and the DOM renderer bundled. A clean Chromium page opened the dialog, entered a name and saved it.",
-      "expires": "2027-03-01"
-    }
-  ]
+  "entries": []
 }

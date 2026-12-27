@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/native-ci",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "description": "Native CI/CD helpers for React Native apps with Expo - fingerprinting, caching, and build optimization",
   "license": "UNLICENSED",
   "repository": {

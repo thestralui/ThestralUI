@@ -3,12 +3,11 @@ import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import TestRenderer, { act } from 'react-test-renderer'
 import { Button } from 'thestralui'
 import { expect, test } from 'vitest'
+import { paintedStyle } from './nativePaint'
 
 const config = createThestralUI(defaultConfig)
 const hostNodes = (tree: TestRenderer.ReactTestRenderer, type: string) =>
   tree.root.findAll((node) => node.type === type)
-const hostStyle = (node: TestRenderer.ReactTestInstance) =>
-  Object.assign({}, ...[node.props.style].flat(Infinity))
 
 test.each(['light', 'dark'] as const)(
   'soft Button follows the %s palette',
@@ -28,6 +27,8 @@ test.each(['light', 'dark'] as const)(
       )
     })
 
+    const hostStyle = (node: TestRenderer.ReactTestInstance) =>
+      paintedStyle(node.props.style, scheme)
     const [enabled, disabled] = hostNodes(rendered, 'View')
       .filter((node) => node.props.role === 'button')
       .map(hostStyle)

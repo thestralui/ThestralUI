@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/local-icons",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "description": "Generated Lucide icon components for ThestralUI",
   "license": "UNLICENSED",
   "source": "src/index.ts",

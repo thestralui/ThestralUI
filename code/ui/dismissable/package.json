@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/dismissable",
-  "version": "3.3.3",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "source": "src/index.ts",
   "files": [
@@ -47,7 +47,13 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": "*"
+    "react-dom": "*",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "module:jsx": "dist/jsx"
 }

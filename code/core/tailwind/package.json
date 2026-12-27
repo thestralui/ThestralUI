@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/tailwind",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "UNLICENSED",
   "author": "roopism",
   "repository": {
@@ -64,8 +64,7 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/style-grammar": "workspace:*",
-    "@thestralui/vite-plugin": "workspace:*"
+    "@thestralui/style-grammar": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.0",
@@ -76,6 +75,7 @@
     "@thestralui/react-native-web-lite": "workspace:*",
     "@thestralui/static": "workspace:*",
     "@thestralui/to-tailwind": "workspace:*",
+    "@thestralui/vite-plugin": "workspace:*",
     "@thestralui/web": "workspace:*",
     "react": "19.3.0",
     "typescript": "7.0.2",
@@ -83,11 +83,15 @@
     "vitest": "4.1.11"
   },
   "peerDependencies": {
+    "@thestralui/vite-plugin": "workspace:*",
     "react": ">=19",
     "tailwindcss": "4.3.0",
     "vite": "^8.0.3"
   },
   "peerDependenciesMeta": {
+    "@thestralui/vite-plugin": {
+      "optional": true
+    },
     "tailwindcss": {
       "optional": true
     },

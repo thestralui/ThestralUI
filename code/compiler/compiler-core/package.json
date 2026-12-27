@@ -1,6 +1,6 @@
 {
   "name": "@thestralui/compiler-core",
-  "version": "3.4.0",
+  "version": "4.1.0",
   "description": "Shared parser-independent ThestralUI compiler graph and element IR",
   "license": "UNLICENSED",
   "type": "module",

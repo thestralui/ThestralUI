@@ -6,6 +6,13 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import type { Violation } from '../../../scripts/lib/exceptions'
 import {
+  toolingOnly,
+  fixtureTooling,
+  productionLicense,
+  runtimePaths,
+  verifiedMit,
+} from '../../../scripts/lib/licences'
+import {
   assertInstalledPackagesAreIsolated,
   installedPackageRealPaths,
   isThestralUIPackage,
@@ -57,6 +64,8 @@ function checkResolutions(lock: Lock, selected: Map<string, Archive>, react: str
 }
 
 interface Component {
+  'bom-ref'?: string
+  externalReferences?: { type: string; url: string }[]
   name: string
   group?: string
   version: string
@@ -64,22 +73,28 @@ interface Component {
   licenses?: { expression?: string; license?: { id?: string; name?: string } }[]
 }
 
-// The packaging audit accepts these SPDX identifiers and reviews other expressions per package.
-const licenses = new Set([
-  'MIT',
-  'Apache-2.0',
-  'BSD-3-Clause',
-  'BSD-2-Clause',
-  'ISC',
-  '0BSD',
-  // Owner record, 09:28: public-domain dedication, no obligations; react-native-svg data
-  'CC0-1.0', // public-domain dedication for react-native-svg data files; more permissive than MIT
-])
-export function auditComponents(components: Component[], id: string): Violation[] {
+const componentName = (component: Component) =>
+  [component.group, component.name].filter(Boolean).join('/')
+
+export function auditComponents(
+  components: Component[],
+  id: string,
+  dependencies?: { ref: string; dependsOn: string[] }[]
+): Violation[] {
   assert(components?.length, `${id} has an empty SBOM`)
   const violations: Violation[] = []
+  // A dependency shared with the host fixture is still a runtime dependency
+  // if any packed candidate can reach it. Missing graph data fails closed.
+  const runtime =
+    dependencies &&
+    runtimePaths(
+      components
+        .filter((c) => isThestralUIPackage(componentName(c)))
+        .map((c) => c['bom-ref']!),
+      new Map(dependencies.map((d) => [d.ref, d.dependsOn]))
+    )
   for (const component of components) {
-    const name = [component.group, component.name].filter(Boolean).join('/')
+    const name = componentName(component)
     assert(component.name && component.version, `${id} SBOM is missing package identity`)
     const snippet = name + '@' + component.version
     const fixture = id.startsWith('native-') ? 'native' : 'web'
@@ -95,11 +110,26 @@ export function auditComponents(components: Component[], id: string): Violation[
     const ids = component.licenses?.map(
       (l) => l.license?.id ?? l.license?.name ?? l.expression
     )
-    // npm's SBOM drops UNLICENSED; production-sbom checks first-party licences in their manifests.
-    if (
-      !isThestralUIPackage(name) &&
-      (!ids?.length || ids.some((license) => !license || !licenses.has(license)))
-    ) {
+    const hash = component.hashes?.find((h) => h.alg === 'SHA-512')
+    const integrity =
+      hash && 'sha512-' + Buffer.from(hash.content, 'hex').toString('base64')
+    const distribution = component.externalReferences?.find(
+      (r) => r.type === 'distribution'
+    )?.url
+    const ref = component['bom-ref']
+    // npm omits UNLICENSED. The production gate checks the packed first-party manifest.
+    const licensed = ids?.length
+      ? ids.every(
+          (license) =>
+            productionLicense(name, license) ||
+            (license &&
+              ref &&
+              runtime &&
+              !runtime.has(ref) &&
+              fixtureTooling(id, name, component.version, license, distribution))
+        )
+      : isThestralUIPackage(name) || verifiedMit(snippet, integrity)
+    if (!licensed || (ref && runtime?.has(ref) && toolingOnly(name))) {
       violations.push({
         path,
         rule: 'consumer-license',
@@ -217,5 +247,8 @@ export async function installConsumer(
       }
     )
   )
-  return { count: selected.size, violations: auditComponents(bom.components, id) }
+  return {
+    count: selected.size,
+    violations: auditComponents(bom.components, id, bom.dependencies),
+  }
 }

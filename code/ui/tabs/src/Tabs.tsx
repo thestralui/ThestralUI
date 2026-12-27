@@ -252,6 +252,34 @@ function tabOptions(children: React.ReactNode) {
   return supported && options.length ? options : null
 }
 
+// The browser registers individual tab hosts. Only a platform strip
+// needs to collect and subscribe to a second, whole-list representation.
+const useListOptions = isWeb ? () => null : useSystemOptions
+
+function useSystemOptions(
+  native: boolean | undefined,
+  orientation: TabsProps['orientation'],
+  listProps: TabsListProps,
+  disabled: boolean
+) {
+  const register = React.useContext(RegisterChoices)
+  const options = React.useMemo(
+    () =>
+      native && orientation !== 'vertical' && !listProps.asChild && !listProps.render
+        ? tabOptions(listProps.children)
+        : null,
+    [native, orientation, listProps.asChild, listProps.render, listProps.children]
+  )
+  React.useLayoutEffect(() => {
+    if (options)
+      return register?.(
+        disabled ? options.map((item) => ({ ...item, disabled: true })) : options
+      )
+  }, [register, options, disabled])
+
+  return options
+}
+
 export const TabsList = createStyledHOC(
   TabsListFrame,
   function TabsList(propsIn: TabsListExtraProps, forwardedRef) {
@@ -266,30 +294,7 @@ export const TabsList = createStyledHOC(
       disabled,
     })
 
-    const register = React.useContext(RegisterChoices)
-    const options = React.useMemo(
-      () =>
-        !isWeb &&
-        context.native &&
-        orientation !== 'vertical' &&
-        !listProps.asChild &&
-        !listProps.render
-          ? tabOptions(listProps.children)
-          : null,
-      [
-        context.native,
-        orientation,
-        listProps.asChild,
-        listProps.render,
-        listProps.children,
-      ]
-    )
-    React.useLayoutEffect(() => {
-      if (options)
-        return register?.(
-          disabled ? options.map((item) => ({ ...item, disabled: true })) : options
-        )
-    }, [register, options, disabled])
+    const options = useListOptions(context.native, orientation, listProps, disabled)
 
     if (!isWeb && context.native) {
       const { testID, 'aria-label': ariaLabel, accessibilityLabel, ...frame } = listProps

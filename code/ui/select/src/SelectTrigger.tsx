@@ -58,6 +58,39 @@ function NativeTrigger({ disabled, placeholder, label, labelledBy }: NativeTrigg
   return null
 }
 
+// On web, the floating scope and the label element already own focus.
+const useTriggerBinding =
+  process.env.THESTRALUI_TARGET === 'web' || isWeb
+    ? () => undefined
+    : useNativeTriggerBinding
+
+function useNativeTriggerBinding(
+  itemParentContext: ReturnType<typeof useSelectItemParentContext>,
+  open: boolean,
+  disabled: SelectTriggerProps['disabled']
+) {
+  const caption = useNativeControlLabel(itemParentContext.id)
+  const recovery = useSelectFocusReturn(open)
+  const trigger = React.useRef<React.ComponentRef<typeof SelectTriggerFrame>>(null)
+  const { id, requestOpenChange } = itemParentContext
+  React.useEffect(() => {
+    if (!id) return
+    // A native picker never mounts the drawn trigger, so a label must
+    // not toggle a second, invisible popup state on its behalf.
+    const control = {
+      disabled,
+      focus: () => trigger.current?.focus(),
+      activate: () =>
+        requestOpenChange(
+          !open,
+          createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
+        ),
+    }
+    return registerFocusable(id, control)
+  }, [id, disabled, open, requestOpenChange])
+  return { recovery, trigger, caption }
+}
+
 export const SelectTrigger = createStyledHOC(
   SelectTriggerFrame,
   function SelectTrigger(propsIn: SelectScopedProps<{}>, forwardedRef) {
@@ -67,34 +100,21 @@ export const SelectTrigger = createStyledHOC(
     const context = useSelectContext(scope)
     const itemParentContext = useSelectItemParentContext(scope)
     const labelId = React.useId()
-    const caption = useNativeControlLabel(itemParentContext.id)
-    if (caption && !triggerProps['aria-label'] && !triggerProps.accessibilityLabel)
-      triggerProps.accessibilityLabel = caption
     const [button, setButton] = React.useState<React.ComponentRef<
       typeof SelectTriggerFrame
     > | null>(null)
-    const recovery = useSelectFocusReturn(context.open)
-    const trigger = React.useRef<React.ComponentRef<typeof SelectTriggerFrame>>(null)
-    const { id, requestOpenChange } = itemParentContext
-    React.useEffect(() => {
-      if (isWeb || !id) return
-      // A native picker never mounts the drawn trigger, so a label must
-      // not toggle a second, invisible popup state on its behalf.
-      const control = {
-        disabled,
-        focus: () => trigger.current?.focus(),
-        activate: () =>
-          requestOpenChange(
-            !context.open,
-            createChangeEventDetails('trigger-press') as SelectOpenChangeDetails
-          ),
-      }
-      return registerFocusable(id, control)
-    }, [id, disabled, context.open, requestOpenChange])
+    const binding = useTriggerBinding(itemParentContext, context.open, disabled)
+    if (
+      process.env.THESTRALUI_TARGET !== 'web' &&
+      binding?.caption &&
+      !triggerProps['aria-label'] &&
+      !triggerProps.accessibilityLabel
+    )
+      triggerProps.accessibilityLabel = binding.caption
     const composedRefs = useComposedRefs(
       forwardedRef,
-      recovery,
-      trigger,
+      binding?.recovery,
+      binding?.trigger,
       context.floatingContext?.refs.setReference as any,
       isWeb ? setButton : undefined
     )
@@ -209,7 +229,9 @@ export const SelectTrigger = createStyledHOC(
             accessibilityState: { expanded: context.open, disabled },
           })}
         render={
-          VoiceOverTrigger && !triggerProps.asChild ? (
+          process.env.THESTRALUI_TARGET !== 'web' &&
+          VoiceOverTrigger &&
+          !triggerProps.asChild ? (
             <VoiceOverTrigger
               registry={itemParentContext.registry}
               selection={context.selectedValues}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { transformSync } from 'esbuild'
-import { parseSync, Visitor, type Node, type Expression } from 'oxc-parser'
+import { parseSync, Visitor, type Node, type Expression, type Program } from 'oxc-parser'
 import type { Violation } from '../../scripts/lib/exceptions'
 import type { Gate } from './run'
 
@@ -39,6 +39,140 @@ function key(node: Node | null | undefined) {
   return node?.type === 'Literal' && typeof node.value === 'string' ? node.value : ''
 }
 
+// Resolve a single approved AST site, never an entire file or call name. The
+// production transform can combine consecutive expressions into a sequence.
+const bridge = 'code/core/constants/src/controlCapabilities.ts'
+const loaderModule =
+  'code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx'
+
+function bridgeDiagnostic(program: Program, text: (node: Node) => string) {
+  // A host may not have subscribed yet. Log the fixed instruction once per
+  // failure key. Only the application listener receives the rejection details.
+  for (const fn of program.body) {
+    if (fn.type !== 'FunctionDeclaration' || fn.id?.name !== 'reportFailure' || !fn.body)
+      continue
+    for (const guard of fn.body.body) {
+      if (
+        guard.type !== 'IfStatement' ||
+        text(guard.test) !== '!state.reported.has(key)' ||
+        guard.consequent.type !== 'BlockStatement'
+      )
+        continue
+      const statements = guard.consequent.body
+      const effects = statements.flatMap((stmt) => {
+        if (stmt.type !== 'ExpressionStatement') return []
+        const expr = stmt.expression
+        return expr.type === 'SequenceExpression' ? expr.expressions : [expr]
+      })
+      const registered = effects.find((expr) => text(expr) === 'state.reported.add(key)')
+      const log = effects.find(
+        (expr) =>
+          text(expr) ===
+          'console.error("[ThestralUI] Native control failed. See onNativeControlFailure.")'
+      )
+      if (
+        registered &&
+        log &&
+        registered.start < log.start &&
+        statements.some(
+          (stmt) =>
+            stmt.start > log.start &&
+            stmt.type === 'ForOfStatement' &&
+            text(stmt.right) === 'state.listeners' &&
+            text(stmt.body) === 'listener(failure);'
+        )
+      )
+        return log.start
+    }
+  }
+}
+
+function callerImage(program: Program, text: (node: Node) => string) {
+  // RN Web prefetch/getSize explicitly request an image. Only ImageLoader.load's
+  // host image may use the caller's URI, unchanged and without a second request.
+  for (const stmt of program.body) {
+    if (
+      stmt.type !== 'ExportNamedDeclaration' ||
+      stmt.declaration?.type !== 'VariableDeclaration'
+    )
+      continue
+    for (const binding of stmt.declaration.declarations) {
+      if (key(binding.id) !== 'ImageLoader' || binding.init?.type !== 'ObjectExpression')
+        continue
+      for (const method of binding.init.properties) {
+        if (
+          method.type !== 'Property' ||
+          key(method.key) !== 'load' ||
+          method.value.type !== 'FunctionExpression' ||
+          !method.value.body ||
+          key(method.value.params[0]) !== 'uri'
+        )
+          continue
+        const [guard, creation, result, ...rest] = method.value.body.body
+        if (
+          rest.length ||
+          guard?.type !== 'IfStatement' ||
+          !text(guard.test).includes('typeof window.Image') ||
+          guard.consequent.type !== 'ReturnStatement' ||
+          creation?.type !== 'VariableDeclaration' ||
+          creation.kind !== 'const' ||
+          creation.declarations.length !== 1 ||
+          result?.type !== 'ReturnStatement' ||
+          result.argument?.type !== 'SequenceExpression'
+        )
+          continue
+        const image = creation.declarations[0]
+        if (
+          key(image.id) !== 'image' ||
+          image.init?.type !== 'NewExpression' ||
+          text(image.init) !== 'new window.Image()'
+        )
+          continue
+        const [error, load, src, store, id, ...extra] = result.argument.expressions
+        if (
+          extra.length ||
+          !error ||
+          !load ||
+          !id ||
+          !text(error).startsWith('image.onerror = ') ||
+          !text(load).startsWith('image.onload = ') ||
+          src?.type !== 'AssignmentExpression' ||
+          text(src) !== 'image.src = uri' ||
+          store?.type !== 'AssignmentExpression' ||
+          text(store) !== 'requests[id] = image' ||
+          text(id) !== 'id'
+        )
+          continue
+        // Exclude aliases, URI rewrites and extra transfers in either callback.
+        const allowed = new Set([
+          method.value.params[0].start,
+          image.id.start,
+          error.start,
+          load.start,
+          src.start,
+          src.right.start,
+          store.right.start,
+        ])
+        let unexpected = false
+        new Visitor({
+          MemberExpression(node) {
+            if (text(node) === 'image.decode') allowed.add(node.start)
+          },
+          Identifier(node) {
+            if (node.start < method.start || node.end > method.end) return
+            if (
+              (node.name === 'image' || node.name === 'uri') &&
+              !allowed.has(node.start)
+            )
+              unexpected = true
+          },
+        }).visit(program)
+        if (!unexpected) return image.init.start
+      }
+    }
+  }
+}
+
 function scanRenderer(path: string, source: string) {
   // Evaluate normal production defines and erase TS types before inspecting executable JS.
   const loader = path.endsWith('x')
@@ -58,6 +192,9 @@ function scanRenderer(path: string, source: string) {
   })
   const parsed = parseSync('renderer.jsx', code, { sourceType: 'unambiguous' })
   if (parsed.errors.length) throw Error(path + ': ' + parsed.errors[0].message)
+  const text = (node: Node) => code.slice(node.start, node.end)
+  const diagnostic = path === bridge ? bridgeDiagnostic(parsed.program, text) : undefined
+  const request = path === loaderModule ? callerImage(parsed.program, text) : undefined
   const found = new Map<string, Violation>()
   function report(node: Node, rule: string) {
     const site = enclosing.get(node.start) ?? node
@@ -118,7 +255,7 @@ function scanRenderer(path: string, source: string) {
         key(node.object) === 'console' ||
         memberName(node.object as Expression) === 'console'
       ) {
-        report(node, 'renderer-console')
+        if (node.start !== diagnostic) report(node, 'renderer-console')
       }
     },
     VariableDeclarator(node) {
@@ -158,9 +295,23 @@ function scanRenderer(path: string, source: string) {
       }
     },
     NewExpression(node) {
-      if (memberName(node.callee) === 'Image') report(node, 'renderer-network')
+      if (memberName(node.callee) === 'Image' && node.start !== request)
+        report(node, 'renderer-network')
     },
   }).visit(parsed.program)
+  if (path === bridge && diagnostic === undefined)
+    found.set('bridge', {
+      path,
+      rule: 'missing-redacted-bridge-diagnostic',
+      snippet:
+        'reportFailure must log one fixed instruction per key and notify the listener',
+    })
+  if (path === loaderModule && request === undefined)
+    found.set('load', {
+      path,
+      rule: 'missing-caller-image-load',
+      snippet: 'ImageLoader.load must send the original URI to one host image',
+    })
   return [...found.values()]
 }
 

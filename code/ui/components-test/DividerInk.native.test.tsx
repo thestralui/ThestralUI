@@ -3,6 +3,7 @@ import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { Separator } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
+import { paintedStyle } from './nativePaint'
 const config = createThestralUI(defaultConfig)
 function luminance(c: string) {
   const [r, g, b] = (c.slice(1).match(/[a-f\d]{2}/gi) ?? []).map((pair) => {
@@ -21,8 +22,7 @@ test.each(['light', 'dark'])(
         </View>
       </ThestralUIProvider>
     )
-    const style = (id: string) =>
-      Object.assign({}, ...[page.getByTestId(id).props.style].flat(Infinity))
+    const style = (id: string) => paintedStyle(page.getByTestId(id).props.style, theme)
     const a = luminance(style('surface').backgroundColor),
       b = luminance(style('line').borderBottomColor)
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(3)
