@@ -39,7 +39,7 @@
     "visual:native:review": "bun ../../tests/visual/native/review.ts",
     "test:native": "bun run test:native:ios && bun run test:native:maestro",
     "test": "bun run test:web && ../../tests/e2e/native/run-native-tests.sh",
-    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../../code/core/font-inter/woff2/Inter-Medium.woff2 ../../code/core/font-inter/woff2/Inter-ExtraBold.woff2 dist/fonts/ && echo test-app web build done",
+    "build": "DISABLE_EXTRACTION=true NODE_ENV=production webpack --stats=errors-warnings && mkdir -p dist/fonts && cp public/fonts/inter.css ../../packages/content/fonts/inter/files/Inter-Medium.woff2 ../../packages/content/fonts/inter/files/Inter-ExtraBold.woff2 dist/fonts/ && echo test-app web build done",
     "test:web:setup": "playwright install chromium firefox webkit"
   },
   "dependencies": {

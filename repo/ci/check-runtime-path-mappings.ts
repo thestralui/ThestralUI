@@ -3,7 +3,7 @@
  *
  * This exists because of a bug that broke the github.com/roopism/thestralUI dev server for an
  * unknown length of time with nothing catching it: the root tsconfig mapped
- * `@thestralui/colors/legacy` to `code/core/colors/types/legacy.d.ts`. That is a
+ * `@thestralui/colors/legacy` to `packages/content/palettes/types/legacy.d.ts`. That is a
  * compiler-only mapping, but vite's tsconfigPaths plugin applies tsconfig paths
  * to runtime resolution too, so vite resolved a real import to a .d.ts and tried
  * to bundle a declaration file as source.

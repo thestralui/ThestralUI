@@ -161,8 +161,10 @@ test('T-46 catches a wrong scheme value and a native face in web CSS', async () 
 })
 
 test('a consumer font face overrides the published weight in either import order', async () => {
-  const inter = await readFile('code/core/font-inter/css/400.css', 'utf8')
-  const alternate = await readFile('code/core/font-nohemi/fonts/Nohemi-Regular.ttf')
+  const inter = await readFile('packages/content/fonts/inter/css/400.css', 'utf8')
+  const alternate = await readFile(
+    'packages/content/fonts/nohemi/sources/Nohemi-Regular.ttf'
+  )
   const consumer = `@font-face {
     font-family: 'Inter';
     font-weight: 400;

@@ -1,0 +1,48 @@
+{
+  "name": "@thestralui/font-munro",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "files": [
+    "types",
+    "dist",
+    "css",
+    "sources",
+    "files"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "css/*.css"
+  ],
+  "main": "dist/cjs",
+  "module": "dist/esm",
+  "types": "./types/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/index.d.ts",
+      "react-native": "./dist/esm/index.native.js",
+      "browser": "./dist/esm/index.mjs",
+      "module": "./dist/esm/index.mjs",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs",
+      "default": "./dist/esm/index.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean": "thestralui-build clean",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "dependencies": {
+    "@thestralui/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "skipPublishIfUnchanged": false,
+  "thestralui": {
+    "ring": "content/fonts/munro"
+  }
+}

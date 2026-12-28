@@ -95,7 +95,7 @@
       "path": "code/core/cli"
     },
     {
-      "path": "code/core/colors"
+      "path": "packages/content/palettes"
     },
     {
       "path": "code/core/compose-refs"
@@ -134,31 +134,31 @@
       "path": "code/core/font"
     },
     {
-      "path": "code/core/font-cherry-bomb"
+      "path": "packages/content/fonts/cherry-bomb"
     },
     {
-      "path": "code/core/font-dm-sans"
+      "path": "packages/content/fonts/dm-sans"
     },
     {
-      "path": "code/core/font-dm-serif-display"
+      "path": "packages/content/fonts/dm-serif-display"
     },
     {
-      "path": "code/core/font-fira-mono"
+      "path": "packages/content/fonts/fira-mono"
     },
     {
-      "path": "code/core/font-glusp"
+      "path": "packages/content/fonts/glusp"
     },
     {
-      "path": "code/core/font-inter"
+      "path": "packages/content/fonts/inter"
     },
     {
-      "path": "code/core/font-munro"
+      "path": "packages/content/fonts/munro"
     },
     {
-      "path": "code/core/font-nohemi"
+      "path": "packages/content/fonts/nohemi"
     },
     {
-      "path": "code/core/font-silkscreen"
+      "path": "packages/content/fonts/silkscreen"
     },
     {
       "path": "code/core/font-size"

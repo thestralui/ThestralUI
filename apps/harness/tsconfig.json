@@ -16,7 +16,7 @@
       "path": "../../code/core/cli"
     },
     {
-      "path": "../../code/core/colors"
+      "path": "../../packages/content/palettes"
     },
     {
       "path": "../../code/core/config"
@@ -25,7 +25,7 @@
       "path": "../../code/core/core"
     },
     {
-      "path": "../../code/core/font-inter"
+      "path": "../../packages/content/fonts/inter"
     },
     {
       "path": "../../code/core/shorthands"

@@ -1,0 +1,73 @@
+@layer thestralui {
+  /* Webfont: Nohemi-Black */
+  @font-face {
+    font-family: 'NohemiBlack';
+    src: url('./sources/Nohemi-Black.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-Bold */
+  @font-face {
+    font-family: 'Nohemi';
+    src: url('./sources/Nohemi-Bold.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: bold;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-ExtraBold */
+  @font-face {
+    font-family: 'NohemiExtBd';
+    src: url('./sources/Nohemi-ExtraBold.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-Light */
+  @font-face {
+    font-family: 'NohemiLight';
+    src: url('./sources/Nohemi-Light.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-Medium */
+  @font-face {
+    font-family: 'NohemiMed';
+    src: url('./sources/Nohemi-Medium.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-Regular */
+  @font-face {
+    font-family: 'Nohemi';
+    src: url('./sources/Nohemi-Regular.ttf') format('opentype'); /* Safari, Android,ƒ iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-SemiBold */
+  @font-face {
+    font-family: 'NohemiSemBd';
+    src: url('./sources/Nohemi-SemiBold.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Webfont: Nohemi-Thin */
+  @font-face {
+    font-family: 'NohemiThin';
+    src: url('./sources/Nohemi-Thin.ttf') format('opentype'); /* Safari, Android, iOS */
+    font-style: normal;
+    font-weight: normal;
+    text-rendering: optimizeLegibility;
+  }
+}

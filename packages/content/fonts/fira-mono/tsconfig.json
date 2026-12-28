@@ -1,0 +1,17 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "isolatedDeclarations": true
+  },
+  "references": [
+    {
+      "path": "../../../../code/core/core"
+    }
+  ],
+  "include": [
+    "src",
+    "family.ts",
+    "scale.ts"
+  ]
+}

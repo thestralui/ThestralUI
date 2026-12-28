@@ -81,7 +81,7 @@ module.exports = {
         directory: path.join(__dirname, 'public'),
       },
       {
-        directory: path.join(__dirname, '../../code/core/font-inter/woff2'),
+        directory: path.join(__dirname, '../../packages/content/fonts/inter/files'),
         publicPath: '/fonts',
       },
     ],
