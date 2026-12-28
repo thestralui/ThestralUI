@@ -1,26 +1,13 @@
 #!/usr/bin/env node
 const fs = require('fs')
 const path = require('path')
-const glob = require('glob')
+const { discoverWorkspaces } = require('./workspaces.ts')
 
-const root = path.join(__dirname, '..')
-const files = glob.sync('code/**/package.json', {
-  ignore: ['**/node_modules/**', '**/.next/**', '**/dist/**'],
-  cwd: root,
-  absolute: true,
-})
-
+const root = path.join(__dirname, '../..')
 let totalFixed = 0
 
-for (const file of files) {
-  const content = fs.readFileSync(file, 'utf8')
-  let pkg
-  try {
-    pkg = JSON.parse(content)
-  } catch {
-    continue
-  }
-
+for (const { root: directory, manifest: pkg } of discoverWorkspaces(root)) {
+  const file = path.join(directory, 'package.json')
   if (!pkg.exports || typeof pkg.exports !== 'object') continue
 
   let modified = false

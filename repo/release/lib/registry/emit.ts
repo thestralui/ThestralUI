@@ -21,7 +21,7 @@ import {
   stateToModifier,
   stateNames,
   stateToSelector,
-} from '../../../code/core/style-grammar/src/runtime/states'
+} from '../../../../code/core/style-grammar/src/runtime/states'
 
 const JSON_INDENT = 2
 
@@ -71,7 +71,7 @@ function itemJson(item: RegistryItem): string {
 function indexJson(registry: Registry): string {
   const slim: Registry = {
     ...registry,
-    items: registry.items.map(({ files, ...rest }) => rest),
+    items: registry.items.map(({ files: _files, ...rest }) => rest),
   }
   return JSON.stringify(slim, null, JSON_INDENT) + '\n'
 }

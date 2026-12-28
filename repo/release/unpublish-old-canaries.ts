@@ -8,11 +8,11 @@
  * of packages that depended on it have already been removed.
  *
  * usage:
- *   bun scripts/unpublish-old-canaries.ts --dry-run
- *   bun scripts/unpublish-old-canaries.ts --dry-run --max-age=30
- *   bun scripts/unpublish-old-canaries.ts --yes
- *   bun scripts/unpublish-old-canaries.ts --yes --max-age=60
- *   bun scripts/unpublish-old-canaries.ts --yes --package=@thestralui/lucide-icons-2
+ *   bun repo/release/unpublish-old-canaries.ts --dry-run
+ *   bun repo/release/unpublish-old-canaries.ts --dry-run --max-age=30
+ *   bun repo/release/unpublish-old-canaries.ts --yes
+ *   bun repo/release/unpublish-old-canaries.ts --yes --max-age=60
+ *   bun repo/release/unpublish-old-canaries.ts --yes --package=@thestralui/lucide-icons-2
  */
 
 import { execSync } from 'node:child_process'

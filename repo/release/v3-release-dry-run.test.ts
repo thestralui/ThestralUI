@@ -391,7 +391,10 @@ describe('G1 tarball audits', () => {
 
   test('declares native runtime integrations with required and optional peer intent', async () => {
     const manifest = JSON.parse(
-      await readFile(new URL('../code/core/native/package.json', import.meta.url), 'utf8')
+      await readFile(
+        new URL('../../code/core/native/package.json', import.meta.url),
+        'utf8'
+      )
     )
     const requiredPeers = ['react']
     // react-native and react-native-web are optional so a web or tooling install

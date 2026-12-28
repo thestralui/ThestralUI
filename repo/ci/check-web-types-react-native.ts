@@ -26,8 +26,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-const REPO_ROOT = resolve(import.meta.dirname, '..')
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo'])
+import { discoverWorkspaces } from '../build/workspaces'
+
+const REPO_ROOT = resolve(import.meta.dirname, '../..')
 
 /**
  * Entries whose web types may reach react-native, and why. Keyed by package
@@ -50,28 +51,12 @@ const MIN_ENTRIES = 50
 
 type PackageInfo = { dir: string; json: any }
 
-function walkDirs(dir: string, out: string[] = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(entry.name)) continue
-    const next = join(dir, entry.name)
-    if (entry.isDirectory()) walkDirs(next, out)
-    else if (entry.isFile() && entry.name === 'package.json') out.push(next)
-  }
-  return out
-}
-
 function readWorkspacePackages(): Map<string, PackageInfo> {
-  const packages = new Map<string, PackageInfo>()
-  for (const file of walkDirs(join(REPO_ROOT, 'code'))) {
-    try {
-      const json = JSON.parse(readFileSync(file, 'utf8'))
-      if (typeof json.name === 'string')
-        packages.set(json.name, { dir: dirname(file), json })
-    } catch {
-      // an unparseable package.json is manypkg's problem to report, not this gate's
-    }
-  }
-  return packages
+  return new Map(
+    discoverWorkspaces(REPO_ROOT, { includeStandalone: true }).map(
+      ({ name, root: dir, manifest: json }) => [name, { dir, json }]
+    )
+  )
 }
 
 /**

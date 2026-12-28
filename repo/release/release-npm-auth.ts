@@ -30,13 +30,16 @@ export async function ensureNpmAuthentication({
   console.info('\nLog in to the package registry with a token that can write packages.')
   try {
     await login()
-  } catch {}
+  } catch {
+    // The authentication check below provides the definitive error.
+  }
 
   try {
     await check()
   } catch (err) {
     throw new Error(
-      `npm is still not authenticated after login. Check package write access and rerun the release.\n\n${err}`
+      `npm is still not authenticated after login. Check package write access and rerun the release.\n\n${err}`,
+      { cause: err }
     )
   }
 }

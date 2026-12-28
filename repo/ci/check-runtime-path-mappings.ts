@@ -11,10 +11,10 @@
  * Two rules, because the same "typed but not runnable" shape hides in two files.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-const REPO_ROOT = resolve(import.meta.dirname, '..')
+const REPO_ROOT = resolve(import.meta.dirname, '../..')
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo'])
 
 // a broken glob that silently scans nothing would make this check pass forever.
@@ -141,7 +141,7 @@ function report(violations: Violation[]) {
  * cannot fail is not a check, and this one is cheap enough to verify every run.
  */
 function selfTest() {
-  const fixtures = join(REPO_ROOT, 'scripts/__fixtures__/runtime-path-mappings')
+  const fixtures = join(REPO_ROOT, 'repo/ci/__fixtures__/runtime-path-mappings')
   // deliberately not named tsconfig.json / package.json so the repo walk and the
   // workspace tooling never see them, and no exclusion list can drift
   const tsconfigViolations = checkTsconfigPaths(
@@ -196,7 +196,9 @@ for (const file of tsconfigs) {
 for (const file of packageJsons) {
   try {
     violations.push(...checkTypesVersions(file, JSON.parse(readFileSync(file, 'utf8'))))
-  } catch {}
+  } catch {
+    // Invalid manifests are diagnosed by the package manager.
+  }
 }
 
 if (violations.length) {

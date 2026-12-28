@@ -45,7 +45,7 @@ export function deriveStates(source: string, tables: StateTables): string[] {
 
   // 1. flat value modifiers, including combined clauses such as dark:press:0.7.
   for (const [state, modifier] of Object.entries(tables.modifiers)) {
-    const re = new RegExp(`(^|[\\s\"'\`])(?:[A-Za-z0-9@/-]+:)*${esc(modifier)}:`, 'm')
+    const re = new RegExp(`(^|[\\s"'\`])(?:[A-Za-z0-9@/-]+:)*${esc(modifier)}:`, 'm')
     if (re.test(source)) found.add(state)
   }
 

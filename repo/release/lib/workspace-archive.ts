@@ -1,5 +1,5 @@
 import { RUNTIME_DEPENDENCY_FIELDS } from '../v3-release-dry-run-lib'
-import type { Fields } from './production-dependencies'
+import type { Fields } from '../../ci/lib/production-dependencies'
 import { execFileSync } from 'node:child_process'
 
 export function packWorkspaceArgs(target: string) {

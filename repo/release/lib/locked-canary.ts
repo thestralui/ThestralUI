@@ -16,11 +16,11 @@ import {
   resolveKey,
   sha512,
   type Fields,
-} from './production-dependencies'
-import { productionSbom } from './production-sbom'
+} from '../../ci/lib/production-dependencies'
+import { productionSbom } from '../../ci/lib/production-sbom'
 import { readPackedManifest, runtimeLockFields } from './workspace-archive'
 import { reviewedCanary } from './canary-lock'
-import { compare, loadBaseline } from './exceptions'
+import { compare, loadBaseline } from '../../ci/lib/exceptions'
 
 export async function prepareLockedCanary(
   root: string,
@@ -82,7 +82,7 @@ export async function prepareLockedCanary(
       throw Error('Canary dependency must resolve to a staged archive: ' + key)
     if (
       !digest(entry[3]) ||
-      (entry[1] && !/^https:\/\/registry\.npmjs\.org\//.test(entry[1]))
+      (entry[1] && !entry[1].startsWith('https://registry.npmjs.org/'))
     )
       throw Error('Unverified registry resolution: ' + key)
     packages[key] = reviewedGuest?.[key] ?? entry

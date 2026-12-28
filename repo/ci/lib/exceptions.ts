@@ -175,7 +175,7 @@ export function compare(violations: Violation[], baseline: Baseline, today = utc
 
 function baselinePath(name: string, root: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) throw Error(`Invalid gate name: ${name}`)
-  return join(root, 'ci', 'baselines', name + '.json')
+  return join(root, 'repo/ci/baselines', name + '.json')
 }
 
 export async function loadBaseline(
@@ -195,7 +195,9 @@ export async function loadBaseline(
     validateBaseline(baseline)
     return baseline
   } catch (error) {
-    throw Error(`${file}: ${error instanceof Error ? error.message : error}`)
+    throw Error(`${file}: ${error instanceof Error ? error.message : error}`, {
+      cause: error,
+    })
   }
 }
 

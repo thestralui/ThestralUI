@@ -15,8 +15,8 @@ if (!existsSync(criticalPackage)) {
       stdio: 'inherit',
       cwd: process.cwd(),
     })
-    console.info('\n✅ Build complete! You can now run `bun run dev`\n')
-  } catch (error) {
+    console.info('\n✅ Build complete! You can now run `bun run docs:dev`\n')
+  } catch {
     console.error('\n❌ Build failed. Try running `bun run build:js` manually.\n')
     process.exit(1)
   }

@@ -13,7 +13,7 @@ import { join } from 'node:path'
 
 const umbrellaPath = join(
   import.meta.dirname,
-  '..',
+  '../..',
   'code/lsp/npm/thestralui-lsp/package.json'
 )
 

@@ -10,7 +10,10 @@ const { publishInBatches } = require('./release-publish-batches.cjs') as {
   }): Promise<string[]>
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
 
 describe('npm workspace publish batches', () => {
   test('publishes one leader before each concurrent group', async () => {

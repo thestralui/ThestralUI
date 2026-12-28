@@ -13,9 +13,9 @@ Nothing is hand-duplicated.
 <skin source>/Button.tsx          ← single source of truth (unstyled + skin)
 <skin source>/Button.manifest.ts   ← co-located, NON-derivable bits only
         │
-        ▼  scripts/generate-registry.ts
-registry/json/registry.json        ← shadcn registry index
-registry/json/r/button.json        ← shadcn registry-item (the copy-paste payload)
+        ▼  repo/release/generate-registry.ts
+repo/release/registry/json/registry.json        ← shadcn registry index
+repo/release/registry/json/r/button.json        ← shadcn registry-item (the copy-paste payload)
         │
         ├─▶ downstream copies (site, canary) — drift-checked
         └─▶ blank web + blank Expo apps — installed, built, interacted with in CI
@@ -36,7 +36,7 @@ Everything the generator can derive from the skin, it derives:
 | `description`, `categories` | the co-located manifest                         |
 | `native` / token / theme assumptions | the co-located manifest                |
 
-The manifest (`SkinManifest` in `scripts/lib/registry/types.ts`) holds only what a
+The manifest (`SkinManifest` in `repo/release/lib/registry/types.ts`) holds only what a
 static scan cannot see. Listing an npm dep there that the imports already reveal
 would break the DRY bar.
 
@@ -61,14 +61,14 @@ bun run registry:drift       # report which downstream copies drift from the ski
 bun run registry:write-consumers  # write generated copies into write-authorized consumers
 
 # drift, strict, only the generator-owned blank apps (CI gate):
-bun ./scripts/generate-registry.ts drift --only-authorized --strict
+bun ./repo/release/generate-registry.ts drift --only-authorized --strict
 ```
 
 ## Registry integrity checks
 
 1. **generate** — artifacts up to date + shadcn-valid + blank-app copies match the skin source.
 2. **web** — build the packages the app needs, install the item into
-   `registry/ci/blank-web`, prove the install output equals the committed copy,
+   `tests/registry/blank-web`, prove the install output equals the committed copy,
    `vite build`, then a Playwright click smoke (the Button's `onPress` drives a
    counter).
 3. **expo** — same install proof, a react-test-renderer press smoke under native
@@ -78,7 +78,7 @@ bun ./scripts/generate-registry.ts drift --only-authorized --strict
 
 The generator targets the real styled source at
 `code/ui/thestralui/src/components` (`skinSourceRoot` in
-`scripts/lib/registry/config.ts`). After changing a skin, run
+`repo/release/lib/registry/config.ts`). After changing a skin, run
 `bun run registry:build && bun run registry:write-consumers` to refresh the
 generated artifacts and the generator-owned blank-app copies.
 

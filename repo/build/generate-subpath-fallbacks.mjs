@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-const dir = resolve(import.meta.dirname, '../code/core/config')
+const dir = resolve(import.meta.dirname, '../../code/core/config')
 const { files, exports: entrypoints } = JSON.parse(
   await readFile(join(dir, 'package.json'), 'utf8')
 )

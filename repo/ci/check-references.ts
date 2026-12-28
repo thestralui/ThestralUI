@@ -1,3 +1,4 @@
+import { discoverWorkspaces } from '../build/workspaces'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import * as proc from 'node:child_process'
@@ -27,48 +28,13 @@ interface MissingDepReport {
 }
 
 async function findAllPackages(): Promise<Package[]> {
-  // console.info('[DEBUG] findAllPackages: reading root package.json...')
-  // Read workspace patterns from package.json
-  const rootPkgJson = JSON.parse(
-    await readFile(join(process.cwd(), 'package.json'), { encoding: 'utf-8' })
-  )
-  // console.info('[DEBUG] findAllPackages: got root package.json')
-
-  // Use shell find command instead of fast-glob (bun compatibility)
-  // console.info('[DEBUG] findAllPackages: finding package.json files with shell...')
-  const { stdout } = await exec(
-    `find ./code -name package.json -type f -not -path "*/node_modules/*"`,
-    { cwd: process.cwd(), maxBuffer: 10 * 1024 * 1024 }
-  )
-  const packageJsonPaths = stdout.trim().split('\n').filter(Boolean)
-  // console.info('[DEBUG] findAllPackages: found', packageJsonPaths.length, 'paths')
-
-  // Read each package.json and extract name and location
-  const packages: Package[] = []
-  for (const pkgPath of packageJsonPaths) {
-    try {
-      const location = pkgPath.replace(/^\.\//, '').replace('/package.json', '')
-      const pkgJson: PackageJson = JSON.parse(
-        await readFile(join(process.cwd(), pkgPath), { encoding: 'utf-8' })
-      )
-      if (pkgJson.name) {
-        packages.push({
-          name: pkgJson.name,
-          location,
-        })
-      }
-    } catch {
-      // Skip packages that can't be read
-    }
-  }
-
-  // Add root package
-  packages.unshift({
-    name: rootPkgJson.name || 'root',
-    location: '.',
-  })
-
-  return packages
+  const root = await getPackageJson('.')
+  return [
+    { name: root?.name ?? 'root', location: '.' },
+    ...discoverWorkspaces(process.cwd(), { includeStandalone: true }).map(
+      ({ name, relativeDir: location }) => ({ name, location })
+    ),
+  ]
 }
 
 async function getPackageJson(location: string): Promise<PackageJson | null> {
@@ -76,7 +42,7 @@ async function getPackageJson(location: string): Promise<PackageJson | null> {
     const jsonPath = join(process.cwd(), location, 'package.json')
     const fileContents = await readFile(jsonPath, { encoding: 'utf-8' })
     return JSON.parse(fileContents)
-  } catch (err) {
+  } catch {
     return null
   }
 }
@@ -144,11 +110,9 @@ function parseImportsFromOutput(stdout: string): Map<string, Set<string>> {
 async function scanAllImports(): Promise<Map<string, string[]>> {
   if (allImportsCache) return allImportsCache
 
-  // console.info('[DEBUG] scanAllImports: checking rg...')
   // Check if rg is available
   try {
     await exec('which rg')
-    // console.info('[DEBUG] scanAllImports: rg found')
   } catch {
     console.warn(
       'Warning: ripgrep (rg) is not installed. Please install it with: brew install ripgrep'
@@ -156,24 +120,21 @@ async function scanAllImports(): Promise<Map<string, string[]>> {
     process.exit(0)
   }
 
-  // console.info('[DEBUG] scanAllImports: running ripgrep...')
-  // Single ripgrep scan of entire code directory
-  let stdout = ''
+  // Scan source trees once across all workspace roots
+  let stdout: string
   try {
     // Use simpler grep pattern with escaped quotes
     const result = await exec(
-      String.raw`rg "from ['\x22]" ./code --glob "**/src/**/*.tsx" --glob "**/src/**/*.ts" --glob "!**/*.test.ts" --glob "!**/*.test.tsx" --glob "!**/node_modules/**" --with-filename`,
+      String.raw`rg "from ['\x22]" . --glob "**/src/**/*.tsx" --glob "**/src/**/*.ts" --glob "!**/*.test.ts" --glob "!**/*.test.tsx" --glob "!**/node_modules/**" --with-filename`,
       {
         cwd: process.cwd(),
         maxBuffer: 50 * 1024 * 1024, // 50MB buffer
       }
     )
     stdout = result.stdout
-    // console.info('[DEBUG] scanAllImports: ripgrep done, got', stdout.length, 'chars')
   } catch (err: any) {
     if (err.code === 1) {
       stdout = ''
-      // console.info('[DEBUG] scanAllImports: ripgrep returned empty')
     } else {
       throw err
     }
@@ -252,7 +213,7 @@ async function analyzePackage(pkg: Package): Promise<MissingDepReport | null> {
 }
 
 async function getReactNativeVersion(): Promise<string> {
-  const testAppPath = join(process.cwd(), 'code/test-app/package.json')
+  const testAppPath = join(process.cwd(), 'apps/harness/package.json')
   const testAppJson = JSON.parse(await readFile(testAppPath, { encoding: 'utf-8' }))
   return testAppJson.dependencies['react-native'] || '^0.79.2'
 }
@@ -425,11 +386,9 @@ async function main() {
   const fixAll = args.includes('--fix')
 
   console.info('Analyzing package dependencies...\n')
-  // console.info('[DEBUG] Finding all packages...')
 
   const packages = await findAllPackages()
   console.info(`Found ${packages.length} packages to analyze`)
-  // console.info('[DEBUG] Starting scanAllImports...')
 
   const reports = await pMap(
     packages,

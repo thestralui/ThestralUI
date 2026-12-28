@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // install a generated registry item into a target app dir (shadcn-compatible).
 //
-//   bun scripts/registry-install.ts <item> <appDir> [--registry <dir>]
+//   bun repo/release/registry-install.ts <item> <appDir> [--registry <dir>]
 //
 // used by the blank web/expo CI harnesses. resolves registryDependencies,
 // writes files to their targets, prints the npm deps the app must provide.
@@ -18,7 +18,7 @@ const registryDir = flags.includes('--registry')
 
 if (!name || !appDir) {
   console.error(
-    'usage: bun scripts/registry-install.ts <item> <appDir> [--registry <dir>]'
+    'usage: bun repo/release/registry-install.ts <item> <appDir> [--registry <dir>]'
   )
   process.exit(1)
 }

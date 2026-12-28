@@ -5,12 +5,12 @@
 // the single source of truth. this script DERIVES the shadcn registry from it
 // and mechanically checks that every downstream copy stays byte-identical.
 //
-//   bun scripts/generate-registry.ts build      write registry.json + r/*.json
-//   bun scripts/generate-registry.ts check      fail if generated artifacts are stale (CI)
-//   bun scripts/generate-registry.ts validate    schema-validate the generated registry
-//   bun scripts/generate-registry.ts drift [--strict]   report consumer copy drift
+//   bun repo/release/generate-registry.ts build      write registry.json + r/*.json
+//   bun repo/release/generate-registry.ts check      fail if generated artifacts are stale (CI)
+//   bun repo/release/generate-registry.ts validate    schema-validate the generated registry
+//   bun repo/release/generate-registry.ts drift [--strict]   report consumer copy drift
 //
-// see registry/README.md for the full design.
+// see repo/release/registry/README.md for the full design.
 
 import { readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -51,7 +51,7 @@ async function check() {
   const { registry, skins } = await buildRegistry()
   const indexPath = join(outDir, 'registry.json')
   if (!existsSync(indexPath))
-    fail(`registry not generated yet — run: bun scripts/generate-registry.ts build`)
+    fail(`registry not generated yet — run: bun repo/release/generate-registry.ts build`)
 
   // build to a fresh sandbox and compare byte-for-byte
   const { execSync } = await import('node:child_process')
@@ -69,13 +69,13 @@ async function check() {
   }
   if (stale.length) {
     fail(
-      `generated registry is stale (run \`bun scripts/generate-registry.ts build\` and commit):\n  ${stale.join('\n  ')}`
+      `generated registry is stale (run \`bun repo/release/generate-registry.ts build\` and commit):\n  ${stale.join('\n  ')}`
     )
   }
   const exportIssues = checkSkinPackageExports(skins)
   if (exportIssues.length) {
     fail(
-      `thestralui skin package exports are stale (run \`bun scripts/generate-registry.ts build\` and commit):\n  ${exportIssues.join('\n  ')}`
+      `thestralui skin package exports are stale (run \`bun repo/release/generate-registry.ts build\` and commit):\n  ${exportIssues.join('\n  ')}`
     )
   }
   ok(`registry artifacts are up to date (${registry.items.length} item(s))`)

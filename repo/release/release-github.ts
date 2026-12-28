@@ -214,7 +214,7 @@ export function createStableReleaseOperations(
           '-f',
           'body=' +
             (await readFile(
-              new URL('../.github/PULL_REQUEST_TEMPLATE/release.md', import.meta.url),
+              new URL('../../.github/PULL_REQUEST_TEMPLATE/release.md', import.meta.url),
               'utf8'
             )),
         ])
@@ -246,7 +246,9 @@ export function createStableReleaseOperations(
     },
 
     sleep(ms) {
-      return new Promise((resolve) => setTimeout(resolve, ms))
+      return new Promise((resolve) => {
+        setTimeout(resolve, ms)
+      })
     },
   }
 }

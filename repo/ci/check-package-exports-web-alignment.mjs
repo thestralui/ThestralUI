@@ -1,32 +1,13 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { discoverWorkspaces } from '../build/workspaces.ts'
 
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'build'])
 const RUNTIME_KEYS = ['react-native', 'browser', 'module', 'import', 'require', 'default']
 const REQUIRED_KEYS = ['react-native', 'browser', 'default']
 const MAX_REPORT = Number(process.env.EXPORTS_CHECK_MAX_REPORT || 200)
 const SHOULD_FIX = process.argv.includes('--fix')
 const EXCLUDED_PACKAGES = new Set(['@thestralui/vite-plugin-internal'])
-
-function walkPackageJsonFiles(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (IGNORED_DIRS.has(entry.name)) continue
-
-    const nextPath = `${dir}/${entry.name}`
-
-    if (entry.isDirectory()) {
-      walkPackageJsonFiles(nextPath, out)
-      continue
-    }
-
-    if (entry.isFile() && entry.name === 'package.json') {
-      out.push(nextPath)
-    }
-  }
-
-  return out
-}
 
 function isObject(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value)
@@ -122,25 +103,12 @@ function checkAndMaybeFixExports(file, pkg) {
 }
 
 function main() {
-  const files = walkPackageJsonFiles('code')
   const allIssues = []
   const fixedFiles = []
-
-  for (const file of files) {
-    let pkg
-    try {
-      pkg = JSON.parse(readFileSync(file, 'utf8'))
-    } catch (error) {
-      allIssues.push({
-        file,
-        exportPath: '.',
-        missing: [
-          `invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
-        ],
-      })
-      continue
-    }
-
+  for (const { relativeDir, manifest: pkg } of discoverWorkspaces(process.cwd(), {
+    includeStandalone: true,
+  })) {
+    const file = relativeDir + '/package.json'
     const { issues, fixed } = checkAndMaybeFixExports(file, pkg)
     allIssues.push(...issues)
 

@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { sourceFiles } from '../../ci/probes/integrity'
-import type { WorkspacePackage } from '../v3-release-dry-run-lib'
+import { sourceFiles } from '../probes/integrity'
+import type { WorkspacePackage } from '../../release/v3-release-dry-run-lib'
 import { sha512, type Fields } from './production-dependencies'
-import { sourceRevision } from './source-revision.mjs'
+import { sourceRevision } from '../../release/lib/source-revision.mjs'
 import {
   packedManifestArgs,
   packWorkspaceArgs,
   readPackedManifest,
-} from './workspace-archive'
+} from '../../release/lib/workspace-archive'
 
 export function cachedArchivePaths(root: string) {
   return sourceFiles(root).filter((path) => /\.(?:tgz|tar\.gz)$/i.test(path))

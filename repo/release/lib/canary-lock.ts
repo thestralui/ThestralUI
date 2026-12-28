@@ -1,7 +1,10 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { packWorkspace, runtimeLockFields } from './workspace-archive'
-import { preparedArchives, verifiedManifest } from './security-supply-chain-archives'
+import {
+  preparedArchives,
+  verifiedManifest,
+} from '../../ci/lib/security-supply-chain-archives'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
@@ -17,14 +20,14 @@ import {
   sha512,
   type BunLock,
   type Fields,
-} from './production-dependencies'
+} from '../../ci/lib/production-dependencies'
 
-const canonicalCanary = 'code/tests/v3-canary'
+const canonicalCanary = 'tests/packed-consumers/v3-canary'
 
 export async function reviewedCanary(root: string, lock: BunLock) {
   const dir = join(root, canonicalCanary)
   const committed = JSON.parse(
-    readFileSync(join(root, 'gates/packed-canary.lock'), 'utf8')
+    readFileSync(join(root, 'repo/ci/gates/packed-canary.lock'), 'utf8')
   ) as {
     lockfileVersion: number
     workspaces: Record<string, Fields>

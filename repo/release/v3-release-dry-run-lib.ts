@@ -1,7 +1,8 @@
+import { discoverWorkspaces } from '../build/workspaces'
 import { publishedPackageName, releaseRegistry } from './release-npm-registry'
 import { builtinModules } from 'node:module'
 import { createHash } from 'node:crypto'
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { lstat, readFile, readdir, realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseSync, Visitor } from 'oxc-parser'
@@ -176,47 +177,21 @@ export async function sha256File(file: string): Promise<string> {
   return sha256(await readFile(file))
 }
 
-function ignoredDirectory(name: string): boolean {
-  return (
-    name === '.git' || name === '.turbo' || name === 'dist' || name === 'node_modules'
-  )
-}
-
-async function discoverPackageJsonFiles(dir: string, output: string[]): Promise<void> {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') && entry.name !== '.config') continue
-    const absolute = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      if (!ignoredDirectory(entry.name)) await discoverPackageJsonFiles(absolute, output)
-    } else if (entry.isFile() && entry.name === 'package.json') {
-      output.push(absolute)
-    }
-  }
-}
-
 export async function discoverPublicWorkspacePackages(
   repoRoot: string
 ): Promise<WorkspacePackage[]> {
-  const packageJsonFiles: string[] = []
-  await discoverPackageJsonFiles(join(repoRoot, 'code'), packageJsonFiles)
   const packages: WorkspacePackage[] = []
-  for (const packageJson of packageJsonFiles) {
-    const manifest = await readJson<PackageManifest>(packageJson)
-    if (
-      manifest.private === true ||
-      typeof manifest.name !== 'string' ||
-      typeof manifest.version !== 'string'
-    ) {
-      continue
-    }
-    const dir = resolve(packageJson, '..')
-    packages.push({
-      name: manifest.name,
-      version: manifest.version,
-      dir,
-      relativeDir: relative(repoRoot, dir),
-      manifest,
-    })
+  for (const {
+    name,
+    manifest,
+    root: dir,
+    relativeDir,
+    private: isPrivate,
+  } of discoverWorkspaces(repoRoot, {
+    includeStandalone: !existsSync(join(repoRoot, 'package.json')),
+  })) {
+    if (isPrivate || typeof manifest.version !== 'string') continue
+    packages.push({ name, version: manifest.version, dir, relativeDir, manifest })
   }
   return packages.sort((left, right) => left.name.localeCompare(right.name))
 }

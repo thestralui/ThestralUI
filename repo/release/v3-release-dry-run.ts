@@ -75,8 +75,8 @@ const help = `
 ThestralUI v3 G1 packed release dry run
 
 Usage:
-  bun scripts/v3-release-dry-run.ts --base <git-ref> --canary <dir> [options]
-  bun scripts/v3-release-dry-run.ts --package @thestralui/core --package thestralui --canary <dir>
+  bun repo/release/v3-release-dry-run.ts --base <git-ref> --canary <dir> [options]
+  bun repo/release/v3-release-dry-run.ts --package @thestralui/core --package thestralui --canary <dir>
 
 Package selection (one is required):
   --base <ref>              Derive changed public packages from ref...HEAD + worktree
@@ -719,7 +719,8 @@ async function main(): Promise<void> {
       new Set(packages.map((pkg) => pkg.name))
     )
     assertInternalDependenciesArePacked(isolatedManifest, packedNames)
-    const reviewed = options.canary === join(options.repoRoot, 'code/tests/v3-canary')
+    const reviewed =
+      options.canary === join(options.repoRoot, 'tests/packed-consumers/v3-canary')
     if (reviewed && options.build !== 'skip') {
       // The staged release retains full declaration maps. The reviewed lock pins CI's JS build.
       console.info('\n[G1 build] reviewed CI workspace archives')

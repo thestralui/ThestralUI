@@ -71,7 +71,7 @@ export function productionSbom(
   roots = [...artifacts.keys()]
 ) {
   if (!artifacts.size) throw Error('Empty public package inventory')
-  const platformFile = join(root, 'gates/platform-licenses.json')
+  const platformFile = join(root, 'repo/ci/gates/platform-licenses.json')
   const platform: Record<string, PlatformLicense> = existsSync(platformFile)
     ? JSON.parse(readFileSync(platformFile, 'utf8'))
     : {}

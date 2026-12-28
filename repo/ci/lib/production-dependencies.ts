@@ -5,7 +5,7 @@ import {
   DEPENDENCY_FIELDS,
   RUNTIME_DEPENDENCY_FIELDS,
   type PackageManifest,
-} from '../v3-release-dry-run-lib'
+} from '../../release/v3-release-dry-run-lib'
 
 export interface Fields extends PackageManifest {
   optionalPeers?: string[]

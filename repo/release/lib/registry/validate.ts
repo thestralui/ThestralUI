@@ -1,6 +1,6 @@
 import type { Registry, RegistryItem } from './types'
 
-// targeted validation against registry/schema/registry-item.schema.json.
+// targeted validation against repo/release/registry/schema/registry-item.schema.json.
 // we assert the constraints that actually matter for installability rather than
 // pulling in a full draft-07 validator: required fields, the type enum, the
 // files array shape, and the "target required for registry:file/page" rule.

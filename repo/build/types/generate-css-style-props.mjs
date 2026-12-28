@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { parseSync } from 'oxc-parser'
 
 // the runtime must recognize the same css keys its public types accept.
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const require = createRequire(resolve(root, 'code/core/web/package.json'))
 const manifest = require.resolve('csstype/package.json')
 const version = JSON.parse(await readFile(manifest, 'utf8')).version

@@ -11,9 +11,9 @@
 // pin. A refusal here is npm saying that version is in use, which is the
 // answer, so it is reported and the run continues.
 //
-//   bun scripts/prune-lsp-versions.ts                      # what it would do
-//   bun scripts/prune-lsp-versions.ts --execute --otp 123456
-//   bun scripts/prune-lsp-versions.ts --version 2.7.7 --execute --otp 123456
+//   bun repo/release/prune-lsp-versions.ts                      # what it would do
+//   bun repo/release/prune-lsp-versions.ts --execute --otp 123456
+//   bun repo/release/prune-lsp-versions.ts --version 2.7.7 --execute --otp 123456
 //
 // The one rule npm will NOT enforce for us: unpublishing a package's last
 // remaining version deletes the package itself, which takes its trusted
@@ -40,7 +40,7 @@ if (args.includes('--version') && !explicit) {
 
 const umbrella = JSON.parse(
   readFileSync(
-    join(import.meta.dirname, '../code/lsp/npm/thestralui-lsp/package.json'),
+    join(import.meta.dirname, '../../code/lsp/npm/thestralui-lsp/package.json'),
     'utf8'
   )
 ) as { name: string; optionalDependencies?: Record<string, string> }

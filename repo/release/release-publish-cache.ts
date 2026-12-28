@@ -27,7 +27,9 @@ export async function getReusablePublishWorkspace(
     if (manifest.name === name && manifest.version === version) {
       return relative(tmpDir, workspaceDir)
     }
-  } catch {}
+  } catch {
+    // An unreadable cache entry is a miss.
+  }
 
   return null
 }

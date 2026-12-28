@@ -23,7 +23,7 @@ them into the local registry.
 
 Publishing requires a confirmed manual release workflow. GitHub Actions supplies
 its package-write token as `NODE_AUTH_TOKEN`. Client apps use a package-read
-credential. See [Installing ThestralUI in an app](../docs/reference/intro/installation.mdx).
+credential. See [Installing ThestralUI in an app](../../docs/reference/intro/installation.mdx).
 
 ## Canary contract
 
@@ -34,7 +34,7 @@ Any canary ThestralUI workspace dependency without a staged tarball is fatal.
 
 A fresh run builds declarations before packing. It keeps the full release archives,
 including declaration maps, and runs the CI JS build for the selected workspaces before
-checking their exact bytes against `gates/packed-canary.lock`. That CI build removes
+checking their exact bytes against `repo/ci/gates/packed-canary.lock`. That CI build removes
 generated declaration maps from the workspace. The frozen consumer installs the original
 staged archives. `--built-release` uses already built release candidates and still prepares
 the CI workspace for this comparison. `--skip-build` requires the reviewed CI outputs
@@ -66,7 +66,7 @@ This resolves the changed public package roots and their full internal ThestralU
 dependency closure. It does not build, copy, pack, install, or run the canary.
 
 ```sh
-bun scripts/v3-release-dry-run.ts \
+bun repo/release/v3-release-dry-run.ts \
   --base <release-staging-base-sha> \
   --canary <g0-canary-dir> \
   --plan-only
@@ -75,7 +75,7 @@ bun scripts/v3-release-dry-run.ts \
 An explicit set can replace `--base`:
 
 ```sh
-bun scripts/v3-release-dry-run.ts \
+bun repo/release/v3-release-dry-run.ts \
   --package @thestralui/compiler-core \
   --package @thestralui/vite-plugin \
   --package thestralui \
@@ -90,7 +90,7 @@ bun scripts/v3-release-dry-run.ts \
 Run only after the coordinator releases the single heavy lane:
 
 ```sh
-bun scripts/v3-release-dry-run.ts \
+bun repo/release/v3-release-dry-run.ts \
   --base <release-staging-base-sha> \
   --canary <g0-canary-dir> \
   --packer npm \

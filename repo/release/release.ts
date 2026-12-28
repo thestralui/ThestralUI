@@ -16,7 +16,8 @@ import {
 } from './release-npm-registry'
 import { retryTransientPublish } from './release-publish-retry'
 import { computePublishTag } from './release-publish-tag'
-import { spawnify } from './spawnify'
+import { spawnify } from '../build/spawnify'
+import { discoverWorkspaces } from '../build/workspaces'
 import {
   publishCommand,
   sha256File,
@@ -67,7 +68,6 @@ if (
   throw new Error(`Invalid release version: ${explicitVersion || '(empty)'}`)
 }
 
-const skipStarters = canary || skipAll || process.argv.includes('--skip-starters')
 const skipVersion = shouldFinish || rePublish || process.argv.includes('--skip-version')
 const shouldPatch = process.argv.includes('--patch')
 const shouldMinor = process.argv.includes('--minor')
@@ -99,7 +99,9 @@ const skipFinish =
 const skipPush = process.argv.includes('--skip-push')
 const forcePublishAll = process.argv.includes('--force-publish-all')
 
-const curVersion = fs.readJSONSync('./code/ui/thestralui/package.json').version
+const curVersion = discoverWorkspaces().find((pkg) => pkg.name === 'thestralui')?.manifest
+  .version
+if (typeof curVersion !== 'string') throw Error('Missing thestralui workspace version')
 
 async function getLastReleaseRef(): Promise<string | null> {
   if (process.env.RELEASE_BASE_REF) {
@@ -115,7 +117,9 @@ async function getLastReleaseRef(): Promise<string | null> {
     const tag = stdout.trim()
     const { stdout: dateStr } = await exec(`git log -1 --format=%ct ${tag}`)
     tagRef = { ref: tag, date: Number(dateStr.trim()) }
-  } catch {}
+  } catch {
+    // A checkout may have no stable release tag.
+  }
 
   try {
     const { stdout } = await exec(`git log --grep='^canary' --format='%H %ct' -1`)
@@ -123,7 +127,9 @@ async function getLastReleaseRef(): Promise<string | null> {
     if (hash) {
       canaryRef = { ref: hash, date: Number(dateStr) }
     }
-  } catch {}
+  } catch {
+    // A checkout may have no canary commit.
+  }
 
   if (!tagRef && !canaryRef) return null
   if (!tagRef) return canaryRef!.ref
@@ -208,7 +214,9 @@ const nextVersion = (() => {
 
 const sleep = (ms: number) => {
   console.info(`Sleeping ${ms}ms`)
-  return new Promise((res) => setTimeout(res, ms))
+  return new Promise((res) => {
+    setTimeout(res, ms)
+  })
 }
 
 if (!skipVersion) {
@@ -219,72 +227,6 @@ if (!skipVersion) {
 
 const currentBranch = (await exec(`git rev-parse --abbrev-ref HEAD`)).stdout.trim()
 const isMain = currentBranch === 'main'
-
-async function getWorkspacePackages() {
-  const rootPkg = await fs.readJSON('package.json')
-  const workspaceGlobs = rootPkg.workspaces || []
-  const packages: { name: string; location: string }[] = []
-
-  for (const pattern of workspaceGlobs) {
-    // normalize pattern: remove leading ./ and handle glob patterns
-    const normalizedPattern = pattern.replace(/^\.\//, '')
-
-    if (normalizedPattern.includes('**')) {
-      // for **/* patterns, we need to scan subdirectories
-      // e.g., code/ui/**/* -> scan all subdirs of code/ui/
-      const baseDir = normalizedPattern.split('**')[0].replace(/\/$/, '')
-      try {
-        const entries = await fs.readdir(baseDir, { withFileTypes: true })
-        for (const entry of entries) {
-          if (!entry.isDirectory()) continue
-          const pkgPath = path.join(baseDir, entry.name, 'package.json')
-          try {
-            const pkg = await fs.readJSON(pkgPath)
-            if (pkg.name) {
-              packages.push({ name: pkg.name, location: path.join(baseDir, entry.name) })
-            }
-          } catch {
-            // skip directories without package.json
-          }
-        }
-      } catch {
-        // skip patterns that don't resolve
-      }
-    } else if (normalizedPattern.includes('*')) {
-      // for single * patterns, scan the parent directory
-      const baseDir = normalizedPattern.replace(/\/\*$/, '')
-      try {
-        const entries = await fs.readdir(baseDir, { withFileTypes: true })
-        for (const entry of entries) {
-          if (!entry.isDirectory()) continue
-          const pkgPath = path.join(baseDir, entry.name, 'package.json')
-          try {
-            const pkg = await fs.readJSON(pkgPath)
-            if (pkg.name) {
-              packages.push({ name: pkg.name, location: path.join(baseDir, entry.name) })
-            }
-          } catch {
-            // skip directories without package.json
-          }
-        }
-      } catch {
-        // skip patterns that don't resolve
-      }
-    } else {
-      // exact path - just check if it has a package.json
-      try {
-        const pkg = await fs.readJSON(path.join(normalizedPattern, 'package.json'))
-        if (pkg.name) {
-          packages.push({ name: pkg.name, location: normalizedPattern })
-        }
-      } catch {
-        // skip if no package.json
-      }
-    }
-  }
-
-  return packages
-}
 
 async function run() {
   try {
@@ -318,50 +260,29 @@ async function run() {
       await spawnify(`git pull --rebase origin ${currentBranch}`)
     }
 
-    const packagePaths = await getWorkspacePackages()
-
-    const allPackageJsons = (
-      await Promise.all(
-        packagePaths
-          .filter((i) => i.location !== '.' && !i.name.startsWith('@takeout'))
-          .flatMap(async ({ name, location }) => {
-            const cwd = path.join(process.cwd(), location)
-            const json = await fs.readJSON(path.join(cwd, 'package.json'))
-            const item = {
-              name,
-              cwd,
-              json,
-              path: path.join(cwd, 'package.json'),
-              directory: location,
-            }
-
-            if (json.alsoPublishAs) {
-              console.info(
-                ` ${name}: Also publishing as ${json.alsoPublishAs.join(', ')}`
-              )
-              return [
-                item,
-                ...json.alsoPublishAs.map((name: string) => ({
-                  ...item,
-                  json: { ...json, name },
-                  name,
-                })),
-              ]
-            }
-
-            return [item]
-          })
+    const allPackageJsons = discoverWorkspaces()
+      .filter(
+        ({ lane, manifest }) =>
+          (lane === 'regular' || lane === 'private') && !manifest.skipPublish
       )
-    )
-      .flat()
-      .filter((x) => !x.json['skipPublish'])
+      .flatMap(({ name, root: cwd, manifest: json, relativeDir: directory }) => {
+        const item = { name, cwd, json, path: path.join(cwd, 'package.json'), directory }
+        if (!json.alsoPublishAs) return [item]
+        console.info(` ${name}: Also publishing as ${json.alsoPublishAs.join(', ')}`)
+        return [
+          item,
+          ...json.alsoPublishAs.map((name: string) => ({
+            ...item,
+            json: { ...json, name },
+            name,
+          })),
+        ]
+      })
 
     const packageJsons = allPackageJsons
-      .filter((x) => {
-        return !x.json.private
-      })
+      .filter(({ json }) => !json.private)
       // slow things last
-      .sort((a, b) => {
+      .sort((a) => {
         if (a.name.includes('font-') || a.name.includes('-icons')) {
           return 1
         }
@@ -529,11 +450,7 @@ async function run() {
     if (!shouldFinish && !dryRun) {
       if (!skipChecks) {
         console.info('run checks')
-        await Promise.all([
-          spawnify(`chmod ug+x ./node_modules/.bin/thestralui`),
-          spawnify(`bun run check`),
-          spawnify(`bun run lint`),
-        ])
+        await Promise.all([spawnify(`bun run check`), spawnify(`bun run lint`)])
         await spawnify(`bun run typecheck`)
       }
       if (!skipTest) {
@@ -695,11 +612,11 @@ async function run() {
       const stage = spawn(
         'bun',
         [
-          'scripts/v3-release-dry-run.ts',
+          'repo/release/v3-release-dry-run.ts',
           '--package-list',
           packageList,
           '--canary',
-          'code/tests/v3-canary',
+          'tests/packed-consumers/v3-canary',
           '--packer',
           canary ? 'bun' : 'npm',
           '--out-dir',
@@ -1036,21 +953,6 @@ async function run() {
           console.info(`✅ ${skipPush ? 'Versioned locally' : 'Pushed and versioned'}\n`)
         }
       }
-
-      // console.info(`All done, cleanup up in...`)
-      // await sleep(2 * 1000)
-      // // then remove old prepub tag
-      // await pMap(
-      //   packageJsons,
-      //   async ({ name, cwd }) => {
-      //     await spawnify(`npm dist-tag remove ${name}@${version} prepub`, {
-      //       cwd,
-      //     }).catch((err) => console.error(err))
-      //   },
-      //   {
-      //     concurrency: 20,
-      //   }
-      // )
     }
 
     console.info(`✅ Done\n`)
@@ -1071,7 +973,11 @@ if (intoIdx !== -1) {
   const targetDir = path.resolve(targetArg.replace(/^~/, process.env.HOME!))
 
   ;(async () => {
-    const packages = await getWorkspacePackages()
+    const packages = discoverWorkspaces().map(({ name, relativeDir, manifest }) => ({
+      name,
+      location: relativeDir,
+      manifest,
+    }))
     const targetPackages: Array<{
       name: string
       location: string
@@ -1081,9 +987,8 @@ if (intoIdx !== -1) {
     const targetModulesDir = await fs.realpath(join(targetDir, 'node_modules'))
     const byName = new Map(packages.map((pkg) => [pkg.name, pkg]))
     const installedNames = new Map(packages.map(({ name }) => [name, name]))
-    for (const { name, location } of packages) {
+    for (const { name, manifest } of packages) {
       if (name.startsWith('@')) continue
-      const manifest = await fs.readJSON(join(location, 'package.json'))
       if (!manifest.private && !manifest.skipPublish) {
         installedNames.set(publishedPackageName(name), name)
       }

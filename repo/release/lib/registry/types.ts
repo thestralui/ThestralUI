@@ -5,7 +5,7 @@
 // content, name, title, npm dependencies, cross-skin registry dependencies) and
 // reads only the NON-derivable bits from a co-located manifest.
 
-// shadcn registry-item type enum (registry/schema/registry-item.schema.json)
+// shadcn registry-item type enum (repo/release/registry/schema/registry-item.schema.json)
 export type RegistryItemType =
   | 'registry:lib'
   | 'registry:block'
@@ -70,7 +70,7 @@ export type Registry = {
  * skin file as `code/ui/<skin-source>/<Component>.manifest.ts`:
  *
  *   // code/ui/<skin-source>/Button.manifest.ts
- *   import type { SkinManifest } from '../../../../scripts/lib/registry/types'
+ *   import type { SkinManifest } from '../../../../repo/release/lib/registry/types'
  *   export const manifest = {
  *     description: 'A styled, v2-compatible button built on @thestralui/ui.',
  *     categories: ['controls'],

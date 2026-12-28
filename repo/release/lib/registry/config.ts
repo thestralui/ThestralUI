@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 
-// repo root (this file is scripts/lib/registry/config.ts)
-export const repoRoot = join(import.meta.dir, '..', '..', '..')
+// repo root (this file is repo/release/lib/registry/config.ts)
+export const repoRoot = join(import.meta.dir, '../../../..')
 
 // ---------------------------------------------------------------------------
 // skin source root — the single source of truth.
@@ -16,7 +16,7 @@ export const skinSourceRoot = join(repoRoot, 'code/ui/thestralui/src/components'
 export const skinPackagePath = join(repoRoot, 'code/ui/thestralui/package.json')
 
 // where generated registry artifacts are written (checked in, served in CI)
-export const outDir = join(repoRoot, 'registry/json')
+export const outDir = join(repoRoot, 'repo/release/registry/json')
 
 // registry index metadata
 export const registryName = 'thestralui'
@@ -75,14 +75,14 @@ export const driftConsumers: DriftConsumer[] = [
   {
     key: 'site',
     displayNamePrefix: 'Site',
-    dir: 'code/thestralui.dev/components',
+    dir: 'apps/docs-site/components',
     filename: (b) => `${b}.tsx`,
     writeAuthorized: false,
   },
   {
     key: 'v3-canary',
     displayNamePrefix: 'Canary',
-    dir: 'code/tests/v3-canary/src/components',
+    dir: 'tests/packed-consumers/v3-canary/src/components',
     filename: (b) => `${b}.tsx`,
     writeAuthorized: false,
   },
@@ -92,14 +92,14 @@ export const driftConsumers: DriftConsumer[] = [
   {
     key: 'ci-blank-web',
     displayNamePrefix: '',
-    dir: 'registry/ci/blank-web/components/thestralui',
+    dir: 'tests/registry/blank-web/components/thestralui',
     filename: (b) => `${b}.tsx`,
     writeAuthorized: true,
   },
   {
     key: 'ci-blank-expo',
     displayNamePrefix: '',
-    dir: 'registry/ci/blank-expo/components/thestralui',
+    dir: 'tests/registry/blank-expo/components/thestralui',
     filename: (b) => `${b}.tsx`,
     writeAuthorized: true,
   },

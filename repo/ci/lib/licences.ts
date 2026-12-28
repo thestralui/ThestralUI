@@ -18,10 +18,10 @@ interface Policy {
 }
 
 const policy = Bun.TOML.parse(
-  readFileSync(new URL('../../ci/licences.toml', import.meta.url), 'utf8')
+  readFileSync(new URL('../licences.toml', import.meta.url), 'utf8')
 ) as Policy
 
-const notices = readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8')
+const notices = readFileSync(new URL('../../../LICENSE', import.meta.url), 'utf8')
 for (const credit of [
   'caniuse-lite',
   'Alexis Deveria',
@@ -40,7 +40,7 @@ export const toolingOnly = (name: string) => policy.tooling_only.includes(name)
 export function packageClass(name: string) {
   const kind = policy.published[name]
   if (kind !== 'runtime' && kind !== 'tooling')
-    throw Error('Unclassified published package in ci/licences.toml: ' + name)
+    throw Error('Unclassified published package in repo/ci/licences.toml: ' + name)
   return kind
 }
 
