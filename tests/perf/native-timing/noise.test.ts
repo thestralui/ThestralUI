@@ -37,7 +37,7 @@ test('concurrent builds are attributed to their own worktree across tools and di
     return new Map([
       [555550, '/repo'],
       [555551, '/other'],
-      [555552, '/repo/code/test-app'],
+      [555552, '/repo/apps/harness'],
       [555553, '/repo/android'],
       [555554, '/repo-other'],
       [555555, '/'],

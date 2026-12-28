@@ -3,7 +3,7 @@ allprojects { project ->
     if (project.path == ':app') {
         project.plugins.withId('com.android.application') {
             def root = project.rootDir.toPath().resolve('../../..').normalize().toFile()
-            def sources = new File(root, 'scripts/native-lanes/android-test')
+            def sources = new File(root, 'tests/native/android/instrumentation')
             project.repositories.exclusiveContent {
                 forRepository {
                     project.repositories.maven { url = new File(root, 'node_modules/detox/Detox-android') }

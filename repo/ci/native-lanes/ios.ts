@@ -14,14 +14,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { checkJava } from './android'
 import { journeys } from './contracts'
-import { sha256File } from '../v3-release-dry-run-lib'
+import { sha256File } from '../../release/v3-release-dry-run-lib'
 
 const {
   withEmbeddedCompilerFixturesSync,
-} = require('../../code/test-app/e2e/compiler-fixtures')
+} = require('../../../tests/e2e/native/compiler-fixtures')
 const runtime = 'com.apple.CoreSimulator.SimRuntime.iOS-26-3'
 const model = 'com.apple.CoreSimulator.SimDeviceType.iPhone-17'
-const testApp = resolve(import.meta.dir, '../../code/test-app')
+const testApp = resolve(import.meta.dir, '../../../apps/harness')
 const bundleId = JSON.parse(readFileSync(join(testApp, 'app.json'), 'utf8')).expo.ios
   .bundleIdentifier as string
 type Sim = (...args: string[]) => string
@@ -131,7 +131,8 @@ async function qualify(evidence: string) {
       .join(' '),
     MAESTRO_CLI_NO_ANALYTICS: '1',
   }
-  const flow = '.maestro/flows/native-cross-platform-appearance.yaml'
+  const flow =
+    '../../tests/e2e/maestro/harness/.maestro/flows/native-cross-platform-appearance.yaml'
   const app = join(
     derived,
     'Build/Products/Release-iphonesimulator/thestraluitestapp.app'
@@ -157,7 +158,7 @@ async function qualify(evidence: string) {
         run(
           'bash',
           [
-            resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+            resolve(import.meta.dir, '../../../.github/scripts/studio-ios-build.sh'),
             'Release',
             '--prepared',
             'thestraluitestapp',
@@ -220,7 +221,10 @@ async function qualify(evidence: string) {
           process.env.NATIVE_CROSS_PLATFORM_MAESTRO_CLI
             ? [
                 'bash',
-                resolve(import.meta.dir, '../../.github/scripts/studio-ios-maestro.sh'),
+                resolve(
+                  import.meta.dir,
+                  '../../../.github/scripts/studio-ios-maestro.sh'
+                ),
                 'native-cross-platform-detox',
                 phone,
               ]
@@ -280,7 +284,7 @@ async function qualify(evidence: string) {
         await assertInstalledBundle(candidate, installed())
         detox(journey, journey, [
           '--runTestsByPath',
-          'e2e/NativeCrossPlatformAppearance.native-cross-platform.ts',
+          '../../tests/e2e/native/NativeCrossPlatformAppearance.native-cross-platform.ts',
         ])
         run(
           maestro,

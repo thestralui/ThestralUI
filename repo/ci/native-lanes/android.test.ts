@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import profiles from '../../code/test-app/e2e/android-profiles.json'
+import profiles from '../../../tests/e2e/native/android-profiles.json'
 import {
   assertAcceleration,
   assertAndroidJava,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, unlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { sha256File } from '../v3-release-dry-run-lib'
+import { sha256File } from '../../release/v3-release-dry-run-lib'
 
 export const maestroVersion = '2.4.0'
 export const maestroDigest =
@@ -16,9 +16,9 @@ export async function verifyMaestroArchive(archive: string) {
 }
 export function flowFiles() {
   return [
-    'code/test-app/flows',
-    'code/test-app/.maestro/flows',
-    'scripts/native-lanes/consumer/flows',
+    'tests/e2e/maestro/harness/flows',
+    'tests/e2e/maestro/harness/.maestro/flows',
+    'tests/packed-consumers/native/device/flows',
   ].flatMap((dir) =>
     [...new Bun.Glob('*.yaml').scanSync(dir)].sort().map((file) => join(dir, file))
   )

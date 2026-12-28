@@ -2,7 +2,7 @@
 set -e
 
 # Run Maestro tests locally for test-app and test-app-go
-# Usage: ./scripts/test-native-local.sh [test-app|test-app-go|all]
+# Usage: ./repo/ci/test-native-local.sh [test-app|test-app-go|all]
 # Default: all
 
 export PATH="$PATH:$HOME/.maestro/bin"
@@ -78,9 +78,9 @@ find_and_install_app() {
 run_test_app() {
     echo ""
     echo "=== Test App ==="
-    if find_and_install_app "thestraluitestapp" "code/test-app"; then
-        cd code/test-app
-        maestro test flows/ --exclude-tags=util
+    if find_and_install_app "thestraluitestapp" "apps/harness"; then
+        cd apps/harness
+        maestro test ../../tests/e2e/maestro/harness/flows/ --exclude-tags=util
         cd ../..
         echo "Test App tests passed!"
     else
@@ -92,8 +92,8 @@ run_test_app_go() {
     echo ""
     echo "=== Test App Go ==="
     if xcrun simctl get_app_container "$BOOTED_SIM" host.exp.Exponent > /dev/null; then
-        cd code/test-app-go
-        maestro test flows/ --exclude-tags=util
+        cd apps/expo-go
+        maestro test ../../tests/e2e/maestro/expo-go/flows/ --exclude-tags=util
         cd ../..
         echo "Test App Go tests passed!"
     else

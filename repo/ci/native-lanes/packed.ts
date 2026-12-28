@@ -12,7 +12,7 @@ import {
   sha256File,
   type PackedArtifact,
   type PackageManifest,
-} from '../v3-release-dry-run-lib'
+} from '../../release/v3-release-dry-run-lib'
 
 const roots = [
   '@thestralui/button',
@@ -20,7 +20,7 @@ const roots = [
   '@thestralui/switch',
   '@thestralui/config',
 ]
-const consumer = join(import.meta.dir, 'consumer')
+const consumer = join(import.meta.dir, '../../../tests/packed-consumers/native/device')
 type Archive = Pick<PackedArtifact, 'name' | 'tarball' | 'sha256'>
 
 export async function assertBundleArchives(
@@ -67,7 +67,7 @@ async function prepare(pack: string) {
   const nativeVersions: Record<string, string> = {}
   if (process.env.A107 && process.env.NATIVE_CROSS_PLATFORM_LANE === 'ios') {
     // Precompiled Expo frameworks must share the native ABI of the frozen SDK graph.
-    const workspace = resolve(import.meta.dir, '../..')
+    const workspace = resolve(import.meta.dir, '../../..')
     const modules = join(workspace, 'node_modules')
     const root = await readJson<{ patchedDependencies: Record<string, string> }>(
       join(workspace, 'package.json')
@@ -161,7 +161,7 @@ async function smoke(platform: string, device: string, dir: string) {
     command('pod', ['install'], join(dir, 'ios'))
     if (process.env.A107 && process.env.DERIVED_DATA) {
       command('bash', [
-        resolve(import.meta.dir, '../../.github/scripts/studio-ios-build.sh'),
+        resolve(import.meta.dir, '../../../.github/scripts/studio-ios-build.sh'),
         'Release',
         '--prepared',
         'NativeCrossPlatformConsumer',

@@ -13,7 +13,7 @@ import { createConnection, createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import profile from '../../code/test-app/perf/low-end-profile.json'
+import profile from '../android-timing/low-end-profile.json'
 import { abi } from './build'
 import { save } from './admission'
 

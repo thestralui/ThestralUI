@@ -15,12 +15,12 @@ import {
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import profiles from '../../code/test-app/e2e/android-profiles.json'
+import profiles from '../../../tests/e2e/native/android-profiles.json'
 
 const {
   withEmbeddedCompilerFixturesSync,
-} = require('../../code/test-app/e2e/compiler-fixtures')
-const testApp = resolve(import.meta.dir, '../../code/test-app')
+} = require('../../../tests/e2e/native/compiler-fixtures')
+const testApp = resolve(import.meta.dir, '../../../apps/harness')
 export const androidHostBuildArgs =
   process.platform === 'darwin'
     ? [
@@ -230,9 +230,9 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
           '-PreactNativeDevServerPort=8099',
           ...androidHostBuildArgs,
           '--init-script',
-          '../android-init.gradle',
+          '../../../tests/e2e/native/android-init.gradle',
           '--init-script',
-          '../../../scripts/native-lanes/android-detox.gradle',
+          '../../../repo/ci/native-lanes/android-detox.gradle',
           '--no-daemon',
           '--max-workers=2',
         ],
@@ -374,7 +374,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
         if (serial) break
         if (Date.now() >= deadline) throw Error('Emulator boot timeout for ' + name)
         await delay(1000)
-      } while (true)
+      } while (!serial)
       const device = (...args: string[]) => read(adb, ['-s', serial!, ...args])
       const shell = (...args: string[]) => device('shell', ...args)
       const actual = {
@@ -493,7 +493,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
           '--testMatch',
           '**/AndroidInteraction.android.ts',
           '--runTestsByPath',
-          'e2e/native-cross-platform/AndroidInteraction.android.ts',
+          '../../tests/e2e/native/native-cross-platform/AndroidInteraction.android.ts',
         ])
       )
       for (const journey of ['workspace-light', 'appearance-light', 'appearance-dark']) {
@@ -507,7 +507,7 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             journey,
             [
               '--runTestsByPath',
-              'e2e/NativeCrossPlatformAppearance.native-cross-platform.ts',
+              '../../tests/e2e/native/NativeCrossPlatformAppearance.native-cross-platform.ts',
             ],
             journey
           )
@@ -523,14 +523,14 @@ export async function androidLane(id: string, evidence: string, hardwareOnly = f
             'JUNIT',
             '--output',
             join(dir, journey + '.xml'),
-            '.maestro/flows/native-cross-platform-appearance.yaml',
+            '../../tests/e2e/maestro/harness/.maestro/flows/native-cross-platform-appearance.yaml',
           ])
         })
       }
       attempt(() =>
         run(
           'bun',
-          ['scripts/native-lanes/packed.ts', 'android', serial!, resolve(packed!)],
+          ['repo/ci/native-lanes/packed.ts', 'android', serial!, resolve(packed!)],
           join(testApp, '../..')
         )
       )

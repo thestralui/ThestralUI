@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseAllDocuments } from 'yaml'
-import { readScenarios } from '../../code/test-app/scenarios/contract'
+import { readScenarios } from '../../../tests/support/scenarios/contract'
 
-export const testApp = 'code/test-app'
+export const testApp = 'apps/harness'
 export const devices = ['ios', 'standard', 'low-end'] as const
 export const journeys = [
   'workspace-light',
@@ -73,9 +73,9 @@ export function requireExecuted(expected: string[], assertions: Assertion[]) {
 
 export function readRoster(root: string) {
   const expected: string[] = JSON.parse(
-    readFileSync(join(root, testApp, 'e2e/roster.json'), 'utf8')
+    readFileSync(join(root, 'tests/e2e/native/roster.json'), 'utf8')
   )
-  const scenarios = readScenarios(join(root, testApp, 'scenarios'))
+  const scenarios = readScenarios(join(root, 'tests/support/scenarios'))
   assert.deepEqual(
     scenarios.map((scenario) => scenario.id).sort(),
     [...expected].sort(),

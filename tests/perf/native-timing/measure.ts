@@ -216,7 +216,7 @@ async function main() {
       ((!values['merged-tip'] && values.history === undefined) ||
         command === 'nightly' ||
         command === 'suite'),
-    'Usage: bun scripts/native-timing/measure.ts <pr|aa|canary|nightly|suite|browser> [new-directory] [--serial USB_SERIAL] [--history file] [--merged-tip]'
+    'Usage: bun tests/perf/native-timing/measure.ts <pr|aa|canary|nightly|suite|browser> [new-directory] [--serial USB_SERIAL] [--history file] [--merged-tip]'
   )
   const home = resolve(process.env.NATIVE_TIMING_HOME || '.thestralui/native-timing')
   const root = resolve(folder || join(home, command + '-' + Date.now()))
@@ -378,7 +378,7 @@ if (import.meta.main) {
         folder &&
         !extra.length &&
         (!mode || (profile === 'low-end' && mode === '--recalibrate')),
-      'Usage: bun scripts/native-timing/measure.ts <low-end|browser> <new-evidence-dir> [--recalibrate]'
+      'Usage: bun tests/perf/native-timing/measure.ts <low-end|browser> <new-evidence-dir> [--recalibrate]'
     )
   }
 

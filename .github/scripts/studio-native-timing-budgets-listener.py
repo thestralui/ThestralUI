@@ -102,7 +102,7 @@ def require_paths(checkout, step):
         (".github/scripts/studio-native-timing-budgets-inventory/strict.sb", "strict.sb"),
         (".github/scripts/studio-native-timing-budgets-inventory/serve.py", "serve.py"),
         (".github/scripts/studio-native-timing-budgets-inventory/timing-state.c", "timing-state.c"),
-        ("scripts/native-timing/process-state.ts", "process-state.ts"),
+        ("tests/perf/native-timing/process-state.ts", "process-state.ts"),
     ):
         if (repo / tracked).read_bytes() != (installed / deployed).read_bytes():
             raise SystemExit(f"The installed timing tool differs from this revision: {deployed}")

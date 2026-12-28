@@ -27,13 +27,15 @@ case "$mode" in
     cli=${NATIVE_CROSS_PLATFORM_MAESTRO_CLI:?}
     ;;
   native)
-    cd "$repo/code/test-app"
+    cd "$repo/apps/harness"
+    export FLOWS_DIR="${FLOWS_DIR:-$repo/tests/e2e/maestro/harness/flows}"
     client=--dev-client
     bundle=com.thestralui.thestraluitestapp
     app="$RUNNER_TEMP/thestraluitestapp.app"
     ;;
   go)
-    cd "$repo/code/test-app-go"
+    cd "$repo/apps/expo-go"
+    export FLOWS_DIR="${FLOWS_DIR:-$repo/tests/e2e/maestro/expo-go/flows}"
     client=--go
     bundle=host.exp.Exponent
     curl -fLsS --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.7/Expo-Go-58.0.7.tar.gz -o "$RUNNER_TEMP/expo-go.tar.gz"
@@ -122,6 +124,6 @@ done
 url=$(jq -er '.launchAsset.url' "$RUNNER_TEMP/manifest.json")
 curl -fsS --max-time 900 "$url" -o /dev/null
 if [[ $mode == native ]]; then
-  SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" ./flows/WarmUp.yaml
+  SKIP_FLOWS='' bash "$repo/.github/scripts/run-maestro-flows.sh" "$FLOWS_DIR/WarmUp.yaml"
 fi
 bash "$repo/.github/scripts/run-maestro-flows.sh"

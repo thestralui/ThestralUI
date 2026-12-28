@@ -17,7 +17,7 @@ import { apkIdentity } from './identity'
 
 export const appId = 'com.thestralui.thestraluitestapp'
 export const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
-const source = resolve(import.meta.dir, '../..')
+const source = resolve(import.meta.dir, '../../..')
 
 // Keep the hoisted workspace links relative to each archived revision. Sharing
 // node_modules via a symlink would silently bundle the current checkout twice.
@@ -29,7 +29,7 @@ function copyDependencies(commit: string, root: string) {
     '--',
     'bun.lock',
     'bunfig.toml',
-    'patches',
+    'repo/patches',
   ])
   // A new timing command changes package.json on its own PR. Only script
   // changes are immaterial to the installed dependency graph.
@@ -88,11 +88,13 @@ function packageHash(dir: string) {
 // The two disposable release builds use the same measured screen and native event probe.
 function buildTestApp(root: string, apk: string, canary: boolean) {
   // The parent and candidate can use different workspace names for the same probe.
-  const apps = readdirSync(join(root, 'code')).filter((name) =>
-    existsSync(join(root, 'code', name, 'perf/low-end-budget.json'))
-  )
+  const apps = readdirSync(join(root, 'code'))
+    .map((name) => join(root, 'code', name))
+    .filter((dir) => existsSync(join(dir, 'perf/low-end-budget.json')))
+  const split = existsSync(join(root, 'tests/perf/android-timing/low-end-budget.json'))
+  if (split) apps.push(join(root, 'apps/harness'))
   assert.equal(apps.length, 1, 'Expected one native timing app')
-  const testApp = join(root, 'code', apps[0]!),
+  const testApp = apps[0]!,
     android = join(testApp, 'android')
   const manifestPath = join(testApp, 'app.json')
   const app = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -111,7 +113,7 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
   const perf = join(testApp, 'perf')
   mkdirSync(perf, { recursive: true })
   for (const file of ['FrameActivity.kt', 'FrameFixture.tsx', 'entry.js']) {
-    const src = join(source, 'code/test-app/perf', file)
+    const src = join(source, 'tests/perf/android-timing', file)
     if (src !== join(perf, file)) cpSync(src, join(perf, file))
   }
   // The ordinary production renderer strips Profiler callbacks. Select RN's
@@ -187,7 +189,7 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
   )
   // Expo resolves its production entry from test-app's package manifest.
   writeFileSync(join(testApp, 'index.js'), "require('./perf/entry')\n")
-  const mirror = join(source, 'scripts/native-lanes/android-macos.gradle')
+  const mirror = join(source, 'repo/ci/native-lanes/android-macos.gradle')
   const mac =
     process.platform === 'darwin' && existsSync(mirror) ? ['--init-script', mirror] : []
   run(
@@ -202,7 +204,9 @@ function buildTestApp(root: string, apk: string, canary: boolean) {
       '--no-daemon',
       '--max-workers=2',
       '--init-script',
-      '../android-init.gradle',
+      split
+        ? join(root, 'tests/e2e/native/android-init.gradle')
+        : '../android-init.gradle',
       ...mac,
     ],
     android

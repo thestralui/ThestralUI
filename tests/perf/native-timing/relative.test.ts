@@ -83,7 +83,7 @@ with zipfile.ZipFile(sys.argv[1],"w") as apk:
 }
 
 async function record(dir: string, regression = false) {
-  const probes = probeBlobs(join(import.meta.dir, '../..'))
+  const probes = probeBlobs(join(import.meta.dir, '../../..'))
   const policy: Policy = {
     probes,
     reference: null,

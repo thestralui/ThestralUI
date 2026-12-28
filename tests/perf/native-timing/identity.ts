@@ -14,7 +14,7 @@ export function apkIdentity(path: string): {
   )
 }
 
-export const perf = 'code/test-app/perf'
+export const perf = 'tests/perf/android-timing'
 export const budgetPath = perf + '/low-end-budget.json'
 export function probeBlobs(root: string) {
   const paths = [
@@ -45,7 +45,7 @@ export function probeBlobs(root: string) {
     'identity.ts',
     'apk-identity.py',
   ])
-    paths.push('scripts/native-timing/' + f)
+    paths.push('tests/perf/native-timing/' + f)
   paths.push(
     '.github/scripts/studio-native-timing-budgets-inventory/serve.py',
     '.github/scripts/studio-native-timing-budgets-inventory/timing-state.c'

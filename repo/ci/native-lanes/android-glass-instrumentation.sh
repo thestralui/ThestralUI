@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # After deploying the Glass androidTest APK to the gate emulator, run
-# ANDROID_SERIAL=emulator-5554 scripts/native-lanes/android-glass-instrumentation.sh results.log
+# ANDROID_SERIAL=emulator-5554 repo/ci/native-lanes/android-glass-instrumentation.sh results.log
 # The caller collects the chart images and verifies the full case roster from the log.
 set -euo pipefail
 

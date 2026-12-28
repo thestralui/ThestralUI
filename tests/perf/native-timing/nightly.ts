@@ -25,11 +25,11 @@ export type Policy = {
 }
 
 export function verifyPolicy(policy: Policy, root: string, previous?: Policy) {
-  const profiles = join(root, 'code/test-app/e2e/android-profiles.json')
+  const profiles = join(root, 'tests/e2e/native/android-profiles.json')
   if (existsSync(profiles))
     assert.deepEqual(
       json<{ id: string }[]>(profiles).filter((p) => p.id === 'low-end'),
-      [json(join(root, 'code/test-app/perf/low-end-profile.json'))],
+      [json(join(root, 'tests/perf/android-timing/low-end-profile.json'))],
       'native-timing-budgets low-end profile differs from native-cross-platform'
     )
   assert.deepEqual(policy.probes, probeBlobs(root), 'Probe blob mismatch: remeasure')

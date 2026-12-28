@@ -39,7 +39,7 @@ import { journeys } from './frames'
 import { protectReference } from './evidence'
 import { readBrowserTrials } from './browser'
 
-const root = resolve(import.meta.dir, '../..')
+const root = resolve(import.meta.dir, '../../..')
 const sample = (at: number) => ({
   at,
   load: 0.1,
@@ -221,7 +221,7 @@ test('P-21/P-22 rejects recalibration with padded limits, substituted probe, old
     bad.limits.press.p95FrameMs -= 1
     bad.probes = {
       ...bad.probes,
-      'code/test-app/perf/FrameActivity.kt': 'd'.repeat(40),
+      'tests/perf/android-timing/FrameActivity.kt': 'd'.repeat(40),
     }
     expect(() => protectReference({ ...b, probes: bad.probes }, b)).toThrow(/fresh raw/)
     expect(() => replay(dir, bad.probes)).toThrow(/Probe blob/)
@@ -420,27 +420,31 @@ test('gate runner CLI fails after a pinned fixture edit in a temporary plain sou
   try {
     for (const path of Object.keys(probeBlobs(root)).concat([
       budgetPath,
-      'ci/baselines/native-timing.json',
+      'repo/ci/baselines/native-timing.json',
     ])) {
       cpSync(join(root, path), join(dir, path), { recursive: true })
     }
-    mkdirSync(join(dir, 'ci/probes'))
+    mkdirSync(join(dir, 'repo/ci/probes'))
     symlinkSync(
-      join(root, 'ci/probes/native-timing.gate.ts'),
-      join(dir, 'ci/probes/native-timing.gate.ts')
+      join(root, 'repo/ci/probes/native-timing.gate.ts'),
+      join(dir, 'repo/ci/probes/native-timing.gate.ts')
     )
     const run = () =>
-      spawnSync(process.execPath, [join(root, 'ci/probes/run.ts'), 'native-timing'], {
-        cwd: dir,
-        env: {
-          ...process.env,
-          NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: '',
-          NATIVE_TIMING_BUDGETS_BASE_REF: '',
-        },
-        encoding: 'utf8',
-      })
+      spawnSync(
+        process.execPath,
+        [join(root, 'repo/ci/probes/run.ts'), 'native-timing'],
+        {
+          cwd: dir,
+          env: {
+            ...process.env,
+            NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: '',
+            NATIVE_TIMING_BUDGETS_BASE_REF: '',
+          },
+          encoding: 'utf8',
+        }
+      )
     expect(run().status).toBe(0)
-    writeFileSync(join(dir, 'code/test-app/perf/FrameFixture.tsx'), 'changed')
+    writeFileSync(join(dir, 'tests/perf/android-timing/FrameFixture.tsx'), 'changed')
     const failed = run()
     expect(failed.status).toBe(1)
     expect(failed.stderr).toContain('Probe blob mismatch')
