@@ -52,18 +52,22 @@ export interface BundleOptions {
   external?: Array<string | RegExp>
 }
 
-// Compile core's test bundle against one copy of web, including its internal
-// runtime. Other test entries keep their own package resolution.
-function coreTestAliases(cwd: string, entryPath: string) {
+function workspaceAliases(cwd: string, entryPath: string, isTest: boolean) {
   const manifest = resolve(cwd, 'package.json')
   if (!existsSync(manifest)) return []
   const { name, source } = JSON.parse(readFileSync(manifest, 'utf8'))
-  if (
-    name !== '@thestralui/core' ||
-    typeof source !== 'string' ||
-    resolve(cwd, source) !== entryPath
-  )
-    return []
+  if (typeof source !== 'string' || resolve(cwd, source) !== entryPath) return []
+
+  // The native afterBuild runs before the package builder publishes dist.
+  // Resolve the UI package's own unstyled entry from the same source tree.
+  if (name === 'thestralui') {
+    return [
+      { find: /^thestralui\/unstyled$/, replacement: resolve(cwd, 'src/unstyled.ts') },
+    ]
+  }
+
+  // Compile core's test bundle against a single copy of the web runtime.
+  if (!isTest || name !== '@thestralui/core') return []
 
   let webManifest: string
   try {
@@ -144,18 +148,13 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
         ]
   ) as Array<string | RegExp>
   external.push(...extraExternal)
-  const alias = isTest
-    ? coreTestAliases(cwd, entryPath)
-    : [
-        {
-          find: /^react-native$/,
-          replacement: rnwl,
-        },
-        {
-          find: /^react-native\/(.+)$/,
-          replacement: `${rnwlDir}/src/$1`,
-        },
-      ]
+  const alias = workspaceAliases(cwd, entryPath, isTest)
+  if (!isTest) {
+    alias.push(
+      { find: /^react-native$/, replacement: rnwl },
+      { find: /^react-native\/(.+)$/, replacement: `${rnwlDir}/src/$1` }
+    )
+  }
 
   await build({
     configFile: false,
