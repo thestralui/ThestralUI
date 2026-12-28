@@ -67,7 +67,7 @@ test('S-13 rejects fixture, test app and story imports from production', async (
     'S-13',
     {
       ...clean,
-      'code/test-app/package.json': '{"name":"@thestralui/test-app"}',
+      'apps/harness/package.json': '{"name":"@thestralui/test-app"}',
       [foundation + '/src/example.test.ts']: "import './__fixtures__/item'",
     },
     {

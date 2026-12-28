@@ -2,7 +2,7 @@ import { expect } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { compare } from '../../../scripts/lib/exceptions'
+import { compare } from '../../lib/exceptions'
 import gate from '../architecture.gate'
 import { proveGateRejection, runCanaryProbe } from '../self-test'
 
@@ -28,10 +28,10 @@ export async function assertViolation(
           'code/ui/*',
           'code/compiler/*',
           'code/packages/*',
-          'code/test-app',
+          'apps/harness',
         ],
       }),
-      'gates/primitive-owners.json': '[]',
+      'repo/ci/gates/primitive-owners.json': '[]',
       ...clean,
     })
     const scan = async () =>

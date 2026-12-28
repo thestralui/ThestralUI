@@ -1,0 +1,140 @@
+import { expect, test } from 'bun:test'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { compare, inspect } from './check'
+
+function audit(files: Record<string, string>) {
+  const root = mkdtempSync(join(tmpdir(), 'ring-check-'))
+  try {
+    const inputs = {
+      'package.json': JSON.stringify({ workspaces: ['packages/**'] }),
+      ...files,
+    }
+    for (const [path, source] of Object.entries(inputs)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true })
+      writeFileSync(join(root, path), source)
+    }
+    return Object.keys(inspect(root, Object.keys(inputs))).join('\n')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test('a ratchet reports new, stale and repeated violations independently', () => {
+  expect(compare({ one: 1 }, { one: 1 })).toEqual([])
+  expect(compare({ one: 2, two: 1 }, { one: 1, three: 1 })).toEqual([
+    'new ×1 one',
+    'new ×1 two',
+    'stale ×1 three',
+  ])
+  expect(compare({ one: 1 }, { one: 2 })).toEqual(['stale ×1 one'])
+  expect(compare({}, { one: 0 })).toEqual(['invalid count for one'])
+})
+
+test('manifest and source rules cover type edges, require, host reads, pure models and internal UI layers', () => {
+  const results = audit({
+    'packages/platforms/web/package.json': '{"name":"@thestralui/web"}',
+    'packages/platforms/web/src/index.ts': "export {render} from 'react-dom'",
+    'packages/ui/package.json':
+      '{"name":"@thestralui/ui","thestralui":{"ring":"thestralui"},"peerDependencies":{"react-native":"*"}}',
+    'packages/ui/src/components/button.ts':
+      "export function mount() { return globalThis['document'] }",
+    'packages/ui/src/components/button.model.ts':
+      "import type {ElementType} from 'react'",
+    'packages/ui/src/hooks/usePress.ts':
+      "import type {Button} from '../components/button'; require('@thestralui/web/rendering')",
+    'packages/ui/src/runtime/local.ts':
+      'export function read(window: string) { return window.length }',
+    'packages/ui/types/index.d.ts': "export type X = import('react-dom').Root",
+  })
+  expect(results).toContain('manifest-ring | expected thestralui.ring = ui')
+  expect(results).toContain('manifest-ring | expected thestralui.ring = platforms/web')
+  expect(results).toContain('manifest | peerDependencies react-native')
+  expect(results).toContain('ui-direction | packages/ui/src/components/button.ts')
+  expect(results).toContain('button.ts | host-global | globalThis')
+  expect(results).toContain('button.model.ts | dependency | react')
+  expect(results).toContain('ring | @thestralui/web/rendering → platforms/web')
+  expect(results).toContain('types/index.d.ts | dependency | react-dom')
+  expect(results).not.toContain('local.ts')
+  expect(results).not.toContain('web/src/index.ts')
+})
+
+test('conditional exports constrain the whole native graph including shared helpers and compiler entries', () => {
+  const dir = 'packages/integrations/motion/reanimated/'
+  const files = {
+    [dir + 'package.json']: JSON.stringify({
+      name: '@thestralui/reanimated',
+      thestralui: { ring: 'integrations/motion/reanimated' },
+      exports: {
+        '.': {
+          'thestralui-compiler': './src/compiler.ts',
+          'react-native': './src/native.ts',
+          default: './src/index.ts',
+        },
+      },
+    }),
+    [dir + 'src/index.ts']: 'export const driver = null',
+    [dir + 'src/compiler.ts']: 'export const metadata = {}',
+    [dir + 'src/native.ts']: "export * from './helper'",
+    [dir + 'src/helper.ts']: "export {Animated} from 'react-native'",
+  }
+  expect(audit(files)).toBe('')
+  expect(
+    audit({ ...files, [dir + 'src/compiler.ts']: "export * from './helper'" })
+  ).toContain('helper.ts | dependency | react-native')
+})
+
+test('portable declaration compilation and contracts reject ambient and runtime dependencies', () => {
+  const results = audit({
+    'packages/contracts/package.json': '{"name":"@thestralui/contracts"}',
+    'packages/contracts/src/index.ts':
+      "import {useState} from 'react'; export const x = useState(0)",
+    'packages/contracts/types/index.d.ts':
+      'export interface Bad { host: HTMLDivElement }',
+    'packages/core/package.json': '{"name":"@thestralui/core"}',
+    'packages/core/src/index.ts':
+      'const cache = new Map(); export function rule() { return cache }',
+    'packages/core/types/index.d.ts': 'export type Rule = (x: number) => number',
+  })
+  expect(results).toContain('contracts-runtime | react')
+  expect(results).toContain("declarations | Cannot find name 'HTMLDivElement'")
+  expect(results).toContain('core-state | cache')
+  expect(results).not.toContain('core/types/')
+})
+
+test('legacy imports, augmentations and bundler aliases are guarded beyond library source', () => {
+  const results = audit({
+    'packages/ui/package.json': '{"name":"@thestralui/ui"}',
+    'packages/ui/src/index.ts': 'export type A = string',
+    'apps/docs/vite.config.ts':
+      "export default { resolve: { alias: { '@thestralui/ui': '@thestralui/button' } } }",
+    'tests/consumer/index.ts':
+      "require('@thestralui/core'); declare module '@thestralui/checkbox' {}",
+  })
+  expect(results).toContain('legacy-alias | @thestralui/ui')
+  expect(results).toContain('legacy-alias | @thestralui/button')
+  expect(results).toContain('legacy | @thestralui/core')
+  expect(results).toContain('legacy-augmentation | @thestralui/checkbox')
+})
+
+test('import-time writes, Expo view bodies, native headers and build dependencies are checked', () => {
+  const dir = 'packages/integrations/system-ui/expo-modules/'
+  const results = audit({
+    [dir + 'package.json']: '{"name":"@thestralui/expo-modules"}',
+    [dir + 'src/index.ts']:
+      'globalThis.ready = true; export function attach() { document.addEventListener("load", start) }',
+    [dir + 'ios/ButtonView.swift']: 'import ExpoModulesCore',
+    [dir + 'ios/ButtonModule.swift']: 'import ExpoModulesCore',
+    [dir + 'cpp/Bridge.hpp']: '#include <jsi/jsi.h>',
+    [dir + 'android/build.gradle']: "implementation 'unknown.vendor:driver:1.0'",
+    [dir + 'ios/Module.podspec']: "s.dependency 'NitroModules'",
+  })
+  expect(results).toContain('import-write | globalThis.ready')
+  expect(results).not.toContain('addEventListener')
+  expect(results).toContain('ButtonView.swift | expo-view-body')
+  expect(results).not.toContain('ButtonModule.swift')
+  expect(results).toContain('native-dependency | jsi/jsi.h')
+  expect(results).toContain('unknown-native-dependency | unknown.vendor:driver:1.0')
+  expect(results).toContain('native-dependency | NitroModules')
+})

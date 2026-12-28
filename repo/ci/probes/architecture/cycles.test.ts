@@ -15,7 +15,7 @@ test('VirtualizedList consumes its context without importing the list back', asy
     'VirtualizedListCellRenderer.jsx',
   ]) {
     const path = dir + '/' + name
-    files[path] = readFileSync(join(import.meta.dir, '../../..', path), 'utf8')
+    files[path] = readFileSync(join(import.meta.dir, '../../../..', path), 'utf8')
   }
   const context = dir + '/VirtualizedListContext.jsx'
   await assertViolation(

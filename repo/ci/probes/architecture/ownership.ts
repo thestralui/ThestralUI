@@ -10,7 +10,7 @@ interface Owner {
   hosts: string[]
 }
 
-const registry = 'gates/primitive-owners.json'
+const registry = 'repo/ci/gates/primitive-owners.json'
 const isNativeHost = (name: string) =>
   /^(?:View|Text|TextInput|Pressable|Touchable\w*|Switch|Modal|Button|ScrollView|Image|ImageBackground|ActivityIndicator|FlatList|SectionList|SafeAreaView)$/.test(
     name

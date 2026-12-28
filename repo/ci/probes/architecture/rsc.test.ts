@@ -73,10 +73,10 @@ test('a published web module must preserve its source client directive', async (
 
 test('the published Spinner entry keeps its client directive', async () => {
   const manifest = await Bun.file(
-    new URL('../../../code/ui/spinner/package.json', import.meta.url)
+    new URL('../../../../code/ui/spinner/package.json', import.meta.url)
   ).json()
   const output = new URL(
-    '../../../code/ui/spinner/' + manifest.exports['.'].browser,
+    '../../../../code/ui/spinner/' + manifest.exports['.'].browser,
     import.meta.url
   )
   const js = await Bun.file(output).text()

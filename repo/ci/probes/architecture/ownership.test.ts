@@ -6,7 +6,7 @@ const source = base + '/src/Control.tsx'
 const clean = {
   [base + '/package.json']: JSON.stringify({ name: '@thestralui/control' }),
   [source]: 'export const Control = () => <button />',
-  'gates/primitive-owners.json': JSON.stringify([
+  'repo/ci/gates/primitive-owners.json': JSON.stringify([
     { file: source, symbol: 'Control', hosts: ['button'] },
   ]),
 }

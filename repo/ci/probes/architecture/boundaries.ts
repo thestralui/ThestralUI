@@ -36,7 +36,7 @@ const componentPackages = new Set(['@thestralui/logo', '@thestralui/local-icons'
 const testPath =
   /(?:^|\/)(?:catalog|tests?|fixtures?|__tests__|__fixtures__|__mocks__|test-utils(?:-[^/.]+)?|\.storybook|demos?)(?:\/|\.|$)|\.(?:test(?:-d)?|spec|stories)(?:\.|$)/
 const testWorkspace =
-  /(?:^code\/(?:tests|test-app(?:-go)?)(?:\/|$)|\/(?:[^/]+-tests?|test-design-system)$)/
+  /(?:^(?:tests|apps\/(?:harness|expo-go))(?:\/|$)|\/(?:[^/]+-tests?|test-design-system)$)/
 
 function layer(pkg: Workspace) {
   if (testWorkspace.test(pkg.dir) || toolPackages.has(pkg.name)) return 4

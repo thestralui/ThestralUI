@@ -1,8 +1,9 @@
+import { discoverWorkspaces } from '../../../build/workspaces'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix, relative } from 'node:path'
 import ts from 'typescript-ast'
 
-export type Platform = 'web' | 'native' | 'ios' | 'android'
+export type Platform = 'web' | 'native' | 'ios' | 'android' | 'compiler' | 'default'
 export interface Finding {
   id: `S-${10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18}`
   path: string
@@ -40,7 +41,7 @@ export interface Project {
   ): Source | undefined
 }
 
-function collectImports(ast: ts.SourceFile) {
+export function collectImports(ast: ts.SourceFile) {
   const imports: ImportEdge[] = []
   function add(
     node: ts.Node | undefined,
@@ -133,7 +134,13 @@ export function exportTarget(
   if (!entry) return undefined
   const { target, wildcard } = entry
   const conditions = new Set([
-    platform === 'web' ? 'browser' : 'react-native',
+    platform === 'compiler'
+      ? 'thestralui-compiler'
+      : platform === 'default'
+        ? 'default'
+        : platform === 'web'
+          ? 'browser'
+          : 'react-native',
     mode,
     ...(mode === 'import' ? ['module'] : []),
     'default',
@@ -170,30 +177,11 @@ function walk(root: string, dir: string, file: (path: string) => void) {
 }
 
 export function loadProject(root: string): Project {
-  const readJson = (path: string) => JSON.parse(readFileSync(join(root, path), 'utf8'))
-  const patterns: string[] = readJson('package.json').workspaces
-  const manifests = new Set<string>()
-  for (const pattern of patterns) {
-    const dir = pattern.replace(/^\.\//, '').split(/\/[*?{[]/)[0]
-    if (!existsSync(join(root, dir))) continue
-    const glob = new Bun.Glob(pattern.replace(/^\.\//, '') + '/package.json')
-    if (glob.match(dir + '/package.json')) {
-      if (existsSync(join(root, dir, 'package.json')))
-        manifests.add(dir + '/package.json')
-    } else {
-      walk(root, dir, (path) => {
-        if (path.endsWith('/package.json') && glob.match(path)) manifests.add(path)
-      })
-    }
-  }
   const packages: Workspace[] = []
   const files: Source[] = []
   const byName = new Map<string, Workspace>()
   const byPath = new Map<string, Source>()
-  for (const path of [...manifests].sort()) {
-    const manifest = readJson(path)
-    if (!manifest.name) continue
-    const dir = posix.dirname(path)
+  for (const { relativeDir: dir, manifest } of discoverWorkspaces(root)) {
     const pkg = { name: manifest.name, dir, manifest }
     if (byName.has(pkg.name)) throw Error(`Duplicate workspace ${pkg.name}: ${dir}`)
     byName.set(pkg.name, pkg)
@@ -222,7 +210,11 @@ export function loadProject(root: string): Project {
   function findSource(path: string, platform: Platform) {
     const base = path.replace(extension, '')
     const suffixes =
-      platform === 'ios' || platform === 'android' ? [platform, 'native'] : [platform]
+      platform === 'ios' || platform === 'android'
+        ? [platform, 'native']
+        : platform === 'default' || platform === 'compiler'
+          ? []
+          : [platform]
     for (const candidate of [base, posix.join(base, 'index')]) {
       for (const suffix of [...suffixes.map((s) => '.' + s), '']) {
         for (const ext of extensions) {
