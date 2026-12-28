@@ -32,7 +32,7 @@ check('incremental sync negotiated', caps.textDocumentSync == 2 or (type(caps.te
   vim.inspect(caps.textDocumentSync))
 check('completion advertised', caps.completionProvider ~= nil)
 check('color decorators advertised', caps.colorProvider ~= nil)
-check('root resolved to the test-app project', (client.root_dir or ''):match('test%-app') ~= nil, client.root_dir)
+check('root resolved to the harness project', (client.root_dir or ''):match('/apps/harness$') ~= nil, client.root_dir)
 
 -- put the cursor inside bg="" on line 2 and ask for completions through
 -- neovim's own request path
