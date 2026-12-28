@@ -2,7 +2,11 @@
   "extends": "../../tsconfig",
   "compilerOptions": {
     "noEmit": true,
-    "paths": {}
+    "paths": {},
+    "rootDirs": [
+      ".",
+      "../../tests/perf"
+    ]
   },
   "exclude": [
     "src/usecases/CompilerExtraction.native.tsx"

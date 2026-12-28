@@ -40,6 +40,8 @@
         "typescript": "7.0.2",
         "typescript-api": "npm:typescript@6.0.2",
         "typescript-ast": "npm:typescript@6.0.2",
+        "vite": "^8.2.2",
+        "vitest": "4.1.11",
         "yaml": "2.8.3",
       },
     },
