@@ -7819,8 +7819,6 @@
   "tests/consumers/next-webpack/packages/ui/src/SwitchThemeButton.tsx | legacy | @thestralui/next-theme": 1,
   "tests/consumers/next-webpack/packages/ui/src/index.tsx | legacy | @thestralui/toast": 1,
   "tests/consumers/next-webpack/tests/next-theme.unit.test.ts | legacy | @thestralui/next-theme": 1,
-  "tests/consumers/next-webpack/thestralui.config.ts | legacy | @thestralui/config/v6": 1,
-  "tests/consumers/next-webpack/thestralui.config.ts | legacy | @thestralui/core": 1,
   "tests/consumers/web/shared/Screen.tsx | legacy | @thestralui/core": 1,
   "tests/consumers/zero-runtime/fixtures/next-live-reference.tsx | legacy | @thestralui/core": 1,
   "tests/consumers/zero-runtime/next.config.mjs | legacy | @thestralui/next-plugin": 1,
