@@ -109,3 +109,22 @@ test('maps standalone starters without adding their nested packages to the relea
     '@thestralui/config': 'packages/library/config/package.json',
   })
 })
+
+test('root globs admit new nested suites while preserving independent fixtures', async () => {
+  const { workspaces } = await Bun.file(
+    join(import.meta.dir, '../../package.json')
+  ).json()
+  const { root, add } = fixture(workspaces)
+  add('tests/new-suite/nested/fixture', 'nested', true)
+  add('tests/perf/zero-runtime', 'perf', true)
+  add('tests/conformance/new-suite', 'conformance', true)
+  add('tests/conformance/tailwind', 'tailwind', true)
+  add('tests/conformance/web', 'web', true)
+  add('tests/perf/web/v2-control', 'control', true)
+  expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
+    'conformance',
+    'nested',
+    'perf',
+  ])
+  expect(discoverWorkspaces(root, { includeStandalone: true })).toHaveLength(6)
+})

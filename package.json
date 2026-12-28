@@ -16,9 +16,10 @@
     "./apps/*",
     "./apps/starters/remix",
     "./apps/starters/zero-runtime",
-    "./tests/*",
-    "./tests/{a11y,compiler,components,consumers,core,e2e,hydration,native,packed-consumers,registry,support,text,typecheck-performance,visual,web}/**/*",
-    "./tests/conformance/native"
+    "./tests/**/*",
+    "!./tests/conformance/tailwind",
+    "!./tests/conformance/web",
+    "!./tests/perf/web/v2-control"
   ],
   "scripts": {
     "postinstall": "bun ./repo/bootstrap/postinstall.ts",
@@ -31,7 +32,7 @@
     "check:deps": "manypkg check",
     "check:exports:web": "node ./repo/ci/check-package-exports-web-alignment.mjs",
     "check:unused": "knip --dependencies --workspace .",
-    "check:thestralui": "node ./node_modules/@thestralui/cli check",
+    "check:thestralui": "bun ./repo/ci/check-thestralui.ts",
     "check:shorthand-declarations": "bun ./tests/packed-consumers/v3-canary/tests/shorthand-declarations.ts",
     "check": "bun run check:deps && bun run check:unused && bun run check:thestralui && bun run check:references && bun run check:paths && bun run check:web-types && bun run check:lsp-pins && bun run check:shorthand-declarations && bun run gates:architecture && bun run gates:styling-and-scope:generated && bun run check:exports:web && bun run gates:typography && bun run gates:symbol-indicators && bun run gates:native-layout-literals && bun run gates:glass-tint && bun run check:rings",
     "ci": "cie run --tier block",
