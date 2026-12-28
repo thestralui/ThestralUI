@@ -1,3 +1,5 @@
+import { type NativeControl } from "./controlDecisions.js";
+export type { NativeControl } from "./controlDecisions.js";
 export type ControlPlatform = "ios" | "android" | "web";
 export type ControlCapabilities = Readonly<{
 	platform: ControlPlatform;
@@ -35,11 +37,9 @@ type Table = {
 	readonly android: PlatformEntry;
 	readonly web: Web;
 };
-export type NativeControl = "Glass" | "GlassGroup" | "GlassBackdrop" | "GlassButton" | "Button" | "SystemFilterChip" | "PullDownButton" | "PopUpButton" | "Menu" | "ContextMenuRoot" | "ContextMenu" | "EditMenu" | "SelectableText" | "Alert" | "AlertTextField" | "ActionSheet" | "ShareSheet" | "NavigationBar" | "NavigationLargeTitle" | "NavigationSearchField" | "NavigationToolbar" | "NavigationTabs" | "NavigationHeaderCircle" | "NavigationAccessoryButton" | "NavigationPortrait" | "NavigationSidebar" | "NavigationSplitView" | "Sheet" | "SheetFrame" | "SheetBackdrop" | "Popover" | "SystemToggle" | "SystemSlider" | "SystemStepper" | "SystemSegmentedControl" | "SystemPicker" | "SystemDatePicker" | "SystemColorWell" | "SystemColorPicker" | "SystemTextField" | "PageIndicator" | "PageAdjustment" | "Gauge" | "GaugeGroup" | "Chart" | "WebView" | "SystemSymbol" | "ControlSymbol" | "SwipeActionRow" | "CardInteraction" | "CommandScope" | "ScrollFocusRegion" | "SectionScrollView" | "ReaderRevealGroup" | "SystemWindowTint" | "SystemServiceButton" | "Map" | "LivePhoto" | "Select" | "Slider" | "SliderRange" | "ControlGroup" | "ToggleGroup" | "ToggleGroupMultiple" | "Switch" | "Spinner" | "Input" | "TextArea" | "AlertDialog" | "Toast" | "PullToRefresh" | "Checkbox" | "RadioGroup" | "Progress" | "Accordion" | "Collapsible" | "Empty" | "Gradient" | "Shape" | "TextPlaceholder" | "Separator" | "Card" | "Tabs" | "ListItem" | "Tooltip" | "Breadcrumbs" | "SystemLabel" | "Dialog" | "Anchor" | "Portal" | "PresentationPortal";
 export declare const controlImplementations: Readonly<Record<NativeControl, Table>>;
 export declare function resolveControl(name: NativeControl, capabilities?: ControlCapabilities): Mobile | Web;
 export declare function nativeControlFailure(component: string, reason: string): void;
 export declare function validateNativeControls(components?: readonly NativeControl[]): boolean;
-export {};
 
 //# sourceMappingURL=controlCapabilities.d.ts.map

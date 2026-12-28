@@ -1,3 +1,4 @@
+import { restoreInheritance } from './restoreInheritance'
 import { isServer } from '@thestralui/constants'
 import { startTransition } from '@thestralui/start-transition'
 import type { ThemeDefinition, ThemeParsed } from '@thestralui/web'
@@ -154,7 +155,7 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
   for (const themeName in themes) {
     const theme = themes[themeName]
 
-    const rules = getThemeCSSRules({
+    const authoredRules = getThemeCSSRules({
       config,
       themeName,
       names: [themeName],
@@ -164,24 +165,13 @@ function insertThemeCSS(themes: Record<string, PartialTheme>, batch: Batch = fal
       useMutatedVariables: true,
     })
 
-    // Omission alone would expose the old declaration at equal specificity.
-    // Restore CSS inheritance for removed keys in both explicit and automatic
-    // color-scheme selectors, leaving any contrast or selection rules intact.
-    let resets = ''
-    for (const key of Object.keys(original[themeName] ?? {})) {
-      if (!(key in theme)) {
-        const prefix = process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''
-        resets += `--${prefix}${simpleHash(key, 40)}:inherit;`
-      }
-    }
-    if (resets) {
-      for (let i = 0; i < rules.length; i++) {
-        const rule = rules[i]
-        if (i !== 0 && !rule.startsWith('@media(prefers-color-scheme:')) continue
-        const start = rule.lastIndexOf('{') + 1
-        rules[i] = rule.slice(0, start) + resets + rule.slice(start)
-      }
-    }
+    const rules = restoreInheritance(
+      authoredRules,
+      original[themeName],
+      theme,
+      process.env.THESTRALUI_CSS_VARIABLE_PREFIX || '',
+      simpleHash
+    )
     cssRules.push(...rules)
 
     if (!batch) {

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { NativePortalProps, NativePortalHostProps, NativePortalProviderProps } from "./types.js";
-export type { NativePortalProps, NativePortalHostProps, NativePortalProviderProps };
 /**
 * Renders children into a teleport Portal when available.
 * Returns null when teleport is not set up (allows fallback handling by caller).

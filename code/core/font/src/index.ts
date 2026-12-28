@@ -1,3 +1,4 @@
+import { fontRules } from './fontRules'
 import { insertFontStyle } from './insertFontStyle'
 import { isWeb } from '@thestralui/constants'
 import { getConfig } from '@thestralui/web'
@@ -14,7 +15,6 @@ export function addFont(props: {
   fontFamilyName: string
   fontFamily: FontDefinition
   insertCSS?: boolean
-  // TODO make sure to add updateFont
   update?: boolean
 }) {
   const config = getConfig()
@@ -34,12 +34,8 @@ export function addFont(props: {
 
   const sep =
     process.env.NODE_ENV === 'development'
-      ? ('cssStyleSeparator' in config && config.cssStyleSeparator) || ' '
+      ? String(('cssStyleSeparator' in config && config.cssStyleSeparator) || ' ')
       : ''
-  function declarationsToRuleSet(decs: string[], selector = '') {
-    return `:root${selector} {${sep}${[...decs].join(`;${sep}`)}${sep}}`
-  }
-
   if (isWeb) {
     const fontFamilyToken: FontDefinition = createVariables(fontFamilyIn, 'f', true)
     const parsedFontFamily = parseFont(fontFamilyToken)
@@ -58,18 +54,7 @@ export function addFont(props: {
         },
       }
 
-      const {
-        name,
-        declarations,
-        language = 'default',
-      } = fontDeclaration[fontFamilyNameIn]
-      const fontSelector = `.font_${name}`
-      const base =
-        language === 'default'
-          ? declarationsToRuleSet(declarations, ` ${fontSelector}`)
-          : ''
-      const cssRuleSets = `${base}@scope (.t_lang-${name}-${language}) { :scope ${fontSelector} {${declarations.join(';')}} }`
-
+      const cssRuleSets = fontRules(ff_name, ff_language, fontVars, sep)
       const id = `t_font_style_${fontFamilyNameIn}`
       insertFontStyle(id, cssRuleSets)
       return {

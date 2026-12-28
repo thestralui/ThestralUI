@@ -70,13 +70,16 @@ function acceptsUnitlessNumber(type, seen = new Set()) {
 // adds unprefixed css names that are not represented there already.
 const declarations = new Map()
 for (const relative of [
-  'code/core/helpers/src/validStyleProps.ts',
-  'code/core/helpers/src/webOnlyStyleProps.ts',
+  'packages/core/src/style/vocabulary/properties.ts',
+  'packages/core/src/style/vocabulary/webOnlyStyleProps.ts',
 ]) {
   const source = resolve(root, relative)
   const ast = parseSync(source, await readFile(source, 'utf8'), { lang: 'ts' })
   if (ast.errors.length) throw new Error(`style table did not parse: ${relative}`)
-  for (const node of ast.program.body) {
+  const factory = ast.program.body.find(
+    (node) => node.declaration?.id?.name === 'createStyleProperties'
+  )
+  for (const node of [...ast.program.body, ...(factory?.declaration.body.body ?? [])]) {
     const declaration = node.declaration ?? node
     if (declaration.type !== 'VariableDeclaration') continue
     for (const variable of declaration.declarations) {
@@ -145,12 +148,12 @@ const object = (name, names) => {
       : `${declaration} ${name}Values`
   return `const ${name}Values = /* @__PURE__ */ toObj(\n${chunks.join(',\n')}\n)\n\n${assignment}\n`
 }
-const output = `// generated from csstype ${version}; run node scripts/generate-css-style-props.mjs.\n\nimport { toStylePropsObject as toObj } from './toStylePropsObject'\n\n${object('cssStyleProps', keys)}\n${object('cssStylePropsUnitless', unitless)}`
+const output = `// generated from csstype ${version}; run node repo/build/types/generate-css-style-props.mjs.\n\nimport { toStylePropsObject as toObj } from './toStylePropsObject'\n\n${object('cssStyleProps', keys)}\n${object('cssStylePropsUnitless', unitless)}`
 // Keep the consumer-side parity test independent of helpers' private source.
 // Both outputs come from the same canonical csstype declarations.
-const fixture = `// generated from csstype ${version}; run node scripts/generate-css-style-props.mjs.\n\nexport const generatedCSSKeys = [\n${keys.map((key) => `  '${key}',`).join('\n')}\n] as const\n`
+const fixture = `// generated from csstype ${version}; run node repo/build/types/generate-css-style-props.mjs.\n\nexport const generatedCSSKeys = [\n${keys.map((key) => `  '${key}',`).join('\n')}\n] as const\n`
 for (const [file, contents] of [
-  ['code/core/helpers/src/cssStyleProps.ts', output],
+  ['packages/core/src/style/vocabulary/cssStyleProps.ts', output],
   ['code/core/web/test/generatedCSSKeys.ts', fixture],
 ]) {
   const destination = resolve(root, file)

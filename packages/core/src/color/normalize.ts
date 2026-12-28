@@ -36,7 +36,14 @@ const matchers = {
   hex8: /^#([\da-f]{8})$/i,
 }
 
-let colorNameMap: Map<string, number> | undefined
+const colorNameMap: ReadonlyMap<string, number> = new Map(
+  colorNames
+    .split(',')
+    .map((name, index) => [
+      name,
+      Number.parseInt(colorValues.slice(index * 8, index * 8 + 8), 16) >>> 0,
+    ])
+)
 
 const parse255 = (value: string) => Math.max(0, Math.min(255, Number.parseInt(value, 10)))
 const parse360 = (value: string) => (((Number.parseFloat(value) % 360) + 360) % 360) / 360
@@ -169,26 +176,14 @@ export function normalizeCSSColor(color: string | number): number | null {
     )
   }
 
-  const namedColor = getColorNameMap().get(color)
+  const namedColor = colorNameMap.get(color)
   if (namedColor !== undefined) return namedColor
 
   return null
 }
 
-function getColorNameMap() {
-  colorNameMap ||= new Map(
-    colorNames
-      .split(',')
-      .map((name, index) => [
-        name,
-        Number.parseInt(colorValues.slice(index * 8, index * 8 + 8), 16) >>> 0,
-      ])
-  )
-  return colorNameMap
-}
-
 export function isKnownColorName(color: string): boolean {
-  return getColorNameMap().has(color)
+  return colorNameMap.has(color)
 }
 
 export default normalizeCSSColor

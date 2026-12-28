@@ -95,7 +95,8 @@ test('S-27 defaults preserve the host reset and reject unrelated unlayered rules
 }, 60000)
 
 test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
-  const { cssStyleProps } = await import('../../code/core/helpers/src/cssStyleProps')
+  const { cssStyleProps } =
+    await import('../../packages/core/src/style/vocabulary/cssStyleProps')
   const { stylePropsAll } = await import('../../code/core/helpers/src/validStyleProps')
   for (const key of ['fill', 'stroke', 'strokeWidth'] as const) {
     expect(key in cssStyleProps).toBe(false)

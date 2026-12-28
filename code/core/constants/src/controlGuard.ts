@@ -1,5 +1,5 @@
+import { acceptsDrawnControl } from './controlDecisions'
 import {
-  getNativeCapabilities,
   nativeControlFailure,
   resolveControl,
   type NativeControl,
@@ -13,9 +13,7 @@ export function guardDrawnControl(
   // Same-style controls are always valid on the web. Static web builds have
   // no native host to validate and need no bridge lookup for this path.
   if (process.env.THESTRALUI_TARGET === 'web' || mode === 'same-style') return true
-  if (getNativeCapabilities().platform === 'web') return true
-  const entry = resolveControl(component)
-  if (entry.kind === 'drawn' && entry.reason === reason) return true
+  if (acceptsDrawnControl(resolveControl(component), reason)) return true
   nativeControlFailure(component, 'drawn control entered native mode (' + reason + ')')
   return false
 }

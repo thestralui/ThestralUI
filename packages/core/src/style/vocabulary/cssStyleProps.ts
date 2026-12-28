@@ -1,4 +1,4 @@
-// generated from csstype 3.2.3; run node scripts/generate-css-style-props.mjs.
+// generated from csstype 3.2.3; run node repo/build/types/generate-css-style-props.mjs.
 
 import { toStylePropsObject as toObj } from './toStylePropsObject'
 

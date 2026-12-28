@@ -41,6 +41,7 @@ export type AnimationConfig = {
 * Input format for the `transition` prop: a CSS transition string, a preset
 * name, or a config object. A nullish input clears the transition.
 */
-export type TransitionPropInput = import("@thestralui/style-grammar/transitions").TransitionObjectValue | null | undefined;
+export type TransitionPropInput = Parameters<typeof import("./transitionRules.js").resolveTransition>[0];
+export { parseTransition, parseTransitionObject, springFromDurationBounce, springSettleTime, springToDurationBounce, springToLinearEasing, type TransitionBehavior, type TransitionDiagnostic, type TransitionEntry, type TransitionObjectValue, type TransitionTiming } from "@thestralui/style-grammar/transitions";
 
 //# sourceMappingURL=types.d.ts.map

@@ -1,3 +1,11 @@
+import {
+  controlDecisions,
+  type NativeControl,
+  type ControlHost,
+  type MobileRule,
+  type MobileDecision,
+} from './controlDecisions'
+export type { NativeControl } from './controlDecisions'
 import { readPlatform } from './readPlatform'
 
 export type ControlPlatform = 'ios' | 'android' | 'web'
@@ -156,482 +164,159 @@ type Table = {
   readonly android: PlatformEntry
   readonly web: Web
 }
-const web: Web = { kind: 'web' }
 const native = (
   module: NativeImplementation['module'],
   view?: string
 ): NativeImplementation => ({ kind: 'native', module, view })
-const drawn = (host: NativeImplementation, reason: string): DrawnImplementation => ({
-  ...host,
-  kind: 'drawn',
-  reason,
-})
-const unavailable = (reason: string): Unavailable => ({ kind: 'unavailable', reason })
 const ios = (view: string) => native('ThestralGlass', view)
 const material = (view: string) => native('ThestralMaterial', view)
 const control = (view: string) => native('ThestralMaterialControls', view)
 const rn = (view: string) => native('react-native', view)
-const input = { ios: ios('SystemInputView'), android: material('MaterialInputView'), web }
-const button = {
-  ios: ios('GlassButtonView'),
-  android: control('MaterialActionView'),
-  web,
-}
-const menu = {
-  ios: native('ThestralInteraction', 'InteractionMenuView'),
-  android: control('MaterialInteractionView'),
-  web,
-}
-const dialog = {
-  ios: native('ThestralPresentation'),
-  android: native('ThestralMaterial'),
-  web,
-}
-const navigation = (view: string) => ({
-  ios: native('ThestralNavigationTypography', view),
-  android: control('MaterialNavigationView'),
-  web,
-})
 const component = (view: string) => native('ThestralComponents', view)
-const disclosure = {
-  ios: component('SystemDisclosureView'),
-  android: drawn(
-    component('MaterialListItemView'),
-    'Android has no system disclosure row.'
-  ),
-  web,
-}
 const behaviour = (view: string) => native('ThestralBehaviours', view)
-const noColorPicker = drawn(
-  input.android,
-  'Android has no system color well or color picker.'
-)
-const glassSurface = drawn(
-  control('MaterialSurfaceView'),
-  'Android has no Liquid Glass. Use elevated or filled Material cards.'
-)
-const symbols = {
-  ios: native('ThestralAppearance', 'SystemSymbolView'),
-  android: control('MaterialSymbolView'),
-  web,
+
+const hosts: Readonly<Record<ControlHost, NativeImplementation>> = {
+  activityIndicator: rn('ActivityIndicator'),
+  alert: rn('Alert'),
+  cardInteraction: behaviour('CardInteractionView'),
+  commandScope: behaviour('CommandScopeView'),
+  controlGroup: ios('SystemControlGroupView'),
+  disclosure: component('SystemDisclosureView'),
+  formSheet: native('react-native-screens', 'RNSFormSheetHost'),
+  glass: native('ExpoGlassEffect', 'GlassView'),
+  glassButton: ios('GlassButtonView'),
+  glassGroup: native('ExpoGlassEffect', 'GlassContainer'),
+  linking: rn('Linking'),
+  livePhoto: native('ThestralPlaces', 'PairedPhotoView'),
+  map: native('ThestralPlaces', 'PlaceMapView'),
+  material: native('ThestralMaterial'),
+  materialAction: control('MaterialActionView'),
+  materialBackdrop: control('MaterialBackdropView'),
+  materialCard: component('MaterialCardHost'),
+  materialCardSurface: control('MaterialSurfaceView'),
+  materialChart: native('ThestralChart', 'MaterialChartView'),
+  materialDialog: control('MaterialDialogView'),
+  materialDialogMethod: { ...native('ThestralMaterial'), method: 'dialog' },
+  materialDivider: component('MaterialDividerView'),
+  materialFocusRegion: material('MaterialFocusRegion'),
+  materialGaugeTrack: material('GaugeTrackView'),
+  materialGradient: component('MaterialGradientView'),
+  materialGroup: ios('SystemMaterialGroupView'),
+  materialInput: material('MaterialInputView'),
+  materialLabel: control('MaterialLabelView'),
+  materialListItem: component('MaterialListItemView'),
+  materialMap: control('MaterialMapView'),
+  materialMenu: control('MaterialInteractionView'),
+  materialNavigation: control('MaterialNavigationView'),
+  materialPageControl: material('MaterialPageControl'),
+  materialPageTabs: material('MaterialPageTabs'),
+  materialPhoto: control('MaterialPhotoView'),
+  materialPortalRelay: material('PortalRelayView'),
+  materialPresentationWindow: material('MaterialPresentationWindow'),
+  materialProgress: component('MaterialProgressView'),
+  materialReaderGroup: material('MaterialReaderGroup'),
+  materialSectionViewport: material('MaterialSectionViewport'),
+  materialSelectableText: control('MaterialSelectableTextView'),
+  materialServiceButton: control('MaterialServiceButtonView'),
+  materialShape: component('MaterialShapeView'),
+  materialSheetBackdrop: material('MaterialSheetBackdropAnchor'),
+  materialSheetFrame: material('MaterialSheetFrame'),
+  materialSurface: ios('SystemMaterialView'),
+  materialSymbol: control('MaterialSymbolView'),
+  materialTabs: component('MaterialTabsView'),
+  materialTextField: material('MaterialTextFieldView'),
+  materialToast: { ...native('ThestralMaterialControls'), method: 'showToast' },
+  materialTooltip: control('MaterialTooltipView'),
+  modal: rn('Modal'),
+  nativeAlert: { ...native('ThestralPresentation'), method: 'alert' },
+  nativeContextMenu: native('NativeMenuAdapter', 'ContextMenu'),
+  nativeMenu: native('NativeMenuAdapter', 'Menu'),
+  navigationAccessory: native('ThestralNavigationTypography', 'NavigationAccessoryView'),
+  navigationButton: native('ThestralNavigationTypography', 'NavigationItemButtonView'),
+  navigationPortrait: native('ThestralNavigationTypography', 'NavigationPortraitView'),
+  navigationScroll: native('ThestralNavigationTypography', 'NavigationScrollRegionView'),
+  navigationSearch: native('ThestralNavigationTypography', 'NavigationSearchFontView'),
+  navigationSidebar: native('ThestralNavigationTypography', 'NavigationSidebarView'),
+  navigationTitle: native('ThestralNavigationTypography', 'NavigationItemTitleView'),
+  pageIndicator: ios('PageIndicatorView'),
+  presentation: native('ThestralPresentation'),
+  presentationContent: native('ThestralPresentation', 'PresentationContentView'),
+  refreshControl: rn('RefreshControl'),
+  scroll: rn('ScrollView'),
+  serviceButton: native('ThestralPlaces', 'ServiceButtonView'),
+  swipeAction: behaviour('SwipeActionView'),
+  switch: rn('Switch'),
+  systemChart: native('ThestralChart', 'SystemChartView'),
+  systemDivider: component('SystemDividerView'),
+  systemEmpty: component('SystemEmptyView'),
+  systemGaugeTrack: ios('GaugeTrackView'),
+  systemInput: ios('SystemInputView'),
+  systemLabel: component('SystemLabelView'),
+  systemListItem: component('SystemListItemView'),
+  systemMenu: native('ThestralInteraction', 'InteractionMenuView'),
+  systemPortalRelay: native('ThestralPresentation', 'PortalRelayView'),
+  systemProgress: component('SystemProgressView'),
+  systemShape: component('SystemShapeView'),
+  systemSymbol: native('ThestralAppearance', 'SystemSymbolView'),
+  systemTextPlaceholder: component('SystemTextPlaceholderView'),
+  textInput: rn('TextInput'),
+  toast: native('Burnt'),
+  tooltip: ios('TooltipView'),
+  view: rn('View'),
+  webView: native('ThestralWebView', 'DocumentWebView'),
+  windowTint: ios('SystemWindowTintView'),
 }
 
-// Every exception is a specific platform host. Missing registration never changes
-// the choice. 'unavailable' is reserved for non-visual platform integrations.
-export type NativeControl =
-  | 'Glass'
-  | 'GlassGroup'
-  | 'GlassBackdrop'
-  | 'GlassButton'
-  | 'Button'
-  | 'SystemFilterChip'
-  | 'PullDownButton'
-  | 'PopUpButton'
-  | 'Menu'
-  | 'ContextMenuRoot'
-  | 'ContextMenu'
-  | 'EditMenu'
-  | 'SelectableText'
-  | 'Alert'
-  | 'AlertTextField'
-  | 'ActionSheet'
-  | 'ShareSheet'
-  | 'NavigationBar'
-  | 'NavigationLargeTitle'
-  | 'NavigationSearchField'
-  | 'NavigationToolbar'
-  | 'NavigationTabs'
-  | 'NavigationHeaderCircle'
-  | 'NavigationAccessoryButton'
-  | 'NavigationPortrait'
-  | 'NavigationSidebar'
-  | 'NavigationSplitView'
-  | 'Sheet'
-  | 'SheetFrame'
-  | 'SheetBackdrop'
-  | 'Popover'
-  | 'SystemToggle'
-  | 'SystemSlider'
-  | 'SystemStepper'
-  | 'SystemSegmentedControl'
-  | 'SystemPicker'
-  | 'SystemDatePicker'
-  | 'SystemColorWell'
-  | 'SystemColorPicker'
-  | 'SystemTextField'
-  | 'PageIndicator'
-  | 'PageAdjustment'
-  | 'Gauge'
-  | 'GaugeGroup'
-  | 'Chart'
-  | 'WebView'
-  | 'SystemSymbol'
-  | 'ControlSymbol'
-  | 'SwipeActionRow'
-  | 'CardInteraction'
-  | 'CommandScope'
-  | 'ScrollFocusRegion'
-  | 'SectionScrollView'
-  | 'ReaderRevealGroup'
-  | 'SystemWindowTint'
-  | 'SystemServiceButton'
-  | 'Map'
-  | 'LivePhoto'
-  | 'Select'
-  | 'Slider'
-  | 'SliderRange'
-  | 'ControlGroup'
-  | 'ToggleGroup'
-  | 'ToggleGroupMultiple'
-  | 'Switch'
-  | 'Spinner'
-  | 'Input'
-  | 'TextArea'
-  | 'AlertDialog'
-  | 'Toast'
-  | 'PullToRefresh'
-  | 'Checkbox'
-  | 'RadioGroup'
-  | 'Progress'
-  | 'Accordion'
-  | 'Collapsible'
-  | 'Empty'
-  | 'Gradient'
-  | 'Shape'
-  | 'TextPlaceholder'
-  | 'Separator'
-  | 'Card'
-  | 'Tabs'
-  | 'ListItem'
-  | 'Tooltip'
-  | 'Breadcrumbs'
-  | 'SystemLabel'
-  | 'Dialog'
-  | 'Anchor'
-  | 'Portal'
-  | 'PresentationPortal'
-export const controlImplementations: Readonly<Record<NativeControl, Table>> = {
-  // Compatibility mode uses the same iOS 26 API. UIKit resolves the design.
-  Glass: {
-    ios: ({ version }) =>
-      version >= 26 ? native('ExpoGlassEffect', 'GlassView') : ios('SystemMaterialView'),
-    android: glassSurface,
-    web,
-  },
-  GlassGroup: {
-    ios: ({ version }) =>
-      version >= 26
-        ? native('ExpoGlassEffect', 'GlassContainer')
-        : ios('SystemMaterialGroupView'),
-    android: drawn(rn('View'), 'Material surfaces have no merged glass group.'),
-    web,
-  },
-  GlassBackdrop: {
-    ios: rn('View'),
-    android: drawn(
-      control('MaterialBackdropView'),
-      'Android has no Liquid Glass backdrop. Use a Material surface.'
-    ),
-    web,
-  },
-  GlassButton: {
-    ...button,
-    android: drawn(
-      control('MaterialActionView'),
-      'Android has no glass button. Use MaterialButton.'
-    ),
-  },
-  Button: button,
-  SystemFilterChip: button,
-  PullDownButton: button,
-  PopUpButton: button,
-  Menu: {
-    ios: native('NativeMenuAdapter', 'Menu'),
-    android: native('NativeMenuAdapter', 'Menu'),
-    web,
-  },
-  ContextMenuRoot: {
-    ios: native('NativeMenuAdapter', 'ContextMenu'),
-    android: native('NativeMenuAdapter', 'ContextMenu'),
-    web,
-  },
-  ContextMenu: menu,
-  EditMenu: menu,
-  SelectableText: {
-    ios: rn('TextInput'),
-    android: control('MaterialSelectableTextView'),
-    web,
-  },
-  Alert: dialog,
-  AlertTextField: dialog,
-  ActionSheet: dialog,
-  ShareSheet: dialog,
-  NavigationBar: navigation('NavigationItemTitleView'),
-  NavigationLargeTitle: navigation('NavigationItemTitleView'),
-  NavigationSearchField: navigation('NavigationSearchFontView'),
-  NavigationToolbar: navigation('NavigationSearchFontView'),
-  NavigationTabs: navigation('NavigationScrollRegionView'),
-  NavigationHeaderCircle: navigation('NavigationItemButtonView'),
-  NavigationAccessoryButton: {
-    ...navigation('NavigationAccessoryView'),
-    ios: ({ liquidGlassActive }) =>
-      liquidGlassActive
-        ? navigation('NavigationAccessoryView').ios
-        : unavailable('The older UITabBar has no bottom accessory slot.'),
-  },
-  NavigationPortrait: navigation('NavigationPortraitView'),
-  NavigationSidebar: navigation('NavigationSidebarView'),
-  NavigationSplitView: navigation('NavigationScrollRegionView'),
-  SheetFrame: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: material('MaterialSheetFrame'),
-    web,
-  },
-  SheetBackdrop: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: material('MaterialSheetBackdropAnchor'),
-    web,
-  },
-  Sheet: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: native('react-native-screens', 'RNSFormSheetHost'),
-    web,
-  },
-  Popover: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: control('MaterialDialogView'),
-    web,
-  },
-  SystemToggle: input,
-  SystemSlider: input,
-  SystemStepper: input,
-  SystemSegmentedControl: input,
-  SystemPicker: input,
-  SystemDatePicker: input,
-  SystemColorWell: { ios: input.ios, android: noColorPicker, web },
-  SystemColorPicker: { ios: input.ios, android: noColorPicker, web },
-  SystemTextField: { ios: input.ios, android: material('MaterialTextFieldView'), web },
-  PageIndicator: {
-    ios: ios('PageIndicatorView'),
-    android: material('MaterialPageTabs'),
-    web,
-  },
-  PageAdjustment: {
-    ios: ios('PageIndicatorView'),
-    android: material('MaterialPageControl'),
-    web,
-  },
-  Gauge: { ios: ios('GaugeTrackView'), android: material('GaugeTrackView'), web },
-  GaugeGroup: { ios: ios('GaugeTrackView'), android: rn('View'), web },
-  Chart: {
-    ios: native('ThestralChart', 'SystemChartView'),
-    android: drawn(
-      native('ThestralChart', 'MaterialChartView'),
-      'Android has no stock chart. Use a Material Canvas chart.'
-    ),
-    web,
-  },
-  WebView: {
-    ios: native('ThestralWebView', 'DocumentWebView'),
-    android: native('ThestralWebView', 'DocumentWebView'),
-    web,
-  },
-  SystemSymbol: symbols,
-  ControlSymbol: symbols,
-  SwipeActionRow: {
-    ios: behaviour('SwipeActionView'),
-    android: drawn(
-      behaviour('SwipeActionView'),
-      'Android has no standard swipe action reveal. Use Material action affordances.'
-    ),
-    web,
-  },
-  CardInteraction: {
-    ios: behaviour('CardInteractionView'),
-    android: behaviour('CardInteractionView'),
-    web,
-  },
-  CommandScope: {
-    ios: behaviour('CommandScopeView'),
-    android: behaviour('CommandScopeView'),
-    web,
-  },
-  ScrollFocusRegion: { ios: rn('View'), android: material('MaterialFocusRegion'), web },
-  SectionScrollView: {
-    ios: rn('ScrollView'),
-    android: material('MaterialSectionViewport'),
-    web,
-  },
-  ReaderRevealGroup: {
-    ios: unavailable('Grouped TalkBack scrolling applies only to Android.'),
-    android: material('MaterialReaderGroup'),
-    web,
-  },
-  SystemWindowTint: {
-    ios: ios('SystemWindowTintView'),
-    android: unavailable('Android has no UIWindow tint.'),
-    web,
-  },
-  SystemServiceButton: {
-    ios: native('ThestralPlaces', 'ServiceButtonView'),
-    android: drawn(
-      control('MaterialServiceButtonView'),
-      'Apple Pay, Wallet and Apple ID buttons require Apple frameworks.'
-    ),
-    web,
-  },
-  Map: {
-    ios: native('ThestralPlaces', 'PlaceMapView'),
-    android: drawn(
-      control('MaterialMapView'),
-      'No native Maps SDK is linked in this build.'
-    ),
-    web,
-  },
-  LivePhoto: {
-    ios: native('ThestralPlaces', 'PairedPhotoView'),
-    android: drawn(
-      control('MaterialPhotoView'),
-      'Android has no paired Live Photo viewer.'
-    ),
-    web,
-  },
-  Select: input,
-  Slider: input,
-  SliderRange: {
-    ios: drawn(rn('View'), 'UIKit has no multi-thumb slider.'),
-    android: input.android,
-    web,
-  },
-  ControlGroup: {
-    ios: ios('SystemControlGroupView'),
-    android: unavailable('Android groups use their native child buttons.'),
-    web,
-  },
-  ToggleGroup: input,
-  ToggleGroupMultiple: {
-    ios: drawn(rn('View'), 'UIKit has no multi-select segmented control.'),
-    android: input.android,
-    web,
-  },
-  Switch: { ios: rn('Switch'), android: input.android, web },
-  Spinner: { ios: rn('ActivityIndicator'), android: rn('ActivityIndicator'), web },
-  TextArea: { ios: rn('TextInput'), android: rn('TextInput'), web },
-  Input: { ios: input.ios, android: material('MaterialTextFieldView'), web },
-  AlertDialog: {
-    ios: ({ modules }) =>
-      typeof modules.ThestralPresentation?.alert === 'function'
-        ? { ...native('ThestralPresentation'), method: 'alert' }
-        : rn('Alert'),
-    android: ({ modules }) =>
-      typeof modules.ThestralMaterial?.dialog === 'function'
-        ? { ...native('ThestralMaterial'), method: 'dialog' }
-        : rn('Alert'),
-    web,
-  },
-  Toast: {
-    ios: drawn(native('Burnt'), 'UIKit has no transient toast control.'),
-    android: { ...native('ThestralMaterialControls'), method: 'showToast' },
-    web,
-  },
-  Checkbox: {
-    ios: drawn(input.ios, 'UIKit has no checkbox.'),
-    android: input.android,
-    web,
-  },
-  RadioGroup: {
-    ios: drawn(input.ios, 'UIKit has no radio button.'),
-    android: input.android,
-    web,
-  },
-  Accordion: disclosure,
-  Collapsible: disclosure,
-  ListItem: {
-    ios: component('SystemListItemView'),
-    android: component('MaterialListItemView'),
-    web,
-  },
-  Empty: {
-    ios: component('SystemEmptyView'),
-    android: unavailable('Android has no system empty state.'),
-    web,
-  },
-  Gradient: {
-    ios: rn('View'),
-    android: component('MaterialGradientView'),
-    web,
-  },
-  Shape: {
-    ios: component('SystemShapeView'),
-    android: component('MaterialShapeView'),
-    web,
-  },
-  TextPlaceholder: {
-    ios: component('SystemTextPlaceholderView'),
-    android: unavailable('Android has no system text redaction.'),
-    web,
-  },
-  Separator: {
-    ios: ({ modules }) =>
-      modules.ThestralComponents?.swiftDivider
-        ? component('SystemDividerView')
-        : rn('View'),
-    android: component('MaterialDividerView'),
-    web,
-  },
-  Card: {
-    // Use the inset-grouped section appearance for the drawn UIKit fallback.
-    ios: drawn(rn('View'), 'UIKit has no card control.'),
-    android: component('MaterialCardHost'),
-    web,
-  },
-  Tabs: { ios: input.ios, android: component('MaterialTabsView'), web },
-  Breadcrumbs: button,
-  SystemLabel: {
-    ios: component('SystemLabelView'),
-    android: control('MaterialLabelView'),
-    web,
-  },
-  Progress: {
-    ios: component('SystemProgressView'),
-    android: component('MaterialProgressView'),
-    web,
-  },
-  Dialog: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: control('MaterialDialogView'),
-    web,
-  },
-  Tooltip: {
-    ios: ({ isPad, modules }) => {
-      if (isPad !== false) return ios('TooltipView')
-      return modules.ThestralGlass?.touchTooltips === true
-        ? drawn(ios('TooltipView'), 'UIKit has no touch tooltip on iPhone.')
-        : unavailable('This iPhone build only supports an accessibility hint.')
-    },
-    android: control('MaterialTooltipView'),
-    web,
-  },
-  Anchor: { ios: rn('Linking'), android: rn('Linking'), web },
-  Portal: {
-    ios: ({ modules }) =>
-      modules.ThestralPresentation?.portalRelay
-        ? native('ThestralPresentation', 'PortalRelayView')
-        : drawn(
-            rn('View'),
-            'iOS renders portal content inside the existing host window.'
-          ),
-    android: ({ modules }) =>
-      modules.ThestralMaterial?.portalRelay ? material('PortalRelayView') : rn('Modal'),
-    web,
-  },
-  PresentationPortal: {
-    ios: native('ThestralPresentation', 'PresentationContentView'),
-    android: material('MaterialPresentationWindow'),
-    web,
-  },
-  PullToRefresh: { ios: rn('RefreshControl'), android: rn('RefreshControl'), web },
+function bindHost(choice: MobileDecision): Mobile {
+  if (choice.kind === 'unavailable') return choice
+  const host = hosts[choice.host]
+  return choice.kind === 'drawn'
+    ? { ...host, kind: 'drawn', reason: choice.reason }
+    : host
 }
+
+// Preserve lazy capability reads. Some registries install getters on their
+// modules, so only inspect the feature that a control actually requests.
+function platformEntry(rule: MobileRule, platform: 'ios' | 'android'): PlatformEntry {
+  if (typeof rule !== 'function') return bindHost(rule)
+  return ({ version, liquidGlassActive, isPad, modules }) =>
+    bindHost(
+      rule({
+        version,
+        liquidGlassActive,
+        isPad,
+        get alert() {
+          return typeof modules.ThestralPresentation?.alert === 'function'
+        },
+        get dialog() {
+          return typeof modules.ThestralMaterial?.dialog === 'function'
+        },
+        get divider() {
+          return !!modules.ThestralComponents?.swiftDivider
+        },
+        get touchTooltips() {
+          return modules.ThestralGlass?.touchTooltips === true
+        },
+        get portalRelay() {
+          return !!(
+            platform === 'ios' ? modules.ThestralPresentation : modules.ThestralMaterial
+          )?.portalRelay
+        },
+      })
+    )
+}
+
+export const controlImplementations: Readonly<Record<NativeControl, Table>> =
+  Object.fromEntries(
+    Object.entries(controlDecisions).map(([name, rule]) => [
+      name,
+      {
+        ios: platformEntry(rule.ios, 'ios'),
+        android: platformEntry(rule.android, 'android'),
+        web: rule.web,
+      },
+    ])
+  ) as Record<NativeControl, Table>
 
 export function resolveControl(
   name: NativeControl,

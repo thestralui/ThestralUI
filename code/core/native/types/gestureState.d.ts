@@ -1,6 +1,6 @@
 import type { GestureState } from "./types.js";
 export declare function canChangeGestureHandlerEnabled(nextEnabled: boolean, source: string): boolean;
-export interface Insets {
+interface Insets {
 	top?: number;
 	left?: number;
 	bottom?: number;
@@ -27,5 +27,6 @@ export declare function claimExternalPressOwnership(debugName?: string | null): 
 export declare function releaseExternalPressOwnership(token: ExternalPressOwnershipToken | null | undefined, debugName?: string | null): void;
 export declare function hasExternalPressOwnership(): boolean;
 export declare function getGestureHandler(): GestureHandlerAccessor;
+export {};
 
 //# sourceMappingURL=gestureState.d.ts.map
