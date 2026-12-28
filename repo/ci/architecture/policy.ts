@@ -57,6 +57,19 @@ export function legacy(spec: string) {
   return reused.has(spec) || removed.has(packageName(spec))
 }
 
+const toolInputs: Record<string, string[]> = inventory.toolInputs
+
+// Match a named subpath before its parent package. In particular, the palette
+// generator owns tailwindcss/colors while the Vite plugin owns the CSS imports.
+export function allowsToolInput(path: string, spec: string) {
+  const key = Object.hasOwn(toolInputs, spec) ? spec : packageName(spec)
+  if (!Object.hasOwn(toolInputs, key)) return true
+  const target = path.replace(/^code\/compiler\/vite-plugin\//, 'devtools/bundlers/vite/')
+  return toolInputs[key].some((owner) =>
+    owner.endsWith('/') ? target.startsWith(owner) : target === owner
+  )
+}
+
 const internal: Record<string, string[]> = inventory.packages
 const external: Record<string, string[]> = inventory.external
 

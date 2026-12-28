@@ -8,7 +8,7 @@ function audit(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'ring-check-'))
   try {
     const inputs = {
-      'package.json': JSON.stringify({ workspaces: ['packages/**'] }),
+      'package.json': JSON.stringify({ workspaces: ['packages/**', 'devtools/**'] }),
       ...files,
     }
     for (const [path, source] of Object.entries(inputs)) {
@@ -137,4 +137,41 @@ test('import-time writes, Expo view bodies, native headers and build dependencie
   expect(results).toContain('native-dependency | jsi/jsi.h')
   expect(results).toContain('unknown-native-dependency | unknown.vendor:driver:1.0')
   expect(results).toContain('native-dependency | NitroModules')
+})
+
+test('generator and bundler dependencies stay in their designated tools', () => {
+  const files = {
+    'devtools/bundlers/vite/package.json':
+      '{"name":"@thestralui/vite-plugin","peerDependencies":{"vite":"*"}}',
+    'devtools/bundlers/vite/src/plugin.ts':
+      "import type {Plugin} from 'vite'; export {Scanner} from '@tailwindcss/oxide'; import sheet from 'tailwindcss/theme.css'",
+    'repo/build/content/tailwind-scales.ts':
+      "import colors from 'tailwindcss/colors'; import {convert} from '@csstools/color-helpers'",
+    'repo/build/types/generate.ts':
+      "import type {Properties} from 'csstype'; import type {SFSymbol} from 'sf-symbols-typescript'",
+  }
+  expect(audit(files)).toBe('')
+  const results = audit({
+    ...files,
+    'devtools/compiler/package.json':
+      '{"name":"@thestralui/compiler","dependencies":{"vite":"*"}}',
+    'devtools/compiler/src/plugin.ts': files['devtools/bundlers/vite/src/plugin.ts'],
+    'repo/build/other.ts':
+      files['repo/build/content/tailwind-scales.ts'] +
+      ';' +
+      files['repo/build/types/generate.ts'],
+    'devtools/bundlers/vite/src/colors.ts':
+      "const colors = require('tailwindcss/colors')",
+  })
+  expect(results).toContain('compiler/package.json | manifest | dependencies vite')
+  for (const dep of ['vite', '@tailwindcss/oxide', 'tailwindcss/theme.css'])
+    expect(results).toContain('compiler/src/plugin.ts | tool-input | ' + dep)
+  for (const dep of [
+    'tailwindcss/colors',
+    '@csstools/color-helpers',
+    'csstype',
+    'sf-symbols-typescript',
+  ])
+    expect(results).toContain('other.ts | tool-input | ' + dep)
+  expect(results).toContain('colors.ts | tool-input | tailwindcss/colors')
 })

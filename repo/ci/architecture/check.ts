@@ -15,6 +15,7 @@ import { inspectNative } from './native'
 import {
   allowsExternal,
   allowsPackage,
+  allowsToolInput,
   legacy,
   owner,
   packageName,
@@ -78,15 +79,19 @@ export function inspect(root: string, paths: string[]) {
 
   for (const pkg of packages) {
     const ring = owner(pkg)
-    if (ring === 'fixture' || ring === 'devtools') continue
+    if (ring === 'fixture') continue
     const path = pkg.dir + '/package.json'
     // The manifest declares its policy. Moving a file or changing one field
     // cannot silently opt a package into a less restrictive ring.
     if (pkg.dir.startsWith('packages/') && pkg.manifest.thestralui?.ring !== ring)
       emit(path, 'manifest-ring', 'expected thestralui.ring = ' + ring)
-    if (!validOwner(ring)) emit(path, 'unclassified', ring)
+    if (ring !== 'devtools' && !validOwner(ring)) emit(path, 'unclassified', ring)
     for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
       for (const name of Object.keys(pkg.manifest[field] ?? {})) {
+        if (ring === 'devtools') {
+          if (!allowsToolInput(path, name)) emit(path, 'manifest', field + ' ' + name)
+          continue
+        }
         const target = byName.get(name)
         if (
           !(target
@@ -97,7 +102,7 @@ export function inspect(root: string, paths: string[]) {
         }
       }
     }
-    inspectNative(root, pkg, ring, paths, emit)
+    if (ring !== 'devtools') inspectNative(root, pkg, ring, paths, emit)
   }
 
   function inspectFile(file: Source) {
@@ -112,6 +117,12 @@ export function inspect(root: string, paths: string[]) {
     )
     for (const { specifier, runtime, mode, node } of file.imports) {
       if (legacy(specifier)) emit(path, 'legacy', specifier)
+      if (
+        (ring === 'devtools' || /^(?:repo|devtools)\//.test(path)) &&
+        !test.test(path) &&
+        !allowsToolInput(path, specifier)
+      )
+        emit(path, 'tool-input', specifier)
       if (!production || ring === 'devtools') continue
       if (ring === 'contracts' && runtime && !ast.isDeclarationFile)
         emit(path, 'contracts-runtime', specifier)

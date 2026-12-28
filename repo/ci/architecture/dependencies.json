@@ -41,5 +41,18 @@
     "integrations/styling/nitro-style-engine": ["folly", "jsi", "fbjni", "react/renderer", "React-jsi", "React-callinvoker", "NitroModules", "react-native-nitro-modules"],
     "integrations/system-ui/expo-modules": ["ExpoModulesCore", "expo.modules", "expo-module-gradle-plugin", "androidx", "com.google.android.material", "com.facebook.fresco", "com.facebook.drawee"],
     "platforms/native": ["com.facebook.react", "React-Core"]
+  },
+  "toolInputs": {
+    "vite": ["devtools/bundlers/vite/"],
+    "@tailwindcss/oxide": ["devtools/bundlers/vite/"],
+    "tailwindcss": ["devtools/bundlers/vite/"],
+    "tailwindcss/colors": ["repo/build/content/tailwind-scales.ts"],
+    "@csstools/color-helpers": ["repo/build/content/tailwind-scales.ts"],
+    "csstype": ["repo/build/types/"],
+    "sf-symbols-typescript": ["repo/build/types/"],
+    "postcss-value-parser": ["tests/web/stylesheet/"],
+    "color2k": [],
+    "memoize-one": [],
+    "react-native-worklets-core": []
   }
 }

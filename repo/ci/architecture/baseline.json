@@ -2837,6 +2837,8 @@
   "code/packages/logo/types/tints.d.ts | legacy | @thestralui/web": 1,
   "code/packages/logo/types/useTint.d.ts | legacy | @thestralui/web": 1,
   "code/packages/native-bundle/build.mjs | import-call | runBuild().catch": 1,
+  "code/packages/native-bundle/package.json | manifest | dependencies vite": 1,
+  "code/packages/native-bundle/src/index.ts | tool-input | vite": 1,
   "code/packages/native-ci/src/run-detox-android.ts | import-call | console.info": 4,
   "code/packages/native-ci/src/run-detox-android.ts | import-call | process.chdir": 1,
   "code/packages/native-ci/src/run-detox-android.ts | import-call | process.exit": 1,
