@@ -38,6 +38,7 @@ import {
 } from '@thestralui/dom'
 import { resolveTransition, toCSSTransition } from '@thestralui/animation-helpers'
 import {
+  configRevisionSymbol,
   createModifierRegistry,
   parseTransition,
   parseValue,
@@ -477,6 +478,14 @@ export function createThestralUICompilerHost(
 ): CompilerLoweringHost {
   const platform = options.target === 'native' ? 'native' : 'web'
   const core = requireThestralUICore(platform) as any
+  const runtime: typeof globalThis & { __thestraluiConfig?: ThestralUIInternalConfig } =
+    globalThis
+  // A host may override the animation driver with a shallow config copy. Such
+  // copies omit the non-enumerable revision required by the style resolver.
+  const styleConfig: ThestralUIInternalConfig =
+    configRevisionSymbol in options.thestraluiConfig
+      ? options.thestraluiConfig
+      : core.getConfig()
   const compilerVariantStyleResolver = core.styled(core.View, {}).staticConfig
     .variantStyleResolver
   const firstThemeName = Object.keys(options.thestraluiConfig.themes ?? {})[0] ?? ''
@@ -605,7 +614,7 @@ export function createThestralUICompilerHost(
       variantStyleResolver: compilerVariantStyleResolver,
     } as StaticConfig
     if (staticConfig.styleFrontend) {
-      const normalized = core.getStyleStaticConfig(result, options.thestraluiConfig)
+      const normalized = core.getStyleStaticConfig(result, styleConfig)
       Object.assign(result, {
         baseStyle: normalized.baseStyle,
         defaultProps: normalized.defaultProps,
@@ -928,8 +937,6 @@ export function createThestralUICompilerHost(
   ) => {
     // Another project can load its platform config while this project awaits
     // source files. Bind the owning config only for this synchronous split.
-    const runtime: typeof globalThis & { __thestraluiConfig?: ThestralUIInternalConfig } =
-      globalThis
     const previousConfig = runtime.__thestraluiConfig
     const previousStatic = process.env.IS_STATIC
     const previousTarget = process.env.THESTRALUI_TARGET
@@ -940,7 +947,7 @@ export function createThestralUICompilerHost(
     }
     process.env.THESTRALUI_TARGET = platform
     try {
-      runtime.__thestraluiConfig = options.thestraluiConfig
+      runtime.__thestraluiConfig = styleConfig
       const split = core.getSplitStyles(
         props,
         staticConfig,
@@ -1436,7 +1443,7 @@ export function createThestralUICompilerHost(
       }
       const resolvedStyleStaticConfig = core.getStyleStaticConfig(
         component.staticConfig,
-        options.thestraluiConfig
+        styleConfig
       )
       const staticDefaultProps = resolvedStyleStaticConfig.defaultProps ?? {}
       const defaultProps =
@@ -1801,7 +1808,7 @@ export function createThestralUICompilerHost(
         // FontLanguage swaps a family for its `<family>_<language>` font at
         // runtime, so values resolved from a family that has one stay live
         if (component.staticConfig.isText && staticObject(nativeStyleResolved)) {
-          const conf = options.thestraluiConfig
+          const conf = styleConfig
           const family = String(split.fontFamily || conf.defaultFontToken).replace(
             /^\$/,
             ''
