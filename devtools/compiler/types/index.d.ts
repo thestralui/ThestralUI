@@ -6,7 +6,7 @@ export type { GraphInvalidation } from './core/graph.js';
 export * from './node/hash.js';
 export * from './core/ir.js';
 export { LOWERED_MODULE_PLAN_VERSION, type CompilerTarget, type LoweredModuleStats, type LoweringComponent, type LoweringCandidateInput, type CandidateImport, type LoweringCandidateResult, type CompilerLoweringHost, type LowerModuleOptions, type StructuralModulePassResult, type StructuralModulePass, type LoweredModulePlan, type LowerModuleInput, } from './core/lower.js';
-export type { MaterializedValue, MaterializedElementEntry, MaterializedElement, MaterializedStyledDefinition, MaterializedDOMStyleDefinition, MaterializedModule } from './core/materialize.js';
+export type { MaterializedValue, MaterializedElementEntry, MaterializedElement, MaterializedStyledDefinition, MaterializedDOMStyleDefinition, MaterializedModule, } from './core/materialize.js';
 export { type SourceEdit, type CompilerSourceMap, type AppliedLoweredModule, type ApplicableLoweredModulePlan, validateSourceEdits, } from './core/output.js';
 export * from './node/cache.js';
 export type { CompilerSessionResult } from './core/session.js';
