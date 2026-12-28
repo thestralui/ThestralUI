@@ -38,6 +38,7 @@
     "../get-font-sized/src",
     "../helpers-icon/src",
     "../native/src",
+    "../react-native-use-pressable/src",
     "../tailwind/src/*",
     "../tailwind/src/vite",
     "../tailwind/src/__tests__/utils.tsx",
