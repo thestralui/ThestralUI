@@ -33,6 +33,7 @@
 /dom/src/tables/attributes.ts
 /dom/src/tables/compatibility.ts
 /dom/src/tables/events.ts
+/dom/src/tables/nativeBacking.ts
 /dom/src/tables/tags.ts
 /dom/src/tables/types.ts
 /dom/src/typography.ts

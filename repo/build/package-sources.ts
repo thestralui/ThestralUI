@@ -21,6 +21,7 @@ import outputs from './core-sources.json' with { type: 'json' }
 const root = join(import.meta.dirname, '../..')
 const sourceRoot = join(root, 'packages/core/src')
 const legacyRoot = join(root, 'code/core')
+const backing = join(root, 'devtools/compiler/html/nativeBacking.ts')
 const paths = new Map(
   Object.entries(outputs).map(([source, output]) => [
     join(sourceRoot, source.replace(/\.tsx?$/, '')),
@@ -76,6 +77,7 @@ function projectRules(add: (path: string, text: string) => void) {
         output,
       ]),
       [join(sourceRoot, 'style/hash.ts'), 'style-grammar/programs/hash.ts'],
+      [backing, 'dom/tables/nativeBacking.ts'],
     ]) {
       const path = output.replace('/', '/src/')
       if (files.has(path)) throw Error('Duplicate rule output ' + path)
@@ -137,6 +139,7 @@ if (import.meta.main) {
   preparePackageSources(args)
   if (args.includes('--watch')) {
     watch(sourceRoot, { recursive: true }, () => preparePackageSources())
+    watch(backing, () => preparePackageSources())
     for (const [name, source] of Object.entries(contentInputs))
       watch(source, { recursive: true }, () => preparePackageSources([name]))
   }

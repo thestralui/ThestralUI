@@ -1,4 +1,9 @@
-import type { DefaultStyle, NativeBacking, NativeBackingRow, TagName } from './types'
+import type {
+  DefaultStyle,
+  NativeBacking,
+  NativeBackingRow,
+  TagName,
+} from '../../../packages/core/src/html/tables/types'
 
 /**
  * The native backing table: what each tag becomes after the DOM compiler runs.

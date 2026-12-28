@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -16,11 +16,13 @@ import { join } from 'node:path'
  * oxfmt has no stdin mode, hence the temp file.
  */
 export function format(source: string, filename: string): string {
-  const path = join(mkdtempSync(join(tmpdir(), 'thestralui-dom-')), filename)
-  writeFileSync(path, source)
-  execFileSync(
-    join(import.meta.dirname, '..', '..', '..', '..', 'node_modules', '.bin', 'oxfmt'),
-    [path]
-  )
-  return readFileSync(path, 'utf8')
+  const dir = mkdtempSync(join(tmpdir(), 'thestralui-dom-'))
+  try {
+    const path = join(dir, filename)
+    writeFileSync(path, source)
+    execFileSync(join(import.meta.dirname, '../../../node_modules/.bin/oxfmt'), [path])
+    return readFileSync(path, 'utf8')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }

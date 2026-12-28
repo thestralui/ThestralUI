@@ -56,8 +56,8 @@
         "typecheck": "passed"
       },
       {
-        "command": "INCLUDE_CSS_COLOR_NAMES=1 bunx vitest --retry=0 --config ../../packages/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors tests/domNormalization.web.test.tsx tests/domLowering.web.test.tsx tests/domLowering.native.test.tsx tests/domStyleProps.web.test.tsx tests/domConformance.web.test.tsx tests/domConformance.native.test.tsx tests/domPlatformFixture.test.tsx tests/domCompiledRuntime.native.test.tsx",
-        "cwd": "code/compiler/static-tests",
+        "command": "INCLUDE_CSS_COLOR_NAMES=1 bunx vitest --retry=0 --config ../../../code/packages/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors tests/domNormalization.web.test.tsx tests/domLowering.web.test.tsx tests/domLowering.native.test.tsx tests/domStyleProps.web.test.tsx tests/domConformance.web.test.tsx tests/domConformance.native.test.tsx tests/domPlatformFixture.test.tsx tests/domCompiledRuntime.native.test.tsx",
+        "cwd": "tests/compiler/static",
         "status": "passed",
         "testsPassed": 29
       },
@@ -75,7 +75,7 @@
       },
       {
         "command": "bun run test:webpack",
-        "cwd": "code/compiler/static-tests",
+        "cwd": "tests/compiler/static",
         "status": "passed",
         "testsPassed": 20,
         "warning": "Webpack emitted its pre-existing DefinePlugin NODE_ENV conflict warning; Vitest emitted the existing non-boolean conditional attribute warning."
@@ -102,8 +102,8 @@
       },
       {
         "prerequisiteCommand": "bun run pretest",
-        "command": "INCLUDE_CSS_COLOR_NAMES=1 bunx vitest --retry=0 --config ../../packages/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors tests/flatValues.web.test.tsx tests/flatten.native.test.tsx",
-        "cwd": "code/compiler/static-tests",
+        "command": "INCLUDE_CSS_COLOR_NAMES=1 bunx vitest --retry=0 --config ../../../code/packages/vite-plugin-internal/src/vite.config.cjs.ts --run --dangerouslyIgnoreUnhandledErrors tests/flatValues.web.test.tsx tests/flatten.native.test.tsx",
+        "cwd": "tests/compiler/static",
         "status": "passed",
         "testsPassed": 13,
         "note": "The fresh integration worktree first required the workspace packages referenced by the shared compiler config and static-test fixture to be built; after that documented setup, the unchanged test command passed."
@@ -116,11 +116,11 @@
       }
     ],
     "builds": [
-      { "cwd": "code/compiler/compiler-core", "command": "bun run build", "status": "passed" },
+      { "cwd": "devtools/compiler", "command": "bun run build", "status": "passed" },
       { "cwd": "code/core/core", "command": "bun run build", "status": "passed" },
       { "cwd": "code/core/dom", "command": "bun run build", "status": "passed" },
       { "cwd": "code/core/web", "command": "bun run build", "status": "passed" },
-      { "cwd": "code/compiler/static", "command": "bun run build", "status": "passed" },
+      { "cwd": "devtools/compiler/static", "command": "bun run build", "status": "passed" },
       { "cwd": "code/ui/thestralui", "command": "bun run build", "status": "passed" }
     ]
   },
@@ -132,7 +132,7 @@
       "skipped": 0,
       "status": "intentional-difference",
       "severity": "none",
-      "localEvidence": ["code/compiler/static-tests/tests/webpack.test.tsx"],
+      "localEvidence": ["tests/compiler/static/tests/webpack.test.tsx"],
       "note": "ThestralUI returns ordered CSS with its JS transform instead of scanning RSD artifacts in a second PostCSS pass."
     },
     {
@@ -172,7 +172,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/getSplitStyles.nestedMedia.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "code/compiler/static-tests/tests/domConformance.native.test.tsx"],
+      "localEvidence": ["code/core/core-test/getSplitStyles.nestedMedia.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "tests/compiler/static/tests/domConformance.native.test.tsx"],
       "note": "Standalone DOM style() media clauses lower to compiler-selected runtime primitives and recompute through ThestralUI's media subscription; focused native renderer tests toggle the media state and assert the new value."
     },
     {
@@ -212,7 +212,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/compiler/static-tests/tests/domConformance.web.test.tsx", "code/core/style-grammar/src/__tests__/evaluateProgram.test.ts"],
+      "localEvidence": ["tests/compiler/static/tests/domConformance.web.test.tsx", "code/core/style-grammar/src/__tests__/evaluateProgram.test.ts"],
       "note": "Ordered named, inline, array and conditional composition is asserted in transformed output and CSS."
     },
     {
@@ -222,7 +222,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/compiler/static-tests/tests/domNormalization.web.test.tsx", "code/compiler/static-tests/tests/domLowering.web.test.tsx", "code/compiler/static-tests/tests/domLowering.native.test.tsx"],
+      "localEvidence": ["tests/compiler/static/tests/domNormalization.web.test.tsx", "tests/compiler/static/tests/domLowering.web.test.tsx", "tests/compiler/static/tests/domLowering.native.test.tsx"],
       "note": "JSX, jsx/jsxs and createElement are covered through ThestralUI's parser-independent compiler frontend."
     },
     {
@@ -242,7 +242,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/variables.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "code/compiler/static-tests/tests/domConformance.native.test.tsx"],
+      "localEvidence": ["code/core/core-test/variables.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "tests/compiler/static/tests/domConformance.native.test.tsx"],
       "note": "ThestralUIProvider/Theme is the outcome-equivalent provider; standalone DOM theme clauses lower to runtime primitives and a renderer test switches light to dark and asserts recomputation."
     },
     {
@@ -262,7 +262,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/getSplitStyles.nestedMedia.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "code/compiler/static-tests/tests/domConformance.web.test.tsx", "code/compiler/static-tests/tests/domConformance.native.test.tsx"],
+      "localEvidence": ["code/core/core-test/getSplitStyles.nestedMedia.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "tests/compiler/static/tests/domConformance.web.test.tsx", "tests/compiler/static/tests/domConformance.native.test.tsx"],
       "note": "Queries share ThestralUI's flat value program on web and native; standalone native DOM output selects the runtime bridge and executable media-state changes recompute the result."
     },
     {
@@ -272,7 +272,7 @@
       "skipped": 1,
       "status": "intentional-difference",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/rnStyleAlignment.native.test.tsx", "code/core/style-grammar/src/__tests__/programs.test.ts", "code/core/core-test/domRuntimeContext.native.test.tsx", "code/compiler/static-tests/tests/domConformance.native.test.tsx", "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx"],
+      "localEvidence": ["code/core/core-test/rnStyleAlignment.native.test.tsx", "code/core/style-grammar/src/__tests__/programs.test.ts", "code/core/core-test/domRuntimeContext.native.test.tsx", "tests/compiler/static/tests/domConformance.native.test.tsx", "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx"],
       "note": "The StyleX compiled-object protocol is out of scope; ThestralUI style grammar, RN alignment and standalone outcomes cover the supported authored contract, including actual mouse/pointer hover, focus and active transitions plus author-handler coexistence."
     },
     {
@@ -282,7 +282,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/variables.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "code/compiler/static-tests/tests/domConformance.native.test.tsx"],
+      "localEvidence": ["code/core/core-test/variables.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx", "tests/compiler/static/tests/domConformance.native.test.tsx"],
       "note": "Standalone native DOM theme clauses use ThestralUI's runtime theme subscription; the focused renderer switches provider themes and asserts the authored dark value."
     },
     {
@@ -302,7 +302,7 @@
       "skipped": 0,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/domHtml.web.test.tsx", "code/compiler/static-tests/tests/domConformance.web.test.tsx", "code/compiler/static-tests/tests/domPlatformFixture.test.tsx"],
+      "localEvidence": ["code/core/core-test/domHtml.web.test.tsx", "tests/compiler/static/tests/domConformance.web.test.tsx", "tests/compiler/static/tests/domPlatformFixture.test.tsx"],
       "note": "Semantic tags, strict props, events, refs and web defaults have runtime or transformed-output evidence."
     },
     {
@@ -312,7 +312,7 @@
       "skipped": 1,
       "status": "equivalent",
       "severity": "none",
-      "localEvidence": ["code/compiler/static-tests/tests/domConformance.native.test.tsx", "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx", "code/core/core-test/domPrimitives.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx"],
+      "localEvidence": ["tests/compiler/static/tests/domConformance.native.test.tsx", "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx", "code/core/core-test/domPrimitives.native.test.tsx", "code/core/core-test/domRuntimeContext.native.test.tsx"],
       "note": "All tag backings/defaults, prop aliases, value transforms, events and refs are covered; compile-then-render tests prove literal text inheritance in JSX/createElement and runtime tests prove inherited theme/media/hover recomputation."
     }
   ],
@@ -337,7 +337,7 @@
     {
       "path": "apps/platform-tests/src/components/App.js:1-922",
       "status": "intentional-difference",
-      "localEvidence": ["code/compiler/static-tests/tests/domPlatformFixture.test.tsx", "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx", "code/core/core-test/domPlatformRuntime.web.test.tsx"],
+      "localEvidence": ["tests/compiler/static/tests/domPlatformFixture.test.tsx", "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx", "code/core/core-test/domPlatformRuntime.web.test.tsx"],
       "note": "ThestralUI automates a representative five-tag semantic fixture across compiler, web DOM, and native renderer layers. The pinned upstream manual app exercises a much broader screen and 37 distinct semantic tags, so this is not equivalent app-level or visual coverage."
     }
   ],
@@ -377,11 +377,11 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/index.ts:1-16",
-        "code/core/web/src/dom/standalone.ts:1-73"
+        "code/core/web/src/dom/standalone.ts:1-108"
       ],
       "thestraluiTests": [
         "code/core/core-test/domEntries.web.test.tsx",
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx"
+        "tests/compiler/static/tests/domConformance.web.test.tsx"
       ],
       "rationale": "The standalone entry exports html plus one-handle style(); regular ThestralUI exports html plus ThestralUI style props. It deliberately does not expose StyleX css.create/props/keyframes because the declared scope forbids the StyleX object protocol and runtime."
     },
@@ -399,11 +399,12 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/index.native.ts:1-28",
-        "code/core/web/src/dom/primitives.native.tsx:98-115",
-        "code/core/web/package.json:33-44",
-        "code/core/core/package.json:53-64",
-        "code/ui/thestralui/package.json:30-41",
-        "code/core/web/src/index.ts:76-114"
+        "code/core/web/src/dom/primitives.native.tsx:108-123",
+        "code/core/web/package.json:53-63",
+        "code/core/core/package.json:76-87",
+        "code/ui/thestralui/package.json:58-69",
+        "code/core/web/src/index.ts:78-86",
+        "code/core/web/src/index.ts:281-318"
       ],
       "thestraluiTests": [
         "code/core/core-test/domEntries.web.test.tsx",
@@ -449,12 +450,13 @@
         "packages/react-strict-dom/tests/html/html-test.js:36-432"
       ],
       "thestraluiSources": [
-        "code/compiler/static/src/compilerHost.ts:762-827",
+        "devtools/compiler/static/src/compilerHost.ts:443-473",
+        "devtools/compiler/static/src/compilerHost.ts:640-705",
         "code/core/web/src/dom/html.tsx:70-206"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx",
-        "code/compiler/static-tests/tests/domLowering.web.test.tsx",
+        "tests/compiler/static/tests/domConformance.web.test.tsx",
+        "tests/compiler/static/tests/domLowering.web.test.tsx",
         "code/core/core-test/domHtml.web.test.tsx"
       ],
       "rationale": "Lowering preserves the semantic tag, maps for to htmlFor and role none to presentation, and supplies button/input/textarea defaults while extracting resets and author styles."
@@ -471,13 +473,16 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:54-855"
       ],
       "thestraluiSources": [
-        "code/core/dom/src/tables/nativeBacking.ts:1-132",
-        "code/compiler/static/src/compilerHost.ts:1537-1774",
-        "code/core/web/src/dom/primitives.native.tsx:421-516"
+        "devtools/compiler/html/nativeBacking.ts:1-137",
+        "devtools/compiler/static/src/compilerHost.ts:672-705",
+        "devtools/compiler/static/src/compilerHost.ts:1450-1455",
+        "devtools/compiler/static/src/compilerHost.ts:1925-2042",
+        "devtools/compiler/static/src/native-output/dom.ts:34-161",
+        "code/core/web/src/dom/primitives.native.tsx:523-659"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx",
-        "code/compiler/static-tests/tests/domLowering.native.test.tsx"
+        "tests/compiler/static/tests/domConformance.native.test.tsx",
+        "tests/compiler/static/tests/domLowering.native.test.tsx"
       ],
       "rationale": "Every supported tag is executable against its declared primitive; emitted style objects include element and block/flex defaults, and View-backed literal text is wrapped transactionally."
     },
@@ -493,10 +498,10 @@
       ],
       "thestraluiSources": [
         "packages/core/src/html/tables/attributes.ts:254-860",
-        "code/compiler/static/src/compilerHost.ts:624-760"
+        "devtools/compiler/static/src/compilerHost.ts:277-441"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx",
         "code/core/dom/src/__tests__/conformance.test.ts"
       ],
       "rationale": "Compiler output proves nested accessibilityState/accessibilityValue, aria-hidden fan-out, aria-live, focusable, hidden display, data-testid and implicit role mappings. Unsupported mappings are build diagnostics."
@@ -513,11 +518,11 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:612-855"
       ],
       "thestraluiSources": [
-        "code/compiler/static/src/compilerHost.ts:624-760",
-        "code/core/web/src/dom/primitives.native.tsx:475-516"
+        "devtools/compiler/static/src/compilerHost.ts:277-441",
+        "code/core/web/src/dom/primitives.native.tsx:596-659"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx",
         "code/core/core-test/domPrimitives.native.test.tsx"
       ],
       "rationale": "Password/inputMode, disabled/readOnly editable inversion, textarea multiline/rows and image/input payload adaptation are executable; unsupported non-text input types fail the native build."
@@ -534,15 +539,15 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:500-855"
       ],
       "thestraluiSources": [
-        "packages/core/src/html/tables/events.ts:1-176",
-        "code/core/web/src/dom/adapters.ts:1-99",
-        "code/core/web/src/dom/primitives.native.tsx:436-516"
+        "packages/core/src/html/tables/events.ts:1-175",
+        "code/core/web/src/dom/adapters.ts:1-98",
+        "code/core/web/src/dom/primitives.native.tsx:532-659"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx",
         "code/core/core-test/domHtml.web.test.tsx",
-        "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx"
+        "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx"
       ],
       "rationale": "Host-compatible events pass through and payload-dependent events are adapted. Native matches upstream for onMouseDown/Enter/Leave/Out/Over/Up and onScroll; compile-then-render evidence proves author handlers coexist with internal hover state. Truly unsupported mouseMove, auxiliary, context, focus-in/out, key-up and clipboard events remain source-local diagnostics."
     },
@@ -557,7 +562,8 @@
         "packages/react-strict-dom/tests/html/html-refs-test.native.js:1-274"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/primitives.native.tsx:98-260"
+        "code/core/web/src/dom/primitives.native.tsx:125-292",
+        "code/core/web/src/dom/primitives.native.tsx:465-471"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx"
@@ -576,14 +582,14 @@
         "packages/react-strict-dom/tests/css/css-create-test.native.js:1-2400"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/standalone.ts:1-73",
-        "code/compiler/compiler-core/src/normalize.ts:628-689",
-        "code/compiler/static/src/domStructuralPass.ts:143-160",
-        "code/compiler/static/src/compilerHost.ts:1564-1640"
+        "code/core/web/src/dom/standalone.ts:1-108",
+        "devtools/compiler/src/core/normalize.ts:622-696",
+        "devtools/compiler/static/src/domStructuralPass.ts:148-183",
+        "devtools/compiler/static/src/compilerHost.ts:1946-2028"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx",
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx"
+        "tests/compiler/static/tests/domConformance.web.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx"
       ],
       "rationale": "Named and inline style() definitions lower through the styled() grammar; calls are removed and no RSD/StyleX runtime is introduced."
     },
@@ -600,13 +606,15 @@
         "packages/react-strict-dom/tests/css/css-create-test.native.js:1880-2085"
       ],
       "thestraluiSources": [
-        "code/compiler/compiler-core/src/ir.ts:17-31",
-        "code/compiler/compiler-core/src/normalize.ts:691-728",
-        "code/compiler/static/src/compilerHost.ts:1564-1640"
+        "devtools/compiler/src/core/ir.ts:14-26",
+        "devtools/compiler/src/core/normalize.ts:698-735",
+        "devtools/compiler/static/src/css-output/emit.ts:110-153",
+        "devtools/compiler/static/src/css-output/emit.ts:349-374",
+        "devtools/compiler/static/src/compilerHost.ts:1946-2028"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx",
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx"
+        "tests/compiler/static/tests/domConformance.web.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx"
       ],
       "rationale": "Web emits ordered class composition plus branch CSS; native emits an ordered style array. Tests cover named handles, inline calls and dynamic conditions in JSX-runtime form."
     },
@@ -624,11 +632,12 @@
       ],
       "thestraluiSources": [
         "packages/core/src/style/to-css/lowerProgram.ts:48-315",
-        "code/compiler/static/src/compilerHost.ts:1895-1950"
+        "devtools/compiler/static/src/css-output/emit.ts:110-153",
+        "devtools/compiler/static/src/css-output/emit.ts:349-398"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx",
-        "code/compiler/static-tests/tests/flatValues.web.test.tsx"
+        "tests/compiler/static/tests/domConformance.web.test.tsx",
+        "tests/compiler/static/tests/flatValues.web.test.tsx"
       ],
       "rationale": "Standalone style() uses the same pseudo/media/theme clause grammar as styled(); emitted CSS assertions cover :hover, @media and named-theme selectors."
     },
@@ -646,12 +655,13 @@
         "packages/react-strict-dom/tests/contexts/contexts-ViewportProvider-test.native.js:1-115"
       ],
       "thestraluiSources": [
-        "code/compiler/static/src/compilerHost.ts:1564-1640",
-        "code/core/web/src/dom/primitives.native.tsx:281-616"
+        "devtools/compiler/static/src/compilerHost.ts:1946-2028",
+        "code/core/web/src/dom/primitives.native.tsx:294-471",
+        "code/core/web/src/dom/primitives.native.tsx:661-767"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx",
-        "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx",
+        "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx",
         "code/core/core-test/domRuntimeContext.native.test.tsx"
       ],
       "rationale": "The compiler selects narrow runtime primitives only for contextual programs. Renderer tests prove live theme/media changes, mouse and pointer hover, focus, active priority, inherited hover recomputation, cursor/textIndent/whiteSpace inheritance, inherit/unset and unitless lineHeight with inherited font size. The pinned upstream initial keyword is likewise an explicit skipped limitation."
@@ -681,8 +691,8 @@
         "code/core/web/src/helpers/getSplitStyles.tsx:2637-2647"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/flatValues.web.test.tsx",
-        "code/compiler/static-tests/tests/flatten.native.test.tsx",
+        "tests/compiler/static/tests/flatValues.web.test.tsx",
+        "tests/compiler/static/tests/flatten.native.test.tsx",
         "code/core/core-test/flatValueProgramsSSR.web.test.tsx"
       ],
       "rationale": "ThestralUI uses its token/value-program grammar rather than the CSS Typed OM and StyleX compiled-object representation; supported authored outcomes share the same compiler path as style()."
@@ -699,14 +709,15 @@
         "packages/react-strict-dom/tests/babel-test.node.js:1-158"
       ],
       "thestraluiSources": [
-        "code/compiler/compiler-core/src/normalize.ts:449-533",
-        "code/compiler/compiler-core/src/normalize.ts:730-822",
-        "code/compiler/static/src/compiler.ts:1-216"
+        "devtools/compiler/src/core/normalize.ts:455-540",
+        "devtools/compiler/src/core/normalize.ts:737-865",
+        "devtools/compiler/static/src/node/project.ts:86-143",
+        "devtools/compiler/static/src/node/project.ts:378-425"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domNormalization.web.test.tsx",
-        "code/compiler/static-tests/tests/domLowering.web.test.tsx",
-        "code/compiler/static-tests/tests/domLowering.native.test.tsx"
+        "tests/compiler/static/tests/domNormalization.web.test.tsx",
+        "tests/compiler/static/tests/domLowering.web.test.tsx",
+        "tests/compiler/static/tests/domLowering.native.test.tsx"
       ],
       "rationale": "ThestralUI performs the work in its parser-independent compiler frontend rather than an RSD Babel preset; all React authoring forms are executable."
     },
@@ -722,12 +733,13 @@
         "packages/postcss-react-strict-dom/__tests__/index-test.js:1-179"
       ],
       "thestraluiSources": [
-        "code/compiler/compiler-core/src/lower.ts:1-367",
-        "code/compiler/static/src/compilerHost.ts:1895-1950"
+        "devtools/compiler/src/core/lower.ts:258-443",
+        "devtools/compiler/static/src/css-output/emit.ts:110-153",
+        "devtools/compiler/static/src/css-output/emit.ts:349-398"
       ],
       "thestraluiTests": [
-        "code/compiler/static-tests/tests/domConformance.web.test.tsx",
-        "code/compiler/static-tests/tests/webpack.test.tsx"
+        "tests/compiler/static/tests/domConformance.web.test.tsx",
+        "tests/compiler/static/tests/webpack.test.tsx"
       ],
       "rationale": "The ThestralUI compiler returns ordered CSS with the JavaScript transform, so no second PostCSS scan or RSD artifact manifest is required."
     },
@@ -742,7 +754,7 @@
         "packages/react-strict-dom/tests/compat/compat-test.native.js:1-206"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/primitives.native.tsx:421-616",
+        "code/core/web/src/dom/primitives.native.tsx:523-767",
         "code/core/web/src/views/Slot.tsx:18-69"
       ],
       "thestraluiTests": [
@@ -764,12 +776,12 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/html.tsx:100-206",
-        "code/core/web/src/dom/primitives.native.tsx:421-616"
+        "code/core/web/src/dom/primitives.native.tsx:523-767"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPlatformRuntime.web.test.tsx",
-        "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx",
-        "code/compiler/static-tests/tests/domPlatformFixture.test.tsx"
+        "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx",
+        "tests/compiler/static/tests/domPlatformFixture.test.tsx"
       ],
       "rationale": "The shared five-tag fixture is asserted at compiler output on both targets, rendered and interacted with in a real web DOM, and compiled then rendered through native host primitives with role, accessibility, style, conditional composition and press assertions. It is representative automation, not coverage equivalent to the upstream 922-line manual platform screen or device-specific visual fidelity."
     },
@@ -785,12 +797,13 @@
       ],
       "thestraluiSources": [
         "packages/core/src/html/tables/compatibility.ts:1-360",
-        "code/compiler/static/src/domStructuralPass.ts:49-160"
+        "devtools/compiler/static/src/domStructuralPass.ts:52-146",
+        "devtools/compiler/static/src/compilerHost.ts:383-406"
       ],
       "thestraluiTests": [
         "code/core/dom/src/__tests__/conformance.test.ts",
-        "code/compiler/static-tests/tests/domLowering.native.test.tsx",
-        "code/compiler/static-tests/tests/domConformance.native.test.tsx"
+        "tests/compiler/static/tests/domLowering.native.test.tsx",
+        "tests/compiler/static/tests/domConformance.native.test.tsx"
       ],
       "rationale": "Snapshot differences require a ledger row, and unsupported tags, props, nesting and input values produce source-local compiler diagnostics rather than warnings or inert output."
     }

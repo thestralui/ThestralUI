@@ -9,8 +9,8 @@ import {
   generateHtmlHosts,
   generateHtmlNative,
   generateHtmlReset,
-} from '../../scripts/generate-html'
-import { generateProps } from '../../scripts/generate-props'
+} from '../../../../../devtools/compiler/html/generate-html'
+import { generateProps } from '../../../../../devtools/compiler/html/generate-props'
 import { ATTRIBUTES } from '../tables/attributes'
 import { TAGS, TAG_NAMES } from '../tables/tags'
 
