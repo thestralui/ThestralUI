@@ -43,7 +43,7 @@
   "style/tooling/toolingFormat.ts": "style-grammar/tooling/toolingFormat.ts",
   "style/vocabulary/modifierRegistry.ts": "style-grammar/programs/modifierRegistry.ts",
   "style/vocabulary/modifiers.ts": "style-grammar/runtime/modifierVocabulary.ts",
-  "style/vocabulary/states.ts": "style-grammar/runtime/stateModifiers.ts",
+  "style/vocabulary/states.ts": "style-grammar/runtime/canonicalStates.ts",
   "style/vocabulary/token-categories.ts": "style-grammar/runtime/tokenTable.ts",
   "style/vocabulary/unitlessNumbers.ts": "style-grammar/runtime/unitlessNumbers.ts",
   "style/vocabulary/utilityProps.ts": "style-grammar/runtime/utilityProps.ts",

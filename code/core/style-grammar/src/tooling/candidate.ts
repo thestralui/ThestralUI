@@ -4,7 +4,6 @@ import {
   hasName,
   hasTokenDomain,
   hasTokenName,
-  resolveTokenName,
   type GrammarConfigView,
 } from './config'
 export {

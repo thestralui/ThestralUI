@@ -110,7 +110,6 @@ const reservedPresetNames = new Set([
   'all',
   'none',
 ])
-const noPresetNames: ReadonlySet<string> = new Set<string>([])
 const identifierPattern = /^-?(?:[_a-zA-Z]|[^\0-\x7f])(?:[-_a-zA-Z0-9]|[^\0-\x7f])*$/
 const timePattern = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(ms|s)$/
 
@@ -252,7 +251,7 @@ function excessComponent(
 
 function parseSingleTransition(
   item: string,
-  presetNames: ReadonlySet<string> = noPresetNames
+  presetNames?: ReadonlySet<string>
 ): TransitionEntry | TransitionDiagnostic {
   const tokens = splitTopLevel(item, ' ')
   if (!tokens?.length || tokens.includes('')) {
@@ -320,7 +319,7 @@ function parseSingleTransition(
 
     // config-first identifier: an exact configured animation name is a preset,
     // never a property. reserved css names can never be presets.
-    if (!reservedPresetNames.has(token) && presetNames.has(token)) {
+    if (!reservedPresetNames.has(token) && presetNames?.has(token)) {
       if (fused !== undefined) {
         return excessComponent(item, token, 'one preset or spring')
       }
@@ -402,7 +401,7 @@ function parseSingleTransition(
  */
 export function parseTransition(
   input: string,
-  presetNames: ReadonlySet<string> = noPresetNames
+  presetNames?: ReadonlySet<string>
 ): TransitionParseResult {
   const value = input.trim()
   if (!value) {

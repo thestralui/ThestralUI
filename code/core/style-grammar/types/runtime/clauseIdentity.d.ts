@@ -1,5 +1,5 @@
 import { type FlatScanErrorCode } from "./scanFlatValue.js";
-export { canonicalClauseModifier, isModifierName } from "./stateModifiers.js";
+export { canonicalClauseModifier, isModifierName, stateModifierNames } from "./stateModifiers.js";
 export type ClauseIdentityErrorCode = FlatScanErrorCode | "empty-modifier" | "empty-payload";
 export interface ClauseIdentityHandler<Context> {
 	segment(ctx: Context, start: number, end: number, isBase: boolean, valid: boolean): void;
@@ -13,7 +13,6 @@ export interface GroupModifier {
 	state: string;
 	group: string | null;
 }
-export declare const stateModifierNames: readonly string[];
 /** returns the end offset of a valid container size, or -1 for another spelling */
 export declare function containerModifierSizeEnd(name: string): number;
 /** parses the config-independent spelling of a named or unnamed group modifier */

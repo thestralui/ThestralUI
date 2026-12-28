@@ -1,6 +1,4 @@
-import { modifierAliases } from "../runtime/stateModifiers.js";
 import type { TokenCategory } from "../runtime/utilityProps.js";
-export { modifierAliases };
 export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps, type StandardTokenCategory, type TokenCategory } from "../runtime/utilityProps.js";
 export type Convenience = "alignment-alias" | "angle" | "bare-border" | "flex-bundle" | "font-generic" | "integer" | "percentage" | "sizing-keyword" | "spacing-scale" | "zero";
 export interface GrammarEntry {

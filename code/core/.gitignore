@@ -16,6 +16,7 @@
 /style-grammar/src/programs/programEligibility.ts
 /style-grammar/src/programs/programHash.ts
 /style-grammar/src/programs/programs.ts
+/style-grammar/src/runtime/canonicalStates.ts
 /style-grammar/src/runtime/clauseIdentity.ts
 /style-grammar/src/runtime/clausePrecedence.ts
 /style-grammar/src/runtime/colorOpacity.ts
@@ -25,7 +26,6 @@
 /style-grammar/src/runtime/namedCssColors.ts
 /style-grammar/src/runtime/safeAreaVariables.ts
 /style-grammar/src/runtime/spring.ts
-/style-grammar/src/runtime/stateModifiers.ts
 /style-grammar/src/runtime/tokenTable.ts
 /style-grammar/src/runtime/transformAccumulator.ts
 /style-grammar/src/runtime/unitlessNumbers.ts

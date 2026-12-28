@@ -7,7 +7,17 @@ export * from './programs/clauseCapability'
 export * from './runtime/clauseIdentity'
 export * from './runtime/clausePrecedence'
 export * from './programs/clauseSources'
-export * from './tooling/config'
+export {
+  type GrammarSourceConfig,
+  type CreateGrammarConfigViewOptions,
+  isContainerSizeQueryText,
+  isContainerSizeQuery,
+  grammarPlatformNames,
+  grammarPlatformGroups,
+  grammarPlatformRank,
+  propTokenGroupFallbacks,
+  createGrammarConfigView,
+} from './tooling/config'
 export * from './programs/evaluateProgram'
 export * from './shorthands/fontShorthand'
 export * from './shorthands/geometricShorthand'

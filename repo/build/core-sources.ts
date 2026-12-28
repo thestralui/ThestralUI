@@ -2,7 +2,16 @@
 // and dist. Keep one editable copy of each rule and project it into the
 // package that owns its published path. Do this before discovery by the
 // package builder, so source consumers and all emit formats see the same file.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import ts from 'typescript-ast'
 import outputs from './core-sources.json' with { type: 'json' }
@@ -21,6 +30,8 @@ const packageOf = (path: string) => path.split('/')[0]
 
 function packageImport(from: string, target: string) {
   // These adapters supply the legacy environment and registration bindings.
+  if (target === 'style-grammar/runtime/canonicalStates.ts')
+    return 'style-grammar/runtime/stateModifiers.ts'
   if (target === 'style-grammar/runtime/tokenTable.ts')
     return 'style-grammar/runtime/tokenCategories.ts'
   if (target === 'style-grammar/runtime/flatScanner.ts')
@@ -77,7 +88,22 @@ export function prepareCoreSources() {
   if (process.argv.includes('--write-ignore')) write(ignorePath, ignore)
   if (readFileSync(ignorePath, 'utf8') !== ignore)
     throw Error('Run bun run prepare:core --write-ignore')
-  for (const [path, text] of files) write(join(legacyRoot, path), text)
+  // Reflow imports after rebasing. Stage them separately so a no-op build
+  // never changes a consumer's timestamps or wakes its file watchers.
+  const staging = mkdtempSync(join(tmpdir(), 'core-sources-'))
+  try {
+    for (const [path, text] of files) write(join(staging, path), text)
+    execFileSync(
+      join(root, 'node_modules/.bin/oxfmt'),
+      ['-c', join(root, '.oxfmtrc.jsonc'), '.'],
+      { cwd: staging }
+    )
+    for (const path of files.keys()) {
+      write(join(legacyRoot, path), readFileSync(join(staging, path), 'utf8'))
+    }
+  } finally {
+    rmSync(staging, { recursive: true, force: true })
+  }
 }
 
 if (import.meta.main) prepareCoreSources()

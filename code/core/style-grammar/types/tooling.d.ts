@@ -7,7 +7,7 @@ export * from "./programs/clauseCapability.js";
 export * from "./runtime/clauseIdentity.js";
 export * from "./runtime/clausePrecedence.js";
 export * from "./programs/clauseSources.js";
-export * from "./tooling/config.js";
+export { type GrammarSourceConfig, type CreateGrammarConfigViewOptions, isContainerSizeQueryText, isContainerSizeQuery, grammarPlatformNames, grammarPlatformGroups, grammarPlatformRank, propTokenGroupFallbacks, createGrammarConfigView } from "./tooling/config.js";
 export * from "./programs/evaluateProgram.js";
 export * from "./shorthands/fontShorthand.js";
 export * from "./shorthands/geometricShorthand.js";

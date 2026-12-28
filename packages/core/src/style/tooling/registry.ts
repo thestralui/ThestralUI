@@ -2,11 +2,8 @@ import {
   getTokenCategoryName,
   propToTokenCategoryCode,
 } from '../vocabulary/token-categories'
-import { modifierAliases } from '../vocabulary/states'
 
 import type { TokenCategory } from '../vocabulary/utilityProps'
-
-export { modifierAliases }
 
 export {
   borderSideSuffix,

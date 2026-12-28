@@ -1,3 +1,3 @@
-export * from "./runtime/tokenCategories.js";
+export { getTokenCategoryName, propToTokenCategoryCode, tokenCategoryColor, tokenCategoryFontFamily, tokenCategoryFontSize, tokenCategoryFontWeight, tokenCategoryLetterSpacing, tokenCategoryLineHeight, tokenCategoryNames, tokenCategoryRadius, tokenCategorySize, tokenCategorySpace, tokenCategoryZIndex, type TokenCategoryCode, type TokenCategoryName } from "./runtime/tokenCategories.js";
 
 //# sourceMappingURL=tokenCategories.d.ts.map

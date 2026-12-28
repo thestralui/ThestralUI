@@ -5,12 +5,15 @@ import {
 } from './scanFlatValue'
 import {
   canonicalClauseModifier,
-  coreStateModifierNames,
+  stateModifierNames,
   isModifierName,
-  modifierAliases,
 } from '../vocabulary/states'
 
-export { canonicalClauseModifier, isModifierName } from '../vocabulary/states'
+export {
+  canonicalClauseModifier,
+  isModifierName,
+  stateModifierNames,
+} from '../vocabulary/states'
 
 export type ClauseIdentityErrorCode =
   | FlatScanErrorCode
@@ -38,11 +41,6 @@ export interface GroupModifier {
   group: string | null
 }
 
-export const stateModifierNames: readonly string[] = Object.freeze([
-  ...coreStateModifierNames,
-  ...Object.keys(modifierAliases),
-])
-
 const stateModifierSet: ReadonlySet<string> = new Set(stateModifierNames)
 
 /** returns the end offset of a valid container size, or -1 for another spelling */
@@ -62,7 +60,7 @@ export function parseGroupModifier(name: string): GroupModifier | null {
   if (slash !== -1 && !isModifierName(name, slash + 1, name.length)) return null
   const state = name.slice(6, slash === -1 ? name.length : slash)
   if (!stateModifierSet.has(state)) return null
-  const canonicalState = modifierAliases[state] || state
+  const canonicalState = canonicalClauseModifier(state)
   if (canonicalState === 'enter' || canonicalState === 'exit') return null
   return { state, group: slash === -1 ? null : name.slice(slash + 1) }
 }
