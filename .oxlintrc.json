@@ -142,6 +142,7 @@
     "**/scripts/**",
     "tests/perf/native-timing/**",
     "ci/probes/**",
+    "!ci/probes/native-layout-metrics.ts",
     "**/.thestralui/**",
     "**/tmp-data/**",
     "**/.build/**",
