@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { outDir } from './lib/registry/config'
 import {
   buildRegistry,
+  buildSkinPackageExports,
   writeRegistry,
   writeRegistryTo,
   checkDrift,
@@ -79,7 +80,9 @@ async function check() {
     )
   }
   ok(`registry artifacts are up to date (${registry.items.length} item(s))`)
-  ok(`thestralui skin package exports are up to date (${skins.length} subpath(s))`)
+  ok(
+    `thestralui skin package exports are up to date (${Object.keys(buildSkinPackageExports(skins)).length} subpath(s))`
+  )
 }
 
 async function validate() {

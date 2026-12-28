@@ -108,21 +108,25 @@ type PackageExport = {
 
 export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageExport> {
   return Object.fromEntries(
-    skins.map(({ base }) => {
-      const subpath = base.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-      return [
-        `./${subpath}`,
-        {
-          types: `./types/components/${base}.d.ts`,
-          'react-native': `./dist/esm/components/${base}.native.js`,
-          browser: `./dist/esm/components/${base}.mjs`,
-          module: `./dist/esm/components/${base}.mjs`,
-          import: `./dist/esm/components/${base}.mjs`,
-          require: `./dist/cjs/components/${base}.cjs`,
-          default: `./dist/esm/components/${base}.mjs`,
-        },
-      ]
-    })
+    // Registry support files ship beside their consumers, without adding
+    // npm subpaths. Every TSX skin still has a public package entry.
+    skins
+      .filter(({ file }) => file.endsWith('.tsx'))
+      .map(({ base }) => {
+        const subpath = base.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+        return [
+          `./${subpath}`,
+          {
+            types: `./types/components/${base}.d.ts`,
+            'react-native': `./dist/esm/components/${base}.native.js`,
+            browser: `./dist/esm/components/${base}.mjs`,
+            module: `./dist/esm/components/${base}.mjs`,
+            import: `./dist/esm/components/${base}.mjs`,
+            require: `./dist/cjs/components/${base}.cjs`,
+            default: `./dist/esm/components/${base}.mjs`,
+          },
+        ]
+      })
   )
 }
 

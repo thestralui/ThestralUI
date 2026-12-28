@@ -1,5 +1,6 @@
 'use client'
 
+import { useControlSize } from './useControlSize'
 // Styled Button = @thestralui/ui's button behavior and parts + the default v2-look
 // skin, assembled here in `thestralui`. @thestralui/ui deliberately ships no Button of
 // its own: no two buttons are alike, so it exposes `useButton` and the frame,
@@ -21,7 +22,9 @@ import {
   createStyledContext,
   createStyledHOC,
   type GetProps,
+  isAndroid,
   isWeb,
+  useThemeScheme,
   resolveSizing,
   type ResolvedSizing,
   type SizingEnv,
@@ -31,7 +34,7 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
-import { nativeControlTarget, useControlSize } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { textParentInlineProps } from '@thestralui/text'
 import { isValidElement } from 'react'
 
@@ -254,7 +257,11 @@ const ButtonComponent = createStyledHOC(
   ButtonFrame,
   function Button(props: ButtonOptions, ref) {
     const context = ButtonContext.useStyledContext()
-    const preset = useControlSize(props.size ?? context?.size)
+    const preset = useControlSize(
+      props.size ?? context?.size,
+      useThemeScheme(),
+      isAndroid
+    ) as ButtonSize
     const button = useButton(props, {
       Text: ButtonText,
       // Give a lone title the available width. An intrinsic-width text node

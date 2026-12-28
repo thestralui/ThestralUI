@@ -67,6 +67,9 @@
         "@thestralui/helpers-thestralui",
         "@thestralui/text"
       ],
+      "registryDependencies": [
+        "usecontrolsize"
+      ],
       "categories": [
         "form",
         "buttons"
@@ -118,6 +121,9 @@
         "@thestralui/checkbox",
         "@thestralui/core",
         "@thestralui/helpers-thestralui"
+      ],
+      "registryDependencies": [
+        "compacttarget"
       ],
       "categories": [
         "form"
@@ -228,6 +234,9 @@
         "@thestralui/helpers-thestralui",
         "@thestralui/list-item",
         "@thestralui/text"
+      ],
+      "registryDependencies": [
+        "usecontrolsize"
       ],
       "categories": [
         "data-display"
@@ -497,6 +506,9 @@
         "@thestralui/helpers-thestralui",
         "@thestralui/switch"
       ],
+      "registryDependencies": [
+        "compacttarget"
+      ],
       "categories": [
         "form"
       ],
@@ -614,6 +626,13 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "compacttarget",
+      "type": "registry:lib",
+      "title": "compactTarget",
+      "description": "Center a compact web control in its minimum pointer target."
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "facets",
       "type": "registry:lib",
       "title": "facets",
@@ -641,6 +660,16 @@
           "pressed"
         ]
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "usecontrolsize",
+      "type": "registry:hook",
+      "title": "useControlSize",
+      "description": "Resolve the active responsive control size for icon and text measurements.",
+      "dependencies": [
+        "thestralui"
+      ]
     }
   ]
 }

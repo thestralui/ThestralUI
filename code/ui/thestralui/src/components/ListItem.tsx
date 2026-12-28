@@ -1,5 +1,6 @@
 'use client'
 
+import { useControlSize } from './useControlSize'
 // Styled ListItem = @thestralui/ui's list-item behavior and parts + the default
 // v2-look skin (theme palette, border, cursor, hover/press color, the outlined
 // and active appearances, disabled dimming) and the sizing ladder.
@@ -11,7 +12,9 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isAndroid,
   isWeb,
+  useThemeScheme,
   resolveSizing,
   SystemControlFrame,
   SystemListItem,
@@ -20,7 +23,7 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { Children, Fragment, isValidElement } from 'react'
-import { useGetThemedIcon, useControlSize } from '@thestralui/helpers-thestralui'
+import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import {
   type ListItemBehaviorProps,
   ListItemContext,
@@ -204,7 +207,11 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = useControlSize(props.size ?? contextSize ?? true)
+    const size = useControlSize(
+      props.size ?? contextSize ?? true,
+      useThemeScheme(),
+      isAndroid
+    )
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
     const { props: listItemProps, nativeProps } = useListItem(

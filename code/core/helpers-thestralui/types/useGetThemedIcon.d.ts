@@ -1,4 +1,4 @@
-import { type ColorProp } from './controlHooks.js';
+import type { ColorProp } from './useCurrentColor.js';
 export declare const useGetThemedIcon: (props: {
     color: ColorProp;
     size?: number;

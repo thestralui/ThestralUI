@@ -1,7 +1,8 @@
 'use client'
 
 import { getIcon } from './getIcon'
-import { type ColorProp, useCurrentColor } from './controlHooks'
+import type { ColorProp } from './useCurrentColor'
+import { useCurrentColor } from './useCurrentColor'
 
 export const useGetThemedIcon = (props: { color: ColorProp; size?: number }) => {
   const color = useCurrentColor(props.color)

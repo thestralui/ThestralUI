@@ -21,9 +21,12 @@ repo/release/registry/json/r/button.json        ← shadcn registry-item (the co
         └─▶ blank web + blank Expo apps — installed, built, interacted with in CI
 ```
 
-> `<skin source>` is the real styled source: `code/ui/thestralui/src/components`
-> (one `<Component>.tsx` skin + co-located manifest). The generator is
-> source-shape-agnostic — see "The skin source" below.
+The skins in `code/ui/thestralui/src/components` pair each `.tsx` component
+with a manifest. A shared `.ts` module needs its own `registry:lib` or
+`registry:hook` manifest to be installable. For example, installing Button
+also installs its sibling `useControlSize` hook. These helpers stay private
+to the npm package. The generator rejects relative imports outside this
+directory and imports of files without a manifest.
 
 Everything the generator can derive from the skin, it derives:
 
@@ -32,7 +35,7 @@ Everything the generator can derive from the skin, it derives:
 | file content              | the skin `.tsx`, verbatim (only `name:` reprefixed) |
 | `name`, `title`           | the skin filename                                 |
 | `dependencies` (npm)      | the skin's imports (external packages)            |
-| `registryDependencies`    | the skin's relative imports of sibling skins      |
+| `registryDependencies`    | imports of sibling skins or registered helpers      |
 | `description`, `categories` | the co-located manifest                         |
 | `native` / token / theme assumptions | the co-located manifest                |
 

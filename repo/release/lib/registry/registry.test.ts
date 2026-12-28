@@ -124,6 +124,10 @@ styled(F, { displayName: 'ComboFrame' })
     expect(() => buildItem(fakeSkin('A', src), new Set(['A']))).toThrow(
       /non-skin relative/
     )
+    for (const spec of ['../Button', './other/Button']) {
+      const foreign = fakeSkin('A', `import { Button } from '${spec}'`)
+      expect(() => buildItem(foreign, new Set(['Button']))).toThrow(/non-skin relative/)
+    }
   })
 
   test('surfaces manifest meta (tokens/themes/native/peers)', () => {
@@ -291,7 +295,18 @@ describe('A1 reassembly join (real style-grammar tables + real skins)', () => {
   })
 
   test('buildRegistry emits uniform canonical meta.states across the real skins', async () => {
-    const { registry } = await buildRegistry()
+    const { registry, skins } = await buildRegistry()
+    const byName = Object.fromEntries(registry.items.map((item) => [item.name, item]))
+    expect(byName.button.registryDependencies).toContain('usecontrolsize')
+    expect(byName.listitem.registryDependencies).toContain('usecontrolsize')
+    expect(byName.checkbox.registryDependencies).toContain('compacttarget')
+    expect(byName.switch.registryDependencies).toContain('compacttarget')
+    expect(byName.usecontrolsize.type).toBe('registry:hook')
+    expect(byName.compacttarget.type).toBe('registry:lib')
+    const subpaths = buildSkinPackageExports(skins)
+    expect(subpaths['./use-control-size']).toBeUndefined()
+    expect(subpaths['./compact-target']).toBeUndefined()
+    expect(subpaths['./facets']).toBeDefined()
     const states = Object.fromEntries(registry.items.map((i) => [i.name, i.meta?.states]))
     // source-scanned + extraStates-merged, all canonical A1 names
     expect(states.button).toEqual(['disabled', 'pressed'])

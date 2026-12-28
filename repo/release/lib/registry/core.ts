@@ -13,25 +13,28 @@ import type { SkinManifest, RegistryItem, RegistryFile } from './types'
 export type Skin = {
   base: string // 'Button'
   name: string // 'button' (registry item name)
-  file: string // absolute path to the .tsx skin
+  file: string // absolute path to the skin or its shared support module
   source: string // raw skin source
   manifest: SkinManifest
 }
 
-// discover every skin: a `<Component>.tsx` in skinSourceRoot, paired with a
-// co-located `<Component>.manifest.ts`. excludes the barrel (`index.tsx`), any
-// manifest file (`*.manifest.*`), and the shared type file (`registry-manifest.ts`).
+// All TSX skins require a manifest. Plain TS modules are private support
+// files and become installable only with their own library or hook manifest.
 export function discoverSkins(): string[] {
-  return readdirSync(skinSourceRoot)
-    .filter(
-      (f) =>
-        f.endsWith('.tsx') &&
-        f !== 'index.tsx' &&
-        !f.includes('.manifest.') &&
-        !f.startsWith('registry-manifest.')
-    )
-    .map((f) => basename(f, '.tsx'))
-    .sort()
+  const files = new Set(readdirSync(skinSourceRoot))
+  const bases = []
+  for (const file of files) {
+    if (file.includes('.manifest.') || file.startsWith('registry-manifest.')) continue
+    if (file.endsWith('.tsx') && file !== 'index.tsx') {
+      bases.push(basename(file, '.tsx'))
+    } else if (
+      file.endsWith('.ts') &&
+      files.has(basename(file, '.ts') + '.manifest.ts')
+    ) {
+      bases.push(basename(file, '.ts'))
+    }
+  }
+  return bases.sort()
 }
 
 export async function loadManifest(base: string): Promise<SkinManifest> {
@@ -52,9 +55,17 @@ export async function loadManifest(base: string): Promise<SkinManifest> {
 }
 
 export async function loadSkin(base: string): Promise<Skin> {
-  const file = join(skinSourceRoot, `${base}.tsx`)
-  const source = readFileSync(file, 'utf8')
   const manifest = await loadManifest(base)
+  let file = join(skinSourceRoot, `${base}.tsx`)
+  if (!existsSync(file)) {
+    if (manifest.type !== 'registry:lib' && manifest.type !== 'registry:hook') {
+      throw new Error(
+        `Only registry libraries and hooks can use a plain TypeScript module: ${base}`
+      )
+    }
+    file = join(skinSourceRoot, `${base}.ts`)
+  }
+  const source = readFileSync(file, 'utf8')
   return { base, name: base.toLowerCase(), file, source, manifest }
 }
 
@@ -86,6 +97,7 @@ export function renderConsumerCopy(skin: Skin, consumerPrefix: string): string {
 
 // map a relative import in a skin to a sibling skin base, if it is one.
 function siblingSkinBase(spec: string, skinBases: Set<string>): string | null {
+  if (!/^\.\/[^/]+$/.test(spec)) return null
   const b = basename(spec).replace(/\.(tsx?|jsx?)$/, '')
   return skinBases.has(b) ? b : null
 }

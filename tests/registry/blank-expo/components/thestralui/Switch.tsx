@@ -1,6 +1,7 @@
 'use client'
 
-import { compactTarget, nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { compactTarget } from './compactTarget'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   createSwitch,
   SwitchFrame as SwitchBehaviorFrame,

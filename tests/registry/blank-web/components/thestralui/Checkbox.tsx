@@ -1,7 +1,8 @@
 'use client'
 
+import { compactTarget } from './compactTarget'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
-import { compactTarget, nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
 import { Checkbox as CheckboxBehavior, CheckboxStyledContext } from '@thestralui/checkbox'
 import {
