@@ -12,7 +12,7 @@ export async function withRuntimeBuild<T>(run: (dir: string) => Promise<T>) {
   const dir = await mkdtemp(join(tmpdir(), 'thestralui-web-runtime-'))
   try {
     // The compiler writes .thestralui under its project root. Keep both the cache and bundle temporary.
-    const testApp = resolve('code/test-app')
+    const testApp = resolve('apps/harness')
     for (const name of [
       'src',
       'package.json',

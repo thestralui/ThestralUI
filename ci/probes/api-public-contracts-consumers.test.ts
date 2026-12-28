@@ -24,7 +24,7 @@ test('S-40 rejects narrowing an accepted input and erasing the rejected input', 
     await writeFile(join(core, 'index.d.ts'), 'export type Smoke = true')
     const field = join(core, 'field.d.ts')
     await writeFile(field, 'export function Field(props: { mode: "open" }): null')
-    const dir = join(root, 'code/tests/api-types')
+    const dir = join(root, 'tests/consumers/api-types')
     await mkdir(dir, { recursive: true })
     const sample = { prop: 'mode', accept: '"open"', reject: '"other"' }
     await writeFile(

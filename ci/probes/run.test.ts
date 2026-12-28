@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../../repo/ci/lib/exceptions'
 import { assertGateFails, runFixtureGate, withGateFixture } from './self-test'
 
 const name = 'conflict-markers'

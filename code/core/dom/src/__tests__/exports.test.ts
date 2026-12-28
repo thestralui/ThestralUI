@@ -7,7 +7,7 @@
 // pointing new code at regular `html.*`. A hint is a suggestion, never an
 // error, so a project that ignores it keeps building.
 
-import { createTestWorkspace } from '../../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../../repo/ci/lib/test-workspace'
 import { execFile } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'

@@ -1,0 +1,76 @@
+{
+  "extends": "../../tsconfig",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {},
+    "rootDirs": [
+      ".",
+      "../../tests/perf"
+    ]
+  },
+  "exclude": [
+    "src/usecases/CompilerExtraction.native.tsx"
+  ],
+  "references": [
+    {
+      "path": "../../code/core/cli"
+    },
+    {
+      "path": "../../code/core/colors"
+    },
+    {
+      "path": "../../code/core/config"
+    },
+    {
+      "path": "../../code/core/core"
+    },
+    {
+      "path": "../../code/core/font-inter"
+    },
+    {
+      "path": "../../code/core/shorthands"
+    },
+    {
+      "path": "../../code/core/themes"
+    },
+    {
+      "path": "../../code/core/web"
+    },
+    {
+      "path": "../../code/packages/local-icons"
+    },
+    {
+      "path": "../../code/ui/alert"
+    },
+    {
+      "path": "../../code/ui/aspect-ratio"
+    },
+    {
+      "path": "../../code/ui/badge"
+    },
+    {
+      "path": "../../code/ui/breadcrumbs"
+    },
+    {
+      "path": "../../code/ui/empty"
+    },
+    {
+      "path": "../../code/ui/kbd"
+    },
+    {
+      "path": "../../code/ui/skeleton"
+    },
+    {
+      "path": "../../code/ui/toast"
+    }
+  ],
+  "include": [
+    "./**/*",
+    "../../tests/web/**/*",
+    "../../tests/a11y/**/*",
+    "../../tests/hydration/**/*",
+    "../../tests/visual/**/*",
+    "../../tests/perf/android-timing/**/*",
+    "../../tests/support/scenarios/**/*"
+  ]
+}

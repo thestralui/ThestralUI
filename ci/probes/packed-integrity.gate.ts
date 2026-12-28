@@ -4,16 +4,16 @@ import { dirname, join } from 'node:path'
 import {
   discoverPublicWorkspacePackages,
   tarMemberError,
-} from '../../scripts/v3-release-dry-run-lib'
-import type { Violation } from '../../scripts/lib/exceptions'
+} from '../../repo/release/v3-release-dry-run-lib'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import { inspectSecrets } from './integrity'
 import type { Gate } from './run'
-import { packWorkspace } from '../../scripts/lib/workspace-archive'
+import { packWorkspace } from '../../repo/release/lib/workspace-archive'
 import {
   cachedArchivePaths,
   preparedArchives,
   tarInventory,
-} from '../../scripts/lib/security-supply-chain-archives'
+} from '../../repo/ci/lib/security-supply-chain-archives'
 
 const absolutePath = /^(?:\/|\\|[a-z]:[\\/]|file:)/i
 function sourceMapFindings(path: string, text: string): Violation[] {
@@ -84,7 +84,7 @@ export async function inspectPackedArchive(
   const bytes = await Bun.file(archive).arrayBuffer()
   const files = await new Bun.Archive(bytes).files()
   let releases: Record<string, { version: string }> | undefined
-  if (packagePath === 'gates/api/release-declarations.tar.gz') {
+  if (packagePath === 'repo/ci/gates/api/release-declarations.tar.gz') {
     const lock = await Bun.file(join(dirname(archive), 'releases.json')).json()
     if (Bun.CryptoHasher.hash('sha256', bytes, 'hex') !== lock.declarationsSha256)
       throw Error('Release declaration archive digest mismatch')

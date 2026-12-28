@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 
 test('source exports with different bytes get distinct receipts and restoring bytes restores the receipt', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-revision-'))

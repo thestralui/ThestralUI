@@ -4,9 +4,9 @@ import { createRequire } from 'node:module'
 import ts from 'typescript-api'
 import { fileURLToPath } from 'node:url'
 
-const app = fileURLToPath(new URL('../../code/test-app/', import.meta.url))
+const app = fileURLToPath(new URL('../../apps/harness/', import.meta.url))
 const requireApp = createRequire(
-  new URL('../../code/test-app/package.json', import.meta.url)
+  new URL('../../apps/harness/package.json', import.meta.url)
 )
 const syntax = ['ts', 'tsx', 'js', 'jsx', 'cjs', 'mjs', 'cts', 'mts']
 

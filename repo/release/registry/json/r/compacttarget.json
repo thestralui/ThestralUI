@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "compacttarget",
+  "type": "registry:lib",
+  "title": "compactTarget",
+  "description": "Center a compact web control in its minimum pointer target.",
+  "files": [
+    {
+      "path": "components/thestralui/compactTarget.tsx",
+      "content": "// Keep a compact web control centered in its 24px press target. A spare\n// half pixel on each vertical edge keeps rounding from handing the last\n// row of the target to an adjacent label.\nexport function compactTarget(side: number) {\n  if (side >= 24) return\n  const extra = 24 - side\n  return { inlineInset: extra / 2, blockInset: (extra + 1) / 2, blockSpace: extra + 1 }\n}\n",
+      "type": "registry:lib",
+      "target": "components/thestralui/compactTarget.tsx"
+    }
+  ]
+}

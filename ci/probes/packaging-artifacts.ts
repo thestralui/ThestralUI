@@ -1,4 +1,4 @@
-import { publishedPackageName } from '../../scripts/release-npm-registry'
+import { publishedPackageName } from '../../repo/release/release-npm-registry'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -15,8 +15,8 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { globSync } from 'glob'
-import type { Violation } from '../../scripts/lib/exceptions'
+import { discoverWorkspaces } from '../../repo/build/workspaces'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import { packNpmWorkspaces } from './pkg-integrity/npm-pack'
 
 interface Artifact {
@@ -31,7 +31,6 @@ interface Manifest {
   name: string
   version: string
   private?: boolean
-  workspaces?: string[]
   exports?: unknown
   main?: string
   module?: string
@@ -48,25 +47,15 @@ function command(cwd: string, executable: string, args: string[]) {
   }).trim()
 }
 
-function readManifest(root: string, path: string): Manifest {
-  return JSON.parse(readFileSync(join(root, path), 'utf8'))
-}
-
 function sha256(file: string) {
   return createHash('sha256').update(readFileSync(file)).digest('hex')
 }
 
 function workspaces(root: string) {
-  const patterns = readManifest(root, 'package.json').workspaces
-  if (!patterns?.length) throw Error('No workspace patterns in package.json')
-  const paths = globSync(
-    patterns.map((pattern) => join(pattern, 'package.json')),
-    {
-      cwd: root,
-      ignore: ['**/node_modules/**', '**/dist/**'],
-    }
-  ).sort()
-  return paths.map((path) => ({ path, manifest: readManifest(root, path) }))
+  return discoverWorkspaces(root).map(({ relativeDir, manifest }) => ({
+    path: join(relativeDir, 'package.json'),
+    manifest: manifest as Manifest,
+  }))
 }
 
 function targets(value: unknown, key: string): Array<[string, string]> {
@@ -238,7 +227,7 @@ function copyBuildInputs(root: string, snapshot: string) {
     'bun.lock',
     'bunfig.toml',
     'tsconfig.json',
-    'patches',
+    'repo/patches',
   ]) {
     if (existsSync(join(root, file)))
       cpSync(join(root, file), join(snapshot, file), { recursive: true })

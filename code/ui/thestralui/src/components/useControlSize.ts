@@ -1,16 +1,13 @@
-import {
-  isAndroid,
-  isWeb,
-  useMedia,
-  useThemeScheme,
-  type ComponentSize,
-} from '@thestralui/core'
+import { isWeb, useMedia } from 'thestralui/unstyled'
 
 // Resolve non-style consumers of a control preset with the active media and
 // platform. The styled frame still receives the original conditional value.
-export function useControlSize(value: unknown) {
+export function useControlSize(
+  value: unknown,
+  scheme: string | undefined,
+  isAndroid: boolean
+) {
   const media = useMedia()
-  const scheme = useThemeScheme()
   if (value == null || typeof value === 'boolean') return value ?? 'md'
   const platform = isWeb ? 'web' : isAndroid ? 'android' : 'ios'
   const clauses =
@@ -21,7 +18,7 @@ export function useControlSize(value: unknown) {
           return [parts.join(':') || 'default', size] as const
         })
       : Object.entries(value)
-  let active: ComponentSize | boolean = 'md'
+  let active: string | boolean = 'md'
   for (const [conditions, branch] of clauses) {
     if (
       conditions
@@ -32,10 +29,10 @@ export function useControlSize(value: unknown) {
             key === platform ||
             (!isWeb && key === 'native') ||
             key === scheme ||
-            media[key]
+            media[key as keyof typeof media]
         )
     ) {
-      if (typeof branch === 'string') active = branch as ComponentSize
+      if (typeof branch === 'string') active = branch
       else if (typeof branch === 'boolean') active = branch
     }
   }

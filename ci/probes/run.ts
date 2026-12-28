@@ -2,14 +2,14 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 import {
   assertLocalBaselineWrite,
   compare,
   loadBaseline,
   writeBaseline,
   type Violation,
-} from '../../scripts/lib/exceptions'
+} from '../../repo/ci/lib/exceptions'
 
 export interface Gate {
   name: string

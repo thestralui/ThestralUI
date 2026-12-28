@@ -19,11 +19,11 @@ export async function withComponentFixture(
       filter: (file) => !file.endsWith('/node_modules'),
     })
     await mkdir(join(root, 'ci/probes'), { recursive: true })
-    await mkdir(join(root, 'scripts'))
+    await mkdir(join(root, 'repo/ci'), { recursive: true })
     for (const path of [
       'node_modules',
       'tsconfig.json',
-      'scripts/lib',
+      'repo/ci/lib',
       `ci/probes/${gate}.gate.ts`,
       'code/packages',
       'code/core',

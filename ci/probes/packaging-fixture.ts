@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DEPENDENCY_FIELDS } from '../../scripts/v3-release-dry-run-lib'
+import { DEPENDENCY_FIELDS } from '../../repo/release/v3-release-dry-run-lib'
 
 // These fixtures have only local workspaces, with no third-party dependencies.
 function workspaceLock(root: string) {

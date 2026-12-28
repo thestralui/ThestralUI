@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import postcss, { type ChildNode } from 'postcss'
 import selectorParser, { type Selector } from 'postcss-selector-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { styleFiles } from './styling-and-scope-style-files'
 

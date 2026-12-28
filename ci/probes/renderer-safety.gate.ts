@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { transformSync } from 'esbuild'
 import { parseSync, Visitor, type Node, type Expression, type Program } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 // These packages run in the CLI, editor or build process, outside the renderer.

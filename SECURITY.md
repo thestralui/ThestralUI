@@ -4,9 +4,8 @@ Thanks for helping keep ThestralUI and its users safe.
 
 ## Supported versions
 
-Security fixes are made against the latest published major (`thestralui` v2 and the
-current `@thestralui/*` line). Please make sure you can reproduce on the latest
-release before reporting.
+Security fixes target the latest published major. Please check whether the
+issue reproduces on the latest release and include the affected versions.
 
 ## Reporting a vulnerability
 
@@ -26,22 +25,21 @@ We're happy to credit you in the advisory unless you'd prefer to stay anonymous.
 
 In scope:
 
-- The published `@thestralui/*` / `thestralui` npm packages.
-- The github.com/roopism/thestralUI web application and its API endpoints (auth, payments,
-  account/team management).
+- The published ThestralUI packages, including the `@thestralui/*` scope.
+- The [static documentation site](./apps/docs-site/).
 - This repository's CI/CD and release/publish pipeline.
 
 Out of scope:
 
 - Vulnerabilities in third-party dependencies that are already publicly known
-  (please report those upstream; Dependabot tracks them here).
+  (please report those upstream).
 - Findings that require a compromised developer machine, social engineering, or
   physical access.
-- Volumetric / denial-of-service testing against github.com/roopism/thestralUI.
+- Volumetric or denial-of-service testing against the documentation site.
 
 ## Handling secrets
 
 If you believe a credential has been committed to this repo (current tree or
-history), treat it as compromised: report it privately as above and **do not**
-post the value publicly. Maintainers: rotate the credential at its source first;
-history scrubbing is secondary.
+history), treat it as compromised. Report it privately as above and **do not**
+post the value publicly. Maintainers should rotate the credential at its source
+before considering any history changes.

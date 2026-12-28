@@ -1,4 +1,4 @@
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import dedent from 'dedent'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'

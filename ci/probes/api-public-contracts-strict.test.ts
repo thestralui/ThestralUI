@@ -106,7 +106,7 @@ test('build typecheck propagates compiler exit status and streams its output', a
     await chmod(tsc, 0o755)
     for (const status of [42, 0]) {
       const result = spawnSync(
-        resolve(import.meta.dir, '../../scripts/typecheck.sh'),
+        resolve(import.meta.dir, '../../repo/build/typecheck.sh'),
         ['error-free-file'],
         {
           env: {

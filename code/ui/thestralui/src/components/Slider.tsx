@@ -38,7 +38,7 @@ const resolveSliderSize = (size: unknown): keyof typeof sliderThumbSize =>
 function thumbBox(side: number) {
   const minimum =
     process.env.THESTRALUI_TARGET === 'web' && side < 24
-      ? `${side}px touchable:24px`
+      ? (`${side}px touchable:24px` as const)
       : side
   return { width: side, height: side, minWidth: minimum, minHeight: minimum }
 }

@@ -9,7 +9,7 @@ import {
   checkTransfer,
   measureDefaultApp,
   serveAssets,
-} from '../../code/comparisons/check-default-app.mjs'
+} from '../../tests/perf/web/check-default-app.mjs'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 test('the built web styled-view has no native-only transform dependency', async () => {
@@ -36,11 +36,11 @@ test.each(['performance-budgets-default-app', 'performance-budgets-cold-transfer
         assets: [],
       }
       for (const dir of [base, root]) {
-        await mkdir(join(dir, 'code/comparisons'), { recursive: true })
+        await mkdir(join(dir, 'apps/benchmarks'), { recursive: true })
         await writeFile(join(dir, baselinePath), JSON.stringify(observed))
       }
       await writeFile(
-        join(root, 'code/comparisons/check-default-app.mts'),
+        join(root, 'tests/perf/web/check-default-app.mts'),
         'console.log(' + JSON.stringify(JSON.stringify(observed)) + ')'
       )
       const env: NodeJS.ProcessEnv = {

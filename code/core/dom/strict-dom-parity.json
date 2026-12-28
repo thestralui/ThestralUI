@@ -109,8 +109,8 @@
         "note": "The fresh integration worktree first required the workspace packages referenced by the shared compiler config and static-test fixture to be built; after that documented setup, the unchanged test command passed."
       },
       {
-        "command": "NODE_ENV=test npx playwright test tests/MenuAsChildPosition.test.tsx",
-        "cwd": "code/test-app",
+        "command": "NODE_ENV=test npx playwright test --config ../../tests/web/playwright.config.ts ../../tests/web/MenuAsChildPosition.test.tsx",
+        "cwd": "apps/harness",
         "status": "passed",
         "testsPassed": 1
       }
@@ -232,7 +232,7 @@
       "skipped": 0,
       "status": "intentional-difference",
       "severity": "none",
-      "localEvidence": ["code/core/core-test/domPrimitives.native.test.tsx", "code/test-app/tests/MenuAsChildPosition.test.tsx"],
+      "localEvidence": ["code/core/core-test/domPrimitives.native.test.tsx", "tests/web/MenuAsChildPosition.test.tsx"],
       "note": "Owned html.* lowers directly; arbitrary-host delegation uses ThestralUI Slot/asChild instead of RSD's render-function compat API."
     },
     {
@@ -746,7 +746,7 @@
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx",
-        "code/test-app/tests/MenuAsChildPosition.test.tsx"
+        "tests/web/MenuAsChildPosition.test.tsx"
       ],
       "rationale": "ThestralUI lowers owned html.* directly and uses its established Slot/asChild composition for host delegation; it does not expose RSD's native-props render-function API."
     },

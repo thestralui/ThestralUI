@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const repositoryRoot = resolve(import.meta.dirname, '../../../..')
-const integrationRoot = resolve(repositoryRoot, 'code/tests/integration')
+const integrationRoot = resolve(repositoryRoot, 'tests/consumers/integration')
 const builtCliCompiler = resolve(repositoryRoot, 'code/core/cli/dist/build.cjs')
 
 describe('CLI shared compiler runtime', () => {

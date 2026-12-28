@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import {
   resolveToken,

@@ -26,7 +26,7 @@ const { outputFiles } = buildSync({
         </ThestralUIProvider>
       )
     `,
-    resolveDir: resolve(__dirname, '../../../code/test-app/src/usecases'),
+    resolveDir: resolve(__dirname, '../../../apps/harness/src/usecases'),
     loader: 'tsx',
   },
   bundle: true,

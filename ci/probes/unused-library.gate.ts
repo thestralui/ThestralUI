@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 function strings(value: unknown): string[] {

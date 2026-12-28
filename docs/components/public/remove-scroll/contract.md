@@ -1,0 +1,47 @@
+---
+{
+  "family": "remove-scroll",
+  "status": "draft",
+  "since": "3.3.3",
+  "owner": "thestral-ui",
+  "platforms": [
+    "native",
+    "web"
+  ],
+  "scrollLockPlatforms": [
+    "web"
+  ],
+  "rendering": "client-only"
+}
+---
+
+# remove-scroll component contract
+
+## Purpose
+
+On web, `RemoveScroll` from `@thestralui/remove-scroll` locks body scrolling while `enabled` is true. On iOS and Android it renders its children unchanged. Control scrolling on the native scroll view itself.
+
+## Slots
+
+| Slot | Requirement | Omission |
+| --- | --- | --- |
+| Children | Optional | An empty child list supplies no child elements. |
+
+## States
+
+| State | Scenario |
+| --- | --- |
+| RemoveScroll shows a scrollable list of route stops | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
+
+## Tokens
+
+Token values come from the consumer’s ThestralUI configuration.
+
+## API
+
+[Packed declaration table](props.generated.md)
+
+## Evidence
+
+- Fixture — [RemoveScrollDemoFixture.tsx](../../../../apps/harness/src/families/RemoveScrollDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

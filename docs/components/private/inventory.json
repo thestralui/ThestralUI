@@ -7,7 +7,7 @@
     ],
     "doc": "docs/reference/components/badge/1.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/BadgeFixture.tsx"
+      "apps/harness/src/families/BadgeFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Badge.web.test.tsx",
@@ -22,7 +22,7 @@
     ],
     "doc": "docs/reference/components/empty/1.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/EmptyFixture.tsx"
+      "apps/harness/src/families/EmptyFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Empty.web.test.tsx",

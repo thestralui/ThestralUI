@@ -12,13 +12,13 @@
     ],
     "doc": "docs/reference/components/accordion/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AccordionFixture.tsx",
-      "code/test-app/src/families/AccordionDemoFixture.tsx"
+      "apps/harness/src/families/AccordionFixture.tsx",
+      "apps/harness/src/families/AccordionDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/CollapsibleAria.web.test.tsx",
-      "code/test-app/e2e/Accordion.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/Accordion.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -64,12 +64,12 @@
     ],
     "doc": "docs/reference/components/adapt/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AdaptDemoFixture.tsx"
+      "apps/harness/src/families/AdaptDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Adapt.native.test.tsx",
-      "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/DialogSheetAdaptHandoff.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -109,11 +109,11 @@
     ],
     "doc": "docs/reference/components/alert-dialog/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AlertDialogFixture.tsx",
-      "code/test-app/src/families/AlertDialogDemoFixture.tsx"
+      "apps/harness/src/families/AlertDialogFixture.tsx",
+      "apps/harness/src/families/AlertDialogDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -124,11 +124,11 @@
     ],
     "doc": "docs/reference/components/anchor/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AnchorDemoFixture.tsx"
+      "apps/harness/src/families/AnchorDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/StyledAnchor.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/StyledAnchor.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -141,10 +141,10 @@
     ],
     "doc": "docs/reference/components/animate/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AnimateDemoFixture.tsx"
+      "apps/harness/src/families/AnimateDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -160,11 +160,11 @@
     ],
     "doc": "docs/reference/components/animate-presence/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AnimatePresenceDemoFixture.tsx"
+      "apps/harness/src/families/AnimatePresenceDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/AnimatePresenceEnterExit.animated.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -192,12 +192,12 @@
     ],
     "doc": "docs/reference/components/avatar/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/AvatarFixture.tsx",
-      "code/test-app/src/families/AvatarDemoFixture.tsx"
+      "apps/harness/src/families/AvatarFixture.tsx",
+      "apps/harness/src/families/AvatarDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Avatar.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -220,15 +220,15 @@
     ],
     "doc": "docs/reference/components/button/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ButtonFixture.tsx",
-      "code/test-app/src/families/ButtonDemoFixture.tsx"
+      "apps/harness/src/families/ButtonFixture.tsx",
+      "apps/harness/src/families/ButtonDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/button-soft.native.test.tsx",
-      "code/test-app/tests/ButtonCustom.test.tsx",
-      "code/test-app/tests/ButtonSkin.test.tsx",
-      "code/test-app/e2e/ThemeLevels.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ButtonCustom.test.tsx",
+      "tests/web/ButtonSkin.test.tsx",
+      "tests/e2e/native/ThemeLevels.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -253,11 +253,11 @@
     ],
     "doc": "docs/reference/components/card/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/CardFixture.tsx",
-      "code/test-app/src/families/CardDemoFixture.tsx"
+      "apps/harness/src/families/CardFixture.tsx",
+      "apps/harness/src/families/CardDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -283,13 +283,13 @@
     ],
     "doc": "docs/reference/components/checkbox/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/CheckboxFixture.tsx",
-      "code/test-app/src/families/CheckboxDemoFixture.tsx"
+      "apps/harness/src/families/CheckboxFixture.tsx",
+      "apps/harness/src/families/CheckboxDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Checkbox.native.test.tsx",
-      "code/test-app/tests/StyledCheckboxTheme.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/StyledCheckboxTheme.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -326,11 +326,11 @@
     ],
     "doc": "docs/reference/components/collapsible/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/CollapsibleDemoFixture.tsx"
+      "apps/harness/src/families/CollapsibleDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/CollapsibleAria.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -353,11 +353,11 @@
     ],
     "doc": "docs/reference/components/context-menu/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ContextMenuDemoFixture.tsx"
+      "apps/harness/src/families/ContextMenuDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ContextMenuControlled.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ContextMenuControlled.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -826,11 +826,11 @@
     ],
     "doc": "docs/reference/components/core/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/CoreInputFixture.tsx",
-      "code/test-app/src/families/CoreSystemControlsFixture.tsx"
+      "apps/harness/src/families/CoreInputFixture.tsx",
+      "apps/harness/src/families/CoreSystemControlsFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/CoreInput.test.tsx",
+      "tests/web/CoreInput.test.tsx",
       "code/ui/components-test/CoreSystemControls.native.test.tsx"
     ]
   },
@@ -904,12 +904,12 @@
     ],
     "doc": "docs/reference/components/dialog/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/DialogFixture.tsx",
-      "code/test-app/src/families/DialogDemoFixture.tsx"
+      "apps/harness/src/families/DialogFixture.tsx",
+      "apps/harness/src/families/DialogDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/DialogSheetAdaptHandoff.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -927,11 +927,11 @@
     ],
     "doc": "docs/reference/components/dismissable/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/DismissableDemoFixture.tsx"
+      "apps/harness/src/families/DismissableDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/DismissableLayerToggle.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/DismissableLayerToggle.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -942,10 +942,10 @@
     ],
     "doc": "docs/reference/components/ensure-flexed/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/EnsureFlexedDemoFixture.tsx"
+      "apps/harness/src/families/EnsureFlexedDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1010,11 +1010,11 @@
     ],
     "doc": "docs/reference/components/field/1.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/FieldFixture.tsx",
-      "code/test-app/src/families/FieldDemoFixture.tsx"
+      "apps/harness/src/families/FieldFixture.tsx",
+      "apps/harness/src/families/FieldDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1025,10 +1025,10 @@
     ],
     "doc": "docs/reference/components/fieldset/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/FieldsetDemoFixture.tsx"
+      "apps/harness/src/families/FieldsetDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1041,10 +1041,10 @@
     ],
     "doc": "docs/reference/components/focus-guard/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/FocusGuardDemoFixture.tsx"
+      "apps/harness/src/families/FocusGuardDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1060,11 +1060,11 @@
     ],
     "doc": "docs/reference/components/focus-scope/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/FocusScopeDemoFixture.tsx"
+      "apps/harness/src/families/FocusScopeDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/FocusScopeNoFocus.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/FocusScopeNoFocus.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1111,12 +1111,12 @@
     ],
     "doc": "docs/reference/components/form/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/FormsFixture.tsx",
-      "code/test-app/src/families/FormDemoFixture.tsx"
+      "apps/harness/src/families/FormsFixture.tsx",
+      "apps/harness/src/families/FormDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/e2e/FieldForm.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/FieldForm.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1132,7 +1132,7 @@
     ],
     "doc": "docs/reference/components/glass/1.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/GlassFixture.tsx"
+      "apps/harness/src/families/GlassFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Glass.native.test.tsx",
@@ -1164,12 +1164,12 @@
     ],
     "doc": "docs/reference/components/group/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/GroupFixture.tsx",
-      "code/test-app/src/families/GroupDemoFixture.tsx"
+      "apps/harness/src/families/GroupFixture.tsx",
+      "apps/harness/src/families/GroupDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ToggleGroupXGroup.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ToggleGroupXGroup.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1185,10 +1185,10 @@
     ],
     "doc": "docs/reference/components/image/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ImageFixture.tsx"
+      "apps/harness/src/families/ImageFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ImageTokenStyle.test.tsx"
+      "tests/web/ImageTokenStyle.test.tsx"
     ]
   },
   {
@@ -1204,15 +1204,15 @@
     ],
     "doc": "docs/reference/components/inputs/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/InputsFixture.tsx",
-      "code/test-app/src/families/InputDemoFixture.tsx"
+      "apps/harness/src/families/InputsFixture.tsx",
+      "apps/harness/src/families/InputDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/InputRef.test.tsx",
-      "code/test-app/tests/StyledInputFocusStyle.test.tsx",
-      "code/test-app/e2e/AdaptLiveSlotSpike.test.ts",
+      "tests/web/InputRef.test.tsx",
+      "tests/web/StyledInputFocusStyle.test.tsx",
+      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
       "code/ui/components-test/PublicContracts.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1223,10 +1223,10 @@
     ],
     "doc": "docs/reference/components/keyboard-avoiding-view/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/KeyboardAvoidingViewFixture.tsx"
+      "apps/harness/src/families/KeyboardAvoidingViewFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/KeyboardAvoidingView.test.tsx",
+      "tests/web/KeyboardAvoidingView.test.tsx",
       "code/ui/components-test/KeyboardAvoidingView.native.test.tsx"
     ]
   },
@@ -1246,11 +1246,11 @@
     ],
     "doc": "docs/reference/components/label/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/LabelFixture.tsx",
-      "code/test-app/src/families/LabelDemoFixture.tsx"
+      "apps/harness/src/families/LabelFixture.tsx",
+      "apps/harness/src/families/LabelDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1261,11 +1261,11 @@
     ],
     "doc": "docs/reference/components/linear-gradient/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/LinearGradientFixture.tsx",
-      "code/test-app/src/families/LinearGradientDemoFixture.tsx"
+      "apps/harness/src/families/LinearGradientFixture.tsx",
+      "apps/harness/src/families/LinearGradientDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1297,12 +1297,12 @@
     ],
     "doc": "docs/reference/components/list-item/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ListItemFixture.tsx",
-      "code/test-app/src/families/ListItemDemoFixture.tsx"
+      "apps/harness/src/families/ListItemFixture.tsx",
+      "apps/harness/src/families/ListItemDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/ListItem.native.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1315,11 +1315,11 @@
     ],
     "doc": "docs/reference/components/menu/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/MenuDemoFixture.tsx"
+      "apps/harness/src/families/MenuDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/e2e/MenuRadioGroup.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/MenuRadioGroup.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1332,7 +1332,7 @@
     ],
     "doc": "docs/reference/components/message-catalog/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/MessageCatalogFixture.tsx"
+      "apps/harness/src/families/MessageCatalogFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/MessageCatalog.web.test.tsx"
@@ -1399,13 +1399,13 @@
     ],
     "doc": "docs/reference/components/popover/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/PopoverFixture.tsx",
-      "code/test-app/src/families/PopoverDemoFixture.tsx"
+      "apps/harness/src/families/PopoverFixture.tsx",
+      "apps/harness/src/families/PopoverDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/Popover.animated.test.tsx",
-      "code/test-app/e2e/NativePortal.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/Popover.animated.test.tsx",
+      "tests/e2e/native/NativePortal.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1460,11 +1460,11 @@
     ],
     "doc": "docs/reference/components/popper/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/PopperDemoFixture.tsx"
+      "apps/harness/src/families/PopperDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/PopperHoverGuard.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1510,11 +1510,11 @@
     ],
     "doc": "docs/reference/components/portal/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/PortalDemoFixture.tsx"
+      "apps/harness/src/families/PortalDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Portal.native.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1539,12 +1539,12 @@
     ],
     "doc": "docs/reference/components/progress/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/usecases/ProgressFirstPaint.tsx",
-      "code/test-app/src/families/ProgressDemoFixture.tsx"
+      "apps/harness/src/usecases/ProgressFirstPaint.tsx",
+      "apps/harness/src/families/ProgressDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/Progress.animated.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/Progress.animated.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1575,10 +1575,10 @@
     ],
     "doc": "docs/reference/components/provider/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ProviderDemoFixture.tsx"
+      "apps/harness/src/families/ProviderDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1608,12 +1608,12 @@
     ],
     "doc": "docs/reference/components/radio-group/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/RadioGroupFixture.tsx",
-      "code/test-app/src/families/RadioGroupDemoFixture.tsx"
+      "apps/harness/src/families/RadioGroupFixture.tsx",
+      "apps/harness/src/families/RadioGroupDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/RadioGroup.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1649,10 +1649,10 @@
     ],
     "doc": "docs/reference/components/react-native-web/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ReactNativeWebDemoFixture.tsx"
+      "apps/harness/src/families/ReactNativeWebDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1663,10 +1663,10 @@
     ],
     "doc": "docs/reference/components/remove-scroll/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/RemoveScrollDemoFixture.tsx"
+      "apps/harness/src/families/RemoveScrollDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1678,10 +1678,10 @@
     ],
     "doc": "docs/reference/components/roving-focus/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/RovingFocusDemoFixture.tsx"
+      "apps/harness/src/families/RovingFocusDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1694,10 +1694,10 @@
     ],
     "doc": "docs/reference/components/scroll-view/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/usecases/ScrollViewRefCase.tsx"
+      "apps/harness/src/usecases/ScrollViewRefCase.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ScrollViewRef.test.tsx"
+      "tests/web/ScrollViewRef.test.tsx"
     ]
   },
   {
@@ -1813,13 +1813,13 @@
     ],
     "doc": "docs/reference/components/select/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SelectFixture.tsx",
-      "code/test-app/src/families/SelectDemoFixture.tsx"
+      "apps/harness/src/families/SelectFixture.tsx",
+      "apps/harness/src/families/SelectDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/Select.native.test.tsx",
-      "code/test-app/tests/SelectRenderBudget.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/SelectRenderBudget.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1832,12 +1832,12 @@
     ],
     "doc": "docs/reference/components/separator/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SeparatorFixture.tsx",
-      "code/test-app/src/families/SeparatorDemoFixture.tsx"
+      "apps/harness/src/families/SeparatorFixture.tsx",
+      "apps/harness/src/families/SeparatorDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/Separator.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/Separator.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1856,12 +1856,12 @@
     ],
     "doc": "docs/reference/components/shapes/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ShapesFixture.tsx",
-      "code/test-app/src/families/ShapesDemoFixture.tsx"
+      "apps/harness/src/families/ShapesFixture.tsx",
+      "apps/harness/src/families/ShapesDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/AnimatePresenceEnterExit.animated.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1940,15 +1940,15 @@
     ],
     "doc": "docs/reference/components/sheet/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SheetFixture.tsx",
-      "code/test-app/src/families/SheetSectionRailFixture.tsx",
-      "code/test-app/src/families/SheetDemoFixture.tsx"
+      "apps/harness/src/families/SheetFixture.tsx",
+      "apps/harness/src/families/SheetSectionRailFixture.tsx",
+      "apps/harness/src/families/SheetDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/SheetFirstOpen.native.test.tsx",
-      "code/test-app/e2e/DialogSheetAdaptHandoff.test.ts",
+      "tests/e2e/native/DialogSheetAdaptHandoff.test.ts",
       "code/ui/components-test/SheetSectionRail.native.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -1994,12 +1994,12 @@
     ],
     "doc": "docs/reference/components/slider/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SliderFixture.tsx",
-      "code/test-app/src/families/SliderDemoFixture.tsx"
+      "apps/harness/src/families/SliderFixture.tsx",
+      "apps/harness/src/families/SliderDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/SliderForm.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/SliderForm.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2011,10 +2011,10 @@
     ],
     "doc": "docs/reference/components/slot/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SlotDemoFixture.tsx"
+      "apps/harness/src/families/SlotDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2027,10 +2027,10 @@
     ],
     "doc": "docs/reference/components/spacer/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SpacerDemoFixture.tsx"
+      "apps/harness/src/families/SpacerDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2043,10 +2043,10 @@
     ],
     "doc": "docs/reference/components/spinner/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SpinnerFixture.tsx"
+      "apps/harness/src/families/SpinnerFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/SpinnerCustomColors.test.tsx"
+      "tests/web/SpinnerCustomColors.test.tsx"
     ]
   },
   {
@@ -2090,17 +2090,17 @@
     ],
     "doc": "docs/reference/components/stacks/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/StacksFixture.tsx",
-      "code/test-app/src/families/StacksContentFixture.tsx",
-      "code/test-app/src/families/StacksDemoFixture.tsx"
+      "apps/harness/src/families/StacksFixture.tsx",
+      "apps/harness/src/families/StacksContentFixture.tsx",
+      "apps/harness/src/families/StacksDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/DialogFocusScope.animated.test.tsx",
-      "code/test-app/e2e/SheetPressRegression.test.ts",
-      "code/test-app/tests/RenderProp.test.tsx",
+      "tests/web/DialogFocusScope.animated.test.tsx",
+      "tests/e2e/native/SheetPressRegression.test.ts",
+      "tests/web/RenderProp.test.tsx",
       "code/ui/components-test/ResponsiveGrid.native.test.tsx",
       "code/ui/components-test/ResponsiveGrid.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2111,11 +2111,11 @@
     ],
     "doc": "docs/reference/components/surface/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SurfaceDemoFixture.tsx"
+      "apps/harness/src/families/SurfaceDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/Surface.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/Surface.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2146,12 +2146,12 @@
     ],
     "doc": "docs/reference/components/switch/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/SwitchFixture.tsx",
-      "code/test-app/src/families/SwitchDemoFixture.tsx"
+      "apps/harness/src/families/SwitchFixture.tsx",
+      "apps/harness/src/families/SwitchDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/SwitchStyled.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/SwitchStyled.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2201,12 +2201,12 @@
     ],
     "doc": "docs/reference/components/tabs/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/TabsFixture.tsx",
-      "code/test-app/src/families/TabsDemoFixture.tsx"
+      "apps/harness/src/families/TabsFixture.tsx",
+      "apps/harness/src/families/TabsDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/e2e/TabsOnInteraction.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/TabsOnInteraction.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2232,10 +2232,10 @@
     ],
     "doc": "docs/reference/components/thestralui-provider/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ThestralUIProviderDemoFixture.tsx"
+      "apps/harness/src/families/ThestralUIProviderDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2300,15 +2300,15 @@
     ],
     "doc": "docs/reference/components/text/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/TextFixture.tsx",
-      "code/test-app/src/families/ContextMenuFixture.tsx",
-      "code/test-app/src/families/TextDemoFixture.tsx"
+      "apps/harness/src/families/TextFixture.tsx",
+      "apps/harness/src/families/ContextMenuFixture.tsx",
+      "apps/harness/src/families/TextDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/e2e/AdaptLiveSlotSpike.test.ts",
-      "code/test-app/tests/TextNestedInheritance.test.tsx",
-      "code/test-app/tests/StyledContextColor.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/e2e/native/AdaptLiveSlotSpike.test.ts",
+      "tests/web/TextNestedInheritance.test.tsx",
+      "tests/web/StyledContextColor.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2326,14 +2326,14 @@
     ],
     "doc": "docs/reference/components/theme/4.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ThemeFixture.tsx",
-      "code/test-app/src/families/ThemeDemoFixture.tsx"
+      "apps/harness/src/families/ThemeFixture.tsx",
+      "apps/harness/src/families/ThemeDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ThemeUpdate.test.tsx",
-      "code/test-app/tests/FontLanguageSwap.test.tsx",
-      "code/test-app/e2e/ThemeChangeBasic.test.ts",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ThemeUpdate.test.tsx",
+      "tests/web/FontLanguageSwap.test.tsx",
+      "tests/e2e/native/ThemeChangeBasic.test.ts",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2363,13 +2363,13 @@
     ],
     "doc": "docs/reference/components/toast/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ToastFixture.tsx",
-      "code/test-app/src/families/ToastDemoFixture.tsx"
+      "apps/harness/src/families/ToastFixture.tsx",
+      "apps/harness/src/families/ToastDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/Toast.test.tsx",
+      "tests/web/Toast.test.tsx",
       "code/ui/components-test/Toast.native.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2385,12 +2385,12 @@
     ],
     "doc": "docs/reference/components/toggle-group/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/ToggleGroupFixture.tsx",
-      "code/test-app/src/families/ToggleGroupDemoFixture.tsx"
+      "apps/harness/src/families/ToggleGroupFixture.tsx",
+      "apps/harness/src/families/ToggleGroupDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ToggleGroup.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ToggleGroup.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2412,13 +2412,13 @@
     ],
     "doc": "docs/reference/components/tooltip/3.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/TooltipFixture.tsx",
-      "code/test-app/src/families/TooltipDemoFixture.tsx"
+      "apps/harness/src/families/TooltipFixture.tsx",
+      "apps/harness/src/families/TooltipDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/TooltipEnterInterrupt.animated.test.tsx",
-      "code/test-app/tests/TooltipFocus.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/TooltipEnterInterrupt.animated.test.tsx",
+      "tests/web/TooltipFocus.test.tsx",
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2431,10 +2431,10 @@
     ],
     "doc": "docs/reference/components/visually-hidden/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/VisuallyHiddenDemoFixture.tsx"
+      "apps/harness/src/families/VisuallyHiddenDemoFixture.tsx"
     ],
     "tests": [
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   },
   {
@@ -2449,12 +2449,12 @@
     ],
     "doc": "docs/reference/components/z-index/2.0.0.mdx",
     "stories": [
-      "code/test-app/src/families/StackZIndexRootFixture.tsx",
-      "code/test-app/src/families/ZIndexStackDemoFixture.tsx"
+      "apps/harness/src/families/StackZIndexRootFixture.tsx",
+      "apps/harness/src/families/ZIndexStackDemoFixture.tsx"
     ],
     "tests": [
       "code/ui/components-test/ScopedZIndex.web.test.tsx",
-      "code/test-app/tests/ComponentDemos.test.tsx"
+      "tests/web/ComponentDemos.test.tsx"
     ]
   }
 ]

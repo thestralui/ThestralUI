@@ -69,7 +69,7 @@ test(
   'test-app usecase bailout rate',
   { timeout: 300_000 },
   async function measureUsecaseBailouts() {
-    const dir = resolve(process.cwd(), '../../test-app/src/usecases')
+    const dir = resolve(process.cwd(), '../../../apps/harness/src/usecases')
     const files = readdirSync(dir)
       .filter((name) => name.endsWith('.tsx'))
       .sort()

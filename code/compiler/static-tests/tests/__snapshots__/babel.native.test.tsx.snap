@@ -256,7 +256,7 @@ function __ThestralUINativeStyle96() { return __ThestralUINativeStyle96._ ?? (__
 const __ThestralUINativeText = require('react-native').Text;
     export function Test() {
       return (
-        <__ThestralUINativeText style={__ThestralUINativeStyle96._ ?? __ThestralUINativeStyle96()}>hello world</__ThestralUINativeText>
+        <__ThestralUINativeText selectable={true} style={__ThestralUINativeStyle96._ ?? __ThestralUINativeStyle96()}>hello world</__ThestralUINativeText>
       )
     }
 "
@@ -270,7 +270,7 @@ const __ThestralUINativeText = require('react-native').Text;
 const __ThestralUIStableText96 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle96._ ?? __ThestralUINativeStyle96(), { "color": _theme["color"]?.get() }], true, false);
     export function Test() {
       return (
-        <__ThestralUIStableText96>hello world</__ThestralUIStableText96>
+        <__ThestralUIStableText96 selectable={true}>hello world</__ThestralUIStableText96>
       )
     }
 "

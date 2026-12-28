@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { globSync } from 'glob'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 const runner = join(import.meta.dir, '../../node_modules/.bin/oxlint')
@@ -16,7 +16,7 @@ export default {
     const files = globSync(
       [
         'code/{core,ui,packages,compiler}/*/src/**/*.{tsx,jsx,ts,js}',
-        'code/test-app/src/**/*.{tsx,jsx,ts,js}',
+        'apps/harness/src/**/*.{tsx,jsx,ts,js}',
       ],
       {
         nodir: true,

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 
 const componentPath = (name: string) => `code/ui/thestralui/src/components/${name}.tsx`
 
@@ -221,7 +221,7 @@ export async function checkStandalone(page: Page) {
   })
   for (const selector of selectors)
     violations.push({
-      path: 'code/tests/zero-runtime/vite.config.mts',
+      path: 'tests/consumers/zero-runtime/vite.config.mts',
       rule: 'T-47-family',
       snippet: selector,
     })

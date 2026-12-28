@@ -22,7 +22,9 @@ import {
   createStyledContext,
   createStyledHOC,
   type GetProps,
+  isAndroid,
   isWeb,
+  useThemeScheme,
   resolveSizing,
   type ResolvedSizing,
   type SizingEnv,
@@ -255,7 +257,11 @@ const ButtonComponent = createStyledHOC(
   ButtonFrame,
   function Button(props: ButtonOptions, ref) {
     const context = ButtonContext.useStyledContext()
-    const preset = useControlSize(props.size ?? context?.size)
+    const preset = useControlSize(
+      props.size ?? context?.size,
+      useThemeScheme(),
+      isAndroid
+    ) as ButtonSize
     const button = useButton(props, {
       Text: ButtonText,
       // Give a lone title the available width. An intrinsic-width text node

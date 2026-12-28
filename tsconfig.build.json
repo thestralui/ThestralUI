@@ -7,6 +7,6 @@
     "noEmit": true
   },
   "references": [
-    { "path": "code/test-app" }
+    { "path": "apps/harness" }
   ]
 }

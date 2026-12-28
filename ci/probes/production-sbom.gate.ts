@@ -1,16 +1,16 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { graph, readLock, sha512 } from '../../scripts/lib/production-dependencies'
-import { productionSbom } from '../../scripts/lib/production-sbom'
-import { discoverPublicWorkspacePackages } from '../../scripts/v3-release-dry-run-lib'
+import { graph, readLock, sha512 } from '../../repo/ci/lib/production-dependencies'
+import { productionSbom } from '../../repo/ci/lib/production-sbom'
+import { discoverPublicWorkspacePackages } from '../../repo/release/v3-release-dry-run-lib'
 import type { Gate } from './run'
-import { packWorkspace } from '../../scripts/lib/workspace-archive'
+import { packWorkspace } from '../../repo/release/lib/workspace-archive'
 import {
   preparedArchives,
   tarInventory,
   verifiedManifest,
-} from '../../scripts/lib/security-supply-chain-archives'
+} from '../../repo/ci/lib/security-supply-chain-archives'
 
 export default {
   name: 'production-sbom',

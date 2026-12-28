@@ -135,6 +135,27 @@ start at that value, then animate to its base value after mount:
 </MDXTabs.Content>
 </MDXTabs>
 
+### Switching between panes
+
+Give each pane a stable key. When the key changes,
+[AnimatePresence](/docs/core/animate-presence/) keeps the outgoing pane mounted
+until its exit transition finishes. Use its [custom prop](/docs/core/animate-presence/#the-custom-prop)
+to reverse direction when the user navigates back.
+
+```tsx
+import { AnimatePresence, Text, View } from 'thestralui'
+
+export function Pane({ title }: { title: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      <View key={title} transition="200ms" x="enter:10px exit:-10px" opacity="enter:0 exit:0">
+        <Text>{title}</Text>
+      </View>
+    </AnimatePresence>
+  )
+}
+```
+
 ### The transition value
 
 `transition` takes a CSS transition string or an object. Both forms mean the

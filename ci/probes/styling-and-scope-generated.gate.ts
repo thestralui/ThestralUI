@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { emit } from './styling-and-scope-output'
 
@@ -33,8 +33,8 @@ export default {
       'generate',
       '--check',
     ])
-    execFileSync('node', ['scripts/generate-css-style-props.mjs', '--check'])
-    execFileSync('node', ['scripts/generate-subpath-fallbacks.mjs', '--check'])
+    execFileSync('node', ['repo/build/types/generate-css-style-props.mjs', '--check'])
+    execFileSync('node', ['repo/build/generate-subpath-fallbacks.mjs', '--check'])
     execFileSync(process.execPath, [
       'run',
       '--cwd',
@@ -47,7 +47,7 @@ export default {
       'code/core/config',
       'check:v6-tailwind-defaults',
     ])
-    for (const dir of ['code/tests/next-turbopack']) {
+    for (const dir of ['tests/consumers/next-turbopack']) {
       const build = (await import(resolve(dir, 'thestralui.build.ts'))).default
       const path = join(dir, build.outputCSS)
       const config = build.config.startsWith('.')

@@ -60,7 +60,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
     const content = readFileSync(join(root, file), 'utf8')
     if (/['"](?:bun:test|node:test)['"]/.test(content)) {
       if (
-        (file.startsWith('docs/site/') ||
+        (file.startsWith('apps/docs-site/') ||
           file.startsWith('ci/probes/test-') ||
           file === 'ci/probes/api-public-contracts-families.test.ts') &&
         /['"]bun:test['"]/.test(content)
@@ -70,21 +70,21 @@ export function rosterSuites(root = process.cwd()): Suite[] {
     }
     let cwd = dirname(resolve(root, file))
     while (cwd !== root && !existsSync(join(cwd, 'package.json'))) cwd = dirname(cwd)
+    if (file.startsWith('tests/e2e/native/')) cwd = join(root, 'apps/harness')
     const pkg = relative(root, cwd)
     let path = relative(cwd, join(root, file))
-    const runner: Runner | undefined =
-      pkg === 'code/test-app' && path.startsWith('e2e/')
-        ? 'detox'
-        : /['"](?:@playwright\/test|playwright\/test)['"]/.test(content)
-          ? 'playwright'
-          : /['"]vitest(?:-native)?['"]/.test(content) ||
-              (file.includes('.test-d.') && !content.trim()) ||
-              (!file.includes('.test-d.') &&
-                (pkg === 'code/compiler/static-tests' ||
-                  (existsSync(join(cwd, 'vitest.config.ts')) &&
-                    /\b(?:describe|it|test)\s*\(/.test(content))))
-            ? 'vitest'
-            : undefined
+    const runner: Runner | undefined = file.startsWith('tests/e2e/native/')
+      ? 'detox'
+      : /['"](?:@playwright\/test|playwright\/test)['"]/.test(content)
+        ? 'playwright'
+        : /['"]vitest(?:-native)?['"]/.test(content) ||
+            (file.includes('.test-d.') && !content.trim()) ||
+            (!file.includes('.test-d.') &&
+              (pkg === 'code/compiler/static-tests' ||
+                (existsSync(join(cwd, 'vitest.config.ts')) &&
+                  /\b(?:describe|it|test)\s*\(/.test(content))))
+          ? 'vitest'
+          : undefined
     if (!runner) continue
     if (runner === 'playwright') {
       let dir = dirname(resolve(root, file))
@@ -128,7 +128,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         if (file.endsWith('/getCSSBench.web.test.tsx')) env.GETCSS_BENCH = '1'
         if (file.endsWith('/renderLoopBench.web.test.tsx')) env.RENDER_BENCH = '1'
       } else if (
-        pkg === 'code/tests/next-turbopack' &&
+        pkg === 'tests/consumers/next-turbopack' &&
         path === 'tests/turbopack.test.ts'
       ) {
         options.push('--config', 'vitest.roster.config.ts')
@@ -136,7 +136,10 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         options.push('--config', 'vitest.native.config.ts')
       } else if (pkg === 'code/compiler/vite-plugin') {
         options.push('--config', 'vite.test.config.ts')
-      } else if (pkg === 'code/tests/v3-canary' || pkg === 'registry/ci/blank-expo') {
+      } else if (
+        pkg === 'tests/packed-consumers/v3-canary' ||
+        pkg === 'tests/registry/blank-expo'
+      ) {
         env.THESTRALUI_TARGET = 'native'
       }
       if (file.includes('.test-d.')) {
@@ -150,7 +153,8 @@ export function rosterSuites(root = process.cwd()): Suite[] {
       ? ['ios', 'android']
       : [runner === 'vitest' ? 'unit' : '']) {
       // The iOS shard manifest explicitly reserves this spec for the Android lane.
-      if (project === 'ios' && path === 'e2e/SelectAndroidOnPress.test.ts') continue
+      if (project === 'ios' && file === 'tests/e2e/native/SelectAndroidOnPress.test.ts')
+        continue
       const key = JSON.stringify([runner, cwd, options, env, project])
       const suite = groups.get(key) ?? {
         runner,

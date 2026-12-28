@@ -12,7 +12,9 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isAndroid,
   isWeb,
+  useThemeScheme,
   resolveSizing,
   SystemControlFrame,
   SystemListItem,
@@ -205,7 +207,11 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = useControlSize(props.size ?? contextSize ?? true)
+    const size = useControlSize(
+      props.size ?? contextSize ?? true,
+      useThemeScheme(),
+      isAndroid
+    )
     const scaleIcon = props.scaleIcon ?? 1
     const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
     const { props: listItemProps, nativeProps } = useListItem(

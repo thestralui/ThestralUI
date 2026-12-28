@@ -1,0 +1,345 @@
+// Run on the pinned Node/zlib. All local libraries in the graph come from release tarballs.
+import { execFileSync } from 'node:child_process'
+import {
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative, resolve } from 'node:path'
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
+import { build, type BuildOptions, type Metafile } from 'esbuild'
+import type { Violation } from '../../../repo/ci/lib/exceptions.ts'
+
+const root = process.cwd()
+const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
+const pinnedNode = readFileSync(join(root, '.node-version'), 'utf8').trim()
+if (process.versions.node !== pinnedNode)
+  throw Error(`Expected Node ${pinnedNode}, got ${process.version}`)
+const stage = realpathSync(mkdtempSync(join(tmpdir(), 'thestralui-packed-web-')))
+const modules = join(stage, 'node_modules')
+const packages = new Map<string, string>()
+const subjects = new Map<string, string>()
+const families: string[] = []
+const entries: Record<string, { gzip: number; brotli: number; probe?: string }> = {}
+const marginal: Record<string, number> = {}
+const violations: Violation[] = []
+const quoted = JSON.stringify
+const external = ['react', 'react-dom', 'react-native']
+const opts: BuildOptions & { metafile: true; write: false } = {
+  absWorkingDir: stage,
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  // Some peer packages (react-native-screens) only ship platform-specific JS.
+  // Keep the usual resolution order and include their web fallback in the measurement.
+  resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.css', '.json', '.web.js'],
+  target: 'es2022',
+  external,
+  nodePaths: [join(root, 'node_modules')],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  minify: true,
+  treeShaking: true,
+  legalComments: 'none',
+  logLevel: 'silent',
+  metafile: true,
+  write: false,
+  outdir: 'out',
+}
+
+type Fixture = { key: string; code: string; css?: boolean; probe?: string }
+function emit(path: string, rule: string, snippet: string, message?: string) {
+  violations.push({ path, rule, snippet, message })
+}
+
+function pack() {
+  for (const file of globSync('code/{compiler,core,packages,ui}/**/package.json', {
+    cwd: root,
+    exclude: ['**/{node_modules,dist,types,.turbo,.git,fixtures,tests}/**'],
+  }).sort()) {
+    const pkg = json(join(root, file))
+    packages.set(pkg.name, dirname(file))
+    if (
+      pkg.private ||
+      !pkg.name ||
+      !(
+        file.startsWith('code/ui/') ||
+        ['@thestralui/core', '@thestralui/web'].includes(pkg.name)
+      )
+    )
+      continue
+    subjects.set(pkg.name, file)
+    if (file.startsWith('code/ui/')) families.push(pkg.name)
+  }
+  if (!subjects.size) throw Error('No public web packages found')
+  const closure = new Set(subjects.keys())
+  for (const pkg of closure) {
+    const cwd = join(root, packages.get(pkg)!)
+    const manifest = json(join(cwd, 'package.json'))
+    for (const name of Object.keys({
+      ...manifest.dependencies,
+      ...manifest.optionalDependencies,
+      ...manifest.peerDependencies,
+    })) {
+      if (packages.has(name)) closure.add(name)
+    }
+    const dir = join(modules, pkg)
+    mkdirSync(dir, { recursive: true })
+    const archive = join(stage, 'package.tgz')
+    execFileSync(
+      'bun',
+      [
+        'pm',
+        'pack',
+        '--ignore-scripts',
+        '--quiet',
+        '--gzip-level',
+        '1',
+        '--filename',
+        archive,
+      ],
+      { cwd, stdio: 'pipe' }
+    )
+    execFileSync('tar', ['-xf', archive, '--strip-components', '1', '-C', dir])
+    rmSync(archive)
+  }
+  // The runtime smoke probe loads the same pinned React peers a packed consumer supplies.
+  for (const pkg of ['react', 'react-dom'])
+    symlinkSync(join(root, 'node_modules', pkg), join(modules, pkg), 'dir')
+}
+
+function checkInputs(meta: Metafile) {
+  for (const input of Object.keys(meta.inputs)) {
+    if (resolve(stage, input).startsWith(join(root, 'code') + '/'))
+      throw Error('Workspace source resolved outside packed install: ' + input)
+  }
+}
+
+async function batches(
+  fixtures: Fixture[],
+  inspect: (
+    row: Fixture,
+    output: Metafile['outputs'][string],
+    sizes: { gzip: number; brotli: number }
+  ) => void
+) {
+  for (let i = 0; i < fixtures.length; i += 32) {
+    const chunk = fixtures.slice(i, i + 32)
+    const names = chunk.map((row, j) => `measure/${j}.${row.css ? 'css' : 'ts'}`)
+    names.forEach((name, j) => writeFileSync(join(stage, name), chunk[j].code))
+    const built = await build({ ...opts, entryPoints: names, outbase: 'measure' })
+    checkInputs(built.metafile)
+    for (const [j, row] of chunk.entries()) {
+      const suffix = row.css ? 'css' : 'js'
+      const path = `out/${j}.${suffix}`
+      const file = built.outputFiles.find((f) => relative(stage, f.path) === path)
+      const output = built.metafile.outputs[path]
+      if (!file || !output) throw Error('Missing output for ' + row.key)
+      // JS imports that produce a second asset need their own explicit subpath budget.
+      const css = output.cssBundle
+      if (css && !row.key.startsWith('band:'))
+        emit(
+          'tests/perf/web/entry-size-baseline.json',
+          'extra-asset',
+          row.key,
+          `${row.key} also emitted CSS`
+        )
+      if (
+        built.outputFiles.some((f) => !f.path.endsWith('.js') && !f.path.endsWith('.css'))
+      )
+        throw Error('Additional asset emitted by ' + row.key)
+      const files = [
+        file,
+        ...built.outputFiles.filter((f) => css && relative(stage, f.path) === css),
+      ]
+      const gzip = files.reduce(
+        (sum, f) => sum + gzipSync(f.contents, { level: 9 }).length,
+        0
+      )
+      const brotli = files.reduce(
+        (sum, f) =>
+          sum +
+          brotliCompressSync(f.contents, {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 4 },
+          }).length,
+        0
+      )
+      inspect(row, output, { gzip, brotli })
+    }
+  }
+}
+
+function leaks(path: string, subject: string) {
+  const file = path.replace(/^.*node_modules\/(?:@[^/]+\/)?[^/]+\/?/, '')
+  if (/(?:^|[./])native(?:-test)?(?:\.(?:[cm]?[jt]sx?|css)|\/)/.test(file)) return true
+  // The web compatibility entry exposes the browser controls implemented by
+  // web-lite. Ordinary component entries must remain independent of both.
+  if (
+    subject === '@thestralui/react-native-web' &&
+    !path.includes('/node_modules/') &&
+    (path.startsWith('node_modules/' + subject + '/') ||
+      path.startsWith('node_modules/@thestralui/react-native-web-lite/'))
+  )
+    return false
+  return /(?:^|\/)node_modules\/(?:react-native(?:-web|-reanimated)?|@thestralui\/(?:animations-[^/]+|lucide-icons|react-native-web(?:-lite)?))(?:\/|$)/.test(
+    path
+  )
+}
+
+async function probeExports(
+  keys: string[],
+  preload: string[] = []
+): Promise<[string, Record<string, string>][]> {
+  if (!keys.length) return []
+  const imports = keys.map((key, i) => `import * as p${i} from ${quoted(key)}`)
+  const namespaces = keys.map((key, i) => `[${quoted(key)}, p${i}]`)
+  const probe = await build({
+    ...opts,
+    format: 'cjs',
+    stdin: {
+      contents: `${imports.join('\n')}
+        module.exports = [${namespaces.join(',')}].map(([key, api]) => [
+          key, Object.fromEntries(Object.entries(api).map(([name, value]) => [
+            name, value === null ? 'null' : typeof value
+          ]))
+        ])`,
+      resolveDir: stage,
+    },
+    outdir: 'probe',
+  })
+  checkInputs(probe.metafile)
+  writeFileSync(
+    join(stage, 'probe.cjs'),
+    probe.outputFiles.find((file) => file.path.endsWith('.js'))!.contents
+  )
+  return JSON.parse(
+    execFileSync(
+      process.execPath,
+      [...preload, '-e', 'process.stdout.write(JSON.stringify(require("./probe.cjs")))'],
+      {
+        cwd: stage,
+        env: { ...process.env, NODE_ENV: 'production' },
+        encoding: 'utf8',
+        maxBuffer: 8 * 1024 * 1024,
+      }
+    )
+  )
+}
+
+async function measure() {
+  pack()
+  mkdirSync(join(stage, 'measure'))
+  const whole: Fixture[] = []
+  const named: Fixture[] = []
+  const web: string[] = []
+  const native: string[] = []
+  const styles = new Map<string, string[]>()
+  for (const name of subjects.keys()) {
+    const manifest = json(join(modules, name, 'package.json'))
+    if (!manifest.exports) throw Error('Expected a public export map for ' + name)
+    for (const subpath of Object.keys(manifest.exports)) {
+      if (!subpath.startsWith('.') || subpath.includes('*'))
+        throw Error('Expected a concrete public subpath: ' + name + ' ' + subpath)
+      const key = name + (subpath === '.' ? '' : subpath.slice(1))
+      if (key.endsWith('.css')) {
+        whole.push({ key, css: true, code: `@import ${quoted(key)};` })
+        styles.set(name, [...(styles.get(name) ?? []), key])
+      } else {
+        whole.push({ key, code: `import * as api from ${quoted(key)}; export {api};` })
+        if (subpath === './native' || subpath === './native-test') native.push(key)
+        else web.push(key)
+      }
+    }
+  }
+  const rows = await probeExports(web)
+  // Explicit native subpaths need the same host bindings used by the repo's native contract tests.
+  const adapter = join(
+    import.meta.dirname,
+    '../../packed-consumers/v3-canary/test-setup-native.cjs'
+  )
+  rows.push(...(await probeExports(native, ['--require', adapter])))
+  for (const [key, exports] of rows) {
+    for (const [symbol, probe] of Object.entries(exports).sort(([a], [b]) =>
+      a.localeCompare(b, 'en-US')
+    )) {
+      named.push({
+        key: key + '#' + symbol,
+        probe,
+        code: `export {${quoted(symbol)} as subject} from ${quoted(key)};`,
+      })
+    }
+  }
+  await batches([...whole, ...named], (row, output, sizes) => {
+    entries[row.key] = row.probe ? { ...sizes, probe: row.probe } : sizes
+    if (!subjects.has(row.key)) return
+    const inputs = Object.entries(output.inputs)
+      .filter(([, v]) => v.bytesInOutput > 0)
+      .map(([p]) => p)
+    const externalImports = output.imports
+      .filter((i) => i.external)
+      .map((i) => 'node_modules/' + i.path)
+    for (const input of new Set(
+      [...inputs, ...externalImports].filter((path) => leaks(path, row.key))
+    )) {
+      const local = input.includes('node_modules/')
+        ? input.substring(input.lastIndexOf('node_modules/'))
+        : input
+      emit(
+        subjects.get(row.key)!,
+        'default-entry-leak',
+        row.key + ' ' + local,
+        `${row.key} retains ${local}`
+      )
+    }
+  })
+  const styled = readFileSync(
+    join(root, 'apps/benchmarks/thestralui-bench/src/baseline-styled-view.ts'),
+    'utf8'
+  )
+  const sizes: Record<string, number> = {}
+  await batches(
+    [
+      { key: 'band:styled', code: styled },
+      ...families.map((name) => ({
+        key: 'band:' + name,
+        code: [
+          styled,
+          ...(styles.get(name) ?? []).map((key) => `import ${quoted(key)}`),
+          `export * as api from ${quoted(name)};`,
+        ].join('\n'),
+      })),
+    ],
+    (row, _output, size) => {
+      sizes[row.key] = size.gzip
+    }
+  )
+  for (const name of families) {
+    marginal[name] = Math.max(0, sizes['band:' + name] - sizes['band:styled'])
+  }
+  return {
+    node: process.versions.node,
+    zlib: process.versions.zlib,
+    entries: Object.fromEntries(
+      Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    ),
+    marginal,
+    violations,
+  }
+}
+try {
+  const result = JSON.stringify(await measure()) + '\n'
+  // Gate self-tests run this worker against temporary package trees.
+  if (
+    process.env.PERFORMANCE_BUDGETS_SIZE_REPORT &&
+    root === resolve(import.meta.dirname, '../../..')
+  )
+    writeFileSync(process.env.PERFORMANCE_BUDGETS_SIZE_REPORT, result)
+  process.stdout.write(result)
+} finally {
+  rmSync(stage, { recursive: true, force: true })
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@thestralui/registry-blank-web",
+  "version": "3.3.3",
+  "private": true,
+  "scripts": {
+    "install:button": "bun ../../../repo/release/registry-install.ts button . --registry ../../../repo/release/registry/json",
+    "typecheck": "tsc --noEmit",
+    "build:app": "NODE_ENV=production vite build",
+    "smoke": "playwright test tests/smoke.spec.ts"
+  },
+  "dependencies": {
+    "@thestralui/config": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.0",
+    "thestralui": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@thestralui/vite-plugin": "workspace:*",
+    "@types/node": "^22.1.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.2.3",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "7.0.2",
+    "vite": "^8.2.2"
+  }
+}

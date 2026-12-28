@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radiogroup",
+  "type": "registry:ui",
+  "title": "RadioGroup",
+  "description": "v2-look RadioGroup: token-based item sizing, theme background/border/focus styling, disabled dimming, and a centered color indicator over the unstyled @thestralui/ui RadioGroup behavior.",
+  "files": [
+    {
+      "path": "components/thestralui/RadioGroup.tsx",
+      "content": "'use client'\n\nimport { nativeControlTarget } from '@thestralui/helpers-thestralui'\nimport {\n  type ComponentSize,\n  createStyledHOC,\n  type GetProps,\n  isWeb,\n  resolveSizing,\n  styled,\n  withStaticProperties,\n} from '@thestralui/core'\nimport { RadioGroup as RadioGroupBehavior } from '@thestralui/radio-group'\n\nexport type RadioGroupSize = ComponentSize | boolean\n\n// a radio reads as a control next to its label, so it matches the checkbox\n// square and the switch track height rather than the icon square\nconst getRadioSize = styled.dynamic<RadioGroupSize>((val, env) => {\n  if (val === false) return\n  // Older callers can still pass pixel lengths or token strings at runtime.\n  if (typeof val === 'number' && Number.isFinite(val) && val > 0)\n    return { width: val, height: val }\n  const sizing = resolveSizing(val, env) ?? resolveSizing(true, env)\n  if (!sizing) return\n  return {\n    width: sizing.square,\n    height: sizing.square,\n  }\n})\n\nexport const RadioGroupFrame = styled(RadioGroupBehavior, {\n  displayName: 'RadioGroup',\n})\n\nconst radioMetrics = { ring: 1, dot: '50%', circularRadius: 1000 } as const\n\nconst surface =\n  'background hover:background-hover press:background-press disabled:background/45'\n\nconst RadioItemControl = nativeControlTarget.host\n  ? createStyledHOC(RadioGroupBehavior.Item, (props, ref) => (\n      <RadioGroupBehavior.Item\n        backgroundColor={surface}\n        {...(!props.asChild && nativeControlTarget.host)}\n        {...props}\n        ref={ref}\n      />\n    ))\n  : RadioGroupBehavior.Item\n\nconst DrawnRadioItem = styled(RadioItemControl, {\n  displayName: 'RadioGroupItem',\n  // Adjacent desktop radios need space for their expanded hit areas.\n  ...(process.env.THESTRALUI_TARGET === 'web' && { minWidth: 24, minHeight: 24 }),\n  // selected swaps the whole item onto the brand theme, the same convention\n  // Checkbox, Switch and ToggleGroup.Item use, so the four read as one family\n  activeTheme: 'brand',\n  alignItems: 'center',\n  justifyContent: 'center',\n  // Compact hosts resolve outside the checked theme. Resolve the surface\n  // alongside the indicator in the behavior instead.\n  ...(!nativeControlTarget.host && { backgroundColor: surface }),\n  borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',\n  borderRadius: radioMetrics.circularRadius,\n  borderWidth: radioMetrics.ring,\n  // Selection inverts the theme. Keep the mauve ring on the page\n  // side of the border so the two strokes remain distinct.\n  outlineColor: isWeb\n    ? 'focus-visible:color-mix(in srgb, outline-color 44%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'\n    : 'focus-visible:outline-color disabled:border-color-disabled',\n  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),\n  outlineStyle: 'focus-visible:solid',\n  outlineWidth: 'focus-visible:2px',\n  variants: {\n    size: getRadioSize,\n\n    disabled: {\n      true: {\n        cursor: 'not-allowed',\n      },\n    },\n  } as const,\n  defaultVariants: {\n    size: 'md',\n  },\n})\n\n// Platform radios use the caller's layout before the drawn skin adds its\n// dimensions. The HTML label already reserves the full pointer target.\nexport const RadioGroupItem =\n  nativeControlTarget.host || process.env.THESTRALUI_TARGET === 'web'\n    ? createStyledHOC(\n        DrawnRadioItem,\n        (props, ref) => (\n          <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />\n        ),\n        { disableTheme: true }\n      )\n    : DrawnRadioItem\n\nexport const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {\n  displayName: 'RadioGroupIndicator',\n  width: radioMetrics.dot,\n  height: radioMetrics.dot,\n  borderRadius: radioMetrics.circularRadius,\n  backgroundColor: 'color',\n})\n\nexport const RadioGroup = withStaticProperties(RadioGroupFrame, {\n  Item: RadioGroupItem,\n  Indicator: RadioGroupIndicator,\n})\n\nexport type RadioGroupProps = GetProps<typeof RadioGroup>\n",
+      "type": "registry:ui",
+      "target": "components/thestralui/RadioGroup.tsx"
+    }
+  ],
+  "dependencies": [
+    "@thestralui/core",
+    "@thestralui/helpers-thestralui",
+    "@thestralui/radio-group"
+  ],
+  "categories": [
+    "form"
+  ],
+  "meta": {
+    "tokens": [
+      "background",
+      "background-hover",
+      "background-press",
+      "color-10",
+      "border-color-disabled",
+      "outline-color",
+      "color"
+    ],
+    "states": [
+      "disabled",
+      "pressed"
+    ]
+  }
+}

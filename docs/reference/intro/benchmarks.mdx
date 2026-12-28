@@ -22,8 +22,8 @@ pinned Node version.
 bun run gates:performance-budgets:default-app
 ```
 
-Inspect the [fixture](https://github.com/thestralui/ThestralUI/blob/main/code/comparisons/default-app.tsx)
-and [bundle baseline](https://github.com/thestralui/ThestralUI/blob/main/code/comparisons/default-app-size-baseline.json).
+Inspect the [fixture](https://github.com/thestralui/ThestralUI/blob/main/apps/benchmarks/default-app.tsx)
+and [bundle baseline](https://github.com/thestralui/ThestralUI/blob/main/tests/perf/web/default-app-size-baseline.json).
 
 ## Compiler graph evaluation
 
@@ -33,13 +33,13 @@ checks that their output hashes match. After three warmup rounds it records
 seven samples and reports the median.
 
 ```sh
-node code/comparisons/bench-compiler-graph.mts --base=HEAD~1
+node apps/benchmarks/bench-compiler-graph.mts --base=HEAD~1
 ```
 
 Use a local Git revision for `--base`. The archived Node 24.16.0 run recorded
 median graph times of 522.58 ms before the change and 4.07 ms after it. The
 timer covers the compiler graph stage and excludes bundler startup, file
-discovery, and CSS generation. See the [benchmark](https://github.com/thestralui/ThestralUI/blob/main/code/comparisons/bench-compiler-graph.mts)
+discovery, and CSS generation. See the [benchmark](https://github.com/thestralui/ThestralUI/blob/main/apps/benchmarks/bench-compiler-graph.mts)
 and its [recorded samples and checksums](https://github.com/thestralui/ThestralUI/blob/main/docs/assets/v3-launch-2026-09-04/compiler-graph-reproducible.json).
 
 ## Native frame timing
@@ -47,5 +47,5 @@ and its [recorded samples and checksums](https://github.com/thestralui/ThestralU
 The Android fixture measures a press and a scroll on the low-end device profile.
 The probes record frame durations and the interval from input to frame commit.
 The checked-in budget marks its reference as pending host measurement. See the
-[device fixture](https://github.com/thestralui/ThestralUI/blob/main/code/test-app/perf/FrameFixture.tsx)
-and the [budget and probe identities](https://github.com/thestralui/ThestralUI/blob/main/code/test-app/perf/low-end-budget.json).
+[device fixture](https://github.com/thestralui/ThestralUI/blob/main/tests/perf/android-timing/FrameFixture.tsx)
+and the [budget and probe identities](https://github.com/thestralui/ThestralUI/blob/main/tests/perf/android-timing/low-end-budget.json).

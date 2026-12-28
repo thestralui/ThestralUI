@@ -85,8 +85,8 @@
   "overrides": [
     {
       "files": [
-        "code/thestralui.dev/**/*.ts",
-        "code/thestralui.dev/**/*.tsx"
+        "apps/docs-site/**/*.ts",
+        "apps/docs-site/**/*.tsx"
       ],
       "excludeFiles": [
         "**/*.native.ts",
@@ -140,7 +140,9 @@
   ],
   "ignorePatterns": [
     "**/scripts/**",
+    "tests/perf/native-timing/**",
     "ci/probes/**",
+    "!ci/probes/native-layout-metrics.ts",
     "**/.thestralui/**",
     "**/tmp-data/**",
     "**/.build/**",

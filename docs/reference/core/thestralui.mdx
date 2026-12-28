@@ -1,0 +1,68 @@
+---
+title: ThestralUI packages
+description: Choose an entry point, configure the provider, and build a reusable component with typed variants.
+---
+
+Import `View`, `Text`, `styled`, and the component kit from `thestralui`.
+If your app only needs the styling primitives, you can import them from
+`@thestralui/core`. The [package exports](/docs/core/exports/) list the
+available entry points.
+
+## Configure the app
+
+The [v6 preset](/docs/core/config-v6/) supplies tokens, themes, media queries,
+and animations. Create the configuration once and pass it to
+[ThestralUIProvider](/docs/core/thestralui-provider/) at the root of the app.
+
+```tsx
+import { defaultConfig } from '@thestralui/config/v6'
+import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui'
+
+const config = createThestralUI(defaultConfig)
+
+export function App() {
+  return (
+    <ThestralUIProvider config={config}>
+      <View padding="4" borderRadius="md">
+        <Text>Welcome</Text>
+      </View>
+    </ThestralUIProvider>
+  )
+}
+```
+
+A property determines which [token scale](/docs/core/tokens/) supplies its
+value. For example, `padding` uses the space scale and `borderRadius` uses
+the radius scale. To add your own values, see
+[Configuration](/docs/core/configuration/).
+
+## Reuse styles with variants
+
+Use [styled](/docs/core/styled/) for styles you repeat. A
+[variant](/docs/core/variants/) lets a caller select a group of styles
+with one prop.
+
+```tsx
+import { styled, Text, View } from 'thestralui'
+
+const Panel = styled(View, {
+  padding: '4',
+  borderRadius: 'md',
+  variants: {
+    compact: {
+      true: { padding: '2' },
+    },
+  } as const,
+})
+
+export function Summary() {
+  return (
+    <Panel compact>
+      <Text>3 unread messages</Text>
+    </Panel>
+  )
+}
+```
+
+The optional [optimizing compiler](/docs/intro/compiler-install/) runs through
+a bundler plugin such as `@thestralui/vite-plugin` or `@thestralui/metro-plugin`.

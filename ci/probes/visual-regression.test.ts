@@ -1,1 +1,1 @@
-import '../../code/test-app/visual/self-test.test'
+import '../../tests/visual/self-test.test'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../../repo/ci/lib/exceptions'
 import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-test'
 
 withSourceFixture('inline-suppressions', (root) => {

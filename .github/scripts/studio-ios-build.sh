@@ -14,7 +14,7 @@ if [[ ${2:-} == --prepared ]]; then
   destination=${4:?}
 else
   [[ $# == 1 ]]
-  cd "${GITHUB_WORKSPACE:?}/code/test-app"
+  cd "${GITHUB_WORKSPACE:?}/apps/harness"
   bunx --no-install expo prebuild --platform ios --no-install
   pod install --project-directory=ios
 fi

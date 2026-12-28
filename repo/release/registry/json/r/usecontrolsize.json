@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usecontrolsize",
+  "type": "registry:hook",
+  "title": "useControlSize",
+  "description": "Resolve the active responsive control size for icon and text measurements.",
+  "files": [
+    {
+      "path": "components/thestralui/useControlSize.tsx",
+      "content": "import { isWeb, useMedia } from 'thestralui/unstyled'\n\n// Resolve non-style consumers of a control preset with the active media and\n// platform. The styled frame still receives the original conditional value.\nexport function useControlSize(\n  value: unknown,\n  scheme: string | undefined,\n  isAndroid: boolean\n) {\n  const media = useMedia()\n  if (value == null || typeof value === 'boolean') return value ?? 'md'\n  const platform = isWeb ? 'web' : isAndroid ? 'android' : 'ios'\n  const clauses =\n    typeof value === 'string'\n      ? value.split(/\\s+/).map((clause) => {\n          const parts = clause.split(':')\n          const size = parts.pop()\n          return [parts.join(':') || 'default', size] as const\n        })\n      : Object.entries(value)\n  let active: string | boolean = 'md'\n  for (const [conditions, branch] of clauses) {\n    if (\n      conditions\n        .split(':')\n        .every(\n          (key) =>\n            key === 'default' ||\n            key === platform ||\n            (!isWeb && key === 'native') ||\n            key === scheme ||\n            media[key as keyof typeof media]\n        )\n    ) {\n      if (typeof branch === 'string') active = branch\n      else if (typeof branch === 'boolean') active = branch\n    }\n  }\n  return active\n}\n",
+      "type": "registry:hook",
+      "target": "components/thestralui/useControlSize.tsx"
+    }
+  ],
+  "dependencies": [
+    "thestralui"
+  ]
+}

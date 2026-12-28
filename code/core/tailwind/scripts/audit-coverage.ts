@@ -39,7 +39,10 @@ type TargetAudit = {
 
 const repositoryRoot = path.resolve(import.meta.dir, '../../../..')
 const themePath = path.join(repositoryRoot, 'node_modules/tailwindcss/theme.css')
-const reportPath = path.join(repositoryRoot, 'plans/tailwind-coverage-audit.md')
+const reportPath = path.join(
+  repositoryRoot,
+  'tests/conformance/tailwind/coverage-audit.md'
+)
 
 async function auditTarget(): Promise<TargetAudit> {
   const theme = await readFile(themePath, 'utf8')

@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "thestralui-test-app",
+    "slug": "thestralui-test-app",
+    "scheme": "thestralui-test-app",
+    "version": "1.0.0",
+    "orientation": "default",
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.thestralui.thestraluitestapp",
+      "userInterfaceStyle": "automatic"
+    },
+    "android": {
+      "package": "com.thestralui.thestraluitestapp"
+    },
+    "experiments": {
+      "tsconfigPaths": false
+    },
+    "plugins": [
+      "expo-font",
+      "../../code/packages/native-ci/plugins/context-menu-warnings",
+      "../../tests/e2e/native/plugins/detox-metro-port",
+      "../../tests/e2e/native/plugins/detox-skip-splash",
+      "../../tests/e2e/native/plugins/detox-open-url",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0",
+            "usePrecompiledModules": false
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff"
+        }
+      ]
+    ]
+  }
+}

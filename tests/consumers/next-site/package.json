@@ -1,0 +1,41 @@
+{
+  "name": "@thestralui/next-site",
+  "version": "3.3.3",
+  "private": true,
+  "source": "src",
+  "scripts": {
+    "dev": "./scripts/dev.sh",
+    "clean:build": "thestralui-build clean:build",
+    "ci:build": "bun run next:build --webpack",
+    "ci:build:no-extract": "DISABLE_EXTRACTION=true bun run ci:build",
+    "ci:build:debug": "DEBUG=thestralui bun run ci:build",
+    "dev:analyze": "ANALYZE=true bun run dev",
+    "dev:next": "thestralui generate-css && bun run next dev --webpack",
+    "test-bak": "./scripts/test.sh",
+    "test:run": "playwright test",
+    "test:dev": "bun run test:run",
+    "test:prod": "RUN_ENV=production bun run test:run",
+    "dev:inspect": "PORT=${PORT:-5005} NODE_OPTIONS='--no-deprecation' NODE_ENV=development node --inspect-brk ../../../node_modules/next/dist/bin/next dev",
+    "dev:extract": "DISABLE_EXTRACTION=false bun run dev",
+    "next:build": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production thestralui build --target web --include '{components,pages}/**/*' --css-out ./public/extracted-rules.css . -- next build",
+    "next:export": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next export",
+    "next:start": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next start --port 3333",
+    "clean": "thestralui-build clean"
+  },
+  "dependencies": {
+    "@thestralui/local-icons": "workspace:*",
+    "@types/d3-scale": "^4.0.2",
+    "@types/lodash-es": "^4.17.6",
+    "@types/uuid": "^8.3.4",
+    "next": "16.4.6",
+    "react-native": "0.88.0"
+  },
+  "devDependencies": {
+    "@babel/preset-react": "^7.24.7",
+    "@babel/preset-typescript": "^7.26.0",
+    "@playwright/test": "1.65.2",
+    "@thestralui/build": "workspace:*",
+    "@thestralui/cli": "workspace:*",
+    "thestralui-loader": "workspace:*"
+  }
+}

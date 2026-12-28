@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import {
   baselinePath,
   type DefaultAppReference,
-} from '../../code/comparisons/check-default-app.mjs'
+} from '../../tests/perf/web/check-default-app.mjs'
 import { readBaseBudget } from './web-budget-base'
 
 const policyFile = 'ci/web-budgets.json'

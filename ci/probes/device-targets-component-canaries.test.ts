@@ -23,7 +23,7 @@ test.each([
   '%s rejects the rendered regression',
   async (gate, file, original, mutation, diagnostic) => {
     await withComponentFixture(gate, async (root) => {
-      await symlink(resolve('code/test-app'), join(root, 'code/test-app'))
+      await symlink(resolve('apps/harness'), join(root, 'apps/harness'))
       if (gate === 'touch-target-native') {
         await mkdir(join(root, 'ci/baselines'), { recursive: true })
         const baseline = 'ci/baselines/touch-target-native.json'

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { checkDefaultApp } from '../../code/comparisons/check-default-app.mjs'
+import { checkDefaultApp } from '../../tests/perf/web/check-default-app.mjs'
 import { checkEntries, packedReferences } from './web-entries.gate'
 import {
   readStarterBudgets,
@@ -13,12 +13,12 @@ import {
 } from './web-size-policy'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
-const styled = 'code/comparisons/styled-view-size-baseline.json'
-const starter = 'code/starters/zero-runtime/size-baseline.json'
-const entries = 'code/comparisons/entry-size-baseline.json'
-const bands = 'code/comparisons/size-bands.json'
-const app = 'code/comparisons/default-app-size-baseline.json'
-const runtime = 'code/comparisons/web-runtime-baseline.json'
+const styled = 'tests/perf/web/styled-view-size-baseline.json'
+const starter = 'apps/starters/zero-runtime/size-baseline.json'
+const entries = 'tests/perf/web/entry-size-baseline.json'
+const bands = 'tests/perf/web/size-bands.json'
+const app = 'tests/perf/web/default-app-size-baseline.json'
+const runtime = 'tests/perf/web/web-runtime-baseline.json'
 const samples = {
   [styled]: { gzip: 31820, ceiling: 31970 },
   [starter]: { thresholds: { jsGzip: 0 }, baseline: { vite: { base: { jsGzip: 42 } } } },
@@ -36,13 +36,15 @@ const samples = {
 async function updateStyledFixture(gzip: number, ceiling: number) {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-styled-ratchet-'))
   try {
-    const worker = 'code/comparisons/check-styled-view-size.mts'
-    await mkdir(join(root, 'code/comparisons/thestralui-bench'), { recursive: true })
+    const worker = 'tests/perf/web/check-styled-view-size.mts'
+    await mkdir(join(root, 'apps/benchmarks/thestralui-bench'), { recursive: true })
     await mkdir(join(root, 'node_modules/.bin'), { recursive: true })
     await cp(worker, join(root, worker))
-    await mkdir(join(root, 'scripts/lib'), { recursive: true })
-    for (const file of ['budget.mjs', 'source-revision.mjs']) {
-      const path = 'scripts/lib/' + file
+    for (const path of [
+      'repo/ci/lib/budget.mjs',
+      'repo/release/lib/source-revision.mjs',
+    ]) {
+      await mkdir(dirname(join(root, path)), { recursive: true })
       await cp(path, join(root, path))
     }
     await cp('.node-version', join(root, '.node-version'))

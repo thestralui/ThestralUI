@@ -1,0 +1,63 @@
+{
+  "compilerOptions": {
+    "importHelpers": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "inlineSourceMap": true,
+    "preserveSymlinks": true,
+    "jsx": "react-jsx",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmitOnError": false,
+    "noImplicitAny": false,
+    "noImplicitReturns": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "preserveConstEnums": true,
+    "removeComments": false,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "strictNullChecks": true,
+    "target": "es2020",
+    "types": [
+      "node",
+      "react"
+    ],
+    "lib": [
+      "dom",
+      "esnext"
+    ]
+  },
+  "exclude": [
+    "test",
+    "dist",
+    "types",
+    "**/__tests__"
+  ],
+  "typeAcquisition": {
+    "enable": true
+  },
+  "references": [
+    {
+      "path": "../../../code/compiler/vite-plugin"
+    },
+    {
+      "path": "../../../code/core/animations-css"
+    },
+    {
+      "path": "../../../code/core/core"
+    },
+    {
+      "path": "../../../code/core/create-theme"
+    },
+    {
+      "path": "../../../code/packages/react-native-svg"
+    },
+    {
+      "path": "../../../code/ui/thestralui"
+    }
+  ]
+}

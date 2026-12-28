@@ -1,0 +1,44 @@
+---
+{
+  "family": "react-native-web",
+  "status": "draft",
+  "since": "3.3.3",
+  "owner": "thestral-ui",
+  "platforms": [
+    "native",
+    "web"
+  ],
+  "rendering": "client-only"
+}
+---
+
+# react-native-web component contract
+
+## Purpose
+
+Public ActivityIndicator bindings for @thestralui/react-native-web.
+
+## Slots
+
+| Slot | Requirement | Omission |
+| --- | --- | --- |
+| None | None | This declaration has no child content slot or named component part. |
+
+## States
+
+| State | Scenario |
+| --- | --- |
+| ReactNativeWeb selects a different palette | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
+
+## Tokens
+
+Token values come from the consumer’s ThestralUI configuration.
+
+## API
+
+[Packed declaration table](props.generated.md)
+
+## Evidence
+
+- Fixture — [ReactNativeWebDemoFixture.tsx](../../../../apps/harness/src/families/ReactNativeWebDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

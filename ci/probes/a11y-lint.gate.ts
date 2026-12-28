@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
 import { globSync } from 'glob'
 import { parseSync, Visitor } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 const config = join(import.meta.dir, 'a11y.oxlintrc.json')
 const oxlint = join(import.meta.dir, '../../node_modules/.bin/oxlint')
 const targets = [
   'code/{core,ui,compiler,packages}/*/src/**/*.{tsx,jsx,js}',
-  'code/test-app/src/**/*.{tsx,jsx,js}',
-  'code/test-app-go/**/*.{tsx,jsx,js}',
+  'apps/harness/src/**/*.{tsx,jsx,js}',
+  'apps/expo-go/**/*.{tsx,jsx,js}',
   'docs/reference/**/*.mdx',
 ]
 

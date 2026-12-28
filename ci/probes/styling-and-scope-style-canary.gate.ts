@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { loadBaseline } from '../../scripts/lib/exceptions'
+import { loadBaseline } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { requiredComponent } from './styling-and-scope-style-files'
 

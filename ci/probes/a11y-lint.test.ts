@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../../repo/ci/lib/exceptions'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source export', async () => {
@@ -18,7 +18,7 @@ test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source e
       join(root, 'ci/probes/a11y-lint.gate.ts')
     )
     const library = 'code/ui/test/src/Photo.tsx'
-    const fixture = 'code/test-app/src/Email.tsx'
+    const fixture = 'apps/harness/src/Email.tsx'
     const docs = 'docs/reference/email.mdx'
     const scan = () => runFixtureGate(root, ['a11y-lint'])
     await put(library, 'export const Photo = () => <img alt="Profile" src="me.png" />')
@@ -45,7 +45,7 @@ test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source e
     )
     await put(fixture, '/* eslint-disable */\nexport const Email = () => <Input />')
     await put(
-      'code/test-app/src/Links.tsx',
+      'apps/harness/src/Links.tsx',
       'export const Links = () => <><a href="/docs">click here</a><a href="/docs">learn more</a></>'
     )
     await put(docs, ['# Email', '```tsx', '<TextArea />', '```'].join('\n'))
@@ -62,7 +62,7 @@ test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source e
       expect(seeded.output).toContain(
         fingerprint(
           {
-            path: 'code/test-app/src/Links.tsx',
+            path: 'apps/harness/src/Links.tsx',
             rule: 'jsx-a11y/anchor-ambiguous-text',
             snippet: 'Links\n<a href="/docs">' + label + '</a>',
           },

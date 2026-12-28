@@ -10,8 +10,8 @@ import {
   readScenarios,
   runScenario,
   type Target,
-} from '../../test-app/scenarios/contract'
-import * as fixtures from '../../test-app/src/usecases/NativeCrossPlatformScenarios'
+} from '../../../tests/support/scenarios/contract'
+import * as fixtures from '../../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
 
 // The renderer has no hardware back dispatcher. A mounted Android modal
 // subscribes to it even in scenarios that only inspect the accessibility tree.
@@ -110,7 +110,9 @@ test.each([true, false])(
   }
 )
 
-for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios'))) {
+for (const scenario of readScenarios(
+  join(__dirname, '../../../tests/support/scenarios')
+)) {
   test(scenario.id, async () => {
     const Fixture = fixtures[scenario.fixture as keyof typeof fixtures]
     const app = render(

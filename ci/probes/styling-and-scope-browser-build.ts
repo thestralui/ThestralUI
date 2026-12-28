@@ -4,7 +4,7 @@ import { copyFile, mkdir, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
 export async function buildBrowserPages(root: string) {
-  const fixture = resolve('code/tests/zero-runtime')
+  const fixture = resolve('tests/consumers/zero-runtime')
   for (const file of [
     'tsconfig.json',
     'vite.config.mts',

@@ -2,7 +2,7 @@
 # Run on the Studio Mac with the private simulator set and Pixel 6 image.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd -P)
-cd "$root/code/test-app"
+cd "$root/apps/harness"
 export RUNNER_TEMP="${RUNNER_TEMP:-${TMPDIR:?}}"
 export HEADLESS=1 NATIVE_CI_FORCE_RUN=1 DETOX_STUDIO_LOOPBACK=1
 export PATH="$root/.github/scripts/studio-bin:$root/node_modules/.bin:$PATH"
@@ -31,7 +31,7 @@ case "${1:-}" in
     export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
     if [[ -z ${NATIVE_VISUAL_ANDROID_APK:-} ]]; then
       bunx --no-install expo prebuild --no-install --platform android
-      bash scripts/prepare-detox-android.sh
+      bash ../../tests/e2e/native/prepare-detox-android.sh
       # Only the test host needs the instrumentation socket on loopback.
       mkdir -p android/app/src/release/res/xml
       cat > android/app/src/release/AndroidManifest.xml <<'MANIFEST'
@@ -50,7 +50,7 @@ NETWORK
       # Re-read the new release source set even if a previous build saw no
       # manifest here. Without the loopback policy the test app cannot connect.
       (cd android && ./gradlew --no-daemon --no-watch-fs --no-configuration-cache \
-        -I ../android-init.gradle -PreactNativeArchitectures=arm64-v8a \
+        -I ../../../tests/e2e/native/android-init.gradle -PreactNativeArchitectures=arm64-v8a \
         -DtestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest)
       export NATIVE_VISUAL_ANDROID_TEST_APK="$PWD/android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
     fi

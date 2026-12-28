@@ -21,7 +21,7 @@ async function withSheet(css: string, inspect: (file: string) => Promise<void>) 
 }
 
 test('S-26 detects an edited artifact after regenerating the fixture config', async () => {
-  const config = resolve('code/tests/next-turbopack/thestralui.config.ts')
+  const config = resolve('tests/consumers/next-turbopack/thestralui.config.ts')
   const css = emit('artifact', config)
   await withSheet(css, async (file) => {
     const regenerated = emit('artifact', config)

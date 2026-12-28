@@ -9,9 +9,9 @@ import {
   readRoster,
   requireProfileOwner,
   verifyParity,
-} from '../../scripts/native-lanes/contracts'
-import { flowFiles } from '../../scripts/native-lanes/maestro'
-import { loadBaseline, type Violation } from '../../scripts/lib/exceptions'
+} from '../../repo/ci/native-lanes/contracts'
+import { flowFiles } from '../../repo/ci/native-lanes/maestro'
+import { loadBaseline, type Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 function collectIds(dirs: string[]) {
@@ -37,9 +37,9 @@ export default {
     readRoster(process.cwd())
     const policy = readFileSync('.github/CODEOWNERS', 'utf8')
     for (const file of [
-      testApp + '/e2e/android-profiles.json',
-      'scripts/native-lanes/android.ts',
-      'scripts/native-lanes/ios.ts',
+      'tests/e2e/native/android-profiles.json',
+      'repo/ci/native-lanes/android.ts',
+      'repo/ci/native-lanes/ios.ts',
     ]) {
       requireProfileOwner(policy, file)
     }
@@ -52,7 +52,7 @@ export default {
       for (const match of registry.matchAll(/^\s+(\w+): \(\) =>/gm))
         appIds.add('test-case-' + match[1])
     }
-    const consumer = 'scripts/native-lanes/consumer'
+    const consumer = 'tests/packed-consumers/native/device'
     const consumerId = JSON.parse(readFileSync(consumer + '/app.json', 'utf8')).expo
     assert.equal(consumerId.android.package, consumerId.ios.bundleIdentifier)
     const consumerIds = collectIds([consumer])
@@ -73,8 +73,8 @@ export default {
     const selfTests = [
       './ci/probes/native-lanes.test.ts',
       './ci/probes/ios-native.test.ts',
-      './scripts/native-lanes/android.test.ts',
-      './scripts/tests/native-cross-platform-scenarios.test.ts',
+      './repo/ci/native-lanes/android.test.ts',
+      './repo/ci/tests/native-cross-platform-scenarios.test.ts',
     ]
     for (const file of selfTests) accessSync(file)
     run(['test', ...selfTests])
@@ -116,21 +116,27 @@ export default {
         'Supply the Maestro archive and a fresh tool directory'
       )
       run([
-        'scripts/native-lanes/maestro.ts',
+        'repo/ci/native-lanes/maestro.ts',
         NATIVE_CROSS_PLATFORM_MAESTRO_ZIP,
         NATIVE_CROSS_PLATFORM_MAESTRO_DIR,
       ])
     } else if (lane === 'web') {
       run(
-        ['x', 'playwright', 'test', '-c', 'playwright.native-cross-platform.config.ts'],
+        [
+          'x',
+          'playwright',
+          'test',
+          '-c',
+          '../../tests/web/playwright.native-cross-platform.config.ts',
+        ],
         testApp
       )
     } else if (lane === 'parity' || devices.some((profile) => profile === lane)) {
       const evidence = process.env.NATIVE_CROSS_PLATFORM_EVIDENCE_DIR
       assert(evidence, 'NATIVE_CROSS_PLATFORM_EVIDENCE_DIR is required for ' + lane)
       if (lane === 'parity') verifyParity(process.cwd(), evidence)
-      else if (lane === 'ios') run(['scripts/native-lanes/ios.ts', evidence])
-      else run(['scripts/native-lanes/android.ts', lane!, evidence])
+      else if (lane === 'ios') run(['repo/ci/native-lanes/ios.ts', evidence])
+      else run(['repo/ci/native-lanes/android.ts', lane!, evidence])
     } else {
       assert(!lane, 'Unknown NATIVE_CROSS_PLATFORM_LANE ' + lane)
       notes.push(

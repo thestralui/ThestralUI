@@ -1,7 +1,7 @@
 import type { NodePath, types as Babel } from '@babel/core'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 const buildRequire = createRequire(

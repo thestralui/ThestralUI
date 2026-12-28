@@ -77,7 +77,7 @@ keep commits to one line, add a trailing "Fixes #" if associated with a GH issue
 
 ### Web and native integration tests
 
-The private Expo app in `code/test-app` hosts library regression fixtures. Run these commands in that directory.
+The private Expo app in `apps/harness` hosts library regression fixtures. Run these commands in that directory.
 
 ```sh
 bun run test:web:setup
@@ -87,18 +87,18 @@ bun run test:web
 Playwright starts the test server on port 9000. To inspect a fixture separately, run `bun run start:web` and open `http://localhost:7979/?test=SelectFocusScopeCase`.
 
 ```sh
-bun run test:web:driver tests/PopoverFocusScope.test.tsx --project=default
+bun run test:web:driver tests/web/PopoverFocusScope.test.tsx --project=default
 bun run test:web:driver --project=animated-css
 bun run detox:run:ios
 bun run detox:run:android
 bun run test:native:maestro
 ```
 
-The full web run exercises behavior in Chromium, Firefox and WebKit, the WebKit scroll-restoration suite, and the CSS, Reanimated and Motion projects. Case modules live in `code/test-app/src/usecases`.
+The full web run exercises behavior in Chromium, Firefox and WebKit, the WebKit scroll-restoration suite, and the CSS, Reanimated and Motion projects. Case modules live in `apps/harness/src/usecases`.
 
 ### Test Structure
 
-Tests are located in `code/test-app/tests/` and follow these naming conventions:
+Tests are located in `tests/web/` and follow these naming conventions:
 
 - `ComponentName.test.tsx` - Standard tests that run ONCE with the default animation driver
 - `ComponentName.animated.test.tsx` - Animation-dependent tests that run with all web animation drivers (css, reanimated, motion)
@@ -122,15 +122,15 @@ When writing tests for focus behavior or component interactions:
 
 ## Commit Message Conventions
 
-- Use `site:` prefix (not `fix(site):`) for github.com/roopism/thestralUI changes since they don't go in the changelog
+- Use `site:` prefix (not `fix(site):`) for apps/docs-site changes since they don't go in the changelog
 - Use `ci:` prefix (not `fix(ci):`) for CI/workflow changes since they don't go in the changelog
 - Keep commit messages to a single line
 
 ## iOS Development
 
-See [docs/using-ios.md](./docs/using-ios.md) for iOS native development and Detox testing tips.
+See [docs/reference/guides/using-ios.md](./docs/reference/guides/using-ios.md) for iOS native development and Detox testing tips.
 
-## github.com/roopism/thestralUI
+## apps/docs-site
 
 The site is a static build on the thestralui-dev Cloudflare worker.
 It has no server routes.

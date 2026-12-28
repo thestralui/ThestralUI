@@ -10,7 +10,7 @@ import {
   workspaceManifests,
 } from './starter-fixture'
 
-const startersDir = path.join(__dirname, '../../../starters')
+const startersDir = path.join(__dirname, '../../../../apps/starters')
 describe('remix starter', () => {
   const dir = path.join(startersDir, 'remix')
 

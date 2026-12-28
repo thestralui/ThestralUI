@@ -112,3 +112,5 @@ export const cloneStarter = async (
     await rm(checkout, { recursive: true, force: true })
   }
 }
+
+export { workspaceManifests }

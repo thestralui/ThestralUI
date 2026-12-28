@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import commitSubject from './commit-subject.gate'
 import rendererSafety from './renderer-safety.gate'
-import { compare } from '../../scripts/lib/exceptions'
+import { compare } from '../../repo/ci/lib/exceptions'
 import { proveGateRejection, runCanaryProbe } from './self-test'
 
 async function fixture(check: (root: string) => Promise<void>) {

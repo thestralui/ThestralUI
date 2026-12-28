@@ -302,15 +302,14 @@ internal class MaterialSheetBackdropBounds(
     // translation on the same attachment belongs to exit.
     if (didAppear) slide = EntrySlide.LANDED
     if (parent.height == 0 || sheet.height == 0) return didAppear
-    if (!checkedStartOffset) {
-      // A fitted panel can remeasure after the entrance animator captured
-      // its start offset (e.g. when native text reports its intrinsic size).
-      // At didAppear with motion disabled the animator must be at zero.
-      // Interactive detents move the panel's top, not this translation.
+    if (!checkedStartOffset && sheet.top in 0 until parent.height) {
+      // Screens can capture the start height before insets or fitted content
+      // change. Once it reports appearance, a fully hidden panel at a visible
+      // detent still has that offset. Before then only clear an exact match.
       val completedFit = fitToContents && didAppear && sheet.translationY > 0f
       val hiddenAtStart = sheet.y >= parent.height &&
-        (sheet.translationY == sheet.height.toFloat() || sheet.translationY == parent.height.toFloat())
-      val stale = !animatorsEnabled && sheet.top in 0 until parent.height && (completedFit || hiddenAtStart)
+        (didAppear || sheet.translationY == sheet.height.toFloat() || sheet.translationY == parent.height.toFloat())
+      val stale = !animatorsEnabled && (completedFit || hiddenAtStart)
       if (stale) sheet.translationY = 0f
       checkedStartOffset = stale || didAppear || animatorsEnabled
     }

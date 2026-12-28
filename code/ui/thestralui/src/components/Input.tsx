@@ -64,7 +64,7 @@ const inputSkin = {
     : 'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
   borderWidth: 1,
   // Leave the surface visible between the focused border and the ring.
-  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' as const }),
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',

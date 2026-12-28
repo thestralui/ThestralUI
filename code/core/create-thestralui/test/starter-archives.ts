@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { sha512 } from '../../../../scripts/lib/production-dependencies'
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
-import { packWorkspace } from '../../../../scripts/lib/workspace-archive'
+import { sha512 } from '../../../../repo/ci/lib/production-dependencies'
+import { sourceRevision } from '../../../../repo/release/lib/source-revision.mjs'
+import { packWorkspace } from '../../../../repo/release/lib/workspace-archive'
 import {
   discoverPublicWorkspacePackages,
   expandInternalPackageClosure,
-} from '../../../../scripts/v3-release-dry-run-lib'
+} from '../../../../repo/release/v3-release-dry-run-lib'
 import { root } from './starter-fixture'
 
 export async function starterArchiveOverrides(

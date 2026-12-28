@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { exceedsBudget, requireMetric } from '../../scripts/lib/budget.mjs'
+import { exceedsBudget, requireMetric } from '../../repo/ci/lib/budget.mjs'
 import type { Gate } from './run'
 
 export default {
@@ -7,7 +7,7 @@ export default {
   description:
     'Reject invalid metrics and a recorded styled-view size above the accepted ceiling.',
   async run() {
-    const path = 'code/comparisons/styled-view-size-baseline.json'
+    const path = 'tests/perf/web/styled-view-size-baseline.json'
     const data = JSON.parse(await readFile(path, 'utf8'))
     requireMetric(data.raw)
     const violations = exceedsBudget(data.gzip, data.ceiling)

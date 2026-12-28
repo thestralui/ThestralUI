@@ -1,0 +1,58 @@
+{
+  "packages": {
+    "core": [],
+    "contracts": ["core"],
+    "ui": ["core", "contracts"],
+    "platforms/web": ["core", "contracts"],
+    "platforms/native": ["core", "contracts"],
+    "integrations": ["core", "contracts"],
+    "content": ["core"],
+    "content/presets": ["core", "content/themes", "content/font-*"],
+    "content/themes": ["core", "content/palettes"]
+  },
+  "external": {
+    "core": [],
+    "contracts": ["react"],
+    "ui": ["react"],
+    "content": [],
+    "platforms/web": ["react", "react-dom"],
+    "platforms/native": ["react", "react-native", "@react-native/normalize-color", "@react-native/normalize-colors"],
+    "integrations": ["react"],
+    "integrations/styling/tailwind": [],
+    "integrations/styling/nitro-style-engine": ["react-native-nitro-modules"],
+    "integrations/rendering/react-native-svg": ["react-native-svg"],
+    "integrations/rendering/legend-list": ["@legendapp/list"],
+    "integrations/overlay/floating-ui": ["@floating-ui/react-dom", "@floating-ui/react-native"],
+    "integrations/overlay/teleport": ["react-native-teleport"],
+    "integrations/overlay/one-portal": ["one"],
+    "integrations/motion/motion": ["motion"],
+    "integrations/motion/reanimated": ["react-native-reanimated", "react-native-worklets"],
+    "integrations/environment/safe-area-context": ["react-native-safe-area-context"],
+    "integrations/input/gesture-handler": ["react-native-gesture-handler"],
+    "integrations/system-ui/expo-modules": ["expo-modules-core", "expo-glass-effect", "expo/config-plugins"],
+    "integrations/system-ui/expo-ui": ["@expo/ui"],
+    "integrations/system-ui/zeego": ["zeego"],
+    "integrations/system-ui/burnt": ["burnt"],
+    "integrations/system-ui/expo-blur": ["expo-blur"],
+    "integrations/system-ui/react-native-screens": ["react-native-screens"],
+    "thestralui": ["react"]
+  },
+  "native": {
+    "integrations/styling/nitro-style-engine": ["folly", "jsi", "fbjni", "react/renderer", "React-jsi", "React-callinvoker", "NitroModules", "react-native-nitro-modules"],
+    "integrations/system-ui/expo-modules": ["ExpoModulesCore", "expo.modules", "expo-module-gradle-plugin", "androidx", "com.google.android.material", "com.facebook.fresco", "com.facebook.drawee"],
+    "platforms/native": ["com.facebook.react", "React-Core"]
+  },
+  "toolInputs": {
+    "vite": ["devtools/bundlers/vite/"],
+    "@tailwindcss/oxide": ["devtools/bundlers/vite/"],
+    "tailwindcss": ["devtools/bundlers/vite/"],
+    "tailwindcss/colors": ["repo/build/content/tailwind-scales.ts"],
+    "@csstools/color-helpers": ["repo/build/content/tailwind-scales.ts"],
+    "csstype": ["repo/build/types/"],
+    "sf-symbols-typescript": ["repo/build/types/"],
+    "postcss-value-parser": ["tests/web/stylesheet/"],
+    "color2k": [],
+    "memoize-one": [],
+    "react-native-worklets-core": []
+  }
+}

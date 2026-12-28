@@ -5,7 +5,7 @@ import { join } from 'node:path'
 const {
   rendererTargets,
   verifyBundle,
-} = require('../../../code/consumers/native/app/metro.cjs')
+} = require('../../../tests/consumers/native/app/metro.cjs')
 
 test('rejects a Metro bundle that falls back to a web renderer', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'thestralui-native-renderer-'))

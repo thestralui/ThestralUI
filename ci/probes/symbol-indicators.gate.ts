@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { globSync } from 'glob'
 import { parseSync, Visitor, type Node } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 const indicator =
@@ -162,15 +162,16 @@ export default {
         'code/core/helpers-thestralui/src/**/*.{ts,tsx,js,jsx}',
         'code/packages/*/src/**/*.{tsx,jsx}',
         'code/packages/{element,logo,local-icons,next-theme,react-native*,sandbox-ui}/src/**/*.{ts,js,css}',
-        'code/{starters,consumers}/**/*.{tsx,jsx}',
-        'code/test-app{,-go}/src/**/*.{tsx,jsx,ts,js}',
+        'apps/starters/**/*.{tsx,jsx}',
+        'tests/consumers/{native,web}/**/*.{tsx,jsx}',
+        'apps/{harness,expo-go}/src/**/*.{tsx,jsx,ts,js}',
         'code/{core,packages,ui}/*/{ios,android/src/main}/**/*.{swift,m,mm,kt,java,xml,strings}',
       ],
       {
         nodir: true,
         ignore: [
           '**/{node_modules,dist,build,types}/**',
-          '**/{tests,__tests__}/**',
+          '*/**/{tests,__tests__}/**',
           '**/*.{test,spec,d}.{ts,tsx,js,jsx}',
         ],
       }

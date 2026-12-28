@@ -32,7 +32,7 @@ test('a visible but unhydrated production screen fails the consumer check', asyn
 test('a minimum-version consumer rejects a lock pinned to the wrong React boundary', async () => {
   const root = await mkdtemp(join(tmpdir(), 'pkg-integrity-web-lock-test-'))
   try {
-    const fixture = join(root, 'code/consumers/web')
+    const fixture = join(root, 'tests/consumers/web')
     const variant = webCases[0]
     for (const folder of ['shared', variant.framework, 'locks']) {
       await mkdir(join(fixture, folder), { recursive: true })
@@ -40,7 +40,7 @@ test('a minimum-version consumer rejects a lock pinned to the wrong React bounda
     const name = variant.id + '.json'
     const lockFile = join(fixture, 'locks', name)
     const lock = JSON.parse(
-      await readFile(join(process.cwd(), 'code/consumers/web/locks', name), 'utf8')
+      await readFile(join(process.cwd(), 'tests/consumers/web/locks', name), 'utf8')
     )
     const run = () => prepareWeb(root, join(root, 'consumer'), variant)
     await writeFile(lockFile, JSON.stringify(lock))

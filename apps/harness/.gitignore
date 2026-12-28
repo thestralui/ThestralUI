@@ -1,0 +1,9 @@
+/.expo/
+/ios/
+/android/
+/modules/visual-fixtures/android/build/
+/dist/
+/test-results/
+/.fingerprint-cache.json
+/.ios-build-fingerprint.json
+/src/usecases/CompilerExtraction.native.tsx

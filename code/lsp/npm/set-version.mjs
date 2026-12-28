@@ -2,7 +2,7 @@
 
 // Sets the umbrella version and repins its eight leaves to match.
 //
-// Every other package in the workspace gets its version from scripts/release.ts,
+// Every other package in the workspace gets its version from repo/release/release.ts,
 // which filters out anything carrying `skipPublish` before it writes a single
 // version. The umbrella carries `skipPublish` because the main release lane
 // cannot cross-compile the eight binaries, so nothing in that flow ever moved

@@ -2,11 +2,11 @@ import { readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 const repoRoot = process.cwd()
-const e2eDir = join(repoRoot, 'code/test-app/e2e')
+const e2eDir = join(repoRoot, 'tests/e2e/native')
 const shouldWriteGitHubOutput = process.argv.includes('--github-output')
 
 // 4 seed shards balanced by test execution time. The old ~7min/shard ts-jest
-// type-check tax is gone (e2e now transpiles via e2e/tsconfig.json), so startup
+// type-check tax is gone (e2e now transpiles via ../../tests/e2e/native/tsconfig.json), so startup
 // is small and these fit well under the native-ci runner's 45-minute process
 // timeout. CompilerExtraction runs an in-test `npx thestralui build` (~12-19min,
 // variable) so it gets its OWN shard (with the iOS-skipped
@@ -19,25 +19,25 @@ const seedShards = [
     name: '1/4',
     slug: '1-4',
     test_files:
-      'e2e/Accordion.test.ts e2e/CompilerExtraction.test.ts e2e/SheetKeyboardDrag.test.ts e2e/SheetFitKeyboardSafeArea.test.ts e2e/SheetPressResponderSheetRngh.test.ts e2e/ThemeUpdate.test.ts',
+      '../../tests/e2e/native/Accordion.test.ts ../../tests/e2e/native/CompilerExtraction.test.ts ../../tests/e2e/native/SheetKeyboardDrag.test.ts ../../tests/e2e/native/SheetFitKeyboardSafeArea.test.ts ../../tests/e2e/native/SheetPressResponderSheetRngh.test.ts ../../tests/e2e/native/ThemeUpdate.test.ts',
   },
   {
     name: '2/4',
     slug: '2-4',
     test_files:
-      'e2e/PressStyleNative.noRngh.test.ts e2e/CompilerTernaryActive.test.ts e2e/TabsOnInteraction.test.ts e2e/PointerEvents.test.ts e2e/GroupPressNative.test.ts e2e/ShorthandVariables.test.ts e2e/check-rngh-status.test.ts e2e/AdaptLiveSlotSpike.test.ts e2e/FieldForm.test.ts',
+      '../../tests/e2e/native/PressStyleNative.noRngh.test.ts ../../tests/e2e/native/CompilerTernaryActive.test.ts ../../tests/e2e/native/TabsOnInteraction.test.ts ../../tests/e2e/native/PointerEvents.test.ts ../../tests/e2e/native/GroupPressNative.test.ts ../../tests/e2e/native/ShorthandVariables.test.ts ../../tests/e2e/native/check-rngh-status.test.ts ../../tests/e2e/native/AdaptLiveSlotSpike.test.ts ../../tests/e2e/native/FieldForm.test.ts',
   },
   {
     name: '3/4',
     slug: '3-4',
     test_files:
-      'e2e/SheetScrollableDrag.test.ts e2e/ThemeMutation.test.ts e2e/NativePortal.test.ts e2e/GroupPressTransitionMatrix.test.ts e2e/MenuRadioGroup.test.ts e2e/PressStyleScrollStuck.test.ts e2e/NativeMixedDriver.test.ts e2e/DialogSheetAdaptHandoff.test.ts e2e/SelectMultiple.test.ts e2e/ThemeLevels.test.ts',
+      '../../tests/e2e/native/SheetScrollableDrag.test.ts ../../tests/e2e/native/ThemeMutation.test.ts ../../tests/e2e/native/NativePortal.test.ts ../../tests/e2e/native/GroupPressTransitionMatrix.test.ts ../../tests/e2e/native/MenuRadioGroup.test.ts ../../tests/e2e/native/PressStyleScrollStuck.test.ts ../../tests/e2e/native/NativeMixedDriver.test.ts ../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts ../../tests/e2e/native/SelectMultiple.test.ts ../../tests/e2e/native/ThemeLevels.test.ts',
   },
   {
     name: '4/4',
     slug: '4-4',
     test_files:
-      'e2e/PressStyleNative.test.ts e2e/SheetPressRegression.test.ts e2e/SheetKeyboardFitContent.test.ts e2e/SelectRemount.test.ts e2e/SheetDragResist.test.ts e2e/ThemeChangeBasic.test.ts e2e/NestedPressExclusive.test.ts e2e/MediaQueryGtMd.test.ts e2e/NativeRegistryCorrectness.test.ts',
+      '../../tests/e2e/native/PressStyleNative.test.ts ../../tests/e2e/native/SheetPressRegression.test.ts ../../tests/e2e/native/SheetKeyboardFitContent.test.ts ../../tests/e2e/native/SelectRemount.test.ts ../../tests/e2e/native/SheetDragResist.test.ts ../../tests/e2e/native/ThemeChangeBasic.test.ts ../../tests/e2e/native/NestedPressExclusive.test.ts ../../tests/e2e/native/MediaQueryGtMd.test.ts ../../tests/e2e/native/NativeRegistryCorrectness.test.ts',
   },
 ]
 
@@ -119,7 +119,9 @@ if (
 
 const plannedShards = [...seedShards]
 if (missingAssignments.length > 0) {
-  const test_files = missingAssignments.map((testName) => `e2e/${testName}`).join(' ')
+  const test_files = missingAssignments
+    .map((testName) => `../../tests/e2e/native/${testName}`)
+    .join(' ')
   plannedShards.push({
     name: 'auto-discovered',
     slug: 'auto-discovered',

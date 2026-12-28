@@ -1,5 +1,5 @@
 import { parseSync, Visitor, type Node } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { resolveToken, shippedPacks, themeValues } from './styling-and-scope-themes'
 

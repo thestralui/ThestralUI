@@ -9,7 +9,7 @@ import { withTypeFixture } from './api-public-contracts-type-fixture'
 
 test('S-09 rejects any exports and props, and a component replaced with data', async () => {
   await withTypeFixture('api-public-contracts-public-types', async (root, decl, run) => {
-    const cases = join(root, 'code/tests/api-types')
+    const cases = join(root, 'tests/consumers/api-types')
     await mkdir(cases, { recursive: true })
     await writeFile(
       join(cases, 'consumer-cases.json'),

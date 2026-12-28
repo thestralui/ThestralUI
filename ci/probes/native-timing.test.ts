@@ -8,9 +8,9 @@ test('the native timing gate rejects a probe that changed without remeasuring', 
   await withGateFixture('ci/probes/fixtures/source', name, async (root) => {
     // the probe hashes cover these files, so the fixture carries its own copies
     for (const entry of [
-      'code/test-app/perf',
-      'code/test-app/e2e/android-profiles.json',
-      'scripts/native-timing',
+      'tests/perf/android-timing',
+      'tests/e2e/native/android-profiles.json',
+      'tests/perf/native-timing',
       '.github/scripts/studio-native-timing-budgets-inventory',
       'ci/baselines/native-timing.json',
     ]) {
@@ -25,7 +25,10 @@ test('the native timing gate rejects a probe that changed without remeasuring', 
       ...env
     } = process.env
     const before = runFixtureGate(root, [name], env)
-    await appendFile(join(root, 'code/test-app/perf/FrameFixture.tsx'), '\n// edited\n')
+    await appendFile(
+      join(root, 'tests/perf/android-timing/FrameFixture.tsx'),
+      '\n// edited\n'
+    )
     const after = runFixtureGate(root, [name], env)
     proveGateRejection(name, before, after, /Probe blob mismatch: remeasure/)
   })

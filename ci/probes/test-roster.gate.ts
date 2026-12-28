@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import type { JSONReport, JSONReportSuite } from '@playwright/test/reporter'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import { rosterSuites, type Runner, type Suite } from './roster-suites'
 import type { Gate } from './run'
 
@@ -25,7 +25,7 @@ type JestFile = {
   assertionResults: { ancestorTitles: string[]; title: string }[]
 }
 const run = promisify(execFile)
-const rosterPath = 'gates/test-roster.json'
+const rosterPath = 'repo/ci/gates/test-roster.json'
 
 async function discoverSuite(suite: Suite, output: string) {
   const require = createRequire(join(suite.cwd, 'package.json'))
@@ -111,7 +111,7 @@ async function discoverSuite(suite: Suite, output: string) {
     // Jest 29 has no collectTests command. A never-matching name registers suites
     // without running their hooks or starting a simulator.
     const config = {
-      ...require(join(suite.cwd, 'e2e/jest.config.js')),
+      ...require(join(suite.cwd, '../../tests/e2e/native/jest.config.js')),
       rootDir: suite.cwd,
       testEnvironment: 'node',
       reporters: [],

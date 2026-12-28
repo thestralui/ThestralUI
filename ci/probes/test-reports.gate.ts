@@ -21,8 +21,8 @@ import {
   loadBaseline,
   type BaselineEntry,
   type Violation,
-} from '../../scripts/lib/exceptions'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+} from '../../repo/ci/lib/exceptions'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 import { rosterSuites, type Runner } from './roster-suites'
 import { assertNoTestOutputs, testInputs } from './test-outputs'
 import { buildNextFixture } from './visual-regression-next.gate'
@@ -46,7 +46,7 @@ function expectedCases(
   files: string[],
   selectedProject?: string
 ) {
-  const roster: ProjectRoster = json(join(root, 'gates/test-roster.json'))[runner]
+  const roster: ProjectRoster = json(join(root, 'repo/ci/gates/test-roster.json'))[runner]
   assert(roster && typeof roster === 'object', 'Missing registered ' + runner)
   const selected: ProjectRoster = {}
   const found = new Set<string>()
@@ -193,7 +193,7 @@ function assignments(plan: PlannedSuite[], shard: Shard) {
   return plan.flatMap((suite) => {
     // Only the large suites need multiple workers. Run each smaller fixture and
     // its build once without starting its servers on every machine.
-    if (['code/test-app', 'code/test-app/visual'].includes(suite.packagePath))
+    if (['tests/web', 'tests/visual'].includes(suite.packagePath))
       return [{ ...suite, slice: shard.current + '/' + shard.total }]
     return next++ % shard.total === shard.current - 1 ? [{ ...suite, slice: '1/1' }] : []
   })
@@ -254,10 +254,7 @@ function executeSuites(
       CI: '1',
       GETCSS_BENCH_OUT: join(reports, 'getcss-bench.txt'),
     }
-    if (
-      !shard ||
-      (packagePath !== 'code/test-app' && packagePath !== 'code/test-app/visual')
-    )
+    if (!shard || (packagePath !== 'tests/web' && packagePath !== 'tests/visual'))
       delete env.TEST_INTEGRITY_TEST_APP_ORIGIN
     const args = [
       ...options,
@@ -313,7 +310,7 @@ function executeSuites(
     }
     const nativeVitest =
       runner === 'vitest' &&
-      ['code/tests/v3-canary', 'registry/ci/blank-expo'].includes(
+      ['tests/packed-consumers/v3-canary', 'tests/registry/blank-expo'].includes(
         relative(root, suite.cwd)
       )
     // Use the same type-test registrations for collection and compiler reports.
@@ -327,8 +324,8 @@ function executeSuites(
     // Next writes into the app it serves. The Turbopack suite already creates
     // a disposable app for both the browser server and its unit tests.
     const scratch = [
-      'code/tests/next-webpack',
-      'code/tests/next-site',
+      'tests/consumers/next-webpack',
+      'tests/consumers/next-site',
       'ci/probes/fixtures/next',
     ].includes(packagePath)
       ? // Playwright cleans test-results beside the nearest package.json; the Next
@@ -353,9 +350,9 @@ function executeSuites(
         })
         mkdirSync(join(scratch, 'code'), { recursive: true })
         symlinkSync(join(root, 'code/core'), join(scratch, 'code/core'), 'dir')
-        if (packagePath === 'code/tests/next-webpack') {
-          mkdirSync(join(scratch, 'scripts/lib'), { recursive: true })
-          const helper = 'scripts/lib/test-workspace.ts'
+        if (packagePath === 'tests/consumers/next-webpack') {
+          mkdirSync(join(scratch, 'repo/ci/lib'), { recursive: true })
+          const helper = 'repo/ci/lib/test-workspace.ts'
           symlinkSync(join(root, helper), join(scratch, helper), 'file')
         }
         const modules = join(
@@ -370,7 +367,7 @@ function executeSuites(
         // The fixture starts `node_modules/next` from a production build, as visual-regression-next does.
         buildNextFixture(root, { cwd, env: production, stdio: 'inherit' })
       }
-      if (packagePath === 'code/starters/monorepos/expo-next/apps/next') {
+      if (packagePath === 'apps/starters/expo-next/apps/next') {
         // Link the starter's design workspace as its own install would, then build what `next start` serves.
         const starter = resolve(suite.cwd, '../..')
         const design = join(starter, 'node_modules/@starter/design')
@@ -387,7 +384,7 @@ function executeSuites(
           stdio: 'inherit',
         })
       }
-      if (relative(root, suite.cwd) === 'code/comparisons/tailwind-coverage')
+      if (relative(root, suite.cwd) === 'tests/conformance/tailwind')
         execFileSync('bun', ['run', 'rivals'], { cwd: suite.cwd, env, stdio: 'inherit' })
       const result = spawnSync(command, args, { cwd, env, stdio: 'inherit' })
       if (result.error) throw result.error
@@ -584,7 +581,9 @@ export default {
     // Probe the docs here. The gate's own Bun tests run separately against fixtures.
     const docs = rosterSuites(root)
       .filter((suite) => suite.runner === 'bun')
-      .flatMap((suite) => suite.files.filter((file) => file.startsWith('docs/site/')))
+      .flatMap((suite) =>
+        suite.files.filter((file) => file.startsWith('apps/docs-site/'))
+      )
     if (docs.length) result.notes.push(runBunTests(root, docs))
     if (browserFiles.size) {
       const reviewed = reviewedBrowserCases(
@@ -637,7 +636,7 @@ if (import.meta.main) {
     } else if (command === 'detox' && (arg === 'ios' || arg === 'android') && report) {
       const revision = readNativeRevision(root, report)
       const files = rest.map((file) =>
-        relative(root, resolve(root, 'code/test-app', file))
+        relative(root, resolve(root, 'apps/harness', file))
       )
       const expected = expectedCases(root, 'detox', files, arg)
       const data = json(report)
@@ -647,7 +646,7 @@ if (import.meta.main) {
       await enforceSkips(root, 'detox', expected, violations)
       junit(
         report + '.xml',
-        cases.map((c) => ({ name: c.name, file: relative('code/test-app', c.file) })),
+        cases.map((c) => ({ name: c.name, file: relative('apps/harness', c.file) })),
         revision
       )
       writeFileSync(report, JSON.stringify(data) + '\n')

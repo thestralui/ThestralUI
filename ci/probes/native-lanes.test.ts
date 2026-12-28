@@ -11,15 +11,15 @@ import {
   requireProfileOwner,
   requireExecuted,
   verifyParity,
-} from '../../scripts/native-lanes/contracts'
-import { verifyMaestroArchive } from '../../scripts/native-lanes/maestro'
+} from '../../repo/ci/native-lanes/contracts'
+import { verifyMaestroArchive } from '../../repo/ci/native-lanes/maestro'
 import { proveGateRejection, runCanaryProbe, runFixtureGate } from './self-test'
-import { assertBundleArchives } from '../../scripts/native-lanes/packed'
-import { sha256File } from '../../scripts/v3-release-dry-run-lib'
+import { assertBundleArchives } from '../../repo/ci/native-lanes/packed'
+import { sha256File } from '../../repo/release/v3-release-dry-run-lib'
 import {
   checkRipple,
   keyboardShown,
-} from '../../code/test-app/e2e/native-cross-platform/interaction'
+} from '../../tests/e2e/native/native-cross-platform/interaction'
 
 test('Maestro rejects a changed selector, malformed flow and wrong app', async () => {
   const fixture = (id: string) =>
@@ -43,7 +43,7 @@ test('Maestro rejects a changed selector, malformed flow and wrong app', async (
 })
 
 test('profile protection fails when its owner is removed or overridden', () => {
-  const file = 'code/test-app/e2e/android-profiles.json'
+  const file = 'tests/e2e/native/android-profiles.json'
   const owned = '/' + file + ' @thestralui/maintainers'
   requireProfileOwner(owned, file)
   for (const policy of ['', owned + '\n/' + file + ' @someone', owned + '\n* @someone']) {
@@ -98,8 +98,8 @@ test('full device qualification rejects an omitted packed consumer before boot',
   )
   try {
     for (const args of [
-      ['scripts/native-lanes/ios.ts', evidence],
-      ['scripts/native-lanes/android.ts', 'standard', evidence],
+      ['repo/ci/native-lanes/ios.ts', evidence],
+      ['repo/ci/native-lanes/android.ts', 'standard', evidence],
     ]) {
       const result = spawnSync(process.execPath, args, {
         env: { ...process.env, NATIVE_CROSS_PLATFORM_PACKED_CONSUMER: '', PATH: '' },
@@ -125,7 +125,7 @@ test('missing device, journey, or substituted profile evidence fails the matrix'
       success: true,
       testResults: [
         {
-          name: '/testApp/e2e/' + name,
+          name: '/tests/e2e/native/' + name,
           assertionResults: ids.map((title) => ({ title, status: 'passed' })),
         },
       ],
@@ -171,22 +171,27 @@ test('missing device, journey, or substituted profile evidence fails the matrix'
 test('the gate runner rejects a stale Maestro selector in a temporary source tree', async () => {
   const fixture = await mkdtemp(join(tmpdir(), 'thestralui-native-cross-platform-flow-'))
   try {
-    for (const dir of ['.github', 'code', 'ci/probes', 'scripts/native-lanes'])
+    for (const dir of ['.github', 'apps', 'tests', 'ci/probes', 'repo/ci/native-lanes'])
       await mkdir(join(fixture, dir), { recursive: true })
     await writeFile(
       join(fixture, '.github/CODEOWNERS'),
       [
-        '/code/test-app/e2e/android-profiles.json',
-        '/scripts/native-lanes/ios.ts',
-        '/scripts/native-lanes/android.ts',
+        '/tests/e2e/native/android-profiles.json',
+        '/repo/ci/native-lanes/ios.ts',
+        '/repo/ci/native-lanes/android.ts',
       ]
         .map((file) => file + ' @thestralui/maintainers')
         .join('\n') + '\n'
     )
-    for (const path of ['code/test-app', 'ci/probes/native-lanes.gate.ts']) {
+    for (const path of [
+      'apps/harness',
+      'tests/e2e',
+      'tests/support',
+      'ci/probes/native-lanes.gate.ts',
+    ]) {
       await symlink(join(process.cwd(), path), join(fixture, path))
     }
-    const consumer = 'scripts/native-lanes/consumer'
+    const consumer = 'tests/packed-consumers/native/device'
     await cp(consumer, join(fixture, consumer), { recursive: true })
     await writeFile(
       join(fixture, consumer, 'flows/Button.yaml'),

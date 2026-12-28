@@ -42,7 +42,8 @@ const syntax = (node: Node) =>
 
 function collect(path: string, text: string, priorEachTitles?: Set<string>) {
   // Expo's packed consumer uses JSX in its JavaScript entry point.
-  const parserPath = path === 'scripts/native-lanes/consumer/index.js' ? path + 'x' : path
+  const parserPath =
+    path === 'tests/packed-consumers/native/device/index.js' ? path + 'x' : path
   const parsed = parseSync(parserPath, text)
   if (parsed.errors.length) throw Error(path + ': ' + parsed.errors[0].message)
   const banned = parsed.comments

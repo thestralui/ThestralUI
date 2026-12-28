@@ -29,7 +29,7 @@ test('the shared test-app server owns its port and preserves a failing shard', a
   const fixture = await mkdtemp(join(tmpdir(), 'test-integrity-shared-app-'))
   try {
     await copyFile(
-      join(root, 'code/test-app/with-web-server.cjs'),
+      join(root, 'apps/harness/with-web-server.cjs'),
       join(fixture, 'server.cjs')
     )
     await symlink(join(root, 'node_modules'), join(fixture, 'node_modules'))
@@ -73,7 +73,7 @@ test('the report guard detects ignored and untracked files left by tests', async
   const fixture = await mkdtemp(join(tmpdir(), 'test-outputs-'))
   try {
     const write = async (path: string) => {
-      const file = join(fixture, 'code', path)
+      const file = join(fixture, path)
       await mkdir(dirname(file), { recursive: true })
       await writeFile(file, '')
     }
@@ -81,23 +81,23 @@ test('the report guard detects ignored and untracked files left by tests', async
       join(fixture, '.ignore'),
       '*.native.tsx\n.thestralui/\n.simple-package-*/\n'
     )
-    await write('already-present.native.tsx')
+    await write('code/already-present.native.tsx')
     const before = testInputs(fixture)
-    await write('tests/next-turbopack/node_modules/.vite/results.json')
+    await write('tests/consumers/next-turbopack/node_modules/.vite/results.json')
     expect(() => assertNoTestOutputs(before, fixture)).not.toThrow()
     for (const path of [
-      'test-app/src/usecases/CompilerExtraction.native.tsx',
-      'packages/build/__tests__/fixtures/.simple-package-leftover/package.json',
-      '.thestralui/next-turbopack-leftover/package.json',
-      'tests/next-turbopack/untracked.txt',
-      'test-app/android/app/src/Stray.kt',
-      'test-app/ios/Stray.swift',
-      'tests/zero-runtime/public/package.json',
-      'tests/integration/dist/package.json',
+      'apps/harness/src/usecases/CompilerExtraction.native.tsx',
+      'code/packages/build/__tests__/fixtures/.simple-package-leftover/package.json',
+      'code/.thestralui/next-turbopack-leftover/package.json',
+      'tests/consumers/next-turbopack/untracked.txt',
+      'apps/harness/android/app/src/Stray.kt',
+      'apps/harness/ios/Stray.swift',
+      'tests/consumers/zero-runtime/public/package.json',
+      'tests/consumers/integration/dist/package.json',
     ]) {
       await write(path)
-      expect(() => assertNoTestOutputs(before, fixture)).toThrow('code/' + path)
-      await rm(join(fixture, 'code', path))
+      expect(() => assertNoTestOutputs(before, fixture)).toThrow(path)
+      await rm(join(fixture, path))
     }
   } finally {
     await rm(fixture, { recursive: true, force: true })
@@ -111,7 +111,7 @@ async function rejectSuite(source: string, expected: RegExp) {
     async (fixture) => {
       const testFile = join(fixture, file)
       await mkdir(dirname(testFile), { recursive: true })
-      await mkdir(join(fixture, 'gates'), { recursive: true })
+      await mkdir(join(fixture, 'repo/ci/gates'), { recursive: true })
       await symlink(join(root, 'node_modules'), join(fixture, 'node_modules'))
       await writeFile(
         join(fixture, 'code/core/style-grammar/package.json'),
@@ -122,7 +122,7 @@ async function rejectSuite(source: string, expected: RegExp) {
         'test-results/\nnode_modules/\nleaked.native.tsx\n'
       )
       await writeFile(
-        join(fixture, 'gates/test-roster.json'),
+        join(fixture, 'repo/ci/gates/test-roster.json'),
         JSON.stringify({ vitest: { unit: { [file]: ['registered'] } } })
       )
       const header = "import { test, expect } from 'vitest'\n"
@@ -149,7 +149,7 @@ test('a real Vitest case that passes only on retry fails the report gate', async
 test('a passing suite that leaves an ignored source file fails the report gate', async () => {
   await rejectSuite(
     "import { writeFileSync } from 'node:fs'\ntest('registered', () => writeFileSync('leaked.native.tsx', ''))\n",
-    /Tests left files under code\/:\s+code\/core\/style-grammar\/leaked\.native\.tsx/
+    /Tests left files under workspace roots:\s+code\/core\/style-grammar\/leaked\.native\.tsx/
   )
 }, 120_000)
 
@@ -260,17 +260,17 @@ test('Detox JSON requires the original successful invocation and consistent tota
 
 test('iOS Detox inventories the prebuilt project but rejects new Swift files', async () => {
   const prefix = `
-bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; await ensureIOSFolder()'
+bun -e 'import { ensureIOSFolder } from "../../code/packages/native-ci/src/ios-utils"; await ensureIOSFolder()'
 bun ../../ci/probes/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
 `
   const fixture = await mkdtemp(join(tmpdir(), 'detox-prebuild-'))
-  const app = join(fixture, 'code/test-app')
+  const app = join(fixture, 'apps/harness')
   const report = join(fixture, 'test-results/detox-ios.json')
   try {
-    for (const folder of ['scripts', 'ci/probes'])
+    for (const folder of ['repo/ci/lib', 'repo/release/lib', 'ci/probes'])
       await cp(join(root, folder), join(fixture, folder), { recursive: true })
     await mkdir(app, { recursive: true })
-    await mkdir(join(fixture, 'code/packages'))
+    await mkdir(join(fixture, 'code/packages'), { recursive: true })
     await symlink(
       join(root, 'code/packages/native-ci'),
       join(fixture, 'code/packages/native-ci')
@@ -294,7 +294,7 @@ touch ios/Podfile ios/AppDelegate.swift
         '-ec',
         `xcrun() { :; }
 ${prefix}
-bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; await ensureIOSFolder()'`,
+bun -e 'import { ensureIOSFolder } from "../../code/packages/native-ci/src/ios-utils"; await ensureIOSFolder()'`,
       ],
       {
         cwd: app,
@@ -302,7 +302,7 @@ bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; a
         env: {
           ...process.env,
           PATH: fixture + ':' + process.env.PATH,
-          SHARD_FILES: 'e2e/native.test.ts',
+          SHARD_FILES: '../../tests/e2e/native/native.test.ts',
           TEST_INTEGRITY_DETOX_REPORT: report,
         },
       }
@@ -310,11 +310,11 @@ bun -e 'import { ensureIOSFolder } from "../packages/native-ci/src/ios-utils"; a
     expect(start.status, start.stderr).toBe(0)
     const { inputs } = await Bun.file(report + '.source.json').json()
     assertNoTestOutputs(inputs, fixture)
-    expect(inputs).toContain('code/test-app/ios/Podfile')
-    expect(inputs).toContain('code/test-app/ios/AppDelegate.swift')
+    expect(inputs).toContain('apps/harness/ios/Podfile')
+    expect(inputs).toContain('apps/harness/ios/AppDelegate.swift')
     await writeFile(join(app, 'ios/Leak.swift'), '')
     expect(() => assertNoTestOutputs(inputs, fixture)).toThrow(
-      'Tests left files under code/:\ncode/test-app/ios/Leak.swift'
+      'Tests left files under workspace roots:\napps/harness/ios/Leak.swift'
     )
   } finally {
     await rm(fixture, { recursive: true, force: true })
@@ -325,17 +325,17 @@ test.each(['detox', 'maestro'])(
   '%s rejects native files left behind between capture and validation',
   async (runner) => {
     const fixture = await mkdtemp(join(tmpdir(), 'native-output-'))
-    const app = join(fixture, 'code/test-app')
+    const app = join(fixture, 'apps/harness')
     const gate = join(fixture, 'ci/probes/test-reports.gate.ts')
     const report = join(fixture, 'test-results', runner)
-    const testFile = 'code/test-app/e2e/native.test.ts'
+    const testFile = 'tests/e2e/native/native.test.ts'
     const run = (...args: string[]) =>
       spawnSync(process.execPath, [gate, ...args], { cwd: app, encoding: 'utf8' })
     try {
-      for (const folder of ['scripts', 'ci/probes'])
+      for (const folder of ['repo/ci/lib', 'repo/release/lib', 'ci/probes'])
         await cp(join(root, folder), join(fixture, folder), { recursive: true })
       await mkdir(app, { recursive: true })
-      await mkdir(join(fixture, 'gates'))
+      await mkdir(join(fixture, 'repo/ci/gates'))
       await writeFile(
         join(fixture, '.gitignore'),
         'test-results/\n*.native.tsx\nandroid/\nios/\n'
@@ -343,7 +343,7 @@ test.each(['detox', 'maestro'])(
       await writeFile(join(app, 'existing.native.tsx'), '')
       await writeFile(join(app, 'flow.yaml'), 'name: mounted\n---\n')
       await writeFile(
-        join(fixture, 'gates/test-roster.json'),
+        join(fixture, 'repo/ci/gates/test-roster.json'),
         JSON.stringify({ detox: { ios: { [testFile]: ['native > mounted'] } } })
       )
       const before = run('capture', report)
@@ -354,7 +354,7 @@ test.each(['detox', 'maestro'])(
         await writeFile(report, JSON.stringify(detoxReport(testFile)))
         await writeFile(
           report + '.xml',
-          '<testsuite><testcase name="native &gt; mounted" file="e2e/native.test.ts"/></testsuite>'
+          '<testsuite><testcase name="native &gt; mounted" file="../../tests/e2e/native/native.test.ts"/></testsuite>'
         )
       } else {
         await writeFile(report, '<testsuite><testcase name="mounted"/></testsuite>')
@@ -372,7 +372,7 @@ test.each(['detox', 'maestro'])(
         const after = run(...args)
         expect(after.status, after.stderr).toBe(1)
         expect(after.stderr).toContain(
-          'Tests left files under code/:\ncode/test-app/' + path
+          'Tests left files under workspace roots:\napps/harness/' + path
         )
         await rm(leaked)
       }
@@ -447,7 +447,7 @@ test('Jest produces matching first-attempt JSON and native JUnit identities', as
     const file = 'native.test.js'
     const report = join(fixture, 'detox.json')
     const config = join(fixture, 'jest.config.cjs')
-    const kitchenConfig = join(root, 'code/test-app/e2e/jest.config.js')
+    const kitchenConfig = join(root, 'tests/e2e/native/jest.config.js')
     await symlink(join(root, 'node_modules'), join(fixture, 'node_modules'))
     await writeFile(
       config,

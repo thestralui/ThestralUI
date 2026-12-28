@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { compare } from '../../scripts/lib/exceptions'
+import { compare } from '../../repo/ci/lib/exceptions'
 import { proveGateRejection, runFixtureGate } from './self-test'
 import source from './source-integrity.gate'
 import packed, { inspectPackedArchive } from './packed-integrity.gate'
@@ -145,10 +145,10 @@ test('S-29 / P-52 inspect the actual pack, its inline and indexed maps and cache
 
 test('the packed gate scans each member of the pinned release declaration bundle', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-release-declarations-'))
-  const name = 'gates/api/release-declarations.tar.gz'
+  const name = 'repo/ci/gates/api/release-declarations.tar.gz'
   const archive = join(root, name)
   try {
-    await mkdir(join(root, 'gates/api'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/gates/api'), { recursive: true })
     await Bun.Archive.write(
       archive,
       {
@@ -165,7 +165,7 @@ test('the packed gate scans each member of the pinned release declaration bundle
       ),
       packages: { widget: { version: '1.0.0' } },
     }
-    await writeFile(join(root, 'gates/api/releases.json'), JSON.stringify(pin))
+    await writeFile(join(root, 'repo/ci/gates/api/releases.json'), JSON.stringify(pin))
     expect(await inspectPackedArchive(archive, name)).toEqual([])
     await Bun.Archive.write(
       archive,

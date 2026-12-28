@@ -9,17 +9,14 @@ import {
   targetIds,
   type DeviceFrames,
   nativeFrameFindings,
-} from '../../code/test-app/e2e/utils/touchTarget'
+} from '../../tests/e2e/native/utils/touchTarget'
 import { proveGateRejection, runCanaryProbe } from './self-test'
-import { compare } from '../../scripts/lib/exceptions'
+import { compare } from '../../repo/ci/lib/exceptions'
 
 test('installs Detox instrumentation once in the pinned Expo Android template', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-expo-'))
   const template = join(import.meta.dir, '../../node_modules/expo/template.tgz')
-  const setup = join(
-    import.meta.dir,
-    '../../code/test-app/scripts/prepare-detox-android.sh'
-  )
+  const setup = join(import.meta.dir, '../../tests/e2e/native/prepare-detox-android.sh')
   try {
     execFileSync(
       'tar',

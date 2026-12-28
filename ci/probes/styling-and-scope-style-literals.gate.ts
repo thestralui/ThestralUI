@@ -11,7 +11,7 @@ import {
   tailwindRadius,
   tailwindSpace,
 } from '../../code/core/config/src/v6-tailwind-scales.generated'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { styleFiles } from './styling-and-scope-style-files'
 

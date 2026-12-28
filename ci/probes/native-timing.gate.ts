@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { json } from '../../scripts/native-timing/admission'
-import { validateBrowser } from '../../scripts/native-timing/browser'
+import { json } from '../../tests/perf/native-timing/admission'
+import { validateBrowser } from '../../tests/perf/native-timing/browser'
 import {
   calibration,
   pending,
@@ -11,13 +11,13 @@ import {
   verifyReleased,
   type Budget,
   type Session,
-} from '../../scripts/native-timing/evidence'
-import { journeys, metrics } from '../../scripts/native-timing/frames'
-import { budgetPath } from '../../scripts/native-timing/identity'
-import { head, mergeBase, validateReuse } from '../../scripts/native-timing/measure'
-import { verifyPolicy, type Policy } from '../../scripts/native-timing/nightly'
-import { comparisonReport } from '../../scripts/native-timing/protocol'
-import { verifyRun } from '../../scripts/native-timing/relative'
+} from '../../tests/perf/native-timing/evidence'
+import { journeys, metrics } from '../../tests/perf/native-timing/frames'
+import { budgetPath } from '../../tests/perf/native-timing/identity'
+import { head, mergeBase, validateReuse } from '../../tests/perf/native-timing/measure'
+import { verifyPolicy, type Policy } from '../../tests/perf/native-timing/nightly'
+import { comparisonReport } from '../../tests/perf/native-timing/protocol'
+import { verifyRun } from '../../tests/perf/native-timing/relative'
 import type { Gate } from './run'
 
 function baseBudget() {
@@ -31,9 +31,13 @@ function baseBudget() {
     }).trim() === ''
   )
     return
-  const tree = spawnSync('git', ['ls-tree', '-r', '--name-only', base, '--', 'code'], {
-    encoding: 'utf8',
-  })
+  const tree = spawnSync(
+    'git',
+    ['ls-tree', '-r', '--name-only', base, '--', 'code', 'tests/perf/android-timing'],
+    {
+      encoding: 'utf8',
+    }
+  )
   if (
     !process.env.NATIVE_TIMING_BUDGETS_BASE_REF &&
     /not a git repository/.test(tree.stderr)
@@ -42,7 +46,7 @@ function baseBudget() {
   if (tree.status !== 0) throw Error(tree.stderr)
   const paths = tree.stdout
     .split('\n')
-    .filter((path) => path.endsWith('/perf/low-end-budget.json'))
+    .filter((path) => path.endsWith('/perf/low-end-budget.json') || path === budgetPath)
   assert(paths.length <= 1, 'Ambiguous native timing reference')
   if (paths[0]) {
     return JSON.parse(
@@ -84,7 +88,7 @@ export default {
       )
       const measurement = spawnSync(
         process.execPath,
-        ['scripts/native-timing/measure.ts', 'pr', evidence],
+        ['tests/perf/native-timing/measure.ts', 'pr', evidence],
         { stdio: 'inherit' }
       )
       if (measurement.error) throw measurement.error

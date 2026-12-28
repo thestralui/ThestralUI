@@ -1,0 +1,32 @@
+appId: com.thestralui.thestraluitestapp
+---
+# Test that Toast v2 composable API renders toasts correctly on native
+- launchApp:
+    arguments:
+      directUseCase: ToastMultipleCase
+# The scroll view ends above the preview. iOS also exposes the buttons
+# hidden behind that preview, so bring each target into the visible pane.
+- assertVisible: 'Toast List - Composable v2 API'
+- scrollUntilVisible:
+    element:
+      id: 'toast-default'
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: 'toast-default'
+- assertVisible:
+    id: 'toast-item-0'
+# scroll down to multiple toasts section
+- scrollUntilVisible:
+    element:
+      id: 'toast-multiple'
+    direction: DOWN
+    centerElement: true
+# show 4 toasts at once
+- tapOn:
+    id: 'toast-multiple'
+# wait for staggered toasts to appear
+- extendedWaitUntil:
+    visible:
+      id: 'toast-item-0'
+    timeout: 3000

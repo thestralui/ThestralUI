@@ -1,3 +1,2 @@
-import { type ComponentSize } from '@thestralui/core';
-export declare function useControlSize(value: unknown): boolean | ComponentSize;
+export declare function useControlSize(value: unknown, scheme: string | undefined, isAndroid: boolean): string | boolean;
 //# sourceMappingURL=useControlSize.d.ts.map
