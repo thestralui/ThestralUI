@@ -39,10 +39,9 @@
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
-    "generate": "thestralui icons add --out src/icons $(node -p \"require('./icons.json').join(' ')\") && thestralui icons add figma --from backwards-compat --out src/icons && oxfmt src"
+    "generate": "bun scripts/generate.ts && oxfmt src"
   },
   "dependencies": {
-    "@thestralui/core": "workspace:*",
     "@thestralui/helpers-icon": "workspace:*"
   },
   "devDependencies": {
