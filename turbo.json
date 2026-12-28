@@ -23,12 +23,12 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
-      "inputs": ["src/**/*.ts", "src/**/*.tsx", "tsconfig.json", "tsconfig.*.json", "../../tsconfig.json", "../../tsconfig.build.json"],
+      "inputs": ["src/**/*.ts", "src/**/*.tsx", "tsconfig.json", "tsconfig.*.json", "$TURBO_ROOT$/tsconfig.json", "$TURBO_ROOT$/tsconfig.build.json"],
       "outputs": ["types/**"]
     },
     "typecheck:root": {
       "dependsOn": ["^build"],
-      "inputs": ["code/**/src/**/*.ts", "code/**/src/**/*.tsx", "**/tsconfig.json", "tsconfig.build.json"],
+      "inputs": ["code/**/src/**/*.ts", "code/**/src/**/*.tsx", "apps/**/src/**/*", "tests/**/*", "packages/**/src/**/*", "devtools/**/src/**/*", "**/tsconfig.json", "tsconfig.build.json"],
       "outputs": ["code/**/types/**"]
     },
     "start": {
@@ -37,7 +37,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": ["../../bun.lockb", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
+      "inputs": ["$TURBO_ROOT$/bun.lock", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
       "outputs": [],
       "env": [
         "THESTRALUI_TARGET",
@@ -63,7 +63,7 @@
     },
     "test:web": {
       "dependsOn": ["^build"],
-      "inputs": ["../../bun.lockb", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
+      "inputs": ["$TURBO_ROOT$/bun.lock", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
       "outputs": [],
       "env": [
         "THESTRALUI_TARGET",
@@ -81,7 +81,7 @@
     },
     "test:native": {
       "dependsOn": ["^build"],
-      "inputs": ["../../bun.lockb", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+      "inputs": ["$TURBO_ROOT$/bun.lock", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
       "outputs": [],
       "cache": false
     },

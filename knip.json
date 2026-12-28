@@ -3,18 +3,17 @@
   "workspaces": {
     ".": {
       "entry": [
-        "scripts/*.{ts,js}",
-        "ci/probes/*.gate.ts",
-        "ci/probes/styling-and-scope-*.gate.ts",
-        "ci/probes/native-lanes.gate.ts"
+        "repo/{build,release,ci,bootstrap,git}/*.{ts,js,mjs}",
+        "repo/ci/probes/*.gate.ts",
+        "repo/ci/architecture/check.ts",
+        "repo/build/types/*.mjs",
+        "tests/perf/native-timing/*.ts"
       ],
       "project": [
-        "scripts/*.{ts,js}",
-        "scripts/native-lanes/contracts.ts",
-        "ci/probes/native-lanes.gate.ts"
+        "repo/**/*.{ts,js,mjs}",
+        "tests/perf/native-timing/**/*.ts"
       ],
       "ignore": [
-        "scripts/codemod-*.js",
         "tsconfig.json",
         "tsconfig.*.json"
       ],
@@ -22,28 +21,25 @@
         "@jridgewell/trace-mapping",
         "@manypkg/cli",
         "@playwright/test",
-        "@take-out/cli",
         "@testing-library/dom",
         "turbo",
         "tsx",
         "typescript",
-        "ultra-runner",
-        "lllink",
         "npm-run-all",
         "react-native-screens",
         "dotenv-cli"
       ],
       "ignoreBinaries": [
-        "thestralui",
+        "adb",
+        "cie",
         "create-thestralui",
-        "lighthouse",
-        "expo",
         "detox",
-        "tsx",
-        "tko",
-        "up",
-        "workspaces",
-        "cie"
+        "expo",
+        "lscpu",
+        "rg",
+        "system_profiler",
+        "thestralui",
+        "tsx"
       ]
     }
   },
@@ -51,9 +47,7 @@
     "**/dist/**",
     "**/node_modules/**",
     "**/.next/**",
-    "**/build/**",
     "**/.expo/**",
-    "**/starters/**",
-    "**/comparisons/**"
+    "**/starters/**"
   ]
 }

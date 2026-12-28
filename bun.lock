@@ -5,13 +5,18 @@
     "": {
       "name": "thestralui-monorepo",
       "devDependencies": {
+        "@jest/globals": "29.7.0",
         "@jridgewell/trace-mapping": "0.3.31",
         "@manypkg/cli": "^0.23.0",
+        "@mdx-js/mdx": "3.1.1",
         "@playwright/test": "1.65.2",
         "@testing-library/dom": "^10.4.0",
         "@thestralui/cli": "workspace:*",
         "@types/babel__core": "7.20.5",
+        "@types/jest": "29.5.14",
         "@types/jsdom": "28.0.3",
+        "csstype": "^3.0.10",
+        "detox": "20.47.0",
         "dotenv-cli": "^7.4.2",
         "esbuild": "0.28.1",
         "esbuild-register": "^3.6.0",
@@ -19,13 +24,13 @@
         "glob": "13.0.6",
         "jsdom": "28.1.0",
         "knip": "^6.35.1",
-        "lllink": "^1.1.430",
         "next": "16.4.6",
         "npm-run-all": "^4.1.5",
         "oxc-parser": "^0.112.0",
         "oxfmt": "^0.16.0",
         "oxlint": "^1.31.0",
         "p-map": "^7.0.3",
+        "pngjs": "^7.0.0",
         "postcss": "8.5.23",
         "postcss-selector-parser": "7.1.6",
         "prompts": "2.1.0",
@@ -38,7 +43,7 @@
         "yaml": "2.8.3",
       },
     },
-    "code/comparisons/conformance/native": {
+    "tests/conformance/native": {
       "name": "@thestralui/comparison-conformance-native",
       "version": "3.3.3",
       "dependencies": {
@@ -1933,7 +1938,7 @@
         "react": ">=19",
       },
     },
-    "code/starters/remix": {
+    "apps/starters/remix": {
       "name": "@thestralui/remix-starter",
       "version": "3.3.3",
       "dependencies": {
@@ -1956,7 +1961,7 @@
         "vite-tsconfig-paths": "^5.1.4",
       },
     },
-    "code/starters/zero-runtime": {
+    "apps/starters/zero-runtime": {
       "name": "zero-runtime-starter",
       "version": "3.3.3",
       "dependencies": {
@@ -1990,7 +1995,7 @@
         "react-dom": "*",
       },
     },
-    "code/test-app": {
+    "apps/harness": {
       "name": "@thestralui/test-app",
       "version": "3.3.3",
       "dependencies": {
@@ -2098,7 +2103,7 @@
         "webpack-dev-server": "^5.2.5",
       },
     },
-    "code/test-app-go": {
+    "apps/expo-go": {
       "name": "@thestralui/test-app-go",
       "version": "3.3.3",
       "dependencies": {
@@ -2114,7 +2119,7 @@
         "thestralui": "workspace:*",
       },
     },
-    "code/tests/configs": {
+    "tests/consumers/configs": {
       "name": "@thestralui/configs-test",
       "version": "3.3.3",
       "dependencies": {
@@ -2123,7 +2128,7 @@
         "thestralui": "workspace:*",
       },
     },
-    "code/tests/integration": {
+    "tests/consumers/integration": {
       "name": "integration",
       "version": "3.3.3",
       "dependencies": {
@@ -2151,7 +2156,7 @@
         "react-dom": "*",
       },
     },
-    "code/tests/next-site": {
+    "tests/consumers/next-site": {
       "name": "@thestralui/next-site",
       "version": "3.3.3",
       "dependencies": {
@@ -2171,7 +2176,7 @@
         "thestralui-loader": "workspace:*",
       },
     },
-    "code/tests/next-turbopack": {
+    "tests/consumers/next-turbopack": {
       "name": "test-next-turbopack",
       "version": "3.3.3",
       "dependencies": {
@@ -2191,7 +2196,7 @@
         "vitest": "4.1.11",
       },
     },
-    "code/tests/next-webpack": {
+    "tests/consumers/next-webpack": {
       "name": "next15-plus-cli-optimize",
       "version": "3.3.3",
       "dependencies": {
@@ -2202,7 +2207,7 @@
         "vitest": "4.1.11",
       },
     },
-    "code/tests/next-webpack/packages/app": {
+    "tests/consumers/next-webpack/packages/app": {
       "name": "app",
       "version": "2.0.0-rc.0-1769885482630",
       "dependencies": {
@@ -2225,7 +2230,7 @@
         "@types/react-native": "^0.73.0",
       },
     },
-    "code/tests/next-webpack/packages/config": {
+    "tests/consumers/next-webpack/packages/config": {
       "name": "@my/config",
       "version": "2.0.0-rc.0-1769885482630",
       "dependencies": {
@@ -2240,7 +2245,7 @@
         "@thestralui/build": "workspace:*",
       },
     },
-    "code/tests/next-webpack/packages/ui": {
+    "tests/consumers/next-webpack/packages/ui": {
       "name": "@my/ui",
       "version": "2.0.0-rc.0-1769885482630",
       "dependencies": {
@@ -2258,7 +2263,7 @@
         "react": ">=19",
       },
     },
-    "code/tests/v3-canary": {
+    "tests/packed-consumers/v3-canary": {
       "name": "@thestralui/v3-canary",
       "version": "3.3.3",
       "dependencies": {
@@ -2293,7 +2298,7 @@
         "vitest-native": "npm:vitest@4.1.12",
       },
     },
-    "code/tests/zero-runtime": {
+    "tests/consumers/zero-runtime": {
       "name": "zero-runtime-fixture",
       "version": "3.3.3",
       "dependencies": {
@@ -4065,7 +4070,7 @@
         "react": ">=19",
       },
     },
-    "docs/site": {
+    "apps/docs-site": {
       "name": "@thestralui/docs-site",
       "version": "4.0.0",
       "dependencies": {
@@ -4100,7 +4105,7 @@
         "yaml": "2.8.3",
       },
     },
-    "registry/ci/blank-expo": {
+    "tests/registry/blank-expo": {
       "name": "@thestralui/registry-blank-expo",
       "version": "3.3.3",
       "dependencies": {
@@ -4127,7 +4132,7 @@
         "vitest-native": "npm:vitest@4.1.12",
       },
     },
-    "registry/ci/blank-web": {
+    "tests/registry/blank-web": {
       "name": "@thestralui/registry-blank-web",
       "version": "3.3.3",
       "dependencies": {
@@ -4150,21 +4155,21 @@
     },
   },
   "patchedDependencies": {
-    "@react-native-menu/menu@1.2.2": "patches/react-native-menu@1.2.2.patch",
-    "burnt@0.13.0": "patches/burnt@0.13.0.patch",
-    "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
-    "expo-modules-core@58.0.22": "patches/expo-modules-core@58.0.22.patch",
-    "react-native-screens@4.30.0": "patches/react-native-screens@4.30.0.patch",
-    "glob@13.0.6": "patches/glob@13.0.6.patch",
-    "detox@20.47.0": "patches/detox@20.47.0.patch",
-    "@react-native/asset-utils@0.88.0": "patches/react-native-asset-utils@0.88.0.patch",
-    "minimatch@10.2.6": "patches/minimatch@10.2.6.patch",
-    "brace-expansion@5.0.12": "patches/brace-expansion@5.0.12.patch",
-    "react-native-teleport@1.2.2": "patches/react-native-teleport@1.2.2.patch",
-    "expo-modules-jsi@58.0.15": "patches/expo-modules-jsi@58.0.15.patch",
-    "exit@0.1.2": "patches/exit@0.1.2.patch",
-    "@expo/ui@58.0.20": "patches/expo-ui@58.0.20.patch",
-    "react-native-worklets@0.13.0": "patches/react-native-worklets@0.13.0.patch",
+    "@react-native-menu/menu@1.2.2": "repo/patches/react-native-menu@1.2.2.patch",
+    "burnt@0.13.0": "repo/patches/burnt@0.13.0.patch",
+    "deepmerge@4.3.1": "repo/patches/deepmerge@4.3.1.patch",
+    "expo-modules-core@58.0.22": "repo/patches/expo-modules-core@58.0.22.patch",
+    "react-native-screens@4.30.0": "repo/patches/react-native-screens@4.30.0.patch",
+    "glob@13.0.6": "repo/patches/glob@13.0.6.patch",
+    "detox@20.47.0": "repo/patches/detox@20.47.0.patch",
+    "@react-native/asset-utils@0.88.0": "repo/patches/react-native-asset-utils@0.88.0.patch",
+    "minimatch@10.2.6": "repo/patches/minimatch@10.2.6.patch",
+    "brace-expansion@5.0.12": "repo/patches/brace-expansion@5.0.12.patch",
+    "react-native-teleport@1.2.2": "repo/patches/react-native-teleport@1.2.2.patch",
+    "expo-modules-jsi@58.0.15": "repo/patches/expo-modules-jsi@58.0.15.patch",
+    "exit@0.1.2": "repo/patches/exit@0.1.2.patch",
+    "@expo/ui@58.0.20": "repo/patches/expo-ui@58.0.20.patch",
+    "react-native-worklets@0.13.0": "repo/patches/react-native-worklets@0.13.0.patch",
   },
   "overrides": {
     "@babel/core": "7.29.7",
@@ -4814,9 +4819,9 @@
 
     "@mjackson/node-fetch-server": ["@mjackson/node-fetch-server@0.2.0", "", {}, "sha512-EMlH1e30yzmTpGLQjlFmaDAjyOeZhng1/XCd7DExR8PNAnG/G1tyruZxEoUe11ClnwGhGrtsdnyyUx1frSzjng=="],
 
-    "@my/config": ["@my/config@workspace:code/tests/next-webpack/packages/config"],
+    "@my/config": ["@my/config@workspace:tests/consumers/next-webpack/packages/config"],
 
-    "@my/ui": ["@my/ui@workspace:code/tests/next-webpack/packages/ui"],
+    "@my/ui": ["@my/ui@workspace:tests/consumers/next-webpack/packages/ui"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.4", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || ^2.0.0-alpha.4", "@emnapi/runtime": "^1.7.1 || ^2.0.0-alpha.4" } }, "sha512-AJxoUD2/15ESHbvpcyjU274nsAPLuOtPHCk0vKJM5pj//Fg/B1FXNWjPnXTT9PymCYYiHo4zPj0ZomXBKhoy7g=="],
 
@@ -5362,7 +5367,7 @@
 
     "@thestralui/colors": ["@thestralui/colors@workspace:code/core/colors"],
 
-    "@thestralui/comparison-conformance-native": ["@thestralui/comparison-conformance-native@workspace:code/comparisons/conformance/native"],
+    "@thestralui/comparison-conformance-native": ["@thestralui/comparison-conformance-native@workspace:tests/conformance/native"],
 
     "@thestralui/compiler-condition-fixture": ["@thestralui/compiler-condition-fixture@workspace:code/compiler/vite-plugin/test/fixtures/module-runner/packages/compiler-condition-fixture"],
 
@@ -5382,7 +5387,7 @@
 
     "@thestralui/config-v5": ["@thestralui/config-v5@workspace:code/core/config-v5"],
 
-    "@thestralui/configs-test": ["@thestralui/configs-test@workspace:code/tests/configs"],
+    "@thestralui/configs-test": ["@thestralui/configs-test@workspace:tests/consumers/configs"],
 
     "@thestralui/constants": ["@thestralui/constants@workspace:code/core/constants"],
 
@@ -5406,7 +5411,7 @@
 
     "@thestralui/dismissable": ["@thestralui/dismissable@workspace:code/ui/dismissable"],
 
-    "@thestralui/docs-site": ["@thestralui/docs-site@workspace:docs/site"],
+    "@thestralui/docs-site": ["@thestralui/docs-site@workspace:apps/docs-site"],
 
     "@thestralui/dom": ["@thestralui/dom@workspace:code/core/dom"],
 
@@ -5530,7 +5535,7 @@
 
     "@thestralui/next-plugin": ["@thestralui/next-plugin@workspace:code/compiler/next-plugin"],
 
-    "@thestralui/next-site": ["@thestralui/next-site@workspace:code/tests/next-site"],
+    "@thestralui/next-site": ["@thestralui/next-site@workspace:tests/consumers/next-site"],
 
     "@thestralui/next-theme": ["@thestralui/next-theme@workspace:code/packages/next-theme"],
 
@@ -5570,11 +5575,11 @@
 
     "@thestralui/react-native-web-lite": ["@thestralui/react-native-web-lite@workspace:code/packages/react-native-web-lite"],
 
-    "@thestralui/registry-blank-expo": ["@thestralui/registry-blank-expo@workspace:registry/ci/blank-expo"],
+    "@thestralui/registry-blank-expo": ["@thestralui/registry-blank-expo@workspace:tests/registry/blank-expo"],
 
-    "@thestralui/registry-blank-web": ["@thestralui/registry-blank-web@workspace:registry/ci/blank-web"],
+    "@thestralui/registry-blank-web": ["@thestralui/registry-blank-web@workspace:tests/registry/blank-web"],
 
-    "@thestralui/remix-starter": ["@thestralui/remix-starter@workspace:code/starters/remix"],
+    "@thestralui/remix-starter": ["@thestralui/remix-starter@workspace:apps/starters/remix"],
 
     "@thestralui/remove-scroll": ["@thestralui/remove-scroll@workspace:code/ui/remove-scroll"],
 
@@ -5624,9 +5629,9 @@
 
     "@thestralui/tailwind": ["@thestralui/tailwind@workspace:code/core/tailwind"],
 
-    "@thestralui/test-app": ["@thestralui/test-app@workspace:code/test-app"],
+    "@thestralui/test-app": ["@thestralui/test-app@workspace:apps/harness"],
 
-    "@thestralui/test-app-go": ["@thestralui/test-app-go@workspace:code/test-app-go"],
+    "@thestralui/test-app-go": ["@thestralui/test-app-go@workspace:apps/expo-go"],
 
     "@thestralui/test-design-system": ["@thestralui/test-design-system@workspace:code/core/test-design-system"],
 
@@ -5690,7 +5695,7 @@
 
     "@thestralui/user-no-external-fixture": ["@thestralui/user-no-external-fixture@workspace:code/compiler/vite-plugin/test/fixtures/module-runner/packages/user-no-external-fixture"],
 
-    "@thestralui/v3-canary": ["@thestralui/v3-canary@workspace:code/tests/v3-canary"],
+    "@thestralui/v3-canary": ["@thestralui/v3-canary@workspace:tests/packed-consumers/v3-canary"],
 
     "@thestralui/visually-hidden": ["@thestralui/visually-hidden@workspace:code/ui/visually-hidden"],
 
@@ -6028,7 +6033,7 @@
 
     "anymatch": ["anymatch@3.1.3", "", { "dependencies": { "normalize-path": "^3.0.0", "picomatch": "^2.0.4" } }, "sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw=="],
 
-    "app": ["app@workspace:code/tests/next-webpack/packages/app"],
+    "app": ["app@workspace:tests/consumers/next-webpack/packages/app"],
 
     "arg": ["arg@5.0.2", "", {}, "sha512-PYjyFOLKQ9y57JvQ6QLo8dAgNqswh8M1RMJYdQduT6xbWSgK36P/Z/v+p888pM69jMMfS8Xd8F6I1kQ/I9HUGg=="],
 
@@ -6808,7 +6813,7 @@
 
     "inline-style-prefixer": ["inline-style-prefixer@7.0.1", "", { "dependencies": { "css-in-js-utils": "^3.1.0" } }, "sha512-lhYo5qNTQp3EvSSp3sRvXMbVQTLrvGV6DycRMJ5dm2BLMiJ30wpXKdDdgX+GmJZ5uQMucwRKHamXSst3Sj/Giw=="],
 
-    "integration": ["integration@workspace:code/tests/integration"],
+    "integration": ["integration@workspace:tests/consumers/integration"],
 
     "internal-slot": ["internal-slot@1.1.0", "", { "dependencies": { "es-errors": "^1.3.0", "hasown": "^2.0.2", "side-channel": "^1.1.0" } }, "sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw=="],
 
@@ -7063,8 +7068,6 @@
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
     "lines-and-columns": ["lines-and-columns@1.2.4", "", {}, "sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg=="],
-
-    "lllink": ["lllink@1.27.1", "", { "bin": { "lllink": "dist/index.mjs" } }, "sha512-bKGKzZPZR19L0HycXd09A2akBIiJxYrlVejnv28lMNH+6O3iDR67Vr2POpmTWvN9tGBqKw0DXYViuKEhMHHp9A=="],
 
     "load-json-file": ["load-json-file@4.0.0", "", { "dependencies": { "graceful-fs": "^4.1.2", "parse-json": "^4.0.0", "pify": "^3.0.0", "strip-bom": "^3.0.0" } }, "sha512-Kx8hMakjX03tiGTLAIdJ+lL0htKnXjEZN6hk/tozf/WOuYGdZBJrZ+rCJRbVCugsjB3jMLn9746NsQIf5VjBMw=="],
 
@@ -7326,7 +7329,7 @@
 
     "next": ["next@16.4.6", "", { "dependencies": { "@next/env": "16.4.6", "@swc/helpers": "0.5.23", "baseline-browser-mapping": "^2.9.19", "caniuse-lite": "^1.0.30001579", "postcss": "8.5.23", "styled-jsx": "5.1.6" }, "optionalDependencies": { "@next/swc-darwin-arm64": "16.4.6", "@next/swc-darwin-x64": "16.4.6", "@next/swc-linux-arm64-gnu": "16.4.6", "@next/swc-linux-arm64-musl": "16.4.6", "@next/swc-linux-x64-gnu": "16.4.6", "@next/swc-linux-x64-musl": "16.4.6", "@next/swc-win32-arm64-msvc": "16.4.6", "@next/swc-win32-x64-msvc": "16.4.6", "sharp": "^0.35.5" }, "peerDependencies": { "@opentelemetry/api": "^1.1.0", "@playwright/test": "^1.51.1", "babel-plugin-react-compiler": "*", "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0", "sass": "^1.3.0" }, "optionalPeers": ["@opentelemetry/api", "@playwright/test", "babel-plugin-react-compiler", "sass"], "bin": { "next": "dist/bin/next" } }, "sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA=="],
 
-    "next15-plus-cli-optimize": ["next15-plus-cli-optimize@workspace:code/tests/next-webpack"],
+    "next15-plus-cli-optimize": ["next15-plus-cli-optimize@workspace:tests/consumers/next-webpack"],
 
     "nitrogen": ["nitrogen@0.36.5", "", { "dependencies": { "chalk": "^5.3.0", "react-native-nitro-modules": "^0.36.5", "ts-morph": "^28.0.0", "yargs": "^18.0.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "lib/index.js" } }, "sha512-PvlHrBVaoKEaD6CCUCG7om8MTvLeh4ZSDxHoRx2YiEWUVXPXrRN9NwMn1gjie9Bd91jHA3dYMF7no9Eme4txMA=="],
 
@@ -7940,7 +7943,7 @@
 
     "test-exclude": ["test-exclude@6.0.0", "", { "dependencies": { "@istanbuljs/schema": "^0.1.2", "glob": "^7.1.4", "minimatch": "^3.0.4" } }, "sha512-cAGWPIyOHU6zlmg88jwm7VRyXnMN7iV68OGAbYDk/Mh/xC/pzVPlQtY6ngoIH/5/tciuhGfvESU8GrHrcxD56w=="],
 
-    "test-next-turbopack": ["test-next-turbopack@workspace:code/tests/next-turbopack"],
+    "test-next-turbopack": ["test-next-turbopack@workspace:tests/consumers/next-turbopack"],
 
     "text-hex": ["text-hex@1.0.0", "", {}, "sha512-uuVGNWzgJ4yhRaNSiubPY7OjISw4sw4E5Uv0wbjp+OzcbmVU/rsT8ujgcXJhn9ypzsgr5vlzpPqP+MBBKcGvbg=="],
 
@@ -8264,9 +8267,9 @@
 
     "zeego": ["zeego@3.0.6", "", { "dependencies": { "@radix-ui/react-context-menu": "^2.0.1", "@radix-ui/react-dropdown-menu": "^2.0.1", "sf-symbols-typescript": "^2.0.0" }, "peerDependencies": { "@react-native-menu/menu": "1.2.2", "react": "*", "react-native": "*", "react-native-ios-context-menu": "3.1.0", "react-native-ios-utilities": "5.1.2" } }, "sha512-vg0GCMPYg6or/J91bwRnUpIYwz7QnhkyeKOdd3FjvICg+Gzq2D5QhD8k5RUSv1B+048LpNmNYdLm8qJVIbBONw=="],
 
-    "zero-runtime-fixture": ["zero-runtime-fixture@workspace:code/tests/zero-runtime"],
+    "zero-runtime-fixture": ["zero-runtime-fixture@workspace:tests/consumers/zero-runtime"],
 
-    "zero-runtime-starter": ["zero-runtime-starter@workspace:code/starters/zero-runtime"],
+    "zero-runtime-starter": ["zero-runtime-starter@workspace:apps/starters/zero-runtime"],
 
     "zod": ["zod@4.6.6", "", {}, "sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA=="],
 
