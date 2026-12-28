@@ -13,6 +13,7 @@ export async function proveStyleGate(root: string) {
   try {
     for (const family of ['core', 'ui', 'compiler', 'packages'])
       await mkdir(join(fixture, 'code', family), { recursive: true })
+    await mkdir(join(fixture, 'packages/content/fonts'), { recursive: true })
     const targets = [
       requiredComponent,
       'code/core/web/reset.css',
