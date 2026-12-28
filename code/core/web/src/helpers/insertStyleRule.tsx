@@ -27,8 +27,10 @@ type RuleStore = {
 }
 const createStore = (): RuleStore => ({ rules: Object.create(null) })
 const persistent = createStore()
+// Island loaders mount in a browser effect. Only full renders collect CSS per request.
 const server =
   process.env.THESTRALUI_TARGET === 'web' &&
+  process.env.THESTRALUI_RUNTIME !== 'island' &&
   typeof document === 'undefined' &&
   (!process.env.IS_STATIC || process.env.IS_STATIC === 'false')
 const createRequest = (): RuleStore => ({ ...createStore(), cursors: new WeakMap() })

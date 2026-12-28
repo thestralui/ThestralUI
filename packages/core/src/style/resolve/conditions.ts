@@ -43,9 +43,9 @@ type ConditionInputs<State> = {
   resolve: (state: State, authored: string) => ConditionModifier | null
   mediaKeyMatch: (key: string, bounds: Layout) => boolean
   native: boolean
-  css: boolean
+  css?: typeof appendConditionCSS
   debug: boolean
-  warnOnce?: (key: string, message: string) => void
+  warnGroup?: (containerName: string, size: string) => void
 }
 /**
  * Fold one contribution into whatever a frontend already collected for the same
@@ -123,6 +123,69 @@ function appendConditionWrapper(condition: Condition, wrapper: string) {
   if (!wrappers.includes(wrapper)) wrappers.push(wrapper)
 }
 
+// Bind this writer only when the host emits CSS. Islands still resolve
+// every modifier against live state, without shipping a selector generator.
+export function appendConditionCSS(
+  condition: Condition,
+  modifier: ConditionModifier,
+  viewProps?: ConditionState['viewProps']
+) {
+  const [name, kind, rank] = modifier
+  if (kind === 2) {
+    appendConditionWrapper(condition, `@media ${modifier[3]}`)
+    return
+  }
+  if (kind === 4) {
+    condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
+    // A nested scheme starts a new boundary, even if a matching scheme
+    // exists further up the document.
+    if (name === 'light' || name === 'dark') {
+      const opposite = name === 'light' ? 'dark' : 'light'
+      appendConditionWrapper(condition, `@scope (.t_${name}) to (.t_${opposite})`)
+    }
+    return
+  }
+  if (kind === 6) {
+    const containerName = modifier[5]!
+    const query = modifier[3]
+    appendConditionWrapper(
+      condition,
+      containerName ? `@container ${containerName} ${query}` : `@container ${query}`
+    )
+    return
+  }
+  const selector = modifier[3]!
+  if (kind === 5) {
+    const groupName = modifier[4]!
+    // Keep CSS state local to the nearest group of this name. A portal can
+    // match through its React subscription even when the DOM chain ends.
+    // Both branches have zero specificity so a later clause still wins.
+    const group = `.t_group_${groupName}`
+    const owner = `${group}${selector}`
+    const blocked = `${owner} ${group}:not(${selector}) *`
+    const marker = `[data-t-group-state~="${name}"]`
+    condition[conditionSelector] +=
+      `:is(:where(${owner} *):where(:not(${blocked})),:where(${marker}))`
+    if (viewProps) {
+      const current = viewProps['data-t-group-state']
+      viewProps['data-t-group-state'] = current ? `${current} ${name}` : name
+    }
+  } else {
+    condition[conditionSelector] +=
+      `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
+    if (name === 'hover' || name === 'press') {
+      condition[conditionSelector] += ':where(:not(:disabled,[aria-disabled=true]))'
+    }
+    // Browsers propagate :active through ancestors, including a panel
+    // that did not receive the press. Keep the ownership check separate
+    // from the state selector and give it zero specificity as well.
+    if (name === 'press') {
+      condition[conditionSelector] += `:where(:not(:has(${webPressTarget}:active)))`
+    }
+  }
+  if (rank === 0) appendConditionWrapper(condition, '@media (hover: hover)')
+}
+
 function resolveConditionModifier<State extends ConditionState>(
   inputs: ConditionInputs<State>,
   state: State,
@@ -161,26 +224,18 @@ function resolveConditionModifier<State extends ConditionState>(
   const ranks = condition[conditionRanks]
   ranks.push(precedence)
 
-  const buildCSS = inputs.css && state.flatShouldDoClasses
+  const css = state.flatShouldDoClasses && inputs.css
   if (kind === 2) {
     const query = modifier[3]
     if (!query) return setConditionUnresolved(condition, inputs.debug, name)
-    if (buildCSS) appendConditionWrapper(condition, `@media ${query}`)
+    if (css) css(condition, modifier)
     if (!state.flatMediaState?.[name]) condition[conditionValue] &= ~1
     ;(state.flatMediaKeys ||= new Set()).add(name)
     return
   }
   if (kind === 4) {
     if (inputs.native) condition[conditionTheme] = name
-    if (buildCSS) {
-      condition[conditionSelector] += `:where(.t_${name}, .t_${name} *)`
-      // A nested scheme starts a new boundary, even if a matching scheme
-      // exists further up the document.
-      if (name === 'light' || name === 'dark') {
-        const opposite = name === 'light' ? 'dark' : 'light'
-        appendConditionWrapper(condition, `@scope (.t_${name}) to (.t_${opposite})`)
-      }
-    }
+    if (css) css(condition, modifier)
     if (
       state.flatThemeName !== name &&
       state.flatThemeName?.startsWith(`${name}_`) !== true
@@ -193,26 +248,17 @@ function resolveConditionModifier<State extends ConditionState>(
     const size = modifier[4]!
     const containerName = modifier[5]!
     const groupName = `@${containerName}`
-    if (buildCSS) {
-      const query = modifier[3]
-      appendConditionWrapper(
-        condition,
-        containerName ? `@container ${containerName} ${query}` : `@container ${query}`
-      )
-    }
+    if (css) css(condition, modifier)
     const component = state.componentState.group?.[groupName]
     const context = state.flatGroupContext?.[groupName]
     if (
-      inputs.warnOnce &&
+      inputs.warnGroup &&
       containerName &&
       !component &&
       !context &&
       state.flatGroupContext?.[containerName]
     ) {
-      inputs.warnOnce(
-        `group-container:${containerName}`,
-        `@${size}/${containerName}: targets group="${containerName}", but groups no longer establish query containers. Add container="${containerName}" to that group.`
-      )
+      inputs.warnGroup(containerName, size)
     }
     const match = component?.media?.[size]
     if (
@@ -250,21 +296,7 @@ function resolveConditionModifier<State extends ConditionState>(
           : modifier[5]) as keyof NonNullable<NonNullable<typeof component>['pseudo']>
     ]
     if (!active) condition[conditionValue] &= ~1
-    if (buildCSS) {
-      // Keep CSS state local to the nearest group of this name. A portal can
-      // match through its React subscription even when the DOM chain ends.
-      // Both branches have zero specificity so a later clause still wins.
-      const group = `.t_group_${groupName}`
-      const owner = `${group}${selector}`
-      const blocked = `${owner} ${group}:not(${selector}) *`
-      const marker = `[data-t-group-state~="${name}"]`
-      condition[conditionSelector] +=
-        `:is(:where(${owner} *):where(:not(${blocked})),:where(${marker}))`
-      if (active && context) {
-        const current = state.viewProps['data-t-group-state']
-        state.viewProps['data-t-group-state'] = current ? `${current} ${name}` : name
-      }
-    }
+    if (css) css(condition, modifier, active && context ? state.viewProps : undefined)
     ;(state.flatGroupKeys ||= new Set()).add(groupName)
   } else {
     if (rank === 0 || rank === 2 || rank === 4) {
@@ -274,19 +306,7 @@ function resolveConditionModifier<State extends ConditionState>(
     } else if (rank === 7) {
       condition[conditionValue] |= conditionExitFlag
     }
-    if (buildCSS) {
-      condition[conditionSelector] +=
-        `:where(${selector}${selector[0] === '.' ? `, ${selector} *` : ''})`
-      if (name === 'hover' || name === 'press') {
-        condition[conditionSelector] += ':where(:not(:disabled,[aria-disabled=true]))'
-      }
-      // Browsers propagate :active through ancestors, including a panel
-      // that did not receive the press. Keep the ownership check separate
-      // from the state selector and give it zero specificity as well.
-      if (name === 'press') {
-        condition[conditionSelector] += `:where(:not(:has(${webPressTarget}:active)))`
-      }
-    }
+    if (css) css(condition, modifier)
     const component = state.componentState
     const active =
       rank === 1
@@ -304,9 +324,6 @@ function resolveConditionModifier<State extends ConditionState>(
                   : component[name as keyof typeof component]
     if (!active) condition[conditionValue] &= ~1
     if (selector[0] === ':') (state.flatStateKeys ||= new Set()).add(name)
-  }
-  if (rank === 0 && buildCSS) {
-    appendConditionWrapper(condition, '@media (hover: hover)')
   }
 }
 
@@ -331,7 +348,10 @@ export function resolveConditionText<State extends ConditionState>(
 }
 
 /** pack the accumulated cursor into the condition number, enforcing depth */
-export function commitCondition(condition: Condition, debug: boolean): number {
+export function commitCondition(
+  condition: Condition,
+  onOverflow?: (depth: number, key: string) => never
+): number {
   if (!(condition[conditionValue] & conditionResolvedFlag)) {
     condition[conditionValue] = 0
     return 0
@@ -342,11 +362,7 @@ export function commitCondition(condition: Condition, debug: boolean): number {
   ranks.sort((a, b) => b - a)
   const depth = ranks.length
   if (depth > 5) {
-    if (debug) {
-      throw new Error(
-        `a flat value clause supports at most 5 non-platform conditions; received ${depth} in "${condition[conditionKey]}:"`
-      )
-    }
+    onOverflow?.(depth, condition[conditionKey])
     return 0
   }
   let precedence = condition[conditionPlatform] * 6 + depth

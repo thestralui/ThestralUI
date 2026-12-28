@@ -7,11 +7,11 @@ import {
 } from './webOnlyStyleProps'
 import { toStylePropsObject as toObj } from './toStylePropsObject'
 
-export function createStyleProperties(web: boolean, grid: boolean, isAndroid: boolean) {
-  const cssShorthandLonghands = /* @__PURE__ */ toObj(
-    'borderWidth borderStyle borderColor borderTopWidth borderTopStyle borderTopColor borderRightWidth borderRightStyle borderRightColor borderBottomWidth borderBottomStyle borderBottomColor borderLeftWidth borderLeftStyle borderLeftColor outlineWidth outlineStyle outlineColor outlineOffset'
-  )
+export const cssShorthandLonghands = /* @__PURE__ */ toObj(
+  'borderWidth borderStyle borderColor borderTopWidth borderTopStyle borderTopColor borderRightWidth borderRightStyle borderRightColor borderBottomWidth borderBottomStyle borderBottomColor borderLeftWidth borderLeftStyle borderLeftColor outlineWidth outlineStyle outlineColor outlineOffset'
+)
 
+export function createStyleProperties(web: boolean, grid: boolean, isAndroid: boolean) {
   const cssTextColors = /* @__PURE__ */ toObj('color textDecorationColor')
   const textColors = /* @__PURE__ */ toObj(cssTextColors, 'textShadowColor')
 
@@ -133,7 +133,6 @@ export function createStyleProperties(web: boolean, grid: boolean, isAndroid: bo
 
   const validStyles = stylePropsView
   return {
-    cssShorthandLonghands,
     nonAnimatableStyleProps,
     stylePropsUnitless,
     stylePropsTransform,

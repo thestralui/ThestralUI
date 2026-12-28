@@ -12,5 +12,11 @@ export const findVariableToken = (
   lookupToken(
     tokens,
     name,
-    !isProd && process.env.NODE_ENV === 'development' ? warnOnce : undefined
+    !isProd && process.env.NODE_ENV === 'development'
+      ? (category) =>
+          warnOnce(
+            `ambiguous:${name}`,
+            `Theme inline value: "${name}" exists in multiple token categories; using "${category}". Rename one of the colliding tokens.`
+          )
+      : undefined
   )

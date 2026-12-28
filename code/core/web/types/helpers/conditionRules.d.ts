@@ -54,9 +54,9 @@ type ConditionInputs<State> = {
     resolve: (state: State, authored: string) => ConditionModifier | null;
     mediaKeyMatch: (key: string, bounds: Layout) => boolean;
     native: boolean;
-    css: boolean;
+    css?: typeof appendConditionCSS;
     debug: boolean;
-    warnOnce?: (key: string, message: string) => void;
+    warnGroup?: (containerName: string, size: string) => void;
 };
 /**
  * Fold one contribution into whatever a frontend already collected for the same
@@ -90,9 +90,10 @@ export declare const conditionResolvedFlag = 16;
 export declare const conditionPlatformPseudoFlag = 32;
 export declare function createCondition(parent?: Condition | null): Condition;
 export declare function setConditionUnresolved(condition: Condition, debug: boolean, name?: string): void;
+export declare function appendConditionCSS(condition: Condition, modifier: ConditionModifier, viewProps?: ConditionState['viewProps']): void;
 /** resolve a colon-joined condition text (an object key) into the cursor */
 export declare function resolveConditionText<State extends ConditionState>(inputs: ConditionInputs<State>, state: State, condition: Condition, text: string): void;
 /** pack the accumulated cursor into the condition number, enforcing depth */
-export declare function commitCondition(condition: Condition, debug: boolean): number;
+export declare function commitCondition(condition: Condition, onOverflow?: (depth: number, key: string) => never): number;
 export {};
 //# sourceMappingURL=conditionRules.d.ts.map

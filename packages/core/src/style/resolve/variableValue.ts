@@ -34,31 +34,22 @@ export function qualifiedToken(
 export const findVariableToken = (
   tokensParsed: Readonly<Record<string, Readonly<Record<string, Variable>> | undefined>>,
   name: string,
-  warnOnce?: (id: string, message: string) => void
+  onAmbiguous?: (category: string) => void
 ): Variable | undefined => {
   const explicit = qualifiedToken(tokensParsed, name)
   if (explicit) return explicit
-  if (warnOnce) {
-    let found: Variable | undefined
-    let foundCategory: string | undefined
-    for (const category of tokenCategoryOrder) {
-      const token = tokensParsed[category]?.[name] as Variable | undefined
-      if (!token) continue
-      if (!found) {
-        found = token
-        foundCategory = category
-      } else {
-        warnOnce(
-          `ambiguous:${name}`,
-          `Theme inline value: "${name}" exists in multiple token categories; using "${foundCategory}". Rename one of the colliding tokens.`
-        )
-        break
-      }
-    }
-    return found
-  }
+  let found: Variable | undefined
+  let foundCategory = ''
   for (const category of tokenCategoryOrder) {
-    const token = tokensParsed[category]?.[name] as Variable | undefined
-    if (token) return token
+    const token = tokensParsed[category]?.[name]
+    if (!token) continue
+    if (!onAmbiguous) return token
+    if (found) {
+      onAmbiguous(foundCategory)
+      break
+    }
+    found = token
+    foundCategory = category
   }
+  return found
 }

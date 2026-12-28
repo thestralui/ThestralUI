@@ -28,7 +28,7 @@ export function resolveRung(
     tokens?: { space?: Record<string, unknown> }
   },
   getVariableValue: (value: unknown) => unknown,
-  warn?: (message: string) => void
+  onMissingToken?: () => void
 ): ResolvedSizing | undefined {
   const keys = {
     fontSize: rung.fontSize,
@@ -57,11 +57,7 @@ export function resolveRung(
     paddingBlock: toPx(getVariableValue(tokens?.space?.[rung.paddingBlock])),
   }
   if (!Object.values(px).every(Number.isFinite)) {
-    if (warn) {
-      warn(
-        `[thestralui] size "${name}" references a missing token (fontSize "${rung.fontSize}", controlFontSize "${rung.controlFontSize}", paddingBlock "${rung.paddingBlock}"); resolving to no styles`
-      )
-    }
+    onMissingToken?.()
     return undefined
   }
 

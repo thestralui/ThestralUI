@@ -1,7 +1,7 @@
 import { createStyleProperties } from './styleProperties.js';
 export { tokenCategories } from './tokenCategories.js';
 declare const tables: ReturnType<typeof createStyleProperties>;
-export declare const cssShorthandLonghands: typeof tables.cssShorthandLonghands;
+export { cssShorthandLonghands } from './styleProperties.js';
 export declare const nonAnimatableStyleProps: typeof tables.nonAnimatableStyleProps;
 export declare const stylePropsUnitless: typeof tables.stylePropsUnitless;
 export declare const stylePropsTransform: typeof tables.stylePropsTransform;

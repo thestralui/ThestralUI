@@ -119,7 +119,10 @@ export function resolveSizing(
     },
     getVariableValue,
     !isProd && process.env.NODE_ENV === 'development'
-      ? (message) => console.warn(message)
+      ? () =>
+          console.warn(
+            `[thestralui] size "${name}" references a missing token (fontSize "${rung.fontSize}", controlFontSize "${rung.controlFontSize}", paddingBlock "${rung.paddingBlock}"); resolving to no styles`
+          )
       : undefined
   )
 }

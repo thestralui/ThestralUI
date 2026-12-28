@@ -12,8 +12,7 @@ const tables: ReturnType<typeof createStyleProperties> =
     isAndroid
   )
 
-export const cssShorthandLonghands: typeof tables.cssShorthandLonghands =
-  tables.cssShorthandLonghands
+export { cssShorthandLonghands } from './styleProperties'
 export const nonAnimatableStyleProps: typeof tables.nonAnimatableStyleProps =
   tables.nonAnimatableStyleProps
 export const stylePropsUnitless: typeof tables.stylePropsUnitless =

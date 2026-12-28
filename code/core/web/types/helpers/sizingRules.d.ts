@@ -24,5 +24,5 @@ export declare function resolveRung(name: string, rung: SizeRecipe, read: () => 
     tokens?: {
         space?: Record<string, unknown>;
     };
-}, getVariableValue: (value: unknown) => unknown, warn?: (message: string) => void): ResolvedSizing | undefined;
+}, getVariableValue: (value: unknown) => unknown, onMissingToken?: () => void): ResolvedSizing | undefined;
 //# sourceMappingURL=sizingRules.d.ts.map

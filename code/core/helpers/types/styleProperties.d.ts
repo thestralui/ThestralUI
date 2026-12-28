@@ -1,25 +1,25 @@
+export declare const cssShorthandLonghands: {
+    borderBottomColor: true;
+    borderBottomStyle: true;
+    borderBottomWidth: true;
+    borderColor: true;
+    borderLeftColor: true;
+    borderLeftStyle: true;
+    borderLeftWidth: true;
+    borderRightColor: true;
+    borderRightStyle: true;
+    borderRightWidth: true;
+    borderStyle: true;
+    borderTopColor: true;
+    borderTopStyle: true;
+    borderTopWidth: true;
+    borderWidth: true;
+    outlineColor: true;
+    outlineOffset: true;
+    outlineStyle: true;
+    outlineWidth: true;
+};
 export declare function createStyleProperties(web: boolean, grid: boolean, isAndroid: boolean): {
-    cssShorthandLonghands: {
-        borderBottomColor: true;
-        borderBottomStyle: true;
-        borderBottomWidth: true;
-        borderColor: true;
-        borderLeftColor: true;
-        borderLeftStyle: true;
-        borderLeftWidth: true;
-        borderRightColor: true;
-        borderRightStyle: true;
-        borderRightWidth: true;
-        borderStyle: true;
-        borderTopColor: true;
-        borderTopStyle: true;
-        borderTopWidth: true;
-        borderWidth: true;
-        outlineColor: true;
-        outlineOffset: true;
-        outlineStyle: true;
-        outlineWidth: true;
-    };
     nonAnimatableStyleProps: {
         WebkitBoxOrient: true;
         WebkitLineClamp: true;
