@@ -18,7 +18,7 @@ export function browserCase(
   return async (page: Page) => {
     script ??= buildSync({
       entryPoints: [resolve(__dirname, entry)],
-      tsconfig: resolve(__dirname, '../tsconfig.json'),
+      tsconfig: resolve(__dirname, '../../apps/harness/tsconfig.json'),
       globalName,
       bundle: true,
       write: false,

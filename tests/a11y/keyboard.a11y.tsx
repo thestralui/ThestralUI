@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { setupPage } from '../test-utils'
+import { setupPage } from '../web/test-utils'
 import { tabStopKey } from './keys'
 
 const contracts = (page: Page) =>

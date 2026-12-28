@@ -7,9 +7,9 @@
     "start": "expo start --go --port 9034",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "test:native:maestro": "bun run ../packages/native-ci/src/cli.ts test maestro --project-root .",
+    "test:native:maestro": "bun run ../../code/packages/native-ci/src/cli.ts test maestro --project-root .",
     "test:native": "bun run test:native:maestro",
-    "test": "./run-native-tests.sh",
+    "test": "../../tests/e2e/maestro/expo-go/run-native-tests.sh",
     "build": "EXPO_NO_TELEMETRY=1 expo export --platform ios",
     "typecheck": "tsc --noEmit"
   },

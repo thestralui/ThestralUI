@@ -8,12 +8,16 @@ const valid = ios
 if (!valid) {
   throw Error('Run via visual:native:ios, visual:native:android or visual:native:update')
 }
-const base = require('../../.detoxrc')
+const base = require('../../e2e/native/.detoxrc')
 
 module.exports = {
   testRunner: {
     ...base.testRunner,
-    args: { $0: 'jest', config: 'visual/native/jest.config.js', maxWorkers: 1 },
+    args: {
+      $0: 'jest',
+      config: '../../tests/visual/native/jest.config.js',
+      maxWorkers: 1,
+    },
   },
   artifacts: {
     plugins: { screenshot: 'manual', uiHierarchy: 'enabled' },

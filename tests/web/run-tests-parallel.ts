@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { resolve } from 'node:path'
 import { spawn, type Subprocess } from 'bun'
 import { browserMatrixProjects } from './browser-matrix-setup'
 
@@ -35,7 +36,7 @@ async function waitForServer(port: string, timeoutMs = 120_000) {
 function startServer(port: string): Subprocess {
   return spawn({
     cmd: ['bun', 'run', 'start:web'],
-    cwd: import.meta.dir,
+    cwd: resolve(import.meta.dir, '../../apps/harness'),
     env: {
       ...process.env,
       PORT: port,

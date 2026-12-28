@@ -1,6 +1,6 @@
 import { expect } from '@jest/globals'
 import { by, device, element, expect as detoxExpect, waitFor } from 'detox'
-import { assertAppearance } from '../scenarios/hierarchy'
+import { assertAppearance } from '../../support/scenarios/hierarchy'
 const journey = process.env.NATIVE_CROSS_PLATFORM_JOURNEY || 'workspace-light'
 
 it(journey, async () => {

@@ -1,4 +1,4 @@
-import { componentExamples } from '../../src/usecases/nativeComponentNames'
+import { componentExamples } from '../../../apps/harness/src/usecases/nativeComponentNames'
 import { families, schemes } from '../matrix'
 import type { Mask } from './compare'
 import { nativeCases, type NativeCase } from './roster'

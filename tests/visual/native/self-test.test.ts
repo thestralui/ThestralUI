@@ -15,8 +15,8 @@ import {
   proveGateRejection,
   runFixtureGate,
   withSourceFixture,
-} from '../../../../ci/probes/self-test'
-import { componentExamples } from '../../src/usecases/nativeComponentNames'
+} from '../../../repo/ci/probes/self-test'
+import { componentExamples } from '../../../apps/harness/src/usecases/nativeComponentNames'
 import { families, schemes } from '../matrix'
 import { consolePort } from './android'
 import { androidCaretVisible } from './androidControls'
@@ -163,8 +163,9 @@ test('wiring checks each measured channel and only accepts a complete bare host 
 test('native visual gate checks all four rosters and rejects stale configurations', () => {
   const gate = 'native-visual'
   withSourceFixture(gate, (root) => {
-    const app = join(root, 'code/test-app')
-    const baselines = join(app, 'visual/baselines-native')
+    const app = join(root, 'apps/harness')
+    mkdirSync(app, { recursive: true })
+    const baselines = join(root, 'tests/visual/baselines-native')
     mkdirSync(baselines, { recursive: true })
     // The temporary app records which compare scripts the gate requests, without devices.
     writeFileSync(

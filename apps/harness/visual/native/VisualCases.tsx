@@ -12,7 +12,7 @@ import {
   YStack,
 } from 'thestralui'
 import { GlassFixture } from '../../src/families/GlassFixture'
-import { families } from '../matrix'
+import { families } from '../../../../tests/visual/matrix'
 import { AccordionFixture } from '../../src/families/AccordionFixture'
 import { AlertFixture } from '../../src/families/AlertFixture'
 import { AlertDialogFixture } from '../../src/families/AlertDialogFixture'

@@ -4,7 +4,7 @@ import { Dismissable } from '@thestralui/dismissable'
 import { Toast, toast, useToasts, type ToastT } from '@thestralui/toast'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { useAnimatedDragGesture } from '../../ui/toast/src/useAnimatedDragGesture'
+import { useAnimatedDragGesture } from '../../code/ui/toast/src/useAnimatedDragGesture'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 const root = createRoot(document.body.appendChild(document.createElement('main')))

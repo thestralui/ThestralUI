@@ -1,4 +1,4 @@
-import type { Violation } from '../../../../scripts/lib/exceptions'
+import type { Violation } from '../../../../repo/ci/lib/exceptions'
 
 export type DevicePlatform = 'ios' | 'android'
 
@@ -110,7 +110,7 @@ export function nativeFrameFindings(
   const snippet = `${id} | ${(width / scale).toFixed(2)}x${(height / scale).toFixed(2)}`
   return [
     {
-      path: 'code/test-app/src/usecases/ControlSizesCase.tsx',
+      path: 'apps/harness/src/usecases/ControlSizesCase.tsx',
       rule: 'P-11/native-frame',
       snippet,
       message: `${snippet}, minimum ${minimum} ${platform === 'ios' ? 'pt' : 'dp'}`,

@@ -1,5 +1,6 @@
+import { resolve } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
-import { ANIMATION_DRIVERS } from './tests/test-utils'
+import { ANIMATION_DRIVERS } from './test-utils'
 
 const port = process.env.PORT || '9000'
 const sharedApp = process.env.TEST_INTEGRITY_TEST_APP_ORIGIN
@@ -23,8 +24,7 @@ const drivers = singleDriver ? [singleDriver] : [...ANIMATION_DRIVERS]
  * to run three times across all web animation drivers.
  */
 export default defineConfig({
-  // Look for test files in the "tests" directory, relative to this configuration file.
-  testDir: 'tests',
+  testDir: '.',
   reporter: [['list']],
   globalSetup: process.env.VISUAL_REGRESSION_BROWSER_GATE
     ? require.resolve('./browser-matrix-setup')
@@ -97,6 +97,7 @@ export default defineConfig({
   webServer: sharedApp
     ? undefined
     : {
+        cwd: resolve(__dirname, '../../apps/harness'),
         command: `PORT=${port} bun run start:web`,
         url: `http://localhost:${port}`,
         reuseExistingServer: !!process.env.REUSE_SERVER,

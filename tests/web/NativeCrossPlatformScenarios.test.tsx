@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
-import { readScenarios, runScenario, type Target } from '../scenarios/contract'
+import { readScenarios, runScenario, type Target } from '../support/scenarios/contract'
 
-for (const scenario of readScenarios(join(__dirname, '../scenarios'))) {
+for (const scenario of readScenarios(join(__dirname, '../support/scenarios'))) {
   test(scenario.id, async ({ page }) => {
     await page.goto('/?test=' + scenario.fixture)
     const lookup = (target: Target) =>

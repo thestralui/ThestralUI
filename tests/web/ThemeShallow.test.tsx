@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
-import { TEST_IDS } from '../src/constants/test-ids'
+import { TEST_IDS } from '../../apps/harness/src/constants/test-ids'
 
 /**
  * Tests for themeShallow prop DOM structure stability

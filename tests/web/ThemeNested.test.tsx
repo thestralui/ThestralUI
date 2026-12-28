@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
 import { getStyles } from './utils'
-import { TEST_IDS } from '../src/constants/test-ids'
+import { TEST_IDS } from '../../apps/harness/src/constants/test-ids'
 
 /**
  * Tests for GitHub issue #3673: Nested theme regression

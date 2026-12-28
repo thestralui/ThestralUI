@@ -7,8 +7,8 @@ import {
   readScenarios,
   runScenario,
   type Target,
-} from '../../test-app/scenarios/contract'
-import * as fixtures from '../../test-app/src/usecases/NativeCrossPlatformScenarios'
+} from '../../../tests/support/scenarios/contract'
+import * as fixtures from '../../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 class LayoutObserver {
@@ -26,7 +26,7 @@ afterAll(() => {
 afterAll(() => vi.unstubAllGlobals())
 afterEach(cleanup)
 
-for (const scenario of readScenarios(join(__dirname, '../../test-app/scenarios'))) {
+for (const scenario of readScenarios(join(__dirname, '../../../tests/support/scenarios'))) {
   test(scenario.id, async () => {
     const Fixture = fixtures[scenario.fixture as keyof typeof fixtures]
     const app = render(

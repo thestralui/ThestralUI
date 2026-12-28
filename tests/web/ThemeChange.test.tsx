@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { setupPage } from './test-utils'
 import { getStyles } from './utils'
-import { TEST_IDS } from '../src/constants/test-ids'
+import { TEST_IDS } from '../../apps/harness/src/constants/test-ids'
 
 test.beforeEach(async ({ page }) => {
   await setupPage(page, { name: 'ThemeChange', type: 'useCase' })

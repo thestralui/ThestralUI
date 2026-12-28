@@ -56,7 +56,7 @@ module.exports = {
       'react-dom': require.resolve('react-dom'),
       'react-native$': 'react-native-web',
       // dedupe react-native-web - workspace setup creates multiple copies
-      // (test-app/node_modules + thestralui/node_modules + root) which each
+      // (harness/node_modules + thestralui/node_modules + root) which each
       // initialize the responder system with their own state, breaking
       // PanResponder when a different instance owns the document listeners.
       'react-native-web': path.resolve(__dirname, '../../node_modules/react-native-web'),
@@ -81,7 +81,7 @@ module.exports = {
         directory: path.join(__dirname, 'public'),
       },
       {
-        directory: path.join(__dirname, '../core/font-inter/woff2'),
+        directory: path.join(__dirname, '../../code/core/font-inter/woff2'),
         publicPath: '/fonts',
       },
     ],

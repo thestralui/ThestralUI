@@ -1,10 +1,1 @@
-export {
-  Sheet,
-  SheetBackground,
-  SheetContainer,
-  SheetControlled,
-  SheetHandle,
-  SheetOverlay,
-  SheetRoot,
-  SheetScrollView,
-} from 'thestralui'
+export { Sheet } from 'thestralui'

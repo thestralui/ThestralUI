@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { requireMetric } from '../../../scripts/lib/budget.mjs'
-import { sourceRevision } from '../../../scripts/lib/source-revision.mjs'
+import { requireMetric } from '../../repo/ci/lib/budget.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 import { resolve } from 'node:path'
 
 /**
@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
  *   under a profiler OOM-crashes the renderer. A full navigation is a fresh mount.
  * - No CDP HeapProfiler sampling: sampling the ~12 MB dev bundle's eval + this heavy
  *   mount destabilizes chromium under concurrent machine load. For a focused
- *   allocation profile run scripts/ manually on a quiet machine (the createComponent
+ *   allocation profile run the profiling scripts in apps/benchmarks manually on a quiet machine (the createComponent
  *   props-clone removal shows up there as fewer bytes/mount).
  *
  * Assertions replace the old `median > 0` no-op: every mount must complete, median
@@ -23,7 +23,7 @@ import { resolve } from 'node:path'
  * processing breakdown must be captured (proves the hot path actually ran).
  *
  * Run:
- *   PORT=9010 REUSE_SERVER=1 npx playwright test tests/StressPagePerf.test.tsx --project=default
+ *   PORT=9010 REUSE_SERVER=1 bun run test:web:driver StressPagePerf.test.tsx --project=default
  */
 
 const RELOADS = 8
@@ -66,7 +66,7 @@ test('StressPage mount profiling', async ({ page }) => {
   }
 
   console.log(`\n=== StressPage Mount Profile (${RELOADS} full mounts) ===`)
-  console.log(sourceRevision(resolve(__dirname, '../../..')))
+  console.log(sourceRevision(resolve(__dirname, '../..')))
   console.log(
     `  mount ms: median ${median} | mean ${mean} | min ${sorted[0]} | max ${sorted[sorted.length - 1]}`
   )

@@ -58,7 +58,7 @@ module.exports = {
   testRunner: {
     args: {
       $0: 'jest',
-      config: 'e2e/jest.config.js',
+      config: '../../tests/e2e/native/jest.config.js',
       maxWorkers,
       ...(process.env.TEST_INTEGRITY_DETOX_REPORT && {
         json: true,
@@ -70,7 +70,7 @@ module.exports = {
     },
   },
   artifacts: {
-    rootDir: './e2e/artifacts',
+    rootDir: '../../tests/e2e/native/artifacts',
     plugins: {
       screenshot: 'failing',
       uiHierarchy: 'enabled',
@@ -116,7 +116,7 @@ module.exports = {
       binaryPath: 'android/app/build/outputs/apk/debug/app-debug.apk',
       testBinaryPath:
         'android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk',
-      build: `cd android && ANDROID_SDK_ROOT="${defaultAndroidSdkRoot}" ANDROID_HOME="${defaultAndroidSdkRoot}" ./gradlew :app:assembleDebug :app:assembleAndroidTest -DtestBuildType=debug --init-script ../android-init.gradle`,
+      build: `cd android && ANDROID_SDK_ROOT="${defaultAndroidSdkRoot}" ANDROID_HOME="${defaultAndroidSdkRoot}" ./gradlew :app:assembleDebug :app:assembleAndroidTest -DtestBuildType=debug --init-script ../../../tests/e2e/native/android-init.gradle`,
       // Dedicated Metro port for Detox plus the Detox server port.
       reversePorts: [Number(detoxMetroPort), 8099],
     },

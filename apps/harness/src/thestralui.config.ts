@@ -17,7 +17,7 @@ const media = {
   motionSafe: { prefersReducedMotion: 'no-preference' },
 } as const
 
-export const animationsCSS = createAnimationsCSS({
+const animationsCSS = createAnimationsCSS({
   '0ms': '0ms linear',
   '30ms': '30ms linear',
   '50ms': '50ms linear',
@@ -41,7 +41,7 @@ export const animationsCSS = createAnimationsCSS({
   medium: 'ease-in 400ms',
 })
 
-export const animationsMotion = createAnimationsMotion({
+const animationsMotion = createAnimationsMotion({
   '0ms': {
     duration: 0,
   },

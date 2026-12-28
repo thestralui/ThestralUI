@@ -9,7 +9,7 @@ const glassRoot = dirname(
     '@thestralui/glass-runtime/package.json'
   )
 )
-const testApp = join(glassRoot, '../../test-app/package.json')
+const testApp = join(glassRoot, '../../../apps/harness/package.json')
 const projectRoot = dirname(testApp)
 const { getDefaultConfig } = createRequire(testApp)('expo/metro-config')
 const config = getDefaultConfig(projectRoot)

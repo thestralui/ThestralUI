@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { androidWindowHasAppFocus } from '../e2e/utils/detox'
+import { androidWindowHasAppFocus } from '../../../tests/e2e/native/utils/detox'
 
 describe('Android Detox window focus', () => {
   test('accepts the test-app activity as current focus', () => {

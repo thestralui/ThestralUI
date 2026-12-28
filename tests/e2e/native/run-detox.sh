@@ -90,7 +90,7 @@ check_prerequisites() {
     npx expo prebuild --platform "$PLATFORM"
   fi
   if [ "$PLATFORM" = "android" ]; then
-    bash scripts/prepare-detox-android.sh
+    bash ../../tests/e2e/native/prepare-detox-android.sh
   fi
 }
 TEST_FILTER="${2:-}"  # optional test name filter
@@ -348,7 +348,7 @@ fi
 
 if [ -n "$TEST_FILTER" ]; then
   QUOTED_TEST_FILTER="$(shell_quote "$TEST_FILTER")"
-  if [ -f "$TEST_FILTER" ] || [[ "$TEST_FILTER" == *".test."* ]] || [[ "$TEST_FILTER" == e2e/* ]]; then
+  if [ -f "$TEST_FILTER" ] || [[ "$TEST_FILTER" == *".test."* ]] || [[ "$TEST_FILTER" == ../../tests/e2e/native/* ]]; then
     DETOX_ARGS+=("$QUOTED_TEST_FILTER")
   else
     DETOX_ARGS+=(-t "$QUOTED_TEST_FILTER")

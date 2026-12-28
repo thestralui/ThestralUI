@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Violation } from '../../../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 
 export async function reportFindings(violations: Violation[]) {
   const dir = process.env.A11Y_FINDINGS_DIR

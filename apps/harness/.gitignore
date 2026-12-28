@@ -1,8 +1,8 @@
 /.expo/
 /ios/
 /android/
+/modules/visual-fixtures/android/build/
 /dist/
-/e2e/artifacts/
 /test-results/
 /.fingerprint-cache.json
 /.ios-build-fingerprint.json

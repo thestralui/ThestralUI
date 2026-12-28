@@ -4,8 +4,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as settle } from 'node:timers/promises'
 import { by, device, element, waitFor } from 'detox'
-import { runAdb, safeLaunchApp } from '../../e2e/utils/detox'
-import { cardWidth, componentExamples } from '../../src/usecases/nativeComponentNames'
+import { runAdb, safeLaunchApp } from '../../e2e/native/utils/detox'
+import {
+  cardWidth,
+  componentExamples,
+} from '../../../apps/harness/src/usecases/nativeComponentNames'
 import { schemes } from '../matrix'
 import { setAndroidAppearance } from './android'
 import { captureIOSFrame } from './iosFrame'

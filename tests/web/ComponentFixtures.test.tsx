@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const fixtures = readdirSync(resolve(__dirname, '../src/families'))
+const fixtures = readdirSync(resolve(__dirname, '../../apps/harness/src/families'))
   .filter((name) => name.endsWith('Fixture.tsx'))
   .map((name) => name.replace(/\.tsx$/, ''))
   .sort()

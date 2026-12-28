@@ -5,60 +5,68 @@
     "paths": {}
   },
   "exclude": [
-    "e2e",
     "src/usecases/CompilerExtraction.native.tsx"
   ],
   "references": [
     {
-      "path": "../core/cli"
+      "path": "../../code/core/cli"
     },
     {
-      "path": "../core/colors"
+      "path": "../../code/core/colors"
     },
     {
-      "path": "../core/config"
+      "path": "../../code/core/config"
     },
     {
-      "path": "../core/core"
+      "path": "../../code/core/core"
     },
     {
-      "path": "../core/font-inter"
+      "path": "../../code/core/font-inter"
     },
     {
-      "path": "../core/shorthands"
+      "path": "../../code/core/shorthands"
     },
     {
-      "path": "../core/themes"
+      "path": "../../code/core/themes"
     },
     {
-      "path": "../core/web"
+      "path": "../../code/core/web"
     },
     {
-      "path": "../packages/local-icons"
+      "path": "../../code/packages/local-icons"
     },
     {
-      "path": "../ui/alert"
+      "path": "../../code/ui/alert"
     },
     {
-      "path": "../ui/aspect-ratio"
+      "path": "../../code/ui/aspect-ratio"
     },
     {
-      "path": "../ui/badge"
+      "path": "../../code/ui/badge"
     },
     {
-      "path": "../ui/breadcrumbs"
+      "path": "../../code/ui/breadcrumbs"
     },
     {
-      "path": "../ui/empty"
+      "path": "../../code/ui/empty"
     },
     {
-      "path": "../ui/kbd"
+      "path": "../../code/ui/kbd"
     },
     {
-      "path": "../ui/skeleton"
+      "path": "../../code/ui/skeleton"
     },
     {
-      "path": "../ui/toast"
+      "path": "../../code/ui/toast"
     }
+  ],
+  "include": [
+    "./**/*",
+    "../../tests/web/**/*",
+    "../../tests/a11y/**/*",
+    "../../tests/hydration/**/*",
+    "../../tests/visual/**/*",
+    "../../tests/perf/android-timing/**/*",
+    "../../tests/support/scenarios/**/*"
   ]
 }

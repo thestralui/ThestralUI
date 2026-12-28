@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { tabStopKey } from './a11y/keys'
+import { tabStopKey } from '../a11y/keys'
 import { browserCase } from './mountBrowserCase'
 declare const panels: typeof import('./PanelBrowser')
 const load = browserCase('./PanelBrowser.tsx', 'panels')

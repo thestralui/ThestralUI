@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { cardWidth, componentExamples } from '../src/usecases/nativeComponentNames'
+import {
+  cardWidth,
+  componentExamples,
+} from '../../apps/harness/src/usecases/nativeComponentNames'
 import { setupPage } from './test-utils'
 
 test('component bounds stay inside narrow cards, including 120 px progress tracks', async ({

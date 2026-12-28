@@ -13,7 +13,7 @@ import {
   ToggleGroup,
 } from 'thestralui'
 import { expect, test } from 'vitest'
-import { compare, loadBaseline, type Violation } from '../../../scripts/lib/exceptions'
+import { compare, loadBaseline, type Violation } from '../../../repo/ci/lib/exceptions'
 
 const config = createThestralUI(defaultConfig)
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const

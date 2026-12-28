@@ -8,7 +8,7 @@ import {
   styled,
   createStyledHOC,
 } from '@thestralui/core'
-import { Button } from '../../ui/thestralui/src/components/Button'
+import { Button } from '../../code/ui/thestralui/src/components/Button'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

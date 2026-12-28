@@ -45,7 +45,7 @@ for (const name of names)
     'Unknown native case: ' + name
   )
 const results = 'test-results/native-visual'
-const baselines = 'visual/baselines-native'
+const baselines = '../../tests/visual/baselines-native'
 const selected = captureCases.filter(
   ({ config, set, name }) =>
     (!wiringOnly || set === 'wiring') &&
@@ -118,7 +118,15 @@ async function capture(
   console.log(`Capturing ${set}/${config} on ${serial}`)
   const child = start(
     'detox',
-    ['test', '-C', './visual/native/detox.config.js', '-c', 'visual', '--retries', '0'],
+    [
+      'test',
+      '-C',
+      '../../tests/visual/native/detox.config.js',
+      '-c',
+      'visual',
+      '--retries',
+      '0',
+    ],
     {
       ...process.env,
       NATIVE_VISUAL_DEVICE: serial,

@@ -2,7 +2,7 @@ import { act, fireEvent } from '@testing-library/react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import Screen from '../../consumers/web/shared/Screen'
+import Screen from '../../../tests/consumers/web/shared/Screen'
 
 test('the packed consumer enables its counter after hydration', async () => {
   const host = document.createElement('div')

@@ -3,23 +3,23 @@ import { link, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
-import { proveGateRejection, runFixtureGate } from '../../../ci/probes/self-test'
-import { compareScreenshots } from '../../../ci/probes/visual-regression.gate'
+import { proveGateRejection, runFixtureGate } from '../../repo/ci/probes/self-test'
+import { compareScreenshots } from '../../repo/ci/probes/visual-regression.gate'
 import { engines, families, schemes, viewports } from './matrix'
 
 test('a missing engine baseline and a seeded pixel change fail the visual checks', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-visual-self-test-'))
-  const visual = join(root, 'code/test-app/visual')
+  const visual = join(root, 'tests/visual')
   const baselines = join(visual, 'baselines/darwin')
   const gate = 'visual-regression'
   try {
-    await mkdir(join(root, 'ci/probes'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/probes'), { recursive: true })
     await symlink(
-      resolve(import.meta.dir, '../../../ci/probes/', gate + '.gate.ts'),
-      join(root, 'ci/probes/', gate + '.gate.ts')
+      resolve(import.meta.dir, '../../repo/ci/probes/', gate + '.gate.ts'),
+      join(root, 'repo/ci/probes/', gate + '.gate.ts')
     )
     await symlink(
-      resolve(import.meta.dir, '../../../node_modules'),
+      resolve(import.meta.dir, '../../node_modules'),
       join(root, 'node_modules')
     )
     await mkdir(visual, { recursive: true })

@@ -11,7 +11,7 @@ const browserNames =
 export default defineConfig({
   testDir: '.',
   testMatch: 'families.visual.spec.ts',
-  outputDir: '../test-results/visual-regression',
+  outputDir: '../../apps/harness/test-results/visual-regression',
   snapshotPathTemplate: '{testDir}/baselines/{platform}/{projectName}/{arg}{ext}',
   updateSnapshots: 'none',
   fullyParallel: true,
@@ -34,7 +34,7 @@ export default defineConfig({
   webServer: sharedApp
     ? undefined
     : {
-        cwd: resolve(__dirname, '..'),
+        cwd: resolve(__dirname, '../../apps/harness'),
         command: 'bun run start:web',
         env: { PORT: port },
         url: baseURL,

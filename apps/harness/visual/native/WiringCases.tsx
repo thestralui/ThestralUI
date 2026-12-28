@@ -17,7 +17,7 @@ import {
   toast,
 } from 'thestralui'
 import { AndroidCenter } from './AndroidCenter'
-import type { WiringCase } from './wiringRoster'
+import type { WiringCase } from '../../../../tests/visual/native/wiringRoster'
 
 const variants = [
   'filled',

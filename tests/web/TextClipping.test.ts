@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { tabStopKey } from './a11y/keys'
+import { tabStopKey } from '../a11y/keys'
 import { browserCase } from './mountBrowserCase'
 
 declare const clips: typeof import('./TextClipping')

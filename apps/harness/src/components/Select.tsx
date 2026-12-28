@@ -1,18 +1,12 @@
 import {
   Select,
-  SelectGroup,
-  SelectIcon,
-  SelectIndicator,
   SelectItem,
   SelectItemIndicator,
   SelectItemText,
-  SelectLabel,
   SelectRoot,
   type SelectRootProps,
   SelectScrollDownButton,
   SelectScrollUpButton,
-  SelectSeparator,
-  type SelectSize,
   SelectTrigger,
   SelectValue,
   SelectViewport,
@@ -21,24 +15,7 @@ import {
   withStaticProperties,
 } from 'thestralui'
 
-export {
-  Select,
-  SelectGroup,
-  SelectIcon,
-  SelectIndicator,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectLabel,
-  SelectRoot,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  SelectViewport,
-  type SelectSize,
-}
+export { Select }
 
 function AltSelectRoot<
   Value extends string = string,

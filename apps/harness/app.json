@@ -21,10 +21,10 @@
     },
     "plugins": [
       "expo-font",
-      "../packages/native-ci/plugins/context-menu-warnings",
-      "./plugins/detox-metro-port",
-      "./plugins/detox-skip-splash",
-      "./plugins/detox-open-url",
+      "../../code/packages/native-ci/plugins/context-menu-warnings",
+      "../../tests/e2e/native/plugins/detox-metro-port",
+      "../../tests/e2e/native/plugins/detox-skip-splash",
+      "../../tests/e2e/native/plugins/detox-open-url",
       [
         "expo-build-properties",
         {

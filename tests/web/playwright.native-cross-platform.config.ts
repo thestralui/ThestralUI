@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const port = 9792
 const browsers =
@@ -8,7 +8,7 @@ const browsers =
     ? ['chromium', 'firefox', 'webkit']
     : ['chromium']
 export default defineConfig({
-  testDir: './tests',
+  testDir: '.',
   testMatch: 'NativeCrossPlatformScenarios.test.tsx',
   outputDir: join(tmpdir(), 'thestralui-native-cross-platform-playwright'),
   projects: browsers.map((name) => ({
@@ -19,6 +19,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 2,
   retries: 0,
   webServer: {
+    cwd: resolve(__dirname, '../../apps/harness'),
     command: `PORT=${port} bun run ${process.env.CI ? 'start:web:prod' : 'start:web'} --no-compress`,
     env: {
       NATIVE_CROSS_PLATFORM_LANE: 'web',

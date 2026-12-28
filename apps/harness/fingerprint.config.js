@@ -2,7 +2,7 @@ module.exports = {
   extraSources: [
     {
       type: 'file',
-      filePath: 'android-init.gradle',
+      filePath: '../../tests/e2e/native/android-init.gradle',
       reasons: ['android-build-configuration'],
     },
   ],

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { setupPage } from '../test-utils'
+import { setupPage } from '../web/test-utils'
 
 test('T-13 notification settings retain the selected value and focused control at narrow widths and zoom', async ({
   page,

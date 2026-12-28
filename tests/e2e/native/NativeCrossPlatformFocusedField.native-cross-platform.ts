@@ -1,5 +1,5 @@
 import { by, device, element, waitFor } from 'detox'
-import { assertNamedField } from '../scenarios/hierarchy'
+import { assertNamedField } from '../../support/scenarios/hierarchy'
 import { readDeviceHierarchy } from './utils/nativeCrossPlatformHierarchy'
 
 it('the labelled workspace field owns input focus', async () => {

@@ -8,9 +8,8 @@ const config = getDefaultConfig(projectRoot)
 
 // block unnecessary directories from metro file crawling
 config.resolver.blockList = [
-  /code\/thestralui\.dev\//,
-  /code\/.*\/__tests__\//,
-  /code\/.*\/\.maestro\//,
+  /(?:code|apps|tests)\/.*\/__tests__\//,
+  /tests\/e2e\/maestro\/.*\/\.maestro\//,
 ]
 
 config.watchFolders = [monorepoRoot]

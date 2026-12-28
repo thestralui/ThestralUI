@@ -37,7 +37,7 @@ import {
   useDocumentColors,
 } from './BookDocument'
 import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
-import type { navigationCases } from './roster'
+import type { navigationCases } from '../../../../tests/visual/native/roster'
 
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }

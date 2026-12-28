@@ -12,7 +12,7 @@
     },
     "plugins": [
       "expo-font",
-      "../packages/native-ci/plugins/context-menu-warnings"
+      "../../code/packages/native-ci/plugins/context-menu-warnings"
     ],
     "android": {
       "package": "dev.thestralui.testappgo"

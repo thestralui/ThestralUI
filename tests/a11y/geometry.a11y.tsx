@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { catalog } from './catalog'
-import type { Violation } from '../../../../scripts/lib/exceptions'
+import type { Violation } from '../../repo/ci/lib/exceptions'
 import { reportFindings } from './findings'
 import { tabStopKey } from './keys'
 
@@ -89,7 +89,7 @@ for (const [name, selector] of Object.entries(primary)) {
       }, zoom)
       for (const issue of await reflowIssues(page, control, focusable, value)) {
         findings.push({
-          path: `code/test-app/src/families/${name}Fixture.tsx`,
+          path: `apps/harness/src/families/${name}Fixture.tsx`,
           rule: 'T-13/reflow',
           snippet: `${width}px ${zoom}x | ${issue}`,
         })
@@ -156,7 +156,7 @@ test.describe('touch pointer', () => {
           const issue = await targetIssues(locator, 24)
           if (issue)
             return {
-              path: 'code/test-app/src/usecases/ControlSizesCase.tsx',
+              path: 'apps/harness/src/usecases/ControlSizesCase.tsx',
               rule: 'T-14/touch-target',
               snippet: id,
               message: `${id}: ${issue}`,

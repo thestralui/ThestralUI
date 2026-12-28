@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { by, device, element, expect as detoxExpect } from 'detox'
-import { androidHierarchy, iosHierarchy } from '../../scenarios/hierarchy'
+import { androidHierarchy, iosHierarchy } from '../../../support/scenarios/hierarchy'
 import { runAdb } from './detox'
 
 async function nativeViews(matcher: Detox.NativeMatcher) {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { median } from '../../comparisons/benchmark-statistics'
+import { median } from '../../apps/benchmarks/benchmark-statistics'
 import { setupPage } from './test-utils'
 
 test('compare mount and scroll frame drops across 1,000 rows', async ({ page }) => {

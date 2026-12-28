@@ -49,7 +49,7 @@ import { useThemeName, YStack } from 'thestralui'
 import { LinearGradient } from 'thestralui/linear-gradient'
 import { AndroidCenter } from './AndroidCenter'
 import { DialogPortals, SliderFlick, WiringCases } from './WiringCases'
-import { wiringCases } from './wiringRoster'
+import { wiringCases } from '../../../../tests/visual/native/wiringRoster'
 import { ReviewCases, reviewRoute } from './ReviewCases.native'
 import { NavigationCases } from './NavigationCases'
 import { InputCases } from './InputCases'
@@ -60,7 +60,7 @@ import {
   navigationCases,
   popupWithStatusBar,
   type NativeCase,
-} from './roster'
+} from '../../../../tests/visual/native/roster'
 
 const noop = () => {}
 const menu: MenuItem[] = [

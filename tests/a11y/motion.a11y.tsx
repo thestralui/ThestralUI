@@ -4,7 +4,7 @@ import { text } from 'node:stream/consumers'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Anchor, ThestralUIProvider, createThestralUI } from 'thestralui'
-import { ANIMATION_DRIVERS, setupPage } from '../test-utils'
+import { ANIMATION_DRIVERS, setupPage } from '../web/test-utils'
 
 const openCase = (page: Page, scenario: string, animationDriver = 'css') =>
   setupPage(page, {

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 const port = process.env.PORT || '19710'
@@ -5,7 +6,7 @@ const baseURL = `http://localhost:${port}`
 const browsers = ['chromium', 'firefox', 'webkit'] as const
 
 export default defineConfig({
-  testDir: './tests/a11y',
+  testDir: '.',
   testMatch: '**/*.a11y.tsx',
   projects: browsers.map((browserName) => ({
     name: browserName,
@@ -14,6 +15,7 @@ export default defineConfig({
   })),
   use: { baseURL, headless: true, viewport: { width: 1280, height: 900 } },
   webServer: {
+    cwd: resolve(__dirname, '../../apps/harness'),
     command: `PORT=${port} bun run start:web`,
     // Native file watchers exhaust the macOS descriptor limit on this workspace.
     env: process.platform === 'darwin' ? { WATCHPACK_POLLING: '2000' } : {},

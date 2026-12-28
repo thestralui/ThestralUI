@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { TEST_IDS } from '../src/constants/test-ids'
+import { TEST_IDS } from '../../apps/harness/src/constants/test-ids'
 
 import { setupPage } from './test-utils'
 import { getStyles } from './utils'

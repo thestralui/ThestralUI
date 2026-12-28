@@ -16,7 +16,7 @@ const { basename, join, normalize, sep } = require('node:path')
 
 const compilerFixtures = [
   {
-    testFile: 'e2e/CompilerExtraction.test.ts',
+    testFile: 'tests/e2e/native/CompilerExtraction.test.ts',
     sourceFile: 'src/usecases/CompilerExtraction.tsx',
     nativeFile: 'src/usecases/CompilerExtraction.native.tsx',
     // calibrated to plan.stats.flattened — the old 18 counted _withStableStyle
@@ -24,14 +24,14 @@ const compilerFixtures = [
     extraArgs: ['--expect-optimizations', '8'],
   },
   {
-    testFile: 'e2e/CompilerTernaryActive.test.ts',
+    testFile: 'tests/e2e/native/CompilerTernaryActive.test.ts',
     sourceFile: 'src/usecases/CompilerTernaryActive.tsx',
     nativeFile: 'src/usecases/CompilerTernaryActive.native.tsx',
     checkedIn: true,
     extraArgs: [],
   },
   {
-    testFile: 'e2e/NativeRegistryCorrectness.test.ts',
+    testFile: 'tests/e2e/native/NativeRegistryCorrectness.test.ts',
     sourceFile: 'src/usecases/NativeRegistryCorrectnessCase.tsx',
     nativeFile: 'src/usecases/NativeRegistryCorrectnessCase.native.tsx',
     checkedIn: true,
@@ -40,7 +40,7 @@ const compilerFixtures = [
   },
 ]
 
-const projectRoot = join(__dirname, '..')
+const projectRoot = join(__dirname, '../../../apps/harness')
 
 function normalizeTestPath(testFile) {
   return normalize(testFile).replace(/\\/g, '/')
@@ -178,7 +178,7 @@ function buildCompilerFixtures(selectedFixtures, root, directory, verify = false
     const outputPath = join(outputDir, basename(fixture.sourceFile))
 
     const args = [
-      '../core/cli/dist/index.cjs',
+      '../../code/core/cli/dist/index.cjs',
       'build',
       fixture.sourceFile,
       '--target',

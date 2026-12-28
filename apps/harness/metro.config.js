@@ -1,6 +1,6 @@
 const { getDefaultConfig } = require('expo/metro-config')
 const path = require('path')
-const { metroCompilerFixtures } = require('./e2e/compiler-fixtures')
+const { metroCompilerFixtures } = require('../../tests/e2e/native/compiler-fixtures')
 const { withThestralUI } = require('@thestralui/metro-plugin')
 // Find the project and workspace directories
 const projectRoot = __dirname
@@ -18,9 +18,8 @@ config.resolver.useWatchman = false
 
 // block unnecessary directories from metro file crawling
 config.resolver.blockList = [
-  /code\/thestralui\.dev\//,
-  /code\/.*\/__tests__\//,
-  /code\/.*\/\.maestro\//,
+  /(?:code|apps|tests)\/.*\/__tests__\//,
+  /tests\/e2e\/maestro\/.*\/\.maestro\//,
 ]
 
 // 1. Watch all files within the monorepo

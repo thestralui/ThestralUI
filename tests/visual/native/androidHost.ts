@@ -30,7 +30,7 @@ export function androidBuildTools() {
 // Use a prebuilt Expo release shell containing the Android native modules. Only
 // the disposable copy gets the test bundle, assets and local debug signature.
 export async function prepareAndroidHost(apk: string, dir: string): Promise<string> {
-  const app = resolve(import.meta.dirname, '../..')
+  const app = resolve(import.meta.dirname, '../../../apps/harness')
   const tools = androidBuildTools()
   const zipalign = join(tools, 'zipalign')
   const output = resolve(dir, 'native-controls.apk')
@@ -72,7 +72,7 @@ export async function prepareAndroidHost(apk: string, dir: string): Promise<stri
       copyFileSync(join(fonts, 'Inter-Bold.otf'), join(assets, 'fonts', name))
     }
     const photo = 'live-landscape.jpg'
-    copyFileSync(join(import.meta.dirname, photo), join(assets, photo))
+    copyFileSync(join(app, 'visual/native', photo), join(assets, photo))
 
     copyFileSync(apk, join(cwd, 'unsigned.apk'))
     await execute('zip', ['-q', '-0', '-r', 'unsigned.apk', 'assets'], { cwd })

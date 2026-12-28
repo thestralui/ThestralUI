@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-mkdir -p e2e/artifacts
+mkdir -p ../../tests/e2e/native/artifacts
 
 logcat_ready=false
 for attempt in $(seq 1 30); do
@@ -25,7 +25,7 @@ adb logcat -v threadtime \
   Detox:V \
   ActivityManager:I \
   ActivityTaskManager:I \
-  '*:S' > e2e/artifacts/android-logcat.txt &
+  '*:S' > ../../tests/e2e/native/artifacts/android-logcat.txt &
 logcat_pid=$!
 
 cleanup() {
@@ -35,7 +35,7 @@ cleanup() {
 trap cleanup EXIT
 
 set +e
-bun run ../packages/native-ci/src/run-detox-android.ts \
+bun run ../../code/packages/native-ci/src/run-detox-android.ts \
   --headless \
   --project-root "$PWD" \
   --record-logs failing \

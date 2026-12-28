@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { by, device, element, expect as detoxExpect, waitFor } from 'detox'
-import { readScenarios, runScenario, type Target } from '../scenarios/contract'
-import { nativeTarget } from '../scenarios/hierarchy'
+import { readScenarios, runScenario, type Target } from '../../support/scenarios/contract'
+import { nativeTarget } from '../../support/scenarios/hierarchy'
 import { readScenarioHierarchy } from './utils/nativeCrossPlatformHierarchy'
 
 function androidHeading(name: string) {
@@ -46,7 +46,7 @@ async function iosNamedTrait(
   return control
 }
 
-for (const scenario of readScenarios(join(__dirname, '../scenarios'))) {
+for (const scenario of readScenarios(join(__dirname, '../../support/scenarios'))) {
   it(scenario.id, async () => {
     const platform = device.getPlatform()
     await device.launchApp({
