@@ -13,13 +13,7 @@
   ],
   "references": [
     {
-      "path": "../react-native-use-pressable"
-    },
-    {
       "path": "../react-native-use-responder-events"
-    },
-    {
-      "path": "../use-event"
     },
     {
       "path": "../web"
