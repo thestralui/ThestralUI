@@ -180,6 +180,20 @@ export function inspect(root: string, paths: string[]) {
   for (const path of paths) {
     if (!/\.[cm]?[jt]sx?$/.test(path) || sources.has(path)) continue
     const pkg = find(path)
+    // Until the public facade moves, the pure sources have no separate npm
+    // identity. Apply the same core rules before the package merger.
+    if (!pkg && path.startsWith('packages/core/src/')) {
+      const file = parseFile(root, external, path)
+      inspectSyntax(undefined, file, 'core', emit)
+      for (const { specifier } of file.imports) {
+        if (
+          !specifier.startsWith('.') ||
+          !join(dirname(path), specifier).startsWith('packages/core/src/')
+        )
+          emit(path, 'dependency', specifier)
+      }
+      continue
+    }
     const declaration = /\.d\.[cm]?ts$/.test(path)
     const library =
       pkg && !test.test(path) && !/(?:^|\/)(?:scripts|examples?)\/|\.config\./.test(path)

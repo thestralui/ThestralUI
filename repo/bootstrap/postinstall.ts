@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { join } from 'node:path'
+import { prepareCoreSources } from '../build/core-sources'
+
+prepareCoreSources()
 
 // check if critical packages are built by looking for dist folder
 // using vite-plugin as it's commonly needed and fails loudly if missing

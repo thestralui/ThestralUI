@@ -1,6 +1,4 @@
 import type { LonghandProgram, ParsedValue } from "../ast/valueTypes.js";
-export declare const longhandExpansionTable: Readonly<Record<string, readonly string[]>>;
-export declare function expandToLonghands(prop: string, shorthands?: Record<string, string>): readonly string[];
 /**
 * The merge unit is the clause, keyed by its exact condition set (decision
 * 21): the later contribution replaces the base only when it restates one,

@@ -51,11 +51,8 @@ export const defaultMediaKeys: readonly string[] = [
   'pointerCoarse',
 ]
 
-export type GrammarDecision = {
-  syntax: string
-  decision: 'keep' | 'drop'
-  reason: string
-}
+import type { GrammarDecision } from './formatTable'
+export type { GrammarDecision } from './formatTable'
 
 export const grammarDecisions: readonly GrammarDecision[] = [
   {

@@ -22,6 +22,7 @@
     "!./tests/perf/web/v2-control"
   ],
   "scripts": {
+    "prepare:core": "bun repo/build/core-sources.ts",
     "postinstall": "bun ./repo/bootstrap/postinstall.ts",
     "build:force": "bun run clean:build && bun run build -- --force",
     "build:js": "node ./repo/build/build-workspace.ts --skip-types",

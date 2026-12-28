@@ -1,6 +1,19 @@
-import type { GrammarConfigView } from "./candidate.js";
 import type { TokenCategory } from "./registry.js";
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
+export interface GrammarConfigView {
+	shorthands?: Readonly<Record<string, string>>;
+	mediaNames?: Names;
+	themeNames?: Names;
+	platformNames?: Names;
+	tokenNames?: Partial<Record<TokenCategory, Names>>;
+	/**
+	* the media keys that measure a size, so `@key:` is a meaningful container
+	* query. derived by createGrammarConfigView when the media input carries
+	* query information; absent means UNKNOWN, and the modifier registry then
+	* refuses container claims with a diagnostic rather than over-claiming
+	*/
+	containerSizeNames?: readonly string[];
+}
 type GrammarFontConfig = {
 	size?: Readonly<Record<string, unknown>>;
 	weight?: Readonly<Record<string, unknown>>;
@@ -47,6 +60,11 @@ export declare const propTokenGroupFallbacks: Readonly<Record<string, TokenCateg
 * a candidate cannot be claimed by one side and emitted by the other.
 */
 export declare function createGrammarConfigView(config: GrammarSourceConfig, options?: CreateGrammarConfigViewOptions): GrammarConfigView;
+export declare function hasName(names: Names | undefined, name: string): boolean;
+export declare function hasTokenDomain(config: GrammarConfigView, category: TokenCategory): boolean;
+export declare function hasTokenName(config: GrammarConfigView, category: TokenCategory, name: string): boolean;
+export declare function decimalHalfTokenAlias(name: string): string | null;
+export declare function resolveTokenName(config: GrammarConfigView, category: TokenCategory, name: string): string | null;
 export {};
 
 //# sourceMappingURL=config.d.ts.map

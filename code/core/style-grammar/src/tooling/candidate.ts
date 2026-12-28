@@ -1,5 +1,18 @@
 import { namedCssColors } from '../runtime/namedCssColors'
-import { propTokenGroupFallbacks } from './config'
+import {
+  propTokenGroupFallbacks,
+  hasName,
+  hasTokenDomain,
+  hasTokenName,
+  resolveTokenName,
+  type GrammarConfigView,
+} from './config'
+export {
+  hasTokenName,
+  resolveTokenName,
+  decimalHalfTokenAlias,
+  type GrammarConfigView,
+} from './config'
 import {
   grammarEntries,
   fontWeightNames,
@@ -29,21 +42,6 @@ import { splitColorOpacitySuffix } from '../runtime/colorOpacity'
 import { getSafeAreaEdge } from '../runtime/safeAreaVariables'
 
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>
-
-export interface GrammarConfigView {
-  shorthands?: Readonly<Record<string, string>>
-  mediaNames?: Names
-  themeNames?: Names
-  platformNames?: Names
-  tokenNames?: Partial<Record<TokenCategory, Names>>
-  /**
-   * the media keys that measure a size, so `@key:` is a meaningful container
-   * query. derived by createGrammarConfigView when the media input carries
-   * query information; absent means UNKNOWN, and the modifier registry then
-   * refuses container claims with a diagnostic rather than over-claiming
-   */
-  containerSizeNames?: readonly string[]
-}
 
 export interface ParsedCandidate {
   candidate: string
@@ -202,13 +200,6 @@ const cssLengthUnits =
   '(?:px|em|rem|ex|ch|cap|ic|lh|rlh|vw|vh|vmin|vmax|svw|svh|svmin|svmax|lvw|lvh|lvmin|lvmax|dvw|dvh|dvmin|dvmax|cm|mm|q|in|pt|pc)'
 const cssLengthPattern = new RegExp(`^-?(?:\\d+|\\d*\\.\\d+)${cssLengthUnits}$`, 'i')
 
-function hasName(names: Names | undefined, name: string): boolean {
-  if (!names) return false
-  if (Array.isArray(names)) return names.includes(name)
-  if (names instanceof Set) return names.has(name)
-  return name in names
-}
-
 /**
  * Split a candidate on its unbracketed colons: everything before the last one is a
  * raw modifier, the remainder is the base. `null` for unbalanced brackets or an
@@ -289,46 +280,6 @@ function normalizeModifiers(
     normalized.push(canonical)
   }
   return normalized
-}
-
-function tokenDomain(
-  config: GrammarConfigView,
-  category: TokenCategory
-): Names | undefined {
-  const fallback = propTokenGroupFallbacks[category]
-  return (
-    config.tokenNames?.[category] ||
-    (fallback ? config.tokenNames?.[fallback] : undefined)
-  )
-}
-
-function hasTokenDomain(config: GrammarConfigView, category: TokenCategory): boolean {
-  return tokenDomain(config, category) !== undefined
-}
-
-export function hasTokenName(
-  config: GrammarConfigView,
-  category: TokenCategory,
-  name: string
-): boolean {
-  return resolveTokenName(config, category, name) !== null
-}
-
-// Tailwind spells half-steps as `0.5`; some ThestralUI configs use `0-5`.
-export function decimalHalfTokenAlias(name: string): string | null {
-  const match = /^(-?\d+)\.5$/.exec(name)
-  return match ? `${match[1]}-5` : null
-}
-
-export function resolveTokenName(
-  config: GrammarConfigView,
-  category: TokenCategory,
-  name: string
-): string | null {
-  const names = tokenDomain(config, category)
-  if (hasName(names, name)) return name
-  const alias = decimalHalfTokenAlias(name)
-  return alias !== null && hasName(names, alias) ? alias : null
 }
 
 function entriesForProps(props: readonly string[]): GrammarEntry[] {

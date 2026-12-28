@@ -1,5 +1,4 @@
-import type { GrammarConfigView } from "../tooling/candidate.js";
-export declare const configRevisionSymbol: unique symbol;
+import type { GrammarConfigView } from "../tooling/config.js";
 export declare const modifierKindState = 1;
 export declare const modifierKindMedia = 2;
 export declare const modifierKindPlatform = 3;

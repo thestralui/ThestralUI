@@ -1,5 +1,4 @@
 import type { ResolvedPayload } from "./resolvePayload.js";
-export declare function serializePayloadWeb(resolved: ResolvedPayload, toVar: (name: string) => string): string;
 export interface SerializeNativeOptions {
 	/**
 	* `px-to-number` finalizes a single `<number>px` result to the bare number,

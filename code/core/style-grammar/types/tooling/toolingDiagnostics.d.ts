@@ -1,4 +1,4 @@
-import type { GrammarConfigView } from "./candidate.js";
+import type { GrammarConfigView } from "./config.js";
 import { type CandidateContribution, type CandidatePropertyMismatch } from "./candidateTarget.js";
 import { type GrammarSourceConfig } from "./config.js";
 import { type PayloadShapeDiagnostic } from "../ast/payloadShape.js";

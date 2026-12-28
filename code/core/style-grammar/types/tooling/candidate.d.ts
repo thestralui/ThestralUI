@@ -1,19 +1,6 @@
-import { type GrammarEntry, type TokenCategory } from "./registry.js";
-type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
-export interface GrammarConfigView {
-	shorthands?: Readonly<Record<string, string>>;
-	mediaNames?: Names;
-	themeNames?: Names;
-	platformNames?: Names;
-	tokenNames?: Partial<Record<TokenCategory, Names>>;
-	/**
-	* the media keys that measure a size, so `@key:` is a meaningful container
-	* query. derived by createGrammarConfigView when the media input carries
-	* query information; absent means UNKNOWN, and the modifier registry then
-	* refuses container claims with a diagnostic rather than over-claiming
-	*/
-	containerSizeNames?: readonly string[];
-}
+import { type GrammarConfigView } from "./config.js";
+export { hasTokenName, resolveTokenName, decimalHalfTokenAlias, type GrammarConfigView } from "./config.js";
+import { type GrammarEntry } from "./registry.js";
 export interface ParsedCandidate {
 	candidate: string;
 	base: string;
@@ -46,9 +33,6 @@ export declare function splitCandidate(candidate: string): {
 	modifiers: string[];
 	base: string;
 } | null;
-export declare function hasTokenName(config: GrammarConfigView, category: TokenCategory, name: string): boolean;
-export declare function decimalHalfTokenAlias(name: string): string | null;
-export declare function resolveTokenName(config: GrammarConfigView, category: TokenCategory, name: string): string | null;
 export declare function parseCandidate(candidate: string, config: GrammarConfigView): ParsedCandidate | null;
 export declare function classifyCandidate(candidate: string, config: GrammarConfigView): CandidateClassification;
 export interface FormatCandidateInput {
@@ -60,6 +44,5 @@ export interface FormatCandidateInput {
 export declare function formatCandidate({ prop, value, valueKind, modifiers }: FormatCandidateInput, config?: GrammarConfigView): string | null;
 export declare function encodeArbitrary(value: string): string;
 export declare function decodeArbitrary(value: string): string;
-export {};
 
 //# sourceMappingURL=candidate.d.ts.map
