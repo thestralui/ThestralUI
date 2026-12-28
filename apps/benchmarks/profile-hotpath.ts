@@ -74,7 +74,10 @@ function findSourceMap(directory: string): string {
 
 function normalizeSource(source: string) {
   const normalized = source.replaceAll('\\', '/')
-  const marker = normalized.lastIndexOf('/code/')
+  const marker = Math.max(
+    normalized.lastIndexOf('/code/'),
+    normalized.lastIndexOf('/apps/benchmarks/')
+  )
   if (marker >= 0) return normalized.slice(marker + 1)
   const dependency = normalized.split('node_modules/').at(-1)
   if (dependency !== normalized) return `node_modules/${dependency}`

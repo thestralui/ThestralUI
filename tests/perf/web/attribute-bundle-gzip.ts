@@ -153,7 +153,7 @@ function canonicalId(source: string) {
       workspace[1] === 'thestralui' ? 'thestralui' : `@thestralui/${workspace[1]}`
     return `${pkg}::${workspace[2]}`
   }
-  const local = path.match(/\/code\/(.*)$/)
+  const local = path.match(/\/(?:code|apps(?=\/benchmarks\/))\/(.*)$/)
   return `fixture::${local ? local[1] : path}`
 }
 
