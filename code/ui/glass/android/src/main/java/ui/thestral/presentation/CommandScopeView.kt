@@ -130,7 +130,8 @@ private class KeyboardScopes(private val window: Window, private val original: W
   }
 }
 
-class CommandScopeView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+class CommandScopeView(context: Context, appContext: AppContext) :
+  ExpoView(context, appContext), TouchTransparentLayer {
   var commands: List<KeyboardCommand> = emptyList()
   private val onInvoke by EventDispatcher<Map<String, String>>()
   private val scope = KeyboardScope(this, { commands }) { onInvoke(mapOf("value" to it)) }

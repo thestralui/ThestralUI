@@ -47,6 +47,12 @@ class MaterialBlurView(context: Context, appContext: AppContext) : ExpoView(cont
   }
 }
 
+// ExpoView defaults to AUTO in Fabric and Gesture Handler. A presentation
+// host can cover the screen, but only its children should receive touches.
+internal interface TouchTransparentLayer : ReactPointerEventsView {
+  override val pointerEvents get() = PointerEvents.BOX_NONE
+}
+
 /** Both card styles get their shape, tonal container and elevation from Material 3. */
 class MaterialSurfaceView(context: Context, appContext: AppContext) :
   ExpoView(context, appContext), ReactPointerEventsView {

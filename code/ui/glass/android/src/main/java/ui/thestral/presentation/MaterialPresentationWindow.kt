@@ -96,8 +96,10 @@ internal fun selectShareText(view: View, value: String): Boolean {
     view.onTextContextMenuItem(android.R.id.selectAll)
 }
 
-/** The presentation's Android window owns input dispatch, accessibility and Back. */
-class MaterialPresentationWindow(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+// The Dialog owns input dispatch in a separate window. Its full-size owner
+// stays mounted over the trigger even while the Dialog is closed.
+class MaterialPresentationWindow(context: Context, appContext: AppContext) :
+  ExpoView(context, appContext), TouchTransparentLayer {
   private val onRequestClose by EventDispatcher<Map<String, String>>()
   private val onViewport by EventDispatcher<Map<String, Double>>()
   // The existing share host is edge-to-edge. A retained Portal replaces
