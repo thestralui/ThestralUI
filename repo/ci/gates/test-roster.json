@@ -2223,6 +2223,7 @@
       "tests/web/DismissableBrowser.test.ts": [
         "Escape also implements the declared React event contract",
         "Escape dismisses the newer Sheet above a layer",
+        "a modal isolates layers mounted in the same commit before the first paint",
         "a modal makes lower layers unhittable even with explicit pointer events",
         "a simultaneously mounted nested layer receives Escape first",
         "a touch canceled by scrolling cannot dismiss on the next inside click",
@@ -4450,6 +4451,7 @@
       "tests/web/DismissableBrowser.test.ts": [
         "Escape also implements the declared React event contract",
         "Escape dismisses the newer Sheet above a layer",
+        "a modal isolates layers mounted in the same commit before the first paint",
         "a modal makes lower layers unhittable even with explicit pointer events",
         "a simultaneously mounted nested layer receives Escape first",
         "a touch canceled by scrolling cannot dismiss on the next inside click",
@@ -6370,6 +6372,7 @@
       "tests/web/DismissableBrowser.test.ts": [
         "Escape also implements the declared React event contract",
         "Escape dismisses the newer Sheet above a layer",
+        "a modal isolates layers mounted in the same commit before the first paint",
         "a modal makes lower layers unhittable even with explicit pointer events",
         "a simultaneously mounted nested layer receives Escape first",
         "a touch canceled by scrolling cannot dismiss on the next inside click",
@@ -10422,6 +10425,7 @@
         "captured drags leave only when released",
         "contacts leave independently, including cancellation",
         "one contact crossing the boundary does not clear another contact",
+        "read-only Fabric event fields survive pointer normalization and capture",
         "standalone leave follows an uncaptured contact outside the host",
         "the first touch is primary and the ending touch has no pressed buttons",
         "the native device type, mouse buttons and prototype methods survive normalization",
@@ -14100,7 +14104,8 @@
         "a native panel without a running height transition releases its body and remeasures an empty reopen ('opacity 200ms', stub false)",
         "a native panel without a running height transition releases its body and remeasures an empty reopen (undefined, stub true)",
         "a replacement native close keeps its body until the last transition ends",
-        "an empty reopen replaces a previously measured native height with zero"
+        "an empty reopen replaces a previously measured native height with zero",
+        "opening retains fractional native layout through the last frame"
       ],
       "code/ui/components-test/AccordionIntrinsicSize.web.test.tsx": [
         "opening a panel measures it in horizontal flow so it contributes intrinsic width",
@@ -14213,6 +14218,7 @@
       "code/ui/components-test/AdaptSheetState.native.test.tsx": [
         "a drawn Sheet stays open when its owner declines a close request",
         "adapted Select options participate in sheet layout and receive presses with Teleport",
+        "an adapted Dialog lays its live content out in the sheet with Teleport",
         "an adapted Select preserves escape-key and its cancellation",
         "an adapted Select preserves item-press and its cancellation",
         "an adapted Select preserves keyboard and its cancellation",
@@ -16033,6 +16039,7 @@
       ],
       "code/ui/components-test/KeyboardViewport.native.test.tsx": [
         "a content-sized form measures the natural height of its children",
+        "a fitted sheet freezes its full frame and leaves the scroll viewport inside the safe area",
         "a full-screen Android layout does not add a hidden status bar to the safe inset",
         "a nested form leaves the overlap to its outer owner",
         "android converts both coordinates and limits overlap to the keyboard window",
@@ -17711,6 +17718,7 @@
       "code/ui/components-test/PublicContracts.native.test.tsx": [
         "Field uses rendered translation text for its name and hint",
         "StrictMode presents one native alert and translates its default action",
+        "a dialog close uses the live caption of an opaque component before its icon fallback",
         "a native opaque icon gets an accessible name",
         "a translated title wrapper cannot disappear beside a static description",
         "a translation next to literal text cannot be truncated by the native alert parser",
@@ -17858,6 +17866,9 @@
         "selection can resume after a short host gap but expires before a later page at 50 ms"
       ],
       "code/ui/components-test/ReanimatedInitialUpdater.native.test.tsx": [
+        "a dimension can return to auto while other properties still animate",
+        "a settled accordion releases animated dimensions and follows content growth",
+        "disabling a transition clears absent dimensions without publishing unrelated statics",
         "initial updater run with a raw primitive: 'spring on a number'",
         "initial updater run with a raw primitive: 'timing on a painted color'"
       ],
