@@ -45,7 +45,6 @@ export type {
   ConversionReason,
   ConversionTargets,
   HostView,
-  LegacyConditionError,
   ModifierRegistryView,
   ParsedClause,
   ParsedValue,

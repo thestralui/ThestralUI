@@ -13,7 +13,7 @@ import { generateFingerprint } from './fingerprint'
  * Check if any iOS simulator is booted and available for testing.
  * Returns true if at least one simulator is booted.
  */
-export function hasBootedSimulator(): boolean {
+function hasBootedSimulator(): boolean {
   return !!getBootedSimulatorUDID()
 }
 

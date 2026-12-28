@@ -16,7 +16,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LSP_ROOT="$(cd "$HERE/../.." && pwd)"
-REPO_ROOT="$(cd "$LSP_ROOT/../.." && pwd)"
+REPO_ROOT="$(cd "$LSP_ROOT/../../.." && pwd)"
 BINARY="${1:-$LSP_ROOT/target/release/thestralui-lsp}"
 
 if [ ! -x "$BINARY" ]; then

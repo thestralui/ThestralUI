@@ -5,9 +5,9 @@ import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-const repositoryRoot = resolve(import.meta.dirname, '../../../..')
+const repositoryRoot = resolve(import.meta.dirname, '../../..')
 const integrationRoot = resolve(repositoryRoot, 'tests/consumers/integration')
-const builtCliCompiler = resolve(repositoryRoot, 'code/core/cli/dist/build.cjs')
+const builtCliCompiler = resolve(repositoryRoot, 'devtools/cli/dist/build.cjs')
 
 describe('CLI shared compiler runtime', () => {
   it('loads the built CommonJS entry and compiles one file with CSS', async () => {
@@ -65,7 +65,7 @@ describe('CLI shared compiler runtime', () => {
 describe('strict project checking', () => {
   it('builds a fresh config, rejects a typo, and checks subsequent edits', async () => {
     const root = await mkdtemp(join(tmpdir(), 'thestralui-strict-project-'))
-    const cli = resolve(repositoryRoot, 'code/core/cli/dist/index.cjs')
+    const cli = resolve(repositoryRoot, 'devtools/cli/dist/index.cjs')
     try {
       await symlink(join(repositoryRoot, 'node_modules'), join(root, 'node_modules'))
       await writeFile(

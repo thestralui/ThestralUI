@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cloneStarter } from '../src/helpers/cloneStarter'
+import { map } from './starter-fixture'
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }))
 afterEach(() => vi.unstubAllEnvs())
@@ -8,7 +9,8 @@ afterEach(() => vi.unstubAllEnvs())
 it('passes the CI branch to Git as one argument without a shell', async () => {
   const branch = 'feature/review notes'
   vi.stubEnv('THESTRALUI_STARTER_REF', branch)
-  const { templates } = await import('../src/templates')
+  const { createTemplates } = await import('../src/templates')
+  const templates = createTemplates(map)
   vi.mocked(execFileSync).mockImplementation((_file, args) => {
     if (Array.isArray(args) && args[0] === 'fetch') throw new Error('Invalid ref')
     return Buffer.alloc(0)

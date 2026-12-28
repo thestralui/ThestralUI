@@ -2,16 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { templates } from '../templates'
-
-// Library packages can have different versions at the selected ref.
-const workspaceManifests: Record<string, string> = {
-  thestralui: 'code/ui/thestralui/package.json',
-  '@thestralui/config': 'code/core/config/package.json',
-  '@thestralui/core': 'code/core/core/package.json',
-  '@thestralui/vite-plugin': 'code/compiler/vite-plugin/package.json',
-  '@thestralui/eslint-plugin': 'code/core/eslint-plugin/package.json',
-}
+import type { Template } from '../templates'
 
 const git = (args: string[], cwd?: string) => {
   console.info('$ git', ...args)
@@ -22,11 +13,11 @@ const git = (args: string[], cwd?: string) => {
 }
 
 export const cloneStarter = async (
-  template: (typeof templates)[number],
+  template: Template,
   resolvedProjectPath: string,
   projectName: string
 ) => {
-  const repo = template.repo
+  const { repo, manifests: workspaceManifests } = template
   const checkout = await mkdtemp(join(tmpdir(), 'thestralui-starter-'))
   try {
     const clone = [
@@ -112,5 +103,3 @@ export const cloneStarter = async (
     await rm(checkout, { recursive: true, force: true })
   }
 }
-
-export { workspaceManifests }

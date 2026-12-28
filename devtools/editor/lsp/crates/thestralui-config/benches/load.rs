@@ -12,10 +12,10 @@ use criterion::{Criterion, criterion_group, criterion_main};
 use thestralui_config::{ConfigHandle, load_from_slice};
 
 fn artifact_path() -> PathBuf {
-    // crates/thestralui-config -> code/lsp -> code -> repo root
+    // crates/thestralui-config -> devtools/editor/lsp -> repo root
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../..")
-        .join("code/thestralui.dev/.thestralui/thestralui.config.json")
+        .join("../../../../..")
+        .join("apps/docs-site/.thestralui/thestralui.config.json")
 }
 
 fn read_artifact() -> Vec<u8> {

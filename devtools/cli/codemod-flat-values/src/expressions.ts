@@ -56,9 +56,9 @@ export function staticLeafValue(
   return null
 }
 
-export type LiteralKind = 'number' | 'string' | 'nullish'
+type LiteralKind = 'number' | 'string' | 'nullish'
 
-export interface TreeError {
+interface TreeError {
   code: string
   message: string
 }

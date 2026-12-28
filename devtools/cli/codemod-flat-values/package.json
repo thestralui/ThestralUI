@@ -17,8 +17,8 @@
     "watch": "bun run build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
-    "dry-run": "cd ../../.. && bun code/core/codemod-flat-values/src/index.ts --report code/core/codemod-flat-values/dry-run-report.md code/test-app/src/usecases code/ui/thestralui/src/components/Button.tsx",
-    "write": "cd ../../.. && bun code/core/codemod-flat-values/src/index.ts --write --report code/core/codemod-flat-values/dry-run-report.md code/test-app/src/usecases code/ui/thestralui/src/components/Button.tsx",
+    "dry-run": "cd ../../.. && bun devtools/cli/codemod-flat-values/src/index.ts --report devtools/cli/codemod-flat-values/dry-run-report.md apps/harness/src/usecases code/ui/thestralui/src/components/Button.tsx",
+    "write": "cd ../../.. && bun devtools/cli/codemod-flat-values/src/index.ts --write --report devtools/cli/codemod-flat-values/dry-run-report.md apps/harness/src/usecases code/ui/thestralui/src/components/Button.tsx",
     "test": "bun test --timeout 20000 test",
     "test:web": "bun test --timeout 20000 test",
     "typecheck": "tsc --noEmit"

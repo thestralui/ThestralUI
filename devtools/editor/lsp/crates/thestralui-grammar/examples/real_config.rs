@@ -10,8 +10,8 @@ use thestralui_grammar::{Vocabulary, complete, diagnose};
 
 fn main() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../..")
-        .join("code/thestralui.dev/.thestralui/thestralui.config.json");
+        .join("../../../../..")
+        .join("apps/docs-site/.thestralui/thestralui.config.json");
 
     let bytes = std::fs::read(&path)
         .unwrap_or_else(|e| panic!("needs the real artifact at {}: {e}", path.display()));

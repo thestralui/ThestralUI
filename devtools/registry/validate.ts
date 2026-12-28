@@ -36,7 +36,7 @@ const FILE_TYPES = new Set([
 
 const TARGET_REQUIRED = new Set(['registry:file', 'registry:page'])
 
-export function validateItem(item: RegistryItem, where: string): string[] {
+function validateItem(item: RegistryItem, where: string): string[] {
   const errs: string[] = []
   const at = (msg: string) => errs.push(`${where}: ${msg}`)
 

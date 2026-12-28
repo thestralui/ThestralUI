@@ -8,7 +8,7 @@ import type { RegistryItem } from './types'
 // of the real shadcn CLI — so a blank web OR expo app can install a thestralui item
 // deterministically in CI.
 
-export type InstallResult = {
+type InstallResult = {
   items: string[] // item names installed, in dependency order
   files: string[] // absolute paths written
   dependencies: string[] // union of npm deps across installed items

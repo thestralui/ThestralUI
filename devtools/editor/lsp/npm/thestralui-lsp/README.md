@@ -95,7 +95,7 @@ Set `THESTRALUI_LSP_BINARY` to point every editor and `binaryPath()` at your own
 build. This is also the answer for a platform with no prebuilt binary.
 
 ```sh
-cd code/lsp && cargo build --release -p thestralui-lsp
+cd devtools/editor/lsp && cargo build --release -p thestralui-lsp
 export THESTRALUI_LSP_BINARY="$PWD/target/release/thestralui-lsp"
 ```
 

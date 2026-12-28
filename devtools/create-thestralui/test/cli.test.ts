@@ -210,7 +210,7 @@ it('scaffolds Expo and Next with a local design workspace and released library v
   const manifest = readManifest(path.join(project, 'package.json'))
   expect(manifest.name).toBe(name)
   expect(manifest.devDependencies['@thestralui/eslint-plugin']).toBe(
-    readManifest(path.join(root, 'code/core/eslint-plugin/package.json')).version
+    readManifest(path.join(root, workspaceManifests.eslintPlugin)).version
   )
   for (const app of ['expo', 'next']) {
     expect(
@@ -223,7 +223,7 @@ it('scaffolds Expo and Next with a local design workspace and released library v
     readManifest(path.join(project, 'apps/next/package.json')).dependencies[
       '@thestralui/core'
     ]
-  ).toBe(readManifest(path.join(root, 'code/core/core/package.json')).version)
+  ).toBe(readManifest(path.join(root, workspaceManifests.core)).version)
   const design = readManifest(path.join(project, 'packages/design/package.json'))
   expect(design.dependencies.thestralui).toBe(
     `npm:@thestralui/thestralui@${readManifest(path.join(root, workspaceManifests.thestralui)).version}`
@@ -281,7 +281,7 @@ it('generates an app from the exact release recorded in the installed CLI', () =
         GIT_ALLOW_PROTOCOL: 'file',
         GIT_CONFIG_COUNT: '1',
         GIT_CONFIG_KEY_0: `url.${source}.insteadOf`,
-        GIT_CONFIG_VALUE_0: 'https://github.com/thestralui/ThestralUI.git',
+        GIT_CONFIG_VALUE_0: 'https://github.com/roopism/thestralUI.git',
       },
     }
   )

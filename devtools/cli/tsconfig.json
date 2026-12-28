@@ -1,32 +1,30 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "composite": true
   },
   "references": [
     {
-      "path": "../../compiler/static"
+      "path": "../compiler/static"
     },
     {
-      "path": "../../compiler/vite-plugin"
+      "path": "../bundlers/vite"
     },
     {
-      "path": "../create-theme"
+      "path": "../../code/core/create-theme"
     },
     {
-      "path": "../generate-themes"
+      "path": "../../code/core/generate-themes"
     },
     {
-      "path": "../language-service"
+      "path": "../editor/language-service"
     },
     {
-      "path": "../types"
+      "path": "../../code/core/types"
     }
   ],
-  "exclude": [
-    "types",
-    "dist",
-    "**/__tests__",
-    "tests"
+  "include": [
+    "src",
+    "*.d.ts"
   ]
 }

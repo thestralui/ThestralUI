@@ -15,8 +15,6 @@
   "publishConfig": {},
   "scripts": {
     "start": "./run.js",
-    "//": "disabling for now need to migrate to new stack",
-    "test-disabled": "NODE_ENV=test node -r esbuild-register ../../../node_modules/.bin/playwright test integration.test.ts",
     "test:debug": "bun run test --debug",
     "test": "bun run build:test && vitest run",
     "test:web": "bun run test",
@@ -24,7 +22,8 @@
     "build:test": "bun run build",
     "prerelease": "rimraf ./dist/",
     "prepublish": "bun run build",
-    "build": "thestralui-build --skip-types --bundle",
+    "build": "bun ../../repo/build/starter-map.ts && bun run bundle",
+    "bundle": "thestralui-build --skip-types --bundle",
     "watch": "bun run build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
@@ -37,12 +36,10 @@
     "validate-npm-package-name": "3.0.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
     "@thestralui/build": "workspace:*",
     "@types/node": "^22.1.0",
     "@types/prompts": "2.0.1",
     "@types/validate-npm-package-name": "3.0.0",
-    "esbuild-register": "^3.6.0",
     "tempy": "^3.1.0",
     "vitest": "4.1.11"
   }

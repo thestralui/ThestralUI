@@ -5,8 +5,8 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/thestralui/ThestralUI",
-    "directory": "code/lsp/npm/thestralui-lsp"
+    "url": "https://github.com/roopism/thestralUI",
+    "directory": "devtools/editor/lsp/npm/thestralui-lsp"
   },
   "type": "module",
   "//skipPublish": "the language server requires a separate release. Cross-compile and publish the eight platform leaves before publishing this umbrella. the main release lane cannot build those leaves, so an umbrella cut from it would pin optionalDependencies that do not exist on npm and every editor would silently get no server.",

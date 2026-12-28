@@ -1,6 +1,6 @@
 // The dense theme matrix.
 //
-// Why this shape. A real config artifact (code/thestralui.dev) carries 1,152
+// Why this shape. A real config artifact (apps/docs-site) carries 1,152
 // themes x 236 keys = 271,872 entries in 13.5 MB of JSON, and measuring it
 // showed two properties that decide the layout:
 //

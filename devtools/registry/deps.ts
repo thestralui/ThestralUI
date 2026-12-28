@@ -29,11 +29,11 @@ export function packageNameOf(spec: string): string {
   return spec.split('/')[0]
 }
 
-export function isRelative(spec: string): boolean {
+function isRelative(spec: string): boolean {
   return spec.startsWith('.') || spec.startsWith('/')
 }
 
-export type ClassifiedDeps = {
+type ClassifiedDeps = {
   // external npm packages this skin needs installed (sorted, deduped)
   dependencies: string[]
   // relative specifiers (resolved elsewhere: sibling skins -> registry deps,

@@ -6,7 +6,7 @@
   },
   "references": [
     {
-      "path": "../types"
+      "path": "../../../code/core/types"
     }
   ],
   "exclude": [

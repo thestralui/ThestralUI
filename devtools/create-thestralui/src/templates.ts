@@ -11,34 +11,43 @@ const ref = process.env.THESTRALUI_STARTER_REF
 const releaseRef = !source && !ref ? packageJson.releaseSourceCommit : undefined
 const releaseVersion = releaseRef ? packageJson.version : undefined
 const repo = {
-  url: source || 'https://github.com/thestralui/ThestralUI.git',
-  sshFallback: source ? undefined : 'git@github.com:thestralui/ThestralUI.git',
+  url: source || 'https://github.com/roopism/thestralUI.git',
+  sshFallback: source ? undefined : 'git@github.com:roopism/thestralUI.git',
   ref: ref || releaseRef || 'main',
 }
 
-export const templates = [
-  {
-    title: 'Remix - React Router with Vite',
-    value: 'remix',
-    packageManager: 'bun' as const,
-    releaseVersion,
-    repo: { ...repo, dir: 'code/starters/remix' },
-    extraSteps: starterSteps('To start the Remix development server, run:', ['dev']),
-  },
-  {
-    title: 'Expo + Next.js - native and server-rendered web apps',
-    value: 'expo-next',
-    packageManager: 'bun' as const,
-    releaseVersion,
-    repo: { ...repo, dir: 'code/starters/monorepos/expo-next' },
-    workspaceDirs: ['apps/expo', 'apps/next', 'packages/design'],
-    patches: [
-      'patches/react-native-asset-utils@0.88.0.patch',
-      'patches/expo-modules-core@58.0.22.patch',
-    ],
-    extraSteps: starterSteps('Start the Next or Expo development server:', [
-      'dev:next',
-      'dev:expo',
-    ]),
-  },
-]
+export type StarterMap = ReturnType<
+  typeof import('../../../repo/build/starter-map').starterMap
+>
+
+export function createTemplates({ templates, manifests }: StarterMap) {
+  function starter(value: string) {
+    const { dir, workspaceDirs, patches } = templates[value]
+    return {
+      value,
+      packageManager: 'bun' as const,
+      releaseVersion,
+      repo: { ...repo, dir },
+      workspaceDirs,
+      patches,
+      manifests,
+    }
+  }
+  return [
+    {
+      ...starter('remix'),
+      title: 'Remix - React Router with Vite',
+      extraSteps: starterSteps('To start the Remix development server, run:', ['dev']),
+    },
+    {
+      ...starter('expo-next'),
+      title: 'Expo + Next.js - native and server-rendered web apps',
+      extraSteps: starterSteps('Start the Next or Expo development server:', [
+        'dev:next',
+        'dev:expo',
+      ]),
+    },
+  ]
+}
+
+export type Template = ReturnType<typeof createTemplates>[number]

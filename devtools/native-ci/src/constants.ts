@@ -5,7 +5,6 @@
 import { METRO_HOST, METRO_PORT as defaultMetroPort } from './metro-defaults'
 
 // The local Metro process and the device's adb reverse mapping share this port.
-export { METRO_HOST }
 export const METRO_PORT = Number(process.env.DETOX_METRO_PORT || defaultMetroPort)
 export const METRO_URL = `http://${METRO_HOST}:${METRO_PORT}`
 

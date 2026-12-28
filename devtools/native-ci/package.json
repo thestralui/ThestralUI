@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/roopism/thestralUI",
-    "directory": "code/packages/native-ci"
+    "directory": "devtools/native-ci"
   },
   "bin": {
     "native-ci": "dist/cli.mjs"

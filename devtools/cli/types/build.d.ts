@@ -1,5 +1,5 @@
 import type { CLIResolvedOptions } from '@thestralui/types';
-export type BuildStats = {
+type BuildStats = {
     filesProcessed: number;
     optimized: number;
     flattened: number;
@@ -7,7 +7,7 @@ export type BuildStats = {
     found: number;
     bailed: number;
 };
-export type TrackedFile = {
+type TrackedFile = {
     path: string;
     hardlinkPath: string;
     mtimeAfterWrite: number;
@@ -41,4 +41,5 @@ export declare const build: (options: CLIResolvedOptions & {
     runCommand?: string[];
     dryRun?: boolean;
 }) => Promise<BuildResult>;
+export {};
 //# sourceMappingURL=build.d.ts.map

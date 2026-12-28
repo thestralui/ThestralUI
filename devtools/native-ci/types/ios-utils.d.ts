@@ -2,11 +2,6 @@
  * iOS-specific utilities for Detox test runners
  */
 /**
- * Check if any iOS simulator is booted and available for testing.
- * Returns true if at least one simulator is booted.
- */
-export declare function hasBootedSimulator(): boolean;
-/**
  * Use the same simulator as Detox, falling back to the first booted device
  * only when no device was explicitly requested.
  */

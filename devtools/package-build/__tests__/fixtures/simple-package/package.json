@@ -13,12 +13,9 @@
     "build:bundle": "node ../../../thestralui-build.js --bundle",
     "build:skip-mjs": "node ../../../thestralui-build.js --skip-mjs",
     "build:skip-sourcemaps": "node ../../../thestralui-build.js --skip-sourcemaps",
-    "build:declaration-root": "node ../../../thestralui-build.js --declaration-root",
     "build:ignore-base-url": "node ../../../thestralui-build.js --ignore-base-url",
     "build:watch": "node ../../../thestralui-build.js --watch",
-    "build:minify": "MINIFY=true node ../../../thestralui-build.js",
-    "build:target-web": "THESTRALUI_TARGET=web node ../../../thestralui-build.js",
-    "build:target-native": "THESTRALUI_TARGET=native node ../../../thestralui-build.js"
+    "build:minify": "MINIFY=true node ../../../thestralui-build.js"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

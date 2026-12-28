@@ -1,6 +1,3 @@
-#!/usr/bin/env node
-// inspired by https://github.com/vercel/next.js/blob/0355e5f63f87db489f36db8d814958cb4c2b828b/packages/create-next-app/helpers/examples.ts#L71
-
 import chalk from 'chalk'
 import Commander from 'commander'
 import { execFileSync } from 'node:child_process'
@@ -13,50 +10,51 @@ import { cloneStarter } from './helpers/cloneStarter'
 import { getProjectName } from './helpers/getProjectName'
 import { getTemplateInfo } from './helpers/getTemplateInfo'
 import { validateNpmName } from './helpers/validateNpmPackage'
-import { packageJson } from './templates'
+import { createTemplates, packageJson, type StarterMap } from './templates'
 
-let projectPath = ''
+export async function run(map: StarterMap) {
+  let projectPath = ''
 
-if (IS_TEST) {
-  console.info(`🧐 Running create-thestralui in test mode 🧐`)
-}
+  if (IS_TEST) {
+    console.info(`🧐 Running create-thestralui in test mode 🧐`)
+  }
 
-function exit() {
-  process.exit(0)
-}
+  function exit() {
+    process.exit(0)
+  }
 
-process.on('SIGTERM', exit)
-process.on('SIGINT', exit)
+  process.on('SIGTERM', exit)
+  process.on('SIGINT', exit)
 
-const program = new Commander.Command('create-thestralui')
-  .version(packageJson.version)
-  .arguments('<project-directory>')
-  .action((name) => {
-    projectPath = name
-  })
-  .option(`--info`, 'Just shows the setup guide for the starter.')
-  .option('-t, --template <template>', 'Choose a starter (remix or expo-next).')
-  .option('--skip-install', 'Create the project without installing dependencies.')
-  .allowUnknownOption()
-  .usage(
-    `${chalk.green('<project-directory>')} [options]
+  const program = new Commander.Command('create-thestralui')
+    .version(packageJson.version)
+    .arguments('<project-directory>')
+    .action((name) => {
+      projectPath = name
+    })
+    .option(`--info`, 'Just shows the setup guide for the starter.')
+    .option('-t, --template <template>', 'Choose a starter (remix or expo-next).')
+    .option('--skip-install', 'Create the project without installing dependencies.')
+    .allowUnknownOption()
+    .usage(
+      `${chalk.green('<project-directory>')} [options]
 
-Example usage:
+  Example usage:
 
-${chalk.blueBright('create-thestralui my-app --template remix --skip-install')}`
-  )
-  .parse(process.argv)
+  ${chalk.blueBright('create-thestralui my-app --template remix --skip-install')}`
+    )
+    .parse(process.argv)
 
-if (process.argv.includes('--version')) {
-  console.info(packageJson.version)
-  process.exit(0)
-}
-const info = !!program.info
+  if (process.argv.includes('--version')) {
+    console.info(packageJson.version)
+    process.exit(0)
+  }
+  const info = !!program.info
 
-async function run() {
+  const templates = createTemplates(map)
   try {
     if (info) {
-      const template = await getTemplateInfo(program.template)
+      const template = await getTemplateInfo(templates, program.template)
       if (template?.extraSteps) {
         await template.extraSteps({
           isFullClone: false,
@@ -80,7 +78,7 @@ async function run() {
 
     projectPath ||= await getProjectName(projectPath)
 
-    const template = await getTemplateInfo(program.template)
+    const template = await getTemplateInfo(templates, program.template)
 
     // space
     console.info()
@@ -168,8 +166,3 @@ ${chalk.bold(chalk.red(`Please pick a different project name 🥸`))}`
     process.exit(1)
   }
 }
-
-run().catch((error) => {
-  console.error('An unexpected error occurred:', error)
-  process.exit(1)
-})

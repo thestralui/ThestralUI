@@ -1,10 +1,6 @@
 {
   "compilerOptions": {
     "rootDir": ".",
-    "paths": {
-      "vxrn": ["./packages/vxrn"],
-      "@vxrn/*": ["./packages/*"]
-    },
     "importHelpers": true,
     "allowJs": false,
     "resolveJsonModule": true,

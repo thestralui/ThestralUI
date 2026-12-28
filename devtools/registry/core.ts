@@ -37,7 +37,7 @@ export function discoverSkins(): string[] {
   return bases.sort()
 }
 
-export async function loadManifest(base: string): Promise<SkinManifest> {
+async function loadManifest(base: string): Promise<SkinManifest> {
   const path = join(skinSourceRoot, `${base}.manifest.ts`)
   if (!existsSync(path)) {
     throw new Error(
@@ -86,7 +86,7 @@ export function reprefixDisplayNames(source: string, from: string, to: string): 
 }
 
 // the shipped registry copy uses neutral (unprefixed) identity names.
-export function renderRegistryCopy(skin: Skin): string {
+function renderRegistryCopy(skin: Skin): string {
   return reprefixDisplayNames(skin.source, canonicalDisplayNamePrefix, '')
 }
 
@@ -114,7 +114,7 @@ function siblingSkinBase(spec: string, skinBases: Set<string>): string | null {
 // opt out with `genericsOnly: false` in their manifest.
 const SCALE_REF = /(?:^|[\s"'`])(color-(?:1[0-2]|[1-9]))(?=$|[\s/"'`])/gm
 
-export function assertGenericsOnly(skin: Skin): void {
+function assertGenericsOnly(skin: Skin): void {
   if (skin.manifest.genericsOnly === false) return
   const hits = [
     ...new Set([...skin.source.matchAll(SCALE_REF)].map((match) => match[1])),

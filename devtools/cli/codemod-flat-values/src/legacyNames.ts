@@ -14,14 +14,14 @@ import {
   type ModifierRegistryView,
 } from './grammar'
 
-export interface ContainerRequest {
+interface ContainerRequest {
   /** the media key the container measures */
   size: string
   /** the group name the query is scoped to, or null for the nearest container */
   group: string | null
 }
 
-export interface ResolvedLegacyName {
+interface ResolvedLegacyName {
   /** the spelling handed to the shared converter */
   canonical: string
   /** modifiers replacing the converter's root modifier, when the split applies */

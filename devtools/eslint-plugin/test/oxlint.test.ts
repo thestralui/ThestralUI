@@ -10,7 +10,7 @@ import {
 } from '@thestralui/style-grammar/tooling'
 
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const repositoryDir = resolve(packageDir, '../../..')
+const repositoryDir = resolve(packageDir, '../..')
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'thestralui-oxlint-plugin-'))
 const configPath = join(temporaryDirectory, '.oxlintrc.json')
 const strictConfigPath = join(temporaryDirectory, '.oxlintrc.strict.json')

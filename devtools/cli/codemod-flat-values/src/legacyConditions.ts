@@ -37,7 +37,7 @@ export interface ConvertLegacyConditionOptions {
   registry: ModifierRegistryView
 }
 
-export interface LegacyConditionContribution {
+interface LegacyConditionContribution {
   prop: string
   clause: ParsedClause
 }

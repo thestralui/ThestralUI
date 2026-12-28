@@ -8,14 +8,7 @@
   "types": "dist/types/index.d.ts",
   "scripts": {
     "build": "node ../../../thestralui-build.js",
-    "build:bundle": "node ../../../thestralui-build.js --bundle",
-    "build:skip-mjs": "node ../../../thestralui-build.js --skip-mjs",
-    "build:declaration-root": "node ../../../thestralui-build.js --declaration-root",
-    "build:ignore-base-url": "node ../../../thestralui-build.js --ignore-base-url",
-    "build:watch": "node ../../../thestralui-build.js --watch",
-    "build:minify": "MINIFY=true node ../../../thestralui-build.js",
-    "build:target-web": "THESTRALUI_TARGET=web node ../../../thestralui-build.js",
-    "build:target-native": "THESTRALUI_TARGET=native node ../../../thestralui-build.js"
+    "build:watch": "node ../../../thestralui-build.js --watch"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

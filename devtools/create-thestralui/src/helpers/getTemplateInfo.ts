@@ -1,12 +1,14 @@
 import prompts from 'prompts'
 
-import { templates } from '../templates'
-
-const validTemplates = templates.map(({ value }) => value).join(', ')
+import type { Template } from '../templates'
 
 export const getTemplateInfo = async (
+  templates: Template[],
   template?: string
-): Promise<(typeof templates)[number]> => {
+): Promise<Template> => {
+  const validTemplates = templates.map(({ value }) => value).join(', ')
+  const getValidTemplate = (name?: string) =>
+    typeof name === 'string' && templates.find(({ value }) => value === name)
   let res = getValidTemplate(template)
   if (template && !res) {
     console.warn(`template ${template} is not valid. valid options: ${validTemplates}`)
@@ -29,6 +31,3 @@ export const getTemplateInfo = async (
   }
   return res
 }
-
-const getValidTemplate = (template?: string) =>
-  typeof template === 'string' && templates.find(({ value }) => value === template)

@@ -54,11 +54,6 @@ interface DetoxFailureClassification {
  */
 export declare function classifyDetoxFailures(rawOutput: string): DetoxFailureClassification;
 /**
- * Reset Detox lock file to prevent ECOMPROMISED errors in CI
- * See: https://github.com/wix/Detox/issues/4210
- */
-export declare function resetDetoxLockFile(): Promise<void>;
-/**
  * Run Detox tests with the given options.
  *
  * On failure, retries the failed spec files ONCE when (and only when) every failed

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const cliRoot = process.cwd()
-const toTailwindRoot = join(cliRoot, '../to-tailwind')
+const toTailwindRoot = join(cliRoot, 'to-tailwind')
 const tempDirs: string[] = []
 
 function runCli(args: string[]) {

@@ -156,22 +156,6 @@ const COMMAND_MAP = {
     },
   },
 
-  add: {
-    shorthands: [],
-    description: `Use to add fonts and icons to your monorepo.`,
-    flags: {
-      '--help': Boolean,
-      '--debug': Boolean,
-      '--verbose': Boolean,
-    },
-    async run() {
-      const { _ } = arg(this.flags)
-      const { installGeneratedPackage } = require('./add')
-      const [, type, path] = _
-      await installGeneratedPackage(type, path)
-    },
-  },
-
   icons: {
     shorthands: [],
     description: `Generate themed SVG icon components from Lucide, Heroicons, Phosphor, or a folder of svgs.`,
@@ -346,27 +330,6 @@ $ thestralui migrate --from v1`,
         useDefaultConfig: flags['--use-default-config'],
         renameDom: flags['--rename-dom'],
       })
-    },
-  },
-
-  'update-template': {
-    shorthands: ['ut'],
-    description: `Used to update your git repo with the source template. (e.g. Takeout)`,
-    flags: {
-      '--help': Boolean,
-      '--template-repo': String,
-      '--ignored-patterns': String,
-    },
-    async run() {
-      const flags = arg(this.flags)
-      const { updateTemplate } = require('./update-template')
-      if (!flags['--template-repo']) {
-        throw new Error('--template-repo is required')
-      }
-      await updateTemplate(
-        flags['--template-repo'],
-        flags['--ignored-patterns']?.split(' ')
-      )
     },
   },
 

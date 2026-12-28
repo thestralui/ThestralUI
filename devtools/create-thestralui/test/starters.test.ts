@@ -6,13 +6,13 @@ import { temporaryDirectory } from 'tempy'
 import {
   createStarterSource,
   readManifest,
+  root,
   starterPath,
   workspaceManifests,
 } from './starter-fixture'
 
-const startersDir = path.join(__dirname, '../../../../apps/starters')
 describe('remix starter', () => {
-  const dir = path.join(startersDir, 'remix')
+  const dir = path.join(root, starterPath)
 
   it('has workspace:* thestralui deps', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf-8'))

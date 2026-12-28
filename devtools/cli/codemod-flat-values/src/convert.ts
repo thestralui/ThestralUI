@@ -68,14 +68,14 @@ export interface Flag {
 }
 
 /** one converted flat prop, as the report suggests writing it */
-export interface EmittedProgram {
+interface EmittedProgram {
   name: string
   /** the flat program text, with `${...}` where the source was dynamic */
   value: string
   dynamic: boolean
 }
 
-export interface ConversionFinding {
+interface ConversionFinding {
   property: string
   verdict: 'needs-relocation' | 'unknown-host' | 'ineligible'
   reasons: readonly ConversionReason[]
@@ -175,7 +175,7 @@ interface Slot {
   dynamic: boolean
 }
 
-export interface Site {
+interface Site {
   kind: SiteKind
   registry: ModifierRegistryView
   /** which `group` declarations have a proven descendant needing a query container */

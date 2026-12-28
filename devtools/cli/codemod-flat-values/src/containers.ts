@@ -24,7 +24,7 @@ import { isLegacyConditionName, resolveLegacyName } from './legacyNames'
 /** the element or styled config that declares `group` */
 type Declaration = JsxAttribute | PropertyAssignment
 
-export interface ContainerTarget {
+interface ContainerTarget {
   /** the group name the declaration carries, or the empty string for the unnamed group */
   group: string
   /** a consumer named this group, so the container needs a name to match */

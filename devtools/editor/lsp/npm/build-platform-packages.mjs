@@ -92,7 +92,10 @@ for (const target of wanted) {
     version: umbrella.version,
     description: `The ${target.os}-${target.cpu} binary for @thestralui/lsp`,
     license: umbrella.license,
-    repository: { ...umbrella.repository, directory: `code/lsp/npm/${target.pkg}` },
+    repository: {
+      ...umbrella.repository,
+      directory: `devtools/editor/lsp/npm/${target.pkg}`,
+    },
     // npm reads these to decide whether this optional dependency applies
     os: [target.os],
     cpu: [target.cpu],

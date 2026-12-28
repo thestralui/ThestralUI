@@ -232,7 +232,7 @@ export function classifyDetoxFailures(rawOutput: string): DetoxFailureClassifica
  * Reset Detox lock file to prevent ECOMPROMISED errors in CI
  * See: https://github.com/wix/Detox/issues/4210
  */
-export async function resetDetoxLockFile(): Promise<void> {
+async function resetDetoxLockFile(): Promise<void> {
   console.info('Resetting Detox lock file...')
   const proc = Bun.spawn(['npx', 'detox', 'reset-lock-file'], {
     stdout: 'inherit',

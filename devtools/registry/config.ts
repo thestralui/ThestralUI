@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 
-// repo root (this file is repo/release/lib/registry/config.ts)
-export const repoRoot = join(import.meta.dir, '../../../..')
+// repo root (this file is devtools/registry/config.ts)
+export const repoRoot = join(import.meta.dir, '../..')
 
 // ---------------------------------------------------------------------------
 // skin source root — the single source of truth.

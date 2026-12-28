@@ -1,4 +1,4 @@
-import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
+import { createTestWorkspace } from '../../../repo/ci/lib/test-workspace'
 import { execSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
@@ -19,9 +19,9 @@ import { join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 
-const repositoryRoot = join(__dirname, '../../../..')
+const repositoryRoot = join(__dirname, '../../..')
 const { root: workspace, dispose } = createTestWorkspace('thestralui-build-')
-const buildDir = join(workspace, 'code/packages/build')
+const buildDir = join(workspace, 'devtools/package-build')
 const fixtures = join(buildDir, '__tests__/fixtures')
 const watchPackagePath = join(fixtures, 'watch-package')
 const watchDistPath = join(watchPackagePath, 'dist')
@@ -54,7 +54,7 @@ function prepareWorkspace() {
     join(workspace, 'package.json'),
     JSON.stringify({
       private: true,
-      workspaces: ['code/packages/build/__tests__/fixtures/*'],
+      workspaces: ['devtools/package-build/__tests__/fixtures/*'],
     })
   )
   symlinkSync(

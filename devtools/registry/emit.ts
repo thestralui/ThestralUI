@@ -21,7 +21,7 @@ import {
   stateToModifier,
   stateNames,
   stateToSelector,
-} from '../../../../code/core/style-grammar/src/runtime/states'
+} from '../../code/core/style-grammar/src/runtime/states'
 
 const JSON_INDENT = 2
 
@@ -159,7 +159,7 @@ export function checkSkinPackageExports(skins: Skin[]): string[] {
   return issues
 }
 
-export function writeSkinPackageExports(skins: Skin[]): void {
+function writeSkinPackageExports(skins: Skin[]): void {
   const pkg = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
   const expected = buildSkinPackageExports(skins)
   const expectedKeys = new Set(Object.keys(expected))
@@ -180,7 +180,7 @@ export function writeSkinPackageExports(skins: Skin[]): void {
   writeFileSync(skinPackagePath, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
-export type DriftEntry = {
+type DriftEntry = {
   consumer: string
   skin: string
   path: string // repo-relative
