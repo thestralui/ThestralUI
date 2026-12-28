@@ -1,9 +1,0 @@
-@layer thestralui {
-  @font-face {
-    font-family: 'Fira Mono';
-    font-display: block;
-    font-style: normal;
-    font-weight: 700;
-    src: url('../sources/FiraMono-Bold.ttf') format('truetype');
-  }
-}

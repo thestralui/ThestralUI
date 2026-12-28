@@ -9,14 +9,14 @@ export const createFiraMonoFont = <A extends GenericFont<keyof typeof size>>(
 ): A => {
   return createFont({
     family: (isWeb
-      ? '"Fira Mono", Monaco, Consolas, "Ubuntu Mono", monospace'
-      : 'Fira Mono') satisfies (typeof family)['web' | 'native'],
+      ? 'Fira Code, Monaco, Consolas, Ubuntu Mono, monospace'
+      : 'Fira') satisfies (typeof family)['web' | 'native'],
     size,
     lineHeight: Object.fromEntries(
       Object.entries(size).map(([k, v]) => [k, v * 1.3])
     ) as typeof size,
     weight: {
-      4: '400',
+      4: '300',
       6: '700',
     } satisfies typeof scale.weight,
     letterSpacing: {
