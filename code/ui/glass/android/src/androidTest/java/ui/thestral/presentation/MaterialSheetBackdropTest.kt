@@ -603,6 +603,23 @@ class MaterialSheetBackdropTest {
       entry.checkEntry(didAppear = true, animatorsEnabled = false)
       assertEquals("Ordinary completion disarms correction", 1000f, sheet.translationY, 0f)
       entry.restore()
+
+      // Screens captured the inset content height before Material fitted the
+      // window and placed the panel at half of the original decor height.
+      host.layout(0, 0, 1080, 2274)
+      sheet.layout(0, 2274, 1080, 4548)
+      sheet.translationY = 2211f
+      entry = attach()
+      entry.checkEntry(didAppear = true, animatorsEnabled = false)
+      assertEquals("Wait for a visible detent", 2211f, sheet.translationY, 0f)
+      sheet.layout(0, 1074, 1080, 3348)
+      assertEquals(3285f, sheet.y, 0f)
+      entry.checkEntry(didAppear = true, animatorsEnabled = false)
+      assertEquals("Clear the captured offset at the new detent", 1074f, sheet.y, 0f)
+      sheet.translationY = 2211f
+      entry.checkEntry(didAppear = false, animatorsEnabled = false)
+      assertEquals("Leave the exit alone", 2211f, sheet.translationY, 0f)
+      entry.restore()
     }
   }
 
