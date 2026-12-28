@@ -166,20 +166,8 @@ export class ThemeBuilder<
       ...themes,
     }
 
-    // type TemplateToTheme<X> = State['templates'] extends {}
-    //   ? X extends { template: infer Y; nonInheritedValues: infer Z }
-    //     ? Y extends keyof State['templates']
-    //       ? { theme: Record<keyof State['templates'][Y] | keyof Z, string> }
-    //       : X
-    //     : X
-    //   : X
-
     return this as any as ThemeBuilder<
       Omit<State, 'themes'> & {
-        // lets infer template themes directly onto here to avoid some type nesting issues later one
-        // themes: {
-        //   [Key in keyof T]: TemplateToTheme<T[Key]>
-        // } & State['themes']
         themes: T
       },
       FinalTheme
@@ -347,7 +335,6 @@ export class ThemeBuilder<
         : definitions
 
       if (!themeDefinition) {
-        // `No parent for ${themeName}: ${parentName} - Continuing...`
         continue
       }
 
@@ -437,7 +424,6 @@ export class ThemeBuilder<
       const parent = out[parentName]
 
       if (!parent) {
-        // `No parent theme found with name ${parentName} for theme ${themeName} to use as a mask target - Continuing...`
         continue
       }
 
@@ -474,40 +460,3 @@ export class ThemeBuilder<
 export function createThemeBuilder() {
   return new ThemeBuilder({})
 }
-
-// // test types
-// let x = createThemeBuilder()
-//   .addMasks({
-//     test: {
-//       name: 'mask',
-//       mask: (() => {}) as any,
-//     },
-//   })
-//   .addThemes({
-//     light: {
-//       template: '',
-//       palette: '',
-//     },
-//     dark: {
-//       mask: 'test',
-//     },
-//   })
-//   .addChildThemes({
-//     List: [
-//       {
-//         parent: '',
-//         mask: 'test',
-//       },
-//     ],
-//   })
-
-// x
-
-// x.state.themes
-// x.state.masks
-
-// let y = x.addChildThemes({
-//   blue: {
-//     mask: 'ok',
-//   },
-// })

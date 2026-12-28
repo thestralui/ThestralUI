@@ -1,5 +1,8 @@
-import { objectFromEntries, objectKeys } from './helpers'
-import type { BuildTemplates } from './types'
+import {
+  objectFromEntries,
+  objectKeys,
+} from '../../../../../../code/core/config-v5/src/theme-builder/helpers'
+import type { BuildTemplates } from '../../../../../../code/core/config-v5/src/theme-builder/types'
 
 const getTemplates = () => {
   const lightTemplates = getBaseTemplates('light')

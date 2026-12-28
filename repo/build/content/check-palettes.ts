@@ -1,11 +1,14 @@
 import { deepStrictEqual } from 'node:assert'
-import { themes as authoredThemes } from '../src/themes.generate'
-import { colors, themes } from '../src/generated'
-import { colors as v5Colors, themes as v5Themes } from '../src/generated-v5'
+import { themes as authoredThemes } from '../../../code/core/themes/src/themes.generate'
+import { colors, themes } from '../../../packages/content/themes/src/generated'
+import {
+  colors as v5Colors,
+  themes as v5Themes,
+} from '../../../packages/content/themes/src/generated-v5'
 import {
   colors as subtleColors,
   themes as subtleThemes,
-} from '../src/generated-v5-subtle'
+} from '../../../packages/content/themes/src/generated-v5-subtle'
 
 // All three serialized tables must be recoverable from their shipped palettes.
 deepStrictEqual(themes, authoredThemes)

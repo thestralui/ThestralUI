@@ -11,7 +11,7 @@
   ],
   "references": [
     {
-      "path": "../colors"
+      "path": "../../../packages/content/palettes"
     },
     {
       "path": "../web"

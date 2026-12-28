@@ -1,18 +1,22 @@
 import { execFileSync } from 'node:child_process'
 import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const dir = resolve(import.meta.dirname, '..')
-const root = resolve(dir, '../../..')
-const destination = join(dir, 'src/generated.ts')
+const root = resolve(import.meta.dirname, '../../..')
+const dir = join(root, 'code/core/themes')
+const destination = join(root, 'packages/content/themes/src/generated.ts')
+const stage = () =>
+  execFileSync('bun', [join(root, 'repo/build/content/stage.ts'), 'themes'])
+stage()
 const temp = await mkdtemp(join(tmpdir(), 'thestralui-themes-'))
 try {
   const generated = join(temp, 'theme-output.ts')
   execFileSync(
     'node',
     [
-      join(root, 'code/core/cli/dist/index.cjs'),
+      createRequire(join(dir, 'package.json')).resolve('@thestralui/cli'),
       'generate-themes',
       join(dir, 'src/themes.generate.ts'),
       generated,
@@ -30,6 +34,7 @@ try {
     }
   } else {
     await copyFile(generated, destination)
+    stage()
   }
 } finally {
   await rm(temp, { recursive: true, force: true })

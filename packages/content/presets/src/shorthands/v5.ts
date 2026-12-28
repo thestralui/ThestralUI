@@ -1,6 +1,4 @@
-import type { TextStyle } from '@thestralui/web'
-
-export const shorthands = createShorthands({
+export const shorthands = {
   // text
   text: 'textAlign',
 
@@ -37,12 +35,4 @@ export const shorthands = createShorthands({
   shrink: 'flexShrink',
   t: 'top',
   z: 'zIndex',
-})
-
-// type helper
-function createShorthands<A extends Record<string, keyof TextStyle>>(a: A) {
-  return a
-}
-
-export type Shorthands = typeof shorthands
-export type ShorthandKeys = keyof Shorthands
+} as const

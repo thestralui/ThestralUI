@@ -1,4 +1,7 @@
-import { PALETTE_BACKGROUND_OFFSET, type BuildTemplates } from '../theme-builder'
+import {
+  PALETTE_BACKGROUND_OFFSET,
+  type BuildTemplates,
+} from '../../../../../code/core/config-v5/src/theme-builder'
 
 const objectFromEntries = <const T extends readonly (readonly [string, any])[]>(
   entries: T

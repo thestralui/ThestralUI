@@ -1,7 +1,4 @@
-// warning : createShorthands here causes freakout in vite importing react-native
-// and i aint got time for dat
-
-export const shorthands = {
+const publicShorthands = {
   // web-only
   ussel: 'userSelect',
   cur: 'cursor',
@@ -85,16 +82,20 @@ export const shorthands = {
   zi: 'zIndex',
 } as const
 
-// Compiler-only spellings are deliberately absent from the public authoring keys.
-type CompilerShorthands = Partial<
-  Record<'bls' | 'brs' | 'bts' | 'bbs' | 'bxs' | 'bxsh' | 'ox' | 'oy' | 'ol', string>
->
-;(shorthands as CompilerShorthands)['bls'] = 'borderLeftStyle'
-;(shorthands as CompilerShorthands)['brs'] = 'borderRightStyle'
-;(shorthands as CompilerShorthands)['bts'] = 'borderTopStyle'
-;(shorthands as CompilerShorthands)['bbs'] = 'borderBottomStyle'
-;(shorthands as CompilerShorthands)['bxs'] = 'boxSizing'
-;(shorthands as CompilerShorthands)['bxsh'] = 'boxShadow'
-;(shorthands as CompilerShorthands)['ox'] = 'overflowX'
-;(shorthands as CompilerShorthands)['oy'] = 'overflowY'
-;(shorthands as CompilerShorthands)['ol'] = 'outline'
+// Keep the extra compiler spellings out of the public authoring keys.
+const compilerShorthands = {
+  bls: 'borderLeftStyle',
+  brs: 'borderRightStyle',
+  bts: 'borderTopStyle',
+  bbs: 'borderBottomStyle',
+  bxs: 'boxSizing',
+  bxsh: 'boxShadow',
+  ox: 'overflowX',
+  oy: 'overflowY',
+  ol: 'outline',
+} as const
+
+export const shorthands: typeof publicShorthands = {
+  ...publicShorthands,
+  ...compilerShorthands,
+}

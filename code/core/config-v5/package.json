@@ -43,9 +43,9 @@
   },
   "publishConfig": {},
   "scripts": {
-    "build": "thestralui-build",
+    "build": "bun ../../../repo/build/content/stage.ts config-v5 && thestralui-build",
     "test": "bun test tests/v5.test.ts",
-    "watch": "thestralui-build --watch",
+    "watch": "bun ../../../repo/build/content/stage.ts config-v5 && thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
   },

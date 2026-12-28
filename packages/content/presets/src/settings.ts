@@ -1,4 +1,3 @@
-import type { CreateThestralUIProps } from '@thestralui/web'
 import { mediaQueryDefaultActive } from './media'
 
 export const selectionStyles = (theme: Partial<Record<string, string>>) =>
@@ -13,12 +12,12 @@ export const settings = {
   mediaQueryDefaultActive,
   selectionStyles,
   defaultFont: 'body',
-  fastSchemeChange: true,
-  shouldAddPrefersColorThemes: true,
-  allowedStyleValues: 'somewhat-strict-web',
-  addThemeClassName: 'html',
-  onlyAllowShorthands: true,
-  styleCompat: 'web',
-} satisfies CreateThestralUIProps['settings']
+  fastSchemeChange: true as const,
+  shouldAddPrefersColorThemes: true as const,
+  allowedStyleValues: 'somewhat-strict-web' as const,
+  addThemeClassName: 'html' as const,
+  onlyAllowShorthands: true as const,
+  styleCompat: 'web' as const,
+}
 
 export type Settings = typeof settings

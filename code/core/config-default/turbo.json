@@ -1,0 +1,22 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/content/stage.ts",
+        "$TURBO_ROOT$/tests/support/config-default/src/*.ts*"
+      ],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        "src/animations.native.ts",
+        "src/animations.ts",
+        "src/css-animation-hooks.ts",
+        "src/index.ts",
+        "src/presets.ts"
+      ]
+    }
+  }
+}

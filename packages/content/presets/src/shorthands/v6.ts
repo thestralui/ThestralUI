@@ -1,14 +1,14 @@
-import type { TextStyle } from '@thestralui/web'
-
-export const shorthands = createShorthands({
+// v6 = v4/v5 shorthands with the flat-value family and Tailwind-aligned names.
+export const shorthands = {
   // text
   text: 'textAlign',
 
   // view
   b: 'bottom',
-  bg: 'backgroundColor',
+  bg: 'background',
   content: 'alignContent',
   grow: 'flexGrow',
+  h: 'height',
   items: 'alignItems',
   justify: 'justifyContent',
   l: 'left',
@@ -36,13 +36,6 @@ export const shorthands = createShorthands({
   self: 'alignSelf',
   shrink: 'flexShrink',
   t: 'top',
+  w: 'width',
   z: 'zIndex',
-})
-
-// type helper
-function createShorthands<A extends Record<string, keyof TextStyle>>(a: A) {
-  return a
-}
-
-export type Shorthands = typeof shorthands
-export type ShorthandKeys = keyof Shorthands
+} as const

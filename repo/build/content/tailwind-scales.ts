@@ -320,7 +320,10 @@ ${renderTable('tailwindLineHeight', tables.lineHeight)}
 }
 
 function main(): void {
-  const srcDir = join(dirname(fileURLToPath(import.meta.url)), '../src')
+  const srcDir = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../../packages/content/presets/src'
+  )
   const outputs = {
     colors: join(srcDir, '../../themes/src/tailwind-colors.ts'),
     scales: join(srcDir, 'v6-tailwind-scales.generated.ts'),
@@ -331,7 +334,7 @@ function main(): void {
       const current = readFileSync(outputs[key], 'utf8')
       if (current !== generated[key]) {
         throw new Error(
-          `v6 Tailwind ${key} drifted; run bun ./scripts/generate-v6-tailwind-defaults.ts`
+          `v6 Tailwind ${key} drifted; run bun repo/build/content/tailwind-scales.ts`
         )
       }
     }

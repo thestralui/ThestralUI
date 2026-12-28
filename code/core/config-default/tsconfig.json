@@ -12,10 +12,10 @@
       "path": "../animations-reanimated"
     },
     {
-      "path": "../core"
+      "path": "../shorthands"
     },
     {
-      "path": "../shorthands"
+      "path": "../web"
     }
   ],
   "exclude": [

@@ -7,6 +7,7 @@
         "ci/probes/*.gate.ts",
         "repo/ci/architecture/check.ts",
         "repo/build/types/*.mjs",
+        "repo/build/content/*.{ts,mjs}",
         "tests/perf/native-timing/*.ts"
       ],
       "project": [
