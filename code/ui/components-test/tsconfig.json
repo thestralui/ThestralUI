@@ -8,7 +8,7 @@
     "*.tsx",
     "../../../ci/probes/i18n/TrailingActionsCase.tsx",
     "../../../repo/ci/lib/exceptions.ts",
-    "../../compiler/metro-plugin/src",
+    "../../../devtools/bundlers/metro/src",
     "../../../tests/consumers/web/shared/Screen.tsx",
     "../../core/helpers-thestralui/src",
     "../../core/native/src",

@@ -40,7 +40,10 @@ if (args.includes('--version') && !explicit) {
 
 const umbrella = JSON.parse(
   readFileSync(
-    join(import.meta.dirname, '../../code/lsp/npm/thestralui-lsp/package.json'),
+    join(
+      import.meta.dirname,
+      '../../devtools/editor/lsp/npm/thestralui-lsp/package.json'
+    ),
     'utf8'
   )
 ) as { name: string; optionalDependencies?: Record<string, string> }

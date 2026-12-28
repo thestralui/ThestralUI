@@ -102,6 +102,7 @@ export default {
       [
         'code/ui/*/src/**/*.{js,jsx,ts,tsx,css}',
         '{code/core,code/packages,packages/content,packages/content/fonts}/*/src/**/*.{jsx,tsx}',
+        'devtools/**/src/**/*.{jsx,tsx}',
         'code/ui/*/ios/**/*.swift',
         'code/ui/*/android/src/main/**/*.{kt,xml}',
         'code/core/{core,web}/src/views/**/*.{ts,tsx}',

@@ -6,17 +6,7 @@ import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 // These packages run in the CLI, editor or build process, outside the renderer.
-const tools = new Set([
-  'cli',
-  'codemod-flat-values',
-  'create-thestralui',
-  'eslint-plugin',
-  'generate-themes',
-  'helpers-node',
-  'language-service',
-  'language-service-vscode',
-  'to-tailwind',
-])
+const tools = new Set(['generate-themes'])
 const network = new Set([
   'fetch',
   'sendBeacon',

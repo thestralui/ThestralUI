@@ -267,6 +267,7 @@ export default {
     }
     const findings = scan([
       'code/{ui,core,packages}/*/src/**/*.{js,jsx,ts,tsx}',
+      'devtools/**/src/**/*.{js,jsx,ts,tsx}',
       'apps/{starters,harness,expo-go}/**/*.{jsx,tsx}',
       'tests/{consumers/native,consumers/web,hydration,perf/android-timing}/**/*.{jsx,tsx}',
       'apps/docs-site/examples/**/*.{ts,tsx}',

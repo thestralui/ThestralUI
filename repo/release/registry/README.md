@@ -39,7 +39,7 @@ Everything the generator can derive from the skin, it derives:
 | `description`, `categories` | the co-located manifest                         |
 | `native` / token / theme assumptions | the co-located manifest                |
 
-The manifest (`SkinManifest` in `repo/release/lib/registry/types.ts`) holds only what a
+The manifest (`SkinManifest` in `devtools/registry/types.ts`) holds only what a
 static scan cannot see. Listing an npm dep there that the imports already reveal
 would break the DRY bar.
 
@@ -81,17 +81,17 @@ bun ./repo/release/generate-registry.ts drift --only-authorized --strict
 
 The generator targets the real styled source at
 `code/ui/thestralui/src/components` (`skinSourceRoot` in
-`repo/release/lib/registry/config.ts`). After changing a skin, run
+`devtools/registry/config.ts`). After changing a skin, run
 `bun run registry:build && bun run registry:write-consumers` to refresh the
 generated artifacts and the generator-owned blank-app copies.
 
 ## Layout
 
 ```text
+devtools/registry/       generator internals
 repo/release/
   generate-registry.ts   build, check, validate, drift and write-consumers
   registry-install.ts    shadcn-compatible installer used by CI
-  lib/registry/          generator internals
   registry/schema/       vendored shadcn registry and item schemas
   registry/json/         generated index and item payloads
 tests/registry/

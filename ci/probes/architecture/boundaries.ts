@@ -123,7 +123,7 @@ function isolatedViteAdapters(project: Project, byName: Map<string, Workspace>) 
       const plugin = byName.get(specifier)
       if (
         !runtime ||
-        !plugin?.dir.startsWith('code/compiler/') ||
+        !plugin?.dir.startsWith('devtools/bundlers/') ||
         !plugin.manifest.peerDependencies?.vite ||
         !publicEntry(plugin, '.') ||
         project.resolve(entry, specifier)?.pkg !== plugin

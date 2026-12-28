@@ -6,9 +6,7 @@
     "url": "git+https://github.com/roopism/thestralUI"
   },
   "workspaces": [
-    "./code/compiler/**/*",
     "./code/core/**/*",
-    "./code/lsp/npm/*",
     "./code/packages/**/*",
     "./code/ui/**/*",
     "./packages/**/*",
@@ -83,7 +81,7 @@
     "registry:check": "bun ./repo/release/generate-registry.ts check",
     "registry:validate": "bun ./repo/release/generate-registry.ts validate",
     "registry:drift": "bun ./repo/release/generate-registry.ts drift",
-    "registry:test": "bun test repo/release/lib/registry/registry.test.ts",
+    "registry:test": "bun test devtools/registry/registry.test.ts",
     "registry:write-consumers": "bun ./repo/release/generate-registry.ts write-consumers",
     "scripts:format": "node -r esbuild-register ./repo/build/format.ts",
     "test:ci": "turbo test --concurrency=1",
@@ -126,7 +124,7 @@
     "gates:workflow-hardening": "bun run gates workflow-hardening",
     "gates:security-supply-chain": "bun run gates:security-supply-chain:tests && bun run gates:security-supply-chain:verify",
     "gates:security-supply-chain:linux": "python3 ./repo/ci/security-supply-chain-archives.py ./repo/ci/security-supply-chain-archives.ts",
-    "gates:security-supply-chain:tests": "tsc -p ci/probes && bun test ./ci/probes/renderer-policy.test.ts ./ci/probes/integrity.test.ts ./ci/probes/dependency-security.test.ts ./ci/probes/workflow-hardening.test.ts && bun ci/probes/renderer-integrity.self-test.ts && (cd code/compiler/vite-plugin && bun run test:web test/devIslandFile.test.ts) && (cd code/core/create-thestralui && bun run vitest run test/cloneStarter.test.ts)",
+    "gates:security-supply-chain:tests": "tsc -p ci/probes && bun test ./ci/probes/renderer-policy.test.ts ./ci/probes/integrity.test.ts ./ci/probes/dependency-security.test.ts ./ci/probes/workflow-hardening.test.ts && bun ci/probes/renderer-integrity.self-test.ts && (cd devtools/bundlers/vite && bun run test:web test/devIslandFile.test.ts) && (cd devtools/create-thestralui && bun run vitest run test/cloneStarter.test.ts)",
     "gates:security-supply-chain:verify": "bun run gates:commit-subject && bun run gates:dependency-integrity && bun run gates:packed-integrity && bun run gates:production-sbom && bun run gates:renderer-integrity && bun run gates:renderer-safety && bun run gates:source-integrity && bun run gates:workflow-hardening",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "gates:budget-integrity": "bun run gates budget-integrity",

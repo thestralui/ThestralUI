@@ -5,7 +5,7 @@ import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 const buildRequire = createRequire(
-  new URL('../../code/packages/build/package.json', import.meta.url)
+  new URL('../../devtools/package-build/package.json', import.meta.url)
 )
 const {
   parseSync,
@@ -168,14 +168,10 @@ export default {
   async run() {
     const violations: Violation[] = []
     let files = 0
-    const sources = [
-      'code/{core,ui}',
-      'packages/content',
-      'packages/content/fonts',
-    ].flatMap((dir) => [
-      ...new Bun.Glob(dir + '/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}').scanSync('.'),
-    ])
-    for (const path of sources) {
+    const sources = new Bun.Glob(
+      '{code/core/*,code/ui/*,packages/content/*,packages/content/fonts/*,devtools/cli,devtools/cli/*,devtools/create-thestralui,devtools/editor/language-service,devtools/editor/vscode,devtools/eslint-plugin}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'
+    )
+    for await (const path of sources.scan('.')) {
       if (
         /(?:^|\/)(?:node_modules|__tests__|tests?)\/|\.(?:test(?:-d)?|spec|d)\.[^.]+$/.test(
           path

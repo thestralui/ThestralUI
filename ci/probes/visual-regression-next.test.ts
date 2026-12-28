@@ -12,7 +12,7 @@ test('the Next gate rejects a broken field in the production document', async ()
     for (const entry of [
       'code/core',
       'code/ui',
-      'code/compiler',
+      'devtools',
       'code/packages',
       'node_modules',
     ]) {

@@ -35,7 +35,7 @@ cleanup() {
 trap cleanup EXIT
 
 set +e
-bun run ../../code/packages/native-ci/src/run-detox-android.ts \
+bun run ../../devtools/native-ci/src/run-detox-android.ts \
   --headless \
   --project-root "$PWD" \
   --record-logs failing \

@@ -13,7 +13,7 @@
   ],
   "references": [
     {
-      "path": "../../code/core/cli"
+      "path": "../../devtools/cli"
     },
     {
       "path": "../../packages/content/palettes"

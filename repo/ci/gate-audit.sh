@@ -157,14 +157,14 @@ echo
 echo "--- gates ---"
 run_gate "frozen-lockfile"   "."                            "bun install --frozen-lockfile --dry-run"
 run_gate "config v6 defaults" "code/core/config"            "bun run check:v6-tailwind-defaults && bun run test:v6-tailwind-defaults"
-run_gate "build package"     "code/packages/build"          "bun run test:web"
+run_gate "build package"     "devtools/package-build"             "bun run test:web"
 run_gate "lint"              "."                            "bun run lint"
 run_gate "typecheck"         "."                            "bun run typecheck"
 run_gate "grammar"           "code/core/style-grammar"      "bun run test"
 run_gate "dom contract"      "code/core/dom"                "bun run test:web"
-run_gate "eslint plugin"     "code/core/eslint-plugin"      "bun run test:web"
-run_gate "language service"  "code/core/language-service"   "bun run test:web"
-run_gate "codemod"           "code/core/codemod-flat-values" "bun run test:web"
+run_gate "eslint plugin"     "devtools/eslint-plugin"             "bun run test:web"
+run_gate "language service"  "devtools/editor/language-service"   "bun run test:web"
+run_gate "codemod"           "devtools/cli/codemod-flat-values"   "bun run test:web"
 run_gate "core web"          "code/core/core-test"          "bun run test:web"
 run_gate "core native"       "code/core/core-test"          "bun run test:native"
 run_gate "components web"    "code/ui/components-test"      "bun run test:web"
@@ -172,13 +172,13 @@ run_gate "components native" "code/ui/components-test"      "bun run test:native
 # call the package script rather than repeat its glob here: a copy silently
 # stops matching when the package's own pattern changes, and this gate spent
 # time reporting 110 tests while the package ran 144
-run_gate "static"            "code/compiler/static-tests"   "bun run test:web:files"
-run_gate "static native"     "code/compiler/static-tests"   "bun run test:native"
-run_gate "webpack"           "code/compiler/static-tests"   "bun run test:webpack"
+run_gate "static"            "tests/compiler/static"              "bun run test:web:files"
+run_gate "static native"     "tests/compiler/static"              "bun run test:native"
+run_gate "webpack"           "tests/compiler/static"              "bun run test:webpack"
 run_gate "tailwind web"      "code/core/tailwind"           "bun run test:web"
 run_gate "tailwind native"   "code/core/tailwind"           "bun run test:native"
 run_gate "tailwind types"    "code/core/tailwind"           "bun run test:types"
-run_gate "to-tailwind"       "code/core/to-tailwind"        "bun run test:web"
+run_gate "to-tailwind"       "devtools/cli/to-tailwind"           "bun run test:web"
 run_gate "web package types" "code/core/web"                "bun run test:web"
 
 # The gates above each run in one fixed order. That makes them reproducible and

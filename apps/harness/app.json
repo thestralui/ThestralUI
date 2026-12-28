@@ -21,7 +21,7 @@
     },
     "plugins": [
       "expo-font",
-      "../../code/packages/native-ci/plugins/context-menu-warnings",
+      "../../devtools/native-ci/plugins/context-menu-warnings",
       "../../tests/e2e/native/plugins/detox-metro-port",
       "../../tests/e2e/native/plugins/detox-skip-splash",
       "../../tests/e2e/native/plugins/detox-open-url",

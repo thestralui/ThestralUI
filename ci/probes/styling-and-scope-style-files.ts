@@ -2,11 +2,18 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const requiredComponent = 'code/ui/button/src/Button.tsx'
-const libraryDirs = [
+export const libraryDirs = [
   'code/core',
   'code/ui',
-  'code/compiler',
   'code/packages',
+  'devtools',
+  'devtools/bundlers',
+  'devtools/cli',
+  'devtools/compiler',
+  'devtools/compiler/node',
+  'devtools/editor',
+  'devtools/package-build',
+  'tests/compiler',
   'packages/content',
   'packages/content/fonts',
 ]

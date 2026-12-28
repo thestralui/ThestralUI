@@ -91,7 +91,7 @@ The Expo Go companion exercises shadow tokens, sheet opening and toast dismissal
 ### Package tests and repository checks
 
 Core regression tests live in [core-test](./code/core/core-test/).
-Compiler and CSS generation tests live in [static-tests](./code/compiler/static-tests/).
+Compiler and CSS generation tests live in [static-tests](./tests/compiler/static/).
 
 Run the whole-repository checks from the root.
 

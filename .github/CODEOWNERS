@@ -1,6 +1,7 @@
 # Integrity policy and the evidence used to qualify a release.
 /.github/ @thestralui/maintainers
 /repo/ @thestralui/maintainers
+/devtools/registry/ @thestralui/maintainers
 /tests/ @thestralui/maintainers
 /apps/harness/visual/ @thestralui/maintainers
 **/.maestro/ @thestralui/maintainers

@@ -26,7 +26,7 @@ export async function assertViolation(
         workspaces: [
           'code/core/*',
           'code/ui/*',
-          'code/compiler/*',
+          'devtools/bundlers/*',
           'code/packages/*',
           'apps/harness',
         ],

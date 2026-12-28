@@ -34,7 +34,7 @@
     "typecheck:root": {
       "dependsOn": ["^build"],
       "inputs": ["code/**/src/**/*.ts", "code/**/src/**/*.tsx", "apps/**/src/**/*", "tests/**/*", "packages/**/src/**/*", "devtools/**/src/**/*", "**/tsconfig.json", "tsconfig.build.json"],
-      "outputs": ["code/**/types/**"]
+      "outputs": ["code/**/types/**", "devtools/**/types/**", "tests/compiler/**/types/**"]
     },
     "start": {
       "dependsOn": ["^build"],

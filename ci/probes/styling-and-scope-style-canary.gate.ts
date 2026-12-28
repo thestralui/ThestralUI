@@ -4,16 +4,15 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { loadBaseline } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
-import { requiredComponent } from './styling-and-scope-style-files'
+import { libraryDirs, requiredComponent } from './styling-and-scope-style-files'
 
 const gateName = 'styling-and-scope-style-literals'
 
 export async function proveStyleGate(root: string) {
   const fixture = await mkdtemp(join(tmpdir(), 'thestralui-style-canary-'))
   try {
-    for (const family of ['core', 'ui', 'compiler', 'packages'])
-      await mkdir(join(fixture, 'code', family), { recursive: true })
-    await mkdir(join(fixture, 'packages/content/fonts'), { recursive: true })
+    for (const family of libraryDirs)
+      await mkdir(join(fixture, family), { recursive: true })
     const targets = [
       requiredComponent,
       'code/core/web/reset.css',

@@ -3,7 +3,8 @@ import { exportTarget, type Finding, type Project, type Source } from './project
 
 const nativeSuffix = /\.(?:native|ios|android|windows|macos)(?:\.[cm]?[jt]sx?)?$/
 const webSuffix = /\.web(?:\.[cm]?[jt]sx?)?$/
-const uiSource = /^code\/(?:core|ui)\//
+const uiSource =
+  /^(?:code\/(?:core|ui)\/[^/]+|devtools\/(?:cli(?:\/[^/]+)?|create-thestralui|editor\/(?:language-service|vscode)|eslint-plugin))\//
 const testSource =
   /\/(?:__tests__|__fixtures__|tests?|fixtures?)\/|\.(?:spec|test|stories)\./
 const nativeModule =

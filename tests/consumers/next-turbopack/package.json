@@ -3,8 +3,8 @@
   "version": "3.3.3",
   "private": true,
   "scripts": {
-    "dev": "node ../../../code/core/cli/dist/index.cjs build --target web ./src -- next dev --turbopack --port 3456",
-    "build:turbopack": "node ../../../code/core/cli/dist/index.cjs build --target web ./src -- next build",
+    "dev": "node ../../../devtools/cli/dist/index.cjs build --target web ./src -- next dev --turbopack --port 3456",
+    "build:turbopack": "node ../../../devtools/cli/dist/index.cjs build --target web ./src -- next build",
     "next-build": "next build",
     "start": "next start --port 3456",
     "test": "bun run test:unit && bun run test:integration",

@@ -113,7 +113,7 @@ export default {
       for (const [id, project] of projects) {
         let key = id
         if (
-          /^code\/(core|ui|packages|compiler)\/[^/]+\/tsconfig\.json$/.test(
+          /^(?:code\/(?:core|ui|packages)\/[^/]+|devtools\/.+|tests\/compiler\/[^/]+)\/tsconfig\.json$/.test(
             project.config
           )
         ) {

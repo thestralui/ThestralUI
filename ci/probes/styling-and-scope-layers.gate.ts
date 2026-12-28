@@ -146,7 +146,7 @@ export async function defaultLayerFindings(
 
 async function publishedSheets() {
   const paths = await glob(
-    '{code/{core,ui,compiler,packages},packages/content}/**/*.css',
+    '{code/{core,ui,packages},devtools,tests/compiler,packages/content}/**/*.css',
     {
       ignore: ['**/node_modules/**', '**/.thestralui/**', '**/coverage/**'],
     }

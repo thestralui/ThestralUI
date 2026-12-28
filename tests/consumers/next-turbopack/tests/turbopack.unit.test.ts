@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createFixture } from './fixture'
 
-const THESTRALUI = 'node ../../../code/core/cli/dist/index.cjs'
+const THESTRALUI = 'node ../../../devtools/cli/dist/index.cjs'
 const ORIGINAL_CONTENT = readFileSync(
   join(__dirname, '../src/TestComponent.tsx'),
   'utf-8'
@@ -110,7 +110,7 @@ describe('Turbopack + ThestralUI CLI optimization', () => {
     const child = spawn(
       'node',
       [
-        '../../../code/core/cli/dist/index.cjs',
+        '../../../devtools/cli/dist/index.cjs',
         'build',
         '--target',
         'web',

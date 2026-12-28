@@ -12,6 +12,7 @@
       ],
       "project": [
         "repo/**/*.{ts,js,mjs}",
+        "devtools/registry/**/*.ts",
         "ci/**/*.{ts,js,mjs}",
         "tests/perf/native-timing/**/*.ts"
       ],

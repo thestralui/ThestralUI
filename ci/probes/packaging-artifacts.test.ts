@@ -21,7 +21,11 @@ function fixture() {
   }
   write(
     'package.json',
-    JSON.stringify({ name: 'test-root', private: true, workspaces: ['code/packages/*'] })
+    JSON.stringify({
+      name: 'test-root',
+      private: true,
+      workspaces: ['code/packages/*', 'devtools/*'],
+    })
   )
   write(
     'code/packages/widget/package.json',
@@ -33,14 +37,14 @@ function fixture() {
     })
   )
   write(
-    'code/packages/build/package.json',
+    'devtools/package-build/package.json',
     JSON.stringify({
       name: 'test-builder',
       version: '1.0.0',
       main: 'thestralui-build-workspace.js',
     })
   )
-  const builder = 'code/packages/build/thestralui-build-workspace.js'
+  const builder = 'devtools/package-build/thestralui-build-workspace.js'
   const build = (content: string) =>
     write(
       builder,
@@ -190,7 +194,7 @@ test('the RN web compatibility export conditions resolve to built files', () => 
   expect(
     JSON.parse(
       readFileSync(
-        'code/packages/build/__tests__/fixtures/platform-package/package.json',
+        'devtools/package-build/__tests__/fixtures/platform-package/package.json',
         'utf8'
       )
     ).private

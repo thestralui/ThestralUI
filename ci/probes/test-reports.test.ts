@@ -87,7 +87,7 @@ test('the report guard detects ignored and untracked files left by tests', async
     expect(() => assertNoTestOutputs(before, fixture)).not.toThrow()
     for (const path of [
       'apps/harness/src/usecases/CompilerExtraction.native.tsx',
-      'code/packages/build/__tests__/fixtures/.simple-package-leftover/package.json',
+      'devtools/package-build/__tests__/fixtures/.simple-package-leftover/package.json',
       'code/.thestralui/next-turbopack-leftover/package.json',
       'tests/consumers/next-turbopack/untracked.txt',
       'apps/harness/android/app/src/Stray.kt',
@@ -260,7 +260,7 @@ test('Detox JSON requires the original successful invocation and consistent tota
 
 test('iOS Detox inventories the prebuilt project but rejects new Swift files', async () => {
   const prefix = `
-bun -e 'import { ensureIOSFolder } from "../../code/packages/native-ci/src/ios-utils"; await ensureIOSFolder()'
+bun -e 'import { ensureIOSFolder } from "../../devtools/native-ci/src/ios-utils"; await ensureIOSFolder()'
 bun ../../ci/probes/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
 `
   const fixture = await mkdtemp(join(tmpdir(), 'detox-prebuild-'))
@@ -270,11 +270,8 @@ bun ../../ci/probes/test-reports.gate.ts capture "$TEST_INTEGRITY_DETOX_REPORT"
     for (const folder of ['repo/ci/lib', 'repo/release/lib', 'ci/probes'])
       await cp(join(root, folder), join(fixture, folder), { recursive: true })
     await mkdir(app, { recursive: true })
-    await mkdir(join(fixture, 'code/packages'), { recursive: true })
-    await symlink(
-      join(root, 'code/packages/native-ci'),
-      join(fixture, 'code/packages/native-ci')
-    )
+    await mkdir(join(fixture, 'devtools'), { recursive: true })
+    await symlink(join(root, 'devtools/native-ci'), join(fixture, 'devtools/native-ci'))
     await writeFile(join(fixture, '.gitignore'), 'test-results/\nios/\n')
     await writeFile(
       join(fixture, 'npx'),
@@ -294,7 +291,7 @@ touch ios/Podfile ios/AppDelegate.swift
         '-ec',
         `xcrun() { :; }
 ${prefix}
-bun -e 'import { ensureIOSFolder } from "../../code/packages/native-ci/src/ios-utils"; await ensureIOSFolder()'`,
+bun -e 'import { ensureIOSFolder } from "../../devtools/native-ci/src/ios-utils"; await ensureIOSFolder()'`,
       ],
       {
         cwd: app,

@@ -59,25 +59,25 @@
   },
   "references": [
     {
-      "path": "code/compiler/compiler-core"
+      "path": "devtools/compiler"
     },
     {
-      "path": "code/compiler/loader"
+      "path": "devtools/bundlers/webpack"
     },
     {
-      "path": "code/compiler/metro-plugin"
+      "path": "devtools/bundlers/metro"
     },
     {
-      "path": "code/compiler/next-plugin"
+      "path": "devtools/bundlers/next"
     },
     {
-      "path": "code/compiler/static"
+      "path": "devtools/compiler/static"
     },
     {
-      "path": "code/compiler/static-tests"
+      "path": "tests/compiler/static"
     },
     {
-      "path": "code/compiler/vite-plugin"
+      "path": "devtools/bundlers/vite"
     },
     {
       "path": "code/core/animations-css"
@@ -92,7 +92,7 @@
       "path": "code/core/calc"
     },
     {
-      "path": "code/core/cli"
+      "path": "devtools/cli"
     },
     {
       "path": "packages/content/palettes"
@@ -179,7 +179,7 @@
       "path": "code/core/helpers-icon"
     },
     {
-      "path": "code/core/helpers-node"
+      "path": "devtools/cli/helpers-node"
     },
     {
       "path": "code/core/helpers-thestralui"
@@ -278,10 +278,10 @@
       "path": "code/core/web"
     },
     {
-      "path": "code/packages/babel-plugin-fully-specified"
+      "path": "devtools/compiler/babel"
     },
     {
-      "path": "code/packages/cli-color"
+      "path": "devtools/compiler/node/cli-color"
     },
     {
       "path": "code/packages/code-to-html"
