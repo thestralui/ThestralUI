@@ -9,9 +9,6 @@
  * conditional types, and nothing pulls React's whole `HTMLAttributes` in.
  */
 
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { format } from './format'
 
 import {
@@ -231,10 +228,4 @@ function propsSource(): string {
     `export type StrictDOMPropsByTag = {\n${byTag}\n}`,
     '',
   ].join('\n')}`
-}
-
-if (import.meta.main) {
-  const out = join(import.meta.dirname, '../../../code/core/dom/src/props.ts')
-  writeFileSync(out, generateProps())
-  console.info(`generated src/props.ts for ${TAG_NAMES.length} tags`)
 }

@@ -18,9 +18,6 @@
  * the same kind of component: see `html.native.tsx`.
  */
 
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { format } from './format'
 
 import { htmlTypography } from '../../../packages/core/src/html/typography'
@@ -554,17 +551,4 @@ function standaloneHtmlSource(): string {
     '}',
     '',
   ].join('\n')}`
-}
-
-if (import.meta.main) {
-  const dom = join(import.meta.dirname, '../../../code/core/web/src/dom')
-  writeFileSync(join(dom, 'domEventProps.native.ts'), generateDomEventPropsNative())
-  writeFileSync(join(dom, 'htmlHosts.ts'), generateHtmlHosts())
-  writeFileSync(join(dom, 'html.tsx'), generateHtml())
-  writeFileSync(join(dom, 'html.native.tsx'), generateHtmlNative())
-  writeFileSync(join(dom, 'htmlReset.ts'), generateHtmlReset())
-  writeFileSync(join(dom, 'standaloneHtml.ts'), generateStandaloneHtml())
-  console.info(
-    `generated domEventProps.native.ts, htmlHosts.ts, html.tsx, html.native.tsx, htmlReset.ts and standaloneHtml.ts for ${TAG_NAMES.length} tags`
-  )
 }
