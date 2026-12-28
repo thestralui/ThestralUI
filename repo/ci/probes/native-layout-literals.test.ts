@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { nativeMetricFiles } from './native-layout-metrics'
+import { nativeMetricFiles } from '../../build/native-layout'
 import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-test'
 import {
   nativeLayoutViolations,

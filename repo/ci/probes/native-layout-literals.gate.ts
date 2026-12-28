@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { globSync } from 'glob'
-import type { Violation } from '../../scripts/lib/exceptions'
-import { nativeMetricFiles } from './native-layout-metrics'
+import type { Violation } from '../lib/exceptions'
+import { nativeMetricFiles } from '../../build/native-layout'
 import type { Gate } from './run'
 
 const metric =

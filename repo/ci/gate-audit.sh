@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the full gate set against a pinned SHA in an isolated worktree.
 #
-#   ./scripts/gate-audit.sh <sha> [worktree-path]
+#   ./repo/ci/gate-audit.sh <sha> [worktree-path]
 #
 # The point is the isolation. Run in the shared checkout, every gate measures a
 # working tree that other sessions are editing, so the numbers describe neither
@@ -93,11 +93,7 @@ echo "--- declarations rewritten by the build (should be none) ---"
 git -C "$TREE" status --porcelain --untracked-files=no > "$LOGS/post-build-dirty.log"
 sed -n '1,30p' "$LOGS/post-build-dirty.log"
 DIRTY_COUNT=$(wc -l < "$LOGS/post-build-dirty.log" | tr -d ' ')
-UNEXPECTED_DIRTY_COUNT=$(
-  grep -vE '^ M code/thestralui\.dev/thestralui\.generated\.css$' \
-    "$LOGS/post-build-dirty.log" |
-    grep -c .
-)
+UNEXPECTED_DIRTY_COUNT=$DIRTY_COUNT
 echo "count: $DIRTY_COUNT ($UNEXPECTED_DIRTY_COUNT unexpected)"
 if [ "$UNEXPECTED_DIRTY_COUNT" -ne 0 ]; then
   AUDIT_FAILURES=$((AUDIT_FAILURES + 1))

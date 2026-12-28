@@ -2,21 +2,20 @@
 /**
  * function-level CPU self-time AND allocation attribution for the web hot path.
  *
- * profile-web-regressions.ts answers "v3 vs v2, which module group got slower".
- * this answers a different question: inside @thestralui/web, WHICH FUNCTIONS burn
+ * inside @thestralui/web, WHICH FUNCTIONS burn
  * time and WHICH LINES allocate, per render. it needs no v2 build.
  *
  * both profiles come from one production build with source maps, so every
  * frame maps back to a real src line.
  *
  * usage:
- *   bun code/comparisons/profile-hotpath.ts                       # runtime path, heavy
- *   bun code/comparisons/profile-hotpath.ts --scenario=group
- *   bun code/comparisons/profile-hotpath.ts --extract=1 --scenario=animated
- *   bun code/comparisons/profile-hotpath.ts --label=after --iterations=30
+ *   bun apps/benchmarks/profile-hotpath.ts                       # runtime path, heavy
+ *   bun apps/benchmarks/profile-hotpath.ts --scenario=group
+ *   bun apps/benchmarks/profile-hotpath.ts --extract=1 --scenario=animated
+ *   bun apps/benchmarks/profile-hotpath.ts --label=after --iterations=30
  */
 
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import {
   mkdirSync,
