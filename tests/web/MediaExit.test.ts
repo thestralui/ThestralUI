@@ -47,9 +47,15 @@ test('the exit transition is active before the next animation frame', async ({
       )
     return {
       duration: opacity?.effect?.getTiming().duration,
+      // Chromium can round the document timestamp differently when reading
+      // startTime back. A running transition at local time zero started this frame.
       started:
         typeof opacity?.startTime === 'number' &&
-        opacity.startTime === document.timeline.currentTime,
+        opacity.timeline === document.timeline &&
+        opacity.playState === 'running' &&
+        !opacity.pending &&
+        opacity.playbackRate === 1 &&
+        opacity.currentTime === 0,
     }
   })
   expect(timing).toEqual({ duration: 1400, started: true })
