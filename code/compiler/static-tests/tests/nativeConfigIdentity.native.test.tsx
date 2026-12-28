@@ -11,17 +11,14 @@ test('the same native config resolves the Glass control target for each device p
   })
   try {
     const config = join(root, 'thestralui.config.cjs')
+    // A token-only config exercises native resolution without bundling the full theme preset.
     writeFileSync(
       config,
-      `const { defaultConfig } = require('@thestralui/config/v6')
-const { minimumControlSize } = require('@thestralui/glass/native')
+      `const { minimumControlSize } = require('@thestralui/glass/native')
 const { Platform } = require('react-native')
 module.exports = {
-  ...defaultConfig,
   tokens: {
-    ...defaultConfig.tokens,
     minWidth: {
-      ...defaultConfig.tokens.minWidth,
       controlTarget: minimumControlSize,
       platformTarget: Platform.select({ android: 48, ios: 44, default: 0 }),
     },
