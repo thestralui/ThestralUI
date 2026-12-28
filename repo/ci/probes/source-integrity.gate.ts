@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseSync, Visitor } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import { inspectSecrets, sourceFiles } from './integrity'
 import type { Gate } from './run'
 

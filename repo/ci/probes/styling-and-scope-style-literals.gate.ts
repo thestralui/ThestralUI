@@ -2,16 +2,16 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseSync, Visitor, visitorKeys, type Node } from 'oxc-parser'
 import postcss from 'postcss'
-import { isKnownColorName } from '../../code/core/normalize-css-color/src'
-import { shorthands as legacy } from '../../code/core/shorthands'
-import { shorthands as current } from '../../code/core/shorthands/src/v6'
-import { colorTokens } from '../../code/core/themes/src/tokens'
-import { radius, space } from '../../code/core/themes/src/v5-tokens'
+import { isKnownColorName } from '../../../code/core/normalize-css-color/src'
+import { shorthands as legacy } from '../../../code/core/shorthands'
+import { shorthands as current } from '../../../code/core/shorthands/src/v6'
+import { colorTokens } from '../../../code/core/themes/src/tokens'
+import { radius, space } from '../../../code/core/themes/src/v5-tokens'
 import {
   tailwindRadius,
   tailwindSpace,
-} from '../../code/core/config/src/v6-tailwind-scales.generated'
-import type { Violation } from '../../scripts/lib/exceptions'
+} from '../../../code/core/config/src/v6-tailwind-scales.generated'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import { styleFiles } from './styling-and-scope-style-files'
 

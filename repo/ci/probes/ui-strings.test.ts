@@ -7,7 +7,7 @@ import { proveGateRejection, runFixtureGate } from './self-test'
 test('T-36 rejects literal props, defaults and rendered children in both source trees', async () => {
   const root = await mkdtemp(join(tmpdir(), 'ui-strings-'))
   try {
-    const gates = join(root, 'ci/probes')
+    const gates = join(root, 'repo/ci/probes')
     const ui = join(root, 'code/ui/button/src')
     const core = join(root, 'code/core/web/src')
     await Promise.all([gates, ui, core].map((dir) => mkdir(dir, { recursive: true })))

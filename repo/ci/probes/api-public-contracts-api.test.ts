@@ -18,7 +18,7 @@ import { proveGateRejection, runFixtureGate } from './self-test'
 test('a first release requires its exact plan and reviewed packed declarations', () => {
   const root = mkdtempSync(join(tmpdir(), 'thestralui-first-release-'))
   try {
-    const data = join(root, 'gates/api')
+    const data = join(root, 'repo/ci/gates/api')
     const name = '@test/new'
     const version = '4.1.0'
     const packed = join(root, 'node_modules', name)
@@ -101,7 +101,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
     const name = '@test/widget'
     const old = join(root, 'release/node_modules', name)
     const next = join(root, 'code/ui/widget')
-    const data = join(root, 'gates/api')
+    const data = join(root, 'repo/ci/gates/api')
     const gate = join(import.meta.dir, 'api-public-contracts-api.gate.ts')
     const manifest = {
       name,
@@ -116,7 +116,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
     }
     mkdirSync(old, { recursive: true })
     mkdirSync(join(data, 'reports'), { recursive: true })
-    mkdirSync(join(root, 'ci/probes'), { recursive: true })
+    mkdirSync(join(root, 'repo/ci/probes'), { recursive: true })
     mkdirSync(join(root, 'node_modules/@test'), { recursive: true })
     symlinkSync('../../retired', join(root, 'node_modules/@test/retired'), 'dir')
     writeFileSync(join(old, 'package.json'), JSON.stringify(manifest))
@@ -161,7 +161,7 @@ test('S-34/S-35/T-56/P-60 reject seeded declaration, subpath, version, CSS and t
       dir: 'code/ui/widget',
     }
     writeFileSync(
-      join(root, 'ci/probes/api-public-contracts-api.gate.ts'),
+      join(root, 'repo/ci/probes/api-public-contracts-api.gate.ts'),
       `
       import {compareContracts} from ${JSON.stringify(gate)}
       export default {name:'api-public-contracts-api', description:'Compare the fixture declarations', run:async () => ({
@@ -305,9 +305,9 @@ function compareFixture(
     const cwd = process.cwd()
     process.chdir(root)
     try {
-      mkdirSync('gates/api/reports', { recursive: true })
+      mkdirSync('repo/ci/gates/api/reports', { recursive: true })
       expect(compareContracts(old, [next], [], true)).toEqual([])
-      const reportFile = 'gates/api/reports/test--widget.api'
+      const reportFile = 'repo/ci/gates/api/reports/test--widget.api'
       if (typeof checkReport === 'function')
         writeFileSync(reportFile, checkReport(readFileSync(reportFile, 'utf8')))
       const originalReport = readFileSync(reportFile, 'utf8')

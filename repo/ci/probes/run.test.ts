@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../lib/exceptions'
 import { assertGateFails, runFixtureGate, withGateFixture } from './self-test'
 
 const name = 'conflict-markers'
@@ -20,7 +20,7 @@ const entry = {
 }
 
 async function baseline(root: string, row: object) {
-  const dir = join(root, 'ci/baselines')
+  const dir = join(root, 'repo/ci/baselines')
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, name + '.json'), JSON.stringify({ entries: [row] }))
 }
@@ -93,7 +93,7 @@ test('S-22 fails when an expiry exceeds retirement', async () => {
 
 test('discovers gates, isolates a selected gate and continues after a broken gate', async () => {
   await withGateFixture(fixture, name, async (root) => {
-    const gates = join(root, 'ci/probes')
+    const gates = join(root, 'repo/ci/probes')
     await writeFile(join(gates, 'broken.gate.ts'), "throw Error('broken plugin')")
     await writeFile(
       join(gates, 'notes.gate.ts'),
@@ -108,8 +108,8 @@ test('discovers gates, isolates a selected gate and continues after a broken gat
     expect(all.output).toContain('scanned the fixture')
     expect(runFixtureGate(root, [name]).status).toBe(0)
     expect(runFixtureGate(root, ['missing']).status).toBe(1)
-    await mkdir(join(root, 'ci/baselines'), { recursive: true })
-    await writeFile(join(root, 'ci/baselines/removed.json'), '{"entries":[]}')
+    await mkdir(join(root, 'repo/ci/baselines'), { recursive: true })
+    await writeFile(join(root, 'repo/ci/baselines/removed.json'), '{"entries":[]}')
     expect(runFixtureGate(root).output).toContain('removed.json')
   })
 })
@@ -117,7 +117,7 @@ test('discovers gates, isolates a selected gate and continues after a broken gat
 test('a normal run, malformed write request and CI write request preserve the baseline', async () => {
   await withGateFixture(fixture, name, async (root) => {
     await baseline(root, entry)
-    const file = join(root, 'ci/baselines', name + '.json')
+    const file = join(root, 'repo/ci/baselines', name + '.json')
     const original = await readFile(file, 'utf8')
     const flags = [
       '--write-baseline',
@@ -161,7 +161,7 @@ test('explicit bootstrap creates the reviewed snapshot once locally and is refus
       '--expires',
       entry.expires,
     ]
-    const file = join(root, 'ci/baselines', name + '.json')
+    const file = join(root, 'repo/ci/baselines', name + '.json')
     const write = cli(...flags)
     if ('CI' in process.env || 'GITHUB_ACTIONS' in process.env) {
       expect(write.status).toBe(1)

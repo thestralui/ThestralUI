@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import ts from 'typescript-api'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
-import type { PropGroup } from '../../docs/prop-groups'
+import type { PropGroup } from '../../../docs/prop-groups'
 import { inheritedProps } from './api-public-contracts-prop-groups'
 import { siteTypeMatches, declaredDefault } from './api-public-contracts-site-types'
 import { bindingType, withPackedDeclarations } from './api-public-contracts-declarations'
@@ -224,7 +224,7 @@ async function inspect(writeApi = false) {
         defaults,
         f.doc ? has(f.doc) : ''
       )
-      const path = familyDir + '/' + f.id + '.md'
+      const path = familyDir + '/public/' + f.id + '/contract.md'
       docs.add(path)
       const text = has(path)
       if (!text) {
@@ -299,32 +299,36 @@ async function inspect(writeApi = false) {
         platforms.includes('native') &&
         !f.tests.some(
           (t) =>
-            t.startsWith('code/test-app/e2e/') && components.some((b) => related(t, b))
+            t.startsWith('tests/e2e/native/') && components.some((b) => related(t, b))
         )
       )
         report(path, 'T-53-native-scenario', f.id)
       if (
         !linkPaths(section('API'), path).includes(
-          familyDir + '/api/' + f.id + '.generated.md'
+          familyDir + '/public/' + f.id + '/props.generated.md'
         )
       )
         report(path, 'S-39-api-link', f.id)
     }
     for (const key of bindings.keys())
       if (!seen.has(key)) report(inventoryFile, 'S-38-unmapped-binding', key)
-    for (const path of new Bun.Glob(familyDir + '/*.md').scanSync('.'))
+    for (const path of new Bun.Glob(familyDir + '/public/*/contract.md').scanSync('.'))
       if (!docs.has(path)) report(path, 'T-53-extra-spec', path)
     const api = apiReports(bindings, families)
     if (markdown.trim() !== '# Inherited props')
-      api.set(familyDir + '/api/inherited.generated.md', markdown)
+      api.set(familyDir + '/shared/inherited.generated.md', markdown)
     for (const [path, expected] of api) {
       if (writeApi) {
         await mkdir(dirname(path), { recursive: true })
         await writeFile(path, expected)
       } else if (has(path) !== expected) report(path, 'S-39-packed-props', path)
     }
-    for (const path of new Bun.Glob(familyDir + '/api/*.generated.md').scanSync('.'))
-      if (!api.has(path)) report(path, 'S-39-extra-api-table', path)
+    for (const directory of ['public/*', 'shared']) {
+      const tables = new Bun.Glob(familyDir + '/' + directory + '/*.generated.md')
+      for (const path of tables.scanSync('.')) {
+        if (!api.has(path)) report(path, 'S-39-extra-api-table', path)
+      }
+    }
     return {
       violations,
       notes: [

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../lib/exceptions'
 import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-test'
 
 withSourceFixture('inline-suppressions', (root) => {
@@ -22,8 +22,11 @@ withSourceFixture('inline-suppressions', (root) => {
       expires: '2027-03-01',
     },
   ]
-  mkdirSync(join(root, 'ci/baselines'), { recursive: true })
-  writeFileSync(join(root, 'ci/baselines', name + '.json'), JSON.stringify({ entries }))
+  mkdirSync(join(root, 'repo/ci/baselines'), { recursive: true })
+  writeFileSync(
+    join(root, 'repo/ci/baselines', name + '.json'),
+    JSON.stringify({ entries })
+  )
   writeFileSync(
     file,
     [

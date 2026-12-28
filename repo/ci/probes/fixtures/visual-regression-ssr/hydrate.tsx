@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import React, { act } from 'react'
 import type { Root } from 'react-dom/client'
-import type { Violation } from '../../../../scripts/lib/exceptions'
+import type { Violation } from '../../../lib/exceptions'
 
 async function main() {
   const streams: string[] = JSON.parse(readFileSync(0, 'utf8'))

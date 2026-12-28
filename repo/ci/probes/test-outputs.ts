@@ -12,19 +12,22 @@ const outputs = [
   '.maestro-debug',
   '*.tsbuildinfo',
   '**/types/**/*.d.ts.map',
-  'code/test-app/e2e/artifacts',
-  'code/*/**/.thestralui/{*.config.*js,*.config.json,prompt.md,thestralui-core.*.mjs}',
-  'code/{tests,starters}/zero-runtime/.thestralui/{zero,global,rules}/**/*.json',
-  'code/{tests,starters}/zero-runtime/{dist-*/**/*.{js,css,html},.next-*,receipts.json,next-env.d.ts}',
-  'code/{tests,starters}/zero-runtime/{public,public-metro}/{thestralui-islands/*.js,thestralui-zero.css}',
-  'code/starters/monorepos/expo-next/{packages/design/thestralui.generated.css,apps/next/next-env.d.ts}',
-  'code/starters/remix/build/{client,server}/**/*.{js,css,html}',
-  'code/tests/integration/{dist,dist-ssr,dist-ssr-streaming,dist-thestralui}/**/*.{js,css,html}',
-  'code/comparisons/tailwind-coverage/out/*.json',
+  'tests/e2e/native/artifacts',
+  '{code,apps,tests,packages,devtools}/*/**/.thestralui/{*.config.*js,*.config.json,prompt.md,thestralui-core.*.mjs}',
+  '{tests/consumers,apps/starters}/zero-runtime/.thestralui/{zero,global,rules}/**/*.json',
+  '{tests/consumers,apps/starters}/zero-runtime/{dist-*/**/*.{js,css,html},.next-*,receipts.json,next-env.d.ts}',
+  '{tests/consumers,apps/starters}/zero-runtime/{public,public-metro}/{thestralui-islands/*.js,thestralui-zero.css}',
+  'apps/starters/expo-next/{packages/design/thestralui.generated.css,apps/next/next-env.d.ts}',
+  'apps/starters/remix/build/{client,server}/**/*.{js,css,html}',
+  'tests/consumers/integration/{dist,dist-ssr,dist-ssr-streaming,dist-thestralui}/**/*.{js,css,html}',
+  'tests/conformance/tailwind/out/*.json',
 ]
 
 export function testInputs(root = process.cwd()): string[] {
-  if (!existsSync(join(root, 'code'))) return []
+  const roots = ['code', 'apps', 'tests', 'packages', 'devtools'].filter((dir) =>
+    existsSync(join(root, dir))
+  )
+  if (!roots.length) return []
   const result = spawnSync(
     'rg',
     [
@@ -33,7 +36,7 @@ export function testInputs(root = process.cwd()): string[] {
       '--hidden',
       '--no-ignore',
       ...outputs.flatMap((path) => ['--glob', '!' + path]),
-      'code',
+      ...roots,
     ],
     { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }
   )
@@ -46,5 +49,6 @@ export function testInputs(root = process.cwd()): string[] {
 export function assertNoTestOutputs(before: string[], root = process.cwd()) {
   const existing = new Set(before)
   const created = testInputs(root).filter((path) => !existing.has(path))
-  if (created.length) throw Error('Tests left files under code/:\n' + created.join('\n'))
+  if (created.length)
+    throw Error('Tests left files under workspace roots:\n' + created.join('\n'))
 }

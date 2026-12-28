@@ -7,7 +7,7 @@ import { proveGateRejection } from './self-test'
 
 test('the canary audit rejects a gate after its rejecting test is removed', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-canary-audit-'))
-  const dir = join(root, 'ci/probes')
+  const dir = join(root, 'repo/ci/probes')
   const audit = () => {
     const result = spawnSync(
       process.execPath,
@@ -43,7 +43,7 @@ test('the canary audit rejects a gate after its rejecting test is removed', asyn
       'gate-canaries',
       clean,
       audit(),
-      /missing-canary ci\/probes\/conflict-markers\.gate\.ts/
+      /missing-canary repo\/ci\/probes\/conflict-markers\.gate\.ts/
     )
   } finally {
     await rm(root, { recursive: true, force: true })

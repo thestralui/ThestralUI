@@ -11,7 +11,7 @@ test('the browser gate rejects unreadable glyphs, a defeated consumer override a
   const layered = join(dir, 'layered/.thestralui/rules/controls.html')
   try {
     for (const sub of [
-      'ci/probes',
+      'repo/ci/probes',
       'controls/.thestralui/rules',
       'layered/.thestralui/rules',
       'standalone',
@@ -49,7 +49,7 @@ test('the browser gate rejects unreadable glyphs, a defeated consumer override a
       join(import.meta.dir, 'styling-and-scope-browser.gate.ts')
     )
     await writeFile(
-      join(dir, 'ci/probes/styling-and-scope-browser.gate.ts'),
+      join(dir, 'repo/ci/probes/styling-and-scope-browser.gate.ts'),
       `
       import { inspectBrowserPages } from ${gate}
       import { resolve } from 'node:path'

@@ -9,7 +9,7 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
   const temp = await mkdtemp(join(tmpdir(), 'thestralui-api-public-contracts-strict-'))
   const root = join(temp, 'repo')
   try {
-    const dir = join(root, 'ci/probes')
+    const dir = join(root, 'repo/ci/probes')
     const pkg = join(root, 'code/core/fixture')
     await mkdir(dir, { recursive: true })
     await mkdir(join(pkg, '__tests__'), { recursive: true })
@@ -70,9 +70,9 @@ test('strict source and excluded tests both reject untyped consumer inputs', asy
       })
     )
     expect(entries).toHaveLength(3)
-    await mkdir(join(root, 'ci/baselines'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/baselines'), { recursive: true })
     await writeFile(
-      join(root, 'ci/baselines', name + '.json'),
+      join(root, 'repo/ci/baselines', name + '.json'),
       JSON.stringify({ entries })
     )
     const cached = runFixtureGate(root, [name], env)
@@ -106,7 +106,7 @@ test('build typecheck propagates compiler exit status and streams its output', a
     await chmod(tsc, 0o755)
     for (const status of [42, 0]) {
       const result = spawnSync(
-        resolve(import.meta.dir, '../../scripts/typecheck.sh'),
+        resolve(import.meta.dir, '../../build/typecheck.sh'),
         ['error-free-file'],
         {
           env: {

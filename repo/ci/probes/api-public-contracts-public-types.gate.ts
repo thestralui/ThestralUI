@@ -1,7 +1,7 @@
 import { join, relative } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript-api'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import {
   bindingType,
@@ -54,7 +54,7 @@ export async function audit(data: Declarations) {
   const violations: Violation[] = []
   const seen = new Set<string>()
   const expected: Record<string, Record<string, unknown>> = JSON.parse(
-    await readFile('code/tests/api-types/consumer-cases.json', 'utf8')
+    await readFile('tests/consumers/api-types/consumer-cases.json', 'utf8')
   )
   const properties = new Map<ts.Type, Set<string>>()
   let inspected = 0

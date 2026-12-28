@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import reference from '../../code/comparisons/web-runtime-baseline.json'
+import reference from '../../../tests/perf/web/web-runtime-baseline.json'
 import { proveGateRejection, runCanaryProbe, runFixtureGate } from './self-test'
 import { p95 } from './web-runtime-browser'
 import {
@@ -90,17 +90,17 @@ test('P-35 uses nearest-rank p95, records the per-metric median of exactly three
 
 async function runBudgetFixture(candidate: object, base?: object) {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-runtime-policy-'))
-  const path = 'code/comparisons/web-runtime-baseline.json'
+  const path = 'tests/perf/web/web-runtime-baseline.json'
   try {
-    await mkdir(join(root, 'ci/probes'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/probes'), { recursive: true })
     await symlink(
       join(import.meta.dir, 'web-runtime.gate.ts'),
-      join(root, 'ci/probes/web-runtime.gate.ts')
+      join(root, 'repo/ci/probes/web-runtime.gate.ts')
     )
-    await mkdir(join(root, 'code/comparisons'), { recursive: true })
+    await mkdir(join(root, 'apps/benchmarks'), { recursive: true })
     await writeFile(join(root, path), JSON.stringify(candidate))
     const previous = join(root, 'previous')
-    await mkdir(join(previous, 'code/comparisons'), { recursive: true })
+    await mkdir(join(previous, 'apps/benchmarks'), { recursive: true })
     if (base) await writeFile(join(previous, path), JSON.stringify(base))
     const env: NodeJS.ProcessEnv = {
       ...process.env,

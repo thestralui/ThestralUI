@@ -5,9 +5,9 @@ import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test
 
 test('Studio rejects a missing browser, check, hydration case or production mode', async () => {
   const name = 'visual-regression-ci'
-  const path = 'ci/studio.json'
+  const path = 'repo/ci/studio.json'
   const policy = await Bun.file(path).json()
-  await withGateFixture('ci/probes/fixtures/source', name, async (root) => {
+  await withGateFixture('repo/ci/probes/fixtures/source', name, async (root) => {
     async function run(visual: Record<string, unknown>) {
       await writeFile(join(root, path), JSON.stringify({ ...policy, visual }))
       return runFixtureGate(root, [name])

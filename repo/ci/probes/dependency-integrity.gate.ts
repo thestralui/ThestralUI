@@ -1,18 +1,18 @@
 import { existsSync } from 'node:fs'
-import { reviewedCanary } from '../../scripts/lib/canary-lock'
+import { reviewedCanary } from '../../release/lib/canary-lock'
 import { isDeepStrictEqual } from 'node:util'
 import {
   DEPENDENCY_FIELDS,
   isThestralUIPackage,
-} from '../../scripts/v3-release-dry-run-lib'
+} from '../../release/v3-release-dry-run-lib'
 import {
   digest,
   packageParts,
   readLock,
   readManifest,
   resolveKey,
-} from '../../scripts/lib/production-dependencies'
-import type { Violation } from '../../scripts/lib/exceptions'
+} from '../lib/production-dependencies'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 export default {
@@ -105,8 +105,8 @@ export default {
         add('bun.lock', 'registry-source', key + ' ' + id + ' ' + url)
     }
     if (
-      existsSync('code/tests/v3-canary/package.json') ||
-      lock.workspaces['code/tests/v3-canary']
+      existsSync('tests/packed-consumers/v3-canary/package.json') ||
+      lock.workspaces['tests/packed-consumers/v3-canary']
     )
       await reviewedCanary(root, lock)
     return {

@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import {
   baselinePath,
   type DefaultAppReference,
-} from '../../code/comparisons/check-default-app.mjs'
+} from '../../../tests/perf/web/check-default-app.mjs'
 import { readBaseBudget } from './web-budget-base'
 
-const policyFile = 'ci/web-budgets.json'
+const policyFile = 'repo/ci/web-budgets.json'
 const metrics = ['libraryGzip', 'coldGzip'] as const
 type Budget = { before: number; measured: number; ceiling: number; reason: string }
 type InventoryChange = { added: string[]; removed: string[] }

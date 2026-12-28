@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 export default {
@@ -17,7 +17,7 @@ export default {
       const project = process.env.A11Y_PROJECT
       if (project) args.push('--project', project)
       const run = spawnSync('bun', args, {
-        cwd: 'code/test-app',
+        cwd: 'apps/harness',
         env: { ...process.env, A11Y_FINDINGS_DIR: dir },
         stdio: 'inherit',
       })

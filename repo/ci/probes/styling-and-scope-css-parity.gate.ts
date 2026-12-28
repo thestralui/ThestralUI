@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import { launchChromium } from './styling-and-scope-chromium'
 import { emit, editions } from './styling-and-scope-output'

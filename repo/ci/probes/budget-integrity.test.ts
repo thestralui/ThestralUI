@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { exceedsBudget } from '../../scripts/lib/budget.mjs'
+import { exceedsBudget } from '../lib/budget.mjs'
 import { assertGateFails } from './self-test'
 
 test('the bundle budget rejects a seeded regression', async () => {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-budget-'))
-  const path = 'code/comparisons/styled-view-size-baseline.json'
+  const path = 'tests/perf/web/styled-view-size-baseline.json'
   try {
     await mkdir(join(root, dirname(path)), { recursive: true })
     await writeFile(join(root, path), JSON.stringify({ raw: 50, gzip: 10, ceiling: 10 }))

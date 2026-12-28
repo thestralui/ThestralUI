@@ -9,7 +9,7 @@ const gate = {
   description:
     'Require a successful clean run and a specific seeded rejection for every discovered gate.',
   async run() {
-    const dir = 'ci/probes'
+    const dir = 'repo/ci/probes'
     const files = (await readdir(dir)).sort()
     const tests = [...new Bun.Glob('**/*{.test,.self-test}.ts').scanSync(dir)]
       .sort()

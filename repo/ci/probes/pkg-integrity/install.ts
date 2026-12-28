@@ -1,17 +1,17 @@
-import { publishedPackageName } from '../../../scripts/release-npm-registry'
+import { publishedPackageName } from '../../../release/release-npm-registry'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
-import type { Violation } from '../../../scripts/lib/exceptions'
+import type { Violation } from '../../lib/exceptions'
 import {
   toolingOnly,
   fixtureTooling,
   productionLicense,
   runtimePaths,
   verifiedMit,
-} from '../../../scripts/lib/licences'
+} from '../../lib/licences'
 import {
   assertInstalledPackagesAreIsolated,
   installedPackageRealPaths,
@@ -20,7 +20,7 @@ import {
   RUNTIME_DEPENDENCY_FIELDS,
   stableJson,
   type PackageManifest,
-} from '../../../scripts/v3-release-dry-run-lib'
+} from '../../../release/v3-release-dry-run-lib'
 
 interface Archive extends PackageManifest {
   name: string
@@ -98,7 +98,7 @@ export function auditComponents(
     assert(component.name && component.version, `${id} SBOM is missing package identity`)
     const snippet = name + '@' + component.version
     const fixture = id.startsWith('native-') ? 'native' : 'web'
-    const path = `code/consumers/${fixture}/locks/${id}.json`
+    const path = `tests/consumers/${fixture}/locks/${id}.json`
     if (
       !component.hashes?.some(
         (h) =>

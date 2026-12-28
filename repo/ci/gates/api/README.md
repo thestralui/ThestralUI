@@ -4,13 +4,13 @@ Run `bun run gates api-public-contracts-api` after building declarations. Each f
 `reports/` lists the public bindings and signatures of a packed workspace,
 grouped by export subpath and condition. Entries pointing to the same
 declaration file share its first signature listing. Regenerate these review
-files with `bun ci/probes/api-public-contracts-api.gate.ts --write-reports`.
+files with `bun repo/ci/probes/api-public-contracts-api.gate.ts --write-reports`.
 
 `release-declarations.tar.gz` contains the historical declaration graph,
 package manifests, licences, the package sources those declarations import and
 public style/token inputs. `releases.json` pins the declaration archive, the
 registry it came from and the SHA-256 of every original tarball. Run
-`python3 ci/probes/api-public-contracts-release-snapshot.py` to reproduce the
+`python3 repo/ci/probes/api-public-contracts-release-snapshot.py` to reproduce the
 archive from that registry and verify its digest. GitHub Packages needs a token
 in `NODE_AUTH_TOKEN`. Use `--latest` after a stable release to advance the
 reference, with `--registry=https://npm.pkg.github.com` for releases published

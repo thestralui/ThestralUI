@@ -1,17 +1,17 @@
 import { execFileSync } from 'node:child_process'
 import { lstatSync, readFileSync, readdirSync, readlinkSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { validateBaseline, type Violation } from '../../scripts/lib/exceptions'
+import { validateBaseline, type Violation } from '../lib/exceptions'
 import { dataFacts, sourceFacts, removed } from './weakening-policy'
 import type { Gate } from './run'
 
 const source = /\.[cm]?[jt]sx?$/
 const protectedPath =
-  /^code\/(?:comparisons\/|test-app(?:-go)?\/flows\/)|\/\.maestro\/|^(?:scripts|ci|gates|\.github|\.githooks|\.husky)\/|(?:^|\/)(?:__tests__|tests?|e2e|rules|baselines?|screenshots|__snapshots__)\/|\.(?:spec|test(?:-d)?)\.|(?:baseline|budget|ceiling|threshold|roster|\.detoxrc|(?:playwright|jest|vitest).*config|release-evidence)|(?:^|\/)(?:\.node-version|\.ox(?:lint|fmt)rc\.jsonc?|tsconfig\.json|package\.json|bun\.lock)$/i
+  /^apps\/(?:benchmarks|harness\/visual)\/|\/\.maestro\/|^(?:repo|tests|\.github|\.githooks|\.husky)\/|(?:^|\/)(?:__tests__|tests?|e2e|rules|baselines?|screenshots|__snapshots__)\/|\.(?:spec|test(?:-d)?)\.|(?:baseline|budget|ceiling|threshold|roster|\.detoxrc|(?:playwright|jest|vitest).*config|release-evidence)|(?:^|\/)(?:\.node-version|\.ox(?:lint|fmt)rc\.jsonc?|tsconfig\.json|package\.json|bun\.lock)$/i
 const suppression =
   /(?:eslint|oxlint)-disable|@ts-(?:expect-error|ignore|nocheck)|(?:istanbul|v8|c8|coverage)\s+ignore|prettier-ignore|oxfmt-ignore/
-const exceptionFile = /^ci\/baselines\/(.+)\.json$/
+const exceptionFile = /^repo\/ci\/baselines\/(.+)\.json$/
 interface Change {
   path: string
   oldMode: string
@@ -238,7 +238,7 @@ function judge(changes: Change[]) {
         validateBaseline(prior)
         validateBaseline(next)
         const initial =
-          !existing && addedGates.has('ci/probes/' + exception[1] + '.gate.ts')
+          !existing && addedGates.has('repo/ci/probes/' + exception[1] + '.gate.ts')
         if (
           prior['retire-by'] &&
           (!next['retire-by'] || next['retire-by'] > prior['retire-by'])
@@ -325,7 +325,7 @@ if (import.meta.main) {
       ![base, head].every((value) => /^[a-f\d]{40}$/.test(value))
     )
       throw Error('Expected --base and --head with full commit SHAs')
-    const trusted = dirname(dirname(import.meta.dir))
+    const trusted = resolve(import.meta.dir, '../../..')
     const revision = (root: string) =>
       git(root, ['log', '-1', '--format=%H %T']).trim().split(' ')
     const [trustedCommit, trustedTree] = revision(trusted)

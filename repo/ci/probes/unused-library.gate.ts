@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 function strings(value: unknown): string[] {
@@ -108,7 +108,7 @@ function sourceConfig(platform: string) {
 }
 
 function scanWorkspace(config: string): Violation[] {
-  const executable = join(import.meta.dir, '../../node_modules/.bin/knip')
+  const executable = join(import.meta.dir, '../../../node_modules/.bin/knip')
   const scan = spawnSync(
     executable,
     [

@@ -9,7 +9,7 @@ import {
   checkTransfer,
   measureDefaultApp,
   serveAssets,
-} from '../../code/comparisons/check-default-app.mjs'
+} from '../../../tests/perf/web/check-default-app.mjs'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 test('the built web styled-view has no native-only transform dependency', async () => {
@@ -23,9 +23,9 @@ test.each(['performance-budgets-default-app', 'performance-budgets-cold-transfer
     const root = await mkdtemp(join(tmpdir(), 'thestralui-app-base-'))
     try {
       const base = join(root, 'base')
-      await mkdir(join(root, 'ci/probes'), { recursive: true })
+      await mkdir(join(root, 'repo/ci/probes'), { recursive: true })
       const file = gate + '.gate.ts'
-      await symlink(join(import.meta.dir, file), join(root, 'ci/probes', file))
+      await symlink(join(import.meta.dir, file), join(root, 'repo/ci/probes', file))
       const observed = {
         node: '24.22.3',
         zlib: 'test',
@@ -36,11 +36,11 @@ test.each(['performance-budgets-default-app', 'performance-budgets-cold-transfer
         assets: [],
       }
       for (const dir of [base, root]) {
-        await mkdir(join(dir, 'code/comparisons'), { recursive: true })
+        await mkdir(join(dir, 'apps/benchmarks'), { recursive: true })
         await writeFile(join(dir, baselinePath), JSON.stringify(observed))
       }
       await writeFile(
-        join(root, 'code/comparisons/check-default-app.mts'),
+        join(root, 'tests/perf/web/check-default-app.mts'),
         'console.log(' + JSON.stringify(JSON.stringify(observed)) + ')'
       )
       const env: NodeJS.ProcessEnv = {

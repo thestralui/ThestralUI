@@ -1,13 +1,13 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { dimensions, screenshots } from '../../code/test-app/visual/native/config'
+import { dimensions, screenshots } from '../../../tests/visual/native/config'
 import type { Gate } from './run'
 
-const app = 'code/test-app'
+const app = 'apps/harness'
 
 export function validateNativeBaselines() {
-  const dir = join(app, 'visual/baselines-native')
+  const dir = 'tests/visual/baselines-native'
   const found = new Set(
     existsSync(dir) ? new Bun.Glob('**/*.png').scanSync({ cwd: dir }) : []
   )

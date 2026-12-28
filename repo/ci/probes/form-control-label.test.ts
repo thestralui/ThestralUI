@@ -75,7 +75,7 @@ export function Demo({ title, props }) {
   const lint = (rows: string[]) => {
     writeFileSync(file, [head, ...rows, '</> }'].join('\n'))
     const result = spawnSync(
-      join(import.meta.dir, '../../node_modules/.bin/oxlint'),
+      join(import.meta.dir, '../../../node_modules/.bin/oxlint'),
       ['-c', config, '--threads=1', '--format', 'json', file],
       { cwd: root, encoding: 'utf8' }
     )

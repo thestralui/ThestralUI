@@ -18,10 +18,10 @@ function limit(value: unknown): number {
   return value
 }
 
-const starter = 'code/starters/zero-runtime/size-baseline.json'
-const runtime = 'code/comparisons/web-runtime-baseline.json'
+const starter = 'apps/starters/zero-runtime/size-baseline.json'
+const runtime = 'tests/perf/web/web-runtime-baseline.json'
 const manifests: Record<string, Manifest> = {
-  'code/comparisons/styled-view-size-baseline.json': (data) =>
+  'tests/perf/web/styled-view-size-baseline.json': (data) =>
     new Map(['gzip', 'ceiling'].map((key) => [key, limit(data[key])])),
   [starter]: (data) => {
     const rows: Limits = new Map()
@@ -39,14 +39,14 @@ const manifests: Record<string, Manifest> = {
     }
     return rows
   },
-  'code/comparisons/entry-size-baseline.json': (data) =>
+  'tests/perf/web/entry-size-baseline.json': (data) =>
     new Map(
       Object.entries(object(data.entries)).map(([label, row]) => [
         label,
         limit(object(row).gzip),
       ])
     ),
-  'code/comparisons/size-bands.json': (data) =>
+  'tests/perf/web/size-bands.json': (data) =>
     new Map(
       Object.entries(data).map(([pkg, name]) => {
         if (typeof name !== 'string' || !Object.hasOwn(bandLimits, name))
@@ -54,7 +54,7 @@ const manifests: Record<string, Manifest> = {
         return [pkg, bandLimits[name as keyof typeof bandLimits]]
       })
     ),
-  'code/comparisons/default-app-size-baseline.json': (data) =>
+  'tests/perf/web/default-app-size-baseline.json': (data) =>
     new Map(['libraryGzip', 'coldGzip'].map((key) => [key, limit(data[key])])),
   [runtime]: (data) => {
     const rows: Limits = new Map()

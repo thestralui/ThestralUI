@@ -23,10 +23,10 @@ test.each([
   '%s rejects the rendered regression',
   async (gate, file, original, mutation, diagnostic) => {
     await withComponentFixture(gate, async (root) => {
-      await symlink(resolve('code/test-app'), join(root, 'code/test-app'))
+      await symlink(resolve('apps/harness'), join(root, 'apps/harness'))
       if (gate === 'touch-target-native') {
-        await mkdir(join(root, 'ci/baselines'), { recursive: true })
-        const baseline = 'ci/baselines/touch-target-native.json'
+        await mkdir(join(root, 'repo/ci/baselines'), { recursive: true })
+        const baseline = 'repo/ci/baselines/touch-target-native.json'
         await cp(baseline, join(root, baseline))
       }
       const before = runFixtureGate(root, [gate])
@@ -42,7 +42,7 @@ test.each([
 
 test('touch-target-native reports the Vitest exit code and setup error', async () => {
   const gate = 'touch-target-native'
-  await withGateFixture('ci/probes/fixtures/source', gate, async (root) => {
+  await withGateFixture('repo/ci/probes/fixtures/source', gate, async (root) => {
     await mkdir(join(root, 'code/ui/components-test'), { recursive: true })
     await writeFile(
       join(root, 'bun'),

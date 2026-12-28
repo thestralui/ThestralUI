@@ -5,7 +5,7 @@ export async function withComponentFixture(
   gate: string,
   inspect: (root: string) => Promise<void>
 ) {
-  const repo = resolve(import.meta.dir, '../..')
+  const repo = resolve(import.meta.dir, '../../..')
   // Vitest allows /@fs imports from its workspace root. Keep the copy inside
   // that workspace so vi.importActual can load the real Reanimated sources
   // behind the node_modules symlink.
@@ -18,13 +18,12 @@ export async function withComponentFixture(
       recursive: true,
       filter: (file) => !file.endsWith('/node_modules'),
     })
-    await mkdir(join(root, 'ci/probes'), { recursive: true })
-    await mkdir(join(root, 'scripts'))
+    await mkdir(join(root, 'repo/ci/probes'), { recursive: true })
     for (const path of [
       'node_modules',
       'tsconfig.json',
-      'scripts/lib',
-      `ci/probes/${gate}.gate.ts`,
+      'repo/ci/lib',
+      `repo/ci/probes/${gate}.gate.ts`,
       'code/packages',
       'code/core',
       ...(await readdir(join(repo, 'code/ui')))

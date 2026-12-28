@@ -177,7 +177,7 @@ test('SBOM limits unmodified tools to the host fixture outside the candidate gra
 test('SBOM recovers legacy MIT metadata only on the exact reviewed archive', async () => {
   const locked = JSON.parse(
     await readFile(
-      join(import.meta.dir, '../../../code/consumers/web/locks/next-min.json'),
+      join(import.meta.dir, '../../../../tests/consumers/web/locks/next-min.json'),
       'utf8'
     )
   )

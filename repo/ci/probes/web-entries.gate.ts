@@ -1,14 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import { bandLimits, readBaseBudget } from './web-budget-base'
 import { readWebBudgets, type PackedEntry, type WebBudgets } from './web-size-policy'
 
-const entryFile = 'code/comparisons/entry-size-baseline.json'
-const bandFile = 'code/comparisons/size-bands.json'
-const worker = join(import.meta.dir, '../../code/comparisons/check-entry-sizes.mts')
+const entryFile = 'tests/perf/web/entry-size-baseline.json'
+const bandFile = 'tests/perf/web/size-bands.json'
+const worker = join(import.meta.dir, '../../../tests/perf/web/check-entry-sizes.mts')
 type References = { node: string; zlib: string; entries: Record<string, PackedEntry> }
 type Measurements = References & {
   marginal: Record<string, number>

@@ -28,7 +28,7 @@ export async function withTypeFixture(
         files: ['index.d.ts'],
       })
     )
-    const scripts = join(root, 'ci/probes')
+    const scripts = join(root, 'repo/ci/probes')
     await mkdir(scripts, { recursive: true })
     // Run the production audit through the gate CLI on a tiny installed declaration fixture.
     // The workspace gate separately verifies the real npm pack file selection.

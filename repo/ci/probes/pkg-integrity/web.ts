@@ -27,7 +27,7 @@ export const webCases: WebCase[] = matrix.map(([framework, tier, react, version]
 }))
 
 export async function prepareWeb(root: string, cwd: string, variant: WebCase) {
-  const src = join(root, 'code/consumers/web')
+  const src = join(root, 'tests/consumers/web')
   await cp(join(src, 'shared'), cwd, { recursive: true })
   await cp(join(src, variant.framework), cwd, { recursive: true })
   const lock = await readFile(join(src, 'locks', variant.id + '.json'), 'utf8')

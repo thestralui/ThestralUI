@@ -1,7 +1,7 @@
 // Monitor publication independently of CI. A passing check does not publish
 // packages. Require one version and the requested releaseSourceCommit on
 // every probe before consumers update their pins.
-// Usage: bun scripts/ops/watch-beta.ts --sha <sha> [--since <version>] [--timeout-min 60]
+// Usage: bun repo/ci/ops/watch-beta.ts --sha <sha> [--since <version>] [--timeout-min 60]
 
 import { sleep } from 'bun'
 
@@ -24,7 +24,7 @@ const readFlag = (name: string) => {
 
 const sha = readFlag('sha')
 if (!sha) {
-  console.error('usage: bun scripts/ops/watch-beta.ts --sha <sha> [--since <version>]')
+  console.error('usage: bun repo/ci/ops/watch-beta.ts --sha <sha> [--since <version>]')
   process.exit(2)
 }
 const since = readFlag('since')

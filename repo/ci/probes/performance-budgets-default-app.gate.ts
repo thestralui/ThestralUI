@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import {
   checkDefaultApp,
   type DefaultAppReference,
-} from '../../code/comparisons/check-default-app.mjs'
+} from '../../../tests/perf/web/check-default-app.mjs'
 import type { Gate } from './run'
 import { readStarterBudgets } from './web-size-policy'
 
@@ -12,7 +12,7 @@ export default {
     'Enforce starter basket and full cold build gzip ceilings and the exact emitted inputs.',
   async run() {
     const actual: DefaultAppReference = JSON.parse(
-      execFileSync('node', ['code/comparisons/check-default-app.mts', 'build'], {
+      execFileSync('node', ['tests/perf/web/check-default-app.mts', 'build'], {
         encoding: 'utf8',
       })
     )

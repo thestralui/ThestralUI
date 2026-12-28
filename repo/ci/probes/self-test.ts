@@ -13,7 +13,7 @@ export async function withGateFixture(
   const root = await mkdtemp(join(tmpdir(), 'thestralui-gate-'))
   try {
     await cp(fixture, root, { recursive: true })
-    const dir = join(root, 'ci/probes')
+    const dir = join(root, 'repo/ci/probes')
     await mkdir(dir, { recursive: true })
     const file = name + '.gate.ts'
     await symlink(join(import.meta.dir, file), join(dir, file))
@@ -26,7 +26,7 @@ export async function withGateFixture(
 export function withSourceFixture(name: string, inspect: (root: string) => void) {
   const root = mkdtempSync(join(tmpdir(), 'thestralui-gate-'))
   try {
-    const dir = join(root, 'ci/probes')
+    const dir = join(root, 'repo/ci/probes')
     mkdirSync(dir, { recursive: true })
     const file = name + '.gate.ts'
     symlinkSync(join(import.meta.dir, file), join(dir, file))

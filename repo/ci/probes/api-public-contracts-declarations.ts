@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, realpath, rm, symlink } from 'node:fs/promises
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import ts from 'typescript-api'
-import { discoverPublicWorkspacePackages } from '../../scripts/v3-release-dry-run-lib'
+import { discoverPublicWorkspacePackages } from '../../release/v3-release-dry-run-lib'
 
 export interface PackedPackage {
   name: string

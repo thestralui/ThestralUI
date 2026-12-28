@@ -51,7 +51,7 @@ function fixture() {
   const implementation = JSON.stringify(join(import.meta.dir, 'packaging-artifacts.ts'))
   const setup = JSON.stringify(join(import.meta.dir, 'packaging-fixture.ts'))
   write(
-    'ci/probes/packaging.gate.ts',
+    'repo/ci/probes/packaging.gate.ts',
     `
     import { buildArtifacts } from ${implementation}
     import { linkFixtureWorkspaces } from ${setup}

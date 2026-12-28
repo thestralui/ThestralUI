@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path'
 import postcss from 'postcss'
 import selectorParser from 'postcss-selector-parser'
 import ts from 'typescript-api'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import {
   componentProps,
   declarationEntries,
@@ -28,7 +28,7 @@ import {
 } from './api-public-contracts-declarations'
 import type { Gate } from './run'
 
-const reference = 'gates/api'
+const reference = 'repo/ci/gates/api'
 type Migration = {
   package: string
   from: string | null
@@ -46,7 +46,7 @@ const sha256 = (value: Buffer) => createHash('sha256').update(value).digest('hex
 const reportPath = (name: string) =>
   join(reference, 'reports', name.replace('@', '').replace('/', '--') + '.api')
 // Unscoped workspace packages publish under the @thestralui scope, so the
-// pinned release may name them that way (scripts/release-npm-registry.ts).
+// pinned release may name them that way (repo/release/release-npm-registry.ts).
 const sameRelease = (released: string, workspace: string) =>
   released === workspace || released === '@thestralui/' + workspace
 const declarationKey = (entry: { subpath: string; conditions: string[] }) =>
@@ -1074,7 +1074,7 @@ export function compareContracts(
           snippet: declarationKey(entry) + ' ' + relative(next.packed, entry.path),
         })
     if (!old) {
-      // The release never publishes a skipPublish package (scripts/release.ts),
+      // The release never publishes a skipPublish package (repo/release/release.ts),
       // so no registry release can pin it. Its packed report is still reviewed.
       if (initial || json(join(next.packed, 'package.json')).skipPublish === true)
         continue

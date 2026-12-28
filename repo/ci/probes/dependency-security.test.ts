@@ -11,10 +11,10 @@ import {
 } from 'node:fs'
 import { join, relative } from 'node:path'
 import { tmpdir } from 'node:os'
-import type { PackageManifest } from '../../scripts/v3-release-dry-run-lib'
-import { prepareLockedCanary } from '../../scripts/lib/locked-canary'
-import { productionLicense, verifiedMit } from '../../scripts/lib/licences'
-import { packWorkspace } from '../../scripts/lib/workspace-archive'
+import type { PackageManifest } from '../../release/v3-release-dry-run-lib'
+import { prepareLockedCanary } from '../../release/lib/locked-canary'
+import { productionLicense, verifiedMit } from '../lib/licences'
+import { packWorkspace } from '../../release/lib/workspace-archive'
 import { bunFixtureTree } from './packaging-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
@@ -33,11 +33,11 @@ async function fixture(
   const root = mkdtempSync(join(tmpdir(), 'thestralui-dependencies-'))
   try {
     mkdirSync(join(root, 'code/stub'), { recursive: true })
-    mkdirSync(join(root, 'ci/probes'), { recursive: true })
+    mkdirSync(join(root, 'repo/ci/probes'), { recursive: true })
     for (const gate of ['production-sbom', 'dependency-integrity'])
       symlinkSync(
         join(import.meta.dir, gate + '.gate.ts'),
-        join(root, 'ci/probes', gate + '.gate.ts')
+        join(root, 'repo/ci/probes', gate + '.gate.ts')
       )
     const rootPkg = { name: 'workspace', private: true, workspaces: ['code/*'] }
     const pkg = { name: '@thestralui/button', version: '1.0.0', license: 'MIT' }
@@ -243,9 +243,9 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     expect(
       JSON.parse(readFileSync(join(root, 'release-sbom.json'), 'utf8')).components
     ).toHaveLength(1)
-    const canary = join(root, 'code/tests/v3-canary')
+    const canary = join(root, 'tests/packed-consumers/v3-canary')
     mkdirSync(canary, { recursive: true })
-    mkdirSync(join(root, 'gates'))
+    mkdirSync(join(root, 'repo/ci/gates'), { recursive: true })
     writeFileSync(
       join(canary, 'package.json'),
       JSON.stringify({
@@ -255,7 +255,7 @@ test('the frozen canary installs a verified archive with the scope blocked and r
         dependencies: { [name]: 'workspace:*' },
       })
     )
-    const canonical = join(root, 'gates/packed-canary.lock')
+    const canonical = join(root, 'repo/ci/gates/packed-canary.lock')
     writeFileSync(canonical, original)
     const clean = runFixtureGate(root, ['dependency-integrity'])
     expect(clean.status, clean.output).toBe(0)
@@ -363,7 +363,7 @@ test('production licences require every conjunct and a valid recorded choice', (
 test('a platform binding needs the exact source-reviewed digest for missing metadata', () => {
   const label = '@yuku-analyzer/binding-darwin-arm64@0.6.1'
   const platform = JSON.parse(
-    readFileSync(join(import.meta.dir, '../../gates/platform-licenses.json'), 'utf8')
+    readFileSync(join(import.meta.dir, '../gates/platform-licenses.json'), 'utf8')
   )
   expect(verifiedMit(label, platform[label].integrity)).toBe('MIT')
   expect(

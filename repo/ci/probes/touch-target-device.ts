@@ -3,11 +3,11 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkDeviceFrames } from '../../code/test-app/e2e/utils/touchTarget'
+import { checkDeviceFrames } from '../../../tests/e2e/native/utils/touchTarget'
 import type { Gate } from './run'
 
 export function deviceTargetGate(platform: 'ios' | 'android'): Gate {
-  const cwd = 'code/test-app'
+  const cwd = 'apps/harness'
   return {
     name: `touch-target-device-${platform}`,
     description: `Measure real ${platform} test-app pressable frames in headless Detox.`,
@@ -35,7 +35,11 @@ export function deviceTargetGate(platform: 'ios' | 'android'): Gate {
       try {
         const suite = spawnSync(
           'bun',
-          ['run', `detox:run:${platform}`, 'e2e/A11yTouchTarget.test.ts'],
+          [
+            'run',
+            `detox:run:${platform}`,
+            '../../tests/e2e/native/A11yTouchTarget.test.ts',
+          ],
           {
             cwd,
             env: { ...process.env, HEADLESS: '1', A11Y_DEVICE_TARGETS_REPORT: report },

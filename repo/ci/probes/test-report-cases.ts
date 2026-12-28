@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { relative, resolve } from 'node:path'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Runner } from './roster-suites'
 
 export function stampReport(

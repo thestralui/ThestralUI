@@ -19,10 +19,10 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
   }
   const name = 'api-public-contracts-families'
   try {
-    await mkdir(join(root, 'ci/probes'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/probes'), { recursive: true })
     await symlink(
       join(import.meta.dir, name + '.gate.ts'),
-      join(root, 'ci/probes', name + '.gate.ts')
+      join(root, 'repo/ci/probes', name + '.gate.ts')
     )
     for (const [id, pkg] of [
       ['core', '@thestralui/core'],
@@ -54,7 +54,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       )
     }
     const doc = 'docs/reference/components/button/1.0.0.mdx'
-    const story = 'code/test-app/src/families/ButtonFixture.tsx'
+    const story = 'apps/harness/src/families/ButtonFixture.tsx'
     const suite = 'code/ui/components-test/Button.test.tsx'
     const usage =
       "import { Button as Binding } from 'thestralui'\nBinding({mode:'small'})\n"
@@ -83,7 +83,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
     ]
     const inv = 'docs/components/inventory.json'
     await put(inv, JSON.stringify(inventory))
-    const spec = 'docs/components/button.md'
+    const spec = 'docs/components/public/button/contract.md'
     const fm = {
       family: 'button',
       owner: 'thestral-ui',
@@ -98,18 +98,18 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       '## Slots',
       '| None | None | No slots. |',
       '## States',
-      '| Small | [case](../../' + suite + ') |',
+      '| Small | [case](../../../../' + suite + ') |',
       '## Tokens',
       'Configuration values.',
       '## API',
-      '[Props](api/button.generated.md)',
+      '[Props](props.generated.md)',
       '## Evidence',
-      '[Story](../../' + story + ') and [test](../../' + suite + ').',
+      '[Story](../../../../' + story + ') and [test](../../../../' + suite + ').',
     ]
     const clean = '---\n' + JSON.stringify(fm) + '\n---\n' + sections.join('\n\n')
     await put(spec, clean)
     await put(
-      'docs/components/api/button.generated.md',
+      'docs/components/public/button/props.generated.md',
       [
         '# button public props',
         '',
@@ -125,7 +125,7 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
     await symlink(tmpdir(), tempAlias, 'dir')
     const env = { ...process.env, TMPDIR: tempAlias }
     const before = runFixtureGate(root, [name], env)
-    const unrelated = 'code/test-app/src/families/SheetFixture.tsx'
+    const unrelated = 'apps/harness/src/families/SheetFixture.tsx'
     await put(unrelated, usage)
     await put(story, "import { Button } from 'elsewhere'\nButton({mode:'small'})\n")
     await put(
@@ -146,9 +146,9 @@ test('the packed family gate rejects independent inventory, prop, scenario and e
       spec,
       clean
         .replace('## Slots', '## Parts')
-        .replace('[case](../../' + suite + ')', '[case](../../unrelated.ts)')
+        .replace('[case](../../../../' + suite + ')', '[case](../../../../unrelated.ts)')
     )
-    await put('docs/components/api/button.generated.md', 'mode: any\n')
+    await put('docs/components/public/button/props.generated.md', 'mode: any\n')
     await put(
       doc,
       '---\ncomponent: Button\n---\n## Button\n<PropsTable data={[{name:"other",type:"any"}]} />\n'
@@ -191,10 +191,10 @@ test('common Text props and the text family have separate paths on every filesys
     ]
   )
   expect(new Set([...reports.keys()].map((path) => path.toLowerCase())).size).toBe(2)
-  expect(reports.get('docs/components/api/text.generated.md')).toContain(
-    '(base-text.generated.md)'
+  expect(reports.get('docs/components/public/text/props.generated.md')).toContain(
+    '(../../shared/base-text.generated.md)'
   )
-  expect(reports.get('docs/components/api/base-text.generated.md')).toContain('number')
+  expect(reports.get('docs/components/shared/base-text.generated.md')).toContain('number')
 })
 
 function checkReference(table: string) {

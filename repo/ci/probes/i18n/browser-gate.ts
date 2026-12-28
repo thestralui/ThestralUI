@@ -11,7 +11,7 @@ export async function runBrowserSpec(spec: string) {
       [
         require.resolve('@playwright/test/cli'),
         'test',
-        '--config=ci/probes/i18n/playwright.config.ts',
+        '--config=repo/ci/probes/i18n/playwright.config.ts',
         '--project=chromium',
         '--reporter=list',
         '--output',

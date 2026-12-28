@@ -6,7 +6,7 @@ import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-te
 const name = 'core-lint'
 withSourceFixture(name, (root) => {
   copyFileSync(
-    join(import.meta.dir, '../../.oxlintrc.json'),
+    join(import.meta.dir, '../../../.oxlintrc.json'),
     join(root, '.oxlintrc.json')
   )
   const dir = join(root, 'code/core/example/src')

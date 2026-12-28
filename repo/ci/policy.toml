@@ -2,10 +2,10 @@ schema = 1
 # All CI infrastructure and measurement inputs require protected review.
 mandatory_checks = ["behaviour-and-visual/packed-smoke", "ci/retirement-inventory"]
 pipeline_script_globs = [
-  ".github/**", ".githooks/**", "ci/**", "profiles/**", "scripts/**", "gates/**",
-  "package.json", "**/package.json", "bun.lock", "bunfig.toml", "patches/**",
+  ".github/**", ".githooks/**", "profiles/**", "repo/**", "tests/**", "apps/benchmarks/**", "apps/harness/visual/**",
+  "package.json", "**/package.json", "bun.lock", "bunfig.toml", "repo/patches/**",
   "mise.toml", ".node-version", "turbo.json", "**/*.config.*", "**/*.sh",
-  "**/Makefile", "**/tsconfig*.json", "code/test-app/flows/**", "**/.maestro/**",
+  "**/Makefile", "**/tsconfig*.json", "tests/e2e/maestro/harness/flows/**", "**/.maestro/**",
 ]
 
 # Change only this value on the trusted base to require hardened admission.

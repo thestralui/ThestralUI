@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { median } from '../../code/comparisons/benchmark-statistics'
-import type { Violation } from '../../scripts/lib/exceptions'
+import { median } from '../../../apps/benchmarks/benchmark-statistics'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import { readBaseBudget } from './web-budget-base'
 import { measureTrials, withRuntimeBuild } from './web-runtime-browser'
 
-const path = 'code/comparisons/web-runtime-baseline.json'
+const path = 'tests/perf/web/web-runtime-baseline.json'
 const pending = 'PENDING-MEASUREMENT'
 const keys = [
   'openStressPageP95Ms',

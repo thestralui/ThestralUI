@@ -5,8 +5,8 @@ import { parseSync, Visitor, type Node } from 'oxc-parser'
 import {
   glassTintOpacity,
   maxGlassTintOpacity,
-} from '../../code/ui/glass/src/tintOpacity'
-import type { Violation } from '../../scripts/lib/exceptions'
+} from '../../../code/ui/glass/src/tintOpacity'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 type Module = { path: string; source: string }
@@ -251,7 +251,8 @@ export default {
   description: 'Keep the backdrop visible through authored Glass tints.',
   async run() {
     const ignore = [
-      '**/{node_modules,dist,build,types,tests,__tests__}/**',
+      '**/{node_modules,dist,build,types,__tests__}/**',
+      '*/**/tests/**',
       '**/*.{d,test,spec}.{js,jsx,ts,tsx}',
     ]
     function scan(patterns: string[], cwd = '.') {
@@ -266,8 +267,9 @@ export default {
     }
     const findings = scan([
       'code/{ui,core,packages}/*/src/**/*.{js,jsx,ts,tsx}',
-      'code/{starters,consumers,test-app,test-app-go}/**/*.{jsx,tsx}',
-      'docs/site/examples/**/*.{ts,tsx}',
+      'apps/{starters,harness,expo-go}/**/*.{jsx,tsx}',
+      'tests/{consumers/native,consumers/web,hydration,perf/android-timing}/**/*.{jsx,tsx}',
+      'apps/docs-site/examples/**/*.{ts,tsx}',
     ])
     const consumer = process.env.THESTRALUI_UI_WORKSPACE
     if (consumer)

@@ -61,7 +61,7 @@ test('all 31 accessibility rules report seeded violations as errors and honor th
       </>`
     )
     const lint = spawnSync(
-      join(import.meta.dir, '../../node_modules/.bin/oxlint'),
+      join(import.meta.dir, '../../../node_modules/.bin/oxlint'),
       [
         '-c',
         join(import.meta.dir, 'a11y.oxlintrc.json'),

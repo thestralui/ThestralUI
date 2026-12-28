@@ -36,7 +36,7 @@ export default {
     const root = process.cwd()
     const fixture = await mkdtemp(join(tmpdir(), 'thestralui-next-'))
     try {
-      await cp(join(root, 'ci/probes/fixtures/next'), fixture, {
+      await cp(join(root, 'repo/ci/probes/fixtures/next'), fixture, {
         recursive: true,
         filter: (source) => basename(source) !== 'node_modules',
       })

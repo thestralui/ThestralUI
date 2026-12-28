@@ -7,7 +7,7 @@ import { runFixtureGate } from './self-test'
 test('the workflow prefix runs every matching gate and propagates a failure', async () => {
   const root = await mkdtemp(join(tmpdir(), 'gate-prefix-'))
   try {
-    const dir = join(root, 'ci/probes')
+    const dir = join(root, 'repo/ci/probes')
     await mkdir(dir, { recursive: true })
     for (const name of [
       'api-public-contracts-one',

@@ -22,10 +22,10 @@ async function seedBrowserCase(
 ) {
   const root = await mkdtemp(join(tmpdir(), 'thestralui-i18n-seed-'))
   try {
-    const gates = join(root, 'ci/probes')
+    const gates = join(root, 'repo/ci/probes')
     await cp(join(import.meta.dir, 'i18n'), join(gates, 'i18n'), { recursive: true })
     await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir')
-    const cases = 'code/test-app/src/usecases'
+    const cases = 'apps/harness/src/usecases'
     await mkdir(join(root, cases), { recursive: true })
     const screen = join(cases, 'CombinedFormScreen.tsx')
     await copyFile(resolve(screen), join(root, screen))

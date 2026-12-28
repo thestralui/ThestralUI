@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import commitSubject from './commit-subject.gate'
 import rendererSafety from './renderer-safety.gate'
-import { compare } from '../../scripts/lib/exceptions'
+import { compare } from '../lib/exceptions'
 import { proveGateRejection, runCanaryProbe } from './self-test'
 
 async function fixture(check: (root: string) => Promise<void>) {
@@ -130,7 +130,7 @@ test('commit-subject gate rejects a hook that accepts an invalid subject', async
     const dir = join(root, '.githooks')
     await mkdir(dir)
     const hook = join(dir, 'commit-msg')
-    await symlink(join(import.meta.dir, '../../.githooks/commit-msg'), hook)
+    await symlink(join(import.meta.dir, '../../../.githooks/commit-msg'), hook)
     expect((await commitSubject.run(root)).violations).toEqual([])
     const clean = await runCanaryProbe(() => commitSubject.run(root))
     expect(clean.status, clean.output).toBe(0)
@@ -157,7 +157,7 @@ test.each([
   'detects development tools with NODE_ENV=%s and window=%s under CSP',
   (environment, browser, expected) => {
     const moduleUrl = new URL(
-      '../../code/core/web/dist/esm/constants/isDevTools.mjs',
+      '../../../code/core/web/dist/esm/constants/isDevTools.mjs',
       import.meta.url
     ).href
     const program = [

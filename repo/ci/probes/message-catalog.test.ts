@@ -10,7 +10,7 @@ test('a shipped translation must contain every English message and its named pla
   const dir = 'code/core/core/src/messages'
   try {
     await cp(dir, join(root, dir), { recursive: true })
-    const gates = join(root, 'ci/probes')
+    const gates = join(root, 'repo/ci/probes')
     await mkdir(gates, { recursive: true })
     await symlink(
       join(import.meta.dir, name + '.gate.ts'),

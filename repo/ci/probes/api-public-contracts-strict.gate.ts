@@ -4,10 +4,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
-const testConfig = resolve(import.meta.dir, '../../tsconfig.test.json')
+const testConfig = resolve(import.meta.dir, '../../../tsconfig.test.json')
 const { compilerOptions, include } = JSON.parse(readFileSync(testConfig, 'utf8')) as {
   compilerOptions: Record<string, boolean>
   include: string[]

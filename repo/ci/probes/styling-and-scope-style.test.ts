@@ -29,7 +29,7 @@ async function fixture(
         join(root, path),
         ':where(.is_View, .tm-button) > span + i { margin: 0; color: var(--color); }'
       )
-    const gatePath = join(root, 'ci/probes', name + '.gate.ts')
+    const gatePath = join(root, 'repo/ci/probes', name + '.gate.ts')
     await mkdir(dirname(gatePath), { recursive: true })
     await symlink(join(import.meta.dir, name + '.gate.ts'), gatePath)
     const clean = runFixtureGate(root, [name])

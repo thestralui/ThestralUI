@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FlatList } from 'react-native'
 import { Button, Input, Text, Theme, ThestralUIProvider, View } from 'thestralui'
-import config from '../../../../code/test-app/src/thestralui.config'
-import { MotionLinkedBenchmarkCase } from '../../../../code/test-app/src/usecases/MotionLinkedBenchmarkCase'
-import { StressPage } from '../../../../code/test-app/src/usecases/StressPage'
+import config from '../../../../../apps/harness/src/thestralui.config'
+import { MotionLinkedBenchmarkCase } from '../../../../../apps/harness/src/usecases/MotionLinkedBenchmarkCase'
+import { StressPage } from '../../../../../apps/harness/src/usecases/StressPage'
 
 const rows = Array.from({ length: 5000 }, (_, index) => `Event ${index + 1}`)
 const rowHeight = 32

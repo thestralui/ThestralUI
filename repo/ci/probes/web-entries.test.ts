@@ -40,11 +40,11 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
   const root = await mkdtemp(join(tmpdir(), 'thestralui-packed-fixture-'))
   try {
     const pkg = join(root, 'code/ui/example')
-    const comparisons = join(root, 'code/comparisons')
+    const comparisons = join(root, 'apps/benchmarks')
     const fixture = join(comparisons, 'thestralui-bench/src')
     const base = join(root, 'previous')
-    const gates = join(root, 'ci/probes')
-    for (const dir of [pkg, fixture, join(base, 'code/comparisons'), gates])
+    const gates = join(root, 'repo/ci/probes')
+    for (const dir of [pkg, fixture, join(base, 'apps/benchmarks'), gates])
       await mkdir(dir, { recursive: true })
     await cp('.node-version', join(root, '.node-version'))
     await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir')
@@ -82,7 +82,7 @@ test('S-44, S-45 and P-31 fail the gate on a retained native module and over-ban
     const run = () => runFixtureGate(root, ['web-entries'], env)
     const record = async () => {
       const { node, zlib, entries } = measureEntries(root)
-      for (const dir of [comparisons, join(base, 'code/comparisons')]) {
+      for (const dir of [comparisons, join(base, 'apps/benchmarks')]) {
         await writeFile(
           join(dir, 'entry-size-baseline.json'),
           JSON.stringify({ node, zlib, entries })
@@ -148,7 +148,7 @@ test('only the explicit RN web adapter may retain web-lite, and native files sti
   try {
     const adapter = '@thestralui/react-native-web'
     const lite = '@thestralui/react-native-web-lite'
-    const fixture = join(root, 'code/comparisons/thestralui-bench/src')
+    const fixture = join(root, 'apps/benchmarks/thestralui-bench/src')
     await mkdir(fixture, { recursive: true })
     await cp('.node-version', join(root, '.node-version'))
     await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir')

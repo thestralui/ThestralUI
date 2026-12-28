@@ -64,9 +64,9 @@ jobs:
     await writeFile(path, workflow)
     const action = join(root, '.github/actions/setup/action.yml')
     await writeFile(action, 'runs: {using: composite, steps: []}')
-    await mkdir('ci/probes', { recursive: true })
+    await mkdir('repo/ci/probes', { recursive: true })
     const gateFile = gate.name + '.gate.ts'
-    await symlink(join(import.meta.dir, gateFile), join('ci/probes', gateFile))
+    await symlink(join(import.meta.dir, gateFile), join('repo/ci/probes', gateFile))
     expect((await gate.run()).violations).toEqual([])
     const clean = runFixtureGate(root, [gate.name])
     expect(clean.status, clean.output).toBe(0)

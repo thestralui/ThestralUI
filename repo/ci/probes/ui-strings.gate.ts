@@ -1,11 +1,11 @@
 import type { NodePath, types as Babel } from '@babel/core'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 const buildRequire = createRequire(
-  new URL('../../code/packages/build/package.json', import.meta.url)
+  new URL('../../../code/packages/build/package.json', import.meta.url)
 )
 const {
   parseSync,

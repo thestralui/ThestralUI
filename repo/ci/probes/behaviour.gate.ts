@@ -53,7 +53,7 @@ export default {
           'test:behaviour:browsers',
           ...(project === 'all' ? [] : ['--project', project]),
         ],
-        { cwd: join(process.cwd(), 'code/test-app'), stdio: 'inherit' }
+        { cwd: join(process.cwd(), 'apps/harness'), stdio: 'inherit' }
       )
       notes.push(`Headless Playwright contracts passed (${project}).`)
     } else {

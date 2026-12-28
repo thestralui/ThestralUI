@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
     "noImplicitAny": true,
@@ -10,7 +10,7 @@
   "include": [
     "*.ts",
     "architecture/*.ts",
-    "../../scripts/lib/exceptions*.ts",
+    "../lib/exceptions*.ts",
     "i18n/**/*.ts",
     "i18n/**/*.tsx",
     "fixtures/visual-regression-ssr/*.tsx",

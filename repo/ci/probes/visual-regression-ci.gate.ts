@@ -18,7 +18,7 @@ export default {
   name: 'visual-regression-ci',
   description: 'Require the complete Studio browser and production hydration matrix.',
   async run() {
-    const { visual } = await Bun.file('ci/studio.json').json()
+    const { visual } = await Bun.file('repo/ci/studio.json').json()
     for (const [key, value] of Object.entries(expected))
       assert.deepEqual(visual?.[key], value, 'Invalid Studio visual matrix: ' + key)
     return {

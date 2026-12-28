@@ -18,17 +18,17 @@ import {
   assertInstalledBundle,
   assertToolchain,
   setProfile,
-} from '../../scripts/native-lanes/ios'
+} from '../native-lanes/ios'
 
 function exerciseCompilerFixtures(
   mode: string,
   verify: (child: SpawnSyncReturns<string>, dir: string) => void
 ) {
   const scratch = mkdtempSync(join(tmpdir(), 'native-compiler-test-'))
-  const root = join(scratch, 'test-app')
+  const root = join(scratch, 'apps/harness')
   const dir = join(root, 'src/usecases')
-  const cli = join(scratch, 'core/cli/dist')
-  const runner = join(import.meta.dir, '../../code/test-app/e2e/compiler-fixtures.js')
+  const cli = join(scratch, 'code/core/cli/dist')
+  const runner = join(import.meta.dir, '../../../tests/e2e/native/compiler-fixtures.js')
   try {
     mkdirSync(cli, { recursive: true })
     mkdirSync(dir, { recursive: true })
@@ -156,7 +156,7 @@ test('the type check reads the authored fixture and excludes only its generated 
     writeFileSync(sibling, 'checked in')
     writeFileSync(native, 'compiled')
     const config = readFileSync(
-      join(import.meta.dir, '../../code/test-app/tsconfig.json'),
+      join(import.meta.dir, '../../../apps/harness/tsconfig.json'),
       'utf8'
     )
     const { exclude } = JSON.parse(config)
@@ -173,7 +173,7 @@ test('embedded builds restore edited and absent fixture sources on success and f
   const {
     metroCompilerFixtures,
     withEmbeddedCompilerFixturesSync,
-  } = require('../../code/test-app/e2e/compiler-fixtures')
+  } = require('../../../tests/e2e/native/compiler-fixtures')
   const root = mkdtempSync(
     join(tmpdir(), 'thestralui-native-cross-platform-fixture-test-')
   )

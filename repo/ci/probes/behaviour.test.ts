@@ -5,18 +5,19 @@ import { withComponentFixture } from './component-fixture'
 import { proveGateRejection, runFixtureGate } from './self-test'
 
 test('the behaviour CLI rejects a confirmation that no longer publishes its receipt', async () => {
-  const repo = resolve(import.meta.dir, '../..')
+  const repo = resolve(import.meta.dir, '../../..')
   await withComponentFixture('behaviour', async (root) => {
-    const screen = 'code/test-app/src/usecases/CombinedFormScreen.tsx'
+    const screen = 'apps/harness/src/usecases/CombinedFormScreen.tsx'
     const fixture = join(root, screen)
-    await mkdir(join(root, 'code/test-app/src/usecases'), { recursive: true })
+    await mkdir(join(root, 'apps/harness/src/usecases'), { recursive: true })
     await cp(join(repo, screen), fixture)
+    await mkdir(join(root, 'tests/support'), { recursive: true })
     for (const path of [
-      'scenarios',
-      'src/usecases/NativeCrossPlatformScenarios.tsx',
-      'tsconfig.json',
+      'tests/support/scenarios',
+      'apps/harness/src/usecases/NativeCrossPlatformScenarios.tsx',
+      'apps/harness/tsconfig.json',
     ]) {
-      await symlink(join(repo, 'code/test-app', path), join(root, 'code/test-app', path))
+      await symlink(join(repo, path), join(root, path))
     }
     const rendererEnv = { ...process.env, BROWSER_BEHAVIOUR_PROJECT: '' }
     const clean = runFixtureGate(root, ['behaviour'], rendererEnv)

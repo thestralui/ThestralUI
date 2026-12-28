@@ -21,7 +21,7 @@ async function withSheet(css: string, inspect: (file: string) => Promise<void>) 
 }
 
 test('S-26 detects an edited artifact after regenerating the fixture config', async () => {
-  const config = resolve('code/tests/next-turbopack/thestralui.config.ts')
+  const config = resolve('tests/consumers/next-turbopack/thestralui.config.ts')
   const css = emit('artifact', config)
   await withSheet(css, async (file) => {
     const regenerated = emit('artifact', config)
@@ -95,8 +95,8 @@ test('S-27 defaults preserve the host reset and reject unrelated unlayered rules
 }, 60000)
 
 test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
-  const { cssStyleProps } = await import('../../code/core/helpers/src/cssStyleProps')
-  const { stylePropsAll } = await import('../../code/core/helpers/src/validStyleProps')
+  const { cssStyleProps } = await import('../../../code/core/helpers/src/cssStyleProps')
+  const { stylePropsAll } = await import('../../../code/core/helpers/src/validStyleProps')
   for (const key of ['fill', 'stroke', 'strokeWidth'] as const) {
     expect(key in cssStyleProps).toBe(false)
     expect(stylePropsAll[key]).toBe(true)

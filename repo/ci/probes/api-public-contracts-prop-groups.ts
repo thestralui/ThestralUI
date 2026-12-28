@@ -1,5 +1,5 @@
 import ts from 'typescript-api'
-import { propGroups, type PropGroup } from '../../docs/prop-groups'
+import { propGroups, type PropGroup } from '../../../docs/prop-groups'
 import type { Binding, DeclaredProps } from './api-public-contracts-family-api'
 
 function origins(props: DeclaredProps, key: string) {

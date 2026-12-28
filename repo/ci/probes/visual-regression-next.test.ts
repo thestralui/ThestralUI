@@ -6,8 +6,8 @@ import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test
 
 test('the Next gate rejects a broken field in the production document', async () => {
   const name = 'visual-regression-next'
-  await withGateFixture('ci/probes/fixtures/source', name, async (root) => {
-    const fixture = 'ci/probes/fixtures/next'
+  await withGateFixture('repo/ci/probes/fixtures/source', name, async (root) => {
+    const fixture = 'repo/ci/probes/fixtures/next'
     await cp(fixture, join(root, fixture), { recursive: true })
     for (const entry of [
       'code/core',

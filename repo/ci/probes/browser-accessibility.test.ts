@@ -4,13 +4,13 @@ import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { fingerprint } from '../../scripts/lib/exceptions'
+import { fingerprint } from '../lib/exceptions'
 
 test('a new browser finding fails the gate runner CLI with its engine and target', async () => {
-  const repo = resolve(import.meta.dir, '../..')
+  const repo = resolve(import.meta.dir, '../../..')
   const root = await mkdtemp(join(tmpdir(), 'a11y-device-targets-gate-self-test-'))
-  const app = join(root, 'code/test-app')
-  const gates = join(root, 'ci/probes')
+  const app = join(root, 'apps/harness')
+  const gates = join(root, 'repo/ci/probes')
   const gate = 'browser-accessibility'
   try {
     await mkdir(app, { recursive: true })
@@ -28,7 +28,7 @@ test('a new browser finding fails the gate runner CLI with its engine and target
       join(app, 'playwright.config.ts'),
       "export default {projects:[{name:'chromium'}]}"
     )
-    const reporter = join(repo, 'code/test-app/tests/a11y/findings.ts')
+    const reporter = join(repo, 'tests/a11y/findings.ts')
     await writeFile(
       join(app, 'fixture.spec.ts'),
       `
@@ -71,15 +71,15 @@ test('a new browser finding fails the gate runner CLI with its engine and target
 }, 60_000)
 
 test('a reviewed baseline admits only its own findings; a new finding still fails', async () => {
-  const repo = resolve(import.meta.dir, '../..')
+  const repo = resolve(import.meta.dir, '../../..')
   const root = await mkdtemp(join(tmpdir(), 'a11y-device-targets-gate-baseline-test-'))
-  const app = join(root, 'code/test-app')
-  const gates = join(root, 'ci/probes')
+  const app = join(root, 'apps/harness')
+  const gates = join(root, 'repo/ci/probes')
   const gate = 'browser-accessibility'
   try {
     await mkdir(app, { recursive: true })
     await mkdir(gates, { recursive: true })
-    await mkdir(join(root, 'ci/baselines'), { recursive: true })
+    await mkdir(join(root, 'repo/ci/baselines'), { recursive: true })
     await symlink(join(repo, 'node_modules'), join(root, 'node_modules'), 'dir')
     await symlink(
       join(import.meta.dir, gate + '.gate.ts'),
@@ -93,7 +93,7 @@ test('a reviewed baseline admits only its own findings; a new finding still fail
       join(app, 'playwright.config.ts'),
       "export default {projects:[{name:'chromium'}]}"
     )
-    const reporter = join(repo, 'code/test-app/tests/a11y/findings.ts')
+    const reporter = join(repo, 'tests/a11y/findings.ts')
     await writeFile(
       join(app, 'fixture.spec.ts'),
       `
@@ -107,7 +107,7 @@ test('a reviewed baseline admits only its own findings; a new finding still fail
     )
     const known = { path: 'fixture.html', rule: 'axe/color-contrast', snippet: '#muted' }
     await writeFile(
-      join(root, 'ci/baselines', gate + '.json'),
+      join(root, 'repo/ci/baselines', gate + '.json'),
       JSON.stringify({
         entries: [
           {

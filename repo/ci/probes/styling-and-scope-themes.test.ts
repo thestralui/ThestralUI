@@ -38,7 +38,7 @@ const themePath = 'code/core/themes/src/generated.ts'
 async function checkMutation(gate: string, source: string, expected: RegExp[]) {
   const root = await mkdtemp(join(tmpdir(), 'styling-and-scope-themes-'))
   try {
-    const dir = join(root, 'ci/probes')
+    const dir = join(root, 'repo/ci/probes')
     await mkdir(dir, { recursive: true })
     await symlink(join(import.meta.dir, gate + '.gate.ts'), join(dir, gate + '.gate.ts'))
     for (const path of [

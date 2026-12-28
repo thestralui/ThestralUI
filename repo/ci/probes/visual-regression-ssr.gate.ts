@@ -6,7 +6,7 @@ export default {
   description:
     'Overlapping ThestralUI streams isolate locale, theme, config, field IDs, refs and edits.',
   async run() {
-    const dir = 'ci/probes/fixtures/visual-regression-ssr/'
+    const dir = 'repo/ci/probes/fixtures/visual-regression-ssr/'
     const options = {
       env: {
         ...process.env,

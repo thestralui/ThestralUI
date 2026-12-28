@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { globSync } from 'glob'
 import { parseSync, Visitor, type Node } from 'oxc-parser'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 
 const families = new Set(['body', 'heading', 'mono', 'inherit'])

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { enforceAppCeiling } from '../../code/comparisons/check-default-app.mjs'
+import { enforceAppCeiling } from '../../../tests/perf/web/check-default-app.mjs'
 import type { Gate } from './run'
 import { readStarterBudgets } from './web-size-policy'
 
@@ -9,7 +9,7 @@ export default {
     'Serve production gzip assets to a fresh Chromium page, interact and verify every response.',
   async run() {
     const receipt = JSON.parse(
-      execFileSync('node', ['code/comparisons/check-default-app.mts', 'cold'], {
+      execFileSync('node', ['tests/perf/web/check-default-app.mts', 'cold'], {
         encoding: 'utf8',
       })
     )

@@ -3,19 +3,19 @@ import { basename } from 'node:path'
 import { createProcessor } from '@mdx-js/mdx'
 import ts from 'typescript-api'
 
-export const storyPattern = /^code\/test-app\/src\/(?:families|usecases)\/.+\.tsx?$/
+export const storyPattern = /^apps\/harness\/src\/(?:families|usecases)\/.+\.tsx?$/
 export const testPattern =
-  /^code\/(?:ui\/components-test|test-app\/(?:tests|e2e))\/.+\.test\.[cm]?[jt]sx?$/
+  /^(?:code\/ui\/components-test|tests\/(?:web|e2e\/native))\/.+\.test\.[cm]?[jt]sx?$/
 
 export function evidenceFiles() {
   const stories = [
-    ...new Bun.Glob('code/test-app/src/families/**/*Fixture.tsx').scanSync('.'),
+    ...new Bun.Glob('apps/harness/src/families/**/*Fixture.tsx').scanSync('.'),
   ].sort()
-  const tests = ['code/ui/components-test', 'code/test-app/tests', 'code/test-app/e2e']
+  const tests = ['code/ui/components-test', 'tests/web', 'tests/e2e/native']
     .flatMap((dir) => [...new Bun.Glob(dir + '/**/*.test.{ts,tsx,js,jsx}').scanSync('.')])
     .sort()
   const cases = [
-    ...new Bun.Glob('code/test-app/src/usecases/**/*.{ts,tsx}').scanSync('.'),
+    ...new Bun.Glob('apps/harness/src/usecases/**/*.{ts,tsx}').scanSync('.'),
   ].sort()
   return { stories, tests, cases }
 }

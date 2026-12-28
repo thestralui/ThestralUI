@@ -2,14 +2,14 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../release/lib/source-revision.mjs'
 import {
   assertLocalBaselineWrite,
   compare,
   loadBaseline,
   writeBaseline,
   type Violation,
-} from '../../scripts/lib/exceptions'
+} from '../lib/exceptions'
 
 export interface Gate {
   name: string
@@ -46,7 +46,7 @@ async function main() {
     throw Error('--reason and --expires require --write-baseline')
   }
 
-  const dir = join(process.cwd(), 'ci/probes')
+  const dir = join(process.cwd(), 'repo/ci/probes')
   const suffix = '.gate.ts'
   const names = (await readdir(dir))
     .filter((file) => file.endsWith(suffix))
@@ -65,14 +65,14 @@ async function main() {
   if (!selected && !values.prefix) {
     let files: string[] = []
     try {
-      files = await readdir('ci/baselines')
+      files = await readdir('repo/ci/baselines')
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
     for (const file of files.sort()) {
       if (file.endsWith('.json') && !names.includes(file.slice(0, -5))) {
         failures++
-        console.error(`FAIL ci/baselines/${file}: no corresponding gate`)
+        console.error(`FAIL repo/ci/baselines/${file}: no corresponding gate`)
       }
     }
   }
@@ -101,7 +101,7 @@ async function main() {
       }
       if (values['write-baseline']) {
         await writeBaseline(name, violations, values.reason!, values.expires!)
-        console.log(`Wrote ci/baselines/${name}.json`)
+        console.log(`Wrote repo/ci/baselines/${name}.json`)
       }
       const baseline = await loadBaseline(name)
       const diff = compare(violations, baseline)

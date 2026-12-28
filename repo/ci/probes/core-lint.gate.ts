@@ -13,7 +13,7 @@ export default {
   name: 'core-lint',
   description: 'Reject new oxlint diagnostics and retire resolved lint exceptions.',
   async run() {
-    const bin = join(import.meta.dir, '../../node_modules/.bin/oxlint')
+    const bin = join(import.meta.dir, '../../../node_modules/.bin/oxlint')
     const child = Bun.spawn(
       [bin, '-c', '.oxlintrc.json', '--deny-warnings', '-f', 'json'],
       {

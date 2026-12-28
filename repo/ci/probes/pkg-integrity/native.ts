@@ -11,7 +11,7 @@ export const nativeCases = [
 type NativeCase = (typeof nativeCases)[number]
 
 export async function prepareNative(root: string, cwd: string, variant: NativeCase) {
-  const src = join(root, 'code/consumers/native')
+  const src = join(root, 'tests/consumers/native')
   await cp(join(src, 'app'), cwd, { recursive: true })
   const lock = await readFile(join(src, 'locks', variant.id + '.json'), 'utf8')
   const manifest = JSON.parse(lock).packages['']

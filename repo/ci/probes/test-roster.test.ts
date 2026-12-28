@@ -6,10 +6,13 @@ import { proveGateRejection, runFixtureGate, withGateFixture } from './self-test
 import { recordRoster } from './test-roster.gate'
 
 async function prepareVitestFixture(root: string) {
-  await symlink(join(import.meta.dir, '../../node_modules'), join(root, 'node_modules'))
-  await mkdir(join(root, 'gates'), { recursive: true })
+  await symlink(
+    join(import.meta.dir, '../../../node_modules'),
+    join(root, 'node_modules')
+  )
+  await mkdir(join(root, 'repo/ci/gates'), { recursive: true })
   await writeFile(join(root, 'package.json'), '{"type":"module"}')
-  return join(root, 'gates/test-roster.json')
+  return join(root, 'repo/ci/gates/test-roster.json')
 }
 
 test('uses the checkout ignore rules when a parent directory ignores docs', async () => {

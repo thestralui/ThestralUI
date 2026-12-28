@@ -4,7 +4,7 @@ import { copyFile, mkdir, symlink, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 
 export async function buildBrowserPages(root: string) {
-  const fixture = resolve('code/tests/zero-runtime')
+  const fixture = resolve('tests/consumers/zero-runtime')
   for (const file of [
     'tsconfig.json',
     'vite.config.mts',
@@ -20,7 +20,7 @@ export async function buildBrowserPages(root: string) {
   }
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir')
   await copyFile(join(fixture, 'thestralui.build.ts'), join(root, 'fixture.build.ts'))
-  const sources = resolve('ci/probes/fixtures/styling-and-scope-browser')
+  const sources = resolve('repo/ci/probes/fixtures/styling-and-scope-browser')
   for (const [from, to] of [
     ['ButtonIsland.tsx', 'src/islands/ButtonIsland.tsx'],
     ['controls.tsx', 'src/rules/styling-and-scope-controls.tsx'],

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { loadBaseline } from '../../scripts/lib/exceptions'
+import { loadBaseline } from '../lib/exceptions'
 import type { Gate } from './run'
 import { requiredComponent } from './styling-and-scope-style-files'
 
@@ -22,16 +22,16 @@ export async function proveStyleGate(root: string) {
       await mkdir(dirname(join(fixture, path)), { recursive: true })
       await cp(join(root, path), join(fixture, path))
     }
-    const gatesDir = join(fixture, 'ci/probes')
+    const gatesDir = join(fixture, 'repo/ci/probes')
     await mkdir(gatesDir, { recursive: true })
     await symlink(
       join(import.meta.dir, gateName + '.gate.ts'),
       join(gatesDir, gateName + '.gate.ts')
     )
     const { entries } = await loadBaseline(gateName, root)
-    await mkdir(join(fixture, 'ci/baselines'), { recursive: true })
+    await mkdir(join(fixture, 'repo/ci/baselines'), { recursive: true })
     await writeFile(
-      join(fixture, 'ci/baselines', gateName + '.json'),
+      join(fixture, 'repo/ci/baselines', gateName + '.json'),
       JSON.stringify({ entries: entries.filter((entry) => targets.includes(entry.path)) })
     )
     function run() {

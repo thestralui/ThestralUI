@@ -9,16 +9,16 @@ import {
   targetIds,
   type DeviceFrames,
   nativeFrameFindings,
-} from '../../code/test-app/e2e/utils/touchTarget'
+} from '../../../tests/e2e/native/utils/touchTarget'
 import { proveGateRejection, runCanaryProbe } from './self-test'
-import { compare } from '../../scripts/lib/exceptions'
+import { compare } from '../lib/exceptions'
 
 test('installs Detox instrumentation once in the pinned Expo Android template', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'a11y-device-targets-expo-'))
-  const template = join(import.meta.dir, '../../node_modules/expo/template.tgz')
+  const template = join(import.meta.dir, '../../../node_modules/expo/template.tgz')
   const setup = join(
     import.meta.dir,
-    '../../code/test-app/scripts/prepare-detox-android.sh'
+    '../../../tests/e2e/native/prepare-detox-android.sh'
   )
   try {
     execFileSync(
@@ -67,7 +67,7 @@ test('Actions importer requires the current nine measured frames and rechecks th
   }
   try {
     const checkout = join(dir, 'checkout')
-    const gates = join(checkout, 'ci/probes')
+    const gates = join(checkout, 'repo/ci/probes')
     await mkdir(gates, { recursive: true })
     await writeFile(join(checkout, 'package.json'), '{"private":true}\n')
     const name = 'touch-target-device-ios.gate.ts'

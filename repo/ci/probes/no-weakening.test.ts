@@ -7,15 +7,15 @@ import { proveGateRejection } from './self-test'
 
 const file = 'code/ui/button/Button.test.ts'
 const source = "test('click', () => { expect(button).toBe(true) })"
-const roster = 'gates/test-roster.json'
+const roster = 'repo/ci/gates/test-roster.json'
 const matrix = { vitest: { web: { [file]: ['click', 'type'] } } }
 const workflow = '.github/workflows/checks.yml'
 const job =
   'jobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: bun run check\n'
 const cases: [string, string, string | null, RegExp][] = [
-  ['code/test-app/tests/Screenshot.png', 'original', 'substitute', /binary-baseline/],
+  ['tests/web/Screenshot.png', 'original', 'substitute', /binary-baseline/],
   [
-    'ci/probes/example.gate.ts',
+    'repo/ci/probes/example.gate.ts',
     'if (!valid) throw Error("invalid")',
     'export const valid = true',
     /gate-check/,
@@ -33,14 +33,9 @@ const cases: [string, string, string | null, RegExp][] = [
     /assertion/,
   ],
   [file, source, source + '\ntest.only("focus", () => {})', /skipped-focused-test/],
+  ['tests/e2e/native/X.test.kt', 'assertEquals(a, 1)', 'assertEquals(a, 2)', /assertion/],
   [
-    'code/test-app/e2e/X.test.kt',
-    'assertEquals(a, 1)',
-    'assertEquals(a, 2)',
-    /assertion/,
-  ],
-  [
-    'code/test-app/e2e/X.test.java',
+    'tests/e2e/native/X.test.java',
     'assertEquals(\n  42,\n  actual);',
     'assertEquals(\n  0,\n  actual);',
     /assertion/,
@@ -77,27 +72,27 @@ const cases: [string, string, string | null, RegExp][] = [
     '{"vitest":{"web":{"code/ui/button/Button.test.ts":["click"]}}}',
     /registration/,
   ],
-  ['code/comparisons/size-baseline.json', '{"gzip":12}', '{"gzip":13}', /limit/],
+  ['apps/benchmarks/size-baseline.json', '{"gzip":12}', '{"gzip":13}', /limit/],
   [
-    'code/comparisons/size-baseline.json',
+    'apps/benchmarks/size-baseline.json',
     '{"gzip":12}',
     '{"gzip":12,"other":2}',
     /baseline/,
   ],
   [
-    'code/comparisons/size-baseline.json',
+    'apps/benchmarks/size-baseline.json',
     '{"gzip":12}',
     '{"gzip":12,"commit":"main","tree":"latest"}',
     /Invalid size measurement/,
   ],
   [
-    'ci/probes/junit.py',
+    'repo/ci/probes/junit.py',
     'if skipped:\n    raise ValueError("skipped")',
     'if False:\n    raise ValueError("skipped")',
     /gate-check/,
   ],
-  ['gates/budget.yml', 'limits:\n  js: 10', 'limits: {}', /limit/],
-  ['scripts/check-size.ts', 'const SLACK = 4', 'const SLACK = 5', /limit/],
+  ['repo/ci/gates/budget.yml', 'limits:\n  js: 10', 'limits: {}', /limit/],
+  ['repo/ci/check-size.ts', 'const SLACK = 4', 'const SLACK = 5', /limit/],
   [
     '.oxlintrc.json',
     '{"rules":{"foo":"error"}}',
@@ -110,16 +105,16 @@ const cases: [string, string, string | null, RegExp][] = [
     '{"ignorePatterns":["code/**"]}',
     /suppression/,
   ],
-  ['scripts/check.sh', 'bun test\n', 'echo ok\n', /shell-command/],
-  ['scripts/check.sh', 'wait "$pid"', 'wait "$pid" || return 0', /shell-command/],
+  ['repo/ci/check.sh', 'bun test\n', 'echo ok\n', /shell-command/],
+  ['repo/ci/check.sh', 'wait "$pid"', 'wait "$pid" || return 0', /shell-command/],
   [
-    'code/test-app-go/flows/Theme.yaml',
+    'tests/e2e/maestro/expo-go/flows/Theme.yaml',
     'appId: app\n---\n- launchApp',
     null,
     /protected-file/,
   ],
   [
-    'code/test-app-go/flows/Theme.yaml',
+    'tests/e2e/maestro/expo-go/flows/Theme.yaml',
     'appId: app\n---\n- assertVisible: Test',
     'appId: app\n---\n- assertVisible: Wrong',
     /assertion/,
@@ -158,7 +153,7 @@ const cases: [string, string, string | null, RegExp][] = [
     ),
     /workflow-command/,
   ],
-  ['ci/baselines/old.json', '{"entries":[]}', '{"entries":[{}]}', /baseline/],
+  ['repo/ci/baselines/old.json', '{"entries":[]}', '{"entries":[{}]}', /baseline/],
   [
     '.github/CODEOWNERS',
     '/gates/ @thestralui/maintainers\n',
@@ -166,7 +161,7 @@ const cases: [string, string, string | null, RegExp][] = [
     /code-owner/,
   ],
   [
-    'scripts/native-lanes/consumer/index.js',
+    'tests/packed-consumers/native/device/index.js',
     'const app = <View />; expect(size).toBe(48)',
     'const app = <View />; expect(size).toBe(24)',
     /assertion/,
@@ -237,38 +232,38 @@ test('source, roster, baseline and lint policy may tighten', () => {
       roster,
       JSON.stringify({ vitest: { web: { [file]: ['type', 'click', 'keyboard'] } } })
     )
-    put(base, 'gates/size-budget.yaml', 'limits:\n  gzip: 12')
-    put(candidate, 'gates/size-budget.yaml', 'limits:\n  gzip: 11')
+    put(base, 'repo/ci/gates/size-budget.yaml', 'limits:\n  gzip: 12')
+    put(candidate, 'repo/ci/gates/size-budget.yaml', 'limits:\n  gzip: 11')
     put(base, '.oxlintrc.json', '{"rules":{"foo":"warn"}}')
     put(candidate, '.oxlintrc.json', '{"rules":{"foo":"error"}}')
-    put(base, 'code/comparisons/size-baseline.json', '{"gzip":12}')
+    put(base, 'apps/benchmarks/size-baseline.json', '{"gzip":12}')
     put(
       candidate,
-      'code/comparisons/size-baseline.json',
+      'apps/benchmarks/size-baseline.json',
       JSON.stringify({ gzip: 10, commit: '1'.repeat(40), tree: '2'.repeat(40) })
     )
     put(base, 'package.json', '{"scripts":{"test:run":"vitest --retry=2 --run"}}')
     put(candidate, 'package.json', '{"scripts":{"test:run":"vitest --run"}}')
-    put(base, 'scripts/check.sh', 'wait "$pid"')
-    put(candidate, 'scripts/check.sh', 'wait "$pid" || return $?')
+    put(base, 'repo/ci/check.sh', 'wait "$pid"')
+    put(candidate, 'repo/ci/check.sh', 'wait "$pid" || return $?')
     put(
       base,
-      'code/tests/conditional.test.ts',
+      'tests/consumers/conditional.test.ts',
       "describe.runIf(enabled)('settings', () => " + source + ')'
     )
     put(
       candidate,
-      'code/tests/conditional.test.ts',
+      'tests/consumers/conditional.test.ts',
       "if (enabled) { describe('settings', () => " + source + ') }'
     )
     put(
       base,
-      'code/tests/table.test.ts',
+      'tests/consumers/table.test.ts',
       "it.each([{ name: 'a' }])('click name', () => expect(1).toBe(1))"
     )
     put(
       candidate,
-      'code/tests/table.test.ts',
+      'tests/consumers/table.test.ts',
       "it.each([{ name: 'a' }])('click $name', () => expect(1).toBe(1))"
     )
     const result = judge(base, candidate)
@@ -284,7 +279,7 @@ test('a candidate judge is inert input to the trusted judge', () => {
     put(candidate, file, source.replace('expect(button).toBe(true)', ''))
     put(
       candidate,
-      'ci/probes/no-weakening.gate.ts',
+      'repo/ci/probes/no-weakening.gate.ts',
       "throw new Error('candidate code ran')"
     )
     const result = judge(base, candidate)

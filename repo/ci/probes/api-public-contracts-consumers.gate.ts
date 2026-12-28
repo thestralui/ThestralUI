@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import ts from 'typescript-api'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../lib/exceptions'
 import type { Gate } from './run'
 import {
   componentProps,
@@ -10,7 +10,7 @@ import {
   type Declarations,
 } from './api-public-contracts-declarations'
 
-const path = 'code/tests/api-types/consumer-cases.json'
+const path = 'tests/consumers/api-types/consumer-cases.json'
 interface ConsumerCase {
   prop: string
   accept: string

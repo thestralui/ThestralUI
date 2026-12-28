@@ -1,15 +1,10 @@
 # Integrity policy and the evidence used to qualify a release.
 /.github/ @thestralui/maintainers
-/scripts/ @thestralui/maintainers
-/ci/ @thestralui/maintainers
-/gates/ @thestralui/maintainers
-/code/test-app/e2e/ @thestralui/maintainers
-/code/test-app/tests/ @thestralui/maintainers
-/code/test-app/visual/ @thestralui/maintainers
+/repo/ @thestralui/maintainers
+/tests/ @thestralui/maintainers
+/apps/harness/visual/ @thestralui/maintainers
 **/.maestro/ @thestralui/maintainers
-/code/test-app/flows/ @thestralui/maintainers
-/code/test-app-go/flows/ @thestralui/maintainers
-/code/comparisons/ @thestralui/maintainers
+/apps/benchmarks/ @thestralui/maintainers
 *baseline*.json @thestralui/maintainers
 *release-evidence* @thestralui/maintainers
 *roster*.json @thestralui/maintainers
@@ -23,6 +18,3 @@ jest.config.* @thestralui/maintainers
 /tsconfig.json @thestralui/maintainers
 /package.json @thestralui/maintainers
 /bun.lock @thestralui/maintainers
-/code/test-app/e2e/android-profiles.json @thestralui/maintainers
-/scripts/native-lanes/ios.ts @thestralui/maintainers
-/scripts/native-lanes/android.ts @thestralui/maintainers

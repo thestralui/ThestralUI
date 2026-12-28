@@ -32,7 +32,7 @@ entry point.
 The new `KeyboardAvoidingView` and its props type are available from
 `thestralui` and `@thestralui/sheet/keyboard-avoiding-view`. Place a trailing action
 below a flexing scroll view to keep it reachable while typing.
-[Form example](../../docs/reference/components/keyboard-avoiding-view/4.0.0.mdx)
+[Form example](../../../../docs/reference/components/keyboard-avoiding-view/4.0.0.mdx)
 
 | Package | Consumer change |
 | --- | --- |

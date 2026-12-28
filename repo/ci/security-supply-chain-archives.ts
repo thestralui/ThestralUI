@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { discoverPublicWorkspacePackages } from './v3-release-dry-run-lib'
+import { discoverPublicWorkspacePackages } from '../release/v3-release-dry-run-lib'
 import { planArchives, sealArchives } from './lib/security-supply-chain-archives'
 
 async function run() {

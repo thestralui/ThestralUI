@@ -163,7 +163,7 @@ export function apiReports(
   }
   for (const [key, props] of bases) {
     reports.set(
-      familyDir + '/api/base-' + key.split(':')[1].toLowerCase() + '.generated.md',
+      familyDir + '/shared/base-' + key.split(':')[1].toLowerCase() + '.generated.md',
       ['# ' + key, '', ...table(props), ''].join('\n')
     )
   }
@@ -204,7 +204,7 @@ export function apiReports(
         lines.push(
           'Inherits [' +
             best[0] +
-            '](base-' +
+            '](../../shared/base-' +
             best[0].split(':')[1].toLowerCase() +
             '.generated.md).',
           ''
@@ -212,7 +212,7 @@ export function apiReports(
       lines.push(...table(props, best?.[1]), '')
       if (!props.size) lines.push('The declaration exposes no named props.', '')
     }
-    reports.set(familyDir + '/api/' + f.id + '.generated.md', lines.join('\n'))
+    reports.set(familyDir + '/public/' + f.id + '/props.generated.md', lines.join('\n'))
   }
   return reports
 }
