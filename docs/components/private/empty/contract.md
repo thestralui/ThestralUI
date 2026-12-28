@@ -16,7 +16,7 @@
 
 ## Purpose
 
-Explain why a list, search result or card has no content. The caller decides when to show the state and which action can change it. [Usage and live example](../../reference/components/empty/1.0.0.mdx)
+Explain why a list, search result or card has no content. The caller decides when to show the state and which action can change it. [Usage and live example](../../../reference/components/empty/1.0.0.mdx)
 
 ## Slots
 
@@ -31,9 +31,9 @@ Explain why a list, search result or card has no content. The caller decides whe
 
 | State | Scenario |
 | --- | --- |
-| a list item exposes a labelled group, heading, description and action | [Web list semantics](../../../code/ui/components-test/Empty.web.test.tsx) |
-| native readers reach the heading and action while the illustration stays decorative | [Native accessibility](../../../code/ui/components-test/Empty.native.test.tsx) |
-| native slots inherit size and respond to light, dark and nested themes | [Size and theme changes](../../../code/ui/components-test/Empty.native.test.tsx) |
+| a list item exposes a labelled group, heading, description and action | [Web list semantics](../../../../code/ui/components-test/Empty.web.test.tsx) |
+| native readers reach the heading and action while the illustration stays decorative | [Native accessibility](../../../../code/ui/components-test/Empty.native.test.tsx) |
+| native slots inherit size and respond to light, dark and nested themes | [Size and theme changes](../../../../code/ui/components-test/Empty.native.test.tsx) |
 
 ## Tokens
 
@@ -41,11 +41,11 @@ The root reads the active background color. The title and description read the a
 
 ## API
 
-[Packed declaration table](../api/private/empty.generated.md) · [Package signatures](../../../gates/api/reports/thestralui--empty.api) · [Measured size band](../../../code/comparisons/private-size-bands.json)
+[Packed declaration table](./props.generated.md) · [Package signatures](../../../../repo/ci/gates/api/reports/thestralui--empty.api) · [Measured size band](../../../../tests/perf/web/private-size-bands.json)
 
 ## Evidence
 
-- [Empty visual fixture](../../../code/test-app/src/families/EmptyFixture.tsx)
-- [Live example](../../site/empty-example.tsx)
-- [Web component tests](../../../code/ui/components-test/Empty.web.test.tsx)
-- [Native component tests](../../../code/ui/components-test/Empty.native.test.tsx)
+- [Empty visual fixture](../../../../apps/harness/src/families/EmptyFixture.tsx)
+- [Live example](../../../../apps/docs-site/empty-example.tsx)
+- [Web component tests](../../../../code/ui/components-test/Empty.web.test.tsx)
+- [Native component tests](../../../../code/ui/components-test/Empty.native.test.tsx)

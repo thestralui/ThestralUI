@@ -18,7 +18,7 @@
 
 Show an alert prompt in a dialog
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/alert-dialog/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/alert-dialog/2.0.0.mdx).
 
 ## Slots
 
@@ -39,7 +39,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| AlertDialog saves a draft before closing | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| AlertDialog saves a draft before closing | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -47,10 +47,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/alert-dialog.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [AlertDialogFixture.tsx](../../code/test-app/src/families/AlertDialogFixture.tsx)
-- Fixture — [AlertDialogDemoFixture.tsx](../../code/test-app/src/families/AlertDialogDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [AlertDialogFixture.tsx](../../../../apps/harness/src/families/AlertDialogFixture.tsx)
+- Fixture — [AlertDialogDemoFixture.tsx](../../../../apps/harness/src/families/AlertDialogDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

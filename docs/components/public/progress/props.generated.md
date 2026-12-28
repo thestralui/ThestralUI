@@ -2,7 +2,7 @@
 
 ## `@thestralui/progress:Progress`, `@thestralui/ui:Progress`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -17,7 +17,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/progress:Progress.Indicator`, `@thestralui/progress:ProgressIndicator`, `@thestralui/ui:Progress.Indicator`, `@thestralui/ui:ProgressIndicator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -25,7 +25,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/progress:ProgressFrame`, `@thestralui/ui:ProgressFrame`, `thestralui:ProgressFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -33,12 +33,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/progress:ProgressIndicatorFrame`, `@thestralui/ui:ProgressIndicatorFrame`, `thestralui:ProgressIndicatorFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `thestralui:Progress`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -53,7 +53,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Progress.Indicator`, `thestralui:ProgressIndicator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

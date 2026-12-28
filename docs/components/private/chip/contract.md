@@ -15,7 +15,7 @@
 
 Chip toggles a named choice and can expose a separate remove action. TagGroup
 lays out choices across lines and manages their selection and keyboard focus.
-See the [component reference](../../reference/components/chip/1.0.0.mdx).
+See the [component reference](../../../reference/components/chip/1.0.0.mdx).
 
 ## Slots
 
@@ -30,10 +30,10 @@ See the [component reference](../../reference/components/chip/1.0.0.mdx).
 
 | State | Scenario |
 | --- | --- |
-| tracks multiple choices and respects a controlled single value | [Web selection](../../../code/ui/components-test/Chip.web.test.tsx) |
-| roves in reading order across enabled chips in RTL | [Web navigation](../../../code/ui/components-test/Chip.web.test.tsx) |
-| keeps focus on a remaining chip after Delete and Backspace | [Web removal](../../../code/ui/components-test/Chip.web.test.tsx) |
-| exposes separate accessible native controls for selection and removal | [Native selection and removal](../../../code/ui/components-test/Chip.native.test.tsx) |
+| tracks multiple choices and respects a controlled single value | [Web selection](../../../../code/ui/components-test/Chip.web.test.tsx) |
+| roves in reading order across enabled chips in RTL | [Web navigation](../../../../code/ui/components-test/Chip.web.test.tsx) |
+| keeps focus on a remaining chip after Delete and Backspace | [Web removal](../../../../code/ui/components-test/Chip.web.test.tsx) |
+| exposes separate accessible native controls for selection and removal | [Native selection and removal](../../../../code/ui/components-test/Chip.native.test.tsx) |
 
 ## Tokens
 
@@ -46,11 +46,11 @@ TagGroup has two selection signatures. Omitting `type` or specifying
 `"multiple"` uses an array of values. Specifying `"single"` uses one string,
 with the empty string representing an empty selection.
 
-- [Packed declaration table](api/chip.generated.md)
-- [Package API report](../../../gates/api/reports/thestralui--chip.api)
+- [Packed declaration table](props.generated.md)
+- [Package API report](../../../../repo/ci/gates/api/reports/thestralui--chip.api)
 
 ## Evidence
 
-- [Interactive topic filters](../../site/chip-example.tsx)
-- [Web interactions](../../../code/ui/components-test/Chip.web.test.tsx)
-- [Native interactions](../../../code/ui/components-test/Chip.native.test.tsx)
+- [Interactive topic filters](../../../../apps/docs-site/chip-example.tsx)
+- [Web interactions](../../../../code/ui/components-test/Chip.web.test.tsx)
+- [Native interactions](../../../../code/ui/components-test/Chip.native.test.tsx)

@@ -4,7 +4,8 @@ import ts from 'typescript-api'
 import { marked } from 'marked'
 import manifest from './package.json'
 
-const docs = join(import.meta.dir, '..', 'components')
+const docs = join(import.meta.dir, '../../docs/components')
+const publicDocs = join(docs, 'public')
 const privateDocs = join(docs, 'private')
 const exampleDir = join(import.meta.dir, 'examples')
 const dependencies: Record<string, string> = manifest.dependencies
@@ -76,19 +77,16 @@ function readExample(id: string, standalonePackage?: string) {
   return { id, links, ...notes, usage: usage.join('').trim() }
 }
 
-export function declarationTable(id: string, directory = docs) {
-  const file = id + '.generated.md'
-  const tables = [join(directory, 'api', file)]
-  if (directory === privateDocs) {
-    tables.push(join(directory, file), join(docs, 'api', 'private', file))
-  }
-  const table = tables.find((path) => existsSync(path))
-  if (!table) throw Error('Missing declaration table for ' + id)
+export function declarationTable(id: string, directory?: string) {
+  const table = directory
+    ? join(directory, id, 'props.generated.md')
+    : join(docs, 'shared', id + '.generated.md')
+  if (!existsSync(table)) throw Error('Missing declaration table for ' + id)
   const markdown = readFileSync(table, 'utf8')
   const body = markdown
     .replace(/^#[^\n]*\n/, '')
     .replace(
-      /\((?:\.\.\/)*(?:api\/)?(base-(?:view|text))\.generated\.md\)/g,
+      /\(\.\.\/\.\.\/shared\/(base-(?:view|text))\.generated\.md\)/g,
       '(/props/$1/)'
     )
   return marked.parse(body, { async: false })
@@ -110,12 +108,12 @@ function privatePackage(id: string) {
 }
 
 export function readCatalog() {
-  const contracts = [docs, privateDocs].flatMap((directory) =>
+  const contracts = [publicDocs, privateDocs].flatMap((directory) =>
     readdirSync(directory)
-      .filter((name) => name.endsWith('.md') && !name.endsWith('.generated.md'))
-      .map((name) => ({ id: name.slice(0, -3), directory }))
+      .filter((id) => existsSync(join(directory, id, 'contract.md')))
+      .map((id) => ({ id, directory }))
   )
-  if (!contracts.some(({ directory }) => directory === docs))
+  if (!contracts.some(({ directory }) => directory === publicDocs))
     throw Error('Missing component contracts')
   const ids = contracts.map(({ id }) => id)
   if (new Set(ids).size !== ids.length) throw Error('Duplicate component contract')

@@ -2,7 +2,7 @@
 
 ## `@thestralui/label:Label`, `@thestralui/label:LabelFrame`, `@thestralui/ui:Label`, `@thestralui/ui:LabelFrame`, `thestralui:Label`, `thestralui:LabelFrame`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

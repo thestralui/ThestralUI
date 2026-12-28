@@ -18,7 +18,7 @@
 
 A selectable list in a popover with nested submenus
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/menu/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/menu/2.0.0.mdx).
 
 ## Slots
 
@@ -51,8 +51,8 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| should render the menu radio group case | [MenuRadioGroup.test.ts](../../code/test-app/e2e/MenuRadioGroup.test.ts) |
-| Menu opens the record commands | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| should render the menu radio group case | [MenuRadioGroup.test.ts](../../../../tests/e2e/native/MenuRadioGroup.test.ts) |
+| Menu opens the record commands | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -60,10 +60,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/menu.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [MenuRadioGroup.test.ts](../../code/test-app/e2e/MenuRadioGroup.test.ts)
-- Fixture — [MenuDemoFixture.tsx](../../code/test-app/src/families/MenuDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [MenuRadioGroup.test.ts](../../../../tests/e2e/native/MenuRadioGroup.test.ts)
+- Fixture — [MenuDemoFixture.tsx](../../../../apps/harness/src/families/MenuDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

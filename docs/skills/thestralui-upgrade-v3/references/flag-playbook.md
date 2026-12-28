@@ -2,8 +2,8 @@
 
 Every row in the flat-values report is one of four assessments or a flag
 code. This is what each one means operationally and what you do about it.
-The full semantics live in the [codemod README](https://github.com/roopism/thestralUI); this
-file is the action table.
+See the [codemod README](https://github.com/thestralui/ThestralUI/blob/main/code/core/codemod-flat-values/README.md)
+for the complete flag definitions.
 
 ## Assessments
 

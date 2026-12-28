@@ -2,7 +2,7 @@
 
 ## `@thestralui/field:Field`, `@thestralui/ui:Field`, `thestralui:Field`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -18,7 +18,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/field:Field.Label`, `@thestralui/field:Field.Description`, `@thestralui/field:FieldDescriptionFrame`, `@thestralui/field:FieldErrorFrame`, `@thestralui/field:FieldLabelFrame`, `@thestralui/ui:Field.Label`, `@thestralui/ui:Field.Description`, `@thestralui/ui:FieldDescriptionFrame`, `@thestralui/ui:FieldErrorFrame`, `@thestralui/ui:FieldLabelFrame`, `thestralui:Field.Label`, `thestralui:Field.Description`, `thestralui:FieldDescriptionFrame`, `thestralui:FieldErrorFrame`, `thestralui:FieldLabelFrame`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -32,7 +32,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/field:Field.Error`, `@thestralui/ui:Field.Error`, `thestralui:Field.Error`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -47,7 +47,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/field:Field.Item`, `@thestralui/ui:Field.Item`, `thestralui:Field.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -74,7 +74,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/field:FieldFrame`, `@thestralui/field:FieldItemFrame`, `@thestralui/ui:FieldFrame`, `@thestralui/ui:FieldItemFrame`, `thestralui:FieldFrame`, `thestralui:FieldItemFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

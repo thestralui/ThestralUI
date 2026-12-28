@@ -60,7 +60,7 @@
 
 ## `@thestralui/select:Select.Group`, `@thestralui/select:Select.ItemIndicator`, `@thestralui/select:Select.ScrollDownButton`, `@thestralui/select:Select.ScrollUpButton`, `@thestralui/select:Select.Trigger`, `@thestralui/select:Select.Indicator`, `@thestralui/select:SelectGroup`, `@thestralui/select:SelectIndicator`, `@thestralui/select:SelectItemIndicator`, `@thestralui/select:SelectScrollDownButton`, `@thestralui/select:SelectScrollUpButton`, `@thestralui/select:SelectTrigger`, `@thestralui/ui:Select.Group`, `@thestralui/ui:Select.ItemIndicator`, `@thestralui/ui:Select.ScrollDownButton`, `@thestralui/ui:Select.ScrollUpButton`, `@thestralui/ui:Select.Trigger`, `@thestralui/ui:Select.Indicator`, `@thestralui/ui:SelectGroup`, `@thestralui/ui:SelectIndicator`, `@thestralui/ui:SelectItemIndicator`, `@thestralui/ui:SelectScrollDownButton`, `@thestralui/ui:SelectScrollUpButton`, `@thestralui/ui:SelectTrigger`, `thestralui:Select.Group`, `thestralui:Select.Indicator`, `thestralui:Select.ItemIndicator`, `thestralui:Select.ScrollDownButton`, `thestralui:Select.ScrollUpButton`, `thestralui:SelectGroup`, `thestralui:SelectIndicator`, `thestralui:SelectItemIndicator`, `thestralui:SelectScrollDownButton`, `thestralui:SelectScrollUpButton`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -68,12 +68,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/select:Select.Icon`, `@thestralui/select:Select.Separator`, `@thestralui/select:SelectGroupFrame`, `@thestralui/select:SelectIcon`, `@thestralui/select:SelectIndicatorFrame`, `@thestralui/select:SelectItemFrame`, `@thestralui/select:SelectItemIndicatorFrame`, `@thestralui/select:SelectScrollButtonFrame`, `@thestralui/select:SelectSeparator`, `@thestralui/select:SelectTriggerFrame`, `@thestralui/select:SelectViewportFrame`, `@thestralui/ui:Select.Icon`, `@thestralui/ui:Select.Separator`, `@thestralui/ui:SelectGroupFrame`, `@thestralui/ui:SelectIcon`, `@thestralui/ui:SelectIndicatorFrame`, `@thestralui/ui:SelectItemFrame`, `@thestralui/ui:SelectItemIndicatorFrame`, `@thestralui/ui:SelectScrollButtonFrame`, `@thestralui/ui:SelectSeparator`, `@thestralui/ui:SelectTriggerFrame`, `@thestralui/ui:SelectViewportFrame`, `thestralui:Select.Separator`, `thestralui:SelectGroupFrame`, `thestralui:SelectIndicatorFrame`, `thestralui:SelectItemFrame`, `thestralui:SelectItemIndicatorFrame`, `thestralui:SelectScrollButtonFrame`, `thestralui:SelectSeparator`, `thestralui:SelectTriggerFrame`, `thestralui:SelectViewportFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/select:Select.Item`, `@thestralui/select:SelectItem`, `@thestralui/ui:Select.Item`, `@thestralui/ui:SelectItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -83,7 +83,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/select:Select.ItemText`, `@thestralui/select:Select.Label`, `@thestralui/select:SelectItemText`, `@thestralui/select:SelectLabel`, `@thestralui/ui:Select.ItemText`, `@thestralui/ui:Select.Label`, `@thestralui/ui:SelectItemText`, `@thestralui/ui:SelectLabel`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -91,7 +91,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/select:Select.Value`, `@thestralui/select:SelectValue`, `@thestralui/ui:Select.Value`, `@thestralui/ui:SelectValue`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -101,7 +101,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/select:Select.Viewport`, `@thestralui/select:SelectViewport`, `@thestralui/ui:Select.Viewport`, `@thestralui/ui:SelectViewport`, `thestralui:Select.Viewport`, `thestralui:SelectViewport`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -171,7 +171,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/select:SelectItemTextFrame`, `@thestralui/select:SelectLabelFrame`, `@thestralui/select:SelectValueFrame`, `@thestralui/ui:SelectItemTextFrame`, `@thestralui/ui:SelectLabelFrame`, `@thestralui/ui:SelectValueFrame`, `thestralui:SelectItemTextFrame`, `thestralui:SelectLabelFrame`, `thestralui:SelectValueFrame`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 
 ## `@thestralui/select:SelectNativeComponentContext`, `@thestralui/select:SelectNativeComponentContext.Provider`, `@thestralui/ui:SelectNativeComponentContext`, `@thestralui/ui:SelectNativeComponentContext.Provider`, `thestralui:SelectNativeComponentContext`, `thestralui:SelectNativeComponentContext.Provider`
@@ -265,7 +265,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `thestralui:Select.Icon`, `thestralui:SelectIcon`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -273,7 +273,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Select.Item`, `thestralui:SelectItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -284,7 +284,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Select.ItemText`, `thestralui:Select.Label`, `thestralui:SelectItemText`, `thestralui:SelectLabel`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -293,7 +293,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `thestralui:Select.Trigger`, `thestralui:SelectTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -302,7 +302,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Select.Value`, `thestralui:SelectValue`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

@@ -18,7 +18,7 @@
 
 Use in pages to manage sub-pages
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/tabs/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/tabs/3.0.0.mdx).
 
 ### Native controls
 
@@ -40,8 +40,8 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| should fire onInteraction when switching tabs | [TabsOnInteraction.test.ts](../../code/test-app/e2e/TabsOnInteraction.test.ts) |
-| Tabs reveals the dinner menu | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| should fire onInteraction when switching tabs | [TabsOnInteraction.test.ts](../../../../tests/e2e/native/TabsOnInteraction.test.ts) |
+| Tabs reveals the dinner menu | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,11 +49,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/tabs.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [TabsFixture.tsx](../../code/test-app/src/families/TabsFixture.tsx)
-- Test — [TabsOnInteraction.test.ts](../../code/test-app/e2e/TabsOnInteraction.test.ts)
-- Fixture — [TabsDemoFixture.tsx](../../code/test-app/src/families/TabsDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [TabsFixture.tsx](../../../../apps/harness/src/families/TabsFixture.tsx)
+- Test — [TabsOnInteraction.test.ts](../../../../tests/e2e/native/TabsOnInteraction.test.ts)
+- Fixture — [TabsDemoFixture.tsx](../../../../apps/harness/src/families/TabsDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

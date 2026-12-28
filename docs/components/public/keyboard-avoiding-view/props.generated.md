@@ -2,7 +2,7 @@
 
 ## `thestralui:KeyboardAvoidingView`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

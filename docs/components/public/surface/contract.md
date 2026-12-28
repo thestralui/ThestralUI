@@ -18,7 +18,7 @@
 
 A panel, well, and toolbar primitive built from facets and theme levels
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/surface/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/surface/3.0.0.mdx).
 
 ## Slots
 
@@ -30,8 +30,8 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| Surface: nothing on by default, facets opt-in, level re-binds the theme | [Surface.test.tsx](../../code/test-app/tests/Surface.test.tsx) |
-| Surface selects express delivery | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Surface: nothing on by default, facets opt-in, level re-binds the theme | [Surface.test.tsx](../../../../tests/web/Surface.test.tsx) |
+| Surface selects express delivery | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -39,10 +39,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/surface.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [Surface.test.tsx](../../code/test-app/tests/Surface.test.tsx)
-- Fixture — [SurfaceDemoFixture.tsx](../../code/test-app/src/families/SurfaceDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [Surface.test.tsx](../../../../tests/web/Surface.test.tsx)
+- Fixture — [SurfaceDemoFixture.tsx](../../../../apps/harness/src/families/SurfaceDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

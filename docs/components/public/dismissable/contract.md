@@ -28,8 +28,8 @@ Public Dismissable bindings for @thestralui/dismissable.
 
 | State | Scenario |
 | --- | --- |
-| dismissable body pointer-events survive prop toggles | [DismissableLayerToggle.test.tsx](../../code/test-app/tests/DismissableLayerToggle.test.tsx) |
-| Dismissable keeps a related branch open until Escape | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| dismissable body pointer-events survive prop toggles | [DismissableLayerToggle.test.tsx](../../../../tests/web/DismissableLayerToggle.test.tsx) |
+| Dismissable keeps a related branch open until Escape | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -37,10 +37,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/dismissable.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [DismissableLayerToggle.test.tsx](../../code/test-app/tests/DismissableLayerToggle.test.tsx)
-- Fixture — [DismissableDemoFixture.tsx](../../code/test-app/src/families/DismissableDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [DismissableLayerToggle.test.tsx](../../../../tests/web/DismissableLayerToggle.test.tsx)
+- Fixture — [DismissableDemoFixture.tsx](../../../../apps/harness/src/families/DismissableDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

@@ -18,7 +18,7 @@
 
 Accessible labels, messages, and validation state for form controls
 
-Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/components/field/1.0.0.mdx).
+Usage and composition examples appear in [1.0.0.mdx](../../../reference/components/field/1.0.0.mdx).
 
 ## Slots
 
@@ -36,7 +36,7 @@ Usage and composition examples appear in [1.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| Field reports a short profile name | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Field reports a short profile name | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -44,10 +44,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/field.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [FieldFixture.tsx](../../code/test-app/src/families/FieldFixture.tsx)
-- Fixture — [FieldDemoFixture.tsx](../../code/test-app/src/families/FieldDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [FieldFixture.tsx](../../../../apps/harness/src/families/FieldFixture.tsx)
+- Fixture — [FieldDemoFixture.tsx](../../../../apps/harness/src/families/FieldDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

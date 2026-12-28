@@ -28,7 +28,7 @@ Public Slot bindings for @thestralui/core.
 
 | State | Scenario |
 | --- | --- |
-| Slot forwards a press to the ticket action | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Slot forwards a press to the ticket action | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/slot.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SlotDemoFixture.tsx](../../code/test-app/src/families/SlotDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SlotDemoFixture.tsx](../../../../apps/harness/src/families/SlotDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

@@ -2,7 +2,7 @@
 
 ## `@thestralui/slider:Range`, `@thestralui/slider:Slider.Track`, `@thestralui/slider:Slider.TrackActive`, `@thestralui/slider:SliderActive`, `@thestralui/slider:SliderTrack`, `@thestralui/slider:Track`, `@thestralui/ui:Range`, `@thestralui/ui:Slider.Track`, `@thestralui/ui:Slider.TrackActive`, `@thestralui/ui:SliderActive`, `@thestralui/ui:SliderTrack`, `@thestralui/ui:Track`, `thestralui:Range`, `thestralui:Slider.TrackActive`, `thestralui:SliderActive`, `thestralui:Track`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -11,7 +11,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/slider:Slider`, `@thestralui/ui:Slider`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -34,7 +34,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/slider:Slider.Thumb`, `@thestralui/slider:SliderThumb`, `@thestralui/slider:Thumb`, `@thestralui/ui:Slider.Thumb`, `@thestralui/ui:SliderThumb`, `@thestralui/ui:Thumb`, `thestralui:Thumb`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -46,7 +46,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/slider:SliderActiveFrame`, `@thestralui/slider:SliderFrame`, `@thestralui/slider:SliderTrackFrame`, `@thestralui/ui:SliderActiveFrame`, `@thestralui/ui:SliderFrame`, `@thestralui/ui:SliderTrackFrame`, `thestralui:SliderActiveFrame`, `thestralui:SliderFrame`, `thestralui:SliderTrackFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -88,7 +88,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/slider:SliderThumbFrame`, `@thestralui/ui:SliderThumbFrame`, `thestralui:SliderThumbFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -97,7 +97,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Slider`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -120,7 +120,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Slider.Track`, `thestralui:SliderTrack`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -130,7 +130,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Slider.Thumb`, `thestralui:SliderThumb`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

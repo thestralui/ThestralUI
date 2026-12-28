@@ -29,7 +29,7 @@ Public RovingFocusGroup bindings for @thestralui/roving-focus.
 
 | State | Scenario |
 | --- | --- |
-| RovingFocus moves through calendar views with arrow keys | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| RovingFocus moves through calendar views with arrow keys | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -37,9 +37,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/roving-focus.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [RovingFocusDemoFixture.tsx](../../code/test-app/src/families/RovingFocusDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [RovingFocusDemoFixture.tsx](../../../../apps/harness/src/families/RovingFocusDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

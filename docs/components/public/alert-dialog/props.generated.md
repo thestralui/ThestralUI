@@ -17,7 +17,7 @@
 
 ## `@thestralui/alert-dialog:AlertDialog.Trigger`, `@thestralui/alert-dialog:AlertDialogTrigger`, `@thestralui/ui:AlertDialog.Trigger`, `@thestralui/ui:AlertDialogTrigger`, `thestralui:AlertDialog.Trigger`, `thestralui:AlertDialogTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -25,7 +25,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Portal`, `@thestralui/alert-dialog:AlertDialogPortal`, `@thestralui/ui:AlertDialog.Portal`, `@thestralui/ui:AlertDialogPortal`, `thestralui:AlertDialog.Portal`, `thestralui:AlertDialogPortal`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -35,7 +35,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Overlay`, `@thestralui/alert-dialog:AlertDialogOverlay`, `@thestralui/ui:AlertDialog.Overlay`, `@thestralui/ui:AlertDialogOverlay`, `thestralui:AlertDialog.Overlay`, `thestralui:AlertDialogOverlay`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -45,7 +45,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Content`, `@thestralui/alert-dialog:AlertDialogContent`, `@thestralui/ui:AlertDialog.Content`, `@thestralui/ui:AlertDialogContent`, `thestralui:AlertDialog.Content`, `thestralui:AlertDialogContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -62,7 +62,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Action`, `@thestralui/alert-dialog:AlertDialog.Cancel`, `@thestralui/alert-dialog:AlertDialog.Destructive`, `@thestralui/alert-dialog:AlertDialogAction`, `@thestralui/alert-dialog:AlertDialogCancel`, `@thestralui/alert-dialog:AlertDialogDestructive`, `@thestralui/ui:AlertDialog.Action`, `@thestralui/ui:AlertDialog.Cancel`, `@thestralui/ui:AlertDialog.Destructive`, `@thestralui/ui:AlertDialogAction`, `@thestralui/ui:AlertDialogCancel`, `@thestralui/ui:AlertDialogDestructive`, `thestralui:AlertDialog.Action`, `thestralui:AlertDialog.Cancel`, `thestralui:AlertDialog.Destructive`, `thestralui:AlertDialogAction`, `thestralui:AlertDialogCancel`, `thestralui:AlertDialogDestructive`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -71,7 +71,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Title`, `@thestralui/alert-dialog:AlertDialogTitle`, `@thestralui/ui:AlertDialog.Title`, `@thestralui/ui:AlertDialogTitle`, `thestralui:AlertDialog.Title`, `thestralui:AlertDialogTitle`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -81,7 +81,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/alert-dialog:AlertDialog.Description`, `@thestralui/alert-dialog:AlertDialogDescription`, `@thestralui/ui:AlertDialog.Description`, `@thestralui/ui:AlertDialogDescription`, `thestralui:AlertDialog.Description`, `thestralui:AlertDialogDescription`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

@@ -18,7 +18,7 @@
 
 A toggle between two states
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/switch/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/switch/3.0.0.mdx).
 
 ### Native behavior
 
@@ -38,8 +38,8 @@ Use `<Switch native>` for UISwitch on iOS and Material 3 MaterialSwitch on Andro
 
 | State | Scenario |
 | --- | --- |
-| styled Switch renders and toggles without errors | [SwitchStyled.test.tsx](../../code/test-app/tests/SwitchStyled.test.tsx) |
-| Switch pauses automatic syncing | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| styled Switch renders and toggles without errors | [SwitchStyled.test.tsx](../../../../tests/web/SwitchStyled.test.tsx) |
+| Switch pauses automatic syncing | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -47,11 +47,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/switch.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SwitchFixture.tsx](../../code/test-app/src/families/SwitchFixture.tsx)
-- Test — [SwitchStyled.test.tsx](../../code/test-app/tests/SwitchStyled.test.tsx)
-- Fixture — [SwitchDemoFixture.tsx](../../code/test-app/src/families/SwitchDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SwitchFixture.tsx](../../../../apps/harness/src/families/SwitchFixture.tsx)
+- Test — [SwitchStyled.test.tsx](../../../../tests/web/SwitchStyled.test.tsx)
+- Fixture — [SwitchDemoFixture.tsx](../../../../apps/harness/src/families/SwitchDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

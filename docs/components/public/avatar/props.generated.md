@@ -2,7 +2,7 @@
 
 ## `@thestralui/avatar:Avatar`, `@thestralui/avatar:AvatarFrame`, `@thestralui/ui:Avatar`, `@thestralui/ui:AvatarFrame`, `thestralui:Avatar`, `thestralui:AvatarFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -12,7 +12,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/avatar:Avatar.Image`, `@thestralui/avatar:AvatarImage`, `@thestralui/ui:Avatar.Image`, `@thestralui/ui:AvatarImage`, `thestralui:Avatar.Image`, `thestralui:AvatarImage`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -242,7 +242,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/avatar:Avatar.Fallback`, `@thestralui/avatar:AvatarFallback`, `@thestralui/ui:Avatar.Fallback`, `@thestralui/ui:AvatarFallback`, `thestralui:Avatar.Fallback`, `thestralui:AvatarFallback`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -251,5 +251,5 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/avatar:AvatarFallbackFrame`, `@thestralui/ui:AvatarFallbackFrame`, `thestralui:AvatarFallbackFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 

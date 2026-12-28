@@ -45,7 +45,7 @@
     "react-native": "0.88.0"
   },
   "patchedDependencies": {
-    "@react-native/asset-utils@0.88.0": "patches/react-native-asset-utils@0.88.0.patch",
-    "expo-modules-core@58.0.22": "patches/expo-modules-core@58.0.22.patch"
+    "@react-native/asset-utils@0.88.0": "repo/patches/react-native-asset-utils@0.88.0.patch",
+    "expo-modules-core@58.0.22": "repo/patches/expo-modules-core@58.0.22.patch"
   }
 }

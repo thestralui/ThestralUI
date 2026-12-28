@@ -28,7 +28,7 @@
 
 ## `@thestralui/popover:Popover.Anchor`, `@thestralui/popover:Popover.Close`, `@thestralui/popover:PopoverAnchor`, `@thestralui/popover:PopoverClose`, `@thestralui/ui:Popover.Anchor`, `@thestralui/ui:Popover.Close`, `@thestralui/ui:PopoverAnchor`, `@thestralui/ui:PopoverClose`, `thestralui:Popover.Anchor`, `thestralui:Popover.Close`, `thestralui:PopoverAnchor`, `thestralui:PopoverClose`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -36,7 +36,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popover:Popover.Arrow`, `@thestralui/popover:PopoverArrow`, `@thestralui/ui:Popover.Arrow`, `@thestralui/ui:PopoverArrow`, `thestralui:Popover.Arrow`, `thestralui:PopoverArrow`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -47,7 +47,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popover:Popover.Trigger`, `@thestralui/popover:PopoverTrigger`, `@thestralui/ui:Popover.Trigger`, `@thestralui/ui:PopoverTrigger`, `thestralui:Popover.Trigger`, `thestralui:PopoverTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -57,7 +57,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popover:Popover.Content`, `@thestralui/popover:PopoverContent`, `@thestralui/ui:Popover.Content`, `@thestralui/ui:PopoverContent`, `thestralui:Popover.Content`, `thestralui:PopoverContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -90,7 +90,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popover:Popover.ScrollView`, `@thestralui/ui:Popover.ScrollView`, `thestralui:Popover.ScrollView`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

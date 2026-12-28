@@ -18,7 +18,7 @@
 
 Display rows with titles, subtitles, and icons
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/list-item/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/list-item/3.0.0.mdx).
 
 ### Native rendering
 
@@ -46,8 +46,8 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| passes root text styles and shorthands to wrapped text | [ListItem.native.test.tsx](../../code/ui/components-test/ListItem.native.test.tsx) |
-| ListItem pairs each departure with its platform and time | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| passes root text styles and shorthands to wrapped text | [ListItem.native.test.tsx](../../../../code/ui/components-test/ListItem.native.test.tsx) |
+| ListItem pairs each departure with its platform and time | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -55,11 +55,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/list-item.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ListItemFixture.tsx](../../code/test-app/src/families/ListItemFixture.tsx)
-- Test — [ListItem.native.test.tsx](../../code/ui/components-test/ListItem.native.test.tsx)
-- Fixture — [ListItemDemoFixture.tsx](../../code/test-app/src/families/ListItemDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ListItemFixture.tsx](../../../../apps/harness/src/families/ListItemFixture.tsx)
+- Test — [ListItem.native.test.tsx](../../../../code/ui/components-test/ListItem.native.test.tsx)
+- Fixture — [ListItemDemoFixture.tsx](../../../../apps/harness/src/families/ListItemDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

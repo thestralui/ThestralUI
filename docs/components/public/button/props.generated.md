@@ -2,7 +2,7 @@
 
 ## `@thestralui/button:ButtonFrame`, `@thestralui/ui:ButtonFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -21,7 +21,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/button:ButtonText`, `@thestralui/ui:ButtonText`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -29,7 +29,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `thestralui:Button`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -78,7 +78,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Button.Frame`, `thestralui:ButtonFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -90,7 +90,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Button.Text`, `thestralui:ButtonText`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

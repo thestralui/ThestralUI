@@ -2,7 +2,7 @@
 
 ## `@thestralui/card:Card`, `@thestralui/card:CardFrame`, `@thestralui/ui:Card`, `@thestralui/ui:CardFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -11,12 +11,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/card:Card.Header`, `@thestralui/card:Card.Footer`, `@thestralui/card:Card.Background`, `@thestralui/card:CardBackground`, `@thestralui/card:CardFooter`, `@thestralui/card:CardHeader`, `@thestralui/ui:Card.Header`, `@thestralui/ui:Card.Footer`, `@thestralui/ui:Card.Background`, `@thestralui/ui:CardBackground`, `@thestralui/ui:CardFooter`, `@thestralui/ui:CardHeader`, `thestralui:Card.Background`, `thestralui:CardBackground`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `thestralui:Card`, `thestralui:CardFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -26,7 +26,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Card.Header`, `thestralui:Card.Footer`, `thestralui:CardFooter`, `thestralui:CardHeader`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

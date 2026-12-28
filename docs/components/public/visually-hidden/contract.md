@@ -18,7 +18,7 @@
 
 Hide content accessibly
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/visually-hidden/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/visually-hidden/2.0.0.mdx).
 
 ## Slots
 
@@ -30,7 +30,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| VisuallyHidden reveals the itinerary descriptions on request | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| VisuallyHidden reveals the itinerary descriptions on request | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -38,9 +38,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/visually-hidden.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [VisuallyHiddenDemoFixture.tsx](../../code/test-app/src/families/VisuallyHiddenDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [VisuallyHiddenDemoFixture.tsx](../../../../apps/harness/src/families/VisuallyHiddenDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

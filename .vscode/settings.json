@@ -1,7 +1,4 @@
 {
-  "workbench.preferredDarkColorTheme": "Monochrome Dark",
-  "workbench.preferredLightColorTheme": "Min Light",
-  "typescript.tsdk": "node_modules/typescript/lib",
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "[json]": {
@@ -36,9 +33,5 @@
     "editor.wordWrap": "wordWrapColumn",
     "editor.wordWrapColumn": 90
   },
-  "cSpell.words": [
-    "ecommerce",
-    "Microinteractions"
-  ],
   "mdx.server.enable": false
 }

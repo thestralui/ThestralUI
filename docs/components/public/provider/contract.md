@@ -30,7 +30,7 @@ Public ClientOnly bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-| Provider inherits transitions from the surrounding preview | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Provider inherits transitions from the surrounding preview | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -38,9 +38,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/provider.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ProviderDemoFixture.tsx](../../code/test-app/src/families/ProviderDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ProviderDemoFixture.tsx](../../../../apps/harness/src/families/ProviderDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

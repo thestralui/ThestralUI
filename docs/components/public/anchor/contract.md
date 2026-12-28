@@ -18,7 +18,7 @@
 
 Link to external websites
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/anchor/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/anchor/2.0.0.mdx).
 
 ## Slots
 
@@ -30,8 +30,8 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| styled anchor passes non-styled attributes through | [StyledAnchor.test.tsx](../../code/test-app/tests/StyledAnchor.test.tsx) |
-| Anchor opens the project in a separate tab | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| styled anchor passes non-styled attributes through | [StyledAnchor.test.tsx](../../../../tests/web/StyledAnchor.test.tsx) |
+| Anchor opens the project in a separate tab | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -39,10 +39,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/anchor.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [StyledAnchor.test.tsx](../../code/test-app/tests/StyledAnchor.test.tsx)
-- Fixture — [AnchorDemoFixture.tsx](../../code/test-app/src/families/AnchorDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [StyledAnchor.test.tsx](../../../../tests/web/StyledAnchor.test.tsx)
+- Fixture — [AnchorDemoFixture.tsx](../../../../apps/harness/src/families/AnchorDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

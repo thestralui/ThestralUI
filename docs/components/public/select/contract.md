@@ -29,7 +29,7 @@ groups. Use `textValue` for non-text labels. Mobile multiple selection uses
 native checkboxes because the system menus select a single value. Tap the
 checkbox or its label to toggle an enabled choice.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/select/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/select/3.0.0.mdx).
 
 ## Slots
 
@@ -60,9 +60,9 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| renders the selected item label while closed | [Select.native.test.tsx](../../code/ui/components-test/Select.native.test.tsx) |
-| hover, scroll and keyboard re-render only the items that change | [SelectRenderBudget.test.tsx](../../code/test-app/tests/SelectRenderBudget.test.tsx) |
-| Select chooses a delivery time and reviews the booking | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| renders the selected item label while closed | [Select.native.test.tsx](../../../../code/ui/components-test/Select.native.test.tsx) |
+| hover, scroll and keyboard re-render only the items that change | [SelectRenderBudget.test.tsx](../../../../tests/web/SelectRenderBudget.test.tsx) |
+| Select chooses a delivery time and reviews the booking | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -70,12 +70,12 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/select.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SelectFixture.tsx](../../code/test-app/src/families/SelectFixture.tsx)
-- Test — [Select.native.test.tsx](../../code/ui/components-test/Select.native.test.tsx)
-- Test — [SelectRenderBudget.test.tsx](../../code/test-app/tests/SelectRenderBudget.test.tsx)
-- Fixture — [SelectDemoFixture.tsx](../../code/test-app/src/families/SelectDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SelectFixture.tsx](../../../../apps/harness/src/families/SelectFixture.tsx)
+- Test — [Select.native.test.tsx](../../../../code/ui/components-test/Select.native.test.tsx)
+- Test — [SelectRenderBudget.test.tsx](../../../../tests/web/SelectRenderBudget.test.tsx)
+- Fixture — [SelectDemoFixture.tsx](../../../../apps/harness/src/families/SelectDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

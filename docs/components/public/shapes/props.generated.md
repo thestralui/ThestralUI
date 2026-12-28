@@ -2,7 +2,7 @@
 
 ## `@thestralui/shapes:Circle`, `@thestralui/shapes:Square`, `@thestralui/ui:Circle`, `@thestralui/ui:Square`, `thestralui:Circle`, `thestralui:Square`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

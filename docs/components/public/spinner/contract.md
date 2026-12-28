@@ -18,7 +18,7 @@
 
 Render a loading indicator
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/spinner/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/spinner/2.0.0.mdx).
 
 ### Native behavior
 
@@ -34,7 +34,7 @@ Spinner already uses a system control on mobile, with no `native` prop required.
 
 | State | Scenario |
 | --- | --- |
-| custom color tokens are applied to spinners | [SpinnerCustomColors.test.tsx](../../code/test-app/tests/SpinnerCustomColors.test.tsx) |
+| custom color tokens are applied to spinners | [SpinnerCustomColors.test.tsx](../../../../tests/web/SpinnerCustomColors.test.tsx) |
 
 ## Tokens
 
@@ -42,9 +42,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/spinner.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SpinnerFixture.tsx](../../code/test-app/src/families/SpinnerFixture.tsx)
-- Test — [SpinnerCustomColors.test.tsx](../../code/test-app/tests/SpinnerCustomColors.test.tsx)
+- Fixture — [SpinnerFixture.tsx](../../../../apps/harness/src/families/SpinnerFixture.tsx)
+- Test — [SpinnerCustomColors.test.tsx](../../../../tests/web/SpinnerCustomColors.test.tsx)

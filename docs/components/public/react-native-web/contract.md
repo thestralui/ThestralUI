@@ -28,7 +28,7 @@ Public ActivityIndicator bindings for @thestralui/react-native-web.
 
 | State | Scenario |
 | --- | --- |
-| ReactNativeWeb selects a different palette | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| ReactNativeWeb selects a different palette | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/react-native-web.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ReactNativeWebDemoFixture.tsx](../../code/test-app/src/families/ReactNativeWebDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ReactNativeWebDemoFixture.tsx](../../../../apps/harness/src/families/ReactNativeWebDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

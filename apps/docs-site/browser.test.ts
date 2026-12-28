@@ -18,12 +18,8 @@ const test = base.extend({
   },
 })
 
-const contracts = readdirSync(new URL('../components/', import.meta.url)).filter((name) =>
-  name.endsWith('.md')
-)
-
-for (const contract of contracts) {
-  const id = contract.slice(0, -3)
+const contracts = new URL('../../docs/components/public/', import.meta.url)
+for (const id of readdirSync(contracts)) {
   test(id + ' renders its live example', async ({ page }) => {
     await page.goto('/components/' + id + '/')
     const preview = page.locator('#live-example')

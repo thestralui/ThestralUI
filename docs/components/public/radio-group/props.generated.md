@@ -2,7 +2,7 @@
 
 ## `@thestralui/radio-group:RadioGroup`, `@thestralui/ui:RadioGroup`, `thestralui:RadioGroup`, `thestralui:RadioGroupFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -17,7 +17,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/radio-group:RadioGroup.Item`, `@thestralui/ui:RadioGroup.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -28,7 +28,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/radio-group:RadioGroup.Indicator`, `@thestralui/ui:RadioGroup.Indicator`, `thestralui:RadioGroup.Indicator`, `thestralui:RadioGroupIndicator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -49,7 +49,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/radio-group:RadioGroupFrame`, `@thestralui/ui:RadioGroupFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -57,7 +57,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/radio-group:RadioGroupIndicatorFrame`, `@thestralui/ui:RadioGroupIndicatorFrame`, `thestralui:RadioGroupIndicatorFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/radio-group:RadioGroupItemContext`, `@thestralui/radio-group:RadioGroupItemContext.Provider`, `@thestralui/ui:RadioGroupItemContext`, `@thestralui/ui:RadioGroupItemContext.Provider`, `thestralui:RadioGroupItemContext`, `thestralui:RadioGroupItemContext.Provider`
@@ -75,7 +75,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/radio-group:RadioGroupItemFrame`, `@thestralui/ui:RadioGroupItemFrame`, `thestralui:RadioGroupItemFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -83,7 +83,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:RadioGroup.Item`, `thestralui:RadioGroupItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

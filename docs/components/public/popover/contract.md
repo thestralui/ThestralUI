@@ -18,7 +18,7 @@
 
 Show content with a trigger in a floating pane
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/popover/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/popover/3.0.0.mdx).
 
 ### Native presentation
 
@@ -55,9 +55,9 @@ dismissal requests or omit `native` to use the web event handlers.
 
 | State | Scenario |
 | --- | --- |
-| simple popover opens and closes | [Popover.animated.test.tsx](../../code/test-app/tests/Popover.animated.test.tsx) |
-| should open and close Popover | [NativePortal.test.ts](../../code/test-app/e2e/NativePortal.test.ts) |
-| Popover shows priority choices | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| simple popover opens and closes | [Popover.animated.test.tsx](../../../../tests/web/Popover.animated.test.tsx) |
+| should open and close Popover | [NativePortal.test.ts](../../../../tests/e2e/native/NativePortal.test.ts) |
+| Popover shows priority choices | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -65,12 +65,12 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/popover.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [PopoverFixture.tsx](../../code/test-app/src/families/PopoverFixture.tsx)
-- Test — [Popover.animated.test.tsx](../../code/test-app/tests/Popover.animated.test.tsx)
-- Test — [NativePortal.test.ts](../../code/test-app/e2e/NativePortal.test.ts)
-- Fixture — [PopoverDemoFixture.tsx](../../code/test-app/src/families/PopoverDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [PopoverFixture.tsx](../../../../apps/harness/src/families/PopoverFixture.tsx)
+- Test — [Popover.animated.test.tsx](../../../../tests/web/Popover.animated.test.tsx)
+- Test — [NativePortal.test.ts](../../../../tests/e2e/native/NativePortal.test.ts)
+- Fixture — [PopoverDemoFixture.tsx](../../../../apps/harness/src/families/PopoverDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

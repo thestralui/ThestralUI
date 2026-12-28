@@ -1,6 +1,6 @@
 # Component Reference
 
-Quick reference for common ThestralUI components. For full API, see https://github.com/roopism/thestralUI
+Quick reference for common ThestralUI components. See the [component contracts](https://github.com/thestralui/ThestralUI/tree/main/docs/components/public) for the full API.
 
 ## Layout
 

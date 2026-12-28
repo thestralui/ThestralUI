@@ -28,7 +28,7 @@ Spacer reserves layout space horizontally, vertically, or in both directions. It
 
 | State | Scenario |
 | --- | --- |
-| Spacer separates order items from their quantity and total | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Spacer separates order items from their quantity and total | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/spacer.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SpacerDemoFixture.tsx](../../code/test-app/src/families/SpacerDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SpacerDemoFixture.tsx](../../../../apps/harness/src/families/SpacerDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

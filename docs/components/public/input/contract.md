@@ -18,7 +18,7 @@
 
 Flexible form fields in styled and unstyled forms
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/inputs/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/inputs/2.0.0.mdx).
 
 ### Native rendering
 
@@ -38,11 +38,11 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| Input and TextArea refs resolve to their DOM elements and can focus them | [InputRef.test.tsx](../../code/test-app/tests/InputRef.test.tsx) |
-| styled input + focus clause | [StyledInputFocusStyle.test.tsx](../../code/test-app/tests/StyledInputFocusStyle.test.tsx) |
-| candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts) |
-| TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../code/ui/components-test/PublicContracts.web.test.tsx) |
-| Input tracks the subject and remaining message length | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Input and TextArea refs resolve to their DOM elements and can focus them | [InputRef.test.tsx](../../../../tests/web/InputRef.test.tsx) |
+| styled input + focus clause | [StyledInputFocusStyle.test.tsx](../../../../tests/web/StyledInputFocusStyle.test.tsx) |
+| candidate slot exposes target context, accessibility label, and native input/press focus path | [AdaptLiveSlotSpike.test.ts](../../../../tests/e2e/native/AdaptLiveSlotSpike.test.ts) |
+| TextArea preserves multi-line editing even with one visible row | [PublicContracts.web.test.tsx](../../../../code/ui/components-test/PublicContracts.web.test.tsx) |
+| Input tracks the subject and remaining message length | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -50,14 +50,14 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/input.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [InputsFixture.tsx](../../code/test-app/src/families/InputsFixture.tsx)
-- Test — [InputRef.test.tsx](../../code/test-app/tests/InputRef.test.tsx)
-- Test — [StyledInputFocusStyle.test.tsx](../../code/test-app/tests/StyledInputFocusStyle.test.tsx)
-- Test — [AdaptLiveSlotSpike.test.ts](../../code/test-app/e2e/AdaptLiveSlotSpike.test.ts)
-- Test — [PublicContracts.web.test.tsx](../../code/ui/components-test/PublicContracts.web.test.tsx)
-- Fixture — [InputDemoFixture.tsx](../../code/test-app/src/families/InputDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [InputsFixture.tsx](../../../../apps/harness/src/families/InputsFixture.tsx)
+- Test — [InputRef.test.tsx](../../../../tests/web/InputRef.test.tsx)
+- Test — [StyledInputFocusStyle.test.tsx](../../../../tests/web/StyledInputFocusStyle.test.tsx)
+- Test — [AdaptLiveSlotSpike.test.ts](../../../../tests/e2e/native/AdaptLiveSlotSpike.test.ts)
+- Test — [PublicContracts.web.test.tsx](../../../../code/ui/components-test/PublicContracts.web.test.tsx)
+- Fixture — [InputDemoFixture.tsx](../../../../apps/harness/src/families/InputDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

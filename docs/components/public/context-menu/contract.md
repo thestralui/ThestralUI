@@ -18,7 +18,7 @@
 
 A menu component triggered by right-click on web and long press on touch devices
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/context-menu/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/context-menu/2.0.0.mdx).
 
 ## Slots
 
@@ -50,8 +50,8 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| a right click does not open it when the caller pins open to false | [ContextMenuControlled.test.tsx](../../code/test-app/tests/ContextMenuControlled.test.tsx) |
-| ContextMenu opens record actions with a secondary click | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| a right click does not open it when the caller pins open to false | [ContextMenuControlled.test.tsx](../../../../tests/web/ContextMenuControlled.test.tsx) |
+| ContextMenu opens record actions with a secondary click | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -59,10 +59,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/context-menu.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [ContextMenuControlled.test.tsx](../../code/test-app/tests/ContextMenuControlled.test.tsx)
-- Fixture — [ContextMenuDemoFixture.tsx](../../code/test-app/src/families/ContextMenuDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [ContextMenuControlled.test.tsx](../../../../tests/web/ContextMenuControlled.test.tsx)
+- Fixture — [ContextMenuDemoFixture.tsx](../../../../apps/harness/src/families/ContextMenuDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

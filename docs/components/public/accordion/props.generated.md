@@ -2,7 +2,7 @@
 
 ## `@thestralui/accordion:Accordion`, `@thestralui/ui:Accordion`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -20,7 +20,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/accordion:Accordion.Trigger`, `@thestralui/ui:Accordion.Trigger`, `thestralui:Accordion.Trigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -31,7 +31,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/accordion:Accordion.Header`, `@thestralui/ui:Accordion.Header`, `thestralui:Accordion.Header`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -41,7 +41,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/accordion:Accordion.Content`, `@thestralui/ui:Accordion.Content`, `thestralui:Accordion.Content`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -56,7 +56,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/accordion:Accordion.Item`, `@thestralui/ui:Accordion.Item`, `thestralui:Accordion.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -69,12 +69,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/accordion:Accordion.HeightAnimator`, `@thestralui/ui:Accordion.HeightAnimator`, `thestralui:Accordion.HeightAnimator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `thestralui:Accordion`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

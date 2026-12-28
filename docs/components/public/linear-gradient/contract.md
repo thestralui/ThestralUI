@@ -18,7 +18,7 @@
 
 Linear gradients that work with ThestralUI style props
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/linear-gradient/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/linear-gradient/3.0.0.mdx).
 
 ## Slots
 
@@ -30,7 +30,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| LinearGradient reverses the elevation scale | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| LinearGradient reverses the elevation scale | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -38,10 +38,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/linear-gradient.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [LinearGradientFixture.tsx](../../code/test-app/src/families/LinearGradientFixture.tsx)
-- Fixture — [LinearGradientDemoFixture.tsx](../../code/test-app/src/families/LinearGradientDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [LinearGradientFixture.tsx](../../../../apps/harness/src/families/LinearGradientFixture.tsx)
+- Fixture — [LinearGradientDemoFixture.tsx](../../../../apps/harness/src/families/LinearGradientDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

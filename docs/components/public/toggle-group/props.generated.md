@@ -2,7 +2,7 @@
 
 ## `@thestralui/toggle-group:ToggleGroup`, `@thestralui/ui:ToggleGroup`, `thestralui:ToggleGroup`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -22,7 +22,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/toggle-group:ToggleGroup.Item`, `@thestralui/ui:ToggleGroup.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -36,7 +36,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:ToggleGroup.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

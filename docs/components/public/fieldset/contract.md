@@ -28,7 +28,7 @@ Public Fieldset bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-| Fieldset disables the address for order pickup | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Fieldset disables the address for order pickup | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/fieldset.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [FieldsetDemoFixture.tsx](../../code/test-app/src/families/FieldsetDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [FieldsetDemoFixture.tsx](../../../../apps/harness/src/families/FieldsetDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

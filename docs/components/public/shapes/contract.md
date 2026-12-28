@@ -18,7 +18,7 @@
 
 Easy to use Square and Circle
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/shapes/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/shapes/2.0.0.mdx).
 
 ## Slots
 
@@ -30,8 +30,8 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| scenario 02: circle badge enter animation | [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx) |
-| Shapes explains three levels of trail difficulty | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| scenario 02: circle badge enter animation | [AnimatePresenceEnterExit.animated.test.tsx](../../../../tests/web/AnimatePresenceEnterExit.animated.test.tsx) |
+| Shapes explains three levels of trail difficulty | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -39,11 +39,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/shapes.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ShapesFixture.tsx](../../code/test-app/src/families/ShapesFixture.tsx)
-- Test — [AnimatePresenceEnterExit.animated.test.tsx](../../code/test-app/tests/AnimatePresenceEnterExit.animated.test.tsx)
-- Fixture — [ShapesDemoFixture.tsx](../../code/test-app/src/families/ShapesDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ShapesFixture.tsx](../../../../apps/harness/src/families/ShapesFixture.tsx)
+- Test — [AnimatePresenceEnterExit.animated.test.tsx](../../../../tests/web/AnimatePresenceEnterExit.animated.test.tsx)
+- Fixture — [ShapesDemoFixture.tsx](../../../../apps/harness/src/families/ShapesDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

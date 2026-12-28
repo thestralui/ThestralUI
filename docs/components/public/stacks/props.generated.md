@@ -2,12 +2,12 @@
 
 ## `@thestralui/core:View`, `@thestralui/stacks:ContentContainer`, `@thestralui/stacks:XStack`, `@thestralui/stacks:YStack`, `@thestralui/stacks:ZStack`, `@thestralui/ui:ContentContainer`, `@thestralui/ui:View`, `@thestralui/ui:XStack`, `@thestralui/ui:YStack`, `@thestralui/ui:ZStack`, `thestralui:ContentContainer`, `thestralui:View`, `thestralui:XStack`, `thestralui:YStack`, `thestralui:ZStack`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/react-native-web:View`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -28,7 +28,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/stacks:ResponsiveGrid`, `@thestralui/ui:ResponsiveGrid`, `thestralui:ResponsiveGrid`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

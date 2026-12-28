@@ -26,7 +26,7 @@
 
 ## `@thestralui/tooltip:Tooltip.Anchor`, `@thestralui/ui:Tooltip.Anchor`, `thestralui:Tooltip.Anchor`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -35,7 +35,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tooltip:Tooltip.Arrow`, `@thestralui/ui:Tooltip.Arrow`, `thestralui:Tooltip.Arrow`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -47,7 +47,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tooltip:Tooltip.Content`, `@thestralui/ui:Tooltip.Content`, `thestralui:Tooltip.Content`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -71,7 +71,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tooltip:Tooltip.Trigger`, `@thestralui/ui:Tooltip.Trigger`, `thestralui:Tooltip.Trigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

@@ -18,7 +18,7 @@
 
 Accessible toasts with stacking, gestures, and animations
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/toast/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/toast/3.0.0.mdx).
 
 ### Native behavior
 
@@ -44,9 +44,9 @@ An action, cancel action, description or loading state uses a Material Snackbar.
 
 | State | Scenario |
 | --- | --- |
-| swipe right dismisses toast | [Toast.test.tsx](../../code/test-app/tests/Toast.test.tsx) |
-| keeps toast context through the native portal fallback | [Toast.native.test.tsx](../../code/ui/components-test/Toast.native.test.tsx) |
-| Toast offers undo after archiving a note | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| swipe right dismisses toast | [Toast.test.tsx](../../../../tests/web/Toast.test.tsx) |
+| keeps toast context through the native portal fallback | [Toast.native.test.tsx](../../../../code/ui/components-test/Toast.native.test.tsx) |
+| Toast offers undo after archiving a note | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -54,12 +54,12 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/toast.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ToastFixture.tsx](../../code/test-app/src/families/ToastFixture.tsx)
-- Test — [Toast.test.tsx](../../code/test-app/tests/Toast.test.tsx)
-- Test — [Toast.native.test.tsx](../../code/ui/components-test/Toast.native.test.tsx)
-- Fixture — [ToastDemoFixture.tsx](../../code/test-app/src/families/ToastDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ToastFixture.tsx](../../../../apps/harness/src/families/ToastFixture.tsx)
+- Test — [Toast.test.tsx](../../../../tests/web/Toast.test.tsx)
+- Test — [Toast.native.test.tsx](../../../../code/ui/components-test/Toast.native.test.tsx)
+- Fixture — [ToastDemoFixture.tsx](../../../../apps/harness/src/families/ToastDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

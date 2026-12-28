@@ -2,7 +2,7 @@
 
 ## `@thestralui/tabs:Tabs`, `@thestralui/ui:Tabs`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -17,12 +17,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tabs:Tabs.Frame`, `@thestralui/tabs:TabsContentFrame`, `@thestralui/tabs:TabsFrame`, `@thestralui/ui:Tabs.Frame`, `@thestralui/ui:TabsContentFrame`, `@thestralui/ui:TabsFrame`, `thestralui:Tabs.Frame`, `thestralui:TabsContentFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/tabs:Tabs.List`, `@thestralui/tabs:TabsList`, `@thestralui/ui:Tabs.List`, `@thestralui/ui:TabsList`, `thestralui:Tabs.List`, `thestralui:TabsList`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -33,7 +33,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tabs:Tabs.Tab`, `@thestralui/tabs:TabsTab`, `@thestralui/ui:Tabs.Tab`, `@thestralui/ui:TabsTab`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -46,7 +46,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tabs:Tabs.Content`, `@thestralui/tabs:TabsContent`, `@thestralui/ui:Tabs.Content`, `@thestralui/ui:TabsContent`, `thestralui:Tabs.Content`, `thestralui:TabsContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -56,7 +56,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tabs:TabsListFrame`, `@thestralui/ui:TabsListFrame`, `thestralui:TabsListFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -84,7 +84,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/tabs:TabsTabFrame`, `@thestralui/ui:TabsTabFrame`, `thestralui:TabsTabFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -92,7 +92,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Tabs`, `thestralui:TabsFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -108,7 +108,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Tabs.Tab`, `thestralui:TabsTab`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

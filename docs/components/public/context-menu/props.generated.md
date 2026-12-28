@@ -24,7 +24,7 @@
 
 ## `@thestralui/context-menu:ContextMenu.Trigger`, `@thestralui/ui:ContextMenu.Trigger`, `thestralui:ContextMenu.Trigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -44,7 +44,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.Content`, `@thestralui/ui:ContextMenu.Content`, `thestralui:ContextMenu.Content`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -62,7 +62,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.Group`, `@thestralui/context-menu:ContextMenu.Separator`, `@thestralui/ui:ContextMenu.Group`, `@thestralui/ui:ContextMenu.Separator`, `thestralui:ContextMenu.Group`, `thestralui:ContextMenu.Separator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -70,7 +70,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.Label`, `@thestralui/ui:ContextMenu.Label`, `thestralui:ContextMenu.Label`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -79,7 +79,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.Item`, `@thestralui/ui:ContextMenu.Item`, `thestralui:ContextMenu.Item`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -94,7 +94,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.CheckboxItem`, `@thestralui/ui:ContextMenu.CheckboxItem`, `thestralui:ContextMenu.CheckboxItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -113,7 +113,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.RadioGroup`, `@thestralui/ui:ContextMenu.RadioGroup`, `thestralui:ContextMenu.RadioGroup`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -125,7 +125,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.RadioItem`, `@thestralui/ui:ContextMenu.RadioItem`, `thestralui:ContextMenu.RadioItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -140,7 +140,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.ItemIndicator`, `@thestralui/ui:ContextMenu.ItemIndicator`, `thestralui:ContextMenu.ItemIndicator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -150,7 +150,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.Arrow`, `@thestralui/ui:ContextMenu.Arrow`, `thestralui:ContextMenu.Arrow`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -180,7 +180,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.SubTrigger`, `@thestralui/ui:ContextMenu.SubTrigger`, `thestralui:ContextMenu.SubTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -195,7 +195,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.SubContent`, `@thestralui/ui:ContextMenu.SubContent`, `thestralui:ContextMenu.SubContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -211,7 +211,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.ItemTitle`, `@thestralui/context-menu:ContextMenu.ItemSubtitle`, `@thestralui/ui:ContextMenu.ItemTitle`, `@thestralui/ui:ContextMenu.ItemSubtitle`, `thestralui:ContextMenu.ItemTitle`, `thestralui:ContextMenu.ItemSubtitle`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -219,7 +219,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.ItemIcon`, `@thestralui/ui:ContextMenu.ItemIcon`, `thestralui:ContextMenu.ItemIcon`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -229,7 +229,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/context-menu:ContextMenu.ItemImage`, `@thestralui/ui:ContextMenu.ItemImage`, `thestralui:ContextMenu.ItemImage`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

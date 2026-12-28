@@ -2,7 +2,7 @@
 
 ## `@thestralui/breadcrumbs:Breadcrumbs`
 
-Inherits [thestralui:View](../../api/base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

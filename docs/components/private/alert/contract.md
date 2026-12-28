@@ -13,7 +13,7 @@
 
 ## Purpose
 
-Show an inline message about the current task. Use the [live example](../../reference/components/alert/1.0.0.mdx) to try the action and dismissal.
+Show an inline message about the current task. Use the [live example](../../../reference/components/alert/1.0.0.mdx) to try the action and dismissal.
 
 ## Slots
 
@@ -29,9 +29,9 @@ Show an inline message about the current task. Use the [live example](../../refe
 
 | State | Scenario |
 | --- | --- |
-| updates the live message and lets the caller choose its urgency | [Alert.web.test.tsx](../../../code/ui/components-test/Alert.web.test.tsx) |
-| exposes the native announcement separately from the action and dismiss control | [Alert.native.test.tsx](../../../code/ui/components-test/Alert.native.test.tsx) |
-| keeps the action independent and dismisses without submitting the surrounding form | [Alert.web.test.tsx](../../../code/ui/components-test/Alert.web.test.tsx) |
+| updates the live message and lets the caller choose its urgency | [Alert.web.test.tsx](../../../../code/ui/components-test/Alert.web.test.tsx) |
+| exposes the native announcement separately from the action and dismiss control | [Alert.native.test.tsx](../../../../code/ui/components-test/Alert.native.test.tsx) |
+| keeps the action independent and dismisses without submitting the surrounding form | [Alert.web.test.tsx](../../../../code/ui/components-test/Alert.web.test.tsx) |
 
 ## Tokens
 
@@ -39,12 +39,12 @@ The active light or dark theme supplies the severity palette. The message and di
 
 ## API
 
-[Packed declaration table](api/alert.generated.md) and [package export report](../../../gates/api/reports/thestralui--alert.api).
+[Packed declaration table](props.generated.md) and [package export report](../../../../repo/ci/gates/api/reports/thestralui--alert.api).
 
 ## Evidence
 
-- [Visual fixture](../../../code/test-app/src/families/AlertFixture.tsx)
-- [Interactive example](../../site/examples/alert.tsx)
-- [Web roles and interaction](../../../code/ui/components-test/Alert.web.test.tsx)
-- [Native accessibility, contrast and layout](../../../code/ui/components-test/Alert.native.test.tsx)
-- [Android live region](../../../code/ui/components-test/Alert.android.test.tsx)
+- [Visual fixture](../../../../apps/harness/src/families/AlertFixture.tsx)
+- [Interactive example](../../../../apps/docs-site/examples/alert.tsx)
+- [Web roles and interaction](../../../../code/ui/components-test/Alert.web.test.tsx)
+- [Native accessibility, contrast and layout](../../../../code/ui/components-test/Alert.native.test.tsx)
+- [Android live region](../../../../code/ui/components-test/Alert.android.test.tsx)

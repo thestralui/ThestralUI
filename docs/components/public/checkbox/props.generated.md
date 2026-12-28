@@ -2,7 +2,7 @@
 
 ## `@thestralui/checkbox:Checkbox`, `@thestralui/ui:Checkbox`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -20,7 +20,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/checkbox:Checkbox.Indicator`, `@thestralui/ui:Checkbox.Indicator`, `thestralui:Checkbox.Indicator`, `thestralui:CheckboxIndicator`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -43,7 +43,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/checkbox:CheckboxFrame`, `@thestralui/ui:CheckboxFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -52,7 +52,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/checkbox:CheckboxIndicatorFrame`, `@thestralui/ui:CheckboxIndicatorFrame`, `thestralui:CheckboxIndicatorFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -84,7 +84,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:Checkbox`, `thestralui:CheckboxFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

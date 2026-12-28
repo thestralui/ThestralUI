@@ -18,7 +18,7 @@
 
 Toggle state in forms
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/checkbox/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/checkbox/3.0.0.mdx).
 
 ### Native controls
 
@@ -39,9 +39,9 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| toggles a directly styled checkbox on native | [Checkbox.native.test.tsx](../../code/ui/components-test/Checkbox.native.test.tsx) |
-| theme passes through createStyledHOC | [StyledCheckboxTheme.test.tsx](../../code/test-app/tests/StyledCheckboxTheme.test.tsx) |
-| Checkbox turns off optional reminders | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| toggles a directly styled checkbox on native | [Checkbox.native.test.tsx](../../../../code/ui/components-test/Checkbox.native.test.tsx) |
+| theme passes through createStyledHOC | [StyledCheckboxTheme.test.tsx](../../../../tests/web/StyledCheckboxTheme.test.tsx) |
+| Checkbox turns off optional reminders | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,12 +49,12 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/checkbox.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [CheckboxFixture.tsx](../../code/test-app/src/families/CheckboxFixture.tsx)
-- Test — [Checkbox.native.test.tsx](../../code/ui/components-test/Checkbox.native.test.tsx)
-- Test — [StyledCheckboxTheme.test.tsx](../../code/test-app/tests/StyledCheckboxTheme.test.tsx)
-- Fixture — [CheckboxDemoFixture.tsx](../../code/test-app/src/families/CheckboxDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [CheckboxFixture.tsx](../../../../apps/harness/src/families/CheckboxFixture.tsx)
+- Test — [Checkbox.native.test.tsx](../../../../code/ui/components-test/Checkbox.native.test.tsx)
+- Test — [StyledCheckboxTheme.test.tsx](../../../../tests/web/StyledCheckboxTheme.test.tsx)
+- Fixture — [CheckboxDemoFixture.tsx](../../../../apps/harness/src/families/CheckboxDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

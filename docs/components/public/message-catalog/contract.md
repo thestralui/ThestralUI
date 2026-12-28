@@ -25,8 +25,8 @@
 
 | State | Scenario |
 | --- | --- |
-| preserves the English accessible names without a provider | [Fallback labels](../../code/ui/components-test/MessageCatalog.web.test.tsx) |
-| composes scoped translations and gives component labels precedence | [Nested overrides](../../code/ui/components-test/MessageCatalog.web.test.tsx) |
+| preserves the English accessible names without a provider | [Fallback labels](../../../../code/ui/components-test/MessageCatalog.web.test.tsx) |
+| composes scoped translations and gives component labels precedence | [Nested overrides](../../../../code/ui/components-test/MessageCatalog.web.test.tsx) |
 
 ## Tokens
 
@@ -37,10 +37,10 @@ Messages are text strings. The provider inherits its enclosing ThestralUI theme.
 `@thestralui/core` exports `useMessages()` to read the active `Readonly<MessageCatalog>`.
 Import `MessageProvider` and the `MessageCatalog` type from `@thestralui/core` or `thestralui`.
 
-[Packed declaration table](api/message-catalog.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-The dialog close control inherits a translated accessible name. [Message catalog fixture](../../code/test-app/src/families/MessageCatalogFixture.tsx)
+The dialog close control inherits a translated accessible name. [Message catalog fixture](../../../../apps/harness/src/families/MessageCatalogFixture.tsx)
 
-The suite checks inherited messages and component overrides. [Message catalog tests](../../code/ui/components-test/MessageCatalog.web.test.tsx)
+The suite checks inherited messages and component overrides. [Message catalog tests](../../../../code/ui/components-test/MessageCatalog.web.test.tsx)

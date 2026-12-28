@@ -2,7 +2,7 @@
 
 ## `@thestralui/empty:Empty`, `@thestralui/empty:Empty.Icon`, `@thestralui/empty:Empty.Actions`
 
-Inherits [thestralui:View](../base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -10,7 +10,7 @@ Inherits [thestralui:View](../base-view.generated.md).
 
 ## `@thestralui/empty:Empty.Title`, `@thestralui/empty:Empty.Description`
 
-Inherits [thestralui:Text](../base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

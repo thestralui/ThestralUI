@@ -2,7 +2,7 @@
 
 ## `@thestralui/form:Form`, `@thestralui/ui:Form`, `thestralui:Form`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -16,7 +16,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/form:Form.Trigger`, `@thestralui/form:FormTrigger`, `@thestralui/ui:Form.Trigger`, `@thestralui/ui:FormTrigger`, `thestralui:Form.Trigger`, `thestralui:FormTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -46,7 +46,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/form:FormFrame`, `@thestralui/ui:FormFrame`, `thestralui:FormFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/form:FormRegistryContext`, `@thestralui/form:FormRegistryContext.Provider`, `@thestralui/ui:FormRegistryContext`, `@thestralui/ui:FormRegistryContext.Provider`, `thestralui:FormRegistryContext`, `thestralui:FormRegistryContext.Provider`

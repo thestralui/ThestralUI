@@ -18,7 +18,7 @@
 
 ## `@thestralui/dialog:Dialog.Trigger`, `@thestralui/dialog:DialogTrigger`, `@thestralui/ui:Dialog.Trigger`, `@thestralui/ui:DialogTrigger`, `thestralui:Dialog.Trigger`, `thestralui:DialogTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -26,7 +26,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:Dialog.Portal`, `@thestralui/dialog:DialogPortal`, `@thestralui/ui:Dialog.Portal`, `@thestralui/ui:DialogPortal`, `thestralui:Dialog.Portal`, `thestralui:DialogPortal`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -35,7 +35,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:Dialog.Overlay`, `@thestralui/dialog:DialogOverlay`, `@thestralui/ui:Dialog.Overlay`, `@thestralui/ui:DialogOverlay`, `thestralui:Dialog.Overlay`, `thestralui:DialogOverlay`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -45,7 +45,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:Dialog.Content`, `@thestralui/dialog:DialogContent`, `@thestralui/ui:Dialog.Content`, `@thestralui/ui:DialogContent`, `thestralui:Dialog.Content`, `thestralui:DialogContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -64,7 +64,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:Dialog.Title`, `@thestralui/dialog:DialogTitle`, `@thestralui/ui:Dialog.Title`, `@thestralui/ui:DialogTitle`, `thestralui:Dialog.Title`, `thestralui:DialogTitle`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -75,7 +75,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/dialog:Dialog.Description`, `@thestralui/dialog:DialogDescription`, `@thestralui/ui:Dialog.Description`, `@thestralui/ui:DialogDescription`, `thestralui:Dialog.Description`, `thestralui:DialogDescription`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -85,7 +85,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/dialog:Dialog.Close`, `@thestralui/dialog:DialogClose`, `@thestralui/ui:Dialog.Close`, `@thestralui/ui:DialogClose`, `thestralui:Dialog.Close`, `thestralui:DialogClose`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -118,7 +118,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:DialogContentFrame`, `@thestralui/ui:DialogContentFrame`, `thestralui:DialogContentFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -171,7 +171,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:DialogOverlayFrame`, `@thestralui/ui:DialogOverlayFrame`, `thestralui:DialogOverlayFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -179,7 +179,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/dialog:DialogPortalFrame`, `@thestralui/ui:DialogPortalFrame`, `thestralui:DialogPortalFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/dialog:DialogWarningProvider`, `@thestralui/ui:DialogWarningProvider`, `thestralui:DialogWarningProvider`

@@ -28,7 +28,7 @@ Public Animate bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-| Animate removes the platform when the details close | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Animate removes the platform when the details close | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/animate.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [AnimateDemoFixture.tsx](../../code/test-app/src/families/AnimateDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [AnimateDemoFixture.tsx](../../../../apps/harness/src/families/AnimateDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

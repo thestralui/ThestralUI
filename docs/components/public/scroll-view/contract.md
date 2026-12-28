@@ -18,7 +18,7 @@
 
 Cross-platform ScrollView with ThestralUI props
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/scroll-view/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/scroll-view/3.0.0.mdx).
 
 ## Slots
 
@@ -30,7 +30,7 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| ScrollView ref has scrollTo method | [ScrollViewRef.test.tsx](../../code/test-app/tests/ScrollViewRef.test.tsx) |
+| ScrollView ref has scrollTo method | [ScrollViewRef.test.tsx](../../../../tests/web/ScrollViewRef.test.tsx) |
 
 ## Tokens
 
@@ -38,9 +38,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/scroll-view.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ScrollViewRefCase.tsx](../../code/test-app/src/usecases/ScrollViewRefCase.tsx)
-- Test — [ScrollViewRef.test.tsx](../../code/test-app/tests/ScrollViewRef.test.tsx)
+- Fixture — [ScrollViewRefCase.tsx](../../../../apps/harness/src/usecases/ScrollViewRefCase.tsx)
+- Test — [ScrollViewRef.test.tsx](../../../../tests/web/ScrollViewRef.test.tsx)

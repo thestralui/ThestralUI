@@ -2,7 +2,7 @@
 
 ## `@thestralui/switch:Switch`, `@thestralui/ui:Switch`, `thestralui:Switch`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -24,7 +24,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/switch:Switch.Frame`, `@thestralui/switch:SwitchFrame`, `@thestralui/switch:SwitchThumbFrame`, `@thestralui/ui:Switch.Frame`, `@thestralui/ui:SwitchFrame`, `@thestralui/ui:SwitchThumbFrame`, `thestralui:Switch.Frame`, `thestralui:SwitchThumbFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -34,7 +34,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/switch:Switch.Thumb`, `@thestralui/switch:SwitchThumb`, `@thestralui/ui:Switch.Thumb`, `@thestralui/ui:SwitchThumb`, `thestralui:Switch.Thumb`, `thestralui:SwitchThumb`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -71,7 +71,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:SwitchFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

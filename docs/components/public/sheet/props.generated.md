@@ -83,7 +83,7 @@
 
 ## `@thestralui/sheet:Sheet.Container`, `@thestralui/sheet:SheetContainer`, `@thestralui/sheet:SheetControlled.Container`, `@thestralui/ui:Sheet.Container`, `@thestralui/ui:SheetContainer`, `@thestralui/ui:SheetControlled.Container`, `thestralui:Sheet.Container`, `thestralui:SheetContainer`, `thestralui:SheetControlled.Container`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -92,7 +92,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/sheet:Sheet.Background`, `@thestralui/sheet:SheetBackground`, `@thestralui/sheet:SheetControlled.Background`, `@thestralui/ui:Sheet.Background`, `@thestralui/ui:SheetBackground`, `@thestralui/ui:SheetControlled.Background`, `thestralui:Sheet.Background`, `thestralui:SheetBackground`, `thestralui:SheetControlled.Background`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -101,7 +101,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/sheet:Sheet.Overlay`, `@thestralui/sheet:Sheet.Handle`, `@thestralui/sheet:SheetControlled.Overlay`, `@thestralui/sheet:SheetControlled.Handle`, `@thestralui/sheet:SheetHandle`, `@thestralui/sheet:SheetOverlay`, `@thestralui/ui:Sheet.Overlay`, `@thestralui/ui:Sheet.Handle`, `@thestralui/ui:SheetControlled.Overlay`, `@thestralui/ui:SheetControlled.Handle`, `@thestralui/ui:SheetHandle`, `@thestralui/ui:SheetOverlay`, `thestralui:Sheet.Overlay`, `thestralui:Sheet.Handle`, `thestralui:SheetControlled.Overlay`, `thestralui:SheetControlled.Handle`, `thestralui:SheetHandle`, `thestralui:SheetOverlay`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -110,7 +110,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/sheet:Sheet.ScrollView`, `@thestralui/sheet:SheetControlled.ScrollView`, `@thestralui/sheet:SheetScrollView`, `@thestralui/ui:Sheet.ScrollView`, `@thestralui/ui:SheetControlled.ScrollView`, `@thestralui/ui:SheetScrollView`, `thestralui:Sheet.ScrollView`, `thestralui:SheetControlled.ScrollView`, `thestralui:SheetScrollView`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -241,7 +241,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/sheet:SheetSectionRail`, `@thestralui/ui:SheetSectionRail`, `thestralui:Sheet.SectionRail`, `thestralui:SheetControlled.SectionRail`, `thestralui:SheetSectionRail`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

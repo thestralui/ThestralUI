@@ -18,7 +18,7 @@
 
 Arrange controls in horizontal or vertical groups
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/group/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/group/2.0.0.mdx).
 
 ## Slots
 
@@ -31,8 +31,8 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| XGroup lays out items horizontally and YGroup lays them out vertically | [ToggleGroupXGroup.test.tsx](../../code/test-app/tests/ToggleGroupXGroup.test.tsx) |
-| Group adds a seat to the reservation | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| XGroup lays out items horizontally and YGroup lays them out vertically | [ToggleGroupXGroup.test.tsx](../../../../tests/web/ToggleGroupXGroup.test.tsx) |
+| Group adds a seat to the reservation | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -40,11 +40,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/group.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [GroupFixture.tsx](../../code/test-app/src/families/GroupFixture.tsx)
-- Test — [ToggleGroupXGroup.test.tsx](../../code/test-app/tests/ToggleGroupXGroup.test.tsx)
-- Fixture — [GroupDemoFixture.tsx](../../code/test-app/src/families/GroupDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [GroupFixture.tsx](../../../../apps/harness/src/families/GroupFixture.tsx)
+- Test — [ToggleGroupXGroup.test.tsx](../../../../tests/web/ToggleGroupXGroup.test.tsx)
+- Fixture — [GroupDemoFixture.tsx](../../../../apps/harness/src/families/GroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

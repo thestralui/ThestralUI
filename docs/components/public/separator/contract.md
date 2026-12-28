@@ -18,7 +18,7 @@
 
 Create borders between components
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/separator/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/separator/3.0.0.mdx).
 
 ### Native rendering
 
@@ -38,8 +38,8 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| separators expose their orientation on web | [Separator.test.tsx](../../code/test-app/tests/Separator.test.tsx) |
-| Separator divides a ticket horizontally and the seat vertically | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| separators expose their orientation on web | [Separator.test.tsx](../../../../tests/web/Separator.test.tsx) |
+| Separator divides a ticket horizontally and the seat vertically | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -47,11 +47,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/separator.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SeparatorFixture.tsx](../../code/test-app/src/families/SeparatorFixture.tsx)
-- Test — [Separator.test.tsx](../../code/test-app/tests/Separator.test.tsx)
-- Fixture — [SeparatorDemoFixture.tsx](../../code/test-app/src/families/SeparatorDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SeparatorFixture.tsx](../../../../apps/harness/src/families/SeparatorFixture.tsx)
+- Test — [Separator.test.tsx](../../../../tests/web/Separator.test.tsx)
+- Fixture — [SeparatorDemoFixture.tsx](../../../../apps/harness/src/families/SeparatorDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

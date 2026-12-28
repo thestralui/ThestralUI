@@ -2,7 +2,7 @@
 
 ## `@thestralui/roving-focus:RovingFocusGroup`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -17,7 +17,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/roving-focus:RovingFocusGroup.Item`, `@thestralui/roving-focus:RovingFocusGroupItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

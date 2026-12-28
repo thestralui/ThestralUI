@@ -2,7 +2,7 @@
 
 ## `@thestralui/group:Group`, `@thestralui/group:XGroup`, `@thestralui/group:YGroup`, `@thestralui/ui:Group`, `@thestralui/ui:XGroup`, `@thestralui/ui:YGroup`, `thestralui:Group`, `thestralui:XGroup`, `thestralui:YGroup`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -19,5 +19,5 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/group:GroupFrame`, `@thestralui/ui:GroupFrame`, `thestralui:GroupFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 

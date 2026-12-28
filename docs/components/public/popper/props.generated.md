@@ -18,7 +18,7 @@
 
 ## `@thestralui/popper:PopperAnchor`, `@thestralui/ui:PopperAnchor`, `thestralui:PopperAnchor`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -27,7 +27,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popper:PopperArrow`, `@thestralui/ui:PopperArrow`, `thestralui:PopperArrow`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -39,12 +39,12 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/popper:PopperArrowFrame`, `@thestralui/popper:PopperContentFrame`, `@thestralui/ui:PopperArrowFrame`, `@thestralui/ui:PopperContentFrame`, `thestralui:PopperArrowFrame`, `thestralui:PopperContentFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/popper:PopperContent`, `@thestralui/ui:PopperContent`, `thestralui:PopperContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

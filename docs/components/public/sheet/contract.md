@@ -18,7 +18,7 @@
 
 A bottom sheet that animates
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/sheet/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/sheet/3.0.0.mdx).
 
 ## Slots
 
@@ -39,9 +39,9 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| animates in even when the driver drops completion callbacks | [SheetFirstOpen.native.test.tsx](../../code/ui/components-test/SheetFirstOpen.native.test.tsx) |
-| live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts) |
-| Sheet opens the itinerary | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| animates in even when the driver drops completion callbacks | [SheetFirstOpen.native.test.tsx](../../../../code/ui/components-test/SheetFirstOpen.native.test.tsx) |
+| live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts) |
+| Sheet opens the itinerary | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,14 +49,14 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/sheet.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SheetFixture.tsx](../../code/test-app/src/families/SheetFixture.tsx)
-- Test — [SheetFirstOpen.native.test.tsx](../../code/ui/components-test/SheetFirstOpen.native.test.tsx)
-- Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
-- Fixture — [SheetSectionRailFixture.tsx](../../code/test-app/src/families/SheetSectionRailFixture.tsx)
-- Test — [SheetSectionRail.native.test.tsx](../../code/ui/components-test/SheetSectionRail.native.test.tsx)
-- Fixture — [SheetDemoFixture.tsx](../../code/test-app/src/families/SheetDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SheetFixture.tsx](../../../../apps/harness/src/families/SheetFixture.tsx)
+- Test — [SheetFirstOpen.native.test.tsx](../../../../code/ui/components-test/SheetFirstOpen.native.test.tsx)
+- Test — [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts)
+- Fixture — [SheetSectionRailFixture.tsx](../../../../apps/harness/src/families/SheetSectionRailFixture.tsx)
+- Test — [SheetSectionRail.native.test.tsx](../../../../code/ui/components-test/SheetSectionRail.native.test.tsx)
+- Fixture — [SheetDemoFixture.tsx](../../../../apps/harness/src/families/SheetDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

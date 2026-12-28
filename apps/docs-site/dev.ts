@@ -60,8 +60,8 @@ function onContentChange(_: string, name: string | null) {
 
 for (const folder of [
   import.meta.dir,
-  join(import.meta.dir, '../reference'),
-  join(import.meta.dir, '../components'),
+  join(import.meta.dir, '../../docs/reference'),
+  join(import.meta.dir, '../../docs/components'),
 ]) {
   watch(folder, { recursive: true }, onContentChange)
 }

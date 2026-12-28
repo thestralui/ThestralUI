@@ -24,7 +24,7 @@
 
 ## `@thestralui/toast:Toast.Viewport`, `@thestralui/ui:Toast.Viewport`, `thestralui:Toast.Viewport`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -42,7 +42,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/toast:Toast.Item`, `@thestralui/ui:Toast.Item`, `thestralui:Toast.Item`, `thestralui:ToastItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -53,7 +53,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/toast:Toast.Title`, `@thestralui/toast:Toast.Description`, `@thestralui/ui:Toast.Title`, `@thestralui/ui:Toast.Description`, `thestralui:Toast.Title`, `thestralui:Toast.Description`, `thestralui:ToastDescription`, `thestralui:ToastTitle`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -62,7 +62,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `@thestralui/toast:Toast.Close`, `@thestralui/toast:Toast.Action`, `@thestralui/ui:Toast.Close`, `@thestralui/ui:Toast.Action`, `thestralui:Toast.Close`, `thestralui:Toast.Action`, `thestralui:ToastAction`, `thestralui:ToastClose`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 
 ## `@thestralui/toast:Toast.Icon`, `@thestralui/ui:Toast.Icon`, `thestralui:Toast.Icon`

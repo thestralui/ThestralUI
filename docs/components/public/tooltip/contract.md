@@ -18,7 +18,7 @@
 
 Show a short description for a trigger and provide a spoken hint.
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/tooltip/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/tooltip/3.0.0.mdx).
 
 ### Native controls
 
@@ -44,9 +44,9 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| enter animation completes after quick trigger switch | [TooltipEnterInterrupt.animated.test.tsx](../../code/test-app/tests/TooltipEnterInterrupt.animated.test.tsx) |
-| opens a focus-enabled tooltip when its trigger receives keyboard focus | [TooltipFocus.test.tsx](../../code/test-app/tests/TooltipFocus.test.tsx) |
-| Tooltip explains the zoom action on hover | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| enter animation completes after quick trigger switch | [TooltipEnterInterrupt.animated.test.tsx](../../../../tests/web/TooltipEnterInterrupt.animated.test.tsx) |
+| opens a focus-enabled tooltip when its trigger receives keyboard focus | [TooltipFocus.test.tsx](../../../../tests/web/TooltipFocus.test.tsx) |
+| Tooltip explains the zoom action on hover | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -54,12 +54,12 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/tooltip.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [TooltipFixture.tsx](../../code/test-app/src/families/TooltipFixture.tsx)
-- Test — [TooltipEnterInterrupt.animated.test.tsx](../../code/test-app/tests/TooltipEnterInterrupt.animated.test.tsx)
-- Test — [TooltipFocus.test.tsx](../../code/test-app/tests/TooltipFocus.test.tsx)
-- Fixture — [TooltipDemoFixture.tsx](../../code/test-app/src/families/TooltipDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [TooltipFixture.tsx](../../../../apps/harness/src/families/TooltipFixture.tsx)
+- Test — [TooltipEnterInterrupt.animated.test.tsx](../../../../tests/web/TooltipEnterInterrupt.animated.test.tsx)
+- Test — [TooltipFocus.test.tsx](../../../../tests/web/TooltipFocus.test.tsx)
+- Fixture — [TooltipDemoFixture.tsx](../../../../apps/harness/src/families/TooltipDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

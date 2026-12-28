@@ -18,7 +18,7 @@
 
 Label form elements with accessibility
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/label/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/label/2.0.0.mdx).
 
 ## Slots
 
@@ -30,7 +30,7 @@ Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| Label focuses the recipient field when pressed | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Label focuses the recipient field when pressed | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -38,10 +38,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/label.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [LabelFixture.tsx](../../code/test-app/src/families/LabelFixture.tsx)
-- Fixture — [LabelDemoFixture.tsx](../../code/test-app/src/families/LabelDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [LabelFixture.tsx](../../../../apps/harness/src/families/LabelFixture.tsx)
+- Fixture — [LabelDemoFixture.tsx](../../../../apps/harness/src/families/LabelDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

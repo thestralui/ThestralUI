@@ -2,5 +2,5 @@
 
 ## `thestralui:EnsureFlexed`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 

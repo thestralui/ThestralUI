@@ -1,44 +1,26 @@
-# ThestralUI agent skills
+# ThestralUI skills
 
-Agent skills for [ThestralUI](https://github.com/roopism/thestralUI), the universal React UI framework.
-They install into editors and coding assistants supported by the
-[`skills`](https://github.com/vercel-labs/skills) CLI.
+Each directory contains a `SKILL.md` and any references it uses. Install the
+whole directory for the skill you need so the relative links keep working.
 
-| Skill | What it covers |
+| Skill | When to use it |
 | --- | --- |
-| `thestralui` | Authoring: `styled()`, variants, flat values, tokens and themes, components, animations, compiler behavior |
-| `thestralui-upgrade-v3` | Migrating an app from v2 (or v1) to v3: the flat-values codemod, the `$` sigil removal, and every breaking change the codemod cannot do |
-| `thestralui-v6-config` | The v6 theme family: light/dark, accent, brand, inverse, levels, active, the `background-active` key, and recipe-tree authoring |
+| [thestralui](./thestralui/SKILL.md) | Write components, styled variants, conditional values, themes and animations. |
+| [thestralui-upgrade-v3](./thestralui-upgrade-v3/SKILL.md) | Migrate an app to v3 and review the flat-values codemod report. |
+| [thestralui-v6-config](./thestralui-v6-config/SKILL.md) | Choose themes, style selected states and build a custom palette. |
 
-## Install
+For example, from a checkout, use the [skills CLI](https://github.com/vercel-labs/skills)
+to install the component authoring skill.
 
-All skills, from the v3 branch:
-
-```bash
-npx skills add https://github.com/roopism/thestralUI
+```sh
+npx skills add ./docs/skills/thestralui
 ```
 
-One of them:
+## Project configuration
 
-```bash
-npx skills add https://github.com/roopism/thestralUI
-```
+Run `npx thestralui generate-prompt` in your app to write
+`thestralui-prompt.md` with the project's tokens, media queries, themes and
+components. Read it alongside the skill.
 
-Drop the `/tree/v3-beta` segment to install from `main`, which is v2.
-
-## Project-specific config
-
-The skills describe ThestralUI itself. For your app's own tokens, themes and
-components, generate a companion file and the skills will read it:
-
-```bash
-npx thestralui generate-prompt
-```
-
-That writes `thestralui-prompt.md` from your real config.
-
-## Resources
-
-- [Docs](https://github.com/roopism/thestralUI)
-- [Upgrade guide](https://github.com/roopism/thestralUI)
-- [Discord](https://discord.gg/thestralui)
+See the [v3 migration guide](../reference/guides/how-to-upgrade.mdx) and
+[theme builder guide](../reference/guides/theme-builder.mdx) for worked examples.

@@ -28,7 +28,7 @@ On web, FocusGuards installs a focusable sentinel at each end of the document bo
 
 | State | Scenario |
 | --- | --- |
-| FocusGuard shares one pair of guards while confirming edits | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| FocusGuard shares one pair of guards while confirming edits | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -36,9 +36,9 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/focus-guard.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [FocusGuardDemoFixture.tsx](../../code/test-app/src/families/FocusGuardDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [FocusGuardDemoFixture.tsx](../../../../apps/harness/src/families/FocusGuardDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

@@ -18,7 +18,7 @@
 
 Use in a form to allow selecting one option from multiple
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/radio-group/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/radio-group/3.0.0.mdx).
 
 ### Native controls
 
@@ -40,8 +40,8 @@ Use `native="ios"`, `native="android"` or `native={["mobile"]}` to limit the req
 
 | State | Scenario |
 | --- | --- |
-| does not forward theme interaction props to the DOM | [RadioGroup.web.test.tsx](../../code/ui/components-test/RadioGroup.web.test.tsx) |
-| RadioGroup shows the benefit of a business fare | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| does not forward theme interaction props to the DOM | [RadioGroup.web.test.tsx](../../../../code/ui/components-test/RadioGroup.web.test.tsx) |
+| RadioGroup shows the benefit of a business fare | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,11 +49,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/radio-group.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [RadioGroupFixture.tsx](../../code/test-app/src/families/RadioGroupFixture.tsx)
-- Test — [RadioGroup.web.test.tsx](../../code/ui/components-test/RadioGroup.web.test.tsx)
-- Fixture — [RadioGroupDemoFixture.tsx](../../code/test-app/src/families/RadioGroupDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [RadioGroupFixture.tsx](../../../../apps/harness/src/families/RadioGroupFixture.tsx)
+- Test — [RadioGroup.web.test.tsx](../../../../code/ui/components-test/RadioGroup.web.test.tsx)
+- Fixture — [RadioGroupDemoFixture.tsx](../../../../apps/harness/src/families/RadioGroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

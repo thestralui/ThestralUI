@@ -12,13 +12,13 @@
 import {
   runReceiptCommand,
   runViteBuild,
-} from '../../../../scripts/lib/run-receipt-command.mjs'
+} from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
-import { exceedsBudget } from '../../../../scripts/lib/budget.mjs'
+import { sourceRevision } from '../../../../repo/release/lib/source-revision.mjs'
+import { exceedsBudget } from '../../../../repo/ci/lib/budget.mjs'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const revision = sourceRevision(path.resolve(root, '../../..'))
@@ -26,7 +26,7 @@ const zeroDir = path.join(root, '.thestralui/zero')
 const baselinePath = path.join(root, 'size-baseline.json')
 const updateBaseline = process.argv.includes('--update-baseline')
 const requiredNodeVersion = readFileSync(
-  path.join(root, '../../../.node-version'),
+  path.join(root, '../../../../code/.node-version'),
   'utf8'
 ).trim()
 const actualNodeVersion = process.version.replace(/^v/, '')

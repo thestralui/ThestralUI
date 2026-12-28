@@ -2,7 +2,7 @@
 
 ## `@thestralui/glass-runtime:Glass`, `@thestralui/glass:Glass`, `thestralui:Glass`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -15,7 +15,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/glass-runtime:Glass.Group`, `@thestralui/glass:Glass.Group`, `thestralui:Glass.Group`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -23,7 +23,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:GlassButton`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

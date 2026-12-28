@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import ts from 'typescript-api'
 
 function reference(name: string, version?: string) {
-  const directory = join(import.meta.dir, '../reference/components', name)
+  const directory = join(import.meta.dir, '../../docs/reference/components', name)
   if (version) return readFileSync(join(directory, version + '.mdx'), 'utf8')
   const [latest] = readdirSync(directory)
     .filter((file) => file.endsWith('.mdx'))
@@ -64,7 +64,10 @@ test('reference examples compile against the public packages', () => {
 }, 60000)
 
 function core(name: string) {
-  return readFileSync(join(import.meta.dir, '../reference/core', name + '.mdx'), 'utf8')
+  return readFileSync(
+    join(import.meta.dir, '../../docs/reference/core', name + '.mdx'),
+    'utf8'
+  )
 }
 
 function props(page: string, heading: string, version?: string) {
@@ -191,7 +194,7 @@ test('overlay options belong to the parts that consume them', () => {
 
 test('platform-specific instructions identify native host limitations', () => {
   const removeScroll = readFileSync(
-    join(import.meta.dir, '../components/remove-scroll.md'),
+    join(import.meta.dir, '../../docs/components/public/remove-scroll/contract.md'),
     'utf8'
   )
   const contract = JSON.parse(removeScroll.split('---')[1])

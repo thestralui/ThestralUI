@@ -18,7 +18,7 @@
 
 Two-state buttons that can be toggled on or off
 
-Usage and composition examples appear in [2.0.0.mdx](../../docs/reference/components/toggle-group/2.0.0.mdx).
+Usage and composition examples appear in [2.0.0.mdx](../../../reference/components/toggle-group/2.0.0.mdx).
 
 ### Native rendering
 
@@ -40,8 +40,8 @@ modes. You can also scope the opt-in to `"ios"`, `"android"` or `['mobile']`.
 
 | State | Scenario |
 | --- | --- |
-| single mode: clicking toggle item should toggle active state | [ToggleGroup.test.tsx](../../code/test-app/tests/ToggleGroup.test.tsx) |
-| ToggleGroup centres the paragraph | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| single mode: clicking toggle item should toggle active state | [ToggleGroup.test.tsx](../../../../tests/web/ToggleGroup.test.tsx) |
+| ToggleGroup centres the paragraph | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -49,11 +49,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/toggle-group.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ToggleGroupFixture.tsx](../../code/test-app/src/families/ToggleGroupFixture.tsx)
-- Test — [ToggleGroup.test.tsx](../../code/test-app/tests/ToggleGroup.test.tsx)
-- Fixture — [ToggleGroupDemoFixture.tsx](../../code/test-app/src/families/ToggleGroupDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ToggleGroupFixture.tsx](../../../../apps/harness/src/families/ToggleGroupFixture.tsx)
+- Test — [ToggleGroup.test.tsx](../../../../tests/web/ToggleGroup.test.tsx)
+- Fixture — [ToggleGroupDemoFixture.tsx](../../../../apps/harness/src/families/ToggleGroupDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

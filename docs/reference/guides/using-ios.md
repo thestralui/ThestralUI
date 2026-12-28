@@ -1,102 +1,36 @@
-# iOS Native Development Tips
+# Running the iOS harness with Detox
 
-## Running Detox Tests
+Use a Mac with Xcode, an installed iPhone simulator runtime, CocoaPods and
+`applesimutils`. Install the repository dependencies first. Run the following
+commands in [the harness](../../../apps/harness/) to run the full suite or
+match tests by name.
 
-### Metro Setup
-
-Run Metro separately for faster iteration:
-
-```bash
-cd code/test-app
-bun run start > /tmp/metro.log 2>&1 &
+```sh
+bun run detox:run:ios
+bun run detox:run:ios "Sheet"
 ```
 
-Then run detox with `--reuse` to use existing Metro:
+The [runner](../../../tests/e2e/native/run-detox.sh) checks the native project,
+builds the app when needed, starts Metro and stops the Metro process it started.
+The [Detox configuration](../../../tests/e2e/native/.detoxrc.js) uses one
+worker to avoid simulator lock contention.
 
-```bash
-npx detox test -c ios.sim.debug --reuse
+## Choose a simulator
+
+Set `DETOX_DEVICE_UDID` to use an assigned simulator. Otherwise the runner
+uses `DETOX_DEVICE` or defaults to the iPhone 16 model. On a shared machine,
+use only the device and Metro port allocated to you.
+
+```sh
+DETOX_DEVICE_UDID="$SIMULATOR_UDID" DETOX_METRO_PORT="$METRO_PORT" bun run detox:run:ios
 ```
 
-### Single Test Workflow (Recommended for Dev)
+## Diagnose a failure
 
-For one-off test runs, use `--maxWorkers 1` to avoid spawning multiple simulators:
-
-```bash
-# run a single test on one simulator (fast iteration)
-npx detox test -c ios.sim.debug --reuse --retries 0 --maxWorkers 1 -t "test name"
-```
-
-This prevents Detox from launching 10+ simulators in parallel, which is noisy for debugging.
-
-### Full Test Suite (CI or Final Verification)
-
-For running all tests, omit `--maxWorkers` to use parallelization:
-
-```bash
-npx detox test -c ios.sim.debug --reuse
-```
-
-### Useful Detox Flags
-
-- `--retries 0` - fail fast, don't retry
-- `-t "test name"` - run specific test by name
-- `--reuse` - use existing metro/app (faster iteration)
-- `--maxWorkers 1` - single simulator (quieter for debugging)
-- `--headless` - run without simulator UI (CI only)
-
-Example:
-
-```bash
-npx detox test -c ios.sim.debug --reuse --retries 0 --maxWorkers 1 -t "sheet drag test"
-```
-
-### Managing Simulators
-
-Detox can leave many simulators running. Here's how to manage them:
-
-```bash
-# list all simulators
-xcrun simctl list devices
-
-# shutdown all simulators
-xcrun simctl shutdown all
-
-# boot a specific simulator
-xcrun simctl boot "iPhone 15"
-
-# erase a simulator (fresh state)
-xcrun simctl erase "iPhone 15"
-
-# delete unavailable simulators (cleanup old Xcode versions)
-xcrun simctl delete unavailable
-```
-
-If simulators are stuck in "Shutting Down" state:
-
-```bash
-# force kill all simulator processes
-killall Simulator 2>/dev/null
-xcrun simctl shutdown all
-sleep 2
-xcrun simctl boot "iPhone 15"
-```
-
-### Debugging Workflow
-
-1. Skip tests already verified to speed up cycles
-2. Use `console.warn()` (not `console.log`) in native code to see output in metro
-3. Filter metro logs: `grep -E "pattern" /tmp/metro.log`
-4. Take screenshots in tests: `await device.takeScreenshot('name')`
-5. Check screenshots in `e2e/artifacts/` after runs
-
-### Example
-
-The keyboard tests verify smooth handoff between keyboard and sheet gestures:
-
-```bash
-# Run keyboard-specific tests
-detox test --reuse --retries 0 -t "Keyboard"
-
-# Watch for keyboard events in metro logs
-grep -E "keyboard|Keyboard|kb-" /tmp/metro.log
-```
+- Metro uses port 9034 by default. Look for `metro-detox.log` in `RUNNER_TEMP`
+  or `TMPDIR` when the runner starts it.
+- Review the failing screenshots and UI hierarchies in
+  [the native test directory](../../../tests/e2e/native/) under `artifacts/`.
+  Use `await device.takeScreenshot('name')` in a test to capture another state.
+- After an Xcode upgrade, rebuild the Detox framework cache with
+  `bun run detox clean-framework-cache` and `bun run detox build-framework-cache`.

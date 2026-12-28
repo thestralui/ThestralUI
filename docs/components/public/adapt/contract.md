@@ -18,7 +18,7 @@
 
 Re-render a component's contents into a different container per breakpoint or platform
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/adapt/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/adapt/3.0.0.mdx).
 
 ## Slots
 
@@ -33,9 +33,9 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| merges adapt target capabilities through context | [Adapt.native.test.tsx](../../code/ui/components-test/Adapt.native.test.tsx) |
-| live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts) |
-| Adapt moves actions into a compact toolbar | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| merges adapt target capabilities through context | [Adapt.native.test.tsx](../../../../code/ui/components-test/Adapt.native.test.tsx) |
+| live-publishes adapted Dialog prop updates without remounting content | [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts) |
+| Adapt moves actions into a compact toolbar | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -43,11 +43,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/adapt.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [Adapt.native.test.tsx](../../code/ui/components-test/Adapt.native.test.tsx)
-- Test — [DialogSheetAdaptHandoff.test.ts](../../code/test-app/e2e/DialogSheetAdaptHandoff.test.ts)
-- Fixture — [AdaptDemoFixture.tsx](../../code/test-app/src/families/AdaptDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [Adapt.native.test.tsx](../../../../code/ui/components-test/Adapt.native.test.tsx)
+- Test — [DialogSheetAdaptHandoff.test.ts](../../../../tests/e2e/native/DialogSheetAdaptHandoff.test.ts)
+- Fixture — [AdaptDemoFixture.tsx](../../../../apps/harness/src/families/AdaptDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

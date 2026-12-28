@@ -18,7 +18,7 @@
 
 Sizable, themeable cards with a flexible API
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/card/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/card/3.0.0.mdx).
 
 ### Native rendering
 
@@ -43,7 +43,7 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| Card confirms a seat reservation | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| Card confirms a seat reservation | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -51,10 +51,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/card.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [CardFixture.tsx](../../code/test-app/src/families/CardFixture.tsx)
-- Fixture — [CardDemoFixture.tsx](../../code/test-app/src/families/CardDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [CardFixture.tsx](../../../../apps/harness/src/families/CardFixture.tsx)
+- Fixture — [CardDemoFixture.tsx](../../../../apps/harness/src/families/CardDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

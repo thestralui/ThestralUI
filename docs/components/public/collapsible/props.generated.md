@@ -2,7 +2,7 @@
 
 ## `@thestralui/collapsible:Collapsible`, `@thestralui/ui:Collapsible`, `thestralui:Collapsible`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -17,7 +17,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/collapsible:Collapsible.Trigger`, `@thestralui/collapsible:CollapsibleTrigger`, `@thestralui/ui:Collapsible.Trigger`, `@thestralui/ui:CollapsibleTrigger`, `thestralui:Collapsible.Trigger`, `thestralui:CollapsibleTrigger`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -27,7 +27,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/collapsible:Collapsible.Content`, `@thestralui/collapsible:CollapsibleContent`, `@thestralui/ui:Collapsible.Content`, `@thestralui/ui:CollapsibleContent`, `thestralui:Collapsible.Content`, `thestralui:CollapsibleContent`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -41,7 +41,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/collapsible:CollapsibleContentFrame`, `@thestralui/collapsible:CollapsibleTriggerFrame`, `@thestralui/ui:CollapsibleContentFrame`, `@thestralui/ui:CollapsibleTriggerFrame`, `thestralui:CollapsibleContentFrame`, `thestralui:CollapsibleTriggerFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |

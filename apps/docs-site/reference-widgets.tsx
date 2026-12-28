@@ -1,6 +1,6 @@
 import { marked } from 'marked'
 import { Children, isValidElement, type ReactNode } from 'react'
-import { propGroups, type PropGroup } from '../prop-groups'
+import { propGroups, type PropGroup } from '../../docs/prop-groups'
 import { declarationTable } from './catalog'
 
 function inline(value: ReactNode) {

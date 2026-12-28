@@ -18,7 +18,7 @@
 
 Show percent completion with a progress bar
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/progress/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/progress/3.0.0.mdx).
 
 ### Native rendering
 
@@ -39,8 +39,8 @@ Use `native="ios"`, `native="android"`, `native="mobile"` or an array to select 
 
 | State | Scenario |
 | --- | --- |
-| indicator never flashes to full while loading | [Progress.animated.test.tsx](../../code/test-app/tests/Progress.animated.test.tsx) |
-| Progress advances the course by one lesson | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| indicator never flashes to full while loading | [Progress.animated.test.tsx](../../../../tests/web/Progress.animated.test.tsx) |
+| Progress advances the course by one lesson | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -48,11 +48,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/progress.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ProgressFirstPaint.tsx](../../code/test-app/src/usecases/ProgressFirstPaint.tsx)
-- Test — [Progress.animated.test.tsx](../../code/test-app/tests/Progress.animated.test.tsx)
-- Fixture — [ProgressDemoFixture.tsx](../../code/test-app/src/families/ProgressDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ProgressFirstPaint.tsx](../../../../apps/harness/src/usecases/ProgressFirstPaint.tsx)
+- Test — [Progress.animated.test.tsx](../../../../tests/web/Progress.animated.test.tsx)
+- Fixture — [ProgressDemoFixture.tsx](../../../../apps/harness/src/families/ProgressDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

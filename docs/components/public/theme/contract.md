@@ -28,10 +28,10 @@ Public FontLanguage bindings for thestralui.
 
 | State | Scenario |
 | --- | --- |
-| config variables resolve through themes, nested patch wins nearest | [ThemeUpdate.test.tsx](../../code/test-app/tests/ThemeUpdate.test.tsx) |
-| the default face resolves its own family and metrics | [FontLanguageSwap.test.tsx](../../code/test-app/tests/FontLanguageSwap.test.tsx) |
-| should show initial red theme | [ThemeChangeBasic.test.ts](../../code/test-app/e2e/ThemeChangeBasic.test.ts) |
-| Theme changes the scheme of a bilingual sign | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| config variables resolve through themes, nested patch wins nearest | [ThemeUpdate.test.tsx](../../../../tests/web/ThemeUpdate.test.tsx) |
+| the default face resolves its own family and metrics | [FontLanguageSwap.test.tsx](../../../../tests/web/FontLanguageSwap.test.tsx) |
+| should show initial red theme | [ThemeChangeBasic.test.ts](../../../../tests/e2e/native/ThemeChangeBasic.test.ts) |
+| Theme changes the scheme of a bilingual sign | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -39,13 +39,13 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/theme.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [ThemeFixture.tsx](../../code/test-app/src/families/ThemeFixture.tsx)
-- Test — [ThemeUpdate.test.tsx](../../code/test-app/tests/ThemeUpdate.test.tsx)
-- Test — [FontLanguageSwap.test.tsx](../../code/test-app/tests/FontLanguageSwap.test.tsx)
-- Test — [ThemeChangeBasic.test.ts](../../code/test-app/e2e/ThemeChangeBasic.test.ts)
-- Fixture — [ThemeDemoFixture.tsx](../../code/test-app/src/families/ThemeDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [ThemeFixture.tsx](../../../../apps/harness/src/families/ThemeFixture.tsx)
+- Test — [ThemeUpdate.test.tsx](../../../../tests/web/ThemeUpdate.test.tsx)
+- Test — [FontLanguageSwap.test.tsx](../../../../tests/web/FontLanguageSwap.test.tsx)
+- Test — [ThemeChangeBasic.test.ts](../../../../tests/e2e/native/ThemeChangeBasic.test.ts)
+- Fixture — [ThemeDemoFixture.tsx](../../../../apps/harness/src/families/ThemeDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

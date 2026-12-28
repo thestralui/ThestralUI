@@ -18,7 +18,7 @@
 
 Drag to set values, vertically or horizontally
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/slider/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/slider/3.0.0.mdx).
 
 ### Native rendering
 
@@ -43,8 +43,8 @@ Use `native="ios"`, `native="android"` or `native={['mobile']}` to target platfo
 
 | State | Scenario |
 | --- | --- |
-| slider values participate in form submission | [SliderForm.test.tsx](../../code/test-app/tests/SliderForm.test.tsx) |
-| Slider raises the volume by a keyboard step | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| slider values participate in form submission | [SliderForm.test.tsx](../../../../tests/web/SliderForm.test.tsx) |
+| Slider raises the volume by a keyboard step | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -52,11 +52,11 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/slider.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Fixture — [SliderFixture.tsx](../../code/test-app/src/families/SliderFixture.tsx)
-- Test — [SliderForm.test.tsx](../../code/test-app/tests/SliderForm.test.tsx)
-- Fixture — [SliderDemoFixture.tsx](../../code/test-app/src/families/SliderDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Fixture — [SliderFixture.tsx](../../../../apps/harness/src/families/SliderFixture.tsx)
+- Test — [SliderForm.test.tsx](../../../../tests/web/SliderForm.test.tsx)
+- Fixture — [SliderDemoFixture.tsx](../../../../apps/harness/src/families/SliderDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

@@ -2,7 +2,7 @@
 
 ## `@thestralui/ui:VisuallyHidden`, `@thestralui/visually-hidden:VisuallyHidden`, `thestralui:VisuallyHidden`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

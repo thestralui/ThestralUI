@@ -18,7 +18,7 @@
 
 Manage keyboard focus trapping and roving navigation accessibly
 
-Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/components/focus-scope/3.0.0.mdx).
+Usage and composition examples appear in [3.0.0.mdx](../../../reference/components/focus-scope/3.0.0.mdx).
 
 ## Slots
 
@@ -30,8 +30,8 @@ Usage and composition examples appear in [3.0.0.mdx](../../docs/reference/compon
 
 | State | Scenario |
 | --- | --- |
-| tab never lands focus anywhere while noFocus is active | [FocusScopeNoFocus.test.tsx](../../code/test-app/tests/FocusScopeNoFocus.test.tsx) |
-| FocusScope loops focus within the project editor | [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx) |
+| tab never lands focus anywhere while noFocus is active | [FocusScopeNoFocus.test.tsx](../../../../tests/web/FocusScopeNoFocus.test.tsx) |
+| FocusScope loops focus within the project editor | [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx) |
 
 ## Tokens
 
@@ -39,10 +39,10 @@ Token values come from the consumer’s ThestralUI configuration.
 
 ## API
 
-[Packed declaration table](api/focus-scope.generated.md)
+[Packed declaration table](props.generated.md)
 
 ## Evidence
 
-- Test — [FocusScopeNoFocus.test.tsx](../../code/test-app/tests/FocusScopeNoFocus.test.tsx)
-- Fixture — [FocusScopeDemoFixture.tsx](../../code/test-app/src/families/FocusScopeDemoFixture.tsx)
-- Test — [ComponentDemos.test.tsx](../../code/test-app/tests/ComponentDemos.test.tsx)
+- Test — [FocusScopeNoFocus.test.tsx](../../../../tests/web/FocusScopeNoFocus.test.tsx)
+- Fixture — [FocusScopeDemoFixture.tsx](../../../../apps/harness/src/families/FocusScopeDemoFixture.tsx)
+- Test — [ComponentDemos.test.tsx](../../../../tests/web/ComponentDemos.test.tsx)

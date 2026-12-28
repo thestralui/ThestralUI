@@ -39,7 +39,7 @@
 
 ## `@thestralui/list-item:ListItemFrame`, `@thestralui/ui:ListItemFrame`, `thestralui:ListItemFrame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -50,7 +50,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `@thestralui/list-item:ListItemSubtitle`, `@thestralui/list-item:ListItemText`, `@thestralui/list-item:ListItemTitle`, `@thestralui/ui:ListItemSubtitle`, `@thestralui/ui:ListItemText`, `@thestralui/ui:ListItemTitle`, `thestralui:ListItemSubtitle`, `thestralui:ListItemText`, `thestralui:ListItemTitle`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -60,7 +60,7 @@ Inherits [thestralui:Text](base-text.generated.md).
 
 ## `thestralui:ListItem`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -109,7 +109,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:ListItem.Frame`
 
-Inherits [thestralui:View](base-view.generated.md).
+Inherits [thestralui:View](../../shared/base-view.generated.md).
 
 | Property | Type |
 | --- | --- |
@@ -129,7 +129,7 @@ Inherits [thestralui:View](base-view.generated.md).
 
 ## `thestralui:ListItem.Subtitle`, `thestralui:ListItem.Text`, `thestralui:ListItem.Title`
 
-Inherits [thestralui:Text](base-text.generated.md).
+Inherits [thestralui:Text](../../shared/base-text.generated.md).
 
 | Property | Type |
 | --- | --- |

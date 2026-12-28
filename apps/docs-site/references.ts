@@ -10,7 +10,7 @@ import { parse } from 'yaml'
 
 import { referenceWidgets } from './reference-widgets'
 
-const directory = join(import.meta.dir, '..', 'reference')
+const directory = join(import.meta.dir, '../../docs/reference')
 
 export async function readReferences() {
   const pages = []
