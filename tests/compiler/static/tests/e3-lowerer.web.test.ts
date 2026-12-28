@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
 import {
@@ -18,10 +19,11 @@ import {
 } from '@thestralui/compiler-core'
 import {
   createThestralUICompilerHost,
+  loadThestralUIFromModules,
   loadThestralUISync,
   type ThestralUIProjectInfo,
 } from '@thestralui/static'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, onTestFinished, test } from 'vitest'
 
 const configPath = resolve(import.meta.dirname, 'lib/thestralui.config.cjs')
 const coreId = resolvedModuleId('/virtual/@thestralui/core.mjs')
@@ -83,19 +85,21 @@ function compile(
       },
     ],
   })
+  const prepared = projectInfo.thestraluiConfig!
+  let thestraluiConfig = prepared
+  if (hostOptions?.animationDriver || hostOptions?.animationDrivers) {
+    // Object spread omits the loader's non-enumerable configRevisionSymbol.
+    thestraluiConfig = Object.assign(
+      Object.defineProperties({}, Object.getOwnPropertyDescriptors(prepared)),
+      {
+        animations: { ...prepared.animations, ...hostOptions.animationDriver },
+        animationDrivers: hostOptions.animationDrivers,
+      }
+    ) as typeof prepared
+  }
   const host = createThestralUICompilerHost({
     target,
-    thestraluiConfig:
-      hostOptions?.animationDriver || hostOptions?.animationDrivers
-        ? ({
-            ...projectInfo.thestraluiConfig!,
-            animations: {
-              ...projectInfo.thestraluiConfig!.animations,
-              ...hostOptions.animationDriver,
-            },
-            animationDrivers: hostOptions.animationDrivers,
-          } as NonNullable<ThestralUIProjectInfo['thestraluiConfig']>)
-        : projectInfo.thestraluiConfig!,
+    thestraluiConfig,
     components: [
       ...projectInfo.components!,
       ...(hostOptions?.extraModule ? [hostOptions.extraModule.component] : []),
@@ -230,7 +234,7 @@ export const App = () => (
     expect(plan.css).toBe('')
   })
 
-  test('lowers animatedBy css through a multi-driver CSS entry', () => {
+  test('lowers animatedBy css through a multi-driver CSS entry', async () => {
     const source = `
 import { View } from '@thestralui/core'
 export const App = () => (
@@ -238,6 +242,7 @@ export const App = () => (
     animatedBy="css"
     transition="opacity 150ms ease-out"
     padding="12px hover:16px"
+    margin="sm:3px"
     data-compiled="multi-css"
   />
 )
@@ -246,6 +251,29 @@ export const App = () => (
       inputStyle: 'value',
       outputStyle: 'inline',
     }
+    // Another project finishes loading before the first project's host is made.
+    const core = createRequire(import.meta.url)(
+      '@thestralui/core'
+    ) as typeof import('@thestralui/core')
+    const previous = core.getConfig()
+    onTestFinished(() => {
+      core.installThestralUIConfig(previous)
+    })
+    const other = await loadThestralUIFromModules(
+      { platform: 'web', components: [] },
+      {
+        config: {
+          default: {
+            ...projectInfo.thestraluiConfig!,
+            media: { sm: { maxWidth: 4321 } },
+            animationDrivers: { default: nonCssDriver },
+          },
+        },
+        components: [],
+      }
+    )
+    expect(core.getConfig()).toBe(other.thestraluiConfig)
+    expect(other.thestraluiConfig!.media.sm).toEqual({ maxWidth: 4321 })
     const { plan, output } = compile(source, 'web', {
       animationDriver: nonCssDriver,
       animationDrivers: {
@@ -273,6 +301,9 @@ export const App = () => (
     expect(plan.css).toContain('transition:opacity 150ms ease-out')
     expect(plan.css).toContain('padding:12px')
     expect(plan.css).toContain('padding:16px')
+    expect(plan.css).toContain('@media (min-width: 640px)')
+    expect(plan.css).not.toContain('4321px')
+    expect(core.getConfig()).toBe(other.thestraluiConfig)
   })
 
   test('extracts static styles while retaining a dynamic style prop on the ThestralUI component', () => {
