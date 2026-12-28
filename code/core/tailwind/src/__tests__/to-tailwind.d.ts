@@ -1,3 +1,3 @@
 declare module '@thestralui/to-tailwind' {
-  export const thestraluiToTailwind: typeof import('../../../to-tailwind/src').thestraluiToTailwind
+  export const thestraluiToTailwind: typeof import('../../../../../devtools/cli/to-tailwind/src').thestraluiToTailwind
 }

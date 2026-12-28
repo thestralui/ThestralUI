@@ -42,7 +42,7 @@
     "../tailwind/src/vite",
     "../tailwind/src/__tests__/utils.tsx",
     "../theme/src",
-    "../to-tailwind/src"
+    "../../../devtools/cli/to-tailwind/src"
   ],
   "exclude": [
     "types",
