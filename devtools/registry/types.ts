@@ -66,10 +66,9 @@ export type Registry = {
 }
 
 /**
- * co-located per-skin manifest, authored by the skin source owner (W4) next to each
- * skin file as `code/ui/<skin-source>/<Component>.manifest.ts`:
+ * Each skin has a <Component>.manifest.ts file next to its source.
  *
- *   // code/ui/<skin-source>/Button.manifest.ts
+ *   // code/ui/thestralui/src/components/Button.manifest.ts
  *   import type { SkinManifest } from '../../../../../devtools/registry/types'
  *   export const manifest = {
  *     description: 'A styled, v2-compatible button built on @thestralui/ui.',
