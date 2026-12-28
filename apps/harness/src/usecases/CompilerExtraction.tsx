@@ -1,6 +1,7 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { Text, Theme, XStack, YStack, useThemeName } from 'thestralui'
 import { Button } from '../components/Button'
+import { Pressable } from '../components/fixtureHosts'
 
 const hues = ['red', 'blue', 'green'] as const
 function Samples({ hue }: { hue: (typeof hues)[number] }) {
@@ -265,17 +266,22 @@ function Benchmark() {
   return (
     <YStack gap="2">
       <XStack gap="2" flexWrap="wrap">
+        {/* Consecutive samples can target the same launcher before the previous
+            pressed frame has painted out. Keep its appearance stable across taps. */}
         {scenarios.flatMap((scenario) =>
           modes.map((mode) => (
-            <Button
+            <Pressable
               testID={`bench-run-${scenario}-${mode}`}
-              size="sm"
+              accessibilityRole="button"
+              style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}
               key={scenario + mode}
               disabled={run !== null}
               onPress={() => start({ scenario, mode })}
             >
-              {scenario} {mode}
-            </Button>
+              <Text>
+                {scenario} {mode}
+              </Text>
+            </Pressable>
           ))
         )}
         <Button
