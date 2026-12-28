@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
 import {
@@ -252,12 +251,17 @@ export const App = () => (
       outputStyle: 'inline',
     }
     // Another project finishes loading before the first project's host is made.
-    const core = createRequire(import.meta.url)(
-      '@thestralui/core'
-    ) as typeof import('@thestralui/core')
-    const previous = core.getConfig()
-    onTestFinished(() => {
-      core.installThestralUIConfig(previous)
+    const runtime = globalThis as typeof globalThis & {
+      __thestraluiConfig?: ThestralUIProjectInfo['thestraluiConfig']
+    }
+    const previous = runtime.__thestraluiConfig
+    expect(previous).toBeDefined()
+    onTestFinished(async () => {
+      await loadThestralUIFromModules(
+        { platform: 'web', components: [] },
+        { config: { default: previous }, components: [] }
+      )
+      expect(runtime.__thestraluiConfig).toBe(previous)
     })
     const other = await loadThestralUIFromModules(
       { platform: 'web', components: [] },
@@ -272,7 +276,7 @@ export const App = () => (
         components: [],
       }
     )
-    expect(core.getConfig()).toBe(other.thestraluiConfig)
+    expect(runtime.__thestraluiConfig).toBe(other.thestraluiConfig)
     expect(other.thestraluiConfig!.media.sm).toEqual({ maxWidth: 4321 })
     const { plan, output } = compile(source, 'web', {
       animationDriver: nonCssDriver,
@@ -303,7 +307,7 @@ export const App = () => (
     expect(plan.css).toContain('padding:16px')
     expect(plan.css).toContain('@media (min-width: 640px)')
     expect(plan.css).not.toContain('4321px')
-    expect(core.getConfig()).toBe(other.thestraluiConfig)
+    expect(runtime.__thestraluiConfig).toBe(other.thestraluiConfig)
   })
 
   test('extracts static styles while retaining a dynamic style prop on the ThestralUI component', () => {
