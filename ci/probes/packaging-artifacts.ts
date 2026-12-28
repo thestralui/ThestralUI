@@ -235,11 +235,16 @@ function copyBuildInputs(root: string, snapshot: string) {
       cpSync(join(root, file), join(snapshot, file), { recursive: true })
   }
   // The scaffolder embeds the layout of the independently installed starter too.
-  for (const { relativeDir } of discoverWorkspaces(root, { includeStandalone: true })) {
-    if (!relativeDir.startsWith('apps/starters/')) continue
-    const output = join(snapshot, relativeDir)
-    mkdirSync(output, { recursive: true })
-    cpSync(join(root, relativeDir, 'package.json'), join(output, 'package.json'))
+  const starters = 'apps/starters'
+  const starterRoot = join(root, starters)
+  if (existsSync(starterRoot)) {
+    for (const { root: app, relativeDir } of discoverWorkspaces(starterRoot, {
+      includeStandalone: true,
+    })) {
+      const output = join(snapshot, starters, relativeDir)
+      mkdirSync(output, { recursive: true })
+      cpSync(join(app, 'package.json'), join(output, 'package.json'))
+    }
   }
   for (const { path, manifest } of paths) {
     const input = manifest.private ? path : dirname(path)
