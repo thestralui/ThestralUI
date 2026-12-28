@@ -107,9 +107,6 @@ export function preparePackageSources(args: string[] = []) {
   }
 
   if (!target) projectRules(add)
-  for (const [name, source] of Object.entries(contentInputs)) {
-    if (!target || target === name) projectContent(name, source, add)
-  }
 
   // Keep all generated paths explicit. Never ignore handwritten neighbours.
   const ignorePath = join(legacyRoot, '.gitignore')
@@ -123,6 +120,12 @@ export function preparePackageSources(args: string[] = []) {
     if (args.includes('--write-ignore')) writeFileSync(ignorePath, ignore)
     if (readFileSync(ignorePath, 'utf8') !== ignore)
       throw Error('Run bun run prepare:sources --write-ignore')
+  }
+
+  // Content outputs are declared by each package's build task. Their root
+  // ignore entries also keep the formatter on the authored inputs.
+  for (const [name, source] of Object.entries(contentInputs)) {
+    if (!target || target === name) projectContent(name, source, add)
   }
 
   for (const [path, text] of files) {
