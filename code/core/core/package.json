@@ -21,7 +21,6 @@
     "inject-styles",
     "inject-styles.cjs",
     "internal-runtime",
-    "static-resolve",
     "native",
     "native.cjs",
     "native.d.ts",

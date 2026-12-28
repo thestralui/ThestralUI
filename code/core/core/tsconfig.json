@@ -7,11 +7,9 @@
   "exclude": [
     "./native.d.ts",
     "./native-test.d.ts",
-    "./types",
     "types",
     "dist",
-    "**/__tests__",
-    "vite.bundle.config.ts"
+    "**/__tests__"
   ],
   "references": [
     {
