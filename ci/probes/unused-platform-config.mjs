@@ -14,9 +14,11 @@ const syntax = ['ts', 'tsx', 'js', 'jsx', 'cjs', 'mjs', 'cts', 'mts']
 // with platform alternatives, before Knip computes reachability and export use.
 export function platformCompilers(platform) {
   const alternatives = new Set(
-    globSync('code/{core,ui}/*/src/**/*.{android,ios,native,web}.{' + syntax + '}').map(
-      (path) => resolve(path).replace(/\.(?:android|ios|native|web)\.[^.]+$/, '')
-    )
+    globSync(
+      '{code/core,code/ui,packages/content,packages/content/fonts}/*/src/**/*.{android,ios,native,web}.{' +
+        syntax +
+        '}'
+    ).map((path) => resolve(path).replace(/\.(?:android|ios|native|web)\.[^.]+$/, ''))
   )
   if (!alternatives.size) return {}
   const resolveImport = platform === 'web' ? webResolver() : nativeResolver(platform)

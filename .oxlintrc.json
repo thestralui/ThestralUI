@@ -122,7 +122,9 @@
     {
       "files": [
         "code/{core,ui,compiler,packages}/**/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
-        "packages/core/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"
+        "packages/core/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
+        "packages/content/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
+        "tests/support/config-default/src/**/*.{ts,tsx}"
       ],
       "rules": {
         "react/iframe-missing-sandbox": "error",

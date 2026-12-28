@@ -2,7 +2,14 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const requiredComponent = 'code/ui/button/src/Button.tsx'
-const libraryDirs = ['core', 'ui', 'compiler', 'packages']
+const libraryDirs = [
+  'code/core',
+  'code/ui',
+  'code/compiler',
+  'code/packages',
+  'packages/content',
+  'packages/content/fonts',
+]
 const testDir =
   /^(?:__tests__|__fixtures__|tests?|fixtures?|examples?|node_modules|dist|types)$/
 
@@ -22,8 +29,7 @@ export function styleFiles(root: string, cssOnly = false) {
         files.push(path)
     }
   }
-  for (const family of libraryDirs) {
-    const familyDir = 'code/' + family
+  for (const familyDir of libraryDirs) {
     for (const pkg of readdirSync(join(root, familyDir), { withFileTypes: true })) {
       if (!pkg.isDirectory()) continue
       const pkgDir = familyDir + '/' + pkg.name

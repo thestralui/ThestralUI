@@ -168,10 +168,14 @@ export default {
   async run() {
     const violations: Violation[] = []
     let files = 0
-    const sources = new Bun.Glob(
-      'code/{core,ui}/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'
-    )
-    for await (const path of sources.scan('.')) {
+    const sources = [
+      'code/{core,ui}',
+      'packages/content',
+      'packages/content/fonts',
+    ].flatMap((dir) => [
+      ...new Bun.Glob(dir + '/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}').scanSync('.'),
+    ])
+    for (const path of sources) {
       if (
         /(?:^|\/)(?:node_modules|__tests__|tests?)\/|\.(?:test(?:-d)?|spec|d)\.[^.]+$/.test(
           path

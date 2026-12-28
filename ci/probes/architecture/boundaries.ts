@@ -43,6 +43,7 @@ function layer(pkg: Workspace) {
   if (pkg.name === 'thestralui' || pkg.name === '@thestralui/ui') return 3
   if (pkg.dir.startsWith('code/ui/') || componentPackages.has(pkg.name)) return 2
   if (foundations.has(pkg.name)) return 0
+  if (pkg.dir.startsWith('packages/content/fonts/')) return 1
   if (/^code\/(?:core|packages)\//.test(pkg.dir) && pkg.name !== '@thestralui/sandbox-ui')
     return 1
   return 4

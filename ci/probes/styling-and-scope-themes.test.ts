@@ -33,18 +33,20 @@ const pack = {
     ].map((name) => [name, { ...fields }])
   ),
 }
-const themePath = 'code/core/themes/src/generated.ts'
+const themePath = 'packages/content/themes/src/generated.ts'
 
 async function checkMutation(gate: string, source: string, expected: RegExp[]) {
   const root = await mkdtemp(join(tmpdir(), 'styling-and-scope-themes-'))
   try {
     const dir = join(root, 'ci/probes')
     await mkdir(dir, { recursive: true })
+    await mkdir(join(root, 'code/core/themes/src'), { recursive: true })
+    await mkdir(join(root, 'packages/content/presets/src'), { recursive: true })
     await symlink(join(import.meta.dir, gate + '.gate.ts'), join(dir, gate + '.gate.ts'))
     for (const path of [
       themePath,
-      'code/core/themes/src/generated-v5.ts',
-      'code/core/themes/src/generated-v5-subtle.ts',
+      'packages/content/themes/src/generated-v5.ts',
+      'packages/content/themes/src/generated-v5-subtle.ts',
       'code/core/config/src/v5.ts',
       'code/core/config/src/v5-subtle.ts',
       'code/core/config/src/v6.ts',
@@ -59,8 +61,8 @@ async function checkMutation(gate: string, source: string, expected: RegExp[]) {
       )
     }
     for (const path of [
-      'code/core/themes/src/tokens.ts',
-      'code/core/themes/src/v5-tokens.ts',
+      'packages/content/themes/src/tokens.ts',
+      'packages/content/themes/src/v5-tokens.ts',
     ]) {
       await writeFile(
         join(root, path),

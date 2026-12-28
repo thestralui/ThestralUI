@@ -23,6 +23,7 @@ async function fixture(
   try {
     for (const dir of ['core/core', 'core/web', 'ui/button/src', 'compiler', 'packages'])
       await mkdir(join(root, 'code', dir), { recursive: true })
+    await mkdir(join(root, 'packages/content/fonts'), { recursive: true })
     await writeFile(join(root, requiredComponent), cleanButton)
     for (const path of [cssPath, 'code/core/core/reset.css'])
       await writeFile(
