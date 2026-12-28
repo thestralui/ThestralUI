@@ -63,6 +63,48 @@ export function AccordionDefaultOpenCase() {
         {[first, second].map((trace, i) => {
           const suffix = i === 0 ? '' : '2'
           const item = i === 0 ? 'first' : 'second'
+          const heightId = 'def-height' + suffix
+          const panel = (
+            <Accordion.HeightAnimator
+              ref={trace.ref}
+              id={heightId}
+              testID={isWeb ? heightId : undefined}
+              transition={isWeb ? '300ms' : '5000ms'}
+            >
+              <Accordion.Content
+                id={'def-content' + suffix}
+                testID={'def-content' + suffix}
+                borderWidth={1}
+                borderTopWidth={0}
+                borderColor="border-color"
+              >
+                {i === 0 ? (
+                  <View onLayout={() => advance((n) => (n === 0 ? 1 : n))}>
+                    <Paragraph testID="def-content-text">
+                      The first panel starts open. Its text wraps inside the narrow column
+                      on first layout.
+                    </Paragraph>
+                  </View>
+                ) : (
+                  <>
+                    <Paragraph testID="def-content2-text">
+                      {large
+                        ? 'Expanding this panel adds another paragraph of text, forcing the measured height to grow. Closing it and reversing direction should preserve the current position.'
+                        : 'Second item content.'}
+                    </Paragraph>
+                    <Button
+                      id="grow-content"
+                      testID="grow-content"
+                      size="xs"
+                      onPress={() => resize((v) => !v)}
+                    >
+                      Resize content
+                    </Button>
+                  </>
+                )}
+              </Accordion.Content>
+            </Accordion.HeightAnimator>
+          )
           return (
             <Accordion.Item key={item} value={item}>
               <Accordion.Trigger
@@ -89,45 +131,9 @@ export function AccordionDefaultOpenCase() {
                   </>
                 )}
               </Accordion.Trigger>
-              <Accordion.HeightAnimator
-                ref={trace.ref}
-                id={'def-height' + suffix}
-                testID={'def-height' + suffix}
-                transition={isWeb ? '300ms' : '5000ms'}
-              >
-                <Accordion.Content
-                  id={'def-content' + suffix}
-                  testID={'def-content' + suffix}
-                  borderWidth={1}
-                  borderTopWidth={0}
-                  borderColor="border-color"
-                >
-                  {i === 0 ? (
-                    <View onLayout={() => advance((n) => (n === 0 ? 1 : n))}>
-                      <Paragraph testID="def-content-text">
-                        The first panel starts open. Its text wraps inside the narrow
-                        column on first layout.
-                      </Paragraph>
-                    </View>
-                  ) : (
-                    <>
-                      <Paragraph testID="def-content2-text">
-                        {large
-                          ? 'Expanding this panel adds another paragraph of text, forcing the measured height to grow. Closing it and reversing direction should preserve the current position.'
-                          : 'Second item content.'}
-                      </Paragraph>
-                      <Button
-                        id="grow-content"
-                        testID="grow-content"
-                        size="xs"
-                        onPress={() => resize((v) => !v)}
-                      >
-                        Resize content
-                      </Button>
-                    </>
-                  )}
-                </Accordion.Content>
-              </Accordion.HeightAnimator>
+              {/* Fabric removes the animator at display:none. Its unpadded parent
+                  keeps the same layout height measurable through the final zero. */}
+              {isWeb ? panel : <View testID={heightId}>{panel}</View>}
             </Accordion.Item>
           )
         })}
