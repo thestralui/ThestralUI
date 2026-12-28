@@ -45,7 +45,7 @@ import { gzipSync } from 'zlib'
 import {
   topLevelDeclarations,
   type TopLevelDeclaration,
-} from './shared/topLevelDeclarations'
+} from '../../../apps/benchmarks/shared/topLevelDeclarations'
 
 const args = process.argv.slice(2)
 const dirs = args.filter((a) => !a.startsWith('--'))

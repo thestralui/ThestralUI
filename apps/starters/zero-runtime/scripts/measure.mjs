@@ -26,7 +26,7 @@ const zeroDir = path.join(root, '.thestralui/zero')
 const baselinePath = path.join(root, 'size-baseline.json')
 const updateBaseline = process.argv.includes('--update-baseline')
 const requiredNodeVersion = readFileSync(
-  path.join(root, '../../../../code/.node-version'),
+  path.join(root, '../../../.node-version'),
   'utf8'
 ).trim()
 const actualNodeVersion = process.version.replace(/^v/, '')

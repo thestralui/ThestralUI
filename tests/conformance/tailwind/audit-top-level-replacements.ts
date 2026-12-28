@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { topLevelDeclarations } from './shared/topLevelDeclarations'
+import { topLevelDeclarations } from '../../../apps/benchmarks/shared/topLevelDeclarations'
 
 const args = process.argv.slice(2)
 const modulePath = args.find((arg) => arg.startsWith('--module='))?.slice(9)
