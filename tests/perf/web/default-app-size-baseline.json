@@ -6,7 +6,7 @@
   "inputs": {
     "app.js": [
       "<define:process.env>",
-      "code/comparisons/default-app.tsx",
+      "apps/benchmarks/default-app.tsx",
       "code/core/animation-helpers/dist/esm/presets.mjs",
       "code/core/animation-helpers/dist/esm/propertyNames.mjs",
       "code/core/animation-helpers/dist/esm/resolveTransition.mjs",
@@ -292,7 +292,7 @@
   },
   "styledViewInputs": [
     "<define:process.env>",
-    "code/comparisons/thestralui-bench/src/baseline-styled-view.ts",
+    "apps/benchmarks/thestralui-bench/src/baseline-styled-view.ts",
     "code/core/animation-helpers/dist/esm/transitionResolver.mjs",
     "code/core/compose-refs/dist/esm/compose-refs.mjs",
     "code/core/constants/dist/esm/platformDriver.mjs",

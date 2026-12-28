@@ -6,5 +6,5 @@
   "node": "24.22.3",
   "zlib": "1.3.2.1-motley-285e94b",
   "recorded": "2026-12-01",
-  "notes": "One styled View from code/comparisons/thestralui-bench, React externalized, built with `vite build --mode baseline-styled-view --sourcemap`. gzip is Node gzipSync level 9 over the emitted assets/*.js, so it is only comparable within one zlib. ceiling is gzip + 150 bytes of minifier slack. Re-record with `node code/comparisons/check-styled-view-size.mts --update-baseline` on the .node-version Node."
+  "notes": "One styled View from apps/benchmarks/thestralui-bench, React externalized, built with `vite build --mode baseline-styled-view --sourcemap`. gzip is Node gzipSync level 9 over the emitted assets/*.js, so it is only comparable within one zlib. ceiling is gzip + 150 bytes of minifier slack. Re-record with `node tests/perf/web/check-styled-view-size.mts --update-baseline` on the .node-version Node."
 }
