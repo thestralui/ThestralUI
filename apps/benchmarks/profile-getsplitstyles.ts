@@ -14,14 +14,14 @@
  *      string. we hook page.on('console') and capture it.
  *
  * usage:
- *   bun code/comparisons/profile-getsplitstyles.ts             # group + heavy
- *   bun code/comparisons/profile-getsplitstyles.ts simple      # just one
+ *   bun apps/benchmarks/profile-getsplitstyles.ts             # group + heavy
+ *   bun apps/benchmarks/profile-getsplitstyles.ts simple      # just one
  *
  * prerequisite: the runtime thestralui-bench dev server on :9106 (EXTRACT=0).
- *   cd code/comparisons/thestralui-bench && EXTRACT=0 npx vite --port 9106
+ *   cd apps/benchmarks/thestralui-bench && EXTRACT=0 npx vite --port 9106
  */
 
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 import { writeFileSync, mkdirSync } from 'fs'
 import { join } from 'path'
 
@@ -131,7 +131,7 @@ async function main() {
     console.error(`✗ runtime thestralui-bench dev server not running on :${PORT}`)
     console.error(`  start it with:`)
     console.error(
-      `    cd code/comparisons/thestralui-bench && EXTRACT=0 npx vite --port ${PORT}`
+      `    cd apps/benchmarks/thestralui-bench && EXTRACT=0 npx vite --port ${PORT}`
     )
     process.exit(1)
   }

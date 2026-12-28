@@ -42,22 +42,22 @@
   },
   "references": [
     {
-      "path": "../../compiler/vite-plugin"
+      "path": "../../../code/compiler/vite-plugin"
     },
     {
-      "path": "../../core/animations-css"
+      "path": "../../../code/core/animations-css"
     },
     {
-      "path": "../../core/core"
+      "path": "../../../code/core/core"
     },
     {
-      "path": "../../core/create-theme"
+      "path": "../../../code/core/create-theme"
     },
     {
-      "path": "../../packages/react-native-svg"
+      "path": "../../../code/packages/react-native-svg"
     },
     {
-      "path": "../../ui/thestralui"
+      "path": "../../../code/ui/thestralui"
     }
   ]
 }

@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { cpSync, existsSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 
 const template = join(import.meta.dirname, '..')
 

@@ -7,7 +7,7 @@ import React from 'react'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 
 const project = createTestWorkspace('webpack-bundle-', {
   nodeModules: join(import.meta.dirname, '../../../../node_modules'),

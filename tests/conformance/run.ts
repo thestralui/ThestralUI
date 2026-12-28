@@ -6,9 +6,9 @@
  * Writes per-case images + a 3-up side-by-side + summary.json + index.md under ./report.
  *
  * Usage:
- *   bun code/comparisons/conformance/run.ts                # all cases (web legs)
- *   bun code/comparisons/conformance/run.ts --grep flex    # only cases whose name includes "flex"
- *   bun code/comparisons/conformance/run.ts --port 9110
+ *   bun tests/conformance/run.ts                # all cases (web legs)
+ *   bun tests/conformance/run.ts --grep flex    # only cases whose name includes "flex"
+ *   bun tests/conformance/run.ts --port 9110
  *
  * Native leg (Phase 2) plugs into the same diff/report loop.
  */

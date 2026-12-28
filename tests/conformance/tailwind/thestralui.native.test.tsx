@@ -2,13 +2,16 @@
 // the final style and props from getSplitStyles on a view, a text and an input, minus
 // each component's own defaults, and the class walk's entries for composer parts
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { defaultConfig } from '../../core/config/src/v6'
+import { defaultConfig } from '../../../code/core/config/src/v6'
 import { createThestralUI, getConfig } from '@thestralui/web'
 import { test } from 'vitest'
 
-import { resolveTailwindCandidate } from '../../core/tailwind/src/candidate'
-import { Text, View, html } from '../../core/tailwind/src/index'
-import { splitTailwindStyles, styleOf } from '../../core/tailwind/src/__tests__/utils'
+import { resolveTailwindCandidate } from '../../../code/core/tailwind/src/candidate'
+import { Text, View, html } from '../../../code/core/tailwind/src/index'
+import {
+  splitTailwindStyles,
+  styleOf,
+} from '../../../code/core/tailwind/src/__tests__/utils'
 
 const out = new URL('./out/', import.meta.url)
 

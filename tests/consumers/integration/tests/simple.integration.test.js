@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, test as base } from '@playwright/test'
@@ -148,7 +148,7 @@ const source = process.cwd()
 let project
 test.beforeAll(() => {
   project = createTestWorkspace('integration-', {
-    nodeModules: path.join(process.cwd(), '../../../node_modules'),
+    nodeModules: path.join(process.cwd(), '../../../../code/node_modules'),
   })
   for (const file of [
     'src',

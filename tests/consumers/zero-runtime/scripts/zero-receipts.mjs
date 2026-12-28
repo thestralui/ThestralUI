@@ -11,7 +11,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hashZeroIdentity, isThestralUIModuleId } from '@thestralui/static'
 import { assertMultiFileRules } from './multiFileRules.mjs'
-import { runViteBuild } from '../../../../scripts/lib/run-receipt-command.mjs'
+import { runViteBuild } from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { createReceiptProject } from './receipt-project.mjs'
 
 const { root, revision, publish } = createReceiptProject()

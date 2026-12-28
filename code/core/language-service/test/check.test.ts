@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cpSync, writeFileSync } from 'node:fs'

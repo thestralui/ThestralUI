@@ -1,5 +1,5 @@
 // The release stages this canary as an isolated consumer that cannot reach the
-// repository, so it keeps its own copy of scripts/lib/test-workspace.ts.
+// repository, so it keeps its own copy of repo/ci/lib/test-workspace.ts.
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import type { Socket } from 'node:net'

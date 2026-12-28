@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import type { SiteReport } from '../src/convert'
 import { sanitize } from '../src/sanitize'
 import type { FunctionalVariantReport } from '../src/functionalVariants'
@@ -35,7 +35,7 @@ const repoRoot = resolve(packageDir, '../../..')
 const entry = join(packageDir, 'src/index.ts')
 // the corpus the migrated repo is held to: every v1 site here is a real regression
 const defaultCorpus = [
-  'code/test-app/src/usecases',
+  'apps/harness/src/usecases',
   'code/ui/thestralui/src/components/Button.tsx',
 ]
 const temporaryDirectories: string[] = []

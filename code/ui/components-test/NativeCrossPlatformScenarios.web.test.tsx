@@ -26,7 +26,9 @@ afterAll(() => {
 afterAll(() => vi.unstubAllGlobals())
 afterEach(cleanup)
 
-for (const scenario of readScenarios(join(__dirname, '../../../tests/support/scenarios'))) {
+for (const scenario of readScenarios(
+  join(__dirname, '../../../tests/support/scenarios')
+)) {
   test(scenario.id, async () => {
     const Fixture = fixtures[scenario.fixture as keyof typeof fixtures]
     const app = render(

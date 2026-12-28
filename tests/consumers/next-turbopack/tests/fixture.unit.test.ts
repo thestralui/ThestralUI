@@ -3,17 +3,17 @@ import { once } from 'node:events'
 import { cpSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { expect, it } from 'vitest'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 
 it('removes dead and exited server copies while preserving concurrent apps', async () => {
   const { root, dispose } = createTestWorkspace('next-fixture-')
-  const cwd = join(root, 'code/tests/next-turbopack')
+  const cwd = join(root, 'tests/consumers/next-turbopack')
   const scratch = join(root, 'code/.thestralui')
   const temp = join(root, 'tmp')
   const active = `next-turbopack-${process.pid}-active`
   try {
     mkdirSync(temp)
-    const helper = 'scripts/lib/test-workspace.ts'
+    const helper = 'repo/ci/lib/test-workspace.ts'
     cpSync(join(__dirname, '../../../..', helper), join(root, helper))
     cpSync(join(__dirname, '..'), cwd, {
       recursive: true,

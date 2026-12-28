@@ -1,4 +1,4 @@
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 

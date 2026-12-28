@@ -29,7 +29,7 @@ command -v nvim > /dev/null || { echo "neovim is not installed"; exit 1; }
 
 # the fixture must live inside a real project so neovim's root_markers resolve
 # and the server finds that project's compiled artifact
-PROJECT="$REPO_ROOT/code/test-app"
+PROJECT="$REPO_ROOT/apps/harness"
 if [ ! -f "$PROJECT/.thestralui/thestralui.config.json" ]; then
   echo "no config artifact at $PROJECT/.thestralui/thestralui.config.json"
   echo "run the dev server or 'thestralui generate' once so the compiler emits it"

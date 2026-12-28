@@ -1,4 +1,4 @@
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import dedent from 'dedent'
 import * as React from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'

@@ -25,15 +25,15 @@
  *
  * usage:
  *   # build with sourcemaps first (bench dirs from run-benchmarks are temp)
- *   cd code/comparisons/thestralui-bench && npx vite build --mode size --sourcemap --outDir /tmp/v3bench
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench
+ *   cd apps/benchmarks/thestralui-bench && npx vite build --mode size --sourcemap --outDir /tmp/v3bench
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench
  *
  *   # only thestralui modules, and diff two builds
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --filter=@thestralui/
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --against=/tmp/v2bench
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --core
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --parser-cluster=phase-iii-b
- *   bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --deletion-pool
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --filter=@thestralui/
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --against=/tmp/v2bench
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --core
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --parser-cluster=phase-iii-b
+ *   bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --deletion-pool
  */
 
 import { eachMapping, TraceMap } from '@jridgewell/trace-mapping'

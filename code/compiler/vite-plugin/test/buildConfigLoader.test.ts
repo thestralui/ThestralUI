@@ -1,4 +1,4 @@
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import Static from '@thestralui/static'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'

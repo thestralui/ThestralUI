@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { build, type BuildOptions, type Metafile } from 'esbuild'
-import type { Violation } from '../../scripts/lib/exceptions.ts'
+import type { Violation } from '../../../repo/ci/lib/exceptions.ts'
 
 const root = process.cwd()
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
@@ -144,7 +144,7 @@ async function batches(
       const css = output.cssBundle
       if (css && !row.key.startsWith('band:'))
         emit(
-          'code/comparisons/entry-size-baseline.json',
+          'tests/perf/web/entry-size-baseline.json',
           'extra-asset',
           row.key,
           `${row.key} also emitted CSS`
@@ -258,7 +258,10 @@ async function measure() {
   }
   const rows = await probeExports(web)
   // Explicit native subpaths need the same host bindings used by the repo's native contract tests.
-  const adapter = join(import.meta.dirname, '../tests/v3-canary/test-setup-native.cjs')
+  const adapter = join(
+    import.meta.dirname,
+    '../../packed-consumers/v3-canary/test-setup-native.cjs'
+  )
   rows.push(...(await probeExports(native, ['--require', adapter])))
   for (const [key, exports] of rows) {
     for (const [symbol, probe] of Object.entries(exports).sort(([a], [b]) =>
@@ -295,7 +298,7 @@ async function measure() {
     }
   })
   const styled = readFileSync(
-    join(root, 'code/comparisons/thestralui-bench/src/baseline-styled-view.ts'),
+    join(root, 'apps/benchmarks/thestralui-bench/src/baseline-styled-view.ts'),
     'utf8'
   )
   const sizes: Record<string, number> = {}
@@ -333,7 +336,7 @@ try {
   // Gate self-tests run this worker against temporary package trees.
   if (
     process.env.PERFORMANCE_BUDGETS_SIZE_REPORT &&
-    root === resolve(import.meta.dirname, '../..')
+    root === resolve(import.meta.dirname, '../../..')
   )
     writeFileSync(process.env.PERFORMANCE_BUDGETS_SIZE_REPORT, result)
   process.stdout.write(result)

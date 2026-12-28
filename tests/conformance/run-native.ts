@@ -9,7 +9,7 @@
  *   2. metro running for the native app:  (cd native && bun run start)   # port 8099
  *   3. a prior web run so report/<case>/tailwind.png exist:  bun run.ts
  *
- * Usage: bun code/comparisons/conformance/run-native.ts [--grep x] [--udid X] [--metro exp://...]
+ * Usage: bun tests/conformance/run-native.ts [--grep x] [--udid X] [--metro exp://...]
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, existsSync, writeFileSync, rmSync } from 'node:fs'

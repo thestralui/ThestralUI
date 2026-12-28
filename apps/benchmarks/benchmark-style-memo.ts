@@ -22,18 +22,18 @@
  *   - mixed: some static + some dynamic props
  *
  * usage:
- *   NODE_ENV=production THESTRALUI_TARGET=native bun code/comparisons/benchmark-style-memo.ts
+ *   NODE_ENV=production THESTRALUI_TARGET=native bun apps/benchmarks/benchmark-style-memo.ts
  */
 
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 
 import { fileURLToPath } from 'node:url'
 
-import * as config from '../core/config-default'
-import { Text, View, createThestralUI, styled, getConfig } from '../core/web/src'
-import { getSplitStyles } from '../core/web/src'
-import { defaultComponentState } from '../core/web/src/defaultComponentState'
-import { getStyleStaticConfig } from '../core/web/src/helpers/styleStaticConfig'
+import * as config from '../../code/core/config-default'
+import { Text, View, createThestralUI, styled, getConfig } from '../../code/core/web/src'
+import { getSplitStyles } from '../../code/core/web/src'
+import { defaultComponentState } from '../../code/core/web/src/defaultComponentState'
+import { getStyleStaticConfig } from '../../code/core/web/src/helpers/styleStaticConfig'
 import { isEqualShallow } from '../../code/packages/is-equal-shallow/src'
 import { median } from './benchmark-statistics'
 

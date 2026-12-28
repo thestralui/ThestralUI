@@ -2,7 +2,7 @@
 /**
  * size gate for the v3 runtime styled-view fixture.
  *
- * `baseline-styled-view` in code/comparisons/thestralui-bench is the smallest
+ * `baseline-styled-view` in apps/benchmarks/thestralui-bench is the smallest
  * honest picture of what a styled component drags into an app bundle: one
  * styled View, React externalized, nothing else. the v3 engine rewrite got it
  * back to size; this is what keeps it there.
@@ -16,8 +16,8 @@
  * that is really just a zlib upgrade. node 24.16.0 (zlib 1.3.1-e00f703) and
  * node 25.9.0 (zlib 1.2.12) disagree by 37 bytes on this exact artifact.
  *
- *   node code/comparisons/check-styled-view-size.mts
- *   node code/comparisons/check-styled-view-size.mts --update-baseline
+ *   node tests/perf/web/check-styled-view-size.mts
+ *   node tests/perf/web/check-styled-view-size.mts --update-baseline
  *
  * the fixture links @thestralui/* from workspace dist, so the WHOLE workspace has
  * to be built first (`bun run build:js` at the repo root). rebuilding only
@@ -37,12 +37,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { exceedsBudget, requireMetric } from '../../scripts/lib/budget.mjs'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { exceedsBudget, requireMetric } from '../../../repo/ci/lib/budget.mjs'
+import { sourceRevision } from '../../../repo/release/lib/source-revision.mjs'
 
 const comparisons = dirname(fileURLToPath(import.meta.url))
-const repoRoot = dirname(dirname(comparisons))
-const benchDir = join(comparisons, 'thestralui-bench')
+const repoRoot = dirname(dirname(dirname(comparisons)))
+const benchDir = join(repoRoot, 'apps/benchmarks/thestralui-bench')
 const baselinePath = join(comparisons, 'styled-view-size-baseline.json')
 const viteBin = join(repoRoot, 'node_modules/.bin/vite')
 
@@ -203,7 +203,7 @@ console.info(
 
 if (exceedsBudget(gzip, baseline.ceiling)) {
   console.error(
-    `\nThe styled-view runtime bundle grew past its ceiling by ${bytes(gzip - baseline.ceiling)} bytes.\n\nFind what moved:\n\n  node ${viteBin} build --mode baseline-styled-view --sourcemap --outDir /tmp/v3bench --emptyOutDir   # from ${benchDir}\n  bun code/comparisons/attribute-bundle-gzip.ts /tmp/v3bench --filter=@thestralui/\n\nThe build measured above is kept at ${outDir}.\n\nIf the number looks wildly off instead: ${workspaceBuildHint}`
+    `\nThe styled-view runtime bundle grew past its ceiling by ${bytes(gzip - baseline.ceiling)} bytes.\n\nFind what moved:\n\n  node ${viteBin} build --mode baseline-styled-view --sourcemap --outDir /tmp/v3bench --emptyOutDir   # from ${benchDir}\n  bun tests/perf/web/attribute-bundle-gzip.ts /tmp/v3bench --filter=@thestralui/\n\nThe build measured above is kept at ${outDir}.\n\nIf the number looks wildly off instead: ${workspaceBuildHint}`
   )
   process.exit(1)
 }

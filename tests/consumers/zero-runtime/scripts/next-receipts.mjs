@@ -3,7 +3,7 @@
 // The control pages live outside `pages/` so they are not part of the normal
 // build; each control copies exactly one of them in, builds, and removes it.
 import { createReceiptProject } from './receipt-project.mjs'
-import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
+import { runReceiptCommand } from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { randomBytes } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'

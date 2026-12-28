@@ -171,7 +171,7 @@ function parserClusterBundle(
 
   const retainedCode = 'console.log("parser-cluster-fixture-retained");'
   spans.push({
-    source: '/repo/code/comparisons/thestralui-bench/src/cluster.tsx',
+    source: '/repo/apps/benchmarks/thestralui-bench/src/cluster.tsx',
     code: retainedCode,
   })
   const bundle = writeMappedBundle(prefix, spans)
@@ -214,7 +214,7 @@ test('--core deletes qualifying spans as one union and preserves marginal attrib
       code: 'const animationHelper="shared-shared-shared-helper";',
     },
     {
-      source: '/repo/code/comparisons/thestralui-bench/src/index.tsx',
+      source: '/repo/apps/benchmarks/thestralui-bench/src/index.tsx',
       code: 'console.log("shared-shared-shared-fixture");',
     },
   ]

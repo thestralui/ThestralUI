@@ -2,10 +2,10 @@
   "extends": "../../tsconfig.test.json",
   "compilerOptions": {
     "paths": {
-      "thestralui": ["../ui/thestralui"],
-      "@thestralui/web": ["../core/web/src"],
-      "@thestralui/web/types/*": ["../core/web/src/*"],
-      "@thestralui/*": ["../core/*", "../ui/*", "../packages/*"]
+      "thestralui": ["../../code/ui/thestralui"],
+      "@thestralui/web": ["../../code/core/web/src"],
+      "@thestralui/web/types/*": ["../../code/core/web/src/*"],
+      "@thestralui/*": ["../../code/core/*", "../../code/ui/*", "../../code/packages/*"]
     },
     "types": ["node", "react", "bun"]
   },

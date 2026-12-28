@@ -1,7 +1,7 @@
 /**
  * Compare parse/link/normalize/evaluate against a git revision on identical input.
  * Run with the repository's pinned Node after installing workspace dependencies:
- * node code/comparisons/bench-compiler-graph.mts --base=110ae39aaa
+ * node apps/benchmarks/bench-compiler-graph.mts --base=110ae39aaa
  *
  * This synthetic graph excludes bundler startup, file discovery, and CSS lowering.
  * Both arms must produce the same output hash. No working-tree files are changed.
@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
-import { sourceRevision } from '../../scripts/lib/source-revision.mjs'
+import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
 
 const arg = (name: string) =>
   process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3)

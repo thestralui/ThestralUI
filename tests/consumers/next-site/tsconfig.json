@@ -1,31 +1,15 @@
 {
   "compilerOptions": {
     "composite": true,
-    // for jumping to things properly in vscode
     "paths": {
       "thestralui": [
-        "../ui/thestralui"
-      ],
-      "@thestralui/studio": [
-        "../studio"
+        "../../../code/ui/thestralui"
       ],
       "@thestralui/*": [
-        "../../packages/*"
+        "../../../code/packages/*"
       ],
       "@components/*": [
         "./components/*"
-      ],
-      "@interfaces/*": [
-        "./interfaces/*"
-      ],
-      "@lib/*": [
-        "./lib/*"
-      ],
-      "@protected/*": [
-        "./studio/(protected)/*"
-      ],
-      "@data/*": [
-        "./data/*"
       ]
     },
     "target": "es2021",
@@ -59,8 +43,8 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "../../packages/**/*.ts",
-    "../../packages/**/*.tsx"
+    "../../../code/packages/**/*.ts",
+    "../../../code/packages/**/*.tsx"
   ],
   "exclude": [
     "node_modules",

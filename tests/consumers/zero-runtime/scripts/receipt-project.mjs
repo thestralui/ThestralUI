@@ -1,7 +1,7 @@
 import { cpSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { sourceRevision } from '../../../../scripts/lib/source-revision.mjs'
-import { createTestWorkspace } from '../../../../scripts/lib/test-workspace.ts'
+import { sourceRevision } from '../../../../repo/release/lib/source-revision.mjs'
+import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace.ts'
 
 // Control pages, generated rule inputs and island perturbations must all see
 // the same project path, including when testing cold and warm caches.

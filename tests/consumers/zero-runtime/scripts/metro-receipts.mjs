@@ -4,7 +4,7 @@
 // REQUEST: it is built first, leaves its CSS fragment on disk, and the zero
 // build finalizes the one artifact from those fragments plus its own rules.
 import { createReceiptProject } from './receipt-project.mjs'
-import { runReceiptCommand } from '../../../../scripts/lib/run-receipt-command.mjs'
+import { runReceiptCommand } from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { hashZeroIdentity } from '@thestralui/static'

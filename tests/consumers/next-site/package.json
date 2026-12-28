@@ -15,15 +15,11 @@
     "test:run": "playwright test",
     "test:dev": "bun run test:run",
     "test:prod": "RUN_ENV=production bun run test:run",
-    "dev:inspect": "PORT=${PORT:-5005} NODE_OPTIONS='--no-deprecation' NODE_ENV=development node --inspect-brk ../../node_modules/next/dist/bin/next dev",
+    "dev:inspect": "PORT=${PORT:-5005} NODE_OPTIONS='--no-deprecation' NODE_ENV=development node --inspect-brk ../../../node_modules/next/dist/bin/next dev",
     "dev:extract": "DISABLE_EXTRACTION=false bun run dev",
     "next:build": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production thestralui build --target web --include '{components,pages}/**/*' --css-out ./public/extracted-rules.css . -- next build",
     "next:export": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next export",
     "next:start": "NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production next start --port 3333",
-    "watch:site-data": "next-remote-watch ./data",
-    "env:pull": "vc env pull .env.local",
-    "supabase:generate": "npx supabase gen types typescript --local > lib/supabase-types.ts",
-    "stripe:listen": "stripe listen --forward-to localhost:5005/api/stripe/webhook",
     "clean": "thestralui-build clean"
   },
   "dependencies": {

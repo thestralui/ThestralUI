@@ -6,11 +6,11 @@ import { basename, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { gzipSync } from 'node:zlib'
-import type { Violation } from '../../scripts/lib/exceptions'
+import type { Violation } from '../../../repo/ci/lib/exceptions'
 
-export const baselinePath = 'code/comparisons/default-app-size-baseline.json'
-const appPath = 'code/comparisons/default-app.tsx'
-const styledViewPath = 'code/comparisons/thestralui-bench/src/baseline-styled-view.ts'
+export const baselinePath = 'tests/perf/web/default-app-size-baseline.json'
+const appPath = 'apps/benchmarks/default-app.tsx'
+const styledViewPath = 'apps/benchmarks/thestralui-bench/src/baseline-styled-view.ts'
 const assetNames = ['app.css', 'app.js']
 const peer = /^(?:react|react-dom)(?:\/|$)/
 const optional =
@@ -301,7 +301,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mode = process.argv[2]
   assert.ok(
     mode === 'build' || mode === 'cold',
-    'Usage: node code/comparisons/check-default-app.mts build|cold'
+    'Usage: node tests/perf/web/check-default-app.mts build|cold'
   )
   console.log(
     JSON.stringify(mode === 'build' ? await measureDefaultApp() : await coldTransfer())
