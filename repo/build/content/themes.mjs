@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '../../..')
 const dir = join(root, 'code/core/themes')
 const destination = join(root, 'packages/content/themes/src/generated.ts')
 const stage = () =>
-  execFileSync('bun', [join(root, 'repo/build/content/stage.ts'), 'themes'])
+  execFileSync('bun', [join(root, 'repo/build/package-sources.ts'), 'themes'])
 stage()
 const temp = await mkdtemp(join(tmpdir(), 'thestralui-themes-'))
 try {

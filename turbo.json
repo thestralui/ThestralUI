@@ -2,17 +2,17 @@
   "$schema": "https://turbo.build/schema.json",
   "globalPassThroughEnv": ["TMPDIR"],
   "tasks": {
-    "//#prepare:core": {
-      "inputs": ["packages/core/src/**", "repo/build/core-sources.*", "code/core/.gitignore"],
+    "//#prepare:sources": {
+      "inputs": ["packages/core/src/**", "repo/build/core-sources.json", "repo/build/package-sources.ts", "repo/build/content/project.ts", "code/core/.gitignore", "packages/content/{themes,presets}/src/**", "tests/support/config-default/src/**", "code/core/*/turbo.json", ".oxfmtrc.jsonc"],
       "cache": false
     },
     "build:js": {
-      "dependsOn": ["//#prepare:core"],
+      "dependsOn": ["//#prepare:sources"],
       "inputs": ["package.json", "src/**", "thestralui-build.js"],
       "outputs": ["dist/**"]
     },
     "build": {
-      "dependsOn": ["^build", "//#prepare:core"],
+      "dependsOn": ["^build", "//#prepare:sources"],
       "inputs": [
         "tsconfig.json",
         "package.json",

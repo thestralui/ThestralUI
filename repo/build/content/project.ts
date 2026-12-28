@@ -1,12 +1,12 @@
 // Keep published entry paths and source maps local to the existing packages
 // until the public routes switch. Only data crosses this boundary. Algorithms,
 // drivers and application defaults continue to compile in their own workspace.
-import { mkdirSync, readFileSync, readdirSync, watch, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../../..')
 const packs = join(root, 'packages/content')
-const inputs = {
+export const contentInputs = {
   config: join(packs, 'presets/src'),
   shorthands: join(packs, 'presets/src/shorthands'),
   themes: join(packs, 'themes/src'),
@@ -14,20 +14,11 @@ const inputs = {
   'config-default': join(root, 'tests/support/config-default/src'),
 }
 
-const watching = process.argv.includes('--watch')
-const target = process.argv.slice(2).find((arg) => arg !== '--watch')
-const check = target === '--check'
-if (target && !check && !Object.hasOwn(inputs, target)) {
-  throw Error('Unknown content target ' + target)
-}
-
-for (const [name, source] of Object.entries(inputs)) {
-  if (target && !check && name !== target) continue
-  if (watching) watch(source, { recursive: true }, () => stage(name, source))
-  stage(name, source)
-}
-
-function stage(name: string, source: string) {
+export function projectContent(
+  name: string,
+  source: string,
+  add: (path: string, text: string) => void
+) {
   const pkg = join(root, 'code/core', name)
   const dir = join(pkg, 'src')
   // Use the build's declared file list to catch removed inputs and refuse
@@ -71,17 +62,7 @@ function stage(name: string, source: string) {
           .replace(/ as const$/, ' satisfies Record<string, keyof TextStyle>') +
         '\n\nexport type Shorthands = typeof shorthands\nexport type ShorthandKeys = keyof Shorthands\n'
     }
-    const data = Buffer.from(text)
-    let prev: Buffer | undefined
-    try {
-      prev = readFileSync(dest)
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    }
-    if (prev?.equals(data)) return
-    if (check) throw Error('Stale package input ' + dest + '. Rebuild ' + name)
-    mkdirSync(dirname(dest), { recursive: true })
-    writeFileSync(dest, data)
+    add(join(name, 'src', output), text)
   }
 
   for (const file of readdirSync(source, { recursive: true, encoding: 'utf8' })) {

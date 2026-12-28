@@ -15,10 +15,10 @@ const args = process.argv.slice(2)
 const index = args.indexOf('--root')
 const root = index === -1 ? process.cwd() : args.splice(index, 2)[1]
 if (index === -1 && !args.includes('--list')) {
-  const { prepareCoreSources } = requireModule(
-    './core-sources.ts'
-  ) as typeof import('./core-sources')
-  prepareCoreSources()
+  const { preparePackageSources } = requireModule(
+    './package-sources.ts'
+  ) as typeof import('./package-sources')
+  preparePackageSources()
 }
 const packages = discoverWorkspaces(root)
 const tools =

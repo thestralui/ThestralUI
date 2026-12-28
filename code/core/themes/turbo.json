@@ -6,7 +6,8 @@
     "build": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/repo/build/content/stage.ts",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
         "$TURBO_ROOT$/packages/content/themes/src/*.ts*"
       ],
       "outputs": [
@@ -30,7 +31,8 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/repo/build/content/stage.ts",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
         "$TURBO_ROOT$/packages/content/themes/src/*.ts*",
         "$TURBO_ROOT$/repo/build/content/check-palettes.ts"
       ]

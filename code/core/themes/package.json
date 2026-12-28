@@ -82,8 +82,8 @@
     "check:v5-color-scales": "bun ../../../repo/build/content/generate-v5-color-scales.ts --check",
     "test": "bun ../../../repo/build/content/check-palettes.ts && bun test tests/themes.test.ts",
     "test:types": "vitest --typecheck --run tests/themes.test-d.ts",
-    "build": "bun ../../../repo/build/content/stage.ts themes && thestralui-build",
-    "watch": "bun ../../../repo/build/content/stage.ts themes && thestralui-build --watch",
+    "build": "bun ../../../repo/build/package-sources.ts themes && thestralui-build",
+    "watch": "bun ../../../repo/build/package-sources.ts themes && thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
   },
