@@ -18,7 +18,7 @@ const DrawnPopoverContent = styled(UiPopover.Content, {
   padding: '4',
   borderRadius: '4',
   backgroundColor: 'background',
-  alignItems: 'center',
+  alignItems: process.env.THESTRALUI_TARGET === 'native' ? 'stretch' : 'center',
 })
 
 export const PopoverContent = createStyledHOC(

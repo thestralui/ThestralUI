@@ -1,3 +1,5 @@
+'use client'
+
 // Styled ListItem = @thestralui/ui's list-item behavior and parts + the default
 // v2-look skin (theme palette, border, cursor, hover/press color, the outlined
 // and active appearances, disabled dimming) and the sizing ladder.
@@ -9,6 +11,7 @@ import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   SystemControlFrame,
   SystemListItem,
@@ -16,7 +19,8 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
-import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
+import { Children, Fragment, isValidElement } from 'react'
+import { useGetThemedIcon, useControlSize } from '@thestralui/helpers-thestralui'
 import {
   type ListItemBehaviorProps,
   ListItemContext,
@@ -27,7 +31,7 @@ import {
   ListItemTitle as ListItemBehaviorTitle,
   useListItem,
 } from '@thestralui/list-item'
-import { textParentInlineProps } from '@thestralui/text'
+import { textParentInlineProps, wrapChildrenInText } from '@thestralui/text'
 
 export type ListItemSize = ComponentSize | boolean
 
@@ -44,6 +48,7 @@ const getListItemFrameSize = styled.dynamic<ListItemSize>((val, env) => {
 })
 
 const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   return {
@@ -55,6 +60,7 @@ const getListItemTextSize = styled.dynamic<ListItemSize>((val, env) => {
 // the subtitle sits one step below the title: the previous rung's font key,
 // or the rung's own at the bottom of the ladder
 const getListItemSubtitleSize = styled.dynamic<ListItemSize>((val, env) => {
+  if (typeof val === 'number') return { fontSize: val, lineHeight: 'normal' }
   const sizing = resolveSizing(val, env)
   if (!sizing) return
   const names = Object.keys(env.sizing.sizes)
@@ -83,6 +89,23 @@ const outlined = {
   borderWidth: 1,
 } as const
 
+// Keep hover feedback under the same conditions as the active state.
+// A row without a matching branch uses normal inactive feedback.
+function rowFeedback(active: unknown) {
+  const color = (value: unknown) => (value ? 'background' : 'background-hover')
+  if (!active || typeof active !== 'object') {
+    return `hover:${color(active)} press:background-press` as const
+  }
+  const branches = active as Record<string, boolean>
+  let feedback = 'hover:' + color(branches.default)
+  for (const key in branches) {
+    if (key !== 'default' && branches[key] != null) {
+      feedback += ' ' + key + ':hover:' + color(branches[key])
+    }
+  }
+  return `${feedback} press:background-press` as const
+}
+
 export const ListItemFrame = styled(ListItemBehaviorFrame, {
   context: ListItemContext,
   displayName: 'ListItem',
@@ -90,6 +113,9 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
   borderColor: 'border-color disabled:border-color-disabled',
   color: 'color',
   cursor: 'default',
+  // A row can be flush with a scrollport. Keep both pixels of its
+  // keyboard ring inside the row with a pixel of surface to spare.
+  ...(isWeb && { outlineOffset: 'focus-visible:-3px' }),
 
   variants: {
     size: getListItemFrameSize,
@@ -98,7 +124,7 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
       outlined,
     },
 
-    active: { true: {} },
+    active: styled.dynamic<boolean>(),
 
     disabled: {
       true: {
@@ -108,17 +134,16 @@ export const ListItemFrame = styled(ListItemBehaviorFrame, {
     },
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 }).resolve((props) => {
-  if (props.role === 'presentation' || props.role === 'none') return
+  if (props.disabled === true || props.role === 'presentation' || props.role === 'none')
+    return
   return {
     backgroundColor:
       props.variant === 'outlined'
         ? 'hover:transparent press:transparent'
-        : props.active
-          ? 'hover:background press:background-press'
-          : 'hover:background-hover press:background-press',
+        : rowFeedback(props.active),
     borderColor: 'hover:border-color-hover press:border-color-press',
   }
 })
@@ -130,7 +155,7 @@ export const ListItemText = styled(ListItemBehaviorText, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -141,7 +166,7 @@ export const ListItemTitle = styled(ListItemBehaviorTitle, {
     size: getListItemTextSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -152,7 +177,7 @@ export const ListItemSubtitle = styled(ListItemBehaviorSubtitle, {
     size: getListItemSubtitleSize,
   } as const,
   defaultVariants: {
-    size: 'md',
+    size: true,
   },
 })
 
@@ -167,7 +192,10 @@ export const ListItemIcon = ({
     color: context.color,
   })
 
-  return getThemedIcon(children)
+  const icons = Children.map(children, (child) =>
+    isValidElement(child) && child.type !== Fragment ? getThemedIcon(child) : child
+  )
+  return <>{wrapChildrenInText(ListItemText, { children: icons })}</>
 }
 
 const ListItemComponent = createStyledHOC(
@@ -176,14 +204,17 @@ const ListItemComponent = createStyledHOC(
     // the `icon` prop is themed here, before the frame renders, so the skin
     // resolves its px up front instead of reading them back off the context
     const contextSize = ListItemContext.useStyledContext()?.size
-    const size = props.size ?? contextSize ?? 'md'
+    const size = useControlSize(props.size ?? contextSize ?? true)
     const scaleIcon = props.scaleIcon ?? 1
-    const iconSize = props.iconSize ?? listItemIconPx(size, scaleIcon)
-    const { props: listItemProps, nativeProps } = useListItem({
-      ...props,
-      iconSize,
-      scaleIcon: props.iconSize == null ? 1 : scaleIcon,
-    })
+    const iconSize = listItemIconPx(props.iconSize ?? size, scaleIcon)
+    const { props: listItemProps, nativeProps } = useListItem(
+      {
+        ...props,
+        iconSize,
+        scaleIcon: 1,
+      },
+      { Title: ListItemTitle, Subtitle: ListItemSubtitle, Text: ListItemText }
+    )
     if (nativeProps) {
       const { frame, ...row } = nativeProps
       return (

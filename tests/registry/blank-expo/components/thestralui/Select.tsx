@@ -17,6 +17,7 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import {
   Select as SelectBehavior,
   SelectNativeComponentContext,
@@ -26,6 +27,15 @@ import {
 import { SizableText } from '@thestralui/text'
 
 export type SelectSize = ComponentSize | boolean
+
+// The menu uses the same dimensions with the v5 and v6 trigger scales.
+const menuMetrics = {
+  labelInline: 10,
+  labelBlock: 6,
+  itemCorner: 6,
+  gutter: 4,
+  elevation: '0 12px 28px rgba(0, 0, 0, 0.2)',
+} as const
 
 const SelectContext = createStyledContext<{ size?: SelectSize; disabled?: boolean }>({
   size: 'md',
@@ -79,12 +89,22 @@ const selectNativeSizing = selectSizing((rung) => {
   }
 })
 
+// The HTML select inherits its label's opacity on hover and press.
+const nativeSelectBorder =
+  'border-color hover:placeholder-color/83 dark:hover:placeholder-color/55 press:color/67 dark:press:color/39 disabled:border-color-disabled dark:disabled:border-color-disabled'
+
 const SelectNative = styled(SizableText, {
   displayName: 'SelectNative',
-  render: 'select',
+  render: isWeb ? htmlTemplates.select : htmlTemplates.select.type,
   backgroundColor: 'background hover:background-hover disabled:background/45',
-  borderColor: 'border-color disabled:border-color-disabled',
+  borderColor: isWeb ? nativeSelectBorder : 'border-color disabled:border-color-disabled',
   borderWidth: 1,
+  ...(isWeb && {
+    outlineStyle: 'focus-visible:solid',
+    outlineColor: 'focus-visible:var(--t-focus-ring, var(--outline-color))',
+    outlineWidth: 'focus-visible:2px',
+    outlineOffset: 'focus-visible:1px',
+  }),
   color: 'color disabled:placeholder-color',
   userSelect: 'none',
 })
@@ -122,11 +142,15 @@ const selectRow = {
 export const SelectTrigger = styled(SelectBehavior.Trigger, {
   displayName: 'SelectTrigger',
   ...selectRow,
+  ...(!isWeb && { flexShrink: 1, minWidth: 0 }),
   backgroundColor:
     'background hover:background-hover press:background-press disabled:background/45',
-  borderColor: 'border-color hover:border-color-hover disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'border-color dark:hover:border-color-hover disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : 'border-color hover:border-color-hover disabled:border-color-disabled',
   borderWidth: 1,
   outlineWidth: 'focus-visible:2px',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   ...selectSizing(frameSize),
 })
 
@@ -155,8 +179,8 @@ export const SelectLabel = styled(SelectBehavior.Label, {
   displayName: 'SelectLabel',
   color: 'color-10',
   fontWeight: '600',
-  paddingHorizontal: 10,
-  paddingVertical: 6,
+  paddingHorizontal: menuMetrics.labelInline,
+  paddingVertical: menuMetrics.labelBlock,
   ...selectText,
 })
 
@@ -168,9 +192,11 @@ export const SelectItem = styled(SelectBehavior.Item, {
   overflow: 'hidden',
   cursor: 'default',
   outlineOffset: -1,
-  borderRadius: 6,
+  borderRadius: menuMetrics.itemCorner,
   backgroundColor: 'hover:background-hover press:background-press focus:background-focus',
   outlineWidth: 'focus-visible:1px',
+  // Limit the hover fade while the keyboard ring is visible.
+  ...(isWeb && { opacity: 'light:focus:hover:0.93' }),
   ...selectSizing(
     ({ paddingInline: paddingHorizontal, paddingBlock: paddingVertical }) => ({
       gap: paddingVertical,
@@ -198,7 +224,7 @@ export const SelectItemIndicator = styled(SelectBehavior.ItemIndicator, {
 export const SelectIndicator = styled(SelectBehavior.Indicator, {
   displayName: 'SelectIndicator',
   backgroundColor: 'background-focus',
-  borderRadius: 6,
+  borderRadius: menuMetrics.itemCorner,
 })
 
 export const SelectViewport = styled(SelectBehavior.Viewport, {
@@ -208,8 +234,8 @@ export const SelectViewport = styled(SelectBehavior.Viewport, {
   borderRadius: '5',
   borderWidth: 1,
   maxHeight: 300,
-  padding: 4,
-  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.2)',
+  padding: menuMetrics.gutter,
+  boxShadow: menuMetrics.elevation,
 })
 
 const scrollButtonStyle = {
@@ -235,7 +261,7 @@ export const SelectSeparator = styled(SelectBehavior.Separator, {
   displayName: 'SelectSeparator',
   backgroundColor: 'border-color',
   height: 1,
-  marginVertical: 4,
+  marginVertical: menuMetrics.gutter,
 })
 
 export type SelectRootProps<

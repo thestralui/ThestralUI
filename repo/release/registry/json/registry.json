@@ -312,10 +312,7 @@
           "background",
           "background-hover",
           "background-press",
-          "border-color",
           "border-color-disabled",
-          "border-color-hover",
-          "border-color-press",
           "outline-color",
           "color"
         ],
@@ -335,7 +332,8 @@
         "@thestralui/core",
         "@thestralui/helpers-thestralui",
         "@thestralui/select",
-        "@thestralui/text"
+        "@thestralui/text",
+        "@thestralui/web"
       ],
       "categories": [
         "form",
@@ -379,7 +377,7 @@
       ],
       "meta": {
         "tokens": [
-          "background-focus"
+          "color"
         ]
       }
     },
@@ -439,7 +437,8 @@
           "border-color-disabled",
           "border-color-hover",
           "border-color-press",
-          "outline-color"
+          "outline-color",
+          "placeholder-color"
         ],
         "states": [
           "disabled",
@@ -481,6 +480,9 @@
           "level2",
           "level3",
           "level4"
+        ],
+        "states": [
+          "pressed"
         ]
       }
     },
@@ -501,7 +503,9 @@
       "meta": {
         "tokens": [
           "background",
+          "border-color",
           "border-color-disabled",
+          "color",
           "outline-color"
         ],
         "themes": [
@@ -614,6 +618,9 @@
       "type": "registry:lib",
       "title": "facets",
       "description": "Composable Surface facets: filled, outlined, elevated, rounded (chrome, static styles only) and interactive (hover/press/focus pseudos). Canonical boolean variants, pure functions of theme generics + conventional variables, spreadable into any styled() variants block. Nothing on by default.",
+      "dependencies": [
+        "@thestralui/core"
+      ],
       "categories": [
         "layout"
       ],

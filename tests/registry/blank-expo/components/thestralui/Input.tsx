@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Input/TextArea = the unstyled @thestralui/ui Input/TextArea behavior
 // primitives + the default v2-look skin (theme palette, border, background, font
 // family, hover/focus color styling, and the size table), layered here in
@@ -27,15 +29,15 @@ export type InputSize = ComponentSize | boolean
 
 // Keep the dependency on the platform entry in the emitted declaration.
 // Inferring the skin directly would bake the web editor's events into native builds.
-type Field = typeof UiInput.__tama
-type SizedField = ThestralUIComponent<
-  Field[0],
-  Field[1],
-  Field[2],
-  Field[3],
-  { size?: InputSize },
-  Field[5]
->
+type SizedField<Field extends typeof UiInput.__tama | typeof UiTextArea.__tama> =
+  ThestralUIComponent<
+    Field[0],
+    Field[1],
+    Field[2],
+    Field[3],
+    { size?: InputSize },
+    Field[5]
+  >
 
 const fieldSize = styled.dynamic<InputSize>((value, env) => {
   const preset = resolveSizing(value, env)
@@ -57,9 +59,12 @@ const inputSkin = {
   color: 'color disabled:placeholder-color',
   placeholderTextColor: 'placeholder-color',
   backgroundColor: 'background disabled:background/45',
-  borderColor:
-    'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
+  borderColor: isWeb
+    ? 'border-color dark:hover:border-color-hover dark:focus:border-color-focus disabled:border-color-disabled dark:disabled:border-color-disabled'
+    : 'border-color hover:border-color-hover focus:border-color-focus disabled:border-color-disabled',
   borderWidth: 1,
+  // Leave the surface visible between the focused border and the ring.
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' as const }),
   outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
   outlineWidth: 'focus-visible:2px',
   outlineStyle: 'focus-visible:solid',
@@ -74,29 +79,60 @@ const inputSkin = {
 const customFieldBox =
   /^(?:style|boxSizing|fontSize|h|w|height|width|blockSize|writingMode|p[xytrbl]?|b[trbl]?w)$|^padding|^border(?!.*(?:Color|Radius)$)|^\$|Style$/
 
+// Browsers estimate the default 20-character field from different glyphs.
+// Reserve a font-relative measure that survives a font swap and still lets
+// flex layout stretch or shrink the field. Firefox needs field-sizing to
+// relinquish its built-in measure. Textareas keep their HTML rows and cols.
+const intrinsicInputSize = {
+  fieldSizing: 'content',
+  contain: 'inline-size',
+  containIntrinsicInlineSize: '12em',
+} as const
+
+// Reserve three quarters of a narrow field for its text.
+function narrowFieldPadding(width: number) {
+  return width / 8
+}
+
 const InputFrame = styled(UiInput, {
   displayName: 'Input',
   className: 'is_Input',
   ...inputSkin,
 }).resolve((props, env) => {
-  // Some system fonts reserve a taller line than the compact preset requests.
-  // An authored width can set the block axis under inherited vertical writing.
+  // A narrow explicit width opts out of the preferred touch width. Keep
+  // padding small enough that the editor still has room for text.
+  if (
+    !isWeb &&
+    typeof props.width === 'number' &&
+    props.width >= 0 &&
+    props.width < nativeControlTarget.minimum
+  ) {
+    return { minWidth: 0, paddingInline: narrowFieldPadding(props.width) }
+  }
   if (
     !isWeb ||
-    (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
-    !env.sizing.sizes.xs ||
     props.multiline ||
     (props.rows ?? 0) > 1 ||
     (props.numberOfLines ?? 0) > 1 ||
-    (props.className && props.className !== 'is_Input')
+    (props.type && !/^(text|search|email|password|url|tel|number)$/i.test(props.type))
   )
     return
+  // Some system fonts reserve a taller line than the compact preset requests.
+  // An authored width can set the block axis under inherited vertical writing.
+  if (
+    (props.size === true ? env.sizing.default : props.size) !== 'xs' ||
+    !env.sizing.sizes.xs ||
+    (props.className && props.className !== 'is_Input')
+  )
+    return intrinsicInputSize
   for (const key in props) {
-    if (customFieldBox.test(key)) return
+    if (customFieldBox.test(key)) return intrinsicInputSize
   }
   const space: Readonly<Record<string, Variable | undefined>> = env.tokens.space
   const inset = space[env.sizing.sizes.xs.paddingBlock]?.variable
-  if (inset) return { maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
+  return inset
+    ? { ...intrinsicInputSize, maxBlockSize: `calc(1lh + 2 * ${inset} + 2px)` }
+    : intrinsicInputSize
 })
 
 const TextAreaFrame = styled(UiTextArea, {
@@ -106,28 +142,37 @@ const TextAreaFrame = styled(UiTextArea, {
 })
 
 // v5 provides field subthemes. Other configs can inherit the parent theme.
-export const Input: SizedField = createStyledHOC(InputFrame, function Input(props, ref) {
-  if (!isWeb && shouldRenderNativePlatform(props.native))
-    return <UiInput {...props} ref={ref} />
-  return (
-    <Theme name={'Input' as ThemeName}>
-      <InputFrame ref={ref} {...props} />
-    </Theme>
-  )
-})
-
-export const TextArea: SizedField = createStyledHOC(
-  TextAreaFrame,
-  function TextArea(props, ref) {
+export const Input: SizedField<typeof UiInput.__tama> = createStyledHOC(
+  InputFrame,
+  function Input(props, ref) {
     if (!isWeb && shouldRenderNativePlatform(props.native))
-      return <UiTextArea {...props} ref={ref} />
+      return <UiInput {...props} ref={ref} />
     return (
-      <Theme name={'TextArea' as ThemeName}>
-        <TextAreaFrame ref={ref} {...props} />
+      <Theme name={'Input' as ThemeName}>
+        <InputFrame ref={ref} {...props} />
       </Theme>
     )
   }
 )
+
+// Preserve the platform's primary call signature when adding the size variant.
+// On web this gives inline handlers a textarea target, while the regular styled
+// signature still accepts handlers annotated for the earlier Input binding.
+type TextAreaCall = typeof UiTextArea extends {
+  (props: infer Primary): unknown
+  (props: never): unknown
+}
+  ? React.FunctionComponent<Primary & { size?: InputSize }>
+  : unknown
+export const TextArea = createStyledHOC(TextAreaFrame, function TextArea(props, ref) {
+  if (!isWeb && shouldRenderNativePlatform(props.native))
+    return <UiTextArea {...props} ref={ref} />
+  return (
+    <Theme name={'TextArea' as ThemeName}>
+      <TextAreaFrame ref={ref} {...props} />
+    </Theme>
+  )
+}) as TextAreaCall & SizedField<typeof UiTextArea.__tama>
 
 export type InputProps = GetProps<typeof Input>
 export type TextAreaProps = GetProps<typeof TextArea>

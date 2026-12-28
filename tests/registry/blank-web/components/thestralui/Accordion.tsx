@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Accordion = the unstyled @thestralui/ui Accordion behavior + the default
 // v2-look skin on its Trigger and Content (theme background, padding, cursor,
 // and hover/focus/press color styling). The behavior frames keep only the

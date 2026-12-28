@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Card = the unstyled @thestralui/ui Card behavior (structural layout) +
 // the default v2-look skin (theme background) and the size table: size-derived
 // radius on the frame, size-derived padding on Header/Footer. Single skin

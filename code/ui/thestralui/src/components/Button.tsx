@@ -1,6 +1,5 @@
 'use client'
 
-import { useControlSize } from './useControlSize'
 // Styled Button = @thestralui/ui's button behavior and parts + the default v2-look
 // skin, assembled here in `thestralui`. @thestralui/ui deliberately ships no Button of
 // its own: no two buttons are alike, so it exposes `useButton` and the frame,
@@ -32,7 +31,7 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget, useControlSize } from '@thestralui/helpers-thestralui'
 import { textParentInlineProps } from '@thestralui/text'
 import { isValidElement } from 'react'
 

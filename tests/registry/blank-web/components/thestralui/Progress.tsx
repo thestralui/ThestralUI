@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Progress = the unstyled @thestralui/ui Progress behavior (the clip + the
 // size-derived track height + the indeterminate/complete/loading state machine)
 // + the default v2-look skin (theme background on the track and indicator, pill
@@ -10,15 +12,18 @@ import {
   type ProgressExtraProps,
 } from '@thestralui/progress'
 
+// Both paints and the saturated corner stay independent of the spacing scale.
+const progressSkin = { track: 'background', fill: 'color', pill: 100_000 } as const
+
 export const ProgressIndicator = styled(UiProgressIndicator, {
   displayName: 'ProgressIndicator',
-  backgroundColor: 'background',
+  backgroundColor: progressSkin.fill,
 })
 
 const ProgressFrame = styled(UiProgress, {
   displayName: 'Progress',
-  backgroundColor: 'background',
-  borderRadius: 100_000,
+  backgroundColor: progressSkin.track,
+  borderRadius: progressSkin.pill,
 })
 
 export const Progress = withStaticProperties(ProgressFrame, {

@@ -61,7 +61,7 @@ const DrawnRadioItem = styled(RadioItemControl, {
   // Compact hosts resolve outside the checked theme. Resolve the surface
   // alongside the indicator in the behavior instead.
   ...(!nativeControlTarget.host && { backgroundColor: surface }),
-  borderColor: 'color-10 hover:color-10 press:color-10 disabled:border-color-disabled',
+  borderColor: 'color hover:color press:color disabled:border-color-disabled',
   borderRadius: radioMetrics.circularRadius,
   borderWidth: radioMetrics.ring,
   // Selection inverts the theme. Keep the mauve ring on the page

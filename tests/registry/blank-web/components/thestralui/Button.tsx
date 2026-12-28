@@ -1,3 +1,5 @@
+'use client'
+
 // Styled Button = @thestralui/ui's button behavior and parts + the default v2-look
 // skin, assembled here in `thestralui`. @thestralui/ui deliberately ships no Button of
 // its own: no two buttons are alike, so it exposes `useButton` and the frame,
@@ -14,9 +16,12 @@ import {
 } from '@thestralui/button'
 import {
   type ComponentSize,
+  type FlatStyleValue,
+  type WithDeclaredVariants,
   createStyledContext,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   type ResolvedSizing,
   type SizingEnv,
@@ -26,11 +31,13 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget, useControlSize } from '@thestralui/helpers-thestralui'
 import { textParentInlineProps } from '@thestralui/text'
 import { isValidElement } from 'react'
 
 export type ButtonSize = ComponentSize | boolean
+
+const buttonMetrics = { lineWidth: 1, circularRadius: 1000 } as const
 
 const ButtonContext = createStyledContext<
   { size?: ButtonSize } & Pick<ButtonBehaviorProps, 'color' | 'fontWeight'>
@@ -49,7 +56,7 @@ const buttonIconSize = (size?: ButtonSize) => buttonSizing(size)?.icon ?? 16
 const getButtonFrameSize = styled.dynamic<ButtonSize>((val, env) => {
   const sizing = resolveSizing(val, env)
   if (!sizing) return
-  const borderedHeight = sizing.height + 2
+  const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
   return {
     // At accessibility sizes give the title the whole interior. A joining
     // script can gain width when the last letter takes its final form.
@@ -80,6 +87,7 @@ const getButtonTextSize = styled.dynamic<ButtonSize>((val, env) => {
 })
 
 const borderedVariant = {
+  ...(isWeb && { outlineOffset: 'dark:focus-visible:1px' as const }),
   borderColor: 'border-color disabled:border-color-disabled',
   opacity: 'disabled:1',
 } as const
@@ -124,10 +132,16 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   // height below accounts for, so the variants line up
   borderColor: 'transparent',
   borderStyle: 'solid',
-  borderWidth: 1,
+  borderWidth: buttonMetrics.lineWidth,
   cursor: 'web:pointer',
-  opacity: 'press:0.7 disabled:1',
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // The light tint ramp already stops at the AA limit on press.
+  // Fading the whole button into the page breaks that pairing.
+  opacity: isWeb ? 'press:1 dark:press:0.7 disabled:1' : 'press:0.7 disabled:1',
+  // In a reversed light theme the usual ring is too pale for the page.
+  // On ordinary light buttons these two tokens have the same value.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 17%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {
@@ -150,25 +164,26 @@ const ButtonFrameBase = styled(ButtonBehaviorFrame, {
   },
 })
 
-export const ButtonFrame = ButtonFrameBase.resolve((props, env) => {
-  if (!props.circular) return
-  const sizing = buttonSizing(props.size as ButtonSize, env)
-  if (!sizing) return
-  // the control height plus the frame's 1px border on each side
-  const borderedHeight = sizing.height + 2
-  const side = GlassButton
-    ? Math.max(nativeControlTarget.minimum, borderedHeight)
-    : borderedHeight
-  return {
-    borderRadius: 1000,
-    paddingHorizontal: 0,
-    height: side,
-    maxHeight: side,
-    maxWidth: side,
-    minWidth: side,
-    width: side,
-  }
-})
+export const ButtonFrame: WithDeclaredVariants<typeof ButtonFrameBase, 'variant'> =
+  ButtonFrameBase.resolve((props, env) => {
+    if (!props.circular) return
+    const sizing = buttonSizing(props.size as ButtonSize, env)
+    if (!sizing) return
+    // the control height plus the frame's 1px border on each side
+    const borderedHeight = sizing.height + 2 * buttonMetrics.lineWidth
+    const side = GlassButton
+      ? Math.max(nativeControlTarget.minimum, borderedHeight)
+      : borderedHeight
+    return {
+      borderRadius: buttonMetrics.circularRadius,
+      paddingHorizontal: 0,
+      height: side,
+      maxHeight: side,
+      maxWidth: side,
+      minWidth: side,
+      width: side,
+    }
+  })
 
 export const ButtonText = styled(ButtonBehaviorText, {
   context: ButtonContext,
@@ -231,7 +246,7 @@ function buttonSymbol(icon: ButtonBehaviorProps['icon']) {
 }
 
 type ButtonOptions = ButtonBehaviorProps & {
-  size?: ButtonSize
+  size?: FlatStyleValue<ButtonSize>
   theme?: ThemeProps['name']
 }
 
@@ -239,6 +254,7 @@ const ButtonComponent = createStyledHOC(
   ButtonFrame,
   function Button(props: ButtonOptions, ref) {
     const context = ButtonContext.useStyledContext()
+    const preset = useControlSize(props.size ?? context?.size)
     const button = useButton(props, {
       Text: ButtonText,
       // Give a lone title the available width. An intrinsic-width text node
@@ -247,7 +263,7 @@ const ButtonComponent = createStyledHOC(
         !props.icon && !props.iconAfter && typeof props.children === 'string'
           ? { flexGrow: 1, textAlign: 'center' }
           : undefined,
-      iconSize: buttonIconSize(props.size ?? context?.size ?? 'md'),
+      iconSize: buttonIconSize(preset),
     })
     // Build-time targeting removes this branch from the package. The platform
     // export also protects copied skins built without a ThestralUI target.
@@ -272,7 +288,6 @@ const ButtonComponent = createStyledHOC(
         typeof variant === 'string' && Object.hasOwn(buttonVariants, variant)
           ? buttonVariants[variant as keyof typeof buttonVariants]
           : undefined
-      const preset = props.size ?? context?.size
       const controlSize =
         preset === 'xs' || preset === 'sm' || preset === 'lg' || preset === 'xl'
           ? preset

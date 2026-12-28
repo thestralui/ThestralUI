@@ -1,3 +1,5 @@
+'use client'
+
 // styled Sheet = the unstyled @thestralui/ui Sheet behavior primitive + the
 // default v2-look skin, layered here in `thestralui`. Single skin definition; the
 // shadcn registry item is generated from this file.
@@ -5,6 +7,7 @@ import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type Combined,
   createRefComponent,
+  createStyledHOC,
   type GetProps,
   type GetRef,
   styled,
@@ -17,15 +20,20 @@ import {
   useSheetContext,
 } from '@thestralui/sheet'
 
-const handleHeight = 10
+const handleMetrics = {
+  height: 10,
+  pill: 1000,
+  sideSpace: '35%',
+  roundingAllowance: 1,
+} as const
 
 const SheetHandleFrame = styled(SheetBehavior.Handle, {
   displayName: 'SheetHandle',
-  height: handleHeight,
-  borderRadius: 1000,
+  height: handleMetrics.height,
+  borderRadius: handleMetrics.pill,
   backgroundColor: 'color-5',
   zIndex: process.env.THESTRALUI_TARGET === 'native' ? 0 : 10,
-  marginHorizontal: '35%',
+  marginHorizontal: handleMetrics.sideSpace,
   marginBottom: '2',
   // Handle opacity aesthetics live in the skin, not the behavior package.
   opacity: '0.5 hover:0.7',
@@ -57,14 +65,14 @@ export const SheetHandle = createRefComponent<
           0,
           Math.ceil(
             (nativeControlTarget.minimum -
-              (typeof props.height === 'number' ? props.height : handleHeight)) /
+              (typeof props.height === 'number' ? props.height : handleMetrics.height)) /
               2
           )
         )
       : 0
   // Android floors hit insets to whole physical pixels. At fractional
   // densities leave a point for the rounding of both the mark and its slop.
-  const inset = needed > 0 ? needed + 1 : 0
+  const inset = needed > 0 ? needed + handleMetrics.roundingAllowance : 0
   return (
     <SheetHandleFrame
       ref={ref}
@@ -85,14 +93,34 @@ export const SheetOverlay = styled(SheetBehavior.Overlay, {
   opacity: 0.45,
 })
 
-export const SheetContainer = styled(SheetBehavior.Container, {
+const DrawnSheetContainer = styled(SheetBehavior.Container, {
   displayName: 'SheetContainer',
+  borderTopLeftRadius: '6',
+  borderTopRightRadius: '6',
+  overflow: 'hidden',
   // no padding on the Container: the keyboard-avoidance measures this frame, and
   // in snapPointsMode="fit" any vertical padding here inflates the frame beyond
   // the preserved fit height, so the keyboard lift is off by exactly the padding
   // (SheetWebKeyboard geometry). Content inset comes from the ScrollView skin +
   // the consumer's own content padding, matching the pre-skin baseline.
 })
+
+// The system presenter already clips its content. Follow the same renderer
+// choice as Sheet.Background so only drawn sheets add a second rounded edge.
+export const SheetContainer =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? DrawnSheetContainer
+    : createStyledHOC(
+        SheetBehavior.Container,
+        function SheetContainer(props, ref) {
+          const { onlyShowContainer } = useSheetContext(props.scope)
+          const Container = onlyShowContainer
+            ? SheetBehavior.Container
+            : DrawnSheetContainer
+          return <Container {...props} ref={ref} />
+        },
+        { displayName: 'SheetContainer', staticConfig: { memo: true } }
+      )
 
 export const SheetBackground = styled(SheetBehavior.Background, {
   displayName: 'SheetBackground',

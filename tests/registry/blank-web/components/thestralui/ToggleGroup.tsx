@@ -10,6 +10,7 @@ import {
   type ComponentSize,
   createRefComponent,
   type GetProps,
+  isWeb,
   resolveSizing,
   style,
   styled,
@@ -41,8 +42,13 @@ export const ToggleGroupItem = styled(UiToggleGroup.Item, {
     'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
   borderWidth: 1,
   paddingInline: '2',
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // A selected neighbor can invert the adjacent surface. Clear both
+  // one-pixel borders before drawing the shared keyboard ring.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 49%, border-color-disabled) disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
   outlineWidth: 'focus-visible:2px',
+  ...(isWeb && { outlineOffset: 'focus-visible:2px' }),
   outlineStyle: 'focus-visible:solid',
   zIndex: 'focus-visible:10',
   variants: {

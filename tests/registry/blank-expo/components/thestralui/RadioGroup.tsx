@@ -1,8 +1,11 @@
+'use client'
+
 import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
   type ComponentSize,
   createStyledHOC,
   type GetProps,
+  isWeb,
   resolveSizing,
   styled,
   withStaticProperties,
@@ -14,7 +17,11 @@ export type RadioGroupSize = ComponentSize | boolean
 // a radio reads as a control next to its label, so it matches the checkbox
 // square and the switch track height rather than the icon square
 const getRadioSize = styled.dynamic<RadioGroupSize>((val, env) => {
-  const sizing = resolveSizing(val, env)
+  if (val === false) return
+  // Older callers can still pass pixel lengths or token strings at runtime.
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0)
+    return { width: val, height: val }
+  const sizing = resolveSizing(val, env) ?? resolveSizing(true, env)
   if (!sizing) return
   return {
     width: sizing.square,
@@ -26,9 +33,15 @@ export const RadioGroupFrame = styled(RadioGroupBehavior, {
   displayName: 'RadioGroup',
 })
 
+const radioMetrics = { ring: 1, dot: '50%', circularRadius: 1000 } as const
+
+const surface =
+  'background hover:background-hover press:background-press disabled:background/45'
+
 const RadioItemControl = nativeControlTarget.host
   ? createStyledHOC(RadioGroupBehavior.Item, (props, ref) => (
       <RadioGroupBehavior.Item
+        backgroundColor={surface}
         {...(!props.asChild && nativeControlTarget.host)}
         {...props}
         ref={ref}
@@ -36,7 +49,7 @@ const RadioItemControl = nativeControlTarget.host
     ))
   : RadioGroupBehavior.Item
 
-export const RadioGroupItem = styled(RadioItemControl, {
+const DrawnRadioItem = styled(RadioItemControl, {
   displayName: 'RadioGroupItem',
   // Adjacent desktop radios need space for their expanded hit areas.
   ...(process.env.THESTRALUI_TARGET === 'web' && { minWidth: 24, minHeight: 24 }),
@@ -45,13 +58,18 @@ export const RadioGroupItem = styled(RadioItemControl, {
   activeTheme: 'brand',
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor:
-    'background hover:background-hover press:background-press disabled:background/45',
-  borderColor:
-    'border-color hover:border-color-hover press:border-color-press disabled:border-color-disabled',
-  borderRadius: 1000,
-  borderWidth: 1,
-  outlineColor: 'focus-visible:outline-color disabled:border-color-disabled',
+  // Compact hosts resolve outside the checked theme. Resolve the surface
+  // alongside the indicator in the behavior instead.
+  ...(!nativeControlTarget.host && { backgroundColor: surface }),
+  borderColor: 'color hover:color press:color disabled:border-color-disabled',
+  borderRadius: radioMetrics.circularRadius,
+  borderWidth: radioMetrics.ring,
+  // Selection inverts the theme. Keep the mauve ring on the page
+  // side of the border so the two strokes remain distinct.
+  outlineColor: isWeb
+    ? 'focus-visible:color-mix(in srgb, outline-color 44%, border-color-disabled) dark:focus-visible:outline-color disabled:border-color-disabled'
+    : 'focus-visible:outline-color disabled:border-color-disabled',
+  ...(isWeb && { outlineOffset: 'focus-visible:1px' }),
   outlineStyle: 'focus-visible:solid',
   outlineWidth: 'focus-visible:2px',
   variants: {
@@ -68,11 +86,24 @@ export const RadioGroupItem = styled(RadioItemControl, {
   },
 })
 
+// Platform radios use the caller's layout before the drawn skin adds its
+// dimensions. The HTML label already reserves the full pointer target.
+export const RadioGroupItem =
+  nativeControlTarget.host || process.env.THESTRALUI_TARGET === 'web'
+    ? createStyledHOC(
+        DrawnRadioItem,
+        (props, ref) => (
+          <DrawnRadioItem {...props} {...{ _nativeLayout: props }} ref={ref} />
+        ),
+        { disableTheme: true }
+      )
+    : DrawnRadioItem
+
 export const RadioGroupIndicator = styled(RadioGroupBehavior.Indicator, {
   displayName: 'RadioGroupIndicator',
-  width: '50%',
-  height: '50%',
-  borderRadius: 1000,
+  width: radioMetrics.dot,
+  height: radioMetrics.dot,
+  borderRadius: radioMetrics.circularRadius,
   backgroundColor: 'color',
 })
 

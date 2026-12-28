@@ -1,6 +1,5 @@
 'use client'
 
-import { useControlSize } from './useControlSize'
 // Styled ListItem = @thestralui/ui's list-item behavior and parts + the default
 // v2-look skin (theme palette, border, cursor, hover/press color, the outlined
 // and active appearances, disabled dimming) and the sizing ladder.
@@ -21,7 +20,7 @@ import {
   withStaticProperties,
 } from '@thestralui/core'
 import { Children, Fragment, isValidElement } from 'react'
-import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
+import { useGetThemedIcon, useControlSize } from '@thestralui/helpers-thestralui'
 import {
   type ListItemBehaviorProps,
   ListItemContext,
