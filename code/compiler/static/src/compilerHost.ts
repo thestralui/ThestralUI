@@ -1640,6 +1640,8 @@ export function createThestralUICompilerHost(
     const staticConfig = component.staticConfig as StaticConfig
     return (
       compilerStyleProps.has(name) ||
+      // Native Text resolves conditional line limits even without a web variant.
+      (platform === 'native' && !!staticConfig.isText && name === 'numberOfLines') ||
       name in (options.thestraluiConfig.shorthands ?? {}) ||
       !!staticConfig.validStyles?.[name] ||
       !!staticConfig.variants?.[name]
@@ -3191,12 +3193,20 @@ export function createThestralUICompilerHost(
         const pressable = input.element.entries.some(
           (entry) => entry.kind === 'prop' && /^on[A-Z]/.test(entry.name)
         )
-        // Native projections can change the author's prop name. Retain
-        // selectable when the style pass consumes userSelect on Text.
+        // Text styles can project to RN props. A variant like numberOfLines
+        // may itself be consumed, so only a surviving prop can override the split.
         const hostDefaults = Object.keys(staticDefaultProps)
-        if (component.staticConfig.isText && !hostDefaults.includes('selectable')) {
-          hostDefaults.push('selectable')
+        if (component.staticConfig.isText) {
+          for (const name of ['selectable', 'numberOfLines', 'ellipsizeMode']) {
+            if (!hostDefaults.includes(name)) hostDefaults.push(name)
+          }
         }
+        const survivesOnHost = (name: string) =>
+          !isPropIgnored(name) &&
+          (name in props ||
+            input.element.entries.some(
+              (entry) => entry.kind === 'prop' && entry.name === name
+            ))
         const defaultViewProps = component.domTag
           ? []
           : hostDefaults.filter(
@@ -3205,9 +3215,7 @@ export function createThestralUICompilerHost(
                 split.viewProps &&
                 name in split.viewProps &&
                 (name !== 'suppressHighlighting' || pressable) &&
-                !input.element.entries.some(
-                  (entry) => entry.kind === 'prop' && entry.name === name
-                )
+                !survivesOnHost(name)
             )
         for (const name of defaultViewProps) {
           const value = (split.viewProps as Record<string, unknown>)[name]

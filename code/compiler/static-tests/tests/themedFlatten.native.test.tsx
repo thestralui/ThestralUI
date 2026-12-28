@@ -654,7 +654,7 @@ test.each([true, false])(
     try {
       const { exports: compiled } = await executeCompiled(
         `
-          import { SizableText, View, styled } from 'thestralui'
+          import { SizableText, Text, View, styled } from 'thestralui'
           const CappedText = styled(SizableText, {
             color: '$color',
             numberOfLines: 2,
@@ -667,6 +667,9 @@ test.each([true, false])(
             return <>
               <CappedText testID="capped">a</CappedText>
               <CappedText testID="override" numberOfLines={3}>b</CappedText>
+              <SizableText testID="direct" numberOfLines={4}>c</SizableText>
+              <Text testID="conditional" numberOfLines="1 native:5">e</Text>
+              <SizableText testID="ellipsis" textOverflow="ellipsis">d</SizableText>
               <Labelled testID="labelled" />
             </>
           }
@@ -698,6 +701,12 @@ test.each([true, false])(
       expect(node('override').props).toMatchObject({
         numberOfLines: 3,
         allowFontScaling: false,
+      })
+      expect(node('direct').props.numberOfLines).toBe(4)
+      expect(node('conditional').props.numberOfLines).toBe(5)
+      expect(node('ellipsis').props).toMatchObject({
+        numberOfLines: 1,
+        ellipsizeMode: 'tail',
       })
       expect(node('labelled').props.accessibilityLabel).toBe('box')
 
