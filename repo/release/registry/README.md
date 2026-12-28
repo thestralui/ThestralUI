@@ -84,14 +84,14 @@ generated artifacts and the generator-owned blank-app copies.
 
 ## Layout
 
-```
-registry/
-  schema/           vendored shadcn registry + registry-item JSON schemas
-  json/             GENERATED (checked in): registry.json + r/<name>.json
-  ci/blank-web/     blank vite+thestralui app — install target + web smoke
-  ci/blank-expo/    blank expo+thestralui app — install target + native smoke
-scripts/
-  generate-registry.ts   CLI: build | check | validate | drift | write-consumers
-  registry-install.ts    minimal shadcn-compatible installer (used by CI)
+```text
+repo/release/
+  generate-registry.ts   build, check, validate, drift and write-consumers
+  registry-install.ts    shadcn-compatible installer used by CI
   lib/registry/          generator internals
+  registry/schema/       vendored shadcn registry and item schemas
+  registry/json/         generated index and item payloads
+tests/registry/
+  blank-web/             Vite install and browser smoke tests
+  blank-expo/            Expo install and native smoke tests
 ```
