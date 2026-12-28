@@ -1640,8 +1640,6 @@ export function createThestralUICompilerHost(
     const staticConfig = component.staticConfig as StaticConfig
     return (
       compilerStyleProps.has(name) ||
-      // Native Text resolves conditional line limits even without a web variant.
-      (platform === 'native' && !!staticConfig.isText && name === 'numberOfLines') ||
       name in (options.thestraluiConfig.shorthands ?? {}) ||
       !!staticConfig.validStyles?.[name] ||
       !!staticConfig.variants?.[name]
@@ -2753,6 +2751,20 @@ export function createThestralUICompilerHost(
           'Native style() pieces remain on the runtime path'
         )
       }
+      // Native Text resolves static line limits like styles, even without a
+      // web variant. DOM primitives and dynamic RN props keep their own value.
+      const resolveLineLimit =
+        platform === 'native' &&
+        !component.domTag &&
+        component.staticConfig.isText &&
+        !input.element.entries.some(
+          (entry) =>
+            entry.kind === 'prop' &&
+            entry.name === 'numberOfLines' &&
+            entry.value.kind !== 'static'
+        )
+      const isResolvedProp = (name: string) =>
+        isStyleProp(name, component) || (!!resolveLineLimit && name === 'numberOfLines')
       const propsForConditional = (target: DynamicStyleEntry, value: unknown) => {
         const branchProps: Record<string, unknown> = {}
         if (styleObjectStatic) branchProps.style = styleObjectStatic
@@ -2796,7 +2808,7 @@ export function createThestralUICompilerHost(
         // here would be decided by the build machine instead of the bundle
         if (platform === 'native') {
           for (const [name, value] of Object.entries(branchCompleteProps)) {
-            const clause = isStyleProp(name, component) ? nativeClauseValue(value) : null
+            const clause = isResolvedProp(name) ? nativeClauseValue(value) : null
             if (clause === null || clause === 'live') continue
             if (clause.matched) branchCompleteProps[name] = clause.payload
             else delete branchCompleteProps[name]
@@ -2809,7 +2821,7 @@ export function createThestralUICompilerHost(
       // that state into the bundle.
       if (platform === 'native') {
         const isClauseValue = (name: string, value: unknown) =>
-          isStyleProp(name, component) &&
+          isResolvedProp(name) &&
           ((typeof value === 'string' && flatClausePattern.test(value)) ||
             isClauseObjectValue(value))
         // a clause can also sit inside a variant definition, where it never
@@ -2843,7 +2855,7 @@ export function createThestralUICompilerHost(
         }
         const reducedProps: Record<string, unknown> = {}
         for (const [name, value] of Object.entries(completeProps)) {
-          const clause = isStyleProp(name, component) ? nativeClauseValue(value) : null
+          const clause = isResolvedProp(name) ? nativeClauseValue(value) : null
           if (clause === 'live') {
             return bailout(
               input,
@@ -2980,7 +2992,7 @@ export function createThestralUICompilerHost(
         }))
 
       const isPropIgnored = (name: string) =>
-        isStyleProp(name, component) ||
+        isResolvedProp(name) ||
         isInvalidHostStyleProp(name, component) ||
         componentOnlyProps.has(name)
       const spreadReplacement = (

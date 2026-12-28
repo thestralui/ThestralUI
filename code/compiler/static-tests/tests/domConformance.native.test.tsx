@@ -66,6 +66,7 @@ test('native text controls lower input semantics and standalone style handles', 
       <>
         <html.input style={field} type="password" disabled />
         <html.textarea rows={4} readOnly />
+        <html.span numberOfLines={3}>label</html.span>
       </>
     )
   `)
@@ -77,6 +78,7 @@ test('native text controls lower input semantics and standalone style handles', 
   expect(output.code).toContain('editable={!(true)}')
   expect(output.code).toContain('multiline={true}')
   expect(output.code).toContain('numberOfLines={4}')
+  expect(output.code).toContain('numberOfLines={3}')
   expect(output.code).toContain('"color":"red"')
   for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
     expect(output.code).toContain(`"padding${side}":2`)
