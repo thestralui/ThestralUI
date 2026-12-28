@@ -10,6 +10,7 @@ import {
   themes as authoredThemes,
 } from '../src/builder'
 import { themes } from '../src/generated'
+import { themes as generatorInput } from '../src/themes.generate'
 import { tokens, type ColorTokenName } from '../src/tokens'
 
 function luminance(color: string, surface = color) {
@@ -29,6 +30,7 @@ function contrast(stroke: string, surface: string) {
 
 describe('v6 themes', () => {
   test('the static output matches the authored tree', () => {
+    expect(generatorInput).toBe(authoredThemes)
     expect(themes).toEqual(authoredThemes)
     expect(Object.keys(themes)).toHaveLength(212)
     expect(new Set(Object.values(themes)).size).toBe(40)

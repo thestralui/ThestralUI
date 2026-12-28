@@ -29,12 +29,6 @@ import { v5Templates } from './v5-templates'
 // this offset aligns getTheme's palette index with that elevation
 export const V5_BG_OFFSET = 6 + 1
 
-// re-export color utilities for users
-export {
-  interpolateColor,
-  opacify,
-} from '../../../../../code/core/config-v5/src/v5/opacify'
-
 export const v5ComponentThemes = {
   Button: { template: 'surface2' },
   Input: { template: 'surface1' },
@@ -62,8 +56,6 @@ export const v5GrandchildrenThemes = {
   surface1: { template: 'surface1' },
   surface2: { template: 'surface2' },
 } satisfies Record<string, GrandChildrenThemeDefinition>
-
-export * from '../../../../../code/core/config-v5/src/v5/palette'
 
 /** Generate named colors from a palette: ['#fff', ...] -> { name1: '#fff', name2: ... } */
 function paletteToNamedColors<N extends string>(name: N, palette: readonly string[]) {

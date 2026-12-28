@@ -1,7 +1,7 @@
 import {
   objectFromEntries,
   objectKeys,
-} from '../../../../../../code/core/config-v5/src/theme-builder/helpers'
+} from '../../../../../../code/core/config-v5/src/create-theme/helpers'
 import type { BuildTemplates } from '../../../../../../code/core/config-v5/src/theme-builder/types'
 
 const getTemplates = () => {

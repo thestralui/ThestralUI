@@ -1,4 +1,4 @@
-export declare const shorthands: {
+declare const publicShorthands: {
     readonly ussel: 'userSelect';
     readonly cur: 'cursor';
     readonly pe: 'pointerEvents';
@@ -74,4 +74,6 @@ export declare const shorthands: {
     readonly w: 'width';
     readonly zi: 'zIndex';
 };
+export declare const shorthands: typeof publicShorthands;
+export {};
 //# sourceMappingURL=index.d.ts.map

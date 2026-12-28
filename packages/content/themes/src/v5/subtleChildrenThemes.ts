@@ -1,8 +1,8 @@
 import {
   type PaletteAdjustments,
-  defaultChildrenThemes,
   adjustPalettes,
-} from './v5-themes'
+} from '../../../../../code/core/config-v5/src/v5/palette'
+import { defaultChildrenThemes } from './v5-themes'
 
 export const v5SubtlePaletteAdjustments: PaletteAdjustments<
   typeof defaultChildrenThemes
