@@ -1,11 +1,7 @@
 import type { ViewStyle } from '@thestralui/react-native-types';
 import type { ThestralUIComponentStateRef } from '../types.js';
-type Bounds = {
-    width: number;
-    height: number;
-};
-export declare function hasNativeRadiusDrawing(style: Record<string, unknown>): boolean;
-export declare function needsNativeRadiusLayout(style: ViewStyle | null | undefined): boolean;
+import { type Bounds, hasNativeRadiusDrawing } from './radii.js';
+export { hasNativeRadiusDrawing };
 export declare function resolveNativeRadii(style: ViewStyle, bounds: Bounds | undefined, rtl: boolean): {
     frame: ViewStyle;
     needsBounds: boolean;
@@ -18,9 +14,9 @@ export declare function resolveNativeRadii(style: ViewStyle, bounds: Bounds | un
         borderRadius?: string | number | undefined;
     };
 };
+export declare function needsNativeRadiusLayout(style: ViewStyle | null | undefined): boolean;
 type RadiusState = ThestralUIComponentStateRef & {
     radiusBounds?: Bounds;
 };
 export declare function fitNativeBorder(props: Record<string, any>, style: ViewStyle | null | undefined, state: RadiusState, systemRTL: boolean): ViewStyle | null | undefined;
-export {};
 //# sourceMappingURL=nativeRadii.d.ts.map

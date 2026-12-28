@@ -4,11 +4,8 @@
  *
  * supports: backgroundImage (linear-gradient), boxShadow, textShadow
  * filter has no RN object equivalent, returns undefined (falls back to string)
- *
- * only called inside process.env.THESTRALUI_TARGET === 'native' checks,
- * so this code is dead-code-eliminated on web builds.
  */
 type TokenMap = Map<string, any>;
-export declare function parseNativeStyle(key: string, cssString: string, tokenMap?: TokenMap): any | undefined;
+export declare function parseNativeStyle(normalizeColor: (value: string) => unknown, key: string, cssString: string, tokenMap?: TokenMap): any | undefined;
 export {};
 //# sourceMappingURL=parseNativeStyle.d.ts.map

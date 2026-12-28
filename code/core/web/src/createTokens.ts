@@ -1,5 +1,6 @@
 import { createVariables } from './createVariables'
 import type { CreateTokens, Variable } from './types'
+import { validateNoTrueTokenKeys } from './helpers/tokenRules'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -8,19 +9,6 @@ export function createTokens<T extends CreateTokens>(tokens: T): MakeTokens<T> {
     validateNoTrueTokenKeys(tokens)
   }
   return createVariables(tokens, process.env.THESTRALUI_TOKEN_PREFIX ?? 't') as any
-}
-
-function validateNoTrueTokenKeys(tokens: CreateTokens) {
-  for (const category in tokens) {
-    const tokenSet = tokens[category]
-    if (!tokenSet || typeof tokenSet !== 'object') continue
-
-    if ('true' in tokenSet) {
-      throw new Error(
-        `tokens.${category}.true is reserved because boolean values select component defaults. Use an explicit token name instead.`
-      )
-    }
-  }
 }
 
 // Preserve the value of each key, including relative lengths on numeric scales.

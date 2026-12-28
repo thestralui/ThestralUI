@@ -6,7 +6,7 @@ import { isVariable, resolveVariableValue } from './resolveVariableValue'
 import { getStyleFonts } from './styleFonts'
 import { THEME_REF_PREFIX } from './themeRef'
 import { warnOnce } from './warnOnce'
-import { qualifiedToken } from './variableValue'
+import { lookupReference } from './lookupReference'
 
 const isProd = process.env.NODE_ENV === 'production'
 type ValueMaps = { direct: Map<string, any>; embedded?: Map<string, any> }
@@ -148,68 +148,23 @@ export function createConfiguredValueResolver(grammar: ConfigRevisionState) {
       if (known !== undefined || byRaw.has(raw)) return known
     }
 
-    let lookupName = name.charCodeAt(0) === 36 ? name.slice(1) : name
-    let value: any
-    let fromTheme = false
     // native FontLanguage swaps fonts through context, web swaps css variables
     const fonts =
       fontProperty && state.context?.language
         ? getStyleFonts(state)
         : state.conf.fontsParsed
-    const explicit = qualifiedToken(tokens, lookupName)
-    if (explicit) {
-      // Explicit scale references also occur inside gradients and shadows.
-      // Keep the recipe's property from changing their category.
-      value = explicit
-    } else if (property === 'fontFamily') {
-      value = fonts[lookupName]?.family
-    } else {
-      const fontKey =
-        property === 'fontSize'
-          ? 'size'
-          : property === 'fontWeight'
-            ? 'weight'
-            : property === 'lineHeight' || property === 'letterSpacing'
-              ? property
-              : ''
-      if (fontKey) {
-        const font =
-          fonts[state.fontFamily || state.conf.defaultFontToken] ||
-          fonts[state.conf.defaultFontToken]
-        value = font?.[fontKey]?.[lookupName]
-      } else {
-        const category = grammar.tokenCategory(property)
-        const dot = lookupName.indexOf('.')
-        if (dot !== -1) {
-          const prefix = lookupName.slice(0, dot)
-          if (!category || prefix === category || prefix === 'color') {
-            lookupName = lookupName.slice(dot + 1)
-          }
-        }
-        value = category ? tokens[category]?.[lookupName] : undefined
-        if (!value) {
-          const first = lookupName.charCodeAt(0)
-          if (
-            category ||
-            !(
-              (first >= 48 && first <= 57) ||
-              first === 43 ||
-              first === 45 ||
-              first === 46
-            )
-          ) {
-            value =
-              state.theme?.[lookupName] ||
-              state.conf.themes?.[state.flatThemeName || '']?.[lookupName]
-            fromTheme = !!value
-            if (!value && !category) {
-              value = tokens.space?.[lookupName] || tokens.color?.[lookupName]
-            }
-          }
-        }
-      }
-    }
-
+    const { value, fromTheme, lookupName } = lookupReference(
+      name,
+      property,
+      tokens,
+      fonts,
+      state.fontFamily,
+      state.conf.defaultFontToken,
+      state.theme,
+      state.conf.themes,
+      state.flatThemeName,
+      grammar.tokenCategory
+    )
     if (!isProd && process.env.NODE_ENV === 'development') {
       const category =
         grammar.tokenCategory(property) ||

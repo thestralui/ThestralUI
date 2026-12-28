@@ -425,7 +425,7 @@
         "packages/react-strict-dom/src/types/flowtests/html-types-match.js.flow"
       ],
       "thestraluiSources": [
-        "code/core/dom/src/tables/tags.ts:1-546",
+        "packages/core/src/html/tables/tags.ts:1-546",
         "code/core/dom/src/props.ts:1-699",
         "code/core/web/src/dom/html.tsx:93-206"
       ],
@@ -492,7 +492,7 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:168-610"
       ],
       "thestraluiSources": [
-        "code/core/dom/src/tables/attributes.ts:254-860",
+        "packages/core/src/html/tables/attributes.ts:254-860",
         "code/compiler/static/src/compilerHost.ts:624-760"
       ],
       "thestraluiTests": [
@@ -534,7 +534,7 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:500-855"
       ],
       "thestraluiSources": [
-        "code/core/dom/src/tables/events.ts:1-176",
+        "packages/core/src/html/tables/events.ts:1-176",
         "code/core/web/src/dom/adapters.ts:1-99",
         "code/core/web/src/dom/primitives.native.tsx:436-516"
       ],
@@ -623,7 +623,7 @@
         "packages/react-strict-dom/tests/css/css-themes-test.native.js:1-213"
       ],
       "thestraluiSources": [
-        "code/core/style-grammar/src/programs/lowerProgram.ts:48-315",
+        "packages/core/src/style/to-css/lowerProgram.ts:48-315",
         "code/compiler/static/src/compilerHost.ts:1895-1950"
       ],
       "thestraluiTests": [
@@ -671,13 +671,14 @@
         "packages/react-strict-dom/src/native/css/__tests__/parseTimeValue-test.js"
       ],
       "thestraluiSources": [
-        "code/core/style-grammar/src/runtime/scanFlatValue.ts:1-191",
-        "code/core/style-grammar/src/ast/valueParser.ts:1-169",
-        "code/core/style-grammar/src/shorthands/transformFamily.ts:1-575",
-        "code/core/style-grammar/src/shorthands/transition.ts:1-553",
-        "code/core/web/src/helpers/getSplitStyles.tsx:2425-2576",
-        "code/core/web/src/helpers/getSplitStyles.tsx:2710-2721",
-        "code/core/web/src/helpers/getSplitStyles.tsx:2818-2828"
+        "packages/core/src/style/parse/scanFlatValue.ts:1-191",
+        "packages/core/src/style/parse/valueParser.ts:1-169",
+        "packages/core/src/style/expand/families/transformFamily.ts:1-575",
+        "packages/core/src/style/expand/transition/transition.ts:1-553",
+        "code/core/web/src/helpers/getSplitStyles.tsx:2340-2416",
+        "packages/core/src/style/resolve/precedence.ts:220-282",
+        "packages/core/src/style/resolve/precedence.ts:284-313",
+        "code/core/web/src/helpers/getSplitStyles.tsx:2637-2647"
       ],
       "thestraluiTests": [
         "code/compiler/static-tests/tests/flatValues.web.test.tsx",
@@ -783,7 +784,7 @@
         "packages/react-strict-dom/tests/html/html-test.native.js:1-855"
       ],
       "thestraluiSources": [
-        "code/core/dom/src/tables/compatibility.ts:1-360",
+        "packages/core/src/html/tables/compatibility.ts:1-360",
         "code/compiler/static/src/domStructuralPass.ts:49-160"
       ],
       "thestraluiTests": [

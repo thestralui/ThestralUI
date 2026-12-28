@@ -1,0 +1,214 @@
+export interface UnitContext {
+  windowWidth: number
+  windowHeight: number
+  fontScale: number
+  remBaseFontSize: number
+  containerWidth: number
+  containerHeight: number
+  percentageBase?: number
+  elementFontSize: number
+  isFontSizeProp: boolean
+}
+
+const UNIT_RE =
+  /^([+-]?\s*\d*\.?\d+)(px|rem|em|[dls]?vw|[dls]?vh|vmin|vmax|cqi|cqw|cqh|cqb)?$/i
+
+export function isDynamicUnitValue(value: unknown): boolean {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (
+    trimmed.startsWith('clamp(') ||
+    trimmed.startsWith('CLAMP(') ||
+    trimmed.startsWith('calc(') ||
+    trimmed.startsWith('CALC(')
+  )
+    return true
+  // a unit suffix only counts when a number precedes it. matching the suffix
+  // alone turns every word ending in one into a length: 'System' ends in `em`
+  // and resolved to 0, wiping out fontFamily
+  return !!UNIT_RE.exec(trimmed.replace(/\s+/g, ''))?.[2]
+}
+
+export function resolveSingleUnit(val: string, ctx: UnitContext): number {
+  const trimmed = val.replace(/\s+/g, '')
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(trimmed)) {
+    return (Number.parseFloat(trimmed) / 100) * (ctx.percentageBase ?? ctx.containerWidth)
+  }
+  const match = UNIT_RE.exec(trimmed)
+  if (!match) return Number(trimmed) || 0
+
+  const num = Number.parseFloat(match[1])
+  if (Number.isNaN(num)) return 0
+
+  const unit = (match[2] || 'px').toLowerCase()
+
+  switch (unit) {
+    case 'px':
+      return num
+    case 'rem':
+      // Accessibility: layout props scale with OS fontScale; fontSize leaves scaling to RN Text
+      return num * ctx.remBaseFontSize * (ctx.isFontSizeProp ? 1 : ctx.fontScale)
+    case 'em':
+      return num * ctx.elementFontSize
+    // a native window has no collapsing browser chrome, so the dynamic, large
+    // and small viewports are all the window
+    case 'vw':
+    case 'dvw':
+    case 'lvw':
+    case 'svw':
+      return (num / 100) * ctx.windowWidth
+    case 'vh':
+    case 'dvh':
+    case 'lvh':
+    case 'svh':
+      return (num / 100) * ctx.windowHeight
+    case 'vmin':
+      return (num / 100) * Math.min(ctx.windowWidth, ctx.windowHeight)
+    case 'vmax':
+      return (num / 100) * Math.max(ctx.windowWidth, ctx.windowHeight)
+    case 'cqi':
+    case 'cqw':
+      return (num / 100) * ctx.containerWidth
+    case 'cqh':
+    case 'cqb':
+      return (num / 100) * ctx.containerHeight
+    default:
+      return num
+  }
+}
+
+function evaluateCalc(expr: string, ctx: UnitContext): number {
+  let s = expr.trim()
+  if (s.toLowerCase().startsWith('calc(') && s.endsWith(')')) {
+    s = s.slice(5, -1).trim()
+  }
+
+  const tokens = s.match(/[()*/+-]|[^\s()*/+-]+/g) || []
+  let pos = 0
+  const peek = () => tokens[pos]
+  const consume = () => tokens[pos++]
+
+  function parseExpression(): number {
+    let left = parseTerm()
+    while (peek() === '+' || peek() === '-') {
+      const op = consume()
+      const right = parseTerm()
+      if (op === '+') left += right
+      else left -= right
+    }
+    return left
+  }
+
+  function parseTerm(): number {
+    let left = parseFactor()
+    while (peek() === '*' || peek() === '/') {
+      const op = consume()
+      const right = parseFactor()
+      if (op === '*') left *= right
+      else left = right !== 0 ? left / right : 0
+    }
+    return left
+  }
+
+  function parseFactor(): number {
+    if (peek() === '+') {
+      consume()
+      return parseFactor()
+    }
+    if (peek() === '-') {
+      consume()
+      return -parseFactor()
+    }
+    return parsePrimary()
+  }
+
+  function parsePrimary(): number {
+    if (peek()?.toLowerCase() === 'calc' && tokens[pos + 1] === '(') consume()
+    if (peek() === '(') {
+      consume()
+      const val = parseExpression()
+      if (peek() === ')') consume()
+      return val
+    }
+    const token = consume()
+    return token ? resolveSingleUnit(token, ctx) : 0
+  }
+
+  return parseExpression()
+}
+
+export function resolveClamp(val: string, ctx: UnitContext): number {
+  // Extract content between first '(' and last ')'
+  const start = val.indexOf('(')
+  const end = val.lastIndexOf(')')
+  if (start === -1 || end === -1 || end <= start) return 0
+
+  let inner = val.slice(start + 1, end).trim()
+  const args = splitClampArgs(inner)
+  if (args.length < 3) return 0
+
+  const min = evaluateCalc(args[0], ctx)
+  const max = evaluateCalc(args[2], ctx)
+  const pref = evaluateCalc(args[1], ctx)
+
+  // CSS clamp(MIN, VAL, MAX) gives the minimum precedence when the
+  // constraints conflict, even if the maximum is the smaller value.
+  return Math.max(min, Math.min(pref, max))
+}
+
+function splitClampArgs(inner: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let current = ''
+
+  for (let i = 0; i < inner.length; i++) {
+    const char = inner[i]
+    if (char === '(') depth++
+    else if (char === ')') depth--
+
+    if (char === ',' && depth === 0) {
+      parts.push(current.trim())
+      current = ''
+    } else {
+      current += char
+    }
+  }
+
+  if (current.trim()) {
+    parts.push(current.trim())
+  }
+
+  return parts
+}
+
+export function resolveLength(trimmed: string, ctx: UnitContext) {
+  if (trimmed.startsWith('clamp(') || trimmed.startsWith('CLAMP(')) {
+    return resolveClamp(trimmed, ctx)
+  }
+
+  if (trimmed.startsWith('calc(') || trimmed.startsWith('CALC(')) {
+    return evaluateCalc(trimmed, ctx)
+  }
+
+  return resolveSingleUnit(trimmed, ctx)
+}
+const remRegex = /^-?(\d*\.?\d+)rem$/i
+
+export function remToPixels(value: string, baseFontSize: number, scale: number) {
+  const trimmed = value.trim()
+  const match = remRegex.exec(trimmed)
+  if (!match) return 0
+
+  const numericValue = Number.parseFloat(match[1])
+  if (Number.isNaN(numericValue)) return 0
+
+  const sign = trimmed.startsWith('-') ? -1 : 1
+  return sign * numericValue * baseFontSize * scale
+}
+
+/**
+ * Checks if a value is a strict rem string (e.g. "1.5rem", "-0.5rem")
+ */
+export function isRemValue(value: unknown): value is string {
+  return typeof value === 'string' && remRegex.test(value.trim())
+}

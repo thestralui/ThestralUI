@@ -2,7 +2,7 @@ import type { StyleObject } from '@thestralui/helpers';
 import type { CoreStateModifierName, TransformAccumulator } from '@thestralui/style-grammar/runtime';
 import type { Properties } from 'csstype';
 import type { UnprefixedCSSProperties } from './dom/styleTypes.js';
-import type { CSSProperties, ComponentType, Context, Dispatch, FunctionComponent, HTMLAttributes, ProviderExoticComponent, Ref as ReactRef, ReactNode, RefObject, SetStateAction } from 'react';
+import type { ComponentType, Context, Dispatch, FunctionComponent, HTMLAttributes, ProviderExoticComponent, Ref as ReactRef, ReactNode, RefObject, SetStateAction } from 'react';
 import type { FontVariant, NativeColorValue, PressableProps, TextInstance as RNText, TextStyle as RNTextStyle, TextProps as ReactTextProps, ViewInstance as View, ViewProps, ViewStyle } from '@thestralui/react-native-types';
 import type { OpaqueColorValue } from '@thestralui/react-native-types/legacy';
 import type { NativeStyleEngineLinkHandle } from './helpers/nativeStyleEngine.js';
@@ -11,6 +11,8 @@ export type { AnimatedTextChannel, NativeTextMetrics } from './helpers/nativeTex
 import type { StyleFrontend } from './helpers/styleFrontend.js';
 import type { CSSColorNames } from './interfaces/CSSColorNames.js';
 import type { RNOnlyProps, RNTextProps } from './interfaces/RNExclusiveTypes.js';
+import type { Variable, PxValue, VariableVal, CreateTokens, TokenCategories, GenericShorthands, GenericSizing, FontWeightValues, MediaQueryObject, ResolveVariableAs, FontSchema, StyleConfig, TokenColor } from './helpers/styleSchema.js';
+export type { Variable, PxValue, ColorScheme, VariableVal, VariableValIn, GenericVariables, CreateTokens, TokenCategories, VariableValGeneric, CreateShorthands, GenericShorthands, SizeRecipe, GenericSizing, FontWeightValues, MediaQueryObject, PropMappedValue, ResolveVariableAs, } from './helpers/styleSchema.js';
 export type SizeKeys = 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight' | 'shadowRadius';
 export type ColorKeys = 'color' | 'backgroundColor' | 'borderColor' | 'borderBottomColor' | 'borderTopColor' | 'borderLeftColor' | 'borderRightColor' | 'shadowColor' | 'outlineColor' | 'textShadowColor' | 'borderBlockColor' | 'borderBlockEndColor' | 'borderBlockStartColor' | 'borderInlineColor' | 'borderInlineStartColor' | 'borderInlineEndColor' | 'borderEndColor' | 'borderStartColor' | 'textDecorationColor' | 'caretColor';
 export type SpaceKeys = 'space' | 'padding' | 'paddingHorizontal' | 'paddingVertical' | 'paddingLeft' | 'paddingTop' | 'paddingBottom' | 'paddingLeft' | 'paddingRight' | 'paddingEnd' | 'paddingStart' | 'margin' | 'marginHorizontal' | 'marginVertical' | 'marginLeft' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight' | 'marginEnd' | 'marginStart' | 'marginBlock' | 'marginBlockStart' | 'marginBlockEnd' | 'marginInline' | 'marginInlineStart' | 'marginInlineEnd' | 'paddingBlock' | 'paddingBlockStart' | 'paddingBlockEnd' | 'paddingInline' | 'paddingInlineStart' | 'paddingInlineEnd' | 'x' | 'y' | 'gap' | 'rowGap' | 'columnGap' | 'scale' | 'scaleX' | 'scaleY' | 'borderTopEndRadius' | 'borderTopLeftRadius' | 'borderTopRightRadius' | 'borderTopStartRadius' | 'borderBottomEndRadius' | 'borderBottomLeftRadius' | 'borderBottomRightRadius' | 'borderBottomStartRadius' | 'borderBottomWidth' | 'borderLeftWidth' | 'borderRadius' | 'borderRightWidth' | 'borderTopEndRadius' | 'borderTopLeftRadius' | 'borderTopRightRadius' | 'borderEndWidth' | 'borderStartWidth' | 'borderTopStartRadius' | 'borderTopWidth' | 'borderWidth' | 'left' | 'top' | 'right' | 'bottom' | 'shadowOffset' | 'borderBlockWidth' | 'borderBlockStartWidth' | 'borderBlockEndWidth' | 'borderInlineWidth' | 'borderInlineStartWidth' | 'borderInlineEndWidth';
@@ -245,24 +247,6 @@ export type ThemeState = {
     scheme?: 'light' | 'dark';
     schemeAuthored?: boolean;
 };
-export interface Variable<A = any> {
-    isVar: true;
-    variable?: string;
-    val: A;
-    name: string;
-    key: string;
-    needsPx?: boolean;
-}
-export type MakeVariable<A = any> = A extends string | number ? Variable<A> : A;
-/**
- * Type for the px helper object that indicates a token value needs px units
- */
-export interface PxValue {
-    val: number;
-    needsPx: true;
-}
-export type ColorScheme = 'light' | 'dark';
-export type MaybeThestralUIComponent<A = any> = ThestralUIComponent<A> | React.FC<A>;
 type MeasureOnSuccessCallback = (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void;
 type MeasureInWindowOnSuccessCallback = (x: number, y: number, width: number, height: number) => void;
 type MeasureLayoutOnSuccessCallback = (left: number, top: number, width: number, height: number) => void;
@@ -452,37 +436,7 @@ type LayoutValue = {
     top: number;
 };
 export type DisposeFn = () => void;
-export type ConfigListener = (conf: ThestralUIInternalConfig) => void;
-export type VariableVal = number | string | Variable | VariableValGeneric | PxValue;
-export type VariableColorVal = string | NativeColorValue | OpaqueColorValue | Variable;
-export type VariableValIn = string | number | PxValue;
-export type GenericVariables = {
-    [key: string]: VariableValIn | {
-        light: VariableValIn;
-        dark: VariableValIn;
-    };
-};
-type GenericKey = string;
-export type CreateTokens<Val extends VariableVal = VariableVal> = Record<string, {
-    [key: GenericKey]: Val;
-}> & {
-    color?: {
-        [key: GenericKey]: Val;
-    };
-    space?: {
-        [key: GenericKey]: Val;
-    };
-    size?: {
-        [key: GenericKey]: Val;
-    };
-    radius?: {
-        [key: GenericKey]: Val;
-    };
-    zIndex?: {
-        [key: GenericKey]: Val;
-    };
-};
-export type TokenCategories = 'color' | 'space' | 'size' | 'radius' | 'zIndex';
+export type VariableColorVal = TokenColor<NativeColorValue | OpaqueColorValue>;
 type Tokenify<A extends GenericTokens> = Omit<{
     [Key in keyof A]: TokenifyRecord<A[Key]>;
 }, TokenCategories> & {
@@ -524,19 +478,12 @@ export type ThestralUIBaseTheme = {
     shadowColorPress: VariableColorVal;
     shadowColorFocus: VariableColorVal;
 };
-export type VariableValGeneric = {
-    __generic: 1;
-};
 type GenericTokens = CreateTokens;
 type GenericThemes = {
     [key: string]: Partial<ThestralUIBaseTheme> & {
         [key: string]: VariableVal | NativeColorValue | OpaqueColorValue;
     };
 };
-export type CreateShorthands = {
-    [key: string]: string;
-};
-export type GenericShorthands = {};
 type GenericMedia = {
     [key: string]: {
         [key: string]: number | string;
@@ -552,12 +499,6 @@ export interface ThestralUICustomConfig {
 }
 export interface ThestralUIConfig extends Omit<GenericThestralUIConfig, keyof ThestralUICustomConfig>, ThestralUICustomConfig {
 }
-export type OnlyAllowShorthandsSetting = ThestralUIConfig['settings'] extends {
-    onlyAllowShorthands: infer X;
-} ? X : false;
-export type OnlyShorthandStylePropsSetting = ThestralUIConfig['settings'] extends {
-    onlyShorthandStyleProps: infer X;
-} ? X : false;
 export type CreateThestralUIConfig<A extends GenericTokens, B extends GenericThemes, C extends GenericShorthands = GenericShorthands, D extends GenericMedia = GenericMedia, E extends GenericAnimations = GenericAnimations, F extends GenericFonts = GenericFonts, H extends GenericThestralUISettings = GenericThestralUISettings, S extends GenericSizing = GenericSizing, AnimDriverKeys extends string = string> = {
     fonts: RemoveLanguagePostfixes<F>;
     fontLanguages: GetLanguagePostfixes<F> extends never ? string[] : GetLanguagePostfixes<F>[];
@@ -712,28 +653,6 @@ export interface GenericThestralUISettings {
      */
     styleCompat?: 'legacy' | 'react-native' | 'web';
     /**
-     * When true, ThestralUI will always prefer a more specific style prop over a
-     * less specific one.
-     *
-     * By default, ThestralUI processes all style props in order of definition on the
-     * object. This is a bit strange to most people, but it gets around many
-     * annoying issues with specificity. You can see our docs on this here:
-     * https://github.com/roopism/thestralUI
-     *
-     * But this can be confusing in simple cases, like when you do:
-     *
-     *   <View paddingTop={0} padding={10} />
-     *
-     * This would set paddingTop ultimately to be 10, because padding comes after
-     * paddingTop. When this setting is set to true, paddingTop will always beat
-     * padding, because it is more specific.
-     *
-     * For variants, it will still take the prop order as definitive.
-     *
-     *
-     * @default false
-     */
-    /**
      * Set up allowed values on style props, this is only a type-level validation.
      *
      * "strict" - only allows tokens for any token-enabled properties "strict-web"
@@ -878,39 +797,6 @@ export interface GenericThestralUISettings {
      */
     onlyShorthandStyleProps?: boolean;
 }
-/** one rung of the control ladder: token keys, plus optional pinned geometry */
-export type SizeRecipe = {
-    fontSize: string;
-    /**
-     * the type-scale key the square controls (checkbox, radio, switch) size
-     * from. Usually the rung's own name, but text deliberately steps down at
-     * `md`/`lg` so buttons are not chunky while the squares stay on-scale.
-     */
-    controlFontSize: string;
-    paddingInline: string;
-    paddingBlock: string;
-    gap: string;
-    radius: string;
-    /**
-     * explicit rung geometry, skipping derivation. For scales whose keys
-     * cannot derive the ladder (v5's numeric scales pin the frozen heights
-     * here so v5 apps never resize).
-     */
-    px?: {
-        height: number;
-        icon: number;
-        square: number;
-    };
-};
-/**
- * the user-configurable control ladder. Rung names become the accepted
- * `size` values (see ComponentSize); the px derivations in resolveSizing are
- * fixed formulas over the rung's tokens.
- */
-export type GenericSizing = {
-    default: string;
-    sizes: Record<string, SizeRecipe>;
-};
 /**
  * the config's control size names: the default ladder plus any custom rungs
  * from `sizing.sizes`. Stays the five literals (never `string`) when no
@@ -918,11 +804,6 @@ export type GenericSizing = {
  */
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | (string extends keyof ThestralUIConfig['sizing']['sizes'] ? never : Extract<keyof ThestralUIConfig['sizing']['sizes'], string>);
 export type ThestralUISettings = ThestralUIConfig['settings'];
-export type BaseStyleProps = {
-    [Key in keyof TextStylePropsBase]?: TextStyle[Key] | GetThemeValueForKey<Key>;
-} & {
-    [Key in keyof StackStyleBase]?: StackStyle[Key] | GetThemeValueForKey<Key>;
-};
 /**
  * Animation drivers config - can be a single driver or named drivers object.
  * If object, must include a 'default' key.
@@ -932,10 +813,8 @@ export type AnimationsConfigObject = {
     default: AnimationDriverLike<any>;
     [key: string]: AnimationDriverLike<any>;
 };
-export type CreateThestralUIProps = {
+export type CreateThestralUIProps = StyleConfig<GenericThestralUIConfig['fonts'], GenericThestralUIConfig['tokens'], GenericThestralUIConfig['media'], GenericThestralUISettings, NativeColorValue | OpaqueColorValue> & {
     reactNative?: any;
-    shorthands?: CreateShorthands;
-    media?: GenericThestralUIConfig['media'];
     /**
      * Animation driver(s) configuration.
      * Can be a single driver or an object of named drivers (must include 'default').
@@ -946,31 +825,6 @@ export type CreateThestralUIProps = {
      * animations: { default: cssDriver, spring: motiDriver }
      */
     animations?: AnimationsConfig;
-    fonts?: GenericThestralUIConfig['fonts'];
-    tokens?: GenericThestralUIConfig['tokens'];
-    themes?: {
-        [key: string]: {
-            [key: string]: string | number | NativeColorValue | OpaqueColorValue | Variable;
-        };
-    };
-    /**
-     * Custom variables: merged into every base theme at createThestralUI time, so
-     * they resolve like theme keys everywhere (bare names in style props, useTheme(),
-     * CSS variable emission) and can be redefined per-subtree via `<Theme>` props.
-     * Values may reference theme keys or tokens by bare name or
-     * be literals; per-scheme values via { light, dark }.
-     */
-    variables?: GenericVariables;
-    /** Increased contrast overrides by theme name. Descendant themes inherit the overrides.
-     * A value may be a literal colour or another colour key in the current theme. */
-    highContrastThemes?: Record<string, Record<string, string>>;
-    settings?: Partial<GenericThestralUISettings>;
-    /**
-     * the control size ladder: rung names become the accepted `size` values.
-     * Spread `defaultSizing` and override `sizes` to add or retune rungs; the
-     * px derivations are fixed formulas over each rung's tokens.
-     */
-    sizing?: GenericSizing;
 };
 export type GetCSS = (opts?: {
     separator?: string;
@@ -999,39 +853,7 @@ export type GetAnimationKeys<A extends GenericThestralUIConfig> = keyof A['anima
 export type UnionableString = string & {};
 export type UnionableNumber = number & {};
 type GenericFontKey = string | number | symbol;
-export type GenericFont<Key extends GenericFontKey = GenericFontKey> = {
-    size: {
-        [key in Key]: number | Variable;
-    };
-    family?: string | Variable;
-    lineHeight?: Partial<{
-        [key in Key]: number | Px | `${number}` | Variable;
-    }> | undefined;
-    letterSpacing?: Partial<{
-        [key in Key]: number | Variable;
-    }> | undefined;
-    weight?: Partial<{
-        [key in Key]: number | string | Variable;
-    }> | undefined;
-    style?: Partial<{
-        [key in Key]: RNTextStyle['fontStyle'] | Variable;
-    }> | undefined;
-    transform?: Partial<{
-        [key in Key]: RNTextStyle['textTransform'] | Variable;
-    }> | undefined;
-    color?: Partial<{
-        [key in Key]: string | Variable;
-    }> | undefined;
-    face?: Partial<{
-        [key in FontWeightValues]: {
-            normal?: string;
-            italic?: string;
-        };
-    }> | undefined;
-};
-export type MediaQueryObject = {
-    [key: string]: string | number | string;
-};
+export type GenericFont<Key extends GenericFontKey = GenericFontKey> = FontSchema<Key, RNTextStyle['fontStyle'], RNTextStyle['textTransform']>;
 export type MediaQueryKey = keyof Media;
 export type MediaQueryState = {
     [key in MediaQueryKey]: boolean;
@@ -1041,12 +863,6 @@ export interface TypeOverride {
     animationDrivers(): 1;
 }
 export type GroupNames = ReturnType<TypeOverride['groupNames']> extends 1 ? never : ReturnType<TypeOverride['groupNames']>;
-export type AddWebOnlyStyleProps<A> = Partial<Omit<CSSProperties, keyof WebOnlyValidStyleValues>> & Partial<WebOnlyValidStyleValues> & {
-    [K in Exclude<keyof A, keyof CSSProperties>]?: A[K];
-};
-export type WebOnlyValidStyleValues = {
-    position: CSSProperties['position'] | '-webkit-sticky';
-};
 export type MediaQueries = {
     [key in MediaQueryKey]: MediaQueryObject;
 };
@@ -1060,7 +876,6 @@ export interface MediaQueryList {
     matches: boolean;
 }
 export type MatchMedia = (query: string) => MediaQueryList;
-export type AnimationConfigType = any;
 /**
  * Low-level spring physics. A projection of `duration` + `bounce`, not a second
  * way to configure a spring: whichever you author, the other is derived, and
@@ -1227,7 +1042,6 @@ export type FontFamilyTokens = FontTokens;
 export type FontSize = GetTokenString<GetTokenFontKeysFor<'size'>> | number | RemString | true;
 export type FontSizeTokens = FontSize;
 export type FontLineHeightTokens = GetTokenString<GetTokenFontKeysFor<'lineHeight'>> | number | Px | `${number}` | RemString;
-export type FontWeightValues = `${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}00` | 'bold' | 'normal';
 export type FontWeightTokens = GetTokenString<GetTokenFontKeysFor<'weight'>> | FontWeightValues;
 type FontColorTokenBase = GetTokenString<GetTokenFontKeysFor<'color'>>;
 export type FontColorTokens = FontColorTokenBase | number | TokenWithOpacity;
@@ -1246,7 +1060,6 @@ export type ParseFont<A extends GenericFont> = {
     face: TokenParsedIfExists<A['face']>;
 };
 export type TokenParsedIfExists<A> = A extends Record<string, any> ? TokenifyRecord<A> : {};
-export type ThemeValueByCategory<K extends string | number | symbol> = K extends 'theme' ? ThemeTokens : K extends 'size' ? SizeTokens : K extends 'font' ? FontTokens : K extends 'fontSize' ? FontSizeTokens : K extends 'space' ? SpaceTokens : K extends 'color' ? ColorTokens : K extends 'zIndex' ? ZIndexTokens : K extends 'radius' ? RadiusTokens : K extends 'lineHeight' ? FontLineHeightTokens : K extends 'fontWeight' ? FontWeightTokens : K extends 'letterSpacing' ? FontLetterSpacingTokens : K extends keyof Tokens ? GetTokenString<keyof Tokens[K]> : never;
 export type FontKeys = 'fontFamily';
 export type FontSizeKeys = 'fontSize';
 export type FontWeightKeys = 'fontWeight';
@@ -1813,10 +1626,6 @@ export interface TextNonStyleProps extends Pick<RNTextProps, 'onLayout' | 'onTex
 }
 export type TextStyle = WithThemeAndShorthands<TextStylePropsBase>;
 export type TextProps = TextNonStyleProps & TextStyle;
-export interface ThemeableProps {
-    theme?: ThemeName | null;
-    debug?: DebugProp;
-}
 export type StyledHOCOptions = {
     disableTheme?: boolean;
     displayName?: string;
@@ -1892,7 +1701,6 @@ export type StaticComponentObject<Props, Ref, NonStyledProps, BaseStyles extends
      */
     resolve(resolver: StyledResolver<Props extends TamaDefer ? GetFinalProps<NonStyledProps, BaseStyles, VariantProps> : Props, WithThemeAndShorthands<BaseStyles, {}>>): ThestralUIComponent<Props, Ref, NonStyledProps, BaseStyles, VariantProps, ParentStaticProperties>;
 };
-export type ThestralUIComponentExpectingVariants<Props = {}, Variants extends object = {}> = ThestralUIComponent<Props, any, any, any, Variants>;
 export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'defaultTheme'> & {
     defaultTheme?: ThemeProviderProps['defaultTheme'];
     disableInjectCSS?: boolean;
@@ -1909,7 +1717,6 @@ export type ThestralUIProviderProps = Omit<ThemeProviderProps, 'children' | 'def
     config?: undefined;
     children: ReactNode;
 });
-export type PropMappedValue = [string, any, any?, string?][] | undefined;
 export type GetStyleState = {
     style: TextStyle | null;
     classNames: ClassNamesObject;
@@ -1947,8 +1754,6 @@ export type GetStyleState = {
     tokenProvenance?: Record<string, string>;
     animationDriver?: AnimationDriver | null;
 };
-export type StyleResolver<Response = PropMappedValue> = (key: string, value: any, props: SplitStyleProps, state: GetStyleState, parentVariantKey: string) => Response;
-export type PropMapper = (key: string, value: any, state: GetStyleState, disabled: boolean, parentCondition?: number, fallbackOriginal?: any) => void;
 export type GenericVariantDefinitions = {
     [key: string]: StyledDynamic<any> | {
         [key: string]: StaticStyleInput | {
@@ -2161,7 +1966,6 @@ export type GenericTextVariants = VariantDefinitionFromProps<TextProps, any>;
  *   end variants
  * --------------------------------------------
  */
-export type ResolveVariableAs = 'auto' | 'value' | 'variable' | 'none' | 'web' | 'except-theme';
 export type SplitStyleProps = {
     /** Internal: extraction must carry rules even when module evaluation inserted them. */
     isStatic?: boolean;
@@ -2337,7 +2141,6 @@ export type GetStyleResult = {
     frontendContainerType?: string;
 };
 export type ClassNamesObject = Record<string, string>;
-export type ModifyThestralUIComponentStyleProps<Comp extends ThestralUIComponent, ChangedProps extends object> = Comp extends ThestralUIComponent<infer A, infer B, infer C, infer D, infer E> ? A extends object ? ThestralUIComponent<Omit<A, keyof ChangedProps> & ChangedProps, B, C, D, E> : never : never;
 /**
  * Narrow copied from ts-toolbelt
  * https://github.com/millsp/ts-toolbelt/blob/master/sources/Function/Narrow.ts
@@ -2376,7 +2179,6 @@ type FillInFontValues<A extends GenericFont, K extends keyof A, DefaultKeys exte
 } : {
     [Key in keyof A[K] | DefaultKeys]: Key extends keyof A[K] ? Exclude<A[K][Key], Variable> : any;
 };
-export type ThemesLikeObject = Record<string, Record<string, string>>;
 export type DedupedTheme = {
     names: string[];
     theme: ThemeParsed;

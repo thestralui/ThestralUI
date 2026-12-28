@@ -359,8 +359,6 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
     defaultFont,
     fontSizeTokens: fontSizeTokens || new Set(),
     defaultFontToken,
-    // const tokens = [...getToken(tokens.size[0])]
-    // .spacer-sm + ._dsp_contents._dsp-sm-hidden { margin-left: -var(--${}) }
   }
 
   initializeThestralUIConfig(config)

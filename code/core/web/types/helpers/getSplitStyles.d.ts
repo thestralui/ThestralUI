@@ -1,14 +1,12 @@
 import type { TextStyle as NativeTextStyle } from '@thestralui/react-native-types';
 import type { AllGroupContexts, AnimationDriverLike, ComponentContextI, DebugProp, GetStyleResult, GetStyleState, SplitStyleProps, StaticConfig, StylePiece, ThestralUIComponentState, TextStyle, ThemeParsed } from '../types.js';
 import { getStyleStaticConfig, type StyleStaticConfig } from './styleStaticConfig.js';
-export { getStyleStaticConfig };
+export { getStyleStaticConfig, isValidStyleKey };
+import { isValidStyleKey } from './styleRules.js';
 export type { StyleDebugReceipt, StyleDebugTier, StyleTokenBinding, StyleTokenProvenance, } from './styleProvenance.js';
-export type SplitStyles = ReturnType<typeof getSplitStyles>;
-export type SplitStyleResult = ReturnType<typeof getSplitStyles>;
 export type StyleSplitter = (props: {
     [key: string]: any;
 }, staticConfig: StaticConfig, theme: ThemeParsed, themeName: string, componentState: ThestralUIComponentState, styleProps: SplitStyleProps, parentSplitStyles?: GetStyleResult | null, context?: ComponentContextI, groupContext?: AllGroupContexts | null, elementType?: string, startedUnhydrated?: boolean, debug?: DebugProp, animationDriver?: AnimationDriverLike | null, styleStaticConfig?: StyleStaticConfig) => null | GetStyleResult;
-export declare function isValidStyleKey(key: string, validStyles: Record<string, boolean>): boolean;
 export declare const getSplitStyles: StyleSplitter;
 export declare function resolveStylePieceForTheme(piece: StylePiece, theme: ThemeParsed, themeName: string): TextStyle & NativeTextStyle;
 export type MergeStyle = (state: GetStyleState, key: string, value: any, disableNormalize?: boolean, originalValue?: any) => void;

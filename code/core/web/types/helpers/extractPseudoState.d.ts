@@ -1,4 +1,3 @@
-import type { ThestralUIComponentState } from '../types.js';
 type PseudoState = {
     hover?: boolean;
     press?: boolean;
@@ -9,6 +8,10 @@ type PseudoState = {
         focus?: boolean;
     }>;
 };
-export declare function extractPseudoState(state: ThestralUIComponentState): PseudoState;
+export declare function extractPseudoState(state: PseudoState & {
+    group?: Record<string, {
+        pseudo?: PseudoState;
+    }>;
+}): PseudoState;
 export {};
 //# sourceMappingURL=extractPseudoState.d.ts.map

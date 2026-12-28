@@ -1,3 +1,4 @@
+import { expandShorthand } from './inverseShorthand'
 import { getConfig } from '../config'
 
 // A nullish longhand reads the configured inverse key. The configuration
@@ -15,9 +16,5 @@ export function getExpandedShorthand<
   Props extends object = object,
 >(propKey: Key, props: Props): ExpandedValue<Key, Props>
 export function getExpandedShorthand(propKey: string, props: object) {
-  const shorthands = getConfig().inverseShorthands
-  return (
-    (props as Record<string, unknown>)[propKey] ??
-    (props as Record<string, unknown>)[shorthands[propKey]]
-  )
+  return expandShorthand(propKey, props, getConfig().inverseShorthands)
 }

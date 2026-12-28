@@ -1,5 +1,5 @@
+import { partitionStyleProps } from './styleRules'
 import { stylePropsAll } from '@thestralui/helpers'
-
 import { getConfig } from '../config'
 import type { Shorthands } from '../types'
 
@@ -136,31 +136,5 @@ export function splitStyleProps(
         ) => boolean)
   } = {}
 ) {
-  const styleProps: Record<string, unknown> = {}
-  const regularProps: Record<string, unknown> = {}
-  const { expandShorthands = false, filter } = options
-  const shorthands: Record<string, string | undefined> = getConfig().shorthands
-  const filterIsFunction = typeof filter === 'function'
-  const propsRecord = props as Record<string, unknown>
-
-  for (const originalKey in props) {
-    if (!Object.hasOwn(props, originalKey)) continue
-
-    const value = propsRecord[originalKey]
-    const key = shorthands[originalKey] || originalKey
-    const isStyleProp = key in stylePropsAll
-    const selected = filter
-      ? filterIsFunction
-        ? filter(key, value, originalKey, isStyleProp)
-        : Object.hasOwn(filter, key)
-      : isStyleProp
-
-    if (selected) {
-      styleProps[expandShorthands ? key : originalKey] = value
-    } else {
-      regularProps[originalKey] = value
-    }
-  }
-
-  return [styleProps, regularProps]
+  return partitionStyleProps(getConfig().shorthands, stylePropsAll, props, options)
 }

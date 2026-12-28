@@ -20,7 +20,6 @@
     "inject-styles",
     "inject-styles.cjs",
     "internal-runtime",
-    "static-resolve",
     "reset.css",
     "reset.css.d.ts"
   ],

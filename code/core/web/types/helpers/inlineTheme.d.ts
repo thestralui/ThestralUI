@@ -1,5 +1,6 @@
 import { type ThemeUpdateState } from './themeUpdateState.js';
 import type { ThestralUIInternalConfig, ThemeKeys, ThemeName, Variable, VariableValIn } from '../types.js';
+export { getThemedBucketNames, serializeInlineValue } from './inlineRules.js';
 export type InlineValues = {
     values?: {
         [Key in ThemeKeys]?: VariableValIn;
@@ -11,11 +12,9 @@ export type InlineValues = {
     };
 };
 export declare const getThemeKeySet: (conf: ThestralUIInternalConfig) => Set<string>;
-export declare const getThemedBucketNames: (themes: InlineValues['themes']) => string[];
 export declare const getThemeBucketNames: (conf: ThestralUIInternalConfig) => Set<string>;
 export declare const warnOnUnknownThemeBucket: (name: string, conf: ThestralUIInternalConfig) => void;
 export declare const getCycleDroppedKeys: (props: InlineValues, allowed?: Set<string>) => Set<string> | null;
-export declare const serializeInlineValue: (value: VariableValIn) => string;
 export declare const getInlineValuesKey: (inline: InlineValues) => string;
 /**
  * Builds the merged theme for a `<ThemeUpdate>` layer: parent theme spread plus

@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
 import { createThestralUI } from '../createThestralUI'
-import { getShorthandValue } from './getShorthandValue'
+import { getExpandedShorthand } from './getExpandedShorthands'
 
 beforeAll(() => {
   createThestralUI({
@@ -11,15 +11,15 @@ beforeAll(() => {
 })
 
 test('a supplied longhand wins even when its value is falsy', () => {
-  expect(getShorthandValue({ padding: 0, p: 8 }, 'padding')).toBe(0)
-  expect(getShorthandValue({ fontWeight: '', fw: 'bold' }, 'fontWeight')).toBe('')
-  expect(getShorthandValue({ disabled: false }, 'disabled')).toBe(false)
+  expect(getExpandedShorthand('padding', { padding: 0, p: 8 })).toBe(0)
+  expect(getExpandedShorthand('fontWeight', { fontWeight: '', fw: 'bold' })).toBe('')
+  expect(getExpandedShorthand('disabled', { disabled: false })).toBe(false)
 })
 
 test('a missing or nullish longhand falls back to its configured shorthand', () => {
-  expect(getShorthandValue({ fw: 'bold' }, 'fontWeight')).toBe('bold')
-  expect(getShorthandValue({ padding: null, p: 0 }, 'padding')).toBe(0)
-  expect(getShorthandValue({ padding: undefined, p: 8 }, 'padding')).toBe(8)
-  expect(getShorthandValue({ p: 8 }, 'fontWeight')).toBeUndefined()
-  expect(getShorthandValue({ p: 8 }, 'unmapped')).toBeUndefined()
+  expect(getExpandedShorthand('fontWeight', { fw: 'bold' })).toBe('bold')
+  expect(getExpandedShorthand('padding', { padding: null, p: 0 })).toBe(0)
+  expect(getExpandedShorthand('padding', { padding: undefined, p: 8 })).toBe(8)
+  expect(getExpandedShorthand('fontWeight', { p: 8 })).toBeUndefined()
+  expect(getExpandedShorthand('unmapped', { p: 8 })).toBeUndefined()
 })

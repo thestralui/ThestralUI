@@ -66,32 +66,7 @@ export type FrontendClassPlan =
 
 export type FrontendClassSink = (entry: FrontendClassPlanEntry) => void
 
-/**
- * Fold one contribution into whatever a frontend already collected for the same
- * property. A value already present becomes the `default` arm, so
- * `ring-2 hover:ring-4` reads as `{ default, hover }`, and a later unconditional
- * `ring-8` restates that `default` without dropping the `hover` arm.
- *
- * Both class-walk sinks use this: the one in `getSplitStyles` and the one the
- * Tailwind frontend runs when it composes a class string statically.
- */
-export function mergeFrontendCondition(
-  previous: unknown,
-  value: unknown,
-  condition: string | undefined
-): unknown {
-  const merged =
-    previous !== null && typeof previous === 'object' && !Array.isArray(previous)
-  if (condition === undefined) {
-    return merged ? { ...(previous as Record<string, unknown>), default: value } : value
-  }
-  if (merged) {
-    return { ...(previous as Record<string, unknown>), [condition]: value }
-  }
-  return previous === undefined
-    ? { [condition]: value }
-    : { default: previous, [condition]: value }
-}
+export { mergeFrontendCondition } from './conditionRules'
 
 /**
  * A component's authoring syntax. It is chosen by the package the component was

@@ -56,10 +56,10 @@ import {
 import { expandStyle, nativeShorthandLogicals } from './expandStyle'
 import {
   classifyBorderComponents,
-  nativeBorderComponents,
   splitComponents,
   startsValueFunction,
 } from './borderComponents'
+import { borderTargets, expandBorder, expandTextDecoration } from './decorationRules'
 import { fixStyles } from './expandStyles'
 import { getConfigRevisionState } from './grammarConfig'
 import { mediaState as globalMediaState } from './mediaState'
@@ -68,9 +68,7 @@ import {
   conditionValue,
   conditionExitFlag,
   conditionKey,
-  conditionSelector,
   conditionTheme,
-  conditionWrappers,
   conditionResolvedFlag,
   conditionPlatformPseudoFlag,
   setConditionUnresolved,
@@ -87,7 +85,7 @@ import { mergeFrontendCondition, type FrontendClassSink } from './styleFrontend'
 import { nativeTextInputColorProps, normalizeNativeStyle } from './nativeStyleEngine'
 import { warnOnce, warnRefusedValue } from './warnOnce'
 
-export { getStyleStaticConfig }
+export { getStyleStaticConfig, isValidStyleKey }
 
 import { extractValueFromDynamic, isColorStyleKey } from './getDynamicVal'
 import { getDynamicEnv } from './styledDynamic'
@@ -116,6 +114,26 @@ import {
 import { THEME_REF_PREFIX } from './themeRef'
 import { transformsToString } from './transformsToString'
 import { isStylePiece, isStylePieceCacheable, setStylePieceCompiler } from '../style'
+import {
+  writeStyleSlot,
+  recordNormalize,
+  recordRetract,
+  recordContribution,
+  resolveStyleSlots,
+  claimStyleLayer,
+  styleGroup,
+  clearStyleSlot,
+  sourceLayerStyle,
+  recordInline,
+  recordCSS,
+  recordDefault,
+} from './precedence'
+import {
+  isValidStyleKey,
+  effectiveLifecycleKeys,
+  numericUnitValue,
+  resolveNumericValue,
+} from './styleRules'
 import { styleSlot, webStyleProperty } from './styleSlot'
 import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
 
@@ -133,15 +151,12 @@ const canGenerateCSS =
 
 const isProd = process.env.NODE_ENV === 'production'
 
-export type SplitStyles = ReturnType<typeof getSplitStyles>
-
 // Keep the development check at each call site so production bundlers can
 // discard the recording helpers even when the opt-in flag is read at runtime.
 const shouldTrackStyleTokenProvenance =
   !isProd &&
   process.env.NODE_ENV === 'development' &&
   process.env.THESTRALUI_ENABLE_STYLE_TOKEN_PROVENANCE === '1'
-export type SplitStyleResult = ReturnType<typeof getSplitStyles>
 
 // note: we intentionally don't cache conf at module level here
 // because createThestralUI may be called multiple times (HMR, tests)
@@ -190,7 +205,6 @@ const sourceLayerBase = 0
 const sourceLayerVariant = 1
 const sourceLayerResolver = 2
 const sourceLayerProps = 3
-const sourceLayerStyle = 4
 
 const passNoSkipFlag = 1
 const passDisableShorthandsFlag = 2
@@ -203,28 +217,6 @@ const passAsChildStyleFlag = 128
 
 function isRemovedVendorStyleProp(property: string) {
   return /^(Webkit|Moz|ms)[A-Z]/.test(property) && !(property in stylePropsAll)
-}
-
-// exported so the compiler applies the SAME host-validity decision when it
-// flattens: a style-shaped key that fails this check must be dropped with a
-// diagnostic, never kept as a DOM attribute (one predicate, two hosts)
-export function isValidStyleKey(key: string, validStyles: Record<string, boolean>) {
-  return key in validStyles
-}
-
-function effectiveLifecycleKeys(keys?: Set<string>) {
-  if (!keys) return
-  const out = new Set<string>()
-  for (const key of keys) {
-    out.add(
-      key === '--t-x' || key === '--t-y'
-        ? 'translate'
-        : key === '--t-scale-x' || key === '--t-scale-y'
-          ? 'scale'
-          : key
-    )
-  }
-  return out
 }
 
 const nativeWebRoles: Record<string, string | null> = {
@@ -906,7 +898,6 @@ function contributeProp(
   const shouldPassThrough = shouldPassProp || isHOCShouldPassThrough
 
   if (!isProd && process.env.NODE_ENV === 'development' && debug === 'verbose') {
-    // console.groupEnd() // react native was not nesting right
     console.groupCollapsed(
       `  🔑 ${keyOg}${
         keyInit !== keyOg ? ` (shorthand for ${keyInit})` : ''
@@ -2090,52 +2081,6 @@ function applyStylePieceClasses(
   return applied
 }
 
-function writeStyleSlot(
-  slots: Map<string, AtomicSlotEntry[]>,
-  slot: string,
-  source: AtomicSlotEntry,
-  sourceLayer: number
-) {
-  let list = slots.get(slot)
-  if (!list) slots.set(slot, (list = []))
-  const flags = source[7]! & 31
-  const identity = source[3]
-  const condition = source[2]
-  for (let index = 0; index < list.length; index++) {
-    const entry = list[index]
-    const entryFlags = entry[7]! & 31
-    if (
-      (entryFlags & (recordInline | recordCSS)) !==
-      (flags & (recordInline | recordCSS))
-    ) {
-      // a piece landing after a plain style value replaces its inline record
-      if (
-        sourceLayer === sourceLayerStyle &&
-        entry[7]! >> 5 === sourceLayerStyle &&
-        entry[0] === source[0] &&
-        !condition &&
-        !entry[2]
-      ) {
-        list.splice(index--, 1)
-      }
-      continue
-    }
-    if (entry[0] !== source[0]) continue
-    if (flags & recordDefault) {
-      if (!(entryFlags & recordDefault) && (!entry[2] || entry[3] === identity)) return
-    } else if (entryFlags & recordDefault && (!condition || entry[3] === identity)) {
-      list.splice(index--, 1)
-      continue
-    }
-    if (entry[3] === identity) {
-      list.splice(index, 1)
-      break
-    }
-  }
-  source[7] = flags | (sourceLayer << 5)
-  list.push(source)
-}
-
 function mergeStyle(
   styleState: GetStyleState,
   key: string,
@@ -2368,12 +2313,6 @@ type DirectState = GetStyleState & {
 // later contribution wins; also feeds the transition dedupe
 let frameSequence = 0
 
-const recordInline = 1
-const recordNormalize = 2
-const recordRetract = 4
-const recordDefault = 8
-const recordCSS = 16
-
 function writeStyleRecord(
   state: GetStyleState,
   property: string,
@@ -2383,77 +2322,21 @@ function writeStyleRecord(
   flags: number,
   conditionOverride = -1
 ) {
-  const condition =
-    conditionOverride !== -1 ? conditionOverride : cursor ? cursor[conditionValue] : 0
-  const identity = cursor ? cursor[conditionKey] : ''
-  if (
-    process.env.THESTRALUI_TARGET === 'native' &&
-    value === 'unset' &&
-    identity !== ''
-  ) {
-    // a conditional unset means the platform default while the clause is
-    // active. native has no `unset` keyword, so retract the key instead of
-    // writing a string react native rejects. the record keeps its identity,
-    // so it still overrides the earlier clause and loses to a later one
-    value = undefined
-    original = undefined
-    flags |= recordRetract
-  }
   const direct = state as DirectState
-  const slots = (direct.flatSlots ||= new Map())
-  const sourceLayer = direct.flatPass?.[passSourceLayer] || 0
-  if (direct.flatInlineStyleProp) flags |= recordInline
-  // css records share a slot per shorthand group so one class covers the
-  // group; an inline record keeps its own property slot because the emitter
-  // merges exactly one inline winner per slot
-  const cssSlot =
-    process.env.THESTRALUI_TARGET === 'web' &&
-    canGenerateCSS &&
-    (state.flatShouldDoClasses || flags & recordCSS)
-      ? styleSlot(property)
-      : property.startsWith('transition')
-        ? 'transition'
-        : property
-  const slot = flags & recordInline && cssSlot !== property ? property : cssSlot
-  let list = slots.get(slot)
-  if (!list) slots.set(slot, (list = []))
-  // a style array is last-wins per property even across a piece (a class) and
-  // a plain value (inline), which otherwise never meet
-  if (sourceLayer === sourceLayerStyle && !condition) {
-    const other =
-      slot === cssSlot ? list : slots.get(flags & recordInline ? cssSlot : property)
-    if (other) {
-      for (let index = 0; index < other.length; index++) {
-        const entry = other[index]
-        const entryFlags = entry[7]!
-        if (
-          entry[0] === property &&
-          !entry[2] &&
-          entryFlags >> 5 === sourceLayerStyle &&
-          (entryFlags & (recordInline | recordCSS)) !==
-            (flags & (recordInline | recordCSS))
-        ) {
-          other.splice(index--, 1)
-        }
-      }
-    }
-  }
-  writeStyleSlot(
-    slots,
-    slot,
-    [
-      property,
-      value,
-      condition,
-      identity,
-      cursor ? cursor[conditionSelector] : '',
-      cursor ? cursor[conditionWrappers] : undefined,
-      original,
-      flags,
-      undefined,
-      !sourceLayer && direct.flatPass?.[passVariantOutput],
-    ],
-    sourceLayer
+  recordContribution(
+    (direct.flatSlots ||= new Map()),
+    property,
+    value,
+    cursor,
+    original,
+    flags,
+    conditionOverride,
+    direct.flatPass?.[passSourceLayer] || 0,
+    direct.flatPass?.[passVariantOutput],
+    direct.flatInlineStyleProp,
+    process.env.THESTRALUI_TARGET === 'native',
+    canGenerateCSS,
+    state.flatShouldDoClasses
   )
 }
 
@@ -2521,56 +2404,13 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
       isThestralUIElement(state.props.children))
       ? (direct.flatCapturedSlots ||= new Map())
       : undefined
-  for (const [property, entries] of slots) {
-    let cssEntries: AtomicSlotEntry[] | undefined
-    let inlineWinner: AtomicSlotEntry | undefined
-    let importance = -1
-    for (let index = 0; index < entries.length; index++) {
-      const entry = entries[index]
-      const flags = entry[7]!
-      if (flags & recordCSS || (state.flatShouldDoClasses && !(flags & recordInline))) {
-        cssEntries ||= []
-        const precedence = entry[2] ? Math.floor(entry[2] / 256) : -1
-        const layer = flags >> 5
-        let index = cssEntries.length
-        while (index > 0) {
-          const before = cssEntries[index - 1]
-          const beforeLayer = before[7]! >> 5
-          if (
-            beforeLayer < layer ||
-            (beforeLayer === layer &&
-              (before[2] ? Math.floor(before[2] / 256) : -1) <= precedence)
-          ) {
-            break
-          }
-          index--
-        }
-        if (index === cssEntries.length) cssEntries.push(entry)
-        else cssEntries.splice(index, 0, entry)
-      } else if (!entry[2] || entry[2] & 1) {
-        const next = entry[2] ? Math.floor(entry[2] / 256) : 0
-        if (next >= importance) {
-          importance = next
-          inlineWinner = entry
-        }
-      }
-    }
-    if (cssEntries) {
-      registerAtomicSlot(direct, property, cssEntries)
-      if (capture) {
-        // flagged css so the receiving frame keeps them as classes even when
-        // it renders its own styles inline
-        for (const entry of cssEntries) {
-          entry[7] = entry[7]! | recordCSS
-          if (!(entry[2] & 12)) continue
-          for (const sibling of cssEntries) {
-            if (sibling[0] === entry[0]) sibling[8] = true
-          }
-        }
-        capture.set(property, cssEntries)
-      }
-    }
-    if (inlineWinner) {
+  resolveStyleSlots(
+    slots,
+    state.flatShouldDoClasses,
+    capture,
+    direct,
+    registerAtomicSlot,
+    (inlineWinner) => {
       if (inlineWinner[7]! & recordRetract) {
         if (state.style) delete state.style[inlineWinner[0] as keyof TextStyle]
       } else {
@@ -2583,7 +2423,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
         )
       }
     }
-  }
+  )
   direct.flatSlots = undefined
 }
 
@@ -2681,44 +2521,23 @@ const warnScanFailure = (
   }
 }
 
-const borderTargets: Record<string, string[]> = {
-  border: ['Top', 'Right', 'Bottom', 'Left'],
-  borderTop: ['Top'],
-  borderRight: ['Right'],
-  borderBottom: ['Bottom'],
-  borderLeft: ['Left'],
-  outline: [''],
-  borderBlock: ['BlockStart', 'BlockEnd'],
-  borderInline: ['InlineStart', 'InlineEnd'],
-}
-
 const parsedSlices = new WeakMap<object, (string | undefined)[]>()
 
 function ownsSourceLayer(state: GetStyleState, property: string, conditional = false) {
   const direct = state as DirectState
   const layer = direct.flatPass?.[passSourceLayer] || 0
   const layers = (direct.flatPropertyLayers ||= new Map())
-  const previous = layers.get(property)
-  if (!layer && !conditional && !direct.flatPass?.[passVariantOutput]) {
-    // a later authored base replaces the default variant's entire output for
-    // this property, including its responsive clauses. direct clauses retain
-    // their own slots, so a conditional-only override still keeps the base.
-    const entries = direct.flatSlots?.get(
-      process.env.THESTRALUI_TARGET === 'web' ? styleSlot(property) : property
-    )
-    if (entries) {
-      for (let index = entries.length; index--; ) {
-        if (entries[index][0] === property && entries[index][9]) entries.splice(index, 1)
-      }
-    }
-  }
-  if (previous! > layer) return false
-  // a conditional contribution retains the lower tier's base and ownership.
-  // comparisons with an absent previous layer are false.
-  if (conditional && previous !== layer) return true
-  if (previous! < layer) clearDirectStyle(state, property)
-  layers.set(property, layer)
-  return true
+  return claimStyleLayer(
+    layers,
+    direct.flatSlots,
+    layer,
+    direct.flatPass?.[passVariantOutput],
+    property,
+    conditional,
+    process.env.THESTRALUI_TARGET === 'web',
+    state,
+    clearDirectStyle
+  )
 }
 
 function emitProperty(
@@ -2864,17 +2683,6 @@ function emitProperty(
   streamWriteInline(state, property, value, cursor, originalValue)
 }
 
-function numericUnitValue(value: string, first: string, second: string): number {
-  return value.length > first.length && (value.endsWith(first) || value.endsWith(second))
-    ? +value.slice(0, -first.length)
-    : NaN
-}
-
-function resolveNumericValue(value: string): string | number {
-  let numeric = numericUnitValue(value, 'px', 'dp')
-  return isFinite(numeric) ? numeric : isFinite((numeric = +value)) ? numeric : value
-}
-
 function emitBorder(
   state: GetStyleState,
   property: string,
@@ -2892,43 +2700,17 @@ function emitBorder(
     }
     return
   }
-  const parts = classifyBorderComponents(raw, property === 'outline')
-  if (process.env.THESTRALUI_TARGET === 'native' && property !== 'outline') {
-    nativeBorderComponents(parts)
-  }
-  let { width, style, color } = parts
-  if (style === 'none' && width === undefined) width = '0'
-  if (process.env.THESTRALUI_TARGET === 'native' && width !== undefined) {
-    // native width props want numbers; the CSS keywords map to their
-    // user-agent px values (px so they convert instead of resolving as tokens)
-    if (width === 'thin') width = '1px'
-    else if (width === 'medium') width = '3px'
-    else if (width === 'thick') width = '5px'
-  }
-  const targets = borderTargets[property]
-  const prefix = property === 'outline' ? 'outline' : 'border'
-  if (
-    style !== undefined &&
-    process.env.THESTRALUI_TARGET === 'native' &&
-    property === 'border'
-  ) {
-    emitProperty(state, 'borderStyle', style, cursor, originalValue, contextOnly)
-  }
-  for (const target of targets) {
-    const propBase = `${prefix}${target}`
-    if (width !== undefined) {
-      emitResolved(state, `${propBase}Width`, width, cursor, originalValue, contextOnly)
-    }
-    if (
-      style !== undefined &&
-      !(process.env.THESTRALUI_TARGET === 'native' && property === 'border')
-    ) {
-      emitProperty(state, `${propBase}Style`, style, cursor, originalValue, contextOnly)
-    }
-    if (color !== undefined) {
-      emitResolved(state, `${propBase}Color`, color, cursor, originalValue, contextOnly)
-    }
-  }
+  expandBorder(
+    property,
+    raw,
+    process.env.THESTRALUI_TARGET === 'native',
+    state,
+    cursor,
+    originalValue,
+    contextOnly,
+    emitProperty,
+    emitResolved
+  )
 }
 
 function emitTextDecoration(
@@ -2938,37 +2720,15 @@ function emitTextDecoration(
   originalValue: any,
   contextOnly: boolean
 ) {
-  const parts = splitComponents(raw)
-  const combined =
-    process.env.THESTRALUI_TARGET === 'native' &&
-    parts.includes('underline') &&
-    parts.includes('line-through')
-  for (const part of parts) {
-    if (combined && (part === 'line-through' || part === 'underline')) continue
-    const property =
-      part === 'solid' ||
-      part === 'double' ||
-      part === 'dotted' ||
-      part === 'dashed' ||
-      part === 'wavy'
-        ? 'textDecorationStyle'
-        : part === 'underline' ||
-            part === 'overline' ||
-            part === 'line-through' ||
-            part === 'none'
-          ? 'textDecorationLine'
-          : 'textDecorationColor'
-    emitResolved(state, property, part, cursor, originalValue, contextOnly)
-  }
-  if (combined)
-    emitResolved(
-      state,
-      'textDecorationLine',
-      'underline line-through',
-      cursor,
-      originalValue,
-      contextOnly
-    )
+  expandTextDecoration(
+    raw,
+    process.env.THESTRALUI_TARGET === 'native',
+    state,
+    cursor,
+    originalValue,
+    contextOnly,
+    emitResolved
+  )
 }
 
 function emitResolved(
@@ -3329,7 +3089,7 @@ function emitValue(
       property === 'boxShadow' ||
       property === 'textShadow')
   ) {
-    const parsed = parseNativeStyle(property, value, nativeColors)
+    const parsed = parseNativeStyle(normalizeColor, property, value, nativeColors)
     if (parsed) {
       if (property === 'textShadow') {
         for (const [key, parsedValue] of parsed) {
@@ -3825,33 +3585,10 @@ function clearDirectStyle(state: GetStyleState, property: string) {
   if (direct.flatDynamicColors) delete direct.flatDynamicColors[property]
   if (process.env.THESTRALUI_TARGET === 'web') property = webStyleProperty(property)
   const propertyKind = getConfigRevisionState(state.conf).propertyKind(property)
-  const atomicKey = property.startsWith('transition')
-    ? 'transition'
-    : propertyKind > 0 && propertyKind < 5
-      ? 'boxShadow'
-      : propertyKind === 6
-        ? 'textShadow'
-        : propertyKind === 5
-          ? 'transform'
-          : property
+  const atomicKey = styleGroup(property, propertyKind)
   const slot = process.env.THESTRALUI_TARGET === 'web' ? styleSlot(atomicKey) : atomicKey
   direct.flatAtomics?.delete(slot)
-  if (direct.flatSlots) {
-    // a slot groups related properties under one atomic class. clearing a
-    // longhand removes only its records, and so does clearing `flex`, which
-    // shares its slot with flexDirection and flexWrap: <XStack flex={undefined} />
-    // keeps the styled row
-    if (slot !== atomicKey || atomicKey === 'flex') {
-      const entries = direct.flatSlots.get(slot)
-      if (entries) {
-        for (let index = entries.length; index--; ) {
-          if (entries[index][0] === atomicKey) entries.splice(index, 1)
-        }
-        if (!entries.length) direct.flatSlots.delete(slot)
-      }
-    }
-    if (atomicKey !== 'flex') direct.flatSlots.delete(atomicKey)
-  }
+  if (direct.flatSlots) clearStyleSlot(direct.flatSlots, atomicKey, slot)
   if (atomicKey === 'transform') state.transformAccumulator = undefined
   if (state.style) delete state.style[atomicKey as keyof TextStyle]
   delete state.classNames[atomicKey]
