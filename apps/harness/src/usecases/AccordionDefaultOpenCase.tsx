@@ -8,6 +8,7 @@ import {
 } from 'react-native-reanimated'
 import { Accordion, Button, Paragraph, Square, View, YStack, isWeb } from 'thestralui'
 import { ChevronDown } from '@thestralui/local-icons'
+import { View as NativeView } from '../components/fixtureHosts'
 
 function useHeightTrace(windowMs: number) {
   const ref = useAnimatedRef<any>()
@@ -133,7 +134,7 @@ export function AccordionDefaultOpenCase() {
               </Accordion.Trigger>
               {/* Fabric removes the animator at display:none. Its unpadded parent
                   keeps the same layout height measurable through the final zero. */}
-              {isWeb ? panel : <View testID={heightId}>{panel}</View>}
+              {isWeb ? panel : <NativeView testID={heightId}>{panel}</NativeView>}
             </Accordion.Item>
           )
         })}

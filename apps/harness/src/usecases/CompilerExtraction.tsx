@@ -1,7 +1,7 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { Text, Theme, XStack, YStack, useThemeName } from 'thestralui'
+import { Text, Theme, XStack, YStack, useTheme, useThemeName } from 'thestralui'
 import { Button } from '../components/Button'
-import { Pressable } from '../components/fixtureHosts'
+import { Pressable, Text as NativeText } from '../components/fixtureHosts'
 
 const hues = ['red', 'blue', 'green'] as const
 function Samples({ hue }: { hue: (typeof hues)[number] }) {
@@ -256,6 +256,7 @@ function Results({ history, scenario }: { history: Sample[]; scenario: Scenario 
   )
 }
 function Benchmark() {
+  const theme = useTheme()
   const [run, start] = useState<Run | null>(null)
   const [history, record] = useState<Sample[]>([])
   function finish(elapsed: number) {
@@ -278,9 +279,9 @@ function Benchmark() {
               disabled={run !== null}
               onPress={() => start({ scenario, mode })}
             >
-              <Text>
+              <NativeText style={{ color: theme.color.val }}>
                 {scenario} {mode}
-              </Text>
+              </NativeText>
             </Pressable>
           ))
         )}
