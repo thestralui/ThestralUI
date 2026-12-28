@@ -4,11 +4,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: {
     alias: {
-      '@thestralui/compiler-core': path.resolve(
-        __dirname,
-        '../compiler-core/src/index.ts'
-      ),
-      '@thestralui/static': path.resolve(__dirname, '../static/src/index.ts'),
+      '@thestralui/compiler-core': path.resolve(__dirname, '../../compiler/src/index.ts'),
+      '@thestralui/static': path.resolve(__dirname, '../../compiler/static/src/index.ts'),
     },
   },
   test: {

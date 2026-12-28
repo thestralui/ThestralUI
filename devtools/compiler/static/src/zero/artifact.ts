@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { compactZeroCSS } from './compactCSS'
+import { compactZeroCSS } from '../adapters/lightningcss'
 
 /**
  * The cross-build CSS coordinator.

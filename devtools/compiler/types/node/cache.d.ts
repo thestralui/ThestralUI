@@ -1,5 +1,5 @@
-import type { HostModuleInput, ResolvedModuleId } from './contracts.js';
-import { type LoweredModulePlan } from './lower.js';
+import type { HostModuleInput, ResolvedModuleId } from '../core/contracts.js';
+import { type LoweredModulePlan } from '../core/lower.js';
 export declare const PLAN_CACHE_SCHEMA_VERSION = 1;
 /**
  * Entries are content addressed, so every edit of a shared module writes new
@@ -120,4 +120,4 @@ export declare class ModulePlanCache {
     read(key: string, id: ResolvedModuleId, closureDigest: string): Promise<PlanCacheEntry | null>;
     write(key: string, entry: PlanCacheEntry): Promise<void>;
 }
-//# sourceMappingURL=planCache.d.ts.map
+//# sourceMappingURL=cache.d.ts.map

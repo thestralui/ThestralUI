@@ -5,8 +5,8 @@ import * as JSXRuntime from 'react/jsx-runtime'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import configDefault from '../../../core/config-default'
-import * as Core from '../../../core/web/src'
+import configDefault from '../../../../code/core/config-default'
+import * as Core from '../../../../code/core/web/src'
 import { extractForNative } from './lib/extract'
 
 // imports are hoisted above plain statements; core reads the target while loading
@@ -47,7 +47,7 @@ vi.mock('@thestralui/constants', async (importOriginal) => ({
 }))
 
 import * as ReactNative from 'react-native'
-import { processStyleColors } from '../../../core/native-registry/src/processStyleColors.native'
+import { processStyleColors } from '../../../../code/core/native-registry/src/processStyleColors.native'
 
 const {
   ThestralUIProvider,

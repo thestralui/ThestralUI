@@ -98,5 +98,5 @@ export interface LowerModuleInput {
     structuralPass?: StructuralModulePass;
 }
 /** Builds one JSON-safe plan. Each recognized candidate commits all edits/CSS/imports or none. */
-export declare function lowerModule({ module, source, target, host, options, structuralPass, }: LowerModuleInput): LoweredModulePlan;
+export declare function lowerModule({ module, source, target, host, options, structuralPass }: LowerModuleInput, sourceHash: string): LoweredModulePlan;
 //# sourceMappingURL=lower.d.ts.map

@@ -8,15 +8,15 @@ import * as ReactNative from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
-import * as NativeDOM from '../../../core/web/src/dom/index.native'
-import configDefault from '../../../core/config-default'
-import * as ThestralUICore from '../../../core/web/src'
-import { ThestralUIProvider, Text, createThestralUI } from '../../../core/web/src'
-import { setupHooks } from '../../../core/web/src/setupHooks'
+import * as NativeDOM from '../../../../code/core/web/src/dom/index.native'
+import configDefault from '../../../../code/core/config-default'
+import * as ThestralUICore from '../../../../code/core/web/src'
+import { ThestralUIProvider, Text, createThestralUI } from '../../../../code/core/web/src'
+import { setupHooks } from '../../../../code/core/web/src/setupHooks'
 // the module a native bundler picks for `html` from @thestralui/core, which is
 // what runs when the compiler did not: the vitest resolver does not do the
 // platform extension swap for this pair
-import { html } from '../../../core/web/src/dom/html.native'
+import { html } from '../../../../code/core/web/src/dom/html.native'
 import { extractForNative } from './lib/extract'
 
 vi.mock('react-native', async (importOriginal) => {

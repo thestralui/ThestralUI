@@ -8,7 +8,7 @@ import {
 } from '@thestralui/core'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../../../core/config-default'
+import config from '../../../../code/core/config-default'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig())

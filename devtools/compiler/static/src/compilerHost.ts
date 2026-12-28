@@ -1,26 +1,16 @@
-import type {
-  BranchDecisionNode,
-  CompilerLoweringHost,
-  CompilerTarget,
-  DynamicEvaluation,
-  LoweringCandidateInput,
-  LoweringCandidateResult,
-  LoweringComponent,
-  MaterializedElement,
-  MaterializedStyledDefinition,
-  SourceEdit,
-  ZeroRule,
-} from '@thestralui/compiler-core'
 import {
-  childNode,
-  childNodes,
   collectLeaves,
-  findAstNode,
-  identifierName,
-  parseModuleAst,
   zeroRuleMessage,
   zeroThemeBoundaryMessage,
-  type AstNode,
+  type CompilerLoweringHost,
+  type CompilerTarget,
+  type DynamicEvaluation,
+  type LoweringCandidateInput,
+  type LoweringCandidateResult,
+  type LoweringComponent,
+  type MaterializedElement,
+  type MaterializedStyledDefinition,
+  type SourceEdit,
 } from '@thestralui/compiler-core'
 import {
   StyleObjectIdentifier,
@@ -52,15 +42,44 @@ import {
   parseTransition,
   parseValue,
 } from '@thestralui/style-grammar/tooling'
-import { hasNativeRadiusDrawing, isValidStyleKey } from '@thestralui/web'
-import type {
-  AnimationDriver,
-  StaticConfig,
-  ThestralUIInternalConfig,
+import {
+  isValidStyleKey,
+  type AnimationDriver,
+  type StaticConfig,
+  type ThestralUIInternalConfig,
 } from '@thestralui/web'
 
-import type { LoadedComponents } from './extractor/bundleConfig'
-import { concatClassName } from './extractor/concatClassName'
+import type { LoadedComponents } from './node/bundleConfig'
+import { developmentDebugInstrumentation } from './codegen/debug'
+import {
+  compiledPropsEdits,
+  jsxPropsEdits,
+  isSerializableStyle,
+  replaceTag,
+  unusedIdentifier,
+} from './codegen/props'
+import { createStyleExtractor } from './css-output/artifacts'
+import { emitCss, jsxClassName, objectClassName } from './css-output/emit'
+import { cssOwnersConflict } from './css-output/ownership'
+import { planDynamicStyles } from './css-output/plan'
+import {
+  bailout,
+  readCandidateProps,
+  staticObject,
+  type DynamicStyleEntry,
+} from './decisions/candidate'
+import { classifyHostProps } from './decisions/hostProps'
+import { nativeExpressions } from './native-output/branches'
+import { emitNativeDom } from './native-output/dom'
+import { emitNativeHost } from './native-output/host'
+import {
+  collapseNativeShorthands,
+  createCornerCheck,
+  measuredCornerReason,
+  mergeNativeTextMetrics,
+  nativeTextMetrics,
+  type NativeTextMetrics,
+} from './native-output/styles'
 import { isClauseObject } from './helpers/isClauseObject'
 import { requireThestralUICore } from './helpers/requireThestralUICore'
 
@@ -139,10 +158,6 @@ const componentState = {
   disabled: false,
 } as const
 
-function staticObject(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value)
-}
-
 const flatClausePattern = /(?:^|\s)@?[A-Za-z][A-Za-z0-9-]*(?:\/[A-Za-z0-9_-]+)?:/
 const nativeInheritedKeywordPattern = /(?:^|:)(?:inherit|unset)(?=\s|$)/
 const nativeInitialKeywordPattern = /(?:^|:)initial(?=\s|$)/
@@ -152,250 +167,10 @@ function componentKey(resolvedId: string, exportName: string): string {
   return `${resolvedId}#${exportName}`
 }
 
-function jsxClassName(value: string): string {
-  return `className=${JSON.stringify(value)}`
-}
-
-function objectClassName(value: string): string {
-  return `className: ${JSON.stringify(value)}`
-}
-
-function serializedStyle(
-  style: Record<string, unknown> | null,
-  dynamicProperties: readonly string[]
-): string {
-  if (dynamicProperties.length === 0) return style ? JSON.stringify(style) : ''
-  return `{ ${[
-    ...(style
-      ? Object.entries(style).map(
-          ([name, value]) => `${JSON.stringify(name)}: ${JSON.stringify(value)}`
-        )
-      : []),
-    ...dynamicProperties,
-  ].join(', ')} }`
-}
-
-function jsxStyleAttributes(
-  className: string,
-  style: Record<string, unknown> | null,
-  dynamicProperties: readonly string[] = []
-) {
-  const serialized = serializedStyle(style, dynamicProperties)
-  return [
-    className ? jsxClassName(className) : '',
-    serialized ? `style={${serialized}}` : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
-}
-
-function objectStyleProperties(
-  className: string,
-  style: Record<string, unknown> | null,
-  dynamicProperties: readonly string[] = []
-) {
-  const serialized = serializedStyle(style, dynamicProperties)
-  return [
-    className ? objectClassName(className) : '',
-    serialized ? `style: ${serialized}` : '',
-  ]
-    .filter(Boolean)
-    .join(', ')
-}
-
-function extractedStyleArtifacts(
-  split: any,
-  props: Record<string, unknown>,
-  config: ThestralUIInternalConfig,
-  includeRuntimeBase = true,
-  hasStyleFrontend = false
-): { className: string; css: string[] } {
-  const callerClassName =
-    !hasStyleFrontend && typeof props.className === 'string' ? props.className : ''
-  const viewClassName =
-    typeof split.viewProps?.className === 'string' ? split.viewProps.className : ''
-  const classNameWithoutCaller =
-    callerClassName && viewClassName.endsWith(callerClassName)
-      ? viewClassName.slice(0, -callerClassName.length).trimEnd()
-      : viewClassName
-  const rules = split.rulesToInsert ?? {}
-  const mediaNames = Object.keys(config.media ?? {})
-  const rulesByIdentifier = new Map<string, string[]>()
-  for (const styleObject of Object.values(rules) as any[]) {
-    const identifier = styleObject?.[StyleObjectIdentifier]
-    const styleRules = styleObject?.[StyleObjectRules]
-    if (typeof identifier !== 'string' || !Array.isArray(styleRules)) continue
-    const existing = rulesByIdentifier.get(identifier)
-    if (existing) existing.push(...styleRules)
-    else rulesByIdentifier.set(identifier, [...styleRules])
-  }
-  const pseudoNames = [
-    'hover',
-    'press',
-    'focus',
-    'focusVisible',
-    'focusWithin',
-    'disabled',
-  ]
-  const buckets = {
-    group: [] as string[],
-    normal: [] as string[],
-    pseudo: [] as string[],
-    theme: [] as string[],
-    media: [] as string[],
-  }
-  const classKeys = new Map<string, string>()
-  for (const [key, identifier] of Object.entries(split.classNames ?? {})) {
-    if (typeof identifier === 'string') classKeys.set(identifier, key)
-  }
-  const identifiers = new Set<string>([
-    ...classKeys.keys(),
-    ...Object.values(rules).flatMap((styleObject: any) => {
-      const identifier = styleObject?.[StyleObjectIdentifier]
-      return typeof identifier === 'string' ? [identifier] : []
-    }),
-  ])
-  for (const identifier of identifiers) {
-    const key = classKeys.get(identifier) ?? ''
-    const css = (rulesByIdentifier.get(identifier) ?? []).join('')
-    if (identifier.startsWith('t_group_')) {
-      buckets.group.push(identifier)
-    } else if (pseudoNames.some((name) => key.endsWith(`-${name}`))) {
-      buckets.pseudo.push(identifier)
-    } else if (css.includes('.t_')) {
-      buckets.theme.push(identifier)
-    } else if (mediaNames.some((name) => key.endsWith(`-${name}`))) {
-      buckets.media.push(identifier)
-    } else {
-      buckets.normal.push(identifier)
-    }
-  }
-  const orderedIdentifiers = [
-    ...buckets.group,
-    ...buckets.normal,
-    ...buckets.pseudo,
-    ...buckets.theme,
-    ...buckets.media,
-  ]
-  const orderedSet = new Set(orderedIdentifiers)
-  const baseViewClassName = includeRuntimeBase
-    ? classNameWithoutCaller
-        .split(/\s+/)
-        .filter((token: string) => token && !orderedSet.has(token))
-        .join(' ')
-    : ''
-  const css = orderedIdentifiers.flatMap((identifier) => {
-    const identifierRules = rulesByIdentifier.get(identifier) ?? []
-    // The legacy static theme-block path adds one root specificity level after
-    // resolving tokens. Keep that output contract until the legacy oracle is removed.
-    return buckets.theme.includes(identifier)
-      ? identifierRules.map((rule) =>
-          rule.replace(':root:root:root.t_', ':root:root:root:root.t_')
-        )
-      : identifierRules
-  })
-  return {
-    className: concatClassName(baseViewClassName, orderedIdentifiers, callerClassName),
-    css,
-  }
-}
-
-function spreadNonStyleReplacement(
-  form: MaterializedElement['form'],
-  entry: MaterializedElement['entries'][number],
-  isPropIgnored: (name: string) => boolean,
-  rewriteProp: (name: string, value: unknown) => [string, unknown]
-): string {
-  if (
-    entry.kind !== 'spread' ||
-    entry.value.kind !== 'static' ||
-    !staticObject(entry.value.value)
-  ) {
-    return ''
-  }
-  const nonStyleEntries = Object.entries(entry.value.value)
-    .filter(([key]) => !isPropIgnored(key))
-    .map(([key, value]) => rewriteProp(key, value))
-  if (nonStyleEntries.length === 0) return ''
-  const objectSource = `{ ${nonStyleEntries
-    .map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`)
-    .join(', ')} }`
-  return form === 'jsx' ? `{...${objectSource}}` : `...${objectSource}`
-}
-
-/**
- * Granular edits inside a compiled-call props object. Whole-span replacement would
- * also cover the children property, so nested candidates could never both commit.
- */
-function compiledPropsEdits(
-  input: LoweringCandidateInput,
-  styleEntries: MaterializedElement['entries'],
-  replacement: string,
-  spreadReplacement?: (entry: MaterializedElement['entries'][number]) => string
-): SourceEdit[] | null {
-  const propsSpan = input.element.propsSpan
-  if (!propsSpan) return null
-  const original = input.source.slice(propsSpan.start, propsSpan.end)
-  const trimmed = original.trim()
-  if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) {
-    return [
-      {
-        start: propsSpan.start,
-        end: propsSpan.end,
-        content: `{ ${replacement} }`,
-        origin: propsSpan,
-      },
-    ]
-  }
-
-  if (styleEntries.length === 0) {
-    const close = original.lastIndexOf('}')
-    const separator = original.slice(1, close).trim() ? ', ' : ' '
-    const position = propsSpan.start + close
-    return [
-      {
-        start: position,
-        end: position,
-        content: `${separator}${replacement} `,
-        origin: propsSpan,
-      },
-    ]
-  }
-
-  const edits: SourceEdit[] = []
-  for (const [index, entry] of styleEntries.entries()) {
-    let start = entry.span.start
-    let end = entry.span.end
-    const nonStyle = spreadReplacement?.(entry) ?? ''
-    if (index === 0) {
-      const content = [replacement, nonStyle].filter(Boolean).join(', ')
-      edits.push({ start, end, content, origin: entry.span })
-      continue
-    }
-
-    let cursor = end - propsSpan.start
-    while (cursor < original.length - 1 && /\s/.test(original[cursor]!)) cursor++
-    if (original[cursor] === ',') {
-      end = propsSpan.start + cursor + 1
-    } else {
-      cursor = start - propsSpan.start - 1
-      while (cursor > 0 && /\s/.test(original[cursor]!)) cursor--
-      if (original[cursor] === ',') start = propsSpan.start + cursor
-    }
-    edits.push({ start, end, content: nonStyle, origin: entry.span })
-  }
-
-  const merged: SourceEdit[] = []
-  for (const edit of edits.sort((left, right) => left.start - right.start)) {
-    const previous = merged.at(-1)
-    if (previous && edit.start <= previous.end && !previous.content && !edit.content) {
-      previous.end = Math.max(previous.end, edit.end)
-    } else {
-      merged.push(edit)
-    }
-  }
-  return merged
-}
+const extractedStyleArtifacts = createStyleExtractor(
+  StyleObjectIdentifier,
+  StyleObjectRules
+)
 
 const compilerStyleProps = new Set([
   'className',
@@ -416,266 +191,6 @@ const runtimeAnimationProps = new Set([
   'animatedBy',
 ])
 
-// createComponent reads these and never forwards them to the host element, so a
-// flattened element has to drop them instead of emitting an unknown attribute.
-// only the inert values reach the emit: an active one already bailed.
-const componentOnlyProps = new Set(['asChild', 'disableOptimization', 'themeInverse'])
-
-const cssShorthandConflicts: Record<string, readonly string[]> = {
-  background: [
-    'backgroundAttachment',
-    'backgroundBlendMode',
-    'backgroundClip',
-    'backgroundColor',
-    'backgroundImage',
-    'backgroundOrigin',
-    'backgroundPosition',
-    'backgroundRepeat',
-    'backgroundSize',
-  ],
-  border: [
-    'borderTop',
-    'borderTopColor',
-    'borderTopStyle',
-    'borderTopWidth',
-    'borderRight',
-    'borderRightColor',
-    'borderRightStyle',
-    'borderRightWidth',
-    'borderBottom',
-    'borderBottomColor',
-    'borderBottomStyle',
-    'borderBottomWidth',
-    'borderLeft',
-    'borderLeftColor',
-    'borderLeftStyle',
-    'borderLeftWidth',
-    'borderColor',
-    'borderStyle',
-    'borderWidth',
-    'borderImage',
-    'borderImageOutset',
-    'borderImageRepeat',
-    'borderImageSlice',
-    'borderImageSource',
-    'borderImageWidth',
-    'borderInlineColor',
-    'borderInlineEndColor',
-    'borderInlineEndStyle',
-    'borderInlineEndWidth',
-    'borderInlineStartColor',
-    'borderInlineStartStyle',
-    'borderInlineStartWidth',
-    'borderInlineStyle',
-    'borderInlineWidth',
-  ],
-  borderTop: ['borderTopColor', 'borderTopStyle', 'borderTopWidth'],
-  borderRight: [
-    'borderRightColor',
-    'borderRightStyle',
-    'borderRightWidth',
-    'borderInlineColor',
-    'borderInlineEndColor',
-    'borderInlineEndStyle',
-    'borderInlineEndWidth',
-    'borderInlineStartColor',
-    'borderInlineStartStyle',
-    'borderInlineStartWidth',
-    'borderInlineStyle',
-    'borderInlineWidth',
-  ],
-  borderBottom: ['borderBottomColor', 'borderBottomStyle', 'borderBottomWidth'],
-  borderLeft: [
-    'borderLeftColor',
-    'borderLeftStyle',
-    'borderLeftWidth',
-    'borderInlineColor',
-    'borderInlineEndColor',
-    'borderInlineEndStyle',
-    'borderInlineEndWidth',
-    'borderInlineStartColor',
-    'borderInlineStartStyle',
-    'borderInlineStartWidth',
-    'borderInlineStyle',
-    'borderInlineWidth',
-  ],
-  borderImage: [
-    'borderImageOutset',
-    'borderImageRepeat',
-    'borderImageSlice',
-    'borderImageSource',
-    'borderImageWidth',
-  ],
-  outline: ['outlineColor', 'outlineStyle', 'outlineWidth'],
-  gap: ['columnGap', 'rowGap'],
-  gridColumn: ['gridColumnEnd', 'gridColumnStart'],
-  gridRow: ['gridRowEnd', 'gridRowStart'],
-  marginInline: [
-    'marginInlineEnd',
-    'marginInlineStart',
-    'marginEnd',
-    'marginStart',
-    'marginLeft',
-    'marginRight',
-  ],
-  paddingInline: [
-    'paddingInlineEnd',
-    'paddingInlineStart',
-    'paddingEnd',
-    'paddingStart',
-    'paddingLeft',
-    'paddingRight',
-  ],
-  insetInline: ['insetInlineEnd', 'insetInlineStart', 'end', 'start', 'left', 'right'],
-  borderInlineColor: [
-    'borderInlineEndColor',
-    'borderInlineStartColor',
-    'borderEndColor',
-    'borderStartColor',
-    'borderLeftColor',
-    'borderRightColor',
-  ],
-  borderInlineStyle: [
-    'borderInlineEndStyle',
-    'borderInlineStartStyle',
-    'borderEndStyle',
-    'borderStartStyle',
-    'borderLeftStyle',
-    'borderRightStyle',
-  ],
-  borderInlineWidth: [
-    'borderInlineEndWidth',
-    'borderInlineStartWidth',
-    'borderEndWidth',
-    'borderStartWidth',
-    'borderLeftWidth',
-    'borderRightWidth',
-  ],
-  mask: [
-    'maskBorder',
-    'maskBorderMode',
-    'maskBorderOutset',
-    'maskBorderRepeat',
-    'maskBorderSlice',
-    'maskBorderSource',
-    'maskBorderWidth',
-    'maskClip',
-    'maskComposite',
-    'maskImage',
-    'maskMode',
-    'maskOrigin',
-    'maskPosition',
-    'maskRepeat',
-    'maskSize',
-  ],
-  maskBorder: [
-    'maskBorderMode',
-    'maskBorderOutset',
-    'maskBorderRepeat',
-    'maskBorderSlice',
-    'maskBorderSource',
-    'maskBorderWidth',
-  ],
-}
-
-const cssConflictFamilies = [
-  new Set(['width', 'inlineSize']),
-  new Set(['minWidth', 'minInlineSize']),
-  new Set(['maxWidth', 'maxInlineSize']),
-  new Set(['height', 'blockSize']),
-  new Set(['minHeight', 'minBlockSize']),
-  new Set(['maxHeight', 'maxBlockSize']),
-  new Set([
-    'marginInline',
-    'marginInlineEnd',
-    'marginInlineStart',
-    'marginEnd',
-    'marginStart',
-    'marginLeft',
-    'marginRight',
-  ]),
-  new Set([
-    'paddingInline',
-    'paddingInlineEnd',
-    'paddingInlineStart',
-    'paddingEnd',
-    'paddingStart',
-    'paddingLeft',
-    'paddingRight',
-  ]),
-  new Set([
-    'insetInline',
-    'insetInlineEnd',
-    'insetInlineStart',
-    'end',
-    'start',
-    'left',
-    'right',
-  ]),
-  new Set([
-    'borderInlineColor',
-    'borderInlineEndColor',
-    'borderInlineStartColor',
-    'borderEndColor',
-    'borderStartColor',
-    'borderLeftColor',
-    'borderRightColor',
-  ]),
-  new Set([
-    'borderInlineStyle',
-    'borderInlineEndStyle',
-    'borderInlineStartStyle',
-    'borderEndStyle',
-    'borderStartStyle',
-    'borderLeftStyle',
-    'borderRightStyle',
-  ]),
-  new Set([
-    'borderInlineWidth',
-    'borderInlineEndWidth',
-    'borderInlineStartWidth',
-    'borderEndWidth',
-    'borderStartWidth',
-    'borderLeftWidth',
-    'borderRightWidth',
-  ]),
-]
-
-function cssOwnersConflict(left: Set<string>, right: Set<string>): boolean {
-  for (const leftOwner of left) {
-    for (const rightOwner of right) {
-      if (
-        leftOwner === rightOwner ||
-        cssShorthandConflicts[leftOwner]?.includes(rightOwner) ||
-        cssShorthandConflicts[rightOwner]?.includes(leftOwner) ||
-        cssConflictFamilies.some(
-          (family) => family.has(leftOwner) && family.has(rightOwner)
-        )
-      ) {
-        return true
-      }
-    }
-  }
-  return false
-}
-
-const nativeAccessibilityAliases = new Set([
-  'accessibilityLabel',
-  'accessibilityLabelledBy',
-  'accessibilityRole',
-  'accessibilityState',
-  'accessibilityLiveRegion',
-])
-
-const runtimeEventProps = new Set([
-  'onHoverIn',
-  'onHoverOut',
-  'onLongPress',
-  'onPress',
-  'onPressIn',
-  'onPressOut',
-])
-
 /**
  * DOM attributes whose react native spelling is a style key, so they lower into
  * the style rather than onto the host: `dir` is the text style
@@ -694,85 +209,6 @@ const DOM_STYLE_ATTRIBUTES = new Map(
     )
     .map(([name, row]) => [name, row.nativeProp as string])
 )
-
-// native-only: usePointerEvents maps these to touch events at runtime; a
-// flattened bare RN View ignores them (RN's W3C pointer events are flag-gated
-// off). on web they are real DOM events and pass through, so no bail there.
-const nativePointerEventProps = new Set([
-  'onPointerCancel',
-  'onPointerDown',
-  'onPointerEnter',
-  'onPointerLeave',
-  'onPointerMove',
-  'onPointerUp',
-])
-
-// expandStyle writes every shorthand as four longhands, and fabric pays per prop
-// on mount (200 views: 8.8ms as longhands, 5.7ms as shorthands). when a hoisted
-// static style holds all four sides equal and no other key of that family, the
-// shorthand resolves identically in yoga, and any longhand in a later style
-// object still overrides it
-const nativeShorthandFamilies: [string, string[], RegExp][] = [
-  ['padding', ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'], /^padding/],
-  ['margin', ['marginTop', 'marginRight', 'marginBottom', 'marginLeft'], /^margin/],
-  [
-    'borderWidth',
-    ['borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'],
-    /^border.*Width$/,
-  ],
-  [
-    'borderColor',
-    ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'],
-    /^border.*Color$/,
-  ],
-  [
-    'borderRadius',
-    [
-      'borderTopLeftRadius',
-      'borderTopRightRadius',
-      'borderBottomRightRadius',
-      'borderBottomLeftRadius',
-    ],
-    /^border.*Radius$/,
-  ],
-]
-
-function collapseNativeShorthands(style: unknown) {
-  if (!staticObject(style)) return style
-  const keys = Object.keys(style)
-  const collapsed = new Map<string, string>()
-  for (const [shorthand, sides, family] of nativeShorthandFamilies) {
-    const value = style[sides[0]]
-    if (
-      value !== undefined &&
-      !(shorthand in style) &&
-      sides.every((side) => style[side] === value) &&
-      keys.filter((key) => family.test(key)).length === sides.length
-    ) {
-      for (const side of sides) collapsed.set(side, shorthand)
-    }
-  }
-  if (!collapsed.size) return style
-  const out: Record<string, unknown> = {}
-  for (const key of keys) {
-    const shorthand = collapsed.get(key)
-    if (!shorthand) out[key] = style[key]
-    else if (!(shorthand in out)) out[shorthand] = style[key]
-  }
-  return out
-}
-
-function isSerializableNativeStyle(value: unknown): boolean {
-  if (value == null || typeof value === 'number' || typeof value === 'boolean') {
-    return true
-  }
-  if (typeof value === 'string') return true
-  if (Array.isArray(value)) return value.every(isSerializableNativeStyle)
-  if (!staticObject(value)) return false
-  const prototype = Object.getPrototypeOf(value)
-  if (prototype !== Object.prototype && prototype !== null) return false
-  return Object.values(value).every(isSerializableNativeStyle)
-}
 
 // A configured system family and a literal "System" can coincide on the build host.
 // Keep them distinct while comparing branches, then select the former on the device.
@@ -796,45 +232,6 @@ function serializeNativeStyle(style: unknown): string {
   return `{${fields.join(',')}}`
 }
 
-/**
- * native host styles contain only completed pixel metrics. this compact record
- * retains the authored text metric long enough for a DOM primitive or runtime
- * Text descendant to apply it against its effective font size.
- */
-type NativeTextMetrics = {
-  fontSize?: number
-  lineHeight?: number | `${number}px` | 'normal'
-}
-
-function nativeTextMetrics(result: unknown): NativeTextMetrics | null {
-  const value = (result as { nativeTextMetrics?: unknown } | null)?.nativeTextMetrics
-  if (!staticObject(value)) return null
-  const { fontSize, lineHeight } = value
-  if (
-    (fontSize !== undefined && typeof fontSize !== 'number') ||
-    (lineHeight !== undefined &&
-      typeof lineHeight !== 'number' &&
-      typeof lineHeight !== 'string')
-  ) {
-    return null
-  }
-  return fontSize === undefined && lineHeight === undefined
-    ? null
-    : (value as NativeTextMetrics)
-}
-
-function mergeNativeTextMetrics(
-  current: NativeTextMetrics | null,
-  next: NativeTextMetrics | null
-): NativeTextMetrics | null {
-  if (!current) return next
-  if (!next) return current
-  return {
-    fontSize: next.fontSize ?? current.fontSize,
-    lineHeight: next.lineHeight ?? current.lineHeight,
-  }
-}
-
 function hasChildThatMayRenderReactNode(element: MaterializedElement): boolean {
   return element.entries.some((entry) => {
     if (entry.kind !== 'child' || entry.value.kind === 'empty') return false
@@ -851,217 +248,7 @@ function hasChildThatMayRenderReactNode(element: MaterializedElement): boolean {
   })
 }
 
-function unusedIdentifier(source: string, base: string): string {
-  let candidate = base
-  let suffix = 0
-  while (new RegExp(`\\b${candidate}\\b`).test(source)) {
-    candidate = `${base}${++suffix}`
-  }
-  return candidate
-}
-
 type DOMPropEntry = Extract<MaterializedElement['entries'][number], { kind: 'prop' }>
-
-/** props RN's <View> remaps or composes before handing them to the host component */
-const VIEW_WRAPPER_PROPS =
-  /^(aria-|accessibilityState$|accessibilityValue$|id$|tabIndex$|nativeID$)/
-
-/**
- * Whether an element can render RN's host component directly instead of
- * <View>. A child is disqualifying because <View> resets TextAncestorContext
- * for its descendants when it sits inside a <Text>, and no per-element
- * analysis can rule that out; with no children nothing can observe it. The
- * native style wrapper performs that reset itself, so children are allowed
- * through it (`resetsTextAncestor`). A spread is disqualifying because it can
- * carry the aria props this checks for.
- */
-function isBareHostView(
-  element: MaterializedElement,
-  resetsTextAncestor: boolean
-): boolean {
-  return !element.entries.some(
-    (entry) =>
-      (entry.kind === 'child' && !resetsTextAncestor) ||
-      entry.kind === 'spread' ||
-      (entry.kind === 'prop' && VIEW_WRAPPER_PROPS.test(entry.name))
-  )
-}
-
-/**
- * props RN's <Text> remaps, or that make it pressable, selectable or virtual;
- * a <Text> without them hands its host a fixed set the native style wrapper
- * reproduces
- */
-const TEXT_WRAPPER_PROPS =
-  /^(aria-|accessib|on[A-Z]|disabled$|id$|nativeID$|numberOfLines$|ellipsizeMode$|selectable$|selectionColor$|suppressHighlighting$|pressRetentionOffset$|role$|allowFontScaling$)/
-
-function isBareHostText(element: MaterializedElement): boolean {
-  return !element.entries.some(
-    (entry) =>
-      entry.kind === 'spread' ||
-      (entry.kind === 'prop' && TEXT_WRAPPER_PROPS.test(entry.name))
-  )
-}
-
-/** ancestors that render their children in the calling component's theme scope */
-const SCOPE_PRESERVING_PARENTS: Record<string, readonly string[]> = {
-  react: ['Fragment'],
-  'react-native': ['View', 'ScrollView', 'SafeAreaView'],
-  '@thestralui/core': ['View', 'Stack', 'XStack', 'YStack', 'ZStack'],
-  thestralui: ['View', 'Stack', 'XStack', 'YStack', 'ZStack'],
-}
-
-const SCOPE_PROPS = new Set(['theme', 'themeInverse', 'themeShallow', 'componentName'])
-
-// every fast-path element of one module asks about the same source
-let inlineModule: {
-  source: string
-  program: AstNode
-  imports: Map<string, string>
-} | null = null
-
-function inlineModuleOf(input: LoweringCandidateInput) {
-  if (inlineModule?.source === input.source) return inlineModule
-  const program = parseModuleAst(input.source, input.id)
-  // local name -> 'source#imported'
-  const imports = new Map<string, string>()
-  for (const statement of childNodes(program, 'body')) {
-    if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type')
-      continue
-    const from = childNode(statement, 'source')?.value
-    for (const specifier of childNodes(statement, 'specifiers')) {
-      if (specifier.type !== 'ImportSpecifier') continue
-      const local = identifierName(childNode(specifier, 'local'))
-      const imported = identifierName(childNode(specifier, 'imported'))
-      if (local && imported) imports.set(local, `${from}#${imported}`)
-    }
-  }
-  inlineModule = { source: input.source, program, imports }
-  return inlineModule
-}
-
-function keepsThemeScope(element: AstNode, imports: Map<string, string>): boolean {
-  if (element.type === 'JSXFragment') return true
-  const opening = childNode(element, 'openingElement')
-  if (!opening) return false
-  for (const attribute of childNodes(opening, 'attributes')) {
-    if (attribute.type !== 'JSXAttribute') return false
-    const name = identifierName(childNode(attribute, 'name'))
-    if (!name || SCOPE_PROPS.has(name)) return false
-  }
-  const [from, imported] = (
-    imports.get(identifierName(childNode(opening, 'name')) ?? '') ?? ''
-  ).split('#')
-  return !!SCOPE_PRESERVING_PARENTS[from!]?.includes(imported!)
-}
-
-function isComponentFunction(fn: AstNode, parent: AstNode | undefined): boolean {
-  const pascal = (name: string | null) => !!name && /^[A-Z]/.test(name)
-  if (fn.type === 'FunctionDeclaration')
-    return pascal(identifierName(childNode(fn, 'id')))
-  if (!parent) return false
-  if (parent.type === 'VariableDeclarator') {
-    return (
-      childNode(parent, 'init') === fn && pascal(identifierName(childNode(parent, 'id')))
-    )
-  }
-  if (parent.type === 'CallExpression' && childNodes(parent, 'arguments')[0] === fn) {
-    const callee = childNode(parent, 'callee')
-    const name =
-      callee?.type === 'MemberExpression'
-        ? identifierName(childNode(callee, 'property'))
-        : identifierName(callee)
-    return name === 'memo' || name === 'forwardRef'
-  }
-  return false
-}
-
-/** `.map(fn)` and `Array.from(x, fn)` call their callback during the caller's render */
-function isRenderCallback(fn: AstNode, parent: AstNode | undefined): boolean {
-  if (parent?.type !== 'CallExpression') return false
-  const callee = childNode(parent, 'callee')
-  if (callee?.type !== 'MemberExpression') return false
-  const args = childNodes(parent, 'arguments')
-  const method = identifierName(childNode(callee, 'property'))
-  if (method === 'map') return args[0] === fn
-  return (
-    method === 'from' &&
-    identifierName(childNode(callee, 'object')) === 'Array' &&
-    args[1] === fn
-  )
-}
-
-const FUNCTION_TYPES = new Set([
-  'FunctionDeclaration',
-  'FunctionExpression',
-  'ArrowFunctionExpression',
-])
-
-/**
- * Whether a fast-path element can render inline in its component's render
- * (`Fast.inline(<Fast />)`), and whether that call needs JSX braces. Only when
- * the component's theme scope is provably the element's own: the element sits
- * in its returned JSX, possibly through conditionals and `.map` callbacks,
- * under nothing but fragments and plain views that never open a theme scope.
- */
-function nativeInlinePlacement(
-  input: LoweringCandidateInput
-): { braces: boolean } | null {
-  if (input.element.form !== 'jsx') return null
-  const { program, imports } = inlineModuleOf(input)
-  const { start, end } = input.element.span
-  const path: { node: AstNode; key: string | null }[] = []
-  const element = findAstNode(
-    program,
-    (node, _parent, key) => {
-      path.push({ node, key })
-      return node.type === 'JSXElement' && node.start === start && node.end === end
-    },
-    { start, end }
-  )
-  if (!element) return null
-  const parentType = path.at(-2)?.node.type
-  const braces = parentType === 'JSXElement' || parentType === 'JSXFragment'
-
-  let index = path.length - 2
-  while (index >= 0) {
-    const { node } = path[index]!
-    const childKey = path[index + 1]!.key
-    switch (node.type) {
-      case 'JSXElement':
-      case 'JSXFragment':
-        if (childKey !== 'children' || !keepsThemeScope(node, imports)) return null
-        break
-      case 'ConditionalExpression':
-        if (childKey === 'test') return null
-        break
-      case 'JSXExpressionContainer':
-      case 'LogicalExpression':
-      case 'ParenthesizedExpression':
-      case 'ChainExpression':
-        break
-      case 'ReturnStatement':
-      case 'ArrowFunctionExpression': {
-        if (node.type === 'ArrowFunctionExpression' && childKey !== 'body') return null
-        // a return belongs to its nearest enclosing function
-        let fnIndex = index
-        while (fnIndex >= 0 && !FUNCTION_TYPES.has(path[fnIndex]!.node.type)) fnIndex--
-        if (fnIndex < 0) return null
-        const fn = path[fnIndex]!.node
-        const fnParent = path[fnIndex - 1]?.node
-        if (isComponentFunction(fn, fnParent)) return { braces }
-        if (!isRenderCallback(fn, fnParent)) return null
-        // continue from the call, which is an expression in the outer render
-        index = fnIndex - 1
-        break
-      }
-      default:
-        return null
-    }
-    index--
-  }
-  return null
-}
 
 function entrySource(input: LoweringCandidateInput, entry: DOMPropEntry): string {
   return entry.value.kind === 'static'
@@ -1085,17 +272,6 @@ function renamedPropEdit(
     content: input.element.form === 'jsx' || quoted ? name : JSON.stringify(name),
     origin: entry.span,
   }
-}
-
-function serializedProps(
-  form: MaterializedElement['form'],
-  props: readonly [name: string, value: string][]
-): string {
-  return props
-    .map(([name, value]) =>
-      form === 'jsx' ? `${name}={${value}}` : `${JSON.stringify(name)}: ${value}`
-    )
-    .join(form === 'jsx' ? ' ' : ', ')
 }
 
 function nativeDOMProps(input: LoweringCandidateInput, tag: TagName) {
@@ -1703,13 +879,6 @@ export function createThestralUICompilerHost(
     if (dynamic.type === 'number' && directStyleName(name, component)) return 'number'
     return null
   }
-  type DynamicStyleEntry = Extract<
-    MaterializedElement['entries'][number],
-    { kind: 'prop' }
-  > & {
-    /** a member of the element's `style` object, lowered like the direct prop of its name */
-    styleMember?: true
-  }
   // an entry that lowers per branch as classes on web
   const conditionalClassEntry = (
     entry: DynamicStyleEntry,
@@ -1757,6 +926,11 @@ export function createThestralUICompilerHost(
     animationDriver?: AnimationDriver | null,
     displayName?: string
   ) => {
+    // Another project can load its platform config while this project awaits
+    // source files. Bind the owning config only for this synchronous split.
+    const runtime: typeof globalThis & { __thestraluiConfig?: ThestralUIInternalConfig } =
+      globalThis
+    const previousConfig = runtime.__thestraluiConfig
     const previousStatic = process.env.IS_STATIC
     const previousTarget = process.env.THESTRALUI_TARGET
     if (platform === 'native') {
@@ -1766,6 +940,7 @@ export function createThestralUICompilerHost(
     }
     process.env.THESTRALUI_TARGET = platform
     try {
+      runtime.__thestraluiConfig = options.thestraluiConfig
       const split = core.getSplitStyles(
         props,
         staticConfig,
@@ -1793,6 +968,8 @@ export function createThestralUICompilerHost(
       }
       return split
     } finally {
+      if (previousConfig === undefined) delete runtime.__thestraluiConfig
+      else runtime.__thestraluiConfig = previousConfig
       if (previousStatic === undefined) delete process.env.IS_STATIC
       else process.env.IS_STATIC = previousStatic
       if (previousTarget === undefined) delete process.env.THESTRALUI_TARGET
@@ -1861,117 +1038,32 @@ export function createThestralUICompilerHost(
     return owners
   }
 
-  const developmentDebugInstrumentation = (
-    input: LoweringCandidateInput,
-    result: LoweringCandidateResult
-  ) => {
-    if (process.env.NODE_ENV !== 'development') return
-    const debugEntry = input.element.entries.find(
-      (entry) =>
-        entry.kind === 'prop' &&
-        entry.name === 'debug' &&
-        entry.value.kind === 'static' &&
-        entry.value.value === 'verbose'
-    )
-    if (!debugEntry) return
-
-    const component = input.component as ThestralUILoweringComponent
-    const styleEntries = input.element.entries.filter(
-      (entry): entry is DOMPropEntry =>
-        entry.kind === 'prop' &&
-        entry.name !== 'debug' &&
-        (entry.name === 'style' || isStyleProp(entry.name, component))
-    )
-    const flattened = result.ok && !!result.flattened
-    const tiers = result.ok
-      ? [
-          'lowered' as const,
-          ...(flattened ? (['flattened'] as const) : []),
-          ...(input.styledDefinition ? (['styled'] as const) : []),
-        ]
-      : (['bailed'] as const)
-    const why = result.ok
-      ? flattened
-        ? 'Static styles were lowered and the component was flattened to a host element.'
-        : 'Static styles were lowered while the ThestralUI component remained at runtime.'
-      : result.bailout.message
-
-    const styles = styleEntries.map((entry) => {
-      if (!result.ok) {
-        return {
-          prop: entry.name,
-          tier: 'bailed' as const,
-          runtime: true as const,
-          why: `${result.bailout.message}. The ThestralUI runtime resolved this prop.`,
-        }
-      }
-
-      const edited = result.edits.some(
-        (edit) => edit.start < entry.span.end && edit.end > entry.span.start
+  const propRules = {
+    platform,
+    isStyleProp,
+    canLowerConditionalStyleProp,
+    domStyleAttributes: DOM_STYLE_ATTRIBUTES,
+    nativeInputTypes: NATIVE_INPUT_TYPES,
+  } as const
+  const cssRules = {
+    conditionalClassEntry,
+    directStyleName,
+    dynamicStyleOwners,
+    styleOwners,
+    staysLiteral(
+      name: string,
+      value: unknown,
+      config: StaticConfig,
+      cssProperty: string
+    ) {
+      const split = resolveSplitStyles({ [name]: value }, partialStaticConfig(config))
+      const atomics = Object.values(split?.rulesToInsert ?? {}) as any[]
+      return (
+        atomics.length === 1 &&
+        atomics[0]?.[StyleObjectProperty] === cssProperty &&
+        atomics[0]?.[StyleObjectValue] === value
       )
-      if (!flattened && !edited) {
-        return {
-          prop: entry.name,
-          tier: 'bailed' as const,
-          runtime: true as const,
-          why: 'This prop remained for ThestralUI runtime resolution.',
-        }
-      }
-
-      if (entry.value.kind === 'static') {
-        const split = resolveSplitStyles(
-          { [entry.name]: entry.value.value },
-          partialStaticConfig(component.staticConfig)
-        )
-        const hasOutput = Boolean(
-          split &&
-          (Object.keys(split.classNames ?? {}).length > 0 ||
-            Object.keys(split.rulesToInsert ?? {}).length > 0 ||
-            (staticObject(split.style) && Object.keys(split.style).length > 0) ||
-            (staticObject(split.viewProps?.style) &&
-              Object.keys(split.viewProps.style).length > 0))
-        )
-        if (!hasOutput) {
-          return {
-            prop: entry.name,
-            tier: flattened ? ('flattened' as const) : ('lowered' as const),
-            dropped: true as const,
-            why: `No ${platform} style output was produced for this prop.`,
-          }
-        }
-      }
-
-      return {
-        prop: entry.name,
-        tier: flattened ? ('flattened' as const) : ('lowered' as const),
-        why: flattened
-          ? 'The compiler emitted this prop on the flattened host element.'
-          : 'The compiler lowered this prop while retaining the ThestralUI component.',
-      }
-    })
-
-    const receipt = JSON.stringify({
-      component: input.element.component.name,
-      tiers,
-      why,
-      styles,
-    })
-    const content = flattened
-      ? input.element.form === 'jsx'
-        ? `{...(console.info('🔹 ThestralUI style receipt', ${receipt}), {})}`
-        : `...(console.info('🔹 ThestralUI style receipt', ${receipt}), {})`
-      : input.element.form === 'jsx'
-        ? `debug="verbose" __thestraluiStyleDebugReceipt={${receipt}}`
-        : `debug: "verbose", __thestraluiStyleDebugReceipt: ${receipt}`
-
-    return [
-      {
-        start: debugEntry.span.start,
-        end: debugEntry.span.end,
-        content,
-        origin: debugEntry.span,
-      },
-    ]
+    },
   }
 
   return {
@@ -2009,7 +1101,15 @@ export function createThestralUICompilerHost(
                 nativeDynamicShape(name, component, dynamic) !== null))))
       )
     },
-    developmentDebugInstrumentation,
+    developmentDebugInstrumentation(input, result) {
+      return developmentDebugInstrumentation(
+        input,
+        result,
+        platform,
+        isStyleProp,
+        (props, config) => resolveSplitStyles(props, partialStaticConfig(config))
+      )
+    },
     lowerCandidate(input): LoweringCandidateResult {
       const component = input.component as ThestralUILoweringComponent
       if (!component.canFlatten) {
@@ -2048,213 +1148,10 @@ export function createThestralUICompilerHost(
           )
         }
       }
-      const props: Record<string, unknown> = {}
-      for (const entry of input.element.entries) {
-        if (entry.kind === 'child' || entry.value.kind !== 'static') continue
-        if (entry.kind === 'spread') {
-          if (!staticObject(entry.value.value)) {
-            return bailout(
-              input,
-              'local/unsafe-style-spread',
-              'Static spread did not materialize to an object',
-              entry.span
-            )
-          }
-          Object.assign(props, entry.value.value)
-        } else {
-          props[entry.name] = entry.value.value
-        }
-      }
-      const needsAccessibilityMapping = (name: string) =>
-        platform === 'web'
-          ? nativeAccessibilityAliases.has(name)
-          : name === 'disabled' ||
-            name === 'aria-modal' ||
-            (name === 'accessibilityRole' &&
-              component.staticConfig.defaultProps?.role != null)
-      if (
-        !component.domTag &&
-        (input.element.entries.some(
-          (entry) => entry.kind === 'prop' && needsAccessibilityMapping(entry.name)
-        ) ||
-          Object.keys(props).some(needsAccessibilityMapping) ||
-          Object.keys(component.staticConfig.defaultProps ?? {}).some(
-            needsAccessibilityMapping
-          ))
-      ) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          platform === 'web'
-            ? 'Native accessibility props require runtime ARIA mapping'
-            : 'Native host accessibility props require runtime mapping'
-        )
-      }
-      if (component.staticConfig.resolvers?.length) {
-        const unresolvedProps = input.element.entries.filter(
-          (entry) => entry.kind === 'prop' && entry.value.kind !== 'static'
-        )
-        // One conditional with static leaves is still a complete prop set:
-        // lowerCandidate evaluates the full resolver chain once per branch.
-        // Multiple unknown props would require a cross-product/read set, so
-        // they remain on the runtime path.
-        const onlyStaticBranchConditional =
-          unresolvedProps.length === 1 &&
-          unresolvedProps[0]?.kind === 'prop' &&
-          unresolvedProps[0].value.kind === 'conditional' &&
-          canLowerConditionalStyleProp(unresolvedProps[0].name, component)
-        const unresolvedProp = onlyStaticBranchConditional
-          ? undefined
-          : unresolvedProps[0]
-        if (unresolvedProp?.kind === 'prop') {
-          return bailout(
-            input,
-            'local/dynamic-style-value',
-            `Component resolver prop ${unresolvedProp.name} could not be evaluated`,
-            unresolvedProp.span,
-            undefined,
-            unresolvedProp.name
-          )
-        }
-      }
-      // asChild, disableOptimization and themeInverse each asked only whether the
-      // prop was PRESENT, so a false value retained a component that requested
-      // none of the runtime behavior the branch exists for. read the materialized
-      // value instead, and treat a prop the compiler could not evaluate as active.
-      // a later duplicate wins, so the last entry decides and any unevaluated
-      // entry for that name makes the answer unknown.
-      const componentOnlyProp = (name: string) => {
-        let span: MaterializedElement['entries'][number]['span'] | undefined
-        let unknown = false
-        for (const entry of input.element.entries) {
-          if (entry.kind !== 'prop' || entry.name !== name) continue
-          span = entry.span
-          if (entry.value.kind !== 'static') unknown = true
-        }
-        return { unknown, span }
-      }
-      // A native opt-in replaces the host at runtime. The ordinary styled
-      // path (including native={false}) still lowers to a plain view.
-      if (platform === 'native' && component.staticConfig.renderNative) {
-        const native = componentOnlyProp('native')
-        if (native.unknown || props.native) {
-          return bailout(
-            input,
-            'local/unsupported-target',
-            'The native prop selects a platform control at runtime',
-            native.span
-          )
-        }
-      }
-      const disableOptimization = componentOnlyProp('disableOptimization')
-      if (disableOptimization.unknown || props.disableOptimization) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          'disableOptimization keeps the component on the runtime path',
-          disableOptimization.span
-        )
-      }
-      if (component.domTag && props.hidden) props.display = 'none'
-      if (component.domTag && platform === 'native') {
-        for (const [name, styleKey] of DOM_STYLE_ATTRIBUTES) {
-          if (name in props) {
-            props[styleKey] = props[name]
-            delete props[name]
-          }
-        }
-      }
-      if (
-        platform === 'native' &&
-        component.domTag === 'input' &&
-        typeof props.type === 'string' &&
-        !NATIVE_INPUT_TYPES.includes(props.type)
-      ) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          `input type ${props.type} has no native text-entry control`
-        )
-      }
-      // `style={{ width: expr, height: 10 }}`: the static members stay one
-      // style object, and each dynamic member lowers like the direct prop of
-      // its name
-      let styleObjectStatic: Record<string, unknown> | null = null
-      const styleMemberEntries: DynamicStyleEntry[] = []
-      for (const entry of input.element.entries) {
-        if (
-          entry.kind !== 'prop' ||
-          entry.name !== 'style' ||
-          entry.value.kind !== 'object'
-        ) {
-          continue
-        }
-        styleObjectStatic = {}
-        for (const member of entry.value.members) {
-          if (member.value.kind === 'static') {
-            styleObjectStatic[member.name] = member.value.value
-            continue
-          }
-          if (!isStyleProp(member.name, component)) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              `Style prop ${member.name} could not be evaluated`,
-              member.span
-            )
-          }
-          styleMemberEntries.push({
-            kind: 'prop',
-            name: member.name,
-            span: member.span,
-            value: member.value,
-            styleMember: true,
-          })
-        }
-        if (Object.keys(styleObjectStatic).length === 0) styleObjectStatic = null
-      }
-      if (styleObjectStatic) props.style = styleObjectStatic
-      const dynamicStyleEntries: DynamicStyleEntry[] = [
-        ...input.element.entries.filter(
-          (entry): entry is DynamicStyleEntry =>
-            entry.kind === 'prop' &&
-            (entry.value.kind === 'bailout' || entry.value.kind === 'conditional') &&
-            isStyleProp(entry.name, component)
-        ),
-        ...styleMemberEntries,
-      ]
-      // both platforms: web needs runtime event mapping, and a flattened bare
-      // RN View silently ignores onPress/onLongPress (ThestralUI wires press via
-      // its responder system at runtime)
-      {
-        // DOM primitives (html.*) keep their own event contract (see
-        // @thestralui/dom events table) — only bail for thestralui components,
-        // whose pointer handlers exist solely via usePointerEvents.
-        // onLayout on web exists only through the runtime's
-        // useElementLayout; a flattened div drops it. a flattened native
-        // view reports layout itself.
-        const needsRuntimeMapping = (name: string) =>
-          runtimeEventProps.has(name) ||
-          (platform === 'web' &&
-            (name === 'onLayout' || (!component.domTag && name === 'onClick'))) ||
-          (platform === 'native' &&
-            !component.domTag &&
-            nativePointerEventProps.has(name))
-        const directRuntimeEvent = input.element.entries.find(
-          (entry) => entry.kind === 'prop' && needsRuntimeMapping(entry.name)
-        )
-        const runtimeEvent =
-          directRuntimeEvent?.kind === 'prop'
-            ? directRuntimeEvent.name
-            : Object.keys(props).find(needsRuntimeMapping)
-        if (runtimeEvent) {
-          return bailout(
-            input,
-            'local/unsupported-target',
-            `${runtimeEvent} requires ThestralUI runtime event mapping`
-          )
-        }
-      }
+      const candidate = readCandidateProps(input, propRules)
+      if (!candidate.ok) return candidate
+      const { props, dynamicStyleEntries, styleObjectStatic, componentOnlyProp } =
+        candidate
       // A styled() definition's animation props decide the same things the call
       // site's do, so the lowering decision reads both. completeProps merges
       // them far below, long after this point, and reading only the call site
@@ -2330,174 +1227,15 @@ export function createThestralUICompilerHost(
           (name) => name !== 'transition' && name !== 'animatedBy'
         ) ||
         animatedByNeedsRuntime
-      let dynamicHostStyleProperties: string[] | null = null
-      // the entries lane A carries as inline style: all of them when they all
-      // lower that way, else the ones that do not lower per branch as classes,
-      // so `width={w * 2}` shares an element with `bg={cond ? 'red' : 'blue'}`
-      let laneAEntries: DynamicStyleEntry[] = []
-      const laneAOwners = new Set<string>()
-      // the CSS properties lane A took from the element's style object. the
-      // style layer is the runtime's highest tier, and an inline style wins
-      // over a class in CSS, so a class on the same property may coexist
-      const laneAMemberOwners = new Set<string>()
-      // a static value and an inline dynamic one interact unless the dynamic
-      // one is a style member on the very same property
-      const conflictsWithInline = (
-        owners: Set<string>,
-        dynamicOwners: Set<string>,
-        memberOwners: Set<string>
-      ) =>
-        [...owners].some(
-          (owner) =>
-            !memberOwners.has(owner) && cssOwnersConflict(new Set([owner]), dynamicOwners)
-        )
-      const laneAAttempts = [dynamicStyleEntries]
-      {
-        const rest = dynamicStyleEntries.filter(
-          (entry) => !conditionalClassEntry(entry, component)
-        )
-        if (rest.length > 0 && rest.length < dynamicStyleEntries.length) {
-          laneAAttempts.push(rest)
-        }
-      }
-      if (
-        platform === 'web' &&
-        !options.disablePartialExtraction &&
-        (input.element.form === 'jsx' || input.element.propsSpan !== null) &&
-        dynamicStyleEntries.length > 0 &&
-        !input.element.entries.some(
-          (entry) => entry.kind === 'spread' && entry.value.kind !== 'static'
-        )
-      ) {
-        for (const attempt of laneAAttempts) {
-          const seen = new Set<string>()
-          const properties: string[] = []
-          const dynamicOwners = new Set<string>()
-          const memberOwners = new Set<string>()
-          for (const entry of attempt) {
-            if (
-              entry.kind !== 'prop' ||
-              (entry.value.kind !== 'bailout' && entry.value.kind !== 'conditional')
-            ) {
-              continue
-            }
-            const name = directStyleName(entry.name, component)
-            if (!name || seen.has(name)) {
-              properties.length = 0
-              break
-            }
-            const owners = dynamicStyleOwners(
-              name,
-              component.staticConfig as StaticConfig
-            )
-            if (!owners) {
-              properties.length = 0
-              break
-            }
-            let property: string | null = null
-            const expression = input.source.slice(
-              entry.value.span.start,
-              entry.value.span.end
-            )
-            if (
-              resolvedCssTransition !== null &&
-              (name === 'opacity' || name === 'scale')
-            ) {
-              property =
-                name === 'opacity'
-                  ? `opacity: (${expression})`
-                  : `transform: "scale(" + (${expression}) + ")"`
-            } else if (entry.value.kind === 'bailout' && owners.has(name)) {
-              const dynamic = entry.value.dynamic
-              if (dynamic?.type === 'number') {
-                property = `${JSON.stringify(name)}: (${expression})`
-              } else if (dynamic?.type === 'string' && dynamic.values?.length) {
-                let valuesStayLiteral = true
-                for (const value of dynamic.values) {
-                  const split = resolveSplitStyles(
-                    { [entry.name]: value },
-                    partialStaticConfig(component.staticConfig as StaticConfig)
-                  )
-                  const atomics = Object.values(split?.rulesToInsert ?? {}) as any[]
-                  if (
-                    atomics.length !== 1 ||
-                    atomics[0]?.[StyleObjectProperty] !== name ||
-                    atomics[0]?.[StyleObjectValue] !== value
-                  ) {
-                    valuesStayLiteral = false
-                    break
-                  }
-                }
-                if (valuesStayLiteral) {
-                  property = `${JSON.stringify(name)}: (${expression})`
-                }
-              }
-            }
-            if (!property) {
-              properties.length = 0
-              break
-            }
-            seen.add(name)
-            for (const owner of owners) {
-              dynamicOwners.add(owner)
-              if (entry.styleMember) memberOwners.add(owner)
-            }
-            properties.push(property)
-          }
-          if (
-            properties.length === attempt.length &&
-            !input.element.entries.some((entry) => {
-              if (entry.kind !== 'prop' || entry.value.kind !== 'static') return false
-              const name = directStyleName(entry.name, component)
-              if (!name) return false
-              const owners = styleOwners(
-                name,
-                entry.value.value,
-                component.staticConfig as StaticConfig
-              )
-              return !!owners && conflictsWithInline(owners, dynamicOwners, memberOwners)
-            }) &&
-            // the static members of the style object outrank every direct
-            // prop at runtime, so an inline dynamic direct prop on the same
-            // property would invert them
-            !Object.entries(staticObject(props.style) ? props.style : {}).some(
-              ([name, value]) => {
-                const owners = styleOwners(
-                  name,
-                  value,
-                  component.staticConfig as StaticConfig
-                )
-                return !!owners && cssOwnersConflict(owners, dynamicOwners)
-              }
-            )
-          ) {
-            dynamicHostStyleProperties = properties
-            laneAEntries = attempt
-            for (const owner of dynamicOwners) laneAOwners.add(owner)
-            for (const owner of memberOwners) laneAMemberOwners.add(owner)
-            break
-          }
-        }
-      }
-      // web per-branch conditional classes need the same preconditions the
-      // native per-branch path has, and take precedence over web partial
-      // extraction because a full flatten beats a runtime component
-      const laneACoversAll =
-        dynamicHostStyleProperties !== null &&
-        laneAEntries.length === dynamicStyleEntries.length
-      // the entries that lower per branch as classes: all of them, or the ones
-      // lane A left behind
-      const webClassEntries =
-        dynamicHostStyleProperties === null
-          ? dynamicStyleEntries
-          : dynamicStyleEntries.filter((entry) => !laneAEntries.includes(entry))
-      const supportsWebConditionalClasses =
-        platform === 'web' &&
-        !options.disablePartialExtraction &&
-        (input.element.form === 'jsx' || input.element.propsSpan !== null) &&
-        !laneACoversAll &&
-        webClassEntries.length > 0 &&
-        webClassEntries.every((entry) => conditionalClassEntry(entry, component))
+      const cssPlan = planDynamicStyles(
+        input,
+        props,
+        dynamicStyleEntries,
+        platform === 'web' && !options.disablePartialExtraction,
+        resolvedCssTransition,
+        cssRules
+      )
+      const { inlineCoversAll, supportsWebConditionalClasses } = cssPlan
       // a theme name of any value selects a theme, while themeInverse only opens a
       // boundary when it is on
       const themeEntry = componentOnlyProp('theme')
@@ -2547,8 +1285,8 @@ export function createThestralUICompilerHost(
           'Native group and container providers remain on the runtime path'
         )
       }
-      if (runtimeAnimationRequired && !cssAnimationDriver) {
-        return bailout(
+      const animatedBailout = () =>
+        bailout(
           input,
           'local/unsupported-target',
           'Animated candidates remain on the runtime path',
@@ -2560,11 +1298,11 @@ export function createThestralUICompilerHost(
             }),
           }
         )
-      }
+      if (runtimeAnimationRequired && !cssAnimationDriver) return animatedBailout()
       if (
         platform === 'web' &&
         (dynamicStyleEntries.length > 0 || runtimeAnimationRequired) &&
-        !laneACoversAll &&
+        !inlineCoversAll &&
         !supportsWebConditionalClasses &&
         component.partialRuntimeSafe
       ) {
@@ -2651,23 +1389,13 @@ export function createThestralUICompilerHost(
                     }
                   }
                 } else {
-                  const [first, ...rest] = staticStyleEntries
                   return {
                     ok: true,
-                    edits: [
-                      {
-                        start: first!.span.start,
-                        end: first!.span.end,
-                        content: jsxClassName(artifacts.className),
-                        origin: first!.span,
-                      },
-                      ...rest.map((entry) => ({
-                        start: entry.span.start,
-                        end: entry.span.end,
-                        content: '',
-                        origin: entry.span,
-                      })),
-                    ],
+                    edits: jsxPropsEdits(
+                      input.element,
+                      staticStyleEntries,
+                      jsxClassName(artifacts.className)
+                    ),
                     css: artifacts.css,
                     imports: [],
                     flattened: false,
@@ -2678,20 +1406,7 @@ export function createThestralUICompilerHost(
           }
         }
       }
-      if (runtimeAnimationRequired) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          'Animated candidates remain on the runtime path',
-          transitionEntry?.span,
-          {
-            rule: 5,
-            message: zeroRuleMessage(5, {
-              detail: `the animation configured on ${input.element.component.name}`,
-            }),
-          }
-        )
-      }
+      if (runtimeAnimationRequired) return animatedBailout()
       const supportsNativeDynamicStyles =
         platform === 'native' &&
         !options.disablePartialExtraction &&
@@ -2707,7 +1422,7 @@ export function createThestralUICompilerHost(
         )
       if (
         dynamicStyleEntries.length > 0 &&
-        !laneACoversAll &&
+        !inlineCoversAll &&
         !supportsNativeDynamicStyles &&
         !supportsWebConditionalClasses
       ) {
@@ -2721,7 +1436,7 @@ export function createThestralUICompilerHost(
       }
       const resolvedStyleStaticConfig = core.getStyleStaticConfig(
         component.staticConfig,
-        core.getConfig()
+        options.thestraluiConfig
       )
       const staticDefaultProps = resolvedStyleStaticConfig.defaultProps ?? {}
       const defaultProps =
@@ -2765,7 +1480,7 @@ export function createThestralUICompilerHost(
         )
       const isResolvedProp = (name: string) =>
         isStyleProp(name, component) || (!!resolveLineLimit && name === 'numberOfLines')
-      const propsForConditional = (target: DynamicStyleEntry, value: unknown) => {
+      const resolveBranch = (target: DynamicStyleEntry, value: unknown) => {
         const branchProps: Record<string, unknown> = {}
         if (styleObjectStatic) branchProps.style = styleObjectStatic
         if (target.styleMember) {
@@ -2814,7 +1529,13 @@ export function createThestralUICompilerHost(
             else delete branchCompleteProps[name]
           }
         }
-        return { branchProps, branchCompleteProps }
+        const branchSplit = resolveSplitStyles(
+          branchCompleteProps,
+          component.staticConfig,
+          cssAnimationDriver,
+          component.displayName
+        )
+        return { branchProps, branchSplit }
       }
       // native resolution evaluates clauses against the build machine's current
       // state, so folding a call-site, styled base, or variant clause would freeze
@@ -2871,7 +1592,7 @@ export function createThestralUICompilerHost(
         }
         completeProps = reducedProps
         // a conditional leaf is a clause program the same way a direct prop is,
-        // and propsForConditional reduces the ones that fold
+        // and resolveBranch reduces the ones that fold
         for (const entry of dynamicStyleEntries) {
           if (entry.value.kind !== 'conditional') continue
           for (const leaf of collectLeaves(entry.value.tree)) {
@@ -2982,91 +1703,21 @@ export function createThestralUICompilerHost(
             : component.staticConfig.isText
               ? 'span'
               : 'div')
-      const tagEdits = [input.element.component.span, input.element.component.closingSpan]
-        .filter((span): span is NonNullable<typeof span> => !!span)
-        .map((span) => ({
-          start: span.start,
-          end: span.end,
-          content: input.element.form === 'jsx' ? flatTag : JSON.stringify(flatTag),
-          origin: span,
-        }))
-
-      const isPropIgnored = (name: string) =>
-        isResolvedProp(name) ||
-        isInvalidHostStyleProp(name, component) ||
-        componentOnlyProps.has(name)
-      const spreadReplacement = (
-        form: MaterializedElement['form'],
-        entry: MaterializedElement['entries'][number]
-      ) =>
-        spreadNonStyleReplacement(form, entry, isPropIgnored, (name, value) => {
-          if (platform !== 'web') return [name, value]
-          if (name === 'testID') return ['data-testid', value]
-          if (component.domTag && name === 'for') return ['htmlFor', value]
-          if (component.domTag && name === 'role' && value === 'none') {
-            return ['role', 'presentation']
-          }
-          return [name, value]
-        })
-
-      let styleEntries = input.element.entries.filter(
-        (entry) =>
-          (entry.kind === 'prop' && isPropIgnored(entry.name)) ||
-          (entry.kind === 'spread' &&
-            entry.value.kind === 'static' &&
-            staticObject(entry.value.value) &&
-            Object.keys(entry.value.value).some(isPropIgnored))
+      const tagEdits = replaceTag(
+        input.element,
+        input.element.form === 'jsx' ? flatTag : JSON.stringify(flatTag)
       )
-      let invalidHostStyle:
-        | { entry: MaterializedElement['entries'][number]; name: string }
-        | undefined
-      for (const entry of input.element.entries) {
-        if (entry.kind === 'prop') {
-          if (isInvalidHostStyleProp(entry.name, component)) {
-            invalidHostStyle = { entry, name: entry.name }
-            break
-          }
-          continue
-        }
-        if (
-          entry.kind === 'spread' &&
-          entry.value.kind === 'static' &&
-          staticObject(entry.value.value)
-        ) {
-          const name = Object.keys(entry.value.value).find((name) =>
-            isInvalidHostStyleProp(name, component)
-          )
-          if (name) {
-            invalidHostStyle = { entry, name }
-            break
-          }
-        }
-      }
-      if (invalidHostStyle) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          `"${invalidHostStyle.name}" is a text style prop and this component is not text. Use a Text-based component, or html.* for raw web elements.`,
-          invalidHostStyle.entry.span
-        )
-      }
-      if (platform === 'native' && component.domTag) {
-        const mixedSpread = styleEntries.find(
-          (entry) =>
-            entry.kind === 'spread' &&
-            entry.value.kind === 'static' &&
-            staticObject(entry.value.value) &&
-            Object.keys(entry.value.value).some((name) => !isPropIgnored(name))
-        )
-        if (mixedSpread) {
-          return bailout(
-            input,
-            'local/unsafe-style-spread',
-            'Native DOM prop mapping requires non-style spread props to remain on the runtime path',
-            mixedSpread.span
-          )
-        }
-      }
+
+      const hostProps = classifyHostProps(
+        input,
+        platform,
+        component.domTag,
+        isResolvedProp,
+        isInvalidHostStyleProp
+      )
+      if (!hostProps.ok) return hostProps
+      const { isPropIgnored, spreadReplacement } = hostProps
+      let { styleEntries } = hostProps
       const webPropEdits: SourceEdit[] =
         platform === 'web'
           ? input.element.entries.flatMap((entry) => {
@@ -3097,34 +1748,9 @@ export function createThestralUICompilerHost(
 
       if (platform === 'native') {
         const nativeStyleResolved = split.viewProps?.style
-        // Separate conditional props can supply the clip and its radius on the same view.
-        let mayClipCorners = false
-        let mayHaveRadius = false
-        let needsCustomFit = !!component.domTag || !!component.staticConfig.isText
-        const needsMeasuredCorners = (style: Record<string, unknown>) => {
-          mayClipCorners ||= hasNativeRadiusDrawing(style)
-          const collapsed = collapseNativeShorthands(style) as Record<string, unknown>
-          const radiusKeys = Object.keys(collapsed).filter(
-            (key) => key.startsWith('border') && key.endsWith('Radius')
-          )
-          mayHaveRadius ||= radiusKeys.some((key) => !!collapsed[key])
-          // Native View applies the same overlap factor to all four corners of a scalar clip.
-          needsCustomFit ||=
-            hasNativeRadiusDrawing({
-              borderStyle: style.borderStyle,
-              outlineStyle: style.outlineStyle,
-            }) ||
-            radiusKeys.some(
-              (key) =>
-                key !== 'borderRadius' ||
-                typeof collapsed[key] !== 'number' ||
-                !Number.isFinite(collapsed[key]) ||
-                collapsed[key] < 0
-            )
-          return mayClipCorners && mayHaveRadius && needsCustomFit
-        }
-        const measuredCornerReason =
-          'Native rounded clips and non-solid borders require host layout'
+        const needsMeasuredCorners = createCornerCheck(
+          !!component.domTag || !!component.staticConfig.isText
+        )
         if (
           staticObject(nativeStyleResolved) &&
           needsMeasuredCorners(nativeStyleResolved)
@@ -3165,7 +1791,7 @@ export function createThestralUICompilerHost(
             'Theme values inside non-object native style output stay on the runtime path'
           )
         }
-        if (!isSerializableNativeStyle(nativeStyle)) {
+        if (!isSerializableStyle(nativeStyle)) {
           return bailout(
             input,
             'local/unsupported-target',
@@ -3175,7 +1801,7 @@ export function createThestralUICompilerHost(
         // FontLanguage swaps a family for its `<family>_<language>` font at
         // runtime, so values resolved from a family that has one stay live
         if (component.staticConfig.isText && staticObject(nativeStyleResolved)) {
-          const conf = core.getConfig()
+          const conf = options.thestraluiConfig
           const family = String(split.fontFamily || conf.defaultFontToken).replace(
             /^\$/,
             ''
@@ -3374,10 +2000,7 @@ export function createThestralUICompilerHost(
                 if (staticObject(itemStyle) && needsMeasuredCorners(itemStyle)) {
                   return bailout(input, 'local/unsupported-target', measuredCornerReason)
                 }
-                if (
-                  !isSerializableNativeStyle(itemStyle) ||
-                  core.containsThemeRef(itemStyle)
-                ) {
+                if (!isSerializableStyle(itemStyle) || core.containsThemeRef(itemStyle)) {
                   return bailout(
                     input,
                     'local/unsupported-target',
@@ -3403,1089 +2026,76 @@ export function createThestralUICompilerHost(
               nativeDOMStyleSource = `[${[nativeDOMStyleSource, ...itemSources].join(', ')}]`
             }
           }
-          const nativeLocal = unusedIdentifier(input.source, `__ThestralUI${primitive}`)
-          const propertyContent = [
-            input.element.form === 'jsx'
-              ? `style={${nativeDOMStyleSource}}`
-              : `style: ${nativeDOMStyleSource}`,
-            runtimeStyleSource
-              ? input.element.form === 'jsx'
-                ? `__styles={${runtimeStyleSource}}`
-                : `__styles: ${runtimeStyleSource}`
-              : '',
-            nativeDOMMetrics
-              ? serializedProps(input.element.form, [
-                  ['__textMetrics', JSON.stringify(nativeDOMMetrics)],
-                ])
-              : '',
-            serializedProps(input.element.form, propsResult.additions),
-          ]
-            .filter(Boolean)
-            .join(input.element.form === 'jsx' ? ' ' : ', ')
-          const primitiveTagEdits = [
-            input.element.component.span,
-            input.element.component.closingSpan,
-          ]
-            .filter((span): span is NonNullable<typeof span> => !!span)
-            .map((span) => ({
-              start: span.start,
-              end: span.end,
-              content:
-                input.element.form === 'jsx'
-                  ? nativeLocal
-                  : JSON.stringify(nativeLocal).slice(1, -1),
-              origin: span,
-            }))
-          const literalEdits: SourceEdit[] = []
-          const imports = [
-            ...nativeStyleImports,
-            {
-              content: `\nimport { ${primitive} as ${nativeLocal} } from ${JSON.stringify(NATIVE_PRIMITIVE_MODULE)}\n`,
-              origin: input.element.component.span,
-            },
-          ]
-          if (NATIVE_BACKING[row.backing].wrapsLiteralText) {
-            const textLocal = unusedIdentifier(input.source, '__ThestralUIDOMText')
-            const createElementLocal = unusedIdentifier(
-              input.source,
-              '__ThestralUICreateElement'
-            )
-            let needsText = false
-            let needsCreateElement = false
-            for (const entry of input.element.entries) {
-              if (entry.kind !== 'child') continue
-              if (
-                entry.value.kind === 'empty' ||
-                entry.value.kind === 'element' ||
-                (entry.value.kind === 'static' &&
-                  (entry.value.value === null || typeof entry.value.value === 'boolean'))
-              ) {
-                continue
-              }
-              if (
-                entry.value.kind !== 'static' ||
-                entry.value.literalOrigin !== true ||
-                (typeof entry.value.value !== 'string' &&
-                  typeof entry.value.value !== 'number')
-              ) {
-                return bailout(
-                  input,
-                  'local/unsupported-child',
-                  `html.${component.domTag} has a direct child that may render unwrapped native text; write a literal as JSX text or wrap the child in html.span`,
-                  entry.span
-                )
-              }
-              needsText = true
-              const child = input.source.slice(entry.span.start, entry.span.end)
-              if (input.element.form === 'jsx') {
-                literalEdits.push({
-                  start: entry.span.start,
-                  end: entry.span.end,
-                  content: `<${textLocal} __inherit>${child}</${textLocal}>`,
-                  origin: entry.span,
-                })
-              } else {
-                needsCreateElement = true
-                literalEdits.push({
-                  start: entry.span.start,
-                  end: entry.span.end,
-                  content: `${createElementLocal}(${textLocal}, { __inherit: true }, ${child})`,
-                  origin: entry.span,
-                })
-              }
-            }
-            if (needsText) {
-              imports.push({
-                content: `\nimport { DOMText as ${textLocal} } from ${JSON.stringify(NATIVE_PRIMITIVE_MODULE)}\n`,
-                origin: input.element.component.span,
-              })
-            }
-            if (needsCreateElement) {
-              imports.push({
-                content: `\nimport { createElement as ${createElementLocal} } from "react"\n`,
-                origin: input.element.component.span,
-              })
-            }
-          }
-          const [first, ...rest] = styleEntries
-          const firstNonStyle = first ? spreadReplacement('jsx', first) : ''
-          const propsEdits =
-            input.element.form === 'jsx'
-              ? styleEntries.length === 0
-                ? [
-                    {
-                      start: input.element.component.span.end,
-                      end: input.element.component.span.end,
-                      content: ` ${propertyContent}`,
-                      origin: input.element.component.span,
-                    },
-                  ]
-                : [
-                    {
-                      start: first!.span.start,
-                      end: first!.span.end,
-                      content: [propertyContent, firstNonStyle].filter(Boolean).join(' '),
-                      origin: first!.span,
-                    },
-                    ...rest.map((entry) => ({
-                      start: entry.span.start,
-                      end: entry.span.end,
-                      content: spreadReplacement('jsx', entry),
-                      origin: entry.span,
-                    })),
-                  ]
-              : compiledPropsEdits(input, styleEntries, propertyContent, (entry) =>
-                  spreadReplacement(input.element.form, entry)
-                )
-          if (!propsEdits) {
-            return bailout(
-              input,
-              'local/unsupported-target',
-              `Compiled ${input.element.form} call has no editable props argument`
-            )
-          }
-          return {
-            ok: true,
-            edits: [
-              ...primitiveTagEdits,
-              ...propsResult.edits,
-              ...propsEdits,
-              ...literalEdits,
-            ],
-            css: [],
-            imports,
-            flattened: true,
-          }
-        }
-        const nativeName = component.staticConfig.isText ? 'Text' : 'View'
-        // RN's <View> is a JS component wrapping the real host component: it
-        // reads TextAncestorContext, remaps ~25 aria/id/tabIndex props, then
-        // renders <ViewNativeComponent>. RN exports that inner component as
-        // `unstable_NativeView`, and its registry returns the component NAME,
-        // so emitting it is literally `createElement('RCTView', props)` and
-        // saves a context read plus a React element per view per render.
-        // Only when the call site needs nothing the wrapper adds: the aria
-        // remapping (visible in the static props) and the TextAncestorContext
-        // reset, which only a child can observe. Text keeps <Text> as the
-        // component, and the native style wrapper renders its host itself
-        // when the call site passes none of the props <Text> remaps.
-        const useHostView =
-          options.experimentalNativeFastPath &&
-          nativeName === 'View' &&
-          isBareHostView(input.element, !!nativeFastPath) &&
-          !defaultViewProps.some((name) => VIEW_WRAPPER_PROPS.test(name))
-        const useHostText =
-          options.experimentalNativeFastPath &&
-          nativeName === 'Text' &&
-          !!nativeFastPath &&
-          isBareHostText(input.element) &&
-          !defaultViewProps.some((name) => TEXT_WRAPPER_PROPS.test(name))
-        const nativeExport = useHostView ? 'unstable_NativeView' : nativeName
-        // the local is named after the BINDING, not the component: a file can
-        // hold both kinds at once, and a shared name would emit two different
-        // declarations of one identifier
-        const nativeLocal = unusedIdentifier(
-          input.source,
-          `__ThestralUINative${useHostView ? 'HostView' : nativeName}`
-        )
-        if (themedStyleKeys && options.disablePartialExtraction) {
-          return bailout(
-            input,
-            'local/dynamic-style-value',
-            'Theme values require partial extraction, which is disabled'
-          )
-        }
-        if (dynamicStyleEntries.length > 0 || themedStyleKeys || nativeTextScope) {
-          if (nativeFastPath && !nativeTextScope) {
-            const fastLocal = `__ThestralUINativeFast${nativeName}${input.element.span.start}`
-            const tagEdits = [
-              input.element.component.span,
-              input.element.component.closingSpan,
-            ]
-              .filter((span): span is NonNullable<typeof span> => !!span)
-              .map((span) => ({
-                start: span.start,
-                end: span.end,
-                content: fastLocal,
-                origin: span,
-              }))
-            const [first, ...rest] = styleEntries
-            const styleEdits =
-              styleEntries.length === 0
-                ? []
-                : input.element.form === 'jsx'
-                  ? [
-                      {
-                        start: first!.span.start,
-                        end: first!.span.end,
-                        content: '',
-                        origin: first!.span,
-                      },
-                      ...rest.map((entry) => ({
-                        start: entry.span.start,
-                        end: entry.span.end,
-                        content: '',
-                        origin: entry.span,
-                      })),
-                    ]
-                  : compiledPropsEdits(input, styleEntries, `_expressions: []`)
-            if (!styleEdits) {
-              return bailout(
-                input,
-                'local/unsupported-target',
-                `Compiled ${input.element.form} call has no editable props argument`
-              )
-            }
-            const inline = nativeInlinePlacement(input)
-            const inlineEdits = inline
-              ? [
-                  {
-                    start: input.element.span.start,
-                    end: input.element.span.start,
-                    content: `${inline.braces ? '{' : ''}${fastLocal}.inline(`,
-                    origin: input.element.span,
-                  },
-                  {
-                    start: input.element.span.end,
-                    end: input.element.span.end,
-                    content: `)${inline.braces ? '}' : ''}`,
-                    origin: input.element.span,
-                  },
-                ]
-              : []
-            return {
-              ok: true,
-              edits: [...inlineEdits, ...tagEdits, ...defaultPropEdits, ...styleEdits],
-              css: [],
-              imports: [
-                ...nativeStyleImports,
-                ...nativeFastPath.imports,
-                {
-                  content: `\nconst ${nativeLocal} = require('react-native').${nativeExport};`,
-                  origin: input.element.component.span,
-                },
-                {
-                  content: `\nconst ${fastLocal} = require('@thestralui/core')._withNativeStyle(${nativeLocal}, ${nativeStyleSource}, ${nativeFastPath.mappingLocal}${useHostView ? `, 'view'` : useHostText ? `, 'text'` : ''});`,
-                  origin: input.element.component.span,
-                },
-              ],
-              flattened: true,
-            }
-          }
-          const stableLocal = `__ThestralUIStable${nativeName}${input.element.span.start}`
-          const expressions: string[] = []
-          const plainDynamicParts: string[] = []
-          // V2-parity per-branch lowering: a conditional whose branches
-          // evaluated statically resolves EACH branch through the full style
-          // pipeline at compile time, so cross-key effects (a fontFamily
-          // switch changing size/lineHeight resolution) are captured; only the
-          // test expression survives into the output
-          const conditionalParts: string[] = []
-          const conditionalKeys = new Set<string>()
-          const baseStyleForDiff = staticObject(nativeStyleResolved)
-            ? nativeStyleResolved
-            : {}
-          // resolves the element with one value in place of the dynamic prop
-          // and returns what that value adds over the static style
-          const valueDiff = (
-            entry: DynamicStyleEntry,
-            value: unknown,
-            what: string
-          ): Record<string, unknown> | string => {
-            const { branchCompleteProps } = propsForConditional(entry, value)
-            const branchSplit = resolveSplitStyles(
-              branchCompleteProps,
-              component.staticConfig,
-              cssAnimationDriver,
-              component.displayName
-            )
-            const branchStyle = branchSplit?.viewProps?.style ?? {}
-            if (!staticObject(branchStyle)) {
-              return `${what} did not resolve to a static native style`
-            }
-            if (needsMeasuredCorners(branchStyle)) return measuredCornerReason
-            // a value (e.g. through a variant) may change viewProps beyond
-            // style; the style array cannot express those, so any non-style
-            // difference sends the element to the runtime path
-            for (const viewPropsKey of new Set([
-              ...Object.keys(branchSplit?.viewProps ?? {}),
-              ...Object.keys(split.viewProps ?? {}),
-            ])) {
-              if (viewPropsKey === 'style') continue
-              if (
-                JSON.stringify(branchSplit?.viewProps?.[viewPropsKey]) !==
-                JSON.stringify((split.viewProps as any)?.[viewPropsKey])
-              ) {
-                return `${what} changes ${viewPropsKey}, which the compiled style array cannot express`
-              }
-            }
-            for (const key of Object.keys(baseStyleForDiff)) {
-              if (!(key in branchStyle)) {
-                return `${what} removes ${key}, which an additive style array cannot express`
-              }
-            }
-            const diff: Record<string, unknown> = {}
-            for (const [key, value] of Object.entries(branchStyle)) {
-              if (
-                JSON.stringify((baseStyleForDiff as any)[key]) !== JSON.stringify(value)
-              ) {
-                diff[key] = value
-              }
-            }
-            if (!isSerializableNativeStyle(diff) || core.containsThemeRef(diff)) {
-              return `${what} style is not statically representable`
-            }
-            return diff
-          }
-          // each dynamic prop owns the keys it contributes; two props writing
-          // one key would need their source order resolved at runtime
-          const claimKeys = (entry: DynamicStyleEntry, keys: Iterable<string>) => {
-            for (const key of keys) {
-              if (conditionalKeys.has(key)) {
-                return bailout(
-                  input,
-                  'local/dynamic-style-value',
-                  `Multiple dynamic props contribute ${key}; their interaction cannot be resolved at compile time`,
-                  entry.value.span
-                )
-              }
-            }
-            return null
-          }
-          for (const entry of dynamicStyleEntries) {
-            const shape =
-              entry.value.kind === 'bailout'
-                ? nativeDynamicShape(entry.name, component, entry.value.dynamic)
-                : null
-            // opacity keeps the leaner inline-expression form even for
-            // ternaries; per-branch lowering is for props that form cannot carry
-            if (
-              entry.value.kind === 'conditional' &&
-              directStyleName(entry.name, component) !== 'opacity'
-            ) {
-              const tree = entry.value.tree
-              const leaves = collectLeaves(tree)
-              const leafDiffs = new Map<
-                (typeof leaves)[number],
-                Record<string, unknown>
-              >()
-              for (const leaf of leaves) {
-                const diff = valueDiff(
-                  entry,
-                  leaf.value,
-                  `Conditional ${entry.name} branch`
-                )
-                if (typeof diff === 'string') {
-                  return bailout(
-                    input,
-                    'local/dynamic-style-value',
-                    diff,
-                    entry.value.span
-                  )
-                }
-                const conflict = claimKeys(entry, Object.keys(diff))
-                if (conflict) return conflict
-                leafDiffs.set(leaf, diff)
-              }
-              for (const diff of leafDiffs.values()) {
-                for (const key of Object.keys(diff)) conditionalKeys.add(key)
-              }
-
-              function serializeNativeTree(node: BranchDecisionNode): string {
-                if (node.kind === 'leaf') {
-                  const diff = leafDiffs.get(node) ?? {}
-                  return serializeNativeStyle(diff)
-                }
-                const test = input.source.slice(node.test.start, node.test.end)
-                return `(${test}) ? ${serializeNativeTree(node.whenTrue)} : ${serializeNativeTree(node.whenFalse)}`
-              }
-
-              const slot = `expressions[${expressions.length}]`
-              if (tree.kind === 'branch' && leaves.length === 2) {
-                expressions.push(input.source.slice(tree.test.start, tree.test.end))
-                conditionalParts.push(
-                  `${slot} ? ${serializeNativeTree(tree.whenTrue)} : ${serializeNativeTree(tree.whenFalse)}`
-                )
-              } else {
-                // Keep nested tests in the original render scope and behind their guards.
-                expressions.push(serializeNativeTree(tree))
-                conditionalParts.push(slot)
-              }
-            } else if (shape === 'domain' && entry.value.kind === 'bailout') {
-              // a finite domain is a lookup from each runtime value to its diff
-              const lookup: string[] = []
-              const keys = new Set<string>()
-              for (const value of entry.value.dynamic!.values!) {
-                const diff = valueDiff(
-                  entry,
-                  value,
-                  `${entry.name} value ${JSON.stringify(value)}`
-                )
-                if (typeof diff === 'string') {
-                  return bailout(
-                    input,
-                    'local/dynamic-style-value',
-                    diff,
-                    entry.value.span
-                  )
-                }
-                for (const key of Object.keys(diff)) keys.add(key)
-                lookup.push(
-                  `${JSON.stringify(String(value))}: ${serializeNativeStyle(diff)}`
-                )
-              }
-              const conflict = claimKeys(entry, keys)
-              if (conflict) return conflict
-              for (const key of keys) conditionalKeys.add(key)
-              const index = expressions.length
-              expressions.push(
-                input.source.slice(entry.value.span.start, entry.value.span.end)
-              )
-              conditionalParts.push(`({ ${lookup.join(', ')} })[expressions[${index}]]`)
-            } else {
-              const key = directStyleName(entry.name, component)!
-              if (shape === 'number') {
-                // two probes prove a number lands unchanged in exactly this key
-                for (const probe of [7.25, 1031]) {
-                  const diff = valueDiff(entry, probe, `${entry.name} number`)
-                  if (
-                    typeof diff === 'string' ||
-                    JSON.stringify(diff) !== JSON.stringify({ [key]: probe })
-                  ) {
-                    return bailout(
-                      input,
-                      'local/dynamic-style-value',
-                      `Style prop ${entry.name} transforms numbers on native, so its runtime value cannot pass through`,
-                      entry.value.span
-                    )
-                  }
-                }
-                if (key in baseStyleForDiff) {
-                  return bailout(
-                    input,
-                    'local/dynamic-style-value',
-                    `Style prop ${entry.name} overlaps a static ${key}`,
-                    entry.value.span
-                  )
-                }
-                const conflict = claimKeys(entry, [key])
-                if (conflict) return conflict
-                conditionalKeys.add(key)
-              }
-              const index = expressions.length
-              expressions.push(
-                input.source.slice(entry.value.span.start, entry.value.span.end)
-              )
-              plainDynamicParts.push(`${JSON.stringify(key)}: expressions[${index}]`)
-            }
-          }
-          const dynamicStyle = plainDynamicParts.join(', ')
-          // themed keys were resolved with the exact theme key known ahead of
-          // time; the wrapper subscribes via useTheme() only when hasThemeKeys
-          // is set, so purely-dynamic elements pay no theme cost
-          const themedStyle = themedStyleKeys
-            ? Object.entries(themedStyleKeys)
-                .map(
-                  ([styleKey, themeKey]) =>
-                    `${JSON.stringify(styleKey)}: _theme[${JSON.stringify(themeKey)}]?.get()`
-                )
-                .join(', ')
-            : null
-          const styleParts = [
-            nativeStyleSource,
-            ...(themedStyle ? [`{ ${themedStyle} }`] : []),
-            ...conditionalParts,
-            ...(dynamicStyle ? [`{ ${dynamicStyle} }`] : []),
-          ]
-          const tagEdits = [
-            input.element.component.span,
-            input.element.component.closingSpan,
-          ]
-            .filter((span): span is NonNullable<typeof span> => !!span)
-            .map((span) => ({
-              start: span.start,
-              end: span.end,
-              content: stableLocal,
-              origin: span,
-            }))
-          const [first, ...rest] = styleEntries
-          const firstNonStyle = first ? spreadReplacement('jsx', first) : ''
-          const expressionEdits =
-            styleEntries.length === 0
-              ? []
-              : input.element.form === 'jsx'
-                ? [
-                    {
-                      start: first!.span.start,
-                      end: first!.span.end,
-                      content: [
-                        expressions.length > 0
-                          ? `_expressions={[${expressions.join(', ')}]}`
-                          : '',
-                        firstNonStyle,
-                      ]
-                        .filter(Boolean)
-                        .join(' '),
-                      origin: first!.span,
-                    },
-                    ...rest.map((entry) => ({
-                      start: entry.span.start,
-                      end: entry.span.end,
-                      content: spreadReplacement('jsx', entry),
-                      origin: entry.span,
-                    })),
-                  ]
-                : compiledPropsEdits(
-                    input,
-                    styleEntries,
-                    `_expressions: [${expressions.join(', ')}]`,
-                    (entry) => spreadReplacement(input.element.form, entry)
-                  )
-          if (!expressionEdits) {
-            return bailout(
-              input,
-              'local/unsupported-target',
-              `Compiled ${input.element.form} call has no editable props argument`
-            )
-          }
-          return {
-            ok: true,
-            edits: [...tagEdits, ...defaultPropEdits, ...expressionEdits],
-            css: [],
-            imports: [
-              ...nativeStyleImports,
-              {
-                content: `\nconst ${nativeLocal} = require('react-native').${nativeExport};`,
-                origin: input.element.component.span,
-              },
-              {
-                content: `\nconst ${stableLocal} = require('@thestralui/core')._withStableStyle(${nativeLocal}, (_theme, expressions) => [${styleParts.join(', ')}], ${themedStyleKeys ? 'true' : 'false'}, false${nativeTextScope ? `, ${JSON.stringify(nativeTextScope)}` : ''});`,
-                origin: input.element.component.span,
-              },
-            ],
-            flattened: true,
-          }
-        }
-        const styleContent = `style: ${nativeStyleSource}`
-        const tagEdits = [
-          input.element.component.span,
-          input.element.component.closingSpan,
-        ]
-          .filter((span): span is NonNullable<typeof span> => !!span)
-          .map((span) => ({
-            start: span.start,
-            end: span.end,
-            content: nativeLocal,
-            origin: span,
-          }))
-        if (input.element.form !== 'jsx') {
-          const propsEdits = compiledPropsEdits(
-            input,
+          return emitNativeDom(input, {
+            domTag: component.domTag,
+            primitive,
+            primitiveModule: NATIVE_PRIMITIVE_MODULE,
+            wrapsLiteralText: NATIVE_BACKING[row.backing].wrapsLiteralText,
+            propsResult,
+            nativeDOMStyleSource,
+            nativeDOMMetrics,
+            runtimeStyleSource,
+            nativeStyleImports,
             styleEntries,
-            styleContent,
-            (entry) => spreadReplacement(input.element.form, entry)
-          )
-          if (!propsEdits) {
-            return bailout(
-              input,
-              'local/unsupported-target',
-              `Compiled ${input.element.form} call has no editable props argument`
-            )
-          }
-          return {
-            ok: true,
-            edits: [...tagEdits, ...propsEdits],
-            css: [],
-            imports: [
-              ...nativeStyleImports,
-              {
-                content: `\nconst ${nativeLocal} = require('react-native').${nativeExport};`,
-                origin: input.element.component.span,
-              },
-            ],
-            flattened: true,
-          }
-        }
-        if (styleEntries.length === 0) {
-          return {
-            ok: true,
-            edits: [
-              ...tagEdits,
-              ...defaultPropEdits,
-              {
-                start: input.element.component.span.end,
-                end: input.element.component.span.end,
-                content: ` style={${nativeStyleSource}}`,
-                origin: input.element.component.span,
-              },
-            ],
-            css: [],
-            imports: [
-              ...nativeStyleImports,
-              {
-                content: `\nconst ${nativeLocal} = require('react-native').${nativeExport};`,
-                origin: input.element.component.span,
-              },
-            ],
-            flattened: true,
-          }
-        }
-        const [first, ...rest] = styleEntries
-        const firstNonStyle = first ? spreadReplacement('jsx', first) : ''
-        return {
-          ok: true,
-          edits: [
-            ...tagEdits,
-            ...defaultPropEdits,
-            ...webPropEdits,
-            {
-              start: first!.span.start,
-              end: first!.span.end,
-              content: [`style={${nativeStyleSource}}`, firstNonStyle]
-                .filter(Boolean)
-                .join(' '),
-              origin: first!.span,
-            },
-            ...rest.map((entry) => ({
-              start: entry.span.start,
-              end: entry.span.end,
-              content: spreadReplacement('jsx', entry),
-              origin: entry.span,
-            })),
-          ],
-          css: [],
-          imports: [
-            ...nativeStyleImports,
-            {
-              content: `\nconst ${nativeLocal} = require('react-native').${nativeExport};`,
-              origin: input.element.component.span,
-            },
-          ],
-          flattened: true,
-        }
-      }
-      const artifacts = extractedStyleArtifacts(
-        split,
-        props,
-        options.thestraluiConfig,
-        true,
-        Boolean(component.staticConfig.styleFrontend)
-      )
-      const className = artifacts.className
-      const rawInlineStyle = split.viewProps?.style
-      const inlineStyle =
-        staticObject(rawInlineStyle) && Object.keys(rawInlineStyle).length > 0
-          ? (rawInlineStyle as Record<string, unknown>)
-          : null
-      if (rawInlineStyle && !inlineStyle && !isSerializableNativeStyle(rawInlineStyle)) {
-        return bailout(
-          input,
-          'local/unsupported-target',
-          'Web inline style output is not a static serializable value'
-        )
-      }
-      const programCSS: string[] = []
-      const programClassSources: string[] = []
-      if (
-        domStyleProgram?.kind === 'prop' &&
-        domStyleProgram.value.kind === 'dom-style'
-      ) {
-        for (const item of domStyleProgram.value.items) {
-          if (item.value.kind !== 'static' || !staticObject(item.value.value)) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              'Every style() handle in a style array must be statically evaluable',
-              item.value.span
-            )
-          }
-          const itemSplit = resolveSplitStyles(
-            item.value.value,
-            partialStaticConfig(component.staticConfig)
-          )
-          if (!itemSplit) {
-            return bailout(
-              input,
-              'local/style-resolution-failed',
-              'A style() handle could not be resolved',
-              item.value.span
-            )
-          }
-          const itemInline = itemSplit.viewProps?.style
-          if (staticObject(itemInline) && Object.keys(itemInline).length > 0) {
-            return bailout(
-              input,
-              'local/unsupported-target',
-              'Conditional web style() handles must lower to CSS classes',
-              item.value.span
-            )
-          }
-          const itemArtifacts = extractedStyleArtifacts(
-            itemSplit,
-            item.value.value,
-            options.thestraluiConfig,
-            false
-          )
-          programCSS.push(...itemArtifacts.css)
-          if (itemArtifacts.className) {
-            const condition = item.condition
-              ? input.source.slice(item.condition.start, item.condition.end)
-              : null
-            programClassSources.push(
-              condition
-                ? `(${condition}) && ${JSON.stringify(itemArtifacts.className)}`
-                : JSON.stringify(itemArtifacts.className)
-            )
-          }
-        }
-      }
-      // web per-branch conditional lowering: both branches resolve through the
-      // full pipeline; classes shared by both branches stay static and each
-      // branch's remainder becomes one ternary className segment. v3's web
-      // font architecture makes this cheap: sizes are family-independent
-      // variables, so a conditional fontFamily flips only its font_* class.
-      const baseStaticClasses = new Set(className.split(' ').filter(Boolean))
-      const staticClasses = new Set(baseStaticClasses)
-      const webConditionalCSS: string[] = []
-      const webConditionalKeys = new Set<string>()
-      const webConditionalEntries = supportsWebConditionalClasses ? webClassEntries : []
-      // inline style from conditional branches: a value every branch shares
-      // hoists into the element's style, and a value that differs becomes one
-      // conditional inline property. the css driver keeps transitioned
-      // properties inline, so this is how a conditional className carrying
-      // `transition-*` classes lowers
-      let webInlineStyle: Record<string, unknown> | null = inlineStyle
-      const conditionalInlineProperties: string[] = []
-      for (const entry of webConditionalEntries) {
-        const tree = entry.value.kind === 'conditional' ? entry.value.tree : null
-        const domain = frontendClassDomain(entry, component)
-        if (!tree && !domain) continue
-        const leaves = tree
-          ? collectLeaves(tree)
-          : domain!.map((value) => ({ value, dependencies: [] }))
-        const leafArtifactsMap = new Map<
-          (typeof leaves)[number],
-          { classes: string[]; css: string[] }
-        >()
-        const leafStyles = new Map<(typeof leaves)[number], Record<string, unknown>>()
-        const entryConditionalKeys = new Set<string>()
-
-        for (const leaf of leaves) {
-          const { branchProps, branchCompleteProps } = propsForConditional(
-            entry,
-            leaf.value
-          )
-          const branchSplit = resolveSplitStyles(
-            branchCompleteProps,
-            component.staticConfig,
-            cssAnimationDriver,
-            component.displayName
-          )
-          if (!branchSplit) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              `Conditional ${entry.name} branch could not be resolved`,
-              entry.value.span
-            )
-          }
-          for (const viewPropsKey of new Set([
-            ...Object.keys(branchSplit.viewProps ?? {}),
-            ...Object.keys(split.viewProps ?? {}),
-          ])) {
-            if (viewPropsKey === 'className' || viewPropsKey === 'style') continue
-            if (
-              JSON.stringify(branchSplit.viewProps?.[viewPropsKey]) !==
-              JSON.stringify((split.viewProps as any)?.[viewPropsKey])
-            ) {
-              return bailout(
-                input,
-                'local/dynamic-style-value',
-                `Conditional ${entry.name} branch changes ${viewPropsKey}, which conditional classes cannot express`,
-                entry.value.span
-              )
-            }
-          }
-          const branchInline = branchSplit.viewProps?.style
-          if (branchInline !== undefined && !staticObject(branchInline)) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              `Conditional ${entry.name} branch style is not a static object`,
-              entry.value.span
-            )
-          }
-          leafStyles.set(
-            leaf,
-            staticObject(branchInline) ? (branchInline as Record<string, unknown>) : {}
-          )
-          const changedKeys = new Set<string>()
-          for (const key of new Set([
-            ...Object.keys(branchSplit.classNames ?? {}),
-            ...Object.keys(split.classNames ?? {}),
-          ])) {
-            if (
-              JSON.stringify(branchSplit.classNames?.[key]) !==
-              JSON.stringify(split.classNames?.[key])
-            ) {
-              changedKeys.add(key)
-            }
-          }
-          const branchStyle = branchSplit.viewProps?.style
-          const baseStyle = split.viewProps?.style
-          if (staticObject(branchStyle) || staticObject(baseStyle)) {
-            for (const key of new Set([
-              ...Object.keys(staticObject(branchStyle) ? branchStyle : {}),
-              ...Object.keys(staticObject(baseStyle) ? baseStyle : {}),
-            ])) {
-              if (
-                JSON.stringify(
-                  staticObject(branchStyle) ? branchStyle[key] : undefined
-                ) !== JSON.stringify(staticObject(baseStyle) ? baseStyle[key] : undefined)
-              ) {
-                changedKeys.add(key)
-              }
-            }
-          }
-          for (const key of changedKeys) {
-            if (webConditionalKeys.has(key)) {
-              return bailout(
-                input,
-                'local/dynamic-style-value',
-                `Multiple conditionals contribute ${key}; their interaction cannot be resolved per-branch`,
-                entry.value.span
-              )
-            }
-            entryConditionalKeys.add(key)
-          }
-          if (conflictsWithInline(changedKeys, laneAOwners, laneAMemberOwners)) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              `${entry.name} and an inline dynamic style both contribute a CSS property; their precedence cannot be resolved per-branch`,
-              entry.value.span
-            )
-          }
-          const branchArtifacts = extractedStyleArtifacts(
-            branchSplit,
-            branchProps,
-            options.thestraluiConfig,
-            true,
-            Boolean(component.staticConfig.styleFrontend)
-          )
-          leafArtifactsMap.set(leaf, {
-            classes: branchArtifacts.className.split(' ').filter(Boolean),
-            css: branchArtifacts.css,
+            spreadReplacement,
           })
         }
-        for (const key of entryConditionalKeys) webConditionalKeys.add(key)
-
-        const styleKeys = new Set<string>(Object.keys(webInlineStyle ?? {}))
-        for (const leaf of leaves) {
-          for (const key of Object.keys(leafStyles.get(leaf) ?? {})) styleKeys.add(key)
-        }
-        for (const key of styleKeys) {
-          const serialized = leaves.map((leaf) =>
-            JSON.stringify(leafStyles.get(leaf)?.[key])
-          )
-          if (serialized.every((value) => value === serialized[0])) {
-            if (serialized[0] === JSON.stringify(webInlineStyle?.[key])) continue
-            const next = { ...webInlineStyle }
-            if (serialized[0] === undefined) delete next[key]
-            else next[key] = leafStyles.get(leaves[0]!)![key]
-            webInlineStyle = Object.keys(next).length > 0 ? next : null
-            continue
-          }
-          if (!tree) {
-            return bailout(
-              input,
-              'local/dynamic-style-value',
-              `Conditional ${entry.name} branch changes style, which a class table cannot express`,
-              entry.value.span
-            )
-          }
-          const serializeValue = (node: BranchDecisionNode): string => {
-            if (node.kind === 'leaf')
-              return String(JSON.stringify(leafStyles.get(node)?.[key]))
-            const test = input.source.slice(node.test.start, node.test.end)
-            return `(${test}) ? ${serializeValue(node.whenTrue)} : ${serializeValue(node.whenFalse)}`
-          }
-          conditionalInlineProperties.push(
-            `${JSON.stringify(key)}: (${serializeValue(tree)})`
-          )
-        }
-
-        for (const artifacts of leafArtifactsMap.values()) {
-          webConditionalCSS.push(...artifacts.css)
-        }
-
-        const allLeafArtifacts = leaves.map((l) => leafArtifactsMap.get(l)!)
-        const sharedInConditional = new Set(
-          allLeafArtifacts[0]?.classes.filter((c) =>
-            allLeafArtifacts.every((a) => a.classes.includes(c))
-          ) ?? []
-        )
-        for (const cls of baseStaticClasses) {
-          if (!sharedInConditional.has(cls)) staticClasses.delete(cls)
-        }
-        for (const cls of sharedInConditional) {
-          if (!baseStaticClasses.has(cls)) staticClasses.add(cls)
-        }
-
-        const leafClasses = (leaf: (typeof leaves)[number]): string => {
-          const artifacts = leafArtifactsMap.get(leaf)
-          const only = artifacts
-            ? artifacts.classes.filter((item) => !sharedInConditional.has(item))
-            : []
-          return only.join(' ')
-        }
-        function serializeWebTree(node: BranchDecisionNode): string {
-          if (node.kind === 'leaf') return JSON.stringify(leafClasses(node))
-          const test = input.source.slice(node.test.start, node.test.end)
-          const truePart = serializeWebTree(node.whenTrue)
-          const falsePart = serializeWebTree(node.whenFalse)
-          return `(${test}) ? ${truePart} : ${falsePart}`
-        }
-
-        if (leaves.every((leaf) => leafClasses(leaf) === '')) {
-          // every branch's classes hoisted, or the branches differ only in
-          // inline style
-        } else if (tree) {
-          programClassSources.push(serializeWebTree(tree))
-        } else {
-          // the runtime string picks its resolved classes; a string outside the
-          // domain cannot occur, since the domain is the array's full contents
-          const table = Object.fromEntries(
-            leaves.map((leaf) => [leaf.value, leafClasses(leaf)])
-          )
-          const key = input.source.slice(entry.value.span.start, entry.value.span.end)
-          programClassSources.push(`(${JSON.stringify(table)})[${key}]`)
-        }
+        return emitNativeHost(input, {
+          options,
+          nativeName: component.staticConfig.isText ? 'Text' : 'View',
+          nativeFastPath,
+          nativeStyleImports,
+          nativeStyleSource,
+          nativeTextScope,
+          defaultViewProps,
+          defaultPropEdits,
+          themedStyleKeys,
+          hasDynamicStyles: dynamicStyleEntries.length > 0,
+          styleEntries,
+          spreadReplacement,
+          expressions: () =>
+            nativeExpressions(input, {
+              split,
+              dynamicStyleEntries,
+              directStyleName,
+              shapeOf: (entry) =>
+                entry.value.kind === 'bailout'
+                  ? nativeDynamicShape(entry.name, component, entry.value.dynamic)
+                  : null,
+              containsThemeRef: (value) => core.containsThemeRef(value),
+              serializeNativeStyle,
+              needsMeasuredCorners,
+              nativeStyleSource,
+              themedStyleKeys,
+              collectLeaves,
+              resolveBranch,
+            }),
+        })
       }
-      const webClassName = [...staticClasses].join(' ')
-      const hasStyleProgram = programClassSources.length > 0
-      const classNameExpression = hasStyleProgram
-        ? `[${[JSON.stringify(webClassName), ...programClassSources].join(', ')}].filter(Boolean).join(" ")`
-        : null
-      const webInlineProperties = [
-        ...(dynamicHostStyleProperties ?? []),
-        ...conditionalInlineProperties,
-      ]
-      const serializedInlineStyle = serializedStyle(webInlineStyle, webInlineProperties)
-      const jsxWebStyle = classNameExpression
-        ? [
-            `className={${classNameExpression}}`,
-            serializedInlineStyle ? `style={${serializedInlineStyle}}` : '',
-          ]
-            .filter(Boolean)
-            .join(' ')
-        : jsxStyleAttributes(webClassName, webInlineStyle, webInlineProperties)
-      const objectWebStyle = classNameExpression
-        ? [
-            `className: ${classNameExpression}`,
-            serializedInlineStyle ? `style: ${serializedInlineStyle}` : '',
-          ]
-            .filter(Boolean)
-            .join(', ')
-        : objectStyleProperties(webClassName, webInlineStyle, webInlineProperties)
-      const webCSS = [...new Set([...artifacts.css, ...programCSS, ...webConditionalCSS])]
-      const webExtraProps = serializedProps(input.element.form, webDOMResult.additions)
-      if (input.element.form !== 'jsx') {
-        const replacement = [objectWebStyle, webExtraProps].filter(Boolean).join(', ')
-        const propsEdits = compiledPropsEdits(input, styleEntries, replacement, (entry) =>
-          spreadReplacement(input.element.form, entry)
-        )
-        if (!propsEdits) {
-          return bailout(
-            input,
-            'local/unsupported-target',
-            `Compiled ${input.element.form} call has no editable props argument`
-          )
-        }
-        return {
-          ok: true,
-          edits: [...tagEdits, ...webPropEdits, ...propsEdits],
-          css: webCSS,
-          imports: [],
-          flattened: true,
-        }
-      }
-      if (styleEntries.length === 0) {
-        const attributes = [jsxWebStyle, webExtraProps].filter(Boolean).join(' ')
-        return {
-          ok: true,
-          edits: attributes
-            ? [
-                ...tagEdits,
-                ...webPropEdits,
-                {
-                  start: input.element.component.span.end,
-                  end: input.element.component.span.end,
-                  content: ` ${attributes}`,
-                  origin: input.element.component.span,
-                },
-              ]
-            : [...tagEdits, ...webPropEdits],
-          css: webCSS,
-          imports: [],
-          flattened: true,
-        }
-      }
-
-      const [first, ...rest] = styleEntries
-      const firstNonStyle = first ? spreadReplacement('jsx', first) : ''
-      const attributes = [jsxWebStyle, webExtraProps, firstNonStyle]
-        .filter(Boolean)
-        .join(' ')
-      return {
-        ok: true,
-        edits: [
-          ...tagEdits,
-          ...webPropEdits,
-          {
-            start: first!.span.start,
-            end: first!.span.end,
-            content: attributes,
-            origin: first!.span,
-          },
-          ...rest.map((entry) => ({
-            start: entry.span.start,
-            end: entry.span.end,
-            content: spreadReplacement('jsx', entry),
-            origin: entry.span,
-          })),
-        ],
-        css: webCSS,
-        imports: [],
-        flattened: true,
-      }
-    },
-  }
-}
-
-function bailout(
-  input: LoweringCandidateInput,
-  code:
-    | 'local/unsupported-target'
-    | 'local/dynamic-style-value'
-    | 'local/unsafe-style-spread'
-    | 'local/style-resolution-failed'
-    | 'local/unsupported-child',
-  message: string,
-  span = input.element.span,
-  zero?: { rule: ZeroRule; message?: string },
-  prop?: string
-): LoweringCandidateResult {
-  return {
-    ok: false,
-    bailout: {
-      code,
-      kind: 'local',
-      message,
-      span,
-      component: input.element.component.name,
-      ...(prop && { prop }),
-      ...(zero && { zeroRule: zero.rule, zeroMessage: zero.message }),
+      return emitCss(input, {
+        plan: cssPlan,
+        split,
+        props,
+        domStyleProgram,
+        styleEntries,
+        spreadReplacement,
+        tagEdits,
+        webPropEdits,
+        additions: webDOMResult.additions,
+        extract: (style, values, includeRuntimeBase) =>
+          extractedStyleArtifacts(
+            style,
+            values,
+            options.thestraluiConfig,
+            includeRuntimeBase,
+            includeRuntimeBase && Boolean(component.staticConfig.styleFrontend)
+          ),
+        resolveStyleHandle: (value) =>
+          resolveSplitStyles(value, partialStaticConfig(component.staticConfig)),
+        frontendClassDomain,
+        collectLeaves,
+        resolveBranch,
+      })
     },
   }
 }

@@ -1,7 +1,7 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs'
 import { readFile, readdir, realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 import ignore, { type Ignore } from 'ignore'
 
@@ -74,7 +74,7 @@ interface CompiledRecord {
  * prepass. The result is a pure function of the module's own bytes plus the
  * resolver and Babel identity, so it caches per file with no closure involved.
  */
-export const METRO_RECORD_CACHE_VERSION = 2
+const METRO_RECORD_CACHE_VERSION = 2
 
 interface CachedRecord {
   schemaVersion: typeof METRO_RECORD_CACHE_VERSION
@@ -1249,9 +1249,4 @@ export class MetroCompilerFrontend {
   #report(diagnostic: MetroCompilerDiagnostic): void {
     this.config.reportDiagnostic?.(diagnostic)
   }
-}
-
-export function describeMetroCompilerRoot(projectRoot: string, moduleId: string): string {
-  const path = relative(projectRoot, moduleId)
-  return path.startsWith('..') ? basename(moduleId) : path
 }

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { memoize } from '../../static/src/helpers/memoize'
+import { memoize } from '../../../../devtools/compiler/static/src/helpers/memoize'
 
 test('memoize validates both callbacks and caches undefined by the first argument', () => {
   expect(() => memoize()).toThrow(TypeError)

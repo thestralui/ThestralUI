@@ -1,26 +1,16 @@
 import type { HostModuleInput, ResolvedModuleId } from './contracts'
-import type { GraphInvalidation } from './graph'
-import { ProjectGraph } from './graph'
+import type { GraphInvalidation, ProjectGraph } from './graph'
 import type {
   CompilerLoweringHost,
   CompilerTarget,
+  LowerModuleInput,
   LoweredModulePlan,
   StructuralModulePass,
 } from './lower'
-import { lowerModule } from './lower'
 import { materializeModule, type MaterializedModule } from './materialize'
 import type { AppliedLoweredModule } from './output'
-import { applyLoweredModule } from './output'
-import type { ModulePlanCache } from './planCache'
-import {
-  PLAN_CACHE_SCHEMA_VERSION,
-  createExternalClosureLookup,
-  moduleClosureDigest,
-  planCacheKey,
-} from './planCache'
-import { yukuFactory } from './yuku'
 
-export interface CompilerAdapter {
+export interface SessionAdapter {
   target: CompilerTarget
   projectGeneration: string
   host: CompilerLoweringHost
@@ -32,17 +22,11 @@ export interface CompilerAdapter {
    * `components`), so lowering never meets an import it could have resolved.
    */
   prepare?(module: MaterializedModule): Promise<void>
-  /**
-   * Persistent per-module plan reuse across processes. Absent means the host
-   * could not produce a content stamp for this project, so nothing is cached
-   * rather than cached under a stamp that does not describe the config.
-   */
-  planCache?: { store: ModulePlanCache; stamp: string }
 }
 
-export interface CompileModuleInput {
+export interface SessionInput {
   module: HostModuleInput
-  adapter: CompilerAdapter
+  adapter: SessionAdapter
   structuralPass?: StructuralModulePass
 }
 
@@ -52,20 +36,36 @@ export interface CompilerSessionResult {
   invalidatedIds: ResolvedModuleId[]
 }
 
-function compareIds(left: ResolvedModuleId, right: ResolvedModuleId): number {
-  return left < right ? -1 : left > right ? 1 : 0
+interface CacheEntry {
+  read(): Promise<{ plan: LoweredModulePlan } | null>
+  write(plan: LoweredModulePlan): Promise<void>
+}
+
+interface SessionServices<Input> {
+  lower(input: LowerModuleInput): LoweredModulePlan
+  apply(
+    source: string,
+    id: ResolvedModuleId,
+    plan: LoweredModulePlan
+  ): AppliedLoweredModule
+  cacheEntry?(input: Input): CacheEntry | null
 }
 
 /**
  * Bundler-neutral compiler state. The adapter owns module resolution and loading;
  * the session only accepts canonical host-resolved module records.
  */
-export class CompilerSession {
-  readonly #graph = new ProjectGraph(yukuFactory, { modules: [] })
-  readonly #externalClosure = createExternalClosureLookup()
+export class CompilerSession<Input extends SessionInput> {
+  readonly #graph: ProjectGraph
+  readonly #services: SessionServices<Input>
   #queue: Promise<unknown> = Promise.resolve()
 
-  compile(input: CompileModuleInput): Promise<CompilerSessionResult> {
+  constructor(graph: ProjectGraph, services: SessionServices<Input>) {
+    this.#graph = graph
+    this.#services = services
+  }
+
+  compile(input: Input): Promise<CompilerSessionResult> {
     const operation = this.#queue.then(() => this.#compile(input))
     this.#queue = operation.catch(() => undefined)
     return operation
@@ -97,55 +97,17 @@ export class CompilerSession {
     return queued
   }
 
-  async #compile({
-    module,
-    adapter,
-    structuralPass,
-  }: CompileModuleInput): Promise<CompilerSessionResult> {
+  async #compile(input: Input): Promise<CompilerSessionResult> {
+    const { module, adapter, structuralPass } = input
     const invalidated = new Set<ResolvedModuleId>()
     await this.#install(module, adapter, new Set(), invalidated)
-    const graph = this.#graph
-    // an empty stamp is not an identity: a key without one would be shared by
-    // every project and every config, so such a project simply does not cache
-    const cache = adapter.planCache?.stamp ? adapter.planCache : null
-    const closureDigest = cache
-      ? moduleClosureDigest(module.id, (id) => {
-          const hash = graph.contentHash(id)
-          if (hash) {
-            return {
-              contentHash: hash,
-              dependencies: [...graph.dependenciesOf(id), ...graph.externalImportsOf(id)],
-            }
-          }
-          return this.#externalClosure(id)
-        })
-      : null
-    const entry =
-      cache && closureDigest
-        ? {
-            store: cache.store,
-            digest: closureDigest,
-            key: planCacheKey(
-              {
-                stamp: cache.stamp,
-                target: adapter.target,
-                structuralPassHash:
-                  structuralPass?.versionHash ?? `${adapter.target}-noop-v1`,
-              },
-              module.id,
-              closureDigest
-            ),
-          }
-        : null
-
-    const cached = entry
-      ? await entry.store.read(entry.key, module.id, entry.digest)
-      : null
+    const entry = this.#services.cacheEntry?.(input)
+    const cached = entry ? await entry.read() : null
     let plan = cached?.plan
     if (!plan) {
-      const materialized = materializeModule(graph, module.id)
+      const materialized = materializeModule(this.#graph, module.id)
       if (adapter.prepare) await adapter.prepare(materialized)
-      plan = lowerModule({
+      plan = this.#services.lower({
         module: materialized,
         source: module.source,
         target: adapter.target,
@@ -154,24 +116,17 @@ export class CompilerSession {
         structuralPass,
       })
     }
-    if (entry && !cached) {
-      await entry.store.write(entry.key, {
-        schemaVersion: PLAN_CACHE_SCHEMA_VERSION,
-        moduleId: module.id,
-        closureDigest: entry.digest,
-        plan,
-      })
-    }
+    if (entry && !cached) await entry.write(plan)
     return {
       plan,
-      output: applyLoweredModule(module.source, module.id, plan),
-      invalidatedIds: [...invalidated].sort(compareIds),
+      output: this.#services.apply(module.source, module.id, plan),
+      invalidatedIds: [...invalidated].sort(),
     }
   }
 
   async #install(
     module: HostModuleInput,
-    adapter: CompilerAdapter,
+    adapter: SessionAdapter,
     visited: Set<ResolvedModuleId>,
     invalidated: Set<ResolvedModuleId>
   ): Promise<void> {

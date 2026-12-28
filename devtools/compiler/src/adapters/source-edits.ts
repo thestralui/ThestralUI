@@ -6,69 +6,13 @@ import {
 } from '@jridgewell/gen-mapping'
 import MagicString from 'magic-string'
 
-import type { ResolvedModuleId, SourceSpan } from './contracts'
-import { contentHash } from './hash'
-
-export interface SourceEdit {
-  /** UTF-16 source-string index, inclusive. */
-  start: number
-  /** UTF-16 source-string index, exclusive. Equal to start for an insertion. */
-  end: number
-  content: string
-  origin: SourceSpan
-}
-
-export interface CompilerSourceMap {
-  version: 3
-  file?: string
-  names: readonly string[]
-  sources: readonly (string | null)[]
-  sourcesContent: readonly (string | null)[]
-  mappings: string
-}
-
-export interface AppliedLoweredModule {
-  changed: boolean
-  code: string
-  map: CompilerSourceMap | null
-}
-
-export interface ApplicableLoweredModulePlan {
-  id: ResolvedModuleId
-  sourceHash: string
-  edits: readonly SourceEdit[]
-}
-
-function compareEdits(
-  left: SourceEdit & { index: number },
-  right: SourceEdit & { index: number }
-): number {
-  return left.start - right.start || left.end - right.end || left.index - right.index
-}
-
-export function sourceContentHash(source: string): string {
-  return contentHash(source)
-}
-
-export function validateSourceEdits(source: string, edits: readonly SourceEdit[]): void {
-  const sorted = edits.map((edit, index) => ({ ...edit, index })).sort(compareEdits)
-  let previousEnd = 0
-  for (const edit of sorted) {
-    if (
-      !Number.isInteger(edit.start) ||
-      !Number.isInteger(edit.end) ||
-      edit.start < 0 ||
-      edit.end < edit.start ||
-      edit.end > source.length
-    ) {
-      throw new Error(`Invalid UTF-16 source edit [${edit.start}, ${edit.end})`)
-    }
-    if (edit.start < previousEnd) {
-      throw new Error(`Overlapping UTF-16 source edit at ${edit.start}`)
-    }
-    previousEnd = Math.max(previousEnd, edit.end)
-  }
-}
+import type { ResolvedModuleId } from '../core/contracts'
+import {
+  orderedSourceEdits,
+  type AppliedLoweredModule,
+  type CompilerSourceMap,
+  type SourceEdit,
+} from '../core/output'
 
 interface Position {
   line: number
@@ -143,23 +87,15 @@ function mappedSourceMap(
   }
 }
 
-/** The only compiler-core path that applies source edits and owns their source map. */
-export function applyLoweredModule(
+/** Apply validated UTF-16 edits and map every generated segment to its source. */
+export function applySourceEdits(
   source: string,
   id: ResolvedModuleId,
-  plan: ApplicableLoweredModulePlan
+  edits: readonly SourceEdit[]
 ): AppliedLoweredModule {
-  if (plan.id !== id) {
-    throw new Error(`Lowered module plan ${plan.id} cannot be applied to ${id}`)
-  }
-  if (plan.sourceHash !== sourceContentHash(source)) {
-    throw new Error(`Lowered module plan for ${id} does not match the supplied source`)
-  }
-  if (plan.edits.length === 0) return { changed: false, code: source, map: null }
-  validateSourceEdits(source, plan.edits)
-
+  if (edits.length === 0) return { changed: false, code: source, map: null }
+  const sorted = orderedSourceEdits(source, edits)
   const output = new MagicString(source)
-  const sorted = plan.edits.map((edit, index) => ({ ...edit, index })).sort(compareEdits)
   for (const edit of sorted) {
     if (edit.start === edit.end) {
       output.appendLeft(edit.start, edit.content)

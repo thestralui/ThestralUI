@@ -63,7 +63,6 @@ async function extractStaticWebpackApp(outDir) {
     resolve: {
       extensions: ['.ts', '.tsx', '.mjs', '.js'],
       mainFields: ['module:jsx', 'browser', 'module', 'main'],
-      // exportsFields: ['react-native', 'exports', 'module', 'main'],
       alias,
     },
     module: {
@@ -112,12 +111,6 @@ async function extractStaticWebpackApp(outDir) {
 }
 
 export async function preTest(outDir) {
-  // https://gist.github.com/mizchi/5f67109d0719ef6dd57695e1f528ce8d
-  // console.info(
-  //   'disabling intergration webpack for now... https://gist.github.com/mizchi/5f67109d0719ef6dd57695e1f528ce8d'
-  // )
-  // return
-
   console.info('process.env.DISABLE_PRE_TEST', process.env.DISABLE_PRE_TEST)
 
   if (process.env.DISABLE_PRE_TEST) {

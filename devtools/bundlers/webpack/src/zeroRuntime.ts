@@ -17,7 +17,7 @@ const nodeRequire = createRequire(
 const { finalizeIslandScript } = nodeRequire(
   path.join(
     path.dirname(nodeRequire.resolve('@thestralui/static/package.json')),
-    'src/zero/islandScript.cjs'
+    'src/node/island-script.cjs'
   )
 ) as {
   finalizeIslandScript(
@@ -36,7 +36,7 @@ const { finalizeIslandScript } = nodeRequire(
  */
 
 export const ZERO_CSS_FILENAME = 'thestralui-zero.css'
-export const ZERO_ISLAND_DIRNAME = 'thestralui-islands'
+const ZERO_ISLAND_DIRNAME = 'thestralui-islands'
 
 export interface WebpackZeroController {
   options: ThestralUIOptions
@@ -171,7 +171,7 @@ export function publishZeroBuildInfo(
   controller.loaderModules.add(context.resourcePath)
 }
 
-export function readZeroBuildInfo(module: Module): ZeroModuleBuildInfo | null {
+function readZeroBuildInfo(module: Module): ZeroModuleBuildInfo | null {
   return ((module as any)?.buildInfo?.[BUILD_INFO_KEY] as ZeroModuleBuildInfo) ?? null
 }
 

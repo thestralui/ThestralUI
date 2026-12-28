@@ -1,11 +1,8 @@
-import { createHash } from 'node:crypto'
-
 import type {
   AnalyzerCandidate,
   CandidateFactory,
   ExpressionReference,
   HostModuleInput,
-  HostResolvedImport,
   HostResolvedProject,
   ProjectInput,
   ResolvedModuleId,
@@ -46,39 +43,13 @@ export interface GraphInvalidation {
   invalidatedIds: ResolvedModuleId[]
 }
 
-function compareIds(left: ResolvedModuleId, right: ResolvedModuleId): number {
-  return compareCodeUnits(left, right)
-}
-
 function compareCodeUnits(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0
 }
 
-function stableImports(imports: readonly HostResolvedImport[]): HostResolvedImport[] {
-  return [...imports].sort((left, right) => {
-    const bySpecifier = compareCodeUnits(left.specifier, right.specifier)
-    return bySpecifier || compareCodeUnits(left.resolvedId, right.resolvedId)
-  })
-}
-
-export function moduleContentHash(input: HostModuleInput): string {
-  const hash = createHash('sha256')
-  hash.update(input.source)
-  hash.update('\0')
-  for (const dependency of stableImports(input.imports)) {
-    hash.update(dependency.specifier)
-    hash.update('\0')
-    hash.update(dependency.resolvedId)
-    hash.update('\0')
-    hash.update(dependency.external ? 'external' : 'internal')
-    hash.update('\0')
-  }
-  return hash.digest('hex')
-}
-
 /**
  * Long-lived semantic graph. The host owns resolution and supplies every canonical id;
- * this service owns parsing, linking, hashes, reverse edges, IR, and evaluation caches.
+ * the graph uses the supplied digests to invalidate parsing, linking and evaluation state.
  */
 export class ProjectGraph implements SymbolResolver {
   readonly #files = new Map<string, string>()
@@ -88,10 +59,16 @@ export class ProjectGraph implements SymbolResolver {
   readonly #dependents = new Map<ResolvedModuleId, Set<ResolvedModuleId>>()
   readonly #elementCache = new Map<ResolvedModuleId, CachedElements>()
   readonly #candidate: AnalyzerCandidate
+  readonly #digest: (input: HostModuleInput) => string
   // linking is whole-project, so edits mark the analyzer stale and the next query links once
   #linked = false
 
-  constructor(factory: CandidateFactory, project: HostResolvedProject) {
+  constructor(
+    factory: CandidateFactory,
+    project: HostResolvedProject,
+    digest: (input: HostModuleInput) => string
+  ) {
+    this.#digest = digest
     for (const input of project.modules) this.#installHostRecord(input)
     const candidateProject: ProjectInput = {
       files: this.#files,
@@ -109,7 +86,7 @@ export class ProjectGraph implements SymbolResolver {
   }
 
   moduleIds(): ResolvedModuleId[] {
-    return [...this.#modules.keys()].sort(compareIds)
+    return [...this.#modules.keys()].sort(compareCodeUnits)
   }
 
   contentHash(id: ResolvedModuleId): string | null {
@@ -123,11 +100,11 @@ export class ProjectGraph implements SymbolResolver {
   }
 
   dependenciesOf(id: ResolvedModuleId): ResolvedModuleId[] {
-    return [...(this.#dependencies.get(id) ?? [])].sort(compareIds)
+    return [...(this.#dependencies.get(id) ?? [])].sort(compareCodeUnits)
   }
 
   dependentsOf(id: ResolvedModuleId): ResolvedModuleId[] {
-    return [...(this.#dependents.get(id) ?? [])].sort(compareIds)
+    return [...(this.#dependents.get(id) ?? [])].sort(compareCodeUnits)
   }
 
   /** resolved ids a module imports that the graph does not own (package entries) */
@@ -138,7 +115,7 @@ export class ProjectGraph implements SymbolResolver {
     for (const dependency of record.input.imports) {
       if (dependency.external) ids.add(dependency.resolvedId)
     }
-    return [...ids].sort(compareIds)
+    return [...ids].sort(compareCodeUnits)
   }
 
   affectedBy(id: ResolvedModuleId): ResolvedModuleId[] {
@@ -152,7 +129,7 @@ export class ProjectGraph implements SymbolResolver {
         queue.push(dependent)
       }
     }
-    return [...affected].sort(compareIds)
+    return [...affected].sort(compareCodeUnits)
   }
 
   parseCount(id: ResolvedModuleId): number {
@@ -313,7 +290,7 @@ export class ProjectGraph implements SymbolResolver {
 
   updateModule(input: HostModuleInput): GraphInvalidation {
     const previous = this.#modules.get(input.id)
-    const nextHash = moduleContentHash(input)
+    const nextHash = this.#digest(input)
     if (previous?.hash === nextHash) {
       return {
         changed: false,
@@ -327,7 +304,7 @@ export class ProjectGraph implements SymbolResolver {
     const invalidatedIds = this.affectedBy(input.id)
     const previousHash = previous?.hash ?? null
     if (previous) this.#candidate.removeFile(input.id)
-    this.#installHostRecord(input)
+    this.#installHostRecord(input, nextHash)
     this.#candidate.addFile(input.id, input.source)
     this.#linked = false
     for (const id of invalidatedIds) this.#elementCache.delete(id)
@@ -369,7 +346,7 @@ export class ProjectGraph implements SymbolResolver {
     }
   }
 
-  #installHostRecord(input: HostModuleInput): void {
+  #installHostRecord(input: HostModuleInput, digest?: string): void {
     resolvedModuleId(input.id)
     const seenSpecifiers = new Set<string>()
     for (const dependency of input.imports) {
@@ -412,7 +389,7 @@ export class ProjectGraph implements SymbolResolver {
     this.#files.set(installedInput.id, installedInput.source)
     this.#modules.set(installedInput.id, {
       input: installedInput,
-      hash: moduleContentHash(installedInput),
+      hash: digest ?? this.#digest(installedInput),
     })
   }
 

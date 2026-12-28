@@ -4,18 +4,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, test } from 'vitest'
 
-import { ThestralUIPlugin } from '../../loader/src/ThestralUIPlugin'
-import { esbundleThestralUIConfig } from '../../static/src/extractor/bundle'
+import { ThestralUIPlugin } from '../../../../devtools/bundlers/webpack/src/ThestralUIPlugin'
+import { esbundleThestralUIConfig } from '../../../../devtools/compiler/static/src/node/bundle'
 import {
   bundleConfig,
   loadComponentsInner,
   loadComponentsInnerSync,
   type LoadedComponents,
   type ThestralUIProjectInfo,
-} from '../../static/src/extractor/bundleConfig'
-import { getThestralUIConfigPathFromOptionsConfig } from '../../static/src/extractor/getThestralUIConfigPathFromOptionsConfig'
-import { registerRequire } from '../../static/src/registerRequire'
-import { thestraluiStaticEvaluationModules } from '../../static/src/staticEvaluationIgnoredModules'
+} from '../../../../devtools/compiler/static/src/node/bundleConfig'
+import { getThestralUIConfigPathFromOptionsConfig } from '../../../../devtools/compiler/static/src/node/getThestralUIConfigPathFromOptionsConfig'
+import { registerRequire } from '../../../../devtools/compiler/static/src/node/registerRequire'
+import { thestraluiStaticEvaluationModules } from '../../../../devtools/compiler/static/src/staticEvaluationIgnoredModules'
 
 type DiscoveredConfig = Pick<ThestralUIProjectInfo, 'dependencies'> & {
   components: LoadedComponents[]

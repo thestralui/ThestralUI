@@ -5,16 +5,10 @@
   },
   "references": [
     {
-      "path": "../../core/core"
+      "path": "../../../code/core/core"
     },
     {
-      "path": "../../core/web"
-    },
-    {
-      "path": "../../packages/cli-color"
-    },
-    {
-      "path": "../static"
+      "path": "../../compiler/static"
     }
   ],
   "exclude": [

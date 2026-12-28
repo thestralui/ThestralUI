@@ -9,14 +9,13 @@ export interface GraphInvalidation {
     contentHash: string | null;
     invalidatedIds: ResolvedModuleId[];
 }
-export declare function moduleContentHash(input: HostModuleInput): string;
 /**
  * Long-lived semantic graph. The host owns resolution and supplies every canonical id;
- * this service owns parsing, linking, hashes, reverse edges, IR, and evaluation caches.
+ * the graph uses the supplied digests to invalidate parsing, linking and evaluation state.
  */
 export declare class ProjectGraph implements SymbolResolver {
     #private;
-    constructor(factory: CandidateFactory, project: HostResolvedProject);
+    constructor(factory: CandidateFactory, project: HostResolvedProject, digest: (input: HostModuleInput) => string);
     moduleIds(): ResolvedModuleId[];
     contentHash(id: ResolvedModuleId): string | null;
     sourceOf(id: ResolvedModuleId): string;

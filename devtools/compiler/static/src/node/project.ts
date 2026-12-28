@@ -19,12 +19,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
-import { ComponentDiscovery, type ComponentModuleEvaluator } from './componentDiscovery'
-import { createComponentRegistry, createThestralUICompilerHost } from './compilerHost'
-import { domStructuralPass } from './domStructuralPass'
-import type { ThestralUIProjectInfo } from './extractor/bundleConfig'
-import { loadThestralUI } from './extractor/loadThestralUI'
-import { resolveZeroRuntimeSync } from './zero/options'
+import { ComponentDiscovery, type ComponentModuleEvaluator } from '../componentDiscovery'
+import { createComponentRegistry, createThestralUICompilerHost } from '../compilerHost'
+import { domStructuralPass } from '../domStructuralPass'
+import type { ThestralUIProjectInfo } from './bundleConfig'
+import { loadThestralUI } from './loadThestralUI'
+import { resolveZeroRuntimeSync } from '../zero/options'
 
 export interface CompilerProjectComponentModule {
   moduleName: string

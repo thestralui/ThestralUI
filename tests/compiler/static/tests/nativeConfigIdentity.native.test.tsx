@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
-import { getBundledConfig } from '../../static/src/extractor/bundleConfig'
+import { getBundledConfig } from '../../../../devtools/compiler/static/src/node/bundleConfig'
 
 test('the same native config resolves the Glass control target for each device platform', async () => {
   const { root, dispose } = createTestWorkspace('native-config-', {

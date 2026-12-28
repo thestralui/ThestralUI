@@ -1,6 +1,6 @@
-import type { CompilerLoweringHost, CompilerTarget } from '@thestralui/compiler-core';
-import type { ThestralUIInternalConfig } from '@thestralui/web';
-import type { LoadedComponents } from './extractor/bundleConfig.js';
+import { type CompilerLoweringHost, type CompilerTarget } from '@thestralui/compiler-core';
+import { type ThestralUIInternalConfig } from '@thestralui/web';
+import type { LoadedComponents } from './node/bundleConfig.js';
 export interface CompilerComponentModule {
     moduleName: string;
     resolvedId: string;

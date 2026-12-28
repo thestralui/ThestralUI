@@ -1,4 +1,4 @@
-import type { ResolvedModuleId, SourceSpan } from './contracts.js';
+import type { AstNode, ResolvedModuleId, SourceSpan } from './contracts.js';
 import type { BailoutReason, ZeroRule } from './diagnostics.js';
 import type { LoweredModulePlan } from './lower.js';
 import type { SourceEdit } from './output.js';
@@ -95,5 +95,5 @@ export interface ZeroErasureResult {
     liveBindings: string[];
     violations: ZeroViolation[];
 }
-export declare function planZeroErasure(input: ZeroErasureInput): ZeroErasureResult;
+export declare function planZeroErasure(input: ZeroErasureInput, program: AstNode): ZeroErasureResult;
 //# sourceMappingURL=zero.d.ts.map

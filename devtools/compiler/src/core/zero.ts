@@ -4,7 +4,6 @@ import type { BailoutReason, ZeroRule } from './diagnostics'
 import { zeroRuleForBailout } from './diagnostics'
 import type { LoweredModulePlan } from './lower'
 import type { SourceEdit } from './output'
-import { parseModuleAst } from './yuku'
 
 /**
  * Zero-runtime reference erasure and the rule-mapped diagnostics that gate it.
@@ -369,9 +368,11 @@ function collectStyledDeclarators(
   return found
 }
 
-export function planZeroErasure(input: ZeroErasureInput): ZeroErasureResult {
+export function planZeroErasure(
+  input: ZeroErasureInput,
+  program: AstNode
+): ZeroErasureResult {
   const { id, source, loweredEdits } = input
-  const program = parseModuleAst(source, id)
 
   const violations: ZeroViolation[] = []
   const span = (node: Range): SourceSpan => ({ id, start: node.start, end: node.end })

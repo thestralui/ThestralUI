@@ -20,7 +20,7 @@ const nodeRequire = createRequire(
 const { finalizeIslandScript } = nodeRequire(
   path.join(
     path.dirname(nodeRequire.resolve('@thestralui/static/package.json')),
-    'src/zero/islandScript.cjs'
+    'src/node/island-script.cjs'
   )
 ) as {
   finalizeIslandScript(

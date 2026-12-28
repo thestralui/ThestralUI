@@ -4,13 +4,6 @@ import type { ThestralUIOptions } from "@thestralui/static";
 import { type MetroZeroController } from "./zeroRuntime.js";
 import { type MetroCompilerDiagnostic } from "./diagnostics.js";
 import { type MetroResolverConfig } from "./metroResolver.js";
-/**
-* Metro runs the user's whole Babel transformer over every project source just
-* to read its import specifiers, which is the single most expensive step of the
-* prepass. The result is a pure function of the module's own bytes plus the
-* resolver and Babel identity, so it caches per file with no closure involved.
-*/
-export declare const METRO_RECORD_CACHE_VERSION = 2;
 export interface MetroCompilerFrontendConfig extends MetroResolverConfig {
 	cacheRoot?: string;
 	/** Present only for an enforced zero-runtime web build. */
@@ -68,6 +61,5 @@ export declare class MetroCompilerFrontend {
 	updateFile(path: string): Promise<MetroCompilerUpdate>;
 	close(): Promise<void>;
 }
-export declare function describeMetroCompilerRoot(projectRoot: string, moduleId: string): string;
 
 //# sourceMappingURL=frontend.d.ts.map

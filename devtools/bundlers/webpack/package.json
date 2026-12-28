@@ -35,19 +35,13 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/cli-color": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/static": "workspace:*",
     "@thestralui/types": "workspace:*",
-    "@thestralui/web": "workspace:*",
-    "esbuild-loader": "^4.2.2",
-    "esm-resolve": "^1.0.8",
-    "fs-extra": "^11.2.0",
-    "loader-utils": "^3.2.1"
+    "esbuild-loader": "^4.2.2"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
-    "prettyjson": "^1.2.5",
     "webpack": "^5.88.2"
   }
 }

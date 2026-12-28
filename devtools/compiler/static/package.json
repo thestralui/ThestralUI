@@ -28,10 +28,10 @@
       "default": "./dist/esm/checkDeps.mjs"
     },
     "./loadThestralUI": {
-      "types": "./types/extractor/loadThestralUI.d.ts",
-      "import": "./dist/esm/extractor/loadThestralUI.mjs",
-      "require": "./dist/cjs/extractor/loadThestralUI.cjs",
-      "default": "./dist/esm/extractor/loadThestralUI.mjs"
+      "types": "./types/node/loadThestralUI.d.ts",
+      "import": "./dist/esm/node/loadThestralUI.mjs",
+      "require": "./dist/cjs/node/loadThestralUI.cjs",
+      "default": "./dist/esm/node/loadThestralUI.mjs"
     }
   },
   "publishConfig": {},
@@ -46,24 +46,18 @@
     "@thestralui/animation-helpers": "workspace:*",
     "@thestralui/cli-color": "workspace:*",
     "@thestralui/compiler-core": "workspace:*",
-    "@thestralui/config-default": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/dom": "workspace:*",
-    "@thestralui/fake-react-native": "workspace:*",
     "@thestralui/generate-themes": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/helpers-node": "workspace:*",
     "@thestralui/react-native-web-internals": "workspace:*",
     "@thestralui/react-native-web-lite": "workspace:*",
-    "@thestralui/shorthands": "workspace:*",
     "@thestralui/style-grammar": "workspace:*",
     "@thestralui/types": "workspace:*",
     "@thestralui/web": "workspace:*",
-    "browserslist": "^4.28.1",
     "esbuild": "0.28.1",
     "esbuild-register": "^3.6.0",
     "fast-glob": "^3.2.11",
-    "find-root": "^1.1.0",
     "fs-extra": "^11.2.0",
     "get-tsconfig": "^4.14.0",
     "js-yaml": "^4.1.0",
@@ -72,11 +66,8 @@
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
-    "@types/find-root": "^1.1.2",
     "@types/node": "^22.1.0",
     "@types/webpack": "^4.41.26",
-    "esbuild-loader": "^4.2.2",
-    "null-loader": "^4.0.1",
     "react": "19.3.0",
     "react-native": "0.88.0",
     "typescript": "7.0.2"

@@ -32,16 +32,13 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@babel/preset-react": "^7.24.7",
     "@thestralui/proxy-worm": "workspace:*",
     "@thestralui/react-native-svg": "workspace:*",
     "@thestralui/static": "workspace:*",
-    "babel-loader": "^9.1.3",
     "browserslist": "^4.28.1",
     "css-loader": "^6.7.4",
     "esbuild-loader": "^4.2.2",
     "file-loader": "^6.2.0",
-    "html-webpack-plugin": "^5.5.0",
     "thestralui-loader": "workspace:*",
     "url-loader": "^4.1.1"
   },

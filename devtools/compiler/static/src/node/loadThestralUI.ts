@@ -12,7 +12,7 @@ import esbuild from 'esbuild'
 import fsExtra from 'fs-extra'
 
 import { requireThestralUICore } from '../helpers/requireThestralUICore'
-import { getNameToPaths, registerRequire, setRequireResult } from '../registerRequire'
+import { getNameToPaths, registerRequire, setRequireResult } from './registerRequire'
 import {
   type ThestralUIProjectInfo,
   getComponentStaticConfigByName,
@@ -423,7 +423,10 @@ export function loadThestralUISync({
       // set up core
       if (thestraluiConfig) {
         const { createThestralUI } = requireThestralUICore(props.platform || 'web')
-        createThestralUI(thestraluiConfig as any)
+        // A cached module can have been evaluated first for the other platform.
+        thestraluiConfig = createThestralUI(
+          thestraluiConfig as any
+        ) as ThestralUIInternalConfig
       }
     }
 
@@ -559,16 +562,6 @@ export async function esbuildWatchFiles(entry: string, onChanged: () => void) {
     },
 
     plugins: [
-      // to log what its watching:
-      // {
-      //   name: 'test',
-      //   setup({ onResolve }) {
-      //     onResolve({ filter: /.*/ }, (args) => {
-      //       console.log('wtf', args.path)
-      //     })
-      //   },
-      // },
-
       {
         name: `on-rebuild`,
         setup({ onEnd, onResolve }) {

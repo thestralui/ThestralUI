@@ -1,12 +1,3 @@
-// perf sensitive so doing some weird stuff
-
-/**
- * next - take objects:
- *
- * { _shorthand: 'postfix' }
- *
- */
-
 export function concatClassName(...args: any[]): any
 export function concatClassName(_cn: Record<string, any> | null | undefined): string {
   const args = arguments
@@ -50,7 +41,6 @@ export function concatClassName(_cn: Record<string, any> | null | undefined): st
       const splitIndex = name.indexOf('-')
       if (splitIndex < 1) {
         final = name + ' ' + final
-        // if (shouldDebug) console.log('debug exclude:', name, final)
         continue
       }
 
@@ -62,7 +52,6 @@ export function concatClassName(_cn: Record<string, any> | null | undefined): st
       }
 
       if (usedPrefixes.has(uid)) {
-        // if (shouldDebug) console.log('debug exclude:', usedPrefixes, name)
         continue
       }
       usedPrefixes.add(uid)
@@ -75,7 +64,6 @@ export function concatClassName(_cn: Record<string, any> | null | undefined): st
             return po && propName in po && po[propName] !== null
           })
         ) {
-          // if (shouldDebug) console.log('debug exclude:', name)
           continue
         }
       }

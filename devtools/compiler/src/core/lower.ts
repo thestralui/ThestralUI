@@ -8,7 +8,6 @@ import type {
   MaterializedStyledDefinition,
 } from './materialize'
 import {
-  sourceContentHash,
   validateSourceEdits,
   type ApplicableLoweredModulePlan,
   type SourceEdit,
@@ -256,14 +255,10 @@ function overlapsCommitted(
 }
 
 /** Builds one JSON-safe plan. Each recognized candidate commits all edits/CSS/imports or none. */
-export function lowerModule({
-  module,
-  source,
-  target,
-  host,
-  options,
-  structuralPass,
-}: LowerModuleInput): LoweredModulePlan {
+export function lowerModule(
+  { module, source, target, host, options, structuralPass }: LowerModuleInput,
+  sourceHash: string
+): LoweredModulePlan {
   const stats: LoweredModuleStats = {
     found: 0,
     lowered: 0,
@@ -436,7 +431,7 @@ export function lowerModule({
     id: module.id,
     target,
     inputHash: module.inputHash,
-    sourceHash: sourceContentHash(source),
+    sourceHash,
     projectGeneration: options.projectGeneration,
     structuralPassHash: structuralPass?.versionHash ?? `${target}-noop-v1`,
     edits,

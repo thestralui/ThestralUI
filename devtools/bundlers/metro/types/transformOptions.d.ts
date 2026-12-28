@@ -1,5 +1,5 @@
 import type { MetroCompilerFrontend } from "./frontend.js";
-export interface MetroGetTransformOptionsContext {
+interface MetroGetTransformOptionsContext {
 	dev: boolean;
 	hot: boolean;
 	platform: string | null;
@@ -9,5 +9,6 @@ export type MetroGetTransformOptions = (this: unknown, entryFiles: string[], tra
 	[key: string]: any;
 }>;
 export declare function composeMetroGetTransformOptions(frontend: Pick<MetroCompilerFrontend, "ensureValidCache">, userGetTransformOptions?: MetroGetTransformOptions): MetroGetTransformOptions;
+export {};
 
 //# sourceMappingURL=transformOptions.d.ts.map

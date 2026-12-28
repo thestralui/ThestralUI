@@ -24,7 +24,7 @@ const cacheReaderPath = resolve(packageRoot, 'test/fixtures/cache-reader.cjs')
 const builtTransformerPath = resolve(packageRoot, 'dist/cjs/transformer.cjs')
 const thestraluiConfigPath = resolve(
   packageRoot,
-  '../static-tests/tests/lib/thestralui.config.cjs'
+  '../../../tests/compiler/static/tests/lib/thestralui.config.cjs'
 )
 const execFileAsync = promisify(execFile)
 const requireFromTest = createRequire(import.meta.url)

@@ -8,10 +8,10 @@ import type {
   ParseDiagnostic,
   ProjectInput,
   ReferenceSite,
-} from './contracts'
-import { resolveFromHost, resolvedModuleId } from './contracts'
-import { childNode, walkAst } from './ast'
-import { asAstNode, definitionFromDeclaration, nodeAtSpan } from './normalize'
+} from '../core/contracts'
+import { resolveFromHost, resolvedModuleId } from '../core/contracts'
+import { childNode, walkAst } from '../core/ast'
+import { asAstNode, definitionFromDeclaration, nodeAtSpan } from '../core/normalize'
 
 class YukuCandidate implements AnalyzerCandidate {
   readonly name = 'yuku' as const

@@ -26,7 +26,7 @@ import type {
  */
 
 export const ZERO_CSS_FILENAME = 'thestralui-zero.css'
-export const ZERO_ISLAND_DIRNAME = 'thestralui-islands'
+const ZERO_ISLAND_DIRNAME = 'thestralui-islands'
 
 export interface MetroZeroController {
   resolved: ZeroRuntimeResolved
@@ -68,7 +68,7 @@ export function islandFragmentPath(outDir: string, islandId: string): string {
   return path.join(outDir, ZERO_ISLAND_DIRNAME, `${islandId}.css`)
 }
 
-export function islandBundleHashPath(outDir: string, islandId: string): string {
+function islandBundleHashPath(outDir: string, islandId: string): string {
   return path.join(outDir, ZERO_ISLAND_DIRNAME, `${islandId}.hash`)
 }
 

@@ -5,6 +5,6 @@
     "noEmit": true,
     "rootDir": "../.."
   },
-  "include": ["src/**/*.ts", "../compiler-core/src/**/*.ts"],
+  "include": ["src/**/*.ts", "../../compiler/src/**/*.ts"],
   "references": []
 }

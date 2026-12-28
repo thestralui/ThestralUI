@@ -1,12 +1,39 @@
 import { createHash } from 'node:crypto'
+import type { HostModuleInput, HostResolvedImport } from '../core/contracts'
 
 /** The one content hash every compiler cache identity is built from. */
 export function contentHash(value: string | Uint8Array): string {
   return createHash('sha256').update(value).digest('hex')
 }
 
+export function sourceContentHash(source: string): string {
+  return contentHash(source)
+}
+
 function compareCodeUnits(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0
+}
+
+function stableImports(imports: readonly HostResolvedImport[]): HostResolvedImport[] {
+  return [...imports].sort((left, right) => {
+    const bySpecifier = compareCodeUnits(left.specifier, right.specifier)
+    return bySpecifier || compareCodeUnits(left.resolvedId, right.resolvedId)
+  })
+}
+
+export function moduleContentHash(input: HostModuleInput): string {
+  const hash = createHash('sha256')
+  hash.update(input.source)
+  hash.update('\0')
+  for (const dependency of stableImports(input.imports)) {
+    hash.update(dependency.specifier)
+    hash.update('\0')
+    hash.update(dependency.resolvedId)
+    hash.update('\0')
+    hash.update(dependency.external ? 'external' : 'internal')
+    hash.update('\0')
+  }
+  return hash.digest('hex')
 }
 
 function stringify(value: unknown): string | undefined {

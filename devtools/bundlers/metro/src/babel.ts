@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { dirname } from 'node:path'
 
 export interface MetroBabelTransformArgs {
   filename: string
@@ -37,7 +36,7 @@ function asTransformer(module: any, path: string): BabelTransformer {
   return transformer
 }
 
-export function loadMetroBabelTransformer(path: string): BabelTransformer {
+function loadMetroBabelTransformer(path: string): BabelTransformer {
   return asTransformer(createRequire(path)(path), path)
 }
 
@@ -80,8 +79,4 @@ export function userBabelCacheKey(transformerPath: string): string {
     .update('\0')
     .update(transformer.getCacheKey?.() ?? '')
     .digest('hex')
-}
-
-export function transformerDirectory(transformerPath: string): string {
-  return dirname(transformerPath)
 }

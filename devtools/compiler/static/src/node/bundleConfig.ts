@@ -17,9 +17,9 @@ import { type StaticConfig, type ThestralUIInternalConfig } from '@thestralui/we
 import esbuild from 'esbuild'
 import FS from 'fs-extra'
 import { readFile } from 'node:fs/promises'
-import { registerRequire, setRequireResult } from '../registerRequire'
+import { registerRequire, setRequireResult } from './registerRequire'
 import type { ThestralUIOptions } from '../types'
-import { addLocalExports } from './addLocalExports'
+import { addLocalExports } from '../extractor/addLocalExports'
 import { esbuildLoaderConfig, esbundleThestralUIConfig } from './bundle'
 import { getThestralUIConfigPathFromOptionsConfig } from './getThestralUIConfigPathFromOptionsConfig'
 import {
@@ -231,12 +231,12 @@ const esbuildTransformOptions = {
 } satisfies esbuild.TransformOptions
 
 // options for buildSync - NO plugins (buildSync doesn't support plugins)
-export const esbuildOptions = {
+const esbuildOptions = {
   ...esbuildTransformOptions,
 } satisfies esbuild.BuildOptions
 
 // options for async build (with plugins)
-export const esbuildOptionsWithPlugins = {
+const esbuildOptionsWithPlugins = {
   ...esbuildTransformOptions,
   plugins: [handleEsmFeaturesPlugin],
 } satisfies esbuild.BuildOptions
@@ -796,7 +796,7 @@ export async function writeThestralUICSS(
   }
 }
 
-export async function loadComponents(props: ThestralUIOptions, forceExports = false) {
+async function loadComponents(props: ThestralUIOptions, forceExports = false) {
   const coreComponents = getCoreComponentsSync(props)
   const otherComponents = await loadComponentsInner(props, forceExports)
   return [...coreComponents, ...otherComponents]

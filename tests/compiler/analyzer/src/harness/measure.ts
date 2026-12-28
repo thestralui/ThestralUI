@@ -8,7 +8,7 @@ import {
 } from '@thestralui/compiler-core'
 import { createGeneratedProject, hostResolvedProjectFromInput } from '../project'
 
-export interface Distribution {
+interface Distribution {
   medianMs: number
   p95Ms: number
   samples: number

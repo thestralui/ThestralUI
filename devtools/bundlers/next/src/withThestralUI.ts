@@ -202,7 +202,6 @@ export const withThestralUI = (thestraluiOptionsIn?: WithThestralUIProps) => {
           }
           if (webpackConfig.resolve.plugins[0]) {
             delete webpackConfig.resolve.plugins[0].paths['@thestralui/*']
-            // delete webpackConfig.resolve.plugins[0].paths['thestralui']
           }
         }
 

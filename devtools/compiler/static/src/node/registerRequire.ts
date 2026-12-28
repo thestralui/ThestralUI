@@ -3,8 +3,8 @@ import { buildSync } from 'esbuild'
 import { register } from 'esbuild-register/dist/node'
 import { createRequire } from 'node:module'
 
-import { esbuildIgnoreFilesRegex } from './extractor/bundle'
-import { requireThestralUICore } from './helpers/requireThestralUICore'
+import { esbuildIgnoreFilesRegex } from './bundle'
+import { requireThestralUICore } from '../helpers/requireThestralUICore'
 import {
   getNativeColorFactories,
   getNativeEvaluationPlatform,
@@ -12,8 +12,8 @@ import {
 import {
   getStaticEvaluationModuleReplacement,
   isIgnoredStaticEvaluationModule,
-} from './staticEvaluationIgnoredModules'
-import type { ThestralUIPlatform } from './types'
+} from '../staticEvaluationIgnoredModules'
+import type { ThestralUIPlatform } from '../types'
 
 const nameToPaths = {}
 const nodeRequire = createRequire(

@@ -6,7 +6,7 @@ import { afterAll, describe, expect, test } from 'vitest'
 import {
   loadTsconfigPathMatcher,
   TsconfigPathsPlugin,
-} from '../../static/src/extractor/esbuildTsconfigPaths'
+} from '../../../../devtools/compiler/static/src/node/esbuildTsconfigPaths'
 
 const { root: fixtureRoot, dispose } = createTestWorkspace('tsconfig-paths-')
 afterAll(dispose)

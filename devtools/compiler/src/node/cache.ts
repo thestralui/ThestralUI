@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
 import {
   mkdir,
@@ -11,10 +11,9 @@ import {
 } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import type { HostModuleInput, ResolvedModuleId } from './contracts'
-import { contentHash, stableStringify } from './hash'
-import { LOWERED_MODULE_PLAN_VERSION, type LoweredModulePlan } from './lower'
-import { moduleContentHash } from './graph'
+import type { HostModuleInput, ResolvedModuleId } from '../core/contracts'
+import { contentHash, moduleContentHash, stableStringify } from './hash'
+import { LOWERED_MODULE_PLAN_VERSION, type LoweredModulePlan } from '../core/lower'
 
 export const PLAN_CACHE_SCHEMA_VERSION = 1
 
@@ -114,7 +113,7 @@ export function createExternalClosureLookup(): (
       if (cached && cached.size === stat.size && cached.mtimeMs === stat.mtimeMs) {
         return { contentHash: cached.contentHash, dependencies: [] }
       }
-      const hash = createHash('sha256').update(readFileSync(file)).digest('hex')
+      const hash = contentHash(readFileSync(file))
       memo.set(file, { size: stat.size, mtimeMs: stat.mtimeMs, contentHash: hash })
       return { contentHash: hash, dependencies: [] }
     } catch {

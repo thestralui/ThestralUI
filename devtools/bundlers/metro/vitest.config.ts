@@ -8,7 +8,7 @@ const packageRoot = fileURLToPath(new URL('.', import.meta.url))
 const config: ViteUserConfig = defineConfig({
   resolve: {
     alias: {
-      '@thestralui/compiler-core': resolve(packageRoot, '../compiler-core/src/index.ts'),
+      '@thestralui/compiler-core': resolve(packageRoot, '../../compiler/src/index.ts'),
     },
   },
   test: {

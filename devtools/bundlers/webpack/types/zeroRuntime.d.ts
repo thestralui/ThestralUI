@@ -9,7 +9,6 @@ import type { Compiler, LoaderContext, Module } from 'webpack';
  * violation list.
  */
 export declare const ZERO_CSS_FILENAME = "thestralui-zero.css";
-export declare const ZERO_ISLAND_DIRNAME = "thestralui-islands";
 export interface WebpackZeroController {
     options: ThestralUIOptions;
     resolved: ZeroRuntimeResolved;
@@ -57,7 +56,6 @@ export interface ZeroModuleBuildInfo {
     erasedExports: string[];
 }
 export declare function publishZeroBuildInfo(controller: WebpackZeroController, context: LoaderContext<unknown>, info: ZeroModuleBuildInfo): void;
-export declare function readZeroBuildInfo(module: Module): ZeroModuleBuildInfo | null;
 /**
  * Every module in a compilation, including the ones scope hoisting swallowed.
  *

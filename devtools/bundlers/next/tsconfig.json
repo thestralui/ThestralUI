@@ -5,13 +5,13 @@
   },
   "references": [
     {
-      "path": "../../packages/react-native-svg"
+      "path": "../../../code/packages/react-native-svg"
     },
     {
-      "path": "../loader"
+      "path": "../webpack"
     },
     {
-      "path": "../static"
+      "path": "../../compiler/static"
     }
   ],
   "exclude": [

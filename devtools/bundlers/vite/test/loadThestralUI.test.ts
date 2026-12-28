@@ -1,6 +1,6 @@
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 import Static from '@thestralui/static'
-import { regenerateConfigSync } from '../../static/src/extractor/regenerateConfig'
+import { regenerateConfigSync } from '../../../compiler/static/src/node/regenerateConfig'
 import { execFile } from 'node:child_process'
 import {
   access,

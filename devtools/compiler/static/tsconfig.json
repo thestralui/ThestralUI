@@ -5,41 +5,31 @@
   },
   "references": [
     {
-      "path": "../compiler-core"
+      "path": ".."
     },
     {
-      "path": "../../core/config-default"
+      "path": "../../../code/core/core"
     },
     {
-      "path": "../../core/core"
+      "path": "../../../code/core/generate-themes"
     },
     {
-      "path": "../../core/generate-themes"
+      "path": "../../../code/core/helpers"
     },
     {
-      "path": "../../core/helpers"
+      "path": "../../../code/core/react-native-web-internals"
     },
     {
-      "path": "../../core/helpers-node"
+      "path": "../../../code/core/types"
     },
     {
-      "path": "../../core/react-native-web-internals"
+      "path": "../node/cli-color"
     },
     {
-      "path": "../../core/shorthands"
-    },
-    {
-      "path": "../../core/types"
-    },
-    {
-      "path": "../../packages/cli-color"
-    },
-    {
-      "path": "../../packages/react-native-web-lite"
+      "path": "../../../code/packages/react-native-web-lite"
     }
   ],
   "exclude": [
-    "test-output.tsx",
     "types",
     "dist",
     "**/__tests__"

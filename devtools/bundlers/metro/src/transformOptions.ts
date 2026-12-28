@@ -1,6 +1,6 @@
 import type { MetroCompilerFrontend } from './frontend'
 
-export interface MetroGetTransformOptionsContext {
+interface MetroGetTransformOptionsContext {
   dev: boolean
   hot: boolean
   platform: string | null

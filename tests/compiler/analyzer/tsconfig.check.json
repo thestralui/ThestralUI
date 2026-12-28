@@ -3,8 +3,8 @@
   "compilerOptions": {
     "composite": false,
     "noEmit": true,
-    "rootDir": "../.."
+    "rootDir": "../../.."
   },
-  "include": ["src/**/*.ts", "../compiler-core/src/**/*.ts"],
+  "include": ["src/**/*.ts", "../../../devtools/compiler/src/**/*.ts"],
   "references": []
 }

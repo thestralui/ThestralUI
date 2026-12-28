@@ -13,7 +13,6 @@ import type { IslandThemeBridge, ThestralUIOptions, ZeroCSSArtifact, ZeroRuntime
 * processes, so the CSS coordinator hands island fragments over on disk.
 */
 export declare const ZERO_CSS_FILENAME = "thestralui-zero.css";
-export declare const ZERO_ISLAND_DIRNAME = "thestralui-islands";
 export interface MetroZeroController {
 	resolved: ZeroRuntimeResolved;
 	artifact: ZeroCSSArtifact;
@@ -46,7 +45,6 @@ export interface MetroZeroController {
 export declare const zeroModuleKey: (value: string) => string;
 /** Where an island build leaves its CSS fragment for the zero build to collect. */
 export declare function islandFragmentPath(outDir: string, islandId: string): string;
-export declare function islandBundleHashPath(outDir: string, islandId: string): string;
 export declare function createMetroZeroController(options: ThestralUIOptions, root: string, islandBuild: string | null, publicDirName: string): MetroZeroController | null;
 /**
 * Generated shim modules for the island bundle's React handoff.

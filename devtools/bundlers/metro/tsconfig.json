@@ -9,10 +9,10 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../compiler-core"
+      "path": "../../compiler"
     },
     {
-      "path": "../static"
+      "path": "../../compiler/static"
     }
   ],
   "exclude": ["types", "dist", "test", "**/*.test.ts", "**/__tests__"]

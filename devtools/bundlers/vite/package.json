@@ -39,15 +39,11 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/fake-react-native": "workspace:*",
     "@thestralui/proxy-worm": "workspace:*",
     "@thestralui/react-native-svg": "workspace:*",
     "@thestralui/react-native-web-lite": "workspace:*",
     "@thestralui/static": "workspace:*",
     "@thestralui/types": "workspace:*",
-    "esm-resolve": "^1.0.8",
-    "fs-extra": "^11.2.0",
-    "outdent": "^0.8.0",
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {

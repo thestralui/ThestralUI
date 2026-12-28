@@ -5,7 +5,7 @@ import type { CompilerComponentRegistry } from './compilerHost'
 import {
   getComponentStaticConfigByName,
   type LoadedComponents,
-} from './extractor/bundleConfig'
+} from './node/bundleConfig'
 
 /**
  * Evaluate a host-resolved module and return its exports, or null when the

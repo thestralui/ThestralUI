@@ -10,7 +10,7 @@ import {
   reverseFixtureProgram,
   type FlatValueFixtureConditions,
   type FlatValuePrecedenceFixture,
-} from '../../../core/core-test/flatValuePrecedenceFixtures'
+} from '../../../../code/core/core-test/flatValuePrecedenceFixtures'
 
 import { extractForWeb } from './lib/extract'
 

@@ -21,7 +21,7 @@ const coreId = resolve(root, 'node_modules/@thestralui/core/index.mjs')
 const runtimeId = resolve(root, 'node_modules/react/jsx-runtime.js')
 const configPath = resolve(
   import.meta.dirname,
-  '../../static-tests/tests/lib/thestralui.config.cjs'
+  '../../../../tests/compiler/static/tests/lib/thestralui.config.cjs'
 )
 
 let projectInfo: ReturnType<typeof loadThestralUISync>

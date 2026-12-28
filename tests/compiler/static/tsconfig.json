@@ -4,17 +4,15 @@
     "composite": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "rootDir": "../.."
+    "rootDir": "../../.."
   },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../core/test-design-system"
+      "path": "../../../code/core/test-design-system"
     },
     {
-      "path": "../../packages/sandbox-ui"
+      "path": "../../../code/packages/sandbox-ui"
     }
   ]
 }

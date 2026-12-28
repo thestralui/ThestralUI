@@ -15,14 +15,7 @@ export interface CompiledMetroModule {
 	map: Record<string, any>;
 	result: MetroBabelTransformResult;
 }
-type BabelTransformer = {
-	transform(args: MetroBabelTransformArgs): MetroBabelTransformResult | Promise<MetroBabelTransformResult>;
-	getCacheKey?(): string;
-};
-export declare function loadMetroBabelTransformer(path: string): BabelTransformer;
 export declare function compileWithUserBabel(transformerPath: string, args: MetroBabelTransformArgs): Promise<CompiledMetroModule>;
 export declare function userBabelCacheKey(transformerPath: string): string;
-export declare function transformerDirectory(transformerPath: string): string;
-export {};
 
 //# sourceMappingURL=babel.d.ts.map

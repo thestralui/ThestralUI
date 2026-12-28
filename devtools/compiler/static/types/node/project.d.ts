@@ -1,7 +1,7 @@
 import { type AppliedLoweredModule, type CompilerTarget, type LoweredModulePlan, type ResolvedModuleId } from '@thestralui/compiler-core';
 import type { ThestralUIOptions } from '@thestralui/types';
-import { type ComponentModuleEvaluator } from './componentDiscovery.js';
-import type { ThestralUIProjectInfo } from './extractor/bundleConfig.js';
+import { type ComponentModuleEvaluator } from '../componentDiscovery.js';
+import type { ThestralUIProjectInfo } from './bundleConfig.js';
 export interface CompilerProjectComponentModule {
     moduleName: string;
     id: string;
@@ -132,4 +132,4 @@ export declare class CompilerFrontend {
     discoveredModuleIds(): string[];
     private buildTree;
 }
-//# sourceMappingURL=compiler.d.ts.map
+//# sourceMappingURL=project.d.ts.map

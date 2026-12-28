@@ -1,2 +1,2 @@
 export declare function compactZeroCSS(css: string): string;
-//# sourceMappingURL=compactCSS.d.ts.map
+//# sourceMappingURL=lightningcss.d.ts.map

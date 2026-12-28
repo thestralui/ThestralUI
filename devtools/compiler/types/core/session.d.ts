@@ -1,10 +1,9 @@
 import type { HostModuleInput, ResolvedModuleId } from './contracts.js';
-import type { GraphInvalidation } from './graph.js';
-import type { CompilerLoweringHost, CompilerTarget, LoweredModulePlan, StructuralModulePass } from './lower.js';
+import type { GraphInvalidation, ProjectGraph } from './graph.js';
+import type { CompilerLoweringHost, CompilerTarget, LowerModuleInput, LoweredModulePlan, StructuralModulePass } from './lower.js';
 import { type MaterializedModule } from './materialize.js';
 import type { AppliedLoweredModule } from './output.js';
-import type { ModulePlanCache } from './planCache.js';
-export interface CompilerAdapter {
+export interface SessionAdapter {
     target: CompilerTarget;
     projectGeneration: string;
     host: CompilerLoweringHost;
@@ -16,19 +15,10 @@ export interface CompilerAdapter {
      * `components`), so lowering never meets an import it could have resolved.
      */
     prepare?(module: MaterializedModule): Promise<void>;
-    /**
-     * Persistent per-module plan reuse across processes. Absent means the host
-     * could not produce a content stamp for this project, so nothing is cached
-     * rather than cached under a stamp that does not describe the config.
-     */
-    planCache?: {
-        store: ModulePlanCache;
-        stamp: string;
-    };
 }
-export interface CompileModuleInput {
+export interface SessionInput {
     module: HostModuleInput;
-    adapter: CompilerAdapter;
+    adapter: SessionAdapter;
     structuralPass?: StructuralModulePass;
 }
 export interface CompilerSessionResult {
@@ -36,17 +26,30 @@ export interface CompilerSessionResult {
     output: AppliedLoweredModule;
     invalidatedIds: ResolvedModuleId[];
 }
+interface CacheEntry {
+    read(): Promise<{
+        plan: LoweredModulePlan;
+    } | null>;
+    write(plan: LoweredModulePlan): Promise<void>;
+}
+interface SessionServices<Input> {
+    lower(input: LowerModuleInput): LoweredModulePlan;
+    apply(source: string, id: ResolvedModuleId, plan: LoweredModulePlan): AppliedLoweredModule;
+    cacheEntry?(input: Input): CacheEntry | null;
+}
 /**
  * Bundler-neutral compiler state. The adapter owns module resolution and loading;
  * the session only accepts canonical host-resolved module records.
  */
-export declare class CompilerSession {
+export declare class CompilerSession<Input extends SessionInput> {
     #private;
-    compile(input: CompileModuleInput): Promise<CompilerSessionResult>;
+    constructor(graph: ProjectGraph, services: SessionServices<Input>);
+    compile(input: Input): Promise<CompilerSessionResult>;
     update(module: HostModuleInput): Promise<ResolvedModuleId[]>;
     has(id: ResolvedModuleId): boolean;
     dependentsOf(id: ResolvedModuleId): ResolvedModuleId[];
     remove(id: ResolvedModuleId): Promise<GraphInvalidation>;
     parseCount(id: ResolvedModuleId): number;
 }
+export {};
 //# sourceMappingURL=session.d.ts.map
