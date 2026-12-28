@@ -4,7 +4,14 @@ appId: com.thestralui.thestraluitestapp
 - launchApp:
     arguments:
       directUseCase: ToastMultipleCase
-# tap the default toast button and verify toast appears
+# The scroll view ends above the preview. iOS also exposes the buttons
+# hidden behind that preview, so bring each target into the visible pane.
+- assertVisible: 'Toast List - Composable v2 API'
+- scrollUntilVisible:
+    element:
+      id: 'toast-default'
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: 'toast-default'
 - assertVisible:
@@ -14,6 +21,7 @@ appId: com.thestralui.thestraluitestapp
     element:
       id: 'toast-multiple'
     direction: DOWN
+    centerElement: true
 # show 4 toasts at once
 - tapOn:
     id: 'toast-multiple'
