@@ -15,7 +15,7 @@ import {
   proveGateRejection,
   runFixtureGate,
   withSourceFixture,
-} from '../../../repo/ci/probes/self-test'
+} from '../../../ci/probes/self-test'
 import { componentExamples } from '../../../apps/harness/src/usecases/nativeComponentNames'
 import { families, schemes } from '../matrix'
 import { consolePort } from './android'

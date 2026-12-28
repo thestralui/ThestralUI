@@ -6,7 +6,7 @@
   "include": [
     "*.ts",
     "*.tsx",
-    "../../../repo/ci/probes/i18n/TrailingActionsCase.tsx",
+    "../../../ci/probes/i18n/TrailingActionsCase.tsx",
     "../../../repo/ci/lib/exceptions.ts",
     "../../compiler/metro-plugin/src",
     "../../../tests/consumers/web/shared/Screen.tsx",

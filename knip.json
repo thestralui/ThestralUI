@@ -4,13 +4,14 @@
     ".": {
       "entry": [
         "repo/{build,release,ci,bootstrap,git}/*.{ts,js,mjs}",
-        "repo/ci/probes/*.gate.ts",
+        "ci/probes/*.gate.ts",
         "repo/ci/architecture/check.ts",
         "repo/build/types/*.mjs",
         "tests/perf/native-timing/*.ts"
       ],
       "project": [
         "repo/**/*.{ts,js,mjs}",
+        "ci/**/*.{ts,js,mjs}",
         "tests/perf/native-timing/**/*.ts"
       ],
       "ignore": [

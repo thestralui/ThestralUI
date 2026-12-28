@@ -9,7 +9,8 @@ import {
   type Project,
   type Source,
   type Workspace,
-} from '../probes/architecture/project'
+} from '../../../ci/probes/architecture/project'
+import ciRoot from './ci-root.json'
 import { compilePortable, parseFile } from './declarations'
 import { inspectNative } from './native'
 import {
@@ -118,7 +119,7 @@ export function inspect(root: string, paths: string[]) {
     for (const { specifier, runtime, mode, node } of file.imports) {
       if (legacy(specifier)) emit(path, 'legacy', specifier)
       if (
-        (ring === 'devtools' || /^(?:repo|devtools)\//.test(path)) &&
+        (ring === 'devtools' || /^(?:ci|repo|devtools)\//.test(path)) &&
         !test.test(path) &&
         !allowsToolInput(path, specifier)
       )
@@ -223,6 +224,15 @@ export function compare(actual: Counts, baseline: Counts) {
   return differences
 }
 
+// Like .github/, ci/ is an allowed root with fixed paths read by the CI Engine.
+// Missing policy files are errors independent of the shrinking violation baseline.
+export function checkPolicyRoot(paths: string[]) {
+  const files = new Set(paths)
+  return ciRoot
+    .filter((path) => !files.has(path))
+    .map((path) => 'CI Engine policy file must remain at ' + path)
+}
+
 export function repoPaths(root: string) {
   return (
     execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], {
@@ -242,8 +252,9 @@ if (import.meta.main) {
   const baseline = JSON.parse(
     readFileSync(join(import.meta.dir, 'baseline.json'), 'utf8')
   )
-  const findings = inspect(root, repoPaths(root))
-  const differences = compare(findings, baseline)
+  const paths = repoPaths(root)
+  const findings = inspect(root, paths)
+  const differences = [...checkPolicyRoot(paths), ...compare(findings, baseline)]
   if (differences.length) {
     console.error(differences.join('\n'))
     process.exitCode = 1

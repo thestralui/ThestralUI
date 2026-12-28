@@ -1,4 +1,4 @@
-import type { Workspace } from '../probes/architecture/project'
+import type { Workspace } from '../../../ci/probes/architecture/project'
 import inventory from './dependencies.json'
 import retired from './retired.json'
 

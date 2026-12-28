@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { compare, inspect } from './check'
+import { checkPolicyRoot, compare, inspect } from './check'
+import ciRoot from './ci-root.json'
 
 function audit(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'ring-check-'))
@@ -20,6 +21,21 @@ function audit(files: Record<string, string>) {
     rmSync(root, { recursive: true, force: true })
   }
 }
+
+test('the CI Engine policy lives at root alongside separate repository tooling', () => {
+  const files = [...ciRoot, '.github/CODEOWNERS', 'repo/ci/architecture/check.ts']
+  expect(checkPolicyRoot(files)).toEqual([])
+  for (const file of [
+    'ci/cie.toml',
+    'ci/probes/run.ts',
+    'ci/baselines/architecture.json',
+  ]) {
+    const moved = files.map((path) => (path === file ? 'repo/' + path : path))
+    expect(checkPolicyRoot(moved)).toEqual([
+      'CI Engine policy file must remain at ' + file,
+    ])
+  }
+})
 
 test('a ratchet reports new, stale and repeated violations independently', () => {
   expect(compare({ one: 1 }, { one: 1 })).toEqual([])

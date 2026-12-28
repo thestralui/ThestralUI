@@ -420,29 +420,25 @@ test('gate runner CLI fails after a pinned fixture edit in a temporary plain sou
   try {
     for (const path of Object.keys(probeBlobs(root)).concat([
       budgetPath,
-      'repo/ci/baselines/native-timing.json',
+      'ci/baselines/native-timing.json',
     ])) {
       cpSync(join(root, path), join(dir, path), { recursive: true })
     }
-    mkdirSync(join(dir, 'repo/ci/probes'))
+    mkdirSync(join(dir, 'ci/probes'))
     symlinkSync(
-      join(root, 'repo/ci/probes/native-timing.gate.ts'),
-      join(dir, 'repo/ci/probes/native-timing.gate.ts')
+      join(root, 'ci/probes/native-timing.gate.ts'),
+      join(dir, 'ci/probes/native-timing.gate.ts')
     )
     const run = () =>
-      spawnSync(
-        process.execPath,
-        [join(root, 'repo/ci/probes/run.ts'), 'native-timing'],
-        {
-          cwd: dir,
-          env: {
-            ...process.env,
-            NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: '',
-            NATIVE_TIMING_BUDGETS_BASE_REF: '',
-          },
-          encoding: 'utf8',
-        }
-      )
+      spawnSync(process.execPath, [join(root, 'ci/probes/run.ts'), 'native-timing'], {
+        cwd: dir,
+        env: {
+          ...process.env,
+          NATIVE_TIMING_BUDGETS_EVIDENCE_DIR: '',
+          NATIVE_TIMING_BUDGETS_BASE_REF: '',
+        },
+        encoding: 'utf8',
+      })
     expect(run().status).toBe(0)
     writeFileSync(join(dir, 'tests/perf/android-timing/FrameFixture.tsx'), 'changed')
     const failed = run()

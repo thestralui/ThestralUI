@@ -1,5 +1,5 @@
 import ts from 'typescript-ast'
-import type { Project, Source } from '../probes/architecture/project'
+import type { Project, Source } from '../../../ci/probes/architecture/project'
 import { legacy } from './policy'
 
 export type Emit = (path: string, rule: string, detail: string) => void

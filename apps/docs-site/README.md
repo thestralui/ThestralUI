@@ -58,7 +58,7 @@ The space-separated keys in `inherits` link to sections of the shared
 [reference](../../docs/reference/core/inherited-props.mdx). The keys and labels live
 in `docs/prop-groups.ts`. The packed API probe generates the member list from
 TypeScript declarations. Regenerate it and the catalog tables from the root
-with `bun repo/ci/probes/api-public-contracts-families.gate.ts --write-api`.
+with `bun ci/probes/api-public-contracts-families.gate.ts --write-api`.
 
 Document overrides inline even when they share a host prop's name. Use the
 declared alias where available. For a large structural type, an indexed access

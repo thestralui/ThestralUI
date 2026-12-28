@@ -141,7 +141,7 @@
   "ignorePatterns": [
     "**/scripts/**",
     "tests/perf/native-timing/**",
-    "repo/ci/probes/**",
+    "ci/probes/**",
     "**/.thestralui/**",
     "**/tmp-data/**",
     "**/.build/**",

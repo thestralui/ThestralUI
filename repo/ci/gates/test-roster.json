@@ -1,7 +1,7 @@
 {
   "bun": {
     "unit": {
-      "repo/ci/probes/api-public-contracts-families.test.ts": [
+      "ci/probes/api-public-contracts-families.test.ts": [
         "a component must document own props even when a host declares the same name and type",
         "a referenced host group covers props derived from the packed component type",
         "a table without its inherited group must document the inherited prop itself",
@@ -10,7 +10,7 @@
         "common Text props and the text family have separate paths on every filesystem",
         "the packed family gate rejects independent inventory, prop, scenario and evidence mutations"
       ],
-      "repo/ci/probes/test-reports.test.ts": [
+      "ci/probes/test-reports.test.ts": [
         "Android instrumentation requires an uninterrupted pass for each registered method",
         "Detox JSON requires the original successful invocation and consistent totals",
         "JUnit rejects skipped, malformed, missing, repeated and failed device cases",
@@ -25,7 +25,7 @@
         "the report guard detects ignored and untracked files left by tests",
         "the shared test-app server owns its port and preserves a failing shard"
       ],
-      "repo/ci/probes/test-roster.test.ts": [
+      "ci/probes/test-roster.test.ts": [
         "collects nested Playwright files with their nearest runner config",
         "collects parameterized and skipped registrations and rejects replacements, duplicates and shrinking records",
         "reports the workspace build step and the unresolved import when collection fails",
@@ -3722,22 +3722,22 @@
       ]
     },
     "chromium": {
-      "repo/ci/probes/i18n/CombinedFormReflow.spec.ts": [
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
         "T-42 ar settings review reflows and retains focus and the draft",
         "T-42 de settings review reflows and retains focus and the draft",
         "T-42 ja settings review reflows and retains focus and the draft"
       ],
-      "repo/ci/probes/i18n/NativeSelectReflow.spec.ts": [
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
         "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
       ],
-      "repo/ci/probes/i18n/Reflow.spec.ts": [
+      "ci/probes/i18n/Reflow.spec.ts": [
         "Arabic navigation keeps its reading and keyboard focus order at 320px",
         "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
         "de rows wrap and controls keep their focus at narrow widths and layout zoom",
         "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
         "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
       ],
-      "repo/ci/probes/i18n/RtlKeyboard.spec.ts": [
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
         "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
         "RadioGroup uses reversed horizontal arrows",
         "RovingFocus uses reversed horizontal arrows",
@@ -3745,7 +3745,7 @@
         "Tabs uses reversed horizontal arrows",
         "ToggleGroup uses reversed horizontal arrows"
       ],
-      "repo/ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
         "a media query updates an existing row when the root rem changes on resize",
         "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
         "horizontal toggles fit their AX5 labels and retain selection when text size changes",
@@ -5950,22 +5950,22 @@
       ]
     },
     "firefox": {
-      "repo/ci/probes/i18n/CombinedFormReflow.spec.ts": [
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
         "T-42 ar settings review reflows and retains focus and the draft",
         "T-42 de settings review reflows and retains focus and the draft",
         "T-42 ja settings review reflows and retains focus and the draft"
       ],
-      "repo/ci/probes/i18n/NativeSelectReflow.spec.ts": [
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
         "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
       ],
-      "repo/ci/probes/i18n/Reflow.spec.ts": [
+      "ci/probes/i18n/Reflow.spec.ts": [
         "Arabic navigation keeps its reading and keyboard focus order at 320px",
         "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
         "de rows wrap and controls keep their focus at narrow widths and layout zoom",
         "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
         "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
       ],
-      "repo/ci/probes/i18n/RtlKeyboard.spec.ts": [
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
         "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
         "RadioGroup uses reversed horizontal arrows",
         "RovingFocus uses reversed horizontal arrows",
@@ -5973,7 +5973,7 @@
         "Tabs uses reversed horizontal arrows",
         "ToggleGroup uses reversed horizontal arrows"
       ],
-      "repo/ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
         "a media query updates an existing row when the root rem changes on resize",
         "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
         "horizontal toggles fit their AX5 labels and retain selection when text size changes",
@@ -8049,7 +8049,7 @@
       ]
     },
     "initial-html": {
-      "repo/ci/probes/fixtures/next/tests/initial-html.spec.js": [
+      "ci/probes/fixtures/next/tests/initial-html.spec.js": [
         "Anchor, Tabs, Accordion and Dialog retain their initial semantics with JavaScript disabled",
         "self-test rejects a broken anchor in the script-disabled document"
       ]
@@ -8089,7 +8089,7 @@
       ]
     },
     "production": {
-      "repo/ci/probes/fixtures/next/tests/production.spec.js": [
+      "ci/probes/fixtures/next/tests/production.spec.js": [
         "initial HTML includes the named field and closed dialog trigger",
         "production foundations render styled ThestralUI elements with zero additional declared JS",
         "production hydration preserves input, dialog labelling, Escape and focus",
@@ -8181,22 +8181,22 @@
       ]
     },
     "webkit": {
-      "repo/ci/probes/i18n/CombinedFormReflow.spec.ts": [
+      "ci/probes/i18n/CombinedFormReflow.spec.ts": [
         "T-42 ar settings review reflows and retains focus and the draft",
         "T-42 de settings review reflows and retains focus and the draft",
         "T-42 ja settings review reflows and retains focus and the draft"
       ],
-      "repo/ci/probes/i18n/NativeSelectReflow.spec.ts": [
+      "ci/probes/i18n/NativeSelectReflow.spec.ts": [
         "the native HTML select fits a multiline AX5 value and keeps keyboard and form selection"
       ],
-      "repo/ci/probes/i18n/Reflow.spec.ts": [
+      "ci/probes/i18n/Reflow.spec.ts": [
         "Arabic navigation keeps its reading and keyboard focus order at 320px",
         "ar rows wrap and controls keep their focus at narrow widths and layout zoom",
         "de rows wrap and controls keep their focus at narrow widths and layout zoom",
         "ja rows wrap and controls keep their focus at narrow widths and layout zoom",
         "long Arabic modal scrolls internally at 2× zoom and returns focus on close"
       ],
-      "repo/ci/probes/i18n/RtlKeyboard.spec.ts": [
+      "ci/probes/i18n/RtlKeyboard.spec.ts": [
         "Menu opens a submenu with ArrowLeft and returns focus with ArrowRight",
         "RadioGroup uses reversed horizontal arrows",
         "RovingFocus uses reversed horizontal arrows",
@@ -8204,7 +8204,7 @@
         "Tabs uses reversed horizontal arrows",
         "ToggleGroup uses reversed horizontal arrows"
       ],
-      "repo/ci/probes/i18n/TrailingActionsReflow.spec.ts": [
+      "ci/probes/i18n/TrailingActionsReflow.spec.ts": [
         "a media query updates an existing row when the root rem changes on resize",
         "horizontal tabs and a custom select retain their labels, selection and keyboard order through AX5",
         "horizontal toggles fit their AX5 labels and retain selection when text size changes",

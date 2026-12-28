@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import ts from 'typescript-ast'
-import { collectImports, type Workspace } from '../probes/architecture/project'
+import { collectImports, type Workspace } from '../../../ci/probes/architecture/project'
 import type { Emit } from './syntax'
 
 export function parseFile(root: string, pkg: Workspace, path: string) {
