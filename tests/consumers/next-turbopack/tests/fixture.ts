@@ -1,6 +1,14 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { cpSync, existsSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { createTestWorkspace } from '../../../../repo/ci/lib/test-workspace'
 
@@ -31,17 +39,22 @@ function sweepFixtures(scratch: string) {
 }
 
 // The CLI compiles in place and Next adds files to the project root. Keep
-// the old workspace layout for the CLI's relative path and dev command.
+// the repository layout for the CLI's relative path and dev command.
 export function createFixture() {
-  sweepFixtures(join(template, '../../.thestralui'))
+  sweepFixtures(join(template, '../../../code/.thestralui'))
   const workspace = createTestWorkspace('next-turbopack-', {
     nodeModules: join(import.meta.dirname, '../../../../node_modules'),
     maxRetries: 3,
   })
-  const root = join(workspace.root, 'tests/next-turbopack')
+  const root = join(workspace.root, 'tests/consumers/next-turbopack')
   const { dispose } = workspace
   try {
-    symlinkSync(join(template, '../../core'), join(workspace.root, 'core'), 'junction')
+    mkdirSync(join(workspace.root, 'code'))
+    symlinkSync(
+      join(template, '../../../code/core'),
+      join(workspace.root, 'code/core'),
+      'junction'
+    )
     for (const input of [
       'app',
       'next.config.js',

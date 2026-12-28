@@ -148,7 +148,7 @@ const source = process.cwd()
 let project
 test.beforeAll(() => {
   project = createTestWorkspace('integration-', {
-    nodeModules: path.join(process.cwd(), '../../../../code/node_modules'),
+    nodeModules: path.join(process.cwd(), '../../../node_modules'),
   })
   for (const file of [
     'src',

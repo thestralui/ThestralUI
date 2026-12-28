@@ -8,14 +8,14 @@ export function createFixture() {
   const template = join(__dirname, '..')
   const source = process.env.TEST_INTEGRITY_NEXT_FIXTURE_SOURCE
   if (source) {
-    const reports = resolve(source, '../../../../code/test-results/integrity')
+    const reports = resolve(source, '../../../test-results/integrity')
     const fixture = relative(reports, template)
     if (!fixture || fixture.startsWith('..') || resolve(template) === resolve(source))
       throw Error('Expected an isolated Next fixture')
   }
 
   const workspace = createTestWorkspace('next-webpack-', {
-    nodeModules: join(source ?? template, '../../../../code/node_modules'),
+    nodeModules: join(source ?? template, '../../../node_modules'),
   })
   try {
     for (const input of [
