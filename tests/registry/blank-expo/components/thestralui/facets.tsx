@@ -24,7 +24,7 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
-import { getSetting, isWeb } from '@thestralui/core'
+import { getConfig, isWeb } from 'thestralui/unstyled'
 
 // chrome facets — one property family each, static styles only.
 
@@ -63,7 +63,7 @@ export const rounded = {
 
 export const interactive = {
   get true() {
-    return getSetting('styleValueSyntax') === 'object'
+    return getConfig().settings.styleValueSyntax === 'object'
       ? ({
           borderColor: {
             hover: 'border-color-hover',

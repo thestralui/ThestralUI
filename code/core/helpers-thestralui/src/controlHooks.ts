@@ -1,12 +1,33 @@
 'use client'
 
 import {
+  getVariable,
   isAndroid,
   isWeb,
   useMedia,
+  useTheme,
   useThemeScheme,
+  type ColorTokens,
   type ComponentSize,
+  type UnionableString,
+  type Variable,
 } from '@thestralui/web'
+import type { TextStyle } from '@thestralui/react-native-types'
+
+export const useCurrentColor = (colorProp: ColorProp) => {
+  const theme = useTheme()
+  const out = colorProp
+    ? getVariable(colorProp)
+    : theme[colorProp as any]?.get() || theme.color?.get()
+  return out
+}
+
+export type ColorProp =
+  | UnionableString
+  | Variable
+  | ColorTokens
+  | TextStyle['color']
+  | undefined
 
 // Resolve non-style consumers of a control preset with the active media and
 // platform. The styled frame still receives the original conditional value.
