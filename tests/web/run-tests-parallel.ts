@@ -5,6 +5,17 @@ import { browserMatrixProjects } from './browser-matrix-setup'
 
 const DRIVERS = ['css', 'reanimated', 'motion'] as const
 const PORT = process.env.PORT || '9000'
+// esbuild-register resolves tsconfig paths from the invoking app.
+const harness = resolve(import.meta.dir, '../../apps/harness')
+const playwright = [
+  'node',
+  '-r',
+  'esbuild-register',
+  '../../node_modules/.bin/playwright',
+  'test',
+  '--config',
+  resolve(import.meta.dir, 'playwright.config.ts'),
+]
 const COLORS = {
   css: '\x1b[36m', // cyan
   reanimated: '\x1b[35m', // magenta
@@ -36,7 +47,7 @@ async function waitForServer(port: string, timeoutMs = 120_000) {
 function startServer(port: string): Subprocess {
   return spawn({
     cmd: ['bun', 'run', 'start:web'],
-    cwd: resolve(import.meta.dir, '../../apps/harness'),
+    cwd: harness,
     env: {
       ...process.env,
       PORT: port,
@@ -50,15 +61,8 @@ function startServer(port: string): Subprocess {
 
 async function runPlaywright(args: string[], env?: Record<string, string>) {
   const proc = spawn({
-    cmd: [
-      'node',
-      '-r',
-      'esbuild-register',
-      '../../node_modules/.bin/playwright',
-      'test',
-      ...args,
-    ],
-    cwd: import.meta.dir,
+    cmd: [...playwright, ...args],
+    cwd: harness,
     env: {
       ...process.env,
       NODE_ENV: 'test',
@@ -79,15 +83,8 @@ async function runDriver(
   const color = COLORS[driver as keyof typeof COLORS] || ''
 
   const proc = spawn({
-    cmd: [
-      'node',
-      '-r',
-      'esbuild-register',
-      '../../node_modules/.bin/playwright',
-      'test',
-      `--project=animated-${driver}`,
-    ],
-    cwd: import.meta.dir,
+    cmd: [...playwright, `--project=animated-${driver}`],
+    cwd: harness,
     env: {
       ...process.env,
       NODE_ENV: 'test',
