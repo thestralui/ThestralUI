@@ -55,7 +55,10 @@ function assertPrivate(routes: Record<string, unknown>, path: string) {
 function check() {
   const manifest = (dir: string) =>
     JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-  if (manifest(workspace).private !== true) throw Error('The UI aliases must be private')
+  const aliases = manifest(workspace)
+  if (aliases.private !== true) throw Error('The UI aliases must be private')
+  assertPrivate(aliases.exports, 'web/navigation')
+  assertPrivate(aliases.exports, 'types/navigation')
   const published = manifest(join(root, 'packages/thestralui')).exports
   const ui = manifest(join(root, 'packages/ui')).exports
   const source = join(root, 'packages/ui/src/components')
