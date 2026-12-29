@@ -16,17 +16,6 @@ export declare function usePositionCallbacks<Refs, Triggers, Props>(context: Pos
     onHoverReference(e?: any): void;
     onLeaveReference(): void;
 };
-export declare function transformOriginFor(placement: Placement, floating: {
-    width: number;
-    height: number;
-}, arrow: {
-    x?: number;
-    y?: number;
-    centerOffset: number;
-} | undefined, arrowSize: number): {
-    x: string;
-    y: string;
-};
 export declare function physicalPlacementFor(placement: Placement, mirror: boolean): Placement;
 interface Anchor<Host> {
     refs: {
