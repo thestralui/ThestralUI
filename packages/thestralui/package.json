@@ -1005,7 +1005,12 @@
       "require": "./dist/cjs/entries/surface.cjs",
       "default": "./dist/esm/entries/surface.mjs"
     },
-    "./reset.css": { "types": "./reset.css.d.ts", "default": "./reset.css" }
+    "./reset.css": {
+      "types": "./reset.css.d.ts",
+      "react-native": "./reset.css",
+      "browser": "./reset.css",
+      "default": "./reset.css"
+    }
   },
   "publishConfig": {},
   "scripts": {

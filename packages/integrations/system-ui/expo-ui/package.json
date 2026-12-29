@@ -54,7 +54,9 @@
         "import": "./dist/esm/compose-menu.native.js",
         "require": "./dist/cjs/compose-menu.native.cjs",
         "default": "./dist/esm/compose-menu.native.js"
-      }
+      },
+      "browser": null,
+      "default": null
     }
   },
   "publishConfig": {},
