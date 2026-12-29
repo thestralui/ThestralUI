@@ -1,6 +1,7 @@
 'use client'
 
 import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { getGestures } from '../../runtime/runtime'
 import { ClientOnly } from '../../runtime/hydration'
 import React, { useEffect } from 'react'
 import { simpleHash } from '../helpers'
@@ -29,6 +30,15 @@ export function ThestralUIProvider({
   insets,
   isSubtreeRoot,
 }: ThestralUIProviderProps) {
+  if (process.env.THESTRALUI_TARGET === 'native') {
+    const gestures = getGestures()
+    gestures.freeze ??= {
+      frozen: true,
+      enabled: !!gestures.press?.enabled,
+      warned: false,
+    }
+  }
+
   const inherited = useThemeConfig()
   const resolved = config ?? inherited
   const defaultTheme = React.useMemo(

@@ -1,10 +1,11 @@
 process.env.THESTRALUI_TARGET = 'native'
 
+import { getGestures } from '../native/src/runtime'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 // ThestralUIProvider must come from the same built module as View/createThestralUI —
 // importing it from ../core/src/index loads a second copy of the package whose
 // setupHooks overwrites the built one's hooks with closures over a broken
-// (web-resolved, null) baseViews. gesture freeze state is global-keyed so the
+// (web-resolved, null) baseViews. gesture freeze state belongs to the runtime so the
 // built provider works with the source gestureState import below.
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { render } from '@testing-library/react-native'
@@ -12,10 +13,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { getGestureHandler } from '../native/src/gestureState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
 
 function resetGestureHandlerFreeze() {
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().freeze
 }
 
 function setGestureHandlerEnabled(enabled: boolean) {
@@ -48,7 +48,7 @@ describe('gesture handler enabled freeze', () => {
       </ThestralUIProvider>
     )
 
-    expect((globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]).toMatchObject({
+    expect(getGestures().freeze).toMatchObject({
       frozen: true,
       enabled: true,
     })

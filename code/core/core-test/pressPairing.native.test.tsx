@@ -1,3 +1,4 @@
+import { getGestures } from '../native/src/runtime'
 import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
@@ -17,10 +18,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 //    ownership is claimed mid-press or when a grant interrupts a pending release
 
 const conf = createThestralUI(getDefaultThestralUIConfig('native'))
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
 
 function resetGestureHandlerFreeze() {
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().freeze
 }
 
 function createGestureStub() {

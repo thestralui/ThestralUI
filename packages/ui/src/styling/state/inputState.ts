@@ -16,7 +16,9 @@ function createInput() {
 }
 
 export function inputState() {
-  return (getRuntime().input ??= createInput()) as ReturnType<typeof createInput>
+  return ((getRuntime().input ??= {}).web ??= createInput()) as ReturnType<
+    typeof createInput
+  >
 }
 
 export function attachInput() {

@@ -1,3 +1,4 @@
+import { getGestures } from '../../core/native/src/runtime'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
 import { NativeMenuContext, getGestureHandler } from '@thestralui/native'
@@ -38,10 +39,9 @@ function createManualStub(handlers: Record<string, (...args: any[]) => void>) {
 }
 
 // gesture handler enablement freezes on first read; tests reset it
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
 
 function setGestureHandler(state: Record<string, unknown>) {
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().freeze
   getGestureHandler().set({ ScrollView: null, RootView: null, ...state } as any)
 }
 

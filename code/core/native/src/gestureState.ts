@@ -1,78 +1,49 @@
 import type { PressGestureConfig as PressConfig } from './contracts/pointer'
 import { isPressStale, type PressOwnershipState } from './pressOwnership'
 import { createPressGesture } from './pressGesture'
-import { createGlobalState } from './globalState'
+import { getGestures } from './runtime'
 import type { GestureState } from './types'
 
-const state = createGlobalState<GestureState>(`gesture`, {
-  enabled: false,
-  Gesture: null,
-  GestureDetector: null,
-  ScrollView: null,
-  RootView: null,
-})
-
-type GestureEnabledFreezeState = {
-  frozen: boolean
-  enabled: boolean
-  warned: boolean
+function press(): GestureState {
+  return (getGestures().press ??= {
+    enabled: false,
+    Gesture: null,
+    GestureDetector: null,
+    ScrollView: null,
+    RootView: null,
+  } as GestureState) as GestureState
 }
 
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
-
-function getGestureEnabledFreezeState(): GestureEnabledFreezeState {
-  const g = globalThis as typeof globalThis & {
-    [GESTURE_ENABLED_FREEZE_KEY]?: GestureEnabledFreezeState
-  }
-
-  if (!g[GESTURE_ENABLED_FREEZE_KEY]) {
-    g[GESTURE_ENABLED_FREEZE_KEY] = {
-      frozen: false,
-      enabled: false,
-      warned: false,
-    }
-  }
-
-  return g[GESTURE_ENABLED_FREEZE_KEY]!
+// A sheet can opt into native pans without enabling gesture presses.
+export function getSheetGestureHandlerState(): GestureState {
+  return (getGestures().sheet as GestureState | undefined) ?? press()
 }
 
-function warnGestureEnabledMutationIgnored(source: string) {
-  const freezeState = getGestureEnabledFreezeState()
-
-  if (freezeState.warned || process.env.NODE_ENV === 'production') {
-    return
-  }
-
-  freezeState.warned = true
-
-  console.warn(
-    `[ThestralUI] Ignored ${source} because gesture handler press events were already ` +
-      `${freezeState.enabled ? 'enabled' : 'disabled'} when ThestralUIProvider mounted. ` +
-      `Configure gesture handler mode before the first render.`
-  )
+function ownership(): PressOwnershipState {
+  return (getGestures().ownership ??= {
+    owner: null,
+    ownerSource: null,
+    ownerPointerId: null,
+    timestamp: 0,
+  }) as PressOwnershipState
 }
 
 export function canChangeGestureHandlerEnabled(
   nextEnabled: boolean,
   source: string
 ): boolean {
-  const freezeState = getGestureEnabledFreezeState()
-
-  if (!freezeState.frozen || freezeState.enabled === nextEnabled) {
-    return true
+  const freeze = getGestures().freeze
+  if (!freeze || freeze.enabled === nextEnabled) return true
+  if (!freeze.warned && process.env.NODE_ENV !== 'production') {
+    freeze.warned = true
+    console.warn(
+      `[ThestralUI] Ignored ${source} because gesture handler press events were already ` +
+        `${freeze.enabled ? 'enabled' : 'disabled'} when ThestralUIProvider mounted. ` +
+        'Configure gesture handler mode before the first render.'
+    )
   }
-
-  warnGestureEnabledMutationIgnored(source)
   return false
 }
-
-// Shared between the existing ESM and CJS entries. Allocate on first press.
-const ownership = createGlobalState<PressOwnershipState>('press_state', {
-  owner: null,
-  ownerSource: null,
-  ownerPointerId: null,
-  timestamp: 0,
-})
 
 // The legacy accessor passes through the native gesture event.
 export type PressGestureConfig = PressConfig<any>
@@ -88,7 +59,7 @@ export interface GestureHandlerAccessor {
 export type ExternalPressOwnershipToken = object
 
 function resetPressOwner() {
-  const pressState = ownership.get()
+  const pressState = ownership()
   pressState.owner = null
   pressState.ownerSource = null
   pressState.ownerPointerId = null
@@ -96,7 +67,7 @@ function resetPressOwner() {
 }
 
 function resetStaleOwner(now: number) {
-  if (isPressStale(ownership.get().timestamp, now)) {
+  if (isPressStale(ownership().timestamp, now)) {
     resetPressOwner()
   }
 }
@@ -107,7 +78,7 @@ export function claimExternalPressOwnership(
   const now = Date.now()
   resetStaleOwner(now)
 
-  const pressState = ownership.get()
+  const pressState = ownership()
   const token = {}
 
   pressState.owner = token
@@ -125,7 +96,7 @@ export function releaseExternalPressOwnership(
   token: ExternalPressOwnershipToken | null | undefined,
   _debugName?: string | null
 ): void {
-  if (!token || ownership.get().owner !== token) {
+  if (!token || ownership().owner !== token) {
     return
   }
   resetPressOwner()
@@ -133,16 +104,16 @@ export function releaseExternalPressOwnership(
 
 export function hasExternalPressOwnership(): boolean {
   resetStaleOwner(Date.now())
-  return ownership.get().ownerSource === 'external'
+  return ownership().ownerSource === 'external'
 }
 
 export function getGestureHandler(): GestureHandlerAccessor {
   return {
     get isEnabled(): boolean {
-      return state.get().enabled
+      return press().enabled
     },
     get state(): GestureState {
-      return state.get()
+      return press()
     },
     set(updates: Partial<GestureState>): void {
       if (
@@ -152,7 +123,7 @@ export function getGestureHandler(): GestureHandlerAccessor {
         return
       }
 
-      Object.assign(state.get(), updates)
+      Object.assign(press(), updates)
     },
 
     disable(): void {
@@ -160,14 +131,14 @@ export function getGestureHandler(): GestureHandlerAccessor {
         return
       }
 
-      state.get().enabled = false
+      press().enabled = false
     },
 
     createPressGesture(config: PressGestureConfig): any {
       return createPressGesture(
-        state.get().Gesture,
+        press().Gesture,
         config,
-        ownership.get(),
+        ownership(),
         resetStaleOwner,
         resetPressOwner
       )

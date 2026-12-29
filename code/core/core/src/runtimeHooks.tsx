@@ -15,42 +15,8 @@ import { bindPropsTransform, bindChildren } from './hostHooks'
 
 type RuntimeHooks = Parameters<typeof setupWebHooks>[0]
 
-type GestureEnabledFreezeState = {
-  frozen: boolean
-  enabled: boolean
-  warned: boolean
-}
-
-const GESTURE_STATE_KEY = '__thestralui_gesture__'
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
-
-function freezeGestureHandlerEnabledMode() {
-  const g = globalThis as typeof globalThis & {
-    [GESTURE_STATE_KEY]?: { enabled?: boolean }
-    [GESTURE_ENABLED_FREEZE_KEY]?: GestureEnabledFreezeState
-  }
-
-  const freezeState = (g[GESTURE_ENABLED_FREEZE_KEY] ??= {
-    frozen: false,
-    enabled: false,
-    warned: false,
-  })
-
-  if (freezeState.frozen) {
-    return
-  }
-
-  freezeState.frozen = true
-  freezeState.enabled = Boolean(g[GESTURE_STATE_KEY]?.enabled)
-  freezeState.warned = false
-}
-
 // adds useElementLayout enable
 export const ThestralUIProvider = (props: ThestralUIProviderProps) => {
-  if (process.env.THESTRALUI_TARGET === 'native') {
-    freezeGestureHandlerEnabledMode()
-  }
-
   useIsomorphicLayoutEffect(() => {
     enable()
   }, [])

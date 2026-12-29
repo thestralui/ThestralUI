@@ -17,6 +17,7 @@
  * for use with Sheet and other gesture-aware components.
  */
 
+import { getGestures } from './runtime'
 import { canChangeGestureHandlerEnabled, getGestureHandler } from './gestureState'
 import { createGestureHandler, type GestureHandlerConfig } from './gestureHandler'
 
@@ -53,7 +54,7 @@ export function setupGestureHandler(config?: GestureHandlerConfig): void {
   const binding = createGestureHandler(currentConfig)
   if (binding) {
     getGestureHandler().set(binding.press)
-    ;(globalThis as any).__thestralui_sheet_gesture_state__ = binding.sheet
+    getGestures().sheet = binding.sheet
   }
 }
 

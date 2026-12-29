@@ -19,7 +19,21 @@ export interface Runtime<Config> {
 	originals?: WeakMap<object, Record<string, unknown>>;
 	tokens?: object;
 	input?: {
-		release?(): void;
+		web?: {
+			release?(): void;
+		};
+		gestures?: {
+			press?: {
+				enabled: boolean;
+			};
+			sheet?: object;
+			ownership?: object;
+			freeze?: {
+				frozen: true;
+				enabled: boolean;
+				warned: boolean;
+			};
+		};
 	};
 	media?: {
 		unlisten(): void;
@@ -34,5 +48,6 @@ export interface Runtime<Config> {
 	dispose: () => void;
 }
 export declare function getRuntime<Config = unknown>(): Runtime<Config>;
+export declare function getGestures(): NonNullable<NonNullable<Runtime<unknown>["input"]>["gestures"]>;
 
 //# sourceMappingURL=runtime.d.ts.map

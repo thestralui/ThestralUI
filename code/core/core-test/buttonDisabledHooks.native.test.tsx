@@ -1,5 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
+import { getGestures } from '../native/src/runtime'
 import { ButtonFrame, ButtonText, useButton } from '@thestralui/button'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
@@ -13,7 +14,6 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { getGestureHandler } from '../native/src/gestureState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
 
 const StyledButton = styled(ButtonFrame, {
   displayName: 'StyledButtonHookRegression',
@@ -87,7 +87,7 @@ function setGestureHandlerEnabled(enabled: boolean) {
 }
 
 function resetGestureHandlerFreeze() {
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().freeze
 }
 
 beforeEach(() => {
