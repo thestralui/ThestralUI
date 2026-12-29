@@ -26,7 +26,7 @@
     "watch": "thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build",
-    "codegen": "nitrogen",
+    "codegen": "cd ../../../packages/integrations/styling/nitro-style-engine && nitrogen",
     "test": "vitest run"
   },
   "exports": {
@@ -59,14 +59,10 @@
   "peerDependencies": {
     "react": "*",
     "react-native": ">=0.81.0",
-    "react-native-nitro-modules": ">=0.36.0",
-    "react-native-web": "*"
+    "react-native-nitro-modules": ">=0.36.0"
   },
   "peerDependenciesMeta": {
     "react-native-nitro-modules": {
-      "optional": true
-    },
-    "react-native-web": {
       "optional": true
     }
   },

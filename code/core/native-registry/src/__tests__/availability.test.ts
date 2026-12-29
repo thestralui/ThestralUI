@@ -13,10 +13,12 @@ test.each([true, false])(
     vi.resetModules()
     const warn = vi.spyOn(console, 'warn')
     const error = vi.spyOn(console, 'error')
+    let loads = 0
     const createHybridObject = vi.fn(() => ({}))
     const requireModule = Module.prototype.require
     Module.prototype.require = function (id) {
       if (id === 'react-native-nitro-modules') {
+        loads++
         if (!present) throw new Error('Native NitroModules is missing from this binary')
         return { NitroModules: { createHybridObject } }
       }
@@ -24,7 +26,10 @@ test.each([true, false])(
     }
     try {
       const registry = await import('../index.native')
+      expect(loads).toBe(0)
       expect(registry.isAvailable()).toBe(present)
+      expect(registry.isAvailable()).toBe(present)
+      expect(loads).toBe(1)
       if (present) expect(createHybridObject).toHaveBeenCalledWith('ThestralUIRegistry')
       else
         expect(registry.getStats()).toEqual({

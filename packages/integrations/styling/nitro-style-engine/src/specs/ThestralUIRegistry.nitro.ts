@@ -10,7 +10,7 @@ import type { HybridObject } from 'react-native-nitro-modules'
  * The methods that take values Nitro cannot type (`link`, `linkTables`,
  * `setTableState`, `applyViewStates`, `getViewState`) are NOT in this spec.
  * They are registered as raw hybrid methods in C++ and typed on the JS side
- * in index.native.ts.
+ * in engine.native.ts.
  *
  * Threading: every method must be called from the JS thread. The engine is
  * single-threaded by contract and holds no locks.
