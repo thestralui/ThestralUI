@@ -82,6 +82,7 @@
     "registry:validate": "bun ./repo/release/generate-registry.ts validate",
     "registry:drift": "bun ./repo/release/generate-registry.ts drift",
     "registry:test": "bun test devtools/registry/registry.test.ts",
+    "registry:tokens": "bun devtools/registry/tokens.ts",
     "registry:write-consumers": "bun ./repo/release/generate-registry.ts write-consumers",
     "scripts:format": "node -r esbuild-register ./repo/build/format.ts",
     "test:ci": "turbo test --concurrency=1",
