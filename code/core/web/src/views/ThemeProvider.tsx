@@ -7,8 +7,8 @@ import { getSetting } from '../config'
 import { highContrastName } from '../helpers/themes'
 import { useHighContrast } from '../hooks/useHighContrast'
 import { useThemeConfig } from '../contexts/ThemeConfigContext'
-import { THEME_CLASSNAME_PREFIX } from '../constants/constants'
 import type { ThemeProviderProps } from '../types'
+import { claimThemeClass } from '../helpers/browserStyles'
 import { Theme } from './Theme'
 
 // The provider alone supplies the root marker consumed by ActiveTheme.
@@ -23,26 +23,6 @@ function usePlatformTheme(name: ThemeProviderProps['defaultTheme']) {
   return variant && variant in config.themes ? variant : name
 }
 
-// A provider only releases classes it installed. A host page can also own
-// a pre-existing class and several React roots can share the same document.
-const claims = new WeakMap<Element, Map<string, { count: number; installed: boolean }>>()
-function claim(target: Element, name: string) {
-  let classes = claims.get(target)
-  if (!classes) claims.set(target, (classes = new Map()))
-  const entry = classes.get(name) ?? {
-    count: 0,
-    installed: !target.classList.contains(name),
-  }
-  classes.set(name, entry)
-  entry.count++
-  target.classList.add(name)
-  return () => {
-    if (--entry.count) return
-    classes.delete(name)
-    if (entry.installed) target.classList.remove(name)
-  }
-}
-
 function DocumentTheme({
   name,
   subtree,
@@ -53,12 +33,8 @@ function DocumentTheme({
   const marker = useRef<HTMLTemplateElement>(null)
   const placement = useThemeConfig().settings.addThemeClassName
   useIsomorphicLayoutEffect(() => {
-    const doc = marker.current?.ownerDocument
-    if (!doc || !name || subtree || placement === false) return
-    return claim(
-      placement === 'html' ? doc.documentElement : doc.body,
-      THEME_CLASSNAME_PREFIX + name
-    )
+    if (!marker.current || !name || subtree || placement === false) return
+    return claimThemeClass(name, marker.current, placement)
   }, [name, placement, subtree])
   return <DocumentMarker ref={marker} />
 }

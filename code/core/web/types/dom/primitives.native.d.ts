@@ -1,5 +1,6 @@
 import { type ReactNode, type Ref } from 'react';
 import type { DOMImageProps, DOMTextInputProps, DOMTextProps, DOMViewProps } from './contract.js';
+export declare const createDOMRefCallback: (ref: Ref<unknown>, tag: string, viewportScale: number) => (instance: object | null) => void | (() => void);
 export declare function DOMViewportProvider({ children, viewportWidth, }: {
     children?: ReactNode;
     viewportWidth: number;
@@ -7,8 +8,6 @@ export declare function DOMViewportProvider({ children, viewportWidth, }: {
 export declare function useViewportScale_DO_NOT_USE(): {
     scale: number;
 };
-/** @internal Executable ref-contract seam; not exported from the package entry. */
-export declare function createDOMRefCallback(ref: Ref<unknown>, tag: string, viewportScale: number): (instance: object | null) => void | (() => void);
 /**
  * The native DOM primitives the compiler injects, one per native backing in
  * `NATIVE_BACKING`.

@@ -1,16 +1,5 @@
-import type { ThemeProps, ThemeState } from '../types'
+import type { ReactNode } from 'react'
 
-export function ThemeDebug({
-  themeState,
-  themeProps,
-  children,
-}: {
-  themeState: ThemeState
-  themeProps: ThemeProps
-  children: any
-}): any
-export function ThemeDebug({ children }: { children: any }) {
+export function ThemeDebug({ children }: { children: ReactNode }) {
   return children
 }
-
-ThemeDebug['displayName'] = 'ThemeDebug'

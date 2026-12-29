@@ -24,6 +24,7 @@ import { getWebEvents, useEvents, wrapWithGestureDetector } from './eventHandlin
 import { componentDisplayName } from './helpers/componentDisplayName'
 import { observeClippedText } from './helpers/clippedText'
 import { containsAction, getPressLabel } from './helpers/getPressLabel'
+import { afterPaint } from './helpers/afterPaint'
 import { getSplitStyles } from './helpers/getSplitStyles'
 import { fitNativeBorder, needsNativeRadiusLayout } from './helpers/nativeRadii'
 import { webPressKeys } from './helpers/webPressKeys'
@@ -87,6 +88,7 @@ import {
   getThemeProviderScope,
   isThemeDeoptimized,
   ThemeStateContext,
+  getThemeDebugProps,
 } from './hooks/useThemeState'
 import { doesRootSchemeMatchSystem } from './hooks/doesRootSchemeMatchSystem'
 import { ThemeDebug } from './views/ThemeDebug'
@@ -1893,10 +1895,9 @@ export function createComponent<
         // Double RAF guarantees paint: first RAF schedules after current frame,
         // second RAF schedules after that frame completes (including paint).
         if (inputStyle === 'css') {
-          let frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => setStateShallow({ unmounted: false }))
-          })
-          return () => cancelAnimationFrame(frame)
+          return afterPaint(requestAnimationFrame, cancelAnimationFrame, () =>
+            setStateShallow({ unmounted: false })
+          )
         }
         // Non-CSS drivers handle their own animation timing
         setStateShallow({ unmounted: false })
@@ -2775,7 +2776,7 @@ export function createComponent<
 
     if (!isProd && process.env.NODE_ENV === 'development' && debugProp === 'visualize') {
       content = (
-        <ThemeDebug themeState={themeState} themeProps={themeStateProps}>
+        <ThemeDebug {...getThemeDebugProps(themeState, themeStateProps)}>
           {content}
         </ThemeDebug>
       )

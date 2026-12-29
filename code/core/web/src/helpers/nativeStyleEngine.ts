@@ -1,3 +1,15 @@
+import type {
+  NativeStyleEngineLinkHandle,
+  NativeStyleThemeMapping,
+  NativeStyleEngine,
+} from '../contracts/mounted-styles'
+export type {
+  NativeStyleEngineLinkHandle,
+  NativeViewStateUpdate,
+  NativeStyleEngineSlots,
+  NativeStyleThemeMapping,
+  NativeStyleEngine,
+} from '../contracts/mounted-styles'
 /**
  * Injectable native style engine.
  *
@@ -14,121 +26,8 @@
 
 import { getVariableValue } from '../createVariable'
 
-/**
- * CSS-shaped Input color styles lower back to React Native TextInput props.
- * Keeping this table beside native color processing makes the runtime and
- * compiler use one RN compatibility boundary after token resolution.
- */
-export const nativeTextInputColorProps: Readonly<Record<string, string>> = {
-  placeholderTextColor: 'placeholderTextColor',
-  selectionColor: 'selectionColor',
-  cursorColor: 'cursorColor',
-  selectionHandleColor: 'selectionHandleColor',
-}
-
-const nativeOutlineProps = [
-  'outlineStyle',
-  'outlineWidth',
-  'outlineColor',
-  'outlineOffset',
-] as const
-
-const nativeIntrinsicSizeProps = [
-  'width',
-  'height',
-  'minWidth',
-  'minHeight',
-  'maxWidth',
-  'maxHeight',
-] as const
-
-/** drops CSS values Fabric cannot accept; state tables use null to clear lower layers */
-export function normalizeNativeStyle(
-  style: Record<string, unknown>,
-  reset = false
-): Record<string, unknown> {
-  let next: Record<string, unknown> | undefined
-
-  if (style.outlineStyle === 'none') {
-    next = { ...style }
-    for (const key of nativeOutlineProps) {
-      if (reset) {
-        next[key] = null
-      } else {
-        delete next[key]
-      }
-    }
-  }
-
-  for (const key of nativeIntrinsicSizeProps) {
-    const value = style[key]
-    if (value === 'max-content' || value === 'min-content' || value === 'fit-content') {
-      next ||= { ...style }
-      if (reset) {
-        next[key] = null
-      } else {
-        delete next[key]
-      }
-    }
-  }
-
-  return next ?? style
-}
-
-export interface NativeStyleEngineLinkHandle {
-  id: number
-  unlink: () => void
-}
-
-export interface NativeViewStateUpdate {
-  id: number
-  state: string
-  props?: Record<string, unknown>
-}
-
-export interface NativeStyleEngineSlots {
-  state?: Record<string, Record<string, unknown>>
-}
-
-export type NativeStyleThemeMapping = Record<string, string>
-
-export interface NativeStyleEngine {
-  /**
-   * links a mounted host. `table` is a shared table id from setTableState
-   * (compiler mappings) or per-view slots (runtime views driven through
-   * applyViewStates). `commitNow` commits the table's active state for the
-   * view once, for a host whose render raced a scope change.
-   */
-  link(
-    ref: unknown,
-    table: NativeStyleEngineSlots | number,
-    scopeId?: string,
-    commitNow?: boolean
-  ): NativeStyleEngineLinkHandle | null
-  /**
-   * links many mounted hosts to shared tables in one call: entry i links
-   * refs[i] to tableIds[i] under scopes[scopeIndexes[i]]. a host already
-   * linked moves to its new entry, and the engine drops linked views that
-   * have left the tree, so table links are never unlinked by id
-   */
-  linkTables(
-    refs: unknown[],
-    tableIds: number[],
-    scopeIndexes: number[],
-    scopes: string[]
-  ): void
-  /** unlinks an id from link with per-view slots */
-  unlink(id: number): void
-  /**
-   * fills one state of a shared table, read by every view linked to it;
-   * views already showing that state commit the new props
-   */
-  setTableState(tableId: number, state: string, props: Record<string, unknown>): void
-  applyViewStates(entries: NativeViewStateUpdate[]): void
-  processStyleColors(props: Record<string, unknown>): Record<string, unknown>
-  setStateName(stateName: string, scopeId?: string): void
-  removeScope(scopeId: string): void
-}
+import { normalizeNativeStyle, createViewStateBatch } from './mountedStyles'
+export { normalizeNativeStyle, nativeTextInputColorProps } from './mountedStyles'
 
 let enabled = true
 let installedEngine: NativeStyleEngine | null = null
@@ -521,18 +420,11 @@ export const getNativeStyleEngineCacheStats = () => {
   }
 }
 
-let pending: NativeViewStateUpdate[] | null = null
-let flushListener: ((entries: NativeViewStateUpdate[]) => void) | null = null
-
-/**
- * instrumentation hook: called after each batched native flush with the
- * flushed entries (benchmarks, parity tests)
- */
-export function setNativeStyleEngineFlushListener(
-  cb: ((entries: NativeViewStateUpdate[]) => void) | null
-): void {
-  flushListener = cb
-}
+export const {
+  setNativeStyleEngineFlushListener,
+  queueNativeViewState,
+  supersedeNativeViewStates,
+} = createViewStateBatch(() => engine)
 
 /**
  * Host-ref hook for createComponent: links eligible mounted hosts to the
@@ -565,40 +457,4 @@ export function updateNativeStyleLink(
       ref.nativeResync?.()
     }
   }
-}
-
-// per view id, how many pending entries a render of that view superseded
-let superseded: Map<number, number> | null = null
-
-export function queueNativeViewState(entry: NativeViewStateUpdate): void {
-  if (!engine) return
-  if (!pending) {
-    pending = []
-    queueMicrotask(() => {
-      let entries = pending!
-      const dropped = superseded
-      pending = null
-      superseded = null
-      if (dropped) {
-        entries = entries.filter(
-          (queued, index) => index >= (dropped.get(queued.id) ?? 0)
-        )
-      }
-      if (!entries.length) return
-      engine?.applyViewStates(entries)
-      flushListener?.(entries)
-    })
-  }
-  pending.push(entry)
-}
-
-/**
- * a render of a linked view commits its current styles, so updates it queued
- * before rendering carry older props and must not land after that commit: a
- * parent passing a raw theme value re-renders the view with the new value
- * while the view's own theme listener queued a push of the old one
- */
-export function supersedeNativeViewStates(id: number): void {
-  if (!pending) return
-  ;(superseded ||= new Map()).set(id, pending.length)
 }

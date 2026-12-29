@@ -11,7 +11,7 @@ import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native
 import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
 import type { StaticConfig, ThestralUIComponentStateRef } from './types'
 
-const isFabric = !!(globalThis as any).nativeFabricUIManager
+import { renderer } from './helpers/renderer'
 
 // Android (new arch + RNGH 2.30) freezes the JS thread when many press clauses
 // components each attach a Gesture.Manual()...onTouchesDown observer (e.g. a
@@ -448,7 +448,7 @@ export function wrapWithGestureDetector(
     return React.createElement(GestureDetector, { gesture }, content)
   }
 
-  if (isFabric) {
+  if (renderer(globalThis).fabric) {
     // attach responder claim directly to the gesture target. on Fabric this
     // does not conflict with RNGH because the responder path goes through
     // nativeFabricUIManager.setIsJSResponder, not UIManager.setJSResponder

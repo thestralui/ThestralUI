@@ -5,7 +5,9 @@ import { createFont } from './createFont'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
 import { registerCSSVariable, variableToCSS } from './helpers/registerCSSVariable'
-import type { GenericFont, Variable } from './types'
+import { nativeFontFamily as resolveFamily } from './helpers/nativeFontFamily'
+import { fontVariables } from './helpers/fontVariables'
+import type { GenericFont } from './types'
 
 /**
  * Runtime dynamic insert font
@@ -32,28 +34,7 @@ export function insertFont<A extends GenericFont>(
 export const updateFont = insertFont
 
 export function nativeFontFamily(stack: string) {
-  const list = stack.trimStart()
-  const quote = list[0] === '"' || list[0] === "'" ? list[0] : ''
-  const end = quote || ','
-  let family = ''
-  for (let i = quote ? 1 : 0; i < list.length; i++) {
-    if (list[i] === end) break
-    // Escaped punctuation is part of the registered font name.
-    if (list[i] === '\\' && i + 1 < list.length) i++
-    family += list[i]
-  }
-  if (!quote) family = family.trimEnd()
-  switch (family.toLowerCase()) {
-    case 'system':
-    case '-apple-system':
-    case 'blinkmacsystemfont':
-    case 'system-ui':
-    case 'ui-sans-serif':
-    case 'sans-serif':
-      return isAndroid ? 'sans-serif' : 'System'
-    default:
-      return family
-  }
+  return resolveFamily(stack, isAndroid)
 }
 
 export function parseFont<A extends GenericFont>(definition: A): DeepVariableObject<A> {
@@ -103,29 +84,5 @@ export function parseFont<A extends GenericFont>(definition: A): DeepVariableObj
 }
 
 export function registerFontVariables(parsedFont: any) {
-  if (!process.env.THESTRALUI_DID_OUTPUT_CSS) {
-    const response: string[] = []
-
-    for (const fkey in parsedFont) {
-      if (fkey === 'face') continue
-      if (fkey === 'family') {
-        const val = parsedFont[fkey] as Variable
-        registerCSSVariable(val)
-        response.push(variableToCSS(val))
-      } else {
-        for (const fskey in parsedFont[fkey]) {
-          const fval = parsedFont[fkey][fskey]
-          if (typeof fval === 'string') {
-            // theme references do not register font variables
-          } else {
-            const val = parsedFont[fkey][fskey] as Variable
-            registerCSSVariable(val)
-            response.push(variableToCSS(val))
-          }
-        }
-      }
-    }
-    return response
-  }
-  return []
+  return fontVariables(parsedFont, registerCSSVariable, variableToCSS)
 }

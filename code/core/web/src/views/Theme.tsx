@@ -12,7 +12,11 @@ import {
 } from '../helpers/nativeStyleEngine'
 import { warnOnce } from '../helpers/warnOnce'
 import { useThemeWithState } from '../hooks/useTheme'
-import { getThemeProviderScope, ThemeStateContext } from '../hooks/useThemeState'
+import {
+  getThemeProviderScope,
+  getThemeDebugProps,
+  ThemeStateContext,
+} from '../hooks/useThemeState'
 import type { ThemeState, UseThemeWithStateProps } from '../types'
 import { ThemeDebug } from './ThemeDebug'
 
@@ -128,9 +132,7 @@ const ActiveTheme = createRefComponent(function ActiveTheme(
 
   if (!isProd && process.env.NODE_ENV === 'development' && props.debug === 'visualize') {
     children = (
-      <ThemeDebug themeState={themeState} themeProps={props}>
-        {children}
-      </ThemeDebug>
+      <ThemeDebug {...getThemeDebugProps(themeState, props)}>{children}</ThemeDebug>
     )
   }
 

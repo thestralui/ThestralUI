@@ -3,7 +3,6 @@ export type StyleCompat = 'legacy' | 'react-native' | 'web';
 export type RuntimeGlobals = typeof globalThis & {
     __thestraluiDevVisualizer?: boolean;
     thestraluiAvoidTracking?: boolean;
-    ThestralUI?: typeof import('./ThestralUI.js').ThestralUI;
     __thestraluiConfig?: ThestralUIInternalConfig;
     __thestraluiEvaluationConfig?: ThestralUIInternalConfig;
     __thestraluiHasWarnedGlobalFallback?: boolean;

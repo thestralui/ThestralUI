@@ -1,10 +1,5 @@
-import type { ThemeProps, ThemeState } from '../types.js';
-export declare function ThemeDebug({ themeState, themeProps, children, }: {
-    themeState: ThemeState;
-    themeProps: ThemeProps;
-    children: any;
-}): any;
-export declare namespace ThemeDebug {
-    var displayName: string;
-}
+import type { ReactNode } from 'react';
+export declare function ThemeDebug({ children }: {
+    children: ReactNode;
+}): ReactNode;
 //# sourceMappingURL=ThemeDebug.native.d.ts.map

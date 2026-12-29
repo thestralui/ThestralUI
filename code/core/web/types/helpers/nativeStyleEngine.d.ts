@@ -1,64 +1,6 @@
-/**
- * Injectable native style engine.
- *
- * When set (native only), eligible leaf components link their
- * host view to the engine and theme changes commit styles straight to the
- * native ShadowTree with zero React re-renders. The engine contract matches
- * `@thestralui/native-registry`; core stays free of any native dependency and
- * web builds never set an engine.
- *
- * Batching: one theme cascade fires many per-view updates synchronously; a
- * microtask flush folds them into a single applyViewStates call, which the
- * engine commits in one ShadowTree transaction.
- */
-/**
- * CSS-shaped Input color styles lower back to React Native TextInput props.
- * Keeping this table beside native color processing makes the runtime and
- * compiler use one RN compatibility boundary after token resolution.
- */
-export declare const nativeTextInputColorProps: Readonly<Record<string, string>>;
-/** drops CSS values Fabric cannot accept; state tables use null to clear lower layers */
-export declare function normalizeNativeStyle(style: Record<string, unknown>, reset?: boolean): Record<string, unknown>;
-export interface NativeStyleEngineLinkHandle {
-    id: number;
-    unlink: () => void;
-}
-export interface NativeViewStateUpdate {
-    id: number;
-    state: string;
-    props?: Record<string, unknown>;
-}
-export interface NativeStyleEngineSlots {
-    state?: Record<string, Record<string, unknown>>;
-}
-export type NativeStyleThemeMapping = Record<string, string>;
-export interface NativeStyleEngine {
-    /**
-     * links a mounted host. `table` is a shared table id from setTableState
-     * (compiler mappings) or per-view slots (runtime views driven through
-     * applyViewStates). `commitNow` commits the table's active state for the
-     * view once, for a host whose render raced a scope change.
-     */
-    link(ref: unknown, table: NativeStyleEngineSlots | number, scopeId?: string, commitNow?: boolean): NativeStyleEngineLinkHandle | null;
-    /**
-     * links many mounted hosts to shared tables in one call: entry i links
-     * refs[i] to tableIds[i] under scopes[scopeIndexes[i]]. a host already
-     * linked moves to its new entry, and the engine drops linked views that
-     * have left the tree, so table links are never unlinked by id
-     */
-    linkTables(refs: unknown[], tableIds: number[], scopeIndexes: number[], scopes: string[]): void;
-    /** unlinks an id from link with per-view slots */
-    unlink(id: number): void;
-    /**
-     * fills one state of a shared table, read by every view linked to it;
-     * views already showing that state commit the new props
-     */
-    setTableState(tableId: number, state: string, props: Record<string, unknown>): void;
-    applyViewStates(entries: NativeViewStateUpdate[]): void;
-    processStyleColors(props: Record<string, unknown>): Record<string, unknown>;
-    setStateName(stateName: string, scopeId?: string): void;
-    removeScope(scopeId: string): void;
-}
+import type { NativeStyleEngineLinkHandle, NativeStyleThemeMapping, NativeStyleEngine } from '../contracts/mounted-styles.js';
+export type { NativeStyleEngineLinkHandle, NativeViewStateUpdate, NativeStyleEngineSlots, NativeStyleThemeMapping, NativeStyleEngine, } from '../contracts/mounted-styles.js';
+export { normalizeNativeStyle, nativeTextInputColorProps } from './mountedStyles.js';
 export declare function setNativeStyleEngine(next: NativeStyleEngine | null): void;
 export declare function configureNativeStyleEngine(nextEnabled: boolean): void;
 export declare function getNativeStyleEngine(): NativeStyleEngine | null;
@@ -92,11 +34,7 @@ export declare const getNativeStyleEngineCacheStats: () => {
     activeMappings: number;
     states: number;
 };
-/**
- * instrumentation hook: called after each batched native flush with the
- * flushed entries (benchmarks, parity tests)
- */
-export declare function setNativeStyleEngineFlushListener(cb: ((entries: NativeViewStateUpdate[]) => void) | null): void;
+export declare const setNativeStyleEngineFlushListener: (cb: ((entries: import("./nativeStyleEngine.js").NativeViewStateUpdate[]) => void) | null) => void, queueNativeViewState: (entry: import("./nativeStyleEngine.js").NativeViewStateUpdate) => void, supersedeNativeViewStates: (id: number) => void;
 /**
  * Host-ref hook for createComponent: links eligible mounted hosts to the
  * engine, unlinks on detach. `nativeStyleUpdate` presence is the per-render
@@ -109,12 +47,4 @@ export declare function updateNativeStyleLink(ref: {
     nativeHost?: unknown;
     nativeResync?: () => void;
 }, host: unknown): void;
-export declare function queueNativeViewState(entry: NativeViewStateUpdate): void;
-/**
- * a render of a linked view commits its current styles, so updates it queued
- * before rendering carry older props and must not land after that commit: a
- * parent passing a raw theme value re-renders the view with the new value
- * while the view's own theme listener queued a push of the old one
- */
-export declare function supersedeNativeViewStates(id: number): void;
 //# sourceMappingURL=nativeStyleEngine.d.ts.map

@@ -1,7 +1,9 @@
 const isProd = process.env.NODE_ENV === 'production'
 
-export const THEME_CLASSNAME_PREFIX = 't_'
-export const FONT_DATA_ATTRIBUTE_NAME = 'data-thestralui-font'
+export {
+  THEME_CLASSNAME_PREFIX,
+  FONT_DATA_ATTRIBUTE_NAME,
+} from '../helpers/styleAttributes'
 
 export const MISSING_THEME_MESSAGE =
   !isProd && process.env.NODE_ENV === 'development'

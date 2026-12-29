@@ -1,4 +1,8 @@
-import type { StyleObject } from '@thestralui/helpers';
+import type { RulesToInsert } from './contracts/style-output.js';
+export type { RulesToInsert } from './contracts/style-output.js';
+export type { MediaQueryList, MatchMedia } from './contracts/viewport.js';
+import type { UniversalAnimatedNumber } from './contracts/animation-driver.js';
+export type { AnimatedNumberStrategy, UniversalAnimatedNumber, } from './contracts/animation-driver.js';
 import type { CoreStateModifierName, TransformAccumulator } from '@thestralui/style-grammar/runtime';
 import type { Properties } from 'csstype';
 import type { UnprefixedCSSProperties } from './dom/styleTypes.js';
@@ -866,16 +870,6 @@ export type GroupNames = ReturnType<TypeOverride['groupNames']> extends 1 ? neve
 export type MediaQueries = {
     [key in MediaQueryKey]: MediaQueryObject;
 };
-export interface MediaQueryList {
-    addListener(listener?: any): void;
-    removeListener(listener?: any): void;
-    match?: (query: string, dimensions: {
-        width: number;
-        height: number;
-    }) => boolean;
-    matches: boolean;
-}
-export type MatchMedia = (query: string) => MediaQueryList;
 /**
  * Low-level spring physics. A projection of `duration` + `bounce`, not a second
  * way to configure a spring: whichever you author, the other is derived, and
@@ -2009,26 +2003,6 @@ export type PresenceRegistration = {
 type AnimationConfig = {
     [key: string]: any;
 };
-export type AnimatedNumberStrategy = {
-    type: 'spring';
-    stiffness?: number;
-    damping?: number;
-    mass?: number;
-    overshootClamping?: boolean;
-    restSpeedThreshold?: number;
-    restDisplacementThreshold?: number;
-} | {
-    type: 'timing';
-    duration: number;
-} | {
-    type: 'direct';
-};
-export type UniversalAnimatedNumber<A> = {
-    getInstance(): A;
-    getValue(): number;
-    setValue(next: number, config?: AnimatedNumberStrategy, onFinished?: () => void): void;
-    stop(): void;
-};
 export type UseAnimatedNumberReaction<V extends UniversalAnimatedNumber<any> = UniversalAnimatedNumber<any>> = (opts: {
     value: V;
     hostRef: RefObject<ThestralUIElement>;
@@ -2109,7 +2083,6 @@ export type UseAnimationHook = (props: {
     ref?: any;
 };
 export type GestureReponderEvent = Exclude<ViewProps['onResponderMove'], void> extends (event: infer Event) => void ? Event : never;
-export type RulesToInsert = Record<string, StyleObject>;
 export type GetStyleResult = {
     style: {
         -readonly [K in keyof ViewStyle]: ViewStyle[K];

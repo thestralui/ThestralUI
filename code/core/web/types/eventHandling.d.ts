@@ -1,18 +1,33 @@
 /**
  * Web event handling - maps RN-style events to DOM events
  */
-import type { ThestralUIComponentStateRef } from './types.js';
-import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents.js';
-type EventKeys = keyof ThestralUIComponentEvents;
-type EventLikeObject = {
-    [key in EventKeys]?: any;
+type PressInstance = {
+    webPress?: {
+        active?: boolean;
+        touchId?: number;
+        cancel?: (event: Event) => void;
+        lastTouch?: number;
+        suppressClick?: boolean;
+        timer?: ReturnType<typeof setTimeout>;
+        onLongPress?: (event: any) => void;
+    };
 };
-export declare function getWebEvents<E extends EventLikeObject>(events: E, instance: Pick<ThestralUIComponentStateRef, 'webPress'>, hostProps: Record<string, any>, webStyle?: boolean): {
-    [x: string]: any;
-    onMouseEnter: any;
-    onMouseLeave: any;
-    onFocus: any;
-    onBlur: any;
+type EventLikeObject = {
+    onBlur?: (event: any) => void;
+    onFocus?: (event: any) => void;
+    onLongPress?: (event: any) => void;
+    onMouseEnter?: (event: any) => void;
+    onMouseLeave?: (event: any) => void;
+    onPress?: (event: any) => void;
+    onPressIn?: (event: any) => void;
+    onPressOut?: (event: any) => void;
+};
+export declare function getWebEvents<E extends EventLikeObject>(events: E, instance: PressInstance, hostProps: Record<string, any>, webStyle?: boolean): {
+    [x: string]: ((event: any) => void) | undefined;
+    onMouseEnter: ((event: any) => void) | undefined;
+    onMouseLeave: ((event: any) => void) | undefined;
+    onFocus: ((event: any) => void) | undefined;
+    onBlur: ((event: any) => void) | undefined;
 };
 export declare function wrapWithGestureDetector(content: any, _gesture: any, _stateRef: {
     current: any;

@@ -4,12 +4,8 @@ import { createRefComponent, type RefComponent } from '@thestralui/compose-refs'
 import { isWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import React from 'react'
 import { useThemeConfig } from '../contexts/ThemeConfigContext'
-import {
-  styleNonce,
-  wrapStyleRules,
-  updateRules,
-  registerLiveRules,
-} from '../helpers/insertStyleRule'
+import { updateRules } from '../helpers/insertStyleRule'
+import { retainOverride } from '../helpers/themeStyles'
 import { createThemeUpdateState } from '../helpers/inlineTheme'
 import { getInlineValuesFromProps, getVariablesCSSRules } from '../helpers/variables'
 import type { ReservedThemePropName, ThemeKeys, VariableValIn } from '../types'
@@ -28,32 +24,6 @@ const useInsertEffectCompat = isWeb
   : () => {}
 
 export { createThemeUpdateState }
-
-// A live palette edit can generate a new rule every frame. Scope its CSS to
-// the lifetime of the mounted consumers instead of the permanent atomic cache.
-const mounted = new Map<
-  string,
-  { style: HTMLStyleElement; users: number; release: () => void }
->()
-function retainOverride({ identifier, rules }: { identifier: string; rules: string[] }) {
-  if (typeof document === 'undefined') return
-  let entry = mounted.get(identifier)
-  if (!entry) {
-    const style = document.createElement('style')
-    if (styleNonce) style.nonce = styleNonce
-    style.textContent = wrapStyleRules(rules.join('\n'))
-    document.head.appendChild(style)
-    entry = { style, users: 0, release: registerLiveRules(identifier, rules) }
-    mounted.set(identifier, entry)
-  }
-  entry.users++
-  return () => {
-    if (--entry.users) return
-    entry.release()
-    entry.style.remove()
-    mounted.delete(identifier)
-  }
-}
 
 export const ThemeUpdate: RefComponent<unknown, ThemeUpdateProps> = createRefComponent(
   function ThemeUpdate(props: ThemeUpdateProps, ref) {

@@ -399,7 +399,7 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/index.native.ts:1-28",
-        "code/core/web/src/dom/primitives.native.tsx:108-123",
+        "code/core/web/src/dom/primitives.native.tsx:85-100",
         "code/core/web/package.json:53-63",
         "code/core/core/package.json:76-87",
         "code/ui/thestralui/package.json:58-69",
@@ -478,7 +478,9 @@
         "devtools/compiler/static/src/compilerHost.ts:1450-1455",
         "devtools/compiler/static/src/compilerHost.ts:1925-2042",
         "devtools/compiler/static/src/native-output/dom.ts:34-161",
-        "code/core/web/src/dom/primitives.native.tsx:523-659"
+        "code/core/web/src/dom/primitives.native.tsx:33-41",
+        "code/core/web/src/dom/primitives.native.tsx:342-376",
+        "packages/platforms/native/src/rendering/html.tsx:213-313"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/domConformance.native.test.tsx",
@@ -519,7 +521,8 @@
       ],
       "thestraluiSources": [
         "devtools/compiler/static/src/compilerHost.ts:277-441",
-        "code/core/web/src/dom/primitives.native.tsx:596-659"
+        "code/core/web/src/dom/primitives.native.tsx:360-376",
+        "packages/platforms/native/src/rendering/html.tsx:268-313"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/domConformance.native.test.tsx",
@@ -540,8 +543,9 @@
       ],
       "thestraluiSources": [
         "packages/core/src/html/tables/events.ts:1-175",
-        "code/core/web/src/dom/adapters.ts:1-98",
-        "code/core/web/src/dom/primitives.native.tsx:532-659"
+        "packages/platforms/native/src/rendering/html-events.ts:1-98",
+        "packages/platforms/native/src/rendering/html.tsx:213-313",
+        "code/core/web/src/dom/primitives.native.tsx:342-376"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx",
@@ -562,8 +566,9 @@
         "packages/react-strict-dom/tests/html/html-refs-test.native.js:1-274"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/primitives.native.tsx:125-292",
-        "code/core/web/src/dom/primitives.native.tsx:465-471"
+        "packages/platforms/native/src/rendering/html.tsx:33-211",
+        "code/core/web/src/dom/primitives.native.tsx:102-111",
+        "code/core/web/src/dom/primitives.native.tsx:284-290"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx"
@@ -656,8 +661,8 @@
       ],
       "thestraluiSources": [
         "devtools/compiler/static/src/compilerHost.ts:1946-2028",
-        "code/core/web/src/dom/primitives.native.tsx:294-471",
-        "code/core/web/src/dom/primitives.native.tsx:661-767"
+        "code/core/web/src/dom/primitives.native.tsx:113-290",
+        "code/core/web/src/dom/primitives.native.tsx:378-484"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/domConformance.native.test.tsx",
@@ -754,7 +759,8 @@
         "packages/react-strict-dom/tests/compat/compat-test.native.js:1-206"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/primitives.native.tsx:523-767",
+        "packages/platforms/native/src/rendering/html.tsx:213-313",
+        "code/core/web/src/dom/primitives.native.tsx:342-484",
         "code/core/web/src/views/Slot.tsx:18-69"
       ],
       "thestraluiTests": [
@@ -776,7 +782,8 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/html.tsx:100-206",
-        "code/core/web/src/dom/primitives.native.tsx:523-767"
+        "packages/platforms/native/src/rendering/html.tsx:213-313",
+        "code/core/web/src/dom/primitives.native.tsx:342-484"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPlatformRuntime.web.test.tsx",
