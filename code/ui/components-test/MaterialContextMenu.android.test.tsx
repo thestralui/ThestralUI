@@ -1,3 +1,4 @@
+import { getRuntime } from '../../core/native/src/runtime'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { createNativeMenu } from '@thestralui/create-menu'
 import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
@@ -9,7 +10,10 @@ const material = getNativeCapabilities().modules.ThestralMaterialControls
 const previous = material.commandMenus
 beforeEach(() => {
   material.commandMenus = true
-  vi.stubGlobal('__thestralui_native-menu-adapter__', undefined)
+  vi.stubGlobal(Symbol.for('thestralui.runtime'), {
+    ...getRuntime(),
+    systemUi: undefined,
+  })
 })
 afterEach(() => {
   material.commandMenus = previous

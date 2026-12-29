@@ -1,7 +1,7 @@
 import { nativeControlFailure, resolveControl } from '@thestralui/constants'
 import type { ComponentType } from 'react'
 
-import { createGlobalState } from './globalState'
+import { getRuntime } from './runtime'
 
 export type NativeMenuModule = import('./menuTypes').NativeMenuModule<ComponentType<any>>
 export type NativeMenuAdapter = import('./menuTypes').NativeMenuAdapter<
@@ -14,13 +14,16 @@ type NativeMenuState = {
   pending?: Array<{ peer: string; load: () => NativeMenuAdapter | null }>
 }
 
-const state = createGlobalState<NativeMenuState>('native-menu-adapter', {
-  enabled: false,
-  adapter: null,
-})
+function systemUi() {
+  return (getRuntime().systemUi ??= {}) as { menus?: NativeMenuState }
+}
+
+function menus(): NativeMenuState {
+  return (systemUi().menus ??= { enabled: false, adapter: null })
+}
 
 /**
- * Registers the process-wide native menu implementation. Re-registering the same
+ * Registers the native menu implementation for this runtime. Re-registering the same
  * named adapter supports fast refresh; registering a different adapter throws.
  */
 export function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void {
@@ -43,12 +46,12 @@ export function setupNativeMenu(
   peer: string,
   load: () => NativeMenuAdapter | null
 ): void {
-  const current = state.get()
-  state.set({
+  const current = menus()
+  systemUi().menus = {
     ...current,
     enabled: true,
     pending: [...(current.pending ?? []), { peer, load }],
-  })
+  }
 }
 
 export function getNativeMenuAdapter(): NativeMenuAdapter | null {
@@ -59,7 +62,7 @@ function resolveAdapter(
   name: 'Menu' | 'ContextMenuRoot',
   registration?: NativeMenuAdapter
 ) {
-  const { pending, adapter } = state.get()
+  const { pending, adapter } = menus()
   if (!pending && !registration) return adapter
 
   // Publish the entire configuration together. A failed lookup or conflict
@@ -77,13 +80,13 @@ function resolveAdapter(
     next = checkedAdapter(next, loaded)
   }
   if (registration) next = checkedAdapter(next, registration)
-  state.set({ enabled: true, adapter: next })
+  systemUi().menus = { enabled: true, adapter: next }
   return next
 }
 
 // Registration is an app-level design choice, independent of whether the native peer linked.
 export function usesNativeMenus(): boolean {
-  return state.get().enabled
+  return menus().enabled
 }
 
 export function requireNativeMenu(
@@ -92,7 +95,7 @@ export function requireNativeMenu(
   const entry = resolveControl(name)
   if (entry.kind !== 'native' || entry.module !== 'NativeMenuAdapter') return null
   const adapter = resolveAdapter(name)
-  if (!adapter && state.get().pending) return null // Already reported the missing peer.
+  if (!adapter && menus().pending) return null // Already reported the missing peer.
   const module = entry.view === 'Menu' ? adapter?.Menu : adapter?.ContextMenu
   if (!module?.Root || !module.Trigger || !module.Content || !module.Item) {
     nativeControlFailure(

@@ -1,3 +1,4 @@
+import { getRuntime } from '../../core/native/src/runtime'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { Module } from 'node:module'
 import { join } from 'node:path'
@@ -310,7 +311,10 @@ function mockSetupPeers(missing?: 'expo-ui' | 'zeego') {
   // Startup failures replay to new listeners on the same native registry.
   // Give each peer scenario its own unlinked application instance.
   vi.stubGlobal('expo', { modules: {}, getViewConfig })
-  vi.stubGlobal('__thestralui_native-menu-adapter__', undefined)
+  vi.stubGlobal(Symbol.for('thestralui.runtime'), {
+    ...getRuntime(),
+    systemUi: undefined,
+  })
   vi.stubGlobal('__thestralui_burnt__', undefined)
   vi.stubGlobal('__thestralui_native_burnt_setup', undefined)
   const toast = vi.fn()

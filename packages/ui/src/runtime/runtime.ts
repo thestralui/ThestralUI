@@ -9,6 +9,7 @@ export interface Runtime<Config> {
   evaluationConfig?: Config
   warned?: boolean
   pending?: boolean
+  systemUi?: { menus?: object }
   overlay?: { portal?: object }
   motion?: unknown
   styling?: object

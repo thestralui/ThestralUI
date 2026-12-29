@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 export type NativeMenuModule = import("./menuTypes.js").NativeMenuModule<ComponentType<any>>;
 export type NativeMenuAdapter = import("./menuTypes.js").NativeMenuAdapter<ComponentType<any>>;
 /**
-* Registers the process-wide native menu implementation. Re-registering the same
+* Registers the native menu implementation for this runtime. Re-registering the same
 * named adapter supports fast refresh; registering a different adapter throws.
 */
 export declare function registerNativeMenuAdapter(adapter: NativeMenuAdapter): void;
