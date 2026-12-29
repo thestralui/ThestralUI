@@ -45,6 +45,7 @@
 /font/src/insertFontStyle.ts
 /get-font-sized/src/fontStyle.ts
 /get-token/src/tokenLookup.ts
+/helpers-thestralui/src/createSystemSymbol.tsx
 /helpers-thestralui/src/targetInset.ts
 /helpers/src/androidTypeface.ts
 /helpers/src/clamp.ts
@@ -307,6 +308,7 @@
 /web/src/helpers/webPressKeys.ts
 /web/src/helpers/webPressTarget.ts
 /web/src/helpers/wrapStyleTags.tsx
+/web/src/hooks/nativeContrast.ts
 /web/src/hooks/observeLargeText.native.ts
 /web/src/hooks/observeLargeText.ts
 /web/src/inject-styles.ts
@@ -314,4 +316,5 @@
 /web/src/interfaces/CSSColorNames.tsx
 /web/src/keyboard-frame.ts
 /web/src/keyboardFrameStore.ts
+/web/src/nativeComponents.tsx
 /web/src/views/ThemeDebug.tsx

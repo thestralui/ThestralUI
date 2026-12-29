@@ -9,6 +9,7 @@ import {
 import { nativeControlView } from '@thestralui/native'
 import React from 'react'
 import * as ReactNative from 'react-native'
+import { subscribeBack } from './nativeDismissal'
 
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps'
 
@@ -55,22 +56,11 @@ export const Dismissable = createRefComponent((props: DismissableProps, forwarde
   })
   const active = !props.forceUnmount && !!(props.onDismiss || props.onEscapeKeyDown)
   React.useEffect(() => {
-    // Modal windows deliver Back through onRequestClose. Some embedded
-    // renderers provide that path without a global activity BackHandler.
-    if (
-      !active ||
-      getNativeCapabilities().platform !== 'android' ||
-      !('BackHandler' in ReactNative)
-    )
-      return
-    const subscription = ReactNative.BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
-        escape()
-        return true
-      }
-    )
-    return () => subscription.remove()
+    if (!active || getNativeCapabilities().platform !== 'android') return
+    return subscribeBack(ReactNative, () => {
+      escape()
+      return true
+    })
   }, [active, escape])
   const content = useLayerChild(props.children, forwardedRef, active ? escape : undefined)
   return (

@@ -1,5 +1,5 @@
 import type { SystemSymbolProps } from './systemSymbolTypes.js';
-export declare function SystemSymbol({ name, size, color, weight, effect, trigger, testID, fitToFrame, }: SystemSymbolProps & {
+export declare function SystemSymbol(props: SystemSymbolProps & {
     testID?: string;
     fitToFrame?: boolean;
 }): import("react").JSX.Element;

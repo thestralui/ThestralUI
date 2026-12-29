@@ -10,6 +10,7 @@ import { ToastState, type ToastT } from './ToastState'
 import type { NativeToastQueue } from './dispatchNativeToast'
 import type { CreateNativeToastOptions } from './types'
 import { createNativeToast } from './createNativeToast'
+import { actionToast, materialToast } from './materialToast'
 
 let nextToast = 0
 
@@ -22,15 +23,6 @@ type ActiveToast = {
 
 // Burnt presents one tagged indicator across Toast roots.
 let burntOwner: ActiveToast | undefined
-
-function bridgeId(id: ToastT['id']) {
-  // Preserve ordinary string and number IDs. Escape string representations
-  // of numbers and the escape prefix itself so the mapping is injective.
-  if (typeof id === 'string' && (id.startsWith('#') || String(Number(id)) === id)) {
-    return '#' + id
-  }
-  return String(id)
-}
 
 export function createNativeToastQueue(): NativeToastQueue {
   const entry = resolveControl('Toast')
@@ -135,31 +127,25 @@ export function createNativeToastQueue(): NativeToastQueue {
             return true
           }
           // The public id may be reused while UIKit is still dismissing its predecessor.
-          const token = `toast-${++nextToast}`
-          current.close = () => void presenter.dismissAlert(token)
-          const actions: { id: string; title: string; role?: string }[] = []
-          const cancelTitle = cancel?.label ?? options.closeLabel
-          if (cancelTitle != null)
-            actions.push({ id: 'cancel', title: cancelTitle, role: 'cancel' })
-          if (action) actions.push({ id: 'action', title: action.label })
-          void presenter
-            .alert({
-              id: token,
-              title: message,
-              message: description || undefined,
-              actions,
-            })
-            .then(
-              (result: { action: string | null }) =>
-                complete(
-                  result.action === 'action'
-                    ? action
-                    : result.action === 'cancel'
-                      ? cancel
-                      : undefined
-                ),
-              () => complete()
-            )
+          const presentation = actionToast(presenter, {
+            id: `toast-${++nextToast}`,
+            title: message,
+            description,
+            cancel: cancel?.label ?? options.closeLabel,
+            action: action?.label,
+          })
+          current.close = presentation.close
+          void presentation.show().then(
+            (result: { action: string | null }) =>
+              complete(
+                result.action === 'action'
+                  ? action
+                  : result.action === 'cancel'
+                    ? cancel
+                    : undefined
+              ),
+            () => complete()
+          )
         } else {
           const presentationID = `toast-${++nextToast}`
           const burnt = getNativeCapabilities().modules.Burnt
@@ -252,31 +238,29 @@ export function createNativeToastQueue(): NativeToastQueue {
             '[ThestralUI] Android Toast supports only short (about 2000 ms) and long (about 3500 ms) durations. Add a description or action to use a Snackbar with a custom duration.'
           )
         }
-        current.close = () => material.dismissToast(bridgeId(id))
-        material
-          .showToast({
-            id: bridgeId(id),
-            title: message,
-            description: description || undefined,
-            // Snackbar.LENGTH_INDEFINITE. Infinity cannot cross an integer bridge.
-            duration: Number.isFinite(duration) ? duration : -2,
-            ...(type === 'loading' && { loading: true }),
-            action: action?.label,
-            cancel: cancel?.label,
-          })
-          .then(
-            (result: string) =>
-              complete(
-                result === 'action' ? action : result === 'cancel' ? cancel : undefined,
-                result === 'timeout'
-              ),
-            (error: unknown) => {
-              if (active.get(id) !== current) return
-              active.delete(id)
-              ToastState.retire(toast)
-              nativeControlFailure('Toast', String(error))
-            }
-          )
+        const presentation = materialToast(material, {
+          id,
+          title: message,
+          description: description || undefined,
+          duration,
+          ...(type === 'loading' && { loading: true }),
+          action: action?.label,
+          cancel: cancel?.label,
+        })
+        current.close = presentation.close
+        presentation.show().then(
+          (result: string) =>
+            complete(
+              result === 'action' ? action : result === 'cancel' ? cancel : undefined,
+              result === 'timeout'
+            ),
+          (error: unknown) => {
+            if (active.get(id) !== current) return
+            active.delete(id)
+            ToastState.retire(toast)
+            nativeControlFailure('Toast', String(error))
+          }
+        )
       }
       return true
     },
