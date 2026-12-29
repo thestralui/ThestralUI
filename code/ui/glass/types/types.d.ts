@@ -1,4 +1,4 @@
-import type { ColorTokens, GetProps, RNThestralUIViewNonStyleProps, SpaceTokens, StackStyleBase, StaticConfigPublic, TamaDefer, ThemeTokens, ThestralUIComponent, ThestralUIElement } from '@thestralui/core';
+import type { RNThestralUIViewNonStyleProps, ColorTokens, GetProps, SpaceTokens, StackStyleBase, StaticConfigPublic, TamaDefer, ThemeTokens, ThestralUIComponent, ThestralUIElement } from '@thestralui/core';
 import type { TypographyRole } from '@thestralui/web/typography';
 import type { SymbolEffect } from './appearanceModel.js';
 import type { MenuItem } from './menuModel.js';

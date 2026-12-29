@@ -1,5 +1,14 @@
 {
   "bindings": {
+    "platforms/web/src/device/share.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/environment/preferences.ts": {
+      "./browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/input/card-move.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
     "platforms/web/src/rendering/document/links.ts": {
       "../../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
@@ -9,6 +18,9 @@
     "platforms/web/src/rendering/image-requests.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime",
       "./dom": "@thestralui/react-native-web-internals"
+    },
+    "platforms/web/src/system-ui/effects.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
     "ui/src/components/actions/button/button.parts.tsx": {
       "../../../../../core/src/controls/platform": "@thestralui/core",
@@ -96,6 +108,16 @@
       "../../../styling/styled": "@thestralui/core",
       "../../overlays/presentation/presentation-metrics": "./presentationMetrics",
       "./index": "@thestralui/button"
+    },
+    "ui/src/components/actions/button/same-style-button.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
     },
     "ui/src/components/actions/button/use-button-typography.ts": {
       "../../../styling/typography/typographyTokens": "@thestralui/web/typography",
@@ -677,6 +699,9 @@
       "../../../styling/types/GetRef": "@thestralui/web",
       "../../../styling/types/types": "@thestralui/web"
     },
+    "ui/src/components/layout/scroll-view/use-pull-to-refresh.native.tsx": {
+      "../../../runtime/ports/refresh-control": "./refreshHost"
+    },
     "ui/src/components/layout/scroll-view/web-scroll-view.tsx": {
       "../../../runtime/environment": "@thestralui/web",
       "../../../runtime/event": "@thestralui/web",
@@ -972,12 +997,164 @@
       "../../../styling/types/types": "@thestralui/core",
       "./index": "@thestralui/toast"
     },
+    "ui/src/components/surfaces/card/card-interaction.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/undo-history": "./nativeHistory",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/surfaces/card/card-interaction.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/ports/card-move": "./cardMoveHost",
+      "../../../runtime/ports/drag-transfer": "./dragTransfer",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../actions/button": "@thestralui/button"
+    },
+    "ui/src/components/surfaces/card/card.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/web",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/systemComponents": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "../../layout/stack": "@thestralui/stacks"
+    },
     "ui/src/components/surfaces/card/card.skin.tsx": {
       "../../../styling/createStyledContext": "@thestralui/core",
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
       "../../../styling/withStaticProperties": "@thestralui/core",
       "./index": "@thestralui/card"
+    },
+    "ui/src/components/surfaces/card/surface.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/material-surface": "./materialSurface"
+    },
+    "ui/src/components/surfaces/card/surface.ts": {
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/surfaces/glass/appearance.ts": {
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/surfaces/glass/glass-backdrop.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/glass.parts.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/ports/glass-modules": "./nativeModules",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/surfaces/glass/glass.parts.tsx": {
+      "../../../runtime/ports/effects": "./glassEffects",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/web/internal-runtime",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/surfaces/glass/glass.same-style.native.tsx": {
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/surfaces/glass/glass.types.ts": {
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/typography/typographyTokens": "@thestralui/web/typography",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/surfaces/glass/material-frame.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/nativeRadii": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/material-surface.native.tsx": {
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/ports/glass-modules": "./nativeModules",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/material-text-preview.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/text-metrics": "./textMetrics"
+    },
+    "ui/src/components/surfaces/glass/material.ts": {
+      "../../../styling/mergeProps": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/same-style-backdrop.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/same-style-effects.native.ts": {
+      "../../../runtime/ports/blur.native": "./expoBlur.native",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/optional-view": "./optionalNativeView",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/surfaces/glass/same-style-surface.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useHighContrast": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/surfaces/glass/system-appearance.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/device-frames": "./frames.native",
+      "../../../runtime/ports/device-preferences": "./devicePreferences",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/haptics": "./haptics",
+      "../../../runtime/ports/reader-focus": "./readerFocus",
+      "../../../runtime/ports/selection-reveal": "./selectionReveal",
+      "../../../styling/ports/native-host": "react-native",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/surfaces/glass/system-appearance.tsx": {
+      "../../../runtime/ports/preferences": "./browserPreferences",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/surfaces/glass/system-window-tint.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/ports/glass-modules": "./nativeModules"
+    },
+    "ui/src/components/surfaces/glass/tint-opacity.ts": {
+      "../../../../../core/src/color/normalize": "@thestralui/normalize-css-color"
     },
     "ui/src/components/surfaces/surface/facets.skin.tsx": {
       "../../../runtime/environment": "thestralui/unstyled",
@@ -1095,10 +1272,32 @@
       "../../../styling/isThestralUIElement": "@thestralui/web",
       "../../../styling/styled": "@thestralui/web",
       "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/hooks/material-transparency.native.ts": {
+      "../runtime/ports/control-mode": "@thestralui/constants",
+      "../runtime/ports/transparency": "./transparency",
+      "../styling/ports/native-host": "react-native"
+    },
+    "ui/src/hooks/native-appearance.ts": {
+      "../../../core/src/style/to-css/normalizeColor": "@thestralui/core",
+      "../runtime/ports/control-mode": "@thestralui/constants",
+      "../styling/createVariable": "@thestralui/core",
+      "../styling/media/useMediaSubscription": "@thestralui/core",
+      "../styling/ports/native-host": "react-native",
+      "../styling/theme/useTheme": "@thestralui/core",
+      "../styling/theme/useThemeName": "@thestralui/core"
+    },
+    "ui/src/styling/theme/resolve-system-colors.native.ts": {
+      "../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../runtime/ports/system-colors": "./semanticColors",
+      "../../styling/ports/native-host": "react-native"
     }
   },
   "core": {
-    "geometry/compact-target.ts": "ui/thestralui/src/components/compactTarget.ts"
+    "controls/range.ts": "ui/glass/src/inputControlModel.ts",
+    "geometry/compact-target.ts": "ui/thestralui/src/components/compactTarget.ts",
+    "geometry/hit-area.ts": "ui/glass/src/hitArea.ts",
+    "messages.ts": "ui/glass/src/formatControlMessage.ts"
   },
   "modules": {
     "components/actions/button/button.manifest.ts": "ui/thestralui/src/components/Button.manifest.ts",
@@ -1111,6 +1310,7 @@
     "components/actions/button/glass-button.tsx": "ui/glass/src/GlassButton.tsx",
     "components/actions/button/index.ts": "ui/button/src/index.ts",
     "components/actions/button/presentation-button.tsx": "ui/glass/src/PresentationButton.tsx",
+    "components/actions/button/same-style-button.native.tsx": "ui/glass/src/sameStyle.native.tsx",
     "components/actions/button/use-button-typography.ts": "ui/glass/src/useControlTypography.ts",
     "components/actions/chip/chip.parts.tsx": "ui/chip/src/Chip.tsx",
     "components/actions/chip/filter.native.ts": "ui/chip/src/Filter.native.ts",
@@ -1218,6 +1418,8 @@
     "components/layout/scroll-view/index.ts": "ui/scroll-view/src/index.ts",
     "components/layout/scroll-view/scroll-view.parts.native.tsx": "ui/scroll-view/src/ScrollView.native.tsx",
     "components/layout/scroll-view/scroll-view.parts.tsx": "ui/scroll-view/src/ScrollView.tsx",
+    "components/layout/scroll-view/use-pull-to-refresh.native.tsx": "ui/glass/src/pullToRefresh.native.tsx",
+    "components/layout/scroll-view/use-pull-to-refresh.ts": "ui/glass/src/pullToRefresh.ts",
     "components/layout/scroll-view/web-scroll-view.tsx": "ui/scroll-view/src/WebScrollView.tsx",
     "components/layout/scroll-view/web.ts": "ui/scroll-view/src/web.ts",
     "components/layout/separator/index.ts": "ui/separator/src/index.ts",
@@ -1295,8 +1497,35 @@
     "components/overlays/toast/toast.manifest.ts": "ui/thestralui/src/components/Toast.manifest.ts",
     "components/overlays/toast/toast.skin.tsx": "ui/thestralui/src/components/Toast.tsx",
     "components/registry-manifest.ts": "ui/thestralui/src/components/registry-manifest.ts",
+    "components/surfaces/card/card-interaction.native.tsx": "ui/glass/src/PlatformBehaviours.native.tsx",
+    "components/surfaces/card/card-interaction.tsx": "ui/glass/src/PlatformBehaviours.tsx",
+    "components/surfaces/card/card-interaction.types.ts": "ui/glass/src/behaviourTypes.ts",
     "components/surfaces/card/card.manifest.ts": "ui/thestralui/src/components/Card.manifest.ts",
+    "components/surfaces/card/card.parts.tsx": "ui/card/src/Card.tsx",
     "components/surfaces/card/card.skin.tsx": "ui/thestralui/src/components/Card.tsx",
+    "components/surfaces/card/index.ts": "ui/card/src/index.ts",
+    "components/surfaces/card/surface.native.ts": "ui/card/src/surface.native.ts",
+    "components/surfaces/card/surface.ts": "ui/card/src/surface.ts",
+    "components/surfaces/glass/appearance.ts": "ui/glass/src/appearanceModel.ts",
+    "components/surfaces/glass/glass-backdrop.native.tsx": "ui/glass/src/GlassBackdrop.native.tsx",
+    "components/surfaces/glass/glass-backdrop.tsx": "ui/glass/src/GlassBackdrop.tsx",
+    "components/surfaces/glass/glass.parts.native.tsx": "ui/glass/src/Glass.native.tsx",
+    "components/surfaces/glass/glass.parts.tsx": "ui/glass/src/Glass.tsx",
+    "components/surfaces/glass/glass.same-style.native.tsx": "ui/glass/src/sameStyleGlass.native.tsx",
+    "components/surfaces/glass/glass.same-style.ts": "ui/glass/src/sameStyleGlass.ts",
+    "components/surfaces/glass/glass.types.ts": "ui/glass/src/types.ts",
+    "components/surfaces/glass/material-frame.native.tsx": "ui/glass/src/materialFrame.native.tsx",
+    "components/surfaces/glass/material-surface.native.tsx": "ui/glass/src/MaterialSurface.native.tsx",
+    "components/surfaces/glass/material-text-preview.ts": "ui/glass/src/materialTextPreview.ts",
+    "components/surfaces/glass/material.ts": "ui/glass/src/material.ts",
+    "components/surfaces/glass/same-style-backdrop.native.tsx": "ui/glass/src/sameStyleBackdrop.native.tsx",
+    "components/surfaces/glass/same-style-effects.native.ts": "ui/glass/src/sameStyleEffects.native.ts",
+    "components/surfaces/glass/same-style-surface.native.tsx": "ui/glass/src/sameStyleSurface.native.tsx",
+    "components/surfaces/glass/system-appearance.native.tsx": "ui/glass/src/SystemAppearance.native.tsx",
+    "components/surfaces/glass/system-appearance.tsx": "ui/glass/src/SystemAppearance.tsx",
+    "components/surfaces/glass/system-window-tint.native.tsx": "ui/glass/src/SystemWindowTint.native.tsx",
+    "components/surfaces/glass/tint-opacity.ts": "ui/glass/src/tintOpacity.ts",
+    "components/surfaces/glass/warn-if-opaque-glass-tint.ts": "ui/glass/src/warnIfOpaqueGlassTint.ts",
     "components/surfaces/surface/facets.manifest.ts": "ui/thestralui/src/components/facets.manifest.ts",
     "components/surfaces/surface/facets.skin.tsx": "ui/thestralui/src/components/facets.tsx",
     "components/surfaces/surface/surface.manifest.ts": "ui/thestralui/src/components/Surface.manifest.ts",
@@ -1325,13 +1554,18 @@
     "components/typography/text/wrap-children-in-text.tsx": "ui/text/src/wrapChildrenInText.tsx",
     "components/typography/visually-hidden/index.ts": "ui/visually-hidden/src/index.ts",
     "components/typography/visually-hidden/visually-hidden.parts.tsx": "ui/visually-hidden/src/VisuallyHidden.tsx",
-    "components/use-control-size.manifest.ts": "ui/thestralui/src/components/useControlSize.manifest.ts"
+    "components/use-control-size.manifest.ts": "ui/thestralui/src/components/useControlSize.manifest.ts",
+    "hooks/material-transparency.native.ts": "ui/glass/src/materialTransparency.native.ts",
+    "hooks/native-appearance.ts": "ui/glass/src/nativeAppearance.ts",
+    "styling/theme/resolve-system-colors.native.ts": "ui/glass/src/systemColors.native.ts",
+    "styling/theme/resolve-system-colors.ts": "ui/glass/src/systemColors.ts"
   },
   "platforms": {
     "web/src/environment/component-frames.ts": [
       "ui/fast-list/src/frameClock.ts"
     ],
     "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
+    "web/src/input/card-move.ts": "ui/glass/src/cardMoveHost.ts",
     "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts",
     "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts",
     "web/src/rendering/document/links.ts": "ui/glass/src/documentHost.ts",
