@@ -73,7 +73,9 @@ type RuntimeProviderProps = {
     config?: undefined;
     children: ReactNode;
 });
-export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps>;
+export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
+    getSheetGestures(): object;
+};
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
 type SelectHosts = {
     option: FunctionComponent<{

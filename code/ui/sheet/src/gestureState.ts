@@ -1,5 +1,5 @@
 import type { GestureState } from '@thestralui/native'
-import { getGestures } from './runtime'
+import { ThestralUIProvider } from '@thestralui/web/internal-runtime'
 
 export type { GestureState as GestureHandlerState } from '@thestralui/native'
 
@@ -9,6 +9,5 @@ export function isGestureHandlerEnabled(): boolean {
 
 // A sheet can opt into native pans without enabling gesture presses.
 export function getGestureHandlerState(): GestureState {
-  const gestures = getGestures()
-  return (gestures.sheet as GestureState | undefined) ?? gestures.press
+  return ThestralUIProvider.getSheetGestures() as GestureState
 }

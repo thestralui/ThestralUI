@@ -15,7 +15,8 @@ import type {
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
-import { stylePropsUnitless } from '@thestralui/helpers'
+import { stylePropsUnitless, withStaticProperties } from '@thestralui/helpers'
+import { getGestures } from './runtime'
 import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
@@ -134,8 +135,19 @@ type RuntimeProviderProps = {
   | { config: RuntimeProviderConfig; children?: ReactNode }
   | { config?: undefined; children: ReactNode }
 )
-export const ThestralUIProvider =
-  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>
+// The provider owns the gesture-mode freeze. Sheet reads the same selection
+// on every render, including an injected scroll host on the web.
+export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
+  getSheetGestures(): object
+} = /* @__PURE__ */ withStaticProperties(
+  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>,
+  {
+    getSheetGestures() {
+      const { sheet, press } = getGestures()
+      return sheet ?? press
+    },
+  }
+)
 
 export function createFrontendStyled(
   frontend: StyleFrontend

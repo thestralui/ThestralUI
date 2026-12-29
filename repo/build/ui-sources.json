@@ -693,8 +693,7 @@
     "runtime/runtime.ts": [
       "core/web/src/runtime.ts",
       "core/native/src/runtime.ts",
-      "core/animation-helpers/src/runtime.ts",
-      "ui/sheet/src/runtime.ts"
+      "core/animation-helpers/src/runtime.ts"
     ],
     "runtime/start-transition/index.ts": "core/start-transition/src/index.ts",
     "runtime/styleOriginalValues.ts": "core/web/src/helpers/styleOriginalValues.ts",

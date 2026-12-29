@@ -61,13 +61,12 @@ function workspaceAliases(cwd: string, entryPath: string, plugins: Plugin[]) {
   // The native afterBuild runs before the package builder publishes dist.
   // Resolve the UI package's own unstyled entry from the same source tree.
   if (name === 'thestralui') {
-    // Sheet, native and the animation helpers project the same runtime.
+    // Native and the animation helpers project the same runtime.
     // Only coalesce these specific, byte-identical leaves.
     const fromApp = createRequire(entryPath)
     const sheet = fromApp.resolve('@thestralui/sheet/package.json')
     const fromSheet = createRequire(sheet)
     const inputs = [
-      sheet,
       fromSheet.resolve('@thestralui/native/package.json'),
       fromSheet.resolve('@thestralui/animation-helpers/package.json'),
     ].map((path) => resolve(dirname(path), 'dist/esm/runtime.native.js'))
