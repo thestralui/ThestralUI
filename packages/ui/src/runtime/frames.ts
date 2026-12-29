@@ -1,8 +1,7 @@
-import { currentRuntime } from './runtime'
+import { checkedRuntime } from './runtime'
 
-// Before setup (including server rendering) there may be no host clock.
+// Publication is allowed before the application installs a frame clock.
 export function requestFrame(run: () => void) {
-  const schedule = currentRuntime()?.requestFrame
-  if (schedule) schedule(run)
-  else setTimeout(run, 0)
+  const schedule = checkedRuntime().requestFrame ?? setTimeout
+  schedule(run)
 }

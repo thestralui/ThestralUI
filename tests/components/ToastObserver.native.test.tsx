@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { ToastState, toast } from '../toast/src/ToastState'
+import { ToastState, toast } from '@thestralui/ui/components/overlays/toast/toast-state'
 
 afterEach(() => {
   toast.dismiss()
@@ -139,9 +139,13 @@ test('publication before the first provider survives its subscription', () => {
   const listener = vi.fn()
   const unsubscribe = ToastState.subscribe(listener)
   try {
-    expect(toast.getToasts()).toContainEqual(expect.objectContaining({ id, title: 'before mount' }))
+    expect(toast.getToasts()).toContainEqual(
+      expect.objectContaining({ id, title: 'before mount' })
+    )
     toast('after mount', { id })
-    expect(listener).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id, title: 'after mount' }))
+    expect(listener).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id, title: 'after mount' })
+    )
     expect(toast.getToasts().filter((item) => item.id === id)).toHaveLength(1)
   } finally {
     unsubscribe()

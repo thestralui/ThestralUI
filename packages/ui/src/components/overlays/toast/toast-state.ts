@@ -69,35 +69,21 @@ type TitleT = React.ReactNode | (() => React.ReactNode)
 function createObserver() {
   let counter = 1
   let disposed = false
-  const native: { next: number; indicator?: object } = { next: 0 }
   function dispose() {
     disposed = true
     subscribers.clear()
     toasts.clear()
     dismissedToasts.clear()
-    native.indicator = undefined
   }
   const subscribers = new Set<(toast: ToastUpdate) => void>()
   const toasts = new Map<ToastT['id'], ToastT>()
   const dismissedToasts: Set<string | number> = new Set()
 
-  /**
-   * Subscribe to toast state changes.
-   * Returns an unsubscribe function.
-   */
-  const subscribe = (subscriber: (toast: ToastUpdate) => void) => {
-    const notify = (update: ToastUpdate) => subscriber(update)
-    subscribers.add(notify)
-    return () => { subscribers.delete(notify) }
-  }
-
-  const nextId = () => {
+  function resolveId(id: ExternalToast['id']) {
+    if (id != null && id !== '') return id.valueOf()
     while (toasts.has(counter)) counter++
     return counter++
   }
-
-  const resolveId = (id: ExternalToast['id']) =>
-    id == null || id === '' ? nextId() : id.valueOf()
 
   const create = (
     data: ExternalToast & {
@@ -113,13 +99,8 @@ function createObserver() {
     const moved =
       prior && (dismissed || 'toasterId' in data) && data.toasterId !== prior.toasterId
     const previous = moved || dismissed ? undefined : prior
-    const next: ToastT = {
-      ...previous,
-      ...data,
-      id,
-      title: data.title,
-      dismissible: data.dismissible ?? previous?.dismissible ?? true,
-    }
+    const next: ToastT = { ...previous, ...data, id, title: data.title }
+    next.dismissible ??= previous?.dismissible ?? true
     if (previous?.promise && !data.promise) {
       delete next.promise
       if (data.duration == null) delete next.duration
@@ -150,7 +131,7 @@ function createObserver() {
   const dismiss = (id?: string | number) => {
     // Object.assign attaches unwrap to a boxed numeric promise handle.
     id = id?.valueOf()
-    for (const item of id === undefined ? getActiveToasts() : [toasts.get(id)]) {
+    for (const item of id === undefined ? getToasts() : [toasts.get(id)]) {
       if (!item || !retire(item)) continue
       const notify = () => {
         if (disposed) return
@@ -178,35 +159,32 @@ function createObserver() {
     | (string & { unwrap: () => Promise<ToastData> })
     | (number & { unwrap: () => Promise<ToastData> })
     | undefined => {
+    const { loading, description: describe } = options
     const id =
-      options.loading === undefined
+      loading === undefined
         ? undefined
         : create({
             promise,
             type: 'loading',
-            title: options.loading,
-            description:
-              typeof options.description !== 'function' ? options.description : undefined,
+            title: loading,
+            description: typeof describe !== 'function' ? describe : undefined,
             duration: Infinity,
           })
 
-    const operation = (async () => typeof promise === 'function' ? promise() : promise)()
+    const operation = (async () =>
+      typeof promise === 'function' ? promise() : promise)()
 
     const ownsNotice = () =>
       !disposed &&
       (id === undefined ||
-        (!dismissedToasts.has(id) &&
-          toasts.get(id)?.promise === promise))
+        (!dismissedToasts.has(id) && toasts.get(id)?.promise === promise))
 
     const present = async (type: 'success' | 'error', value: any) => {
-      if (!ownsNotice()) return
       const format = options[type]
-      if (format === undefined) return
-      const title = typeof format === 'function' ? await format(value) : format
-      const description =
-        typeof options.description === 'function'
-          ? await options.description(value)
-          : options.description
+      if (format === undefined || !ownsNotice()) return
+      const render = (part: any) => (typeof part === 'function' ? part(value) : part)
+      const title = await render(format)
+      const description = await render(describe)
       if (ownsNotice()) create({ id, type, title, description })
     }
 
@@ -214,8 +192,10 @@ function createObserver() {
     // Wait for the UI to settle before unwrapping that original result.
     const settled = operation
       .then(
-        (value) =>
-          value && typeof value === 'object' && 'ok' in value && value.ok === false && 'status' in value && typeof value.status === 'number'
+        (value: any) =>
+          typeof value === 'object' &&
+          value?.ok === false &&
+          typeof value.status === 'number'
             ? present('error', `HTTP error! status: ${value.status}`)
             : present('success', value),
         (error) => present('error', error)
@@ -236,7 +216,10 @@ function createObserver() {
   /**
    * Show a custom JSX toast
    */
-  const custom = (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => {
+  const custom = (
+    jsx: (id: string | number) => React.ReactElement,
+    data?: ExternalToast
+  ) => {
     const id = resolveId(data?.id)
     return create({ jsx: jsx(id), ...data, id })
   }
@@ -244,27 +227,39 @@ function createObserver() {
   /**
    * Get all active (non-dismissed) toasts
    */
-  const getActiveToasts = () => {
+  const getToasts = () => {
     return [...toasts.values()].filter((toast) => !dismissedToasts.has(toast.id))
   }
 
-  /**
-   * Get full toast history
-   */
-  const getHistory = (): ToastT[] => {
-    return [...toasts.values()].map((item) => ({ ...item }))
+  return {
+    dispose,
+    subscribers,
+    create,
+    retire,
+    dismiss,
+    promise,
+    custom,
+    getToasts,
+    toasts,
+    dismissedToasts,
   }
-  return { dispose, subscribe, create, retire, dismiss, promise, custom, getActiveToasts, getHistory, native, dismissedToasts }
 }
 
 function queue() {
-  return ((checkedRuntime().systemUi ??= {}).toasts ??= createObserver()) as ReturnType<typeof createObserver>
+  return ((checkedRuntime().systemUi ??= {}).toasts ??= createObserver()) as ReturnType<
+    typeof createObserver
+  >
 }
 
 // Subscribe to the current runtime. The returned cleanup retains its original queue.
 export const ToastState = {
-  get subscribe() {
-    return queue().subscribe
+  subscribe(subscriber: (toast: ToastUpdate) => void) {
+    const { subscribers } = queue()
+    const notify = (update: ToastUpdate) => subscriber(update)
+    subscribers.add(notify)
+    return () => {
+      subscribers.delete(notify)
+    }
   },
   get retire() {
     return queue().retire
@@ -276,12 +271,10 @@ export const ToastState = {
     return queue().dismiss
   },
   get native() {
-    return queue().native
+    const runtime = checkedRuntime()
+    runtime.systemUi ??= {}
+    return (runtime.systemUi.toastNative ??= { next: 0 })
   },
-}
-
-function message(type: ToastType) {
-  return (title: TitleT, data?: ExternalToast) => queue().create({ ...data, title, type })
 }
 
 /**
@@ -314,6 +307,8 @@ function message(type: ToastType) {
  * toast.dismiss() // dismiss all
  */
 function createToast() {
+  const message = (type: ToastType) => (title: TitleT, data?: ExternalToast) =>
+    queue().create({ ...data, title, type })
   const toastFunction = message('default')
   return Object.assign(toastFunction, {
     success: message('success'),
@@ -327,8 +322,8 @@ function createToast() {
       queue().custom(jsx, data),
     dismiss: (id?: string | number) => queue().dismiss(id),
     message: toastFunction,
-    getHistory: () => queue().getHistory(),
-    getToasts: () => queue().getActiveToasts(),
+    getHistory: () => [...queue().toasts.values()].map((item) => ({ ...item })),
+    getToasts: () => queue().getToasts(),
   })
 }
 
