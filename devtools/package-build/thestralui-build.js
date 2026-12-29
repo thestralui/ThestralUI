@@ -1118,7 +1118,8 @@ async function emitDeclarationsWithTsgo(targetDir, allFiles) {
     declarationProject,
     {
       extends: sourceProject.startsWith('.') ? sourceProject : `./${sourceProject}`,
-      files: allFiles,
+      // Glob completion order can change which declaration owns a shared union.
+      files: [...allFiles].sort(),
       include: [],
       exclude: [],
     },
