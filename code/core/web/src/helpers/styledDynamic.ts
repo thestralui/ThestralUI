@@ -1,3 +1,4 @@
+import { hasDynamicMarker, dynamicEnvironment } from './dynamicRules'
 import { getSetting } from '../config'
 import { getStyleFonts } from './styleFonts'
 import { getVariableValue } from '../createVariable'
@@ -14,11 +15,7 @@ import { styledDynamicSymbol } from '../types'
 const isProd = process.env.NODE_ENV === 'production'
 
 export function isStyledDynamic(value: unknown): value is StyledDynamic {
-  return (
-    !!value &&
-    (typeof value === 'function' || typeof value === 'object') &&
-    styledDynamicSymbol in (value as object)
-  )
+  return hasDynamicMarker(value, styledDynamicSymbol)
 }
 
 const bareStyledDynamic: StyledDynamicProp = { [styledDynamicSymbol]: true }
@@ -146,37 +143,15 @@ export function getDynamicEnv(styleState: GetStyleState): StyledDynamicEnv {
   const cached = (styleState as any).flatDynamicEnv
   if (cached) return cached
 
-  const { props, conf, context, theme } = styleState
-  const fonts = getStyleFonts(styleState)
-
-  const next = {
-    get largeText() {
+  const next = dynamicEnvironment(
+    styleState,
+    getStyleFonts(styleState),
+    defaultSizing,
+    getVariableValue,
+    () => getSetting('defaultFont'),
+    () => {
       styleState.readRuntimeTextScale = true
-      return !!context?.largeText
-    },
-    fonts,
-    tokens: conf.tokensParsed,
-    theme,
-    sizing: { ...defaultSizing, ...conf.sizing },
-    get fontFamily() {
-      return (
-        getVariableValue(styleState.fontFamily || props.fontFamily) ||
-        props.fontFamily ||
-        getVariableValue(getSetting('defaultFont'))
-      )
-    },
-    get font() {
-      const found = fonts[this.fontFamily as string]
-      if (found) return found
-
-      const className = props.className
-      if (typeof className === 'string') {
-        const name = /(?:^|\s)font_(\S+)/.exec(className)?.[1]
-        if (name && fonts[name]) return fonts[name]
-      }
-      return fonts[conf.defaultFontToken]
-    },
-  } as StyledDynamicEnv
-
+    }
+  ) as StyledDynamicEnv
   return ((styleState as any).flatDynamicEnv = next)
 }

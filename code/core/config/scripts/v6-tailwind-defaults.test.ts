@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { tailwindColors } from '../../themes/src/tailwind-colors'
+import { tailwindColors } from '../../../../packages/content/themes/src/tailwind-colors'
 import {
   tailwindFontSize,
   tailwindLineHeight,
@@ -8,7 +8,7 @@ import {
   tailwindSize,
   tailwindSource,
   tailwindSpace,
-} from '../src/v6-tailwind-scales.generated'
+} from '../../../../packages/content/presets/src/v6-tailwind-scales.generated'
 import {
   COLOR_HELPERS_VERSION,
   TAILWIND_VERSION,
@@ -16,7 +16,7 @@ import {
   createDefaultTables,
   readPinnedTailwindSource,
   sourceChecksum,
-} from './generate-v6-tailwind-defaults'
+} from '../../../../repo/build/content/tailwind-scales'
 
 describe('v6 Tailwind defaults provenance', () => {
   test('the generated metadata matches both exact canonical toolchain inputs', () => {

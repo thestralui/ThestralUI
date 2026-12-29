@@ -25,6 +25,9 @@ import {
 } from './policy'
 import { inspectSyntax } from './syntax'
 
+const compilerCore = 'devtools/compiler/src/core/'
+const compilerTool = 'devtools/compiler/'
+const cli = 'devtools/cli/'
 const platforms: Platform[] = ['compiler', 'web', 'default', 'native', 'ios', 'android']
 const test =
   /\/(?:__tests__|__mocks__|tests?|fixtures?)\/|\.(?:spec|test(?:-d)?|stories)\./
@@ -90,6 +93,11 @@ export function inspect(root: string, paths: string[]) {
     for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
       for (const name of Object.keys(pkg.manifest[field] ?? {})) {
         if (ring === 'devtools') {
+          if (
+            path.startsWith(compilerTool) &&
+            byName.get(name)?.dir.concat('/').startsWith(cli)
+          )
+            emit(path, 'compiler-direction', name)
           if (!allowsToolInput(path, name)) emit(path, 'manifest', field + ' ' + name)
           continue
         }
@@ -117,6 +125,26 @@ export function inspect(root: string, paths: string[]) {
       emit
     )
     for (const { specifier, runtime, mode, node } of file.imports) {
+      // The entire portable subgraph, including type and re-export edges, stays
+      // inside core for every resolution condition. Reject unknown edges too.
+      if (
+        path.startsWith(compilerCore) &&
+        (!specifier.startsWith('.') ||
+          platforms.some(
+            (platform) =>
+              !project
+                .resolve(file, specifier, platform, mode)
+                ?.path.startsWith(compilerCore)
+          ))
+      )
+        emit(path, 'compiler-portability', specifier)
+      if (production && path.startsWith(compilerTool)) {
+        const target = specifier.startsWith('.')
+          ? join(dirname(path), specifier)
+          : byName.get(packageName(specifier))?.dir
+        if (target && (target + '/').startsWith(cli))
+          emit(path, 'compiler-direction', specifier)
+      }
       if (legacy(specifier)) emit(path, 'legacy', specifier)
       if (
         (ring === 'devtools' || /^(?:ci|repo|devtools)\//.test(path)) &&
@@ -175,11 +203,27 @@ export function inspect(root: string, paths: string[]) {
 
   const sources = new Set(project.files.map((file) => file.path))
   for (const file of project.files) inspectFile(file)
-  const portable: string[] = []
+  const portable = paths.filter(
+    (path) => path.startsWith(compilerCore) && /\.[cm]?tsx?$/.test(path)
+  )
   const external = { name: '', dir: '', manifest: {} }
   for (const path of paths) {
     if (!/\.[cm]?[jt]sx?$/.test(path) || sources.has(path)) continue
     const pkg = find(path)
+    // Until the public facade moves, the pure sources have no separate npm
+    // identity. Apply the same core rules before the package merger.
+    if (!pkg && path.startsWith('packages/core/src/')) {
+      const file = parseFile(root, external, path)
+      inspectSyntax(undefined, file, 'core', emit)
+      for (const { specifier } of file.imports) {
+        if (
+          !specifier.startsWith('.') ||
+          !join(dirname(path), specifier).startsWith('packages/core/src/')
+        )
+          emit(path, 'dependency', specifier)
+      }
+      continue
+    }
     const declaration = /\.d\.[cm]?ts$/.test(path)
     const library =
       pkg && !test.test(path) && !/(?:^|\/)(?:scripts|examples?)\/|\.config\./.test(path)

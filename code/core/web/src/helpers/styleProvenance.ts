@@ -1,3 +1,11 @@
+import type { StyleTokenProvenance } from './provenanceTypes'
+export type {
+  StyleTokenBinding,
+  StyleTokenProvenance,
+  StyleDebugTier,
+  StyleDebugReceipt,
+} from './provenanceTypes'
+
 // developer-tools contract: exact token provenance for a component's final
 // winning native style object. thestralui only records it in development when
 // THESTRALUI_ENABLE_STYLE_TOKEN_PROVENANCE=1.
@@ -22,30 +30,6 @@
 const STYLE_TOKEN_PROVENANCE_KEY = 'thestralui.styleTokenProvenance'
 
 const provenanceSymbol = /* @__PURE__ */ Symbol.for(STYLE_TOKEN_PROVENANCE_KEY)
-
-export type StyleTokenBinding = {
-  /** original token string before resolution, e.g. 'background' or 'color-9' */
-  token: string
-  /** full resolved theme name that produced the value, e.g. 'light_accent' */
-  theme: string
-}
-
-export type StyleTokenProvenance = Record<string, StyleTokenBinding>
-
-export type StyleDebugTier = 'lowered' | 'flattened' | 'styled' | 'bailed'
-
-export type StyleDebugReceipt = {
-  component: string
-  tiers: StyleDebugTier[]
-  why: string
-  styles: {
-    prop: string
-    tier: StyleDebugTier
-    why: string
-    dropped?: true
-    runtime?: true
-  }[]
-}
 
 export function setStyleTokenProvenance(style: object, provenance: StyleTokenProvenance) {
   Object.defineProperty(style, provenanceSymbol, {

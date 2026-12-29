@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'vitest'
 import { defaultConfig as v6 } from '@thestralui/config/v6'
 
-import { thestraluiToTailwind } from '../to-tailwind/src/transform'
+import { thestraluiToTailwind } from '../../../devtools/cli/to-tailwind/src/transform'
 import { defaultMediaKeys } from '@thestralui/style-grammar/tooling'
 
 const cls = (out: string) => /className="([^"]*)"/.exec(out)?.[1] ?? ''

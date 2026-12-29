@@ -178,7 +178,7 @@ function buildCompilerFixtures(selectedFixtures, root, directory, verify = false
     const outputPath = join(outputDir, basename(fixture.sourceFile))
 
     const args = [
-      '../../code/core/cli/dist/index.cjs',
+      '../../devtools/cli/dist/index.cjs',
       'build',
       fixture.sourceFile,
       '--target',

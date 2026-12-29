@@ -1,29 +1,11 @@
-import type { CreateThestralUIProps, ThemeParsed } from '../types'
+import type { ThemeParsed } from '../types'
 import { createVariable, isVariable } from '../createVariable'
-
-export const highContrastName = (name: string) =>
-  name.replace(/^[^_]+/, (root) => root + '_highContrast')
-
-type ContrastThemes = NonNullable<CreateThestralUIProps['highContrastThemes']>
-
-export function getHighContrastValues(name: string, overrides: ContrastThemes) {
-  const parts = name.split('_')
-  const values: Record<string, string> = Object.assign(
-    {},
-    ...parts.map((_, i) => overrides[parts.slice(0, i + 1).join('_')])
-  )
-  const resolved: Record<string, string> = {}
-  for (const key of Object.keys(values)) {
-    let target = values[key]
-    const seen = new Set([key])
-    while (Object.hasOwn(values, target) && !seen.has(target)) {
-      seen.add(target)
-      target = values[target]
-    }
-    resolved[key] = target
-  }
-  return resolved
-}
+import {
+  highContrastName,
+  getHighContrastValues,
+  type ContrastThemes,
+} from './themeInheritance'
+export { highContrastName, getHighContrastValues }
 
 export function addHighContrastThemes(
   themes: Record<string, ThemeParsed>,

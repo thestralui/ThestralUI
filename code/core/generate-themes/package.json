@@ -35,7 +35,6 @@
     "test:web": "bun run test"
   },
   "dependencies": {
-    "@thestralui/types": "workspace:*",
     "esbuild-register": "^3.6.0",
     "fs-extra": "^11.2.0"
   },

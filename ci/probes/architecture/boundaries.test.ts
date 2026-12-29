@@ -118,13 +118,13 @@ const buildIntegration = {
   [adapter + '/package.json']: JSON.stringify(frontendManifest),
   [adapter + '/src/index.ts']: 'export const view = true',
   [viteEntry]: "import type { Plugin } from 'vite'; import '@thestralui/compiler'",
-  'code/compiler/plugin/package.json': JSON.stringify({
+  'devtools/bundlers/plugin/package.json': JSON.stringify({
     name: '@thestralui/compiler',
     peerDependencies: { vite: '*' },
     exports: { '.': './src/index.ts', './internal': './src/internal.ts' },
   }),
-  'code/compiler/plugin/src/index.ts': 'export const plugin = true',
-  'code/compiler/plugin/src/internal.ts': 'export const hidden = true',
+  'devtools/bundlers/plugin/src/index.ts': 'export const plugin = true',
+  'devtools/bundlers/plugin/src/internal.ts': 'export const hidden = true',
 }
 const bothEdges =
   /dependencies @thestralui\/compiler[\s\S]*src\/vite\.ts.*@thestralui\/compiler/

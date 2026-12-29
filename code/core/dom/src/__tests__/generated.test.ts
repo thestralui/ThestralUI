@@ -1,18 +1,21 @@
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 
-import {
-  generateDomEventPropsNative,
-  generateHtml,
-  generateHtmlHosts,
-  generateHtmlNative,
-  generateHtmlReset,
-} from '../../scripts/generate-html'
-import { generateProps } from '../../scripts/generate-props'
 import { ATTRIBUTES } from '../tables/attributes'
 import { TAGS, TAG_NAMES } from '../tables/tags'
+
+function generate(target: 'props' | 'html') {
+  const dir = mkdtempSync(join(tmpdir(), 'thestralui-generated-'))
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+  execFileSync('bun', ['run', 'generate:' + target, dir], {
+    cwd: join(import.meta.dirname, '../..'),
+  })
+  return (file: string) => readFileSync(join(dir, file), 'utf8')
+}
 
 /**
  * `src/props.ts` is generated from the tables and checked in, so it can be read
@@ -22,7 +25,7 @@ import { TAGS, TAG_NAMES } from '../tables/tags'
 describe('the generated prop interfaces', () => {
   test('are what the tables produce right now', () => {
     const checkedIn = readFileSync(join(import.meta.dirname, '..', 'props.ts'), 'utf8')
-    expect(generateProps()).toBe(checkedIn)
+    expect(generate('props')('props.ts')).toBe(checkedIn)
   })
 
   test('have a type for every tag that accepts the prop', () => {
@@ -66,11 +69,17 @@ describe('the generated html namespace', () => {
     )
 
   test('is what the tables produce right now, on both platforms', () => {
-    expect(generateDomEventPropsNative()).toBe(read('domEventProps.native.ts'))
-    expect(generateHtmlHosts()).toBe(read('htmlHosts.ts'))
-    expect(generateHtml()).toBe(read('html.tsx'))
-    expect(generateHtmlNative()).toBe(read('html.native.tsx'))
-    expect(generateHtmlReset()).toBe(read('htmlReset.ts'))
+    const generated = generate('html')
+    for (const file of [
+      'domEventProps.native.ts',
+      'htmlHosts.ts',
+      'html.tsx',
+      'html.native.tsx',
+      'htmlReset.ts',
+      'standaloneHtml.ts',
+    ]) {
+      expect(generated(file), file).toBe(read(file))
+    }
   })
 
   test('derives the reset selectors from the tag display table', () => {

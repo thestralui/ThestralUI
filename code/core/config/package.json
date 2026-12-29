@@ -165,12 +165,12 @@
   },
   "publishConfig": {},
   "scripts": {
-    "build": "thestralui-build",
-    "check:v6-tailwind-defaults": "bun ./scripts/generate-v6-tailwind-defaults.ts --check",
+    "build": "bun ../../../repo/build/package-sources.ts config && thestralui-build",
+    "check:v6-tailwind-defaults": "bun ../../../repo/build/content/tailwind-scales.ts --check",
     "test:v5-entries": "bun test ./scripts/v5-entries.test.ts",
     "test:v6-tailwind-defaults": "bun test ./scripts/v6-tailwind-defaults.test.ts",
     "test:v6-entries": "bun test ./scripts/v6-entries.test.ts",
-    "watch": "thestralui-build --watch",
+    "watch": "bun ../../../repo/build/package-sources.ts config && thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
   },
@@ -187,9 +187,6 @@
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
-    "@csstools/color-helpers": "6.1.0",
-    "@thestralui/build": "workspace:*",
-    "@thestralui/cli": "workspace:*",
-    "tailwindcss": "4.3.0"
+    "@thestralui/build": "workspace:*"
   }
 }

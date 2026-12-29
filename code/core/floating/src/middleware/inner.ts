@@ -5,7 +5,7 @@ import type { Middleware, MiddlewareState } from '@floating-ui/react-dom'
 // ported from floating-ui/react/_deprecated-inner.ts
 // positions the floating element so an inner list item aligns with the reference
 
-export interface InnerProps {
+interface InnerProps {
   listRef: React.RefObject<Array<HTMLElement | null>>
   index: number | null
   offset?: number

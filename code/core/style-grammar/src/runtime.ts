@@ -23,7 +23,6 @@ export { mergeFlatValues } from './runtime/mergeFlatValues'
 export { namedCssColors } from './runtime/namedCssColors'
 export {
   compileModifierVocabulary,
-  configRevisionSymbol,
   isRootThemeName,
   modifierKindMedia,
   modifierKindPlatform,
@@ -94,3 +93,7 @@ export {
   type TokenCategoryName,
 } from './runtime/tokenCategories'
 export type { ModifierKind, ParsedValue } from './ast/valueTypes'
+
+export const configRevisionSymbol: unique symbol = Symbol.for(
+  'thestralui.configRevision'
+) as any

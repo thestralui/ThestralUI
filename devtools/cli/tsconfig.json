@@ -1,0 +1,30 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true
+  },
+  "references": [
+    {
+      "path": "../compiler/static"
+    },
+    {
+      "path": "../bundlers/vite"
+    },
+    {
+      "path": "../../code/core/create-theme"
+    },
+    {
+      "path": "../../code/core/generate-themes"
+    },
+    {
+      "path": "../editor/language-service"
+    },
+    {
+      "path": "../../code/core/types"
+    }
+  ],
+  "include": [
+    "src",
+    "*.d.ts"
+  ]
+}

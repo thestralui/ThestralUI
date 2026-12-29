@@ -27,7 +27,7 @@ function exerciseCompilerFixtures(
   const scratch = mkdtempSync(join(tmpdir(), 'native-compiler-test-'))
   const root = join(scratch, 'apps/harness')
   const dir = join(root, 'src/usecases')
-  const cli = join(scratch, 'code/core/cli/dist')
+  const cli = join(scratch, 'devtools/cli/dist')
   const runner = join(import.meta.dir, '../../tests/e2e/native/compiler-fixtures.js')
   try {
     mkdirSync(cli, { recursive: true })

@@ -191,3 +191,22 @@ test('generator and bundler dependencies stay in their designated tools', () => 
     expect(results).toContain('other.ts | tool-input | ' + dep)
   expect(results).toContain('colors.ts | tool-input | tailwindcss/colors')
 })
+
+test('compiler core can only reach portable modules and the compiler cannot call the CLI', () => {
+  const results = audit({
+    'devtools/cli/package.json': '{"name":"@thestralui/cli"}',
+    'devtools/cli/src/index.ts': 'export const run = () => {}',
+    'devtools/compiler/package.json':
+      '{"name":"@thestralui/compiler-core","dependencies":{"@thestralui/cli":"*"}}',
+    'devtools/compiler/src/core/index.ts': "export * from './graph'",
+    'devtools/compiler/src/core/graph.ts':
+      "export type { Hash } from '../node/hash'; import 'node:fs'",
+    'devtools/compiler/src/node/hash.ts':
+      "export type Hash = string; import '@thestralui/cli'",
+  })
+  expect(results).toContain('graph.ts | compiler-portability | node:fs')
+  expect(results).toContain('graph.ts | compiler-portability | ../node/hash')
+  expect(results).toContain('hash.ts | compiler-direction | @thestralui/cli')
+  expect(results).toContain('package.json | compiler-direction | @thestralui/cli')
+  expect(results).not.toContain('index.ts | compiler-portability')
+})

@@ -1,5 +1,5 @@
 import type { Middleware } from '@floating-ui/react-dom';
-export interface InnerProps {
+interface InnerProps {
     listRef: React.RefObject<Array<HTMLElement | null>>;
     index: number | null;
     offset?: number;
@@ -11,4 +11,5 @@ export interface InnerProps {
     scrollRef?: React.RefObject<HTMLElement | null>;
 }
 export declare const inner: (props: InnerProps) => Middleware;
+export {};
 //# sourceMappingURL=inner.d.ts.map

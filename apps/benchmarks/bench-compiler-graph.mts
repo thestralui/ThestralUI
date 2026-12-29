@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
@@ -95,36 +95,42 @@ if (bundle) {
   const out = mkdtempSync(join(cache, 'compiler-graph-'))
   const results: Record<string, any> = {}
   try {
+    // Read the comparison tree independently of the current source layout.
+    const matches = execFileSync(
+      'git',
+      [
+        'grep',
+        '-l',
+        '-E',
+        '"name"[[:space:]]*:[[:space:]]*"@thestralui/compiler-core"',
+        baseCommit,
+        '--',
+        '*/package.json',
+      ],
+      { cwd: root, encoding: 'utf8' }
+    )
+      .trim()
+      .split('\n')
+    if (matches.length !== 1)
+      throw Error('Expected one compiler-core workspace at ' + baseCommit)
+    const previous = dirname(matches[0].slice(baseCommit.length + 1))
+    const archive = execFileSync('git', ['archive', baseCommit, previous + '/src'], {
+      cwd: root,
+    })
+    execFileSync('tar', ['-xf', '-', '-C', out], { input: archive })
     for (const arm of ['before', 'after']) {
       const outfile = join(out, `${arm}.mjs`)
       await build({
-        entryPoints: [join(root, 'code/compiler/compiler-core/src/index.ts')],
+        entryPoints: [
+          arm === 'before'
+            ? join(out, previous, 'src/index.ts')
+            : join(root, 'devtools/compiler/src/index.ts'),
+        ],
         outfile,
         bundle: true,
         platform: 'node',
         format: 'esm',
         packages: 'external',
-        plugins:
-          arm === 'before'
-            ? [
-                {
-                  name: 'baseline-compiler-core',
-                  setup(builder) {
-                    builder.onLoad(
-                      { filter: /compiler-core\/src\/.*\.tsx?$/ },
-                      (args) => ({
-                        contents: execFileSync(
-                          'git',
-                          ['show', `${baseCommit}:${relative(root, args.path)}`],
-                          { cwd: root, encoding: 'utf8' }
-                        ),
-                        loader: args.path.endsWith('.tsx') ? 'tsx' : 'ts',
-                      })
-                    )
-                  },
-                },
-              ]
-            : [],
       })
       results[arm] = JSON.parse(
         execFileSync(

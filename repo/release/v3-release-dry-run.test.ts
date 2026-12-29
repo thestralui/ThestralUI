@@ -227,7 +227,7 @@ describe('G1 temporary manifests', () => {
       },
       new Map([['thestralui', '4.0.0']]),
       '/repo',
-      'code/compiler/loader'
+      'devtools/bundlers/webpack'
     )
     expect(packed.name).toBe('@thestralui/thestralui-loader')
     expect(packed.publishConfig).toEqual({})
@@ -266,10 +266,10 @@ describe('G1 temporary manifests', () => {
     expect(normalize(unscopedCliSource, 'code/packages/sample-cli').bin).toEqual({
       'sample-cli': 'dist/cli.mjs',
     })
-    expect(normalize(nativeCiSource, 'code/packages/native-ci').bin).toEqual({
+    expect(normalize(nativeCiSource, 'devtools/native-ci').bin).toEqual({
       'native-ci': 'dist/cli.mjs',
     })
-    expect(normalize(cliSource, 'code/core/cli').bin).toEqual({
+    expect(normalize(cliSource, 'devtools/cli').bin).toEqual({
       tama: 'dist/index.cjs',
       thestralui: 'dist/index.cjs',
     })

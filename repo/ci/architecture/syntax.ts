@@ -60,7 +60,11 @@ export function inspectSyntax(
   const checkEffects =
     !ast.isDeclarationFile &&
     ring !== 'fixture' &&
-    !(ring === 'devtools' && /\/(?:bin|cli)(?:\/|\.)/.test(path)) &&
+    !(
+      ring === 'devtools' &&
+      (file.pkg.name === '@thestralui/cli' ||
+        /\/(?:bin|cli)(?:\/|\.)/.test(path.slice(file.pkg.dir.length)))
+    ) &&
     !(ring === 'thestralui' && /\/src\/setup[/.]/.test(path))
   for (const statement of ast.statements) {
     if (

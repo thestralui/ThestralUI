@@ -28,8 +28,8 @@
   },
   "publishConfig": {},
   "scripts": {
-    "build": "thestralui-build",
-    "watch": "thestralui-build --watch",
+    "build": "bun ../../../repo/build/package-sources.ts config-default && thestralui-build",
+    "watch": "bun ../../../repo/build/package-sources.ts config-default && thestralui-build --watch",
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
   },
@@ -37,7 +37,6 @@
     "@thestralui/animation-helpers": "workspace:*",
     "@thestralui/animations-css": "workspace:*",
     "@thestralui/animations-reanimated": "workspace:*",
-    "@thestralui/core": "workspace:*",
     "@thestralui/shorthands": "workspace:*",
     "@thestralui/web": "workspace:*"
   },

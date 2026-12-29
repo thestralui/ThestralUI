@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import ts from 'typescript-ast'
 import type { Finding, Project, Source } from './project'
 
-const library = /^code\/(?:core|ui)\/[^/]+\/src\//
+const library =
+  /^(?:code\/(?:core|ui)\/[^/]+|devtools\/(?:cli(?:\/[^/]+)?|create-thestralui|editor\/(?:language-service|vscode)|eslint-plugin))\/src\//
 const mobile = /\.(?:ios|android|native)\.[cm]?[jt]sx?$/
 const drawn =
   /(?:^|\/)(?:[^/]*(?:drawn|portable|fallback|same[-_]?style)[^/]*|PresentationSurface|PresentationButton|optionalNativeView|GaugeLabels|WebViewFrame|PlainFrame|SolidFrame)(?:\.[cm]?[jt]sx?)?(?:\/|$)/i
@@ -164,7 +165,7 @@ export function checkNativeControls(project: Project) {
   // Swift still needs availability guards to typecheck new APIs. Only the
   // compatibility helper can use availability alone to choose a glass design.
   for (const pkg of project.packages) {
-    if (!/^code\/(?:core|ui)\//.test(pkg.dir)) continue
+    if (!library.test(pkg.dir + '/src/')) continue
     const dir = join(project.root, pkg.dir, 'ios')
     if (!existsSync(dir)) continue
     for (const name of readdirSync(dir, { recursive: true, encoding: 'utf8' })) {

@@ -6,9 +6,7 @@
     "url": "git+https://github.com/roopism/thestralUI"
   },
   "workspaces": [
-    "./code/compiler/**/*",
     "./code/core/**/*",
-    "./code/lsp/npm/*",
     "./code/packages/**/*",
     "./code/ui/**/*",
     "./packages/**/*",
@@ -22,8 +20,10 @@
     "!./tests/perf/web/v2-control"
   ],
   "scripts": {
+    "prepare:sources": "bun repo/build/package-sources.ts",
     "postinstall": "bun ./repo/bootstrap/postinstall.ts",
     "build:force": "bun run clean:build && bun run build -- --force",
+    "generate:fonts": "bun ./repo/build/content/font-entries.ts",
     "build:js": "node ./repo/build/build-workspace.ts --skip-types",
     "build:types": "SKIP_JS=1 bun run build",
     "build:verbose": "bun run build -vvv",
@@ -34,7 +34,7 @@
     "check:unused": "knip --dependencies --workspace .",
     "check:thestralui": "bun ./repo/ci/check-thestralui.ts",
     "check:shorthand-declarations": "bun ./tests/packed-consumers/v3-canary/tests/shorthand-declarations.ts",
-    "check": "bun run check:deps && bun run check:unused && bun run check:thestralui && bun run check:references && bun run check:paths && bun run check:web-types && bun run check:lsp-pins && bun run check:shorthand-declarations && bun run gates:architecture && bun run gates:styling-and-scope:generated && bun run check:exports:web && bun run gates:typography && bun run gates:symbol-indicators && bun run gates:native-layout-literals && bun run gates:glass-tint && bun run check:rings",
+    "check": "bun run prepare:sources --check && bun run check:deps && bun run check:unused && bun run check:thestralui && bun run check:references && bun run check:paths && bun run check:web-types && bun run check:lsp-pins && bun run check:shorthand-declarations && bun run gates:architecture && bun run gates:styling-and-scope:generated && bun run check:exports:web && bun run gates:typography && bun run gates:symbol-indicators && bun run gates:native-layout-literals && bun run gates:glass-tint && bun run check:rings",
     "ci": "cie run --tier block",
     "clean:build": "node ./repo/build/build-workspace.ts --script clean:build",
     "clean:ts": "tsc -b --clean tsconfig.build.json",
@@ -81,7 +81,7 @@
     "registry:check": "bun ./repo/release/generate-registry.ts check",
     "registry:validate": "bun ./repo/release/generate-registry.ts validate",
     "registry:drift": "bun ./repo/release/generate-registry.ts drift",
-    "registry:test": "bun test repo/release/lib/registry/registry.test.ts",
+    "registry:test": "bun test devtools/registry/registry.test.ts",
     "registry:write-consumers": "bun ./repo/release/generate-registry.ts write-consumers",
     "scripts:format": "node -r esbuild-register ./repo/build/format.ts",
     "test:ci": "turbo test --concurrency=1",
@@ -94,7 +94,9 @@
     "typecheck:perf": "./repo/build/bun-run.sh @thestralui/monorepo-test test",
     "typecheck": "./repo/build/typecheck.sh",
     "watch:js": "SKIP_TYPES=1 bun run watch:packages",
-    "watch:packages": "SKIP_INITIAL_BUILD=1 node ./repo/build/build-workspace.ts --watch --skip-types",
+    "watch:sources": "bun run prepare:sources --watch",
+    "watch:packages": "npm-run-all --parallel watch:sources watch:workspace",
+    "watch:workspace": "SKIP_INITIAL_BUILD=1 node ./repo/build/build-workspace.ts --watch --skip-types",
     "watch:ts": "bun ./repo/build/watch-ts.ts",
     "watch": "npm-run-all --parallel watch:ts watch:packages",
     "repair:exports": "node repo/build/repair-exports.js",
@@ -122,7 +124,7 @@
     "gates:workflow-hardening": "bun run gates workflow-hardening",
     "gates:security-supply-chain": "bun run gates:security-supply-chain:tests && bun run gates:security-supply-chain:verify",
     "gates:security-supply-chain:linux": "python3 ./repo/ci/security-supply-chain-archives.py ./repo/ci/security-supply-chain-archives.ts",
-    "gates:security-supply-chain:tests": "tsc -p ci/probes && bun test ./ci/probes/renderer-policy.test.ts ./ci/probes/integrity.test.ts ./ci/probes/dependency-security.test.ts ./ci/probes/workflow-hardening.test.ts && bun ci/probes/renderer-integrity.self-test.ts && (cd code/compiler/vite-plugin && bun run test:web test/devIslandFile.test.ts) && (cd code/core/create-thestralui && bun run vitest run test/cloneStarter.test.ts)",
+    "gates:security-supply-chain:tests": "tsc -p ci/probes && bun test ./ci/probes/renderer-policy.test.ts ./ci/probes/integrity.test.ts ./ci/probes/dependency-security.test.ts ./ci/probes/workflow-hardening.test.ts && bun ci/probes/renderer-integrity.self-test.ts && (cd devtools/bundlers/vite && bun run test:web test/devIslandFile.test.ts) && (cd devtools/create-thestralui && bun run vitest run test/cloneStarter.test.ts)",
     "gates:security-supply-chain:verify": "bun run gates:commit-subject && bun run gates:dependency-integrity && bun run gates:packed-integrity && bun run gates:production-sbom && bun run gates:renderer-integrity && bun run gates:renderer-safety && bun run gates:source-integrity && bun run gates:workflow-hardening",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "gates:budget-integrity": "bun run gates budget-integrity",
@@ -180,6 +182,9 @@
     "test:android": "turbo run test:android --concurrency=1"
   },
   "devDependencies": {
+    "@csstools/color-helpers": "6.1.0",
+    "subset-font": "^2.1.0",
+    "tailwindcss": "4.3.0",
     "@jest/globals": "29.7.0",
     "@jridgewell/trace-mapping": "0.3.31",
     "@manypkg/cli": "^0.23.0",

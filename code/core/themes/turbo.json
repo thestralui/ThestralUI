@@ -1,0 +1,41 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
+        "$TURBO_ROOT$/packages/content/themes/src/*.ts*"
+      ],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        "src/defaults.ts",
+        "src/generated-v5-subtle.ts",
+        "src/generated-v5.ts",
+        "src/generated.ts",
+        "src/index.ts",
+        "src/tailwind-colors.ts",
+        "src/themeTypes.ts",
+        "src/tokens.ts",
+        "src/utils.ts",
+        "src/v5-color-scales.generated.ts",
+        "src/v5-color-scales.ts",
+        "src/v5-subtle.tsx",
+        "src/v5-tokens.ts",
+        "src/v5.tsx"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
+        "$TURBO_ROOT$/packages/content/themes/src/*.ts*",
+        "$TURBO_ROOT$/repo/build/content/check-palettes.ts"
+      ]
+    }
+  }
+}

@@ -8448,10 +8448,10 @@
       "tests/conformance/tailwind/thestralui.native.test.tsx": [
         "dump thestralui native coverage"
       ],
-      "code/compiler/metro-plugin/test/compilerCache.test.ts": [
+      "devtools/bundlers/metro/test/compilerCache.test.ts": [
         "Metro compiler cache > publishes optional diagnostic fields as valid stable JSON without blob churn"
       ],
-      "code/compiler/metro-plugin/test/frontend.test.ts": [
+      "devtools/bundlers/metro/test/frontend.test.ts": [
         "E4 Metro compiler frontend > includes the local compiler build in Metro’s transformed-module cache",
         "E4 Metro compiler frontend > keeps resolved web style helpers in an island bundle",
         "E4 Metro compiler frontend > keeps the plan-cache options hash stable when a sibling bundler re-emits content-hashed output",
@@ -8463,16 +8463,16 @@
         "E4 Metro compiler frontend > reuses per-file plans across processes and recompiles only what an edit reached",
         "E4 Metro compiler frontend > warns loudly when CommonJS interop hides every component from the analyzer"
       ],
-      "code/compiler/metro-plugin/test/islandCSS.test.ts": [
+      "devtools/bundlers/metro/test/islandCSS.test.ts": [
         "island CSS follows the serialized dependencies and prelude in module order"
       ],
-      "code/compiler/metro-plugin/test/metroResolver.test.ts": [
+      "devtools/bundlers/metro/test/metroResolver.test.ts": [
         "accepts the metro 0.87 resolver that expo sdk 58 ships",
         "resolves asset requires without a compiler source record",
         "resolves exported subpaths of symlinked packages without accepting broken paths",
         "resolves tsconfig paths aliases as the expo dev server does"
       ],
-      "code/compiler/static-tests/tests/babel.native.test.tsx": [
+      "tests/compiler/static/tests/babel.native.test.tsx": [
         "a hover clause on native stays on the runtime path",
         "a named group hover clause on native stays on the runtime path",
         "a named group press clause on native stays on the runtime path",
@@ -8502,7 +8502,7 @@
         "theme value extraction should work when no theme variables used",
         "theme value extraction should work when theme variables used"
       ],
-      "code/compiler/static-tests/tests/babel.web.test.tsx": [
+      "tests/compiler/static/tests/babel.web.test.tsx": [
         "Text with a hover clause and conditional spread preserves ternary",
         "a conditional theme-token color lowers to conditional var classes",
         "bails from non-deterministic values",
@@ -8540,27 +8540,27 @@
         "web styles are flattened on web",
         "web transition property is preserved"
       ],
-      "code/compiler/static-tests/tests/bailoutMetric.web.test.tsx": [
+      "tests/compiler/static/tests/bailoutMetric.web.test.tsx": [
         "test-app usecase bailout rate"
       ],
-      "code/compiler/static-tests/tests/cjsConfigEsmComponents.web.test.ts": [
+      "tests/compiler/static/tests/cjsConfigEsmComponents.web.test.ts": [
         "cjs config with esm components > installs the config into the core instance esm components use"
       ],
-      "code/compiler/static-tests/tests/compilerAst.web.test.ts": [
+      "tests/compiler/static/tests/compilerAst.web.test.ts": [
         "compiler AST lookup > does not decode ignored metadata while walking",
         "compiler AST lookup > preserves depth-first order and parent/key arguments",
         "compiler AST lookup > range-limited lookup agrees with full traversal for parsed TSX nodes",
         "compiler AST lookup > returns the first match without decoding its children or later siblings",
         "compiler AST lookup > uses the declaration parent for const, mutable, and non-variable symbols"
       ],
-      "code/compiler/static-tests/tests/componentDiscovery.web.test.tsx": [
+      "tests/compiler/static/tests/componentDiscovery.web.test.tsx": [
         "component discovery > a discovered HOC such as a themed icon is never flattened",
         "component discovery > a discovered module is evaluated once per project",
         "component discovery > a module with no components is remembered and does not retain siblings",
         "component discovery > flattens components imported from a package outside `components`",
         "component discovery > without a host evaluator the elements stay on the runtime path"
       ],
-      "code/compiler/static-tests/tests/concatClassName.web.test.tsx": [
+      "tests/compiler/static/tests/concatClassName.web.test.tsx": [
         "concatClassName - deduplicates identical hashed atomic classes",
         "concatClassName - keep media queries with different breakpoints",
         "concatClassName - keep media queries with different properties",
@@ -8579,7 +8579,7 @@
         "concatClassName - preserves numeric hashed atomic classes across the full hash range",
         "concatClassName - scopes pseudo styles inside media queries"
       ],
-      "code/compiler/static-tests/tests/conditionalLoweringParity.native.test.tsx": [
+      "tests/compiler/static/tests/conditionalLoweringParity.native.test.tsx": [
         "bails when multiple native conditionals resolve the same style key",
         "keeps native DOM mixed spreads on the runtime mapping path",
         "lowers a template-wrapped ternary the same way as the ternary it wraps",
@@ -8592,7 +8592,7 @@
         "native nested ternaries and logical AND preserve null guards",
         "preserves static spread precedence over an earlier conditional on native"
       ],
-      "code/compiler/static-tests/tests/conditionalLoweringParity.web.test.tsx": [
+      "tests/compiler/static/tests/conditionalLoweringParity.web.test.tsx": [
         "bails when multiple web conditionals resolve the same style key",
         "does not retain a default class removed by a logical AND branch on web",
         "keeps arbitrary non-style spread keys valid JSX",
@@ -8606,10 +8606,10 @@
         "lowers nested ternaries to nested ternary class expressions on web",
         "preserves static spread precedence over an earlier conditional on web"
       ],
-      "code/compiler/static-tests/tests/configBundleRace.web.test.tsx": [
+      "tests/compiler/static/tests/configBundleRace.web.test.tsx": [
         "esbundleThestralUIConfig concurrency > concurrent bundles of the same outfile all succeed"
       ],
-      "code/compiler/static-tests/tests/detectModuleFormat.web.test.tsx": [
+      "tests/compiler/static/tests/detectModuleFormat.web.test.tsx": [
         "detectModuleFormat > .cjs extension returns cjs",
         "detectModuleFormat > .cjs overrides package.json type: module",
         "detectModuleFormat > .mjs extension returns esm",
@@ -8621,7 +8621,7 @@
         "detectModuleFormat > type: commonjs in package.json returns cjs",
         "detectModuleFormat > type: module in package.json returns esm"
       ],
-      "code/compiler/static-tests/tests/domCompiledRuntime.native.test.tsx": [
+      "tests/compiler/static/tests/domCompiledRuntime.native.test.tsx": [
         "a separately compiled Text leaf retains inherited semantic lineHeight",
         "compiled JSX and createElement literals render with inherited text styles",
         "compiled and runtime tags allow positive tabIndex to receive focus",
@@ -8631,7 +8631,7 @@
         "native runtime tag matches compiled output",
         "the compiled native platform fixture renders hosts, styles and interaction"
       ],
-      "code/compiler/static-tests/tests/domConformance.native.test.tsx": [
+      "tests/compiler/static/tests/domConformance.native.test.tsx": [
         "dynamic hidden stays on the native runtime path",
         "every declared event either lowers or produces its documented native diagnostic",
         "every supported semantic tag lowers to its declared primitive",
@@ -8646,48 +8646,48 @@
         "native style context clauses lower to the ThestralUI runtime context path",
         "native text controls lower input semantics and standalone style handles"
       ],
-      "code/compiler/static-tests/tests/domConformance.web.test.tsx": [
+      "tests/compiler/static/tests/domConformance.web.test.tsx": [
         "standalone handles share ThestralUI pseudo, media and theme lowering",
         "standalone inline, array and conditional handles compose in compiled calls",
         "standalone style handles lower without a runtime style call",
         "web lowering preserves strict host behavior defaults and aliases"
       ],
-      "code/compiler/static-tests/tests/domLowering.native.test.tsx": [
+      "tests/compiler/static/tests/domLowering.native.test.tsx": [
         "native DOM elements lower to backing primitives and wrap literal text",
         "native diagnostics reject unsupported table semantics without inventing output"
       ],
-      "code/compiler/static-tests/tests/domLowering.web.test.tsx": [
+      "tests/compiler/static/tests/domLowering.web.test.tsx": [
         "DOM elements lower to literal tags through every normalized element form",
         "DOM table diagnostics cover unsupported props, tags and nesting",
         "web and native DOM fixture bundles contain no semantic-reference runtime"
       ],
-      "code/compiler/static-tests/tests/domNormalization.web.test.tsx": [
+      "tests/compiler/static/tests/domNormalization.web.test.tsx": [
         "imported html members normalize through JSX and runtime element forms",
         "materialization preserves syntax-level literal origin",
         "non-html and unimported member targets keep the existing rejection"
       ],
-      "code/compiler/static-tests/tests/domPlatformFixture.test.tsx": [
+      "tests/compiler/static/tests/domPlatformFixture.test.tsx": [
         "one platform fixture compiles to semantic web and native host outcomes"
       ],
-      "code/compiler/static-tests/tests/domStyleProps.web.test.tsx": [
+      "tests/compiler/static/tests/domStyleProps.web.test.tsx": [
         "an html element carrying a style prop lowers to CSS on its semantic tag",
         "an html element with a spread is not rewritten either",
         "an html element with only strict DOM props still rewrites"
       ],
-      "code/compiler/static-tests/tests/dynamicDomain.native.test.tsx": [
+      "tests/compiler/static/tests/dynamicDomain.native.test.tsx": [
         "a className template over a static array lowers per class string",
         "a static array member lowers to a lookup of resolved styles",
         "an arithmetic scale stays on the runtime path",
         "an arithmetic width lowers to a passthrough style key"
       ],
-      "code/compiler/static-tests/tests/dynamicPartial.native.test.tsx": [
+      "tests/compiler/static/tests/dynamicPartial.native.test.tsx": [
         "native opacity partial extraction preserves static and dynamic host styles"
       ],
-      "code/compiler/static-tests/tests/dynamicVariantLowering.native.test.tsx": [
+      "tests/compiler/static/tests/dynamicVariantLowering.native.test.tsx": [
         "styled definitions visible in the graph > the evaluated config beats one derived from a package source literal",
         "styled definitions visible in the graph > the object form keeps its options when a static config follows"
       ],
-      "code/compiler/static-tests/tests/e2-parity.web.test.ts": [
+      "tests/compiler/static/tests/e2-parity.web.test.ts": [
         "E2 shared IR parity with frozen legacy observations > 'createElement' closes a frozen legacy coverage gap",
         "E2 shared IR parity with frozen legacy observations > 'jsx runtime' closes a frozen legacy coverage gap",
         "E2 shared IR parity with frozen legacy observations > cross-file host-resolved constants close a frozen legacy graph gap",
@@ -8696,7 +8696,7 @@
         "E2 shared IR parity with frozen legacy observations > ordered spread and duplicate override are preserved past a frozen legacy deopt",
         "E2 shared IR parity with frozen legacy observations > static conditional values"
       ],
-      "code/compiler/static-tests/tests/e3-lowerer.web.test.ts": [
+      "tests/compiler/static/tests/e3-lowerer.web.test.ts": [
         "E3 shared ThestralUI lowerer > acceptsClassName false leaves the complete candidate byte-identical",
         "E3 shared ThestralUI lowerer > compares logical and physical property ownership before partial extraction",
         "E3 shared ThestralUI lowerer > compares value-dependent flex and normalized shadow ownership",
@@ -8760,7 +8760,7 @@
         "template literals carrying a static branch program > multiplies two holes in one value into a decision tree",
         "template literals carrying a static branch program > refuses a hole whose falsy side is the operand itself"
       ],
-      "code/compiler/static-tests/tests/extract.web.test.tsx": [
+      "tests/compiler/static/tests/extract.web.test.tsx": [
         "extract-tests > converts a style object to class names",
         "extract-tests > expands and resolves shorthand props",
         "extract-tests > handles flexWrap property",
@@ -8768,7 +8768,7 @@
         "extract-tests > handles various flex properties",
         "extract-tests > supports RTL properties"
       ],
-      "code/compiler/static-tests/tests/flatValues.web.test.tsx": [
+      "tests/compiler/static/tests/flatValues.web.test.tsx": [
         "a clause-bearing string flattens to a plain element with a program class",
         "a dynamic clause string bails to the runtime component",
         "a flat conditional object flattens exactly like its clause string",
@@ -8783,7 +8783,7 @@
         "transform axis programs with transition carry their composition class and transition class",
         "web platform clauses compile above the deepest platform-less clause"
       ],
-      "code/compiler/static-tests/tests/flatten.native.test.tsx": [
+      "tests/compiler/static/tests/flatten.native.test.tsx": [
         "flatten-tests > allow invalid identifier",
         "flatten-tests > bails on asChild — the runtime renders a Slot, not a host view",
         "flatten-tests > bails on pointer event handlers — usePointerEvents maps them to touch at runtime",
@@ -8801,19 +8801,19 @@
         "flatten-tests > work with experimentalFlattenThemesOnNative",
         "flatten-tests > work with experimentalFlattenThemesOnNative + ternary"
       ],
-      "code/compiler/static-tests/tests/fonts.web.test.tsx": [
+      "tests/compiler/static/tests/fonts.web.test.tsx": [
         "a conditional font family lowers to a conditional font class",
         "font family across media queries",
         "font size lowers to a family-independent variable"
       ],
-      "code/compiler/static-tests/tests/isClauseObject.native.test.tsx": [
+      "tests/compiler/static/tests/isClauseObject.native.test.tsx": [
         "keeps empty, unknown and structured keys out of the modifier registry",
         "recognizes an inherited first clause without evaluating its payload"
       ],
-      "code/compiler/static-tests/tests/islandTheme.web.test.ts": [
+      "tests/compiler/static/tests/islandTheme.web.test.ts": [
         "the compiled theme bridge replays layers without shipping the live CSS emitter"
       ],
-      "code/compiler/static-tests/tests/loadThestralUI.web.test.tsx": [
+      "tests/compiler/static/tests/loadThestralUI.web.test.tsx": [
         "esbundleThestralUIConfig platform defines > platform=native inlines THESTRALUI_TARGET as \"native\" and leaves EXPO_OS alone",
         "esbundleThestralUIConfig platform defines > platform=native selects react-native and caller package exports",
         "esbundleThestralUIConfig platform defines > platform=web inlines THESTRALUI_TARGET and EXPO_OS as \"web\"",
@@ -8827,25 +8827,25 @@
         "resolveWebOrNativeSpecificEntry > platform=native picks .native variant",
         "resolveWebOrNativeSpecificEntry > platform=web picks .web variant"
       ],
-      "code/compiler/static-tests/tests/mediaInVariants.native.test.tsx": [
+      "tests/compiler/static/tests/mediaInVariants.native.test.tsx": [
         "a variant carrying a media block stays on the runtime path",
         "a variant without media still flattens",
         "branded dynamics and resolver chains flatten with static props",
         "core style pieces retain a runtime fallback on native",
         "resolver chains deopt when an ordinary readable prop is unknown"
       ],
-      "code/compiler/static-tests/tests/mediaInVariants.web.test.tsx": [
+      "tests/compiler/static/tests/mediaInVariants.web.test.tsx": [
         "a flat media clause at the call site overrides the frame media",
         "a flat media clause merges into the frame media rather than replacing it",
         "a locally defined styled() flattens when given one of its own variants",
         "a variant carrying a media block keeps it at that breakpoint",
         "without the variant the frame media still applies"
       ],
-      "code/compiler/static-tests/tests/memoize.web.test.ts": [
+      "tests/compiler/static/tests/memoize.web.test.ts": [
         "memoize forwards the receiver and arguments to the resolver and callback",
         "memoize validates both callbacks and caches undefined by the first argument"
       ],
-      "code/compiler/static-tests/tests/moduleFormat.web.test.tsx": [
+      "tests/compiler/static/tests/moduleFormat.web.test.tsx": [
         "esbuild format based on detected module type > .cjs file produces cjs output even in type:module project",
         "esbuild format based on detected module type > .mjs file produces esm output",
         "esbuild format based on detected module type > cjs output can be loaded via require()",
@@ -8855,7 +8855,7 @@
         "esbuild format based on detected module type > esm output uses .mjs extension for temp file",
         "esbuild format based on detected module type > esm project produces import/export in output"
       ],
-      "code/compiler/static-tests/tests/nativeClausePrograms.native.test.tsx": [
+      "tests/compiler/static/tests/nativeClausePrograms.native.test.tsx": [
         "a chain that names web is dead whatever else it names",
         "a clause inside the styled definition still retains",
         "a conditional branch carrying a live clause retains, a static one folds",
@@ -8865,14 +8865,14 @@
         "reduces the static clause in every branch of a conditional element",
         "the last matching native clause wins"
       ],
-      "code/compiler/static-tests/tests/nativeConfigIdentity.native.test.tsx": [
+      "tests/compiler/static/tests/nativeConfigIdentity.native.test.tsx": [
         "the same native config resolves the Glass control target for each device platform"
       ],
-      "code/compiler/static-tests/tests/nativeShorthands.native.test.tsx": [
+      "tests/compiler/static/tests/nativeShorthands.native.test.tsx": [
         "equal sides hoist as one shorthand per family",
         "unequal sides and other family keys keep the longhands"
       ],
-      "code/compiler/static-tests/tests/planCache.web.test.ts": [
+      "tests/compiler/static/tests/planCache.web.test.ts": [
         "compiler project stamp > follows the bytes of the files the project named, and refuses to exist without them",
         "compiler project stamp > loadCompilerProject carries NODE_ENV into the stamp it hands every host",
         "compiler project stamp > the stamp reads engine package bytes, not just their version",
@@ -8884,25 +8884,25 @@
         "per-module compile cache identity > an import cycle still produces one stable digest",
         "per-module compile cache identity > external modules are opaque, so leaving them out of the closure is safe"
       ],
-      "code/compiler/static-tests/tests/scopedConstants.web.test.tsx": [
+      "tests/compiler/static/tests/scopedConstants.web.test.tsx": [
         "function-scope constants fold and shadowing parameters do not"
       ],
-      "code/compiler/static-tests/tests/selectionProjection.native.test.tsx": [
+      "tests/compiler/static/tests/selectionProjection.native.test.tsx": [
         "native compiler preserves selection for userSelect=none",
         "native compiler preserves selection for userSelect=text"
       ],
-      "code/compiler/static-tests/tests/skinSubpaths.native.test.tsx": [
+      "tests/compiler/static/tests/skinSubpaths.native.test.tsx": [
         "a styled component subpath lowers on native",
         "only a native opt-in retains the runtime host"
       ],
-      "code/compiler/static-tests/tests/skinSubpaths.web.test.tsx": [
+      "tests/compiler/static/tests/skinSubpaths.web.test.tsx": [
         "a styled component subpath lowers on web"
       ],
-      "code/compiler/static-tests/tests/ssrThemeRepro.web.test.tsx": [
+      "tests/compiler/static/tests/ssrThemeRepro.web.test.tsx": [
         "chained theme and media clauses extract in one pass",
         "tokens inside theme clauses resolve to CSS variables"
       ],
-      "code/compiler/static-tests/tests/staticEvaluationDiagnostics.web.test.ts": [
+      "tests/compiler/static/tests/staticEvaluationDiagnostics.web.test.ts": [
         "static evaluation diagnostics > applies the explicit ignore to ESM component evaluation",
         "static evaluation diagnostics > bundles the reanimated compiler driver for native config evaluation",
         "static evaluation diagnostics > bundles the reanimated compiler driver for web config evaluation",
@@ -8917,10 +8917,10 @@
         "static evaluation diagnostics > reports top-level await when the requested output cannot represent it",
         "static evaluation diagnostics > resolves a relative config from the process root when the adapter root differs"
       ],
-      "code/compiler/static-tests/tests/styleObjectLowering.native.test.tsx": [
+      "tests/compiler/static/tests/styleObjectLowering.native.test.tsx": [
         "a conditional style member lowers to a per-branch native style program"
       ],
-      "code/compiler/static-tests/tests/styleObjectLowering.web.test.tsx": [
+      "tests/compiler/static/tests/styleObjectLowering.web.test.tsx": [
         "a conditional style member over an inline direct prop stays at runtime",
         "a conditional style member stays inline",
         "a dynamic direct prop under a static style member stays at runtime",
@@ -8928,7 +8928,7 @@
         "a style object with a spread stays at runtime",
         "an inline dynamic prop and a conditional prop lower on one element"
       ],
-      "code/compiler/static-tests/tests/styled.web.test.tsx": [
+      "tests/compiler/static/tests/styled.web.test.tsx": [
         "styled() tests > cross-file styled() optimization > extracts CSS for styled component imported from another file",
         "styled() tests > deopts a branded dynamic whose callsite value is unknown",
         "styled() tests > deopts a resolver callsite when any readable prop is unknown",
@@ -8940,7 +8940,7 @@
         "styled() tests > extracts to className at call-site",
         "styled() tests > loads dynamic styled() in file and extracts CSS"
       ],
-      "code/compiler/static-tests/tests/styledDefinition.native.test.tsx": [
+      "tests/compiler/static/tests/styledDefinition.native.test.tsx": [
         "a clause inside a variant stays on the runtime path",
         "a flat conditional object as a variant prop stays on the runtime path",
         "a flat conditional object inside a variant stays on the runtime path",
@@ -8963,10 +8963,10 @@
         "an inline media prop still bails",
         "an inline press clause still bails"
       ],
-      "code/compiler/static-tests/tests/tailwindDynamicClassName.native.test.tsx": [
+      "tests/compiler/static/tests/tailwindDynamicClassName.native.test.tsx": [
         "a conditional className lowers to a per-branch native style program"
       ],
-      "code/compiler/static-tests/tests/tailwindDynamicClassName.web.test.tsx": [
+      "tests/compiler/static/tests/tailwindDynamicClassName.web.test.tsx": [
         "dynamic className on a tailwind View > a conditional lowers to per-branch classes around the shared ones",
         "dynamic className on a tailwind View > a conditional under a transition lowers its transitioned properties to conditional inline values",
         "dynamic className on a tailwind View > a domain wider than 32 strings stays on the runtime path",
@@ -8977,12 +8977,12 @@
         "dynamic className on a tailwind View > an opaque string stays on the runtime path",
         "dynamic className on a tailwind View > the index may be arithmetic over the array length"
       ],
-      "code/compiler/static-tests/tests/tailwindHTML.native.test.tsx": [
+      "tests/compiler/static/tests/tailwindHTML.native.test.tsx": [
         "html tags retain their configured frontend when lowering native classes",
         "html tags retain their discovered frontend when lowering native classes",
         "styled(html.div, baseClassName) lowers native classes with base layout overriding block defaults"
       ],
-      "code/compiler/static-tests/tests/themedFlatten.native.test.tsx": [
+      "tests/compiler/static/tests/themedFlatten.native.test.tsx": [
         "a text with an expression child flattens and gives element children its metrics",
         "compiler table states equal runtime-mode pushes after color processing",
         "conditional themed candidates keep their existing output",
@@ -9001,10 +9001,10 @@
         "theme values with opacity modifiers stay on the runtime path",
         "web output is identical when the native fast path flag is on"
       ],
-      "code/compiler/static-tests/tests/tsconfigPaths.web.test.ts": [
+      "tests/compiler/static/tests/tsconfigPaths.web.test.ts": [
         "tsconfig path resolution > parses JSONC and resolves the most specific alias from the config directory"
       ],
-      "code/compiler/static-tests/tests/webAlignment.web.test.tsx": [
+      "tests/compiler/static/tests/webAlignment.web.test.tsx": [
         "JSX keeps conditional, parenthesized and aliased slot roots clonable",
         "a stack with onClick keeps its keyboard activation after web extraction",
         "accessibilityLabel is NOT converted to aria-label",
@@ -9026,7 +9026,7 @@
         "styled native accessibility defaults retain their mapping on the client",
         "tabIndex is preserved in extracted output"
       ],
-      "code/compiler/static-tests/tests/webpack.test.tsx": [
+      "tests/compiler/static/tests/webpack.test.tsx": [
         "webpack-tests > 1. extracts to a div for simple views, flat transforms",
         "webpack-tests > 10. extracts Text",
         "webpack-tests > 12. ternary multiple on same key",
@@ -9048,17 +9048,17 @@
         "webpack-tests > 8. styleExpansions",
         "webpack-tests > 9. combines with classname"
       ],
-      "code/compiler/static-tests/tests/zeroGraph.web.test.ts": [
+      "tests/compiler/static/tests/zeroGraph.web.test.ts": [
         "the zero graph gate > does not report a project's own modules for being named like ThestralUI",
         "the zero graph gate > holds when the entry is not the project's own module",
         "the zero graph gate > names the owning package in the failure, which the path does not show",
         "the zero graph gate > still reports a resolved ThestralUI dependency in that same project"
       ],
-      "code/compiler/vite-plugin/test/buildConfigLoader.test.ts": [
+      "devtools/bundlers/vite/test/buildConfigLoader.test.ts": [
         "evaluates thestralui.build.ts and reports every file it read",
         "retries a build config that failed to evaluate"
       ],
-      "code/compiler/vite-plugin/test/compiler.test.ts": [
+      "devtools/bundlers/vite/test/compiler.test.ts": [
         "Vite-owned resolver graph lowers compiled JSX and invalidates linked aliases",
         "a fresh frontend reuses plans off disk and recompiles what a dependency edit reached",
         "frontend isolates client (12px) then ssr (24px) resolver graphs",
@@ -9066,14 +9066,14 @@
         "generic compiler session consumes only canonical host-resolved modules",
         "generic compiler session serializes updates behind an active compile"
       ],
-      "code/compiler/vite-plugin/test/compilerStats.test.ts": [
+      "devtools/bundlers/vite/test/compilerStats.test.ts": [
         "compiler stats reports are deterministic, relative, and machine readable"
       ],
-      "code/compiler/vite-plugin/test/devIslandFile.test.ts": [
+      "devtools/bundlers/vite/test/devIslandFile.test.ts": [
         "dev island routes resolve only exact filenames produced by the build",
         "island builds reuse the plugin factory with a shared artifact and no nested zero build"
       ],
-      "code/compiler/vite-plugin/test/loadThestralUI.test.ts": [
+      "devtools/bundlers/vite/test/loadThestralUI.test.ts": [
         "adds each config dependency to the watcher once, however many edits land",
         "clears loader state when closing an owned environment fails",
         "dev server close waits for the pending compiler generation",
@@ -9092,21 +9092,21 @@
         "regenerates config artifacts on imported token edits with extraction disabled",
         "serializes compiler and config loads while retaining unrelated modules"
       ],
-      "code/compiler/vite-plugin/test/static-parser.test.ts": [
+      "devtools/bundlers/vite/test/static-parser.test.ts": [
         "adds exports for local component declarations without rewriting source"
       ],
-      "code/core/cli/tests/buildCompiler.test.ts": [
+      "devtools/cli/tests/buildCompiler.test.ts": [
         "CLI shared compiler runtime > loads the built CommonJS entry and compiles one file with CSS",
         "strict project checking > builds a fresh config, rejects a typo, and checks subsequent edits"
       ],
-      "code/core/cli/tests/buildOutputAround.test.ts": [
+      "devtools/cli/tests/buildOutputAround.test.ts": [
         "cleans up generated web output after a wrapped command",
         "protects existing web overrides when scanning .",
         "protects existing web overrides when scanning App.tsx",
         "writes web output beside the .jsx source",
         "writes web output beside the .tsx source"
       ],
-      "code/core/cli/tests/generatePrompt.test.ts": [
+      "devtools/cli/tests/generatePrompt.test.ts": [
         "generateMarkdown > emits both forms when styleValueSyntax is undefined or both",
         "generateMarkdown > emits media polarity in words and valid media hook access",
         "generateMarkdown > emits named control sizes table",
@@ -9119,15 +9119,15 @@
         "setup-prompt > emits shorthand props on View in setup template",
         "setup-prompt > passes explicit syntax through"
       ],
-      "code/core/cli/tests/generateTypes.test.ts": [
+      "devtools/cli/tests/generateTypes.test.ts": [
         "generates property types for the exported declarations in the configured files",
         "rejects a missing project before writing any declarations"
       ],
-      "code/core/cli/tests/iconsCli.test.ts": [
+      "devtools/cli/tests/iconsCli.test.ts": [
         "thestralui icons add > fails on unknown icons and mismatched options without writing",
         "thestralui icons add > generates themed components and an index from a folder of svgs"
       ],
-      "code/core/cli/tests/insertCssImport.test.ts": [
+      "devtools/cli/tests/insertCssImport.test.ts": [
         "insertCssImport > should handle directive with semicolon",
         "insertCssImport > should handle directive without newline after it",
         "insertCssImport > should handle empty file",
@@ -9140,19 +9140,19 @@
         "insertCssImport > should preserve CRLF after a directive",
         "insertCssImport > should preserve multiple newlines after directive"
       ],
-      "code/core/cli/tests/mergeCssRules.test.ts": [
+      "devtools/cli/tests/mergeCssRules.test.ts": [
         "mergeCssRules > writes each rule once and keeps each hover after its base rule"
       ],
-      "code/core/cli/tests/migrateCli.test.ts": [
+      "devtools/cli/tests/migrateCli.test.ts": [
         "thestralui migrate > prints concise command help",
         "thestralui migrate > prints the v1 to v3 migration prompt with a v1 to v2 pass first",
         "thestralui migrate > prints the v2 to v3 migration prompt"
       ],
-      "code/core/cli/tests/previewTheme.test.ts": [
+      "devtools/cli/tests/previewTheme.test.ts": [
         "preview sends the full encoded theme to the default browser once",
         "printing the preview URL does not open a browser"
       ],
-      "code/core/cli/tests/toTailwindCli.test.ts": [
+      "devtools/cli/tests/toTailwindCli.test.ts": [
         "thestralui to-tailwind CLI > --config that fails to load ABORTS, no write",
         "thestralui to-tailwind CLI > --config with an invalid shape ABORTS",
         "thestralui to-tailwind CLI > --rename-dom opts INTO DOM renaming",
@@ -9164,7 +9164,7 @@
         "thestralui to-tailwind CLI > arbitrary components UNTOUCHED; known compound (Sheet.*) converts",
         "thestralui to-tailwind CLI > dry-run with no config documents bare-name fallback, PRESERVES components, shows output"
       ],
-      "code/core/cli/tests/toTailwindDefaultConfig.test.ts": [
+      "devtools/cli/tests/toTailwindDefaultConfig.test.ts": [
         "to-tailwind bundled default names > matches every default v6 config name without runtime config dependencies"
       ],
       "code/core/core-test/ForcedScheme.ios.test.tsx": [
@@ -11440,7 +11440,7 @@
         "createThemes types > derives recursively generated names and theme keys",
         "createThemes types > rejects invalid values and keys"
       ],
-      "code/core/create-thestralui/test/cli.test.ts": [
+      "devtools/create-thestralui/test/cli.test.ts": [
         "create-thestralui CLI > should create essential files",
         "create-thestralui CLI > should create the project directory",
         "create-thestralui CLI > should display the project name",
@@ -11458,10 +11458,10 @@
         "generates an app from the exact release recorded in the installed CLI",
         "scaffolds Expo and Next with a local design workspace and released library versions"
       ],
-      "code/core/create-thestralui/test/cloneStarter.test.ts": [
+      "devtools/create-thestralui/test/cloneStarter.test.ts": [
         "passes the CI branch to Git as one argument without a shell"
       ],
-      "code/core/create-thestralui/test/starters.test.ts": [
+      "devtools/create-thestralui/test/starters.test.ts": [
         "remix starter > builds for web",
         "remix starter > does not depend on @thestralui/cli or @thestralui/core directly",
         "remix starter > has workspace:* thestralui deps",
@@ -11543,7 +11543,7 @@
         "expectTypeOf<StrictDOMPropsByTag['div']>().not.toHaveProperty('href')",
         "expectTypeOf<['a', 'b']>().not.toExtend<StrictDOMInputProps['value']>()"
       ],
-      "code/core/eslint-plugin/test/guard.test.ts": [
+      "devtools/eslint-plugin/test/guard.test.ts": [
         "configs.app > turns every guard rule on as an error",
         "no-foreign-ui > invalid > import styled from 'styled-components'",
         "no-foreign-ui > invalid > import { Box } from 'legacy-kit/box'",
@@ -11615,7 +11615,7 @@
         "strict-tokens > valid > createThestralUI(config)",
         "strict-tokens > valid > createThestralUI({ ...config, settings: { allowedStyleValues: 'strict' } })"
       ],
-      "code/core/eslint-plugin/test/oxlint.test.ts": [
+      "devtools/eslint-plugin/test/oxlint.test.ts": [
         "valid-flat-values > accepts real source whose static values match the configured grammar",
         "valid-flat-values > autofixes only the grammar-canonical spelling and becomes idempotent",
         "valid-flat-values > reports every clause-bearing prop the runtime keeps on the legacy path",
@@ -11643,14 +11643,14 @@
         "preserves style output and delivers one sample after each observed commit",
         "sends no style samples for server or suspended renders"
       ],
-      "code/core/language-service/test/check.test.ts": [
+      "devtools/editor/language-service/test/check.test.ts": [
         "checkStyleFiles > formats readable code frames",
         "checkStyleFiles > honors gitignore while walking a repository",
         "checkStyleFiles > reports every diagnostic in a project with positions",
         "checkStyleFiles > strict mode passes through to diagnostics",
         "checkStyleFiles > throws a helpful error without the config artifact"
       ],
-      "code/core/language-service/test/core.test.ts": [
+      "devtools/editor/language-service/test/core.test.ts": [
         "createStyleTooling > collects color swatches including opacity and literals",
         "createStyleTooling > completes configured values and modifiers",
         "createStyleTooling > diagnoses the full program",
@@ -13665,11 +13665,11 @@
         "v6 theme types > accepts earlier authored themes and types generated strokes as strings",
         "v6 theme types > keeps generated names and keys finite"
       ],
-      "code/core/to-tailwind/src/__tests__/distParity.test.ts": [
+      "devtools/cli/to-tailwind/src/__tests__/distParity.test.ts": [
         "built dist export parity > ESM, CJS, and react-native outputs emit the same token names",
         "built dist export parity > built package excludes tests and retains every export condition"
       ],
-      "code/core/to-tailwind/src/__tests__/transform.test.ts": [
+      "devtools/cli/to-tailwind/src/__tests__/transform.test.ts": [
         "thestraluiToTailwind > complex examples > config-less legacy theme names stay literal for the migration codemod",
         "thestraluiToTailwind > complex examples > preserves non-thestralui elements",
         "thestraluiToTailwind > complex examples > real doc example: card layout",
@@ -13965,7 +13965,7 @@
         "an input variant accepts the input color styles",
         "neither attributes nor a styled HOC allow theme in a variant"
       ],
-      "code/packages/babel-plugin-fully-specified/__tests__/index.test.ts": [
+      "devtools/compiler/babel/__tests__/index.test.ts": [
         "local imports > default import",
         "local imports > dynamic import()",
         "local imports > named import",
@@ -13979,10 +13979,10 @@
         "transforming actual files > native output extension resolves native sibling files",
         "transforming actual files > native output leaves platform-split imports extensionless"
       ],
-      "code/packages/build/__tests__/fixtures/simple-package/src/ignored.test-d.ts": [
+      "devtools/package-build/__tests__/fixtures/simple-package/src/ignored.test-d.ts": [
         "keeps type-only fixtures out of package builds"
       ],
-      "code/packages/build/__tests__/integration.test.ts": [
+      "devtools/package-build/__tests__/integration.test.ts": [
         "thestralui-build integration test > builds subpath-only packages without advertising a root entry",
         "thestralui-build integration test > does not follow symlinked directories while pruning dist",
         "thestralui-build integration test > does not prune prior afterBuild artifacts when afterBuild fails",

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseBorderShorthand } from '../web/src/helpers/parseBorderShorthand.native'
+import { parseBorderShorthand } from '../web/src/helpers/parseBorderShorthand'
 
 test.each(['double', 'groove', 'ridge', 'inset', 'outset'])(
   'native %s borders fall back to a supported solid stroke',

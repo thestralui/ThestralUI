@@ -1,3 +1,4 @@
+import { targetInset } from './targetInset'
 import {
   isAndroid,
   isNativeDesktop,
@@ -71,12 +72,6 @@ function distribute(style: StyleProp<ViewStyle>, host: FrameStyle, mark: FrameSt
   }
 }
 
-function targetInset(side: number, min: unknown, max: unknown) {
-  const lower = typeof min === 'number' ? min : 0
-  const upper = typeof max === 'number' ? max : Infinity
-  return Math.max(0, minimum - Math.max(lower, Math.min(side, upper))) / 2
-}
-
 function ControlFrame({
   ref,
   onLayout,
@@ -132,8 +127,8 @@ function ControlFrame({
         </View>
       )
     }
-    const dx = targetInset(mark.width, mark.minWidth, mark.maxWidth)
-    const dy = targetInset(mark.height, mark.minHeight, mark.maxHeight)
+    const dx = targetInset(minimum, mark.width, mark.minWidth, mark.maxWidth)
+    const dy = targetInset(minimum, mark.height, mark.minHeight, mark.maxHeight)
     host.marginLeft = left - dx
     host.marginRight = right - dx
     host.marginTop = top - dy

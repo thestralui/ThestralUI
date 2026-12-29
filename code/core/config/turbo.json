@@ -1,0 +1,28 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
+        "$TURBO_ROOT$/packages/content/presets/src/*.ts*"
+      ],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        "src/fonts.ts",
+        "src/media.ts",
+        "src/settings.ts",
+        "src/v5-fonts.ts",
+        "src/v5-preset.ts",
+        "src/v5-subtle.ts",
+        "src/v5.ts",
+        "src/v6-base-preset.ts",
+        "src/v6-preset.ts",
+        "src/v6-tailwind-scales.generated.ts"
+      ]
+    }
+  }
+}

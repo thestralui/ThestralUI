@@ -1,0 +1,36 @@
+{
+  "name": "@thestralui/codemod-flat-values",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "thestralui-codemod-flat-values": "dist/index.mjs"
+  },
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "dist"
+  ],
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build --skip-native --skip-types",
+    "watch": "bun run build --watch",
+    "clean": "thestralui-build clean",
+    "clean:build": "thestralui-build clean:build",
+    "dry-run": "cd ../../.. && bun devtools/cli/codemod-flat-values/src/index.ts --report devtools/cli/codemod-flat-values/dry-run-report.md apps/harness/src/usecases code/ui/thestralui/src/components/Button.tsx",
+    "write": "cd ../../.. && bun devtools/cli/codemod-flat-values/src/index.ts --write --report devtools/cli/codemod-flat-values/dry-run-report.md apps/harness/src/usecases code/ui/thestralui/src/components/Button.tsx",
+    "test": "bun test --timeout 20000 test",
+    "test:web": "bun test --timeout 20000 test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@thestralui/helpers": "workspace:*",
+    "@thestralui/shorthands": "workspace:*",
+    "@thestralui/style-grammar": "workspace:*",
+    "ts-morph": "^28.0.0"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,3 +1,4 @@
+import { lookupToken } from './tokenLookup'
 import type { Variable, VariableValGeneric } from '@thestralui/web'
 import { getTokens } from '@thestralui/web'
 
@@ -13,8 +14,7 @@ const resolveToken = (
   if (input == null || typeof input === 'number' || typeof input === 'boolean')
     return input as any
   const tokens = getTokens()[type] as Record<string, Variable>
-  const key = typeof input === 'object' ? (input as Variable).key : String(input)
-  return (tokens[key] ?? input) as any
+  return lookupToken(tokens, input) as Variable<number>
 }
 
 export const getSize = (size: GetTokenBase) => resolveToken('size', size)

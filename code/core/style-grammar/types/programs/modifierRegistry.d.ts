@@ -1,4 +1,4 @@
-import type { GrammarConfigView } from "../tooling/candidate.js";
+import type { GrammarConfigView } from "../tooling/config.js";
 import { type ModifierRegistryView } from "../ast/valueTypes.js";
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
 export interface ModifierRegistryResult {

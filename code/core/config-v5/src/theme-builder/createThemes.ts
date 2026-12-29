@@ -1,3 +1,4 @@
+import { defaultPaletteInputs } from './defaultPalettes'
 import { parseToHsla } from 'color2k'
 import type { Template } from '../create-theme'
 import { defaultComponentThemes } from './defaultComponentThemes'
@@ -197,7 +198,6 @@ export function createThemes<
 
 /**
  * V4 version of createThemes - uses v4 theme ordering for backwards compatibility.
- * Use this for v4 themes (like v4-thestralui.ts).
  */
 export function createV4Themes<
   Extra extends ExtraThemeValuesByScheme = ExtraThemeValuesByScheme,
@@ -275,14 +275,7 @@ function normalizeSubThemes<A extends SimpleThemesDefinition>(defs?: A) {
 }
 
 const defaultPalettes: SimplePaletteDefinitions = createPalettes(
-  getThemesPalettes({
-    base: {
-      palette: ['#fff', '#000'],
-    },
-    accent: {
-      palette: ['#ff0000', '#ff9999'],
-    },
-  })
+  getThemesPalettes(defaultPaletteInputs)
 )
 
 type NamesWithChildrenNames<ParentNames extends string, ChildNames> =
@@ -608,8 +601,7 @@ export function createPalettes(palettes: BuildPalettes): SimplePaletteDefinition
  * - Children and grandChildren themes are added FIRST
  * - Accent theme is added LAST with avoidNestingWithin for children themes
  *
- * Use this for v4 themes (like v4-thestralui.ts). The default createSimpleThemeBuilder
- * now uses v5 ordering.
+ * createSimpleThemeBuilder uses v5 ordering.
  */
 export function createV4ThemeBuilder<
   Extra extends ExtraThemeValuesByScheme,

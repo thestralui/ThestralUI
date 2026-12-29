@@ -1,4 +1,6 @@
 import type { FillInFont, GenericFont } from "@thestralui/core";
+import { webSystemFontSizes, nativeSystemFontSizes, type SystemFontScale } from "./system.js";
+export { webSystemFontSizes, nativeSystemFontSizes, type SystemFontScale };
 type SystemFontSizes = Record<string | number, number>;
 type SystemFontKeys<Sizes extends SystemFontSizes> = keyof Sizes & (string | number);
 type CreateSystemFontOptions<
@@ -17,9 +19,6 @@ export declare const systemFontFamily: {
 	readonly web: "-apple-system, system-ui, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif";
 	readonly native: "System";
 };
-export type SystemFontScale = Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16, number>;
-export declare const webSystemFontSizes: SystemFontScale;
-export declare const nativeSystemFontSizes: SystemFontScale;
 export declare const defaultSystemFontSizes: SystemFontScale;
 export declare const defaultSystemFontLineHeight: (size: number) => number;
 export declare const v5WebSystemFontSizes: {
@@ -64,6 +63,5 @@ export declare const createSystemFont: <
 	A extends GenericFont,
 	Sizes extends SystemFontSizes = typeof webSystemFontSizes
 >(options?: CreateSystemFontOptions<A, Sizes>) => FillInFont<A, SystemFontKeys<Sizes>>;
-export {};
 
 //# sourceMappingURL=index.d.ts.map

@@ -6,17 +6,7 @@ import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
 // These packages run in the CLI, editor or build process, outside the renderer.
-const tools = new Set([
-  'cli',
-  'codemod-flat-values',
-  'create-thestralui',
-  'eslint-plugin',
-  'generate-themes',
-  'helpers-node',
-  'language-service',
-  'language-service-vscode',
-  'to-tailwind',
-])
+const tools = new Set(['generate-themes'])
 const network = new Set([
   'fetch',
   'sendBeacon',
@@ -321,8 +311,12 @@ export default {
     'Check executable production renderer source for network, code evaluation, raw HTML and logging.',
   async run(root = process.cwd()) {
     const violations: Violation[] = []
-    const glob = new Bun.Glob('code/{core,ui}/*/src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}')
-    const files = [...glob.scanSync(root)]
+    const files = ['code/{core,ui}', 'packages/content', 'packages/content/fonts']
+      .flatMap((dir) => [
+        ...new Bun.Glob(dir + '/*/src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}').scanSync(
+          root
+        ),
+      ])
       .sort()
       .filter(
         (path) =>

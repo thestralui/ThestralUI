@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { discoverWorkspaces } from '../../repo/build/workspaces'
 import { DEPENDENCY_FIELDS } from '../../repo/release/v3-release-dry-run-lib'
 
 // These fixtures have only local workspaces, with no third-party dependencies.
@@ -21,8 +22,7 @@ function workspaceLock(root: string) {
     '': workspace(''),
   }
   const packages: Record<string, string[]> = {}
-  for (const dir of readdirSync(join(root, 'code/packages'))) {
-    const path = 'code/packages/' + dir
+  for (const { relativeDir: path } of discoverWorkspaces(root)) {
     workspaces[path] = workspace(path)
     const { name } = workspaces[path]
     packages[name] = [name + '@workspace:' + path]

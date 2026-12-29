@@ -19,7 +19,7 @@ writes a different handler, never a second pass.
 
 ## The Rust LSP's tables are generated from here
 
-`code/lsp/crates/thestralui-grammar` is an editor transport for this grammar and
+`devtools/editor/lsp/crates/thestralui-grammar` is an editor transport for this grammar and
 never a second owner of what a modifier means, so its modifier tables and its
 conformance vectors are generated:
 
@@ -28,6 +28,6 @@ bun run generate:rust   # write src/generated.rs and tests/vectors.json
 bun run check:rust      # fail if what is on disk differs
 ```
 
-Run `bun run check:rust` here and `cargo test --workspace` in `code/lsp`. When
+Run `bun run check:rust` here and `cargo test --workspace` in `devtools/editor/lsp`. When
 you change a modifier name, an alias, a platform, or anything the parser
 decides, regenerate and commit both files with the change.

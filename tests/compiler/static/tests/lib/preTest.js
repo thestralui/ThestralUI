@@ -1,0 +1,130 @@
+import { rmSync } from 'node:fs'
+import path from 'node:path'
+
+import webpack from 'webpack'
+
+import { externalizeModules } from './externalizeModules.js'
+import { specDir } from './test-constants.js'
+
+const outFileWebpack = 'out-webpack.js'
+
+const alias = {
+  'react-native$': 'react-native-web',
+  'react-native-reanimated$': '@thestralui/proxy-worm',
+  'react-native-gesture-handler$': '@thestralui/proxy-worm',
+  'react-native-safe-area-context$': '@thestralui/fake-react-native',
+  'react-native-svg': '@thestralui/react-native-svg',
+
+  'react/jsx-dev-runtime': path.resolve(
+    require.resolve('react/jsx-dev-runtime').replace('.web.js', '.js')
+  ),
+  'react/jsx-runtime': path.resolve(
+    require.resolve('react/jsx-runtime').replace('.web.js', '.js')
+  ),
+  'react/compiler-runtime': path.resolve(
+    require.resolve('react/compiler-runtime').replace('.web.js', '.js')
+  ),
+  react: path.resolve(require.resolve('react').replace('.web.js', '.js')),
+  'react-dom/client': path.resolve(
+    require.resolve('react-dom/client').replace('.web.js', '.js')
+  ),
+  'react-dom': path.resolve(require.resolve('react-dom').replace('.web.js', '.js')),
+}
+
+process.env.NODE_ENV = 'test'
+process.env.THESTRALUI_TARGET = 'web'
+
+const defines = {
+  'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV),
+  __DEV__: JSON.stringify(false),
+  'process.env.DEBUG': JSON.stringify(process.env.DEBUG ?? ''),
+  'process.env.THESTRALUI_TARGET': JSON.stringify('web'),
+}
+
+async function extractStaticWebpackApp(outDir) {
+  const compiler = webpack({
+    context: specDir,
+    mode: 'development',
+    devtool: false,
+    optimization: {
+      minimize: false,
+      minimizer: [],
+      concatenateModules: false,
+      splitChunks: false,
+    },
+    entry: path.join(specDir, 'extract-specs.tsx'),
+    output: {
+      publicPath: '',
+      libraryTarget: 'commonjs',
+      filename: outFileWebpack,
+      path: outDir,
+    },
+    externals: [externalizeModules],
+    resolve: {
+      extensions: ['.ts', '.tsx', '.mjs', '.js'],
+      mainFields: ['module:jsx', 'browser', 'module', 'main'],
+      alias,
+    },
+    module: {
+      rules: [
+        {
+          test: /\.[jt]sx?$/,
+          use: [
+            {
+              loader: 'esbuild-loader',
+              options: {
+                loader: 'tsx',
+                target: 'es2021',
+                keepNames: true,
+                // Prevent esbuild-loader from trying to parse tsconfig files in node_modules
+                // (expo-modules-core's tsconfig extends expo-module-scripts which isn't installed)
+                tsconfigRaw: {},
+              },
+            },
+            {
+              loader: 'thestralui-loader',
+              options: {
+                config: './tests/lib/thestralui.config.cjs',
+                components: ['@thestralui/sandbox-ui'],
+                importsWhitelist: ['constants.js'],
+              },
+            },
+          ],
+        },
+        {
+          test: /\.css$/,
+          use: ['style-loader', 'css-loader'],
+        },
+      ],
+    },
+    plugins: [new webpack.DefinePlugin(defines)],
+  })
+
+  await new Promise((res) => {
+    console.info('building webpack')
+    compiler.run((err, result) => {
+      console.info({ err })
+      console.info(result?.toString())
+      res()
+    })
+  })
+}
+
+export async function preTest(outDir) {
+  console.info('process.env.DISABLE_PRE_TEST', process.env.DISABLE_PRE_TEST)
+
+  if (process.env.DISABLE_PRE_TEST) {
+    return
+  }
+  // clear cached config so webpack builds with its own components list
+  rmSync(path.join(process.cwd(), '.thestralui'), { recursive: true, force: true })
+  // The test passes its private output path once its worker owns cleanup.
+  if (outDir) await extractStaticWebpackApp(outDir)
+  process.env.IS_STATIC = undefined
+}
+
+if (process.env.RUN_PRETEST) {
+  preTest(process.argv[2]).then(() => {
+    process.exit(0)
+  })
+}

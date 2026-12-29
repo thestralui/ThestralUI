@@ -145,9 +145,12 @@ export async function defaultLayerFindings(
 }
 
 async function publishedSheets() {
-  const paths = await glob('code/{core,ui,compiler,packages}/**/*.css', {
-    ignore: ['**/node_modules/**', '**/.thestralui/**', '**/coverage/**'],
-  })
+  const paths = await glob(
+    '{code/{core,ui,packages},devtools,tests/compiler,packages/content}/**/*.css',
+    {
+      ignore: ['**/node_modules/**', '**/.thestralui/**', '**/coverage/**'],
+    }
+  )
   const published: string[] = []
   for (const path of paths.sort()) {
     let dir = dirname(path)

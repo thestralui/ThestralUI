@@ -42,7 +42,7 @@
   },
   "references": [
     {
-      "path": "../../../code/compiler/vite-plugin"
+      "path": "../../../devtools/bundlers/vite"
     },
     {
       "path": "../../../code/core/animations-css"

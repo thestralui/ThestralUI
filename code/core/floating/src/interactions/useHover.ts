@@ -53,8 +53,6 @@ function getDelay(
   return value?.[prop]
 }
 
-export interface UseHoverReturn extends ElementProps {}
-
 // hover interaction hook ported from @floating-ui/react.
 // uses raw DOM addEventListener on the reference element (NOT react delegation)
 // so that mouseenter fires even when cursor moves from a disabled element.

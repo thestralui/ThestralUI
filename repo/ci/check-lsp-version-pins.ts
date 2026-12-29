@@ -1,6 +1,6 @@
 // `@thestralui/lsp` pins each per-platform binary package at an exact version, and
 // those leaves are built from the umbrella's own version (see
-// code/lsp/npm/build-platform-packages.mjs). The release script bumps `version`
+// devtools/editor/lsp/npm/build-platform-packages.mjs). The release script bumps `version`
 // and has no reason to know these pins exist, so without this check a release
 // publishes an umbrella depending on eight packages that were never published
 // at that version. npm treats them as optional, so nothing fails loudly: the
@@ -14,7 +14,7 @@ import { join } from 'node:path'
 const umbrellaPath = join(
   import.meta.dirname,
   '../..',
-  'code/lsp/npm/thestralui-lsp/package.json'
+  'devtools/editor/lsp/npm/thestralui-lsp/package.json'
 )
 
 type Manifest = {
@@ -66,7 +66,7 @@ if (stale.length > 0) {
   console.error(`✗ ${umbrella.name} is ${umbrella.version} but pins:`)
   for (const [name, range] of stale) console.error(`    ${name}@${range}`)
   console.error(
-    `\n  Fix: cd code/lsp/npm && node build-platform-packages.mjs\n` +
+    `\n  Fix: cd devtools/editor/lsp/npm && node build-platform-packages.mjs\n` +
       `  (it repins them from the umbrella version, which is the source of truth)`
   )
   process.exit(1)

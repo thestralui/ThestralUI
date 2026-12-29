@@ -1,69 +1,35 @@
 import { isWeb } from '@thestralui/constants'
 import { simpleHash } from '@thestralui/helpers'
-
 import { getConfig } from './config'
 import { isVariable } from './helpers/resolveVariableValue'
 export { isVariable } from './helpers/resolveVariableValue'
-import type { PxValue, TokenCategories, Variable } from './types'
+import type { TokenCategories, Variable } from './types'
+import {
+  createTokenVariable,
+  stringifyVariable,
+  type VariableIn,
+} from './helpers/tokenRules'
+export { px } from './helpers/tokenRules'
 
 const isProd = process.env.NODE_ENV === 'production'
-
-/**
- * Should rename this to Token
- * Moving to objects for React Server Components support
- */
 
 function constructCSSVariableName(name: string) {
   return `var(--${process.env.THESTRALUI_CSS_VARIABLE_PREFIX || ''}${name})`
 }
 
-type VariableIn<A = any> = Pick<Variable<A>, 'key' | 'name' | 'val'>
-
-// literal "Npx" string values (e.g. "17px") are treated as exact pixel values:
-// parsed to the number for native / arithmetic, flagged needsPx so web keeps
-// the px unit.
-const pxStringRe = /^-?\d*\.?\d+px$/
-
 export const createVariable = <A extends string | number | Variable = any>(
   props: VariableIn<A>,
   skipHash = false
-): Variable<A> => {
-  if (!skipHash && isVariable(props)) return props
-  const { key, name, val } = props
-  let finalVal: any = val
-  let needsPx = false
-  if (typeof val === 'string' && pxStringRe.test(val)) {
-    finalVal = Number.parseFloat(val)
-    needsPx = true
-  }
-  const cssName = skipHash ? name : simpleHash(name, 40)
-  const variable: Variable<A> = {
-    isVar: true,
-    key,
-    name: cssName,
-    val: finalVal,
-    variable: isWeb ? constructCSSVariableName(cssName) : '',
-  }
-  if (needsPx && isWeb) {
-    variable.needsPx = true
-  }
-  return variable
-}
-
-// could do weakmap cache
+): Variable<A> =>
+  createTokenVariable(
+    props,
+    skipHash,
+    isWeb,
+    process.env.THESTRALUI_CSS_VARIABLE_PREFIX || '',
+    simpleHash
+  )
 export function variableToString(vrble?: any, getValue = false) {
-  if (isVariable(vrble)) {
-    if (!getValue && isWeb && vrble.variable) {
-      return vrble.variable
-    }
-    // native colors are opaque objects that must reach the renderer unchanged.
-    const value = vrble.val
-    return !isWeb && value && typeof value === 'object' ? value : `${value}`
-  }
-  if (!isWeb && vrble && typeof vrble === 'object') {
-    return vrble
-  }
-  return `${vrble ?? ''}`
+  return stringifyVariable(isWeb, vrble, getValue)
 }
 
 export function getVariable(
@@ -119,18 +85,4 @@ export const createCSSVariable = (nameProp: string, includeVar = true) => {
   }
   const name = simpleHash(nameProp, 60)
   return includeVar ? constructCSSVariableName(name) : name
-}
-
-/**
- * Helper function to mark a token value as needing px units.
- * Usage: px(100) creates a token that will become "100px" on web, 100 on native.
- *
- * @param value - The numeric value
- * @returns A special object that indicates this value needs px units
- */
-export function px(value: number): PxValue {
-  return {
-    val: value,
-    needsPx: true,
-  }
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { expect, test } from 'vitest'
-import { createMetroCompilerResolver } from '../../compiler/metro-plugin/src/metroResolver'
+import { createMetroCompilerResolver } from '../../../devtools/bundlers/metro/src/metroResolver'
 
 const glassRoot = dirname(
   createRequire(join(process.cwd(), 'package.json')).resolve(

@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "importHelpers": false,
+    "isolatedDeclarations": true,
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../../compiler"
+    },
+    {
+      "path": "../../compiler/static"
+    }
+  ],
+  "exclude": ["types", "dist", "test", "**/*.test.ts", "**/__tests__"]
+}

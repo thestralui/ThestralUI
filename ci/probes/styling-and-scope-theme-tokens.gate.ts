@@ -5,7 +5,12 @@ import { resolveToken, shippedPacks, themeValues } from './styling-and-scope-the
 
 async function duplicateNames() {
   const violations: Violation[] = []
-  for (const dir of ['code/core/themes/src', 'code/core/config/src']) {
+  for (const dir of [
+    'packages/content/themes/src',
+    'packages/content/presets/src',
+    'code/core/themes/src',
+    'code/core/config/src',
+  ]) {
     for await (const name of new Bun.Glob('**/*.{ts,tsx}').scan(dir)) {
       const path = dir + '/' + name
       const source = await Bun.file(path).text()

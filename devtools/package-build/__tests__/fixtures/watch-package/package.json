@@ -1,0 +1,17 @@
+{
+  "name": "thestralui-build-test-watch-package",
+  "private": true,
+  "version": "2.0.0-rc.0-1769885482630",
+  "license": "UNLICENSED",
+  "main": "dist/cjs",
+  "module": "dist/esm/index.mjs",
+  "types": "dist/types/index.d.ts",
+  "scripts": {
+    "build": "node ../../../thestralui-build.js",
+    "build:watch": "node ../../../thestralui-build.js --watch"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}

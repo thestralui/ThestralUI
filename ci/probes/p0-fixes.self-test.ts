@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { proveGateRejection } from './self-test'
 
 const dir = await mkdtemp(join(tmpdir(), 'thestralui-p0-cli-'))
-const source = resolve('code/core/cli')
+const source = resolve('devtools/cli')
 try {
   await cp(join(source, 'src'), join(dir, 'src'), { recursive: true })
   await cp(join(source, 'package.json'), join(dir, 'package.json'))

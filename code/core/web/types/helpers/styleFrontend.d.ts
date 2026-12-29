@@ -51,16 +51,7 @@ export type FrontendClassPlan = 'raw' | null | readonly FrontendClassPlanEntry[]
     preserveRawClass: boolean;
 };
 export type FrontendClassSink = (entry: FrontendClassPlanEntry) => void;
-/**
- * Fold one contribution into whatever a frontend already collected for the same
- * property. A value already present becomes the `default` arm, so
- * `ring-2 hover:ring-4` reads as `{ default, hover }`, and a later unconditional
- * `ring-8` restates that `default` without dropping the `hover` arm.
- *
- * Both class-walk sinks use this: the one in `getSplitStyles` and the one the
- * Tailwind frontend runs when it composes a class string statically.
- */
-export declare function mergeFrontendCondition(previous: unknown, value: unknown, condition: string | undefined): unknown;
+export { mergeFrontendCondition } from './conditionRules.js';
 /**
  * A component's authoring syntax. It is chosen by the package the component was
  * imported from and frozen onto its static config when the component is created:

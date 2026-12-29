@@ -4,10 +4,8 @@
     "composite": true,
     "isolatedDeclarations": true
   },
+  "include": ["**/*", "../../../packages/content/icons/src"],
   "references": [
-    {
-      "path": "../../core/core"
-    },
     {
       "path": "../../core/helpers-icon"
     }

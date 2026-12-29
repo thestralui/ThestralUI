@@ -2944,8 +2944,6 @@ export function createComponent<
     groupEmitter.emit(groupContext.state)
   }
 
-  // let hasLogged = false
-
   // A driver owns its own hooks. Keep the frame for ordinary updates,
   // including disabling a transition, and create a fresh hook list on the
   // first animation or when switching hook implementations.

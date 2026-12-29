@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { proveGateRejection, runFixtureGate } from './self-test'
-import { requiredComponent } from './styling-and-scope-style-files'
+import { libraryDirs, requiredComponent } from './styling-and-scope-style-files'
 
 const cleanButton = `export const ButtonFrame = styled(View, {
   backgroundColor: 'background hover:background-hover',
@@ -21,8 +21,13 @@ async function fixture(
 ) {
   const root = await mkdtemp(join(tmpdir(), 'styling-and-scope-style-test-'))
   try {
-    for (const dir of ['core/core', 'core/web', 'ui/button/src', 'compiler', 'packages'])
-      await mkdir(join(root, 'code', dir), { recursive: true })
+    for (const dir of [
+      ...libraryDirs,
+      'code/core/core',
+      'code/core/web',
+      'code/ui/button/src',
+    ])
+      await mkdir(join(root, dir), { recursive: true })
     await writeFile(join(root, requiredComponent), cleanButton)
     for (const path of [cssPath, 'code/core/core/reset.css'])
       await writeFile(

@@ -1,3 +1,9 @@
+import {
+  canClaimPress,
+  isPressStale,
+  withinPressDistance,
+  type PressOwnershipState,
+} from './pressOwnership'
 import { createGlobalState } from './globalState'
 import type { GestureState } from './types'
 
@@ -66,18 +72,6 @@ export function canChangeGestureHandlerEnabled(
 let pressGestureDebugId = 0
 let externalPressDebugId = 0
 
-// distance in dp the finger may travel before a press is treated as a
-// scroll/drag and cancelled. tracked in absolute (screen) coordinates by the
-// Tap's onTouchesMove (see createPressGesture) so a view translating under a
-// stationary finger - a sheet sliding on keyboard open/close, a sheet open
-// animation - does not cancel the press; only genuine finger travel does.
-// this also makes scroll-cancels-press work for any scroll container (a plain
-// RN ScrollView/FlatList or an RNGH one), since the press cancels itself
-// rather than relying on a parent RNGH gesture to steal it.
-const PRESS_MOVE_CANCEL_DISTANCE = 12
-const PRESS_MOVE_CANCEL_DISTANCE_SQ =
-  PRESS_MOVE_CANCEL_DISTANCE * PRESS_MOVE_CANCEL_DISTANCE
-
 // minimal shapes of the RNGH gesture events createPressGesture reads. RNGH is
 // injected at runtime (GestureState.Gesture is untyped), so this module keeps
 // no type dependency on react-native-gesture-handler - these name just the
@@ -90,15 +84,6 @@ type GestureBeginEvent = Partial<GesturePoint>
 type GestureTouchEvent = {
   changedTouches?: GesturePoint[]
   allTouches?: GesturePoint[]
-}
-
-type PressOwnerSource = 'internal' | 'external' | null
-type PressOwnershipState = {
-  owner: object | null
-  ownerId: number | null
-  ownerSource: PressOwnerSource
-  ownerPointerId: number | null
-  timestamp: number
 }
 
 const PRESS_STATE_KEY = '__thestralui_press_state__'
@@ -136,7 +121,7 @@ const pressState = ((
   timestamp: 0,
 })
 
-export interface Insets {
+interface Insets {
   top?: number
   left?: number
   bottom?: number
@@ -171,17 +156,17 @@ function resetPressOwner() {
   pressState.timestamp = 0
 }
 
-function resetStaleOwner(now: number, _debugName?: string | null) {
-  if (now - pressState.timestamp > 2000) {
+function resetStaleOwner(now: number) {
+  if (isPressStale(pressState.timestamp, now)) {
     resetPressOwner()
   }
 }
 
 export function claimExternalPressOwnership(
-  debugName?: string | null
+  _debugName?: string | null
 ): ExternalPressOwnershipToken {
   const now = Date.now()
-  resetStaleOwner(now, debugName)
+  resetStaleOwner(now)
 
   const token = {}
   const ownerId = ++externalPressDebugId
@@ -276,25 +261,16 @@ export function getGestureHandler(): GestureHandlerAccessor {
 
       const tryClaimOwnership = (e: any) => {
         const now = Date.now()
-        resetStaleOwner(now, config.debugName)
+        resetStaleOwner(now)
 
         const currentPointerId = getEventPointerId(e)
-        const isSameTouchPointer =
-          currentPointerId == null ||
-          pressState.ownerPointerId == null ||
-          pressState.ownerPointerId === currentPointerId
-
-        if (
-          pressState.owner === null ||
-          (pressState.ownerSource === 'internal' && isSameTouchPointer)
-        ) {
+        if (canClaimPress(pressState, currentPointerId)) {
           pressState.owner = myToken
           pressState.ownerId = myDebugId
           pressState.ownerSource = 'internal'
           pressState.ownerPointerId = currentPointerId
           pressState.timestamp = now
         }
-        return pressState.owner === myToken
       }
 
       const isOwner = () => pressState.owner === myToken
@@ -360,7 +336,7 @@ export function getGestureHandler(): GestureHandlerAccessor {
           if (!touch) return
           const dx = touch.absoluteX - flags.moveStartX
           const dy = touch.absoluteY - flags.moveStartY
-          if (dx * dx + dy * dy <= PRESS_MOVE_CANCEL_DISTANCE_SQ) return
+          if (withinPressDistance(dx, dy)) return
           // finger has travelled far enough to be a scroll/drag, not a tap.
           // release the press state now (mid-scroll, so it doesn't stay stuck)
           // and make onEnd skip onPress on finger lift.

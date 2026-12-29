@@ -21,8 +21,7 @@ for (const [ring, names] of Object.entries({
   'integrations/motion/motion': 'animations-motion',
   'integrations/motion/reanimated': 'animations-reanimated',
   thestralui: 'glass',
-  devtools:
-    'babel-plugin-fully-specified build cli cli-color codemod-flat-values create-thestralui eslint-plugin generate-themes helpers-node language-service language-service-vscode native-bundle native-ci proxy-worm to-tailwind types',
+  devtools: 'generate-themes proxy-worm types',
   fixture:
     'config-default core-test monorepo-test test-design-system components-test text-test sandbox-ui timer vite-plugin-internal fake-react-native',
 })) {
@@ -31,7 +30,7 @@ for (const [ring, names] of Object.entries({
 
 export function owner({ dir, name }: Workspace) {
   if (dir.startsWith('packages/')) return dir.slice('packages/'.length)
-  if (dir.startsWith('devtools/') || dir.startsWith('code/compiler/')) return 'devtools'
+  if (dir.startsWith('devtools/')) return 'devtools'
   if (!/^code\/(core|ui|packages)\/[^/]+$/.test(dir)) return 'fixture'
   if (name === 'thestralui') return name
   const id = name.replace(/^@thestralui\//, '')
@@ -64,9 +63,8 @@ const toolInputs: Record<string, string[]> = inventory.toolInputs
 export function allowsToolInput(path: string, spec: string) {
   const key = Object.hasOwn(toolInputs, spec) ? spec : packageName(spec)
   if (!Object.hasOwn(toolInputs, key)) return true
-  const target = path.replace(/^code\/compiler\/vite-plugin\//, 'devtools/bundlers/vite/')
   return toolInputs[key].some((owner) =>
-    owner.endsWith('/') ? target.startsWith(owner) : target === owner
+    owner.endsWith('/') ? path.startsWith(owner) : path === owner
   )
 }
 

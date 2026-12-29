@@ -1,7 +1,6 @@
 import { createThemes, type CreateThemesProps } from '../theme-builder/index.js';
 import { v5Templates } from './v5-templates.js';
 export declare const V5_BG_OFFSET: number;
-export { interpolateColor, opacify } from './opacify.js';
 export declare const v5ComponentThemes: {
     readonly Button: {
         readonly template: 'surface2';
@@ -84,50 +83,6 @@ export declare const v5GrandchildrenThemes: {
         template: string;
     };
 };
-export type HSL = {
-    h: number;
-    s: number;
-    l: number;
-};
-/** callback receives hsl and 1-based index, returns adjusted hsl */
-export type AdjustFn = (hsl: HSL, index: number) => HSL;
-/** parse hsl string to HSL object */
-export declare function parseHSL(str: string): HSL | null;
-/** parse hex color to HSL object */
-export declare function parseHex(str: string): HSL | null;
-/** parse any color format to HSL */
-export declare function parseColor(str: string): HSL | null;
-export declare function hslToString(hsl: HSL): string;
-/** adjust a palette of colors (hsl or hex) using a callback */
-export declare function adjustPalette(palette: Record<string, string>, fn: AdjustFn): Record<string, string>;
-type SingleAdjustment = {
-    light?: AdjustFn;
-    dark?: AdjustFn;
-};
-export type PaletteAdjustments<T extends Record<string, any>> = {
-    [K in keyof T]?: SingleAdjustment;
-} & {
-    /** fallback for themes not explicitly listed */
-    default?: SingleAdjustment;
-};
-/**
- * Adjust color palettes using callback functions.
- *
- * @example
- * const adjusted = adjustPalettes(defaultChildrenThemes, {
- *   default: {
- *     light: (hsl, i) => ({ ...hsl, s: hsl.s * 0.8 }),
- *     dark: (hsl, i) => ({ ...hsl, s: hsl.s * 0.5, l: hsl.l * 0.9 }),
- *   },
- *   yellow: {
- *     light: (hsl, i) => ({ ...hsl, s: hsl.s * 0.5 }),
- *   },
- * })
- */
-export declare function adjustPalettes<T extends Record<string, {
-    light: Record<string, string>;
-    dark: Record<string, string>;
-}>>(themes: T, adjustments: PaletteAdjustments<T>): T;
 declare const darkPalette: string[];
 declare const lightPalette: string[];
 export { darkPalette as defaultDarkPalette, lightPalette as defaultLightPalette };

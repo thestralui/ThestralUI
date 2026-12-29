@@ -14,7 +14,7 @@
 
 import { readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { outDir } from './lib/registry/config'
+import { outDir } from '../../devtools/registry/config'
 import {
   buildRegistry,
   buildSkinPackageExports,
@@ -24,9 +24,9 @@ import {
   firstDivergence,
   writeConsumers,
   checkSkinPackageExports,
-} from './lib/registry/emit'
-import { loadSkin, renderConsumerCopy } from './lib/registry/core'
-import { driftConsumers } from './lib/registry/config'
+} from '../../devtools/registry/emit'
+import { loadSkin, renderConsumerCopy } from '../../devtools/registry/core'
+import { driftConsumers } from '../../devtools/registry/config'
 
 const cmd = process.argv[2] ?? 'build'
 const flags = new Set(process.argv.slice(3))

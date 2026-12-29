@@ -2,6 +2,7 @@ import { describe, expectTypeOf, test } from 'vitest'
 
 import { themes as authoredThemes, type PaletteTheme } from '../src/builder'
 import { themes, type ThemeNames } from '../src/generated'
+import { themes as generatorInput } from '../src/themes.generate'
 import type { Theme } from '../src'
 import type { V5Theme } from '../src/v5'
 import type { V5SubtleTheme } from '../src/v5-subtle'
@@ -18,6 +19,7 @@ describe('v6 theme types', () => {
     expectTypeOf(authoredThemes.dark['border-color-disabled']).toEqualTypeOf<string>()
   })
   test('keeps generated names and keys finite', () => {
+    expectTypeOf<keyof typeof generatorInput>().toEqualTypeOf<ThemeNames>()
     expectTypeOf<'light_brand_level2_level2'>().toMatchTypeOf<ThemeNames>()
     expectTypeOf(themes.light_red_level2.background).toEqualTypeOf<string>()
     expectTypeOf(authoredThemes.dark_inverse_level2['color-11']).toEqualTypeOf<string>()

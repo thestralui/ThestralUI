@@ -173,7 +173,6 @@ tooling_only = ["lightningcss", "sharp"]
 "@thestralui/use-window-dimensions" = "runtime"
 "@thestralui/visually-hidden" = "runtime"
 "@thestralui/vite-plugin" = "tooling"
-"@thestralui/vite-plugin-cjs" = "tooling"
 "@thestralui/web" = "runtime"
 "@thestralui/z-index-stack" = "runtime"
 "create-thestralui" = "tooling"

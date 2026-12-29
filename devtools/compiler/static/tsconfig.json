@@ -1,0 +1,37 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true
+  },
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../code/core/core"
+    },
+    {
+      "path": "../../../code/core/generate-themes"
+    },
+    {
+      "path": "../../../code/core/helpers"
+    },
+    {
+      "path": "../../../code/core/react-native-web-internals"
+    },
+    {
+      "path": "../../../code/core/types"
+    },
+    {
+      "path": "../node/cli-color"
+    },
+    {
+      "path": "../../../code/packages/react-native-web-lite"
+    }
+  ],
+  "exclude": [
+    "types",
+    "dist",
+    "**/__tests__"
+  ]
+}

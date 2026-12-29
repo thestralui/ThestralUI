@@ -1,0 +1,81 @@
+{
+  "name": "@thestralui/static",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "types",
+    "dist"
+  ],
+  "type": "module",
+  "main": "dist/cjs/index.cjs",
+  "module": "dist/esm/index.mjs",
+  "types": "./types/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./types/index.d.ts",
+      "module": "./dist/esm/index.mjs",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs",
+      "default": "./dist/esm/index.mjs"
+    },
+    "./checkDeps": {
+      "types": "./types/checkDeps.d.ts",
+      "import": "./dist/esm/checkDeps.mjs",
+      "require": "./dist/cjs/checkDeps.cjs",
+      "default": "./dist/esm/checkDeps.mjs"
+    },
+    "./loadThestralUI": {
+      "types": "./types/node/loadThestralUI.d.ts",
+      "import": "./dist/esm/node/loadThestralUI.mjs",
+      "require": "./dist/cjs/node/loadThestralUI.cjs",
+      "default": "./dist/esm/node/loadThestralUI.mjs"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build --skip-native --keep-env-target",
+    "watch": "thestralui-build --skip-native --keep-env-target --watch",
+    "clean": "thestralui-build clean",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "dependencies": {
+    "@swc/core": "^1.14.0",
+    "@thestralui/animation-helpers": "workspace:*",
+    "@thestralui/cli-color": "workspace:*",
+    "@thestralui/compiler-core": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/dom": "workspace:*",
+    "@thestralui/generate-themes": "workspace:*",
+    "@thestralui/helpers": "workspace:*",
+    "@thestralui/react-native-web-internals": "workspace:*",
+    "@thestralui/react-native-web-lite": "workspace:*",
+    "@thestralui/style-grammar": "workspace:*",
+    "@thestralui/types": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "esbuild": "0.28.1",
+    "esbuild-register": "^3.6.0",
+    "fast-glob": "^3.2.11",
+    "fs-extra": "^11.2.0",
+    "get-tsconfig": "^4.14.0",
+    "js-yaml": "^4.1.0",
+    "lightningcss": "1.33.0",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "@types/node": "^22.1.0",
+    "@types/webpack": "^4.41.26",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "tests": {
+    "parallel": true
+  }
+}

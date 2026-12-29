@@ -1,0 +1,4 @@
+# Test output
+__tests__/fixtures/simple-package/types/
+__tests__/fixtures/subpath-only-package/types/
+__tests__/fixtures/watch-package/types/

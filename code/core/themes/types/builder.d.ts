@@ -1,42 +1,13 @@
 import { type GetThemeContext, type ThemeDefinitionContext, type ThemeInputValue } from '@thestralui/create-theme';
 import type { Theme, ThemeNames } from './generated.js';
 import type { AuthoredTheme } from './themeTypes.js';
-import { colorTokens as baseColorTokens, tokens, type ColorTokenName } from './tokens.js';
+import { colorTokens as baseColorTokens, tokens } from './tokens.js';
 export { createThemes } from '@thestralui/create-theme';
 export type { GetThemeContext, ThemeDefinitionContext } from '@thestralui/create-theme';
 export { colorTokens, tailwindColors, tokens } from './tokens.js';
-export declare const shades: readonly [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-export declare const shadows: {
-    readonly light: {
-        readonly 'shadow-1': 'rgba(0, 0, 0, 0.03)';
-        readonly 'shadow-2': 'rgba(0, 0, 0, 0.06)';
-        readonly 'shadow-3': 'rgba(0, 0, 0, 0.1)';
-        readonly 'shadow-4': 'rgba(0, 0, 0, 0.17)';
-        readonly 'shadow-5': 'rgba(0, 0, 0, 0.26)';
-        readonly 'shadow-6': 'rgba(0, 0, 0, 0.36)';
-        readonly 'shadow-7': 'rgba(0, 0, 0, 0.5)';
-    };
-    readonly dark: {
-        readonly 'shadow-1': 'rgba(0, 0, 0, 0.15)';
-        readonly 'shadow-2': 'rgba(0, 0, 0, 0.23)';
-        readonly 'shadow-3': 'rgba(0, 0, 0, 0.33)';
-        readonly 'shadow-4': 'rgba(0, 0, 0, 0.45)';
-        readonly 'shadow-5': 'rgba(0, 0, 0, 0.65)';
-        readonly 'shadow-6': 'rgba(0, 0, 0, 0.8)';
-        readonly 'shadow-7': 'rgba(0, 0, 0, 0.9)';
-    };
-};
-export type ShadowName = keyof (typeof shadows)['light'];
-export type Shade = (typeof shades)[number];
-type PaletteFromToken<Token> = Token extends `${infer Name}-${Shade}` ? Name : never;
-export type Palette = PaletteFromToken<ColorTokenName>;
-export type Scheme = 'light' | 'dark';
-export type Level = 1 | 2 | 3 | 4;
-export declare const semanticThemeKeys: readonly ['background', 'background-hover', 'background-press', 'background-focus', 'background-active', 'border-color', 'border-color-hover', 'border-color-press', 'border-color-focus', 'color', 'color-hover', 'color-press', 'color-focus', 'placeholder-color', 'outline-color', 'shadow-color', 'accent-background', 'accent-color'];
-export type SemanticThemeKey = (typeof semanticThemeKeys)[number] | 'border-color-disabled';
-export type ThemeScale<TokenName extends string = ColorTokenName> = Record<Exclude<SemanticThemeKey, 'shadow-color' | 'border-color-disabled'>, Shade | TokenName> & {
-    'shadow-color': ShadowName;
-};
+import { type Level, type Palette, type Scheme, type SemanticThemeKey, type Shade, type ShadowName, type ThemeScale } from './defaults.js';
+export { semanticThemeKeys, shades, shadows } from './defaults.js';
+export type { Level, Palette, Scheme, SemanticThemeKey, Shade, ShadowName, ThemeScale, } from './defaults.js';
 export declare function raise<TokenName extends string>(scale: ThemeScale<TokenName>, steps: number): ThemeScale<TokenName>;
 export declare function activeScale<TokenName extends string>(scale: ThemeScale<TokenName>): ThemeScale<TokenName>;
 export declare const scales: {
@@ -392,10 +363,11 @@ export declare const tree: {
         readonly scheme: 'dark';
         readonly palette: 'mauve';
     };
-    readonly children: {
-        readonly level2: LevelDefinition<3>;
-        readonly level3: LevelDefinition<3>;
-        readonly level4: LevelDefinition<3>;
+    readonly children: Readonly<{
+        level2: LevelDefinition<3>;
+        level3: LevelDefinition<3>;
+        level4: LevelDefinition<3>;
+    }> & {
         readonly accent: {
             readonly palette: 'brand';
             readonly treatment: 'tint';
@@ -483,10 +455,11 @@ export declare const themes: import("@thestralui/create-theme").CreatedThemes<im
         readonly scheme: 'dark';
         readonly palette: 'mauve';
     };
-    readonly children: {
-        readonly level2: LevelDefinition<3>;
-        readonly level3: LevelDefinition<3>;
-        readonly level4: LevelDefinition<3>;
+    readonly children: Readonly<{
+        level2: LevelDefinition<3>;
+        level3: LevelDefinition<3>;
+        level4: LevelDefinition<3>;
+    }> & {
         readonly accent: {
             readonly palette: 'brand';
             readonly treatment: 'tint';

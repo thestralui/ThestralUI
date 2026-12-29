@@ -1,0 +1,34 @@
+{
+  "name": "thestralui-language-service",
+  "displayName": "ThestralUI Language Service",
+  "description": "Flat value completions, diagnostics, hover, and inline color swatches for ThestralUI, powered by the thestralui-lsp binary.",
+  "version": "3.3.3",
+  "private": true,
+  "publisher": "thestralui",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/roopism/thestralUI",
+    "directory": "devtools/editor/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact"
+  ],
+  "files": [
+    "extension.cjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "main": "./extension.cjs",
+  "dependencies": {
+    "@thestralui/lsp": "workspace:*",
+    "vscode-languageclient": "^9.0.1"
+  }
+}

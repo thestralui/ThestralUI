@@ -31,10 +31,10 @@ export async function shippedPacks() {
     ['generated-v5', 'v5-tokens'],
     ['generated-v5-subtle', 'v5-tokens'],
   ]) {
-    const path = 'code/core/themes/src/' + generated + '.ts'
+    const path = 'packages/content/themes/src/' + generated + '.ts'
     const { themes } = await import(resolve(path))
     const { tokens } = await import(
-      resolve('code/core/themes/src/' + tokenModule + '.ts')
+      resolve('packages/content/themes/src/' + tokenModule + '.ts')
     )
     add(path, themes, tokens)
   }

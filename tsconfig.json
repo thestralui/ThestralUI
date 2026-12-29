@@ -59,25 +59,25 @@
   },
   "references": [
     {
-      "path": "code/compiler/compiler-core"
+      "path": "devtools/compiler"
     },
     {
-      "path": "code/compiler/loader"
+      "path": "devtools/bundlers/webpack"
     },
     {
-      "path": "code/compiler/metro-plugin"
+      "path": "devtools/bundlers/metro"
     },
     {
-      "path": "code/compiler/next-plugin"
+      "path": "devtools/bundlers/next"
     },
     {
-      "path": "code/compiler/static"
+      "path": "devtools/compiler/static"
     },
     {
-      "path": "code/compiler/static-tests"
+      "path": "tests/compiler/static"
     },
     {
-      "path": "code/compiler/vite-plugin"
+      "path": "devtools/bundlers/vite"
     },
     {
       "path": "code/core/animations-css"
@@ -92,10 +92,10 @@
       "path": "code/core/calc"
     },
     {
-      "path": "code/core/cli"
+      "path": "devtools/cli"
     },
     {
-      "path": "code/core/colors"
+      "path": "packages/content/palettes"
     },
     {
       "path": "code/core/compose-refs"
@@ -134,31 +134,31 @@
       "path": "code/core/font"
     },
     {
-      "path": "code/core/font-cherry-bomb"
+      "path": "packages/content/fonts/cherry-bomb"
     },
     {
-      "path": "code/core/font-dm-sans"
+      "path": "packages/content/fonts/dm-sans"
     },
     {
-      "path": "code/core/font-dm-serif-display"
+      "path": "packages/content/fonts/dm-serif-display"
     },
     {
-      "path": "code/core/font-fira-mono"
+      "path": "packages/content/fonts/fira-mono"
     },
     {
-      "path": "code/core/font-glusp"
+      "path": "packages/content/fonts/glusp"
     },
     {
-      "path": "code/core/font-inter"
+      "path": "packages/content/fonts/inter"
     },
     {
-      "path": "code/core/font-munro"
+      "path": "packages/content/fonts/munro"
     },
     {
-      "path": "code/core/font-nohemi"
+      "path": "packages/content/fonts/nohemi"
     },
     {
-      "path": "code/core/font-silkscreen"
+      "path": "packages/content/fonts/silkscreen"
     },
     {
       "path": "code/core/font-size"
@@ -179,7 +179,7 @@
       "path": "code/core/helpers-icon"
     },
     {
-      "path": "code/core/helpers-node"
+      "path": "devtools/cli/helpers-node"
     },
     {
       "path": "code/core/helpers-thestralui"
@@ -278,10 +278,10 @@
       "path": "code/core/web"
     },
     {
-      "path": "code/packages/babel-plugin-fully-specified"
+      "path": "devtools/compiler/babel"
     },
     {
-      "path": "code/packages/cli-color"
+      "path": "devtools/compiler/node/cli-color"
     },
     {
       "path": "code/packages/code-to-html"

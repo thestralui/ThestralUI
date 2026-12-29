@@ -1,0 +1,16 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/bun.lock",
+        "$TURBO_ROOT$/apps/starters/**/package.json",
+        "$TURBO_ROOT$/repo/build/starter-map.ts",
+        "$TURBO_ROOT$/repo/build/workspaces.ts",
+        "$TURBO_ROOT$/repo/patches/**"
+      ]
+    }
+  }
+}

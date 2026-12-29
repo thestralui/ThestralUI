@@ -21,7 +21,6 @@
     "inject-styles",
     "inject-styles.cjs",
     "internal-runtime",
-    "static-resolve",
     "native",
     "native.cjs",
     "native.d.ts",
@@ -134,24 +133,18 @@
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/react-native-media-driver": "workspace:*",
-    "@thestralui/react-native-use-pressable": "workspace:*",
     "@thestralui/react-native-use-responder-events": "workspace:*",
     "@thestralui/use-element-layout": "workspace:*",
-    "@thestralui/use-event": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
     "@thestralui/native-bundle": "workspace:*",
     "@thestralui/react-native-web-lite": "workspace:*",
-    "@testing-library/react": "^16.1.0",
-    "csstype": "^3.0.10",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "typescript": "7.0.2",
-    "vitest": "4.1.11"
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "expo-modules-core": "*",

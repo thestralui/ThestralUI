@@ -1,3 +1,5 @@
+import { type ResolvedSizing } from './sizingRules.js';
+export type { ResolvedSizing } from './sizingRules.js';
 import type { ComponentSize, Font, Fonts, GenericFont, GenericSizing, ThestralUIConfig, TokensParsed } from '../types.js';
 /** the env slice resolveSizing reads: a styled.dynamic env or hand-built */
 export type SizingEnv = {
@@ -55,23 +57,6 @@ export declare const defaultSizing: {
             readonly radius: 'lg';
         };
     };
-};
-/** a rung resolved: token keys stay keys, geometry is px */
-export type ResolvedSizing = {
-    /** the rung that rendered (degrades to the default in production) */
-    name: string;
-    fontSize: string;
-    lineHeight: string;
-    paddingInline: string;
-    paddingBlock: string;
-    gap: string;
-    radius: string;
-    /** text line box plus vertical padding, before any border */
-    height: number;
-    /** icon px for the rung */
-    icon: number;
-    /** the square controls: checkbox box, radio circle, switch track height */
-    square: number;
 };
 /**
  * a size name -> its rung resolved to pixels, against the sizing in `env`.

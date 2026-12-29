@@ -7,8 +7,8 @@
 // writes files to their targets, prints the npm deps the app must provide.
 
 import { resolve } from 'node:path'
-import { installItem } from './lib/registry/installer'
-import { outDir } from './lib/registry/config'
+import { installItem } from '../../devtools/registry/installer'
+import { outDir } from '../../devtools/registry/config'
 
 const [name, appDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const flags = process.argv.slice(2)

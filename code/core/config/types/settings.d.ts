@@ -33,10 +33,10 @@ export declare const settings: {
     defaultFont: string;
     fastSchemeChange: true;
     shouldAddPrefersColorThemes: true;
-    allowedStyleValues: "somewhat-strict-web";
-    addThemeClassName: "html";
+    allowedStyleValues: 'somewhat-strict-web';
+    addThemeClassName: 'html';
     onlyAllowShorthands: true;
-    styleCompat: "web";
+    styleCompat: 'web';
 };
 export type Settings = typeof settings;
 //# sourceMappingURL=settings.d.ts.map

@@ -1,0 +1,36 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
+        "$TURBO_ROOT$/packages/content/themes/src/v5/**"
+      ],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        "src/theme-builder/defaultComponentThemes.ts",
+        "src/theme-builder/defaultPalettes.ts",
+        "src/theme-builder/defaultTemplates.ts",
+        "src/theme-builder/defaultTemplatesStronger.ts",
+        "src/theme-builder/defaultTemplatesStrongest.ts",
+        "src/v5/subtleChildrenThemes.ts",
+        "src/v5/v5-builder.ts",
+        "src/v5/v5-subtle-builder.ts",
+        "src/v5/v5-templates.ts",
+        "src/v5/v5-themes.ts"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/repo/build/package-sources.ts",
+        "$TURBO_ROOT$/repo/build/content/project.ts",
+        "$TURBO_ROOT$/packages/content/themes/src/v5/**"
+      ]
+    }
+  }
+}

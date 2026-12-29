@@ -80,7 +80,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         : /['"]vitest(?:-native)?['"]/.test(content) ||
             (file.includes('.test-d.') && !content.trim()) ||
             (!file.includes('.test-d.') &&
-              (pkg === 'code/compiler/static-tests' ||
+              (pkg === 'tests/compiler/static' ||
                 (existsSync(join(cwd, 'vitest.config.ts')) &&
                   /\b(?:describe|it|test)\s*\(/.test(content))))
           ? 'vitest'
@@ -101,22 +101,21 @@ export function rosterSuites(root = process.cwd()): Suite[] {
           'code/core/core-test',
           'code/ui/components-test',
           'code/ui/native-nav-theme',
-          'code/compiler/static-tests',
+          'tests/compiler/static',
           'code/core/monorepo-test',
           'code/ui/text-test',
         ].includes(pkg)
       ) {
         options.push(
           '--config',
-          '../../packages/vite-plugin-internal/src/' +
-            (pkg === 'code/compiler/static-tests'
-              ? 'vite.config.cjs.ts'
-              : 'vite.config.ts')
+          relative(cwd, join(root, 'code/packages/vite-plugin-internal/src')) +
+            '/' +
+            (pkg === 'tests/compiler/static' ? 'vite.config.cjs.ts' : 'vite.config.ts')
         )
         env.THESTRALUI_TARGET = platform ? 'native' : 'web'
         if (platform && platform !== 'native') env.TEST_NATIVE_PLATFORM = platform
         if (pkg === 'code/ui/components-test' && !platform) env.TEST_ENVIRONMENT = 'jsdom'
-        if (pkg === 'code/compiler/static-tests') env.INCLUDE_CSS_COLOR_NAMES = '1'
+        if (pkg === 'tests/compiler/static') env.INCLUDE_CSS_COLOR_NAMES = '1'
         if (file.endsWith('/tests/bailoutMetric.web.test.tsx')) {
           Object.assign(env, {
             BAILOUT_METRIC: '1',
@@ -134,7 +133,7 @@ export function rosterSuites(root = process.cwd()): Suite[] {
         options.push('--config', 'vitest.roster.config.ts')
       } else if (pkg === 'code/core/tailwind' && platform) {
         options.push('--config', 'vitest.native.config.ts')
-      } else if (pkg === 'code/compiler/vite-plugin') {
+      } else if (pkg === 'devtools/bundlers/vite') {
         options.push('--config', 'vite.test.config.ts')
       } else if (
         pkg === 'tests/packed-consumers/v3-canary' ||

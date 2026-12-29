@@ -49,10 +49,10 @@ export function createFixture() {
   const root = join(workspace.root, 'tests/consumers/next-turbopack')
   const { dispose } = workspace
   try {
-    mkdirSync(join(workspace.root, 'code'))
+    mkdirSync(join(workspace.root, 'devtools'))
     symlinkSync(
-      join(template, '../../../code/core'),
-      join(workspace.root, 'code/core'),
+      join(template, '../../../devtools/cli'),
+      join(workspace.root, 'devtools/cli'),
       'junction'
     )
     for (const input of [

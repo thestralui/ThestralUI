@@ -10,6 +10,7 @@ import {
   StyleObjectRules,
   simpleHash,
 } from '@thestralui/helpers'
+import { compositionRule, atomicRule } from './atomicRules'
 import { getConfigMaybe } from '../config'
 import type { GetStyleState, ViewStyleObject } from '../types'
 import { getConfigRevisionState } from './grammarConfig'
@@ -17,11 +18,9 @@ import { shouldInsertStyleRules, updateRules } from './insertStyleRule'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { styleToCSS } from './styleToCSS'
 import { transformsToString } from './transformsToString'
-
 export { styleToCSS } from './styleToCSS'
 import {
   canGenerateCSS,
-  createAtomicRules,
   createAtomicSlotCache,
   getShortProp,
   type DirectAtomicState,
@@ -69,15 +68,7 @@ export function flushDirectStyles(state: GetStyleState, clear = false) {
 
 export function addComposition(state: GetStyleState, property: 'translate' | 'scale') {
   if (!canGenerateCSS || state.classNames[property]) return
-  const isTranslate = property === 'translate'
-  const identifier = isTranslate ? '_t-compose' : '_s-compose'
-  const prefix = isTranslate ? '--t-' : '--t-scale-'
-  const fallback = isTranslate ? '0px' : '1'
-  const value = `var(${prefix}x, ${fallback}) var(${prefix}y, ${fallback})`
-  const rules = [
-    `:where(.${identifier}){${prefix}x:${fallback};${prefix}y:${fallback}}`,
-    `.${identifier}{${property}:${value}}`,
-  ]
+  const { identifier, rules, value } = compositionRule(property)
   queueDirectStyle(state, [property, value, identifier, undefined, rules])
   state.classNames[property] = identifier
 }
@@ -137,27 +128,18 @@ const getStyleObject = (
   const shortProp = direct
     ? getShortProp(identityKey)
     : getConfigMaybe()?.inverseShorthands[key] || key
-  let identifier = `_${shortProp}-${hash}`
-  if (key === 'pointerEvents' && !condition) {
-    if (value === 'box-none') identifier = '_pe-boxnone'
-    else if (value === 'box-only') identifier = '_pe-boxonly'
-  }
-  const rules = createAtomicRules(
-    identifier,
+  return atomicRule(
     key,
     value,
+    shortProp,
+    hash,
     condition,
     wrappers,
     direct,
-    direct && classRepetitions > 1
-      ? classRepetitions
-      : !direct && key in cssShorthandLonghands
-        ? 2
-        : 1
+    classRepetitions,
+    key in cssShorthandLonghands
   )
-  return [key, value, identifier, undefined, rules]
 }
-
 // Standalone compiler calls can precede configuration. Component renders use
 // the cache belonging to their own config and its current revision.
 let standaloneSlots: ReturnType<typeof createAtomicSlotCache> | undefined

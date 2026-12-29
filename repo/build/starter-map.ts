@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { discoverWorkspaces } from './workspaces'
 
@@ -48,4 +48,11 @@ export function starterMap(root: string) {
     }
   }
   return { templates, manifests }
+}
+
+// The package builder bundles this JSON into the CLI and prunes the input from dist.
+if (import.meta.main) {
+  const map = starterMap(join(import.meta.dir, '../..'))
+  mkdirSync('dist', { recursive: true })
+  writeFileSync('dist/starter-map.json', JSON.stringify(map))
 }

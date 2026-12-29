@@ -7,7 +7,17 @@ export * from './programs/clauseCapability'
 export * from './runtime/clauseIdentity'
 export * from './runtime/clausePrecedence'
 export * from './programs/clauseSources'
-export * from './tooling/config'
+export {
+  type GrammarSourceConfig,
+  type CreateGrammarConfigViewOptions,
+  isContainerSizeQueryText,
+  isContainerSizeQuery,
+  grammarPlatformNames,
+  grammarPlatformGroups,
+  grammarPlatformRank,
+  propTokenGroupFallbacks,
+  createGrammarConfigView,
+} from './tooling/config'
 export * from './programs/evaluateProgram'
 export * from './shorthands/fontShorthand'
 export * from './shorthands/geometricShorthand'
@@ -20,11 +30,13 @@ export * from './ast/payloadShape'
 export * from './programs/programEligibility'
 export * from './programs/programHash'
 export * from './programs/programs'
+export * from './programs/longhands'
 export * from './tooling/registry'
 export * from './ast/resolvePayload'
 export * from './runtime/safeAreaVariables'
 export * from './runtime/scanFlatValue'
 export * from './ast/serializePayload'
+export * from './ast/serializePayloadWeb'
 export * from './runtime/stateModifiers'
 export * from './runtime/states'
 export * from './tooling/table'

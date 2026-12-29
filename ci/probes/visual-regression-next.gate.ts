@@ -13,7 +13,7 @@ export function buildNextFixture(
   execFileSync(
     'node',
     [
-      join(root, 'code/core/cli/dist/index.cjs'),
+      join(root, 'devtools/cli/dist/index.cjs'),
       'build',
       '--target',
       'web',

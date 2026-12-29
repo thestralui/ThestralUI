@@ -1,0 +1,21 @@
+export type StyleTokenBinding = {
+    /** original token string before resolution, e.g. 'background' or 'color-9' */
+    token: string;
+    /** full resolved theme name that produced the value, e.g. 'light_accent' */
+    theme: string;
+};
+export type StyleTokenProvenance = Record<string, StyleTokenBinding>;
+export type StyleDebugTier = 'lowered' | 'flattened' | 'styled' | 'bailed';
+export type StyleDebugReceipt = {
+    component: string;
+    tiers: StyleDebugTier[];
+    why: string;
+    styles: {
+        prop: string;
+        tier: StyleDebugTier;
+        why: string;
+        dropped?: true;
+        runtime?: true;
+    }[];
+};
+//# sourceMappingURL=provenanceTypes.d.ts.map

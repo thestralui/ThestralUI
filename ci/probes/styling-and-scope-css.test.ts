@@ -95,7 +95,8 @@ test('S-27 defaults preserve the host reset and reject unrelated unlayered rules
 }, 60000)
 
 test('the generated CSS registry leaves SVG paint registered on the common style path', async () => {
-  const { cssStyleProps } = await import('../../code/core/helpers/src/cssStyleProps')
+  const { cssStyleProps } =
+    await import('../../packages/core/src/style/vocabulary/cssStyleProps')
   const { stylePropsAll } = await import('../../code/core/helpers/src/validStyleProps')
   for (const key of ['fill', 'stroke', 'strokeWidth'] as const) {
     expect(key in cssStyleProps).toBe(false)
@@ -160,8 +161,10 @@ test('T-46 catches a wrong scheme value and a native face in web CSS', async () 
 })
 
 test('a consumer font face overrides the published weight in either import order', async () => {
-  const inter = await readFile('code/core/font-inter/css/400.css', 'utf8')
-  const alternate = await readFile('code/core/font-nohemi/fonts/Nohemi-Regular.ttf')
+  const inter = await readFile('packages/content/fonts/inter/css/400.css', 'utf8')
+  const alternate = await readFile(
+    'packages/content/fonts/nohemi/sources/Nohemi-Regular.ttf'
+  )
   const consumer = `@font-face {
     font-family: 'Inter';
     font-weight: 400;

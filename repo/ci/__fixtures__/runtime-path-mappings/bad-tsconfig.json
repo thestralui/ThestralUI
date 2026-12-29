@@ -7,10 +7,10 @@
     "paths": {
       // rule A, direct: a real import specifier pointed at a declaration file.
       // this is the exact mapping that broke the github.com/roopism/thestralUI dev server.
-      "@fixture/declaration": ["../../../../code/core/colors/types/legacy.d.ts"],
+      "@fixture/declaration": ["../../../../packages/content/palettes/types/legacy.d.ts"],
       // rule A, by directory: a package's generated types/ output, detected by the
       // package.json sitting next to it
-      "@fixture/generated": ["../../../../code/core/colors/types"],
+      "@fixture/generated": ["../../../../packages/content/palettes/types"],
       // legitimate, must NOT trip: an ordinary source entry, and a src/types source
       // directory, which shares the name but has no package.json beside it
       "@fixture/source": ["./pkg/src/index.ts"],

@@ -7,7 +7,7 @@
     "platforms/native": ["core", "contracts"],
     "integrations": ["core", "contracts"],
     "content": ["core"],
-    "content/presets": ["core", "content/themes", "content/font-*"],
+    "content/presets": ["core", "content/themes", "content/fonts/*"],
     "content/themes": ["core", "content/palettes"]
   },
   "external": {

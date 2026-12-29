@@ -15,7 +15,7 @@ export default {
   async run() {
     const files = globSync(
       [
-        'code/{core,ui,packages,compiler}/*/src/**/*.{tsx,jsx,ts,js}',
+        '{code/{core,ui,packages}/*,devtools/**,tests/compiler/*,packages/content/*,packages/content/fonts/*}/src/**/*.{tsx,jsx,ts,js}',
         'apps/harness/src/**/*.{tsx,jsx,ts,js}',
       ],
       {

@@ -228,9 +228,23 @@ function copyBuildInputs(root: string, snapshot: string) {
     'bunfig.toml',
     'tsconfig.json',
     'repo/patches',
+    'repo/build/starter-map.ts',
+    'repo/build/workspaces.ts',
   ]) {
     if (existsSync(join(root, file)))
       cpSync(join(root, file), join(snapshot, file), { recursive: true })
+  }
+  // The scaffolder embeds the layout of the independently installed starter too.
+  const starters = 'apps/starters'
+  const starterRoot = join(root, starters)
+  if (existsSync(starterRoot)) {
+    for (const { root: app, relativeDir } of discoverWorkspaces(starterRoot, {
+      includeStandalone: true,
+    })) {
+      const output = join(snapshot, starters, relativeDir)
+      mkdirSync(output, { recursive: true })
+      cpSync(join(app, 'package.json'), join(output, 'package.json'))
+    }
   }
   for (const { path, manifest } of paths) {
     const input = manifest.private ? path : dirname(path)
@@ -294,7 +308,7 @@ export async function buildArtifacts(
       cpSync(source, snapshot, { recursive: true, verbatimSymlinks: true })
       prepareDependencies(snapshot)
       command(snapshot, 'node', [
-        'code/packages/build/thestralui-build-workspace.js',
+        'devtools/package-build/thestralui-build-workspace.js',
         ...names.flatMap((name) => ['--filter', name]),
       ])
       const packed = await packSnapshot(snapshot, archives)

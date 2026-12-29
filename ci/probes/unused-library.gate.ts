@@ -24,7 +24,9 @@ function sourceConfig(platform: string) {
     string,
     { entry: string[]; project: string[]; vitest?: false }
   > = {}
-  for (const file of globSync('code/{core,ui}/*/package.json')) {
+  for (const file of globSync(
+    '{code/{core,ui}/*,packages/content/*,packages/content/fonts/*,devtools/{cli,cli/*,create-thestralui,editor/language-service,editor/vscode,eslint-plugin}}/package.json'
+  )) {
     const pkg = JSON.parse(readFileSync(file, 'utf8'))
     const dir = dirname(file)
     const entry = new Set<string>(strings(pkg.source))
@@ -115,7 +117,7 @@ function scanWorkspace(config: string): Violation[] {
       '--config',
       config,
       '--workspace',
-      './code/{core,ui}/*',
+      './{code/{core,ui}/*,packages/content/*,packages/content/fonts/*,devtools/{cli,cli/*,create-thestralui,editor/language-service,editor/vscode,eslint-plugin}}',
       '--strict',
       '--include',
       'files,exports',

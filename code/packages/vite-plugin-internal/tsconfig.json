@@ -5,7 +5,7 @@
   },
   "references": [
     {
-      "path": "../../compiler/vite-plugin"
+      "path": "../../../devtools/bundlers/vite"
     },
     {
       "path": "../../core/config-default"

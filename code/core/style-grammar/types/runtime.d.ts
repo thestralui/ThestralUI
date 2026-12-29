@@ -3,7 +3,7 @@ export { clauseSubjectClassRepetitions, createClausePrecedenceOrder, getClausePr
 export { createGrammarConfigView, grammarPlatformNames, isContainerSizeQueryText, type GrammarSourceConfig } from "./tooling/config.js";
 export { mergeFlatValues } from "./runtime/mergeFlatValues.js";
 export { namedCssColors } from "./runtime/namedCssColors.js";
-export { compileModifierVocabulary, configRevisionSymbol, isRootThemeName, modifierKindMedia, modifierKindPlatform, modifierKindState, modifierKindTheme, type CompiledModifierKind, type CompiledModifierVocabulary } from "./runtime/modifierVocabulary.js";
+export { compileModifierVocabulary, isRootThemeName, modifierKindMedia, modifierKindPlatform, modifierKindState, modifierKindTheme, type CompiledModifierKind, type CompiledModifierVocabulary } from "./runtime/modifierVocabulary.js";
 export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps } from "./runtime/utilityProps.js";
 export { splitColorOpacitySuffix, type ColorOpacitySuffix } from "./runtime/colorOpacity.js";
 export { getSafeAreaEdge, safeAreaVariableNames } from "./runtime/safeAreaVariables.js";
@@ -15,5 +15,6 @@ export { addTransformValue, cloneTransformAccumulator, createTransformAccumulato
 export { unitlessNumberProperties } from "./runtime/unitlessNumbers.js";
 export { getTokenCategoryName, propToTokenCategoryCode, tokenCategoryColor, tokenCategoryFontFamily, tokenCategoryFontSize, tokenCategoryFontWeight, tokenCategoryLetterSpacing, tokenCategoryLineHeight, tokenCategoryNames, tokenCategoryRadius, tokenCategorySize, tokenCategorySpace, tokenCategoryZIndex, type TokenCategoryCode, type TokenCategoryName } from "./runtime/tokenCategories.js";
 export type { ModifierKind, ParsedValue } from "./ast/valueTypes.js";
+export declare const configRevisionSymbol: unique symbol;
 
 //# sourceMappingURL=runtime.d.ts.map

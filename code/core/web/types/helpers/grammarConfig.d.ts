@@ -11,22 +11,18 @@ import { createAtomicSlotCache } from './atomicSlotCache.js';
 import { type RuntimeTokenCategory } from './tokenCategories.js';
 import { expandSafeAreaValue } from './resolveSafeArea.js';
 import { resolveSafeAreaVariable } from './resolveSafeAreaVariable.js';
-declare function cssValue(value: any, property: string): any;
+import type { ConditionModifier } from './conditionRules.js';
+import { type ConfigRevisionSnapshot } from './revisionSnapshot.js';
+export type { ConfigRevisionParts, ConfigRevisionSnapshot } from './revisionSnapshot.js';
 declare const webStylePiece: {
     styleSlot: typeof styleSlot;
     webStyleProperty: typeof webStyleProperty;
     addTransformValue: typeof addTransformValue;
     finalizeTransformAccumulator: typeof finalizeTransformAccumulator;
-    normalizeValue: typeof cssValue;
+    normalizeValue: (value: any, property: string) => any;
     condition: typeof conditionFromKey;
     resolveVariableValue: typeof resolveVariableValue;
 };
-export type ConfigRevisionPart = 'media' | 'themeNames' | 'themeVariables' | 'tokens' | 'fonts' | 'shorthands';
-export type ConfigRevisionParts = Readonly<Record<ConfigRevisionPart, string>>;
-export interface ConfigRevisionSnapshot {
-    revision: string;
-    parts: ConfigRevisionParts;
-}
 export interface ConfigRevisionState {
     revision: number;
     modifiers: CompiledModifierVocabulary;
@@ -46,15 +42,6 @@ export interface ConfigRevisionState {
     embeddedTokens(value: string, resolve: (token: string) => any): string;
     snapshot?: ConfigRevisionSnapshot;
 }
-export type ConditionModifier = [
-    name: string,
-    kind: number,
-    rank: number,
-    selectorOrQuery?: string,
-    groupOrSize?: string,
-    containerName?: string,
-    platformActive?: boolean
-];
 export declare function prepareConfigRevision(config: ThestralUIInternalConfig): ConfigRevisionState;
 export declare function getConfigRevisionSnapshot(config: ThestralUIInternalConfig): ConfigRevisionSnapshot;
 //# sourceMappingURL=grammarConfig.d.ts.map

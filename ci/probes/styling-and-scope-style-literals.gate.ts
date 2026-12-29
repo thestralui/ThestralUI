@@ -4,13 +4,13 @@ import { parseSync, Visitor, visitorKeys, type Node } from 'oxc-parser'
 import postcss from 'postcss'
 import { isKnownColorName } from '../../code/core/normalize-css-color/src'
 import { shorthands as legacy } from '../../code/core/shorthands'
-import { shorthands as current } from '../../code/core/shorthands/src/v6'
-import { colorTokens } from '../../code/core/themes/src/tokens'
-import { radius, space } from '../../code/core/themes/src/v5-tokens'
+import { shorthands as current } from '../../packages/content/presets/src/shorthands/v6'
+import { colorTokens } from '../../packages/content/themes/src/tokens'
+import { radius, space } from '../../packages/content/themes/src/v5-tokens'
 import {
   tailwindRadius,
   tailwindSpace,
-} from '../../code/core/config/src/v6-tailwind-scales.generated'
+} from '../../packages/content/presets/src/v6-tailwind-scales.generated'
 import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 import { styleFiles } from './styling-and-scope-style-files'

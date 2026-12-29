@@ -1,0 +1,46 @@
+{
+  "name": "create-thestralui",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "bin": {
+    "create-thestralui": "run.js"
+  },
+  "files": [
+    "run.js",
+    "npmrc",
+    "dist"
+  ],
+  "sideEffects": false,
+  "main": "dist/index.cjs",
+  "publishConfig": {},
+  "scripts": {
+    "start": "./run.js",
+    "test:debug": "bun run test --debug",
+    "test": "bun run build:test && vitest run",
+    "test:web": "bun run test",
+    "test:expo-next": "bun run build:test && bun test/expo-next.integration.ts",
+    "build:test": "bun run build",
+    "prerelease": "rimraf ./dist/",
+    "prepublish": "bun run build",
+    "build": "bun ../../repo/build/starter-map.ts && bun run bundle",
+    "bundle": "thestralui-build --skip-types --bundle",
+    "watch": "bun run build --watch",
+    "clean": "thestralui-build clean",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "2.20.0",
+    "prompts": "2.1.0",
+    "rimraf": "^5.0.1",
+    "validate-npm-package-name": "3.0.0"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "@types/node": "^22.1.0",
+    "@types/prompts": "2.0.1",
+    "@types/validate-npm-package-name": "3.0.0",
+    "tempy": "^3.1.0",
+    "vitest": "4.1.11"
+  }
+}
