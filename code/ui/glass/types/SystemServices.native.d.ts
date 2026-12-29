@@ -1,7 +1,7 @@
-import type { LivePhotoProps, MapProps, SystemServiceButtonProps } from './systemServiceTypes.js';
+import type { SystemServiceButtonProps } from './systemServiceTypes.js';
+export { Map } from './systemMap.native.js';
+export { LivePhoto } from './livePhoto.native.js';
 export declare function SystemServiceButton({ kind, testID, onPress, disabled, style, }: SystemServiceButtonProps): import("react").JSX.Element;
-export declare function Map(props: MapProps): import("react").JSX.Element;
-export declare function LivePhoto({ source, label, height, testID, poster, onLoad, }: LivePhotoProps): import("react").JSX.Element | null;
 export declare const signInWithApple: () => Promise<{
     user: string;
     authorizationCode?: string;

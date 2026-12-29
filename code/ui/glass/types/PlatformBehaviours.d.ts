@@ -14,5 +14,5 @@ export declare function useUndoHistory(): {
     canUndo: boolean;
     canRedo: boolean;
 };
-export declare function usePullToRefresh(_reload?: () => Promise<void>, _onRefreshError?: (error: unknown) => void): undefined;
+export { usePullToRefresh } from './pullToRefresh.js';
 //# sourceMappingURL=PlatformBehaviours.d.ts.map

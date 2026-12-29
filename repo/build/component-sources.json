@@ -1,5 +1,22 @@
 {
   "bindings": {
+    "ui/src/components/actions/button/button.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/accessibility/NestingContext": "@thestralui/stacks",
+      "../../../runtime/ports/button-label": "./buttonLabel",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/splitStyleProps": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/types/RNExclusiveTypes": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol",
+      "../../media/icon/use-get-themed-icon": "@thestralui/helpers-thestralui",
+      "../../typography/text": "@thestralui/text"
+    },
     "ui/src/components/actions/button/button.skin.tsx": {
       "../../../../../core/src/style/expand/sizing": "@thestralui/core",
       "../../../runtime/environment": "@thestralui/core",
@@ -18,6 +35,152 @@
       "./glass-button": "@thestralui/glass/native-button",
       "./index": "@thestralui/button"
     },
+    "ui/src/components/actions/button/fallback-button.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../overlays/menu/menu-fallback": "./MenuFallback",
+      "../../overlays/presentation/presentation-metrics": "./presentationMetrics",
+      "../../surfaces/glass/glass.same-style": "./sameStyleGlass",
+      "../../surfaces/glass/glass.types": "./types",
+      "../../surfaces/glass/material": "./material"
+    },
+    "ui/src/components/actions/button/fit-button-title.native.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/actions/button/glass-button.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/native-appearance": "./nativeAppearance",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/glass-modules": "./nativeModules",
+      "../../../runtime/ports/native-controls": "@thestralui/native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol",
+      "../../overlays/menu/use-native-menu": "./useNativeMenu",
+      "../../surfaces/glass/glass.types": "./types",
+      "../../surfaces/glass/material": "./material"
+    },
+    "ui/src/components/actions/button/glass-button.tsx": {
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/theme/Theme": "@thestralui/core",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol",
+      "../../surfaces/glass/glass.types": "./types",
+      "../../surfaces/glass/material": "./material",
+      "./index": "@thestralui/button"
+    },
+    "ui/src/components/actions/button/presentation-button.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../overlays/presentation/presentation-metrics": "./presentationMetrics",
+      "./index": "@thestralui/button"
+    },
+    "ui/src/components/actions/button/use-button-typography.ts": {
+      "../../../styling/typography/typographyTokens": "@thestralui/web/typography",
+      "../../surfaces/glass/glass.types": "./types"
+    },
+    "ui/src/components/actions/chip/chip.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/focus/RovingFocusGroup": "@thestralui/roving-focus",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/resolveSizing": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/actions/chip/filter.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "./system-filter-chip": "@thestralui/glass/action"
+    },
+    "ui/src/components/actions/chip/system-filter-chip.tsx": {
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../surfaces/glass/glass.types": "./types"
+    },
+    "ui/src/components/actions/chip/tag-group.tsx": {
+      "../../../behaviors/focus/RovingFocusGroup": "@thestralui/roving-focus",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/actions/system-service-button/system-service-types.ts": {
+      "../../../runtime/ports/apple-payment": "./applePayment",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../media/map/map.model": "./mapRules"
+    },
+    "ui/src/components/actions/system-service-button/system-services.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/device-services": "./deviceServices.native",
+      "../../../runtime/ports/native-controls": "@thestralui/native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../media/live-photo/live-photo.parts.native": "./livePhoto.native",
+      "../../media/map/map.parts.native": "./systemMap.native"
+    },
+    "ui/src/components/actions/system-service-button/system-services.tsx": {
+      "../../../runtime/ports/services": "./deviceServices",
+      "../../media/live-photo/live-photo.parts": "./livePhoto",
+      "../../media/map/portable-map": "./PortableMap"
+    },
+    "ui/src/components/actions/toggle-group/native-toggle-group.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/ComponentContext": "@thestralui/web",
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/controlInput": "@thestralui/web",
+      "../../../styling/theme/useThemeName": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/typography/typographyContext": "@thestralui/web/typography"
+    },
+    "ui/src/components/actions/toggle-group/toggle-group.context.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/web"
+    },
+    "ui/src/components/actions/toggle-group/toggle-group.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/web",
+      "../../../behaviors/focus/RovingFocusGroup": "@thestralui/roving-focus",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/refs": "@thestralui/web",
+      "../../../runtime/refs/compose-refs": "@thestralui/compose-refs",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/createStyledContext": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/isThestralUIElement": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/RNExclusiveTypes": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/helpers"
+    },
     "ui/src/components/actions/toggle-group/toggle-group.skin.tsx": {
       "../../../runtime/environment": "@thestralui/core",
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -28,6 +191,16 @@
       "../../../styling/withStaticProperties": "@thestralui/core",
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/toggle-group"
+    },
+    "ui/src/components/actions/toggle-group/toggle.tsx": {
+      "../../../behaviors/accessibility/NestingContext": "@thestralui/stacks",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/refs/compose-refs": "@thestralui/compose-refs",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
     },
     "ui/src/components/data-display/accordion/accordion.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -623,9 +796,33 @@
   },
   "modules": {
     "components/actions/button/button.manifest.ts": "ui/thestralui/src/components/Button.manifest.ts",
+    "components/actions/button/button.parts.tsx": "ui/button/src/Button.tsx",
     "components/actions/button/button.skin.tsx": "ui/thestralui/src/components/Button.tsx",
+    "components/actions/button/fallback-button.tsx": "ui/glass/src/FallbackButton.tsx",
+    "components/actions/button/fit-button-title.native.tsx": "ui/button/src/fitButtonTitle.native.tsx",
+    "components/actions/button/fit-button-title.tsx": "ui/button/src/fitButtonTitle.tsx",
+    "components/actions/button/glass-button.native.tsx": "ui/glass/src/GlassButton.native.tsx",
+    "components/actions/button/glass-button.tsx": "ui/glass/src/GlassButton.tsx",
+    "components/actions/button/index.ts": "ui/button/src/index.ts",
+    "components/actions/button/presentation-button.tsx": "ui/glass/src/PresentationButton.tsx",
+    "components/actions/button/use-button-typography.ts": "ui/glass/src/useControlTypography.ts",
+    "components/actions/chip/chip.parts.tsx": "ui/chip/src/Chip.tsx",
+    "components/actions/chip/filter.native.ts": "ui/chip/src/Filter.native.ts",
+    "components/actions/chip/filter.ts": "ui/chip/src/Filter.ts",
+    "components/actions/chip/index.ts": "ui/chip/src/index.ts",
+    "components/actions/chip/system-filter-chip.native.tsx": "ui/glass/src/SystemFilterChip.native.tsx",
+    "components/actions/chip/system-filter-chip.tsx": "ui/glass/src/SystemFilterChip.tsx",
+    "components/actions/chip/tag-group.tsx": "ui/chip/src/TagGroup.tsx",
+    "components/actions/system-service-button/system-service-types.ts": "ui/glass/src/systemServiceTypes.ts",
+    "components/actions/system-service-button/system-services.native.tsx": "ui/glass/src/SystemServices.native.tsx",
+    "components/actions/system-service-button/system-services.tsx": "ui/glass/src/SystemServices.tsx",
+    "components/actions/toggle-group/index.ts": "ui/toggle-group/src/index.ts",
+    "components/actions/toggle-group/native-toggle-group.tsx": "ui/toggle-group/src/NativeToggleGroup.tsx",
+    "components/actions/toggle-group/toggle-group.context.tsx": "ui/toggle-group/src/context.tsx",
     "components/actions/toggle-group/toggle-group.manifest.ts": "ui/thestralui/src/components/ToggleGroup.manifest.ts",
+    "components/actions/toggle-group/toggle-group.parts.tsx": "ui/toggle-group/src/ToggleGroup.tsx",
     "components/actions/toggle-group/toggle-group.skin.tsx": "ui/thestralui/src/components/ToggleGroup.tsx",
+    "components/actions/toggle-group/toggle.tsx": "ui/toggle-group/src/Toggle.tsx",
     "components/compact-target.manifest.ts": "ui/thestralui/src/components/compactTarget.manifest.ts",
     "components/control-text-size.ts": "core/helpers-thestralui/src/controlTextSize.ts",
     "components/data-display/accordion/accordion.manifest.ts": "ui/thestralui/src/components/Accordion.manifest.ts",
@@ -770,6 +967,7 @@
       "ui/fast-list/src/frameClock.ts"
     ],
     "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
-    "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts"
+    "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts",
+    "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts"
   }
 }

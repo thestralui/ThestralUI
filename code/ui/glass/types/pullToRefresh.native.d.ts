@@ -1,0 +1,2 @@
+export declare function usePullToRefresh(reload?: () => Promise<void>, onRefreshError?: (error: unknown) => void): import("react").JSX.Element | undefined;
+//# sourceMappingURL=pullToRefresh.native.d.ts.map

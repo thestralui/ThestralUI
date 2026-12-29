@@ -1,5 +1,5 @@
 import { View } from '@thestralui/core';
-import type { GetProps, RefProp, ThestralUIElement } from '@thestralui/core';
+import type { GetProps, ThestralUIElement, RefProp } from '@thestralui/core';
 import { type ComponentType } from 'react';
 import { type View as NativeView } from 'react-native';
 import type { GlassProps } from './types.js';

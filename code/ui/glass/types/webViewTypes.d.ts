@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export type WebViewProps = {
     /** Accessible name for the document. */
     title: string;
-    /** Static HTML or an absolute HTTP(S) address. Document scripts are disabled. */
+    /** Static HTML or an absolute HTTP(S) address. React.ComponentRef<'span'>['ownerDocument'] scripts are disabled. */
     source: WebViewSource;
     /** Enable scripts only for remote native documents. */
     allowRemoteJavaScript?: boolean;
@@ -22,5 +22,5 @@ export type WebViewProps = {
     labels?: Partial<Record<'back' | 'forward' | 'retry' | 'error' | 'loading', string>>;
     onNavigationStateChange?: (state: WebViewNavigationState) => void;
 };
-export declare function isWebAddress(value: string): boolean;
+export { isWebAddress } from './documentHost.js';
 //# sourceMappingURL=webViewTypes.d.ts.map

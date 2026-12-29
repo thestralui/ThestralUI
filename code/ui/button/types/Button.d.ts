@@ -2,7 +2,7 @@ import { type NativeValue } from '@thestralui/core';
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol';
 import type { TextParentStyles } from '@thestralui/text';
 import { textParentProps } from '@thestralui/text';
-import type { GetProps, RNViewProps, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
+import type { GetProps, ThestralUIComponentPropsBaseBase, RNViewProps } from '@thestralui/web';
 import type { FunctionComponent, JSX, ReactNode } from 'react';
 export declare const ButtonFrame: import("@thestralui/web").ThestralUIComponent<import("@thestralui/web").TamaDefer, import("@thestralui/web").ThestralUIElement, import("@thestralui/web").StackNonStyleProps, import("@thestralui/web").StackStyleBase, {
     disabled?: boolean | undefined;
