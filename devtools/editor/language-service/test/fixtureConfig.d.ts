@@ -1,6 +1,6 @@
-import type { shorthands } from '@thestralui/shorthands/v6'
+import type { shorthands } from '@thestralui/presets/shorthands/v6'
 
-declare module '@thestralui/web' {
+declare module 'thestralui/styling' {
   interface ThestralUICustomConfig {
     shorthands: typeof shorthands
   }

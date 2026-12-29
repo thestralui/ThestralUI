@@ -12,7 +12,7 @@
 // what makes it unambiguous without escaping: a top-level colon is never valid
 // inside a CSS value.
 //
-// This is a port of `valueParser.ts` in `@thestralui/style-grammar`, which owns
+// This is a port of `valueParser.ts` in `@thestralui/core/style-grammar`, which owns
 // what a value MEANS; the crate is an editor transport and never a second owner.
 // `tests/conformance.rs` runs the vectors that package generates, so the two are
 // checked against each other rather than trusted to look alike. Three rules this

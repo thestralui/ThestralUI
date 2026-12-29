@@ -326,7 +326,7 @@ export const strictTokens: Rule.RuleModule = {
 
 // Glass rules: each Glass is its own GPU blur or sample pass.
 
-const glassSource = '@thestralui/glass'
+const glassSource = 'thestralui/glass'
 
 // Tracks local names bound to Glass so only the real component is judged.
 const glassTracker = () => {
