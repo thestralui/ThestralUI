@@ -5960,7 +5960,6 @@
   "code/ui/text/src/Emphasis.tsx | legacy | @thestralui/web": 1,
   "code/ui/text/src/Headings.tsx | legacy | @thestralui/web": 2,
   "code/ui/text/src/Paragraph.tsx | legacy | @thestralui/web": 2,
-  "code/ui/text/src/SizableText.tsx | import-write | SizableText.staticConfig.inlineProps": 1,
   "code/ui/text/src/SizableText.tsx | legacy | @thestralui/get-font-sized": 1,
   "code/ui/text/src/SizableText.tsx | legacy | @thestralui/web": 2,
   "code/ui/text/src/bodyText.native.ts | dependency | react-native": 1,
