@@ -64,7 +64,7 @@ describe('package migration', () => {
   test('preserves unrelated strings, comments, aliases, type-only and dynamic imports', () => {
     const source = `// import '@thestralui/config/v5'
 const title = '@thestralui/menu'
-import type { ButtonProps as P } from '@thestralui/button'
+import type { ButtonFrameProps as P } from '@thestralui/button'
 type Item = import('@thestralui/config/animations-rn').Item
 export { options } from '@thestralui/config/v5-subtle'
 const Button = require.resolve('@thestralui/glass/native-button')
@@ -73,7 +73,7 @@ vi.doUnmock('@thestralui/web/typography')
 import '@thestralui/core/reset.css'`
     expect(migrateSource('app.ts', source)).toBe(`// import '@thestralui/config/v5'
 const title = '@thestralui/menu'
-import type { ButtonProps as P } from 'thestralui/button'
+import type { ButtonFrameProps as P } from 'thestralui/unstyled'
 type Item = import('thestralui/animations/rn').Item
 export { options } from 'thestralui/presets/v5-subtle'
 const Button = require.resolve('thestralui/glass/native-button')
@@ -98,7 +98,7 @@ export type { XStackProps } from "thestralui/stack"`)
 require('${usage.oldRequire}')
 declare module '@thestralui/web' { interface TypeOverride {} }`
     expect(migrateSource('vite.config.ts', source))
-      .toBe(`export default { alias: { 'thestralui/unstyled': 'thestralui/button' }}
+      .toBe(`export default { alias: { 'thestralui/unstyled': 'thestralui/stack' }}
 require('thestralui/styling')
 declare module 'thestralui' { interface TypeOverride {} }`)
   })
@@ -170,6 +170,27 @@ require('thestralui/native').setupTeleport()`)
     ).toBe("import { setupGestureHandler as register } from 'thestralui/gesture-handler'")
   })
 
+  test('preserves the original unstyled controls and their compound parts', () => {
+    for (const [pkg, parts] of [
+      ['alert-dialog', 'AlertDialog, AlertDialogContent'],
+      ['checkbox', 'Checkbox, CheckboxIndicatorFrame'],
+      ['dialog', 'Dialog, DialogContent'],
+      ['input', 'Input, TextArea'],
+      ['label', 'Label'],
+      ['popover', 'Popover, PopoverContent'],
+      ['progress', 'Progress, ProgressIndicator'],
+      ['select', 'Select, SelectGroupFrame'],
+      ['sheet', 'Sheet, SheetContainer'],
+      ['slider', 'Slider, SliderThumb'],
+      ['tabs', 'Tabs, TabsContent'],
+    ]) {
+      const before = 'import { ' + parts + " } from '@thestralui/" + pkg + "'"
+      expect(migrateSource('controls.tsx', before)).toBe(
+        'import { ' + parts + " } from 'thestralui/unstyled'"
+      )
+    }
+  })
+
   test('keeps behavior-only bindings, type names, namespace color imports and the font factory', () => {
     const source = `import { Select, SelectGroupFrame, useSelectContext as context } from '@thestralui/select'
 export type { SliderProps } from '@thestralui/slider'
@@ -178,8 +199,7 @@ import normalize, { rgba } from '@thestralui/normalize-css-color'
 import { normalizeCSSColor } from '@thestralui/normalize-css-color'
 import { createSystemFont } from '@thestralui/create-system-font'`
     expect(migrateSource('controls.ts', source))
-      .toBe(`import { Select } from 'thestralui/select'
-import { SelectGroupFrame, useSelectContext as context } from 'thestralui/unstyled'
+      .toBe(`import { Select, SelectGroupFrame, useSelectContext as context } from 'thestralui/unstyled'
 export type { SliderProps } from 'thestralui/unstyled'
 import { useButton, ButtonFrameProps } from 'thestralui/unstyled'
 import normalize, { rgba } from '@thestralui/core/color/normalize'

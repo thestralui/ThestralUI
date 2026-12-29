@@ -41,13 +41,6 @@ function moduleLiteral(node: ts.StringLiteralLike): boolean {
   )
 }
 
-// The former component packages also exported their behavior primitives. The
-// component entry now supplies the skin, while these parts keep their old props.
-const splitComponents = new Set(
-  'accordion alert-dialog button card checkbox dialog input label list-item popover progress radio-group select sheet slider switch tabs toast toggle-group'.split(
-    ' '
-  )
-)
 function namedRoute(specifier: string, name: string, target: string): string {
   if (
     name === 'ThestralUIBuildOptions' &&
@@ -72,11 +65,6 @@ function namedRoute(specifier: string, name: string, target: string): string {
       return 'thestralui'
   }
   const component = specifier.slice('@thestralui/'.length)
-  if (splitComponents.has(component)) {
-    if (name.toLowerCase() === component.replaceAll('-', '') || name === 'ButtonProps')
-      return target
-    return 'thestralui/unstyled'
-  }
   if (component === 'element' || component === 'helpers-thestralui')
     return 'thestralui/unstyled'
   if (component === 'normalize-css-color' && name === 'default')

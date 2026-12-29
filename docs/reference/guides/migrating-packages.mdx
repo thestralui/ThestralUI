@@ -42,9 +42,9 @@ Tools and integrations that depend directly on a ring must choose a published su
 | `@thestralui/core`, `@thestralui/web` | `thestralui/styling` for primitives and style helpers, `thestralui` for setup |
 | `@thestralui/native` | `thestralui/native` for the native facade, or the integration for the feature you use |
 | `@thestralui/ui` | `thestralui/unstyled` |
-| `@thestralui/button`, `@thestralui/sheet` and other public components | `thestralui/button`, `thestralui/sheet` and the matching component subpath |
+| `@thestralui/button`, `@thestralui/sheet` and other scoped component packages | `thestralui/unstyled` preserves the component behavior and types. For a styled control use `thestralui/button`, `thestralui/sheet` or the matching component entry. |
 | `@thestralui/stacks` | `thestralui/stack` for stacks and `thestralui/grid` for grids |
-| `@thestralui/menu`, `@thestralui/context-menu`, `@thestralui/create-menu` | `thestralui/menu` |
+| `@thestralui/context-menu`, `@thestralui/create-menu` | `thestralui/menu` |
 | Behavior parts from the former component packages, including `SelectGroupFrame` and `useButton` | `thestralui/unstyled` keeps these primitives and their types. Review wildcard imports for code that uses both a component and its behavior parts. |
 | `@thestralui/create-system-font` | `@thestralui/presets/system-font/index` provides the system font factory and scales. |
 | `@thestralui/normalize-css-color`, `@thestralui/get-font-sized`, `@thestralui/font`, `@thestralui/helpers-icon` | Use the named exports from `thestralui/styling`. The default CSS color normalizer also lives at `@thestralui/core/color/normalize`. |

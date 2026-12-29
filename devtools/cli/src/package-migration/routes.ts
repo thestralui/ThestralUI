@@ -183,7 +183,7 @@ export function destination(specifier: string, privateUI = false): string | null
       return '@thestralui/presets/' + subpath
     return null
   }
-  if (components.has(id)) return 'thestralui/' + id
+  if (components.has(id)) return 'thestralui/unstyled'
   if (groups.has(id)) {
     if (!subpath) return groups.get(id)!
     if (id !== 'core' && id !== 'web' && id !== 'ui') return null
