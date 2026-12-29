@@ -130,6 +130,18 @@ function isProperty(node: ts.Identifier, ui: boolean) {
   )
 }
 
+function forwardsValue(node: ts.Expression): boolean {
+  if (ts.isIdentifier(node)) return true
+  if (
+    ts.isPropertyAccessExpression(node) ||
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  )
+    return forwardsValue(node.expression)
+  return false
+}
+
 export function inspectSyntax(
   checker: ts.TypeChecker | undefined,
   file: Source,
@@ -139,6 +151,14 @@ export function inspectSyntax(
   const { ast, path } = file
   const core = ring === 'core'
   const ui = file.pkg.dir === 'packages/ui'
+  // A model is a pure calculation. A platform suffix on the resolved target
+  // would let it select UI implementation code through an unsuffixed import.
+  if (
+    ui &&
+    ring === 'ui' &&
+    /\.model\.(?:native|web|ios|android)\.[cm]?[jt]sx?$/.test(path)
+  )
+    emit(path, 'model-variant', 'Models must be platform-independent')
   if (
     ui &&
     ring === 'ui' &&
@@ -150,7 +170,11 @@ export function inspectSyntax(
         ts.isInterfaceDeclaration(node) ||
         ts.isTypeAliasDeclaration(node) ||
         (ts.isExpressionStatement(node) && ts.isStringLiteral(node.expression)) ||
-        (ts.isExportAssignment(node) && ts.isIdentifier(node.expression))
+        (ts.isExportAssignment(node) && forwardsValue(node.expression)) ||
+        (ts.isVariableStatement(node) &&
+          node.declarationList.declarations.every(
+            (decl) => decl.initializer && forwardsValue(decl.initializer)
+          ))
     )
   )
     emit(path, 'ui-forwarder', 'Platform variant has no implementation')

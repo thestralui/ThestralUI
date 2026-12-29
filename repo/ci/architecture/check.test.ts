@@ -480,3 +480,80 @@ test('relative paths and aliases cannot re-enter the previous UI workspaces', ()
     'view.ts | legacy-target | ../../../../code/core/web/src/index → code/core/web'
   )
 })
+
+const checkbox = 'packages/ui/src/components/forms/checkbox/'
+const checkboxSources = {
+  ...pendingUI,
+  'packages/core/src/controls/decide.ts': 'export type Mode = "drawn" | "native"',
+  'packages/contracts/src/rendering/host.ts': 'export interface Host { tag: string }',
+  [checkbox + 'index.ts']: "export * from './checkbox.parts'",
+  [checkbox + 'checkbox.model.ts']:
+    "import type {Mode} from '../../../../../core/src/controls/decide'; export const enabled = (mode: Mode) => mode === 'native'",
+  [checkbox + 'checkbox.parts.tsx']:
+    "import type {Host} from '../../../../../contracts/src/rendering/host'; import {enabled} from './checkbox.model'; export function Checkbox(host: Host) { return enabled('drawn') && host.tag }",
+}
+
+test('component folders require a group, a kebab-case name and an index', () => {
+  expect(audit(checkboxSources)).toBe('')
+  const results = audit({
+    ...checkboxSources,
+    'packages/ui/src/components/other/badge/index.ts': 'export const Badge = null',
+    'packages/ui/src/components/layout/FastList/index.ts': 'export const List = null',
+    'packages/ui/src/components/forms/input/input.parts.tsx':
+      'export function Input() {}',
+    'packages/ui/src/components/registry-manifest.ts': 'export type Id = string',
+  })
+  expect(results).toContain('components/other/badge | component-group | other')
+  expect(results).toContain('components/layout/FastList | component-name | FastList')
+  expect(results).toContain('components/forms/input | component-entry | index.ts')
+  expect(results).not.toContain('registry-manifest')
+})
+
+test('components reject platform bindings, host reads and forwarding variants on either target', () => {
+  const results = audit({
+    ...checkboxSources,
+    [checkbox + 'checkbox.skin.tsx']:
+      "import {View} from 'react-native'; export function Skin(){ return globalThis['document'].querySelector('input') }",
+    [checkbox + 'checkbox.parts.native.tsx']:
+      "import * as ui from './checkbox.parts'; export const Checkbox = ui.Checkbox",
+    [checkbox + 'use-checkbox.ts']:
+      "export type Input = import('react-dom').Root; export function read() { return require('../../../../../platforms/web/src/system-ui/controls') }",
+    [checkbox + 'checkbox.manifest.ts']: 'export const name = navigator.language',
+    'packages/platforms/web/src/system-ui/controls.ts': 'export const host = {}',
+    'packages/ui/src/behaviors/focus/checkbox.ts':
+      "export type {Checkbox} from '../../components/forms/checkbox'",
+  })
+  expect(results).toContain('checkbox.skin.tsx | dependency | react-native')
+  expect(results).toContain("checkbox.skin.tsx | host-global | globalThis['document']")
+  expect(results).toContain('checkbox.parts.native.tsx | ui-forwarder')
+  expect(results).toContain('use-checkbox.d.ts | dependency | react-dom')
+  expect(results).toContain(
+    'use-checkbox.ts | ring | ../../../../../platforms/web/src/system-ui/controls → platforms/web'
+  )
+  expect(results).toContain('checkbox.manifest.ts | host-global | navigator')
+  expect(results).toContain(
+    'focus/checkbox.ts | ui-direction | packages/ui/src/components/forms/checkbox'
+  )
+})
+
+test('component models and their declarations are portable even before the UI package switch', () => {
+  const results = audit({
+    ...checkboxSources,
+    [checkbox + 'state.model.ts']:
+      "import type {Checkbox} from './checkbox.parts'; import type {Ref} from 'react'; let current: Checkbox; export type Field = HTMLInputElement",
+    [checkbox + 'grid.model.ts']:
+      "import type {Host} from '../../../../../contracts/src/rendering/host'; export function fit() { return process.env.WIDTH }",
+    [checkbox + 'checkbox.model.native.ts']: 'export const enabled = () => true',
+  })
+  expect(results).toContain('state.model.ts | dependency | react')
+  expect(results).toContain('state.model.ts | model | ' + checkbox + 'checkbox.parts')
+  expect(results).toContain('state.model.ts | core-state | current')
+  expect(results).toContain(
+    "state.model.d.ts | declarations | Cannot find name 'HTMLInputElement'"
+  )
+  expect(results).toContain('grid.model.ts | host-global | process')
+  expect(results).toContain(
+    'grid.model.ts | ring | ../../../../../contracts/src/rendering/host → contracts'
+  )
+  expect(results).toContain('checkbox.model.native.ts | model-variant')
+})

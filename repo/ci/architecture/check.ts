@@ -34,6 +34,18 @@ const platforms: Platform[] = ['compiler', 'web', 'default', 'native', 'ios', 'a
 const test =
   /\/(?:__tests__|__mocks__|tests?|fixtures?)\/|\.(?:spec|test(?:-d)?|stories)\./
 const isModel = /\.model(?:\.d)?\.ts$/
+const componentGroups = new Set([
+  'layout',
+  'surfaces',
+  'typography',
+  'actions',
+  'forms',
+  'overlays',
+  'navigation',
+  'feedback',
+  'media',
+  'data-display',
+])
 
 // A shared unsuffixed helper can belong to the native graph. Conversely, an
 // explicit .native import in a browser entry cannot confer native privileges.
@@ -150,6 +162,20 @@ export function inspect(root: string, paths: string[]) {
         /^packages\/ui\/(src|types)\/.*\.[cm]?[jt]sx?$/.test(path) && !test.test(path)
     )
   )
+
+  // Shared modules (including the registry schema) live at components/ itself.
+  // Check each component once, irrespective of the number of parts or variants.
+  const folders = new Set<string>()
+  for (const path of ui.files.keys()) {
+    const component = path.match(/^packages\/ui\/src\/components\/([^/]+)\/([^/]+)(?=\/)/)
+    if (!component) continue
+    const [dir, group, name] = component
+    if (folders.has(dir)) continue
+    folders.add(dir)
+    if (!componentGroups.has(group)) emit(dir, 'component-group', group)
+    if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) emit(dir, 'component-name', name)
+    if (!ui.files.has(dir + '/index.ts')) emit(dir, 'component-entry', 'index.ts')
+  }
 
   function inspectFile(file: Source, emitted = false) {
     const { path, pkg, ast } = file
@@ -285,7 +311,8 @@ export function inspect(root: string, paths: string[]) {
     if (
       library &&
       declaration &&
-      ['@thestralui/core', '@thestralui/contracts'].includes(pkg.name)
+      (['@thestralui/core', '@thestralui/contracts'].includes(pkg.name) ||
+        (pkg.dir === 'packages/ui' && isModel.test(path)))
     )
       portable.push(path)
     // Include aliases, generated declarations, entry shims and consumers outside src.
@@ -311,7 +338,8 @@ export function inspect(root: string, paths: string[]) {
   if (portable.length) compilePortable(root, portable, emit)
   const inputs = paths.filter(
     (path) =>
-      /^packages\/(core|contracts)\/src\/.*\.[cm]?tsx?$/.test(path) &&
+      (/^packages\/(core|contracts)\/src\/.*\.[cm]?tsx?$/.test(path) ||
+        (path.startsWith('packages/ui/src/') && isModel.test(path))) &&
       !/\.d\.[cm]?ts$/.test(path) &&
       !test.test(path)
   )
