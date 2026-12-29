@@ -164,3 +164,4 @@ export declare const tailwindLineHeight: {
     readonly '8xl': 96;
     readonly '9xl': 128;
 };
+//# sourceMappingURL=v6-tailwind-scales.generated.d.ts.map

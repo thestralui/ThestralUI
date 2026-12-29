@@ -15,3 +15,4 @@ export declare const StatusBar: (() => null) & {
     setTranslucent: typeof emptyFunction;
 };
 export default StatusBar;
+//# sourceMappingURL=index.d.ts.map

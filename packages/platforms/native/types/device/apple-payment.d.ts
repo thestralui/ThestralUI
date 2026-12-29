@@ -21,3 +21,4 @@ export declare function settleApplePayment(host: {
     finishPayment: (id: string, accepted: boolean) => Promise<boolean | Authorization>;
 } | undefined, request: ApplePaymentRequest, process: (payment: ApplePaymentAuthorization) => Promise<boolean>): Promise<boolean>;
 export {};
+//# sourceMappingURL=apple-payment.d.ts.map

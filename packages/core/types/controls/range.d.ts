@@ -5,3 +5,4 @@ export declare function inputRange(value: number, min?: number, max?: number, st
     value: number;
     step: number | undefined;
 };
+//# sourceMappingURL=range.d.ts.map

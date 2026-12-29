@@ -6,3 +6,4 @@ export declare function atScrollStart(node: {
     scrollTop: number;
 }): boolean;
 export {};
+//# sourceMappingURL=rail.d.ts.map

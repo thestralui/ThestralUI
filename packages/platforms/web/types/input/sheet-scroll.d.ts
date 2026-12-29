@@ -8,3 +8,4 @@ export declare function sheetScroll(node: ScrollHost): {
     observe(start: (event: TouchEvent) => void, move: (event: TouchEvent) => void, end: () => void): () => void;
 };
 export {};
+//# sourceMappingURL=sheet-scroll.d.ts.map

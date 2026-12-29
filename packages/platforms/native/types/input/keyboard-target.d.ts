@@ -11,3 +11,4 @@ interface KeyboardTargets {
 }
 export declare function useNativeKeyboardTarget(bridge: KeyboardTargets | undefined, findNodeHandle: (node: unknown) => number | null | undefined, host: unknown, axis: string, observe: boolean, invoke: (event: TargetKey) => void): () => void;
 export {};
+//# sourceMappingURL=keyboard-target.d.ts.map

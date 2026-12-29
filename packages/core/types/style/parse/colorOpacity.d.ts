@@ -21,3 +21,4 @@ export type ColorOpacitySuffix = {
  * applied.
  */
 export declare function splitColorOpacitySuffix(value: string): ColorOpacitySuffix;
+//# sourceMappingURL=colorOpacity.d.ts.map

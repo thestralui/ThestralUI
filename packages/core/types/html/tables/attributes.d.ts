@@ -1,4 +1,4 @@
-import type { AttributeRow } from './types';
+import type { AttributeRow } from './types.js';
 /** roles authors may set, excluding the abstract roles */
 export declare const ARIA_ROLES: readonly string[];
 /** autofill hints shared by web and react native */
@@ -17,3 +17,4 @@ export declare const ATTRIBUTES: Readonly<Record<string, AttributeRow>>;
 export declare const ATTRIBUTE_NAMES: readonly string[];
 /** props the styling frontend supplies, so the DOM contract does not generate them */
 export declare const FRONTEND_PROPS: readonly string[];
+//# sourceMappingURL=attributes.d.ts.map

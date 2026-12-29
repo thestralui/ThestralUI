@@ -18,3 +18,4 @@ export declare function getApplication(RootComponent: ComponentType<object>, ini
     element: ReactNode;
     getStyleElement: (object: object) => ReactNode;
 };
+//# sourceMappingURL=renderApplication.d.ts.map

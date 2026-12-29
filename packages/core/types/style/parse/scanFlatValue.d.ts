@@ -16,3 +16,4 @@ export type ParsedFlatValue = [
 export declare function scanFlatValue<Context>(source: string, handler: FlatValueHandler<Context>, ctx: Context, a?: any, b?: any, c?: any, d?: any): FlatScanFailure | null;
 export declare function parseFlatValueProduction(source: string): ParsedFlatValue;
 export declare function parseFlatValueChecked(source: string): ParsedFlatValue;
+//# sourceMappingURL=scanFlatValue.d.ts.map

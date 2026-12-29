@@ -25,3 +25,4 @@ export declare function createPortalRelay(Host: ComponentType<{
     style?: object;
 }>): ({ portalName, destination, passThrough, fill, children, }: PortalRelayProps) => import("react").JSX.Element;
 export {};
+//# sourceMappingURL=relay.d.ts.map

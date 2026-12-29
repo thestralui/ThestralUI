@@ -26,3 +26,4 @@ interface MediaHost {
 }
 export declare function createMediaQueries(native: MediaHost, readInput: () => InputBridge | undefined): new (query: string) => NativeQuery;
 export {};
+//# sourceMappingURL=media.d.ts.map

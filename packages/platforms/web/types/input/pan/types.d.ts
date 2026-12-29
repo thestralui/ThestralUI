@@ -1,5 +1,5 @@
-import type { GestureResponderEvent, PanResponderGestureState } from './gesture';
-import type { ResponderConfig } from '../responder';
+import type { GestureResponderEvent, PanResponderGestureState } from './gesture.js';
+import type { ResponderConfig } from '../responder/index.js';
 export type { PanResponderGestureState };
 type PanResponderCallback<T> = (event: GestureResponderEvent, gestureState: PanResponderGestureState) => T;
 /**
@@ -31,3 +31,4 @@ export type PanResponderHandlers = ResponderConfig & {
 export type PanResponderInstance = {
     panHandlers: PanResponderHandlers;
 };
+//# sourceMappingURL=types.d.ts.map

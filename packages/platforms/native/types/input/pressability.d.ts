@@ -14,3 +14,4 @@ export declare function resolvePressability<Hook>(native: {
     };
 }, legacy: () => Hook): Hook;
 export declare function getPressability(): typeof import('react-native').usePressability;
+//# sourceMappingURL=pressability.d.ts.map

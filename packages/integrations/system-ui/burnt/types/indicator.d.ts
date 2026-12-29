@@ -19,3 +19,4 @@ export declare function bindIndicator(host: IndicatorHost | undefined, presentat
     close(): void;
 };
 export {};
+//# sourceMappingURL=indicator.d.ts.map

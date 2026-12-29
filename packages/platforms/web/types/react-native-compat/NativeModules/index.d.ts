@@ -16,9 +16,10 @@ export declare const NativeModules: {
         updateView(node: (HTMLElement | SVGElement) & {
             value?: unknown;
         }, props: Record<string, unknown> & {
-            style?: Record<string, import("../../rendering/dom/modules/setValueForStyles/dangerousStyleValue").StyleValue> | null;
+            style?: Record<string, import("../../rendering/dom/modules/setValueForStyles/dangerousStyleValue.js").StyleValue> | null;
         }, _component?: unknown): void;
         configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void): void;
         setLayoutAnimationEnabledExperimental(): void;
     };
 };
+//# sourceMappingURL=index.d.ts.map

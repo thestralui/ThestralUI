@@ -44,3 +44,4 @@ export interface FormatCandidateInput {
 export declare function formatCandidate({ prop, value, valueKind, modifiers }: FormatCandidateInput, config?: GrammarConfigView): string | null;
 export declare function encodeArbitrary(value: string): string;
 export declare function decodeArbitrary(value: string): string;
+//# sourceMappingURL=classifier.d.ts.map

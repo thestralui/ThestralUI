@@ -4,3 +4,4 @@ export declare function needsDocumentRequest(container: Pick<HTMLDivElement, 'ow
 export declare function hasDocumentError(doc: HTMLIFrameElement['contentDocument']): boolean;
 export declare function followDocumentLinks(element: HTMLIFrameElement, doc: NonNullable<HTMLIFrameElement['contentDocument']>, visit: (href: string) => void): () => void;
 export {};
+//# sourceMappingURL=response.d.ts.map

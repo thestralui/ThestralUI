@@ -6,7 +6,7 @@
  *
  * @flow
  */
-import type { ColorValue, DimensionValue } from './types';
+import type { ColorValue, DimensionValue } from './types.js';
 type NumberOrString = number | string;
 /**
  * Animations and transitions
@@ -209,3 +209,4 @@ export type TransformStyles = {
     transformStyle?: 'flat' | 'preserve-3d' | null;
 };
 export {};
+//# sourceMappingURL=styleTypes.d.ts.map

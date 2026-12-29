@@ -50,7 +50,7 @@ export declare const StyleSheet: {
     absoluteFillObject: React.CSSProperties;
 };
 export { Pressable, ScrollView, Image, ActivityIndicator, TextInput, Switch, } from '@thestralui/web/system-ui/controls';
-export declare const Animated: typeof Browser.Animated & {
+type AnimatedHost = typeof Browser.Animated & {
     View: typeof import('./Hosts.js').View;
     Text: typeof import('./Hosts.js').Text;
     Value: typeof AnimatedValue;
@@ -61,6 +61,7 @@ export declare const Animated: typeof Browser.Animated & {
     parallel(items: Animation[]): Animation;
     createAnimatedComponent<T>(component: T): T;
 };
+export declare const Animated: AnimatedHost;
 export declare const PanResponder: (() => null) & {
     create(options: PanResponderConfig): {
         panHandlers: GestureResponderHandlers & {

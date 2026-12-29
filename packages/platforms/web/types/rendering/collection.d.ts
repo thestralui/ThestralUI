@@ -3,3 +3,4 @@ export declare function orderItems<Item extends {
         current: unknown;
     };
 }>(container: unknown, items: Item[]): Item[];
+//# sourceMappingURL=collection.d.ts.map

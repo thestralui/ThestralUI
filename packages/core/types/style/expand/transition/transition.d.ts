@@ -82,3 +82,4 @@ export declare function parseTransition(input: string, presetNames?: ReadonlySet
  */
 export declare function parseTransitionLonghands(input: TransitionLonghands): TransitionParseResult;
 export declare function serializeTransition(value: ParsedTransition): string | null;
+//# sourceMappingURL=transition.d.ts.map

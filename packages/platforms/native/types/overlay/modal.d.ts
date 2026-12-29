@@ -21,3 +21,4 @@ export declare function createPortalWindow(native: {
     }>;
 }, RetainedWindow: ComponentType<Record<string, unknown>>, useThemeScheme: () => string | undefined | null): ({ modal, retained, open, readerHidden, dismiss, }: WindowOptions) => ((content: ReactNode, renderModal: (props: ModalProps, status: ReactNode, children: ReactNode) => ReactElement) => import("react").JSX.Element | null) | undefined;
 export {};
+//# sourceMappingURL=modal.d.ts.map

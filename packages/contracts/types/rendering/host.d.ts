@@ -45,3 +45,4 @@ export interface HostProps<Host, Style> {
     testID?: string;
     accessibilityLabel?: string;
 }
+//# sourceMappingURL=host.d.ts.map

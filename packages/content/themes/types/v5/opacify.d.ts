@@ -6,3 +6,4 @@
  */
 export declare function interpolateColor(color1: string, color2: string, amount: number): string;
 export declare function opacify(color: string, opacity?: number): string;
+//# sourceMappingURL=opacify.d.ts.map

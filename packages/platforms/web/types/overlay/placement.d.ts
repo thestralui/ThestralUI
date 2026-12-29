@@ -19,3 +19,4 @@ type Anchor = ReturnType<Host['ownerDocument']['querySelector']>;
 export declare function hoverAnchor(anchor: Anchor | undefined): boolean;
 export declare function returnPopoverFocus(trigger: Host | null, beforeFocus?: () => void): void;
 export {};
+//# sourceMappingURL=placement.d.ts.map

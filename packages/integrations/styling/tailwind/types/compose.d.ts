@@ -1,5 +1,5 @@
 import { type FrontendClassPlanEntry, type FrontendClassSink } from '@thestralui/contracts/styling/syntax';
-import { type GrammarConfigView } from './classifier';
+import { type GrammarConfigView } from './classifier.js';
 /**
  * Claim a from/via/to, bg-linear-to-*, filter, ring, inset, or drop-shadow candidate.
  * Emits variant props to the sink so `composedResolver` can compose them.
@@ -16,3 +16,4 @@ export declare function noteTailwindTransform(sink: FrontendClassSink, entry: Fr
  * the direct value at the same authored position.
  */
 export declare function noteBoxShadow(sink: FrontendClassSink, value: unknown, modifiers: readonly string[]): void;
+//# sourceMappingURL=compose.d.ts.map

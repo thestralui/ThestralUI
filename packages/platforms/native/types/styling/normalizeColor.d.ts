@@ -9,3 +9,4 @@ export declare const getRgba: (color: string) => {
     a: number;
 } | undefined;
 export {};
+//# sourceMappingURL=normalizeColor.d.ts.map

@@ -6,10 +6,10 @@
  *
  * @flow strict-local
  */
-import type { PressResponderConfig } from '../pressable-hook';
+import type { PressResponderConfig } from '../pressable-hook/index.js';
 import * as React from 'react';
-import type { ViewProps } from '../../rendering/View/index';
-import type { HoverEventsConfig } from '../useHover/index';
+import type { ViewProps } from '../../rendering/View/index.js';
+import type { HoverEventsConfig } from '../useHover/index.js';
 export type StateCallbackType = {
     focused: boolean;
     hovered: boolean;
@@ -41,3 +41,4 @@ declare const PressableComponent: React.NamedExoticComponent<Omit<ViewProps, "ch
 };
 export { PressableComponent as Pressable };
 export default PressableComponent;
+//# sourceMappingURL=index.d.ts.map

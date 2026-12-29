@@ -8,3 +8,4 @@ export declare const controlLabels: {
     subscribe(id: string, update: () => void): () => void;
     read(id: string): string | undefined;
 };
+//# sourceMappingURL=control-labels.d.ts.map

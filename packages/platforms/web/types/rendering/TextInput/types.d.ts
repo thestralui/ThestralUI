@@ -6,9 +6,9 @@
  *
  * @flow
  */
-import type { ColorValue, GenericStyleProp } from '../types';
-import type { TextStyle } from '../Text/types';
-import type { ViewProps } from '../View/types';
+import type { ColorValue, GenericStyleProp } from '../types.js';
+import type { TextStyle } from '../Text/types.js';
+import type { ViewProps } from '../View/types.js';
 export type TextInputStyle = {
     caretColor?: ColorValue;
     resize?: 'none' | 'vertical' | 'horizontal' | 'both';
@@ -58,3 +58,4 @@ export type TextInputProps = {
     style?: GenericStyleProp<TextInputStyle> | null;
     value?: string | null;
 } & Omit<ViewProps, 'style' | 'dir'>;
+//# sourceMappingURL=types.d.ts.map

@@ -1,4 +1,4 @@
-import type { ModifierKind, ModifierRegistryView } from '../parse/valueTypes';
+import type { ModifierKind, ModifierRegistryView } from '../parse/valueTypes.js';
 export interface ClauseCapability {
     /** the clause can lower to web CSS */
     web: boolean;
@@ -65,3 +65,4 @@ export interface ConversionInput {
  * themselves.
  */
 export declare function assessFlatConversion(input: ConversionInput, registry: ModifierRegistryView): ConversionAssessment;
+//# sourceMappingURL=capability.d.ts.map

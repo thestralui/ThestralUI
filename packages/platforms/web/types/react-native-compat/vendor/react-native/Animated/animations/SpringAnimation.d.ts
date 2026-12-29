@@ -6,7 +6,7 @@
  *
  * @format
  */
-import { Animation } from './Animation';
+import { Animation } from './Animation.js';
 declare class SpringAnimation extends Animation {
     _overshootClamping: any;
     _restDisplacementThreshold: any;
@@ -75,3 +75,4 @@ declare class SpringAnimation extends Animation {
 }
 export { SpringAnimation };
 export default SpringAnimation;
+//# sourceMappingURL=SpringAnimation.d.ts.map

@@ -3,3 +3,4 @@ declare const v6RenamedThemeNames: readonly ['accentBackground', 'accentColor', 
 export declare const v6ThemeNameReplacements: { readonly [Name in (typeof v6RenamedThemeNames)[number]]: KebabCase<Name>; };
 export declare const v6RemovedThemeNames: readonly ['backgroundActive'];
 export {};
+//# sourceMappingURL=v6ThemeNames.d.ts.map

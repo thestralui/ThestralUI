@@ -20,3 +20,4 @@ export declare function publishPopupSize(frame: PopupSize['frame'], reference: {
     height: number;
 }, availableWidth: number, availableHeight: number): void;
 export {};
+//# sourceMappingURL=position.d.ts.map

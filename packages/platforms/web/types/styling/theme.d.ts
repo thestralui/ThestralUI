@@ -5,3 +5,4 @@ export declare function retainOverride({ identifier, rules, }: {
 export declare function initialStyles(config: {
     getCSS(): string;
 }, nonce?: string): string;
+//# sourceMappingURL=theme.d.ts.map

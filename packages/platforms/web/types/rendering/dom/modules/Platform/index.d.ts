@@ -12,3 +12,4 @@ export declare const Platform: {
     select: (obj: any) => any;
     isTesting: boolean;
 };
+//# sourceMappingURL=index.d.ts.map

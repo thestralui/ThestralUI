@@ -28,3 +28,4 @@ declare const PanResponder: {
 };
 export { PanResponder };
 export default PanResponder;
+//# sourceMappingURL=index.d.ts.map

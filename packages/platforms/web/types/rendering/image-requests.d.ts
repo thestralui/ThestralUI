@@ -22,3 +22,4 @@ export declare function createImageRequests(loader: () => LoadImage | undefined)
     }>;
 };
 export {};
+//# sourceMappingURL=image-requests.d.ts.map

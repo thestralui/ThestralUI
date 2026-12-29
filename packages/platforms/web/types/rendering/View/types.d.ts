@@ -7,8 +7,8 @@
  *
  * @flow
  */
-import type { AnimationStyles, BorderStyles, InteractionStyles, LayoutStyles, ShadowStyles, TransformStyles } from '../styleTypes';
-import type { ColorValue, GenericStyleProp, LayoutEvent } from '../types';
+import type { AnimationStyles, BorderStyles, InteractionStyles, LayoutStyles, ShadowStyles, TransformStyles } from '../styleTypes.js';
+import type { ColorValue, GenericStyleProp, LayoutEvent } from '../types.js';
 type NumberOrString = number | string;
 type OverscrollBehaviorValue = 'auto' | 'contain' | 'none';
 type idRef = string;
@@ -151,3 +151,4 @@ export type ViewProps = {
     } | null;
 } & AccessibilityProps;
 export {};
+//# sourceMappingURL=types.d.ts.map

@@ -17,3 +17,4 @@ export interface HardwareKeys<Escape = {
     /** The returned callback requests focus for the current binding. */
     useKeyboardTarget(host: unknown, axis: string, observe: boolean, onKey: (event: TargetKey) => void): () => void;
 }
+//# sourceMappingURL=hardware-keys.d.ts.map

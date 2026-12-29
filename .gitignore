@@ -4,7 +4,7 @@
 # keep types in repo to track them
 # but map can be ignored and just published on npm
 **/types/**/*.d.ts.map
-
+**/.thestralui-build-lock/
 
 .turbo
 

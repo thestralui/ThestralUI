@@ -19,3 +19,4 @@
 declare function useMergeRefs(...refs: any[]): (current: any) => void;
 export { useMergeRefs };
 export default useMergeRefs;
+//# sourceMappingURL=useMergeRefs.d.ts.map

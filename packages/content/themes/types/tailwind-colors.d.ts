@@ -288,3 +288,4 @@ export declare const tailwindColors: {
     'rose-900': string;
     'rose-950': string;
 };
+//# sourceMappingURL=tailwind-colors.d.ts.map

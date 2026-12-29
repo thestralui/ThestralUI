@@ -21,7 +21,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../types").LayoutEvent) => void;
+    onLayout?: (e: import("../types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -39,7 +39,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -65,7 +65,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
+} & import("../View/types.js").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
     children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
@@ -78,7 +78,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../types").LayoutEvent) => void;
+    onLayout?: (e: import("../types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -96,7 +96,7 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -122,10 +122,11 @@ declare const SafeAreaView: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & React.RefAttributes<HTMLElement & import("../types").PlatformMethods>> & {
+} & import("../View/types.js").AccessibilityProps & React.RefAttributes<HTMLElement & import("../types.js").PlatformMethods>> & {
     displayName: string;
 }>> & {
     displayName: string;
 };
 export { SafeAreaView };
 export default SafeAreaView;
+//# sourceMappingURL=index.d.ts.map

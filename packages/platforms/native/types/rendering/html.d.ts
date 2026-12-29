@@ -1,5 +1,5 @@
 import type { ElementType, Ref } from 'react';
-import { clickFromPress, errorFromImage, keyFromKeyPress, loadFromImage, textEntryChange } from './html-events';
+import { clickFromPress, errorFromImage, keyFromKeyPress, loadFromImage, textEntryChange } from './html-events.js';
 type HostProps = Record<string, unknown> & {
     __textMetrics?: unknown;
 };
@@ -26,3 +26,4 @@ export declare function createHTMLHosts(native: NativeHosts, readRect: () => Rec
     renderDOMTextInput: (resolved: DOMTextInputProps) => import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>>;
 };
 export {};
+//# sourceMappingURL=html.d.ts.map

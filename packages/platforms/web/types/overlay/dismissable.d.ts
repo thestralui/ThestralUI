@@ -28,3 +28,4 @@ export declare function observeFocusOutside(node: Layer, inside: {
 }, outside: (event: FocusEvent) => void): () => void;
 export declare function dispatchDiscrete<E extends CustomEvent>(flush: (dispatch: () => void) => void, target: E['target'], event: E): void;
 export {};
+//# sourceMappingURL=dismissable.d.ts.map

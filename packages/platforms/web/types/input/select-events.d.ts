@@ -9,3 +9,4 @@ export declare function restoreTriggerFocus(trigger: unknown): void;
 export declare function selectLabelledBy(reference: unknown, id: string | undefined): string | undefined;
 export declare function focusActiveOption(viewport: Host | null, fallback: Host | null | undefined): void;
 export {};
+//# sourceMappingURL=select-events.d.ts.map

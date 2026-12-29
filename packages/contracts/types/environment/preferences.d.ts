@@ -17,3 +17,4 @@ export interface Preferences {
     getFontScale(): number;
     isScreenReaderEnabled(): Promise<boolean>;
 }
+//# sourceMappingURL=preferences.d.ts.map

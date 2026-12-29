@@ -22,3 +22,4 @@ type ThemeCSSProps = {
 };
 export declare function themeRules(props: ThemeCSSProps, simpleHash: (name: string, size: number) => string, getAuthoredThemeScheme: (theme: ThemeParsed) => string | undefined, themeSchemeSelectorPrefix: string, variableToString: (value: unknown) => string, shouldAddPrefersColorThemes: boolean | undefined, selectionStyles?: (theme: Record<string, string>) => object | null | undefined): string[];
 export {};
+//# sourceMappingURL=theme-rules.d.ts.map

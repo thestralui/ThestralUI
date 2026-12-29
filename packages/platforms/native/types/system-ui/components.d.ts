@@ -55,3 +55,4 @@ export declare function createSystemComponents({ NativeProgress, NativeDivider, 
     }) => import("react").JSX.Element;
 };
 export {};
+//# sourceMappingURL=components.d.ts.map

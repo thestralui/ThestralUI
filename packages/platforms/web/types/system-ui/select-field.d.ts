@@ -3,3 +3,4 @@ export declare function restoreSelection(field: HTMLSelectElement, selected: rea
 export declare function selectedLabel(field: HTMLSelectElement): string | undefined;
 export declare function observeSelectedText(host: unknown): (() => void) | undefined;
 export declare function selectValue(field: HTMLSelectElement, multiple: boolean | undefined): string | string[];
+//# sourceMappingURL=select-field.d.ts.map

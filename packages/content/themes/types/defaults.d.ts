@@ -1,4 +1,4 @@
-import type { ColorTokenName } from './tokens';
+import type { ColorTokenName } from './tokens.js';
 export declare const shades: readonly [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 export declare const shadows: {
     readonly light: {
@@ -215,3 +215,4 @@ export declare function defaultTree<Children, Context extends {
     };
 };
 export {};
+//# sourceMappingURL=defaults.d.ts.map

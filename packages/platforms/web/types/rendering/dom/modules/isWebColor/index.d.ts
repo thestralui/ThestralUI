@@ -7,3 +7,4 @@
  * @flow
  */
 export declare const isWebColor: (color: string) => boolean;
+//# sourceMappingURL=index.d.ts.map

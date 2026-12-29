@@ -51,3 +51,4 @@ export interface ViewStateSnapshot {
     /** the family's nativeProps_DEPRECATED, which only RN's setNativeProps writes; null when unset */
     nativeProps: Record<string, unknown> | null;
 }
+//# sourceMappingURL=types.d.ts.map

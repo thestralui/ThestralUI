@@ -12,3 +12,4 @@ export declare function createInsetsReader(read: () => InsetsSource): {
 };
 export declare function expandInsets(read: (edge: Edge) => number, rtl: boolean, key: string, direction?: unknown, insets?: SafeAreaInsets | null): [string, number][] | undefined;
 export {};
+//# sourceMappingURL=insets.d.ts.map

@@ -7,3 +7,4 @@
  * @flow strict-local
  */
 export declare function useStable<T>(getInitialValue: () => T): T;
+//# sourceMappingURL=index.d.ts.map

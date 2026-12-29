@@ -7,3 +7,4 @@
  * @flow
  */
 export declare const isDisabled: (props: Record<string, any>) => boolean;
+//# sourceMappingURL=isDisabled.d.ts.map

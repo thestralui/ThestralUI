@@ -16,3 +16,4 @@
  * so every composed value is built once per condition the parts mention.
  */
 export declare function composedResolver(props: Record<string, any>): Record<string, any> | null;
+//# sourceMappingURL=composedResolver.d.ts.map

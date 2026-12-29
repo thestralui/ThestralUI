@@ -3,7 +3,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import type { ResponderEvent } from './createResponderEvent';
+import type { ResponderEvent } from './createResponderEvent.js';
 type ResponderId = string;
 export type ResponderConfig = {
     onResponderEnd?: ((e: ResponderEvent) => void) | null;
@@ -34,3 +34,4 @@ export declare function removeNode(id: ResponderId, node: any): void;
  */
 export declare function getResponderNode(doc?: Document): any;
 export {};
+//# sourceMappingURL=ResponderSystem.d.ts.map

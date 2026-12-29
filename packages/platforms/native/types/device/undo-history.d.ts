@@ -19,3 +19,4 @@ export declare function nativeHistory(bridge?: UndoBridge): {
     subscribe(fn: (id: number, direction: Direction) => void): () => void;
 } | undefined;
 export {};
+//# sourceMappingURL=undo-history.d.ts.map

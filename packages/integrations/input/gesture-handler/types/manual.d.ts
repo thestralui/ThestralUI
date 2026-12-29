@@ -23,3 +23,4 @@ declare class MenuPressObserver {
 export declare function observeMenuPress(Gesture: any, beginPress: MenuPressObserver['begin'], endPress: MenuPressObserver['end']): any;
 export declare function observePress(Gesture: any, beginPress: MenuPressObserver['begin'], endPress: MenuPressObserver['end']): any;
 export {};
+//# sourceMappingURL=manual.d.ts.map

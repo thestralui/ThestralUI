@@ -1,4 +1,4 @@
-import type { CreateThemeOptions, CreateThemePalette, GenericTheme, ThemeMask } from './createThemeTypes';
+import type { CreateThemeOptions, CreateThemePalette, GenericTheme, ThemeMask } from './createThemeTypes.js';
 export declare function createThemeWithPalettes<Definition extends ThemeMask, Extras extends GenericTheme = {}>(palettes: Record<string, CreateThemePalette>, defaultPalette: string, definition: Definition, options?: CreateThemeOptions, _name?: string, _skipCache?: boolean): {
     [key in keyof Definition | keyof Extras]: string;
 };
@@ -15,3 +15,4 @@ export declare function addChildren<Themes extends {
     [key in SubThemeKeys<keyof Themes, keyof ReturnType<GetChildren>>]: Themes[keyof Themes];
 };
 export {};
+//# sourceMappingURL=createTheme.d.ts.map

@@ -12,3 +12,4 @@ export declare function bindImageRequests<Host extends {
     prefetch: Prefetch;
 }, download: () => Downloader | null | undefined): Host;
 export {};
+//# sourceMappingURL=image-requests.d.ts.map

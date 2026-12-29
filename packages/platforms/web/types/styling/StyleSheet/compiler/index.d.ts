@@ -23,9 +23,10 @@ export declare function atomic(style: Style): CompilerOutput;
  * No support for 'placeholderTextColor', 'scrollbarWidth', or 'pointerEvents'.
  */
 export declare function classic(style: Style, name: string): CompilerOutput;
-export { inline } from './inline';
+export { inline } from './inline.js';
 /**
  * Create a value string that normalizes different input values with a common
  * output.
  */
 export declare function stringifyValueWithProperty(value: Value, property: string | null): string;
+//# sourceMappingURL=index.d.ts.map

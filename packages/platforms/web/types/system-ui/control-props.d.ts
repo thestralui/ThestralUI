@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
-import type { compatScrollEvent } from '../rendering/ScrollView/scroll-host';
-import type * as Browser from '../react-native-compat';
+import type { compatScrollEvent } from '../rendering/ScrollView/scroll-host.js';
+import type * as Browser from '../react-native-compat/index.js';
 type Accessibility = {
     id?: string;
     accessibilityState?: {
@@ -40,3 +40,4 @@ export type SwitchProps = ViewProps & {
     thumbColor?: string;
 };
 export {};
+//# sourceMappingURL=control-props.d.ts.map

@@ -9,3 +9,4 @@
 export declare function pick(obj: object, list: {
     [K in string]: boolean;
 }): object;
+//# sourceMappingURL=index.d.ts.map

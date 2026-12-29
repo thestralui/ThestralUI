@@ -1,4 +1,4 @@
-import type { ResolvedPayload } from '../resolve/references';
+import type { ResolvedPayload } from '../resolve/references.js';
 export interface SerializeNativeOptions {
     /**
      * `px-to-number` finalizes a single `<number>px` result to the bare number,
@@ -8,3 +8,4 @@ export interface SerializeNativeOptions {
     unit?: 'px-to-number';
 }
 export declare function serializePayloadNative(resolved: ResolvedPayload, get: (name: string) => string | number, opts?: SerializeNativeOptions): string | number;
+//# sourceMappingURL=serializePayload.d.ts.map

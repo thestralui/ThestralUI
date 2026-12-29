@@ -14,3 +14,4 @@ type MaterialOrder = {
 };
 export declare function setReadingOrder(material: MaterialOrder | undefined, tabs: boolean, rtl: boolean, getTag: () => number | null | undefined): void;
 export {};
+//# sourceMappingURL=screen-reader.d.ts.map

@@ -8,8 +8,8 @@
  * @format
  */
 import * as React from 'react';
-import type { ViewProps } from '../rendering/View';
-import type { ResponderEvent } from '../rendering/dom';
+import type { ViewProps } from '../rendering/View/index.js';
+import type { ResponderEvent } from '../rendering/dom/index.js';
 type PressContact = ResponderEvent | (React.KeyboardEvent<HTMLElement> & {
     dispatchConfig?: undefined;
 });
@@ -37,7 +37,7 @@ export declare const TouchableOpacity: React.NamedExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+    onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -55,7 +55,7 @@ export declare const TouchableOpacity: React.NamedExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+    style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -81,7 +81,7 @@ export declare const TouchableOpacity: React.NamedExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../rendering/View/types").AccessibilityProps & {
+} & import("../rendering/View/types.js").AccessibilityProps & {
     delayPressIn?: number | null;
     delayPressOut?: number | null;
     delayLongPress?: number | null;
@@ -98,3 +98,4 @@ export declare const TouchableOpacity: React.NamedExoticComponent<{
     Mixin: {};
 };
 export {};
+//# sourceMappingURL=TouchableOpacity.d.ts.map

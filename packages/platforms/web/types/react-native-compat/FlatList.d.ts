@@ -5,9 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 import React from 'react';
-import type { ViewabilityConfig, ViewabilityConfigCallbackPair, ViewToken } from './vendor/react-native/ViewabilityHelper';
-import { VirtualizedList } from './vendor/react-native/VirtualizedList';
-import type { ViewProps } from '../rendering/View';
+import type { ViewabilityConfig, ViewabilityConfigCallbackPair, ViewToken } from './vendor/react-native/ViewabilityHelper.js';
+import { VirtualizedList } from './vendor/react-native/VirtualizedList/index.js';
+import type { ViewProps } from '../rendering/View/index.js';
 type ViewStyleProp = ViewProps['style'];
 type RenderItemProps<ItemT> = {
     item: ItemT;
@@ -99,3 +99,4 @@ declare class FlatList<ItemT> extends React.PureComponent<Props<ItemT>> {
 }
 export { FlatList };
 export default FlatList;
+//# sourceMappingURL=FlatList.d.ts.map

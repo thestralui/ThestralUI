@@ -29,3 +29,4 @@ export declare class Dimensions {
     }) => void, owner?: Window | undefined) => void;
 }
 export default Dimensions;
+//# sourceMappingURL=Dimensions.d.ts.map

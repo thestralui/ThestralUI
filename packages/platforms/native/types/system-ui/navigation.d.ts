@@ -63,3 +63,4 @@ export declare function measurePane(host: ScrollMeasure): {
 } | undefined;
 export declare function measureGroup(host: ScrollMeasure): Bounds | undefined;
 export {};
+//# sourceMappingURL=navigation.d.ts.map

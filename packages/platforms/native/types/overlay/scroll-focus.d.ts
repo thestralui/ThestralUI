@@ -4,3 +4,4 @@ export declare function scrollFocus<ViewProps extends object, SectionReaderProps
     ScrollFocusRegion: ComponentType<ViewProps>;
     SectionReaderGroup: import("react").FunctionComponent<SectionReaderProps> | undefined;
 };
+//# sourceMappingURL=scroll-focus.d.ts.map

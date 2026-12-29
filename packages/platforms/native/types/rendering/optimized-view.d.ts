@@ -11,3 +11,4 @@ import React, { Context } from 'react';
 export declare function createOptimizedView(children: any, viewProps: Record<string, any>, baseViews: {
     TextAncestor: Context<any>;
 }, isInText: boolean): React.DOMElement<Record<string, any>, Element> | React.FunctionComponentElement<React.ProviderProps<any>>;
+//# sourceMappingURL=optimized-view.d.ts.map

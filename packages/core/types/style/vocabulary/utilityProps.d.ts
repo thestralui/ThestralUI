@@ -6,3 +6,4 @@ export declare const radiusCornerProps: Readonly<Record<string, readonly string[
 export declare const sizeUtilityProps: readonly string[];
 export declare const insetAxisProps: Readonly<Record<string, readonly string[]>>;
 export declare const percentUtilityProps: ReadonlySet<string>;
+//# sourceMappingURL=utilityProps.d.ts.map

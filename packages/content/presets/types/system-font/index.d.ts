@@ -57,3 +57,4 @@ export declare const v5NativeSystemFontSizes: {
 export declare const v5SystemFontSizes: typeof v5NativeSystemFontSizes | typeof v5WebSystemFontSizes;
 export declare const v5SystemFontLineHeight: (size: number) => number;
 export declare const createSystemFont: <A extends GenericFont, Sizes extends SystemFontSizes = typeof webSystemFontSizes>(options?: CreateSystemFontOptions<A, Sizes>) => FillInFont<A, SystemFontKeys<Sizes>>;
+//# sourceMappingURL=index.d.ts.map

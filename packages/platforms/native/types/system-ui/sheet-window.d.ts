@@ -7,3 +7,4 @@ export declare function sheetWindow({ height, width, scale }: {
     bars: number;
     dialogHeight: number;
 };
+//# sourceMappingURL=sheet-window.d.ts.map

@@ -9,3 +9,4 @@
  */
 import * as React from 'react';
 export declare function ModalAnimation(props: any): React.JSX.Element | null;
+//# sourceMappingURL=ModalAnimation.d.ts.map

@@ -29,3 +29,4 @@ export declare class Share {
     static get dismissedAction(): string;
 }
 export {};
+//# sourceMappingURL=index.d.ts.map

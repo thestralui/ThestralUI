@@ -1,7 +1,7 @@
-export { shorthands } from './shorthands/v6';
-export { createSystemFont, fonts as systemFonts } from './fonts';
-export { breakpoints, media, mediaQueryDefaultActive } from './media';
-export { tailwindSource, tailwindFontSize, tailwindLineHeight, } from './v6-tailwind-scales.generated';
+export { shorthands } from './shorthands/v6.js';
+export { createSystemFont, fonts as systemFonts } from './fonts.js';
+export { breakpoints, media, mediaQueryDefaultActive } from './media.js';
+export { tailwindSource, tailwindFontSize, tailwindLineHeight, } from './v6-tailwind-scales.generated.js';
 export declare const tokens: {
     readonly space: {
         readonly '0': 0;
@@ -609,3 +609,4 @@ export declare const settings: {
     styleCompat: 'web';
     selectionStyles: typeof selectionStyles;
 };
+//# sourceMappingURL=v6-base.d.ts.map

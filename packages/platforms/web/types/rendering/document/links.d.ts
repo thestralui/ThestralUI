@@ -8,3 +8,4 @@ export declare function documentFrameSource(url: string, response: Response): Pr
 } | {
     srcDoc: string;
 }>;
+//# sourceMappingURL=links.d.ts.map

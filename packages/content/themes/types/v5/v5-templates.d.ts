@@ -39,3 +39,4 @@ export declare const v5Templates: Record<"dark_accent" | "dark_base" | "dark_sur
     placeholderColor: number;
     colorTransparent: number;
 }>;
+//# sourceMappingURL=v5-templates.d.ts.map

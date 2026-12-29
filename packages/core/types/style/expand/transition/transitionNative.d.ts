@@ -1,4 +1,4 @@
-import type { ParsedTransition } from './transition';
+import type { ParsedTransition } from './transition.js';
 export type NativeTransitionPlatform = 'android' | 'ios';
 export interface NativeTransitionTarget {
     platform: NativeTransitionPlatform;
@@ -37,3 +37,4 @@ export declare const nativeTransitionCapabilities: readonly NativeTransitionCapa
  * value, as with filter functions.
  */
 export declare function validateNativeTransition(transition: ParsedTransition, target: NativeTransitionTarget, transitionedValues?: Readonly<Record<string, string>>): NativeTransitionValidationResult;
+//# sourceMappingURL=transitionNative.d.ts.map

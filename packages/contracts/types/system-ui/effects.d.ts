@@ -23,3 +23,4 @@ export interface Effects<Host = unknown> {
     }>;
     backdrop?: Backdrop;
 }
+//# sourceMappingURL=effects.d.ts.map

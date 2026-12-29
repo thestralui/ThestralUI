@@ -30,3 +30,4 @@ export declare function resolveNativeRadii<Style extends ViewStyle>(style: Style
 };
 export declare const radiusKeys: readonly ["borderRadius", "borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius", "borderTopStartRadius", "borderTopEndRadius", "borderBottomStartRadius", "borderBottomEndRadius", "borderStartStartRadius", "borderStartEndRadius", "borderEndStartRadius", "borderEndEndRadius"];
 export {};
+//# sourceMappingURL=radii.d.ts.map

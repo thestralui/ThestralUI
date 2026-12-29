@@ -1,4 +1,4 @@
-import type { GenericSizing } from '../config/schema';
+import type { GenericSizing } from '../config/schema.js';
 export declare function hasDynamicMarker(value: unknown, marker: symbol): boolean;
 export declare function dynamicEnvironment<Font, Tokens, Theme>(state: {
     fontFamily?: string;
@@ -19,8 +19,9 @@ export declare function dynamicEnvironment<Font, Tokens, Theme>(state: {
     theme: Theme;
     sizing: {
         default: string;
-        sizes: Record<string, import("../config/schema").SizeRecipe>;
+        sizes: Record<string, import("../config/schema.js").SizeRecipe>;
     };
     readonly fontFamily: any;
     readonly font: Font;
 };
+//# sourceMappingURL=dynamic.d.ts.map

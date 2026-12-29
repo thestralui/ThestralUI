@@ -7,3 +7,4 @@ export declare function toastContains(viewport: Viewport, target: unknown): bool
 export declare function toastFocused(viewport: Viewport): boolean;
 export declare function focusAdjacentToast(current: Viewport): void;
 export {};
+//# sourceMappingURL=toast-viewport.d.ts.map

@@ -13,3 +13,4 @@ export declare const Vibration: {
     vibrate(pattern?: VibratePattern): void;
 };
 export {};
+//# sourceMappingURL=index.d.ts.map

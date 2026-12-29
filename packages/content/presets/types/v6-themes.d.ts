@@ -13,3 +13,4 @@ export type V6Themes<Themes extends Record<string, object>> = {
 /** Apply the v6 theme-key grammar to any generated theme pack. */
 export declare function toV6Themes<Themes extends Record<string, object>>(themes: Themes): V6Themes<Themes>;
 export {};
+//# sourceMappingURL=v6-themes.d.ts.map

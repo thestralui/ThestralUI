@@ -18,3 +18,4 @@ export type StyleDebugReceipt = {
         runtime?: true;
     }[];
 };
+//# sourceMappingURL=provenance.d.ts.map

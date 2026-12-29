@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../../parse/valueTypes';
+import type { ParsedValue } from '../../parse/valueTypes.js';
 export declare function splitTopLevelComponents(value: string): string[];
 export declare function classifyComponent(component: string, colorTokens: ReadonlySet<string>): 'color' | 'image' | null;
 export declare function splitBackgroundValue(value: ParsedValue, colorTokens: ReadonlySet<string>): {
@@ -12,3 +12,4 @@ export declare function splitBackgroundValue(value: ParsedValue, colorTokens: Re
         where: 'base' | number;
     }>;
 };
+//# sourceMappingURL=backgroundFamily.d.ts.map

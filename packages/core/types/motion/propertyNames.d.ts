@@ -9,3 +9,4 @@ export declare function isTransformProperty(key: string): boolean;
  * options by style key rather than css property (motion, react-native).
  */
 export declare function styleKeysForProperty(property: string): readonly string[];
+//# sourceMappingURL=propertyNames.d.ts.map

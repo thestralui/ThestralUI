@@ -38,3 +38,4 @@ declare const NativeAnimatedTurboModule: {
 };
 export { NativeAnimatedTurboModule };
 export default NativeAnimatedTurboModule;
+//# sourceMappingURL=NativeAnimatedTurboModule.d.ts.map

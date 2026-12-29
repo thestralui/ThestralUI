@@ -6,7 +6,7 @@
  *
  * @format
  */
-import { Animation } from './Animation';
+import { Animation } from './Animation.js';
 declare class DecayAnimation extends Animation {
     _startTime: any;
     _lastValue: any;
@@ -29,3 +29,4 @@ declare class DecayAnimation extends Animation {
 }
 export { DecayAnimation };
 export default DecayAnimation;
+//# sourceMappingURL=DecayAnimation.d.ts.map

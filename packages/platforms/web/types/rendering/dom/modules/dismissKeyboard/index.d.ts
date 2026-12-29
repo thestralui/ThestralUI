@@ -7,3 +7,4 @@
  * @flow
  */
 export declare const dismissKeyboard: () => void;
+//# sourceMappingURL=index.d.ts.map

@@ -9,3 +9,4 @@ export declare function getBaseViews(): {
     isRTL: boolean;
     getPixelRatio: () => number;
 };
+//# sourceMappingURL=base-views.d.ts.map

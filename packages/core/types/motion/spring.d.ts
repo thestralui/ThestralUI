@@ -57,3 +57,4 @@ export declare function springToLinearEasing(canonical: SpringCanonical, sampleC
     easing: string;
     durationMs: number;
 };
+//# sourceMappingURL=spring.d.ts.map

@@ -1,5 +1,5 @@
-import type { TokenCategory } from '../vocabulary/utilityProps';
-export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps, type StandardTokenCategory, type TokenCategory, } from '../vocabulary/utilityProps';
+import type { TokenCategory } from '../vocabulary/utilityProps.js';
+export { borderSideSuffix, getTokenCategory, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps, type StandardTokenCategory, type TokenCategory, } from '../vocabulary/utilityProps.js';
 export type Convenience = 'alignment-alias' | 'angle' | 'bare-border' | 'flex-bundle' | 'font-generic' | 'integer' | 'percentage' | 'sizing-keyword' | 'spacing-scale' | 'zero';
 export interface GrammarEntry {
     prop: string;
@@ -16,3 +16,4 @@ export declare const fontWeightNames: Readonly<Record<string, string>>;
 export declare const wholeClassUtilities: Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 export declare const wholeClassConveniences: Readonly<Record<string, Convenience>>;
 export declare const textAlignKeywords: ReadonlySet<string>;
+//# sourceMappingURL=registry.d.ts.map

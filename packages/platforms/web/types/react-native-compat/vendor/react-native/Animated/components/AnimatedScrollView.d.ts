@@ -10,3 +10,4 @@ import * as React from 'react';
 declare const ScrollView: React.ForwardRefExoticComponent<React.RefAttributes<any>>;
 export { ScrollView };
 export default ScrollView;
+//# sourceMappingURL=AnimatedScrollView.d.ts.map

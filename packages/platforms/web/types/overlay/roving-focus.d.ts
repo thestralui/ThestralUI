@@ -15,3 +15,4 @@ export declare function tabDirection(node: {
     closest(selector: string): ParentNode | null;
 }): string | undefined;
 export {};
+//# sourceMappingURL=roving-focus.d.ts.map

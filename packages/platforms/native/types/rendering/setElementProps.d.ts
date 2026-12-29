@@ -4,3 +4,4 @@ type MeasurableElement = {
 };
 export declare function setElementProps(element: MeasurableElement | null): void;
 export {};
+//# sourceMappingURL=setElementProps.d.ts.map

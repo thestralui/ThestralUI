@@ -78,3 +78,4 @@ export declare function sheetScrollEvent(node: SheetScroller, y: number): {
 };
 export declare function sheetContains(host: SheetScroller, target: unknown): boolean;
 export {};
+//# sourceMappingURL=sheet-viewport.d.ts.map

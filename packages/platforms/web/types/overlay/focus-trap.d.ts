@@ -17,3 +17,4 @@ export declare function scopeDocument(container: FocusHost | null, current: () =
 export declare function activeElement(doc: FocusDocument): FocusHost | null;
 export declare function isActiveScope(container: FocusHost, trapping?: boolean): boolean;
 export {};
+//# sourceMappingURL=focus-trap.d.ts.map

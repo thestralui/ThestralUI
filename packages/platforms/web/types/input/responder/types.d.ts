@@ -48,3 +48,4 @@ export declare function isEndish(eventType: unknown): boolean;
 export declare function isCancelish(eventType: unknown): boolean;
 export declare function isScroll(eventType: unknown): boolean;
 export declare function isSelectionChange(eventType: unknown): boolean;
+//# sourceMappingURL=types.d.ts.map

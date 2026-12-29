@@ -7,5 +7,6 @@
  *
  * @flow
  */
-import type { ColorSchemeName } from '../Appearance/index';
+import type { ColorSchemeName } from '../Appearance/index.js';
 export declare function useColorScheme(): ColorSchemeName;
+//# sourceMappingURL=index.d.ts.map

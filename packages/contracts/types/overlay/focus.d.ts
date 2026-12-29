@@ -17,3 +17,4 @@ export interface Focus<Host = unknown> {
     }): () => void;
     returnFocus(node: Host): void;
 }
+//# sourceMappingURL=focus.d.ts.map

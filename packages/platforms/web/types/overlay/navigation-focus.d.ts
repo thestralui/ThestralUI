@@ -9,3 +9,4 @@ export declare function containsLinkSelection(link: React.ComponentRef<'span'>):
 export declare function revealTab(node: unknown): void;
 export declare function isTabAnchor(node: unknown): boolean;
 export {};
+//# sourceMappingURL=navigation-focus.d.ts.map

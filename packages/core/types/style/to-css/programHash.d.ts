@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../parse/valueTypes';
+import type { ParsedValue } from '../parse/valueTypes.js';
 /**
  * The exact string that identifies a program. Every variable-length part is
  * length-prefixed, so no payload can forge a boundary and two different
@@ -16,3 +16,4 @@ export declare function normalizeProgramKey(property: string, value: ParsedValue
 export declare function propertyAbbreviation(property: string): string;
 /** the css-safe class name that owns this program's block, eg `_bc-1076745300` */
 export declare function programClassName(property: string, value: ParsedValue, configRevision: string): string;
+//# sourceMappingURL=programHash.d.ts.map

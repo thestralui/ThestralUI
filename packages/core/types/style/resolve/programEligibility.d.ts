@@ -19,3 +19,4 @@ export type ProgramEligibility = 'program' | 'legacy-part';
  * silent forward, never a codemod conversion.
  */
 export declare function programEligibility(prop: string): ProgramEligibility;
+//# sourceMappingURL=programEligibility.d.ts.map

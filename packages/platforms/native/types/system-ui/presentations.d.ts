@@ -4,3 +4,4 @@ type DialogHost = {
 };
 export declare function windowAlert(host: DialogHost, request: AlertRequest, dark: boolean, kind: 'alert' | 'actionSheet'): () => Promise<DialogResult>;
 export {};
+//# sourceMappingURL=presentations.d.ts.map

@@ -8,3 +8,4 @@
  * @flow
  */
 export declare const unitlessNumbers: Record<string, boolean>;
+//# sourceMappingURL=index.d.ts.map

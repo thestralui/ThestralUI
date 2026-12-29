@@ -16,3 +16,4 @@ export declare function createGestureHandler(config: GestureHandlerConfig): {
     sheet: GestureBinding;
 } | undefined;
 export {};
+//# sourceMappingURL=index.d.ts.map

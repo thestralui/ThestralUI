@@ -7,7 +7,7 @@
  * @format
  * @format
  */
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 declare class AnimatedStyle extends AnimatedWithChildren {
     _inputStyle: any;
     _style: any;
@@ -26,3 +26,4 @@ declare class AnimatedStyle extends AnimatedWithChildren {
 }
 export { AnimatedStyle };
 export default AnimatedStyle;
+//# sourceMappingURL=AnimatedStyle.d.ts.map

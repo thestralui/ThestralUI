@@ -15,9 +15,7 @@ export type PayloadReference = ResolvedReference & {
     opacity?: number;
 };
 export type PayloadSegment = string | PayloadReference;
-export type PayloadResolveErrorCode = 
-/** the suffix is recognized only directly after a resolved color token */
-'opacity-on-non-color'
+export type PayloadResolveErrorCode = 'opacity-on-non-color'
 /** a suffix on a resolved color token that is not an integer 0 through 100 */
  | 'opacity-out-of-range';
 export interface PayloadResolveError {
@@ -56,4 +54,5 @@ export interface ResolvePayloadOptions {
     onCandidate?(start: number, end: number, name: string, resolved: PayloadReference | undefined, functionDepth?: number): void;
 }
 export declare function resolvePayload(payload: string, options: ResolvePayloadOptions): ResolvedPayload;
-export { splitColorOpacitySuffix, type ColorOpacitySuffix } from '../parse/colorOpacity';
+export { splitColorOpacitySuffix, type ColorOpacitySuffix } from '../parse/colorOpacity.js';
+//# sourceMappingURL=references.d.ts.map

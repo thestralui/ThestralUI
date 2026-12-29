@@ -16,3 +16,4 @@ export declare const BackHandler: {
     removeEventListener: typeof emptyFunction;
 };
 export {};
+//# sourceMappingURL=index.d.ts.map

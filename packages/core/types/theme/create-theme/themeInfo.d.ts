@@ -1,4 +1,4 @@
-import type { CreateThemeOptions, CreateThemePalette, GenericTheme, ThemeMask } from './createThemeTypes';
+import type { CreateThemeOptions, CreateThemePalette, GenericTheme, ThemeMask } from './createThemeTypes.js';
 export type ThemeInfo = {
     palette: CreateThemePalette;
     definition: ThemeMask;
@@ -7,3 +7,4 @@ export type ThemeInfo = {
 };
 export declare function getThemeInfo(theme: GenericTheme | ThemeMask): ThemeInfo | undefined;
 export declare function setThemeInfo(theme: GenericTheme | ThemeMask, info: Omit<ThemeInfo, 'cache'>): void;
+//# sourceMappingURL=themeInfo.d.ts.map

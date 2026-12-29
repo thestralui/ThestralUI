@@ -5,3 +5,4 @@ export declare function hasSelection(target: PointerHost): boolean;
 export declare function blockSelection(target: PointerHost): () => void;
 export declare function isInteractiveTarget(host: unknown): boolean;
 export {};
+//# sourceMappingURL=capture.d.ts.map

@@ -20,3 +20,4 @@ export declare function getLogicalProperties(): {
  */
 export declare function inline(style: Style, isRTL?: boolean): Style;
 export {};
+//# sourceMappingURL=inline.d.ts.map

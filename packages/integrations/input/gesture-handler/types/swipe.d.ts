@@ -11,3 +11,4 @@ export declare function swipeGesture(Gesture: any, isHorizontal: boolean, activa
     finalize(): void;
 }): any;
 export {};
+//# sourceMappingURL=swipe.d.ts.map

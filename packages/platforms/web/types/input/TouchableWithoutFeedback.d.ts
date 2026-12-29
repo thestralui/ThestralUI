@@ -8,7 +8,7 @@
  * @format
  */
 import * as React from 'react';
-import type { TouchableProps } from './TouchableOpacity';
+import type { TouchableProps } from './TouchableOpacity.js';
 export declare const TouchableWithoutFeedback: React.NamedExoticComponent<Omit<TouchableProps, "children"> & {
     children: React.ReactElement<{
         children?: React.ReactNode;
@@ -16,3 +16,4 @@ export declare const TouchableWithoutFeedback: React.NamedExoticComponent<Omit<T
 } & React.RefAttributes<HTMLElement>> & {
     displayName: string;
 };
+//# sourceMappingURL=TouchableWithoutFeedback.d.ts.map

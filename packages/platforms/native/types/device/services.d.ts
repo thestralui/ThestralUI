@@ -1,4 +1,4 @@
-import { settleApplePayment, type ApplePaymentRequest, type ApplePaymentAuthorization } from './apple-payment';
+import { settleApplePayment, type ApplePaymentRequest, type ApplePaymentAuthorization } from './apple-payment.js';
 type Services = NonNullable<Parameters<typeof settleApplePayment>[0]> & {
     signIn(): Promise<{
         user: string;
@@ -21,3 +21,4 @@ export declare function createSystemServices(services: () => Services | undefine
     authorizeApplePayment: (request: ApplePaymentRequest, process: (payment: ApplePaymentAuthorization) => Promise<boolean>) => Promise<boolean>;
 };
 export {};
+//# sourceMappingURL=services.d.ts.map

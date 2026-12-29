@@ -9,3 +9,4 @@
 export declare class Alert {
     static alert(): void;
 }
+//# sourceMappingURL=index.d.ts.map

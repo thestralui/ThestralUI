@@ -1,11 +1,11 @@
-export { shorthands } from './shorthands/v5';
+export { shorthands } from './shorthands/v5.js';
 export { tokens, type V5Theme, type V5ThemeNames, type V5Themes, type V5Tokens, } from '@thestralui/themes/v5';
-export { createSystemFont, fonts } from './v5-fonts';
-export type { V5Fonts } from './v5-fonts';
-export { breakpoints, media, mediaQueryDefaultActive } from './media';
-export type { Media as V5Media } from './media';
-export { selectionStyles, settings } from './settings';
-export type { Settings as V5Settings } from './settings';
+export { createSystemFont, fonts } from './v5-fonts.js';
+export type { V5Fonts } from './v5-fonts.js';
+export { breakpoints, media, mediaQueryDefaultActive } from './media.js';
+export type { Media as V5Media } from './media.js';
+export { selectionStyles, settings } from './settings.js';
+export type { Settings as V5Settings } from './settings.js';
 export declare const defaultSizing: {
     readonly default: 'md';
     readonly sizes: {
@@ -76,3 +76,4 @@ export declare const defaultSizing: {
         };
     };
 };
+//# sourceMappingURL=v5-base.d.ts.map

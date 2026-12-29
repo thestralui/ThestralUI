@@ -73,3 +73,4 @@ export interface Vector {
         stopOpacity?: number;
     }>;
 }
+//# sourceMappingURL=vector.d.ts.map

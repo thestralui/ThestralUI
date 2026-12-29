@@ -16,3 +16,4 @@ export declare const getCSSVariableCacheStats: () => {
     autoRetainedBytes: number;
     autoCSSBytes: number;
 };
+//# sourceMappingURL=variables.d.ts.map

@@ -34,3 +34,4 @@ declare const TouchHistoryMath: {
 };
 export { TouchHistoryMath };
 export default TouchHistoryMath;
+//# sourceMappingURL=index.d.ts.map

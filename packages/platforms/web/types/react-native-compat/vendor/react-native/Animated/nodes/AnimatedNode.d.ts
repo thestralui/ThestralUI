@@ -56,3 +56,4 @@ declare class AnimatedNode {
 }
 export { AnimatedNode };
 export default AnimatedNode;
+//# sourceMappingURL=AnimatedNode.d.ts.map

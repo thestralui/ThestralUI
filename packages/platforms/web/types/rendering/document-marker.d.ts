@@ -9,3 +9,4 @@ export declare const DocumentMarker: Marker & {
     owner(): Owner | undefined;
 };
 export {};
+//# sourceMappingURL=document-marker.d.ts.map

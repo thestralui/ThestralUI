@@ -3,3 +3,4 @@ type ClipboardHost = {
 };
 export declare function copySelection(text: string, host: ClipboardHost | undefined, nativeControlFailure: (control: string, reason: string) => void): Promise<void>;
 export {};
+//# sourceMappingURL=clipboard.d.ts.map

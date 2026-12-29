@@ -6,3 +6,4 @@ export declare function moveSegment(target: Target): void;
 export declare function pageLanguage(): string | undefined;
 export declare function calendarFocus(target: Target): (key: string) => void | undefined;
 export {};
+//# sourceMappingURL=input-controls.d.ts.map

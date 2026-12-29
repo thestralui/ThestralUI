@@ -6,8 +6,8 @@
  *
  * @format
  */
-import { AnimatedInterpolation } from './AnimatedInterpolation';
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedInterpolation } from './AnimatedInterpolation.js';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 /**
  * Standard value for driving animations.  One `Animated.Value` can drive
  * multiple properties in a synchronized fashion, but can only be driven by one
@@ -98,3 +98,4 @@ declare class AnimatedValue extends AnimatedWithChildren {
 }
 export { AnimatedValue };
 export default AnimatedValue;
+//# sourceMappingURL=AnimatedValue.d.ts.map

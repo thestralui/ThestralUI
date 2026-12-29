@@ -7,3 +7,4 @@
  * which is every ordinary prop.
  */
 export declare function mergeFlatValues(earlier: unknown, later: unknown): unknown;
+//# sourceMappingURL=mergeFlatValues.d.ts.map

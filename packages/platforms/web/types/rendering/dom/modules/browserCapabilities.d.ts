@@ -5,3 +5,4 @@ export declare function getIdleCallbacks(): {
     request: ((callback: IdleRequestCallback, options?: IdleRequestOptions) => number) & typeof requestIdleCallback;
     cancel: ((handle: number) => void) & typeof cancelIdleCallback;
 } | undefined;
+//# sourceMappingURL=browserCapabilities.d.ts.map

@@ -1,9 +1,7 @@
-import { type TokenCategory } from './registry';
-import { type DiagnoseStyleValueOptions } from './toolingDiagnostics';
-import { type ModifierKind } from '../parse/valueTypes';
-export type StyleValueAnnotationKind = 
-/** a registered clause modifier (`hover`, `sm`, `dark`, `@md`) */
-'modifier'
+import { type TokenCategory } from './registry.js';
+import { type DiagnoseStyleValueOptions } from './toolingDiagnostics.js';
+import { type ModifierKind } from '../parse/valueTypes.js';
+export type StyleValueAnnotationKind = 'modifier'
 /** a candidate that resolves to a configured token or theme value */
  | 'token'
 /** a style keyword the grammar accepts for the target property, or a CSS-wide keyword */
@@ -33,3 +31,4 @@ export interface StyleValueAnnotation {
  * hover and colors keep working while the author types.
  */
 export declare function annotateStyleValue(property: string, input: string, options: DiagnoseStyleValueOptions): readonly StyleValueAnnotation[];
+//# sourceMappingURL=toolingAnnotations.d.ts.map

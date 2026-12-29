@@ -1,5 +1,5 @@
-import { type Condition } from './conditions';
-import type { AtomicSlotEntry } from '../to-css/atomicRules';
+import { type Condition } from './conditions.js';
+import type { AtomicSlotEntry } from '../to-css/atomicRules.js';
 type GenericProps = Record<string, any>;
 export declare const mergeProps: (defaultProps: object, props: object) => GenericProps;
 export declare const mergeComponentProps: (web: boolean, defaultProps: object | null | undefined, contextProps: object | null | undefined, props: object) => readonly [object, null] | readonly [GenericProps, GenericProps | null];
@@ -17,3 +17,4 @@ export declare function claimStyleLayer<State>(layers: Map<string, number>, slot
 export declare function styleGroup(property: string, propertyKind: number): string;
 export declare function clearStyleSlot(slots: Map<string, AtomicSlotEntry[]>, atomicKey: string, slot: string): void;
 export {};
+//# sourceMappingURL=precedence.d.ts.map

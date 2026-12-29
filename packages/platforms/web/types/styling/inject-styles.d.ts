@@ -4,3 +4,4 @@ interface InjectStylesOptions {
 }
 export declare const injectStyles: ({ filePath, css }: InjectStylesOptions) => void;
 export {};
+//# sourceMappingURL=inject-styles.d.ts.map

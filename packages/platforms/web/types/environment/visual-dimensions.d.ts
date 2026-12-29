@@ -19,3 +19,4 @@ export declare const Dimensions: {
         screen: import("@thestralui/contracts/environment/viewport").WindowSize;
     }) => void, owner?: Window | undefined) => void;
 };
+//# sourceMappingURL=visual-dimensions.d.ts.map

@@ -15,3 +15,4 @@ export declare function observeSelectArrows(owner: Host, button: Host, update: (
 export declare function selectListWidth(host: Host | null | undefined): number;
 export declare function scrollSelectList(element: Host, pixelsToScroll: number, scrollUp: boolean): boolean;
 export {};
+//# sourceMappingURL=select-layout.d.ts.map

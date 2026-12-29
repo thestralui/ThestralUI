@@ -9,3 +9,4 @@
 declare const AnimatedText: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
 export { AnimatedText };
 export default AnimatedText;
+//# sourceMappingURL=AnimatedText.d.ts.map

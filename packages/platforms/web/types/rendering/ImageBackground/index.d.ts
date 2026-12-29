@@ -7,15 +7,15 @@
  * @flow
  */
 import * as React from 'react';
-import type { ImageProps } from '../Image/index';
-import { Image } from '../Image/index';
-import type { ViewProps } from '../View/index';
+import type { ImageProps } from '../Image/index.js';
+import { Image } from '../Image/index.js';
+import type { ViewProps } from '../View/index.js';
 /**
  * Very simple drop-in replacement for <Image> which supports nesting views.
  */
 declare const ImageBackground: React.ForwardRefExoticComponent<{
     blurRadius?: number;
-    defaultSource?: import("../Image/types").Source;
+    defaultSource?: import("../Image/types.js").Source;
     draggable?: boolean;
     onError?: (e: any) => void;
     onLayout?: (e: any) => void;
@@ -23,9 +23,9 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
     onLoadEnd?: (e: any) => void;
     onLoadStart?: (e: any) => void;
     onProgress?: (e: any) => void;
-    resizeMode?: import("../Image/types").ResizeMode;
-    source?: import("../Image/types").Source;
-    style?: import("../types").GenericStyleProp<import("../Image/types").ImageStyle> | undefined;
+    resizeMode?: import("../Image/types.js").ResizeMode;
+    source?: import("../Image/types.js").Source;
+    style?: import("../types.js").GenericStyleProp<import("../Image/types.js").ImageStyle> | undefined;
 } & {
     children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
@@ -39,7 +39,7 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../types").LayoutEvent) => void;
+    onLayout?: (e: import("../types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -57,7 +57,7 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -83,12 +83,13 @@ declare const ImageBackground: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & {
+} & import("../View/types.js").AccessibilityProps & {
     imageRef?: React.ComponentPropsWithRef<typeof Image>['ref'];
     imageStyle?: ImageProps['style'];
     style?: ViewProps['style'];
-} & React.RefAttributes<HTMLElement & import("../types").PlatformMethods>> & {
+} & React.RefAttributes<HTMLElement & import("../types.js").PlatformMethods>> & {
     displayName: string;
 };
 export { ImageBackground };
 export default ImageBackground;
+//# sourceMappingURL=index.d.ts.map

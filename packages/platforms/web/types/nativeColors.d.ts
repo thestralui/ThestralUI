@@ -35,3 +35,4 @@ export declare function getNativeEvaluationPlatform(os: string): {
     OS: string;
     select<T>(values: Record<string, T>): T;
 };
+//# sourceMappingURL=nativeColors.d.ts.map

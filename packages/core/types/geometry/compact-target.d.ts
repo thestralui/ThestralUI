@@ -3,3 +3,4 @@ export declare function compactTarget(side: number): {
     blockInset: number;
     blockSpace: number;
 } | undefined;
+//# sourceMappingURL=compact-target.d.ts.map

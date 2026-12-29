@@ -79,3 +79,4 @@ export interface LonghandProgram {
     /** the authored prop name that won this longhand */
     sourceProp: string;
 }
+//# sourceMappingURL=valueTypes.d.ts.map

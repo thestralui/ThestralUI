@@ -37,3 +37,4 @@ export declare const AccessibilityInfo: {
     removeEventListener: (eventName: string, handler: Function) => void;
 };
 export {};
+//# sourceMappingURL=index.d.ts.map

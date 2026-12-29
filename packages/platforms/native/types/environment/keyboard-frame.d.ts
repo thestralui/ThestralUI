@@ -30,3 +30,4 @@ interface KeyboardBridge {
 }
 export declare function createKeyboardFrame<Event extends KeyboardEvent>(ReactNative: KeyboardHost<Event>, readBridge: () => KeyboardBridge | undefined): (beforeAnimation?: boolean) => KeyboardMetrics | undefined;
 export {};
+//# sourceMappingURL=keyboard-frame.d.ts.map

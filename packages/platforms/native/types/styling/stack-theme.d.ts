@@ -11,3 +11,4 @@ export declare function stackTheme<Theme extends {
     fonts: object;
     colors: object;
 };
+//# sourceMappingURL=stack-theme.d.ts.map

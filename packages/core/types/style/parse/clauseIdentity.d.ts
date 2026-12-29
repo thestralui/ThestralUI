@@ -1,5 +1,5 @@
-import { type FlatScanErrorCode } from './scanFlatValue';
-export { canonicalClauseModifier, isModifierName, stateModifierNames, } from '../grammar/stateModifiers';
+import { type FlatScanErrorCode } from './scanFlatValue.js';
+export { canonicalClauseModifier, isModifierName, stateModifierNames, } from '../grammar/stateModifiers.js';
 export type ClauseIdentityErrorCode = FlatScanErrorCode | 'empty-modifier' | 'empty-payload';
 export interface ClauseIdentityHandler<Context> {
     segment(ctx: Context, start: number, end: number, isBase: boolean, valid: boolean): void;
@@ -25,3 +25,4 @@ export declare function clauseConditionSetKey(modifiers: readonly string[]): str
  * the unordered clause slot without re-scanning or classifying modifiers.
  */
 export declare function reduceFlatValueIdentity<Context>(source: string, handler: ClauseIdentityHandler<Context>, consumer: Context): void;
+//# sourceMappingURL=clauseIdentity.d.ts.map

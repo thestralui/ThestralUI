@@ -13,3 +13,4 @@ export declare const LogBox: {
     install(): void;
 };
 export default LogBox;
+//# sourceMappingURL=index.d.ts.map

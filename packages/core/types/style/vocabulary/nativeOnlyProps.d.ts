@@ -32,3 +32,4 @@ export declare const nativeOnlyProps: {
     suppressHighlighting: number;
     textBreakStrategy: number;
 };
+//# sourceMappingURL=nativeOnlyProps.d.ts.map

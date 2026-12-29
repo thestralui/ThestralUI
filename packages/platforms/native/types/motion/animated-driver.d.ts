@@ -10,3 +10,4 @@ interface Rules {
 }
 export declare function createAnimatedDriver<A>(animations: A, { resolve, getTransitionForKey, easingToBezier, useIsomorphicLayoutEffect }: Rules, nativeDriver?: boolean): AnimationDriver<A, unknown, Transition>;
 export {};
+//# sourceMappingURL=animated-driver.d.ts.map

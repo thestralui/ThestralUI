@@ -1,4 +1,4 @@
-import type { GrammarConfigView } from '../config/view';
+import type { GrammarConfigView } from '../config/view.js';
 export declare const modifierKindState = 1;
 export declare const modifierKindMedia = 2;
 export declare const modifierKindPlatform = 3;
@@ -15,3 +15,4 @@ export declare function forEachModifierName(source: Names | undefined, visit: (n
 export declare function isRootThemeName(name: string): boolean;
 export declare function compileModifierVocabulary(view: GrammarConfigView, onRefusal?: ModifierVocabularyRefusalHandler, onRegistered?: (name: string) => void): CompiledModifierVocabulary;
 export {};
+//# sourceMappingURL=modifiers.d.ts.map

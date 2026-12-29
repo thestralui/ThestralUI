@@ -12,3 +12,4 @@ export type ChoiceInputProps = {
 };
 export declare function listenForReset(input: HTMLInputElement | HTMLSelectElement, reset: (event: Event) => void): (() => void) | undefined;
 export declare function ChoiceInput({ checked, control, activation: activationRef, reset, ...props }: ChoiceInputProps): import("react").JSX.Element;
+//# sourceMappingURL=choiceInput.d.ts.map

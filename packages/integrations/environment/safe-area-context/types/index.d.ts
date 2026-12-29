@@ -7,3 +7,4 @@ interface SafeAreaContext extends Insets {
 }
 export declare function createSafeAreaContext(): SafeAreaContext;
 export {};
+//# sourceMappingURL=index.d.ts.map

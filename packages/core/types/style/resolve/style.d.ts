@@ -6,3 +6,4 @@ export declare function partitionStyleProps(shorthands: Record<string, string | 
     expandShorthands?: boolean;
     filter?: Readonly<Record<string, unknown>> | ((key: string, value: unknown, originalKey: string, isStyleProp: boolean) => boolean);
 }): Record<string, unknown>[];
+//# sourceMappingURL=style.d.ts.map

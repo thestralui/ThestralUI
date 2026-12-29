@@ -5,3 +5,4 @@ export declare function observeTabLayout(host: unknown, subscribed: boolean, emi
     width: number;
     height: number;
 }) => void): (() => void) | undefined;
+//# sourceMappingURL=tab-layout.d.ts.map

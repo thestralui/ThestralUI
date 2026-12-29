@@ -7,5 +7,6 @@
  * @format
  * @flow strict-local
  */
-import type { DisplayMetrics } from '../Dimensions';
+import type { DisplayMetrics } from '../Dimensions.js';
 export declare function useWindowDimensions(): DisplayMetrics;
+//# sourceMappingURL=index.d.ts.map

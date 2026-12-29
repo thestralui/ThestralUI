@@ -1,4 +1,4 @@
-import { type Middleware } from './Floating';
+import { type Middleware } from './Floating.js';
 export interface InnerProps {
     listRef: React.RefObject<Array<HTMLElement | null>>;
     index: number | null;
@@ -21,3 +21,4 @@ interface ScrollHost {
 }
 export declare const alignItem: (props: InnerProps, host: ScrollHost) => Middleware;
 export {};
+//# sourceMappingURL=inner.d.ts.map

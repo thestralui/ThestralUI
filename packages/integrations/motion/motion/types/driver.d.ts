@@ -39,3 +39,4 @@ export declare function useMotionValues(hostRef: React.RefObject<HTMLElement | n
     frames: Frames;
 }): ReturnType<typeof useAnimate>[0];
 export {};
+//# sourceMappingURL=driver.d.ts.map

@@ -1,4 +1,4 @@
-import type { Template } from '../create-theme/index';
+import type { Template } from '../create-theme/index.js';
 export type GetThemeFn<ThemeType extends Record<string, string | number>> = (props: {
     name: string;
     theme: Record<string, string>;
@@ -73,3 +73,4 @@ export type BuildTheme = BuildThemeBase & {
     palette: string;
     accent?: BuildTheme;
 };
+//# sourceMappingURL=types.d.ts.map

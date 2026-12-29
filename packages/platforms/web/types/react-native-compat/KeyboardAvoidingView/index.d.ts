@@ -8,8 +8,8 @@
  * @flow
  */
 import * as React from 'react';
-import type { LayoutEvent, LayoutValue } from '../../rendering/types';
-import type { ViewProps } from '../../rendering/View/index';
+import type { LayoutEvent, LayoutValue } from '../../rendering/types.js';
+import type { ViewProps } from '../../rendering/View/index.js';
 type KeyboardAvoidingViewProps = ViewProps & {
     behavior?: 'height' | 'padding' | 'position';
     contentContainerStyle?: ViewProps['style'];
@@ -23,3 +23,4 @@ export declare class KeyboardAvoidingView extends React.Component<KeyboardAvoidi
     render(): React.ReactNode;
 }
 export default KeyboardAvoidingView;
+//# sourceMappingURL=index.d.ts.map

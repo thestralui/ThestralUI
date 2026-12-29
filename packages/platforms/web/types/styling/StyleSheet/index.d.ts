@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import type { GenericStyleProp } from '../../rendering/dom/types';
+import type { GenericStyleProp } from '../../rendering/dom/types.js';
 type Style = Record<string, unknown>;
 type StyleProps = [string, Style | null];
 type Options = {
@@ -44,3 +44,4 @@ export declare const StyleSheet: typeof resolveStyle & {
 };
 export type IStyleSheet = typeof StyleSheet;
 export {};
+//# sourceMappingURL=index.d.ts.map

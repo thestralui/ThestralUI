@@ -43,3 +43,4 @@ export interface PlatformMethods {
     setNativeProps: (nativeProps: {}) => void;
 }
 export {};
+//# sourceMappingURL=types.d.ts.map

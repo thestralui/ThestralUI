@@ -6,3 +6,4 @@ export declare function createHostDiscovery<State extends object>(link: (host: o
     flush: () => void;
     reset: () => void;
 };
+//# sourceMappingURL=discovery.d.ts.map

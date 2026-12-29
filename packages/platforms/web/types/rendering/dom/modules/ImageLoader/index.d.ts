@@ -29,3 +29,4 @@ export declare const ImageLoader: {
     }>;
 };
 export {};
+//# sourceMappingURL=index.d.ts.map

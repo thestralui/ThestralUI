@@ -35,3 +35,4 @@ export declare const shorthands: {
 };
 export type Shorthands = typeof shorthands;
 export type ShorthandKeys = keyof Shorthands;
+//# sourceMappingURL=v5.d.ts.map

@@ -14,3 +14,4 @@ export declare function extractPseudoState(state: PseudoState & {
     }>;
 }): PseudoState;
 export {};
+//# sourceMappingURL=extractPseudoState.d.ts.map

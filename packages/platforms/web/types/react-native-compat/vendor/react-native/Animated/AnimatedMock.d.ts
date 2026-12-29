@@ -7,13 +7,13 @@
  * @format
  * @format
  */
-import { AnimatedEvent, attachNativeEvent } from './AnimatedEvent';
-import { AnimatedInterpolation } from './nodes/AnimatedInterpolation';
-import { AnimatedNode } from './nodes/AnimatedNode';
-import { AnimatedValue } from './nodes/AnimatedValue';
-import { AnimatedValueXY } from './nodes/AnimatedValueXY';
-import { createAnimatedComponent } from './createAnimatedComponent';
-import { AnimatedColor } from './nodes/AnimatedColor';
+import { AnimatedEvent, attachNativeEvent } from './AnimatedEvent.js';
+import { AnimatedInterpolation } from './nodes/AnimatedInterpolation.js';
+import { AnimatedNode } from './nodes/AnimatedNode.js';
+import { AnimatedValue } from './nodes/AnimatedValue.js';
+import { AnimatedValueXY } from './nodes/AnimatedValueXY.js';
+import { createAnimatedComponent } from './createAnimatedComponent.js';
+import { AnimatedColor } from './nodes/AnimatedColor.js';
 declare const spring: (value: any, config: any) => {
     stop: () => void;
     reset: () => void;
@@ -81,12 +81,12 @@ declare const AnimatedMockExports: {
     decay: typeof decay;
     timing: typeof timing;
     spring: typeof spring;
-    add: (a: any, b: any) => import("./nodes/AnimatedAddition").AnimatedAddition;
-    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction").AnimatedSubtraction;
-    divide: (a: any, b: any) => import("./nodes/AnimatedDivision").AnimatedDivision;
-    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication").AnimatedMultiplication;
-    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo").AnimatedModulo;
-    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp").AnimatedDiffClamp;
+    add: (a: any, b: any) => import("./nodes/AnimatedAddition.js").AnimatedAddition;
+    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction.js").AnimatedSubtraction;
+    divide: (a: any, b: any) => import("./nodes/AnimatedDivision.js").AnimatedDivision;
+    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication.js").AnimatedMultiplication;
+    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo.js").AnimatedModulo;
+    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp.js").AnimatedDiffClamp;
     delay: typeof delay;
     sequence: typeof sequence;
     parallel: typeof parallel;
@@ -102,3 +102,4 @@ declare const AnimatedMockExports: {
 export { AnimatedMockExports };
 export { AnimatedMockExports as AnimatedMock };
 export default AnimatedMockExports;
+//# sourceMappingURL=AnimatedMock.d.ts.map

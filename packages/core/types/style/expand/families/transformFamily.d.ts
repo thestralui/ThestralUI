@@ -6,9 +6,7 @@ export interface TransformComposition {
     /** the composing declaration value, with per-axis fallbacks */
     value: string;
 }
-export type TransformTargetKind = 
-/** the program writes the CSS individual property directly */
-'property'
+export type TransformTargetKind = 'property'
 /** the program writes a per-axis custom property that a static rule composes */
  | 'axis-variable';
 export interface TransformTarget {
@@ -57,9 +55,7 @@ export declare const uniformLegacySiblings: Readonly<Record<string, string>>;
 export declare const transformAxisCompositions: Readonly<Record<string, TransformComposition>>;
 /** one React Native transform array entry */
 export type TransformEntry = Readonly<Record<string, string | number | readonly number[]>>;
-export type TransformDiagnosticCode = 
-/** a CSS transform function RN cannot represent faithfully */
-'unsupported-transform-function'
+export type TransformDiagnosticCode = 'unsupported-transform-function'
 /** a unit RN's array form cannot carry (turn, em, rem, physical units) */
  | 'unsupported-transform-unit'
 /** matrix() with a length RN rejects (it requires 9 or 16 numbers) */
@@ -92,3 +88,4 @@ export declare function composeTransformArray(results: TransformProgramResults, 
  * rather than handed to RN per frame.
  */
 export declare function parseTransformString(input: string): ComposedTransform;
+//# sourceMappingURL=transformFamily.d.ts.map

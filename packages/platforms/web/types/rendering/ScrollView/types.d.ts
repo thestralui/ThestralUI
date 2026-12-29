@@ -15,3 +15,4 @@ export interface ScrollViewMethods {
     flashScrollIndicators: () => void;
 }
 export type ScrollViewRef = HTMLElement & ScrollViewMethods;
+//# sourceMappingURL=types.d.ts.map

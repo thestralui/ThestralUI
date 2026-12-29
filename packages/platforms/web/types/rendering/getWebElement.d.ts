@@ -10,3 +10,4 @@ import type { ThestralUIElementMethods as ThestralUIElement } from '@thestralui/
  * ```
  */
 export declare function getWebElement<T extends HTMLElement = HTMLElement>(element: ThestralUIElement | null | undefined): T;
+//# sourceMappingURL=getWebElement.d.ts.map

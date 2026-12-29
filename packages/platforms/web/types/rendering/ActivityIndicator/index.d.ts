@@ -21,7 +21,7 @@ declare const ActivityIndicator: React.ForwardRefExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../types").LayoutEvent) => void;
+    onLayout?: (e: import("../types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -39,7 +39,7 @@ declare const ActivityIndicator: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -65,7 +65,7 @@ declare const ActivityIndicator: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & {
+} & import("../View/types.js").AccessibilityProps & {
     animating?: boolean;
     color?: string | null;
     hidesWhenStopped?: boolean;
@@ -75,3 +75,4 @@ declare const ActivityIndicator: React.ForwardRefExoticComponent<{
 };
 export { ActivityIndicator };
 export default ActivityIndicator;
+//# sourceMappingURL=index.d.ts.map

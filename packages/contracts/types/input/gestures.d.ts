@@ -46,3 +46,4 @@ export interface SliderResponderProps {
     }): void;
     children?: import('react').ReactNode;
 }
+//# sourceMappingURL=gestures.d.ts.map

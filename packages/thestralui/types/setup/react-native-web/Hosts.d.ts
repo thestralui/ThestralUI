@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Text as BaseText, View as BaseView, type TextProps, type ViewProps, type ThestralUIComponent, type TextNonStyleProps, type TextStylePropsBase, type StackNonStyleProps, type StackStyleBase } from '../styling/index.js';
+import { Text as BaseText } from '@thestralui/ui/styling/Text';
+import { View as BaseView } from '@thestralui/ui/styling/View';
+import type { TextProps, ViewProps, ThestralUIComponent, TextNonStyleProps, TextStylePropsBase, StackNonStyleProps, StackStyleBase } from '../styling/index.js';
 type WithChildren<Props> = Omit<Props, 'children'> & {
     children?: ReactNode;
 };

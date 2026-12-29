@@ -1,4 +1,4 @@
-import type { TokenCategory } from '../tooling/registry';
+import type { TokenCategory } from '../tooling/registry.js';
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
 export interface GrammarConfigView {
     shorthands?: Readonly<Record<string, string>>;
@@ -66,3 +66,4 @@ export declare function hasTokenName(config: GrammarConfigView, category: TokenC
 export declare function decimalHalfTokenAlias(name: string): string | null;
 export declare function resolveTokenName(config: GrammarConfigView, category: TokenCategory, name: string): string | null;
 export {};
+//# sourceMappingURL=view.d.ts.map

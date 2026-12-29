@@ -1,14 +1,14 @@
 import { defaultSizing } from '@thestralui/core/style/expand/sizing';
 import type { GenericFont, StyleConfig } from '@thestralui/core/style/config/schema';
-import { shorthands, tokens, selectionStyles, settings } from './v6-base';
+import { shorthands, tokens, selectionStyles, settings } from './v6-base.js';
 import { v6RemovedThemeNames, v6ThemeNameReplacements } from '@thestralui/core/style-grammar/v6-themes';
 export { shorthands, tokens, selectionStyles, settings };
 export { defaultSizing };
-export { createSystemFont } from './fonts';
-export { breakpoints, media, mediaQueryDefaultActive } from './media';
-export { tailwindSource } from './v6-tailwind-scales.generated';
+export { createSystemFont } from './fonts.js';
+export { breakpoints, media, mediaQueryDefaultActive } from './media.js';
+export { tailwindSource } from './v6-tailwind-scales.generated.js';
 export { v6RemovedThemeNames, v6ThemeNameReplacements };
-export { toV6Themes, type V6Theme, type V6Themes } from './v6-themes';
+export { toV6Themes, type V6Theme, type V6Themes } from './v6-themes.js';
 /**
  * Adds the tailwind type-scale keys (`xs sm base lg xl 2xl ...`) to a font.
  * Wrap any font you pass to a v6 config with it.
@@ -454,3 +454,4 @@ export declare function createV6Config<Themes extends AuthoredThemes, Scales ext
     themes: WithColorScales<Themes, Scales>;
     tokens: typeof tokens;
 };
+//# sourceMappingURL=create-v6.d.ts.map

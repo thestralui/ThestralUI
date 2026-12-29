@@ -9,3 +9,4 @@
 export declare const propsToAriaRole: ({ accessibilityRole, }: {
     accessibilityRole?: string;
 }) => string | void;
+//# sourceMappingURL=propsToAriaRole.d.ts.map

@@ -1,5 +1,5 @@
-import type { MaskDefinitions, PaletteDefinitions, Template, TemplateDefinitions, ThemeDefinitions } from '../create-theme/index';
-import type { Narrow } from '../../style/config/schema';
+import type { MaskDefinitions, PaletteDefinitions, Template, TemplateDefinitions, ThemeDefinitions } from '../create-theme/index.js';
+import type { Narrow } from '../../style/config/schema.js';
 export type ThemeBuilderInternalState = {
     palettes?: PaletteDefinitions;
     templates?: TemplateDefinitions;
@@ -77,3 +77,4 @@ export declare class ThemeBuilder<State extends ThemeBuilderInternalState = Them
 }
 export declare function createThemeBuilder(): ThemeBuilder<{}, Record<string, string>>;
 export {};
+//# sourceMappingURL=ThemeBuilder.d.ts.map

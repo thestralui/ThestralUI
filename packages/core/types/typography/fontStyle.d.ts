@@ -37,3 +37,4 @@ export declare function fontStyleForSize(sizeTokenIn: number | string | true, fo
     textTransform: unknown;
 };
 export {};
+//# sourceMappingURL=fontStyle.d.ts.map

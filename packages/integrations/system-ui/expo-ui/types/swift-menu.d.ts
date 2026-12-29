@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { ExpoMenuViewProps } from './menu';
+import type { ExpoMenuViewProps } from './menu.js';
 type SwiftUIModule = {
     Button: ComponentType<any>;
     Image?: ComponentType<any>;
@@ -32,3 +32,4 @@ export declare function createSwiftMenu({ swiftUI, modifiers, }: {
     uri: string;
 } | undefined): ComponentType<ExpoMenuViewProps>;
 export {};
+//# sourceMappingURL=swift-menu.d.ts.map

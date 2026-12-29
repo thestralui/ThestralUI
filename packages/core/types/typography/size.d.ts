@@ -5,3 +5,4 @@ export declare function resolveFontSizeKey(input: string | true | null | undefin
         keys: string[];
     };
 };
+//# sourceMappingURL=size.d.ts.map

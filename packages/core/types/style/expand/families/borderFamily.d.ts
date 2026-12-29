@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../../parse/valueTypes';
+import type { ParsedValue } from '../../parse/valueTypes.js';
 interface BorderFamilyTargets {
     width: readonly string[];
     style: readonly string[];
@@ -19,3 +19,4 @@ export declare function splitBorderValue(property: string, value: ParsedValue, c
     errors: BorderFamilyError[];
 };
 export {};
+//# sourceMappingURL=borderFamily.d.ts.map

@@ -14,3 +14,4 @@ export declare const tokenCategoryLetterSpacing = 10;
 export declare function createTokenCategoryTable(target: 'web' | 'native'): Readonly<Record<string, number>>;
 export declare const propToTokenCategoryCode: Readonly<Record<string, number>>;
 export declare function getTokenCategoryName(code: number): TokenCategoryName | undefined;
+//# sourceMappingURL=token-categories.d.ts.map

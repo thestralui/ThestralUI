@@ -20,3 +20,4 @@ export declare function platformMatches(name: string): boolean;
  * Use `isTV` combined with `isAndroid`/`isIos` to detect specific TV platforms.
  */
 export declare const currentPlatform: 'web' | 'ios' | 'native' | 'android' | 'macos' | 'windows';
+//# sourceMappingURL=constants.d.ts.map

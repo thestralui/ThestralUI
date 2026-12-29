@@ -25,3 +25,4 @@ export declare function readValidity(input: {
 export declare function clearInputError(input: HTMLInputElement, message: string, formElement: HTMLFormElement | null): void;
 export declare function setInputError(input: unknown, message: string): boolean;
 export declare function restoredText(input: HTMLInputElement | HTMLTextAreaElement | null | undefined): string | undefined;
+//# sourceMappingURL=form-control.d.ts.map

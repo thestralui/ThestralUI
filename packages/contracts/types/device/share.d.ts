@@ -56,3 +56,4 @@ export type OpenAttachments = (options: AttachmentRequest) => Promise<{
     success: boolean;
     dismissedAction?: boolean;
 }>;
+//# sourceMappingURL=share.d.ts.map

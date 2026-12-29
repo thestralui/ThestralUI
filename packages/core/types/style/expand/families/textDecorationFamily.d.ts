@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../../parse/valueTypes';
+import type { ParsedValue } from '../../parse/valueTypes.js';
 interface TextDecorationFamilyTargets {
     line: readonly string[];
     style: readonly string[];
@@ -19,3 +19,4 @@ export declare function splitTextDecorationValue(value: ParsedValue, colorTokens
     errors: TextDecorationFamilyError[];
 };
 export {};
+//# sourceMappingURL=textDecorationFamily.d.ts.map

@@ -99,3 +99,4 @@ declare const NativeAnimatedHelper: {
 };
 export { NativeAnimatedHelper };
 export default NativeAnimatedHelper;
+//# sourceMappingURL=NativeAnimatedHelper.d.ts.map

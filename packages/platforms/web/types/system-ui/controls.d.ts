@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, RefAttributes, ReactElement, SyntheticEvent } from 'react';
-import type { ImageProps, PressableProps, ScrollViewProps, SwitchProps, ViewProps } from './control-props';
+import type { ImageProps, PressableProps, ScrollViewProps, SwitchProps, ViewProps } from './control-props.js';
 type BrowserViewProps = Pick<ViewProps, 'accessibilityLabel' | 'id' | 'nativeID' | 'onLayout' | 'style' | 'testID'>;
 type ScrollHost = HTMLElement & {
     scrollTo(options?: {
@@ -28,7 +28,7 @@ export declare const Image: {
     (): null;
     (props: Omit<BrowserViewProps, "style"> & Pick<{
         blurRadius?: number;
-        defaultSource?: import("../rendering/Image/types").Source;
+        defaultSource?: import("../rendering/Image/types.js").Source;
         draggable?: boolean;
         onError?: (e: any) => void;
         onLayout?: (e: any) => void;
@@ -36,9 +36,9 @@ export declare const Image: {
         onLoadEnd?: (e: any) => void;
         onLoadStart?: (e: any) => void;
         onProgress?: (e: any) => void;
-        resizeMode?: import("../rendering/Image/types").ResizeMode;
-        source?: import("../rendering/Image/types").Source;
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/Image/types").ImageStyle> | undefined;
+        resizeMode?: import("../rendering/Image/types.js").ResizeMode;
+        source?: import("../rendering/Image/types.js").Source;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/Image/types.js").ImageStyle> | undefined;
     } & {
         children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
@@ -52,7 +52,7 @@ export declare const Image: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -70,7 +70,7 @@ export declare const Image: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -96,7 +96,7 @@ export declare const Image: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & RefAttributes<import("react").ForwardRefExoticComponent<{
+    } & import("../rendering/View/types.js").AccessibilityProps & RefAttributes<import("react").ForwardRefExoticComponent<{
         children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
@@ -109,7 +109,7 @@ export declare const Image: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -127,7 +127,7 @@ export declare const Image: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -153,7 +153,7 @@ export declare const Image: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     }>, "blurRadius" | "defaultSource" | "onLoadEnd" | "onLoadStart" | "resizeMode" | "style"> & {
         source?: Exclude<ImageProps['source'], readonly unknown[]> | string;
@@ -197,3 +197,4 @@ export declare const Switch: {
     } & RefAttributes<HTMLElement>): ReactElement;
 };
 export {};
+//# sourceMappingURL=controls.d.ts.map

@@ -1,5 +1,5 @@
-import { type PaletteAdjustments } from './palette';
-import { defaultChildrenThemes } from './v5-themes';
+import { type PaletteAdjustments } from './palette.js';
+import { defaultChildrenThemes } from './v5-themes.js';
 export declare const v5SubtlePaletteAdjustments: PaletteAdjustments<typeof defaultChildrenThemes>;
 export declare const subtleChildrenThemes: {
     gray: {
@@ -303,3 +303,4 @@ export declare const subtleChildrenThemes: {
         };
     };
 };
+//# sourceMappingURL=subtleChildrenThemes.d.ts.map

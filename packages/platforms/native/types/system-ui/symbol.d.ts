@@ -11,3 +11,4 @@ type SymbolProps = {
 };
 export declare function renderSystemSymbol(SymbolHost: ComponentType<Record<string, unknown>>, android: boolean, processColor: (value: string) => unknown, { name, size, color, weight, effect, trigger, testID, fitToFrame }: SymbolProps): import("react").JSX.Element;
 export {};
+//# sourceMappingURL=symbol.d.ts.map

@@ -7,6 +7,7 @@
  *
  * @format
  */
-import { PressResponder } from './PressResponder';
+import { PressResponder } from './PressResponder.js';
 export type PressResponderConfig = ConstructorParameters<typeof PressResponder>[0];
 export declare function usePressEvents(_: unknown, config?: PressResponderConfig): any;
+//# sourceMappingURL=index.d.ts.map

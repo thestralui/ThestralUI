@@ -7,3 +7,4 @@
  * @flow strict
  */
 export declare const getBoundingClientRect: (node: HTMLElement | null) => void | ClientRect;
+//# sourceMappingURL=index.d.ts.map

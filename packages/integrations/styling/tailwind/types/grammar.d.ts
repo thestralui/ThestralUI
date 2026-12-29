@@ -4,3 +4,4 @@ export { splitColorOpacitySuffix } from '@thestralui/core/style/parse/colorOpaci
 export { borderSideSuffix, insetAxisProps, percentUtilityProps, radiusCornerProps, sizeUtilityProps, } from '@thestralui/core/style/vocabulary/utilityProps';
 export { canonicalClauseModifier } from '@thestralui/core/style/grammar/stateModifiers';
 export declare const configRevisionSymbol: unique symbol;
+//# sourceMappingURL=grammar.d.ts.map

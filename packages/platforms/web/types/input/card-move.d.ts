@@ -5,3 +5,4 @@ export declare const cardMoveHost: {
     listenForCancel(doc: React.ComponentRef<'span'>['ownerDocument'], cancel: () => void): () => void;
 };
 export declare function observeCommands(dispatch: (key: string, event: KeyboardEvent) => void): () => void;
+//# sourceMappingURL=card-move.d.ts.map

@@ -6,9 +6,10 @@
  *
  * @flow strict-local
  */
-import type { OrderedCSSStyleSheet } from './createOrderedCSSStyleSheet';
+import type { OrderedCSSStyleSheet } from './createOrderedCSSStyleSheet.js';
 type Sheet = {
     id: string;
 } & OrderedCSSStyleSheet;
 export declare function createSheet(root?: HTMLElement, id?: string): Sheet;
 export {};
+//# sourceMappingURL=index.d.ts.map

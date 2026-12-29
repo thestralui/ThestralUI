@@ -7,3 +7,4 @@ export declare function createSelectionReveal<Host extends {
     measure?(callback: () => void): void;
 }>(read: () => SelectionHost | undefined, findNodeHandle: (node: Host) => number | null | undefined, requestFrame: (callback: () => void) => number, cancelFrame: (frame: number) => void): (value?: string, related?: readonly RefObject<Host | null>[]) => RefObject<Host | null> | undefined;
 export {};
+//# sourceMappingURL=selection-reveal.d.ts.map

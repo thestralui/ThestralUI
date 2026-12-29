@@ -31,7 +31,7 @@ export declare function useCountStyle(size: keyof typeof sizes, allowAccessory: 
         readonly borderRadius: 999;
     };
     readonly label: {
-        fontFamily?: undefined;
+        readonly fontFamily?: undefined;
         readonly fontSize: number;
         readonly fontWeight: '500';
         readonly letterSpacing?: number | undefined;

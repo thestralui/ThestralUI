@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 declare class AnimatedValueXY extends AnimatedWithChildren {
     x: any;
     y: any;
@@ -37,3 +37,4 @@ declare class AnimatedValueXY extends AnimatedWithChildren {
 }
 export { AnimatedValueXY };
 export default AnimatedValueXY;
+//# sourceMappingURL=AnimatedValueXY.d.ts.map

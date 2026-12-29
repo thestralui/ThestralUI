@@ -10,3 +10,4 @@
 declare const deepDiffer: (one: any, two: any, maxDepth?: number) => boolean;
 export { deepDiffer };
 export default deepDiffer;
+//# sourceMappingURL=index.d.ts.map

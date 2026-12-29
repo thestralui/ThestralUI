@@ -1,55 +1,55 @@
-export { createElement as unstable_createElement } from '../rendering/createElement/index';
-export { AccessibilityUtil, canUseDOM, clickProps, createDOMProps, dismissKeyboard, flattenStyle, ImageLoader, InteractionManager, isWebColor, LocaleProvider, mergeRefs, normalizeColor, Platform, processColor, processStyle, StyleSheet, TextAncestorContext, UIManager, useEvent, useHover, useLayoutEffect, useMergeRefs, usePlatformMethods, } from '../rendering/dom';
-export { render } from '../rendering/render/index';
-export { NativeModules } from './NativeModules/index';
-export { default as NativeEventEmitter } from './vendor/react-native/EventEmitter/NativeEventEmitter';
-export * as TurboModuleRegistry from './vendor/react-native/TurboModule/TurboModuleRegistry';
-export { AccessibilityInfo } from '../device/AccessibilityInfo/index';
-export { Alert } from './Alert/index';
-export { Appearance } from '../environment/Appearance/index';
-export { AppRegistry } from '../rendering/AppRegistry/index';
-export { AppState } from './AppState/index';
-export { BackHandler } from './BackHandler/index';
-export { Clipboard } from '../device/Clipboard/index';
-export { DeviceInfo } from './DeviceInfo/index';
-export { DeviceEmitter } from './DeviceEmitter';
-export { DeviceEmitter as DeviceEventEmitter } from './DeviceEmitter';
-export { Dimensions } from '../environment/Dimensions';
-export { I18nManager } from '../environment/I18nManager/index';
-export { Keyboard } from '../environment/Keyboard/index';
-export { Linking } from '../device/Linking/index';
-export { PanResponder } from './PanResponder/index';
-export { PixelRatio } from '../environment/PixelRatio/index';
-export { Share } from '../device/Share/index';
-export { Vibration } from './Vibration/index';
-export { UnimplementedView as DrawerLayoutAndroid } from './UnimplementedView';
-export { UnimplementedView as Switch } from './UnimplementedView';
-export { UnimplementedView as VirtualizedList } from './UnimplementedView';
-export { UnimplementedView as FlatList } from './UnimplementedView';
-export { UnimplementedView as TouchableHighlight } from './UnimplementedView';
-export { UnimplementedView as TouchableNativeFeedback } from './UnimplementedView';
-export { UnimplementedView as SectionList } from './UnimplementedView';
-export { TouchableOpacity as Touchable, TouchableOpacity, } from '../input/TouchableOpacity';
-export { TouchableWithoutFeedback } from '../input/TouchableWithoutFeedback';
-export { ActivityIndicator } from '../rendering/ActivityIndicator/index';
-export { Image } from '../rendering/Image/index';
-export { ImageBackground } from '../rendering/ImageBackground/index';
-export { KeyboardAvoidingView } from './KeyboardAvoidingView/index';
-export { Modal } from './Modal/index';
-export { Pressable } from '../input/Pressable/index';
-export { RefreshControl } from '../rendering/RefreshControl/index';
-export { SafeAreaView } from '../rendering/SafeAreaView/index';
-export { ScrollView } from '../rendering/ScrollView/index';
-export type { ScrollViewRef, ScrollViewMethods } from '../rendering/ScrollView/index';
-export { StatusBar } from './StatusBar/index';
-export { Text } from '../rendering/Text/index';
-export { TextInput } from '../rendering/TextInput/index';
-export { View } from '../rendering/View/index';
-export { LogBox } from './LogBox/index';
-export { useColorScheme } from '../environment/useColorScheme/index';
-export { useLocaleContext } from './useLocaleContext/index';
-export { useWindowDimensions } from '../environment/useWindowDimensions/index';
-export * from '../rendering/dom';
+export { createElement as unstable_createElement } from '../rendering/createElement/index.js';
+export { AccessibilityUtil, canUseDOM, clickProps, createDOMProps, dismissKeyboard, flattenStyle, ImageLoader, InteractionManager, isWebColor, LocaleProvider, mergeRefs, normalizeColor, Platform, processColor, processStyle, StyleSheet, TextAncestorContext, UIManager, useEvent, useHover, useLayoutEffect, useMergeRefs, usePlatformMethods, } from '../rendering/dom/index.js';
+export { render } from '../rendering/render/index.js';
+export { NativeModules } from './NativeModules/index.js';
+export { default as NativeEventEmitter } from './vendor/react-native/EventEmitter/NativeEventEmitter.js';
+export * as TurboModuleRegistry from './vendor/react-native/TurboModule/TurboModuleRegistry.js';
+export { AccessibilityInfo } from '../device/AccessibilityInfo/index.js';
+export { Alert } from './Alert/index.js';
+export { Appearance } from '../environment/Appearance/index.js';
+export { AppRegistry } from '../rendering/AppRegistry/index.js';
+export { AppState } from './AppState/index.js';
+export { BackHandler } from './BackHandler/index.js';
+export { Clipboard } from '../device/Clipboard/index.js';
+export { DeviceInfo } from './DeviceInfo/index.js';
+export { DeviceEmitter } from './DeviceEmitter.js';
+export { DeviceEmitter as DeviceEventEmitter } from './DeviceEmitter.js';
+export { Dimensions } from '../environment/Dimensions.js';
+export { I18nManager } from '../environment/I18nManager/index.js';
+export { Keyboard } from '../environment/Keyboard/index.js';
+export { Linking } from '../device/Linking/index.js';
+export { PanResponder } from './PanResponder/index.js';
+export { PixelRatio } from '../environment/PixelRatio/index.js';
+export { Share } from '../device/Share/index.js';
+export { Vibration } from './Vibration/index.js';
+export { UnimplementedView as DrawerLayoutAndroid } from './UnimplementedView.js';
+export { UnimplementedView as Switch } from './UnimplementedView.js';
+export { UnimplementedView as VirtualizedList } from './UnimplementedView.js';
+export { UnimplementedView as FlatList } from './UnimplementedView.js';
+export { UnimplementedView as TouchableHighlight } from './UnimplementedView.js';
+export { UnimplementedView as TouchableNativeFeedback } from './UnimplementedView.js';
+export { UnimplementedView as SectionList } from './UnimplementedView.js';
+export { TouchableOpacity as Touchable, TouchableOpacity, } from '../input/TouchableOpacity.js';
+export { TouchableWithoutFeedback } from '../input/TouchableWithoutFeedback.js';
+export { ActivityIndicator } from '../rendering/ActivityIndicator/index.js';
+export { Image } from '../rendering/Image/index.js';
+export { ImageBackground } from '../rendering/ImageBackground/index.js';
+export { KeyboardAvoidingView } from './KeyboardAvoidingView/index.js';
+export { Modal } from './Modal/index.js';
+export { Pressable } from '../input/Pressable/index.js';
+export { RefreshControl } from '../rendering/RefreshControl/index.js';
+export { SafeAreaView } from '../rendering/SafeAreaView/index.js';
+export { ScrollView } from '../rendering/ScrollView/index.js';
+export type { ScrollViewRef, ScrollViewMethods } from '../rendering/ScrollView/index.js';
+export { StatusBar } from './StatusBar/index.js';
+export { Text } from '../rendering/Text/index.js';
+export { TextInput } from '../rendering/TextInput/index.js';
+export { View } from '../rendering/View/index.js';
+export { LogBox } from './LogBox/index.js';
+export { useColorScheme } from '../environment/useColorScheme/index.js';
+export { useLocaleContext } from './useLocaleContext/index.js';
+export { useWindowDimensions } from '../environment/useWindowDimensions/index.js';
+export * from '../rendering/dom/index.js';
 declare class AnimatedValue {
     _value: number;
     _offset: number;
@@ -103,8 +103,8 @@ declare class AnimatedValueXY {
         top: AnimatedValue;
     };
     getTranslateTransform(): ({
-        translateY?: undefined;
         translateX: AnimatedValue;
+        translateY?: undefined;
     } | {
         translateX?: undefined;
         translateY: AnimatedValue;
@@ -124,7 +124,7 @@ export declare const Animated: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -142,7 +142,7 @@ export declare const Animated: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -168,7 +168,7 @@ export declare const Animated: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     Text: import("react").ForwardRefExoticComponent<{
@@ -178,14 +178,14 @@ export declare const Animated: {
         numberOfLines?: number | null;
         onPress?: (e: any) => void;
         selectable?: boolean;
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/Text/types").TextStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/Text/types.js").TextStyle> | undefined;
         testID?: string | null;
-    } & Omit<import("../rendering/View/types").ViewProps, "accessibilityRole" | "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & Omit<import("../rendering/View/types.js").ViewProps, "accessibilityRole" | "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     Image: import("react").ForwardRefExoticComponent<{
         blurRadius?: number;
-        defaultSource?: import("../rendering/Image/types").Source;
+        defaultSource?: import("../rendering/Image/types.js").Source;
         draggable?: boolean;
         onError?: (e: any) => void;
         onLayout?: (e: any) => void;
@@ -193,9 +193,9 @@ export declare const Animated: {
         onLoadEnd?: (e: any) => void;
         onLoadStart?: (e: any) => void;
         onProgress?: (e: any) => void;
-        resizeMode?: import("../rendering/Image/types").ResizeMode;
-        source?: import("../rendering/Image/types").Source;
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/Image/types").ImageStyle> | undefined;
+        resizeMode?: import("../rendering/Image/types.js").ResizeMode;
+        source?: import("../rendering/Image/types.js").Source;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/Image/types.js").ImageStyle> | undefined;
     } & {
         children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
@@ -209,7 +209,7 @@ export declare const Animated: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -227,7 +227,7 @@ export declare const Animated: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -253,7 +253,7 @@ export declare const Animated: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<import("react").ForwardRefExoticComponent<{
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<import("react").ForwardRefExoticComponent<{
         children?: React.ReactNode;
         dir?: 'ltr' | 'rtl';
         focusable?: boolean | null;
@@ -266,7 +266,7 @@ export declare const Animated: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -284,7 +284,7 @@ export declare const Animated: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -310,7 +310,7 @@ export declare const Animated: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     }>> & {
         displayName: string;
@@ -320,7 +320,7 @@ export declare const Animated: {
             [uri: string]: "disk/memory";
         }>;
     };
-    ScrollView: import("react").ForwardRefExoticComponent<Omit<any, "ref"> & import("react").RefAttributes<import(".").ScrollViewRef>> & {
+    ScrollView: import("react").ForwardRefExoticComponent<Omit<any, "ref"> & import("react").RefAttributes<import("./index.js").ScrollViewRef>> & {
         displayName: string;
     };
     FlatList: import("react").ForwardRefExoticComponent<{
@@ -336,7 +336,7 @@ export declare const Animated: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -354,7 +354,7 @@ export declare const Animated: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -380,7 +380,7 @@ export declare const Animated: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     SectionList: import("react").ForwardRefExoticComponent<{
@@ -396,7 +396,7 @@ export declare const Animated: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -414,7 +414,7 @@ export declare const Animated: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -440,7 +440,7 @@ export declare const Animated: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     Value: typeof AnimatedValue;
@@ -515,4 +515,5 @@ export declare const Easing: {
 };
 export declare const findNodeHandle: (_component: any) => never;
 export { unstable_batchedUpdates } from 'react-dom';
-export { RootTagContext } from './root-tag';
+export { RootTagContext } from './root-tag.js';
+//# sourceMappingURL=without-animated.d.ts.map

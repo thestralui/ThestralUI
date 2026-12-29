@@ -43,3 +43,4 @@ export declare function presentAlert(session: {
     dark: boolean;
 }, finish: () => void, failed: () => void, readFallback: () => Fallback): void;
 export {};
+//# sourceMappingURL=alerts.d.ts.map

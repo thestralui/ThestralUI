@@ -1,4 +1,4 @@
-import type { ModifierRegistryView, ValueParseResult } from './valueTypes';
+import type { ModifierRegistryView, ValueParseResult } from './valueTypes.js';
 export interface ValueSourceSpan {
     kind: 'base' | 'payload' | 'modifier' | 'word';
     start: number;
@@ -33,3 +33,4 @@ export declare function parseValue(input: string, registry: ModifierRegistryView
  * these spans.
  */
 export declare function parseValueWithSourceSpans(input: string, registry: ModifierRegistryView): ValueParseWithSourceSpans;
+//# sourceMappingURL=valueParser.d.ts.map

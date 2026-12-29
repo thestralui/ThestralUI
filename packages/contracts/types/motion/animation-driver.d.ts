@@ -70,3 +70,4 @@ export interface AnimationDriver<Config, Host = unknown, Transition = unknown> {
         textChannel?: AnimationText | null;
     } | null;
 }
+//# sourceMappingURL=animation-driver.d.ts.map

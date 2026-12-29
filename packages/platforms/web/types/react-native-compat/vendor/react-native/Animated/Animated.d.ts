@@ -7,11 +7,11 @@
  * @format
  */
 declare const AnimatedExports: {
-    Value: typeof import("./nodes/AnimatedValue").AnimatedValue;
-    ValueXY: typeof import("./nodes/AnimatedValueXY").AnimatedValueXY;
-    Color: typeof import("./nodes/AnimatedColor").AnimatedColor;
-    Interpolation: typeof import("./nodes/AnimatedInterpolation").AnimatedInterpolation;
-    Node: typeof import("./nodes/AnimatedNode").AnimatedNode;
+    Value: typeof import("./nodes/AnimatedValue.js").AnimatedValue;
+    ValueXY: typeof import("./nodes/AnimatedValueXY.js").AnimatedValueXY;
+    Color: typeof import("./nodes/AnimatedColor.js").AnimatedColor;
+    Interpolation: typeof import("./nodes/AnimatedInterpolation.js").AnimatedInterpolation;
+    Node: typeof import("./nodes/AnimatedNode.js").AnimatedNode;
     decay: (value: any, config: any) => {
         start: (callback: any) => void;
         stop: () => void;
@@ -51,12 +51,12 @@ declare const AnimatedExports: {
         _startNativeLoop: () => never;
         _isUsingNativeDriver: () => boolean;
     };
-    add: (a: any, b: any) => import("./nodes/AnimatedAddition").AnimatedAddition;
-    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction").AnimatedSubtraction;
-    divide: (a: any, b: any) => import("./nodes/AnimatedDivision").AnimatedDivision;
-    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication").AnimatedMultiplication;
-    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo").AnimatedModulo;
-    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp").AnimatedDiffClamp;
+    add: (a: any, b: any) => import("./nodes/AnimatedAddition.js").AnimatedAddition;
+    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction.js").AnimatedSubtraction;
+    divide: (a: any, b: any) => import("./nodes/AnimatedDivision.js").AnimatedDivision;
+    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication.js").AnimatedMultiplication;
+    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo.js").AnimatedModulo;
+    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp.js").AnimatedDiffClamp;
     delay: (time: any) => {
         start: (callback: any) => void;
         stop: () => void;
@@ -101,12 +101,12 @@ declare const AnimatedExports: {
         _startNativeLoop: () => never;
         _isUsingNativeDriver: () => any;
     };
-    event: (argMapping: any, config: any) => import("./AnimatedEvent").AnimatedEvent | ((...args: any[]) => void);
-    createAnimatedComponent: typeof import("./createAnimatedComponent").createAnimatedComponent;
-    attachNativeEvent: typeof import("./AnimatedEvent").attachNativeEvent;
+    event: (argMapping: any, config: any) => import("./AnimatedEvent.js").AnimatedEvent | ((...args: any[]) => void);
+    createAnimatedComponent: typeof import("./createAnimatedComponent.js").createAnimatedComponent;
+    attachNativeEvent: typeof import("./AnimatedEvent.js").attachNativeEvent;
     forkEvent: (event: any, listener: any) => any;
     unforkEvent: (event: any, listener: any) => void;
-    Event: typeof import("./AnimatedEvent").AnimatedEvent;
+    Event: typeof import("./AnimatedEvent.js").AnimatedEvent;
     FlatList: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
     Image: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
     ScrollView: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
@@ -114,11 +114,11 @@ declare const AnimatedExports: {
     Text: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
     View: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
 } | {
-    Value: typeof import("./nodes/AnimatedValue").AnimatedValue;
-    ValueXY: typeof import("./nodes/AnimatedValueXY").AnimatedValueXY;
-    Color: typeof import("./nodes/AnimatedColor").AnimatedColor;
-    Interpolation: typeof import("./nodes/AnimatedInterpolation").AnimatedInterpolation;
-    Node: typeof import("./nodes/AnimatedNode").AnimatedNode;
+    Value: typeof import("./nodes/AnimatedValue.js").AnimatedValue;
+    ValueXY: typeof import("./nodes/AnimatedValueXY.js").AnimatedValueXY;
+    Color: typeof import("./nodes/AnimatedColor.js").AnimatedColor;
+    Interpolation: typeof import("./nodes/AnimatedInterpolation.js").AnimatedInterpolation;
+    Node: typeof import("./nodes/AnimatedNode.js").AnimatedNode;
     decay: (value: any, config: any) => {
         start: () => void;
         stop: () => void;
@@ -140,12 +140,12 @@ declare const AnimatedExports: {
         _isUsingNativeDriver: () => boolean;
         start: (callback: any) => void;
     };
-    add: (a: any, b: any) => import("./nodes/AnimatedAddition").AnimatedAddition;
-    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction").AnimatedSubtraction;
-    divide: (a: any, b: any) => import("./nodes/AnimatedDivision").AnimatedDivision;
-    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication").AnimatedMultiplication;
-    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo").AnimatedModulo;
-    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp").AnimatedDiffClamp;
+    add: (a: any, b: any) => import("./nodes/AnimatedAddition.js").AnimatedAddition;
+    subtract: (a: any, b: any) => import("./nodes/AnimatedSubtraction.js").AnimatedSubtraction;
+    divide: (a: any, b: any) => import("./nodes/AnimatedDivision.js").AnimatedDivision;
+    multiply: (a: any, b: any) => import("./nodes/AnimatedMultiplication.js").AnimatedMultiplication;
+    modulo: (a: any, modulus: any) => import("./nodes/AnimatedModulo.js").AnimatedModulo;
+    diffClamp: (a: any, min: any, max: any) => import("./nodes/AnimatedDiffClamp.js").AnimatedDiffClamp;
     delay: (time: any) => {
         start: () => void;
         stop: () => void;
@@ -183,12 +183,12 @@ declare const AnimatedExports: {
         _startNativeLoop: () => void;
         _isUsingNativeDriver: () => boolean;
     };
-    event: (argMapping: any, config: any) => import("./AnimatedEvent").AnimatedEvent | ((...args: any[]) => void);
-    createAnimatedComponent: typeof import("./createAnimatedComponent").createAnimatedComponent;
-    attachNativeEvent: typeof import("./AnimatedEvent").attachNativeEvent;
+    event: (argMapping: any, config: any) => import("./AnimatedEvent.js").AnimatedEvent | ((...args: any[]) => void);
+    createAnimatedComponent: typeof import("./createAnimatedComponent.js").createAnimatedComponent;
+    attachNativeEvent: typeof import("./AnimatedEvent.js").attachNativeEvent;
     forkEvent: (event: any, listener: any) => any;
     unforkEvent: (event: any, listener: any) => void;
-    Event: typeof import("./AnimatedEvent").AnimatedEvent;
+    Event: typeof import("./AnimatedEvent.js").AnimatedEvent;
     FlatList: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
     Image: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
     ScrollView: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
@@ -198,3 +198,4 @@ declare const AnimatedExports: {
 };
 export { AnimatedExports };
 export default AnimatedExports;
+//# sourceMappingURL=Animated.d.ts.map

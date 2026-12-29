@@ -8,8 +8,8 @@
  * @flow
  */
 import * as React from 'react';
-import type { PlatformMethods } from '../types';
-import type { ViewProps } from './types';
+import type { PlatformMethods } from '../types.js';
+import type { ViewProps } from './types.js';
 declare const View: React.ForwardRefExoticComponent<{
     children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
@@ -23,7 +23,7 @@ declare const View: React.ForwardRefExoticComponent<{
     onFocus?: (e: any) => void;
     onKeyDown?: (e: any) => void;
     onKeyUp?: (e: any) => void;
-    onLayout?: (e: import("../types").LayoutEvent) => void;
+    onLayout?: (e: import("../types.js").LayoutEvent) => void;
     onMoveShouldSetResponder?: (e: any) => boolean;
     onMoveShouldSetResponderCapture?: (e: any) => boolean;
     onResponderEnd?: (e: any) => void;
@@ -41,7 +41,7 @@ declare const View: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("./types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("./types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -67,8 +67,9 @@ declare const View: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("./types").AccessibilityProps & React.RefAttributes<HTMLElement & PlatformMethods>> & {
+} & import("./types.js").AccessibilityProps & React.RefAttributes<HTMLElement & PlatformMethods>> & {
     displayName: string;
 };
 export { ViewProps, View };
 export default View;
+//# sourceMappingURL=index.d.ts.map

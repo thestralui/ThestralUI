@@ -14,3 +14,4 @@ export declare function createPresentationHosts<Host>(nativeControlView: (name: 
     };
 };
 export declare function useAnchorTag(open: boolean | undefined, needsAnchor: boolean, anchorRef: RefObject<unknown> | null | undefined, children: unknown, readTag: (source: unknown) => number | undefined | null): number | null | undefined;
+//# sourceMappingURL=presentation-hosts.d.ts.map

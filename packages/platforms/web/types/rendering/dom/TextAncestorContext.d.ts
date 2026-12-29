@@ -8,3 +8,4 @@
  */
 import type { Context } from 'react';
 export declare const TextAncestorContext: Context<boolean>;
+//# sourceMappingURL=TextAncestorContext.d.ts.map

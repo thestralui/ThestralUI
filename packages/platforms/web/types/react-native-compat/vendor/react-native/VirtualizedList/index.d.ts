@@ -4,11 +4,11 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { Batchinator } from '../Batchinator';
-import { ChildListCollection } from './ChildListCollection';
-import { FillRateHelper } from '../FillRateHelper';
-import { StateSafePureComponent } from './StateSafePureComponent';
-import { ViewabilityHelper } from '../ViewabilityHelper';
+import { Batchinator } from '../Batchinator/index.js';
+import { ChildListCollection } from './ChildListCollection.js';
+import { FillRateHelper } from '../FillRateHelper/index.js';
+import { StateSafePureComponent } from './StateSafePureComponent.js';
+import { ViewabilityHelper } from '../ViewabilityHelper.js';
 declare class VirtualizedList extends StateSafePureComponent {
     _nestedChildLists: ChildListCollection;
     _viewabilityTuples: {
@@ -58,3 +58,4 @@ declare class VirtualizedList extends StateSafePureComponent {
 }
 export { VirtualizedList };
 export default VirtualizedList;
+//# sourceMappingURL=index.d.ts.map

@@ -1,5 +1,5 @@
-import { type TransitionBehavior, type TransitionDiagnostic } from '../style/expand/transition/transition';
-import { type TransitionObjectValue } from '../style/expand/transition/transitionObject';
+import { type TransitionBehavior, type TransitionDiagnostic } from '../style/expand/transition/transition.js';
+import { type TransitionObjectValue } from '../style/expand/transition/transitionObject.js';
 export type DriverTiming = {
     kind: 'timing';
     durationMs: number;
@@ -100,3 +100,4 @@ export declare function entryToCSS(entry: ResolvedEntry): string;
  * per-property resolution for us in the browser.
  */
 export declare function toCSSTransition(resolved: ResolvedTransition): string | undefined;
+//# sourceMappingURL=resolveTransition.d.ts.map

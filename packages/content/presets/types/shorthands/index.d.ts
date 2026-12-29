@@ -76,3 +76,4 @@ declare const publicShorthands: {
 };
 export declare const shorthands: typeof publicShorthands;
 export {};
+//# sourceMappingURL=index.d.ts.map

@@ -13,3 +13,4 @@ export declare function readThemePalettes(colorVarToVal: Record<string, string>,
 };
 export declare function getThemeNameFromSelector(selector: string): string | undefined;
 export {};
+//# sourceMappingURL=hydrate.d.ts.map

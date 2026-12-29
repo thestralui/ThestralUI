@@ -6,3 +6,4 @@ export declare const defaultPaletteInputs: {
         palette: string[];
     };
 };
+//# sourceMappingURL=defaultPalettes.d.ts.map

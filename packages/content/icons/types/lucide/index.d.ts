@@ -1,4 +1,4 @@
-import type { Icon } from '../icon';
+import type { Icon } from '../icon.js';
 export declare const Activity: Icon;
 export declare const Airplay: Icon;
 export declare const AlertCircle: Icon;
@@ -117,3 +117,4 @@ export declare const X: Icon;
 export declare const ZoomIn: Icon;
 export declare const ZoomOut: Icon;
 export { CircleCheck as CheckCircle2, Trash as Trash2, CircleX as XCircle };
+//# sourceMappingURL=index.d.ts.map

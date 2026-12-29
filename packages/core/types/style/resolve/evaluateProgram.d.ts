@@ -1,5 +1,5 @@
-import { type ClausePrecedenceOrder } from './clausePrecedence';
-import type { ModifierRegistryView, ParsedValue } from '../parse/valueTypes';
+import { type ClausePrecedenceOrder } from './clausePrecedence.js';
+import type { ModifierRegistryView, ParsedValue } from '../parse/valueTypes.js';
 export interface ActiveConditions {
     states: ReadonlySet<string>;
     themes: ReadonlySet<string>;
@@ -23,3 +23,4 @@ export interface ActiveConditions {
  * under reordering.
  */
 export declare function evaluateProgram(value: ParsedValue, registry: ModifierRegistryView, active: ActiveConditions): string | null;
+//# sourceMappingURL=evaluateProgram.d.ts.map

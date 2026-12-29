@@ -18,3 +18,4 @@ export type HoverEventsConfig = {
     onHoverEnd?: ((e: any) => void) | null;
 };
 export declare function useHover(targetRef: any, config: HoverEventsConfig): void;
+//# sourceMappingURL=index.d.ts.map

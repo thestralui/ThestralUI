@@ -11,3 +11,4 @@ export declare function missingRegistration(modules: Readonly<Record<string, any
     view?: string;
     method?: string;
 }, viewExists?: (module: string, view: string) => boolean): string | undefined;
+//# sourceMappingURL=registry.d.ts.map

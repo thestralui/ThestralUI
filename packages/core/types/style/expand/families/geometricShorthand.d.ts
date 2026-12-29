@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../../parse/valueTypes';
+import type { ParsedValue } from '../../parse/valueTypes.js';
 export interface GeometricShorthandError {
     code: 'unsupported-geometric-payload';
     payload: string;
@@ -17,3 +17,4 @@ export declare function splitGeometricShorthandValue(prop: string, value: Parsed
     }>;
     errors: GeometricShorthandError[];
 } | null;
+//# sourceMappingURL=geometricShorthand.d.ts.map

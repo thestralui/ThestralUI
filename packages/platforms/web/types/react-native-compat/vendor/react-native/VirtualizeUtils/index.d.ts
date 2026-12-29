@@ -31,3 +31,4 @@ export declare function computeWindowedRenderLimits(props: any, maxToRenderPerBa
     last: any;
 };
 export declare function keyExtractor(item: any, index: any): any;
+//# sourceMappingURL=index.d.ts.map

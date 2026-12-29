@@ -15,3 +15,4 @@ export declare const useAnimatedNumberReaction: UseAnimatedNumberReaction;
 export declare const useAnimatedNumberStyle: UseAnimatedNumberStyle;
 export declare const useAnimatedNumbersStyle: UseAnimatedNumbersStyle;
 export type { CSSAnimatedNumber, CSSAnimatedNumberInstance };
+//# sourceMappingURL=animated-number.d.ts.map

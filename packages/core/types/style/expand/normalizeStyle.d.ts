@@ -1,4 +1,4 @@
-import type { PropMappedValue } from '../config/schema';
+import type { PropMappedValue } from '../config/schema.js';
 type StyleOperations<Accumulator> = {
     isWeb: boolean;
     stylePropsTransform: object;
@@ -22,3 +22,4 @@ export declare function normalizeStyle<TransformAccumulator extends object>(oper
     originalValues: Record<string, any> | undefined;
 };
 export {};
+//# sourceMappingURL=normalizeStyle.d.ts.map

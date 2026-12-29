@@ -12,3 +12,4 @@ export interface StyleOutput<Color> {
     rules?: StyleRules;
     systemColor(name: string, fallback: Color): Color;
 }
+//# sourceMappingURL=style-output.d.ts.map

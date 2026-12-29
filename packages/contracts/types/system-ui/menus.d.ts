@@ -81,3 +81,4 @@ export type NativeMenuAdapter<Part = ComponentType<Record<string, unknown>>> = {
     Menu: NativeMenuModule<Part>;
     ContextMenu: NativeMenuModule<Part>;
 };
+//# sourceMappingURL=menus.d.ts.map

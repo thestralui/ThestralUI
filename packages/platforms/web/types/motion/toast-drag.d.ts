@@ -9,3 +9,4 @@ export declare function animateSpring(element: Wrapper, fromX: number, fromY: nu
     fadeOut?: boolean;
 }, onComplete?: () => void): () => void;
 export {};
+//# sourceMappingURL=toast-drag.d.ts.map

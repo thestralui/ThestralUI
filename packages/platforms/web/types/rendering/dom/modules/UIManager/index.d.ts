@@ -6,8 +6,8 @@
  *
  * @noflow
  */
-import { type MeasureCb, type MeasureInWindowCb } from '../../../layout-binding';
-import type { StyleValue } from '../setValueForStyles/dangerousStyleValue';
+import { type MeasureCb, type MeasureInWindowCb } from '../../../layout-binding.js';
+import type { StyleValue } from '../setValueForStyles/dangerousStyleValue.js';
 export declare const UIManager: {
     blur(node: object): void;
     focus(node: object): void;
@@ -22,3 +22,4 @@ export declare const UIManager: {
     configureNextLayoutAnimation(_config: unknown, onAnimationDidEnd: () => void): void;
     setLayoutAnimationEnabledExperimental(): void;
 };
+//# sourceMappingURL=index.d.ts.map

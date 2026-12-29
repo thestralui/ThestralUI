@@ -21,3 +21,4 @@ declare const SpringConfig: {
 };
 export { SpringConfig };
 export default SpringConfig;
+//# sourceMappingURL=SpringConfig.d.ts.map

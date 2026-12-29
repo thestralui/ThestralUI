@@ -3,3 +3,4 @@
  * the screen rather than the window, so it does not move with the keyboard.
  */
 export declare function getStableViewportHeight(): number;
+//# sourceMappingURL=screen-height.d.ts.map

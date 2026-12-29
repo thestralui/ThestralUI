@@ -7,7 +7,7 @@
  * From React 16.3.0
  * @noflow
  */
-import { type StyleValue } from './dangerousStyleValue';
+import { type StyleValue } from './dangerousStyleValue.js';
 /**
  * Sets the value for multiple styles on a node.  If a value is specified as
  * '' (empty string), the corresponding style property will be unset.
@@ -16,3 +16,4 @@ import { type StyleValue } from './dangerousStyleValue';
  * @param {object} styles
  */
 export declare function setValueForStyles(node: ElementCSSInlineStyle, styles: Record<string, StyleValue>): void;
+//# sourceMappingURL=index.d.ts.map

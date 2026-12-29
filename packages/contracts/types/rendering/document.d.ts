@@ -24,3 +24,4 @@ export type DocumentHost = ComponentType<{
     testID?: string;
     onDocumentChange(state: WebViewNavigationState): void;
 }>;
+//# sourceMappingURL=document.d.ts.map

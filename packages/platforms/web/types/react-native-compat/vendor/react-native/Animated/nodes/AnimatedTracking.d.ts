@@ -7,7 +7,7 @@
  * @format
  * @format
  */
-import { AnimatedNode } from './AnimatedNode';
+import { AnimatedNode } from './AnimatedNode.js';
 declare class AnimatedTracking extends AnimatedNode {
     _value: any;
     _parent: any;
@@ -31,3 +31,4 @@ declare class AnimatedTracking extends AnimatedNode {
 }
 export { AnimatedTracking };
 export default AnimatedTracking;
+//# sourceMappingURL=AnimatedTracking.d.ts.map

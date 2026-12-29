@@ -36,3 +36,4 @@ export declare function useEvents(_events: any, _viewProps: any, _stateRef: {
     current: any;
 }, _staticConfig: any, _isHOC?: boolean, _isInsideNativeMenu?: boolean, _debugName?: string | null, _hasRealPressEvents?: boolean): null;
 export {};
+//# sourceMappingURL=eventHandling.d.ts.map

@@ -14,3 +14,4 @@ import * as React from 'react';
 declare function createAnimatedComponent(Component: any): React.ForwardRefExoticComponent<React.RefAttributes<any>>;
 export { createAnimatedComponent };
 export default createAnimatedComponent;
+//# sourceMappingURL=createAnimatedComponent.d.ts.map

@@ -35,3 +35,4 @@ export declare const TextInputState: {
      */
     blurTextInput(textFieldNode: object | null): void;
 };
+//# sourceMappingURL=index.d.ts.map

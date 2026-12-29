@@ -4,3 +4,4 @@ export declare function getTokenCategoryForProperty(property: string): RuntimeTo
 export declare function configuredTokenCategory(config: {
     tokensParsed: Readonly<Record<string, unknown>>;
 }, property: string): RuntimeTokenCategory | undefined;
+//# sourceMappingURL=runtimeTokens.d.ts.map

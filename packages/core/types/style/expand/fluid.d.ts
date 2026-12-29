@@ -18,3 +18,4 @@ export interface FluidOptions {
  */
 export declare function fluid(options: FluidOptions): string;
 export declare function fluid(min: number, max: number, options?: Omit<FluidOptions, 'min' | 'max'>): string;
+//# sourceMappingURL=fluid.d.ts.map

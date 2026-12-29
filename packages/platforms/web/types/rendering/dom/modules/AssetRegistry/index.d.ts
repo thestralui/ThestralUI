@@ -19,3 +19,4 @@ export type PackagerAsset = {
 };
 export declare function registerAsset(asset: PackagerAsset): number;
 export declare function getAssetByID(assetId: number): PackagerAsset;
+//# sourceMappingURL=index.d.ts.map

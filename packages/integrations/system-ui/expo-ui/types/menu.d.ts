@@ -10,3 +10,4 @@ export type ExpoMenuViewProps = Omit<MenuViewProps, 'actions'> & {
 export declare function createMenuAdapter(NativeMenuView: ComponentType<ExpoMenuViewProps>, isAndroid: boolean, SubmenuNavigation: ComponentType<{
     children: ReactElement<ExpoMenuViewProps>;
 }>): NativeMenuAdapter;
+//# sourceMappingURL=menu.d.ts.map

@@ -32,3 +32,4 @@ declare class NativeEventEmitter {
 }
 export { NativeEventEmitter };
 export default NativeEventEmitter;
+//# sourceMappingURL=NativeEventEmitter.d.ts.map

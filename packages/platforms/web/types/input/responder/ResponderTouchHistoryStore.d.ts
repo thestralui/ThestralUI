@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import type { TouchEvent } from './types';
+import type { TouchEvent } from './types.js';
 export declare class ResponderTouchHistoryStore {
     _touchHistory: {
         touchBank: never[];
@@ -34,3 +34,4 @@ export type TouchHistory = {
     touchBank: Array<TouchRecord>;
 };
 export {};
+//# sourceMappingURL=ResponderTouchHistoryStore.d.ts.map

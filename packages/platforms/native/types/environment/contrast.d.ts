@@ -15,3 +15,4 @@ export declare function createContrastStore(native: ContrastHost): {
     getSnapshot: () => boolean;
 };
 export {};
+//# sourceMappingURL=contrast.d.ts.map

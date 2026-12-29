@@ -20,3 +20,4 @@ declare class Animation {
 }
 export { Animation };
 export default Animation;
+//# sourceMappingURL=Animation.d.ts.map

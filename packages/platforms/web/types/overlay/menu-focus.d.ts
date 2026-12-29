@@ -12,3 +12,4 @@ export declare function menuKeyTarget(host: unknown, target: unknown): {
 };
 export declare function restoreMenuTrigger(host: unknown, released: () => void): void;
 export {};
+//# sourceMappingURL=menu-focus.d.ts.map

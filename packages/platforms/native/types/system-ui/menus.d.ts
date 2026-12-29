@@ -11,3 +11,4 @@ type CommandProps = Omit<MenuViewProps, 'actions'> & {
 };
 export declare function createCommandMenu(Interaction: ComponentType<Record<string, unknown>>): ComponentType<CommandProps>;
 export {};
+//# sourceMappingURL=menus.d.ts.map

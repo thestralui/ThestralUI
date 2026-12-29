@@ -41,3 +41,4 @@ declare class Batchinator {
 }
 export { Batchinator };
 export default Batchinator;
+//# sourceMappingURL=index.d.ts.map

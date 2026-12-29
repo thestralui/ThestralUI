@@ -15,3 +15,4 @@ export declare const Keyboard: {
     removeAllListeners(): void;
     removeListener(): void;
 };
+//# sourceMappingURL=index.d.ts.map

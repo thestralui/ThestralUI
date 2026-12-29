@@ -12,3 +12,4 @@ export declare function sheetPan(Gesture: any, panGestureRef: RefObject<unknown>
     }): void;
     finalize(): void;
 }): any;
+//# sourceMappingURL=sheet.d.ts.map

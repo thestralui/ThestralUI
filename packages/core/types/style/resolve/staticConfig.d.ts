@@ -26,3 +26,4 @@ export declare function partitionStaticStyles<Variants extends Style, Piece>(aut
     passthroughClassName: string | undefined;
 };
 export {};
+//# sourceMappingURL=staticConfig.d.ts.map

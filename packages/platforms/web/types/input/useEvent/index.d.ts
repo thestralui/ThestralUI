@@ -21,3 +21,4 @@ export declare function useEvent(event: string, options?: {
     passive?: boolean;
 } | null): AddListener;
 export {};
+//# sourceMappingURL=index.d.ts.map

@@ -10,3 +10,4 @@ export declare const Appearance: {
     };
 };
 export {};
+//# sourceMappingURL=index.d.ts.map

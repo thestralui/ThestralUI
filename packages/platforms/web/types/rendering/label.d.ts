@@ -4,3 +4,4 @@ export declare function observeLabel(caption: HTMLLabelElement, controlRef: {
 }, htmlFor: string, id: string): (() => void) | undefined;
 export declare function disableLabel(caption: Control): () => void;
 export {};
+//# sourceMappingURL=label.d.ts.map

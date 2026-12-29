@@ -18,3 +18,4 @@ export declare function menuConventions(name?: string): {
 } | undefined;
 export declare function usesSystemMenuView(name?: string): name is "expo-ui";
 export {};
+//# sourceMappingURL=conventions.d.ts.map

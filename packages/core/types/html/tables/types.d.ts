@@ -131,3 +131,4 @@ export type CompatibilityRow = {
     thestralui: string;
     reason: string;
 };
+//# sourceMappingURL=types.d.ts.map

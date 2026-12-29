@@ -1,4 +1,4 @@
-import type { GetCSSState } from '../../styling/design-system';
+import type { GetCSSState } from '../../styling/design-system.js';
 type RuleStore = {
     rules: Record<string, [text: string, rules: string[]]>;
     sorted?: string[];
@@ -22,3 +22,4 @@ export declare function getStyleNonce(): string;
 export declare function setNonce(_: string): void;
 export declare function getRequestTags(): Map<any, any> | undefined;
 export {};
+//# sourceMappingURL=request-store.d.ts.map

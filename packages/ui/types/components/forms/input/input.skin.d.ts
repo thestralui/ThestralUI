@@ -1,5 +1,5 @@
 import { type ComponentSize, type GetProps, type ThestralUIComponent } from '../../../styling/types/types.js';
-import { Input as UiInput, TextArea as UiTextArea } from './index.js';
+import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/ui/components/forms/input/index';
 export type InputSize = ComponentSize | boolean;
 type SizedField<Field extends typeof UiInput.__tama | typeof UiTextArea.__tama> = ThestralUIComponent<Field[0], Field[1], Field[2], Field[3], {
     size?: InputSize;

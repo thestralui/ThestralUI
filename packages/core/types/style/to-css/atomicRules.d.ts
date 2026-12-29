@@ -30,3 +30,4 @@ export declare function compositionRule(property: 'translate' | 'scale'): {
     value: string;
 };
 export declare function atomicRule(key: string, value: any, shortProp: string, hash: string, condition: string, wrappers: readonly string[] | undefined, direct: boolean | 2, classRepetitions: number, shorthand: boolean): [string, any, string, undefined, string[]];
+//# sourceMappingURL=atomicRules.d.ts.map

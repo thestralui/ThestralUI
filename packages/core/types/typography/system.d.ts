@@ -7,3 +7,4 @@ export declare function systemFontMetrics(sizes: Readonly<Record<string, number>
     size: Record<string, number>;
     lineHeight: Record<string, number>;
 };
+//# sourceMappingURL=system.d.ts.map

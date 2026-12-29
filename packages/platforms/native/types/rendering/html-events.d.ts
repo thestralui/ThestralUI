@@ -37,3 +37,4 @@ export declare const errorFromImage: (onError: (event: DOMImageErrorEvent) => vo
  */
 export declare const textEntryChange: (onChange: ((event: DOMChangeEvent) => void) | undefined, onInput: ((event: DOMInputEvent) => void) | undefined) => ((event: TextEvent) => void) | undefined;
 export {};
+//# sourceMappingURL=html-events.d.ts.map

@@ -7,9 +7,9 @@
  *
  * @flow
  */
-import type { AnimationStyles, BorderStyles, InteractionStyles, LayoutStyles, ShadowStyles, TransformStyles } from '../styleTypes';
-import type { ColorValue, GenericStyleProp } from '../types';
-import type { ViewProps } from '../View/types';
+import type { AnimationStyles, BorderStyles, InteractionStyles, LayoutStyles, ShadowStyles, TransformStyles } from '../styleTypes.js';
+import type { ColorValue, GenericStyleProp } from '../types.js';
+import type { ViewProps } from '../View/types.js';
 type SourceObject = {
     /**
      * `body` is the HTTP body to send with the request. This must be a valid
@@ -93,3 +93,4 @@ export type ImageProps = {
     style?: GenericStyleProp<ImageStyle>;
 } & ViewProps;
 export {};
+//# sourceMappingURL=types.d.ts.map

@@ -20,3 +20,4 @@ export declare class AppState {
     static addEventListener(type: string, handler: Listener): void;
 }
 export {};
+//# sourceMappingURL=index.d.ts.map

@@ -40,3 +40,4 @@ declare const active: unique symbol;
 export declare function viewport(host: Host): ViewportStore;
 export declare function measureViewport(store: ViewportStore, fontScale?: number): Snapshot;
 export {};
+//# sourceMappingURL=viewport.d.ts.map

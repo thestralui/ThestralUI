@@ -35,3 +35,4 @@ export declare function createMaterialTextMetrics(read: () => MaterialTextMetric
     } | undefined;
 };
 export {};
+//# sourceMappingURL=text-metrics.d.ts.map

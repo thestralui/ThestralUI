@@ -7,8 +7,8 @@
  *
  * @flow
  */
-import type { ColorValue, GenericStyleProp } from '../types';
-import type { ViewProps, ViewStyle } from '../View/types';
+import type { ColorValue, GenericStyleProp } from '../types.js';
+import type { ViewProps, ViewStyle } from '../View/types.js';
 type FontWeightValue = 'normal' | 'bold' | '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900';
 type NumberOrString = number | string;
 export type TextStyle = {
@@ -55,3 +55,4 @@ export type TextProps = {
     testID?: string | null;
 } & Omit<ViewProps, 'style' | 'dir' | 'accessibilityRole'>;
 export {};
+//# sourceMappingURL=types.d.ts.map

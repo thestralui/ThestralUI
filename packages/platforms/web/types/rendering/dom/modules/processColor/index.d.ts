@@ -8,3 +8,4 @@
  * @flow
  */
 export declare const processColor: (color?: string | number | null) => number | null | undefined;
+//# sourceMappingURL=index.d.ts.map

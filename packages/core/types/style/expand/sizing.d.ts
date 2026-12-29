@@ -1,4 +1,4 @@
-import type { SizeRecipe } from '../config/schema';
+import type { SizeRecipe } from '../config/schema.js';
 /** a rung resolved: token keys stay keys, geometry is px */
 export type ResolvedSizing = {
     /** the rung that rendered (degrades to the default in production) */
@@ -75,3 +75,4 @@ export declare const defaultSizing: {
         };
     };
 };
+//# sourceMappingURL=sizing.d.ts.map

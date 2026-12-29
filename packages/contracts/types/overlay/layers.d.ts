@@ -5,3 +5,4 @@ export interface Layers<Host = unknown, Owner = unknown> {
     registerDismissal(owner: Owner, order: number): () => void;
     ownsDismissal(owner: Owner, order: number): boolean;
 }
+//# sourceMappingURL=layers.d.ts.map

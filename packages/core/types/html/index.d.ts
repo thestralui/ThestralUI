@@ -8,10 +8,11 @@
  * types. React Strict DOM is the semantic reference and conformance oracle
  * (see `compatibility.ts`), never a dependency.
  */
-export * from './events';
-export * from './tables/attributes';
-export * from './tables/compatibility';
-export * from './tables/events';
-export * from './tables/tags';
-export * from './tables/types';
-export * from './typography';
+export * from './events.js';
+export * from './tables/attributes.js';
+export * from './tables/compatibility.js';
+export * from './tables/events.js';
+export * from './tables/tags.js';
+export * from './tables/types.js';
+export * from './typography.js';
+//# sourceMappingURL=index.d.ts.map

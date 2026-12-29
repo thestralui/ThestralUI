@@ -6,3 +6,4 @@ type BurntPeer = {
 };
 export declare function createBurntPeer(): BurntPeer;
 export {};
+//# sourceMappingURL=peer.d.ts.map

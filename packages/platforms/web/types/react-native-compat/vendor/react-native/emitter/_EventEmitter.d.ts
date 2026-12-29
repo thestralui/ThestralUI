@@ -1,4 +1,4 @@
-import { EventSubscriptionVendor } from './_EventSubscriptionVendor';
+import { EventSubscriptionVendor } from './_EventSubscriptionVendor.js';
 /**
  * @class EventEmitter
  * @description
@@ -80,3 +80,4 @@ declare class EventEmitter {
 }
 export { EventEmitter };
 export default EventEmitter;
+//# sourceMappingURL=_EventEmitter.d.ts.map

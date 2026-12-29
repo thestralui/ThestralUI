@@ -1,4 +1,4 @@
-import type { LonghandProgram, ParsedValue } from '../parse/valueTypes';
+import type { LonghandProgram, ParsedValue } from '../parse/valueTypes.js';
 /**
  * The merge unit is the clause, keyed by its exact condition set (decision
  * 21): the later contribution replaces the base only when it restates one,
@@ -12,3 +12,4 @@ export declare function mergePrograms(entries: ReadonlyArray<{
     prop: string;
     value: ParsedValue;
 }>, shorthands?: Record<string, string>): Map<string, LonghandProgram>;
+//# sourceMappingURL=mergePrograms.d.ts.map

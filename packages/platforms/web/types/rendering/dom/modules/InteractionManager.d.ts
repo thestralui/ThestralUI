@@ -45,3 +45,4 @@ export declare const InteractionManager: {
     setDeadline(deadline: number): void;
 };
 export {};
+//# sourceMappingURL=InteractionManager.d.ts.map

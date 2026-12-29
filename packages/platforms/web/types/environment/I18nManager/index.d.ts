@@ -17,3 +17,4 @@ type Constants = {
 };
 export declare const I18nManager: I18nManagerStatus;
 export {};
+//# sourceMappingURL=index.d.ts.map

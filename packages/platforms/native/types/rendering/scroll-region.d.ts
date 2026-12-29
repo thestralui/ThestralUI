@@ -7,3 +7,4 @@ export declare function scrollRegion<Style>({ style: styleProp, bounces, overScr
     scrollStyle: Style | undefined;
     overScrollMode: "always" | "auto" | "never" | undefined;
 };
+//# sourceMappingURL=scroll-region.d.ts.map

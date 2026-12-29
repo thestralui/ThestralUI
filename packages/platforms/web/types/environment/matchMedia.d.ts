@@ -3,3 +3,4 @@ export declare const matchMedia: typeof matchMediaFallback | (((query: string) =
 declare function matchMediaFallback(_: string): MediaQueryList;
 export declare function setupMatchMedia(_: MatchMedia): void;
 export {};
+//# sourceMappingURL=matchMedia.d.ts.map

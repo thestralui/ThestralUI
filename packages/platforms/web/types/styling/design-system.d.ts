@@ -49,3 +49,4 @@ export declare function getCSS(themeConfig: ThemeConfig, opts: {
     exclude?: 'themes' | 'design-system' | string | null;
 } | undefined, state: GetCSSState, getConfigMaybe: () => unknown, getBaseCSS: () => string): string;
 export {};
+//# sourceMappingURL=design-system.d.ts.map

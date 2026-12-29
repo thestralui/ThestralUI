@@ -24,3 +24,4 @@ export declare function minimumNestedSide(isAndroid: boolean, density: number, h
  * native text padding but rounds the frame, which can move RTL text twice. */
 export declare function materialTextInset(isAndroid: boolean, size: number, density: number): number;
 export {};
+//# sourceMappingURL=hit-area.d.ts.map

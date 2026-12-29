@@ -3,3 +3,4 @@ export declare const htmlTypography: {
     readonly surroundingSize: '1em';
     readonly headingSize: '1.5rem';
 };
+//# sourceMappingURL=typography.d.ts.map

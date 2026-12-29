@@ -9,3 +9,4 @@ export declare function isPressStale(timestamp: number, now: number): boolean;
 export declare function canClaimPress(state: Readonly<PressOwnershipState>, pointerId: number | null): boolean;
 export declare function withinPressDistance(dx: number, dy: number): boolean;
 export {};
+//# sourceMappingURL=press.d.ts.map

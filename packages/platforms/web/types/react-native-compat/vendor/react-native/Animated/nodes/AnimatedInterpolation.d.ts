@@ -6,7 +6,7 @@
  *
  * @format
  */
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 /**
  * Very handy helper to map input ranges to output ranges with an easing
  * function and custom behavior outside of the ranges.
@@ -34,3 +34,4 @@ declare class AnimatedInterpolation extends AnimatedWithChildren {
 }
 export default AnimatedInterpolation;
 export { AnimatedInterpolation };
+//# sourceMappingURL=AnimatedInterpolation.d.ts.map

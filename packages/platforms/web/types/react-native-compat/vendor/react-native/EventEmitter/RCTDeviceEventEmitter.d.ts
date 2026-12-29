@@ -6,7 +6,7 @@
  *
  * @format
  */
-import { EventEmitter } from '../emitter/EventEmitter';
+import { EventEmitter } from '../emitter/EventEmitter.js';
 /**
  * Global EventEmitter used by the native platform to emit events to JavaScript.
  * Events are identified by globally unique event names.
@@ -16,3 +16,4 @@ import { EventEmitter } from '../emitter/EventEmitter';
 declare const RCTDeviceEventEmitter: EventEmitter;
 export { RCTDeviceEventEmitter };
 export default RCTDeviceEventEmitter;
+//# sourceMappingURL=RCTDeviceEventEmitter.d.ts.map

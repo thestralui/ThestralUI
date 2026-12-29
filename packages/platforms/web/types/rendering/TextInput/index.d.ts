@@ -8,7 +8,7 @@
  * @flow
  */
 import * as React from 'react';
-import type { PlatformMethods } from '../types';
+import type { PlatformMethods } from '../types.js';
 declare const TextInput: React.ForwardRefExoticComponent<{
     showSoftInputOnFocus?: boolean;
     caretHidden?: boolean;
@@ -41,7 +41,7 @@ declare const TextInput: React.ForwardRefExoticComponent<{
     onScroll?: (e: any) => void;
     onSubmitEditing?: (e: any) => void;
     placeholder?: string | null;
-    placeholderTextColor?: import("../types").ColorValue | null;
+    placeholderTextColor?: import("../types.js").ColorValue | null;
     returnKeyType?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
     secureTextEntry?: boolean | null;
     selectTextOnFocus?: boolean | null;
@@ -49,11 +49,11 @@ declare const TextInput: React.ForwardRefExoticComponent<{
         start: number;
         end?: number;
     };
-    selectionColor?: import("../types").ColorValue | null;
+    selectionColor?: import("../types.js").ColorValue | null;
     spellCheck?: boolean | null;
-    style?: import("../types").GenericStyleProp<import("./types").TextInputStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("./types.js").TextInputStyle> | undefined;
     value?: string | null;
-} & Omit<import("../View").ViewProps, "dir" | "style"> & React.RefAttributes<HTMLElement & PlatformMethods>> & {
+} & Omit<import("../View/index.js").ViewProps, "dir" | "style"> & React.RefAttributes<HTMLElement & PlatformMethods>> & {
     displayName: string;
     State: {
         _currentlyFocusedNode: object | null;
@@ -64,3 +64,4 @@ declare const TextInput: React.ForwardRefExoticComponent<{
 };
 export { TextInput };
 export default TextInput;
+//# sourceMappingURL=index.d.ts.map

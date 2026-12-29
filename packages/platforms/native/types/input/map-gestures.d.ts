@@ -14,3 +14,4 @@ export declare function mapGestures(pan: (x: number, y: number) => void, zoom: (
     }) => void;
 };
 export {};
+//# sourceMappingURL=map-gestures.d.ts.map

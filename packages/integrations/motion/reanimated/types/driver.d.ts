@@ -58,3 +58,4 @@ interface ReanimatedDriver<A> extends AnimationDriver<A, unknown, Transition> {
 }
 export declare function createReanimatedDriver<A>(animations: A, { resolve, hasTransition, getTransitionForKey, easingToBezier, useIsomorphicLayoutEffect, useEvent, webHosts, computedStyle, }: Rules): ReanimatedDriver<A>;
 export {};
+//# sourceMappingURL=driver.d.ts.map

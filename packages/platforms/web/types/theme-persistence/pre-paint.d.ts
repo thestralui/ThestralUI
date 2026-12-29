@@ -1,4 +1,4 @@
-import type { ValueObject } from './types';
+import type { ValueObject } from './types.js';
 export type ThemeScriptOptions = {
     forcedTheme?: string;
     storageKey: string;
@@ -9,3 +9,4 @@ export type ThemeScriptOptions = {
     attrs: readonly string[];
 };
 export declare function themeScript({ forcedTheme, storageKey, attribute, enableSystem, defaultTheme, value, attrs, }: ThemeScriptOptions): string;
+//# sourceMappingURL=pre-paint.d.ts.map

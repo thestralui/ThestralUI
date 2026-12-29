@@ -14,3 +14,4 @@ export declare function writeFontStyle(name: string, fontVars: string[]): void;
 export declare function claimThemeClass(theme: string, marker?: HTMLTemplateElement, placement?: 'html' | 'body'): () => void;
 export declare function writeThemeOverride(css: string, nonce: string): HTMLStyleElement | undefined;
 export {};
+//# sourceMappingURL=browserStyles.d.ts.map

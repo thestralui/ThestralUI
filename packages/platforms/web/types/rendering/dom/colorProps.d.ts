@@ -10,3 +10,4 @@ export declare const colorProps: {
     textDecorationColor: boolean;
     textShadowColor: boolean;
 };
+//# sourceMappingURL=colorProps.d.ts.map

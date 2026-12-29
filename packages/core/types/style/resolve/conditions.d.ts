@@ -96,3 +96,4 @@ export declare function resolveConditionText<State extends ConditionState>(input
 /** pack the accumulated cursor into the condition number, enforcing depth */
 export declare function commitCondition(condition: Condition, onOverflow?: (depth: number, key: string) => never): number;
 export {};
+//# sourceMappingURL=conditions.d.ts.map

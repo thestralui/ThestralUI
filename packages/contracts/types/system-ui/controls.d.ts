@@ -69,3 +69,4 @@ export interface Controls {
     selectTriggerHost<Props extends object>(): ComponentType<Props> | null;
     resolveHost<Id extends ControlHost>(id: Id): ComponentType<HostProps<Id>> | null;
 }
+//# sourceMappingURL=controls.d.ts.map

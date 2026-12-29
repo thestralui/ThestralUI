@@ -15,3 +15,4 @@ export declare const createTransformValue: (style: Style) => string;
  */
 export declare const createReactDOMStyle: (style: Style, isInline?: boolean) => Style;
 export {};
+//# sourceMappingURL=createReactDOMStyle.d.ts.map

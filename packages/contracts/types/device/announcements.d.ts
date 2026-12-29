@@ -4,3 +4,4 @@ export interface Announcements {
         queue: boolean;
     }): void;
 }
+//# sourceMappingURL=announcements.d.ts.map

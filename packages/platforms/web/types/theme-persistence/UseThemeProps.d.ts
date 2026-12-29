@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ValueObject } from './types';
+import type { ValueObject } from './types.js';
 export interface UseThemeProps {
     /** List of all available theme names */
     themes: string[];
@@ -38,3 +38,4 @@ export interface ThemeProviderProps {
     value?: ValueObject;
     onChangeTheme?: (name: string) => void;
 }
+//# sourceMappingURL=UseThemeProps.d.ts.map

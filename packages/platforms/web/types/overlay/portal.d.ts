@@ -11,3 +11,4 @@ export declare function observeDestination(source: HTMLTemplateElement, nested: 
 export declare function bindPortalHost(host: HTMLSpanElement, owner: string | null, hidden: boolean | undefined, customInset: boolean): (() => void) | undefined;
 export declare function renderPortalItem(render: (children: ReactNode, host: PortalHost) => ReactPortal, children: ReactNode, host: PortalHost | undefined, root: boolean): ReactPortal | null;
 export {};
+//# sourceMappingURL=portal.d.ts.map

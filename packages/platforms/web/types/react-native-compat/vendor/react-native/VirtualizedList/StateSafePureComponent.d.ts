@@ -25,3 +25,4 @@ declare class StateSafePureComponent extends React.PureComponent {
 }
 export { StateSafePureComponent };
 export default StateSafePureComponent;
+//# sourceMappingURL=StateSafePureComponent.d.ts.map

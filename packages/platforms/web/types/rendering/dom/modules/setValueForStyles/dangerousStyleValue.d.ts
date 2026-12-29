@@ -20,3 +20,4 @@ export type StyleValue = string | number | boolean | null | undefined | (object 
  * @return {string} Normalized style value with dimensions applied.
  */
 export declare function dangerousStyleValue(name: string, value: StyleValue, isCustomProperty: boolean): string;
+//# sourceMappingURL=dangerousStyleValue.d.ts.map

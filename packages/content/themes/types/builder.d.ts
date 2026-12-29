@@ -1,13 +1,13 @@
 import { type GetThemeContext, type ThemeDefinitionContext, type ThemeInputValue } from '@thestralui/core/theme/index';
-import type { Theme, ThemeNames } from './generated';
-import type { AuthoredTheme } from './themeTypes';
-import { colorTokens as baseColorTokens, tokens } from './tokens';
+import type { Theme, ThemeNames } from './generated.js';
+import type { AuthoredTheme } from './themeTypes.js';
+import { colorTokens as baseColorTokens, tokens } from './tokens.js';
 export { createThemes } from '@thestralui/core/theme/index';
 export type { GetThemeContext, ThemeDefinitionContext, } from '@thestralui/core/theme/index';
-export { colorTokens, tailwindColors, tokens } from './tokens';
-import { type Level, type Palette, type Scheme, type SemanticThemeKey, type Shade, type ShadowName, type ThemeScale } from './defaults';
-export { semanticThemeKeys, shades, shadows } from './defaults';
-export type { Level, Palette, Scheme, SemanticThemeKey, Shade, ShadowName, ThemeScale, } from './defaults';
+export { colorTokens, tailwindColors, tokens } from './tokens.js';
+import { type Level, type Palette, type Scheme, type SemanticThemeKey, type Shade, type ShadowName, type ThemeScale } from './defaults.js';
+export { semanticThemeKeys, shades, shadows } from './defaults.js';
+export type { Level, Palette, Scheme, SemanticThemeKey, Shade, ShadowName, ThemeScale, } from './defaults.js';
 export declare function raise<TokenName extends string>(scale: ThemeScale<TokenName>, steps: number): ThemeScale<TokenName>;
 export declare function activeScale<TokenName extends string>(scale: ThemeScale<TokenName>): ThemeScale<TokenName>;
 export declare const scales: {
@@ -528,3 +528,4 @@ export declare const themes: import("@thestralui/core/theme/createThemes").Creat
         };
     };
 }>, ResolvedPaletteTheme>;
+//# sourceMappingURL=builder.d.ts.map

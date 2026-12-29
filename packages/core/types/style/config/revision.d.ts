@@ -1,4 +1,4 @@
-import type { MediaQueryObject } from './schema';
+import type { MediaQueryObject } from './schema.js';
 export type ConfigRevisionPart = 'media' | 'themeNames' | 'themeVariables' | 'tokens' | 'fonts' | 'shorthands';
 export type ConfigRevisionParts = Readonly<Record<ConfigRevisionPart, string>>;
 export interface ConfigRevisionSnapshot {
@@ -12,3 +12,4 @@ export declare function revisionSnapshot(config: {
     fontsParsed?: Record<string, object>;
     shorthands?: Record<string, string>;
 }, simpleHash: (key: string, policy: 'strict') => string): ConfigRevisionSnapshot;
+//# sourceMappingURL=revision.d.ts.map

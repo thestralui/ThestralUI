@@ -19,3 +19,4 @@ declare class ChildListCollection {
 }
 export { ChildListCollection };
 export default ChildListCollection;
+//# sourceMappingURL=ChildListCollection.d.ts.map

@@ -9,3 +9,4 @@ export type TextContext<Channel = unknown> = {
     animatedText?: Channel | null;
 };
 export declare function computeTextMetrics(style: Record<string, unknown>, lineHeight: unknown, parent?: TextContext, isStatic?: boolean, apply?: boolean): NativeTextMetrics;
+//# sourceMappingURL=textMetrics.d.ts.map

@@ -19,3 +19,4 @@ export declare function getLocaleDirection(locale: Locale): WritingDirection;
 export declare function LocaleProvider(props: ProviderProps): React.ReactNode;
 export declare function useLocaleContext(): LocaleValue;
 export {};
+//# sourceMappingURL=index.d.ts.map

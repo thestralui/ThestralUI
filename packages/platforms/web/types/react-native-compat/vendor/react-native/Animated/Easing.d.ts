@@ -165,3 +165,4 @@ declare class Easing {
 }
 export { Easing };
 export default Easing;
+//# sourceMappingURL=Easing.d.ts.map

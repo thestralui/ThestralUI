@@ -8,3 +8,4 @@
  * runtime.
  */
 export declare const reservedThemeProps: Record<string, true>;
+//# sourceMappingURL=reservedThemeProps.d.ts.map

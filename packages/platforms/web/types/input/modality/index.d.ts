@@ -15,3 +15,4 @@ export declare function addModalityListener(listener: (arg0: {
     modality: Modality;
 }) => void): () => void;
 export declare function testOnly_resetActiveModality(): void;
+//# sourceMappingURL=index.d.ts.map

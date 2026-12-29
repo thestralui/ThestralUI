@@ -32,3 +32,4 @@ declare class VirtualizedSectionList extends React.PureComponent {
 }
 export { VirtualizedSectionList };
 export default VirtualizedSectionList;
+//# sourceMappingURL=index.d.ts.map

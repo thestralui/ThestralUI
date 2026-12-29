@@ -3,3 +3,4 @@ export declare class AbortError extends Error {
 }
 export type CancellationSignal = AbortSignal;
 export declare function createCancellation(): AbortController;
+//# sourceMappingURL=errors.d.ts.map

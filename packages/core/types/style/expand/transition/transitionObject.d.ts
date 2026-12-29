@@ -1,4 +1,4 @@
-import { type TransitionBehavior, type TransitionParseResult } from './transition';
+import { type TransitionBehavior, type TransitionParseResult } from './transition.js';
 /** low-level spring physics: a projection of duration+bounce, not a second API */
 export interface SpringEscapeHatch {
     stiffness?: number;
@@ -45,3 +45,4 @@ export declare const TRANSITION_RESERVED_KEYS: ReadonlySet<string>;
  *   diagnostic instead of a silently-ignored per-property entry
  */
 export declare function parseTransitionObject(input: TransitionObjectValue, presetNames?: ReadonlySet<string>, knownProperties?: ReadonlySet<string>): TransitionParseResult;
+//# sourceMappingURL=transitionObject.d.ts.map

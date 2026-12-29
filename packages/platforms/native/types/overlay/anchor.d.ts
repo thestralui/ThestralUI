@@ -31,3 +31,4 @@ export declare function createAnchorObserver(native: WindowHost, requestFrame: (
     observeAnchor: (reference: unknown, update: () => void) => (() => void) | undefined;
 };
 export {};
+//# sourceMappingURL=anchor.d.ts.map

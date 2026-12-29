@@ -11,3 +11,4 @@ type PressBoundaryProps<Event, Instance> = BoundaryView<Event, Instance> & {
 };
 export declare function createPressBoundary<Event, Instance>(claimExternalPressOwnership: (name?: string | null) => object, releaseExternalPressOwnership: (token: object, name?: string | null) => void, renderView: (props: BoundaryView<Event, Instance>) => React.ReactNode): (props: PressBoundaryProps<Event, Instance>) => React.ReactNode;
 export {};
+//# sourceMappingURL=press-boundary.d.ts.map

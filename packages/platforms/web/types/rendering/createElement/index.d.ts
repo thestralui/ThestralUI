@@ -10,3 +10,4 @@ import React from 'react';
 export declare const useCreateElement: (component: React.ElementType, props: object, options?: unknown) => React.JSX.Element;
 export declare const createElement: (component: React.ElementType, props: object, options?: unknown) => React.JSX.Element;
 export declare function createElementWithChildren(component: React.ElementType, props: object, child: React.ReactNode): React.JSX.Element;
+//# sourceMappingURL=index.d.ts.map

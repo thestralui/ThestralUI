@@ -42,3 +42,4 @@ declare class EventSubscriptionVendor {
 }
 export { EventSubscriptionVendor };
 export default EventSubscriptionVendor;
+//# sourceMappingURL=_EventSubscriptionVendor.d.ts.map

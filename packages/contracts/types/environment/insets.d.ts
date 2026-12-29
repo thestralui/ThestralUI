@@ -28,3 +28,4 @@ export interface InsetsSnapshot extends SafeAreaMetrics {
 export interface Insets {
     useInsets(): InsetsSnapshot;
 }
+//# sourceMappingURL=insets.d.ts.map

@@ -9,3 +9,4 @@
  */
 export declare function get(name: any): null;
 export declare function getEnforcing(name: any): null;
+//# sourceMappingURL=TurboModuleRegistry.d.ts.map

@@ -8,3 +8,4 @@
 type TokenMap = Map<string, any>;
 export declare function parseNativeStyle(normalizeColor: (value: string) => unknown, key: string, cssString: string, tokenMap?: TokenMap): any | undefined;
 export {};
+//# sourceMappingURL=parseNativeStyle.d.ts.map

@@ -101,3 +101,4 @@ export declare function editorConfiguration(props: EditorProps, { android, bindi
     scheme: string | null | undefined;
 };
 export {};
+//# sourceMappingURL=text-input.d.ts.map

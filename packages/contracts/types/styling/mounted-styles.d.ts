@@ -38,3 +38,4 @@ export interface NativeStyleEngine {
     setStateName(stateName: string, scopeId?: string): void;
     removeScope(scopeId: string): void;
 }
+//# sourceMappingURL=mounted-styles.d.ts.map

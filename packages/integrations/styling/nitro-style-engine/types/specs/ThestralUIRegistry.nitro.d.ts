@@ -45,3 +45,4 @@ export interface ThestralUIRegistry extends HybridObject<{
      */
     getMissCount(): number;
 }
+//# sourceMappingURL=ThestralUIRegistry.nitro.d.ts.map

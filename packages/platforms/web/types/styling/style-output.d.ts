@@ -12,3 +12,4 @@ export declare function insertRules(rulesToInsert: RulesToInsert, report: (detai
     target: string;
 }) => void): void;
 export declare function shouldInsertStyleRules(identifier: string): boolean;
+//# sourceMappingURL=style-output.d.ts.map

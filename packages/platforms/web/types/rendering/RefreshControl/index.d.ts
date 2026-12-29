@@ -8,8 +8,8 @@
  * @flow
  */
 import type { ReactNode } from 'react';
-import type { ColorValue } from '../types';
-import type { ViewProps } from '../View/index';
+import type { ColorValue } from '../types.js';
+import type { ViewProps } from '../View/index.js';
 type RefreshControlProps = {
     colors?: Array<ColorValue>;
     enabled?: boolean;
@@ -24,3 +24,4 @@ type RefreshControlProps = {
 } & ViewProps;
 export declare function RefreshControl(props: RefreshControlProps): ReactNode;
 export default RefreshControl;
+//# sourceMappingURL=index.d.ts.map

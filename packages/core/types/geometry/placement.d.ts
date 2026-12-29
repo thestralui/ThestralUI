@@ -20,3 +20,4 @@ export declare function placementPolygons([x, y]: Point, side: Side, refRect: Bo
     rectPoly: Polygon;
 } | null;
 export {};
+//# sourceMappingURL=placement.d.ts.map

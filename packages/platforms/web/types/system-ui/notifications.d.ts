@@ -5,3 +5,4 @@ export declare const createNativeToast: CreateNativeToastsFn;
  * Must be called from a user gesture (click/tap handler).
  */
 export declare function requestNotificationPermission(): Promise<NotificationPermission | null>;
+//# sourceMappingURL=notifications.d.ts.map

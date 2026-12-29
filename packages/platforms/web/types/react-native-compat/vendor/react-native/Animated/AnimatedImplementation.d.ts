@@ -7,19 +7,19 @@
  * @format
  * @format
  */
-import { AnimatedEvent, attachNativeEvent } from './AnimatedEvent';
-import { AnimatedAddition } from './nodes/AnimatedAddition';
-import { AnimatedDiffClamp } from './nodes/AnimatedDiffClamp';
-import { AnimatedDivision } from './nodes/AnimatedDivision';
-import { AnimatedInterpolation } from './nodes/AnimatedInterpolation';
-import { AnimatedModulo } from './nodes/AnimatedModulo';
-import { AnimatedMultiplication } from './nodes/AnimatedMultiplication';
-import { AnimatedNode } from './nodes/AnimatedNode';
-import { AnimatedSubtraction } from './nodes/AnimatedSubtraction';
-import { AnimatedValue } from './nodes/AnimatedValue';
-import { AnimatedValueXY } from './nodes/AnimatedValueXY';
-import { createAnimatedComponent } from './createAnimatedComponent';
-import { AnimatedColor } from './nodes/AnimatedColor';
+import { AnimatedEvent, attachNativeEvent } from './AnimatedEvent.js';
+import { AnimatedAddition } from './nodes/AnimatedAddition.js';
+import { AnimatedDiffClamp } from './nodes/AnimatedDiffClamp.js';
+import { AnimatedDivision } from './nodes/AnimatedDivision.js';
+import { AnimatedInterpolation } from './nodes/AnimatedInterpolation.js';
+import { AnimatedModulo } from './nodes/AnimatedModulo.js';
+import { AnimatedMultiplication } from './nodes/AnimatedMultiplication.js';
+import { AnimatedNode } from './nodes/AnimatedNode.js';
+import { AnimatedSubtraction } from './nodes/AnimatedSubtraction.js';
+import { AnimatedValue } from './nodes/AnimatedValue.js';
+import { AnimatedValueXY } from './nodes/AnimatedValueXY.js';
+import { createAnimatedComponent } from './createAnimatedComponent.js';
+import { AnimatedColor } from './nodes/AnimatedColor.js';
 declare const add: (a: any, b: any) => AnimatedAddition;
 declare const subtract: (a: any, b: any) => AnimatedSubtraction;
 declare const divide: (a: any, b: any) => AnimatedDivision;
@@ -288,3 +288,4 @@ declare const AnimatedImplementationExports: {
 };
 export { AnimatedImplementationExports as AnimatedImplementation, AnimatedImplementationExports, };
 export default AnimatedImplementationExports;
+//# sourceMappingURL=AnimatedImplementation.d.ts.map

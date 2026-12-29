@@ -7,7 +7,7 @@
  * @format
  * @format
  */
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 declare class AnimatedColor extends AnimatedWithChildren {
     _listeners: {};
     r: any;
@@ -65,3 +65,4 @@ declare class AnimatedColor extends AnimatedWithChildren {
 }
 export { AnimatedColor };
 export default AnimatedColor;
+//# sourceMappingURL=AnimatedColor.d.ts.map

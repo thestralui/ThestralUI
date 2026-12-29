@@ -11,3 +11,4 @@ export declare const StyleObjectIdentifier = 2;
 export declare const StyleObjectPseudo = 3;
 export declare const StyleObjectRules = 4;
 export type MediaStyleObject = Omit<StyleObject, 'value'>;
+//# sourceMappingURL=types.d.ts.map

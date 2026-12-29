@@ -178,3 +178,4 @@ type FillInFontValues<A extends GenericFont, K extends keyof A, DefaultKeys exte
     [Key in keyof A[K] | DefaultKeys]: Key extends keyof A[K] ? Exclude<A[K][Key], Variable> : any;
 };
 export {};
+//# sourceMappingURL=schema.d.ts.map

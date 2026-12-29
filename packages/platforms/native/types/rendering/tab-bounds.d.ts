@@ -4,3 +4,4 @@ export declare function nativeTabBounds(tab: unknown, list: unknown): {
     width: number;
     height: number;
 } | undefined;
+//# sourceMappingURL=tab-bounds.d.ts.map

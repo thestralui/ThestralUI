@@ -7,8 +7,8 @@
  * @format
  * @format
  */
-import { AnimatedInterpolation } from './AnimatedInterpolation';
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedInterpolation } from './AnimatedInterpolation.js';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 declare class AnimatedDiffClamp extends AnimatedWithChildren {
     _a: any;
     _min: any;
@@ -30,3 +30,4 @@ declare class AnimatedDiffClamp extends AnimatedWithChildren {
 }
 export { AnimatedDiffClamp };
 export default AnimatedDiffClamp;
+//# sourceMappingURL=AnimatedDiffClamp.d.ts.map

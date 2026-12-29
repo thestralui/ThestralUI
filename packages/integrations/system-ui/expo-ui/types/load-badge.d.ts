@@ -4,3 +4,4 @@ export declare function loadSwiftUI(): {
     badge: any;
     accessibilityValue: any;
 };
+//# sourceMappingURL=load-badge.d.ts.map

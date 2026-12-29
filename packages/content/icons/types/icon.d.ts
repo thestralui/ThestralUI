@@ -20,3 +20,4 @@ export type Icon = readonly (['path', {
         ry?: string;
     }
 ])[];
+//# sourceMappingURL=icon.d.ts.map

@@ -10,3 +10,4 @@ import * as React from 'react';
 declare const AnimatedImage: React.ForwardRefExoticComponent<React.RefAttributes<any>>;
 export { AnimatedImage };
 export default AnimatedImage;
+//# sourceMappingURL=AnimatedImage.d.ts.map

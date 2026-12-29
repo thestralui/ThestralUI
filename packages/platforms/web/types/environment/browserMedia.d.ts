@@ -9,3 +9,4 @@ type MatchMedia = BrowserWindow extends {
 } ? Match : never;
 export declare function getBrowserMatchMedia(): MatchMedia | undefined;
 export {};
+//# sourceMappingURL=browserMedia.d.ts.map

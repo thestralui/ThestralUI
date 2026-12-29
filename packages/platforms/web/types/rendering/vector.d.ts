@@ -55,3 +55,4 @@ export declare const TextPath: import("react").ForwardRefExoticComponent<Omit<SV
 export declare const TSpan: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGTSpanElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGTSpanElement>>;
 export declare const Use: import("react").ForwardRefExoticComponent<Omit<SVGProps<SVGUseElement> & NativeAliases, "ref"> & import("react").RefAttributes<SVGUseElement>>;
 export default Svg;
+//# sourceMappingURL=vector.d.ts.map

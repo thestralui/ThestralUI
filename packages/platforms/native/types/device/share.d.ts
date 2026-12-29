@@ -9,3 +9,4 @@ export declare function createSharing(platform: () => string, resolve: () => Sha
     shareOptions: (request: ShareRequest) => ShareOption[];
 };
 export {};
+//# sourceMappingURL=share.d.ts.map

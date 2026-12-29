@@ -7,8 +7,8 @@
  * @format
  * @format
  */
-import { AnimatedInterpolation } from './AnimatedInterpolation';
-import { AnimatedWithChildren } from './AnimatedWithChildren';
+import { AnimatedInterpolation } from './AnimatedInterpolation.js';
+import { AnimatedWithChildren } from './AnimatedWithChildren.js';
 declare class AnimatedDivision extends AnimatedWithChildren {
     _a: any;
     _b: any;
@@ -26,3 +26,4 @@ declare class AnimatedDivision extends AnimatedWithChildren {
 }
 export { AnimatedDivision };
 export default AnimatedDivision;
+//# sourceMappingURL=AnimatedDivision.d.ts.map

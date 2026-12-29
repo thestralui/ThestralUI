@@ -13,3 +13,4 @@ export declare function systemColors<Color>(scheme: 'light' | 'dark', PlatformCo
     systemSeparator: Color;
     systemLink: Color;
 }> | Record<"systemLabel" | "systemLink" | "systemSecondaryLabel" | "systemSecondarySurface" | "systemSeparator" | "systemSurface", string>;
+//# sourceMappingURL=system-colors.d.ts.map

@@ -1,6 +1,6 @@
-export { canonicalClauseModifier, clauseConditionSetKey } from '../parse/clauseIdentity';
-import { type ModifierKind, type ModifierRegistryView } from '../parse/valueTypes';
-export { grammarMaxNonPlatformDepth } from '../parse/valueTypes';
+export { canonicalClauseModifier, clauseConditionSetKey } from '../parse/clauseIdentity.js';
+import { type ModifierKind, type ModifierRegistryView } from '../parse/valueTypes.js';
+export { grammarMaxNonPlatformDepth } from '../parse/valueTypes.js';
 /** one packed key compared as platform, depth, then every canonical atom rank */
 export type ClausePrecedenceKey = number;
 export declare function packClausePrecedence(platformRank: number, atomRanks: readonly number[]): ClausePrecedenceKey;
@@ -17,3 +17,4 @@ export declare function clauseTargetClassSpecificity(key: ClausePrecedenceKey): 
  * :where(), while media/container wrappers contribute zero.
  */
 export declare function clauseSubjectClassRepetitions(key: ClausePrecedenceKey, selfStateSpecificity: number): number;
+//# sourceMappingURL=clausePrecedence.d.ts.map

@@ -1,4 +1,4 @@
-import type { ParsedValue } from '../../parse/valueTypes';
+import type { ParsedValue } from '../../parse/valueTypes.js';
 interface FontShorthandTargets {
     style: readonly string[];
     weight: readonly string[];
@@ -21,3 +21,4 @@ export declare function splitFontValue(value: ParsedValue): {
     errors: FontShorthandError[];
 };
 export {};
+//# sourceMappingURL=fontShorthand.d.ts.map

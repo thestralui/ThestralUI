@@ -36,3 +36,4 @@ export interface MaterialToasts {
     dismissToast(id: string): void;
 }
 export type CreateNativeToastsFn = Toasts['createNativeToast'];
+//# sourceMappingURL=toasts.d.ts.map

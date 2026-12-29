@@ -39,3 +39,4 @@ export declare function acceptsDrawnControl(entry: {
     readonly reason?: string;
 }, reason: string): boolean;
 export {};
+//# sourceMappingURL=decide.d.ts.map

@@ -12,3 +12,4 @@ export declare function createInputHosts<Props extends object>(nativeControlView
 };
 export declare function inputKind(component: keyof ReturnType<typeof createInputHosts>, android: boolean): string;
 export {};
+//# sourceMappingURL=input-hosts.d.ts.map

@@ -24,3 +24,4 @@
 declare function useRefEffect(effect: any): (instance: any) => void;
 export { useRefEffect };
 export default useRefEffect;
+//# sourceMappingURL=useRefEffect.d.ts.map

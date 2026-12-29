@@ -1,4 +1,4 @@
-import type { CreateTokens, PxValue, Variable, ResolveVariableAs } from './schema';
+import type { CreateTokens, PxValue, Variable, ResolveVariableAs } from './schema.js';
 export declare function isVariable(v: Variable | any): v is Variable;
 export declare function resolveTokenValue(native: boolean, key: string, valOrVar: Variable | any, resolveValues?: ResolveVariableAs): any;
 export type VariableIn<A = any> = Pick<Variable<A>, 'key' | 'name' | 'val'>;
@@ -20,3 +20,4 @@ export type DeepVariableObject<A extends DeepTokenObject> = {
     [Key in keyof A]: A[Key] extends string | number ? Variable<A[Key]> : A[Key] extends DeepTokenObject ? DeepVariableObject<A[Key]> : never;
 };
 export declare function buildTokenTree<A extends DeepTokenObject>(tokens: A, parentPath: string, isWeb: boolean, simpleHash: (name: string, length: number | 'strict') => string, createVariable: <V extends string | number | Variable>(input: VariableIn<V>) => Variable<V>, createVariables: (tokens: DeepTokenObject, name: string) => unknown): DeepVariableObject<A>;
+//# sourceMappingURL=tokens.d.ts.map

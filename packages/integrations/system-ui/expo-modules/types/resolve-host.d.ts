@@ -25,3 +25,4 @@ export declare function createControlHosts({ guardDrawnControl, nativeControlFai
     validateNativeControls(names: readonly NativeControl[]): boolean;
 }): ControlHosts;
 export {};
+//# sourceMappingURL=resolve-host.d.ts.map

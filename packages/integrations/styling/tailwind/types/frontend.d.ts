@@ -16,3 +16,4 @@ import { type StyleFrontend, type StyleFrontendConfig } from '@thestralui/contra
  */
 export declare function parseStaticStyle(input: string, config: StyleFrontendConfig): Record<string, any>;
 export declare const tailwindStyleFrontend: StyleFrontend;
+//# sourceMappingURL=frontend.d.ts.map

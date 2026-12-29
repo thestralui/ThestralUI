@@ -1,4 +1,4 @@
-import type { DefaultStyle, TagName, TagRow } from './types';
+import type { DefaultStyle, TagName, TagRow } from './types.js';
 export declare const TAGS: Readonly<Record<TagName, TagRow>>;
 /**
  * Web-only defaults: undoing a browser default, or a property with no
@@ -14,3 +14,4 @@ export declare const TAGS: Readonly<Record<TagName, TagRow>>;
  */
 export declare const TAG_WEB_DEFAULTS: Readonly<Partial<Record<TagName, DefaultStyle>>>;
 export declare const TAG_NAMES: readonly TagName[];
+//# sourceMappingURL=tags.d.ts.map

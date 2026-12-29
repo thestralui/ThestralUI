@@ -32,3 +32,4 @@ export declare class PixelRatio {
      */
     static roundToNearestPixel(layoutSize: number): number;
 }
+//# sourceMappingURL=index.d.ts.map

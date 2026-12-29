@@ -12,3 +12,4 @@ export declare function focusInvalid(control: {
 } | null): boolean;
 export declare function retainsSubmitFocus(trigger: unknown, requireConnected?: boolean): trigger is Host;
 export {};
+//# sourceMappingURL=form.d.ts.map

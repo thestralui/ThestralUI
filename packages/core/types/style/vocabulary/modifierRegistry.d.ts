@@ -1,5 +1,5 @@
-import type { GrammarConfigView } from '../config/view';
-import { type ModifierRegistryView } from '../parse/valueTypes';
+import type { GrammarConfigView } from '../config/view.js';
+import { type ModifierRegistryView } from '../parse/valueTypes.js';
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>;
 export interface ModifierRegistryResult {
     registry: ModifierRegistryView;
@@ -25,7 +25,7 @@ export interface CreateModifierRegistryOptions {
  * root, so `dark:` applies within `dark_blue`, but `dark_blue:` is not a
  * condition of its own.
  */
-export { isRootThemeName } from './modifiers';
+export { isRootThemeName } from './modifiers.js';
 export interface ContainerModifier {
     /** the size condition; the registry only accepts a registered media name here */
     size: string;
@@ -43,3 +43,4 @@ export interface ContainerModifier {
  */
 export declare function parseContainerModifier(name: string): ContainerModifier | null;
 export declare function createModifierRegistry(view: GrammarConfigView, options?: CreateModifierRegistryOptions): ModifierRegistryResult;
+//# sourceMappingURL=modifierRegistry.d.ts.map

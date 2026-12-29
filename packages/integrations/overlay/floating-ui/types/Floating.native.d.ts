@@ -49,3 +49,4 @@ type Data = Omit<ComputePositionReturn, 'x' | 'y'> & {
     x: number | null;
     y: number | null;
 };
+//# sourceMappingURL=Floating.native.d.ts.map

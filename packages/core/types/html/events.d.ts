@@ -54,3 +54,4 @@ export type DOMImageLoadEvent = {
 export type DOMImageErrorEvent = {
     readonly type: 'error';
 };
+//# sourceMappingURL=events.d.ts.map

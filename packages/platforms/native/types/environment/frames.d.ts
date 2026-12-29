@@ -7,3 +7,4 @@ type Visibility = {
 };
 export declare function createFrameClock(requestFrame: Frames['requestFrame'], cancelFrame: Frames['cancelFrame'], appState: () => Visibility): Frames;
 export {};
+//# sourceMappingURL=frames.d.ts.map

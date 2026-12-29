@@ -1,4 +1,4 @@
-import type { TokenCategory } from './registry';
+import type { TokenCategory } from './registry.js';
 export interface CandidateContribution {
     property: string;
     /** the token category this contribution binds through, when config-derived */
@@ -28,3 +28,4 @@ export type CandidateTargetResult<Contribution extends CandidateContribution> = 
  * or a font-size candidate for `color`.
  */
 export declare function resolveCandidateTarget<Contribution extends CandidateContribution>(property: string, candidate: string, contributions: readonly Contribution[]): CandidateTargetResult<Contribution>;
+//# sourceMappingURL=candidateTarget.d.ts.map

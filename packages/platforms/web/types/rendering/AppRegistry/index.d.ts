@@ -36,3 +36,4 @@ export declare class AppRegistry {
     static unmountApplicationComponentAtRootTag(rootTag: any): void;
 }
 export {};
+//# sourceMappingURL=index.d.ts.map

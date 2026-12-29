@@ -3,3 +3,4 @@ export declare const idle: (signal?: AbortSignal, options?: {
     min?: number;
     fully?: boolean;
 }) => Promise<void>;
+//# sourceMappingURL=idle.d.ts.map

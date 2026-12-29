@@ -1,5 +1,5 @@
-import { type ClausePrecedenceOrder } from '../resolve/clausePrecedence';
-import type { LonghandProgram, ModifierRegistryView } from '../parse/valueTypes';
+import { type ClausePrecedenceOrder } from '../resolve/clausePrecedence.js';
+import type { LonghandProgram, ModifierRegistryView } from '../parse/valueTypes.js';
 /**
  * Where a condition's selector fragment is matched, relative to the subject: on
  * the subject itself, strictly above it, or either.
@@ -71,3 +71,4 @@ export interface LoweredProgram {
     };
 }
 export declare function lowerProgram(program: LonghandProgram, options: LowerProgramOptions): LoweredProgram;
+//# sourceMappingURL=lowerProgram.d.ts.map

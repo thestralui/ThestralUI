@@ -7,3 +7,4 @@ type GuardDocument = HTMLTemplateElement['ownerDocument'] & {
 };
 export declare function retainGuards(current: () => GuardDocument | undefined, marker?: HTMLTemplateElement): (() => void) | undefined;
 export {};
+//# sourceMappingURL=focus-guards.d.ts.map

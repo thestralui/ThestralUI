@@ -60,3 +60,4 @@ export declare const defaultComponentThemes: {
         template: string;
     };
 };
+//# sourceMappingURL=defaultComponentThemes.d.ts.map

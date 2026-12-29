@@ -5,3 +5,4 @@ export declare function renderedText(event: {
         }[];
     };
 }): string;
+//# sourceMappingURL=text-layout.d.ts.map

@@ -10,3 +10,4 @@
 declare function useAnimatedProps(props: any): any[];
 export { useAnimatedProps };
 export default useAnimatedProps;
+//# sourceMappingURL=useAnimatedProps.d.ts.map

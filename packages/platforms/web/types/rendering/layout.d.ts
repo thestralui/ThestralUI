@@ -11,3 +11,4 @@ export declare const getBoundingClientRectAsync: (node: LayoutNode | null) => Pr
 export declare const getLayoutEvent: (pretransformDimensionsEnabled: () => boolean, nodeRect: DOMRectReadOnly, parentRect: DOMRectReadOnly, node?: LayoutNode) => LayoutEvent;
 export declare const measureBrowserNode: (pretransformDimensionsEnabled: () => boolean, node: LayoutNode, relativeTo?: LayoutNode | null) => Promise<null | LayoutValue>;
 export {};
+//# sourceMappingURL=layout.d.ts.map

@@ -7,7 +7,7 @@
  * @format
  * @format
  */
-import { AnimatedNode } from './AnimatedNode';
+import { AnimatedNode } from './AnimatedNode.js';
 declare class AnimatedWithChildren extends AnimatedNode {
     _children: any;
     constructor();
@@ -19,3 +19,4 @@ declare class AnimatedWithChildren extends AnimatedNode {
 }
 export { AnimatedWithChildren };
 export default AnimatedWithChildren;
+//# sourceMappingURL=AnimatedWithChildren.d.ts.map

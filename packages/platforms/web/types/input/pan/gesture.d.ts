@@ -1,4 +1,4 @@
-import type { ResponderEvent } from '../responder';
+import type { ResponderEvent } from '../responder/index.js';
 export type GestureResponderEvent = ResponderEvent;
 export interface PanResponderGestureState {
     stateID: number;
@@ -12,3 +12,4 @@ export interface PanResponderGestureState {
     vy: number;
     numberActiveTouches: number;
 }
+//# sourceMappingURL=gesture.d.ts.map

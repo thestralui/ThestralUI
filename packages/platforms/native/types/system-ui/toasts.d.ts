@@ -14,3 +14,4 @@ export declare function actionToast(host: Pick<Presentations, 'alert' | 'dismiss
     show: () => Promise<import("@thestralui/contracts/system-ui/presentations").DialogResult>;
 };
 export {};
+//# sourceMappingURL=toasts.d.ts.map

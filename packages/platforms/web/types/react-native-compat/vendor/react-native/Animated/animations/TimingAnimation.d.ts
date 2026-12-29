@@ -6,7 +6,7 @@
  *
  * @format
  */
-import { Animation } from './Animation';
+import { Animation } from './Animation.js';
 declare class TimingAnimation extends Animation {
     _startTime: any;
     _fromValue: any;
@@ -33,3 +33,4 @@ declare class TimingAnimation extends Animation {
 }
 export { TimingAnimation };
 export default TimingAnimation;
+//# sourceMappingURL=TimingAnimation.d.ts.map

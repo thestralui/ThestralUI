@@ -4,3 +4,4 @@ export interface Frames {
     isVisible(): boolean;
     subscribeVisibility(listener: (visible: boolean) => void): () => void;
 }
+//# sourceMappingURL=frames.d.ts.map

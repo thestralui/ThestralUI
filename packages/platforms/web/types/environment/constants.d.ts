@@ -1,7 +1,7 @@
-export { isBrowser, isClient, isServer, isWeb, useIsomorphicLayoutEffect, } from './webEnvironment';
-export { isChrome, isTouchable, isWebTouchable } from './webBrowserCapabilities';
-export { isAndroid, isNativeDesktop, isIos, isTV, platformMatches } from './webPlatform';
-export { supportsDynamicColorIOS } from './webDynamicColor';
+export { isBrowser, isClient, isServer, isWeb, useIsomorphicLayoutEffect, } from './webEnvironment.js';
+export { isChrome, isTouchable, isWebTouchable } from './webBrowserCapabilities.js';
+export { isAndroid, isNativeDesktop, isIos, isTV, platformMatches } from './webPlatform.js';
+export { supportsDynamicColorIOS } from './webDynamicColor.js';
 /**
  * Reflects Platform.OS. TV platforms are intentionally NOT separate values:
  * - Android TV has Platform.OS === 'android' (react-native-tvos behavior)
@@ -9,3 +9,4 @@ export { supportsDynamicColorIOS } from './webDynamicColor';
  * Use `isTV` combined with `isAndroid`/`isIos` to detect specific TV platforms.
  */
 export declare const currentPlatform: 'web' | 'ios' | 'native' | 'android';
+//# sourceMappingURL=constants.d.ts.map

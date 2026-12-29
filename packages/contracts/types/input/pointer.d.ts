@@ -26,3 +26,4 @@ export interface PressGestureConfig<Event = PressEvent> {
 export interface PointerInput extends PlatformDriver {
     usePressEvents(events: PressGestureConfig | null, viewProps: Record<string, unknown>, enabled?: boolean): void;
 }
+//# sourceMappingURL=pointer.d.ts.map

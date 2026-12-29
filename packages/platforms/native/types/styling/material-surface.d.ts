@@ -3,3 +3,4 @@ export declare function surfaceFills(controls?: {
         systemSurface?: string;
     };
 }): `${string} dark:${string}` | undefined;
+//# sourceMappingURL=material-surface.d.ts.map

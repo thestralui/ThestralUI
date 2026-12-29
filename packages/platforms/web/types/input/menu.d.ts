@@ -33,3 +33,4 @@ export declare function submenuSide(host: unknown): string | undefined;
 export declare function focusVisibleCommand(host: unknown): boolean;
 export declare function focusSubmenu(host: unknown): void;
 export {};
+//# sourceMappingURL=menu.d.ts.map

@@ -1,4 +1,4 @@
-import type { PressHandlers } from './pressability';
+import type { PressHandlers } from './pressability.js';
 type PressConfig<Event> = {
     disabled?: boolean | null;
     delayPressStart?: number;
@@ -17,3 +17,4 @@ export declare function createPanResponder<Options, Instance>(create: (options: 
     create: (options: Options) => Instance;
 };
 export {};
+//# sourceMappingURL=responders.d.ts.map

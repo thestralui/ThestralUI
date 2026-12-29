@@ -25,3 +25,4 @@ export declare function measureKeyboardInset<Host extends MeasuredHost>(host: Re
     localHeight: RefObject<number>;
 }, setInset: (inset: number) => void, metrics: WindowMetrics<Host>): void;
 export {};
+//# sourceMappingURL=keyboard-layout.d.ts.map

@@ -18,3 +18,4 @@ export declare function createTransparencySource(readMaterial: () => MaterialSet
     getSnapshot: () => boolean;
 };
 export {};
+//# sourceMappingURL=transparency.d.ts.map

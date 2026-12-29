@@ -7,3 +7,4 @@
  * @flow
  */
 export declare function isSelectionValid(): boolean;
+//# sourceMappingURL=index.d.ts.map

@@ -25,3 +25,4 @@ export interface SelectedPortalBinding extends PortalBinding {
     readonly ready: boolean;
     readonly hasRelay: boolean;
 }
+//# sourceMappingURL=portal.d.ts.map

@@ -7,7 +7,7 @@
  * @format
  * @format
  */
-import { AnimatedNode } from './AnimatedNode';
+import { AnimatedNode } from './AnimatedNode.js';
 declare class AnimatedProps extends AnimatedNode {
     _props: any;
     _callback: any;
@@ -30,3 +30,4 @@ declare class AnimatedProps extends AnimatedNode {
 }
 export { AnimatedProps };
 export default AnimatedProps;
+//# sourceMappingURL=AnimatedProps.d.ts.map

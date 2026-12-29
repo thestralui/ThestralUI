@@ -7,3 +7,4 @@
  * @flow strict
  */
 export declare function hyphenateStyleName(name: string): string;
+//# sourceMappingURL=hyphenateStyleName.d.ts.map

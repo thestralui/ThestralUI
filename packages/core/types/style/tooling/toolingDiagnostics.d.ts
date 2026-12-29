@@ -1,10 +1,10 @@
-import type { GrammarConfigView } from '../config/view';
-import { type CandidateContribution, type CandidatePropertyMismatch } from './candidateTarget';
-import { type GrammarSourceConfig } from '../config/view';
-import { type PayloadShapeDiagnostic } from '../parse/payloadShape';
-import { type PayloadResolveErrorCode, type ReferenceKind } from '../resolve/references';
-import { type ValueSourceSpan } from '../parse/valueParser';
-import type { ModifierRegistryView, ParsedValue, ValueParseError, ValueParseErrorCode } from '../parse/valueTypes';
+import type { GrammarConfigView } from '../config/view.js';
+import { type CandidateContribution, type CandidatePropertyMismatch } from './candidateTarget.js';
+import { type GrammarSourceConfig } from '../config/view.js';
+import { type PayloadShapeDiagnostic } from '../parse/payloadShape.js';
+import { type PayloadResolveErrorCode, type ReferenceKind } from '../resolve/references.js';
+import { type ValueSourceSpan } from '../parse/valueParser.js';
+import type { ModifierRegistryView, ParsedValue, ValueParseError, ValueParseErrorCode } from '../parse/valueTypes.js';
 export type CandidatePropertyVocabulary = ReadonlyMap<string, readonly CandidateContribution[]>;
 export type StyleValueDiagnosticCode = ValueParseErrorCode | PayloadResolveErrorCode | CandidatePropertyMismatch['code'] | PayloadShapeDiagnostic['code'] | 'legacy-part-conditional' | 'v6-theme-name-replaced' | 'v6-theme-name-removed' | 'v2-dollar-prefix' | 'v2-removed-prop' | 'unknown-payload-value' | 'invalid-line-height';
 export interface StyleValueDiagnostic {
@@ -112,3 +112,4 @@ export declare function completeStyleValue(property: string, options: DiagnoseSt
  * payloads and modifier chains.
  */
 export declare function completeStyleValueAtCursor(property: string, input: string, cursor: number, options: DiagnoseStyleValueOptions): StyleValueCursorCompletions | null;
+//# sourceMappingURL=toolingDiagnostics.d.ts.map

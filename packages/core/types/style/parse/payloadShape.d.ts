@@ -11,3 +11,4 @@ export interface PayloadShapeDiagnostic {
  * conditional and swallowed by its space-greedy payload.
  */
 export declare function validatePayloadShape(property: string, payload: string, hasBase: boolean): PayloadShapeDiagnostic | null;
+//# sourceMappingURL=payloadShape.d.ts.map

@@ -1,4 +1,4 @@
-import { _EventSubscription } from './_EventSubscription';
+import { _EventSubscription } from './_EventSubscription.js';
 /**
  * EmitterSubscription represents a subscription with listener and context data.
  */
@@ -27,3 +27,4 @@ declare class EmitterSubscription extends _EventSubscription {
 }
 export { EmitterSubscription };
 export default EmitterSubscription;
+//# sourceMappingURL=_EmitterSubscription.d.ts.map

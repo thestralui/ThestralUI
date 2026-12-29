@@ -1,5 +1,5 @@
 import { tailwindColors, themes, type Theme, type ThemeNames, type Themes } from '@thestralui/themes';
-export * from './create-v6';
+export * from './create-v6.js';
 export { tailwindColors, themes };
 export type { Theme as V6Theme, ThemeNames as V6ThemeNames, Themes as V6Themes };
 /** the Tailwind colors pack: color tokens + themes generated from the same palette */
@@ -1188,3 +1188,4 @@ export declare const highContrastThemes: {
         'placeholder-color': string;
     };
 };
+//# sourceMappingURL=v6.d.ts.map

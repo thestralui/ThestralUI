@@ -6,7 +6,7 @@
  *
  * @flow
  */
-import type { DisplayMetrics } from '../../environment/Dimensions';
+import type { DisplayMetrics } from '../../environment/Dimensions.js';
 export declare const DeviceInfo: {
     Dimensions: {
         readonly windowPhysicalPixels: DisplayMetrics;
@@ -16,3 +16,4 @@ export declare const DeviceInfo: {
     readonly totalMemory: number | void;
     readonly userAgent: string;
 };
+//# sourceMappingURL=index.d.ts.map

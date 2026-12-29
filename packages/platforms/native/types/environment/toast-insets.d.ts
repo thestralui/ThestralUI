@@ -7,3 +7,4 @@ export declare function measureToastInset(host: {
     current: number;
 }, portalToRoot: boolean | undefined, bottom: number, windowHeight: () => number, onInset: (inset: number) => void): void;
 export {};
+//# sourceMappingURL=toast-insets.d.ts.map

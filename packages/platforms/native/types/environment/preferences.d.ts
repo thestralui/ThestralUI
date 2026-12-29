@@ -29,3 +29,4 @@ export declare function observePreferences(receive: PreferenceUpdate, { platform
     modules: Modules;
 }, readAccessibility: () => Accessibility, observeMaterialTransparency: (receive: (value: boolean) => void) => (() => void) | undefined): () => void;
 export {};
+//# sourceMappingURL=preferences.d.ts.map

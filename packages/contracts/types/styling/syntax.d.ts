@@ -27,3 +27,4 @@ export type StyleFrontend = {
     normalizeStaticConfig?: <Config extends FrontendStaticConfig>(staticConfig: Config, config: StyleFrontendConfig) => FrontendStaticConfigNormalization;
     compose?: (collected: Record<string, unknown>) => Record<string, unknown> | null | undefined;
 };
+//# sourceMappingURL=syntax.d.ts.map

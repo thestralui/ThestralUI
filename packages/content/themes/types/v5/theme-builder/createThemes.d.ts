@@ -1,5 +1,5 @@
 import type { Template } from '@thestralui/core/theme/create-theme/index';
-import { defaultTemplates } from './defaultTemplates';
+import { defaultTemplates } from './defaultTemplates.js';
 import { type ThemeBuilder } from '@thestralui/core/theme/theme-builder/ThemeBuilder';
 import type { BuildPalettes, BuildTemplates } from '@thestralui/core/theme/theme-builder/types';
 /**
@@ -129,3 +129,4 @@ export declare function createV4ThemeBuilder<Extra extends ExtraThemeValuesBySch
     themes: Record<ThemeNames, FullTheme & GetThemeReturn>;
 };
 export {};
+//# sourceMappingURL=createThemes.d.ts.map

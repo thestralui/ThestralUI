@@ -1,4 +1,4 @@
-import { type TransitionDiagnostic } from './transition';
+import { type TransitionDiagnostic } from './transition.js';
 export type LegacyTransitionValue = string | Readonly<Record<string, unknown>> | readonly [string, Readonly<Record<string, unknown>>];
 /** a v3 `transition` value: a css/preset string, or a config object */
 export type MigratedTransition = string | Record<string, unknown>;
@@ -20,3 +20,4 @@ export type TransitionMigrationResult = {
 export declare function migrateLegacyTransition(input: LegacyTransitionValue, presetNames: ReadonlySet<string>, animateOnly?: readonly string[]): TransitionMigrationResult;
 /** prints a migrated value as javascript source, for a codemod to write back */
 export declare function printMigratedTransition(value: MigratedTransition): string;
+//# sourceMappingURL=transitionLegacy.d.ts.map

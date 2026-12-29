@@ -8,8 +8,8 @@
  * @flow
  */
 import * as React from 'react';
-import type { ImageProps, ImageStyle, Source } from './types';
-import type { LayoutEvent } from '../types';
+import type { ImageProps, ImageStyle, Source } from './types.js';
+import type { LayoutEvent } from '../types.js';
 export type { ImageProps };
 declare const Image: React.ForwardRefExoticComponent<{
     blurRadius?: number;
@@ -21,9 +21,9 @@ declare const Image: React.ForwardRefExoticComponent<{
     onLoadEnd?: (e: any) => void;
     onLoadStart?: (e: any) => void;
     onProgress?: (e: any) => void;
-    resizeMode?: import("./types").ResizeMode;
+    resizeMode?: import("./types.js").ResizeMode;
     source?: Source;
-    style?: import("../types").GenericStyleProp<ImageStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<ImageStyle> | undefined;
 } & {
     children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
@@ -55,7 +55,7 @@ declare const Image: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -81,7 +81,7 @@ declare const Image: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
+} & import("../View/types.js").AccessibilityProps & React.RefAttributes<React.ForwardRefExoticComponent<{
     children?: React.ReactNode;
     dir?: 'ltr' | 'rtl';
     focusable?: boolean | null;
@@ -112,7 +112,7 @@ declare const Image: React.ForwardRefExoticComponent<{
     onStartShouldSetResponder?: (e: any) => boolean;
     onStartShouldSetResponderCapture?: (e: any) => boolean;
     pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-    style?: import("../types").GenericStyleProp<import("../View/types").ViewStyle> | undefined;
+    style?: import("../types.js").GenericStyleProp<import("../View/types.js").ViewStyle> | undefined;
     testID?: string | null;
     dataSet?: object | null;
     onMouseDown?: (e: any) => void;
@@ -138,7 +138,7 @@ declare const Image: React.ForwardRefExoticComponent<{
         rel?: string | null;
         target?: string | null;
     } | null;
-} & import("../View/types").AccessibilityProps & React.RefAttributes<HTMLElement & import("../types").PlatformMethods>> & {
+} & import("../View/types.js").AccessibilityProps & React.RefAttributes<HTMLElement & import("../types.js").PlatformMethods>> & {
     displayName: string;
 }>> & {
     displayName: string;
@@ -150,3 +150,4 @@ declare const Image: React.ForwardRefExoticComponent<{
 };
 export { Image };
 export default Image;
+//# sourceMappingURL=index.d.ts.map

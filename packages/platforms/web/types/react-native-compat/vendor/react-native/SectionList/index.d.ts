@@ -30,3 +30,4 @@ declare class SectionList extends React.PureComponent {
 }
 export { SectionList };
 export default SectionList;
+//# sourceMappingURL=index.d.ts.map

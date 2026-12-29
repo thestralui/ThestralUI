@@ -23,3 +23,4 @@ export declare class AnimatedEvent {
     __getHandler(): (...args: any[]) => void;
     _callListeners(...args: any[]): void;
 }
+//# sourceMappingURL=AnimatedEvent.d.ts.map

@@ -12,3 +12,4 @@ export declare class Clipboard {
     static getString(): Promise<string>;
     static setString(text: string): boolean;
 }
+//# sourceMappingURL=index.d.ts.map

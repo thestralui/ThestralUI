@@ -1,7 +1,7 @@
-import { type NativeRegistry } from './engine.native';
-import type { ViewSlots } from './types';
-export type { LinkHandle, RegistryStats, Unlink, ViewSlots, ViewStateSnapshot, ViewStateUpdate, } from './types';
-export { ROOT_SCOPE, getMirroredStateName } from './mirror';
+import { type NativeRegistry } from './engine.native.js';
+import type { ViewSlots } from './types.js';
+export type { LinkHandle, RegistryStats, Unlink, ViewSlots, ViewStateSnapshot, ViewStateUpdate, } from './types.js';
+export { ROOT_SCOPE, getMirroredStateName } from './mirror.js';
 export declare const isAvailable: NativeRegistry['isAvailable'];
 export declare const processStyleColors: NativeRegistry['processStyleColors'];
 export declare const link: NativeRegistry['link'];
@@ -20,3 +20,4 @@ export declare function setStateName(stateName: string, scopeId?: string): void;
 export declare function removeScope(scopeId: string): void;
 /** Resolve the props a view should render right now, mirror-consistent. */
 export declare function resolveSlots(slots: ViewSlots, scopeId?: string): Record<string, unknown>;
+//# sourceMappingURL=index.native.d.ts.map

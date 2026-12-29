@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ExpoMenuViewProps } from './menu';
+import type { ExpoMenuViewProps } from './menu.js';
 type Trigger = React.ComponentType<import('react-native').ViewProps & {
     enabled?: boolean;
 }>;
@@ -17,3 +17,4 @@ export type ComposeMenuFactory = (compose: typeof import('@expo/ui/jetpack-compo
 export declare function loadComposeMenu(createMenu: ComposeMenuFactory, systemColors: (dark: boolean) => MenuColors): React.ComponentType<ComposeMenuProps> | undefined;
 export declare function composeMenu(PressBoundary: Trigger, ...args: Parameters<ComposeMenuFactory>): React.ComponentType<ComposeMenuProps>;
 export {};
+//# sourceMappingURL=compose-menu.native.d.ts.map

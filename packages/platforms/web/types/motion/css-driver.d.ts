@@ -13,3 +13,4 @@ interface Rules {
 }
 export declare function createCSSDriver<A>(animations: A, { resolve, useIsomorphicLayoutEffect, entryToCSS, getMaxDurationMs, hasTransition, toCSSTransition, transformsToString, }: Rules): AnimationDriver<A, HTMLElement, Transition>;
 export {};
+//# sourceMappingURL=css-driver.d.ts.map

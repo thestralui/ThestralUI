@@ -3280,3 +3280,4 @@ export declare function createStyleProperties(web: boolean, grid: boolean, isAnd
         zoom: true;
     };
 };
+//# sourceMappingURL=properties.d.ts.map

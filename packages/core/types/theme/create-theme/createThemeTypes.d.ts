@@ -1,4 +1,4 @@
-import type { Variable } from '../../style/config/schema';
+import type { Variable } from '../../style/config/schema.js';
 export type CreateThemePalette = (string | Variable)[];
 export type ThemeMask = Record<string, string | number>;
 export type MaskOptions = {
@@ -63,3 +63,4 @@ export type MaskDefinitions = {
     [key: string]: CreateMask | CreateMask['mask'];
 };
 export {};
+//# sourceMappingURL=createThemeTypes.d.ts.map

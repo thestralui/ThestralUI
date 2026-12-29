@@ -9,3 +9,4 @@
 declare const AnimatedView: import("react").ForwardRefExoticComponent<import("react").RefAttributes<any>>;
 export { AnimatedView };
 export default AnimatedView;
+//# sourceMappingURL=AnimatedView.d.ts.map

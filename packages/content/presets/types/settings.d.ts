@@ -39,3 +39,4 @@ export declare const settings: {
     styleCompat: 'web';
 };
 export type Settings = typeof settings;
+//# sourceMappingURL=settings.d.ts.map

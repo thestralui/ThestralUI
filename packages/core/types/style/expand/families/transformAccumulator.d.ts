@@ -5,3 +5,4 @@ export declare function addTransformValue(accumulator: TransformAccumulator, key
 export declare function removeTransformValue(accumulator: TransformAccumulator | undefined, key: string): void;
 export declare function getTransformPartKeys(accumulator: TransformAccumulator): string[];
 export declare function finalizeTransformAccumulator(accumulator: TransformAccumulator): any;
+//# sourceMappingURL=transformAccumulator.d.ts.map

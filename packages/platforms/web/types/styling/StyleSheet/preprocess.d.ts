@@ -6,7 +6,7 @@
  *
  * @flow
  */
-import type { ShadowStyles } from '../../rendering/dom/styleTypes';
+import type { ShadowStyles } from '../../rendering/dom/styleTypes.js';
 type BoxShadowStyle = {
     shadowColor?: string | number | null;
     shadowOffset?: ShadowStyles['shadowOffset'] | null;
@@ -35,3 +35,4 @@ export declare const createTextShadowValue: (style: TextShadowStyle) => void | s
 export declare const preprocess: <T extends Style>(originalStyle: T) => ProcessedStyle<T>;
 export declare const processStyle: typeof preprocess;
 export {};
+//# sourceMappingURL=preprocess.d.ts.map

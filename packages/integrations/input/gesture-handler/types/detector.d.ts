@@ -3,3 +3,4 @@ export declare function wrapGesture(detector: ComponentType<{
     gesture: unknown;
     children?: ReactNode;
 }>, gesture: unknown, children: ReactElement): ReactElement;
+//# sourceMappingURL=detector.d.ts.map

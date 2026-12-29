@@ -9,3 +9,4 @@ export declare function normalizeShadow({ shadowColor, shadowOffset, shadowOpaci
     } | undefined;
     shadowOpacity: any;
 };
+//# sourceMappingURL=normalizeShadow.d.ts.map

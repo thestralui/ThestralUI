@@ -1,4 +1,4 @@
-import type { CompatibilityRow } from './types';
+import type { CompatibilityRow } from './types.js';
 /**
  * Every deliberate difference between the ThestralUI DOM contract and the pinned
  * React Strict DOM release.
@@ -24,3 +24,4 @@ export declare const RSD_REFERENCE: Readonly<{
     date: string;
 }>;
 export declare const COMPATIBILITY: readonly CompatibilityRow[];
+//# sourceMappingURL=compatibility.d.ts.map

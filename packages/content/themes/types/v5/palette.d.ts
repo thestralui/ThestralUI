@@ -43,3 +43,4 @@ export declare function adjustPalettes<T extends Record<string, {
     dark: Record<string, string>;
 }>>(themes: T, adjustments: PaletteAdjustments<T>): T;
 export {};
+//# sourceMappingURL=palette.d.ts.map

@@ -42,3 +42,4 @@ declare class Linking {
 }
 declare const LinkingInstance: Linking;
 export { LinkingInstance as Linking };
+//# sourceMappingURL=index.d.ts.map

@@ -45,3 +45,4 @@ export declare function observeWheel(el: HTMLElement, listener: (event: WheelEve
 export declare function debugDrawPolygon(doc: Document, polygon: Point[], trough: Point[], cursor: Point, anchor: Point): void;
 export declare function debugClear(doc: Document): void;
 export {};
+//# sourceMappingURL=floating.d.ts.map

@@ -1,5 +1,5 @@
-import { normalizeColor } from '../rendering/dom';
-import { useWindowDimensions } from '../environment/useWindowDimensions/index';
+import { normalizeColor } from '../rendering/dom/index.js';
+import { useWindowDimensions } from '../environment/useWindowDimensions/index.js';
 export declare const navigation: {
     I18nManager: {
         readonly isRTL: boolean;
@@ -10,7 +10,7 @@ export declare const navigation: {
         select: (obj: any) => any;
         isTesting: boolean;
     };
-    StyleSheet: ((styles: import("./without-animated").GenericStyleProp<object>, options?: {
+    StyleSheet: ((styles: import("./without-animated.js").GenericStyleProp<object>, options?: {
         writingDirection: 'ltr' | 'rtl';
     }) => [string, {
         [x: string]: unknown;
@@ -31,34 +31,34 @@ export declare const navigation: {
         };
         create: <const T extends { [K in keyof T]: object | null | undefined; }>(styles: T) => T;
         compose: <T, U>(style1: T, style2: U) => T | U | [T, U];
-        flatten: typeof import(".").flattenStyle;
+        flatten: typeof import("./index.js").flattenStyle;
         getSheet: () => {
             id: string;
             textContent: string;
         };
         hairlineWidth: number;
     };
-    Pressable: import("react").NamedExoticComponent<Omit<import("../rendering/View/types").ViewProps, "children" | "style"> & {
-        children?: React.ReactNode | ((state: import("../input/Pressable/index").StateCallbackType) => React.ReactNode);
+    Pressable: import("react").NamedExoticComponent<Omit<import("../rendering/View/types.js").ViewProps, "children" | "style"> & {
+        children?: React.ReactNode | ((state: import("../input/Pressable/index.js").StateCallbackType) => React.ReactNode);
         delayLongPress?: number | null;
         delayPressIn?: number | null;
         delayPressOut?: number | null;
         disabled?: boolean | null;
-        onHoverIn?: import("../input/useHover").HoverEventsConfig['onHoverStart'];
-        onHoverOut?: import("../input/useHover").HoverEventsConfig['onHoverEnd'];
-        onLayout?: import("../rendering/View/types").ViewProps['onLayout'];
-        onLongPress?: import("./without-animated").PressResponderConfig['onLongPress'];
-        onPress?: import("./without-animated").PressResponderConfig['onPress'];
-        onPressIn?: import("./without-animated").PressResponderConfig['onPressStart'];
-        onPressMove?: import("./without-animated").PressResponderConfig['onPressMove'];
-        onPressOut?: import("./without-animated").PressResponderConfig['onPressEnd'];
-        style?: (import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined) | ((state: import("../input/Pressable/index").StateCallbackType) => import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined);
+        onHoverIn?: import("../input/useHover/index.js").HoverEventsConfig['onHoverStart'];
+        onHoverOut?: import("../input/useHover/index.js").HoverEventsConfig['onHoverEnd'];
+        onLayout?: import("../rendering/View/types.js").ViewProps['onLayout'];
+        onLongPress?: import("./without-animated.js").PressResponderConfig['onLongPress'];
+        onPress?: import("./without-animated.js").PressResponderConfig['onPress'];
+        onPressIn?: import("./without-animated.js").PressResponderConfig['onPressStart'];
+        onPressMove?: import("./without-animated.js").PressResponderConfig['onPressMove'];
+        onPressOut?: import("./without-animated.js").PressResponderConfig['onPressEnd'];
+        style?: (import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined) | ((state: import("../input/Pressable/index.js").StateCallbackType) => import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined);
         testOnly_hovered?: boolean | null;
         testOnly_pressed?: boolean | null;
     } & import("react").RefAttributes<HTMLElement>> & {
         displayName: string;
     };
-    ScrollView: import("react").ForwardRefExoticComponent<Omit<any, "ref"> & import("react").RefAttributes<import(".").ScrollViewRef>> & {
+    ScrollView: import("react").ForwardRefExoticComponent<Omit<any, "ref"> & import("react").RefAttributes<import("./index.js").ScrollViewRef>> & {
         displayName: string;
     };
     Text: import("react").ForwardRefExoticComponent<{
@@ -68,9 +68,9 @@ export declare const navigation: {
         numberOfLines?: number | null;
         onPress?: (e: any) => void;
         selectable?: boolean;
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/Text/types").TextStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/Text/types.js").TextStyle> | undefined;
         testID?: string | null;
-    } & Omit<import("../rendering/View/types").ViewProps, "accessibilityRole" | "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & Omit<import("../rendering/View/types.js").ViewProps, "accessibilityRole" | "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     TextInput: import("react").ForwardRefExoticComponent<{
@@ -105,7 +105,7 @@ export declare const navigation: {
         onScroll?: (e: any) => void;
         onSubmitEditing?: (e: any) => void;
         placeholder?: string | null;
-        placeholderTextColor?: import("../rendering/types").ColorValue | null;
+        placeholderTextColor?: import("../rendering/types.js").ColorValue | null;
         returnKeyType?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
         secureTextEntry?: boolean | null;
         selectTextOnFocus?: boolean | null;
@@ -113,11 +113,11 @@ export declare const navigation: {
             start: number;
             end?: number;
         };
-        selectionColor?: import("../rendering/types").ColorValue | null;
+        selectionColor?: import("../rendering/types.js").ColorValue | null;
         spellCheck?: boolean | null;
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/TextInput/types").TextInputStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/TextInput/types.js").TextInputStyle> | undefined;
         value?: string | null;
-    } & Omit<import("../rendering/View/types").ViewProps, "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & Omit<import("../rendering/View/types.js").ViewProps, "dir" | "style"> & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
         State: {
             _currentlyFocusedNode: object | null;
@@ -139,7 +139,7 @@ export declare const navigation: {
         onFocus?: (e: any) => void;
         onKeyDown?: (e: any) => void;
         onKeyUp?: (e: any) => void;
-        onLayout?: (e: import("../rendering/types").LayoutEvent) => void;
+        onLayout?: (e: import("../rendering/types.js").LayoutEvent) => void;
         onMoveShouldSetResponder?: (e: any) => boolean;
         onMoveShouldSetResponderCapture?: (e: any) => boolean;
         onResponderEnd?: (e: any) => void;
@@ -157,7 +157,7 @@ export declare const navigation: {
         onStartShouldSetResponder?: (e: any) => boolean;
         onStartShouldSetResponderCapture?: (e: any) => boolean;
         pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
-        style?: import("../rendering/types").GenericStyleProp<import("../rendering/View/types").ViewStyle> | undefined;
+        style?: import("../rendering/types.js").GenericStyleProp<import("../rendering/View/types.js").ViewStyle> | undefined;
         testID?: string | null;
         dataSet?: object | null;
         onMouseDown?: (e: any) => void;
@@ -183,8 +183,9 @@ export declare const navigation: {
             rel?: string | null;
             target?: string | null;
         } | null;
-    } & import("../rendering/View/types").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types").PlatformMethods>> & {
+    } & import("../rendering/View/types.js").AccessibilityProps & import("react").RefAttributes<HTMLElement & import("../rendering/types.js").PlatformMethods>> & {
         displayName: string;
     };
     useWindowDimensions: typeof useWindowDimensions;
 };
+//# sourceMappingURL=navigation.d.ts.map

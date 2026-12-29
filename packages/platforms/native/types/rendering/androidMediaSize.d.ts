@@ -2,3 +2,4 @@ export declare function androidMediaSize(value: unknown, frame: Record<string, u
     size: number;
     origin: number;
 } | undefined;
+//# sourceMappingURL=androidMediaSize.d.ts.map

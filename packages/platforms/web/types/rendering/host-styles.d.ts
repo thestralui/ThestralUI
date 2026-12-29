@@ -13,3 +13,4 @@ export declare function bindHostStyles(host: {
     hostAtomicStyles: typeof hostAtomicStyles;
 }): void;
 export declare function insertStyleRules(rules: RulesToInsert): void;
+//# sourceMappingURL=host-styles.d.ts.map

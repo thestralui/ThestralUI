@@ -1,4 +1,4 @@
-import { flip, shift, type ArrowOptions, type Middleware, type MiddlewareState, type OffsetOptions, type SizeOptions } from './Floating';
+import { flip, shift, type ArrowOptions, type Middleware, type MiddlewareState, type OffsetOptions, type SizeOptions } from './Floating.js';
 import type { PositionOptions } from '@thestralui/contracts/overlay/positioning';
 interface PopupOptions {
     isWeb: boolean;
@@ -13,3 +13,4 @@ interface PopupOptions {
 }
 export declare function popupMiddleware({ isWeb, offsetOptions, allowFlip, stayInFrame, arrowEl, arrowSize, resize, applyResize, applySize, }: PopupOptions): Middleware[];
 export {};
+//# sourceMappingURL=popup.d.ts.map

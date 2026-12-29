@@ -5,3 +5,4 @@ export declare function NativeRefreshControl({ host: RefreshControl, ...props }:
     host: JSXElementConstructor<RefreshProps>;
 }): import("react").JSX.Element;
 export {};
+//# sourceMappingURL=refresh-control.d.ts.map

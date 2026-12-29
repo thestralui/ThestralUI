@@ -39,3 +39,4 @@ export declare const defaultTemplates: Record<"dark_alt1" | "dark_alt2" | "dark_
     borderColorFocus: number;
     colorTransparent: number;
 }>;
+//# sourceMappingURL=defaultTemplates.d.ts.map

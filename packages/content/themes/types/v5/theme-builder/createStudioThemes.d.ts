@@ -5,3 +5,4 @@ export declare function createStudioThemes(props: BuildThemeSuiteProps): {
         [x: string]: string;
     } & Record<string, string>>;
 };
+//# sourceMappingURL=createStudioThemes.d.ts.map

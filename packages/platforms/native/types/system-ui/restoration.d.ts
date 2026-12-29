@@ -8,3 +8,4 @@ export declare function openSheetSnapshot<T>(host: MaterialState | undefined, ke
     save(value: T | null): void;
 };
 export {};
+//# sourceMappingURL=restoration.d.ts.map

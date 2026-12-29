@@ -8,3 +8,4 @@ export declare function crumbMenu(origin: React.SyntheticEvent['target']): {
         focus: (index: number) => void;
     };
 } | undefined;
+//# sourceMappingURL=breadcrumb-focus.d.ts.map

@@ -4,3 +4,4 @@ export declare function rgba(colorInt: number): {
     b: number;
     a: number;
 };
+//# sourceMappingURL=rgba.d.ts.map

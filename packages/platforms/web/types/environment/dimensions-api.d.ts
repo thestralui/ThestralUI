@@ -13,3 +13,4 @@ export declare function dimensions(visual: boolean): {
     removeEventListener: (_type: 'change', handler: Listener, owner?: Window | undefined) => void;
 };
 export {};
+//# sourceMappingURL=dimensions-api.d.ts.map

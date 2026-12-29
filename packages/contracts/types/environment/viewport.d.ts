@@ -19,3 +19,4 @@ export interface Viewport {
     subscribe(listener: WindowSizeListener): () => void;
     matchMedia: MatchMedia;
 }
+//# sourceMappingURL=viewport.d.ts.map

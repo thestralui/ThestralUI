@@ -3,3 +3,4 @@ export declare function readPlatform(): {
     version: number | string;
     isPad?: boolean;
 };
+//# sourceMappingURL=readPlatform.d.ts.map

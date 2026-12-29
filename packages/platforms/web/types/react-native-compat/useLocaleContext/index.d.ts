@@ -6,4 +6,5 @@
  *
  * @flow strict
  */
-export { useLocaleContext } from '../../rendering/dom';
+export { useLocaleContext } from '../../rendering/dom/index.js';
+//# sourceMappingURL=index.d.ts.map
