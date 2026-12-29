@@ -23,8 +23,12 @@ export interface Runtime<Config> {
             release?(): void;
         };
         gestures?: {
-            press?: {
+            press: {
                 enabled: boolean;
+                Gesture: unknown;
+                GestureDetector: unknown;
+                ScrollView: unknown;
+                RootView: unknown;
             };
             sheet?: object;
             ownership?: object;

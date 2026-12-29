@@ -19,7 +19,13 @@ export interface Runtime<Config> {
   input?: {
     web?: { release?(): void }
     gestures?: {
-      press?: { enabled: boolean }
+      press: {
+        enabled: boolean
+        Gesture: unknown
+        GestureDetector: unknown
+        ScrollView: unknown
+        RootView: unknown
+      }
       sheet?: object
       ownership?: object
       freeze?: { frozen: true; enabled: boolean; warned: boolean }
@@ -75,5 +81,13 @@ export function getGestures(): NonNullable<
   NonNullable<Runtime<unknown>['input']>['gestures']
 > {
   const input: NonNullable<Runtime<unknown>['input']> = (checkedRuntime().input ??= {})
-  return (input.gestures ??= {})
+  return (input.gestures ??= {
+    press: {
+      enabled: false,
+      Gesture: null,
+      GestureDetector: null,
+      ScrollView: null,
+      RootView: null,
+    },
+  })
 }

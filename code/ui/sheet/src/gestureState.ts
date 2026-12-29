@@ -1,8 +1,14 @@
-import { getSheetGestureHandlerState } from '@thestralui/native'
+import type { GestureState } from '@thestralui/native'
+import { getGestures } from './runtime'
 
 export type { GestureState as GestureHandlerState } from '@thestralui/native'
-export { getSheetGestureHandlerState as getGestureHandlerState }
 
 export function isGestureHandlerEnabled(): boolean {
-  return getSheetGestureHandlerState().enabled
+  return getGestureHandlerState().enabled
+}
+
+// A sheet can opt into native pans without enabling gesture presses.
+export function getGestureHandlerState(): GestureState {
+  const gestures = getGestures()
+  return (gestures.sheet as GestureState | undefined) ?? gestures.press
 }

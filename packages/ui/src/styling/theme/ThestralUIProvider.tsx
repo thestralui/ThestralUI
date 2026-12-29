@@ -34,7 +34,7 @@ export function ThestralUIProvider({
     const gestures = getGestures()
     gestures.freeze ??= {
       frozen: true,
-      enabled: !!gestures.press?.enabled,
+      enabled: gestures.press.enabled,
       warned: false,
     }
   }

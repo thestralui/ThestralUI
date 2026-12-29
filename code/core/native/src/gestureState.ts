@@ -5,18 +5,7 @@ import { getGestures } from './runtime'
 import type { GestureState } from './types'
 
 function press(): GestureState {
-  return (getGestures().press ??= {
-    enabled: false,
-    Gesture: null,
-    GestureDetector: null,
-    ScrollView: null,
-    RootView: null,
-  } as GestureState) as GestureState
-}
-
-// A sheet can opt into native pans without enabling gesture presses.
-export function getSheetGestureHandlerState(): GestureState {
-  return (getGestures().sheet as GestureState | undefined) ?? press()
+  return getGestures().press
 }
 
 function ownership(): PressOwnershipState {

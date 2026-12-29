@@ -19,7 +19,7 @@ export type { NativePortalState, GestureState, SafeAreaState, SafeAreaInsets, Sa
 export type { NativeMenuAdapter, NativeMenuModule } from "./nativeMenuState.js";
 export { getPortal } from "./portalState.js";
 export type { PortalAccessor } from "./portalState.js";
-export { getGestureHandler, getSheetGestureHandlerState } from "./gestureState.js";
+export { getGestureHandler } from "./gestureState.js";
 export { claimExternalPressOwnership as unstable_claimExternalPressOwnership, hasExternalPressOwnership as unstable_hasExternalPressOwnership, releaseExternalPressOwnership as unstable_releaseExternalPressOwnership } from "./gestureState.js";
 export type { ExternalPressOwnershipToken, GestureHandlerAccessor, PressGestureConfig } from "./gestureState.js";
 export type { GestureHandlerConfig } from "./setup-gesture-handler.js";

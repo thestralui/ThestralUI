@@ -36,7 +36,7 @@ export { getPortal } from './portalState'
 export type { PortalAccessor } from './portalState'
 
 // gesture handler
-export { getGestureHandler, getSheetGestureHandlerState } from './gestureState'
+export { getGestureHandler } from './gestureState'
 export {
   claimExternalPressOwnership as unstable_claimExternalPressOwnership,
   hasExternalPressOwnership as unstable_hasExternalPressOwnership,
