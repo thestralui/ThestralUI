@@ -1,15 +1,14 @@
 import { createElement, useState, type ReactNode } from 'react'
-import { Dimensions } from 'react-native'
-import { ScrollView } from '@thestralui/scroll-view'
+import { Dimensions } from '../../../runtime/ports/native-host'
+import { ScrollView } from '../../layout/scroll-view'
 import {
   getNativeCapabilities,
-  isAndroid,
-  isIos,
-  useConfiguration,
   shouldRenderNativePlatform,
-  type GetProps,
-} from '@thestralui/web'
-import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './ListItem'
+} from '../../../runtime/ports/control-mode'
+import { isAndroid, isIos } from '../../../runtime/environment'
+import { useConfiguration } from '../../../styling/ComponentContext'
+import { type GetProps } from '../../../styling/types/types'
+import type { ListItemBehaviorProps, ListItemFrame, useListItem } from './list-item.parts'
 
 // A custom accessory cannot be hosted by UIListContentConfiguration. Keep
 // the system body line and vertical content insets when React owns the row.
@@ -23,9 +22,9 @@ export const accessoryRow = isIos
         lineHeight: body.line / body.size,
       },
       labelColor:
-        (require('react-native') as typeof import('react-native')).PlatformColor?.(
-          'labelColor'
-        ) ?? 'color',
+        (
+          require('../../../runtime/ports/native-host') as typeof import('../../../runtime/ports/native-host')
+        ).PlatformColor?.('labelColor') ?? 'color',
     }
   : undefined
 

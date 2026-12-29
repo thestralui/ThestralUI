@@ -1,13 +1,11 @@
 'use client'
 
-import {
-  getStyleTags,
-  html,
-  type ThestralUIElement,
-  useMessages,
-  useTheme,
-  useThemeScheme,
-} from '@thestralui/core'
+import { getStyleTags } from '../../../runtime/ports/wrapStyleTags'
+import { html } from '../../../styling/html/html'
+import { type ThestralUIElement } from '../../../styling/types/types'
+import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useTheme } from '../../../styling/theme/useTheme'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import {
   Circle,
   G,
@@ -16,14 +14,18 @@ import {
   Polyline,
   Rect,
   Svg,
-  Text as SvgText,
-} from '@thestralui/react-native-svg'
-import { useDirection } from '@thestralui/use-direction'
+} from '../../../runtime/ports/vector'
+import * as Vector from '../../../runtime/ports/vector'
+import { useDirection } from '../../../hooks/use-direction'
 import { useEffect, useId, useRef, useState } from 'react'
-import { chartHeight, chartModel, type ChartProps } from './chartModel'
-import { formatControlMessage } from './formatControlMessage'
-import { useControlTypography } from './useControlTypography'
-import { observeChart, hasChartFocus, chartOffset } from './chartLayout'
+import { chartHeight, chartModel, type ChartProps } from './chart.model'
+import { formatControlMessage } from '../../../../../core/src/messages'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
+import {
+  observeChart,
+  hasChartFocus,
+  chartOffset,
+} from '../../../runtime/ports/chart-layout'
 
 const chartCSS = `
 .t-content-chart { position:relative; margin:0; width:100%; min-width:0; color:CanvasText; }
@@ -46,7 +48,6 @@ export function Chart(props: ChartProps) {
   const [activeIndex, setActive] = useState<number>()
   useEffect(() => {
     const element = ref.current
-    if (!(element instanceof HTMLDivElement)) return
     return observeChart(element, setWidth, setFontSize)
   }, [token.size])
   const { points, low, high, ticks } = chartModel(props)
@@ -130,7 +131,7 @@ export function Chart(props: ChartProps) {
               stroke="currentColor"
               strokeOpacity={0.18}
             />
-            <SvgText
+            <Vector.Text
               x={rtl ? left + plotWidth + 5 : left - 5}
               y={y(tick.value)}
               dominantBaseline="middle"
@@ -138,7 +139,7 @@ export function Chart(props: ChartProps) {
               fill="currentColor"
             >
               {tick.label}
-            </SvgText>
+            </Vector.Text>
           </G>
         ))}
         {props.mark === 'bar' &&
@@ -176,7 +177,7 @@ export function Chart(props: ChartProps) {
           ))}
         {points.map((p, i) =>
           i % stride === 0 ? (
-            <SvgText
+            <Vector.Text
               key={i}
               x={x(i)}
               y={end + fontSize + 4}
@@ -184,7 +185,7 @@ export function Chart(props: ChartProps) {
               fill="currentColor"
             >
               {p.label}
-            </SvgText>
+            </Vector.Text>
           ) : null
         )}
         {active && activeIndex != null && (

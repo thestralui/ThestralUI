@@ -1,4 +1,4 @@
-import { inputRange } from './inputControlModel'
+import { inputRange } from '../../../../../core/src/controls/input-range'
 
 // Track thickness is shared with the native meter, including flat-color fallbacks.
 export const gaugeTrack = { linear: 4, capacity: 8 } as const

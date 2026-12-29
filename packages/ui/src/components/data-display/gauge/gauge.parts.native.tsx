@@ -1,12 +1,20 @@
 'use client'
 
-import { View, useThemeScheme } from '@thestralui/core'
-import { useDirection } from '@thestralui/use-direction'
+import { View } from '../../../styling/View'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import { useDirection } from '../../../hooks/use-direction'
 import { useState } from 'react'
-import { I18nManager, processColor, type NativeSyntheticEvent } from 'react-native'
-import { nativeControlView } from '@thestralui/native'
-import { getNativeCapabilities, resolveControl } from '@thestralui/constants'
-import { gaugeReading, type GaugeGroupProps, type GaugeProps } from './gaugeModel'
+import {
+  I18nManager,
+  processColor,
+  type NativeSyntheticEvent,
+} from '../../../runtime/ports/native-host'
+import { nativeControlView } from '../../../runtime/ports/native-controls'
+import {
+  getNativeCapabilities,
+  resolveControl,
+} from '../../../runtime/ports/control-mode'
+import { gaugeReading, type GaugeGroupProps, type GaugeProps } from './gauge.model'
 
 // React Native converts Android ranges to signed integers, then floats.
 // Keep exact public units where possible and otherwise use the Material

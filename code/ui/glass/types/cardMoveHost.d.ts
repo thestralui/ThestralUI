@@ -1,8 +1,8 @@
 export declare const cardMoveHost: {
-    ownerOf: (control: HTMLElement) => Document;
-    observe(doc: Document, sync: () => void): () => void;
-    announce(doc: Document): void;
-    listenForCancel(doc: Document, cancel: () => void): () => void;
+    ownerOf: (control: React.ComponentRef<'span'>) => Document;
+    observe(doc: React.ComponentRef<'span'>['ownerDocument'], sync: () => void): () => void;
+    announce(doc: React.ComponentRef<'span'>['ownerDocument']): void;
+    listenForCancel(doc: React.ComponentRef<'span'>['ownerDocument'], cancel: () => void): () => void;
 };
 export declare function observeCommands(dispatch: (key: string, event: KeyboardEvent) => void): () => void;
 //# sourceMappingURL=cardMoveHost.d.ts.map

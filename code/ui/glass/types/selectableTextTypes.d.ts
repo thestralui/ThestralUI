@@ -1,5 +1,5 @@
-import type { GetProps, Text } from '@thestralui/core';
-export type SelectableTextProps = Omit<GetProps<typeof Text>, 'children' | 'render'> & {
+import type { SystemTextProps } from './interactionTypes.js';
+export type SelectableTextProps = Omit<SystemTextProps, 'children' | 'render'> & {
     children: string;
 };
 //# sourceMappingURL=selectableTextTypes.d.ts.map

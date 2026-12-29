@@ -1,31 +1,26 @@
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
-import { getThemedIconSize, useGetThemedIcon } from '@thestralui/helpers-thestralui'
-import { YStack } from '@thestralui/stacks'
-import type { TextParentStyles } from '@thestralui/text'
-import { SizableText, textParentProps, wrapChildrenInText } from '@thestralui/text'
-import type {
-  ColorTokens,
-  ComponentSize,
-  GetProps,
-  NativeValue,
-  SystemListItem,
-} from '@thestralui/web'
-import {
-  createStyledContext,
-  getConfig,
-  isAndroid as runtimeIsAndroid,
-  isThestralUIElement,
-  useTheme,
-  resolveSizing,
-  splitStyleProps,
-  styled,
-  View,
-} from '@thestralui/web'
+import { ControlSymbol } from '../../media/icon/control-symbol'
+import { labelTruncation } from '../../label-truncation'
+import { getThemedIconSize } from '../../media/icon/get-themed-icon-size'
+import { useGetThemedIcon } from '../../media/icon/use-get-themed-icon'
+import { YStack } from '../../layout/stack'
+import type { TextParentStyles } from '../../typography/text'
+import { SizableText, textParentProps, wrapChildrenInText } from '../../typography/text'
+import type { ColorTokens, ComponentSize, GetProps } from '../../../styling/types/types'
+import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { SystemListItem } from '../../../styling/systemComponents'
+import { createStyledContext } from '../../../styling/createStyledContext'
+import { getConfig } from '../../../styling/config'
+import { isAndroid as runtimeIsAndroid } from '../../../runtime/environment'
+import { isThestralUIElement } from '../../../styling/isThestralUIElement'
+import { useTheme } from '../../../styling/theme/useTheme'
+import { resolveSizing } from '../../../styling/resolveSizing'
+import { splitStyleProps } from '../../../styling/splitStyleProps'
+import { styled } from '../../../styling/styled'
+import { View } from '../../../styling/View'
 import type { ElementType, FunctionComponent, JSX, ReactNode } from 'react'
 import { Children, cloneElement, createContext, isValidElement, useId } from 'react'
 
-import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './nativeListItem'
+import { accessoryRow, getNativeListItemProps, useChoiceFrame } from './native-list-item'
 
 const isAndroid = process.env.THESTRALUI_TARGET !== 'web' && runtimeIsAndroid
 
@@ -41,19 +36,24 @@ type IconProp = JSX.Element | FunctionComponent<{ color?: any; size?: any }> | n
  * republishes them to its own descendants — which is the whole mechanism for
  * getting size and color from a ListItem down to its text and icons.
  */
-export const ListItemContext = createStyledContext<{
-  size?: string | boolean
-  variant?: 'outlined'
-  color?: ColorTokens | string
-}>({
-  size: undefined,
-  variant: undefined,
-  color: undefined,
-})
+export const ListItemContext = createItemContext()
 
-// The provider changes context without inserting a layout node. A Group can
-// index each item inside one Apply block independently.
-Object.assign(ListItemContext.Provider, { isGroupScopeProvider: true })
+function createItemContext() {
+  const ListItemContext = createStyledContext<{
+    size?: string | boolean
+    variant?: 'outlined'
+    color?: ColorTokens | string
+  }>({
+    size: undefined,
+    variant: undefined,
+    color: undefined,
+  })
+
+  // The provider changes context without inserting a layout node. A Group can
+  // index each item inside one Apply block independently.
+  Object.assign(ListItemContext.Provider, { isGroupScopeProvider: true })
+  return ListItemContext
+}
 
 // structural layout and the disabled pointer-event block. Sizing (padding,
 // font) lives in a skin — see thestralui's components/ListItem.tsx
@@ -269,7 +269,7 @@ export function useListItem<Props extends ListItemBehaviorProps>(
           ))))
   const webHost =
     process.env.THESTRALUI_TARGET === 'web' &&
-    isValidElement<React.HTMLAttributes<HTMLElement>>(host.render)
+    isValidElement<React.HTMLAttributes<React.ComponentRef<'span'>>>(host.render)
       ? host.render
       : undefined
   const webTag = webHost?.type ?? host.render

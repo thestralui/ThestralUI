@@ -1,6 +1,7 @@
-import { useDrawnControl } from './drawnDesign'
-import { Text, View } from '@thestralui/core'
-import { useControlTypography } from './useControlTypography'
+import { useDrawnControl } from '../../../behaviors/control-mode/drawnDesign'
+import { Text } from '../../../styling/Text'
+import { View } from '../../../styling/View'
+import { useControlTypography } from '../../../styling/typography/useControlTypography'
 
 export function GaugeLabels(props: Parameters<typeof GaugeLabelsContent>[0]) {
   if (!useDrawnControl('Gauge', 'GaugeLabels')) return null

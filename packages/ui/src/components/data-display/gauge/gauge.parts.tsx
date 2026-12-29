@@ -1,15 +1,18 @@
 'use client'
 
-import { getToken, html, useTheme, type Token } from '@thestralui/core'
-import { Svg, Circle } from '@thestralui/react-native-svg'
-import { useDirection } from '@thestralui/use-direction'
-import { GaugeLabels } from './GaugeLabels'
+import { getToken } from '../../../styling/config'
+import { html } from '../../../styling/html/html'
+import { useTheme } from '../../../styling/theme/useTheme'
+import { type Token } from '../../../styling/types/types'
+import { Svg, Circle } from '../../../runtime/ports/vector'
+import { useDirection } from '../../../hooks/use-direction'
+import { GaugeLabels } from './gauge-labels'
 import {
   gaugeReading,
   gaugeTrack,
   type GaugeGroupProps,
   type GaugeProps,
-} from './gaugeModel'
+} from './gauge.model'
 
 export function GaugeGroup({
   readings,

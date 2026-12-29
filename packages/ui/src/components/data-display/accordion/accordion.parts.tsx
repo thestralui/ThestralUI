@@ -1,29 +1,32 @@
-import { canFocusTrigger } from './triggerHost'
-import {
-  controlLabel,
-  createStyledHOC,
-  createRefComponent,
-  getConfig,
-  useConfiguration,
-  shouldRenderNativePlatform,
-  type NativeValue,
-} from '@thestralui/core'
-import { Collapsible } from '@thestralui/collapsible'
-import { createCollection } from '@thestralui/collection'
-import { useComposedRefs } from '@thestralui/compose-refs'
+import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
+import { canFocusTrigger } from '../../../runtime/ports/trigger'
+import { controlLabel } from '../../../behaviors/accessibility/controlLabel'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { createRefComponent } from '../../../runtime/refs/compose-refs'
+import { getConfig } from '../../../styling/config'
+import { useConfiguration } from '../../../styling/ComponentContext'
+import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
+import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { Collapsible } from '../collapsible'
+import { createCollection } from '../../../behaviors/collection/Collection'
+import { useComposedRefs } from '../../../runtime/refs'
 import {
   isAndroid,
   isWeb as runtimeIsWeb,
   useIsomorphicLayoutEffect,
-} from '@thestralui/constants'
-import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core'
-import { View, createStyledContext, styled } from '@thestralui/core'
-import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
-import { YStack } from '@thestralui/stacks'
-import { H1, wrapChildrenInText } from '@thestralui/text'
-import { useControllableState } from '@thestralui/use-controllable-state'
-import { useDirection } from '@thestralui/use-direction'
-import { useKeyboardTarget } from '@thestralui/web/internal-runtime'
+} from '../../../runtime/environment'
+import type { GetProps, ThestralUIElement } from '../../../styling/types/types'
+import type { GetRef } from '../../../styling/types/GetRef'
+import { View } from '../../../styling/View'
+import { createStyledContext } from '../../../styling/createStyledContext'
+import { styled } from '../../../styling/styled'
+import { composeEventHandlers } from '../../../styling/composeEventHandlers'
+import { withStaticProperties } from '../../../styling/withStaticProperties'
+import { YStack } from '../../layout/stack'
+import { H1, wrapChildrenInText } from '../../typography/text'
+import { useControllableState } from '../../../hooks/use-controllable-state'
+import { useDirection } from '../../../hooks/use-direction'
+import { useKeyboardTarget } from '../../../runtime/overlay/keyboard'
 import * as React from 'react'
 
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
@@ -57,47 +60,28 @@ interface AccordionMultipleProps extends AccordionImplMultipleProps {
 
 const ACCORDION_CONTEXT = 'Accordion'
 
-const AccordionComponent = createRefComponent<
-  AccordionElement,
-  ScopedProps<AccordionSingleProps | AccordionMultipleProps>
->((props: ScopedProps<AccordionSingleProps | AccordionMultipleProps>, forwardedRef) => {
-  const { type, ...accordionProps } = props
-  const singleProps = accordionProps as AccordionImplSingleProps
-  const multipleProps = accordionProps as AccordionImplMultipleProps
+const AccordionComponent = createAccordionComponent()
+function createAccordionComponent() {
+  const AccordionComponent = createRefComponent<
+    AccordionElement,
+    ScopedProps<AccordionSingleProps | AccordionMultipleProps>
+  >((props: ScopedProps<AccordionSingleProps | AccordionMultipleProps>, forwardedRef) => {
+    const { type, ...accordionProps } = props
+    const singleProps = accordionProps as AccordionImplSingleProps
+    const multipleProps = accordionProps as AccordionImplMultipleProps
 
-  return (
-    <Collection.Provider scope={props.__scopeAccordion || ACCORDION_CONTEXT}>
-      {type === 'multiple' ? (
-        <AccordionImplMultiple {...multipleProps} ref={forwardedRef} />
-      ) : (
-        <AccordionImplSingle {...singleProps} ref={forwardedRef} />
-      )}
-    </Collection.Provider>
-  )
-})
-
-AccordionComponent.displayName = ACCORDION_NAME
-
-AccordionComponent.propTypes = {
-  type(props: { type?: string; value?: unknown; defaultValue?: unknown }) {
-    const value = props.value || props.defaultValue
-    if (props.type && !['single', 'multiple'].includes(props.type)) {
-      return new Error(
-        'Invalid prop `type` supplied to `Accordion`. Expected one of `single | multiple`.'
-      )
-    }
-    if (props.type === 'multiple' && typeof value === 'string') {
-      return new Error(
-        'Invalid prop `type` supplied to `Accordion`. Expected `single` when `defaultValue` or `value` is type `string`.'
-      )
-    }
-    if (props.type === 'single' && Array.isArray(value)) {
-      return new Error(
-        'Invalid prop `type` supplied to `Accordion`. Expected `multiple` when `defaultValue` or `value` is type `string[]`.'
-      )
-    }
-    return null
-  },
+    return (
+      <Collection.Provider scope={props.__scopeAccordion || ACCORDION_CONTEXT}>
+        {type === 'multiple' ? (
+          <AccordionImplMultiple {...multipleProps} ref={forwardedRef} />
+        ) : (
+          <AccordionImplSingle {...singleProps} ref={forwardedRef} />
+        )}
+      </Collection.Provider>
+    )
+  })
+  AccordionComponent.displayName = ACCORDION_NAME
+  return AccordionComponent
 }
 
 /* -----------------------------------------------------------------------------------------------*/
@@ -323,9 +307,11 @@ const AccordionImpl = createRefComponent<AccordionImplElement, AccordionImplProp
         !ACCORDION_KEYS[orientation].includes(key)
       )
         return
-      const target = event.target as HTMLElement
+      const target = event.target as React.ComponentRef<'span'>
       const triggerCollection = getItems().filter((item) => {
-        const el = item.ref.current as (HTMLElement & { disabled?: boolean }) | undefined
+        const el = item.ref.current as
+          | (React.ComponentRef<'span'> & { disabled?: boolean })
+          | undefined
         if (!el || item.disabled || el.disabled) return false
         if (!isWeb) return true
         return canFocusTrigger(el)
@@ -496,64 +482,67 @@ function linkItemParts(children: React.ReactNode, baseId: string) {
  * `AccordionItem` contains all of the parts of a collapsible section inside of an `Accordion`.
  */
 
-const AccordionItem = createRefComponent<
-  AccordionItemElement,
-  ScopedProps<AccordionItemProps>
->((props: ScopedProps<AccordionItemProps>, forwardedRef) => {
-  const { __scopeAccordion, value, ...accordionItemProps } = props
-  const accordionContext = useAccordionContext(__scopeAccordion)
-  const valueContext = useAccordionValueContext(__scopeAccordion)
-  const triggerId = React.useId()
-  const parts = React.useMemo(
-    () => (isWeb ? linkItemParts(accordionItemProps.children, triggerId) : undefined),
-    [accordionItemProps.children, triggerId]
-  )
-  const [labels, setLabels] = React.useState<string[]>([])
-  const initial = labels.length ? undefined : parts
-  const registerLabel = React.useCallback((id: string) => {
-    setLabels((current) => [...current, id])
-    return () => setLabels((current) => current.filter((label) => label !== id))
-  }, [])
-  const open = valueContext.value.includes(value)
-  const disabled = accordionContext.disabled || props.disabled
+const AccordionItem = createAccordionItem()
+function createAccordionItem() {
+  const AccordionItem = createRefComponent<
+    AccordionItemElement,
+    ScopedProps<AccordionItemProps>
+  >((props: ScopedProps<AccordionItemProps>, forwardedRef) => {
+    const { __scopeAccordion, value, ...accordionItemProps } = props
+    const accordionContext = useAccordionContext(__scopeAccordion)
+    const valueContext = useAccordionValueContext(__scopeAccordion)
+    const triggerId = React.useId()
+    const parts = React.useMemo(
+      () => (isWeb ? linkItemParts(accordionItemProps.children, triggerId) : undefined),
+      [accordionItemProps.children, triggerId]
+    )
+    const [labels, setLabels] = React.useState<string[]>([])
+    const initial = labels.length ? undefined : parts
+    const registerLabel = React.useCallback((id: string) => {
+      setLabels((current) => [...current, id])
+      return () => setLabels((current) => current.filter((label) => label !== id))
+    }, [])
+    const open = valueContext.value.includes(value)
+    const disabled = accordionContext.disabled || props.disabled
 
-  return (
-    <AccordionItemProvider
-      scope={__scopeAccordion}
-      open={open}
-      disabled={disabled}
-      triggerId={triggerId}
-      initialControls={open ? initial?.controls : undefined}
-      defaultTriggerId={initial?.defaultTriggerId}
-      defaultPanelId={initial?.defaultPanelId}
-      labelId={labels[0] ?? initial?.label}
-      registerLabel={registerLabel}
-    >
-      <Collapsible
-        __disclosureComponent="Accordion"
-        native={accordionContext.native}
-        {...(accordionContext.native && { dir: accordionContext.direction })}
-        data-orientation={accordionContext.orientation}
-        data-state={open ? 'open' : 'closed'}
-        {...accordionItemProps}
-        {...(parts && { children: parts.children })}
-        __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
-        ref={forwardedRef}
-        disabled={disabled}
+    return (
+      <AccordionItemProvider
+        scope={__scopeAccordion}
         open={open}
-        onOpenChange={(open) => {
-          if (open) {
-            valueContext.onItemOpen(value)
-          } else {
-            valueContext.onItemClose(value)
-          }
-        }}
-      />
-    </AccordionItemProvider>
-  )
-})
-
-AccordionItem.displayName = ITEM_NAME
+        disabled={disabled}
+        triggerId={triggerId}
+        initialControls={open ? initial?.controls : undefined}
+        defaultTriggerId={initial?.defaultTriggerId}
+        defaultPanelId={initial?.defaultPanelId}
+        labelId={labels[0] ?? initial?.label}
+        registerLabel={registerLabel}
+      >
+        <Collapsible
+          __disclosureComponent="Accordion"
+          native={accordionContext.native}
+          {...(accordionContext.native && { dir: accordionContext.direction })}
+          data-orientation={accordionContext.orientation}
+          data-state={open ? 'open' : 'closed'}
+          {...accordionItemProps}
+          {...(parts && { children: parts.children })}
+          __scopeCollapsible={__scopeAccordion || ACCORDION_CONTEXT}
+          ref={forwardedRef}
+          disabled={disabled}
+          open={open}
+          onOpenChange={(open) => {
+            if (open) {
+              valueContext.onItemOpen(value)
+            } else {
+              valueContext.onItemClose(value)
+            }
+          }}
+        />
+      </AccordionItemProvider>
+    )
+  })
+  AccordionItem.displayName = ITEM_NAME
+  return AccordionItem
+}
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionHeader
@@ -570,8 +559,12 @@ type AccordionHeaderProps = PrimitiveHeading3Props &
  * `AccordionHeader` contains the content for the parts of an `AccordionItem` that will be visible
  * whether or not its content is collapsed.
  */
-const AccordionHeader = createRefComponent<AccordionHeaderElement, AccordionHeaderProps>(
-  (props: ScopedProps<AccordionHeaderProps>, forwardedRef) => {
+const AccordionHeader = createAccordionHeader()
+function createAccordionHeader() {
+  const AccordionHeader = createRefComponent<
+    AccordionHeaderElement,
+    AccordionHeaderProps
+  >((props: ScopedProps<AccordionHeaderProps>, forwardedRef) => {
     const { __scopeAccordion, ...headerProps } = props
     const accordionContext = useAccordionContext(__scopeAccordion)
     const itemContext = useAccordionItemContext(__scopeAccordion)
@@ -601,10 +594,10 @@ const AccordionHeader = createRefComponent<AccordionHeaderElement, AccordionHead
         ref={forwardedRef}
       />
     )
-  }
-)
-
-AccordionHeader.displayName = HEADER_NAME
+  })
+  AccordionHeader.displayName = HEADER_NAME
+  return AccordionHeader
+}
 
 /* -------------------------------------------------------------------------------------------------
  * AccordionTrigger
@@ -818,12 +811,12 @@ const HeightAnimator = createStyledHOC(View, (props, ref) => {
   useIsomorphicLayoutEffect(() => {
     if (!pinned) return
     if (isWeb) {
-      void (outerRef.current as HTMLElement | null)?.offsetHeight
+      void (outerRef.current as React.ComponentRef<'span'> | null)?.offsetHeight
       setPinnedHeight(null)
       return
     }
-    const frame = requestAnimationFrame(() => setPinnedHeight(null))
-    return () => cancelAnimationFrame(frame)
+    const frame = requestFrame(() => setPinnedHeight(null))
+    return () => cancelFrame(frame)
   }, [pinned])
 
   React.useEffect(() => () => clearTimeout(settleTimerRef.current), [])

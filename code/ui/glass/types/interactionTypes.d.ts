@@ -1,3 +1,5 @@
+import type { GetProps, Text } from '@thestralui/core';
+export type SystemTextProps = GetProps<typeof Text>;
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { MenuItem } from './menuModel.js';
