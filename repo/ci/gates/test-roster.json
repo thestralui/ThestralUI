@@ -8533,6 +8533,9 @@
       "devtools/bundlers/metro/test/islandCSS.test.ts": [
         "island CSS follows the serialized dependencies and prelude in module order"
       ],
+      "devtools/bundlers/metro/test/islandMinifier.test.ts": [
+        "island mappings stay inside the generated module when a pure factory is inlined"
+      ],
       "devtools/bundlers/metro/test/metroResolver.test.ts": [
         "accepts the metro 0.87 resolver that expo sdk 58 ships",
         "resolves asset requires without a compiler source record",
