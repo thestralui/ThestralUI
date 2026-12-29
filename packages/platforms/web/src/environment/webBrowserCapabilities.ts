@@ -1,6 +1,7 @@
 import { isClient } from './webEnvironment'
 
-export const isChrome: boolean = !!globalThis.navigator?.userAgent?.includes('Chrome')
+export const isChrome: boolean = /* @__PURE__ */ (() =>
+  !!globalThis.navigator?.userAgent?.includes('Chrome'))()
 
 export const isWebTouchable: boolean =
   isClient &&
