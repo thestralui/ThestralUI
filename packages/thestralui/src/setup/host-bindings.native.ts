@@ -76,8 +76,6 @@ import { bindStackTheme } from '@thestralui/ui/runtime/ports/stack-theme'
 import * as stackThemeHost from '@thestralui/native/styling/stack-theme'
 import { bindSymbol } from '@thestralui/ui/runtime/ports/symbol'
 import * as symbolHost from '@thestralui/native/system-ui/symbol'
-import { bindSystemColors } from '@thestralui/ui/runtime/ports/system-colors'
-import * as systemColorsHost from '@thestralui/native/styling/system-colors'
 import { bindTabBounds } from '@thestralui/ui/runtime/ports/tab-bounds'
 import * as tabBoundsHost from '@thestralui/native/rendering/tab-bounds'
 import { bindTextFeatures } from '@thestralui/ui/runtime/ports/text-features'
@@ -154,7 +152,6 @@ export function installHostBindings() {
   bindSheetWindow({ sheetWindow: sheetWindowHost.sheetWindow })
   bindStackTheme({ stackTheme: stackThemeHost.stackTheme })
   bindSymbol({ renderSystemSymbol: symbolHost.renderSystemSymbol })
-  bindSystemColors({ systemColors: systemColorsHost.systemColors })
   bindTabBounds({ nativeTabBounds: tabBoundsHost.nativeTabBounds })
   bindTextFeatures({ hasTextFeature: textFeaturesHost.hasTextFeature })
   bindTextInput({

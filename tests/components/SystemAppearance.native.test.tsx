@@ -44,8 +44,7 @@ test('each UIKit preference reaches the subscriber, live settings win the initia
   await import('./configure')
   const { performHaptic, useSystemPreferences } =
     await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
-  const { systemColorTokens } =
-    await import('@thestralui/ui/styling/theme/resolve-system-colors.native')
+  const { systemColorTokens } = await import('thestralui/glass/native')
   const renders: SystemPreferences[] = []
   function Reader() {
     renders.push(useSystemPreferences())

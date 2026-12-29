@@ -12,4 +12,4 @@ export {
   minimumNestedControlSize,
 } from '@thestralui/ui/components/overlays/presentation/presentation-metrics'
 export * from './services'
-export * from '@thestralui/ui/styling/theme/resolve-system-colors'
+export * from './resolve-system-colors'
