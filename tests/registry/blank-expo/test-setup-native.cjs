@@ -4,7 +4,7 @@ const Module = require('module')
 
 const originalRequire = Module.prototype.require
 const safeAreaContextMock = require('./tests/native-safe-area.cjs')
-const nativePressability = require('@thestralui/fake-react-native/pressability')
+const nativePressability = require('@thestralui/test-native/pressability')
 
 Module.prototype.require = function (id) {
   if (
@@ -20,7 +20,7 @@ Module.prototype.require = function (id) {
     return { __esModule: true, default: nativePressability }
   }
   if (id === 'react-native' || id.startsWith('react-native/')) {
-    return originalRequire.call(this, '@thestralui/fake-react-native')
+    return originalRequire.call(this, '@thestralui/test-native')
   }
   return originalRequire.apply(this, arguments)
 }

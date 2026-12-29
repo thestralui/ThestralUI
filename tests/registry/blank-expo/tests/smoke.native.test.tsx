@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { describe, expect, test, vi } from 'vitest-native'
 
 import { App } from '../src/App'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 
 type TestNode = { props: Record<string, any> }
 type Rendered = {

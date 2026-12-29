@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { StyleObjectValue, createThestralUI } from '@thestralui/web'
-import { Text } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { StyleObjectValue, createThestralUI } from 'thestralui/styling'
+import { Text } from 'thestralui/tailwind'
 import { findRule, splitTailwindStyles } from './utils'
 
 // text-* is value-disambiguated (align vs fontSize); leading-* is lineHeight.

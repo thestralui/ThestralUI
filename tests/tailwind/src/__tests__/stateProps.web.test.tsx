@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { StyleObjectValue, createThestralUI, getConfig } from '@thestralui/web'
-import { getTailwindClassPlan } from '../candidate'
-import { View } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { StyleObjectValue, createThestralUI, getConfig } from 'thestralui/styling'
+import { getTailwindClassPlan } from '@thestralui/tailwind/candidate'
+import { View } from 'thestralui/tailwind'
 import { findRule, splitTailwindStyles } from './utils'
 
 beforeAll(() => {

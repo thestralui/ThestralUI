@@ -3,9 +3,9 @@
  * and the composedResolver.
  */
 import { beforeAll, describe, expect, test } from 'vitest'
-import { createThestralUI, styled, View } from '@thestralui/web'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { composedResolver } from '../composedResolver'
+import { createThestralUI, styled, View } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { composedResolver } from '@thestralui/tailwind/composedResolver'
 
 beforeAll(() => {
   createThestralUI(getDefaultThestralUIConfig() as any)

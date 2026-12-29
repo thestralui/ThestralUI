@@ -1,1 +1,1 @@
-export { createThestralUICompilerHost } from '@thestralui/static'
+export { createThestralUICompilerHost } from '@thestralui/compiler'

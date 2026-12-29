@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { StyleObjectValue, createThestralUI } from '@thestralui/web'
-import { View } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { StyleObjectValue, createThestralUI } from 'thestralui/styling'
+import { View } from 'thestralui/tailwind'
 import { findRule, splitTailwindStyles } from './utils'
 
 // two-segment transform utilities (translate-x/translate-y) and their composition with

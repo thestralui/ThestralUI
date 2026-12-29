@@ -13,14 +13,14 @@ import path from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { compile as compileWithNode } from '@tailwindcss/node'
 
-import { thestraluiPlugin } from '../vite'
+import { thestraluiPlugin } from '@thestralui/vite-plugin/tailwind'
 import {
   createTailwindScannerState,
   isThestralUICoreResetCSS,
   TAILWIND_RESOLVED_ID,
   TAILWIND_VIRTUAL_ID,
   updateTailwindForWatchChange,
-} from '../vite/state'
+} from '@thestralui/vite-plugin/internal'
 
 const temporaryRoots: string[] = []
 const require = createRequire(import.meta.url)
@@ -176,8 +176,8 @@ describe('the Tailwind Vite plugin', () => {
   })
 
   test('preserves plugin order and stylesheet IDs in both published entries', async () => {
-    const esm = await import('@thestralui/tailwind/vite')
-    const cjs: typeof esm = require('@thestralui/tailwind/vite')
+    const esm = await import('@thestralui/vite-plugin/tailwind')
+    const cjs: typeof esm = require('@thestralui/vite-plugin/tailwind')
     const order = plugins.map(({ name }) => ({ name }))
     for (const entry of [esm, cjs]) {
       expect(entry.thestraluiPlugin()).toMatchObject(order)
@@ -195,7 +195,7 @@ describe('the Tailwind Vite plugin', () => {
   })
 
   test('layers the ThestralUI core reset so Tailwind theme and utilities order after it', async () => {
-    const resetPath = require.resolve('@thestralui/core/reset.css')
+    const resetPath = require.resolve('thestralui/reset.css')
     const reset = await readFile(resetPath, 'utf8')
 
     expect(isThestralUICoreResetCSS(resetPath)).toBe(true)

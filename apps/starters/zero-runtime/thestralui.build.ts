@@ -1,4 +1,4 @@
-import type { ThestralUIBuildOptions } from '@thestralui/types'
+import type { ThestralUIBuildOptions } from '@thestralui/compiler/config'
 
 /**
  * `THESTRALUI_ZERO_ISLANDS=0` builds the same app with no declared island, which

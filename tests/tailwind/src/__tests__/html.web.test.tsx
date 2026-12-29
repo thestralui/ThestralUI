@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from '@thestralui/web'
-import { html as regularHtml } from '@thestralui/core'
-import { View, html } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui/styling'
+import { html as regularHtml } from 'thestralui/styling'
+import { View, html } from 'thestralui/tailwind'
 import { resolvedStyle, splitTailwindStyles } from './utils'
 
 /**

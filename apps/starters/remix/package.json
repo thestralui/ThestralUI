@@ -14,7 +14,6 @@
   "dependencies": {
     "@react-router/node": "^7.18.0",
     "@react-router/serve": "^7.18.0",
-    "@thestralui/config": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-router": "^7.18.0",

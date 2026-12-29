@@ -1,8 +1,8 @@
 import { useRef, type ComponentProps, type ElementType, type JSX } from 'react'
 import { describe, expectTypeOf, test } from 'vitest'
 
-import { Text, View, styled } from '../index'
-import type { TailwindViewElement } from '../types'
+import { Text, View, styled } from 'thestralui/tailwind'
+import type { TailwindViewElement } from 'thestralui/tailwind'
 
 type JSXProps<C extends ElementType> = JSX.LibraryManagedAttributes<C, ComponentProps<C>>
 

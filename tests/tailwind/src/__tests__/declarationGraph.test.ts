@@ -39,21 +39,25 @@ function listDeclarationFiles(entry: string) {
 
 describe('the shipped tailwind declaration graph', () => {
   test('stays on the private frontend seam', () => {
-    const files = listDeclarationFiles('types/index.d.ts')
+    const files = listDeclarationFiles(
+      '../../packages/thestralui/types/entries/tailwind.d.ts'
+    )
 
     expect(
-      files.some((file) => file.endsWith('/core/core/types/internal-runtime.d.ts'))
+      files.some((file) => file.endsWith('/thestralui/types/setup/internal-runtime.d.ts'))
     ).toBe(true)
     expect(
-      files.some((file) => file.endsWith('/core/web/types/internal-runtime.d.ts'))
+      files.some((file) =>
+        file.endsWith('/thestralui/types/setup/styling/internal-runtime.d.ts')
+      )
     ).toBe(true)
 
     const regularFrontendDeclarations = files.filter((file) =>
       [
-        '/core/web/types/types.d.ts',
-        '/core/web/types/styled.d.ts',
-        '/core/web/types/views/View.d.ts',
-        '/core/web/types/views/Text.d.ts',
+        '/ui/types/styling/types.d.ts',
+        '/ui/types/styling/styled.d.ts',
+        '/ui/types/styling/views/View.d.ts',
+        '/ui/types/styling/views/Text.d.ts',
       ].some((suffix) => file.endsWith(suffix))
     )
 
@@ -61,11 +65,15 @@ describe('the shipped tailwind declaration graph', () => {
   })
 
   test('is unreachable from the regular core type entry', () => {
-    const files = listDeclarationFiles('../core/types/index.d.ts')
-
-    expect(files.some((file) => file.endsWith('/core/core/types/runtime.d.ts'))).toBe(
-      true
+    const files = listDeclarationFiles(
+      '../../packages/thestralui/types/entries/styling.d.ts'
     )
-    expect(files.filter((file) => file.includes('/core/tailwind/'))).toEqual([])
+
+    expect(
+      files.some((file) => file.endsWith('/thestralui/types/setup/runtime.d.ts'))
+    ).toBe(true)
+    expect(
+      files.filter((file) => file.includes('/integrations/styling/tailwind/'))
+    ).toEqual([])
   })
 })

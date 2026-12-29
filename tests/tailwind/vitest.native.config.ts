@@ -45,11 +45,11 @@ export default defineConfig({
       },
       {
         find: /^react-native$/,
-        replacement: require.resolve('@thestralui/fake-react-native'),
+        replacement: require.resolve('@thestralui/test-native'),
       },
       {
         find: /^react-native\/.*$/,
-        replacement: require.resolve('@thestralui/fake-react-native'),
+        replacement: require.resolve('@thestralui/test-native'),
       },
     ],
   },
@@ -58,13 +58,18 @@ export default defineConfig({
     server: {
       deps: {
         // let vite resolve thestralui's .native.js graph instead of node's cjs loader
-        inline: [/@thestralui\//, /react-native-(?:reanimated|worklets)/],
+        inline: [
+          /\bthestralui\//,
+          /react-native-svg/,
+          /react-native-(?:reanimated|worklets)/,
+        ],
       },
     },
     environment: 'node',
     // runs reanimated's mock on its JS module instead of the native one
     setupFiles: [
-      require.resolve('../../packages/vite-plugin-internal/src/test-setup-native.ts'),
+      require.resolve('../support/vite-plugin-internal/src/test-setup-native.cjs'),
+      require.resolve('../support/vite-plugin-internal/src/test-setup-native.ts'),
     ],
     include: ['src/__tests__/**/*.native.test.tsx'],
   },

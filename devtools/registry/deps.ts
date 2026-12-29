@@ -38,8 +38,8 @@ export function extractImportSpecifiers(source: string): string[] {
 
 // npm package name for a bare/scoped specifier:
 //   'thestralui'                 -> 'thestralui'
-//   '@thestralui/ui'             -> '@thestralui/ui'
-//   '@thestralui/ui/reset.css'   -> '@thestralui/ui'
+//   '@thestralui/presets'             -> '@thestralui/presets'
+//   '@thestralui/presets/v6'   -> '@thestralui/presets'
 //   'react-native/Libraries'  -> 'react-native'
 export function packageNameOf(spec: string): string {
   if (spec.startsWith('@')) {

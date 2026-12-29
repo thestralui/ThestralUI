@@ -4,22 +4,22 @@
  * These are the tests the audit said were missing. Pure-transform tests (does the codemod
  * emit the right STRING) + a web paint gallery passed while the converted classes did NOT
  * all resolve correctly at runtime. Each test here takes a SOURCE thestralui prop, runs the
- * real converter (@thestralui/to-tailwind), feeds the emitted className into the package-selected
+ * real converter (@thestralui/cli/to-tailwind), feeds the emitted className into the package-selected
  * runtime (getSplitStyles), and asserts the RESOLVED STYLE — and, where it matters, that it
  * equals the style the SOURCE PROP itself resolves to.
  *
- * Config is @thestralui/config/v6 defaultConfig — the exact config the app template uses.
+ * Config is thestralui/presets/v6 defaultConfig — the exact config the app template uses.
  * A real theme is passed to getSplitStyles (as createComponent does) so theme-var colors and
  * embedded shadow tokens resolve exactly as they do in the app.
  */
 
 import { beforeAll, describe, expect, test } from 'vitest'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { thestraluiToTailwind } from '@thestralui/to-tailwind'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
+import { thestraluiToTailwind } from '@thestralui/cli/to-tailwind'
 
-import { createThestralUI } from '@thestralui/web'
-import { resolveTailwindClassName } from '../candidate'
-import { Text, View } from '../index'
+import { createThestralUI } from 'thestralui/styling'
+import { resolveTailwindClassName } from '@thestralui/tailwind/candidate'
+import { Text, View } from 'thestralui/tailwind'
 import { resolvedStyle, splitTailwindStyles } from './utils'
 
 let CFG: any

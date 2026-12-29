@@ -7,13 +7,15 @@
 // Each named size projects the shared control sizing table into static variants.
 import {
   nativeControlTarget,
+  ControlSymbol,
+  labelTruncation,
   Select as SelectBehavior,
   SelectNativeComponentContext,
   type SelectProps as SelectBehaviorProps,
   type SelectScopedProps,
   SizableText,
 } from 'thestralui/unstyled'
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+
 const small = { fontSize: 'sm', lineHeight: 'sm' } as const
 
 // The label size variant shared by Select options, native Select and tab triggers.
@@ -26,7 +28,6 @@ const controlTextSize = {
   true: small,
 } as const
 
-import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import {
   type ComponentSize,
   createStyledContext,
@@ -34,9 +35,8 @@ import {
   isWeb,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
-
-import { htmlTemplates } from '@thestralui/web/internal-runtime'
+  htmlTemplates,
+} from 'thestralui/styling'
 
 export type SelectSize = ComponentSize | boolean
 

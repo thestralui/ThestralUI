@@ -9,16 +9,17 @@ import {
   isIos,
   isWeb,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 import {
   nativeControlTarget,
   Label as UiLabel,
   getBodyTextColor,
   labelText,
+  useInlineText,
+  withPlainLabel,
 } from 'thestralui/unstyled'
 
-import { useInlineText, withPlainLabel } from '@thestralui/text/internal-runtime'
 import { useState } from 'react'
 
 const LabelFrame = styled(UiLabel, {

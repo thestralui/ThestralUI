@@ -1,6 +1,6 @@
 import { animationsCSS } from './animations'
-import { createV6Config } from '@thestralui/config/v6-base'
-import { createThestralUI } from '@thestralui/core'
+import { createV6Config } from '@thestralui/presets/v6-base'
+import { createThestralUI } from 'thestralui'
 
 /**
  * A narrowed config, which is the whole CSS-size lever the mode gives an app.

@@ -1,10 +1,10 @@
 import { join } from 'node:path'
 
 // repo root (this file is devtools/registry/config.ts)
-export const repoRoot = join(import.meta.dir, '../..')
+export const repoRoot = join(import.meta.dirname, '../..')
 
 export const skinSourceRoot = join(repoRoot, 'packages/ui/src/components')
-export const skinPackagePath = join(repoRoot, 'code/ui/thestralui/package.json')
+export const skinPackagePath = join(repoRoot, 'packages/thestralui/package.json')
 
 // where generated registry artifacts are written (checked in, served in CI)
 export const outDir = join(repoRoot, 'repo/release/registry/json')

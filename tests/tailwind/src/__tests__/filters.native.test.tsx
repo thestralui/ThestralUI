@@ -1,9 +1,9 @@
-import { isAndroid } from '@thestralui/constants'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI } from '@thestralui/web'
+import { isAndroid } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { View } from '../index'
+import { View } from 'thestralui/tailwind'
 import { splitTailwindStyles, styleOf } from './utils'
 
 beforeAll(() => {

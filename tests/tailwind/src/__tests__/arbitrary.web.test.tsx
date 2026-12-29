@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { StyleObjectRules } from '@thestralui/helpers'
-import { StyleObjectValue, createThestralUI, getConfig } from '@thestralui/web'
-import { Text, View } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { StyleObjectRules } from 'thestralui/styling'
+import { StyleObjectValue, createThestralUI, getConfig } from 'thestralui/styling'
+import { Text, View } from 'thestralui/tailwind'
 import { findRule, splitTailwindStyles } from './utils'
 
 // standard tailwind arbitrary values: prop-[value] uses the bracketed CSS directly.

@@ -23,7 +23,7 @@ The island imports the sheet parts it renders by name. Its CSS driver in
 sheet's CSS easing and spring physics from the same `quick` preset. The
 dashboard resolves its `medium` transition at build time. If you need to
 parse arbitrary transition expressions in the browser, use the general
-`@thestralui/config/animations-css` driver.
+`thestralui/animations/css` driver.
 
 The Metro production build collects the island's named ThestralUI imports
 and prebundles those dependencies as shared ES modules. Metro still owns

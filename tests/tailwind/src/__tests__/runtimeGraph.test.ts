@@ -4,7 +4,7 @@ import { build } from 'esbuild'
 import { describe, expect, test } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const repositoryRoot = new URL('../../../../../', import.meta.url).pathname
+const repositoryRoot = new URL('../../../../', import.meta.url).pathname
 
 async function bundledInputs(
   entry: string,
@@ -44,11 +44,15 @@ describe('the shipped frontend runtime graphs', () => {
     )
 
     expect(
-      files.some((file) => file.endsWith('/compiler/static/dist/esm/compilerHost.mjs'))
+      files.some((file) => file.endsWith('/compiler/dist/esm/static/compilerHost.mjs'))
     ).toBe(true)
-    for (const module of ['tooling', 'ast/valueParser', 'programs/modifierRegistry']) {
+    for (const module of [
+      'grammar/tooling',
+      'parse/valueParser',
+      'vocabulary/modifierRegistry',
+    ]) {
       expect(
-        files.some((file) => file.endsWith(`/core/style-grammar/dist/esm/${module}.mjs`)),
+        files.some((file) => file.endsWith(`/core/dist/esm/style/${module}.mjs`)),
         module
       ).toBe(true)
     }
@@ -69,8 +73,8 @@ describe('the shipped frontend runtime graphs', () => {
         files.some((file) =>
           file.endsWith(
             native
-              ? '/core/tailwind/dist/esm/index.native.js'
-              : '/core/tailwind/dist/esm/index.mjs'
+              ? '/thestralui/dist/esm/entries/tailwind.native.js'
+              : '/thestralui/dist/esm/entries/tailwind.mjs'
           )
         )
       ).toBe(true)
@@ -78,8 +82,8 @@ describe('the shipped frontend runtime graphs', () => {
         files.some((file) =>
           file.endsWith(
             native
-              ? '/core/core/dist/esm/theme-update.native.js'
-              : '/core/core/dist/esm/theme-update.mjs'
+              ? '/thestralui/dist/esm/entries/theme-update.native.js'
+              : '/thestralui/dist/esm/entries/theme-update.mjs'
           )
         )
       ).toBe(true)
@@ -87,17 +91,23 @@ describe('the shipped frontend runtime graphs', () => {
         files.some((file) =>
           file.endsWith(
             native
-              ? '/core/style-grammar/dist/esm/runtime.native.js'
-              : '/core/style-grammar/dist/esm/runtime.mjs'
+              ? '/core/dist/esm/style/grammar/runtime.native.js'
+              : '/core/dist/esm/style/grammar/runtime.mjs'
           )
         )
       ).toBe(true)
-      expect(files.filter((file) => file.includes('/compiler/vite-plugin/'))).toEqual([])
-      for (const module of ['modifierVocabulary', 'scanFlatValue', 'clauseIdentity']) {
+      expect(files.filter((file) => file.includes('/devtools/bundlers/vite/'))).toEqual(
+        []
+      )
+      for (const module of [
+        'vocabulary/modifiers',
+        'parse/scanFlatValue',
+        'parse/clauseIdentity',
+      ]) {
         expect(
           files.some((file) =>
             file.endsWith(
-              `/core/style-grammar/dist/esm/runtime/${module}${native ? '.native.js' : '.mjs'}`
+              `/core/dist/esm/style/${module}${native ? '.native.js' : '.mjs'}`
             )
           ),
           module
@@ -105,7 +115,7 @@ describe('the shipped frontend runtime graphs', () => {
       }
       expect(
         files.filter((file) =>
-          /\/core\/style-grammar\/dist\/esm\/(?:ast\/(?:payloadShape|serializePayload|valueParser)|programs\/(?:clauseCapability|clauseSources|evaluateProgram|lowerProgram|modifierRegistry|programEligibility|programHash|programs)|shorthands\/(?:backgroundFamily|borderFamily|fontShorthand|geometricShorthand|textDecorationFamily|transformFamily|transition(?:Align|Legacy|Native)?)|tooling\/(?:candidateTarget|table|tooling(?:Annotations|Diagnostics|Format|Registry)))(?:\.native)?\.(?:mjs|js)$/.test(
+          /\/core\/dist\/esm\/(?:style\/expand\/families\/backgroundFamily|style\/expand\/families\/borderFamily|style\/expand\/families\/fontShorthand|style\/expand\/families\/geometricShorthand|style\/expand\/families\/textDecorationFamily|style\/expand\/families\/transformFamily|style\/expand\/transition\/transition|style\/expand\/transition\/transitionAlign|style\/expand\/transition\/transitionLegacy|style\/expand\/transition\/transitionNative|style\/grammar\/tooling|style\/grammar\/tooling\/table|style\/parse\/payloadShape|style\/parse\/valueParser|style\/resolve\/capability|style\/resolve\/clauseSources|style\/resolve\/evaluateProgram|style\/resolve\/mergePrograms|style\/resolve\/programEligibility|style\/to-css\/lowerProgram|style\/to-css\/programHash|style\/to-native\/serializePayload|style\/tooling\/candidateTarget|style\/tooling\/toolingAnnotations|style\/tooling\/toolingDiagnostics|style\/tooling\/toolingFormat|style\/vocabulary\/modifierRegistry|toolingRegistry)(?:\.native)?\.(?:mjs|js)$/.test(
             file
           )
         )
@@ -114,26 +124,30 @@ describe('the shipped frontend runtime graphs', () => {
   )
 
   test('the tailwind root uses the private runtime without regular roots or native setup', async () => {
-    const files = await bundledInputs('code/core/tailwind/dist/esm/index.mjs')
+    const files = await bundledInputs('packages/thestralui/dist/esm/entries/tailwind.mjs')
 
-    expect(files.some((file) => file.endsWith('/core/tailwind/dist/esm/index.mjs'))).toBe(
-      true
-    )
     expect(
-      files.some((file) => file.endsWith('/core/core/dist/esm/internal-runtime.mjs'))
+      files.some((file) => file.endsWith('/thestralui/dist/esm/entries/tailwind.mjs'))
     ).toBe(true)
     expect(
-      files.some((file) => file.endsWith('/core/web/dist/esm/internal-runtime.mjs'))
+      files.some((file) =>
+        file.endsWith('/thestralui/dist/esm/setup/internal-runtime.mjs')
+      )
+    ).toBe(true)
+    expect(
+      files.some((file) =>
+        file.endsWith('/thestralui/dist/esm/setup/styling/internal-runtime.mjs')
+      )
     ).toBe(true)
     expect(
       files.filter(
         (file) =>
-          file.endsWith('/core/core/dist/esm/index.mjs') ||
-          file.endsWith('/core/web/dist/esm/index.js') ||
-          file.includes('/core/config/') ||
-          file.includes('/core/react-native-media-driver/') ||
-          file.includes('/core/to-tailwind/') ||
-          file.includes('/core/tailwind/dist/esm/vite') ||
+          file.endsWith('/thestralui/dist/esm/entries/styling.mjs') ||
+          file.endsWith('/thestralui/dist/esm/entries/index.mjs') ||
+          file.includes('/content/presets/') ||
+          file.includes('/thestralui/dist/esm/setup/media/') ||
+          file.includes('/cli/dist/esm/to-tailwind/') ||
+          file.includes('/bundlers/vite/dist/esm/tailwind') ||
           file.includes('/node_modules/@tailwindcss/') ||
           file.includes('/node_modules/tailwindcss/')
       )
@@ -141,15 +155,15 @@ describe('the shipped frontend runtime graphs', () => {
   })
 
   test('the regular core root cannot reach the tailwind frontend', async () => {
-    const files = await bundledInputs('code/core/core/dist/esm/index.mjs')
+    const files = await bundledInputs('packages/thestralui/dist/esm/entries/styling.mjs')
 
-    expect(files.some((file) => file.endsWith('/core/core/dist/esm/index.mjs'))).toBe(
-      true
-    )
+    expect(
+      files.some((file) => file.endsWith('/thestralui/dist/esm/entries/styling.mjs'))
+    ).toBe(true)
     expect(
       files.filter(
         (file) =>
-          file.includes('/core/tailwind/') ||
+          file.includes('/integrations/styling/tailwind/') ||
           file.includes('/node_modules/@tailwindcss/') ||
           file.includes('/node_modules/tailwindcss/')
       )

@@ -1,10 +1,10 @@
 import type { FixtureTokens } from './fixtureConfig'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, getConfig } from '@thestralui/web'
-import { html as regularHtml } from '@thestralui/core'
-import { html, styled } from '../index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, getConfig } from 'thestralui/styling'
+import { html as regularHtml } from 'thestralui/styling'
+import { html, styled } from 'thestralui/tailwind'
 import { splitTailwindStyles, styleOf } from './utils'
 
 /**

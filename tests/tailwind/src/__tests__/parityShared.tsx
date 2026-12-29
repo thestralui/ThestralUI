@@ -7,16 +7,13 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { StyleObjectProperty, StyleObjectValue } from '@thestralui/helpers'
-import { thestraluiToTailwind } from '@thestralui/to-tailwind'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
+import { StyleObjectProperty, StyleObjectValue } from 'thestralui/styling'
+import { thestraluiToTailwind } from '@thestralui/cli/to-tailwind'
 
-import { Text, View } from '../index'
+import { Text, View } from 'thestralui/tailwind'
 import { splitTailwindStyles } from './utils'
-import {
-  propToTailwindPrefix,
-  standaloneValueProps,
-} from '@thestralui/style-grammar/tooling'
+import { propToTailwindPrefix, standaloneValueProps } from '@thestralui/tailwind/tooling'
 
 function classOf(out: string): string {
   const m = /className="([^"]*)"/.exec(out)

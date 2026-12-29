@@ -13,12 +13,12 @@ import {
 import {
   type Combined,
   withStaticProperties,
-  createRefComponent,
   createStyledHOC,
   type GetProps,
   type GetRef,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
+import { createRefComponent } from 'thestralui/hooks'
 
 const handleMetrics = {
   height: 10,

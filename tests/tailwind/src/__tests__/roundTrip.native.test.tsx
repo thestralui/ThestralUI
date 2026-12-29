@@ -12,12 +12,12 @@ process.env.THESTRALUI_TARGET = 'native'
 
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { Dimensions } from 'react-native'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { thestraluiToTailwind } from '@thestralui/to-tailwind'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
+import { thestraluiToTailwind } from '@thestralui/cli/to-tailwind'
 
-import { createThestralUI } from '@thestralui/web'
-import { resolveTailwindClassName } from '../candidate'
-import { Text, View } from '../index'
+import { createThestralUI } from 'thestralui/styling'
+import { resolveTailwindClassName } from '@thestralui/tailwind/candidate'
+import { Text, View } from 'thestralui/tailwind'
 import { splitTailwindStyles } from './utils'
 
 let CFG: any

@@ -1,7 +1,7 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
-import { Text, View, styled } from '../index'
-import type { TailwindTextProps, TailwindViewProps } from '../types'
+import { Text, View, styled } from 'thestralui/tailwind'
+import type { TailwindTextProps, TailwindViewProps } from 'thestralui/tailwind'
 
 type HasKey<T, K> = K extends keyof T ? true : false
 

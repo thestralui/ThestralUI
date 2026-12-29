@@ -10,13 +10,13 @@ import {
   type ComponentSize,
   type GetProps,
   type ThestralUIElement,
-  createRefComponent,
   isWeb,
   resolveSizing,
   style,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
+import { createRefComponent } from 'thestralui/hooks'
 
 import type * as React from 'react'
 

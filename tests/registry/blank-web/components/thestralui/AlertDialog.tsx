@@ -1,12 +1,8 @@
 'use client'
 
 import { AlertDialog as UiAlertDialog } from 'thestralui/unstyled'
-import {
-  createRefComponent,
-  styled,
-  type ThestralUIElement,
-  withStaticProperties,
-} from '@thestralui/core'
+import { createRefComponent } from 'thestralui/hooks'
+import { styled, type ThestralUIElement, withStaticProperties } from 'thestralui/styling'
 
 import type * as React from 'react'
 import { dialogContentStyles, dialogOverlayStyles } from './Dialog'

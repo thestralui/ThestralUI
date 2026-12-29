@@ -71,7 +71,7 @@ async function check() {
   const exportIssues = checkSkinPackageExports(skins)
   if (exportIssues.length) {
     fail(
-      `thestralui skin package exports are stale (run \`bun repo/release/generate-registry.ts build\` and commit):\n  ${exportIssues.join('\n  ')}`
+      `thestralui skin package exports are stale (update packages/thestralui/package.json):\n  ${exportIssues.join('\n  ')}`
     )
   }
   ok(`registry artifacts are up to date (${registry.items.length} item(s))`)

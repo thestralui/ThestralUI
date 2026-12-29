@@ -24,7 +24,7 @@
 //
 // Nothing is on by default: every facet is opt-in at the use site.
 
-import { getConfig, isWeb } from 'thestralui/unstyled'
+import { getConfig, isWeb } from 'thestralui/styling'
 
 // chrome facets — one property family each, static styles only.
 

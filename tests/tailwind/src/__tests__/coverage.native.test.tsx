@@ -1,11 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import type { FrontendClassPlanEntry } from '@thestralui/core/internal-runtime'
-import { createThestralUI, getConfig } from '@thestralui/web'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import type { FrontendClassPlanEntry } from '@thestralui/contracts/styling/syntax'
+import { createThestralUI, getConfig } from 'thestralui/styling'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { createNativeCoverageCheck } from '../../scripts/native-coverage'
-import { resolveTailwindCandidate } from '../candidate'
-import * as composer from '../composedResolver'
-import { Text, View } from '../index'
+import { resolveTailwindCandidate } from '@thestralui/tailwind/candidate'
+import * as composer from '@thestralui/tailwind/composedResolver'
+import { Text, View } from 'thestralui/tailwind'
 import { splitTailwindStyles, styleOf } from './utils'
 
 beforeAll(() => {

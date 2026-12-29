@@ -1,10 +1,13 @@
 import type {
   FrontendClassPlanEntry,
   StyleFrontendConfig,
-} from '@thestralui/core/internal-runtime'
-import { stylePropsAll } from '@thestralui/helpers'
-import { resolveTailwindCandidate, resolveTailwindClassName } from '../src/candidate'
-import { composedResolver } from '../src/composedResolver'
+} from '@thestralui/contracts/styling/syntax'
+import { stylePropsAll } from 'thestralui/styling'
+import {
+  resolveTailwindCandidate,
+  resolveTailwindClassName,
+} from '@thestralui/tailwind/candidate'
+import { composedResolver } from '@thestralui/tailwind/composedResolver'
 
 const nativeBehaviorProps = new Set([
   'container',

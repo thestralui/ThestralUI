@@ -1,6 +1,6 @@
-import { ThestralUIProvider } from '@thestralui/core'
-import { ThemeUpdate } from '@thestralui/core/theme-update'
-import { View } from '@thestralui/tailwind'
+import { ThestralUIProvider } from 'thestralui/styling'
+import { ThemeUpdate } from 'thestralui'
+import { View } from 'thestralui/tailwind'
 import { createElement, type ComponentProps } from 'react'
 
 type ProviderProps = ComponentProps<typeof ThestralUIProvider>

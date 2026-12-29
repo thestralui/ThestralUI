@@ -16,7 +16,7 @@ import {
   createStyledContext,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 export type CardSize = ComponentSize | boolean
 

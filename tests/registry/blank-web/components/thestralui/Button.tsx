@@ -34,9 +34,9 @@ import {
   styled,
   Theme,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
-import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
+import { GlassButton, type GlassButtonProps } from 'thestralui/glass/native-button'
 
 import { isValidElement } from 'react'
 

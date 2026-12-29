@@ -1,11 +1,11 @@
-import type { SplitStyleProps, ThestralUIComponentState } from '@thestralui/web'
-import { getSplitStyles, normalizeStyle } from '@thestralui/web'
+import type { SplitStyleProps, ThestralUIComponentState } from 'thestralui/styling'
+import { getSplitStyles, normalizeStyle } from 'thestralui/styling'
 import {
   StyleObjectIdentifier,
   StyleObjectProperty,
   StyleObjectPseudo,
   StyleObjectRules,
-} from '@thestralui/helpers'
+} from 'thestralui/styling'
 
 const emptyObj = {} as any
 

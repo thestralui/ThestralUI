@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { StyleObjectValue, createThestralUI } from '@thestralui/web'
-import { Text, View } from '../index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { StyleObjectValue, createThestralUI } from 'thestralui/styling'
+import { Text, View } from 'thestralui/tailwind'
 import { findRule, splitTailwindStyles } from './utils'
 
 // standard tailwind utilities that styleMode previously passed through as no-op classes.

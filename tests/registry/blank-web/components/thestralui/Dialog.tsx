@@ -10,7 +10,7 @@
 // ThemeableStack) live on the unstyled DialogContent frame, so
 // `<Dialog.Content elevate bordered>` keeps working; this skin only adds the
 // static background/border/padding/radius.
-import { createStyledHOC, styled, withStaticProperties } from '@thestralui/core'
+import { createStyledHOC, styled, withStaticProperties } from 'thestralui/styling'
 
 import { Dialog as UiDialog, useDialogContext } from 'thestralui/unstyled'
 import type * as React from 'react'

@@ -6,12 +6,12 @@
  */
 
 import { beforeAll, describe, expect, test } from 'vitest'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
 
-import { thestraluiToTailwind } from '@thestralui/to-tailwind'
+import { thestraluiToTailwind } from '@thestralui/cli/to-tailwind'
 
-import { createThestralUI } from '@thestralui/web'
-import { View } from '../index'
+import { createThestralUI } from 'thestralui/styling'
+import { View } from 'thestralui/tailwind'
 import { resolvedStyle, splitTailwindStyles } from './utils'
 
 beforeAll(() => {

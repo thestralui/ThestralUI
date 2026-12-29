@@ -1,13 +1,13 @@
 import type { FixtureTokens } from './fixtureConfig'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { safeAreaVariableNames } from '@thestralui/style-grammar/runtime'
-import { View as CoreView, createThestralUI, getConfig } from '@thestralui/web'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { safeAreaVariableNames } from '@thestralui/core/style-grammar/runtime'
+import { View as CoreView, createThestralUI, getConfig } from 'thestralui/styling'
 import { createRequire } from 'node:module'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 
-import { getTailwindClassPlan } from '../candidate'
-import { tailwindStyleFrontend } from '../frontend'
-import { Text, View, styled } from '../index'
+import { getTailwindClassPlan } from '@thestralui/tailwind/candidate'
+import { tailwindStyleFrontend } from '@thestralui/tailwind/frontend'
+import { Text, View, styled } from 'thestralui/tailwind'
 import { splitTailwindStyles, styleOf } from './utils'
 
 beforeAll(() => {

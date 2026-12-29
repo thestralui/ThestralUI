@@ -12,7 +12,7 @@ import {
   resolveSizing,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 export type RadioGroupSize = ComponentSize | boolean
 

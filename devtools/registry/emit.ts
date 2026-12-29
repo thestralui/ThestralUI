@@ -77,10 +77,9 @@ export function writeRegistryTo(dir: string, registry: Registry): void {
 }
 
 export async function writeRegistry(): Promise<Registry> {
-  const { registry, skins } = await buildRegistry()
+  const { registry } = await buildRegistry()
   mkdirSync(outDir, { recursive: true })
   writeRegistryTo(outDir, registry)
-  writeSkinPackageExports(skins)
   return registry
 }
 
@@ -105,27 +104,35 @@ export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageEx
         return [
           `./${subpath}`,
           {
-            types: `./types/components/${base}.d.ts`,
-            'react-native': `./dist/esm/components/${base}.native.js`,
-            browser: `./dist/esm/components/${base}.mjs`,
-            module: `./dist/esm/components/${base}.mjs`,
-            import: `./dist/esm/components/${base}.mjs`,
-            require: `./dist/cjs/components/${base}.cjs`,
-            default: `./dist/esm/components/${base}.mjs`,
+            types: `./types/entries/${subpath}.d.ts`,
+            'react-native': `./dist/esm/entries/${subpath}.native.js`,
+            browser: `./dist/esm/entries/${subpath}.mjs`,
+            module: `./dist/esm/entries/${subpath}.mjs`,
+            import: `./dist/esm/entries/${subpath}.mjs`,
+            require: `./dist/cjs/entries/${subpath}.cjs`,
+            default: `./dist/esm/entries/${subpath}.mjs`,
           },
         ]
       })
   )
 }
 
-function isGeneratedSkinExport(value: unknown): boolean {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    'types' in value &&
-    typeof value.types === 'string' &&
-    value.types.startsWith('./types/components/')
+// A registry skin is a standalone entry that imports a .skin module. Text is
+// a built-in typography view with no registry manifest.
+function pointsAtSkin(subpath: string, target: unknown): boolean {
+  if (
+    !target ||
+    typeof target !== 'object' ||
+    !('types' in target) ||
+    typeof target.types !== 'string' ||
+    subpath === './text' ||
+    subpath === '.'
   )
+    return false
+  const entry = target.types.match(/^\.\/types\/entries\/([^/]+)\.d\.ts$/)?.[1]
+  if (!entry) return false
+  const source = join(repoRoot, 'packages/thestralui/src/entries', entry + '.ts')
+  return existsSync(source) && /\.skin['"]/.test(readFileSync(source, 'utf8'))
 }
 
 export function checkSkinPackageExports(skins: Skin[]): string[] {
@@ -140,32 +147,11 @@ export function checkSkinPackageExports(skins: Skin[]): string[] {
     }
   }
   for (const [subpath, target] of Object.entries(actual)) {
-    if (isGeneratedSkinExport(target) && !(subpath in expected)) {
+    if (pointsAtSkin(subpath, target) && !(subpath in expected)) {
       issues.push(`${subpath} points to a skin that no longer exists`)
     }
   }
   return issues
-}
-
-function writeSkinPackageExports(skins: Skin[]): void {
-  const pkg = JSON.parse(readFileSync(skinPackagePath, 'utf8'))
-  const expected = buildSkinPackageExports(skins)
-  const expectedKeys = new Set(Object.keys(expected))
-  const nextExports: Record<string, unknown> = {}
-  let inserted = false
-
-  for (const [subpath, target] of Object.entries(pkg.exports ?? {})) {
-    if (!inserted && subpath === './unstyled') {
-      Object.assign(nextExports, expected)
-      inserted = true
-    }
-    if (expectedKeys.has(subpath) || isGeneratedSkinExport(target)) continue
-    nextExports[subpath] = target
-  }
-  if (!inserted) Object.assign(nextExports, expected)
-
-  pkg.exports = nextExports
-  writeFileSync(skinPackagePath, `${JSON.stringify(pkg, null, 2)}\n`)
 }
 
 type DriftEntry = {

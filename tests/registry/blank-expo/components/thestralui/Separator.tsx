@@ -4,7 +4,7 @@
 // layout + the collapsed 1px rule, transparent by default) + the default v2-look
 // skin (theme line color). Single skin definition; the shadcn registry item is
 // generated from this file.
-import { type GetProps, styled } from '@thestralui/core'
+import { type GetProps, styled } from 'thestralui/styling'
 
 import { Separator as UiSeparator } from 'thestralui/unstyled'
 

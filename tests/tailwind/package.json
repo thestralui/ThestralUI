@@ -1,0 +1,32 @@
+{
+  "name": "@thestralui/tailwind-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit:coverage": "bun scripts/audit-coverage.ts",
+    "test:web": "vitest --run --config ./vitest.config.ts",
+    "test:native": "vitest --run --config ./vitest.native.config.ts",
+    "test:types": "vitest --typecheck --run --config ./vitest.config.ts",
+    "test": "bun run test:web && bun run test:native"
+  },
+  "devDependencies": {
+    "@tailwindcss/node": "4.3.0",
+    "@tailwindcss/oxide": "4.3.0",
+    "@thestralui/cli": "workspace:*",
+    "@thestralui/compiler": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@thestralui/test-config": "workspace:*",
+    "@thestralui/test-native": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "@thestralui/vite-plugin": "workspace:*",
+    "@thestralui/web": "workspace:*",
+    "react": "19.3.0",
+    "thestralui": "workspace:*",
+    "typescript": "7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "4.1.11",
+    "@thestralui/tailwind": "workspace:*",
+    "@thestralui/contracts": "workspace:*"
+  }
+}

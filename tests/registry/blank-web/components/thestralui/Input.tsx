@@ -17,7 +17,7 @@ import {
   shouldRenderNativePlatform,
   styled,
   Theme,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 import {
   nativeControlTarget,

@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, getConfig } from '@thestralui/web'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, getConfig } from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { resolveTailwindClassName } from '../candidate'
+import { resolveTailwindClassName } from '@thestralui/tailwind/candidate'
 
 beforeAll(() => {
   createThestralUI(getDefaultThestralUIConfig() as any)

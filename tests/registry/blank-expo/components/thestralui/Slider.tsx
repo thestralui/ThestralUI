@@ -10,13 +10,14 @@ import {
   type WithDeclaredVariants,
   type ThestralUIElement,
   createStyledHOC,
-  createRefComponent,
   createStyledContext,
   isWeb,
   shouldRenderNativePlatform,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
+
+import { createRefComponent } from 'thestralui/hooks'
 
 import type * as React from 'react'
 

@@ -1,4 +1,4 @@
-import config from '../../code/ui/thestralui/thestralui.config'
+import config from '../../packages/thestralui/thestralui.config'
 import { discoverSkins } from './manifests'
 import type { SkinManifest } from './types'
 
