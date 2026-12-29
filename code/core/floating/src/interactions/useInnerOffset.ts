@@ -24,7 +24,6 @@ export function useInnerOffset(
   const onChange = useEvent(unstable_onChange)
   const controlledScrollingRef = React.useRef(false)
   const prevScrollTopRef = React.useRef<number | null>(null)
-  const initialOverflowRef = React.useRef<any>(null)
 
   React.useEffect(() => {
     if (!enabled) return
@@ -61,15 +60,10 @@ export function useInnerOffset(
     if (open && el) {
       const release = observeWheel(el, onWheel, (top) => {
         prevScrollTopRef.current = top
-
-        if (overflowRef.current != null) {
-          initialOverflowRef.current = { ...overflowRef.current }
-        }
       })
 
       return () => {
         prevScrollTopRef.current = null
-        initialOverflowRef.current = null
         release()
       }
     }

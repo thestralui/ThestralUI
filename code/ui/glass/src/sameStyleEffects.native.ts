@@ -2,6 +2,7 @@ import { getNativeCapabilities } from '@thestralui/constants'
 import { createElement, type ComponentType } from 'react'
 import { StyleSheet } from 'react-native'
 import { optionalNativeView } from './optionalNativeView'
+import { loadBlur } from './expoBlur.native'
 
 type Effects = {
   BlurView?: ComponentType<any>
@@ -15,7 +16,8 @@ export function loadStyleEffects(): Effects {
   const { platform, modules } = getNativeCapabilities()
   if (!modules.ExpoBlur) return (effects = {})
   try {
-    const expo: Effects = require('expo-blur')
+    const expo: Effects | undefined = loadBlur()
+    if (!expo) return (effects = {})
     const Blur = expo.BlurView
     const Frame = optionalNativeView(
       platform === 'android' && modules.ThestralMaterialControls?.tintedBlur,

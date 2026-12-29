@@ -14,7 +14,7 @@ import { createNavigationScrollHook } from './navigationScroll'
 import { useStackHosts, type NavigationStackHosts } from './stackHosts'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { Platform } from './navigationPrimitives'
-import type { SearchBarCommands, SearchBarProps } from 'react-native-screens'
+import type { SearchBarCommands, SearchBarProps } from './screens.native'
 import type {
   NavigationBarProps,
   NavigationItem,

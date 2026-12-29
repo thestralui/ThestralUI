@@ -1,10 +1,11 @@
 import { getNativeCapabilities } from '@thestralui/core'
 import {
-  LegendList,
-  type LegendListRef,
-  type LegendListProps,
+  List,
+  type ListRef,
+  type ListProps,
   useIsLastItem,
-} from '@legendapp/list/react-native'
+  observeScrollRequests,
+} from './legend.native'
 import { useDirection } from '@thestralui/use-direction'
 import {
   useCallback,
@@ -181,8 +182,8 @@ function useMeasuredSupplement(
 }
 
 function NativeRecycler<Item>(
-  props: LegendListProps<Item> & {
-    ref: React.Ref<LegendListRef>
+  props: ListProps<Item> & {
+    ref: React.Ref<ListRef>
     loadingPlaceholder?: FastListProps<Item>['loadingPlaceholder']
     initialContentReady?: boolean
     alignFixedRail?: boolean
@@ -245,7 +246,7 @@ function NativeRecycler<Item>(
   const placeholder =
     horizontalAndroid && props.data?.length ? loadingPlaceholder : undefined
   const list = (
-    <LegendList
+    <List
       {...recycler}
       onReady={
         placeholder
@@ -305,7 +306,7 @@ function NativeRecycler<Item>(
 }
 
 export function FastList<Item>(props: FastListProps<Item>) {
-  const listRef = useRef<LegendListRef>(null)
+  const listRef = useRef<ListRef>(null)
   const {
     dir,
     accessibilityPageIndex,
@@ -521,7 +522,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
     tabFrame.current = null
   }, [])
   useLayoutEffect(() => cancelResize, [cancelResize, listKey, selectedTab, tabOffset])
-  const resizeTabs = useCallback<NonNullable<LegendListProps<Item>['onLayout']>>(
+  const resizeTabs = useCallback<NonNullable<ListProps<Item>['onLayout']>>(
     ({ nativeEvent: { layout } }) => {
       orderChildren()
       // A later height measurement can restore the cell layer's physical
@@ -705,7 +706,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   }, [placement, confirmOffset])
   const trackScrollRequests = !!placementKey || measuredTabs
   const attachList = useCallback(
-    (handle: LegendListRef | null) => {
+    (handle: ListRef | null) => {
       if (!handle || !trackScrollRequests) {
         connectList(handle)
         return
@@ -731,23 +732,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
           confirmOffset()
         }
       }
-      connectList({
-        ...handle,
-        scrollToIndex(options) {
-          const first =
-            verifyFirstIndex &&
-            options.index === 0 &&
-            options.animated === false &&
-            !options.viewOffset &&
-            !options.viewPosition
-          claim(first ? 0 : undefined)
-          return handle.scrollToIndex(options)
-        },
-        scrollToOffset(options) {
-          claim(options.animated === false ? options.offset : undefined)
-          return handle.scrollToOffset(options)
-        },
-      })
+      connectList(observeScrollRequests(handle, claim, !!verifyFirstIndex))
     },
     [
       connectList,
@@ -1096,7 +1081,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       {...renderer}
       ItemSeparatorComponent={wrapRows ? undefined : Separator}
       rtl={rtl}
-      refScrollView={list.refScrollView as LegendListProps<Item>['refScrollView']}
+      refScrollView={list.refScrollView as ListProps<Item>['refScrollView']}
       onContentSizeChange={measuredTabs ? alignTabExtent : rtlStart ? pin : undefined}
       onReady={
         androidCards || androidTabs

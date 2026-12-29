@@ -9,7 +9,6 @@ import {
 import type { GetProps, ThestralUIChangeEventDetails } from '@thestralui/core'
 import {
   createChangeEventDetails,
-  html,
   shouldRenderNativePlatform,
   createStyledHOC,
   createStyledContext,
@@ -20,6 +19,7 @@ import {
   useMessages,
   View,
 } from '@thestralui/core'
+import { createFrontendViews } from '@thestralui/web/internal-runtime'
 import { FocusScopeController } from '@thestralui/focus-scope'
 import { withStaticProperties } from '@thestralui/helpers'
 import { LabelFrame } from '@thestralui/label'
@@ -312,6 +312,7 @@ const NativeSelectFrame = styled(Text, {
   overflowWrap: 'anywhere',
 })
 const NativeSelect = NativeSelectFrame as any
+const selectHosts = isWeb ? /* @__PURE__ */ createFrontendViews('select') : null
 
 type SelectGroupProps = SelectScopedProps<GetProps<typeof SelectGroupFrame>>
 
@@ -398,8 +399,8 @@ function NativeField({
               }) as any
             }
           >
-            {!multiple && !context.value && trigger?.placeholder && (
-              <html.option value="">{trigger.placeholder}</html.option>
+            {selectHosts && !multiple && !context.value && trigger?.placeholder && (
+              <selectHosts.option value="">{trigger.placeholder}</selectHosts.option>
             )}
             {children}
           </NativeSelect>
@@ -426,8 +427,8 @@ export const SelectGroup = createStyledHOC(
       native &&
       (props['aria-label'] ?? props.accessibilityLabel ?? getSelectLabelText(label))
     const content = native ? (
-      groupLabel ? (
-        <html.optgroup label={groupLabel}>{props.children}</html.optgroup>
+      groupLabel && selectHosts ? (
+        <selectHosts.optgroup label={groupLabel}>{props.children}</selectHosts.optgroup>
       ) : (
         <>{props.children}</>
       )

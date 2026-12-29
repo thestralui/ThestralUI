@@ -1,7 +1,6 @@
 type PressOwnerSource = 'internal' | 'external' | null
 export type PressOwnershipState = {
   owner: object | null
-  ownerId: number | null
   ownerSource: PressOwnerSource
   ownerPointerId: number | null
   timestamp: number

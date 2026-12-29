@@ -1,9 +1,5 @@
-import type {
-  LegendListProps,
-  LegendListRef,
-  NativeScrollEvent,
-} from '@legendapp/list/react'
-import type { LegendListProps as NativeListProps } from '@legendapp/list/react-native'
+import type { ListProps, ListRef, NativeScrollEvent } from './legend'
+import type { ListProps as NativeListProps } from './legend.native'
 import {
   View,
   getTokens,
@@ -26,7 +22,7 @@ import {
   type RefCallback,
 } from 'react'
 
-export type FastListRef = Pick<LegendListRef, 'scrollToOffset' | 'scrollToIndex'>
+export type FastListRef = Pick<ListRef, 'scrollToOffset' | 'scrollToIndex'>
 
 // These fields are present in the recycler's DOM and native scroll events.
 type ScrollHandler = (event: {
@@ -37,7 +33,7 @@ type ScrollHandler = (event: {
 }) => void
 
 export type FastListProps<Item> = Pick<
-  LegendListProps<Item>,
+  ListProps<Item>,
   | 'ListHeaderComponent'
   | 'ListFooterComponent'
   | 'onEndReached'
@@ -72,11 +68,11 @@ export type FastListProps<Item> = Pick<
     onScrollEndDrag?: ScrollHandler
     onMomentumScrollEnd?: ScrollHandler
     refScrollView?:
-      | LegendListProps<Item>['refScrollView']
+      | ListProps<Item>['refScrollView']
       | NativeListProps<Item>['refScrollView']
     data: readonly Item[]
-    renderItem: NonNullable<LegendListProps<Item>['renderItem']>
-    ItemSeparatorComponent?: LegendListProps<Item>['ItemSeparatorComponent'] | null
+    renderItem: NonNullable<ListProps<Item>['renderItem']>
+    ItemSeparatorComponent?: ListProps<Item>['ItemSeparatorComponent'] | null
     style?: CSSProperties & ViewStyle
     dir?: 'ltr' | 'rtl'
     /** For native horizontal lists with a separate adjustable pager covering every item.
@@ -203,7 +199,14 @@ export function useListRenderer<Item>(
   renderItem: FastListProps<Item>['renderItem'],
   extraData: unknown,
   getFixedItemSize: FastListProps<Item>['getFixedItemSize']
-) {
+): {
+  renderItem: FastListProps<Item>['renderItem']
+  extraData: {
+    renderItem: FastListProps<Item>['renderItem']
+    extraData: unknown
+    getFixedItemSize: FastListProps<Item>['getFixedItemSize']
+  }
+} {
   // The recycler invalidates cached rows and fixed positions when extraData changes.
   const inputs = useMemo(
     () => ({ renderItem, extraData, getFixedItemSize }),

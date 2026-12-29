@@ -1,9 +1,5 @@
-export interface GestureHandlerConfig {
-	/** use RNGH for press events on ThestralUI components (default: true) */
-	pressEvents?: boolean;
-	/** use RNGH for Sheet drag gestures (default: true) */
-	sheet?: boolean;
-}
+import { type GestureHandlerConfig } from "./gestureHandler.js";
+export type { GestureHandlerConfig } from "./gestureHandler.js";
 export declare function getGestureHandlerConfig(): GestureHandlerConfig;
 export declare function setupGestureHandler(config?: GestureHandlerConfig): void;
 

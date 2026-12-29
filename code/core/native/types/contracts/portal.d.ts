@@ -19,5 +19,11 @@ export interface PortalBinding<Host = unknown> {
 	/** Return a cleanup that puts the node back at its original location. */
 	relocate?(node: Host, destination: Host): () => void;
 }
+/** Live selection. Enabling a provider can precede host installation. */
+export interface SelectedPortalBinding extends PortalBinding {
+	readonly enabled: boolean;
+	readonly ready: boolean;
+	readonly hasRelay: boolean;
+}
 
 //# sourceMappingURL=portal.d.ts.map

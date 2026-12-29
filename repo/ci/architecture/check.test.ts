@@ -284,3 +284,199 @@ test('built-in adapters respect platform boundaries and narrow host exceptions b
   expect(results).toContain('wrong.ts | ring | ../../../ui/src/index → ui')
   expect(results.split('\n').every((line) => line.includes('wrong.ts |'))).toBe(true)
 })
+
+test('each unmanifested integration owns exactly its own peer including types and declarations', () => {
+  const dir = 'packages/integrations/system-ui/'
+  const results = audit({
+    ...transition,
+    [dir + 'burnt/src/index.ts']: "export {toast} from 'burnt'; export * from './local'",
+    [dir + 'burnt/src/local.ts']: "import type {Toast} from 'burnt'",
+    [dir + 'burnt/src/other.ts']:
+      "require('@expo/ui/swift-ui'); export * from '../../zeego/src/index'",
+    [dir + 'burnt/types/index.d.ts']: "export type View = import('expo-blur').BlurView",
+    [dir + 'zeego/src/index.ts']: "export * from 'zeego/dropdown-menu'",
+    [dir + 'zeego/src/ui.ts']: "require('../../../../ui/src/index')",
+    [dir + 'burnt/src/host.ts']:
+      "import type {Host} from '../../../../platforms/native/src/rendering/host'",
+    'packages/integrations/input/burnt/src/index.ts': "require('burnt')",
+  })
+  expect(results).toContain('other.ts | dependency | @expo/ui/swift-ui')
+  expect(results).toContain(
+    'other.ts | ring | ../../zeego/src/index → integrations/system-ui/zeego'
+  )
+  expect(results).toContain('index.d.ts | dependency | expo-blur')
+  expect(results).toContain('ui.ts | ring | ../../../../ui/src/index → ui')
+  expect(results).toContain(
+    'host.ts | ring | ../../../../platforms/native/src/rendering/host → platforms/native'
+  )
+  expect(results).toContain('input/burnt | unclassified')
+  expect(results).not.toContain('system-ui/burnt/src/index.ts |')
+  expect(results).not.toContain('local.ts |')
+  expect(results).not.toContain('zeego/src/index.ts |')
+})
+
+test('a web entry cannot reuse a native-only integration helper or explicitly import its native twin', () => {
+  const dir = 'packages/integrations/rendering/legend-list/src/'
+  const files = {
+    ...transition,
+    [dir + 'index.native.ts']: "export * from './adapter'",
+    [dir + 'adapter.ts']: "export {View} from 'react-native'",
+    [dir + 'browser.native.ts']: "export {Text} from 'react-native'",
+    [dir + 'index.ts']: "export {LegendList} from '@legendapp/list/react'",
+  }
+  expect(audit(files)).toBe('')
+  const results = audit({
+    ...files,
+    [dir + 'index.ts']: "export * from './adapter'; require('./browser.native')",
+  })
+  expect(results).toContain('adapter.ts | dependency | react-native')
+  expect(results).toContain('browser.native.ts | dependency | react-native')
+})
+
+test('native inputs follow the integration inventory before the package switch', () => {
+  const dir = 'packages/integrations/system-ui/expo-modules/'
+  const results = audit({
+    ...transition,
+    [dir + 'ios/Widget.swift']: 'import ExpoModulesCore',
+    [dir + 'ios/WidgetShell.swift']: 'import ExpoModulesCore',
+    [dir + 'android/Widget.kt']: 'import androidx.lifecycle.Lifecycle',
+    [dir + 'cpp/CMakeLists.txt']: 'find_package(fbjni REQUIRED)',
+    [dir + 'ios/Widget.podspec']: "s.dependency 'ExpoModulesCore'",
+    [dir + 'plugin/typography.cjs']: "const expo = require('expo/config-plugins')",
+    'packages/integrations/styling/nitro-style-engine/android/library.cmake':
+      'find_package(react-native-nitro-modules REQUIRED)\nfind_package(Unknown REQUIRED)',
+  })
+  expect(results).toContain('Widget.swift | expo-view-body | ExpoModulesCore')
+  expect(results).toContain('CMakeLists.txt | native-dependency | fbjni')
+  expect(results).toContain('library.cmake | unknown-native-dependency | Unknown')
+  expect(results.split('\n')).toHaveLength(3)
+})
+
+const pendingUI = {
+  'devtools/consumer/package.json': '{"name":"consumer"}',
+  'devtools/consumer/src/index.ts': 'export const version = 1',
+  'packages/ui/src/styling/state.ts': 'export type State = { active: boolean }',
+  'packages/ui/src/hooks/state.ts':
+    "export type {State} from '../styling/state'; export {useState} from 'react'",
+}
+
+test('authored UI and fresh declarations respect ring and layer direction before publication', () => {
+  expect(audit(pendingUI)).toBe('')
+  expect(
+    audit({
+      ...pendingUI,
+      'packages/contracts/src/styling/slot.ts': 'export interface Slot { id: string }',
+      'packages/ui/src/runtime/mount.d.ts':
+        "export type {Slot} from '../../../contracts/src/styling/slot'",
+    })
+  ).toBe('')
+  const results = audit({
+    ...pendingUI,
+    'packages/platforms/web/src/input/press.ts': 'export const press = () => {}',
+    'packages/ui/src/runtime/state.ts': "export type {State} from '../hooks/state'",
+    'packages/ui/src/hooks/press.ts':
+      "const host = require('../../../platforms/web/src/input/press'); export type Event = import('react-native').NativeEvent",
+    'packages/ui/src/behaviors/focus/model.ts': "import('react-dom')",
+    'packages/ui/src/behaviors/focus/order.model.ts':
+      "import type {State} from '../../styling/state'",
+    'packages/ui/src/hooks/press.native.ts': "export * from './press'",
+    'packages/ui/src/hooks/index.ts': "export type {State} from './state'",
+    'packages/ui/src/runtime/fetch.ts': "import type {State} from '../hooks'",
+    'packages/ui/src/hooks/press.web.ts':
+      "'use client'; import press from './press'; export default press",
+    'packages/ui/types/styling/props.d.ts':
+      "export type Props = import('../components/button').ButtonProps",
+  })
+  expect(results).toContain(
+    'runtime/state.ts | ui-direction | packages/ui/src/hooks/state'
+  )
+  expect(results).toContain(
+    'runtime/state.d.ts | ui-direction | packages/ui/src/hooks/state'
+  )
+  expect(results).toContain(
+    'press.ts | ring | ../../../platforms/web/src/input/press → platforms/web'
+  )
+  expect(results).toContain('press.d.ts | dependency | react-native')
+  expect(results).toContain('model.ts | dependency | react-dom')
+  expect(results).toContain('order.model.ts | model | packages/ui/src/styling/state')
+  expect(results).toContain('press.native.ts | ui-forwarder')
+  expect(results).toContain('press.web.ts | ui-forwarder')
+  expect(results).toContain('runtime/fetch.ts | ui-direction | packages/ui/src/hooks')
+  expect(results).toContain(
+    'props.d.ts | ui-direction | packages/ui/types/components/button'
+  )
+})
+
+test('UI host checks distinguish lexical names from browser reads and module effects', () => {
+  const results = audit({
+    ...pendingUI,
+    'packages/ui/src/hooks/handles.d.ts':
+      "export type {Image} from './types'; export type Picture = typeof import('./types').Image",
+    'packages/ui/src/hooks/types.d.ts': 'export declare class Image { label: string }',
+    'packages/ui/src/hooks/local.ts':
+      'export function read(window: {document: string}, screen: string) { return window.document + screen }',
+    'packages/ui/src/hooks/host.ts':
+      "export function read() { return [globalThis['navigator'], window, self, new ResizeObserver(handler), CSS.supports('grid'), new Image(), { document }] }",
+    'packages/ui/src/styling/theme.ts': 'const unsubscribe = store.subscribe(listener)',
+  })
+  expect(results).not.toContain('local.ts |')
+  expect(results).not.toContain('handles.d.ts |')
+  for (const name of [
+    "globalThis['navigator']",
+    'window',
+    'self',
+    'ResizeObserver',
+    'CSS',
+    'Image',
+    'document',
+  ])
+    expect(results).toContain('host.ts | host-global | ' + name)
+  expect(results).toContain('theme.ts | import-call | store.subscribe')
+})
+
+test('only the versioned runtime can reach the shared realm slot', () => {
+  const slot =
+    "const key = Symbol.for('thestralui.runtime'); export function read(){ return (globalThis as any)[key] }"
+  const runtime = 'packages/ui/src/runtime/runtime.ts'
+  expect(audit({ ...pendingUI, [runtime]: slot })).toBe('')
+  expect(
+    audit({
+      ...pendingUI,
+      [runtime]: "const Symbol = {for: () => 'document'}; " + slot,
+    })
+  ).toContain('runtime/runtime.ts | host-global')
+  const results = audit({
+    ...pendingUI,
+    [runtime]:
+      slot +
+      '; function bad(key: string) { return globalThis[key] }; function other() { return globalThis.document }',
+    'packages/ui/src/hooks/runtime.ts': slot,
+  })
+  expect(results).toContain('runtime/runtime.ts | host-global | globalThis[key]')
+  expect(results).toContain('runtime/runtime.ts | host-global | globalThis.document')
+  expect(results).toContain('hooks/runtime.ts | host-global | globalThis')
+  expect(
+    audit({
+      ...pendingUI,
+      [runtime]: slot.replace('thestralui.runtime', 'thestralui.other'),
+    })
+  ).toContain('runtime/runtime.ts | host-global')
+})
+
+test('relative paths and aliases cannot re-enter the previous UI workspaces', () => {
+  const results = audit({
+    ...pendingUI,
+    'package.json': JSON.stringify({ workspaces: ['code/**', 'devtools/**'] }),
+    'code/core/web/package.json': '{"name":"@thestralui/web"}',
+    'code/core/web/src/index.ts': 'export interface View {}',
+    'packages/ui/tsconfig.json': JSON.stringify({
+      compilerOptions: { paths: { '@host': ['../../code/core/web/src/index'] } },
+    }),
+    'packages/ui/src/hooks/view.ts':
+      "import type {View} from '@host'; export type Host = import('../../../../code/core/web/src/index').View",
+  })
+  expect(results).toContain('view.ts | legacy-target | @host → code/core/web')
+  expect(results).toContain(
+    'view.ts | legacy-target | ../../../../code/core/web/src/index → code/core/web'
+  )
+})

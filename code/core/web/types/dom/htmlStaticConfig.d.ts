@@ -19,4 +19,5 @@ import type { StaticConfig } from '../types.js';
  */
 export declare const htmlStaticConfig: StaticConfig;
 export declare const htmlTextStaticConfig: StaticConfig;
+export declare function htmlHostConfig(base: StaticConfig, name: string, options?: Pick<StaticConfig, 'isInput' | 'defaultProps'>, component?: string): StaticConfig;
 //# sourceMappingURL=htmlStaticConfig.d.ts.map

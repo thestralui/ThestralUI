@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+export type PortalPlacement = 'linked' | 'relay' | 'replay';
 export interface PortalItemProps {
     passThrough?: boolean;
     /**

@@ -4,20 +4,9 @@ import { View, type ThestralUIElement } from '@thestralui/core'
 import { measureToastInset } from './toastInsets'
 import type { ToastInsetObserverProps } from './ToastInsetObserver'
 
-// Only the host knows whether tabs already consume the taskbar or system inset.
-// Window-level safe-area tokens alone cannot observe that change.
-function getListener() {
-  if (Platform.OS === 'ios' || Platform.OS === 'android') {
-    try {
-      return (
-        require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
-      ).SafeAreaListener
-    } catch {
-      // Standalone applications can keep the existing safe-area token fallback.
-    }
-  }
-}
-const Listener = getListener()
+import { getListener } from './safeAreaListener'
+
+const Listener = getListener(Platform.OS)
 
 export function ToastInsetObserver({ onInset, portalToRoot }: ToastInsetObserverProps) {
   const host = useRef<ThestralUIElement>(null)

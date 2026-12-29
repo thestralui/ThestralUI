@@ -1,4 +1,5 @@
 /// <reference path="./fixtureTypes.d.ts" />
+import { getGestures } from '../../core/native/src/runtime'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { Button } from 'thestralui'
 import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
@@ -15,7 +16,6 @@ import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
 import { isNativeHost } from './nativeRendererHost'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
 
 function createGestureStub() {
   const gesture: any = {}
@@ -42,7 +42,7 @@ function createGestureStub() {
 }
 
 function resetGestureHandlerFreeze() {
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().freeze
 }
 
 function setGestureHandlerEnabled(

@@ -58,5 +58,5 @@ export type InputProps = {
     pointerEvents?: ViewProps['pointerEvents'];
 };
 export declare function ControlInput(_props: InputProps): ReactElement | null;
-export {};
+export type { GestureResponderEvent };
 //# sourceMappingURL=controlInput.d.ts.map

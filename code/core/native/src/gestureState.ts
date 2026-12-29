@@ -1,142 +1,41 @@
-import {
-  canClaimPress,
-  isPressStale,
-  withinPressDistance,
-  type PressOwnershipState,
-} from './pressOwnership'
-import { createGlobalState } from './globalState'
+import type { PressGestureConfig as PressConfig } from './contracts/pointer'
+import { isPressStale, type PressOwnershipState } from './pressOwnership'
+import { createPressGesture } from './pressGesture'
+import { getGestures } from './runtime'
 import type { GestureState } from './types'
 
-const state = createGlobalState<GestureState>(`gesture`, {
-  enabled: false,
-  Gesture: null,
-  GestureDetector: null,
-  ScrollView: null,
-  RootView: null,
-})
-
-type GestureEnabledFreezeState = {
-  frozen: boolean
-  enabled: boolean
-  warned: boolean
+function press(): GestureState {
+  return getGestures().press
 }
 
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
-
-function getGestureEnabledFreezeState(): GestureEnabledFreezeState {
-  const g = globalThis as typeof globalThis & {
-    [GESTURE_ENABLED_FREEZE_KEY]?: GestureEnabledFreezeState
-  }
-
-  if (!g[GESTURE_ENABLED_FREEZE_KEY]) {
-    g[GESTURE_ENABLED_FREEZE_KEY] = {
-      frozen: false,
-      enabled: false,
-      warned: false,
-    }
-  }
-
-  return g[GESTURE_ENABLED_FREEZE_KEY]!
-}
-
-function warnGestureEnabledMutationIgnored(source: string) {
-  const freezeState = getGestureEnabledFreezeState()
-
-  if (freezeState.warned || process.env.NODE_ENV === 'production') {
-    return
-  }
-
-  freezeState.warned = true
-
-  console.warn(
-    `[ThestralUI] Ignored ${source} because gesture handler press events were already ` +
-      `${freezeState.enabled ? 'enabled' : 'disabled'} when ThestralUIProvider mounted. ` +
-      `Configure gesture handler mode before the first render.`
-  )
+function ownership(): PressOwnershipState {
+  return (getGestures().ownership ??= {
+    owner: null,
+    ownerSource: null,
+    ownerPointerId: null,
+    timestamp: 0,
+  }) as PressOwnershipState
 }
 
 export function canChangeGestureHandlerEnabled(
   nextEnabled: boolean,
   source: string
 ): boolean {
-  const freezeState = getGestureEnabledFreezeState()
-
-  if (!freezeState.frozen || freezeState.enabled === nextEnabled) {
-    return true
+  const freeze = getGestures().freeze
+  if (!freeze || freeze.enabled === nextEnabled) return true
+  if (!freeze.warned && process.env.NODE_ENV !== 'production') {
+    freeze.warned = true
+    console.warn(
+      `[ThestralUI] Ignored ${source} because gesture handler press events were already ` +
+        `${freeze.enabled ? 'enabled' : 'disabled'} when ThestralUIProvider mounted. ` +
+        'Configure gesture handler mode before the first render.'
+    )
   }
-
-  warnGestureEnabledMutationIgnored(source)
   return false
 }
 
-let pressGestureDebugId = 0
-let externalPressDebugId = 0
-
-// minimal shapes of the RNGH gesture events createPressGesture reads. RNGH is
-// injected at runtime (GestureState.Gesture is untyped), so this module keeps
-// no type dependency on react-native-gesture-handler - these name just the
-// fields the press gesture touches.
-type GesturePoint = {
-  absoluteX: number
-  absoluteY: number
-}
-type GestureBeginEvent = Partial<GesturePoint>
-type GestureTouchEvent = {
-  changedTouches?: GesturePoint[]
-  allTouches?: GesturePoint[]
-}
-
-const PRESS_STATE_KEY = '__thestralui_press_state__'
-
-function getEventPointerId(e: any): number | null {
-  const pointerId =
-    e?.pointerId ??
-    e?.pointer?.id ??
-    e?.event?.pointerId ??
-    e?.event?.pointer?.id ??
-    e?.nativeEvent?.pointerId ??
-    e?.nativeEvent?.id ??
-    e?.event?.nativeEvent?.pointerId ??
-    e?.event?.nativeEvent?.id ??
-    null
-
-  return pointerId == null || Number.isNaN(pointerId) ? null : Number(pointerId)
-}
-
-/**
- * Global press coordination - ensures only innermost pressable fires press events,
- * matching RN Pressable/responder system semantics where deepest component wins.
- * Uses a grace period to allow child gestures to steal ownership from parent,
- * since RNGH fires parent gestures before child gestures.
- */
-const pressState = ((
-  globalThis as typeof globalThis & {
-    [PRESS_STATE_KEY]?: PressOwnershipState
-  }
-)[PRESS_STATE_KEY] ??= {
-  owner: null,
-  ownerId: null,
-  ownerSource: null,
-  ownerPointerId: null,
-  timestamp: 0,
-})
-
-interface Insets {
-  top?: number
-  left?: number
-  bottom?: number
-  right?: number
-}
-
-export type PressGestureConfig = {
-  debugName?: string | null
-  onPressIn?: (e: any) => void
-  onPressOut?: (e: any) => void
-  onPress?: (e: any) => void
-  onLongPress?: (e: any) => void
-  delayLongPress?: number
-  hitSlop?: number | Insets | null
-}
+// The legacy accessor passes through the native gesture event.
+export type PressGestureConfig = PressConfig<any>
 
 export interface GestureHandlerAccessor {
   readonly isEnabled: boolean
@@ -149,15 +48,15 @@ export interface GestureHandlerAccessor {
 export type ExternalPressOwnershipToken = object
 
 function resetPressOwner() {
+  const pressState = ownership()
   pressState.owner = null
-  pressState.ownerId = null
   pressState.ownerSource = null
   pressState.ownerPointerId = null
   pressState.timestamp = 0
 }
 
 function resetStaleOwner(now: number) {
-  if (isPressStale(pressState.timestamp, now)) {
+  if (isPressStale(ownership().timestamp, now)) {
     resetPressOwner()
   }
 }
@@ -168,11 +67,10 @@ export function claimExternalPressOwnership(
   const now = Date.now()
   resetStaleOwner(now)
 
+  const pressState = ownership()
   const token = {}
-  const ownerId = ++externalPressDebugId
 
   pressState.owner = token
-  pressState.ownerId = ownerId
   pressState.ownerSource = 'external'
   pressState.timestamp = now
 
@@ -187,7 +85,7 @@ export function releaseExternalPressOwnership(
   token: ExternalPressOwnershipToken | null | undefined,
   _debugName?: string | null
 ): void {
-  if (!token || pressState.owner !== token) {
+  if (!token || ownership().owner !== token) {
     return
   }
   resetPressOwner()
@@ -195,16 +93,16 @@ export function releaseExternalPressOwnership(
 
 export function hasExternalPressOwnership(): boolean {
   resetStaleOwner(Date.now())
-  return pressState.ownerSource === 'external'
+  return ownership().ownerSource === 'external'
 }
 
 export function getGestureHandler(): GestureHandlerAccessor {
   return {
     get isEnabled(): boolean {
-      return state.get().enabled
+      return press().enabled
     },
     get state(): GestureState {
-      return state.get()
+      return press()
     },
     set(updates: Partial<GestureState>): void {
       if (
@@ -214,7 +112,7 @@ export function getGestureHandler(): GestureHandlerAccessor {
         return
       }
 
-      Object.assign(state.get(), updates)
+      Object.assign(press(), updates)
     },
 
     disable(): void {
@@ -222,176 +120,17 @@ export function getGestureHandler(): GestureHandlerAccessor {
         return
       }
 
-      state.get().enabled = false
+      press().enabled = false
     },
 
     createPressGesture(config: PressGestureConfig): any {
-      const { Gesture } = state.get()
-      if (!Gesture) return null
-
-      const longPressDuration = config.delayLongPress ?? 500
-
-      // unique token for this gesture instance - used to track ownership
-      const myToken = {}
-      const myDebugId = ++pressGestureDebugId
-      // mutable gesture state kept on an object so handler bodies that get
-      // workletized by react-native-worklets (>=0.7.4) see live values.
-      // primitive `let`s get frozen into the worklet's serialized __closure
-      // at factory time, so reassignments from workletized handlers never
-      // propagate out. object property mutation goes through the captured
-      // reference and is always observed.
-      const flags = {
-        didLongPress: false,
-        didPressIn: false,
-        pressInTimer: null as ReturnType<typeof setTimeout> | null,
-        // absolute (screen) coords of the press start, and whether the finger
-        // has since travelled far enough to be treated as a scroll/drag.
-        moveStartX: null as number | null,
-        moveStartY: 0,
-        cancelledByMove: false,
-      }
-
-      // Grace period for child gestures to steal ownership from parent.
-      // RNGH fires parent before child, but we want innermost to win.
-      // Claims typically span a few ms, 24ms gives enough room to observe
-      // ordering while debugging slower frames.
-      const GRACE_PERIOD_MS = process.env.THESTRALUI_RNGH_PRESS_DELAY
-        ? +process.env.THESTRALUI_RNGH_PRESS_DELAY
-        : 24
-
-      const tryClaimOwnership = (e: any) => {
-        const now = Date.now()
-        resetStaleOwner(now)
-
-        const currentPointerId = getEventPointerId(e)
-        if (canClaimPress(pressState, currentPointerId)) {
-          pressState.owner = myToken
-          pressState.ownerId = myDebugId
-          pressState.ownerSource = 'internal'
-          pressState.ownerPointerId = currentPointerId
-          pressState.timestamp = now
-        }
-      }
-
-      const isOwner = () => pressState.owner === myToken
-
-      const releaseOwnership = () => {
-        if (flags.pressInTimer) {
-          clearTimeout(flags.pressInTimer)
-          flags.pressInTimer = null
-        }
-        if (pressState.owner === myToken) {
-          resetPressOwner()
-        }
-      }
-
-      const firePressIn = (e: any) => {
-        if (!flags.didPressIn && isOwner()) {
-          flags.didPressIn = true
-          config.onPressIn?.(e)
-        }
-      }
-
-      const schedulePressIn = (e: any) => {
-        if (flags.pressInTimer) {
-          clearTimeout(flags.pressInTimer)
-        }
-        flags.pressInTimer = setTimeout(() => {
-          flags.pressInTimer = null
-          if (isOwner()) {
-            firePressIn(e)
-          }
-        }, GRACE_PERIOD_MS + 1)
-      }
-
-      // Tap gesture for regular presses.
-      //
-      // maxDuration is long so long-presses aren't cut off. We deliberately do
-      // not use RNGH's .maxDistance(): it measures finger travel in the gesture
-      // view's own coordinate space, so a view that translates under a
-      // stationary finger (a sheet sliding on keyboard open/close, a sheet open
-      // animation) reads as finger movement and silently cancels the press -
-      // onPress never fires. Instead onTouchesMove tracks the finger in
-      // absolute (screen) coordinates and cancels only on genuine finger
-      // travel. That also makes scroll-cancels-press work for any scroll
-      // container, since the press cancels itself instead of depending on a
-      // parent RNGH gesture to steal the touch.
-      const tap = Gesture.Tap()
-        .runOnJS(true)
-        .maxDuration(10000) // allow very long presses
-        .onBegin((e: GestureBeginEvent) => {
-          flags.didLongPress = false
-          flags.didPressIn = false
-          flags.cancelledByMove = false
-          flags.moveStartX = typeof e.absoluteX === 'number' ? e.absoluteX : null
-          flags.moveStartY = typeof e.absoluteY === 'number' ? e.absoluteY : 0
-          tryClaimOwnership(e)
-          // Defer onPressIn until after the grace window so child pressables
-          // can steal ownership, but flush it on tap end for very fast taps.
-          schedulePressIn(e)
-        })
-        .onTouchesMove((e: GestureTouchEvent) => {
-          if (flags.cancelledByMove || flags.moveStartX === null) return
-          const touch = e.changedTouches?.[0] ?? e.allTouches?.[0]
-          if (!touch) return
-          const dx = touch.absoluteX - flags.moveStartX
-          const dy = touch.absoluteY - flags.moveStartY
-          if (withinPressDistance(dx, dy)) return
-          // finger has travelled far enough to be a scroll/drag, not a tap.
-          // release the press state now (mid-scroll, so it doesn't stay stuck)
-          // and make onEnd skip onPress on finger lift.
-          flags.cancelledByMove = true
-          if (flags.pressInTimer) {
-            clearTimeout(flags.pressInTimer)
-            flags.pressInTimer = null
-          }
-          if (flags.didPressIn) {
-            flags.didPressIn = false
-            config.onPressOut?.(e)
-          }
-          releaseOwnership()
-        })
-        .onEnd((e: unknown) => {
-          if (isOwner() && !flags.didLongPress && !flags.cancelledByMove) {
-            firePressIn(e)
-            config.onPress?.(e)
-          }
-        })
-        .onFinalize((e: unknown) => {
-          if (isOwner()) {
-            config.onPressOut?.(e)
-            releaseOwnership()
-          } else if (flags.didPressIn) {
-            // we already fired onPressIn but lost ownership before finalize
-            // (e.g. finger dragged onto a sibling pressable and that one
-            // claimed ownership). fire onPressOut so callers can clear their
-            // press state - otherwise the press clause stays stuck on this view.
-            flags.didPressIn = false
-            config.onPressOut?.(e)
-          }
-        })
-
-      if (config.hitSlop) tap.hitSlop(config.hitSlop)
-
-      // if no long press handler, just use tap
-      if (!config.onLongPress) return tap
-
-      // LongPress gesture for long press handling
-      const longPress = Gesture.LongPress()
-        .runOnJS(true)
-        .minDuration(longPressDuration)
-        .onStart((e: any) => {
-          flags.didLongPress = true
-          if (isOwner()) {
-            firePressIn(e)
-            config.onLongPress?.(e)
-          }
-        })
-
-      if (config.hitSlop) longPress.hitSlop(config.hitSlop)
-
-      // exclusive: longPress has priority, tap is fallback for quick presses
-      return Gesture.Exclusive(longPress, tap)
+      return createPressGesture(
+        press().Gesture,
+        config,
+        ownership(),
+        resetStaleOwner,
+        resetPressOwner
+      )
     },
   }
 }

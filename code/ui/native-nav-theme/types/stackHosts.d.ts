@@ -1,5 +1,5 @@
 import { type ComponentType, type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
-import type { SearchBarProps } from 'react-native-screens';
+import type { SearchBarProps } from './screens.native.js';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import type { createNativeNavigationTheme } from './index.js';
 type Host<Props = object> = ComponentType<PropsWithChildren<Props>>;

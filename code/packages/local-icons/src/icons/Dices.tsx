@@ -1,5 +1,5 @@
 import { memo, type JSX } from 'react'
-import { Svg, Path, Rect, type SvgProps } from 'react-native-svg'
+import { Svg, Path, Rect, type SvgProps } from '../vector'
 import { themed, type IconProps } from '@thestralui/helpers-icon'
 
 export const Dices: (props: IconProps) => JSX.Element = themed(

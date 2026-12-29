@@ -7,6 +7,7 @@ export interface NativeHistory {
 }
 export declare class UndoHistory {
     private native?;
+    private nextID;
     private past;
     private future;
     private listeners;

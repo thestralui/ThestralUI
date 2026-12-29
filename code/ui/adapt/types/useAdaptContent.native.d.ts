@@ -1,9 +1,8 @@
-import React from 'react';
-export declare function useAdaptContent(children: React.ReactNode, name: string | undefined, active: boolean): {
-    inline: React.JSX.Element;
-    destination: React.JSX.Element | null;
+export declare const useAdaptContent: (children: React.ReactNode, name: string | undefined, active: boolean) => {
+    inline: import("react").JSX.Element;
+    destination: import("react").JSX.Element | null;
 } | {
-    inline: React.ReactNode;
-    destination: React.JSX.Element;
+    inline: import("react").ReactNode;
+    destination: import("react").JSX.Element;
 };
 //# sourceMappingURL=useAdaptContent.native.d.ts.map

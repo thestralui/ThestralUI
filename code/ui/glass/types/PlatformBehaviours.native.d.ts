@@ -1,12 +1,10 @@
-import type { PropsWithChildren } from 'react';
-import type { AppCommand, CardInteractionProps, ReaderRevealGroupProps, SwipeActionProps } from './behaviourTypes.js';
-/** Reveal a fitting rail and caption together on fresh Android reader focus. */
-export declare function ReaderRevealGroup({ children, revealFromStart, keepRowsVisible, }: ReaderRevealGroupProps): import("react").JSX.Element;
+import type { CardInteractionProps } from './behaviourTypes.js';
+export declare const SwipeActionRow: ({ children, action, fallback, onOpen, label, testID, }: import("./gestureTypes.js").SwipeActionProps) => import("react").JSX.Element;
+export declare const CommandScope: ({ children, commands, }: import("react").PropsWithChildren<{
+    commands: readonly import("./CommandScope.js").AppCommand[];
+}>) => import("react").JSX.Element;
+export declare const ReaderRevealGroup: ({ children, revealFromStart, keepRowsVisible, }: import("./ReaderRevealGroup.js").ReaderRevealGroupProps) => import("react").JSX.Element;
 export declare function CardInteraction({ children, value, onDrop, onDragChange, testID, }: CardInteractionProps): import("react").JSX.Element;
-export declare function SwipeActionRow({ children, action, fallback, onOpen, label, testID, }: SwipeActionProps): import("react").JSX.Element;
-export declare function CommandScope({ children, commands, }: PropsWithChildren<{
-    commands: readonly AppCommand[];
-}>): import("react").JSX.Element;
 export declare function useUndoHistory(): {
     history: import("./undoHistory.js").UndoHistory;
     canUndo: boolean;

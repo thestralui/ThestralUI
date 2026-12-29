@@ -1,22 +1,18 @@
 'use client'
 
-// via radix-ui
+import type { KeyboardEventHandler } from 'react'
 import { useCallbackRef } from '@thestralui/use-callback-ref'
-import React from 'react'
 import { onEscape } from './escape'
+import { useEscapeKeydown as useListener } from './useEscapeKeydown'
 
-/**
- * Listens for when the escape key is down
- */
+function observe(listener: KeyboardEventHandler, owner?: Parameters<typeof onEscape>[1]) {
+  const target = owner ?? (typeof document === 'undefined' ? undefined : document)
+  if (target) return onEscape(listener, target)
+}
+
 export function useEscapeKeydown(
-  onEscapeKeyDownProp?: React.KeyboardEventHandler,
+  onEscapeKeyDownProp?: KeyboardEventHandler,
   ownerDocument?: Document
 ): void {
-  const onEscapeKeyDown = useCallbackRef(onEscapeKeyDownProp)
-
-  React.useEffect(() => {
-    const target =
-      ownerDocument ?? (typeof document === 'undefined' ? undefined : document)
-    if (target) return onEscape(onEscapeKeyDown, target)
-  }, [onEscapeKeyDown, ownerDocument])
+  useListener(useCallbackRef(onEscapeKeyDownProp), ownerDocument, observe)
 }

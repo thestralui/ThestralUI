@@ -39,7 +39,6 @@
     "@thestralui/floating": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/start-transition": "workspace:*",
-    "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/use-direction": "workspace:*"
   },
   "devDependencies": {
@@ -49,8 +48,7 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": "*",
-    "react-native-web": "*"
+    "react-dom": "*"
   },
   "module:jsx": "dist/jsx"
 }

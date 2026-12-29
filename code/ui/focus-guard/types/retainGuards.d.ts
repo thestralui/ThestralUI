@@ -5,6 +5,6 @@ type GuardDocument = HTMLTemplateElement['ownerDocument'] & {
         dispose(): void;
     };
 };
-export declare function retainGuards(doc: GuardDocument): (() => void) | undefined;
+export declare function retainGuards(current: () => GuardDocument | undefined, marker?: HTMLTemplateElement): (() => void) | undefined;
 export {};
 //# sourceMappingURL=retainGuards.d.ts.map

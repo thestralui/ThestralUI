@@ -1,3 +1,4 @@
+import { getGestures } from '../../core/native/src/runtime'
 import { getGestureHandler } from '@thestralui/native'
 import Module from 'node:module'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -6,14 +7,9 @@ import {
   isGestureHandlerEnabled,
 } from '../sheet/src/gestureState'
 
-const SHEET_GESTURE_STATE_KEY = '__thestralui_sheet_gesture_state__'
-const NATIVE_GESTURE_SETUP_KEY = '__thestralui_native_gesture_setup_complete'
-const GESTURE_ENABLED_FREEZE_KEY = '__thestralui_gesture_enabled_freeze__'
-
 function resetGlobals() {
-  delete (globalThis as any)[SHEET_GESTURE_STATE_KEY]
-  delete (globalThis as any)[NATIVE_GESTURE_SETUP_KEY]
-  delete (globalThis as any)[GESTURE_ENABLED_FREEZE_KEY]
+  delete getGestures().sheet
+  delete getGestures().freeze
 }
 
 function setPressGestureHandlerEnabled(enabled: boolean) {
@@ -46,7 +42,7 @@ describe('Sheet gesture state', () => {
       RootView: {},
     }
 
-    ;(globalThis as any)[SHEET_GESTURE_STATE_KEY] = sheetState
+    getGestures().sheet = sheetState
 
     expect(getGestureHandler().isEnabled).toBe(false)
     expect(isGestureHandlerEnabled()).toBe(true)

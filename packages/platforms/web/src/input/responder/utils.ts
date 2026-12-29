@@ -6,11 +6,8 @@
 
 const keyName = '__reactResponderId'
 
-export const canUseDOM = !!(
-  typeof window !== 'undefined' &&
-  window.document &&
-  window.document.createElement
-)
+export const canUseDOM = /* @__PURE__ */ (() =>
+  !!(typeof window !== 'undefined' && window.document && window.document.createElement))()
 
 export const getBoundingClientRect = (node: HTMLElement | null): void | DOMRect => {
   if (!node) return

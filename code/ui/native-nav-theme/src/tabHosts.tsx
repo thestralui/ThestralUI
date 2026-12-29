@@ -1,6 +1,6 @@
 export type TabHosts = {
   bottomAccessory: boolean
-  split: typeof import('react-native-screens/experimental').Split
+  split: import('./screens.native').SplitHost
 }
 
 export function getTabHosts(): TabHosts | undefined {

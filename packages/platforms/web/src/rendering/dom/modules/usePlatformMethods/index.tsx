@@ -13,7 +13,7 @@ import {
   createMeasure,
   createMeasureInWindow,
   createMeasureLayout,
-} from '../../../layout'
+} from '../../../layout-binding'
 import type { GenericStyleProp } from '../../types'
 import { useStable } from '../useStable/index'
 

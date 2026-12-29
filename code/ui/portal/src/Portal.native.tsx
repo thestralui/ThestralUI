@@ -1,6 +1,6 @@
 import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
-import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
+import { useContext, useId, useLayoutEffect } from 'react'
 import * as ReactNative from 'react-native'
 import { createPortalWindow } from './modalHost'
 import {
@@ -11,11 +11,11 @@ import {
   useMessages,
   View,
 } from '@thestralui/core'
-import { getPortal, nativeControlView, NativePortal } from '@thestralui/native'
+import { nativeControlView } from '@thestralui/native'
 import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
-import { GorhomPortalItem } from './GorhomPortalItem'
+import { PortalItem } from './GorhomPortalItem'
 import { PortalProvider } from './GorhomPortal'
-import { hasPortalRelay } from './PortalRelay'
+import { portalBinding } from './PortalRelay'
 import { getStackedZIndexProps } from './helpers'
 import {
   ManagedHostsContext,
@@ -23,6 +23,7 @@ import {
   usePortalHostName,
 } from './portalRoot'
 import type { PortalProps } from './PortalProps'
+import { ParentRequests, usePortalClose } from './usePortalClose'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
 // `int`), so anything above INT32_MAX wraps around silently — most notably
@@ -31,10 +32,6 @@ import type { PortalProps } from './PortalProps'
 const MAX_INT32_Z_INDEX = 2147483647
 const MIN_INT32_Z_INDEX = -2147483648
 
-// Back is delivered to the enclosing Android Modal rather than BackHandler.
-// Keep the open descendants in presentation order, local to each window.
-type CloseRequest = () => void
-const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 const LayerScope = nativeControlView('CommandScope')
 const usePortalWindow = createPortalWindow(
   ReactNative,
@@ -45,8 +42,7 @@ const usePortalWindow = createPortalWindow(
 export const Portal = (propsIn: PortalProps) => {
   const direction = useDirection(undefined, null)
   const hostName = usePortalHostName()
-  const teleport =
-    useContext(PortalRendererContext) ?? getPortal().state.type === 'teleport'
+  const teleport = useContext(PortalRendererContext) ?? !!portalBinding?.preservesContext
   const windowId = useId()
   const stackedZIndex = useStackedZIndex(getStackedZIndexProps(propsIn))
   const zIndex = Math.max(MIN_INT32_Z_INDEX, Math.min(stackedZIndex, MAX_INT32_Z_INDEX))
@@ -66,22 +62,11 @@ export const Portal = (propsIn: PortalProps) => {
   }, [markModal, hostName, isolateHost])
 
   const messages = useMessages()
-  const parent = useContext(ParentRequests)
-  const [handlers] = useState(() => new Set<CloseRequest>())
-  const [requests] = useState(() => new Set<CloseRequest>())
-  const dismiss = useEvent(() => {
-    const child = Array.from(requests).at(-1) ?? Array.from(handlers).at(-1)
-    if (child) child()
-    else propsIn.onRequestClose?.()
-  })
-  const active = visible && !!propsIn.onRequestClose
-  useLayoutEffect(() => {
-    if (!parent || !active) return
-    parent.add(dismiss)
-    return () => {
-      parent.delete(dismiss)
-    }
-  }, [active, dismiss, parent])
+  const { handlers, requests, active, dismiss } = usePortalClose(
+    visible,
+    propsIn.onRequestClose,
+    useEvent
+  )
 
   const nested = useContext(ButtonNestingContext)
   const content = (
@@ -155,7 +140,7 @@ export const Portal = (propsIn: PortalProps) => {
     dismiss,
   })
   // A linked relay moves its existing child inline. Teleport needs a bypass.
-  if (passThrough && (teleport || !hasPortalRelay())) return <>{children}</>
+  if (passThrough && (teleport || !portalBinding?.hasRelay)) return <>{children}</>
   if (renderWindow) {
     return renderWindow(
       <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>,
@@ -168,15 +153,14 @@ export const Portal = (propsIn: PortalProps) => {
     )
   }
 
-  // use teleport if available (best option - preserves context)
-  if (teleport) {
-    return <NativePortal hostName={hostName}>{contents}</NativePortal>
+  if (teleport && portalBinding) {
+    return <portalBinding.Portal hostName={hostName}>{contents}</portalBinding.Portal>
   }
 
-  // fall back to Gorhom portal system (JS-based, needs context re-propagation)
+  // Managed items replay the contexts they leave behind.
   return (
-    <GorhomPortalItem passThrough={passThrough} hostName={hostName}>
+    <PortalItem passThrough={passThrough} hostName={hostName}>
       {contents}
-    </GorhomPortalItem>
+    </PortalItem>
   )
 }

@@ -1,24 +1,13 @@
 #!/usr/bin/env bun
 /**
- * profiles getSplitStyles for the group + heavy scenarios in the runtime
- * (non-extracted) thestralui-bench app on :9106.
+ * Profile the runtime build of the benchmark before the React tree mounts.
+ * The page init script installs the timer on the shared runtime. The renderer
+ * prints its per-label totals 50 ms after the last render.
  *
- * how it works:
- *   1. injects globalThis.time = timer.start({quiet:true}) BEFORE the React
- *      tree mounts (init script on page navigation).
- *   2. createComponent.tsx + getSplitStyles.tsx use the bare `time\`label\``
- *      tagged-template call, which resolves to globalThis.time. they only fire
- *      when (globalThis as any).time is truthy.
- *   3. createComponent's render closure auto-calls time.print() ~50ms after
- *      the last render, dumping per-label totals to console.info as a single
- *      string. we hook page.on('console') and capture it.
- *
- * usage:
- *   bun apps/benchmarks/profile-getsplitstyles.ts             # group + heavy
- *   bun apps/benchmarks/profile-getsplitstyles.ts simple      # just one
- *
- * prerequisite: the runtime thestralui-bench dev server on :9106 (EXTRACT=0).
- *   cd apps/benchmarks/thestralui-bench && EXTRACT=0 npx vite --port 9106
+ * Start the dev server in apps/benchmarks/thestralui-bench with
+ * EXTRACT=0 npx vite --port 9106. Set PORT here if using another port.
+ * Run bun apps/benchmarks/profile-getsplitstyles.ts for group and heavy,
+ * or pass scenario names on the command line.
  */
 
 import { sourceRevision } from '../../repo/release/lib/source-revision.mjs'
@@ -36,10 +25,8 @@ const scenarios: Scenario[] = targets.length > 0 ? targets : ['group', 'heavy']
 // per-render getSplitStyles cost is the same; we just want enough renders to
 // average noise out without blowing past playwright's 60s ceiling.
 const SCALE = 50
-const PORT = 9106
+const PORT = Number(process.env.PORT || 9106)
 
-// the timer's print() is auto-fired by createComponent.tsx 50ms after the last
-// render, via globalThis.willPrint. we listen for the console.info payload.
 async function profileScenario(scenario: Scenario) {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
@@ -60,10 +47,8 @@ async function profileScenario(scenario: Scenario) {
   // labelled the result with one scenario's name.
   const url = `http://localhost:${PORT}/?scale=${SCALE}&scenario=${scenario}`
 
-  // inject the timer onto window BEFORE any module evaluates. we inline the
-  // timer impl (copied from @thestralui/timer's dist/esm/index.mjs) so we don't
-  // need to fetch it through vite. quiet:true so individual time`...` calls
-  // don't spam — only the final print() output is emitted.
+  // The browser runs this before application imports, so the timer and
+  // its registration need to be self-contained.
   await page.addInitScript(() => {
     const timings: Record<string, number> = {}
     const typesOfRuns = new Set<string>()
@@ -102,7 +87,11 @@ async function profileScenario(scenario: Scenario) {
       ;(globalThis as any).__timerOutput = out
       return out
     }
-    ;(globalThis as any).time = time
+    const realm = globalThis as Record<symbol, { version: number; profile?: typeof time }>
+    const key = Symbol.for('thestralui.runtime')
+    const runtime = (realm[key] ??= { version: 1 })
+    if (runtime.version !== 1) throw new Error('Incompatible ThestralUI runtime')
+    runtime.profile = time
   })
 
   console.log(`  → profiling ${scenario} @ scale=${SCALE} ...`)

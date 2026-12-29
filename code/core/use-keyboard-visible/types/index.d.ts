@@ -1,3 +1,4 @@
-export { useKeyboardFrame, useKeyboardVisible } from "./useKeyboardVisible.js";
+export { useKeyboardFrame } from "./useKeyboardVisible.js";
+export declare const useKeyboardVisible: () => boolean;
 
 //# sourceMappingURL=index.d.ts.map

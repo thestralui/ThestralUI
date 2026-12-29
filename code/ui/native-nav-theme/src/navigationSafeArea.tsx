@@ -1,7 +1,9 @@
 import { createContext, type CSSProperties, type PropsWithChildren } from 'react'
-import type { EdgeInsets, Edge } from 'react-native-safe-area-context'
+import type { SafeAreaInsets as EdgeInsets } from './contracts/insets'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { StyleSheet } from './navigationPrimitives'
+
+type Edge = keyof EdgeInsets
 
 // The browser resolves the physical screen edges without waiting for a measurement.
 export const SafeAreaInsetsContext = createContext<EdgeInsets | null>(null)

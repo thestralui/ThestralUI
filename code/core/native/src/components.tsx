@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { getPortal } from './portalState'
+import { portalBinding } from './portalState'
 import type {
   NativePortalProps,
   NativePortalHostProps,
@@ -14,11 +14,9 @@ export function NativePortal({
   hostName = 'root',
   children,
 }: NativePortalProps): ReactNode {
-  const state = getPortal().state
-  if (state.type !== 'teleport') return null
-
-  const { Portal } = (globalThis as any).__thestralui_teleport
-  return <Portal hostName={hostName}>{children}</Portal>
+  const binding = portalBinding()
+  if (!binding) return null
+  return <binding.Portal hostName={hostName}>{children}</binding.Portal>
 }
 
 // Teleport measures the host itself to lay out the source's absolute children.
@@ -30,10 +28,10 @@ const fillHost = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }
  * Returns null when teleport is not set up.
  */
 export function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNode {
-  const state = getPortal().state
-  if (state.type !== 'teleport') return null
-
-  const { PortalHost, hostStyle } = (globalThis as any).__thestralui_teleport
+  const binding = portalBinding()
+  if (!binding) return null
+  if ('preservesContext' in binding) return <binding.PortalHost name={name} fill={fill} />
+  const { PortalHost, hostStyle } = binding
   return <PortalHost name={name} style={hostStyle ?? (fill ? fillHost : undefined)} />
 }
 
@@ -42,10 +40,7 @@ export function NativePortalHost({ name, fill }: NativePortalHostProps): ReactNo
  * Returns children as-is when teleport is not set up.
  */
 export function NativePortalProvider({ children }: NativePortalProviderProps): ReactNode {
-  const state = getPortal().state
-  if (state.type !== 'teleport') return <>{children}</>
-
-  const { PortalProvider } = (globalThis as any).__thestralui_teleport
+  const PortalProvider = portalBinding()?.PortalProvider
   if (!PortalProvider) return <>{children}</>
   return <PortalProvider>{children}</PortalProvider>
 }

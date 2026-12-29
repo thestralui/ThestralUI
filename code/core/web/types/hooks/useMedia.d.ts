@@ -1,5 +1,6 @@
 export { mediaKeyMatch } from '../helpers/mediaState.js';
 import type { DebugProp, MediaQueryState, ThestralUIInternalConfig, UseMediaState, WidthHeight } from '../types.js';
+export declare function initializeMedia(config: ThestralUIInternalConfig): void;
 export declare const configureMedia: (config: ThestralUIInternalConfig) => void;
 type MediaListener = (state: MediaQueryState) => void;
 /**

@@ -39,9 +39,4 @@ export const SizableText = SizableTextFrame.resolve((props, env) => {
   return getFontSized(size as GetFontSizedInput, env)
 })
 
-SizableText.staticConfig.inlineProps = new Set([
-  ...(SizableText.staticConfig.inlineProps || []),
-  'maxFontSizeMultiplier',
-])
-
 export type SizableTextProps = GetProps<typeof SizableText>

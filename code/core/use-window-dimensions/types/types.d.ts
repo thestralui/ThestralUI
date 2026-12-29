@@ -1,3 +1,3 @@
-export type { Size, WindowSize, WindowSizeListener } from "./contracts/viewport.js";
+export type { WindowSize, WindowSizeListener } from "./contracts/viewport.js";
 
 //# sourceMappingURL=types.d.ts.map

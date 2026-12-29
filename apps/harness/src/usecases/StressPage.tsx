@@ -23,7 +23,14 @@ const profile =
   new URLSearchParams(window.location.search).get('profile') === 'true'
     ? timer()
     : undefined
-if (profile) Object.assign(globalThis, { time: profile.start(), __TIMER__: profile })
+if (profile) {
+  const time = profile.start()
+  const realm = globalThis as Record<symbol, { version: number; profile?: typeof time }>
+  const key = Symbol.for('thestralui.runtime')
+  const runtime = (realm[key] ??= { version: 1 })
+  if (runtime.version !== 1) throw new Error('Incompatible ThestralUI runtime')
+  runtime.profile = time
+}
 
 const Section = styled(Card, {
   padding: '4',

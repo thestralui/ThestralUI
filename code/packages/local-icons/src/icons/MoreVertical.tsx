@@ -1,5 +1,5 @@
 import { memo, type JSX } from 'react'
-import { Svg, Circle, type SvgProps } from 'react-native-svg'
+import { Svg, Circle, type SvgProps } from '../vector'
 import { themed, type IconProps } from '@thestralui/helpers-icon'
 
 export const MoreVertical: (props: IconProps) => JSX.Element = themed(

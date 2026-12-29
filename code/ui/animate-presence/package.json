@@ -33,8 +33,6 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/constants": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/use-constant": "workspace:*",
     "@thestralui/use-force-update": "workspace:*",
     "@thestralui/use-presence": "workspace:*",

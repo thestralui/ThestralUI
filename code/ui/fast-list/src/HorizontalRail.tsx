@@ -1,4 +1,4 @@
-import type { LegendListProps } from '@legendapp/list/react'
+import type { ListProps } from './legend'
 import { useComposedRefs, useTheme } from '@thestralui/core'
 import {
   cloneElement,
@@ -11,7 +11,7 @@ import type { FastListProps } from './shared'
 import { observeRail, scrollRail } from './railLayout'
 import { prefersReducedMotion } from './reducedMotion'
 
-type ScrollRef = NonNullable<LegendListProps<unknown>['refScrollView']>
+type ScrollRef = NonNullable<ListProps<unknown>['refScrollView']>
 type ScrollHost = ScrollRef extends Ref<infer T> ? T : never
 
 const rules = `

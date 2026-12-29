@@ -1,5 +1,4 @@
 import type { ImageProps } from '@thestralui/react-native-types';
-import type { SFSymbol } from 'sf-symbols-typescript';
 type ImageOptions = {
     tint?: string;
 };
@@ -78,7 +77,7 @@ export interface NativeMenuItemCommonProps {
      * @platform ios
      */
     ios?: {
-        name: SFSymbol;
+        name: string;
         weight?: 'ultraLight' | 'thin' | 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy' | 'black';
         scale?: 'small' | 'medium' | 'large';
         hierarchicalColor?: string;

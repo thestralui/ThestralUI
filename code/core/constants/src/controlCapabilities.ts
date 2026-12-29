@@ -1,46 +1,34 @@
 import type { NativeControl } from './controlDecisions'
+import { controlImplementations, type Peer } from './controlCatalogue'
 import {
-  controlImplementations,
-  registered,
+  controlModules,
   type ControlCapabilities,
   type ControlPlatform,
   type Mobile,
   type Web,
 } from './controlHosts'
 import { readPlatform } from './readPlatform'
+import {
+  createViewLookup,
+  expoModules,
+  missingRegistration,
+  snapshotControls,
+} from './registry'
+export { controlImplementations }
 export type { NativeControl } from './controlDecisions'
-export {
-  controlImplementations,
-  type ControlCapabilities,
-  type ControlPlatform,
-} from './controlHosts'
+export type { ControlCapabilities, ControlPlatform } from './controlHosts'
 
-// Expo's module registry is a host object. Snapshot the known keys individually,
-// including non-enumerable entries, once the native runtime has initialized.
+function registeredModules() {
+  return [...controlModules, ...Object.values(expoModules)]
+}
+
 export function controlCapabilities(
   platform: ControlPlatform,
   osVersion: number | string,
-  registry: Record<string, any> = {},
+  registry?: Record<string, any>,
   isPad?: boolean
 ): ControlCapabilities {
-  const version = Number.parseFloat(String(osVersion)) || 0
-  const modules: Record<string, any> = Object.create(null)
-  // Burnt remains an optional peer. Snapshot its event emitter when linked
-  // without requiring it at startup in applications that do not use Toast.
-  for (const name of [...registered, 'Burnt']) {
-    const host = registry[name]
-    if (host != null) modules[name] = host
-  }
-  return Object.freeze({
-    platform,
-    version,
-    modules: Object.freeze(modules),
-    isPad,
-    liquidGlassActive:
-      platform === 'ios' &&
-      version >= 26 &&
-      modules.ThestralGlass?.liquidGlassActive === true,
-  })
+  return snapshotControls(registeredModules(), platform, osVersion, registry, isPad)
 }
 
 // The core bundle and an external package can load different copies of this
@@ -87,18 +75,9 @@ function runtime(): Runtime {
   if (existing) return (startup = existing)
   const { platform, version, isPad } = readPlatform()
   const getViewConfig = host.expo?.getViewConfig?.bind(host.expo)
-  const views = new Map<string, boolean>()
   const state: Runtime = {
     capabilities: controlCapabilities(platform, version, registry, isPad),
-    // Expo's view-manager loader can return a wrapper even when the view is
-    // absent from a linked module. Check the native registration once per view.
-    viewExists: getViewConfig
-      ? (module, view) => {
-          const key = module + '.' + view
-          if (!views.has(key)) views.set(key, getViewConfig(module, view) != null)
-          return views.get(key)!
-        }
-      : undefined,
+    viewExists: createViewLookup(getViewConfig),
     reported: unlinked?.reported ?? new Set(),
     listeners: unlinked?.listeners ?? new Set(),
   }
@@ -123,7 +102,7 @@ export function onNativeControlFailure(listener: (failure: Error) => void): () =
 export function resolveControl(
   name: NativeControl,
   capabilities: ControlCapabilities = getNativeCapabilities()
-): Mobile | Web {
+): Mobile<Peer> | Web {
   const entry = controlImplementations[name][capabilities.platform]
   return typeof entry === 'function' ? entry(capabilities) : entry
 }
@@ -160,22 +139,17 @@ export function validateNativeControls(
 ): boolean {
   if (process.env.THESTRALUI_TARGET === 'web') return true
   const { capabilities, viewExists } = runtime()
+  const modules = registeredModules()
   let valid = true
   for (const name of components) {
     const entry = resolveControl(name, capabilities)
     if (
       entry.kind === 'unavailable' ||
       entry.kind === 'web' ||
-      !registered.some((key) => key === entry.module)
+      !modules.some((key) => key === entry.module)
     )
       continue
-    const module = capabilities.modules[entry.module]
-    let missing: string | undefined
-    if (!module) missing = entry.module
-    else if (entry.view && viewExists && !viewExists(entry.module, entry.view))
-      missing = entry.module + '.' + entry.view
-    else if (entry.method && typeof module[entry.method] !== 'function')
-      missing = entry.module + '.' + entry.method
+    const missing = missingRegistration(capabilities.modules, entry, viewExists)
     if (missing) {
       valid = false
       reportFailure(

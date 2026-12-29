@@ -69,4 +69,4 @@ export default createThestralUI({
 
 ## Documentation
 
-For complete documentation, see the [ThestralUI Animations docs](https://github.com/roopism/thestralUI).
+See the [Motion driver guide](../../../docs/reference/core/animations-motion.mdx) for configuration and examples.

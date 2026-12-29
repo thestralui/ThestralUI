@@ -36,7 +36,7 @@ import { SHEET_OVERLAY_MARKER } from './constants'
 import { getGestureHandlerState } from './gestureState'
 import { SheetDragSurface } from './SheetDragSurface'
 import { getStableViewportHeight } from './stableViewportHeight'
-import { SheetPanGestureRefContext } from './GestureSheetContext'
+import { SheetPanGestureRefContext, useWebSheetPan } from './GestureSheetContext'
 import { resisted } from './helpers'
 import {
   getKeyboardAdjustedSheetY,
@@ -70,6 +70,7 @@ import { useSheetProviderProps } from './useSheetProviderProps'
 
 const isWeb = process.env.THESTRALUI_TARGET !== 'native'
 const useSheetInsets = isWeb ? () => null : useSafeAreaInsets
+const usePortalAdapt = isWeb ? () => undefined : useAdaptContext
 
 // On native, keyboard occlusion padding grows a fit sheet, which then needs
 // more padding. Pin it to the pre-keyboard frame to break that feedback loop.
@@ -86,6 +87,28 @@ function useNativePreKeyboardFrame(
     if (enabled && open && !visible && size > 0) frame.current = size
   }, [enabled, open, visible, size])
   return frame
+}
+
+// FocusScope handles entry and exit on the web.
+const useSheetFocus = isWeb ? () => {} : useNativeSheetFocus
+function useNativeSheetFocus(
+  open: boolean,
+  adapted: ReturnType<typeof useAdaptedOverlay>
+) {
+  const focusOwner = useEvent((enter: boolean) => {
+    if (enter)
+      adapted?.onOpenAutoFocus?.(
+        createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
+      )
+    else if (adapted?.onCloseAutoFocus)
+      adapted.onCloseAutoFocus(createChangeEventDetails<'focus-out', Event>('focus-out'))
+  })
+  const ownsNativeFocus = open && !!adapted && !adapted.disableFocusScope
+  React.useEffect(() => {
+    if (!ownsNativeFocus) return
+    focusOwner(true)
+    return () => focusOwner(false)
+  }, [ownsNativeFocus, focusOwner])
 }
 
 const hiddenSize = 10_000.1
@@ -110,7 +133,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     // safe-area context (CSS env() handles it) and uses the visual-viewport
     // offset instead.
     const safeAreaInsets = useSheetInsets()
-    const safeAreaTopInset = safeAreaInsets?.top ?? 0
+    const safeAreaTopInset = isWeb ? 0 : (safeAreaInsets?.top ?? 0)
 
     const {
       transition,
@@ -135,23 +158,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       adapted?.onEscapeKeyDown?.(details)
       if (!details.isCanceled) state.setOpen(false, details)
     })
-    const focusOwner = useEvent((enter: boolean) => {
-      if (enter)
-        adapted?.onOpenAutoFocus?.(
-          createChangeEventDetails<'trigger-focus', Event>('trigger-focus')
-        )
-      else if (adapted?.onCloseAutoFocus)
-        adapted.onCloseAutoFocus(
-          createChangeEventDetails<'focus-out', Event>('focus-out')
-        )
-    })
-    const ownsNativeFocus =
-      !isWeb && state.open && !!adapted && !adapted.disableFocusScope
-    React.useEffect(() => {
-      if (!ownsNativeFocus) return
-      focusOwner(true)
-      return () => focusOwner(false)
-    }, [ownsNativeFocus, focusOwner])
+    useSheetFocus(state.open, adapted)
 
     const providerProps = useSheetProviderProps(
       props,
@@ -302,25 +309,14 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
     // animation; while open use the live frameSize.
     const effectiveFrameSize = open ? frameSize : stableFrameSize.current || frameSize
 
-    const [positions, snapPointWarnings] = React.useMemo(() => {
-      const warnings: (() => void)[] = []
-      const positions = snapPoints.map((point) => {
-        const result = resolveSnapPoint(
-          snapPointsMode,
-          point,
-          effScreenSize,
-          effectiveFrameSize
-        )
-        if (typeof result === 'number') return result
-        warnings.push(result)
-        return 0
-      })
-      return [positions, warnings] as const
-    }, [effScreenSize, effectiveFrameSize, snapPoints, snapPointsMode])
-
-    React.useEffect(() => {
-      for (const warn of snapPointWarnings) warn()
-    }, [snapPointWarnings])
+    const resolved = React.useMemo(
+      () =>
+        snapPoints.map((point) =>
+          resolveSnapPoint(snapPointsMode, point, effScreenSize, effectiveFrameSize)
+        ),
+      [effScreenSize, effectiveFrameSize, snapPoints, snapPointsMode]
+    )
+    const positions = useSnapPositions(resolved)
 
     const [isDragging, setIsDragging_] = React.useState(false)
 
@@ -1061,26 +1057,32 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       }
     }, [escapeOrder, contentRef, shouldHideParentSheet, requestDismiss])
 
-    // gesture handler hook for RNGH-based gesture coordination
-    const { panGesture, panGestureRef, gestureHandlerEnabled } = useGestureHandlerPan({
-      positions: activePositions,
-      frameSize,
-      setPosition,
-      animateTo,
-      stopSpring,
-      scrollBridge,
-      setIsDragging,
-      getCurrentPosition: getAnimatedPosition,
-      resisted,
-      disableDrag,
-      isShowingInnerSheet,
-      // directly set the animated value for smooth dragging
-      setAnimatedPosition: setAnimatedPositionDirect,
-      dismissOnSnapToBottom,
-      snapPointsMode,
-      isKeyboardVisible,
-      pauseKeyboardHandler,
-    })
+    // Web owns the PanResponder in SheetDragSurface. The scroll view
+    // still needs a stable ref, but none of the native pan callbacks.
+    const useSheetPan = isWeb
+      ? useWebSheetPan
+      : function useNativeSheetPan() {
+          return useGestureHandlerPan({
+            positions: activePositions,
+            frameSize,
+            setPosition,
+            animateTo,
+            stopSpring,
+            scrollBridge,
+            setIsDragging,
+            getCurrentPosition: getAnimatedPosition,
+            resisted,
+            disableDrag,
+            isShowingInnerSheet,
+            // directly set the animated value for smooth dragging
+            setAnimatedPosition: setAnimatedPositionDirect,
+            dismissOnSnapToBottom,
+            snapPointsMode,
+            isKeyboardVisible,
+            pauseKeyboardHandler,
+          })
+        }
+    const { panGestureRef, ...nativeGesture } = useSheetPan()
 
     // ignore any layout measured while the soft keyboard is up (web +
     // moveOnKeyboardChange): the visual viewport (which RN's web layout follows)
@@ -1326,11 +1328,7 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
                     animatedStyle,
                   ]}
                 >
-                  <SheetDragSurface
-                    gestureHandlerEnabled={gestureHandlerEnabled}
-                    panGesture={panGesture}
-                    panConfig={panConfig}
-                  >
+                  <SheetDragSurface {...nativeGesture} panConfig={panConfig}>
                     {animatedChildren}
                   </SheetDragSurface>
                 </AnimatedView>
@@ -1341,8 +1339,12 @@ const SameStyleSheet = createRefComponent<View, SheetProps>(
       </LayoutMeasurementController>
     )
 
-    const adaptContext = useAdaptContext()
-    if (process.env.THESTRALUI_TARGET === 'native' && needsPortalRepropagation()) {
+    const adaptContext = usePortalAdapt()
+    if (
+      adaptContext &&
+      process.env.THESTRALUI_TARGET === 'native' &&
+      needsPortalRepropagation()
+    ) {
       contents = (
         <ProvideAdaptContext {...adaptContext}>
           {/* re-propagate safe-area insets across the teleport: the sheet content
@@ -1484,6 +1486,22 @@ function partitionSheetChildren(children: React.ReactNode) {
 
   return [overlayChildren, animatedChildren] as const
 }
+
+// The production resolver always returns a number. Diagnostic callbacks
+// run only after a development render commits.
+type SnapPosition = ReturnType<typeof resolveSnapPoint>
+const useSnapPositions =
+  process.env.NODE_ENV === 'production'
+    ? (resolved: SnapPosition[]) => resolved as number[]
+    : function useCheckedPositions(resolved: SnapPosition[]) {
+        React.useEffect(() => {
+          for (const point of resolved) if (typeof point === 'function') point()
+        }, [resolved])
+        return React.useMemo(
+          () => resolved.map((point) => (typeof point === 'number' ? point : 0)),
+          [resolved]
+        )
+      }
 
 function resolveSnapPoint(
   mode: SnapPointsMode,

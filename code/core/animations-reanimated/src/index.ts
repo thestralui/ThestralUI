@@ -1,1 +1,1 @@
-export * from './createAnimations'
+export { createAnimations, type TransitionConfig } from './createAnimations'

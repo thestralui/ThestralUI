@@ -189,6 +189,15 @@ export function observeTab(container: FocusHost, trapped: boolean, loop: boolean
   return () => container.removeEventListener('keydown', handleKeyDown, true)
 }
 
+// Before the containing ref attaches, capture the opener in the active document.
+// After attachment follow the host, including portals into other windows.
+export function scopeDocument(
+  container: FocusHost | null,
+  current: () => FocusDocument | undefined
+): FocusDocument | undefined {
+  return container?.ownerDocument ?? current()
+}
+
 export function activeElement(doc: FocusDocument) {
   let node = doc.activeElement
   while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement

@@ -2,6 +2,7 @@ import {
   createExpoUIMenuAdapter,
   getNativeMenuAdapter,
   nativeControlView,
+  type NativeMenuModule,
 } from '@thestralui/native'
 import { getNativeCapabilities } from '@thestralui/web'
 import { useState } from 'react'
@@ -69,7 +70,7 @@ function MaterialContextMenu({
   )
 }
 
-export function materialContextMenu() {
+export function materialContextMenu(): NativeMenuModule | undefined {
   const { platform, modules } = getNativeCapabilities()
   if (
     platform === 'android' &&

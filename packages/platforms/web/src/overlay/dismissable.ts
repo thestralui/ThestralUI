@@ -43,6 +43,16 @@ function notify(state: State) {
   for (const observer of state.observers) observer()
 }
 
+export function layerHost(value: unknown): Layer | null {
+  return value && typeof value === 'object' && 'getAttribute' in value
+    ? (value as Layer)
+    : null
+}
+
+export function layerOwner(node: Layer | null): Owner | undefined {
+  return node?.ownerDocument
+}
+
 export function getDismissableLayerCount() {
   let count = 0
   for (const state of documents.values()) count += state.layers.size

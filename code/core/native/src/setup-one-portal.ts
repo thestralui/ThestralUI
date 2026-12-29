@@ -10,23 +10,11 @@
  * ```
  */
 
-import { getPortal } from './portalState'
+import { createOnePortal } from './onePortal'
+import { installPortal } from './portalState'
 
 function setup(): void {
-  const g = globalThis as any
-  if (g.__thestralui_native_portal_setup) return
-  g.__thestralui_native_portal_setup = true
-
-  const { One } = require('one')
-  // one's portals keep their react tree without a provider and lay content out
-  // against the host's own size, so the host fills its parent.
-  g.__thestralui_teleport = {
-    Portal: One.UI.Portal,
-    PortalHost: One.UI.PortalHost,
-    hostStyle: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  }
-  getPortal().set({ enabled: true, type: 'teleport' })
+  installPortal(createOnePortal)
 }
 
-// run setup immediately on import
 setup()

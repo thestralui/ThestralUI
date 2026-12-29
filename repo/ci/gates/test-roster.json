@@ -10667,6 +10667,12 @@
         "react-native RTL style props on web > start emits inset-inline-start",
         "react-native RTL style props on web > the browser actually applies the renamed property"
       ],
+      "code/core/core-test/runtimeLifecycle.web.test.tsx": [
+        "an existing component uses the next setup across independent provider roots",
+        "another module copy shares the realm and refuses an incompatible owner",
+        "declaring styles does not run an application callback or compile a piece",
+        "setup owns one input subscription and releases it on dispose"
+      ],
       "code/core/core-test/safeAreaVariables.native.test.tsx": [
         "missing native setup reports the required setup and provider once",
         "ordinary components never read or subscribe to the safe-area store",

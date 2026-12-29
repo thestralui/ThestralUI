@@ -8,10 +8,10 @@
       "path": "../../core/compose-refs"
     },
     {
-      "path": "../../core/start-transition"
+      "path": "../../core/use-event"
     },
     {
-      "path": "../../core/use-event"
+      "path": "../../core/web"
     },
     {
       "path": "../../packages/use-async"

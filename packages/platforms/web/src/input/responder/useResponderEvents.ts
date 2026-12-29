@@ -48,7 +48,10 @@ export function useResponderEvents(
   }, [config, hostRef])
   React.useLayoutEffect(() => () => unregister(registration), [])
 
-  React.useDebugValue(registration, getResponderDebugValue)
+  React.useDebugValue(
+    registration,
+    process.env.NODE_ENV === 'production' ? undefined : getResponderDebugValue
+  )
   React.useDebugValue(config)
 }
 

@@ -7,7 +7,22 @@ export const useRepositionOnNative = (
   _passThrough: boolean | undefined
 ) => {}
 
-export { useFloating } from '@thestralui/floating'
+export {
+  useFloating,
+  arrow,
+  flip,
+  hide,
+  offset,
+  shift,
+  size,
+  type Alignment,
+  type ArrowOptions,
+  type Middleware,
+  type MiddlewareState,
+  type OffsetOptions,
+  type SizeOptions,
+  type UseFloatingOptions,
+} from '@thestralui/floating'
 
 export const getAnchorPressProps = (
   _props: unknown,

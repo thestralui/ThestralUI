@@ -15,12 +15,18 @@ import type {
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
-import { stylePropsUnitless } from '@thestralui/helpers'
+import { getGestures } from './runtime'
+import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
 import { htmlTemplates as domTemplates } from './dom/htmlHosts'
+import {
+  htmlHostConfig,
+  htmlStaticConfig,
+  htmlTextStaticConfig,
+} from './dom/htmlStaticConfig'
 import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
 import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
@@ -41,6 +47,9 @@ import { setupHooks as setupHooksImpl } from './setupHooks'
 import { createFrontendStyled as createFrontendStyledImpl } from './styled'
 import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
+// Initialize the provider's platform bindings before the helpers barrel.
+// Native platform detection can re-enter the web entry through the host.
+import { stylePropsUnitless, withStaticProperties } from '@thestralui/helpers'
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
 
@@ -101,33 +110,8 @@ export const useThemeWithState: (
   forThemeView?: boolean
 ) => [any, any] = useThemeWithStateImpl
 
-// the one scalar-to-css boundary used by frontends before they mint a conditional
-// value. strings already carry their authored units; finite numbers use the same
-// property table as direct atomic styles on both web and native.
-export const plainValueToPayload = (value: unknown, property: string): string | null => {
-  if (typeof value === 'string') return value
-  if (typeof value !== 'number' || !Number.isFinite(value)) return null
-  if (
-    property === 'rotate' ||
-    property === 'rotateX' ||
-    property === 'rotateY' ||
-    property === 'rotateZ'
-  ) {
-    return value === 0 ? '0' : `${value}deg`
-  }
-  if (
-    property === 'x' ||
-    property === 'y' ||
-    property === 'perspective' ||
-    property === 'translateX' ||
-    property === 'translateY'
-  ) {
-    return value === 0 ? '0' : `${value}px`
-  }
-  return stylePropsUnitless[property as keyof typeof stylePropsUnitless]
-    ? String(value)
-    : `${value}px`
-}
+export const plainValueToPayload = (value: unknown, property: string): string | null =>
+  toPayload(value, property, stylePropsUnitless)
 
 // shared-runtime pieces the platform setup module in `@thestralui/core` needs. They are
 // explicitly typed here rather than reexported from their source modules, so the
@@ -153,8 +137,19 @@ type RuntimeProviderProps = {
   | { config: RuntimeProviderConfig; children?: ReactNode }
   | { config?: undefined; children: ReactNode }
 )
-export const ThestralUIProvider =
-  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>
+// The provider owns the gesture-mode freeze. Sheet reads the same selection
+// on every render, including an injected scroll host on the web.
+export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
+  getSheetGestures(): object
+} = /* @__PURE__ */ withStaticProperties(
+  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>,
+  {
+    getSheetGestures() {
+      const { sheet, press } = getGestures()
+      return sheet ?? press
+    },
+  }
+)
 
 export function createFrontendStyled(
   frontend: StyleFrontend
@@ -167,15 +162,33 @@ export function createFrontendStyled(
   return createFrontendStyledImpl(frontend)
 }
 
+// A browser select needs just these two hosts. Use the regular HTML configs
+// so the option keeps its text context and both tags retain the is_DOM reset.
+type SelectHosts = {
+  option: FunctionComponent<{ value: string; children?: ReactNode }>
+  optgroup: FunctionComponent<{ label: string; children?: ReactNode }>
+}
+
+type FrontendViews = { View: FrontendComponent; Text: FrontendComponent }
+
+export function createFrontendViews(frontend: 'select'): SelectHosts
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
  * are untouched: only their static configuration is shared, and `createComponent`
  * does not mutate the config it receives.
  */
-export function createFrontendViews(frontend: StyleFrontend): {
-  View: FrontendComponent
-  Text: FrontendComponent
-} {
+export function createFrontendViews(frontend: StyleFrontend): FrontendViews
+export function createFrontendViews(
+  frontend: StyleFrontend | 'select'
+): SelectHosts | FrontendViews {
+  if (frontend === 'select') {
+    const option = domTemplates.option.type
+    const optgroup = domTemplates.optgroup.type
+    return {
+      option: createComponent(htmlHostConfig(htmlTextStaticConfig, option)),
+      optgroup: createComponent(htmlHostConfig(htmlStaticConfig, optgroup)),
+    }
+  }
   return {
     View: createComponent({
       ...viewStaticConfig,

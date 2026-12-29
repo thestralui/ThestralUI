@@ -14,12 +14,12 @@ export interface PressEvent {
 	preventDefault(): void;
 	stopPropagation(): void;
 }
-export interface PressGestureConfig {
+export interface PressGestureConfig<Event = PressEvent> {
 	debugName?: string | null;
-	onPressIn?(event: PressEvent): void;
-	onPressOut?(event: PressEvent): void;
-	onPress?(event: PressEvent): void;
-	onLongPress?(event: PressEvent): void;
+	onPressIn?(event: Event): void;
+	onPressOut?(event: Event): void;
+	onPress?(event: Event): void;
+	onLongPress?(event: Event): void;
 	delayLongPress?: number;
 	hitSlop?: number | Partial<Record<"top" | "bottom" | "left" | "right", number>> | null;
 }

@@ -52,5 +52,34 @@ export interface MenuViewProps {
 	children?: ReactNode;
 }
 export type MenuRenderer = ComponentType<MenuViewProps>;
+export type NativeMenuModule<Part = ComponentType<Record<string, unknown>>> = {
+	Root: Part;
+	Trigger: Part;
+	Content: Part;
+	Item: Part;
+	ItemTitle: Part;
+	ItemSubtitle: Part;
+	ItemIcon: Part;
+	ItemImage: Part;
+	ItemIndicator: Part;
+	Group: Part;
+	Label: Part;
+	Separator: Part;
+	Sub: Part;
+	SubTrigger: Part;
+	SubContent: Part;
+	CheckboxItem: Part;
+	Preview?: Part;
+	Auxiliary?: Part;
+};
+/**
+* A native implementation for ThestralUI Menu and ContextMenu compound components.
+* Register one adapter before the first native menu renders.
+*/
+export type NativeMenuAdapter<Part = ComponentType<Record<string, unknown>>> = {
+	name: string;
+	Menu: NativeMenuModule<Part>;
+	ContextMenu: NativeMenuModule<Part>;
+};
 
 //# sourceMappingURL=menuTypes.d.ts.map

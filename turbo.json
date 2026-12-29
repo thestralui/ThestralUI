@@ -3,7 +3,7 @@
   "globalPassThroughEnv": ["TMPDIR"],
   "tasks": {
     "//#prepare:sources": {
-      "inputs": ["packages/core/src/**", "packages/contracts/src/**", "packages/platforms/*/src/**", "repo/build/platform-sources.json", "code/{packages,ui}/.gitignore", "devtools/compiler/html/nativeBacking.ts", "repo/build/core-sources.json", "repo/build/package-sources.ts", "repo/build/content/project.ts", "code/core/.gitignore", "packages/content/{themes,presets}/src/**", "tests/support/config-default/src/**", "code/core/*/turbo.json", ".oxfmtrc.jsonc"],
+      "inputs": ["packages/core/src/**", "packages/ui/src/**", "repo/build/ui-sources.json", "packages/contracts/src/**", "packages/platforms/*/src/**", "repo/build/platform-sources.json", "packages/integrations/*/*/**", "repo/build/integration-sources.json", "devtools/bundlers/vite/tailwind.ts", "devtools/bundlers/vite/tailwind/**", "code/{packages,ui}/.gitignore", "devtools/compiler/html/nativeBacking.ts", "repo/build/core-sources.json", "repo/build/package-sources.ts", "repo/build/content/project.ts", "code/core/.gitignore", "packages/content/{themes,presets}/src/**", "tests/support/config-default/src/**", "code/core/*/turbo.json", ".oxfmtrc.jsonc"],
       "cache": false
     },
     "build:js": {

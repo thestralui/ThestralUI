@@ -9,8 +9,10 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/contracts" },
+    { "path": "packages/ui" },
     { "path": "packages/platforms/web" },
     { "path": "packages/platforms/native" },
+    { "path": "packages/integrations" },
     { "path": "apps/harness" }
   ]
 }

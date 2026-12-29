@@ -1,6 +1,5 @@
-import type { NativeControl } from "@thestralui/constants";
-import type { ComponentType } from "react";
-export declare function controlHost<Props = any>(_name: NativeControl): ComponentType<Props> | null;
-export declare function selectTriggerHost<Props = any>(): ComponentType<Props> | null;
+import type { ControlHosts } from "./controlHost.native.js";
+export type { ControlHosts } from "./controlHost.native.js";
+export declare function createControlHosts(_options: Parameters<typeof import("./controlHost.native.js").createControlHosts>[0]): ControlHosts;
 
 //# sourceMappingURL=controlHost.d.ts.map

@@ -1,0 +1,535 @@
+import { attachInput } from '../state/inputState'
+import { runtimeState } from '../../runtime/runtime'
+import { isServer, isWeb } from '../../runtime/environment'
+import { getSetting } from '../config'
+import { formatDiagnostic } from '../../runtime/formatDiagnostic'
+import { isOptimizedForFirstRender } from '../state/isOptimizedForFirstRender'
+import { matchMedia } from '../../runtime/ports/matchMedia'
+import { mediaObjectToString } from './mediaObjectToString'
+import {
+  getMedia,
+  mediaKeyMatch,
+  setMediaQueries,
+  mediaQueryConfig,
+  setMediaState,
+} from './mediaState'
+export { mediaKeyMatch } from './mediaState'
+import type {
+  DebugProp,
+  MediaQueryState,
+  ThestralUIInternalConfig,
+  UseMediaState,
+  WidthHeight,
+} from '../types/types'
+
+const isProd = process.env.NODE_ENV === 'production'
+
+function createMediaStore() {
+  const detach = new Set<() => void>()
+  return {
+    unlisten() {
+      detach.forEach((cb) => cb())
+      detach.clear()
+    },
+    detach,
+    initState: {} as MediaQueryState,
+    mediaVersion: 0,
+    publishedState: null as MediaQueryState | null,
+    listenersByKey: new Map<string, Set<MediaListener>>(),
+    globalListeners: new Set<MediaListener>(),
+    configListeners: new Set<MediaListener>(),
+    states: new WeakMap<object, MediaState>(),
+    touchTrackerProto: null as object | null,
+  }
+}
+
+function mediaStore() {
+  return (runtimeState().media ??= createMediaStore()) as ReturnType<
+    typeof createMediaStore
+  >
+}
+
+// Only application setup owns the browser input subscription.
+export function initializeMedia(config: ThestralUIInternalConfig) {
+  if (isWeb && !isServer) attachInput()
+  configureMedia(config)
+}
+
+export const configureMedia = (config: ThestralUIInternalConfig) => {
+  const store = mediaStore()
+  store.unlisten()
+  const media = config.media ?? {}
+  const mediaQueryDefaultActive = getSetting('mediaQueryDefaultActive')
+  store.mediaVersion++
+  // touch-tracker getter object depends on the current media key set
+  store.touchTrackerProto = null
+  // a replaced key set invalidates the diff baseline
+  store.publishedState = null
+  const initial = {} as MediaQueryState
+  setMediaState(initial)
+  for (const key in media) {
+    initial[key] = mediaQueryDefaultActive?.[key] || false
+  }
+  setMediaQueries(media)
+  store.initState = { ...initial }
+  setupMediaListeners()
+  // Object.keys() and an initially empty spread read no getter. They
+  // still depend on the configured key set, independently of matches.
+  for (const cb of store.configListeners) cb(getMedia())
+  // A new default can already equal the live query. In that case setup
+  // installs a listener but its initial update doesn't publish anything.
+  store.publishedState = null
+  updateMediaListeners()
+  // The first explicit publish may follow an intervening render-only update.
+  store.publishedState = null
+}
+
+/**
+ * Note: This should *not* set the state on the first render!
+ * Because to avoid hydration issues SSR must match the server
+ * *and then* re-render with the actual media query state.
+ */
+function setupMediaListeners() {
+  if (isWeb && isServer) return
+  if (process.env.IS_STATIC) return
+
+  for (const key in mediaQueryConfig) {
+    const str = mediaObjectToString(mediaQueryConfig[key])
+    const match = matchMedia(str)
+    if (!match) {
+      throw new Error(
+        !isProd && process.env.NODE_ENV !== 'production'
+          ? formatDiagnostic(
+              'THESTRALUI_MEDIA_MATCH',
+              'useMedia',
+              'matchMedia returned no MediaQueryList',
+              'Provide a matchMedia implementation that returns a MediaQueryList',
+              'key,query,platform',
+              { key, query: str, platform: isWeb ? 'web' : 'native' }
+            )
+          : '❌ Error 013'
+      )
+    }
+
+    // react native needs these deprecated apis for now
+    match.addListener(update)
+    mediaStore().detach.add(() => {
+      match.removeListener(update)
+    })
+
+    function update() {
+      const next = !!match.matches
+      if (next === getMedia()[key]) return
+      setMediaState({ ...getMedia(), [key]: next })
+      updateMediaListeners()
+    }
+
+    update()
+  }
+}
+
+type MediaListener = (state: MediaQueryState) => void
+
+// subscribers indexed by the media key they actually read, so a breakpoint
+// change wakes only the components that read that breakpoint instead of every
+// media subscriber on the page. `globalListeners` holds the subscribers that
+// can't be keyed: first-render mode hands out the raw state object with no
+// getter tracking, so its snapshot compares by identity and any publish counts.
+
+// last state published to subscribers, so a publish can wake only the buckets
+// whose key value actually changed. null means "no baseline": configureMedia
+// resets it so the first publish after a config swap reaches every bucket.
+
+/**
+ * instrumentation for the media render-count fixture. `notified` counts
+ * subscriber callbacks actually invoked, which is a different number from
+ * committed React renders: a woken callback re-reads its snapshot and usually
+ * bails out, and the native fast path can commit a style without a render.
+ */
+export const _mediaListenerStats = {
+  publishes: 0,
+  notified: 0,
+}
+
+export function updateMediaListeners() {
+  _mediaListenerStats.publishes++
+  const store = runtimeState().media as ReturnType<typeof createMediaStore> | undefined
+  if (!store) return
+  const media = getMedia()
+  const { publishedState: prev, listenersByKey } = store
+  store.publishedState = media
+
+  function publish(cb: MediaListener) {
+    _mediaListenerStats.notified++
+    cb(media)
+  }
+
+  if (listenersByKey.size) {
+    // One subscriber can sit in several key buckets.
+    const woken = new Set<MediaListener>()
+    for (const [key, bucket] of listenersByKey) {
+      if (prev !== null && media[key] === prev[key]) continue
+      for (const cb of bucket) woken.add(cb)
+    }
+    woken.forEach(publish)
+  }
+  store.globalListeners.forEach(publish)
+}
+
+type MediaState = {
+  enabled?: boolean
+  keys?: Set<string> | null
+}
+
+// per-component media-update state, keyed on a per-instance object
+// (createComponent passes stateRef.current). never key this on a shared object
+// like componentContext: every component under a provider would write to the
+// same entry and the last sibling to render would win, disabling media updates
+// for any earlier-rendered media-dependent sibling.
+
+// the same per-instance rule holds for the emitter: createComponent passes its
+// stateRef.current, so a media change restyles that component alone
+export type MediaEmitter = { mediaEmit?: (state: UseMediaState) => void }
+
+// shared "touch tracker" prototype: one object whose enumerable getter
+// properties are pre-defined for every configured media key. Hermes inlines
+// getter calls; the old `new Proxy(state, { get })` path forced an interpreted
+// trap on every access — the dominant per-component cost in benchmarks. Each
+// component owns just an Object.create(proto) with a Symbol-keyed slot
+// pointing at its tracking set + current snapshot.
+type MediaRefSlot = {
+  proxyTarget: MediaQueryState
+  keys: Set<string>
+}
+// A subscriber can use an accessor installed by the other module format.
+const refSlot = Symbol.for('thestralui.mediaRefSlot')
+
+function mediaKeyDescriptor(key: string): PropertyDescriptor {
+  return {
+    enumerable: true,
+    configurable: true,
+    get(this: { [refSlot]: MediaRefSlot }) {
+      const slot = this[refSlot]
+      if (!runtimeState().disableMediaTouch) {
+        slot.keys.add(key)
+      }
+      return slot.proxyTarget[key]
+    },
+  }
+}
+
+function buildTouchTrackerProto(): object {
+  const proto: PropertyDescriptorMap = {}
+  // The shared defaults have exactly the configured keys, even when a caller
+  // supplies a partial current snapshot through setMediaState.
+  for (const key in mediaStore().initState) {
+    proto[key] = mediaKeyDescriptor(key)
+  }
+  return Object.create(null, proto)
+}
+
+function getTouchTrackerProto(): object {
+  return (mediaStore().touchTrackerProto ??= buildTouchTrackerProto())
+}
+
+export function setMediaShouldUpdate(
+  ref: any,
+  enabled?: boolean,
+  keys?: MediaState['keys'],
+  optimizeForFirstRender = false
+) {
+  if (optimizeForFirstRender) return
+
+  const { states } = mediaStore()
+  const cur = states.get(ref)
+
+  if (!cur || cur.enabled !== enabled || keys) {
+    states.set(ref, {
+      ...cur,
+      enabled,
+      keys,
+    })
+  }
+}
+
+type MediaRef = {
+  keys: Set<string> | null
+  lastState: MediaQueryState
+  pendingState?: MediaQueryState
+  renderVersion: number
+  configVersion: number
+  // the callback registered in the buckets, stable for the life of the hook
+  onChange?: MediaListener
+  // which buckets `onChange` currently sits in. a Set is a copy of the touched
+  // keys at the last commit (`keys` is cleared and refilled every render), null
+  // is the whole-object bucket, undefined means not subscribed at all.
+  listeningTo?: Set<string> | null
+  // stable per-component closures + reusable Proxy. allocating new ones each
+  // render (via useSyncExternalStore + `new Proxy(state, ...)`) was a real
+  // per-component-per-render cost; we hold one Proxy whose target is swapped
+  // by mutating `proxyTarget` and re-reading it in the get trap.
+  proxyTarget: MediaQueryState
+  proxy: UseMediaState
+  emitter?: MediaEmitter
+  uid?: object
+  debug?: DebugProp
+  optimizeForFirstRender: boolean
+}
+
+// the media keys a subscriber observes. null means the whole state object:
+// first-render mode has no getter tracking, so it can only compare identity.
+// getSnapshot and the bucket index MUST agree here, or a component gets skipped
+// for a key it reads.
+function mediaListenKeys(ref: MediaRef): Set<string> | null {
+  if (ref.optimizeForFirstRender) return null
+  return (ref.uid ? mediaStore().states.get(ref.uid)?.keys : undefined) || ref.keys!
+}
+
+function indexMediaListener(ref: MediaRef) {
+  const keys = mediaListenKeys(ref)
+  const cur = ref.listeningTo
+  if (cur !== undefined && sameMediaKeys(cur, keys)) return
+
+  unindexMediaListener(ref)
+  const cb = ref.onChange!
+  const store = mediaStore()
+
+  if (keys === null) {
+    store.globalListeners.add(cb)
+    ref.listeningTo = null
+    return
+  }
+
+  if (!keys.size && !ref.uid) store.configListeners.add(cb)
+  ref.listeningTo = new Set(keys)
+  for (const key of keys) {
+    let bucket = store.listenersByKey.get(key)
+    if (!bucket) {
+      bucket = new Set()
+      store.listenersByKey.set(key, bucket)
+    }
+    bucket.add(cb)
+  }
+}
+
+export function unindexMediaListener(ref: MediaRef) {
+  const keys = ref.listeningTo
+  if (keys === undefined) return
+  ref.listeningTo = undefined
+
+  const cb = ref.onChange!
+  const store = mediaStore()
+  if (keys === null) {
+    store.globalListeners.delete(cb)
+    return
+  }
+
+  if (!keys.size) store.configListeners.delete(cb)
+  for (const key of keys) {
+    const bucket = store.listenersByKey.get(key)
+    if (!bucket) continue
+    bucket.delete(cb)
+    // drop empties so a key removed by configureMedia leaves no bucket behind
+    if (!bucket.size) store.listenersByKey.delete(key)
+  }
+}
+
+function sameMediaKeys(a: Set<string> | null, b: Set<string> | null) {
+  if (a === null || b === null) return a === b
+  if (a.size !== b.size) return false
+  for (const key of b) {
+    if (!a.has(key)) return false
+  }
+  return true
+}
+
+export function createMediaSubscription(
+  forceUpdate: () => void,
+  emitter?: MediaEmitter,
+  debug?: DebugProp,
+  uid?: object
+): MediaRef {
+  // SSR contract (see settings.disableSSR docs): every first WEB render uses
+  // mediaQueryDefaultActive so hydration matches the server — including
+  // lazily-hydrated boundaries that mount long after the initial pass.
+  // a pre-paint layout effect then corrects to the real matchMedia values,
+  // so fresh client-only mounts never paint a wrong frame. Native has no
+  // hydration: starting from the defaults object made the sync effect's
+  // reference check fail on every mount and re-render the entire tree once.
+  const initial =
+    isWeb && !isServer && !getSetting('disableSSR') ? mediaStore().initState : getMedia()
+  const optimizeForFirstRender = isOptimizedForFirstRender()
+  const r: MediaRef = {
+    keys: optimizeForFirstRender ? null : new Set<string>(),
+    lastState: initial,
+    renderVersion: 0,
+    configVersion: mediaStore().mediaVersion,
+    proxyTarget: initial,
+    proxy: undefined as unknown as UseMediaState,
+    emitter,
+    uid,
+    debug,
+    optimizeForFirstRender,
+  }
+  if (optimizeForFirstRender || !uid) {
+    r.proxy = initial as UseMediaState
+  } else {
+    // proxy → Object.create(getterProto) with a Symbol slot. Per-key get is a
+    // monomorphic getter call (Hermes-fast) instead of a Proxy trap.
+    const tracker = Object.create(getTouchTrackerProto())
+    tracker[refSlot] = {
+      proxyTarget: initial,
+      keys: r.keys!,
+    } as MediaRefSlot
+    r.proxy = tracker as UseMediaState
+  }
+  r.onChange = () => syncMediaSnapshot(r, forceUpdate, true)
+  return r
+}
+
+export function updateMediaSubscription(subscription: MediaRef) {
+  const shouldSubscribe =
+    subscription.optimizeForFirstRender ||
+    !subscription.uid ||
+    !!mediaStore().states.get(subscription.uid)?.enabled
+
+  if (shouldSubscribe) {
+    // re-index every commit: the touched-key set is rebuilt each render, so a
+    // component that starts or stops reading a breakpoint changes buckets
+    indexMediaListener(subscription)
+  } else {
+    unindexMediaListener(subscription)
+  }
+}
+
+export function syncMediaSnapshot(
+  ref: MediaRef,
+  forceUpdate: () => void,
+  allowNative: boolean
+) {
+  const next = getLatestMediaState(ref)
+  if (next === ref.proxyTarget) return
+  // Update the mirror first so a later render observes the same snapshot
+  // even when the native fast path commits directly to the host.
+  ref.proxyTarget = next
+  if (!ref.optimizeForFirstRender && ref.uid) {
+    ;(ref.proxy as any)[refSlot].proxyTarget = next
+  }
+  if (
+    allowNative &&
+    process.env.THESTRALUI_TARGET === 'native' &&
+    (ref.uid as any)?.nativeMediaUpdate?.(forceUpdate)
+  )
+    return
+  forceUpdate()
+}
+
+function getLatestMediaState(r: MediaRef, inRender = false) {
+  const { lastState } = r
+  const curKeys = mediaListenKeys(r)
+  const ms = getMedia()
+  if (curKeys && r.configVersion === mediaStore().mediaVersion) {
+    let changed = false
+    for (const key of curKeys) {
+      if (ms[key] !== (r.pendingState || lastState)[key]) {
+        if (!isProd && process.env.NODE_ENV === 'development' && r.debug) {
+          console.warn(`useMedia() ✍️`, key, lastState[key], '=>', ms[key])
+        }
+        changed = true
+        break
+      }
+    }
+    if (!changed) return lastState
+  } else if (ms === lastState) {
+    return lastState
+  }
+
+  r.configVersion = mediaStore().mediaVersion
+  // render-time emits update siblings through setState, so defer those
+  // until render finishes; effect and subscription emits stay synchronous.
+  const mediaEmit = r.emitter?.mediaEmit
+  if (mediaEmit) {
+    if (inRender) queueMicrotask(() => mediaEmit(ms))
+    else mediaEmit(ms)
+    r.pendingState = ms
+    return lastState
+  }
+  r.lastState = ms
+  return ms
+}
+
+export function readMediaSnapshot(
+  ref: MediaRef,
+  emitter?: MediaEmitter,
+  debug?: DebugProp,
+  uid?: object
+) {
+  ref.emitter = emitter
+  ref.debug = debug
+  ref.uid = uid
+  ref.renderVersion++
+  if (ref.pendingState) {
+    ref.lastState = ref.pendingState
+    ref.pendingState = undefined
+  }
+
+  // clear each render to track only rendered touched keys
+  if (ref.keys?.size && (uid || ref.proxyTarget !== getMedia())) {
+    ref.keys.clear()
+  }
+
+  // manual subscription (same shape as useThemeStateSubscribed): the
+  // subscription is indexed by the keys this component reads, so a breakpoint
+  // change never reaches a component that doesn't read it, and getSnapshot
+  // returns the same MediaQueryState ref for anything that slips through.
+  // fewer React-internal hook slots on Hermes than useSyncExternalStore.
+  const state = isServer
+    ? mediaStore().initState
+    : ref.renderVersion === 1 && !emitter
+      ? ref.lastState
+      : !emitter && ref.renderVersion > 1
+        ? (ref.lastState = getMedia())
+        : getLatestMediaState(ref, true)
+  if (!emitter) ref.configVersion = mediaStore().mediaVersion
+  ref.proxyTarget = state
+  if (!ref.optimizeForFirstRender && !uid) {
+    // Public snapshots must support spread, Object.values and memo dependencies.
+    // Keep the cheap inherited getters for internal component reads.
+    if (ref.renderVersion === 1 || (ref.proxy as any)[refSlot]?.proxyTarget !== state) {
+      ref.keys!.clear()
+      ref.proxy = Object.defineProperties(
+        Object.create(null),
+        Object.getOwnPropertyDescriptors(getTouchTrackerProto())
+      )
+      Object.defineProperty(ref.proxy, refSlot, {
+        value: { proxyTarget: state, keys: ref.keys },
+      })
+    }
+  } else if (!ref.optimizeForFirstRender) {
+    if (Object.getPrototypeOf(ref.proxy) !== getTouchTrackerProto()) {
+      Object.setPrototypeOf(ref.proxy, getTouchTrackerProto())
+    }
+    ;(ref.proxy as any)[refSlot].proxyTarget = state
+  }
+
+  return ref.optimizeForFirstRender ? (state as UseMediaState) : ref.proxy
+}
+
+export function _disableMediaTouch(val: boolean) {
+  runtimeState().disableMediaTouch = val
+}
+
+export function getMediaState(mediaGroups: Set<string>, layout: WidthHeight) {
+  runtimeState().disableMediaTouch = true
+  let res: Record<string, boolean>
+  try {
+    res = Object.fromEntries(
+      [...mediaGroups].map((mediaKey) => {
+        return [mediaKey, mediaKeyMatch(mediaKey, layout as any)]
+      })
+    )
+  } finally {
+    runtimeState().disableMediaTouch = false
+  }
+  return res
+}

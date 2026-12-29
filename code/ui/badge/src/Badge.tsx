@@ -10,7 +10,7 @@ import {
   useMessages,
 } from '@thestralui/core'
 import { useCountStyle } from './countStyle'
-import { swiftUIBadge } from './swiftUIBadge'
+import { decorateBadge } from './badgeDecorator'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
@@ -127,7 +127,7 @@ export const Badge = createStyledHOC(
       !isWeb &&
       getNativeCapabilities().platform === 'ios'
     ) {
-      const row = swiftUIBadge(
+      const row = decorateBadge?.(
         children,
         String(content),
         label ?? String(count),

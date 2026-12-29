@@ -32,8 +32,6 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/compose-refs": "workspace:*",
-    "@thestralui/use-event": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

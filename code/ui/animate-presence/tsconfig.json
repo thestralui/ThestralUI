@@ -10,9 +10,6 @@
   ],
   "references": [
     {
-      "path": "../../core/helpers"
-    },
-    {
       "path": "../../core/use-constant"
     },
     {

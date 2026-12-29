@@ -5,7 +5,12 @@ type GuardDocument = HTMLTemplateElement['ownerDocument'] & {
   [guardKey]?: { owners: number; dispose(): void }
 }
 
-export function retainGuards(doc: GuardDocument) {
+export function retainGuards(
+  current: () => GuardDocument | undefined,
+  marker?: HTMLTemplateElement
+) {
+  const doc = marker?.ownerDocument ?? current()
+  if (!doc) return
   const view = doc.defaultView
   if (!view) return
   if (!doc[guardKey]) {

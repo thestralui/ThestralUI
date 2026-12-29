@@ -1,9 +1,12 @@
+import { getGestures } from '../../core/native/src/runtime'
 import { renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { getGestureHandlerState } from '../sheet/src/gestureState'
 import { useGestureHandlerPan } from '../sheet/src/useGestureHandlerPan.web'
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  delete getGestures().sheet
+})
 
 test('keeps the ScrollView handler ref stable without constructing a native pan on web', () => {
   const Pan = vi.fn()
@@ -12,7 +15,7 @@ test('keeps the ScrollView handler ref stable without constructing a native pan 
     enabled: true,
     Gesture: { Pan },
   }
-  vi.stubGlobal('__thestralui_sheet_gesture_state__', sheetGestures)
+  getGestures().sheet = sheetGestures
 
   const noop = () => {}
   const { result, rerender } = renderHook(() =>

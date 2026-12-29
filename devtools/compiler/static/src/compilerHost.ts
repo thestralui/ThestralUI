@@ -477,8 +477,6 @@ export function createThestralUICompilerHost(
 ): CompilerLoweringHost {
   const platform = options.target === 'native' ? 'native' : 'web'
   const core = requireThestralUICore(platform) as any
-  const runtime: typeof globalThis & { __thestraluiConfig?: ThestralUIInternalConfig } =
-    globalThis
   const compilerVariantStyleResolver = core.styled(core.View, {}).staticConfig
     .variantStyleResolver
   const firstThemeName = Object.keys(options.thestraluiConfig.themes ?? {})[0] ?? ''
@@ -930,7 +928,10 @@ export function createThestralUICompilerHost(
   ) => {
     // Another project can load its platform config while this project awaits
     // source files. Bind the owning config only for this synchronous split.
-    const previousConfig = runtime.__thestraluiConfig
+    const runtime = (globalThis as Record<symbol, { config?: ThestralUIInternalConfig }>)[
+      Symbol.for('thestralui.runtime')
+    ]
+    const previousConfig = runtime.config
     const previousStatic = process.env.IS_STATIC
     const previousTarget = process.env.THESTRALUI_TARGET
     if (platform === 'native') {
@@ -940,7 +941,7 @@ export function createThestralUICompilerHost(
     }
     process.env.THESTRALUI_TARGET = platform
     try {
-      runtime.__thestraluiConfig = options.thestraluiConfig
+      runtime.config = options.thestraluiConfig
       const split = core.getSplitStyles(
         props,
         staticConfig,
@@ -968,8 +969,8 @@ export function createThestralUICompilerHost(
       }
       return split
     } finally {
-      if (previousConfig === undefined) delete runtime.__thestraluiConfig
-      else runtime.__thestraluiConfig = previousConfig
+      if (previousConfig === undefined) delete runtime.config
+      else runtime.config = previousConfig
       if (previousStatic === undefined) delete process.env.IS_STATIC
       else process.env.IS_STATIC = previousStatic
       if (previousTarget === undefined) delete process.env.THESTRALUI_TARGET

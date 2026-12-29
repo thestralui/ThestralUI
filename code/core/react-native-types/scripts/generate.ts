@@ -1,11 +1,11 @@
 /**
- * Generates `src/generated.d.ts` — the react-native type surface ThestralUI uses on
+ * Generates the UI declarations for the react-native type surface ThestralUI uses on
  * web, inlined so no non-`.native` file has to import react-native.
  *
  * It walks react-native's shipped `.d.ts` from a fixed set of root type names
  * and copies every declaration reachable from them, so a refresh is `bun run
  * generate` against a newer react-native rather than a hand merge. Nothing here
- * is edited by hand; `src/index.ts` re-exports it and is where anything
+ * is edited by hand; `index.d.ts` re-exports it and is where anything
  * ThestralUI-owned goes.
  *
  * The output is checked in on purpose: consumers must typecheck without
@@ -21,6 +21,7 @@ import { API } from 'typescript/unstable/sync'
 import * as ts from 'typescript/unstable/ast'
 
 const PKG = resolve(import.meta.dirname, '..')
+const output = resolve(PKG, '../../../packages/ui/src/styling/types/native')
 
 /**
  * The react-native to read. Resolved, not pinned here: the repo root `overrides`
@@ -573,7 +574,21 @@ function emitGraph(graph: ReturnType<typeof collect>) {
   ].join('\n\n')
 }
 const body = emitGraph({ collected, exportAliases })
+// Keep TimerMixin's type queries local to the module. Use the declarations
+// from the same RN version without installing its globals in consumer projects.
+const globals = program.getSourceFile(join(RN, 'src/types/globals.d.ts'))
+const scope = globals?.statements.find(ts.isModuleDeclaration)?.body
+if (!scope || !ts.isModuleBlock(scope)) throw new Error('Missing react-native globals')
+const frames = scope.statements.filter(
+  (node) =>
+    ts.isFunctionDeclaration(node) &&
+    (node.name?.text === 'requestAnimationFrame' ||
+      node.name?.text === 'cancelAnimationFrame')
+)
+if (frames.length !== 2) throw new Error('Missing react-native frame declarations')
 const legacyBody = [
+  'export {}',
+  ...frames.map((node) => `declare ${node.getText(globals)}`),
   emitGraph(legacy),
   ...[...legacyInstances].map(
     ([name, base]) => `export interface ${name} extends ${base} {}`
@@ -592,12 +607,12 @@ const header = (count: number) => `/**
 import type * as React from 'react'
 `
 
-mkdirSync(join(PKG, 'src'), { recursive: true })
-const out = join(PKG, 'src/generated.d.ts')
+mkdirSync(output, { recursive: true })
+const out = join(output, 'generated.d.ts')
 writeFileSync(out, `${header(collected.size)}\n${body}\n`)
-const legacyOut = join(PKG, 'src/generated-legacy.d.ts')
+const legacyOut = join(output, 'generated-legacy.d.ts')
 writeFileSync(legacyOut, `${header(legacy.collected.size)}\n${legacyBody}\n`)
-const legacyEntry = join(PKG, 'src/legacy.d.ts')
+const legacyEntry = join(output, 'legacy.d.ts')
 const legacyExports = [
   ...new Set(
     [...legacy.collected.values()]
@@ -627,7 +642,7 @@ execFileSync(
 )
 
 console.info(
-  `✓ wrote src/generated.d.ts — ${collected.size} declarations from react-native ${version} ` +
+  `✓ wrote ${out} — ${collected.size} declarations from react-native ${version} ` +
     `(${body.split('\n').length} lines)`
 )
 

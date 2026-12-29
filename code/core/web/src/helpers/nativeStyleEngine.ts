@@ -26,6 +26,7 @@ export type {
 
 import { getVariableValue } from '../createVariable'
 
+import { createHostDiscovery, hostKey } from './nativeStyleDiscovery'
 import { normalizeNativeStyle, createViewStateBatch } from './mountedStyles'
 export { normalizeNativeStyle, nativeTextInputColorProps } from './mountedStyles'
 
@@ -132,7 +133,8 @@ export function setNativeStyleEngine(next: NativeStyleEngine | null): void {
     scopeMappings.clear()
     pendingHosts = []
     pendingStates = []
-    resetNativeStyleDiscovery()
+    discovery?.reset()
+    linkedHostState = new WeakMap()
   }
   engine = next
   if (next) {
@@ -236,90 +238,26 @@ let pendingStates: NativeStyleLinkState[] = []
 const maxPendingHosts = 4096
 let idleFlushQueued = false
 
-type StyleFiber = {
-  child: StyleFiber | null
-  sibling: StyleFiber | null
-  return: StyleFiber | null
-  memoizedProps: { style?: object } | null
-  stateNode: { node?: unknown; canonical?: object; current?: StyleFiber } | null
-}
-
-// style array identity -> the state those hosts rendered. the array is stable
-// until the scope state changes, and it is the style prop on the host fiber
-const stylesToState = new WeakMap<object, NativeStyleLinkState>()
-// host -> the state it linked with. a host stays linked to its mapping's table
-// under its scope, so a re-render with a newer state of that scope links nothing.
-// fabric clones a host instance on every update and keeps its canonical
-// record, so that record is the key for both a ref and a walked fiber
+// Discovery holds no scope policy. A mounted host keeps its table link until
+// its mapping or scope changes, even across a Fabric instance replacement.
 let linkedHostState = new WeakMap<object, NativeStyleLinkState>()
-
-function hostKey(host: object): object {
-  const record = host as {
-    __internalInstanceHandle?: StyleFiber
-    stateNode?: StyleFiber['stateNode']
-  }
-  const instance = record.__internalInstanceHandle?.stateNode ?? record.stateNode
-  return instance?.canonical ?? host
-}
-// FiberRoot of the tree a host ref captured. current is the committed HostRoot.
-// current is optional because a host fiber's stateNode is this same shape and
-// has no current, and that object is what capture stores
-let fiberRoot: { current?: StyleFiber | null } | null = null
-let needsDiscover = false
-
-function resetNativeStyleDiscovery(): void {
-  fiberRoot = null
-  needsDiscover = false
-  linkedHostState = new WeakMap()
-}
+const discovery =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? undefined
+    : createHostDiscovery(linkNativeStyleHost, queueIdleFlush)
 
 export function registerNativeStyle(style: object, state: NativeStyleLinkState): void {
-  stylesToState.set(style, state)
+  discovery?.register(style, state)
 }
 
 /** true once a host ref has captured a react root that is still mounted */
 export function nativeStyleMountMode(): 'discover' | 'ref' {
-  const current = fiberRoot?.current
-  if (current && current.stateNode === fiberRoot) {
-    if (!needsDiscover) {
-      needsDiscover = true
-      queueIdleFlush()
-    }
-    return 'discover'
-  }
-  return 'ref'
+  return discovery?.mode() ?? 'ref'
 }
 
 /** records the react root from a host ref, when the instance carries a fiber */
 export function captureNativeStyleRoot(node: unknown): void {
-  const fiber = (node as { __internalInstanceHandle?: StyleFiber } | null)
-    ?.__internalInstanceHandle
-  if (!fiber) return
-  let top = fiber
-  for (let guard = 0; top.return && guard < 100000; guard++) top = top.return
-  const root = top.stateNode
-  if (root && root.current === top) fiberRoot = root
-}
-
-function discoverMountedHosts(): number {
-  const root = fiberRoot?.current
-  if (!root || root.stateNode !== fiberRoot) return 0
-  const stack: StyleFiber[] = [root]
-  let found = 0
-  for (let guard = 0; stack.length && guard < 100000; guard++) {
-    const fiber = stack.pop()!
-    if (fiber.sibling) stack.push(fiber.sibling)
-    if (fiber.child) stack.push(fiber.child)
-    const style = fiber.memoizedProps?.style
-    if (!style) continue
-    const state = stylesToState.get(style)
-    // only a fabric host carries the shadow node; composite fibers share the
-    // style prop and must not link
-    if (!state || !fiber.stateNode?.node) continue
-    found++
-    linkNativeStyleHost(fiber, state)
-  }
-  return found
+  discovery?.capture(node)
 }
 
 function idleFlush() {
@@ -344,13 +282,7 @@ export function flushNativeStyleLinks(): void {
   // The web wrapper uses the themed fallback and never enqueues a host.
   // Keep scope notifications, but don't ship the Fabric tree walker to DOM.
   if (process.env.THESTRALUI_TARGET === 'web') return
-  if (needsDiscover) {
-    needsDiscover = false
-    const current = fiberRoot?.current
-    // a replaced react root no longer points at the fiber we captured
-    if (!current || current.stateNode !== fiberRoot) fiberRoot = null
-    else discoverMountedHosts()
-  }
+  discovery?.flush()
   if (!pendingHosts.length) return
   const hosts = pendingHosts
   const states = pendingStates
@@ -383,7 +315,7 @@ export function flushNativeStyleLinks(): void {
 
 /** records a mounted host for linking. a host attaching twice links once */
 export function linkNativeStyleHost(host: unknown, state: NativeStyleLinkState): void {
-  if (!engine || host == null) return
+  if (process.env.THESTRALUI_TARGET === 'web' || !engine || host == null) return
   const key = hostKey(host as object)
   const linked = linkedHostState.get(key)
   if (linked && linked.mapping === state.mapping && linked.scopeId === state.scopeId) {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Figma } from '../../../../packages/content/icons/src/figma'
@@ -38,6 +38,14 @@ ${children.join('\n')}
     ],
     { stdio: 'inherit' }
   )
+  // The CLI generates standalone app files. The packaged icons share the
+  // same vector binding as the other native drawing consumers.
+  for (const file of readdirSync('src/icons')) {
+    if (!file.endsWith('.tsx')) continue
+    const path = join('src/icons', file)
+    const source = readFileSync(path, 'utf8')
+    writeFileSync(path, source.replace("from 'react-native-svg'", "from '../vector'"))
+  }
   writeFileSync('icons.json', JSON.stringify(Object.keys(lucide).sort(), null, 2) + '\n')
 } finally {
   rmSync(dir, { recursive: true, force: true })

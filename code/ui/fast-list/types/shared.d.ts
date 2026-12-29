@@ -1,20 +1,20 @@
-import type { LegendListProps, LegendListRef, NativeScrollEvent } from '@legendapp/list/react';
-import type { LegendListProps as NativeListProps } from '@legendapp/list/react-native';
+import type { ListProps, ListRef, NativeScrollEvent } from './legend.js';
+import type { ListProps as NativeListProps } from './legend.native.js';
 import type { ViewStyle } from '@thestralui/react-native-types';
 import { type CSSProperties, type ReactElement, type Ref, type RefCallback } from 'react';
-export type FastListRef = Pick<LegendListRef, 'scrollToOffset' | 'scrollToIndex'>;
+export type FastListRef = Pick<ListRef, 'scrollToOffset' | 'scrollToIndex'>;
 type ScrollHandler = (event: {
     nativeEvent: Pick<NativeScrollEvent, 'contentOffset' | 'contentSize' | 'layoutMeasurement'>;
 }) => void;
-export type FastListProps<Item> = Pick<LegendListProps<Item>, 'ListHeaderComponent' | 'ListFooterComponent' | 'onEndReached' | 'onEndReachedThreshold' | 'scrollEventThrottle' | 'estimatedItemSize' | 'getFixedItemSize' | 'getItemType' | 'extraData' | 'horizontal' | 'initialScrollAtEnd' | 'initialScrollIndex' | 'initialScrollOffset' | 'snapToIndices' | 'keyExtractor' | 'showsHorizontalScrollIndicator' | 'showsVerticalScrollIndicator'> & Pick<NativeListProps<Item>, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'onLoad' | 'keyboardShouldPersistTaps' | 'contentInsetAdjustmentBehavior'> & {
+export type FastListProps<Item> = Pick<ListProps<Item>, 'ListHeaderComponent' | 'ListFooterComponent' | 'onEndReached' | 'onEndReachedThreshold' | 'scrollEventThrottle' | 'estimatedItemSize' | 'getFixedItemSize' | 'getItemType' | 'extraData' | 'horizontal' | 'initialScrollAtEnd' | 'initialScrollIndex' | 'initialScrollOffset' | 'snapToIndices' | 'keyExtractor' | 'showsHorizontalScrollIndicator' | 'showsVerticalScrollIndicator'> & Pick<NativeListProps<Item>, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'onLoad' | 'keyboardShouldPersistTaps' | 'contentInsetAdjustmentBehavior'> & {
     onScroll?: ScrollHandler;
     onScrollBeginDrag?: ScrollHandler;
     onScrollEndDrag?: ScrollHandler;
     onMomentumScrollEnd?: ScrollHandler;
-    refScrollView?: LegendListProps<Item>['refScrollView'] | NativeListProps<Item>['refScrollView'];
+    refScrollView?: ListProps<Item>['refScrollView'] | NativeListProps<Item>['refScrollView'];
     data: readonly Item[];
-    renderItem: NonNullable<LegendListProps<Item>['renderItem']>;
-    ItemSeparatorComponent?: LegendListProps<Item>['ItemSeparatorComponent'] | null;
+    renderItem: NonNullable<ListProps<Item>['renderItem']>;
+    ItemSeparatorComponent?: ListProps<Item>['ItemSeparatorComponent'] | null;
     style?: CSSProperties & ViewStyle;
     dir?: 'ltr' | 'rtl';
     /** For native horizontal lists with a separate adjustable pager covering every item.
@@ -65,11 +65,11 @@ export declare function useRowHeights(): {
 export declare function useMeasureRowHeight(publish: (height: number) => void, recyclerKey?: string): (cell: object, next?: number) => void;
 export declare function measureSupplement(slot: FastListProps<unknown>['ListHeaderComponent'], wrap: (element: ReactElement) => ReactElement): ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | null | undefined;
 export declare function useListRenderer<Item>(renderItem: FastListProps<Item>['renderItem'], extraData: unknown, getFixedItemSize: FastListProps<Item>['getFixedItemSize']): {
-    renderItem: (props: import("@legendapp/list/react").LegendListRenderItemProps<Item, string | undefined>) => React.ReactNode;
+    renderItem: FastListProps<Item>['renderItem'];
     extraData: {
-        renderItem: (props: import("@legendapp/list/react").LegendListRenderItemProps<Item, string | undefined>) => React.ReactNode;
+        renderItem: FastListProps<Item>['renderItem'];
         extraData: unknown;
-        getFixedItemSize: ((item: Item, index: number, type: string | undefined) => number | undefined) | undefined;
+        getFixedItemSize: FastListProps<Item>['getFixedItemSize'];
     };
 };
 export declare function useListDefaults<Item>({ ref, horizontal, ItemSeparatorComponent, estimatedItemSize, getFixedItemSize, indicatorStyle, ...props }: FastListProps<Item>, localRef?: Ref<FastListRef>): Omit<FastListProps<Item>, 'ItemSeparatorComponent' | 'ref'> & {

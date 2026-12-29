@@ -22,7 +22,7 @@ import {
   getAuthoredThemeScheme,
 } from './helpers/themes'
 import { mergeConfigVariablesIntoTheme } from './helpers/configVariables'
-import { configureMedia } from './hooks/useMedia'
+import { initializeMedia } from './hooks/useMedia'
 import { parseFont, registerFontVariables } from './insertFont'
 import type {
   CreateThestralUIProps,
@@ -95,7 +95,7 @@ function initializeThestralUIConfig(config: ThestralUIInternalConfig) {
   if (process.env.THESTRALUI_TARGET === 'native') {
     configureNativeStyleEngine(getConfigMaybe()?.settings?.nativeStyleEngine !== false)
   }
-  configureMedia(config)
+  initializeMedia(config)
 }
 
 export function installThestralUIConfig(config: ThestralUIInternalConfig) {

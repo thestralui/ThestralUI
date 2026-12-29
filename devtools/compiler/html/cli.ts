@@ -14,17 +14,18 @@ import { generateProps } from './generate-props'
 // The freshness tests use a private output directory so the same commands
 // exercise the complete generators without overwriting the checked-in files.
 const [target, output] = process.argv.slice(2)
-const root = join(import.meta.dirname, '../../../code/core')
+const root = join(import.meta.dirname, '../../..')
+const ui = output ?? join(root, 'packages/ui/src/styling/html')
 if (target === 'props') {
-  writeFileSync(join(output ?? join(root, 'dom/src'), 'props.ts'), generateProps())
+  writeFileSync(join(ui, 'props.ts'), generateProps())
 } else if (target === 'html') {
-  const dom = output ?? join(root, 'web/src/dom')
-  writeFileSync(join(dom, 'domEventProps.native.ts'), generateDomEventPropsNative())
-  writeFileSync(join(dom, 'htmlHosts.ts'), generateHtmlHosts())
-  writeFileSync(join(dom, 'html.tsx'), generateHtml())
-  writeFileSync(join(dom, 'html.native.tsx'), generateHtmlNative())
-  writeFileSync(join(dom, 'htmlReset.ts'), generateHtmlReset())
-  writeFileSync(join(dom, 'standaloneHtml.ts'), generateStandaloneHtml())
+  const web = output ?? join(root, 'code/core/web/src/dom')
+  writeFileSync(join(ui, 'domEventProps.native.ts'), generateDomEventPropsNative())
+  writeFileSync(join(ui, 'htmlHosts.ts'), generateHtmlHosts())
+  writeFileSync(join(ui, 'html.tsx'), generateHtml())
+  writeFileSync(join(ui, 'html.native.tsx'), generateHtmlNative())
+  writeFileSync(join(web, 'htmlReset.ts'), generateHtmlReset())
+  writeFileSync(join(web, 'standaloneHtml.ts'), generateStandaloneHtml())
 } else {
   throw Error('Expected html or props')
 }

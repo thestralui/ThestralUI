@@ -195,7 +195,7 @@ function propsSource(): string {
     '',
     `import type { ReactNode } from 'react'`,
     '',
-    `import type {\n${payloads.map((name) => `  ${name},`).join('\n')}\n} from './events'`,
+    `import type {\n${payloads.map((name) => `  ${name},`).join('\n')}\n} from '../../../../core/src/html/events'`,
     '',
     '/** the aria roles an author may set, excluding the abstract roles */',
     `export type AriaRole =\n${union(ARIA_ROLES)}`,

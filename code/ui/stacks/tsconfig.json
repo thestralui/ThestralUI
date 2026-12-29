@@ -6,9 +6,6 @@
   "references": [
     {
       "path": "../../core/core"
-    },
-    {
-      "path": "../../core/web"
     }
   ],
   "exclude": [

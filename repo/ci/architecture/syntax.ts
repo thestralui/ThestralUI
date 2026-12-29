@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import ts from 'typescript-ast'
-import type { Project, Source } from '../../../ci/probes/architecture/project'
+import type { Source } from '../../../ci/probes/architecture/project'
 import { legacy } from './policy'
 
 export type Emit = (path: string, rule: string, detail: string) => void
@@ -28,6 +30,83 @@ const hosts = new Set([
   'EventTarget',
   'customElements',
 ])
+
+// Use the installed DOM library for browser values, including constructors and
+// global functions. Timers, microtasks and logging are shared across hosts.
+function browserValues() {
+  const path = join(dirname(ts.getDefaultLibFilePath({})), 'lib.dom.d.ts')
+  const dom = ts.createSourceFile(
+    path,
+    readFileSync(path, 'utf8'),
+    ts.ScriptTarget.Latest
+  )
+  const names = new Set(['global'])
+  for (const statement of dom.statements) {
+    if (ts.isVariableStatement(statement)) {
+      for (const decl of statement.declarationList.declarations)
+        if (ts.isIdentifier(decl.name)) names.add(decl.name.text)
+    } else if (
+      (ts.isFunctionDeclaration(statement) || ts.isModuleDeclaration(statement)) &&
+      statement.name
+    )
+      names.add(statement.name.text)
+  }
+  for (const name of [
+    'console',
+    'setTimeout',
+    'clearTimeout',
+    'setInterval',
+    'clearInterval',
+    'queueMicrotask',
+  ])
+    names.delete(name)
+  return names
+}
+const browserGlobals = browserValues()
+
+// The versioned runtime is the single cross-bundle realm slot. Resolve the
+// actual const declaration, so a shadowed key cannot grant access to the host.
+function runtimeSlot(node: ts.Identifier, path: string, checker?: ts.TypeChecker) {
+  if (
+    node.text !== 'globalThis' ||
+    (path !== 'packages/ui/src/runtime/runtime.ts' &&
+      path !== 'code/core/animation-helpers/src/runtime.ts' &&
+      path !== 'code/core/web/src/runtime.ts')
+  )
+    return false
+  let base: ts.Expression = node
+  while (
+    ts.isParenthesizedExpression(base.parent) ||
+    ts.isAsExpression(base.parent) ||
+    ts.isTypeAssertionExpression(base.parent)
+  )
+    base = base.parent
+  if (!ts.isElementAccessExpression(base.parent) || base.parent.expression !== base)
+    return false
+  const key = base.parent.argumentExpression
+  if (!ts.isIdentifier(key)) return false
+  const declaration = checker?.getSymbolAtLocation(key)?.valueDeclaration
+  if (
+    !declaration ||
+    !ts.isVariableDeclaration(declaration) ||
+    !(declaration.parent.flags & ts.NodeFlags.Const)
+  )
+    return false
+  const init = declaration.initializer
+  return (
+    init &&
+    ts.isCallExpression(init) &&
+    ts.isPropertyAccessExpression(init.expression) &&
+    init.expression.getText() === 'Symbol.for' &&
+    !checker
+      ?.getSymbolAtLocation(init.expression.expression)
+      ?.declarations?.some((decl) => decl.getSourceFile() === node.getSourceFile()) &&
+    init.arguments.length === 1 &&
+    ts.isStringLiteral(init.arguments[0]) &&
+    init.arguments[0].text === 'thestralui.runtime'
+  )
+}
+
 const effect =
   /^(?:addEventListener|addListener|listen|subscribe|observe|register|install|setInterval|setTimeout|requestAnimationFrame|queueMicrotask|push|set|add|on|defineProperty|assign)$/
 
@@ -37,25 +116,44 @@ function immediatelyInvoked(node: ts.Node) {
   return ts.isCallExpression(current.parent) && current.parent.expression === current
 }
 
-function isProperty(node: ts.Identifier) {
+function isProperty(node: ts.Identifier, ui: boolean) {
   const parent = node.parent
   return (
     (ts.isQualifiedName(parent) && parent.right === node) ||
     (ts.isPropertyAccessExpression(parent) && parent.name === node) ||
     (ts.isPropertyAssignment(parent) && parent.name === node) ||
     (ts.isPropertySignature(parent) && parent.name === node) ||
+    (ui && ts.isJsxAttribute(parent) && parent.name === node) ||
+    (ui && ts.isExportSpecifier(parent) && !!parent.parent.parent.moduleSpecifier) ||
+    (ui && ts.isImportTypeNode(parent) && parent.qualifier === node) ||
     (ts.isBindingElement(parent) && parent.propertyName === node)
   )
 }
 
 export function inspectSyntax(
-  project: Project | undefined,
+  checker: ts.TypeChecker | undefined,
   file: Source,
   ring: string,
   emit: Emit
 ) {
   const { ast, path } = file
   const core = ring === 'core'
+  const ui = file.pkg.dir === 'packages/ui'
+  if (
+    ui &&
+    ring === 'ui' &&
+    /\.(?:native|web|ios|android)\.[cm]?[jt]sx?$/.test(path) &&
+    ast.statements.every(
+      (node) =>
+        ts.isExportDeclaration(node) ||
+        ts.isImportDeclaration(node) ||
+        ts.isInterfaceDeclaration(node) ||
+        ts.isTypeAliasDeclaration(node) ||
+        (ts.isExpressionStatement(node) && ts.isStringLiteral(node.expression)) ||
+        (ts.isExportAssignment(node) && ts.isIdentifier(node.expression))
+    )
+  )
+    emit(path, 'ui-forwarder', 'Platform variant has no implementation')
   const portable = core || ring === 'contracts' || ring === 'ui'
   const checkEffects =
     !ast.isDeclarationFile &&
@@ -128,15 +226,24 @@ export function inspectSyntax(
     )
       emit(path, 'legacy-alias', node.text)
 
-    if (portable && ts.isIdentifier(node) && !isProperty(node)) {
+    if (portable && ts.isIdentifier(node) && !isProperty(node, ui)) {
       const name = node.text
       if (
         hosts.has(name) ||
+        (ui && browserGlobals.has(name) && !ts.isPartOfTypeNode(node)) ||
         name === 'globalThis' ||
         (core && /^(?:process|global|__DEV__|Platform)$/.test(name))
       ) {
-        // Ignore locally bound names. The project checker has no ambient libraries.
-        if (!project?.checker.getSymbolAtLocation(node)?.declarations?.length) {
+        // React ships ambient host stubs. Those are not lexical bindings.
+        const symbol =
+          ui && ts.isShorthandPropertyAssignment(node.parent)
+            ? checker?.getShorthandAssignmentValueSymbol(node.parent)
+            : checker?.getSymbolAtLocation(node)
+        const local = symbol?.declarations?.some(
+          (decl) =>
+            !ui || !decl.getSourceFile().isDeclarationFile || decl.getSourceFile() === ast
+        )
+        if (!local && !runtimeSlot(node, path, checker)) {
           const access =
             name === 'globalThis' &&
             (ts.isElementAccessExpression(node.parent) ||

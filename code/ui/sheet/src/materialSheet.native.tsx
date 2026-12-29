@@ -19,7 +19,7 @@ import {
   useState,
 } from 'react'
 import { DeviceInfo, Dimensions, UIManager, useWindowDimensions } from 'react-native'
-import type { FormSheetProps } from 'react-native-screens/experimental'
+import { loadFormSheet, type FormSheetHost } from './formSheet.native'
 import type { NativeSheetRenderer, NativeSheetRendererProps } from './types'
 import { MATERIAL_TOUCH_TARGET } from './constants'
 import { SheetNativeSystemContext } from './SheetContext'
@@ -46,18 +46,13 @@ export function getMaterialSheet(required = false): NativeSheetRenderer | undefi
     return
   }
   if (!controlHost('SheetFrame') || !controlHost('SheetBackdrop')) return
-  try {
-    const { FormSheet } = require('react-native-screens/experimental') as {
-      FormSheet?: React.ComponentType<FormSheetProps>
-    }
-    if (FormSheet) return (props) => <MaterialSheet {...props} Host={FormSheet} />
-  } catch (error) {
-    nativeControlFailure(
-      'Sheet',
-      'Unable to load react-native-screens FormSheet: ' + String(error)
-    )
+  const sheet = loadFormSheet()
+  if ('failure' in sheet) {
+    nativeControlFailure('Sheet', sheet.failure)
     return
   }
+  const { Host } = sheet
+  if (Host) return (props) => <MaterialSheet {...props} Host={Host} />
   missing()
 }
 
@@ -83,7 +78,7 @@ export function MaterialSheet({
   ref,
   'aria-label': label,
 }: NativeSheetRendererProps & {
-  Host: React.ComponentType<FormSheetProps & { skipNextAnimation?: boolean }>
+  Host: FormSheetHost
 }) {
   const allowBackgroundInteraction = !modal || !!disableRemoveScroll
   const portalId = useId()

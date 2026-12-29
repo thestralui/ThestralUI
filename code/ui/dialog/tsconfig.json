@@ -29,16 +29,10 @@
       "path": "../adapt"
     },
     {
-      "path": "../animate-presence"
-    },
-    {
       "path": "../dismissable"
     },
     {
       "path": "../focus-scope"
-    },
-    {
-      "path": "../popper"
     },
     {
       "path": "../portal"

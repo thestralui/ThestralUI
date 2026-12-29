@@ -2,7 +2,12 @@ import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { useConfiguration, type ViewProps } from '@thestralui/core'
 import {
   useFloating as useBaseFloating,
-  type Middleware,
+  arrow,
+  flip,
+  hide,
+  offset,
+  shift,
+  size,
   type UseFloatingProps,
   type UseFloatingReturn,
 } from '@thestralui/floating'
@@ -11,6 +16,9 @@ import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
 import * as Native from 'react-native'
 import { createAnchorObserver } from './nativeAnchor'
+import { overlayMiddleware } from './overlayMiddleware.native'
+
+export { arrow, flip, hide, offset, shift, size }
 
 const { watchKeyboard, keyboardTop, measureOverlay, relativePosition, observeAnchor } =
   createAnchorObserver(
@@ -43,11 +51,6 @@ export const useRepositionOnNative = (
   }, [passThrough, dimensions, keyboardOpen, update])
 }
 
-// Read the current host at measurement time, including after portal reparenting.
-function getOverlayRoot(root: ReturnType<typeof useConfiguration>['nativeOverlayRoot']) {
-  return root?.current
-}
-
 // Floating UI measures anchors in window coordinates. A native dialog
 // reparents its portal host, so collision detection must use that body's
 // bounds and the final position must be relative to its origin.
@@ -65,71 +68,19 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
     () => Symbol(props.open ? 'open' : 'closed'),
     [props.open]
   )
-  const middleware = React.useMemo(() => {
-    const measurement: Middleware = {
-      name: 'measurement',
-      options: opening,
-      fn({ elements }) {
-        return {
-          data: { opening, reference: elements.reference, floating: elements.floating },
-        }
-      },
-    }
-    const measure: Middleware = {
-      name: 'overlayFrame',
-      async fn({ middlewareData }) {
-        const root = getOverlayRoot(nativeOverlayRoot)
-        // Floating UI creates an empty data object even when there is no
-        // overlay. Only a measured rect changes the window coordinate space.
-        if (!root || middlewareData.overlayFrame?.rect) return {}
-        const frame = await measureOverlay(root)
-        return { data: { rect: frame } }
-      },
-    }
-    const local: Middleware = {
-      name: 'overlayPosition',
-      async fn({ x, y, middlewareData, elements }) {
-        const frame = middlewareData.overlayFrame?.rect
-        if (frame) return { x: x - frame.x, y: y - frame.y }
-        return relativePosition(elements.floating, x, y)
-      },
-    }
-    const bounded = (props.middleware ?? [])
-      .filter((item): item is Middleware => !!item)
-      .map(
-        ({ fn, ...item }): Middleware => ({
-          ...item,
-          fn(state) {
-            const frame = state.middlewareData.overlayFrame?.rect
-            return fn({
-              ...state,
-              platform: {
-                ...state.platform,
-                async getClippingRect(args) {
-                  const top = keyboardTop()
-                  if (frame)
-                    return {
-                      ...frame,
-                      height: Math.max(0, Math.min(frame.height, top - frame.y)),
-                    }
-                  const window = await state.platform.getClippingRect(args)
-                  return {
-                    x: window.x + insets.left,
-                    y: window.y + insets.top,
-                    width: Math.max(0, window.width - insets.left - insets.right),
-                    height: Math.max(
-                      0,
-                      Math.min(window.height - insets.bottom, top - window.y) - insets.top
-                    ),
-                  }
-                },
-              },
-            })
-          },
-        })
-      )
-    return [{ ...measure, options: insets }, ...bounded, local, measurement]
-  }, [props.middleware, nativeOverlayRoot, opening, insets])
+  const middleware = React.useMemo(
+    () =>
+      overlayMiddleware(
+        props.middleware,
+        nativeOverlayRoot,
+        opening,
+        insets,
+        keyboardTop,
+        measureOverlay,
+        relativePosition
+      ),
+    [props.middleware, nativeOverlayRoot, opening, insets]
+  )
   const result = useBaseFloating({ ...props, middleware })
   const { update } = result
   const reference = result.elements.reference

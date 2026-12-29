@@ -18,11 +18,11 @@ export const SheetOverlayLayerContext = React.createContext<React.EffectCallback
 // Sheet.useAnimatedPosition. mark that implementation separately so the hook
 // can explain how to opt back into the custom Sheet instead of claiming the
 // caller is outside Sheet entirely.
-export const SheetNativeSystemContext = React.createContext<{
+export const SheetNativeSystemContext = /* @__PURE__ */ React.createContext<{
   open: boolean
   skipNextAnimation: boolean
 } | null>(null)
-export const NativeGrabberContext = React.createContext<React.Dispatch<
+export const NativeGrabberContext = /* @__PURE__ */ React.createContext<React.Dispatch<
   React.SetStateAction<number>
 > | null>(null)
 
@@ -38,6 +38,11 @@ export const useNativeGrabber: (onlyShowContainer?: boolean) => void =
           return () => registerGrabber((count) => count - 1)
         }, [registerGrabber, onlyShowContainer])
       }
+
+const useSystemSheet =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? () => null
+    : () => React.useContext(SheetNativeSystemContext)
 
 export type SheetAnimatedPositionContextValue = {
   // the exact animated number driving the frame's translateY (px from screen
@@ -70,7 +75,7 @@ export const SheetAnimatedPositionContext =
  */
 export function useAnimatedPosition(): SheetAnimatedPositionContextValue {
   const context = React.useContext(SheetAnimatedPositionContext)
-  const isNativeSystemSheet = React.useContext(SheetNativeSystemContext)
+  const isNativeSystemSheet = useSystemSheet()
   if (!context) {
     if (process.env.THESTRALUI_TARGET !== 'web' && isNativeSystemSheet) {
       throw new Error(

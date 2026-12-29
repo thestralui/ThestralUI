@@ -262,7 +262,7 @@ type MeasureLayoutOnSuccessCallback = (left: number, top: number, width: number,
 export interface ThestralUIElementMethods {
     measure(callback: MeasureOnSuccessCallback): void;
     measureInWindow(callback: MeasureInWindowOnSuccessCallback): void;
-    measureLayout(relativeToNativeNode: View | HTMLElement, onSuccess: MeasureLayoutOnSuccessCallback, onFail?: () => void): void;
+    measureLayout(relativeToNativeNode: View | React.ComponentRef<'main'>, onSuccess: MeasureLayoutOnSuccessCallback, onFail?: () => void): void;
     focus(): void;
     blur(): void;
 }
@@ -271,8 +271,8 @@ export interface ThestralUIElementMethods {
  * (measure, focus, blur) which ThestralUI adds at runtime. On native, View
  * already has these via NativeMethods.
  */
-export type ThestralUIElement = (HTMLElement & ThestralUIElementMethods) | View;
-export type ThestralUITextElement = (HTMLElement & ThestralUIElementMethods) | RNText;
+export type ThestralUIElement = (React.ComponentRef<'main'> & ThestralUIElementMethods) | View;
+export type ThestralUITextElement = (React.ComponentRef<'main'> & ThestralUIElementMethods) | RNText;
 /**
  * Web-specific element type for platform-specific .tsx files.
  * Use when you need HTMLElement subtype properties (e.g., selectionStart on HTMLInputElement)
@@ -282,7 +282,7 @@ export type ThestralUITextElement = (HTMLElement & ThestralUIElementMethods) | R
  * const ref = useRef<ThestralUIWebElement<HTMLInputElement>>(null)
  * // ref.current has both HTMLInputElement props and ThestralUIElementMethods
  */
-export type ThestralUIWebElement<T extends HTMLElement = HTMLElement> = T & ThestralUIElementMethods;
+export type ThestralUIWebElement<T extends React.ComponentRef<'main'> = React.ComponentRef<'main'>> = T & ThestralUIElementMethods;
 export type DebugProp = boolean | 'break' | 'verbose' | 'visualize' | 'profile';
 export interface ThestralUIComponentPropsBase extends ThestralUIComponentPropsBaseBase, WebOnlyPressEvents {
 }
@@ -303,7 +303,7 @@ export type ThestralUIProjectInfo = {
     thestraluiConfig: ThestralUIInternalConfig;
     nameToPaths: NameToPaths;
 };
-export type DivAttributes = HTMLAttributes<HTMLDivElement>;
+export type DivAttributes = HTMLAttributes<React.ComponentRef<'div'>>;
 export type ReactComponentWithRef<Props, Ref> = ComponentType<Props & {
     ref?: ReactRef<Ref>;
 }>;
@@ -335,7 +335,7 @@ export type ThestralUIComponentStateRef = {
     webPress?: {
         active?: boolean;
         touchId?: number;
-        cancel?: (event: Event) => void;
+        cancel?: (event: React.SyntheticEvent['nativeEvent']) => void;
         lastTouch?: number;
         suppressClick?: boolean;
         timer?: ReturnType<typeof setTimeout>;

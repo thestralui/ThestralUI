@@ -7,6 +7,7 @@
  * `@expo/ui`.
  */
 
+import { loadExpoMenu } from './loadExpoMenu'
 import { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 import { createExpoUIMenuView } from './expoUIMenuView'
 import { androidMenuView, platformMenuView } from './platformMenuView'
@@ -14,18 +15,11 @@ import { setupNativeMenu } from './nativeMenuState'
 import { getNativeCapabilities } from '@thestralui/constants'
 
 setupNativeMenu('@expo/ui', () => {
-  let MenuView
-  try {
-    MenuView =
-      getNativeCapabilities().platform === 'ios'
-        ? createExpoUIMenuView({
-            swiftUI: require('@expo/ui/swift-ui'),
-            modifiers: require('@expo/ui/swift-ui/modifiers'),
-          })
-        : androidMenuView(() => require('@expo/ui/community/menu').MenuView)
-  } catch {
-    return null
-  }
+  const MenuView = loadExpoMenu(
+    () => getNativeCapabilities().platform === 'ios',
+    createExpoUIMenuView,
+    androidMenuView
+  )
 
   return MenuView
     ? createExpoUIMenuAdapter({ MenuView: platformMenuView(MenuView) })

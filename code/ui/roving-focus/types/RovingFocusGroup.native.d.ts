@@ -7,7 +7,6 @@ declare const RovingFocusGroupItem: import("@thestralui/core").RefComponent<Thes
 declare const RovingFocusGroup: import("@thestralui/helpers").Combined<import("@thestralui/core").RefComponent<ThestralUIElement, RovingFocusGroupProps & Scoped>, {
     Item: import("@thestralui/core").RefComponent<ThestralUIElement, RovingFocusItemProps & Scoped>;
 }>;
-declare const createRovingFocusGroupScope: () => () => {};
-export { RovingFocusGroup, RovingFocusGroupItem, createRovingFocusGroupScope };
+export { RovingFocusGroup, RovingFocusGroupItem };
 export type { RovingFocusGroupProps, RovingFocusItemProps };
 //# sourceMappingURL=RovingFocusGroup.native.d.ts.map

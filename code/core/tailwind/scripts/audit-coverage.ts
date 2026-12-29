@@ -1,14 +1,13 @@
 /// <reference types="bun" />
 
-import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import type { FrontendClassPlanEntry } from '@thestralui/core/internal-runtime'
-import { __unstable__loadDesignSystem } from 'tailwindcss'
 
 import { defaultConfig } from '@thestralui/config/v6'
 import { createThestralUI } from '@thestralui/web'
 import { resolveTailwindCandidate } from '../src/candidate'
+import { loadAuditDesignSystem } from './auditDesignSystem'
 import { createNativeCoverageCheck } from './native-coverage'
 
 // A JavaScript compatibility alias once left the audit without a typed sink.
@@ -38,17 +37,13 @@ type TargetAudit = {
 }
 
 const repositoryRoot = path.resolve(import.meta.dir, '../../../..')
-const themePath = path.join(repositoryRoot, 'node_modules/tailwindcss/theme.css')
 const reportPath = path.join(
   repositoryRoot,
   'tests/conformance/tailwind/coverage-audit.md'
 )
 
 async function auditTarget(): Promise<TargetAudit> {
-  const theme = await readFile(themePath, 'utf8')
-  const designSystem = await __unstable__loadDesignSystem(
-    `${theme}\n@tailwind utilities;`
-  )
+  const designSystem = await loadAuditDesignSystem(repositoryRoot)
   const config = createThestralUI(defaultConfig)
   const check = createNativeCoverageCheck(config, target === 'native')
   let preCompositionFlags = 0

@@ -35,11 +35,7 @@
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
-    "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
-    "@thestralui/stacks": "workspace:*",
-    "@thestralui/use-controllable-state": "workspace:*"
+    "@thestralui/core": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

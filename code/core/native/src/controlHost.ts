@@ -1,12 +1,12 @@
-import type { NativeControl } from '@thestralui/constants'
-import type { ComponentType } from 'react'
+import type { ControlHosts } from './controlHost.native'
 
-export function controlHost<Props = any>(
-  _name: NativeControl
-): ComponentType<Props> | null {
-  return null
-}
+export type { ControlHosts } from './controlHost.native'
 
-export function selectTriggerHost<Props = any>(): ComponentType<Props> | null {
-  return null
+export function createControlHosts(
+  _options: Parameters<typeof import('./controlHost.native').createControlHosts>[0]
+): ControlHosts {
+  return {
+    controlHost: () => null,
+    selectTriggerHost: () => null,
+  }
 }

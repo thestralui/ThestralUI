@@ -1,21 +1,17 @@
 # `@thestralui/style-grammar`
 
-This package owns the shared parser and intermediate representation for
-ThestralUI style value strings.
-
-Runtime consumers must follow the repository's
-[one-parse-per-unique-value constraint](../../../CONTRIBUTING.md#style-value-parsing-one-parse-per-unique-value).
-Cache the parsed representation and extend it with structural predicates when
-a new consumer needs more information. Do not add a second string scanner
-beside the grammar.
+The shared style value parser and intermediate representation live in
+`packages/core/src/style`. The Tailwind classifier, vocabulary and modifier
+spellings live in `packages/integrations/styling/tailwind/src`. Run
+`bun run prepare:sources` at the root to project them into this package.
 
 ## The one scanner
 
-`scanFlatValue.ts` is the split: one left-to-right pass that hands a handler
-index ranges and never allocates a slice. `parseValue` is built on it, and so
-are the three scanners in `@thestralui/web` (`contributeStyleString`,
-`resolveVariants`, `hasFlatModifier`). A consumer that needs a different answer
-writes a different handler, never a second pass.
+Follow the [one-pass rule](../../../CONTRIBUTING.md#component-styles-in-one-pass).
+`packages/core/src/style/parse/scanFlatValue.ts` gives each handler index ranges
+in one left-to-right pass without allocating slices. Reuse the parsed
+representation and add a structural predicate when a consumer needs more
+information.
 
 ## The Rust LSP's tables are generated from here
 

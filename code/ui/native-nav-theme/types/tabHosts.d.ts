@@ -1,6 +1,6 @@
 export type TabHosts = {
     bottomAccessory: boolean;
-    split: typeof import('react-native-screens/experimental').Split;
+    split: import('./screens.native.js').SplitHost;
 };
 export declare function getTabHosts(): TabHosts | undefined;
 export declare function SystemScrollContent({ children, }: {

@@ -1,2 +1,2 @@
-export declare function observeClippedText(host: HTMLElement): (() => void) | undefined;
+export declare function observeClippedText(node: unknown): (() => void) | undefined;
 //# sourceMappingURL=clippedText.d.ts.map
