@@ -132,6 +132,56 @@ function executeNativeOutput(code: string): unknown {
 }
 
 describe('E4 Metro compiler frontend', () => {
+  test('web islands keep bindings live when setup runs after module evaluation', async () => {
+    const projectRoot = projectDirectory('metro-island-bindings-')
+    const worker = createMetroCompilerTransformer({
+      projectRoot,
+      cacheBaseRoot: join(projectRoot, '.cache'),
+      originalBabelTransformerPath: transformerPath,
+      runtimeLiteral: 'island',
+    })
+    const babel = requireFromTest('@babel/core')
+    const metro = createRequire(requireFromTest.resolve('metro/package.json'))
+    const { constantFoldingPlugin } = metro('metro-transform-plugins')
+    async function evaluate(name: string, src: string, dependency?: object) {
+      const result = await worker.transform({
+        filename: join(projectRoot, name),
+        options: { projectRoot, platform: 'web', experimentalImportSupport: true },
+        plugins: [],
+        src,
+      })
+      const { code } = babel.transformFromAstSync(result.ast, src, {
+        babelrc: false,
+        configFile: false,
+        plugins: [constantFoldingPlugin],
+      })
+      const exports: Record<string, any> = {}
+      runInNewContext(code, { exports, require: () => dependency })
+      return exports
+    }
+    const host = await evaluate(
+      'host.mjs',
+      `
+      let subscribe
+      let unused = () => null
+      export function bind(input) { ({ subscribe, unused } = input) }
+      export { subscribe }
+    `
+    )
+    const consumer = await evaluate(
+      'consumer.js',
+      `
+      import { subscribe } from './host.mjs'
+      export function read() { return subscribe() }
+    `,
+      host
+    )
+    host.bind({ subscribe: () => 1 })
+    expect(consumer.read()).toBe(1)
+    host.bind({ subscribe: () => 2 })
+    expect(consumer.read()).toBe(2)
+  })
+
   test.each([
     ['direct', 'r={0}'],
     ['spread', '{...{ r: 0 }}'],
