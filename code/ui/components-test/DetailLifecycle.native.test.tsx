@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend.native'
 import { Session } from 'node:inspector/promises'
 import { createAnimations } from '@thestralui/animations-reanimated'
 import { defaultConfig } from '@thestralui/config/v6'
@@ -122,6 +123,7 @@ const detail = (
             </XStack>
             <ListItem title="Opening hours" />
             <FastList
+              renderList={renderList}
               horizontal
               data={['Hours', 'Reviews']}
               estimatedItemSize={80}

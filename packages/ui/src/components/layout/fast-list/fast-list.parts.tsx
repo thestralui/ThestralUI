@@ -1,10 +1,11 @@
-import { List, type ListProps, useIsLastItem } from '../../../runtime/ports/list'
+import type { WebRenderer, WebListProps } from './fast-list.types'
 import { HorizontalRail } from './horizontal-rail'
 import { createCellObserver, atScrollStart } from '../../../runtime/ports/rail'
 import { useDirection } from '../../../hooks/use-direction'
 import { useCallback, useRef } from 'react'
 import {
   type FastListProps,
+  TrailingSeparator,
   measureSupplement,
   useListDefaults,
   useListRenderer,
@@ -13,20 +14,10 @@ import {
 
 const horizontalSupplementStyle = { flexShrink: 0 }
 
-function HorizontalSeparator<Item>({
-  component: Separator,
-  item,
-}: {
-  component: NonNullable<FastListProps<Item>['ItemSeparatorComponent']>
-  item: Item
-}) {
-  const last = useIsLastItem()
-  return last ? null : <Separator leadingItem={item} />
-}
-
 export function FastList<Item>(props: FastListProps<Item>) {
   const {
     dir,
+    renderList,
     accessibilityLabel,
     style,
     indicatorStyle,
@@ -37,6 +28,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
     renderItem,
     ...list
   } = useListDefaults(props)
+  const { List } = renderList as WebRenderer
   // Native scroll options have no DOM attributes.
   delete list.bounces
   delete list.accessibilityPageIndex
@@ -59,7 +51,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   const contentHeight = autoHeight ? height : undefined
   const observer = useRef<ReturnType<typeof createCellObserver>>(undefined)
   const observe = useCallback(
-    (cell: HTMLDivElement | null) => {
+    (cell: React.ComponentRef<'div'> | null) => {
       if (!cell) return
       observer.current ??= createCellObserver(cell, measure)
       return observer.current?.(cell)
@@ -77,10 +69,16 @@ export function FastList<Item>(props: FastListProps<Item>) {
         style={{ display: 'flex', width: 'max-content' }}
       >
         {renderItem(info)}
-        {Separator && <HorizontalSeparator component={Separator} item={info.item} />}
+        {Separator && (
+          <TrailingSeparator
+            renderList={renderList}
+            component={Separator}
+            item={info.item}
+          />
+        )}
       </div>
     ),
-    [direction, renderItem, Separator, autoHeight, observe]
+    [direction, renderItem, Separator, autoHeight, observe, renderList]
   )
   const renderer = useListRenderer(
     list.horizontal ? renderHorizontalItem : renderItem,
@@ -113,8 +111,8 @@ export function FastList<Item>(props: FastListProps<Item>) {
             }
           : undefined
       }
-      onLoad={list.onLoad as ListProps<Item>['onLoad']}
-      refScrollView={list.refScrollView as ListProps<Item>['refScrollView']}
+      onLoad={list.onLoad as WebListProps<Item>['onLoad']}
+      refScrollView={list.refScrollView as WebListProps<Item>['refScrollView']}
       key={list.horizontal ? direction : 'vertical'}
       {...renderer}
       ItemSeparatorComponent={list.horizontal ? undefined : Separator}

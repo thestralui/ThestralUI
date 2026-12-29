@@ -1,3 +1,4 @@
+import * as renderList from '../../../../packages/integrations/rendering/legend-list/src/list'
 import { Alert } from '@thestralui/alert'
 import { AspectRatio } from '@thestralui/aspect-ratio'
 import { Badge } from '@thestralui/badge'
@@ -534,7 +535,7 @@ function Sample({ name }: { name: ReviewName }) {
       )
     case 'ReviewBadge': {
       if (!ios) return <Badge count={3} alignSelf="center" />
-      require('@thestralui/badge/setup-swift-ui')
+      const { decorateBadge } = require('@thestralui/badge/setup-swift-ui')
       const {
         Host,
         List,
@@ -543,7 +544,7 @@ function Sample({ name }: { name: ReviewName }) {
       return (
         <Host style={{ flex: 1 }}>
           <List>
-            <Badge asChild count={3}>
+            <Badge decorateBadge={decorateBadge} asChild count={3}>
               <SwiftText>Saved</SwiftText>
             </Badge>
           </List>
@@ -662,6 +663,7 @@ export function ReviewCases({ name }: { name: ReviewName }) {
       <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
         {name === 'ReviewFastList' ? (
           <FastList
+            renderList={renderList}
             data={books}
             style={{ flex: 1 }}
             estimatedItemSize={ios ? 44 : 56}

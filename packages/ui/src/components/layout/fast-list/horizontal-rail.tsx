@@ -1,4 +1,5 @@
-import type { ListProps } from '../../../runtime/ports/list'
+import type { ScrollHost } from './fast-list.types'
+import type { FastListProps } from './fast-list.shared'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useTheme } from '../../../styling/theme/useTheme'
 import {
@@ -8,12 +9,10 @@ import {
   type ReactElement,
   type Ref,
 } from 'react'
-import type { FastListProps } from './fast-list.shared'
 import { observeRail, scrollRail } from '../../../runtime/ports/rail'
 import { prefersReducedMotion } from '../../../runtime/ports/reduced-motion'
 
-type ScrollRef = NonNullable<ListProps<unknown>['refScrollView']>
-type ScrollHost = ScrollRef extends Ref<infer T> ? T : never
+type ScrollRef = Ref<ScrollHost>
 
 const rules = `
 .thestral-rail { position: relative; min-width: 0; }
@@ -86,7 +85,7 @@ export function HorizontalRail({
   function page(step: 'previous' | 'next') {
     if (!node || !edges[step]) return
     const sign = (step === 'next') === (direction === 'ltr') ? 1 : -1
-    scrollRail(node, sign * 0.85, prefersReducedMotion(node.ownerDocument.defaultView))
+    scrollRail(node, sign * 0.85, prefersReducedMotion(node))
   }
 
   const pageButtons = (['previous', 'next'] as const).map((step) => (

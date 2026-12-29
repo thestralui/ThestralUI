@@ -1,4 +1,5 @@
 import { type GetProps } from '@thestralui/core';
+import type { ReactElement, ReactNode } from 'react';
 declare const BadgeFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     placement?: "top-end" | "top-start" | undefined;
     variant?: "outline" | "soft" | "solid" | undefined;
@@ -21,6 +22,7 @@ declare const sizes: {
     };
 };
 type BadgeContentProps = {
+    decorateBadge?: (child: ReactNode, value: string, spokenValue: string, testID?: string) => ReactElement | undefined;
     size?: keyof typeof sizes;
     count?: number;
     /** Visible label for counts above 99. The exact count supplies the default accessible name. */

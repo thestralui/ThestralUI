@@ -1,12 +1,6 @@
 import { requestFrame, cancelFrame } from '../../../runtime/ports/frames'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
-import {
-  List,
-  type ListRef,
-  type ListProps,
-  useIsLastItem,
-  observeScrollRequests,
-} from '../../../runtime/ports/list-native'
+import type { ListRef } from './fast-list.types'
 import { useDirection } from '../../../hooks/use-direction'
 import {
   useCallback,
@@ -23,12 +17,14 @@ import {
   I18nManager,
   PixelRatio,
   Platform,
-  type ScrollViewInstance,
   type ViewProps,
   View,
-} from '../../../runtime/ports/native-host'
+} from '../../../styling/ports/native-host'
 import {
   type FastListProps,
+  type NativeRenderer,
+  type NativeListProps as ListProps,
+  TrailingSeparator,
   measureSupplement,
   useListDefaults,
   useListRenderer,
@@ -51,16 +47,6 @@ const firstTabWithHeader = {
   viewPosition: 1,
   viewPositionFallback: 'start',
 } as const
-
-function TrailingSeparator<Item>({
-  component: Separator,
-  item,
-}: {
-  component: NonNullable<FastListProps<Item>['ItemSeparatorComponent']>
-  item: Item
-}) {
-  return useIsLastItem() ? null : <Separator leadingItem={item} />
-}
 
 function RowFrame({
   measure,
@@ -187,7 +173,7 @@ function useMeasuredSupplement(
 
 function NativeRecycler<Item>(
   props: ListProps<Item> & {
-    ref: React.Ref<ListRef>
+    renderList: NativeRenderer
     loadingPlaceholder?: FastListProps<Item>['loadingPlaceholder']
     initialContentReady?: boolean
     alignFixedRail?: boolean
@@ -195,6 +181,7 @@ function NativeRecycler<Item>(
 ) {
   const [loaded, setLoaded] = useState(false)
   const {
+    renderList: { List },
     loadingPlaceholder,
     initialContentReady = true,
     alignFixedRail,
@@ -230,7 +217,7 @@ function NativeRecycler<Item>(
     [horizontalAndroid, horizontalIOS, onLoad]
   )
   const tabStrip = (horizontalIOS || horizontalAndroid) && props.role === 'tablist'
-  // LegendList mirrors the absolute cell positions but the header, cell layer
+  // The recycler mirrors the absolute cell positions but the header, cell layer
   // and footer are ordinary siblings in a physical LTR scroll view. Keep this
   // outer row in reading order without mirroring the individual cells twice.
   const mirroredEnds =
@@ -313,6 +300,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   const listRef = useRef<ListRef>(null)
   const {
     dir,
+    renderList,
     accessibilityPageIndex,
     autoHeightPageIndex,
     accessibilityScrollMode,
@@ -324,6 +312,8 @@ export function FastList<Item>(props: FastListProps<Item>) {
     ItemSeparatorComponent: Separator,
     ...list
   } = useListDefaults(props, listRef)
+  const nativeRenderer = renderList as NativeRenderer
+  const { observeScrollRequests } = nativeRenderer
   delete list.scrollControls
   const direction = useDirection(dir, I18nManager.isRTL ? 'rtl' : 'ltr')
   const rtl = direction === 'rtl'
@@ -652,7 +642,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       const request = requested.current
       if (request?.placement !== placement || connected.current !== placement) return
       const handle = listRef.current
-      const view: ScrollViewInstance | null = handle?.getNativeScrollRef()
+      const view = handle?.getNativeScrollRef()
       if (!handle || !view) return
       const { contentLength, scrollLength, scroll } = handle.getState()
       // An indexed page includes the measured header and its view offset.
@@ -740,6 +730,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
     },
     [
       connectList,
+      observeScrollRequests,
       placement,
       trackScrollRequests,
       measuredTabs,
@@ -767,7 +758,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         claimed.current = placement
         void handle.scrollToIndex(firstTabWithHeader)
       } else {
-        const scroller: ScrollViewInstance | null = handle.getNativeScrollRef()
+        const scroller = handle.getNativeScrollRef()
         if (!scroller) return
         const rail = pinnedRail.current
         const initialRail = rail?.placement === placement && !rail.placed
@@ -885,7 +876,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       const align = () => {
         tabFrame.current = null
         const handle = listRef.current
-        const view: ScrollViewInstance | null = handle?.getNativeScrollRef()
+        const view = handle?.getNativeScrollRef()
         if (!handle || !view) return
         const { contentLength, scrollLength } = handle.getState()
         const viewport = tabWidth.current || scrollLength
@@ -1012,7 +1003,11 @@ export function FastList<Item>(props: FastListProps<Item>) {
         >
           {renderItem(info)}
           {wrapRows && Separator && (
-            <TrailingSeparator component={Separator} item={info.item} />
+            <TrailingSeparator
+              renderList={renderList}
+              component={Separator}
+              item={info.item}
+            />
           )}
         </Frame>
       )
@@ -1025,6 +1020,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
       rowKey,
       direction,
       Separator,
+      renderList,
       measureRow,
       heightPage,
       wrapRows,
@@ -1037,6 +1033,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
   )
   return (
     <NativeRecycler
+      renderList={nativeRenderer}
       alignItemsAtEnd={alignIntrinsicRow ? true : undefined}
       alignFixedRail={Platform.OS === 'android' && !!rtlStart}
       {...list}
@@ -1072,7 +1069,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         ...(getNativeCapabilities().platform === 'ios' &&
           !list.horizontal && {
             backgroundColor:
-              require('../../../runtime/ports/native-host').PlatformColor?.(
+              require('../../../styling/ports/native-host').PlatformColor?.(
                 'systemBackgroundColor'
               ),
           }),

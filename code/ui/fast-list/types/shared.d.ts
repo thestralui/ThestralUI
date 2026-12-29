@@ -1,20 +1,33 @@
-import type { ListProps, ListRef, NativeScrollEvent } from './legend.js';
-import type { ListProps as NativeListProps } from './legend.native.js';
-import type { ViewStyle } from '@thestralui/react-native-types';
+import type { FastListRef, ListRef, RecyclerProps, RowProps, ScrollHost, WebRenderer } from './listTypes.js';
+import type { ScrollViewInstance, ScrollViewProps, ViewStyle } from '@thestralui/react-native-types';
 import { type CSSProperties, type ReactElement, type Ref, type RefCallback } from 'react';
-export type FastListRef = Pick<ListRef, 'scrollToOffset' | 'scrollToIndex'>;
-type ScrollHandler = (event: {
-    nativeEvent: Pick<NativeScrollEvent, 'contentOffset' | 'contentSize' | 'layoutMeasurement'>;
-}) => void;
-export type FastListProps<Item> = Pick<ListProps<Item>, 'ListHeaderComponent' | 'ListFooterComponent' | 'onEndReached' | 'onEndReachedThreshold' | 'scrollEventThrottle' | 'estimatedItemSize' | 'getFixedItemSize' | 'getItemType' | 'extraData' | 'horizontal' | 'initialScrollAtEnd' | 'initialScrollIndex' | 'initialScrollOffset' | 'snapToIndices' | 'keyExtractor' | 'showsHorizontalScrollIndicator' | 'showsVerticalScrollIndicator'> & Pick<NativeListProps<Item>, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'onLoad' | 'keyboardShouldPersistTaps' | 'contentInsetAdjustmentBehavior'> & {
-    onScroll?: ScrollHandler;
-    onScrollBeginDrag?: ScrollHandler;
-    onScrollEndDrag?: ScrollHandler;
-    onMomentumScrollEnd?: ScrollHandler;
-    refScrollView?: ListProps<Item>['refScrollView'] | NativeListProps<Item>['refScrollView'];
-    data: readonly Item[];
-    renderItem: NonNullable<ListProps<Item>['renderItem']>;
-    ItemSeparatorComponent?: ListProps<Item>['ItemSeparatorComponent'] | null;
+type ScrollOptions = Pick<ScrollViewProps, 'role' | 'bounces' | 'snapToInterval' | 'decelerationRate' | 'disableIntervalMomentum' | 'keyboardShouldPersistTaps' | 'contentInsetAdjustmentBehavior'>;
+export type NativeListProps<Item> = RecyclerProps<Item> & ScrollOptions & Pick<ScrollViewProps, 'style' | 'contentContainerStyle' | 'onLayout' | 'onContentSizeChange' | 'accessibilityLabel' | 'indicatorStyle'> & {
+    ref: RefCallback<ListRef>;
+    refScrollView?: RefCallback<unknown>;
+    onRefresh?: () => void;
+    refreshing?: boolean;
+    alignItemsAtEnd?: boolean;
+    showImmediately?: boolean;
+    onReady?: () => void;
+    alwaysRender?: {
+        top: number;
+    } | {
+        indices: number[];
+    };
+    ListHeaderComponentStyle?: ViewStyle;
+    ListFooterComponentStyle?: ViewStyle;
+    maintainVisibleContentPosition?: false;
+};
+export type NativeRenderer = {
+    List: <Item>(props: NativeListProps<Item>) => ReactElement | null;
+    useIsLastItem(): boolean;
+    observeScrollRequests(handle: ListRef, claim: (offset?: number) => void, verifyFirstIndex: boolean): ListRef;
+};
+export type FastListProps<Item> = Omit<RowProps<Item>, 'ItemSeparatorComponent'> & ScrollOptions & {
+    renderList: WebRenderer | NativeRenderer;
+    refScrollView?: Ref<ScrollHost> | Ref<ScrollViewInstance>;
+    ItemSeparatorComponent?: RowProps<Item>['ItemSeparatorComponent'] | null;
     style?: CSSProperties & ViewStyle;
     dir?: 'ltr' | 'rtl';
     /** For native horizontal lists with a separate adjustable pager covering every item.
@@ -58,6 +71,11 @@ export type FastListProps<Item> = Pick<ListProps<Item>, 'ListHeaderComponent' | 
     refreshing?: boolean;
     ref?: Ref<FastListRef>;
 };
+export declare function TrailingSeparator<Item>({ component: Separator, item, renderList, }: {
+    component: NonNullable<FastListProps<Item>['ItemSeparatorComponent']>;
+    item: Item;
+    renderList: FastListProps<Item>['renderList'];
+}): import("react").JSX.Element | null;
 export declare function useRowHeights(): {
     height: number | undefined;
     measure: (cell: object, next?: number) => void;

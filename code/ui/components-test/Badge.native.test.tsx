@@ -70,22 +70,29 @@ test('SwiftUI lists receive the badge on the original row and retain its modifie
   })
 
   const modifiers = [{ $type: 'accessibilityLabel', label: 'Saved items' }]
+  let decorateBadge: React.ComponentProps<typeof Badge>['decorateBadge']
   function rows(count: number) {
     return (
       <>
-        <Badge asChild count={count} overflowLabel="Many">
+        <Badge decorateBadge={decorateBadge} asChild count={count} overflowLabel="Many">
           <SwiftText testID="saved" modifiers={modifiers}>
             Saved
           </SwiftText>
         </Badge>
-        <Badge asChild count={0} aria-label="No drafts" testID="drafts">
+        <Badge
+          decorateBadge={decorateBadge}
+          asChild
+          count={0}
+          aria-label="No drafts"
+          testID="drafts"
+        >
           <SwiftLabel>Drafts</SwiftLabel>
         </Badge>
       </>
     )
   }
   try {
-    await import('@thestralui/badge/setup-swift-ui')
+    ;({ decorateBadge } = await import('@thestralui/badge/setup-swift-ui'))
     expect(swiftUI).not.toHaveBeenCalled()
     expect(swiftUIModifiers).not.toHaveBeenCalled()
     await renderBadges(rows(3))

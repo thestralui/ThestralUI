@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend.native'
 import { LegendList } from '@legendapp/list/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
@@ -6,7 +7,8 @@ import { View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList.native'
-import type { FastListProps, FastListRef } from '../fast-list/src/shared'
+import type { FastListProps } from '../fast-list/src/shared'
+import type { FastListRef } from '../fast-list/src/listTypes'
 
 const { scrollToEnd, scrollToOffset, scrollToIndex, native, firstPosition } = vi.hoisted(
   () => ({
@@ -112,6 +114,7 @@ test('an RTL pager aligns the measured first page when its child loads before th
     tree = create(
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           dir="rtl"
           snapToInterval={390}
@@ -146,6 +149,7 @@ function rail(mode: 'hidden' | 'visible', props: Partial<FastListProps<number>> 
     <ThestralUIProvider config={config} defaultTheme="light">
       <Activity mode={mode}>
         <FastList
+          renderList={renderList}
           horizontal
           dir="rtl"
           data={Array.from({ length: 12 }, (_, index) => index)}

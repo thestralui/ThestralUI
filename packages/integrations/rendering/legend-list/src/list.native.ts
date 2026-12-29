@@ -9,11 +9,9 @@ export {
 
 // Keep the vendor handle intact for internal measurement and expose every
 // imperative request to the rail before forwarding it to the recycler.
-export function observeScrollRequests(
-  handle: LegendListRef,
-  claim: (offset?: number) => void,
-  verifyFirstIndex: boolean
-): LegendListRef {
+export function observeScrollRequests<
+  Handle extends Pick<LegendListRef, 'scrollToIndex' | 'scrollToOffset'>,
+>(handle: Handle, claim: (offset?: number) => void, verifyFirstIndex: boolean): Handle {
   return {
     ...handle,
     scrollToIndex(options) {

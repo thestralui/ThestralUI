@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { act, fireEvent, render } from '@testing-library/react'
@@ -16,6 +17,7 @@ test('a downward pull from the start refreshes once and respects the controlled 
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <FastList
+          renderList={renderList}
           data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
@@ -78,6 +80,7 @@ test('uses measured ticket edges for mandatory browser snap positions', async ()
     const view = render(
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           data={rows}
           renderItem={renderItem}
@@ -107,6 +110,7 @@ test('horizontal headers and footers keep their intrinsic width as the rail fill
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal={horizontal}
           data={rows}
           renderItem={renderItem}
@@ -146,6 +150,7 @@ test.each(['rtl', 'ltr'] as const)(
       return (
         <ThestralUIProvider config={config} defaultTheme="light">
           <FastList
+            renderList={renderList}
             horizontal
             role="tablist"
             accessibilityLabel="Sections"
@@ -226,6 +231,7 @@ test('remeasures wrapped, translated and scaled rows in the same horizontal scro
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           accessibilityLabel="Chips"
           style={{ height }}
@@ -320,6 +326,7 @@ test.each(['ltr', 'rtl'] as const)(
     const view = render(
       <ThestralUIProvider config={config} defaultTheme="dark">
         <FastList
+          renderList={renderList}
           horizontal
           dir={dir}
           data={rows}
@@ -364,6 +371,7 @@ test('below-rail paging controls occupy a separate sibling after the scroll view
   const screen = render(
     <ThestralUIProvider config={config} defaultTheme="dark">
       <FastList
+        renderList={renderList}
         horizontal
         data={rows}
         renderItem={renderItem}
@@ -394,6 +402,7 @@ test('initializes a measured viewport before item widths resolve and repositions
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           data={rows}
           renderItem={renderItem}

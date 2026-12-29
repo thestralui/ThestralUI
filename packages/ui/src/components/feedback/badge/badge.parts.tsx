@@ -3,12 +3,12 @@ import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { SystemLabel } from '../../../styling/systemLabel'
 import { isWeb } from '../../../runtime/environment'
 import { styled } from '../../../styling/styled'
-import { Text } from '../../../styling/Text'
-import { View } from '../../../styling/View'
+import { Text } from '../../../styling/types/native-view'
+import { View } from '../../../styling/types/native-view'
 import { type GetProps } from '../../../styling/types/types'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useCountStyle } from './count-style'
-import { decorateBadge } from './badge-decorator'
+import type { ReactElement, ReactNode } from 'react'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',
@@ -56,6 +56,12 @@ const sizes = {
 } as const
 
 type BadgeContentProps = {
+  decorateBadge?: (
+    child: ReactNode,
+    value: string,
+    spokenValue: string,
+    testID?: string
+  ) => ReactElement | undefined
   size?: keyof typeof sizes
   count?: number
   /** Visible label for counts above 99. The exact count supplies the default accessible name. */
@@ -75,6 +81,7 @@ export const Badge = createStyledHOC(
       overflowLabel,
       dot = false,
       children,
+      decorateBadge,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
       accessibilityLabel,

@@ -1,11 +1,21 @@
-import type { ListProps, ListRef, NativeScrollEvent } from '../../../runtime/ports/list'
-import type { ListProps as NativeListProps } from '../../../runtime/ports/list-native'
-import { View } from '../../../styling/View'
+import { View } from '../../../styling/types/native-view'
 import { getTokens } from '../../../styling/config'
 import { useComposedRefs } from '../../../runtime/refs'
 import { useTheme } from '../../../styling/theme/useTheme'
 import { useThemeName } from '../../../styling/theme/useThemeName'
-import type { ViewStyle } from '../../../styling/types/native'
+import type {
+  FastListRef,
+  ListRef,
+  RecyclerProps,
+  RowProps,
+  ScrollHost,
+  WebRenderer,
+} from './fast-list.types'
+import type {
+  ScrollViewInstance,
+  ScrollViewProps,
+  ViewStyle,
+} from '../../../styling/types/native'
 import {
   createElement,
   isValidElement,
@@ -20,57 +30,55 @@ import {
   type RefCallback,
 } from 'react'
 
-export type FastListRef = Pick<ListRef, 'scrollToOffset' | 'scrollToIndex'>
-
-// These fields are present in the recycler's DOM and native scroll events.
-type ScrollHandler = (event: {
-  nativeEvent: Pick<
-    NativeScrollEvent,
-    'contentOffset' | 'contentSize' | 'layoutMeasurement'
-  >
-}) => void
-
-export type FastListProps<Item> = Pick<
-  ListProps<Item>,
-  | 'ListHeaderComponent'
-  | 'ListFooterComponent'
-  | 'onEndReached'
-  | 'onEndReachedThreshold'
-  | 'scrollEventThrottle'
-  | 'estimatedItemSize'
-  | 'getFixedItemSize'
-  | 'getItemType'
-  | 'extraData'
-  | 'horizontal'
-  | 'initialScrollAtEnd'
-  | 'initialScrollIndex'
-  | 'initialScrollOffset'
-  | 'snapToIndices'
-  | 'keyExtractor'
-  | 'showsHorizontalScrollIndicator'
-  | 'showsVerticalScrollIndicator'
-> &
+type ScrollOptions = Pick<
+  ScrollViewProps,
+  | 'role'
+  | 'bounces'
+  | 'snapToInterval'
+  | 'decelerationRate'
+  | 'disableIntervalMomentum'
+  | 'keyboardShouldPersistTaps'
+  | 'contentInsetAdjustmentBehavior'
+>
+export type NativeListProps<Item> = RecyclerProps<Item> &
+  ScrollOptions &
   Pick<
-    NativeListProps<Item>,
-    | 'role'
-    | 'bounces'
-    | 'snapToInterval'
-    | 'decelerationRate'
-    | 'disableIntervalMomentum'
-    | 'onLoad'
-    | 'keyboardShouldPersistTaps'
-    | 'contentInsetAdjustmentBehavior'
+    ScrollViewProps,
+    | 'style'
+    | 'contentContainerStyle'
+    | 'onLayout'
+    | 'onContentSizeChange'
+    | 'accessibilityLabel'
+    | 'indicatorStyle'
   > & {
-    onScroll?: ScrollHandler
-    onScrollBeginDrag?: ScrollHandler
-    onScrollEndDrag?: ScrollHandler
-    onMomentumScrollEnd?: ScrollHandler
-    refScrollView?:
-      | ListProps<Item>['refScrollView']
-      | NativeListProps<Item>['refScrollView']
-    data: readonly Item[]
-    renderItem: NonNullable<ListProps<Item>['renderItem']>
-    ItemSeparatorComponent?: ListProps<Item>['ItemSeparatorComponent'] | null
+    ref: RefCallback<ListRef>
+    refScrollView?: RefCallback<unknown>
+    onRefresh?: () => void
+    refreshing?: boolean
+    alignItemsAtEnd?: boolean
+    showImmediately?: boolean
+    onReady?: () => void
+    alwaysRender?: { top: number } | { indices: number[] }
+    ListHeaderComponentStyle?: ViewStyle
+    ListFooterComponentStyle?: ViewStyle
+    maintainVisibleContentPosition?: false
+  }
+
+export type NativeRenderer = {
+  List: <Item>(props: NativeListProps<Item>) => ReactElement | null
+  useIsLastItem(): boolean
+  observeScrollRequests(
+    handle: ListRef,
+    claim: (offset?: number) => void,
+    verifyFirstIndex: boolean
+  ): ListRef
+}
+
+export type FastListProps<Item> = Omit<RowProps<Item>, 'ItemSeparatorComponent'> &
+  ScrollOptions & {
+    renderList: WebRenderer | NativeRenderer
+    refScrollView?: Ref<ScrollHost> | Ref<ScrollViewInstance>
+    ItemSeparatorComponent?: RowProps<Item>['ItemSeparatorComponent'] | null
     style?: CSSProperties & ViewStyle
     dir?: 'ltr' | 'rtl'
     /** For native horizontal lists with a separate adjustable pager covering every item.
@@ -112,6 +120,19 @@ export type FastListProps<Item> = Pick<
     refreshing?: boolean
     ref?: Ref<FastListRef>
   }
+
+export function TrailingSeparator<Item>({
+  component: Separator,
+  item,
+  renderList,
+}: {
+  component: NonNullable<FastListProps<Item>['ItemSeparatorComponent']>
+  item: Item
+  renderList: FastListProps<Item>['renderList']
+}) {
+  const { useIsLastItem } = renderList
+  return useIsLastItem() ? null : <Separator leadingItem={item} />
+}
 
 function Divider() {
   const theme = useTheme()
