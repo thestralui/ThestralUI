@@ -1091,6 +1091,17 @@ async function pruneStaleDeclarations(targetDir, allFiles) {
     expected.add(`${base}.d.ts`)
     expected.add(`${base}.d.ts.map`)
   }
+  // Declaration-only modules are inputs to the emitted graph, but tsc never
+  // copies them. Keep their path relative to src alongside the inferred types.
+  for (const file of await fastGlob('src/**/*.d.ts', {
+    ignore: ['**/__tests__/**', '**/*.test.d.ts', '**/tests/**'],
+  })) {
+    const output = path.join(dir, path.relative('src', file))
+    if (expected.has(output)) continue
+    expected.add(output)
+    await FSE.ensureDir(path.dirname(output))
+    await writeIfUnchanged(output, await FSE.readFile(file, 'utf8'))
+  }
   await pruneStaleOutputs(dir, expected, ['**/*.d.ts', '**/*.d.ts.map'])
 }
 
@@ -1181,10 +1192,7 @@ async function normalizeDeclarations(declarationRoot, allFiles) {
       const output = await FSE.readFile(declarationPath, 'utf8')
       const normalized = output
         .replace(/(["'])@thestralui\/([^/"']+)\/types\1/g, '$1@thestralui/$2$1')
-        .replace(
-          /(["'])@thestralui\/react-native-types\/src\1/g,
-          '$1@thestralui/react-native-types$1'
-        )
+
         .replace(
           /(\bfrom\s*|\bimport\s*\(\s*|^import\s+)(["'])(\.\.?(?:\/[^"'\n]*)?)\2/gm,
           (_, prefix, quote, specifier) =>
@@ -1586,7 +1594,7 @@ async function esbuildWriteIfChanged(
 
         if (path.endsWith('.js') || isMap) {
           const [, extPlatform] =
-            path.match(/(web|native|ios|android)\.js(\.map)?$/) ?? []
+            path.match(/\.(web|native|ios|android)\.js(\.map)?$/) ?? []
 
           if (platform === 'native') {
             if (!extPlatform && nativeFilesMap[path.replace('.js', '.native.js')]) {
@@ -1759,7 +1767,7 @@ async function esbuildWriteIfChanged(
     ? new Map()
     : await fullySpecifyOutputs(outputs, {
         format: isESM ? 'esm' : 'cjs',
-        outputExtension: platform === 'native' ? '.native.js' : '.mjs',
+        outputExtension: platform === 'native' ? (isESM ? '.native.js' : '.native.cjs') : '.mjs',
         availableOutputPaths: distBuild.available,
       })
 

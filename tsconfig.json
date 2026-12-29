@@ -1,16 +1,6 @@
 {
   "compilerOptions": {
     "rootDir": ".",
-    "paths": {
-      "thestralui": [
-        "./code/ui/thestralui"
-      ],
-      "@thestralui/*": [
-        "./code/core/*",
-        "./code/ui/*",
-        "./code/packages/*"
-      ]
-    },
     "outDir": "dist",
     "importHelpers": true,
     "isolatedModules": true,
@@ -23,7 +13,7 @@
     "strict": true,
     "esModuleInterop": true,
     "inlineSourceMap": true,
-    "preserveSymlinks": true,
+    "preserveSymlinks": false,
     "jsx": "react-jsx",
     "module": "Preserve",
     "moduleResolution": "Bundler",
@@ -59,79 +49,19 @@
   },
   "references": [
     {
-      "path": "devtools/compiler"
-    },
-    {
-      "path": "devtools/bundlers/webpack"
-    },
-    {
       "path": "devtools/bundlers/metro"
-    },
-    {
-      "path": "devtools/bundlers/next"
-    },
-    {
-      "path": "devtools/compiler/static"
-    },
-    {
-      "path": "tests/compiler/static"
     },
     {
       "path": "devtools/bundlers/vite"
     },
     {
-      "path": "code/core/animations-css"
-    },
-    {
-      "path": "code/core/animations-react-native"
-    },
-    {
-      "path": "code/core/assert"
-    },
-    {
-      "path": "code/core/calc"
+      "path": "devtools/bundlers/webpack"
     },
     {
       "path": "devtools/cli"
     },
     {
-      "path": "packages/content/palettes"
-    },
-    {
-      "path": "code/core/compose-refs"
-    },
-    {
-      "path": "code/core/config"
-    },
-    {
-      "path": "code/core/config-base"
-    },
-    {
-      "path": "code/core/config-default"
-    },
-    {
-      "path": "code/core/constants"
-    },
-    {
-      "path": "code/core/core"
-    },
-    {
-      "path": "code/core/create-context"
-    },
-    {
-      "path": "code/core/create-system-font"
-    },
-    {
-      "path": "code/core/create-theme"
-    },
-    {
-      "path": "code/core/cubic-bezier-animator"
-    },
-    {
-      "path": "code/core/floating"
-    },
-    {
-      "path": "code/core/font"
+      "path": "devtools/compiler"
     },
     {
       "path": "packages/content/fonts/cherry-bomb"
@@ -161,325 +91,85 @@
       "path": "packages/content/fonts/silkscreen"
     },
     {
-      "path": "code/core/font-size"
+      "path": "packages/content/icons"
     },
     {
-      "path": "code/core/generate-themes"
+      "path": "packages/content/palettes"
     },
     {
-      "path": "code/core/get-font-sized"
+      "path": "packages/content/presets"
     },
     {
-      "path": "code/core/get-token"
+      "path": "packages/content/themes"
     },
     {
-      "path": "code/core/helpers"
+      "path": "packages/contracts"
     },
     {
-      "path": "code/core/helpers-icon"
+      "path": "packages/core"
     },
     {
-      "path": "devtools/cli/helpers-node"
+      "path": "packages/integrations/environment/safe-area-context"
     },
     {
-      "path": "code/core/helpers-thestralui"
+      "path": "packages/integrations/input/gesture-handler"
     },
     {
-      "path": "code/core/normalize-css-color"
+      "path": "packages/integrations/motion/motion"
     },
     {
-      "path": "code/core/react-native-media-driver"
+      "path": "packages/integrations/motion/reanimated"
     },
     {
-      "path": "code/core/react-native-pan-responder"
+      "path": "packages/integrations/overlay/floating-ui"
     },
     {
-      "path": "code/core/react-native-types"
+      "path": "packages/integrations/overlay/one-portal"
     },
     {
-      "path": "code/core/react-native-use-pressable"
+      "path": "packages/integrations/overlay/teleport"
     },
     {
-      "path": "code/core/react-native-use-responder-events"
+      "path": "packages/integrations/rendering/react-native-svg"
     },
     {
-      "path": "code/core/react-native-web-internals"
+      "path": "packages/integrations/styling/nitro-style-engine"
     },
     {
-      "path": "code/core/shorthands"
+      "path": "packages/integrations/styling/tailwind"
     },
     {
-      "path": "code/core/simple-hash"
+      "path": "packages/integrations/system-ui/burnt"
     },
     {
-      "path": "code/core/start-transition"
+      "path": "packages/integrations/system-ui/expo-blur"
     },
     {
-      "path": "code/core/style-grammar"
+      "path": "packages/integrations/system-ui/expo-modules"
     },
     {
-      "path": "code/core/tailwind"
+      "path": "packages/integrations/system-ui/expo-ui"
     },
     {
-      "path": "code/core/test-design-system"
+      "path": "packages/integrations/system-ui/react-native-screens"
     },
     {
-      "path": "code/core/theme"
+      "path": "packages/integrations/system-ui/zeego"
     },
     {
-      "path": "code/core/theme-base"
+      "path": "packages/platforms/native"
     },
     {
-      "path": "code/core/themes"
+      "path": "packages/platforms/web"
     },
     {
-      "path": "code/core/types"
+      "path": "packages/thestralui"
     },
     {
-      "path": "code/core/use-callback-ref"
+      "path": "packages/ui"
     },
     {
-      "path": "code/core/use-constant"
-    },
-    {
-      "path": "code/core/use-controllable-state"
-    },
-    {
-      "path": "code/core/use-debounce"
-    },
-    {
-      "path": "code/core/use-did-finish-ssr"
-    },
-    {
-      "path": "code/core/use-direction"
-    },
-    {
-      "path": "code/core/use-escape-keydown"
-    },
-    {
-      "path": "code/core/use-event"
-    },
-    {
-      "path": "code/core/use-force-update"
-    },
-    {
-      "path": "code/core/use-keyboard-visible"
-    },
-    {
-      "path": "code/core/use-presence"
-    },
-    {
-      "path": "code/core/use-previous"
-    },
-    {
-      "path": "code/core/use-window-dimensions"
-    },
-    {
-      "path": "code/core/web"
-    },
-    {
-      "path": "devtools/compiler/babel"
-    },
-    {
-      "path": "devtools/compiler/node/cli-color"
-    },
-    {
-      "path": "code/packages/code-to-html"
-    },
-    {
-      "path": "code/packages/element"
-    },
-    {
-      "path": "code/packages/local-icons"
-    },
-    {
-      "path": "code/packages/logo"
-    },
-    {
-      "path": "code/packages/next-theme"
-    },
-    {
-      "path": "code/packages/react-native-svg"
-    },
-    {
-      "path": "code/packages/react-native-web-lite"
-    },
-    {
-      "path": "code/packages/sandbox-ui"
-    },
-    {
-      "path": "code/packages/timer"
-    },
-    {
-      "path": "code/packages/use-store"
-    },
-    {
-      "path": "code/packages/vite-plugin-internal"
-    },
-    {
-      "path": "code/ui/accordion"
-    },
-    {
-      "path": "code/ui/adapt"
-    },
-    {
-      "path": "code/ui/alert-dialog"
-    },
-    {
-      "path": "code/ui/animate"
-    },
-    {
-      "path": "code/ui/animate-presence"
-    },
-    {
-      "path": "code/ui/aspect-ratio"
-    },
-    {
-      "path": "code/ui/avatar"
-    },
-    {
-      "path": "code/ui/badge"
-    },
-    {
-      "path": "code/ui/breadcrumbs"
-    },
-    {
-      "path": "code/ui/button"
-    },
-    {
-      "path": "code/ui/card"
-    },
-    {
-      "path": "code/ui/checkbox"
-    },
-    {
-      "path": "code/ui/checkbox-headless"
-    },
-    {
-      "path": "code/ui/collapsible"
-    },
-    {
-      "path": "code/ui/collection"
-    },
-    {
-      "path": "code/ui/dialog"
-    },
-    {
-      "path": "code/ui/dismissable"
-    },
-    {
-      "path": "code/ui/fast-list"
-    },
-    {
-      "path": "code/ui/empty"
-    },
-    {
-      "path": "code/ui/field"
-    },
-    {
-      "path": "code/ui/focus-scope"
-    },
-    {
-      "path": "code/ui/focusable"
-    },
-    {
-      "path": "code/ui/form"
-    },
-    {
-      "path": "code/ui/group"
-    },
-    {
-      "path": "code/ui/image"
-    },
-    {
-      "path": "code/ui/input"
-    },
-    {
-      "path": "code/ui/kbd"
-    },
-    {
-      "path": "code/ui/label"
-    },
-    {
-      "path": "code/ui/linear-gradient"
-    },
-    {
-      "path": "code/ui/list-item"
-    },
-    {
-      "path": "code/ui/menu"
-    },
-    {
-      "path": "code/ui/popover"
-    },
-    {
-      "path": "code/ui/popper"
-    },
-    {
-      "path": "code/ui/portal"
-    },
-    {
-      "path": "code/ui/progress"
-    },
-    {
-      "path": "code/ui/radio-group"
-    },
-    {
-      "path": "code/ui/radio-headless"
-    },
-    {
-      "path": "code/ui/remove-scroll"
-    },
-    {
-      "path": "code/ui/roving-focus"
-    },
-    {
-      "path": "code/ui/scroll-view"
-    },
-    {
-      "path": "code/ui/select"
-    },
-    {
-      "path": "code/ui/separator"
-    },
-    {
-      "path": "code/ui/shapes"
-    },
-    {
-      "path": "code/ui/sheet"
-    },
-    {
-      "path": "code/ui/slider"
-    },
-    {
-      "path": "code/ui/stacks"
-    },
-    {
-      "path": "code/ui/switch"
-    },
-    {
-      "path": "code/ui/switch-headless"
-    },
-    {
-      "path": "code/ui/tabs"
-    },
-    {
-      "path": "code/ui/text"
-    },
-    {
-      "path": "code/ui/thestralui"
-    },
-    {
-      "path": "code/ui/toast"
-    },
-    {
-      "path": "code/ui/toggle-group"
-    },
-    {
-      "path": "code/ui/tooltip"
-    },
-    {
-      "path": "code/ui/visually-hidden"
+      "path": "tests/compiler/static"
     }
   ]
 }

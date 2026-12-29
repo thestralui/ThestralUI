@@ -1,0 +1,77 @@
+{
+  "name": "@thestralui/native",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "platforms/native"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "esm",
+      "cjs",
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./animations": {
+      "types": "./types/motion/animated-driver.d.ts",
+      "react-native": "./dist/esm/motion/animated-driver.native.js",
+      "browser": "./dist/esm/motion/animated-driver.mjs",
+      "module": "./dist/esm/motion/animated-driver.mjs",
+      "import": "./dist/esm/motion/animated-driver.mjs",
+      "require": "./dist/cjs/motion/animated-driver.cjs",
+      "default": "./dist/esm/motion/animated-driver.mjs"
+    },
+    "./*": {
+      "types": "./types/*.d.ts",
+      "react-native": "./dist/esm/*.native.js",
+      "browser": "./dist/esm/*.mjs",
+      "module": "./dist/esm/*.mjs",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "default": "./dist/esm/*.mjs"
+    },
+    "./*.native": {
+      "types": "./types/*.native.d.ts",
+      "react-native": "./dist/esm/*.native.js",
+      "import": "./dist/esm/*.native.js",
+      "require": "./dist/cjs/*.native.cjs",
+      "default": "./dist/esm/*.native.js"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*",
+    "react-native": "0.88.0"
+  },
+  "dependencies": {
+    "@thestralui/contracts": "workspace:*",
+    "@thestralui/core": "workspace:*",
+    "@react-native/normalize-color": "^2.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

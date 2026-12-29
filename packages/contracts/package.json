@@ -1,0 +1,44 @@
+{
+  "name": "@thestralui/contracts",
+  "version": "4.1.0",
+  "license": "UNLICENSED",
+  "thestralui": {
+    "ring": "contracts"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "dist",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.test-d.*"
+  ],
+  "thestralui-build": {
+    "outputs": [
+      "types"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./types/*.d.ts"
+    }
+  },
+  "publishConfig": {},
+  "scripts": {
+    "build": "thestralui-build",
+    "watch": "thestralui-build --watch",
+    "clean:build": "thestralui-build clean:build"
+  },
+  "devDependencies": {
+    "@thestralui/build": "workspace:*"
+  },
+  "dependencies": {
+    "@thestralui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}
