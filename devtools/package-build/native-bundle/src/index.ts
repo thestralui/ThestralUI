@@ -1,4 +1,4 @@
-import { build } from 'vite'
+import { build, type Plugin } from 'vite'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -52,7 +52,7 @@ export interface BundleOptions {
   external?: Array<string | RegExp>
 }
 
-function workspaceAliases(cwd: string, entryPath: string, isTest: boolean) {
+function workspaceAliases(cwd: string, entryPath: string, plugins: Plugin[]) {
   const manifest = resolve(cwd, 'package.json')
   if (!existsSync(manifest)) return []
   const { name, source } = JSON.parse(readFileSync(manifest, 'utf8'))
@@ -66,22 +66,54 @@ function workspaceAliases(cwd: string, entryPath: string, isTest: boolean) {
     ]
   }
 
-  // Compile core's test bundle against a single copy of the web runtime.
-  if (!isTest || name !== '@thestralui/core') return []
-
-  let webManifest: string
+  // Compile both core bundles from the projected sources in one pass.
+  if (name !== '@thestralui/core') return []
   try {
-    webManifest = createRequire(entryPath).resolve('@thestralui/web/package.json')
+    const webManifest = createRequire(entryPath).resolve('@thestralui/web/package.json')
+    const web = resolve(dirname(webManifest), 'src')
+    const fromWeb = createRequire(webManifest)
+    const dependency = (pkg: string) =>
+      resolve(dirname(fromWeb.resolve(`@thestralui/${pkg}/package.json`)), 'src')
+    const native = dependency('native')
+    const runtime = resolve(web, 'runtime.ts')
+    const aliases = [
+      {
+        find: /^@thestralui\/web(?=$|\/(?:internal-runtime|typography)$)/,
+        replacement: web,
+      },
+      { find: /^@thestralui\/native$/, replacement: resolve(native, 'index.ts') },
+      {
+        find: /^@thestralui\/helpers$/,
+        replacement: resolve(dependency('helpers'), 'index.ts'),
+      },
+      {
+        find: /^@thestralui\/style-grammar\/runtime$/,
+        replacement: resolve(dependency('style-grammar'), 'runtime.ts'),
+      },
+    ]
+    if (
+      ![
+        runtime,
+        resolve(web, 'index.ts'),
+        resolve(web, 'internal-runtime.ts'),
+        resolve(web, 'typography.ts'),
+        ...aliases.map(({ replacement }) => replacement),
+      ].every(existsSync)
+    )
+      return []
+
+    // Web and native project the same runtime leaf. Only redirect native's copy.
+    plugins.push({
+      name: 'thestralui-shared-runtime',
+      enforce: 'pre',
+      resolveId(id, importer) {
+        if (id === './runtime' && importer && dirname(importer) === native) return runtime
+      },
+    })
+    return aliases
   } catch {
     return []
   }
-  const web = resolve(dirname(webManifest), 'src')
-  if (
-    !existsSync(resolve(web, 'index.ts')) ||
-    !existsSync(resolve(web, 'internal-runtime.ts'))
-  )
-    return []
-  return [{ find: /^@thestralui\/web(?=$|\/internal-runtime$)/, replacement: web }]
 }
 
 /**
@@ -148,7 +180,8 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
         ]
   ) as Array<string | RegExp>
   external.push(...extraExternal)
-  const alias = workspaceAliases(cwd, entryPath, isTest)
+  const plugins: Plugin[] = []
+  const alias = workspaceAliases(cwd, entryPath, plugins)
   if (!isTest) {
     alias.push(
       { find: /^react-native$/, replacement: rnwl },
@@ -158,6 +191,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
 
   await build({
     configFile: false,
+    plugins,
     root: cwd,
     build: {
       lib: {
