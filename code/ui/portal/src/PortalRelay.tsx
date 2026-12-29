@@ -1,3 +1,4 @@
+import type { PortalBinding } from './contracts/portal'
 import type { ReactNode } from 'react'
 
 export type PortalRelayProps = {
@@ -15,3 +16,6 @@ export function hasPortalRelay() {
 export function PortalRelay(_props: PortalRelayProps) {
   return null
 }
+
+// A browser portal goes to the owning document, not a provider-backed host.
+export const portalBinding: (PortalBinding & { enabled: boolean }) | undefined = undefined

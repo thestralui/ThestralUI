@@ -1,6 +1,8 @@
 type Layer = NonNullable<ParentNode['parentElement']>;
 type Owner = Layer['ownerDocument'];
 type Listener = () => void;
+export declare function layerHost(value: unknown): Layer | null;
+export declare function layerOwner(node: Layer | null): Owner | undefined;
 export declare function getDismissableLayerCount(): number;
 export declare function activeLayers(): Layer[];
 export declare function subscribeToLayerChanges(listener: Listener): () => void;

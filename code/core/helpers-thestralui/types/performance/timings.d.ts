@@ -1,26 +1,7 @@
-import type { ProfilerOnRenderCallback } from 'react';
-import type { FrameDrop } from './frames.js';
-export type RenderTiming = {
-    kind: 'render';
-    label: string;
-    phase: Parameters<ProfilerOnRenderCallback>[1];
-    startTime: number;
-    commitTime: number;
-    duration: number;
-};
-export type StyleTiming = {
-    kind: 'style';
-    label: string;
-    startTime: number;
-    duration: number;
-};
-export type PerformanceSample = RenderTiming | StyleTiming | FrameDrop;
-export declare function deliver<T>(onMeasure: (sample: T) => void, sample: T): void;
-/** Adapts React's committed subtree render timings to the RUM callback. */
-export declare function onRenderTiming(onMeasure: (sample: RenderTiming) => void): ProfilerOnRenderCallback;
-/** Measures one successful synchronous invocation of an application style resolver. */
+import { type StyleTiming } from './measurements.js';
+export { logPerformance, onRenderTiming, type PerformanceSample, type RenderTiming, type StyleTiming, } from './measurements.js';
+export declare function readClock(): {
+    now(): number;
+} | undefined;
 export declare function measureStyle<T>(label: string, onMeasure: ((sample: StyleTiming) => void) | undefined, resolve: () => T): T;
-export declare function startStyleTiming(label: string): (() => StyleTiming) | undefined;
-/** Pass as the sink for a local development trace. */
-export declare function logPerformance(sample: PerformanceSample): void;
 //# sourceMappingURL=timings.d.ts.map

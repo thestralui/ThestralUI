@@ -770,9 +770,11 @@
         "react": "*",
         "react-native": ">=0.81.0",
         "react-native-nitro-modules": ">=0.36.0",
+        "react-native-web": "*",
       },
       "optionalPeers": [
         "react-native-nitro-modules",
+        "react-native-web",
       ],
     },
     "code/core/normalize-css-color": {
@@ -1873,8 +1875,10 @@
         "@thestralui/dismissable": "workspace:*",
         "@thestralui/focus-guard": "workspace:*",
         "@thestralui/focus-scope": "workspace:*",
+        "@thestralui/get-token": "workspace:*",
         "@thestralui/image": "workspace:*",
         "@thestralui/native": "workspace:*",
+        "@thestralui/popover": "workspace:*",
         "@thestralui/popper": "workspace:*",
         "@thestralui/portal": "workspace:*",
         "@thestralui/react-native-types": "workspace:*",
@@ -1884,6 +1888,7 @@
         "@thestralui/use-callback-ref": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
         "@thestralui/web": "workspace:*",
+        "sf-symbols-typescript": "^2.2.0",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -2398,6 +2403,7 @@
         "@thestralui/floating": "workspace:*",
         "@thestralui/native": "workspace:*",
         "@thestralui/start-transition": "workspace:*",
+        "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
@@ -2408,6 +2414,7 @@
       "peerDependencies": {
         "react": ">=19",
         "react-dom": "*",
+        "react-native-web": "*",
       },
     },
     "code/ui/portal": {

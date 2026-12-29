@@ -1,7 +1,7 @@
 import { addTransformValue, finalizeTransformAccumulator, parseFlatValue, type CompiledModifierVocabulary } from '@thestralui/style-grammar/runtime';
 import type { StaticConfig, ThestralUIInternalConfig } from '../types.js';
 import { resolveVariableValue } from './resolveVariableValue.js';
-import type { createStylePiece } from '../style.js';
+import type { MakeStylePiece } from '../style.js';
 import type { StyleStaticConfig } from './styleStaticConfig.js';
 import { styleSlot, webStyleProperty } from './styleSlot.js';
 export { getConfigRevisionState } from './configRevisionState.js';
@@ -24,6 +24,7 @@ declare const webStylePiece: {
     resolveVariableValue: typeof resolveVariableValue;
 };
 export interface ConfigRevisionState {
+    componentStyles?: WeakMap<StaticConfig, StyleStaticConfig>;
     revision: number;
     modifiers: CompiledModifierVocabulary;
     mediaQueries: Readonly<Record<string, string>>;
@@ -34,7 +35,7 @@ export interface ConfigRevisionState {
     atomicSlots?: ReturnType<typeof createAtomicSlotCache>;
     configuredValue: ReturnType<typeof createConfiguredValueResolver>;
     parseFlatValue: typeof parseFlatValue;
-    styleStaticConfig(staticConfig: StaticConfig, conf: ThestralUIInternalConfig, validStyles: Readonly<Record<string, boolean>>, makePiece: typeof createStylePiece): StyleStaticConfig;
+    styleStaticConfig(staticConfig: StaticConfig, conf: ThestralUIInternalConfig, validStyles: Readonly<Record<string, boolean>>, makePiece: MakeStylePiece): StyleStaticConfig;
     webStylePiece?: typeof webStylePiece;
     propertyKind(property: string): number;
     compositeValue(property: string, raw: string, context: any, resolve: (context: any, property: string, raw: string) => any): string | undefined;

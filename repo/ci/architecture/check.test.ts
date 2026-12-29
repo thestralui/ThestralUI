@@ -351,3 +351,132 @@ test('native inputs follow the integration inventory before the package switch',
   expect(results).toContain('library.cmake | unknown-native-dependency | Unknown')
   expect(results.split('\n')).toHaveLength(3)
 })
+
+const pendingUI = {
+  'devtools/consumer/package.json': '{"name":"consumer"}',
+  'devtools/consumer/src/index.ts': 'export const version = 1',
+  'packages/ui/src/styling/state.ts': 'export type State = { active: boolean }',
+  'packages/ui/src/hooks/state.ts':
+    "export type {State} from '../styling/state'; export {useState} from 'react'",
+}
+
+test('authored UI and fresh declarations respect ring and layer direction before publication', () => {
+  expect(audit(pendingUI)).toBe('')
+  expect(
+    audit({
+      ...pendingUI,
+      'packages/contracts/src/styling/slot.ts': 'export interface Slot { id: string }',
+      'packages/ui/src/runtime/mount.d.ts':
+        "export type {Slot} from '../../../contracts/src/styling/slot'",
+    })
+  ).toBe('')
+  const results = audit({
+    ...pendingUI,
+    'packages/platforms/web/src/input/press.ts': 'export const press = () => {}',
+    'packages/ui/src/runtime/state.ts': "export type {State} from '../hooks/state'",
+    'packages/ui/src/hooks/press.ts':
+      "const host = require('../../../platforms/web/src/input/press'); export type Event = import('react-native').NativeEvent",
+    'packages/ui/src/behaviors/focus/model.ts': "import('react-dom')",
+    'packages/ui/src/behaviors/focus/order.model.ts':
+      "import type {State} from '../../styling/state'",
+    'packages/ui/src/hooks/press.native.ts': "export * from './press'",
+    'packages/ui/src/hooks/index.ts': "export type {State} from './state'",
+    'packages/ui/src/runtime/fetch.ts': "import type {State} from '../hooks'",
+    'packages/ui/src/hooks/press.web.ts':
+      "'use client'; import press from './press'; export default press",
+    'packages/ui/types/styling/props.d.ts':
+      "export type Props = import('../components/button').ButtonProps",
+  })
+  expect(results).toContain(
+    'runtime/state.ts | ui-direction | packages/ui/src/hooks/state'
+  )
+  expect(results).toContain(
+    'runtime/state.d.ts | ui-direction | packages/ui/src/hooks/state'
+  )
+  expect(results).toContain(
+    'press.ts | ring | ../../../platforms/web/src/input/press → platforms/web'
+  )
+  expect(results).toContain('press.d.ts | dependency | react-native')
+  expect(results).toContain('model.ts | dependency | react-dom')
+  expect(results).toContain('order.model.ts | model | packages/ui/src/styling/state')
+  expect(results).toContain('press.native.ts | ui-forwarder')
+  expect(results).toContain('press.web.ts | ui-forwarder')
+  expect(results).toContain('runtime/fetch.ts | ui-direction | packages/ui/src/hooks')
+  expect(results).toContain(
+    'props.d.ts | ui-direction | packages/ui/types/components/button'
+  )
+})
+
+test('UI host checks distinguish lexical names from browser reads and module effects', () => {
+  const results = audit({
+    ...pendingUI,
+    'packages/ui/src/hooks/handles.d.ts':
+      "export type {Image} from './types'; export type Picture = typeof import('./types').Image",
+    'packages/ui/src/hooks/types.d.ts': 'export declare class Image { label: string }',
+    'packages/ui/src/hooks/local.ts':
+      'export function read(window: {document: string}, screen: string) { return window.document + screen }',
+    'packages/ui/src/hooks/host.ts':
+      "export function read() { return [globalThis['navigator'], window, self, new ResizeObserver(handler), CSS.supports('grid'), new Image(), { document }] }",
+    'packages/ui/src/styling/theme.ts': 'const unsubscribe = store.subscribe(listener)',
+  })
+  expect(results).not.toContain('local.ts |')
+  expect(results).not.toContain('handles.d.ts |')
+  for (const name of [
+    "globalThis['navigator']",
+    'window',
+    'self',
+    'ResizeObserver',
+    'CSS',
+    'Image',
+    'document',
+  ])
+    expect(results).toContain('host.ts | host-global | ' + name)
+  expect(results).toContain('theme.ts | import-call | store.subscribe')
+})
+
+test('only the versioned runtime can reach the shared realm slot', () => {
+  const slot =
+    "const key = Symbol.for('thestralui.runtime'); export function read(){ return (globalThis as any)[key] }"
+  const runtime = 'packages/ui/src/runtime/runtime.ts'
+  expect(audit({ ...pendingUI, [runtime]: slot })).toBe('')
+  expect(
+    audit({
+      ...pendingUI,
+      [runtime]: "const Symbol = {for: () => 'document'}; " + slot,
+    })
+  ).toContain('runtime/runtime.ts | host-global')
+  const results = audit({
+    ...pendingUI,
+    [runtime]:
+      slot +
+      '; function bad(key: string) { return globalThis[key] }; function other() { return globalThis.document }',
+    'packages/ui/src/hooks/runtime.ts': slot,
+  })
+  expect(results).toContain('runtime/runtime.ts | host-global | globalThis[key]')
+  expect(results).toContain('runtime/runtime.ts | host-global | globalThis.document')
+  expect(results).toContain('hooks/runtime.ts | host-global | globalThis')
+  expect(
+    audit({
+      ...pendingUI,
+      [runtime]: slot.replace('thestralui.runtime', 'thestralui.other'),
+    })
+  ).toContain('runtime/runtime.ts | host-global')
+})
+
+test('relative paths and aliases cannot re-enter the previous UI workspaces', () => {
+  const results = audit({
+    ...pendingUI,
+    'package.json': JSON.stringify({ workspaces: ['code/**', 'devtools/**'] }),
+    'code/core/web/package.json': '{"name":"@thestralui/web"}',
+    'code/core/web/src/index.ts': 'export interface View {}',
+    'packages/ui/tsconfig.json': JSON.stringify({
+      compilerOptions: { paths: { '@host': ['../../code/core/web/src/index'] } },
+    }),
+    'packages/ui/src/hooks/view.ts':
+      "import type {View} from '@host'; export type Host = import('../../../../code/core/web/src/index').View",
+  })
+  expect(results).toContain('view.ts | legacy-target | @host → code/core/web')
+  expect(results).toContain(
+    'view.ts | legacy-target | ../../../../code/core/web/src/index → code/core/web'
+  )
+})

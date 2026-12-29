@@ -1,0 +1,866 @@
+{
+  "bindings": {
+    "platforms/web/src/rendering/dom/modules/UIManager/index.tsx": {
+      "../../../layout-binding": "@thestralui/use-element-layout"
+    },
+    "platforms/web/src/rendering/dom/modules/useElementLayout/index.tsx": {
+      "../../../layout-binding": "@thestralui/use-element-layout"
+    },
+    "platforms/web/src/rendering/dom/modules/usePlatformMethods/index.tsx": {
+      "../../../layout-binding": "@thestralui/use-element-layout"
+    },
+    "ui/src/behaviors/accessibility/nativeControlLabels.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/control-labels": "./controlLabelRegistry"
+    },
+    "ui/src/behaviors/collection/Collection.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/overlay/order": "./order",
+      "../../runtime/refs": "@thestralui/compose-refs",
+      "../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../styling/Slot": "@thestralui/core",
+      "../../styling/createStyledContext": "@thestralui/core",
+      "../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/behaviors/control-mode/drawnDesign.tsx": {
+      "../../runtime/control-mode": "@thestralui/constants"
+    },
+    "ui/src/behaviors/focus/FocusGuard.tsx": {
+      "../../runtime/overlay/document": "@thestralui/web/internal-runtime",
+      "../../runtime/overlay/guards": "./retainGuards"
+    },
+    "ui/src/behaviors/focus/RovingFocusGroup.native.tsx": {
+      "../../hooks/use-direction": "@thestralui/use-direction",
+      "../../runtime/overlay/keyboard": "@thestralui/web/internal-runtime",
+      "../../runtime/refs": "@thestralui/core",
+      "../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../styling/View": "@thestralui/core",
+      "../../styling/eventDetails": "@thestralui/core",
+      "../../styling/styled": "@thestralui/core",
+      "../../styling/types/types": "@thestralui/core",
+      "../../styling/withStaticProperties": "@thestralui/helpers"
+    },
+    "ui/src/behaviors/focus/RovingFocusGroup.tsx": {
+      "../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../hooks/use-direction": "@thestralui/use-direction",
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/event": "@thestralui/core",
+      "../../runtime/overlay/commit": "react-dom",
+      "../../runtime/overlay/roving": "./rovingFocus",
+      "../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../styling/View": "@thestralui/core",
+      "../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../styling/createStyledContext": "@thestralui/core",
+      "../../styling/eventDetails": "@thestralui/core",
+      "../../styling/types/GetRef": "@thestralui/core",
+      "../../styling/withStaticProperties": "@thestralui/helpers",
+      "../collection/Collection": "@thestralui/collection"
+    },
+    "ui/src/behaviors/focus/focusableInputHOC.tsx": {
+      "../../runtime/event": "@thestralui/web",
+      "../../runtime/overlay/registry": "./registerFocusable",
+      "../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/behaviors/focus/keyboardTarget.ts": {
+      "../../../../contracts/src/input/hardware-keys": "../contracts/hardware-keys"
+    },
+    "ui/src/behaviors/focus/scope/FocusScope.native.tsx": {
+      "../../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/behaviors/focus/scope/FocusScope.tsx": {
+      "../../../hooks/use-async": "@thestralui/use-async",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/use-event",
+      "../../../runtime/overlay/document": "@thestralui/core/internal-runtime",
+      "../../../runtime/overlay/focus": "./trapFocus",
+      "../../../runtime/overlay/idle": "@thestralui/use-async",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/behaviors/focus/scope/FocusScopeController.tsx": {
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../runtime/event": "@thestralui/use-event"
+    },
+    "ui/src/behaviors/focus/scope/types.tsx": {
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/behaviors/layering/Dismissable.tsx": {
+      "../../runtime/environment": "@thestralui/core",
+      "../../runtime/event": "@thestralui/use-event",
+      "../../runtime/overlay/commit": "react-dom",
+      "../../runtime/overlay/dismissal": "./dismissalOrder",
+      "../../runtime/overlay/escape": "@thestralui/use-escape-keydown",
+      "../../runtime/overlay/layers": "./dismissableHost",
+      "../../runtime/refs": "@thestralui/compose-refs",
+      "../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../styling/Slot": "@thestralui/core",
+      "../../styling/View": "@thestralui/core",
+      "../../styling/composeEventHandlers": "@thestralui/core",
+      "../../styling/eventDetails": "@thestralui/core",
+      "../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/behaviors/layering/DismissableProps.tsx": {
+      "../../runtime/overlay/layers": "./dismissableHost",
+      "../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/behaviors/layering/RemoveScroll.tsx": {
+      "../../runtime/overlay/document": "@thestralui/web/internal-runtime",
+      "../../runtime/overlay/scroll-lock": "./useDisableScroll"
+    },
+    "ui/src/behaviors/layering/adapt/Adapt.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/media/useMediaSubscription": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/useIsTouchDevice": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../z-index/StackZIndex": "@thestralui/z-index-stack"
+    },
+    "ui/src/behaviors/layering/adapt/useAdaptContent.tsx": {
+      "../../../runtime/overlay/document": "@thestralui/core/internal-runtime",
+      "../../../runtime/overlay/relocate": "./relocate",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../portal/PortalItem": "@thestralui/portal",
+      "../portal/PortalRegistry": "@thestralui/portal"
+    },
+    "ui/src/behaviors/layering/portal/PortalItem.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/provider": "./PortalRelay",
+      "../../../styling/theme/Theme": "@thestralui/web",
+      "../../../styling/theme/usePortalThemeState": "@thestralui/web",
+      "../../accessibility/NestingContext": "@thestralui/stacks",
+      "../../messages/MessageProvider": "@thestralui/core"
+    },
+    "ui/src/behaviors/layering/portal/PortalItem.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/event": "@thestralui/web",
+      "../../../runtime/overlay/portal": "./modalAccessibility",
+      "../../../runtime/overlay/renderer": "react-dom",
+      "../../../styling/theme/Theme": "@thestralui/web",
+      "../../../styling/theme/ThestralUIRoot": "@thestralui/web",
+      "../../../styling/theme/usePortalThemeState": "@thestralui/web",
+      "../../accessibility/NestingContext": "@thestralui/stacks"
+    },
+    "ui/src/behaviors/layering/portal/PortalProps.tsx": {
+      "../../../styling/View": "@thestralui/web",
+      "../z-index/types": "@thestralui/z-index-stack"
+    },
+    "ui/src/behaviors/layering/portal/PortalRegistry.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/overlay/provider": "./PortalRelay",
+      "../../../styling/View": "@thestralui/core",
+      "../z-index/StackZIndex": "@thestralui/z-index-stack"
+    },
+    "ui/src/behaviors/layering/portal/constants.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/overlay/provider": "./PortalRelay"
+    },
+    "ui/src/behaviors/layering/portal/helpers.ts": {
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/config": "@thestralui/web"
+    },
+    "ui/src/behaviors/layering/portal/usePortalOwner.ts": {
+      "../../../runtime/overlay/document": "@thestralui/web/internal-runtime",
+      "../../../runtime/overlay/portal": "./modalAccessibility"
+    },
+    "ui/src/behaviors/messages/MessageProvider.tsx": {
+      "./en": "./messages/en"
+    },
+    "ui/src/behaviors/presence/Animate.tsx": {
+      "./AnimatePresence": "@thestralui/animate-presence",
+      "./types": "@thestralui/animate-presence"
+    },
+    "ui/src/behaviors/presence/AnimatePresence.tsx": {
+      "../../hooks/use-constant": "@thestralui/use-constant",
+      "../../hooks/use-force-update": "@thestralui/use-force-update"
+    },
+    "ui/src/behaviors/presence/PresenceChild.tsx": {
+      "../../hooks/use-constant": "@thestralui/use-constant",
+      "../../styling/types/types": "@thestralui/web",
+      "./PresenceContext": "@thestralui/use-presence"
+    },
+    "ui/src/behaviors/presence/PresenceContext.tsx": {
+      "../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/behaviors/presence/usePresence.ts": {
+      "../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/hooks/element/useNativeRef.ts": {
+      "../../runtime/element-refs": "./types",
+      "../../runtime/input-ref": "@thestralui/react-native-types",
+      "../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/hooks/element/useWebRef.ts": {
+      "../../runtime/element-refs": "./types",
+      "../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/hooks/preferences.ts": {
+      "../../../contracts/src/environment/preferences": "./contracts/preferences"
+    },
+    "ui/src/hooks/use-async/index.ts": {
+      "../../runtime/cancellation": "./errors"
+    },
+    "ui/src/hooks/use-controllable-state/useControllableState.ts": {
+      "../../runtime/event": "@thestralui/use-event",
+      "../../runtime/start-transition": "@thestralui/start-transition",
+      "../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/hooks/use-direction/useDirection.tsx": {
+      "../../runtime/hook-ports": "./defaultDirection"
+    },
+    "ui/src/hooks/use-keyboard-visible/index.ts": {
+      "../../runtime/hook-ports": "./useKeyboardVisible"
+    },
+    "ui/src/hooks/use-keyboard-visible/keyboard-frame.ts": {
+      "../../../../contracts/src/environment/insets": "react-native",
+      "../../runtime/hook-ports": "@thestralui/web/keyboard-frame"
+    },
+    "ui/src/hooks/use-window-dimensions/types.ts": {
+      "../../../../contracts/src/environment/viewport": "./contracts/viewport"
+    },
+    "ui/src/hooks/use-window-dimensions/useWindowDimensions.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/hook-ports": "./helpers"
+    },
+    "ui/src/performance/useMeasuredStyle.ts": {
+      "../runtime/hook-ports": "./timings",
+      "../styling/types/types": "@thestralui/web",
+      "../styling/useStyle": "@thestralui/web"
+    },
+    "ui/src/runtime/atomicSlotCache.ts": {
+      "../../../core/src/style/hash": "@thestralui/helpers",
+      "../../../core/src/style/to-css/types": "@thestralui/helpers"
+    },
+    "ui/src/runtime/constants.ts": {
+      "./ports/styleAttributes": "../helpers/styleAttributes"
+    },
+    "ui/src/runtime/transitionResolver.ts": {
+      "../../../core/src/motion/resolveTransition": "./resolveTransition"
+    },
+    "ui/src/styling/Slot.tsx": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/ports/eventHandling": "../eventHandling",
+      "../runtime/refs": "@thestralui/compose-refs",
+      "./hosts": "../setupHooks"
+    },
+    "ui/src/styling/compiled/_withNativeStyle.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/nativeStyleEngine": "./helpers/nativeStyleEngine",
+      "../../runtime/refs": "@thestralui/compose-refs",
+      "../hosts": "./setupHooks"
+    },
+    "ui/src/styling/compiled/_withStableStyle.tsx": {
+      "../hosts": "./setupHooks"
+    },
+    "ui/src/styling/compiled/scope.ts": {
+      "../../runtime/ports/nativeStyleEngine": "./nativeStyleEngine"
+    },
+    "ui/src/styling/config.ts": {
+      "../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/configRevisionState.ts": {
+      "../runtime/grammar": "@thestralui/style-grammar/runtime"
+    },
+    "ui/src/styling/configuredValue.ts": {
+      "../runtime/grammar": "@thestralui/style-grammar/runtime"
+    },
+    "ui/src/styling/controlInput.tsx": {
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/createComponent.tsx": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/ports/ThemeDebug": "./views/ThemeDebug",
+      "../runtime/ports/afterPaint": "./helpers/afterPaint",
+      "../runtime/ports/clippedText": "./helpers/clippedText",
+      "../runtime/ports/doesRootSchemeMatchSystem": "./hooks/doesRootSchemeMatchSystem",
+      "../runtime/ports/eventHandling": "./eventHandling",
+      "../runtime/ports/inspector": "./helpers/inspector",
+      "../runtime/ports/isDevTools": "./constants/isDevTools",
+      "../runtime/ports/nativeStyleEngine": "./helpers/nativeStyleEngine",
+      "../runtime/ports/pointerEvents": "./helpers/pointerEvents",
+      "../runtime/ports/resolveSafeAreaVariable": "./helpers/resolveSafeAreaVariable",
+      "../runtime/ports/setElementProps": "./helpers/setElementProps",
+      "../runtime/ports/webPressKeys": "./helpers/webPressKeys",
+      "../runtime/ports/wrapStyleTags": "./helpers/wrapStyleTags",
+      "../runtime/refs": "@thestralui/compose-refs",
+      "./helpers": "@thestralui/helpers",
+      "./hosts": "./setupHooks",
+      "./pressLabels": "./helpers/getPressLabel",
+      "./state/is-equal-shallow": "@thestralui/is-equal-shallow"
+    },
+    "ui/src/styling/createFont.ts": {
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/createVariable.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/createVariables.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/expandStyle.ts": {
+      "../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/expandStyles.ts": {
+      "../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/getCSSStylesAtomic.ts": {
+      "../runtime/ports/styleOutput": "./insertStyleRule",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/getSplitStyles.tsx": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/grammar": "@thestralui/style-grammar/runtime",
+      "../runtime/ports/isDevTools": "../constants/isDevTools",
+      "../runtime/ports/nativeStyleEngine": "./nativeStyleEngine",
+      "../runtime/ports/resolveNativeUnits": "./resolveNativeUnits",
+      "../runtime/ports/styleOutput": "./insertStyleRule",
+      "../runtime/transitionResolver": "@thestralui/animation-helpers/transitionResolver",
+      "./helpers": "@thestralui/helpers",
+      "./pressLabels": "./getPressLabel",
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/grammarConfig.ts": {
+      "../../../core/src/motion/propertyNames": "@thestralui/animation-helpers/propertyNames",
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/grammar": "@thestralui/style-grammar/runtime",
+      "../runtime/ports/resolveSafeArea": "./resolveSafeArea",
+      "../runtime/ports/resolveSafeAreaVariable": "./resolveSafeAreaVariable",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/html/contract.ts": {
+      "../../../../core/src/html/events": "@thestralui/dom"
+    },
+    "ui/src/styling/html/html.native.tsx": {
+      "../../../../core/src/html/typography": "@thestralui/dom/typography",
+      "../helpers": "@thestralui/helpers",
+      "./primitives": "./primitives.native",
+      "./props": "@thestralui/dom"
+    },
+    "ui/src/styling/html/html.tsx": {
+      "./props": "@thestralui/dom"
+    },
+    "ui/src/styling/html/htmlRuntime.native.tsx": {
+      "./primitives": "./primitives.native"
+    },
+    "ui/src/styling/html/htmlStaticConfig.ts": {
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/html/styleTypes.ts": {
+      "../types/properties": "csstype"
+    },
+    "ui/src/styling/insertFont.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/ports/browserStyles": "./helpers/browserStyles",
+      "../runtime/ports/fontVariables": "./helpers/fontVariables",
+      "../runtime/ports/nativeFontFamily": "./helpers/nativeFontFamily",
+      "./theme/variable-output": "./helpers/registerCSSVariable"
+    },
+    "ui/src/styling/media/use-control-size.ts": {
+      "../../runtime/environment": "thestralui/unstyled",
+      "./useMediaSubscription": "thestralui/unstyled"
+    },
+    "ui/src/styling/media/useAccessibleLayout.ts": {
+      "../../runtime/ports/observeLargeText": "./observeLargeText"
+    },
+    "ui/src/styling/media/useMedia.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/matchMedia": "../helpers/matchMedia"
+    },
+    "ui/src/styling/media/useMediaSubscription.ts": {
+      "../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/mergeSlotStyleProps.ts": {
+      "../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/styling/motion/useReducedMotion.ts": {
+      "../../runtime/ports/matchMedia": "../helpers/matchMedia"
+    },
+    "ui/src/styling/nativeRadii.ts": {
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/normalizeStyle.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/grammar": "@thestralui/style-grammar/runtime",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/normalizeValueWithProperty.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/pressTarget.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "./hosts": "../setupHooks"
+    },
+    "ui/src/styling/skipProps.ts": {
+      "../runtime/ports/webPropsToSkip": "./webPropsToSkip"
+    },
+    "ui/src/styling/splitStyleProps.ts": {
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/standaloneStylePiece.ts": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/ports/styleOutput": "./insertStyleRule"
+    },
+    "ui/src/styling/state/inputState.ts": {
+      "../../runtime/ports/inputEvents": "./inputEvents"
+    },
+    "ui/src/styling/state/subscribeToContextGroup.tsx": {
+      "./is-equal-shallow": "@thestralui/is-equal-shallow"
+    },
+    "ui/src/styling/state/useComponentState.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/hydration": "@thestralui/use-did-finish-ssr",
+      "./is-equal-shallow": "@thestralui/is-equal-shallow"
+    },
+    "ui/src/styling/state/useNativePressSemantics.native.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/menu": "@thestralui/native",
+      "../hosts": "../setupHooks"
+    },
+    "ui/src/styling/styleFrontend.ts": {
+      "../../../contracts/src/styling/syntax": "../contracts/syntax",
+      "../runtime/grammar": "@thestralui/style-grammar/runtime"
+    },
+    "ui/src/styling/styled.tsx": {
+      "../runtime/ports/setupReactNative": "./setupReactNative",
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/systemComponents.tsx": {
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/systemFrames.tsx": {
+      "./hosts": "./setupHooks"
+    },
+    "ui/src/styling/textStaticConfig.ts": {
+      "./helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/ConfigRevisionCheck.tsx": {
+      "../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/theme/Configuration.tsx": {
+      "../../runtime/hydration": "@thestralui/use-did-finish-ssr"
+    },
+    "ui/src/styling/theme/Theme.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/ThemeDebug": "./ThemeDebug",
+      "../../runtime/refs": "@thestralui/compose-refs",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/ThemeProvider.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/DocumentMarker": "../dom/DocumentMarker",
+      "../../runtime/ports/browserStyles": "../helpers/browserStyles"
+    },
+    "ui/src/styling/theme/ThemeUpdate.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/styleOutput": "../helpers/insertStyleRule",
+      "../../runtime/ports/themeStyles": "../helpers/themeStyles",
+      "../../runtime/refs": "@thestralui/compose-refs"
+    },
+    "ui/src/styling/theme/ThestralUIProvider.tsx": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/hydration": "@thestralui/use-did-finish-ssr",
+      "../../runtime/ports/SafeAreaTracker": "./SafeAreaTracker",
+      "../../runtime/ports/requestStore": "../helpers/requestStore",
+      "../../runtime/ports/styleOutput": "../helpers/insertStyleRule",
+      "../../runtime/ports/themeStyles": "../helpers/themeStyles",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/ThestralUIRoot.tsx": {
+      "../../runtime/hydration": "@thestralui/use-did-finish-ssr"
+    },
+    "ui/src/styling/theme/_mutateTheme.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/updateStyle": "./updateStyle",
+      "../../runtime/start-transition": "@thestralui/start-transition",
+      "../compiled/fonts": "@thestralui/web/internal-runtime",
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/theme/addFont.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/insertFontStyle": "./insertFontStyle",
+      "../compiled/fonts": "@thestralui/web/internal-runtime",
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/theme/addTheme.ts": {
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/theme/getThemeCSSRules.ts": {
+      "../../runtime/ports/cssVariables": "./cssVariables",
+      "../../runtime/ports/themeRules": "./themeRules",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/getThemeProxied.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/doesRootSchemeMatchSystem": "./doesRootSchemeMatchSystem"
+    },
+    "ui/src/styling/theme/inlineTheme.ts": {
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/replaceTheme.ts": {
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/theme/resolveThemeName.ts": {
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/updateTheme.ts": {
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/theme/useHighContrast.ts": {
+      "../../runtime/ports/matchMedia": "../helpers/matchMedia"
+    },
+    "ui/src/styling/theme/useThemeState.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/ports/nativeStyleEngine": "../helpers/nativeStyleEngine",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/theme/variables.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../../runtime/grammar": "@thestralui/style-grammar/runtime",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/types/RNExclusiveTypes.ts": {
+      "./native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/types/native/index.d.ts": {
+      "./generated.js": "./generated.js"
+    },
+    "ui/src/styling/types/native/legacy.d.ts": {
+      "./generated-legacy.js": "./generated-legacy.js",
+      "./generated.js": "./generated.js"
+    },
+    "ui/src/styling/types/types.tsx": {
+      "../../../../contracts/src/environment/viewport": "./contracts/viewport",
+      "../../../../contracts/src/motion/animation-driver": "./contracts/animation-driver",
+      "../../../../contracts/src/styling/style-output": "./contracts/style-output",
+      "../../runtime/grammar": "@thestralui/style-grammar/runtime",
+      "../../runtime/ports/nativeStyleEngine": "./helpers/nativeStyleEngine",
+      "../helpers": "@thestralui/helpers",
+      "./native": "@thestralui/react-native-types",
+      "./native/generated-legacy": "@thestralui/react-native-types/legacy",
+      "./properties": "csstype"
+    },
+    "ui/src/styling/typography/get-font-sized.ts": {
+      "../public": "@thestralui/web"
+    },
+    "ui/src/styling/typography/typographyContext.ts": {
+      "../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/styling/typography/typographyTokens.ts": {
+      "../../runtime/environment": "@thestralui/constants",
+      "../helpers": "@thestralui/helpers"
+    },
+    "ui/src/styling/typography/useControlTypography.ts": {
+      "./typography": "@thestralui/web/typography"
+    },
+    "ui/src/styling/useIsTouchDevice.tsx": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/hydration": "@thestralui/use-did-finish-ssr"
+    },
+    "ui/src/styling/useSplitStyles.tsx": {
+      "../runtime/environment": "@thestralui/constants",
+      "../runtime/ports/styleOutput": "../helpers/insertStyleRule",
+      "../runtime/ports/useWindowStyles": "./useWindowStyles"
+    },
+    "ui/src/styling/useStyle.native.ts": {
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/useStyle.ts": {
+      "./types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/styling/viewStaticConfig.ts": {
+      "./helpers": "@thestralui/helpers"
+    }
+  },
+  "contracts": {
+    "environment/frames.ts": "core/helpers-thestralui/src/performance/frameClock.ts",
+    "overlay/portal.ts": "ui/portal/src/contracts/portal.ts"
+  },
+  "modules": {
+    "behaviors/accessibility/NestingContext.tsx": "ui/stacks/src/NestingContext.tsx",
+    "behaviors/accessibility/ReaderRevealGroup.tsx": "ui/glass/src/ReaderRevealGroup.tsx",
+    "behaviors/accessibility/controlLabel.ts": "core/web/src/controlLabel.ts",
+    "behaviors/accessibility/getPressLabel.ts": "core/web/src/helpers/getPressLabel.ts",
+    "behaviors/accessibility/getPressLabelProps.ts": "core/core/src/getPressLabelProps.ts",
+    "behaviors/accessibility/labelFrame.tsx": "core/web/src/labelFrame.tsx",
+    "behaviors/accessibility/nativeControlLabels.ts": "core/web/src/helpers/nativeControlLabels.ts",
+    "behaviors/accessibility/readerGroupInset.ts": "ui/glass/src/readerGroupInset.ts",
+    "behaviors/collection/Collection.tsx": "ui/collection/src/Collection.tsx",
+    "behaviors/commands/CommandScope.tsx": "ui/glass/src/CommandScope.tsx",
+    "behaviors/control-mode/drawnDesign.tsx": "ui/glass/src/drawnDesign.tsx",
+    "behaviors/focus/FocusGuard.native.tsx": "ui/focus-guard/src/FocusGuard.native.tsx",
+    "behaviors/focus/FocusGuard.tsx": "ui/focus-guard/src/FocusGuard.tsx",
+    "behaviors/focus/RovingFocusGroup.native.tsx": "ui/roving-focus/src/RovingFocusGroup.native.tsx",
+    "behaviors/focus/RovingFocusGroup.tsx": "ui/roving-focus/src/RovingFocusGroup.tsx",
+    "behaviors/focus/focusable.ts": "ui/focusable/src/focusable.ts",
+    "behaviors/focus/focusableInputHOC.tsx": "ui/focusable/src/focusableInputHOC.tsx",
+    "behaviors/focus/keyboardTarget.ts": "core/web/src/helpers/keyboardTargetPolicy.ts",
+    "behaviors/focus/scope/FocusScope.native.tsx": "ui/focus-scope/src/FocusScope.native.tsx",
+    "behaviors/focus/scope/FocusScope.tsx": "ui/focus-scope/src/FocusScope.tsx",
+    "behaviors/focus/scope/FocusScopeController.tsx": "ui/focus-scope/src/FocusScopeController.tsx",
+    "behaviors/focus/scope/types.tsx": "ui/focus-scope/src/types.tsx",
+    "behaviors/gestures/SwipeActionRow.tsx": "ui/glass/src/SwipeActionRow.tsx",
+    "behaviors/gestures/behaviourTypes.ts": "ui/glass/src/gestureTypes.ts",
+    "behaviors/gestures/useCardMove.ts": "ui/glass/src/useCardMove.ts",
+    "behaviors/layering/Dismissable.tsx": "ui/dismissable/src/Dismissable.tsx",
+    "behaviors/layering/DismissableProps.tsx": "ui/dismissable/src/DismissableProps.tsx",
+    "behaviors/layering/RemoveScroll.native.tsx": "ui/remove-scroll/src/RemoveScroll.native.tsx",
+    "behaviors/layering/RemoveScroll.tsx": "ui/remove-scroll/src/RemoveScroll.tsx",
+    "behaviors/layering/adapt/Adapt.tsx": "ui/adapt/src/Adapt.tsx",
+    "behaviors/layering/adapt/nativeContent.tsx": "ui/adapt/src/nativeContent.tsx",
+    "behaviors/layering/adapt/useAdaptContent.tsx": "ui/adapt/src/useAdaptContent.tsx",
+    "behaviors/layering/portal/PortalItem.native.tsx": "ui/portal/src/GorhomPortalItem.native.tsx",
+    "behaviors/layering/portal/PortalItem.tsx": "ui/portal/src/GorhomPortalItem.tsx",
+    "behaviors/layering/portal/PortalProps.tsx": "ui/portal/src/PortalProps.tsx",
+    "behaviors/layering/portal/PortalRegistry.tsx": "ui/portal/src/GorhomPortal.tsx",
+    "behaviors/layering/portal/constants.ts": "ui/portal/src/constants.ts",
+    "behaviors/layering/portal/helpers.ts": "ui/portal/src/helpers.ts",
+    "behaviors/layering/portal/portalRoot.ts": "ui/portal/src/portalRoot.ts",
+    "behaviors/layering/portal/types.ts": "ui/portal/src/types.ts",
+    "behaviors/layering/portal/usePortalClose.ts": "ui/portal/src/usePortalClose.ts",
+    "behaviors/layering/portal/usePortalOwner.ts": "ui/portal/src/usePortalOwner.ts",
+    "behaviors/layering/useDismissal.tsx": "ui/dismissable/src/useDismissal.tsx",
+    "behaviors/layering/z-index/StackZIndex.tsx": "ui/z-index-stack/src/StackZIndex.tsx",
+    "behaviors/layering/z-index/context.ts": "ui/z-index-stack/src/context.ts",
+    "behaviors/layering/z-index/scopedZIndices.ts": "ui/z-index-stack/src/scopedZIndices.ts",
+    "behaviors/layering/z-index/types.ts": "ui/z-index-stack/src/types.ts",
+    "behaviors/layering/z-index/useStackedZIndex.tsx": "ui/z-index-stack/src/useStackedZIndex.tsx",
+    "behaviors/messages/MessageProvider.tsx": "core/core/src/MessageProvider.tsx",
+    "behaviors/messages/en.ts": "core/core/src/messages/en.ts",
+    "behaviors/positioning/commit.ts": "ui/popper/src/flushSync.native.ts",
+    "behaviors/positioning/usePosition.ts": "ui/popper/src/usePosition.ts",
+    "behaviors/presence/Animate.tsx": "ui/animate/src/Animate.tsx",
+    "behaviors/presence/AnimatePresence.tsx": "ui/animate-presence/src/AnimatePresence.tsx",
+    "behaviors/presence/LayoutGroupContext.tsx": "ui/animate-presence/src/LayoutGroupContext.tsx",
+    "behaviors/presence/PresenceChild.tsx": "ui/animate-presence/src/PresenceChild.tsx",
+    "behaviors/presence/PresenceContext.tsx": "core/use-presence/src/PresenceContext.tsx",
+    "behaviors/presence/types.ts": "ui/animate-presence/src/types.ts",
+    "behaviors/presence/usePresence.ts": "core/use-presence/src/usePresence.ts",
+    "behaviors/undo/undoHistory.ts": "ui/glass/src/undoHistory.ts",
+    "hooks/create-context/create-context.tsx": "core/create-context/src/create-context.tsx",
+    "hooks/create-context/index.ts": "core/create-context/src/index.ts",
+    "hooks/element/useNativeRef.ts": "packages/element/src/useNativeRef.ts",
+    "hooks/element/useWebRef.ts": "packages/element/src/useWebRef.ts",
+    "hooks/preferences.ts": "ui/glass/src/preferences.ts",
+    "hooks/use-async/index.ts": "packages/use-async/src/useAsyncEffect.ts",
+    "hooks/use-callback-ref/index.ts": "core/use-callback-ref/src/index.ts",
+    "hooks/use-constant/index.ts": "core/use-constant/src/index.ts",
+    "hooks/use-constant/server.ts": "core/use-constant/src/server.ts",
+    "hooks/use-controllable-state/index.ts": "core/use-controllable-state/src/index.ts",
+    "hooks/use-controllable-state/useControllableState.ts": "core/use-controllable-state/src/useControllableState.ts",
+    "hooks/use-debounce/debounce.ts": "core/use-debounce/src/debounce.ts",
+    "hooks/use-debounce/index.ts": "core/use-debounce/src/index.ts",
+    "hooks/use-debounce/useDebounce.ts": "core/use-debounce/src/useDebounce.ts",
+    "hooks/use-direction/index.ts": "core/use-direction/src/index.ts",
+    "hooks/use-direction/useDirection.tsx": "core/use-direction/src/useDirection.tsx",
+    "hooks/use-element-layout/index.tsx": "core/use-element-layout/src/useElementLayout.tsx",
+    "hooks/use-escape-keydown/index.ts": "core/use-escape-keydown/src/useEscapeKeydown.ts",
+    "hooks/use-force-update/index.ts": "core/use-force-update/src/useForceUpdate.ts",
+    "hooks/use-force-update/server.ts": "core/use-force-update/src/server.ts",
+    "hooks/use-keyboard-visible/index.ts": "core/use-keyboard-visible/src/index.ts",
+    "hooks/use-keyboard-visible/keyboard-frame.ts": "core/use-keyboard-visible/src/useKeyboardVisible.native.ts",
+    "hooks/use-previous/index.ts": "core/use-previous/src/index.ts",
+    "hooks/use-window-dimensions/index.ts": "core/use-window-dimensions/src/index.ts",
+    "hooks/use-window-dimensions/initialValue.ts": "core/use-window-dimensions/src/initialValue.ts",
+    "hooks/use-window-dimensions/types.ts": "core/use-window-dimensions/src/types.ts",
+    "hooks/use-window-dimensions/useWindowDimensions.ts": "core/use-window-dimensions/src/useWindowDimensions.ts",
+    "performance/frames.ts": "core/helpers-thestralui/src/performance/observeFrames.ts",
+    "performance/timings.ts": "core/helpers-thestralui/src/performance/measurements.ts",
+    "performance/useMeasuredStyle.ts": "core/helpers-thestralui/src/performance/useMeasuredStyle.ts",
+    "runtime/atomicSlotCache.ts": "core/web/src/helpers/atomicSlotCache.ts",
+    "runtime/componentDisplayName.ts": "core/web/src/helpers/componentDisplayName.ts",
+    "runtime/constants.ts": "core/web/src/constants/constants.ts",
+    "runtime/event/index.ts": "core/use-event/src/index.ts",
+    "runtime/event/useEvent.ts": "core/use-event/src/useEvent.ts",
+    "runtime/event/useGet.ts": "core/use-event/src/useGet.ts",
+    "runtime/formatDiagnostic.ts": "core/web/src/helpers/formatDiagnostic.ts",
+    "runtime/hostHooks.ts": "core/core/src/hostHooks.ts",
+    "runtime/hydration/ClientOnly.tsx": "core/use-did-finish-ssr/src/ClientOnly.tsx",
+    "runtime/hydration/index.ts": "core/use-did-finish-ssr/src/index.ts",
+    "runtime/noteOnce.ts": "core/web/src/helpers/noteOnce.ts",
+    "runtime/refs/compose-refs.tsx": "core/compose-refs/src/compose-refs.tsx",
+    "runtime/refs/index.ts": "core/compose-refs/src/index.ts",
+    "runtime/refs/refTypes.ts": "core/compose-refs/src/refTypes.ts",
+    "runtime/refs/useRefCache.ts": "core/compose-refs/src/useRefCache.ts",
+    "runtime/runtime.ts": [
+      "core/web/src/runtime.ts",
+      "core/animation-helpers/src/runtime.ts"
+    ],
+    "runtime/start-transition/index.ts": "core/start-transition/src/index.ts",
+    "runtime/styleOriginalValues.ts": "core/web/src/helpers/styleOriginalValues.ts",
+    "runtime/transitionResolver.ts": "core/animation-helpers/src/transitionResolver.ts",
+    "runtime/warnOnce.ts": "core/web/src/helpers/warnOnce.ts",
+    "styling/ComponentContext.tsx": "core/web/src/contexts/ComponentContext.tsx",
+    "styling/GroupContext.tsx": "core/web/src/contexts/GroupContext.tsx",
+    "styling/NativeTextStyle.native.ts": "core/web/src/contexts/NativeTextStyle.native.ts",
+    "styling/NativeTextStyle.ts": "core/web/src/contexts/NativeTextStyle.ts",
+    "styling/Slot.tsx": "core/web/src/views/Slot.tsx",
+    "styling/Text.tsx": "core/web/src/views/Text.tsx",
+    "styling/ThemeConfigContext.ts": "core/web/src/contexts/ThemeConfigContext.ts",
+    "styling/View.tsx": "core/web/src/views/View.tsx",
+    "styling/androidMediaSize.ts": "core/web/src/helpers/androidMediaSize.ts",
+    "styling/compiled/_withNativeStyle.tsx": "core/web/src/_withNativeStyle.tsx",
+    "styling/compiled/_withStableStyle.tsx": "core/web/src/_withStableStyle.tsx",
+    "styling/compiled/scope.ts": "core/web/src/helpers/scope.ts",
+    "styling/composeEventHandlers.ts": "core/helpers/src/composeEventHandlers.ts",
+    "styling/config.ts": "core/web/src/config.ts",
+    "styling/configRevisionState.ts": "core/web/src/helpers/configRevisionState.ts",
+    "styling/configuredValue.ts": "core/web/src/helpers/configuredValue.ts",
+    "styling/controlInput.tsx": "core/web/src/controlInput.tsx",
+    "styling/controlInputFrame.tsx": "core/web/src/controlInputFrame.tsx",
+    "styling/createComponent.tsx": "core/web/src/createComponent.tsx",
+    "styling/createFont.ts": "core/web/src/createFont.ts",
+    "styling/createStyledContext.tsx": "core/web/src/helpers/createStyledContext.tsx",
+    "styling/createStyledHOC.tsx": "core/web/src/createStyledHOC.tsx",
+    "styling/createTokens.ts": "core/web/src/createTokens.ts",
+    "styling/createVariable.ts": "core/web/src/createVariable.ts",
+    "styling/createVariables.ts": "core/web/src/createVariables.ts",
+    "styling/defineComponent.ts": "core/web/src/helpers/defineComponent.ts",
+    "styling/eventDetails.ts": "core/web/src/eventDetails.ts",
+    "styling/expandStyle.ts": "core/web/src/helpers/expandStyle.ts",
+    "styling/expandStyles.ts": "core/web/src/helpers/expandStyles.ts",
+    "styling/getCSSStylesAtomic.ts": "core/web/src/helpers/getCSSStylesAtomic.ts",
+    "styling/getExpandedShorthands.ts": "core/web/src/helpers/getExpandedShorthands.ts",
+    "styling/getSplitStyles.tsx": "core/web/src/helpers/getSplitStyles.tsx",
+    "styling/grammarConfig.ts": "core/web/src/helpers/grammarConfig.ts",
+    "styling/html/contract.ts": "core/web/src/dom/contract.ts",
+    "styling/html/domEventProps.native.ts": "core/web/src/dom/domEventProps.native.ts",
+    "styling/html/frames.tsx": "core/web/src/dom/frames.tsx",
+    "styling/html/html.native.tsx": "core/web/src/dom/html.native.tsx",
+    "styling/html/html.tsx": "core/web/src/dom/html.tsx",
+    "styling/html/htmlHosts.ts": "core/web/src/dom/htmlHosts.ts",
+    "styling/html/htmlRuntime.native.tsx": "core/web/src/dom/htmlRuntime.native.tsx",
+    "styling/html/htmlStaticConfig.ts": "core/web/src/dom/htmlStaticConfig.ts",
+    "styling/html/props.ts": "core/dom/src/props.ts",
+    "styling/html/styleTypes.ts": "core/web/src/dom/styleTypes.ts",
+    "styling/insertFont.ts": "core/web/src/insertFont.ts",
+    "styling/isThestralUIComponent.tsx": "core/web/src/helpers/isThestralUIComponent.tsx",
+    "styling/isThestralUIElement.tsx": "core/web/src/helpers/isThestralUIElement.tsx",
+    "styling/log.ts": "core/web/src/helpers/log.ts",
+    "styling/media/accessibilityTextScale.ts": "core/web/src/hooks/accessibilityTextScale.ts",
+    "styling/media/mediaObjectToString.ts": "core/web/src/helpers/mediaObjectToString.ts",
+    "styling/media/mediaState.ts": "core/web/src/helpers/mediaState.ts",
+    "styling/media/use-control-size.ts": "ui/thestralui/src/components/useControlSize.ts",
+    "styling/media/useAccessibleLayout.ts": "core/web/src/hooks/useAccessibleLayout.ts",
+    "styling/media/useMedia.tsx": "core/web/src/hooks/useMedia.tsx",
+    "styling/media/useMediaSubscription.ts": "core/web/src/hooks/useMediaSubscription.ts",
+    "styling/media/windowStyles.ts": "core/web/src/hooks/windowStyles.ts",
+    "styling/mergeProps.ts": "core/web/src/helpers/mergeProps.ts",
+    "styling/mergeRenderElementProps.ts": "core/web/src/helpers/mergeRenderElementProps.ts",
+    "styling/mergeSlotStyleProps.ts": "core/web/src/helpers/mergeSlotStyleProps.ts",
+    "styling/mergeVariants.ts": "core/web/src/helpers/mergeVariants.ts",
+    "styling/motion/NativeTextBinding.tsx": "core/web/src/helpers/NativeTextBinding.tsx",
+    "styling/motion/resolveAnimationDriver.ts": "core/web/src/helpers/resolveAnimationDriver.ts",
+    "styling/motion/useAnimationDriver.ts": "core/web/src/hooks/useAnimationDriver.ts",
+    "styling/motion/useReducedMotion.ts": "core/web/src/hooks/useReducedMotion.ts",
+    "styling/nativeRadii.ts": "core/web/src/helpers/nativeRadii.ts",
+    "styling/normalizeStyle.ts": "core/web/src/helpers/normalizeStyle.ts",
+    "styling/normalizeValueWithProperty.ts": "core/web/src/helpers/normalizeValueWithProperty.ts",
+    "styling/pressTarget.ts": "core/web/src/helpers/pressTarget.ts",
+    "styling/resolveSizing.ts": "core/web/src/helpers/resolveSizing.ts",
+    "styling/resolveVariableValue.ts": "core/web/src/helpers/resolveVariableValue.ts",
+    "styling/resolveVariantStyle.ts": "core/web/src/helpers/resolveVariantStyle.ts",
+    "styling/skipProps.ts": "core/web/src/helpers/skipProps.ts",
+    "styling/splitStyleProps.ts": "core/web/src/helpers/splitStyleProps.ts",
+    "styling/standaloneStylePiece.ts": "core/web/src/helpers/standaloneStylePiece.ts",
+    "styling/state/defaultComponentState.tsx": "core/web/src/defaultComponentState.tsx",
+    "styling/state/inputState.ts": "core/web/src/helpers/inputState.ts",
+    "styling/state/is-equal-shallow.ts": "packages/is-equal-shallow/src/index.ts",
+    "styling/state/isOptimizedForFirstRender.native.ts": "core/web/src/hooks/isOptimizedForFirstRender.native.ts",
+    "styling/state/isOptimizedForFirstRender.ts": "core/web/src/hooks/isOptimizedForFirstRender.ts",
+    "styling/state/pressState.ts": "core/web/src/pressState.ts",
+    "styling/state/subscribeToContextGroup.tsx": "core/web/src/helpers/subscribeToContextGroup.tsx",
+    "styling/state/useComponentState.ts": "core/web/src/hooks/useComponentState.ts",
+    "styling/state/useNativePressSemantics.native.ts": "core/web/src/hooks/useNativePressSemantics.native.ts",
+    "styling/state/useNativePressSemantics.ts": "core/web/src/hooks/useNativePressSemantics.ts",
+    "styling/style.ts": "core/web/src/style.ts",
+    "styling/styleCondition.ts": "core/web/src/helpers/styleCondition.ts",
+    "styling/styleFrontend.ts": "core/web/src/helpers/styleFrontend.ts",
+    "styling/styleProvenance.ts": "core/web/src/helpers/styleProvenance.ts",
+    "styling/styleStaticConfig.ts": "core/web/src/helpers/styleStaticConfig.ts",
+    "styling/styleStaticConfigCore.ts": "core/web/src/helpers/styleStaticConfigCore.ts",
+    "styling/styleToCSS.ts": "core/web/src/helpers/styleToCSS.ts",
+    "styling/styled.tsx": "core/web/src/styled.tsx",
+    "styling/styledDynamic.ts": "core/web/src/helpers/styledDynamic.ts",
+    "styling/systemComponents.tsx": "core/web/src/systemComponents.tsx",
+    "styling/systemFrames.tsx": "core/web/src/systemFrames.tsx",
+    "styling/systemLabel.tsx": "core/web/src/systemLabel.tsx",
+    "styling/textStaticConfig.ts": "core/web/src/views/textStaticConfig.ts",
+    "styling/theme/ConfigRevisionCheck.tsx": "core/web/src/views/ConfigRevisionCheck.tsx",
+    "styling/theme/Configuration.tsx": "core/web/src/views/Configuration.tsx",
+    "styling/theme/RenderTheme.native.tsx": "core/web/src/views/RenderTheme.native.tsx",
+    "styling/theme/RenderTheme.tsx": "core/web/src/views/RenderTheme.tsx",
+    "styling/theme/Theme.tsx": "core/web/src/views/Theme.tsx",
+    "styling/theme/ThemeProvider.tsx": "core/web/src/views/ThemeProvider.tsx",
+    "styling/theme/ThemeUpdate.tsx": "core/web/src/views/ThemeUpdate.tsx",
+    "styling/theme/ThestralUIProvider.tsx": "core/web/src/views/ThestralUIProvider.tsx",
+    "styling/theme/ThestralUIRoot.native.tsx": "core/web/src/views/ThestralUIRoot.native.tsx",
+    "styling/theme/ThestralUIRoot.tsx": "core/web/src/views/ThestralUIRoot.tsx",
+    "styling/theme/_mutateTheme.ts": "core/theme/src/_mutateTheme.ts",
+    "styling/theme/addFont.ts": "core/font/src/index.ts",
+    "styling/theme/addTheme.ts": "core/theme/src/addTheme.ts",
+    "styling/theme/configVariables.ts": "core/web/src/helpers/configVariables.ts",
+    "styling/theme/getDynamicVal.ts": "core/web/src/helpers/getDynamicVal.ts",
+    "styling/theme/getThemeCSSRules.ts": "core/web/src/helpers/getThemeCSSRules.ts",
+    "styling/theme/getThemeProxied.ts": "core/web/src/hooks/getThemeProxied.ts",
+    "styling/theme/index.ts": "core/theme/src/index.ts",
+    "styling/theme/inlineTheme.ts": "core/web/src/helpers/inlineTheme.ts",
+    "styling/theme/proxyThemeToParents.ts": "core/web/src/helpers/proxyThemeToParents.ts",
+    "styling/theme/replaceTheme.ts": "core/theme/src/replaceTheme.ts",
+    "styling/theme/resolveThemeName.ts": "core/web/src/helpers/resolveThemeName.ts",
+    "styling/theme/system-colors.ts": "ui/glass/src/systemColorPalette.ts",
+    "styling/theme/themeRegistry.ts": "core/web/src/hooks/themeRegistry.ts",
+    "styling/theme/themeUpdateState.ts": "core/web/src/helpers/themeUpdateState.ts",
+    "styling/theme/themes.ts": "core/web/src/helpers/themes.ts",
+    "styling/theme/updateTheme.ts": "core/theme/src/updateTheme.ts",
+    "styling/theme/useHighContrast.ts": "core/web/src/hooks/useHighContrast.ts",
+    "styling/theme/usePortalThemeState.ts": "core/web/src/hooks/usePortalThemeState.ts",
+    "styling/theme/useTheme.tsx": "core/web/src/hooks/useTheme.tsx",
+    "styling/theme/useThemeName.tsx": "core/web/src/hooks/useThemeName.tsx",
+    "styling/theme/useThemeState.ts": "core/web/src/hooks/useThemeState.ts",
+    "styling/theme/variableValue.ts": "core/web/src/helpers/variableValue.ts",
+    "styling/theme/variables.ts": "core/web/src/helpers/variables.ts",
+    "styling/transformsToString.ts": "core/web/src/helpers/transformsToString.ts",
+    "styling/types/GetRef.tsx": "core/web/src/interfaces/GetRef.tsx",
+    "styling/types/RNExclusiveTypes.ts": "core/web/src/interfaces/RNExclusiveTypes.ts",
+    "styling/types/ThestralUIComponentEvents.tsx": "core/web/src/interfaces/ThestralUIComponentEvents.tsx",
+    "styling/types/internalRuntimeTypes.ts": "core/web/src/internalRuntimeTypes.ts",
+    "styling/types/native/generated-legacy.d.ts": "core/react-native-types/src/generated-legacy.d.ts",
+    "styling/types/native/generated.d.ts": "core/react-native-types/src/generated.d.ts",
+    "styling/types/native/index.d.ts": "core/react-native-types/src/index.d.ts",
+    "styling/types/native/legacy.d.ts": "core/react-native-types/src/legacy.d.ts",
+    "styling/types/types.tsx": "core/web/src/types.tsx",
+    "styling/typography/FontLanguage.native.tsx": "core/web/src/views/FontLanguage.native.tsx",
+    "styling/typography/FontLanguage.tsx": "core/web/src/views/FontLanguage.tsx",
+    "styling/typography/get-font-sized.ts": "core/get-font-sized/src/index.ts",
+    "styling/typography/nativeTextMetrics.ts": "core/web/src/helpers/nativeTextMetrics.ts",
+    "styling/typography/styleFonts.ts": "core/web/src/helpers/styleFonts.ts",
+    "styling/typography/typography.ts": "core/web/src/typography.ts",
+    "styling/typography/typographyContext.ts": "core/web/src/typographyContext.ts",
+    "styling/typography/typographyOptions.ts": "core/web/src/typographyOptions.ts",
+    "styling/typography/typographyTokens.ts": "core/web/src/typographyTokens.ts",
+    "styling/typography/useControlTypography.ts": "ui/glass/src/controlTypography.ts",
+    "styling/useIsTouchDevice.tsx": "core/web/src/hooks/useIsTouchDevice.tsx",
+    "styling/useSplitStyles.tsx": "core/web/src/hooks/useSplitStyles.tsx",
+    "styling/useStyle.native.ts": "core/web/src/hooks/useStyle.native.ts",
+    "styling/useStyle.ts": "core/web/src/hooks/useStyle.ts",
+    "styling/viewStaticConfig.ts": "core/web/src/views/viewStaticConfig.ts",
+    "styling/webStyleValues.ts": "core/web/src/helpers/webStyleValues.ts",
+    "styling/withStaticProperties.tsx": "core/helpers/src/withStaticProperties.tsx"
+  },
+  "platforms": {
+    "native/src/rendering/control-labels.ts": "core/web/src/helpers/controlLabelRegistry.ts",
+    "web/src/input/component-events.ts": "core/web/src/helpers/inputEvents.ts",
+    "web/src/rendering/clipped-text.ts": "core/web/src/helpers/clippedText.ts",
+    "web/src/rendering/collection.ts": "ui/collection/src/order.ts",
+    "web/src/rendering/inspector.ts": "core/web/src/helpers/inspector.ts",
+    "web/src/rendering/layout.tsx": "core/use-element-layout/src/browserLayout.ts"
+  }
+}

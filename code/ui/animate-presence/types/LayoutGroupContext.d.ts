@@ -1,7 +1,7 @@
 import React from 'react';
-export interface LayoutGroupContextProps {
-    id?: string;
-    forceRender?: VoidFunction;
+interface LayoutGroupContextProps {
+    forceRender?: () => void;
 }
 export declare const LayoutGroupContext: React.Context<LayoutGroupContextProps>;
+export {};
 //# sourceMappingURL=LayoutGroupContext.d.ts.map

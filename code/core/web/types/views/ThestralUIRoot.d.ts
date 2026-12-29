@@ -9,7 +9,7 @@ export declare function ThestralUIRoot({ children, theme, isRootRoot, passThroug
     theme: ThemeName;
     isRootRoot?: boolean;
     passThrough?: boolean;
-    ref?: React.Ref<HTMLSpanElement>;
+    ref?: React.Ref<React.ComponentRef<'span'>>;
     style?: React.CSSProperties;
 }): React.JSX.Element;
 //# sourceMappingURL=ThestralUIRoot.d.ts.map

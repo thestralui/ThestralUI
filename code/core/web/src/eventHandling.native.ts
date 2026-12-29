@@ -3,7 +3,6 @@
  */
 
 import { composeEventHandlers } from '@thestralui/helpers'
-import type { GestureResponderEvent } from '@thestralui/react-native-types'
 import { getGestureHandler } from '@thestralui/native'
 import React from 'react'
 import { Platform, View } from 'react-native'
@@ -13,6 +12,7 @@ import type { StaticConfig, ThestralUIComponentStateRef } from './types'
 
 import { observeMenuPress, observePress } from './manualGesture'
 import { wrapGesture } from './gestureDetector'
+import { createInputPress } from './pressState'
 import { renderer } from './helpers/renderer'
 
 // Android (new arch + RNGH 2.30) freezes the JS thread when many press clauses
@@ -41,76 +41,6 @@ const getIsNativeDesktop = () => {
     isNativeDesktopCache = Platform?.OS === 'macos' || Platform?.OS === 'windows'
   }
   return isNativeDesktopCache
-}
-
-// TextInput owns its responder and reports successful taps separately
-// from releases. It does not recognize long presses for us.
-function createInputPress() {
-  type Touch = (event: GestureResponderEvent) => void
-  let start: GestureResponderEvent['nativeEvent'] | undefined
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let held = false
-  let longPress: Touch | undefined
-  function cancel() {
-    if (timer !== undefined) clearTimeout(timer)
-    timer = undefined
-    start = undefined
-  }
-  function move(event: GestureResponderEvent) {
-    const point = event.nativeEvent
-    if (
-      start &&
-      (start.identifier !== point.identifier ||
-        Math.hypot(point.pageX - start.pageX, point.pageY - start.pageY) > 10)
-    )
-      cancel()
-  }
-
-  return {
-    cancel,
-    update(next?: Touch) {
-      longPress = next
-      if (!next) cancel()
-    },
-    handlers(
-      events: ThestralUIComponentEvents,
-      host: {
-        onTouchMove?: Touch
-        onTouchCancel?: Touch
-        onTouchEnd?: Touch
-      }
-    ) {
-      return {
-        onPressIn(event: GestureResponderEvent) {
-          cancel()
-          held = false
-          if (longPress) {
-            event.persist?.()
-            start = event.nativeEvent
-            timer = setTimeout(() => {
-              cancel()
-              held = true
-              longPress?.(event)
-            }, events.delayLongPress ?? 500)
-          }
-          events.onPressIn?.(event)
-        },
-        onPressOut(event: GestureResponderEvent) {
-          cancel()
-          events.onPressOut?.(event)
-        },
-        onPress(event: GestureResponderEvent) {
-          cancel()
-          if (!held) events.onPress?.(event)
-        },
-        ...(events.onLongPress && {
-          onTouchMove: composeEventHandlers(move, host.onTouchMove),
-          onTouchCancel: composeEventHandlers(cancel, host.onTouchCancel),
-          onTouchEnd: composeEventHandlers(cancel, host.onTouchEnd),
-        }),
-      }
-    },
-  }
 }
 
 const responderClaim = () => true
@@ -249,7 +179,7 @@ export function useEvents(
   hasRealPressEvents?: boolean
 ) {
   const input = React.useMemo(
-    () => (staticConfig.isInput ? createInputPress() : null),
+    () => (staticConfig.isInput ? createInputPress(composeEventHandlers) : null),
     [staticConfig.isInput]
   )
   const longPress = events?.onLongPress

@@ -1,6 +1,9 @@
 'use client'
 
-import { enable, useElementLayout as useThestralUIElementLayout } from '../../../layout'
+import {
+  enable,
+  useElementLayout as useThestralUIElementLayout,
+} from '../../../layout-binding'
 import { type RefObject, useEffect, useMemo } from 'react'
 import type { LayoutEvent } from '../../types'
 

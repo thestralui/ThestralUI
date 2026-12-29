@@ -1,12 +1,12 @@
-import type { RuntimeGlobals } from '../web/src/config'
+import { runtime } from '../web/src/config'
 import { describe, expect, test, beforeEach } from 'vitest'
 import { createThestralUI } from '@thestralui/core'
 
 describe('custom color tokens', () => {
   beforeEach(() => {
     // Clear any global ThestralUI configuration between tests
-    if ((globalThis as RuntimeGlobals).__thestraluiConfig) {
-      delete (globalThis as RuntimeGlobals).__thestraluiConfig
+    if (runtime().config) {
+      delete runtime().config
     }
   })
   test('automatically merges custom color tokens into themes', () => {

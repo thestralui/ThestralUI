@@ -8,6 +8,9 @@ import { describe, expect, onTestFinished, test } from 'vitest'
 import { ATTRIBUTES } from '../tables/attributes'
 import { TAGS, TAG_NAMES } from '../tables/tags'
 
+const ui = join(import.meta.dirname, '../../../../../packages/ui/src/styling/html')
+const web = join(import.meta.dirname, '../../../web/src/dom')
+
 function generate(target: 'props' | 'html') {
   const dir = mkdtempSync(join(tmpdir(), 'thestralui-generated-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
@@ -18,13 +21,13 @@ function generate(target: 'props' | 'html') {
 }
 
 /**
- * `src/props.ts` is generated from the tables and checked in, so it can be read
+ * `props.ts` is generated from the tables and checked in, so it can be read
  * and its declarations shipped without a build step. That only holds if the
  * checked-in copy is what the tables currently produce.
  */
 describe('the generated prop interfaces', () => {
   test('are what the tables produce right now', () => {
-    const checkedIn = readFileSync(join(import.meta.dirname, '..', 'props.ts'), 'utf8')
+    const checkedIn = readFileSync(join(ui, 'props.ts'), 'utf8')
     expect(generate('props')('props.ts')).toBe(checkedIn)
   })
 
@@ -57,14 +60,14 @@ describe('the generated prop interfaces', () => {
 })
 
 /**
- * `html` is generated into `@thestralui/web` for the same reason `props.ts` is
+ * `html` is generated in the UI ring for the same reason `props.ts` is
  * generated here: reading the tag tables at runtime would put `@thestralui/dom` in
  * the web runtime graph of every app that imports `html`.
  */
 describe('the generated html namespace', () => {
   const read = (name: string) =>
     readFileSync(
-      join(import.meta.dirname, '..', '..', '..', 'web', 'src', 'dom', name),
+      join(name === 'htmlReset.ts' || name === 'standaloneHtml.ts' ? web : ui, name),
       'utf8'
     )
 
@@ -108,8 +111,11 @@ describe('the generated html namespace', () => {
     // a value import of @thestralui/dom here is the thing this file exists to
     // avoid; type imports are erased and are fine
     for (const name of ['html.tsx', 'html.native.tsx']) {
-      const imports = read(name).match(/^import .*from '@thestralui\/dom'/gm) ?? []
-      for (const line of imports) expect(line, name).toContain('import type')
+      for (const source of [read(name), readFileSync(join(web, name), 'utf8')]) {
+        const imports =
+          source.match(/^import [^']*from '(?:@thestralui\/dom|\.\/props)'/gm) ?? []
+        for (const line of imports) expect(line, name).toContain('import type')
+      }
     }
   })
 })

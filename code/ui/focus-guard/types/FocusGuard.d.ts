@@ -6,5 +6,5 @@ declare function FocusGuards(props: React.PropsWithChildren<Record<string, unkno
  */
 declare function useFocusGuards(): void;
 declare const Root: typeof FocusGuards;
-export { FocusGuards, Root, useFocusGuards, };
+export { FocusGuards, Root, useFocusGuards };
 //# sourceMappingURL=FocusGuard.d.ts.map

@@ -9,10 +9,12 @@
  */
 import type {
   ComponentPropsWithRef,
+  ComponentRef,
   FunctionComponent,
   ReactElement,
   ReactNode,
 } from 'react'
+import { getCurrentDocument as getCurrentDocumentImpl } from './helpers/browserStyles'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
 import { stylePropsUnitless } from '@thestralui/helpers'
@@ -66,6 +68,12 @@ export const htmlTemplates: {
   readonly select: ReactElement<unknown, string>
 } = domTemplates
 export { DocumentMarker } from './dom/DocumentMarker'
+// A non-browser consumer can load this entry without any stylesheet types.
+type OwnerDocument =
+  ComponentRef<'template'> extends { ownerDocument: infer Owner } ? Owner : never
+export const getCurrentDocument: (
+  node?: { ownerDocument: OwnerDocument } | null
+) => OwnerDocument | undefined = getCurrentDocumentImpl
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
 export type * from './internalRuntimeTypes'
 

@@ -30,6 +30,9 @@ export function getCSS(
   opts: Parameters<typeof renderCSS>[1],
   state: GetCSSState
 ) {
+  // The output adapter returns an empty string for prebuilt stylesheets.
+  // Test here too, before passing the browser stylesheet factory by reference.
+  if (process.env.THESTRALUI_DID_OUTPUT_CSS) return ''
   return renderCSS(theme, opts, state, getConfigMaybe, getBaseCSS)
 }
 

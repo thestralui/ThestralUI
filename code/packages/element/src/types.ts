@@ -1,8 +1,9 @@
 import type { ViewInstance as View } from '@thestralui/react-native-types'
 
 import type { ThestralUIElementMethods as HostMethods } from './contracts/host'
-export type ThestralUIElementMethods = HostMethods<View | HTMLElement>
-export type ThestralUIElement = (HTMLElement & ThestralUIElementMethods) | View
+export type ThestralUIElementMethods = HostMethods<View | WebElement>
+export type ThestralUIElement = (WebElement & ThestralUIElementMethods) | View
+export type WebElement = HTMLElement
 
 /**
  * Web-specific element type that extends HTMLElement with ThestralUI methods.

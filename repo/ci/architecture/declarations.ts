@@ -24,6 +24,41 @@ const options: ts.CompilerOptions = {
   strict: true,
 }
 
+// This tree has no separate workspace identity until the public entry switch.
+// Bind its sources for lexical name checks and inspect declarations emitted from
+// the same inputs. Reading the ignored dist directory would depend on build order.
+export function uiSources(root: string, paths: string[]) {
+  const files = new Map<string, ts.SourceFile>()
+  const declarations = new Map<string, ts.SourceFile>()
+  if (!paths.length) return { files, declarations }
+  const program = ts.createProgram(
+    paths.map((path) => join(root, path)),
+    {
+      ...options,
+      jsx: ts.JsxEmit.ReactJSX,
+      allowJs: true,
+      declaration: true,
+      emitDeclarationOnly: true,
+    }
+  )
+  const checker = program.getTypeChecker()
+  for (const path of paths) {
+    const file = program.getSourceFile(join(root, path))
+    if (!file) throw Error('Missing UI source ' + path)
+    files.set(path, file)
+  }
+  program.emit(undefined, (name, text) => {
+    const path = relative(root, name)
+    if (path.startsWith('packages/ui/src/') && /\.d\.[cm]?ts$/.test(path)) {
+      declarations.set(
+        path,
+        ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true)
+      )
+    }
+  })
+  return { files, declarations, checker }
+}
+
 // An empty types list prevents ambient packages being pulled in implicitly.
 // Also reject explicit references, which otherwise restore the missing libraries.
 function portableHost() {

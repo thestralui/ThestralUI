@@ -125,5 +125,5 @@ export function allowsExternal(
 // Files within the same package can still import against the UI dependency flow.
 const layers = ['runtime', 'styling', 'hooks', 'behaviors', 'components']
 export function uiLayer(path: string) {
-  return layers.indexOf(path.match(/\/(?:src|types)\/([^/]+)\//)?.[1] ?? '')
+  return layers.indexOf(path.match(/\/(?:src|types)\/([^/]+)(?:\/|$)/)?.[1] ?? '')
 }

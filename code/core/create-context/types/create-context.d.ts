@@ -16,7 +16,7 @@ export interface CreateScope {
 	scopeName: string;
 	(): ScopeHook;
 }
-export declare function createContextScope(scopeName: string, createContextScopeDeps?: CreateScope[]): readonly [<ContextValueType extends object | null>(rootComponentName: string, defaultContext?: ContextValueType) => readonly [(props: ContextValueType & {
+export declare function createContextScope(scopeName: string, createContextScopeDeps?: CreateScope[] | undefined): readonly [<ContextValueType extends object | null>(rootComponentName: string, defaultContext?: ContextValueType) => readonly [(props: ContextValueType & {
 	scope: Scope<ContextValueType>;
 	children: React.ReactNode;
 }) => import("react/jsx-runtime").JSX.Element, (consumerName: string, scope: Scope<ContextValueType | undefined>, options?: {

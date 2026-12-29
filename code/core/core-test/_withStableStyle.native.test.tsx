@@ -3,6 +3,7 @@ process.env.THESTRALUI_TARGET = 'native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, _withStableStyle, createThestralUI } from '@thestralui/core'
 import { render } from '@testing-library/react-native'
+import { runtime } from '../web/src/config'
 import { cloneElement } from 'react'
 import { View } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
@@ -159,12 +160,13 @@ test('the fallback reads one enumerable theme and leaves later lazy themes untou
     true
   )
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const previous = runtime().config
   try {
     for (const themes of [
       Object.defineProperty({ first }, 'later', { enumerable: true, get: readLater }),
       Object.create({ first }),
     ]) {
-      vi.stubGlobal('__thestraluiConfig', { ...config, themes })
+      runtime().config = { ...config, themes }
       const tree = render(<Wrapped />)
       const style = tree.UNSAFE_getByType(View).props.style
       expect(Object.assign({}, ...[style].flat(Infinity)).backgroundColor).toBe('purple')
@@ -172,7 +174,7 @@ test('the fallback reads one enumerable theme and leaves later lazy themes untou
       expect(readLater).not.toHaveBeenCalled()
     }
   } finally {
-    vi.unstubAllGlobals()
+    runtime().config = previous
     warn.mockRestore()
   }
 })
