@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, render, renderHook } from '@testing-library/react'
-import { createThestralUI, style, ThestralUIProvider, useStyle } from '@thestralui/web'
+import { createThestralUI, style, ThestralUIProvider, useStyle } from 'thestralui/styling'
 import { createElement, Profiler, Suspense, type PropsWithChildren } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'
-import { onRenderTiming } from '../src/performance/timings'
-import { useMeasuredStyle } from '../src/performance/useMeasuredStyle'
+import { onRenderTiming } from '../../../../packages/thestralui/src/setup/components/performance/timings'
+import { useMeasuredStyle } from '@thestralui/ui/performance/useMeasuredStyle'
 
 const config = createThestralUI({
   themes: { light: { color: 'red' } },

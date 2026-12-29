@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { Linking } from '..'
+import { Linking } from '@thestralui/web/device/Linking/index'
 
 describe('apis/Linking', () => {
   describe('openURL', () => {

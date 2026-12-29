@@ -1,7 +1,7 @@
-/// <reference path="../src/normalize-colors.d.ts" />
+/// <reference path="../../../../packages/integrations/motion/reanimated/src/normalize-colors.d.ts" />
 import { expect, test } from 'bun:test'
-import nativeColor from '../src/normalizeColor.native'
-import webColor from '../src/normalizeColor'
+import nativeColor from '@thestralui/reanimated/normalizeColor.native'
+import webColor from '@thestralui/reanimated/normalizeColor'
 
 // An unrecognized animated color is painted immediately instead of interpolated.
 test('the web driver accepts the same RGB aliases and alpha forms as native', () => {

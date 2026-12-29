@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createV5Theme, subtleChildrenThemes } from '@thestralui/config-v5'
-
-import { applyMask } from '../src/create-theme/applyMask'
-import { createTheme } from '../src/create-theme/createTheme'
-import { createStrengthenMask, createWeakenMask } from '../src/create-theme/masks'
+import {
+  applyMask,
+  createStrengthenMask,
+  createTheme,
+  createV5Theme,
+  createWeakenMask,
+  subtleChildrenThemes,
+} from '@thestralui/themes/v5-builder'
 
 const lightPalette = [
   '#ffffff',
@@ -29,7 +32,7 @@ const accentDark = Object.fromEntries(
   lightPalette.map((color, index) => [`accent${index + 1}`, color])
 )
 
-describe('@thestralui/config-v5', () => {
+describe('@thestralui/themes/v5-builder', () => {
   test('generates customized v5 themes through the public package API', () => {
     const themes = createV5Theme({
       lightPalette,
@@ -86,4 +89,12 @@ test('theme masks move palette positions from either end', () => {
   const weak2 = applyMask(theme, weakerMask, { strength: 2 })
   expect(weak2.bg).toBe('3')
   expect(weak2.fg).toBe('-3')
+})
+
+test('two builders can share a theme name and values without sharing mask palettes', () => {
+  const first = createTheme(['red', 'blue'], { bg: 0 }, undefined, 'light')
+  const second = createTheme(['red', 'green'], { bg: 0 }, undefined, 'light')
+  expect(Object.keys(first)).toEqual(['bg'])
+  expect(applyMask(first, createWeakenMask(), {}, 'light').bg).toBe('blue')
+  expect(applyMask(second, createWeakenMask(), {}, 'light').bg).toBe('green')
 })

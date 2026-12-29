@@ -8,7 +8,7 @@
 import { render } from '@testing-library/react'
 import React from 'react'
 
-import { createElement } from '..'
+import { createElement } from '@thestralui/web/rendering/createElement/index'
 
 declare const describe: typeof import('@jest/globals').describe
 declare const expect: typeof import('@jest/globals').expect

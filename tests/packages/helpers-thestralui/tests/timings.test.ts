@@ -1,5 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { logPerformance, measureStyle, onRenderTiming } from '../src/performance/timings'
+import {
+  logPerformance,
+  measureStyle,
+  onRenderTiming,
+} from '../../../../packages/thestralui/src/setup/components/performance/timings'
 
 afterEach(() => {
   vi.restoreAllMocks()

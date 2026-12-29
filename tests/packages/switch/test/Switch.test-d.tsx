@@ -1,5 +1,5 @@
-import { styled, withStaticProperties } from '@thestralui/core'
-import { Switch } from '../src'
+import { styled, withStaticProperties } from 'thestralui/styling'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
 
 const SwitchSkinFrame = styled(Switch, {
   displayName: 'SwitchSkinFrame',

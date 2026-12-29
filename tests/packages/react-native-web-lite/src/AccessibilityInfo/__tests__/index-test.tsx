@@ -33,7 +33,8 @@ test.each(['modern', 'legacy'])(
       value: () => media,
     })
     try {
-      const { AccessibilityInfo } = await import('..')
+      const { AccessibilityInfo } =
+        await import('@thestralui/web/device/AccessibilityInfo/index')
       const subscribe = (values: boolean[]) =>
         AccessibilityInfo.addEventListener('reduceMotionChanged', (value: boolean) =>
           values.push(value)

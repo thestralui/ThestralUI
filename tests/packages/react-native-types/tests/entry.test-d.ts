@@ -1,6 +1,6 @@
 import type { Ref, ComponentRef } from 'react'
 import type * as RN from 'react-native'
-import type * as Ours from '@thestralui/react-native-types'
+import type * as Ours from '@thestralui/ui/styling/types/native/index'
 
 type Assert<T extends true> = T
 type Assignable<From, To> = [From] extends [To] ? true : false

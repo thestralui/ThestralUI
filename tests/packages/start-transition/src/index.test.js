@@ -1,4 +1,4 @@
-import { startTransition } from './index'
+import { startTransition } from '@thestralui/ui/runtime/start-transition/index'
 
 describe('startTransition', () => {
   it('should call the callback directly if THESTRALUI_TARGET is not web', () => {

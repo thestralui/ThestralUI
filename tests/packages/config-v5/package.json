@@ -1,0 +1,13 @@
+{
+  "name": "@thestralui/config-v5-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test tests/v5.test.ts"
+  },
+  "devDependencies": {
+    "@thestralui/themes": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

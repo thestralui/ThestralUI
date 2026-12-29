@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
-import { ImageLoader } from '@thestralui/react-native-web-internals'
-import { Image } from '..'
+import { ImageLoader } from '@thestralui/web/react-native-web-internals'
+import { Image } from '@thestralui/web/rendering/Image/index'
 
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test

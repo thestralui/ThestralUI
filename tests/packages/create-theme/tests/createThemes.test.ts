@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createThemes, type ThemeDefinitionContext } from '../src/createThemes'
+import {
+  createThemes,
+  type ThemeDefinitionContext,
+} from '@thestralui/core/theme/createThemes'
 
 const tokens = {
   color: {

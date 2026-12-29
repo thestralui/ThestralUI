@@ -1,6 +1,6 @@
-import { styled, withStaticProperties } from '@thestralui/core'
+import { styled, withStaticProperties } from 'thestralui/styling'
 
-import { RadioGroup } from '../src'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 
 const RadioGroupRootSkin = styled(RadioGroup, {
   displayName: 'TypeTestRadioGroup',

@@ -8,10 +8,10 @@ import {
   raise,
   scales,
   themes as authoredThemes,
-} from '../src/builder'
-import { themes } from '../src/generated'
-import { themes as generatorInput } from '../src/themes.generate'
-import { tokens, type ColorTokenName } from '../src/tokens'
+} from '@thestralui/themes/builder'
+import { themes } from '@thestralui/themes/generated'
+import { themes as generatorInput } from '@thestralui/themes/themes.generate'
+import { tokens, type ColorTokenName } from '@thestralui/themes/tokens'
 
 function luminance(color: string, surface = color) {
   const [red, green, blue, alpha] = Bun.color(color, '[rgba]')!
@@ -340,7 +340,7 @@ describe('v6 themes', () => {
 
 describe('v5 compat themes', () => {
   test('orange accent text retains its light polarity when white meets contrast', async () => {
-    const { themes } = await import('../src/v5')
+    const { themes } = await import('@thestralui/themes/v5')
     const theme = themes.light_orange_accent
     for (const ink of [theme.color, theme.placeholderColor]) {
       expect(Bun.color(ink, '[rgb]')).toEqual([255, 255, 255])
@@ -349,7 +349,10 @@ describe('v5 compat themes', () => {
   })
 
   test('component aliases keep legible text and focus outlines on their own surface', async () => {
-    for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
+    for (const pack of [
+      await import('@thestralui/themes/v5'),
+      await import('@thestralui/themes/v5-subtle'),
+    ]) {
       const aliases: Record<string, typeof pack.themes.light_white> = pack.themes
       for (const [name, theme] of Object.entries(aliases)) {
         const parent = aliases[name.slice(0, name.lastIndexOf('_'))]
@@ -369,7 +372,10 @@ describe('v5 compat themes', () => {
   })
 
   test('white descendants have legible strokes on their explicit and system surfaces', async () => {
-    for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
+    for (const pack of [
+      await import('@thestralui/themes/v5'),
+      await import('@thestralui/themes/v5-subtle'),
+    ]) {
       // The frozen packs also publish component aliases outside their ThemeNames union.
       const aliases: Record<string, typeof pack.themes.light_white> = pack.themes
       for (const name of [
@@ -390,9 +396,12 @@ describe('v5 compat themes', () => {
   })
 
   test('carry every kebab-case key v3 skins read, matching the camelCase value', async () => {
-    const { semanticThemeKeys } = await import('../src/builder')
+    const { semanticThemeKeys } = await import('@thestralui/themes/builder')
     const camel = (key: string) => key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-    for (const pack of [await import('../src/v5'), await import('../src/v5-subtle')]) {
+    for (const pack of [
+      await import('@thestralui/themes/v5'),
+      await import('@thestralui/themes/v5-subtle'),
+    ]) {
       for (const name of ['light', 'dark', 'light_blue', 'dark_red'] as const) {
         const theme = pack.themes[name] as Record<string, string>
         for (const key of [...semanticThemeKeys, 'border-color-disabled']) {

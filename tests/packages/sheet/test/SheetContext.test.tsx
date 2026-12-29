@@ -1,7 +1,10 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
-import { SheetNativeSystemContext, useAnimatedPosition } from '../src/SheetContext'
+import {
+  SheetNativeSystemContext,
+  useAnimatedPosition,
+} from '@thestralui/ui/components/overlays/sheet/sheet-context'
 
 function AnimatedPositionProbe() {
   useAnimatedPosition()

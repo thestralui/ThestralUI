@@ -3,8 +3,8 @@ import type * as RN from 'react-native'
 import type * as LegacyRN from '../../../../node_modules/react-native/types_DEPRECATED'
 import type { Ref } from 'react'
 
-import type * as Ours from './index'
-import type * as LegacyOurs from './legacy'
+import type * as Ours from '@thestralui/ui/styling/types/native/index'
+import type * as LegacyOurs from '@thestralui/ui/styling/types/native/legacy'
 
 /**
  * The drift alarm for `generated.ts`.

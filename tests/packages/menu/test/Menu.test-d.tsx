@@ -1,8 +1,8 @@
-import { ContextMenu } from '../../context-menu/src'
-import { createBaseMenu } from '../../create-menu/src'
-import { styled } from '@thestralui/web'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
+import { createBaseMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { styled } from 'thestralui/styling'
 
-import { Menu } from '../src'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
 
 createBaseMenu()
 

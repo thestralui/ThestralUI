@@ -1,0 +1,15 @@
+{
+  "name": "@thestralui/react-native-types-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:web": "vitest --config ./scripts/vitest.config.ts --typecheck --run && tsc -p tsconfig.entry-test.json && tsc -p tsconfig.legacy-test.json"
+  },
+  "devDependencies": {
+    "react-native": "0.88.0",
+    "@thestralui/ui": "workspace:*",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  }
+}

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
-import { Dimensions } from '../../Dimensions'
-import { useWindowDimensions } from '..'
+import { Dimensions } from '@thestralui/web/environment/Dimensions'
+import { useWindowDimensions } from '@thestralui/web/environment/useWindowDimensions/index'
 
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test

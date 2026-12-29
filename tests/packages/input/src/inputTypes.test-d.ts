@@ -12,7 +12,7 @@
  */
 
 import { expectTypeOf, describe, test } from 'vitest'
-import type { GetProps } from '@thestralui/web'
+import type { GetProps } from 'thestralui/styling'
 import type { TextInputInstance as TextInput } from 'react-native'
 import {
   Input,
@@ -20,7 +20,7 @@ import {
   type InputRef,
   TextArea,
   type TextAreaProps,
-} from './index'
+} from '@thestralui/ui/components/forms/input/index'
 
 // helper: extract event param type
 type EventParam<T> = T extends (event: infer E) => any ? E : never

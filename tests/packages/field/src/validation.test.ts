@@ -6,7 +6,7 @@ import {
   isFilled,
   normalizeNativeValidity,
   shouldValidateOnChange,
-} from './validation'
+} from '@thestralui/ui/components/forms/field/validation'
 
 describe('field validation state machine', () => {
   test('starts unevaluated and suppresses required-only noise until dirty', () => {

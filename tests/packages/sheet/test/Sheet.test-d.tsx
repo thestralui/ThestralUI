@@ -1,9 +1,9 @@
 import type {
   KeyboardAvoidingView as NativeKeyboardContainer,
   KeyboardAvoidingViewProps as NativeKeyboardProps,
-} from '../src/keyboard.native'
-import type { KeyboardAvoidingViewProps as WebKeyboardProps } from '../src/keyboard'
-import { styled } from '@thestralui/core'
+} from '@thestralui/ui/components/overlays/sheet/keyboard.native'
+import type { KeyboardAvoidingViewProps as WebKeyboardProps } from '@thestralui/ui/components/overlays/sheet/keyboard'
+import { styled } from 'thestralui/styling'
 import {
   Sheet,
   SheetBackground,
@@ -12,12 +12,12 @@ import {
   SheetHandle,
   SheetOverlay,
   SheetRoot,
-} from '../src/Sheet'
+} from '@thestralui/ui/components/overlays/sheet/sheet.parts'
 
 // These consumers run with the default shorthand map installed.
-declare module '@thestralui/web' {
+declare module 'thestralui/styling' {
   interface ThestralUICustomConfig {
-    shorthands: typeof import('@thestralui/shorthands').shorthands
+    shorthands: typeof import('@thestralui/presets/shorthands').shorthands
   }
 }
 
@@ -97,6 +97,6 @@ type Assignable<Expected, Actual extends Expected> = Actual
 export type NativeKeyboardPropsTest = Assignable<WebKeyboardProps, NativeKeyboardProps>
 export type WebKeyboardPropsTest = Assignable<NativeKeyboardProps, WebKeyboardProps>
 export type NativeKeyboardComponentTest = Assignable<
-  typeof import('../src/keyboard').KeyboardAvoidingView,
+  typeof import('@thestralui/ui/components/overlays/sheet/keyboard').KeyboardAvoidingView,
   typeof NativeKeyboardContainer
 >

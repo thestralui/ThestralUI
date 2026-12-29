@@ -1,4 +1,4 @@
-import { AppRegistry } from '..'
+import { AppRegistry } from '@thestralui/web/rendering/AppRegistry/index'
 
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test

@@ -2,8 +2,14 @@ import { describe, expect, test } from 'bun:test'
 
 import { themes as authoredThemes } from '@thestralui/themes/builder'
 import { v5ColorScales } from '@thestralui/themes/v5-color-scales'
-import { createThestralUI } from '@thestralui/web'
-import { colors, createV6Config, defaultConfig, themes, tokens } from '../src/v6'
+import { createThestralUI } from 'thestralui'
+import {
+  colors,
+  createV6Config,
+  defaultConfig,
+  themes,
+  tokens,
+} from 'thestralui/presets/v6'
 
 describe('v6 config', () => {
   test('ships the statically generated form of the authored themes', () => {

@@ -1,12 +1,12 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
-import { themes as authoredThemes, type PaletteTheme } from '../src/builder'
-import { themes, type ThemeNames } from '../src/generated'
-import { themes as generatorInput } from '../src/themes.generate'
-import type { Theme } from '../src'
-import type { V5Theme } from '../src/v5'
-import type { V5SubtleTheme } from '../src/v5-subtle'
-import { tokens as v5Tokens } from '../src/v5-tokens'
+import { themes as authoredThemes, type PaletteTheme } from '@thestralui/themes/builder'
+import { themes, type ThemeNames } from '@thestralui/themes/generated'
+import { themes as generatorInput } from '@thestralui/themes/themes.generate'
+import type { Theme } from '@thestralui/themes'
+import type { V5Theme } from '@thestralui/themes/v5'
+import type { V5SubtleTheme } from '@thestralui/themes/v5-subtle'
+import { tokens as v5Tokens } from '@thestralui/themes/v5-tokens'
 
 describe('v6 theme types', () => {
   test('accepts earlier authored themes and types generated strokes as strings', () => {

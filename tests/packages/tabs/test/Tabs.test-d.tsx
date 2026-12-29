@@ -1,5 +1,5 @@
-import { style, styled, withStaticProperties } from '@thestralui/core'
-import { Tabs } from '../src'
+import { style, styled, withStaticProperties } from 'thestralui/styling'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 
 const TabsSkinFrame = styled(Tabs, {
   displayName: 'TabsSkinFrame',

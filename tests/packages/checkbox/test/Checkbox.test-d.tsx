@@ -1,6 +1,6 @@
-import { style, styled } from '@thestralui/core'
+import { style, styled } from 'thestralui/styling'
 
-import { Checkbox } from '../src'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
 
 const CheckboxSkin = styled(Checkbox, {
   displayName: 'TypeTestCheckbox',

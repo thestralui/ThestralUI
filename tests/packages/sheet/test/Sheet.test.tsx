@@ -1,10 +1,13 @@
-import { styled } from '@thestralui/core'
+import { styled } from 'thestralui/styling'
 import { describe, expect, test } from 'vitest'
-import { KeyboardAvoidingView } from '../src/keyboard'
-import { KeyboardAvoidingView as WebKeyboardContainer } from '../src/KeyboardAvoidingView'
-import { hasSystemPresentation, SystemPresentation } from '../src/system-presentation'
-import { Sheet } from '../src/Sheet'
-import { isSheetOverlayComponent } from '../src/SheetImplementationCustom'
+import { KeyboardAvoidingView } from '@thestralui/ui/components/overlays/sheet/keyboard'
+import { KeyboardAvoidingView as WebKeyboardContainer } from '@thestralui/ui/components/overlays/sheet/keyboard-avoiding-view'
+import {
+  hasSystemPresentation,
+  SystemPresentation,
+} from '@thestralui/ui/components/overlays/presentation/system-presentation'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/sheet.parts'
+import { isSheetOverlayComponent } from '@thestralui/ui/components/overlays/sheet/sheet-implementation-custom'
 
 describe('Sheet public behavior parts', () => {
   test('keeps the callable root and direct part aliases', () => {

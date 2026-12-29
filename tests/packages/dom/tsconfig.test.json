@@ -4,7 +4,7 @@
     "noEmit": true,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*", "scripts/**/*"],
+  "include": ["../../../packages/core/src/html/**/*", "../../../packages/core/scripts/extract-rsd-snapshot.ts"],
   // the root config excludes **/__tests__, where the type tests live
   "exclude": []
 }

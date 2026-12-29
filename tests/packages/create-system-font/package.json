@@ -1,0 +1,14 @@
+{
+  "name": "@thestralui/create-system-font-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest --run tests",
+    "test:web": "bun run test"
+  },
+  "devDependencies": {
+    "@thestralui/presets": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

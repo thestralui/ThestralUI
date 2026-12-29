@@ -8,7 +8,7 @@
 import React from 'react'
 
 import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest'
-import { AppRegistry } from '..'
+import { AppRegistry } from '@thestralui/web/rendering/AppRegistry/index'
 
 const NoopComponent = () => React.createElement('div')
 

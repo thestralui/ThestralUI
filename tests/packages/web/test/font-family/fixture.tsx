@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { expectTypeOf } from 'vitest'
-import { createThestralUI, Text, styled } from '@thestralui/web'
+import { createThestralUI, Text, styled } from 'thestralui/styling'
 
 const config = createThestralUI({
   shorthands: {},
@@ -14,7 +14,7 @@ const config = createThestralUI({
   },
 })
 
-declare module '@thestralui/web' {
+declare module 'thestralui/styling' {
   interface ThestralUICustomConfig extends typeofConfig {}
 }
 type typeofConfig = typeof config

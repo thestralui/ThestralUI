@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { themes } from '../src/generated'
+import { themes } from '@thestralui/themes/generated'
 function luminance(color: string) {
   const [r, g, b] = Bun.color(color, '[rgb]')!
     .map((c) => c / 255)

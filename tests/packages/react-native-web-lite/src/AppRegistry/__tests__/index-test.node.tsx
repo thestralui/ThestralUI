@@ -8,10 +8,10 @@
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'
 
-import { StyleSheet } from '@thestralui/react-native-web-internals'
+import { StyleSheet } from '@thestralui/web/react-native-web-internals'
 import { describe, expect, test } from 'vitest'
-import View from '../../View'
-import { AppRegistry } from '..'
+import View from '@thestralui/web/rendering/View/index'
+import { AppRegistry } from '@thestralui/web/rendering/AppRegistry/index'
 
 const NoopComponent = () => React.createElement('div')
 

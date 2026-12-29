@@ -1,0 +1,17 @@
+{
+  "name": "@thestralui/config-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:v5-entries": "bun test ./scripts/v5-entries.test.ts",
+    "test:v6-tailwind-defaults": "bun test ./scripts/v6-tailwind-defaults.test.ts",
+    "test:v6-entries": "bun test ./scripts/v6-entries.test.ts"
+  },
+  "devDependencies": {
+    "@thestralui/themes": "workspace:*",
+    "thestralui": "workspace:*",
+    "@thestralui/presets": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

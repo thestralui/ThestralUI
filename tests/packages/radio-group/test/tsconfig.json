@@ -1,12 +1,12 @@
 {
-  "extends": "../tsconfig.json",
+  "extends": "../../../../tsconfig.json",
   "compilerOptions": {
     "composite": false,
     "declaration": false,
-    "incremental": false
+    "incremental": false,
+    "noEmit": true
   },
   "include": [
-    "../src/**/*",
     "*.test-d.tsx"
   ],
   "exclude": [

@@ -9,7 +9,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import React from 'react'
 
-import ActivityIndicator from '..'
+import ActivityIndicator from '@thestralui/web/rendering/ActivityIndicator/index'
 
 describe('components/ActivityIndicator', () => {
   describe('prop "accessibilityLabel"', () => {

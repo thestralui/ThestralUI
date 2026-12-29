@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createThestralUI } from '@thestralui/web'
-import { defaultConfig, themes, tokens } from '../src/v5'
+import { createThestralUI } from 'thestralui'
+import { defaultConfig, themes, tokens } from 'thestralui/presets/v5'
 import {
   defaultConfig as subtleDefaultConfig,
   themes as subtleThemes,
-} from '../src/v5-subtle'
-import { defaultConfig as v6DefaultConfig } from '../src/v6'
-import { toV6Themes } from '../src/v6-themes'
+} from 'thestralui/presets/v5-subtle'
+import { defaultConfig as v6DefaultConfig } from 'thestralui/presets/v6'
+import { toV6Themes } from '@thestralui/presets/v6-themes'
 
 describe('v5 compatibility config', () => {
   test('preserves the v5 size and space scales beside the v6 default', () => {

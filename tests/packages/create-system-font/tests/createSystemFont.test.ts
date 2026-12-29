@@ -1,9 +1,20 @@
+import { createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const loadPackage = async (target: 'web' | 'native') => {
   vi.resetModules()
   process.env.THESTRALUI_TARGET = target
-  return await import('../src')
+  const require = createRequire(import.meta.url)
+  const manifest = require.resolve('@thestralui/presets/package.json')
+  const route = require(manifest).exports['./*']
+  const entry = route[target === 'native' ? 'react-native' : 'browser'].replace(
+    '*',
+    'system-font/index'
+  )
+  return (await import(
+    new URL(entry, pathToFileURL(manifest)).href
+  )) as typeof import('@thestralui/presets/system-font/index')
 }
 
 afterEach(() => {

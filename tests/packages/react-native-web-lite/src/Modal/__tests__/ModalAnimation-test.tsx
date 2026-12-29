@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react'
 import React from 'react'
-import { ModalAnimation } from '../ModalAnimation'
+import { ModalAnimation } from '@thestralui/web/react-native-compat/Modal/ModalAnimation'
 
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test

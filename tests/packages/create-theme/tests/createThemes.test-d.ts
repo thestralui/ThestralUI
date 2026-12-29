@@ -4,7 +4,7 @@ import {
   createThemes,
   type ThemeDefinitionContext,
   type ThemeNames,
-} from '../src/createThemes'
+} from '@thestralui/core/theme/createThemes'
 
 const tokens = {
   color: {

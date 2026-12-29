@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 // Each case constructs one set of handlers with one persistent gesture state.
 vi.mock('react', () => ({ useState: (initialize: () => unknown) => [initialize()] }))
 
-import { useSheetScrollViewGestures } from '../src/useSheetScrollViewGestures.native'
+import { useSheetScrollViewGestures } from '@thestralui/ui/components/overlays/sheet/use-sheet-scroll-view-gestures.native'
 
 const touch = (pageY: number) => ({ nativeEvent: { pageY } }) as any
 

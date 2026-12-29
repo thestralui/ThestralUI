@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { AppState as WebAppState } from '..'
+import { AppState as WebAppState } from '@thestralui/web/react-native-compat/AppState/index'
 
 // Require the upstream subscription contract only for change events.
 // Invalid events must still throw in the implementation itself.

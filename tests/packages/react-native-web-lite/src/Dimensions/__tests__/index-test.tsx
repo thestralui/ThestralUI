@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test, vi } from 'vitest'
-import Dimensions from '..'
+import Dimensions from '@thestralui/web/environment/Dimensions'
 
 describe('apis/Dimensions/index.js', () => {
   test('get', () => {

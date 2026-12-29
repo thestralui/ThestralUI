@@ -1,6 +1,6 @@
-import { StyleSheet } from '@thestralui/react-native-web-internals'
+import { StyleSheet } from '@thestralui/web/react-native-web-internals'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { getApplication } from '../renderApplication'
+import { getApplication } from '@thestralui/web/rendering/AppRegistry/renderApplication'
 
 declare const expect: typeof import('@jest/globals').expect
 declare const test: typeof import('@jest/globals').test

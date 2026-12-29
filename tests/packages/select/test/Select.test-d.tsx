@@ -1,4 +1,4 @@
-import { Select, type SelectContextValue } from '@thestralui/select'
+import { Select, type SelectContextValue } from 'thestralui/select'
 import { styled } from 'thestralui'
 
 const Trigger = styled(Select.Trigger, {

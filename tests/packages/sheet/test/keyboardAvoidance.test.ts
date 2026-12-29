@@ -4,12 +4,12 @@ import {
   getKeyboardAdjustedSheetY,
   getKeyboardOccludedHeight,
   getSheetReleasePosition,
-} from '../src/keyboardAvoidance'
+} from '@thestralui/ui/components/overlays/sheet/sheet.model'
 import {
   getWebKeyboardBottomInset,
   getWebKeyboardResizeHeight,
   getWebVisualViewportOffsetTop,
-} from '../src/webViewport'
+} from '@thestralui/web/environment/sheet-viewport'
 
 const originalWindow = globalThis.window
 const originalDocument = globalThis.document

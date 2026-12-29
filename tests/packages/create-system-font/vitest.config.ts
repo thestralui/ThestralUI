@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 const config: ViteUserConfigExport = defineConfig({
   resolve: {
     alias: {
-      '@thestralui/core': resolve(__dirname, './tests/coreMock.ts'),
+      '@thestralui/core/typography/create-family': resolve(__dirname, './tests/coreMock'),
     },
   },
 })

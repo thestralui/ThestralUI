@@ -1,7 +1,11 @@
 import { expect, expectTypeOf, test } from 'bun:test'
 import { createElement } from 'react'
-import { FocusGuards, Root, useFocusGuards } from '../src/FocusGuard.native'
-import type { FocusGuards as WebGuards } from '../src/FocusGuard'
+import {
+  FocusGuards,
+  Root,
+  useFocusGuards,
+} from '@thestralui/ui/behaviors/focus/FocusGuard.native'
+import type { FocusGuards as WebGuards } from '@thestralui/ui/behaviors/focus/FocusGuard'
 
 test('the native guard and its alias return the supplied child', () => {
   const child = createElement('span')

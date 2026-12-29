@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   createSelectItemRegistry,
   createSelectSelectionController,
-} from '../src/selectionController'
+} from '@thestralui/ui/components/forms/select/selection-controller'
 
 function createRegistry() {
   const registry = createSelectItemRegistry()

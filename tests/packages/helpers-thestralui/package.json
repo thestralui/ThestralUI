@@ -1,0 +1,18 @@
+{
+  "name": "@thestralui/helpers-thestralui-test",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:web": "vitest run tests"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.1.0",
+    "@thestralui/ui": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.0",
+    "thestralui": "workspace:*",
+    "vitest": "4.1.11"
+  }
+}

@@ -2,12 +2,13 @@
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "composite": false,
-    "noEmit": true,
-    "paths": {
-      "@thestralui/create-menu": ["../create-menu/src/index.tsx"],
-      "@thestralui/*": ["../../core/*", "../*", "../../packages/*"]
-    }
+    "noEmit": true
   },
-  "include": ["test/Menu.test-d.tsx"],
-  "exclude": ["types", "dist"]
+  "include": [
+    "test/Menu.test-d.tsx"
+  ],
+  "exclude": [
+    "types",
+    "dist"
+  ]
 }

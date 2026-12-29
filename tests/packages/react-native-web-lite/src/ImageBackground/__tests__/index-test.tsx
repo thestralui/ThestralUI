@@ -8,8 +8,8 @@
 import { render } from '@testing-library/react'
 import React from 'react'
 
-import Text from '../../Text'
-import ImageBackground from '..'
+import Text from '@thestralui/web/rendering/Text/index'
+import ImageBackground from '@thestralui/web/rendering/ImageBackground/index'
 
 declare const describe: typeof import('@jest/globals').describe
 declare const expect: typeof import('@jest/globals').expect

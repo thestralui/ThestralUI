@@ -9,7 +9,10 @@
  */
 
 import { describe, expectTypeOf, test } from 'vitest'
-import { type ProgressProps, type ProgressSize } from './index'
+import {
+  type ProgressProps,
+  type ProgressSize,
+} from '@thestralui/ui/components/feedback/progress/index'
 
 describe('ProgressSize', () => {
   test('accepts the named rungs', () => {

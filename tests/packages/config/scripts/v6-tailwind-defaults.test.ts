@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { tailwindColors } from '../../../../packages/content/themes/src/tailwind-colors'
+import { tailwindColors } from '@thestralui/themes/tailwind-colors'
 import {
   tailwindFontSize,
   tailwindLineHeight,
@@ -8,7 +8,7 @@ import {
   tailwindSize,
   tailwindSource,
   tailwindSpace,
-} from '../../../../packages/content/presets/src/v6-tailwind-scales.generated'
+} from '@thestralui/presets/v6-tailwind-scales.generated'
 import {
   COLOR_HELPERS_VERSION,
   TAILWIND_VERSION,
