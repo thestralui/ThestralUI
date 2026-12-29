@@ -35,7 +35,8 @@
   },
   "dependencies": {
     "@thestralui/core": "workspace:*",
-    "@thestralui/visually-hidden": "workspace:*"
+    "@thestralui/visually-hidden": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

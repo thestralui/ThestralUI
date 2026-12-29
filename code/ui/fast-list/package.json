@@ -36,7 +36,8 @@
   "dependencies": {
     "@thestralui/core": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/use-direction": "workspace:*"
+    "@thestralui/use-direction": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@legendapp/list": "3.9.2",

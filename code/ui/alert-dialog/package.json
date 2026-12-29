@@ -39,7 +39,8 @@
     "@thestralui/dialog": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/text": "workspace:*",
-    "@thestralui/use-controllable-state": "workspace:*"
+    "@thestralui/use-controllable-state": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

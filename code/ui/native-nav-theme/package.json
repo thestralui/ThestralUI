@@ -64,20 +64,15 @@
     "@thestralui/react-native-svg": "workspace:*",
     "@thestralui/react-native-web-lite": "workspace:*",
     "@thestralui/stacks": "workspace:*",
-    "@thestralui/web": "workspace:*",
-    "sf-symbols-typescript": "^2.2.0"
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
-    "@react-navigation/bottom-tabs": "8.0.0-alpha.57",
-    "@react-navigation/native": "8.0.0-alpha.51",
-    "@react-navigation/native-stack": "8.0.0-alpha.59",
     "@thestralui/build": "workspace:*",
     "@thestralui/core": "workspace:*",
     "react": "19.3.0",
     "react-test-renderer": "19.3.0",
     "vitest": "4.1.11",
     "typescript": "7.0.2",
-    "expo-router": "58.0.23",
     "react-native": "0.88.0",
     "react-native-safe-area-context": "5.10.1"
   },

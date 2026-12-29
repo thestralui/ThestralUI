@@ -33,10 +33,7 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/font-size": "workspace:*",
     "@thestralui/get-font-sized": "workspace:*",
-    "@thestralui/get-token": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",
     "@thestralui/stacks": "workspace:*",

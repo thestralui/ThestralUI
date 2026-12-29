@@ -16,9 +16,6 @@
       "path": "../../core/constants"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
       "path": "../../core/helpers"
     },
     {

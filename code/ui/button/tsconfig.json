@@ -5,12 +5,6 @@
   },
   "references": [
     {
-      "path": "../../core/font-size"
-    },
-    {
-      "path": "../../core/helpers"
-    },
-    {
       "path": "../../core/helpers-thestralui"
     },
     {

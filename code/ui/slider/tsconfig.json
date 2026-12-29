@@ -14,12 +14,6 @@
       "path": "../../core/core"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
-      "path": "../../core/get-token"
-    },
-    {
       "path": "../../core/helpers"
     },
     {
@@ -30,9 +24,6 @@
     },
     {
       "path": "../../core/use-controllable-state"
-    },
-    {
-      "path": "../../core/use-debounce"
     },
     {
       "path": "../../core/use-direction"

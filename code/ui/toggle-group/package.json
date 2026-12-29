@@ -35,12 +35,8 @@
   "dependencies": {
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
     "@thestralui/focusable": "workspace:*",
-    "@thestralui/font-size": "workspace:*",
-    "@thestralui/get-token": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/roving-focus": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",

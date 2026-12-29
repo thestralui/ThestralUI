@@ -37,12 +37,9 @@
     "@thestralui/create-menu": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/image": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
-    "@thestralui/popover": "workspace:*",
     "@thestralui/popper": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/use-callback-ref": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/web": "workspace:*"
   },

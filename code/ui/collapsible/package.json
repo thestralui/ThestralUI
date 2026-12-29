@@ -34,11 +34,8 @@
   },
   "dependencies": {
     "@thestralui/animate-presence": "workspace:*",
-    "@thestralui/compose-refs": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/web": "workspace:*"

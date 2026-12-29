@@ -8,19 +8,7 @@
       "path": "../../core/constants"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
-      "path": "../../core/font-size"
-    },
-    {
-      "path": "../../core/get-token"
-    },
-    {
       "path": "../../core/helpers"
-    },
-    {
-      "path": "../../core/helpers-thestralui"
     },
     {
       "path": "../../core/use-controllable-state"
