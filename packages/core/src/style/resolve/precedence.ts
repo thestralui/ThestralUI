@@ -217,6 +217,32 @@ export function recordContribution(
   )
 }
 
+// An active clause replaces an equally important earlier clause.
+function inlinePriority(entry: AtomicSlotEntry) {
+  const condition = entry[2]
+  return !condition ? 0 : condition & 1 ? Math.floor(condition / 256) : -1
+}
+
+// Native and prebuilt island renderers never write CSS records. Keep the
+// cascade sorter and the class registration callback out of those bundles.
+export function resolveInlineStyleSlots(
+  slots: Map<string, AtomicSlotEntry[]>,
+  inline: (winner: AtomicSlotEntry) => void
+) {
+  for (const entries of slots.values()) {
+    let winner: AtomicSlotEntry | undefined
+    let importance = 0
+    for (const entry of entries) {
+      const next = inlinePriority(entry)
+      if (next >= importance) {
+        importance = next
+        winner = entry
+      }
+    }
+    if (winner) inline(winner)
+  }
+}
+
 // Select the winning inline value and keep CSS records in cascade order.
 // The caller owns insertion, style mutation and any frame-level capture.
 export function resolveStyleSlots<State>(
@@ -230,7 +256,7 @@ export function resolveStyleSlots<State>(
   for (const [property, entries] of slots) {
     let cssEntries: AtomicSlotEntry[] | undefined
     let inlineWinner: AtomicSlotEntry | undefined
-    let importance = -1
+    let importance = 0
     for (let index = 0; index < entries.length; index++) {
       const entry = entries[index]
       const flags = entry[7]!
@@ -253,8 +279,8 @@ export function resolveStyleSlots<State>(
         }
         if (index === cssEntries.length) cssEntries.push(entry)
         else cssEntries.splice(index, 0, entry)
-      } else if (!entry[2] || entry[2] & 1) {
-        const next = entry[2] ? Math.floor(entry[2] / 256) : 0
+      } else {
+        const next = inlinePriority(entry)
         if (next >= importance) {
           importance = next
           inlineWinner = entry

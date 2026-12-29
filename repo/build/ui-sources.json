@@ -428,9 +428,6 @@
       "../../../contracts/src/styling/syntax": "../contracts/syntax",
       "../runtime/grammar": "@thestralui/style-grammar/runtime"
     },
-    "ui/src/styling/styleStaticConfig.ts": {
-      "./helpers": "@thestralui/helpers"
-    },
     "ui/src/styling/styled.tsx": {
       "../runtime/ports/setupReactNative": "./setupReactNative",
       "./helpers": "@thestralui/helpers"

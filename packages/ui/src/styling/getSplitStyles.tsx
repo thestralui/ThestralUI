@@ -1,6 +1,5 @@
 import type { TextStyle as NativeTextStyle } from './types/native'
-// leaf subpath on purpose, see grammarConfig
-import { getTransitionResolver } from '../runtime/transitionResolver'
+import type { TransitionResolver } from '../runtime/transitionResolver'
 import { isAndroid, isClient, supportsDynamicColorIOS } from '../runtime/environment'
 import {
   needsDefaultAndroidTypeface,
@@ -8,6 +7,8 @@ import {
   stylePropsAll,
   stylePropsInput,
   stylePropsTransform,
+  stylePropsText,
+  validStyles as viewStyles,
 } from './helpers'
 import {
   addTransformValue,
@@ -78,11 +79,7 @@ import {
   conditionFromKey,
   classifyConditionalObject,
 } from './styleCondition'
-import {
-  getComponentStyleProps,
-  getStyleStaticConfig,
-  type StyleStaticConfig,
-} from './styleStaticConfig'
+import type { StyleStaticConfig } from './styleStaticConfig'
 import { mergeFrontendCondition, type FrontendClassSink } from './styleFrontend'
 import {
   nativeTextInputColorProps,
@@ -90,7 +87,7 @@ import {
 } from '../runtime/ports/nativeStyleEngine'
 import { warnOnce, warnRefusedValue } from '../runtime/warnOnce'
 
-export { getStyleStaticConfig, isValidStyleKey }
+export { isValidStyleKey }
 
 import { extractValueFromDynamic, isColorStyleKey } from './theme/getDynamicVal'
 import { getDynamicEnv } from './styledDynamic'
@@ -118,13 +115,19 @@ import {
 } from './styleProvenance'
 import { THEME_REF_PREFIX } from '../../../core/src/theme/themeRef'
 import { transformsToString } from './transformsToString'
-import { isStylePiece, isStylePieceCacheable, commitStyleClasses } from './style'
+import {
+  isStylePiece,
+  isStylePieceCacheable,
+  commitStyleClasses,
+  createStylePiece,
+} from './style'
 import {
   writeStyleSlot,
   recordNormalize,
   recordRetract,
   recordContribution,
   resolveStyleSlots,
+  resolveInlineStyleSlots,
   claimStyleLayer,
   styleGroup,
   clearStyleSlot,
@@ -391,7 +394,7 @@ function contributeProp(
             ? `${pass[passClassName]} ${candidate}`
             : candidate
           if (resolveClassName) {
-            if (pass[passShouldDoClasses]) {
+            if (canGenerateCSS && pass[passShouldDoClasses]) {
               completeResolvedStyles(styleState)
               flushDirectStyles(styleState, true)
             }
@@ -414,7 +417,8 @@ function contributeProp(
   }
 
   if (keyInit === HOC_CLASSNAME_MARKER) {
-    if (valInit) {
+    // Only class-generating frames can supply a structured class handoff.
+    if (canGenerateCSS && valInit) {
       const [hocClassNames, hocSlots, fromSlot] = valInit as HOCClassNames
       const direct = styleState as DirectState
       const layers = (direct.flatPropertyLayers ||= new Map())
@@ -645,7 +649,7 @@ function contributeProp(
       // here and another there. a transition made only of css timings needs no
       // driver and falls through to the ordinary style path, and a bundle with
       // no driver in it has no resolver because it has no presets to resolve.
-      const transitions = getTransitionResolver()
+      const transitions = runtime().motion as TransitionResolver | undefined
       const resolved = transitions?.resolve(valInit, { animations: driverAnimations })
       if (resolved?.fused) {
         if (driverOutputStyle === 'css' && process.env.IS_STATIC === 'is_static') {
@@ -664,7 +668,6 @@ function contributeProp(
 
   let isValidStyleKeyInit = isValidStyleKey(keyInit, validStyles)
 
-  // this is all for partially optimized (not flattened)... maybe worth removing?
   if (process.env.THESTRALUI_TARGET === 'web') {
     // standard data attributes are view props, never styles or styled-context
     // values. Context providers receive arbitrary JSX attributes, so handle
@@ -945,7 +948,9 @@ function contributeProp(
       !(
         keyInit === 'transition' &&
         typeof valInit === 'string' &&
-        !getTransitionResolver()?.resolve(valInit, { animations: driverAnimations }).fused
+        !(runtime().motion as TransitionResolver | undefined)?.resolve(valInit, {
+          animations: driverAnimations,
+        }).fused
       )
     ) {
       if (!isProd && process.env.NODE_ENV === 'development' && debug === 'verbose') {
@@ -1379,7 +1384,7 @@ export const getSplitStyles: StyleSplitter = (
   }
 
   className = pass[passClassName]
-  shouldDoClasses = pass[passShouldDoClasses]
+  shouldDoClasses = canGenerateCSS && pass[passShouldDoClasses]
   const containerValue: boolean | string | undefined = pass[passContainerValue]
   let containerName: string | undefined = pass[passContainerName]
   let containerType: string | undefined = pass[passContainerType]
@@ -1422,7 +1427,7 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
 
-  if (styleProps.stylePieceEntries) {
+  if (canGenerateCSS && styleProps.stylePieceEntries) {
     const slots = (styleState as DirectState).flatSlots
     if (slots) {
       for (const [slot, entries] of slots) styleProps.stylePieceEntries[slot] = entries
@@ -1438,20 +1443,21 @@ export const getSplitStyles: StyleSplitter = (
   if (styleProps.isStatic) {
     // A live font scale cannot be folded into a build-time style.
     if (styleState.readRuntimeTextScale) return null
-    for (const property in classNames) {
-      const identifier = classNames[property]
-      if (rulesToInsert[identifier]) continue
-      const rules = getRulesForIdentifier(identifier)
-      if (rules) {
-        rulesToInsert[identifier] = [
-          property,
-          '',
-          identifier,
-          undefined,
-          rules,
-        ] as StyleObject
+    if (canGenerateCSS)
+      for (const property in classNames) {
+        const identifier = classNames[property]
+        if (rulesToInsert[identifier]) continue
+        const rules = getRulesForIdentifier(identifier)
+        if (rules) {
+          rulesToInsert[identifier] = [
+            property,
+            '',
+            identifier,
+            undefined,
+            rules,
+          ] as StyleObject
+        }
       }
-    }
   }
 
   // hand the selected transition to animation drivers and keep it out of native
@@ -1829,9 +1835,10 @@ export const getSplitStyles: StyleSplitter = (
         // Pass structured declarations through a styled slot boundary.
         // Raw class strings cannot resolve child precedence independently
         // of which rule was first inserted in the document.
-        const passClassNames = isHOC || (asChild && isThestralUIElement(props.children))
+        const passClassNames =
+          canGenerateCSS && (isHOC || (asChild && isThestralUIElement(props.children)))
         let hasPropertyClassNames = false
-        if (classNames) {
+        if (canGenerateCSS) {
           for (const key in classNames) {
             hasPropertyClassNames = true
             if (!passClassNames) finalClassName += ` ${classNames[key]}`
@@ -1839,7 +1846,7 @@ export const getSplitStyles: StyleSplitter = (
         }
         if (groupClassName) finalClassName += ` ${groupClassName}`
         if (className) finalClassName += ` ${className}`
-        if (passClassNames && hasPropertyClassNames) {
+        if (canGenerateCSS && passClassNames && hasPropertyClassNames) {
           viewProps[HOC_CLASSNAME_MARKER] = [
             classNames,
             (styleState as DirectState).flatCapturedSlots,
@@ -1902,6 +1909,33 @@ export const getSplitStyles: StyleSplitter = (
   return result
 }
 
+export function getStyleStaticConfig(
+  staticConfig: StaticConfig,
+  conf: ThestralUIInternalConfig
+): StyleStaticConfig {
+  return getConfigRevisionState(conf).styleStaticConfig(
+    staticConfig,
+    conf,
+    getComponentStyleProps(staticConfig),
+    (definition, layer) => {
+      const piece = createStylePiece(definition)
+      if (canGenerateCSS) compileStylePieceRuntime(piece, layer ?? 'style')
+      return piece
+    }
+  )
+}
+
+function getComponentStyleProps(staticConfig: StaticConfig) {
+  return (
+    staticConfig.validStyles ||
+    (staticConfig.isInput
+      ? stylePropsInput
+      : staticConfig.isText
+        ? stylePropsText
+        : viewStyles)
+  )
+}
+
 const stylePieceStaticConfig = {
   acceptsClassName: true,
   isText: true,
@@ -1931,7 +1965,7 @@ function styleStore() {
   return (runtime().styling ??= createStyleStore()) as ReturnType<typeof createStyleStore>
 }
 
-export const compileStylePieceRuntime = (piece: StylePiece, layer: 'base' | 'style') => {
+const compileStylePieceRuntime = (piece: StylePiece, layer: 'base' | 'style') => {
   if (!canGenerateCSS) return
   const conf = getConfigMaybe()
   if (!conf) return
@@ -2395,7 +2429,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
     direct.flatWebShadow = undefined
   }
 
-  if (state.flatShouldDoClasses && state.transformAccumulator) {
+  if (canGenerateCSS && state.flatShouldDoClasses && state.transformAccumulator) {
     const transform = finalizeTransformAccumulator(state.transformAccumulator)
     state.transformAccumulator = undefined
     writeStyleRecord(
@@ -2411,33 +2445,36 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
   const slots = direct.flatSlots
   if (!slots) return
 
-  const capture =
-    state.staticConfig.isHOC ||
-    (process.env.THESTRALUI_TARGET === 'web' &&
-      state.props.asChild &&
-      isThestralUIElement(state.props.children))
-      ? (direct.flatCapturedSlots ||= new Map())
-      : undefined
-  resolveStyleSlots(
-    slots,
-    state.flatShouldDoClasses,
-    capture,
-    direct,
-    registerAtomicSlot,
-    (inlineWinner) => {
-      if (inlineWinner[7]! & recordRetract) {
-        if (state.style) delete state.style[inlineWinner[0] as keyof TextStyle]
-      } else {
-        merge(
-          state,
-          inlineWinner[0],
-          inlineWinner[1],
-          !(inlineWinner[7]! & recordNormalize),
-          inlineWinner[6] !== undefined ? inlineWinner[6] : inlineWinner[1]
-        )
-      }
+  const writeInline = (inlineWinner: AtomicSlotEntry) => {
+    if (inlineWinner[7]! & recordRetract) {
+      if (state.style) delete state.style[inlineWinner[0] as keyof TextStyle]
+    } else {
+      merge(
+        state,
+        inlineWinner[0],
+        inlineWinner[1],
+        !(inlineWinner[7]! & recordNormalize),
+        inlineWinner[6] !== undefined ? inlineWinner[6] : inlineWinner[1]
+      )
     }
-  )
+  }
+  if (canGenerateCSS) {
+    const capture =
+      state.staticConfig.isHOC ||
+      (state.props.asChild && isThestralUIElement(state.props.children))
+        ? (direct.flatCapturedSlots ||= new Map())
+        : undefined
+    resolveStyleSlots(
+      slots,
+      state.flatShouldDoClasses,
+      capture,
+      direct,
+      registerAtomicSlot,
+      writeInline
+    )
+  } else {
+    resolveInlineStyleSlots(slots, writeInline)
+  }
   direct.flatSlots = undefined
 }
 
