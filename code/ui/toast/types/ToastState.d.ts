@@ -49,128 +49,35 @@ export interface PromiseData<Data = any> {
     finally?: () => void;
 }
 type TitleT = React.ReactNode | (() => React.ReactNode);
-/**
- * Observer class that manages toast state globally.
- * Follows the pattern from Sonner for a clean, decoupled architecture.
- */
-declare class Observer {
-    subscribers: Array<(toast: ToastUpdate) => void>;
-    toasts: ToastT[];
-    dismissedToasts: Set<string | number>;
-    /**
-     * Subscribe to toast state changes.
-     * Returns an unsubscribe function.
-     */
-    subscribe: (subscriber: (toast: ToastUpdate) => void) => () => void;
-    private nextId;
-    private resolveId;
-    create: (data: ExternalToast & {
-        title?: TitleT;
-        type?: ToastType;
-        promise?: PromiseT;
-        jsx?: React.ReactElement;
-    }) => string | number;
-    retire: (toast: ToastT) => boolean;
-    dismiss: (id?: string | number) => string | number | undefined;
-    /**
-     * Show a basic toast message
-     */
-    message: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show a success toast
-     */
-    success: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show an error toast
-     */
-    error: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show a warning toast
-     */
-    warning: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show an info toast
-     */
-    info: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show a loading toast
-     */
-    loading: (title: TitleT, data?: ExternalToast) => string | number;
-    /**
-     * Show a toast for a promise, automatically transitioning through
-     * loading -> success/error states
-     */
-    promise: <ToastData>(promise: PromiseT<ToastData>, data?: PromiseData<ToastData>) => {
-        unwrap: () => Promise<ToastData>;
-    } | (string & {
-        unwrap: () => Promise<ToastData>;
-    }) | (number & {
-        unwrap: () => Promise<ToastData>;
-    }) | undefined;
-    /**
-     * Show a custom JSX toast
-     */
-    custom: (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => string | number;
-    /**
-     * Get all active (non-dismissed) toasts
-     */
-    getActiveToasts: () => ToastT[];
-    /**
-     * Get full toast history
-     */
-    getHistory: () => ToastT[];
-}
-export declare const ToastState: Observer;
-declare const toastFunction: (title: TitleT, data?: ExternalToast) => string | number;
-declare const getHistory: () => ToastT[];
-declare const getToasts: () => ToastT[];
-/**
- * Main toast API - call directly or use methods like toast.success()
- *
- * @example
- * // basic usage
- * toast('Hello world')
- *
- * // with type
- * toast.success('Saved!')
- * toast.error('Something went wrong')
- *
- * // with options
- * toast('Hello', { duration: 5000 })
- *
- * // promise toast
- * toast.promise(fetch('/api'), {
- *   loading: 'Loading...',
- *   success: 'Done!',
- *   error: 'Failed'
- * })
- *
- * // custom JSX
- * toast.custom((id) => <MyToast id={id} />)
- *
- * // dismiss
- * const id = toast('Hello')
- * toast.dismiss(id)
- * toast.dismiss() // dismiss all
- */
+export declare const ToastState: {
+    readonly subscribe: (subscriber: (toast: ToastUpdate) => void) => () => void;
+    readonly retire: (toast: ToastT) => boolean;
+    readonly dismissedToasts: Set<string | number>;
+    readonly dismiss: (id?: string | number) => string | number | undefined;
+    readonly native: {
+        next: number;
+        indicator?: object;
+    };
+};
+declare function toastFunction(title: TitleT, data?: ExternalToast): string | number;
 export declare const toast: typeof toastFunction & {
     success: (title: TitleT, data?: ExternalToast) => string | number;
     error: (title: TitleT, data?: ExternalToast) => string | number;
     warning: (title: TitleT, data?: ExternalToast) => string | number;
     info: (title: TitleT, data?: ExternalToast) => string | number;
     loading: (title: TitleT, data?: ExternalToast) => string | number;
-    promise: <ToastData>(promise: PromiseT<ToastData>, data?: PromiseData<ToastData> | undefined) => {
-        unwrap: () => Promise<ToastData>;
+    promise: <Data>(promise: PromiseT<Data>, options?: PromiseData<Data>) => {
+        unwrap: () => Promise<Data>;
     } | (string & {
-        unwrap: () => Promise<ToastData>;
+        unwrap: () => Promise<Data>;
     }) | (number & {
-        unwrap: () => Promise<ToastData>;
+        unwrap: () => Promise<Data>;
     }) | undefined;
     custom: (jsx: (id: string | number) => React.ReactElement, data?: ExternalToast) => string | number;
     dismiss: (id?: string | number) => string | number | undefined;
-    message: (title: TitleT, data?: ExternalToast) => string | number;
-    getHistory: typeof getHistory;
-    getToasts: typeof getToasts;
+    message: typeof toastFunction;
+    getHistory: () => ToastT[];
+    getToasts: () => ToastT[];
 };
 export type { NativeToastRef };
 //# sourceMappingURL=ToastState.d.ts.map

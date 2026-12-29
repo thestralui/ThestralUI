@@ -1,0 +1,189 @@
+import { useConstant } from '../../../hooks/use-constant'
+import type {
+  GestureResponderEvent,
+  ScrollViewInstance as RNScrollView,
+} from '../../../styling/ports/native-host'
+import type { ScrollBridge } from './sheet.types'
+
+interface ResponderState {
+  lastPageY: number
+  dragAt: number
+  dys: number[]
+  isScrolling: boolean
+  isDraggingScrollArea: boolean
+  scrollEngaged: boolean
+  prevScrollY: number
+  handoffOccurred: boolean
+  handoffDragOffset: number
+}
+
+interface UseSheetScrollViewGesturesProps {
+  scrollRef: React.RefObject<RNScrollView | null>
+  scrollBridge: ScrollBridge
+  hasScrollableContent: boolean
+  scrollEnabled: boolean
+  setScrollEnabled: (enabled: boolean, lockTo?: number) => void
+}
+
+/**
+ * Native gesture handling for Sheet ScrollView.
+ * Returns responder props for the ScrollView component.
+ */
+export function useSheetScrollViewGestures({
+  scrollBridge,
+  hasScrollableContent,
+  scrollEnabled,
+  setScrollEnabled,
+}: UseSheetScrollViewGesturesProps) {
+  const state = useConstant<ResponderState>(() => ({
+    lastPageY: 0,
+    dragAt: 0,
+    dys: [],
+    isScrolling: false,
+    isDraggingScrollArea: false,
+    scrollEngaged: false,
+    prevScrollY: 0,
+    handoffOccurred: false,
+    handoffDragOffset: 0,
+  }))
+
+  return createScrollResponders(
+    { scrollBridge, hasScrollableContent, scrollEnabled, setScrollEnabled },
+    state
+  )
+}
+
+// Touch handlers own the bridge's mutable scroll origin and lock. They are
+// recreated with each set of props while the in-flight gesture stays intact.
+function createScrollResponders(
+  {
+    scrollBridge,
+    hasScrollableContent,
+    scrollEnabled,
+    setScrollEnabled,
+  }: Omit<UseSheetScrollViewGesturesProps, 'scrollRef'>,
+  state: ResponderState
+) {
+  const release = () => {
+    const s = state
+    if (!s.isDraggingScrollArea) return
+
+    s.isDraggingScrollArea = false
+    scrollBridge.scrollStartY = -1
+    scrollBridge.scrollLock = false
+    s.isScrolling = false
+    s.scrollEngaged = false
+    s.prevScrollY = 0
+    s.handoffOccurred = false
+    s.handoffDragOffset = 0
+    setScrollEnabled(true)
+
+    let vy = 0
+    if (s.dys.length) {
+      const recentDys = s.dys.slice(-10)
+      const dist = recentDys.reduce((a, b) => a + b, 0)
+      vy = (dist / recentDys.length) * 0.04
+    }
+    s.dys = []
+
+    scrollBridge.release({ dragAt: s.dragAt, vy })
+  }
+
+  // RN ScrollView overrides onStartShouldSetResponder but forwards onTouchStart,
+  // so this is where each touch gets a fresh baseline
+  const onTouchStart = (e: GestureResponderEvent) => {
+    const s = state
+    s.lastPageY = e.nativeEvent.pageY
+    scrollBridge.scrollStartY = -1
+    s.isDraggingScrollArea = true
+    s.scrollEngaged = scrollBridge.y > 0
+    s.prevScrollY = scrollBridge.y
+    s.handoffOccurred = false
+    s.handoffDragOffset = 0
+  }
+
+  const onMoveShouldSetResponder = (e: GestureResponderEvent) => {
+    if (!scrollEnabled) return false
+    const s = state
+    const { pageY } = e.nativeEvent
+    if (s.lastPageY === 0) {
+      s.lastPageY = pageY
+      return false
+    }
+    return Math.abs(pageY - s.lastPageY) > 10
+  }
+
+  const onResponderMove = (e: GestureResponderEvent) => {
+    const s = state
+    const { pageY } = e.nativeEvent
+
+    if (!s.isScrolling && scrollBridge.scrollStartY === -1) {
+      scrollBridge.scrollStartY = pageY
+      s.lastPageY = pageY
+    }
+
+    const dragAt = pageY - scrollBridge.scrollStartY
+    const dy = pageY - s.lastPageY
+    s.lastPageY = pageY
+    const isDraggingDown = dy > 0
+    const isPaneAtTop = scrollBridge.paneY <= scrollBridge.paneMinY + 5
+    const currentScrollY = scrollBridge.y
+
+    if (currentScrollY > 0) s.scrollEngaged = true
+
+    const wasScrolledNowAtZero =
+      s.scrollEngaged && s.prevScrollY > 0 && currentScrollY <= 0
+
+    if (wasScrolledNowAtZero && !s.handoffOccurred) {
+      s.handoffOccurred = true
+      s.handoffDragOffset = 0
+    }
+
+    s.prevScrollY = currentScrollY
+
+    let panHandles: boolean
+    if (!isPaneAtTop) {
+      panHandles = isDraggingDown ? currentScrollY <= 0 || !hasScrollableContent : true
+    } else if (isDraggingDown) {
+      if (currentScrollY > 0 && hasScrollableContent && !s.handoffOccurred) {
+        panHandles = false
+      } else {
+        panHandles = s.handoffOccurred || wasScrolledNowAtZero || currentScrollY <= 0
+      }
+    } else {
+      panHandles = !hasScrollableContent
+      if (!panHandles) {
+        s.handoffOccurred = false
+        s.handoffDragOffset = 0
+        s.scrollEngaged = currentScrollY > 0
+        s.prevScrollY = currentScrollY
+        s.isScrolling = true
+        scrollBridge.scrollLock = true
+        setScrollEnabled(true)
+        return
+      }
+    }
+
+    if (panHandles) {
+      setScrollEnabled(false)
+      let effectiveDragAt = dragAt
+      if (s.handoffOccurred) {
+        s.handoffDragOffset += dy
+        effectiveDragAt = s.handoffDragOffset
+      }
+      scrollBridge.drag(effectiveDragAt)
+      s.dragAt = effectiveDragAt
+      s.dys.push(dy)
+      if (s.dys.length > 100) s.dys = s.dys.slice(-10)
+    } else {
+      setScrollEnabled(true)
+    }
+  }
+
+  return {
+    onResponderRelease: release,
+    onTouchStart,
+    onMoveShouldSetResponder,
+    onResponderMove,
+  }
+}

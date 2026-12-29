@@ -24,3 +24,9 @@ export function blockSelection(target: PointerHost) {
   doc.addEventListener('selectstart', block, true)
   return () => doc.removeEventListener('selectstart', block, true)
 }
+
+export function isInteractiveTarget(host: unknown) {
+  return !!(host as HTMLButtonElement).closest(
+    'button, a, input, textarea, select, [role="button"]'
+  )
+}

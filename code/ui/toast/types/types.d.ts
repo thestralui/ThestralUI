@@ -1,6 +1,6 @@
 import type { NativeToastRef } from './contracts/toasts.js';
 export type { NativeToastRef } from './contracts/toasts.js';
-export type SwipeDirection = 'vertical' | 'up' | 'down' | 'horizontal' | 'left' | 'right' | 'auto';
+export type { SwipeDirection } from './swipeDirection.js';
 type BurntLayout = {
     iconSize?: {
         width: number;

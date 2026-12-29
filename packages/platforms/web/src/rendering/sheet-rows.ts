@@ -2,12 +2,14 @@
 // actual rows so resizing, scrolling and an animated drag all update the
 // accessible subtree without overwriting inert set by the application.
 export function observeSheetRows(frame: Element) {
+  const Observer = frame.ownerDocument?.defaultView?.IntersectionObserver
+  if (!Observer || !('children' in frame)) return
   const hidden = new Set<Element>()
   function restore(row: Element) {
     if (hidden.delete(row)) row.removeAttribute('inert')
   }
   let active = true
-  const observer = new IntersectionObserver(
+  const observer = new Observer(
     (entries) => {
       if (!active) return
       for (const { target, rootBounds, boundingClientRect } of entries) {

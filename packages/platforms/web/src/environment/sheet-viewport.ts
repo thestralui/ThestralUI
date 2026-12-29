@@ -23,6 +23,9 @@ import { viewport } from './viewport'
 // don't read as a full keyboard. a real soft keyboard is well above this.
 export const MIN_KEYBOARD_HEIGHT = 80
 
+const sheetView = () => (typeof window === 'undefined' ? undefined : window)
+const sheetDocument = () => globalThis.document
+
 export function isEditableElement(el: Element | null): boolean {
   return !!(
     el &&
@@ -37,11 +40,12 @@ export function isEditableElement(el: Element | null): boolean {
  * visualViewport), so it stays constant while the keyboard animates in/out.
  */
 export function getStableLayoutViewportHeight(): number {
-  if (typeof window === 'undefined') return 0
-  const ch = globalThis.document?.documentElement?.clientHeight || 0
+  const view = sheetView()
+  if (!view) return 0
+  const ch = sheetDocument()?.documentElement?.clientHeight || 0
   if (ch > 0) return ch
   // fallback when clientHeight is unavailable (SSR / detached): best effort
-  return Math.max(window.innerHeight || 0, window.visualViewport?.height || 0)
+  return Math.max(view.innerHeight || 0, view.visualViewport?.height || 0)
 }
 
 /**
@@ -60,9 +64,9 @@ export function getStableLayoutViewportHeight(): number {
  * fully past the maximum the viewport could ever expose.
  */
 export function trackSheetViewport(report?: (height: number) => void) {
-  if (typeof window === 'undefined') return () => {}
-  const owner = window
-  const root = owner.document?.documentElement ?? globalThis.document?.documentElement
+  const owner = sheetView()
+  if (!owner) return () => {}
+  const root = owner.document?.documentElement ?? sheetDocument()?.documentElement
   const state = viewport(owner)
   const sheet = state.sheet
   let previous: number | undefined
@@ -130,4 +134,96 @@ export function getWebVisualViewportOffsetTop(): number {
  */
 export function getWebKeyboardBottomInset(): number {
   return getViewportInset(getWebVisualViewportOffsetTop())
+}
+
+export function dismissEditable() {
+  const active = sheetDocument()?.activeElement as NonNullable<
+    ParentNode['parentElement']
+  > | null
+  if (isEditableElement(active)) active?.blur?.()
+}
+
+export function observeSheetKeyboard(update: (editable: boolean) => void) {
+  const view = sheetView()
+  const vv = view?.visualViewport
+  if (!view || !vv) return
+  const notify = () => update(isEditableElement(sheetDocument().activeElement))
+  // Safari pans the visual viewport during focus even after its height has settled.
+  vv.addEventListener('resize', notify)
+  vv.addEventListener('scroll', notify)
+  view.addEventListener('focusin', notify)
+  view.addEventListener('focusout', notify)
+  notify()
+  return () => {
+    vv.removeEventListener('resize', notify)
+    vv.removeEventListener('scroll', notify)
+    view.removeEventListener('focusin', notify)
+    view.removeEventListener('focusout', notify)
+  }
+}
+
+export function observeFocusedInput(schedule: () => void) {
+  const view = sheetView()
+  view?.addEventListener('focusin', schedule)
+  view?.visualViewport?.addEventListener('resize', schedule)
+  return () => {
+    view?.removeEventListener('focusin', schedule)
+    view?.visualViewport?.removeEventListener('resize', schedule)
+  }
+}
+
+export function measureFocusedInput(host: unknown) {
+  const node = host as NonNullable<ParentNode['parentElement']> | undefined
+  const active = node?.ownerDocument.activeElement
+  if (!node || !active || !isEditableElement(active) || !node.contains(active)) return
+  return {
+    activeRect: active.getBoundingClientRect(),
+    nodeRect: node.getBoundingClientRect(),
+    top: node.scrollTop,
+    max: Math.max(0, node.scrollHeight - node.clientHeight),
+    scroll(top: number) {
+      node.scrollTop = top
+    },
+  }
+}
+
+export function suspendSheetSelection() {
+  const doc = sheetDocument()
+  const style = doc.createElement('style')
+  style.textContent =
+    ':root * { user-select: none !important; -webkit-user-select: none !important; }'
+  doc.head.appendChild(style)
+  return () => style.remove()
+}
+
+export function sheetEscapeTarget(host: unknown): {
+  doc: React.ComponentRef<'span'>['ownerDocument']
+  listen(escape: (event: KeyboardEvent) => void): () => void
+} {
+  const doc = (host as ParentNode | null)?.ownerDocument ?? sheetDocument()
+  const view = doc.defaultView
+  return {
+    doc,
+    listen(escape: (event: KeyboardEvent) => void) {
+      view?.addEventListener('keydown', escape)
+      return () => view?.removeEventListener('keydown', escape)
+    },
+  }
+}
+
+type SheetScroller = NonNullable<ParentNode['parentElement']>
+
+export function sheetScrollEvent(node: SheetScroller, y: number) {
+  return {
+    nativeEvent: {
+      contentOffset: { x: node.scrollLeft, y },
+      contentSize: { height: node.scrollHeight, width: node.scrollWidth },
+      layoutMeasurement: { height: node.offsetHeight, width: node.offsetWidth },
+    },
+    timeStamp: Date.now(),
+  }
+}
+
+export function sheetContains(host: SheetScroller, target: unknown) {
+  return host.contains(target as ReturnType<SheetScroller['getRootNode']>)
 }

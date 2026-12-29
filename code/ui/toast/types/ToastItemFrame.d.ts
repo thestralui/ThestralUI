@@ -5,7 +5,7 @@
  * These keep ONLY the structural allowlist (layout, hit targets, positioning,
  * cursor/userSelect, native `render:'button'`). The v2-look skin (background,
  * border, radius, padding, shadow, hover/press/focus color styling, text color)
- * lives in the thestralui skin (code/ui/thestralui/src/components/Toast.tsx), which is
+ * lives in the thestralui skin (toast.skin.tsx), which is
  * also the shadcn registry source.
  */
 export declare const ToastPositionWrapper: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {}, import("@thestralui/core").StaticConfigPublic>;

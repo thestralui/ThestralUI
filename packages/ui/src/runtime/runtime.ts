@@ -9,8 +9,14 @@ export interface Runtime<Config> {
   evaluationConfig?: Config
   warned?: boolean
   pending?: boolean
-  systemUi?: { menus?: object }
-  overlay?: { portal?: object }
+  menuContext?: object
+  presentationContext?: object
+  systemUi?: { menus?: object; toasts?: { dispose(): void } }
+  overlay?: {
+    portal?: object
+    popovers?: Set<(open: boolean) => void>
+    tooltips?: Set<(open: boolean) => void>
+  }
   motion?: unknown
   styling?: object
   classes?: WeakMap<object, Record<string, string>>
@@ -67,11 +73,19 @@ export function getRuntime<Config = unknown>() {
 }
 
 function dispose(this: Runtime<unknown>) {
+  this.systemUi?.toasts?.dispose()
   this.media?.unlisten()
   this.input?.web?.release?.()
   // Driver registration outlives a mounted app, as does the realm slot itself.
   for (const key of Object.keys(this) as (keyof Runtime<unknown>)[]) {
-    if (key !== 'version' && key !== 'dispose' && key !== 'motion') delete this[key]
+    if (
+      key !== 'version' &&
+      key !== 'dispose' &&
+      key !== 'motion' &&
+      key !== 'menuContext' &&
+      key !== 'presentationContext'
+    )
+      delete this[key]
   }
 }
 

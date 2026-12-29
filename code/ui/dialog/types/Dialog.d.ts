@@ -1,4 +1,4 @@
-import type { FrameFocusCaptureProps, GetProps, NativeValue, OnTransition, ThestralUIElement, ViewProps } from '@thestralui/core';
+import type { FrameFocusCaptureProps, GetProps, OnTransition, ThestralUIElement, NativeValue, ViewProps } from '@thestralui/core';
 import type { DismissableProps } from '@thestralui/dismissable';
 import type { FocusScopeProps } from '@thestralui/focus-scope';
 import type { YStackProps } from '@thestralui/stacks';

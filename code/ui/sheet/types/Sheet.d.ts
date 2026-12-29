@@ -1,4 +1,4 @@
-import { type ThestralUIElement, type ViewProps } from '@thestralui/core';
+import { type ViewProps, type ThestralUIElement } from '@thestralui/core';
 import type { FunctionComponent, Ref } from 'react';
 import type { ViewInstance as RNView } from '@thestralui/react-native-types';
 import { useAnimatedPosition } from './SheetContext.js';

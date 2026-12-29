@@ -2,7 +2,7 @@ import { getGestures } from '../../core/native/src/runtime'
 import { renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { getGestureHandlerState } from '../sheet/src/gestureState'
-import { useGestureHandlerPan } from '../sheet/src/useGestureHandlerPan.web'
+import { useWebSheetPan as useGestureHandlerPan } from '../sheet/src/GestureSheetContext'
 
 afterEach(() => {
   delete getGestures().sheet

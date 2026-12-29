@@ -146,6 +146,7 @@
 /native-registry/src/specs/ThestralUIRegistry.nitro.ts
 /native-registry/src/types.ts
 /native/android-typography.cjs
+/native/src/SubmenuNavigation.tsx
 /native/src/burntPeer.ts
 /native/src/commandMenu.tsx
 /native/src/composeMenu.native.tsx
@@ -162,6 +163,7 @@
 /native/src/glassHosts.ts
 /native/src/loadExpoMenu.ts
 /native/src/menuTypes.ts
+/native/src/nativeMenuContext.ts
 /native/src/onePortal.tsx
 /native/src/pressGesture.ts
 /native/src/pressOwnership.ts

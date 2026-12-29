@@ -9,7 +9,4 @@ export type AlertDialogPart = 'trigger' | 'title' | 'description' | 'action' | '
 export type AlertDialogPartStaticConfig = {
     [ALERT_DIALOG_PART]?: AlertDialogPart;
 };
-export declare const markAlertDialogPart: (component: {
-    staticConfig: object;
-}, part: AlertDialogPart) => void;
 //# sourceMappingURL=alertDialogPart.d.ts.map

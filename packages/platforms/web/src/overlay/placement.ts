@@ -1,10 +1,9 @@
+import { DocumentMarker } from '../rendering/document-marker'
 type Host = NonNullable<ParentNode['parentElement']>
 type Viewport = NonNullable<Host['ownerDocument']['defaultView']>
-export function externalAnchor(
-  doc: Host['ownerDocument'],
-  id: string | undefined
-): Host | null | undefined {
-  if (!id) return null
+export function externalAnchor(id: string | undefined): Host | null | undefined {
+  const doc = DocumentMarker.owner()
+  if (!id || !doc) return null
   return (
     doc.getElementById(id) ??
     Array.from(doc.querySelectorAll<Host>('[data-testid]')).find(
@@ -60,4 +59,42 @@ export function observePlacement(
     view.visualViewport?.removeEventListener('resize', layout)
     view.visualViewport?.removeEventListener('scroll', layout)
   }
+}
+
+export function placementView(trigger: Host | null, panel: Host | null) {
+  return (
+    trigger?.ownerDocument.defaultView ??
+    panel?.ownerDocument.defaultView ??
+    DocumentMarker.owner()!.defaultView!
+  )
+}
+
+export function virtualAnchor(rect: DOMRectInit) {
+  return DOMRect.fromRect(rect)
+}
+
+export function activeAnchor(anchor: Anchor | null | undefined) {
+  return anchor?.ownerDocument.activeElement === anchor
+}
+
+type Anchor = ReturnType<Host['ownerDocument']['querySelector']>
+
+export function hoverAnchor(anchor: Anchor | undefined) {
+  return !!anchor?.isConnected && !anchor.matches(':disabled,[aria-disabled=true]')
+}
+
+export function returnPopoverFocus(trigger: Host | null, beforeFocus?: () => void) {
+  if (!trigger?.isConnected) return
+  if (beforeFocus) {
+    beforeFocus()
+    trigger.focus({ preventScroll: true })
+  } else if (trigger.closest?.('[inert]')) {
+    queueMicrotask(() => {
+      if (
+        trigger.isConnected &&
+        trigger.ownerDocument.activeElement === trigger.ownerDocument.body
+      )
+        trigger.focus()
+    })
+  } else trigger.focus()
 }

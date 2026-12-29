@@ -6,7 +6,7 @@ interface UseSheetScrollViewGesturesProps {
     hasScrollableContent: boolean;
     scrollEnabled: boolean;
     setScrollEnabled: (enabled: boolean, lockTo?: number) => void;
-    onManualScroll?: (node: HTMLElement, y: number) => void;
+    onManualScroll?: (node: React.ComponentRef<'span'>, y: number) => void;
 }
 export declare function useSheetScrollViewGestures({ scrollRef, scrollBridge, hasScrollableContent, onManualScroll, }: UseSheetScrollViewGesturesProps): {};
 export {};

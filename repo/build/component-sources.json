@@ -6,11 +6,29 @@
     "platforms/web/src/environment/preferences.ts": {
       "./browserMedia": "@thestralui/web/internal-runtime"
     },
+    "platforms/web/src/environment/toast-viewport.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
+    },
     "platforms/web/src/input/card-move.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime"
     },
+    "platforms/web/src/input/menu.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
+    },
     "platforms/web/src/input/select-events.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/overlay/context-menu.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/overlay/menu-focus.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/overlay/placement.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/overlay/tooltip.ts": {
+      "../rendering/document-marker": "@thestralui/web/internal-runtime"
     },
     "platforms/web/src/rendering/document/links.ts": {
       "../../environment/browserMedia": "@thestralui/web/internal-runtime"
@@ -30,6 +48,19 @@
     },
     "platforms/web/src/system-ui/input-controls.ts": {
       "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/behaviors/gestures/toast-gesture.native.ts": {
+      "../../runtime/ports/detector": "./gestureDetector",
+      "../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/behaviors/gestures/use-animated-drag-gesture.native.ts": {
+      "../../runtime/event": "@thestralui/core",
+      "../../runtime/ports/swipe": "./swipeGesture",
+      "../../styling/ports/native-controls": "@thestralui/native",
+      "../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/behaviors/gestures/use-animated-drag-gesture.ts": {
+      "../../runtime/ports/capture": "./pointerCapture"
     },
     "ui/src/components/actions/button/button.parts.tsx": {
       "../../../../../core/src/controls/platform": "@thestralui/core",
@@ -1523,6 +1554,31 @@
       "../../typography/text": "@thestralui/text",
       "./index": "@thestralui/tabs"
     },
+    "ui/src/components/overlays/adapt/use-adapt-content.native.tsx": {
+      "../../../behaviors/layering/portal/PortalItem": "@thestralui/portal",
+      "../../../behaviors/layering/portal/PortalRegistry": "@thestralui/portal",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core"
+    },
+    "ui/src/components/overlays/alert-dialog/alert-dialog.parts.tsx": {
+      "../../../behaviors/accessibility/getPressLabelProps": "@thestralui/core",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/control-mode": "@thestralui/constants",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/dialog-labels": "./dialogLabels",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../typography/text": "@thestralui/text",
+      "../dialog": "@thestralui/dialog"
+    },
     "ui/src/components/overlays/alert-dialog/alert-dialog.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
       "../../../styling/styled": "@thestralui/core",
@@ -1530,11 +1586,322 @@
       "../../../styling/withStaticProperties": "@thestralui/core",
       "./index": "@thestralui/alert-dialog"
     },
+    "ui/src/components/overlays/alert-dialog/use-native-alert-dialog.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/alerts": "./alertHost",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../dialog": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/alert-dialog/use-native-alert-dialog.tsx": {
+      "../dialog": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/dialog/dialog-presentation.native.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/text-features": "./textFeatures",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/systemLabel": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/dialog/dialog.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/accessibility/NestingContext": "@thestralui/stacks",
+      "../../../behaviors/accessibility/getPressLabelProps": "@thestralui/core",
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/focus/scope/FocusScopeController": "@thestralui/focus-scope",
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Dismissable": "@thestralui/dismissable",
+      "../../../behaviors/layering/DismissableProps": "@thestralui/dismissable",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/layering/portal/PortalItem": "@thestralui/portal",
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/layering/portal/helpers": "@thestralui/portal",
+      "../../../behaviors/layering/z-index/StackZIndex": "@thestralui/z-index-stack",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../behaviors/presence/Animate": "@thestralui/animate",
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/control-mode": "@thestralui/constants",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/hook-ports": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/dialog-focus": "./dialogFocus",
+      "../../../runtime/ports/dialog-labels": "./dialogLabels",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/getExpandedShorthands": "@thestralui/core",
+      "../../../styling/hosts": "@thestralui/core",
+      "../../../styling/html/htmlHosts": "@thestralui/web/internal-runtime",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/Theme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../typography/text": "@thestralui/text",
+      "../presentation/system-presentation": "@thestralui/sheet/system-presentation"
+    },
     "ui/src/components/overlays/dialog/dialog.skin.tsx": {
       "../../../styling/createStyledHOC": "@thestralui/core",
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/withStaticProperties": "@thestralui/core",
       "./index": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/dialog/use-native-focus-return.native.ts": {
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/dialog/use-native-focus-return.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/menu/copy-selection.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/device-clipboard": "./nativeClipboard"
+    },
+    "ui/src/components/overlays/menu/create-base-menu.tsx": {
+      "../../../behaviors/collection/Collection": "@thestralui/collection",
+      "../../../behaviors/focus/FocusGuard": "@thestralui/focus-guard",
+      "../../../behaviors/focus/RovingFocusGroup": "@thestralui/roving-focus",
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Dismissable": "@thestralui/dismissable",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/positioning/Popper": "@thestralui/popper",
+      "../../../behaviors/presence/Animate": "@thestralui/animate",
+      "../../../behaviors/presence/AnimatePresence": "@thestralui/animate-presence",
+      "../../../behaviors/presence/PresenceContext": "@thestralui/animate-presence",
+      "../../../hooks/use-callback-ref": "@thestralui/use-callback-ref",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/menu-events": "./menuEvents",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/web",
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/composeEventHandlers": "@thestralui/web",
+      "../../../styling/createStyledContext": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/web",
+      "../../../styling/html/htmlHosts": "@thestralui/web/internal-runtime",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/theme/Theme": "@thestralui/web",
+      "../../../styling/theme/useThemeName": "@thestralui/web",
+      "../../../styling/types/GetRef": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/useIsTouchDevice": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "../../media/image": "@thestralui/image",
+      "../../typography/text": "@thestralui/text"
+    },
+    "ui/src/components/overlays/menu/create-context-menu.tsx": {
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "./create-menu": "@thestralui/create-menu"
+    },
+    "ui/src/components/overlays/menu/create-native-menu-types.ts": {
+      "../../../styling/types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/components/overlays/menu/create-native-menu.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/conventions": "./menuConventions",
+      "../../../runtime/ports/menu": "@thestralui/native",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/theme/useThemeName": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web"
+    },
+    "ui/src/components/overlays/menu/create-native-menu.tsx": {
+      "../../../styling/withStaticProperties": "@thestralui/web"
+    },
+    "ui/src/components/overlays/menu/create-non-native-context-menu.tsx": {
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/context-menu": "./contextHost",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../runtime/refs/compose-refs": "@thestralui/web",
+      "../../../styling/Slot": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/composeEventHandlers": "@thestralui/web",
+      "../../../styling/createStyledContext": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/html/htmlHosts": "@thestralui/web/internal-runtime",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "./create-menu": "@thestralui/create-menu"
+    },
+    "ui/src/components/overlays/menu/create-non-native-menu.tsx": {
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/positioning/Popper": "@thestralui/popper",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/event": "@thestralui/web",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/menu-focus": "./menuHost",
+      "../../../runtime/refs": "@thestralui/web",
+      "../../../runtime/refs/compose-refs": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/composeEventHandlers": "@thestralui/web",
+      "../../../styling/createStyledContext": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/useIsTouchDevice": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "../../layout/scroll-view": "@thestralui/scroll-view",
+      "./create-menu": "@thestralui/create-menu"
+    },
+    "ui/src/components/overlays/menu/drawn-interaction-menu.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/clipboard": "./copySelection",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/overlays/menu/drawn-menu.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography",
+      "../../layout/scroll-view": "@thestralui/scroll-view",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol",
+      "../popover": "@thestralui/popover"
+    },
+    "ui/src/components/overlays/menu/interaction-hold.ts": {
+      "../../../styling/ComponentContext": "@thestralui/core"
+    },
+    "ui/src/components/overlays/menu/interaction-menu.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/menu/interaction-types.ts": {
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/menu/material-context-menu.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/menu/menu-dismiss-layer.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/menu/menu-fallback.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/menu/menu-viewport.native.tsx": {
+      "../../../styling/ports/native-host": "react-native",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/menu/menu.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/web",
+      "./create-menu": "@thestralui/create-menu"
+    },
+    "ui/src/components/overlays/menu/native-menu-context.ts": {
+      "../../../runtime/runtime": "./runtime"
+    },
+    "ui/src/components/overlays/menu/submenu-navigation.tsx": {
+      "../../../runtime/ports/menu": "./expoUIMenuAdapter"
+    },
+    "ui/src/components/overlays/menu/ui-kit-menu.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/isThestralUIElement": "@thestralui/web",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/menu/use-menu-bar-direction.native.ts": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/overlays/menu/use-menu-bar-direction.ts": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/menu-focus": "./menuHost",
+      "../../../runtime/refs": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/overlays/menu/use-menu-focus.native.ts": {
+      "../../../runtime/event": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/menu/use-native-menu.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants"
+    },
+    "ui/src/components/overlays/menu/with-native-menu.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/popover/popover.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/accessibility/getPressLabelProps": "@thestralui/core",
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/focus/scope/FocusScopeController": "@thestralui/focus-scope",
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Dismissable": "@thestralui/dismissable",
+      "../../../behaviors/layering/DismissableProps": "@thestralui/dismissable",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../behaviors/positioning/Popper": "@thestralui/popper",
+      "../../../behaviors/presence/Animate": "@thestralui/animate",
+      "../../../behaviors/presence/PresenceContext": "@thestralui/animate-presence",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/control-mode": "@thestralui/constants",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/placement": "./placement",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../runtime/runtime": "@thestralui/web/internal-runtime",
+      "../../../styling/composeEventHandlers": "@thestralui/helpers",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/state/is-equal-shallow": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/GetRef": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/scroll-view": "@thestralui/scroll-view",
+      "../../layout/stack": "@thestralui/stacks",
+      "../presentation/system-presentation": "@thestralui/sheet/system-presentation"
     },
     "ui/src/components/overlays/popover/popover.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -1542,6 +1909,256 @@
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/withStaticProperties": "@thestralui/core",
       "./index": "@thestralui/popover"
+    },
+    "ui/src/components/overlays/popover/responsive-popover-types.ts": {
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/popover/responsive-popover.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../presentation/system-presentation": "@thestralui/sheet/system-presentation"
+    },
+    "ui/src/components/overlays/popover/responsive-popover.tsx": {
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Dismissable": "@thestralui/dismissable",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/hook-ports": "@thestralui/core",
+      "../../../runtime/ports/placement": "./placement",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/popover/use-floating-context.tsx": {
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/placement": "./placement"
+    },
+    "ui/src/components/overlays/popover/use-popover-focus.native.ts": {
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/presentation/presentation-context.ts": {
+      "../../../runtime/runtime": "@thestralui/web/internal-runtime"
+    },
+    "ui/src/components/overlays/presentation/presentation-host.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/device-share": "./deviceShare.native",
+      "../../../runtime/ports/presentations": "./windowAlert",
+      "../../../runtime/ports/share-images.android": "./shareImages.android",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/presentation/presentation-host.ts": {
+      "../../../runtime/ports/share": "./browserShare"
+    },
+    "ui/src/components/overlays/presentation/presentation-metrics.ts": {
+      "../../../../../core/src/geometry/hit-area": "./hitArea",
+      "../../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/components/overlays/presentation/presentation-surface.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography",
+      "../../actions/button": "@thestralui/button",
+      "../../forms/input": "@thestralui/input",
+      "../../layout/scroll-view": "@thestralui/scroll-view",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../media/image": "@thestralui/image",
+      "../dialog": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/presentation/presentation-types.ts": {
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/overlays/presentation/presentations.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../styling/theme/useThemeName": "@thestralui/core"
+    },
+    "ui/src/components/overlays/presentation/presentations.tsx": {
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/overlays/presentation/same-style-presentation-portal.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/optional-view": "./optionalNativeView",
+      "../../../styling/ports/native-host": "react-native",
+      "../dialog": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/presentation/same-style-presentation-portal.tsx": {
+      "../dialog": "@thestralui/dialog"
+    },
+    "ui/src/components/overlays/presentation/system-presentation.native.tsx": {
+      "../../../behaviors/layering/portal/PortalRegistry": "@thestralui/portal",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/presentation-hosts": "./presentationHosts",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/presentation/system-presentation.tsx": {
+      "../../../styling/types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/components/overlays/presentation/use-compact-presentation.native.ts": {
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/presentation/use-compact-presentation.ts": {
+      "../../../hooks/use-window-dimensions": "@thestralui/use-window-dimensions"
+    },
+    "ui/src/components/overlays/sheet/gesture-state.ts": {
+      "../../../runtime/ports/sheet": "@thestralui/web/internal-runtime",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/sheet/keyboard-avoiding-view.tsx": {
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/overlays/sheet/keyboard.native.tsx": {
+      "../../../runtime/hook-ports": "@thestralui/web/keyboard-frame",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/device-keyboard-layout": "./keyboardLayout",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/media/useMediaSubscription": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/overlays/sheet/material-sheet.native.tsx": {
+      "../../../behaviors/layering/portal/PortalRegistry": "@thestralui/portal",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/form-sheet.native": "./formSheet.native",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/sheet-window": "./sheetWindow",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/native-sheet.native.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/components/overlays/sheet/native-sheet.ts": {
+      "../../../styling/types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/components/overlays/sheet/sheet-context.tsx": {
+      "../../../../../contracts/src/motion/animation-driver": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/createStyledContext": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/sheet-controller.tsx": {
+      "../../../runtime/event": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/sheet-drag-surface.native.tsx": {
+      "../../../runtime/ports/detector": "./gestureDetector",
+      "../../../runtime/ports/sheet": "./panGesture",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/sheet/sheet-drag-surface.tsx": {
+      "../../../styling/ports/pan": "@thestralui/react-native-pan-responder",
+      "../../../styling/ports/responders": "@thestralui/react-native-use-responder-events",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/sheet-implementation-custom.tsx": {
+      "../../../behaviors/focus/scope/FocusScope.native": "@thestralui/focus-scope",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/layering/portal/constants": "@thestralui/portal",
+      "../../../behaviors/presence/AnimatePresence": "@thestralui/animate-presence",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/formatDiagnostic": "@thestralui/core",
+      "../../../runtime/hook-ports": "@thestralui/core",
+      "../../../runtime/hydration": "@thestralui/core",
+      "../../../runtime/overlay/dismissal": "./dismissalOrder",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../runtime/transitionResolver": "@thestralui/animation-helpers/transitionResolver",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/motion/useAnimationDriver": "@thestralui/core",
+      "../../../styling/motion/useReducedMotion": "@thestralui/core",
+      "../../../styling/ports/pan": "@thestralui/react-native-pan-responder",
+      "../../../styling/ports/sheet-viewport": "./webViewport",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/sheet-scroll-view.tsx": {
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/ports/sheet-viewport": "./webViewport",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/sheet/sheet-section-rail.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/scroll-view": "@thestralui/scroll-view",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/overlays/sheet/sheet-section-viewport.native.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/sheet/sheet-section-viewport.tsx": {
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/sheet/sheet.parts.tsx": {
+      "../../../behaviors/accessibility/getPressLabelProps": "@thestralui/core",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../behaviors/layering/portal/helpers": "@thestralui/portal",
+      "../../../behaviors/layering/z-index/StackZIndex": "@thestralui/z-index-stack",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/hydration": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/sheet-rows": "./observeSheetRows",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/composeEventHandlers": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/ports/sheet-viewport": "./webViewport",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
     },
     "ui/src/components/overlays/sheet/sheet.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
@@ -1553,11 +2170,192 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/sheet"
     },
+    "ui/src/components/overlays/sheet/sheet.types.tsx": {
+      "../../../../../contracts/src/motion/animation-driver": "@thestralui/core",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/layering/RemoveScroll": "@thestralui/remove-scroll",
+      "../../../styling/ports/pan": "@thestralui/react-native-pan-responder",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/stable-viewport-height.ts": {
+      "../../../styling/ports/sheet-viewport": "./webViewport"
+    },
+    "ui/src/components/overlays/sheet/use-adapted-overlay.ts": {
+      "../../../behaviors/focus/scope/types": "@thestralui/focus-scope",
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/use-gesture-handler-pan.tsx": {
+      "../../../hooks/use-constant": "@thestralui/use-constant",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/sheet": "./panGesture"
+    },
+    "ui/src/components/overlays/sheet/use-keyboard-controller-sheet.native.ts": {
+      "../../../runtime/ports/sheet-keyboard": "./sheetKeyboard",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/sheet/use-keyboard-controller-sheet.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/ports/sheet-viewport": "./webViewport"
+    },
+    "ui/src/components/overlays/sheet/use-safe-area-insets.native.ts": {
+      "../../../runtime/ports/contexts": "./safeAreaContexts",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-controller.tsx": {
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-listbox-target.ts": {
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-open-state.tsx": {
+      "../../../behaviors/layering/adapt/Adapt": "@thestralui/adapt",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../styling/eventDetails": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-provider-props.tsx": {
+      "../../../hooks/use-constant": "@thestralui/use-constant",
+      "../../../styling/ComponentContext": "@thestralui/core"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-restoration.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/restoration": "./sheetRestorationHost"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-scroll-view-gestures.native.ts": {
+      "../../../hooks/use-constant": "@thestralui/use-constant",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-scroll-view-gestures.ts": {
+      "../../../runtime/ports/sheet-scroll": "./sheetScrollHost",
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/sheet/use-sheet-state.tsx": {
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../styling/eventDetails": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/toast/announce-toast.native.ts": {
+      "../../../runtime/ports/announcements": "./announcements",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/overlays/toast/create-native-toast.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/indicator": "./indicator",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/overlays/toast/dispatch-native-toast.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/indicator": "./indicator",
+      "../../../runtime/ports/toasts": "./materialToast",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "./create-native-toast.native": "./createNativeToast"
+    },
+    "ui/src/components/overlays/toast/dispatch-native-toast.ts": {
+      "../../../runtime/ports/notification-lifetime": "./notificationHost",
+      "../../../runtime/ports/notifications": "./createNativeToast"
+    },
+    "ui/src/components/overlays/toast/index.ts": {
+      "../../../runtime/ports/notifications": "./createNativeToast"
+    },
+    "ui/src/components/overlays/toast/toast-composable.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/accessibility/getPressLabelProps": "@thestralui/core",
+      "../../../behaviors/layering/Portal": "@thestralui/portal",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../behaviors/presence/AnimatePresence": "@thestralui/animate-presence",
+      "../../../runtime/control-mode": "@thestralui/constants",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/toast-viewport": "./toastViewport",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/html/htmlHosts": "@thestralui/web/internal-runtime",
+      "../../../styling/motion/useReducedMotion": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../typography/text": "@thestralui/text"
+    },
+    "ui/src/components/overlays/toast/toast-inset-observer.native.tsx": {
+      "../../../runtime/ports/listener": "./safeAreaListener",
+      "../../../runtime/ports/toast-insets": "./toastInsets",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/toast/toast-item-frame.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol",
+      "../../native-control-target": "@thestralui/helpers-thestralui"
+    },
+    "ui/src/components/overlays/toast/toast-overflow.native.tsx": {
+      "../../layout/scroll-view": "@thestralui/scroll-view"
+    },
+    "ui/src/components/overlays/toast/toast-overflow.tsx": {
+      "../../../runtime/ports/toast-viewport": "./toastViewport",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/overlays/toast/toast-state.ts": {
+      "../../../runtime/ports/frames": "@thestralui/web/internal-runtime",
+      "../../../runtime/runtime": "@thestralui/web/internal-runtime"
+    },
     "ui/src/components/overlays/toast/toast.skin.tsx": {
       "../../../runtime/refs/compose-refs": "@thestralui/core",
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
       "./index": "@thestralui/toast"
+    },
+    "ui/src/components/overlays/toast/use-toast-animations.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/ports/toast-drag": "./toastMotion",
+      "../../../styling/motion/useAnimationDriver": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/overlays/tooltip/tooltip-simple.tsx": {
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks",
+      "../../typography/text": "@thestralui/text"
+    },
+    "ui/src/components/overlays/tooltip/tooltip.parts.native.tsx": {
+      "../../../behaviors/accessibility/controlLabel": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers"
+    },
+    "ui/src/components/overlays/tooltip/tooltip.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../behaviors/positioning/Popper": "@thestralui/popper",
+      "../../../hooks/use-controllable-state": "@thestralui/use-controllable-state",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/overlay/positioning": "@thestralui/floating",
+      "../../../runtime/ports/tooltip": "./tooltipHost",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../runtime/runtime": "@thestralui/web/internal-runtime",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../popover": "@thestralui/popover"
     },
     "ui/src/components/surfaces/card/card-interaction.native.tsx": {
       "../../../runtime/environment": "@thestralui/constants",
@@ -1862,6 +2660,11 @@
     "messages.ts": "ui/glass/src/formatControlMessage.ts"
   },
   "modules": {
+    "behaviors/gestures/swipe-direction.ts": "ui/toast/src/swipeDirection.ts",
+    "behaviors/gestures/toast-gesture.native.ts": "ui/toast/src/toastGesture.native.ts",
+    "behaviors/gestures/toast-gesture.ts": "ui/toast/src/toastGesture.ts",
+    "behaviors/gestures/use-animated-drag-gesture.native.ts": "ui/toast/src/useAnimatedDragGesture.native.ts",
+    "behaviors/gestures/use-animated-drag-gesture.ts": "ui/toast/src/useAnimatedDragGesture.ts",
     "components/actions/button/button.manifest.ts": "ui/thestralui/src/components/Button.manifest.ts",
     "components/actions/button/button.parts.tsx": "ui/button/src/Button.tsx",
     "components/actions/button/button.skin.tsx": "ui/thestralui/src/components/Button.tsx",
@@ -2159,16 +2962,156 @@
     "components/native-control-target.ts": "core/helpers-thestralui/src/nativeControlTarget.ts",
     "components/navigation/tabs/tabs.manifest.ts": "ui/thestralui/src/components/Tabs.manifest.ts",
     "components/navigation/tabs/tabs.skin.tsx": "ui/thestralui/src/components/Tabs.tsx",
+    "components/overlays/adapt/index.ts": "ui/adapt/src/index.tsx",
+    "components/overlays/adapt/use-adapt-content.native.tsx": "ui/adapt/src/useAdaptContent.native.tsx",
+    "components/overlays/alert-dialog/alert-dialog-part.ts": "ui/alert-dialog/src/alertDialogPart.ts",
     "components/overlays/alert-dialog/alert-dialog.manifest.ts": "ui/thestralui/src/components/AlertDialog.manifest.ts",
+    "components/overlays/alert-dialog/alert-dialog.parts.tsx": "ui/alert-dialog/src/AlertDialog.tsx",
     "components/overlays/alert-dialog/alert-dialog.skin.tsx": "ui/thestralui/src/components/AlertDialog.tsx",
+    "components/overlays/alert-dialog/index.ts": "ui/alert-dialog/src/index.ts",
+    "components/overlays/alert-dialog/use-native-alert-dialog.native.tsx": "ui/alert-dialog/src/useNativeAlertDialog.native.tsx",
+    "components/overlays/alert-dialog/use-native-alert-dialog.tsx": "ui/alert-dialog/src/useNativeAlertDialog.tsx",
+    "components/overlays/dialog/dialog-presentation.native.ts": "ui/dialog/src/dialogPresentation.native.ts",
+    "components/overlays/dialog/dialog-presentation.ts": "ui/dialog/src/dialogPresentation.ts",
     "components/overlays/dialog/dialog.manifest.ts": "ui/thestralui/src/components/Dialog.manifest.ts",
+    "components/overlays/dialog/dialog.parts.tsx": "ui/dialog/src/Dialog.tsx",
     "components/overlays/dialog/dialog.skin.tsx": "ui/thestralui/src/components/Dialog.tsx",
+    "components/overlays/dialog/index.ts": "ui/dialog/src/index.ts",
+    "components/overlays/dialog/use-dialog-back.ts": "ui/dialog/src/useDialogBack.ts",
+    "components/overlays/dialog/use-native-focus-return.native.ts": "ui/dialog/src/useNativeFocusReturn.native.ts",
+    "components/overlays/dialog/use-native-focus-return.ts": "ui/dialog/src/useNativeFocusReturn.ts",
+    "components/overlays/menu/context-menu.ts": "ui/context-menu/src/index.tsx",
+    "components/overlays/menu/copy-selection.native.ts": "ui/glass/src/copySelection.native.ts",
+    "components/overlays/menu/create-base-menu.tsx": "ui/create-menu/src/createBaseMenu.tsx",
+    "components/overlays/menu/create-context-menu.tsx": "ui/context-menu/src/ContextMenu.tsx",
+    "components/overlays/menu/create-menu.ts": "ui/create-menu/src/index.tsx",
+    "components/overlays/menu/create-native-menu-types.ts": "ui/create-menu/src/createNativeMenu/createNativeMenuTypes.ts",
+    "components/overlays/menu/create-native-menu.native.tsx": "ui/create-menu/src/createNativeMenu/createNativeMenu.native.tsx",
+    "components/overlays/menu/create-native-menu.tsx": "ui/create-menu/src/createNativeMenu/createNativeMenu.tsx",
+    "components/overlays/menu/create-non-native-context-menu.tsx": "ui/context-menu/src/createNonNativeContextMenu.tsx",
+    "components/overlays/menu/create-non-native-menu.tsx": "ui/menu/src/createNonNativeMenu.tsx",
+    "components/overlays/menu/drawn-interaction-menu.tsx": "ui/glass/src/DrawnInteractionMenu.tsx",
+    "components/overlays/menu/drawn-menu.tsx": "ui/glass/src/DrawnMenu.tsx",
+    "components/overlays/menu/index.ts": "ui/menu/src/index.tsx",
+    "components/overlays/menu/interaction-hold.ts": "ui/glass/src/interactionHold.ts",
+    "components/overlays/menu/interaction-menu.native.tsx": "ui/glass/src/InteractionMenu.native.tsx",
+    "components/overlays/menu/interaction-menu.tsx": "ui/glass/src/InteractionMenu.tsx",
+    "components/overlays/menu/interaction-types.ts": "ui/glass/src/interactionTypes.ts",
+    "components/overlays/menu/material-context-menu.native.tsx": "ui/create-menu/src/createNativeMenu/materialContextMenu.native.tsx",
+    "components/overlays/menu/menu-actions.ts": "ui/create-menu/src/createNativeMenu/menuActions.ts",
+    "components/overlays/menu/menu-button-parts.tsx": "ui/glass/src/menuButtonParts.tsx",
+    "components/overlays/menu/menu-buttons.tsx": "ui/glass/src/MenuButtons.tsx",
+    "components/overlays/menu/menu-dismiss-layer.native.tsx": "ui/create-menu/src/MenuDismissLayer.native.tsx",
+    "components/overlays/menu/menu-dismiss-layer.tsx": "ui/create-menu/src/MenuDismissLayer.tsx",
+    "components/overlays/menu/menu-fallback.tsx": "ui/glass/src/MenuFallback.tsx",
+    "components/overlays/menu/menu-viewport.native.tsx": "ui/menu/src/MenuViewport.native.tsx",
+    "components/overlays/menu/menu-viewport.tsx": "ui/menu/src/MenuViewport.tsx",
+    "components/overlays/menu/menu.model.ts": "ui/glass/src/menuModel.ts",
+    "components/overlays/menu/menu.parts.tsx": "ui/menu/src/Menu.tsx",
+    "components/overlays/menu/native-menu-components.ts": "ui/create-menu/src/createNativeMenu/nativeMenuComponents.ts",
+    "components/overlays/menu/native-menu-context.ts": "core/native/src/nativeMenuContext.ts",
+    "components/overlays/menu/same-style-menus.native.tsx": "ui/glass/src/sameStyleMenus.native.tsx",
+    "components/overlays/menu/submenu-navigation.tsx": "core/native/src/SubmenuNavigation.tsx",
+    "components/overlays/menu/ui-kit-menu.native.tsx": "ui/create-menu/src/createNativeMenu/uiKitMenu.native.tsx",
+    "components/overlays/menu/use-menu-bar-direction.native.ts": "ui/menu/src/useMenuBarDirection.native.ts",
+    "components/overlays/menu/use-menu-bar-direction.ts": "ui/menu/src/useMenuBarDirection.ts",
+    "components/overlays/menu/use-menu-focus.native.ts": "ui/create-menu/src/useMenuFocus.native.ts",
+    "components/overlays/menu/use-menu-focus.ts": "ui/create-menu/src/useMenuFocus.ts",
+    "components/overlays/menu/use-native-menu.ts": "ui/glass/src/useNativeMenu.ts",
+    "components/overlays/menu/with-native-menu.native.tsx": "ui/create-menu/src/createNativeMenu/withNativeMenu.native.tsx",
+    "components/overlays/menu/with-native-menu.tsx": "ui/create-menu/src/createNativeMenu/withNativeMenu.tsx",
+    "components/overlays/popover/index.ts": "ui/popover/src/index.ts",
     "components/overlays/popover/popover.manifest.ts": "ui/thestralui/src/components/Popover.manifest.ts",
+    "components/overlays/popover/popover.parts.tsx": "ui/popover/src/Popover.tsx",
     "components/overlays/popover/popover.skin.tsx": "ui/thestralui/src/components/Popover.tsx",
+    "components/overlays/popover/responsive-popover-types.ts": "ui/popover/src/responsivePopoverTypes.ts",
+    "components/overlays/popover/responsive-popover.native.tsx": "ui/popover/src/ResponsivePopover.native.tsx",
+    "components/overlays/popover/responsive-popover.tsx": "ui/popover/src/ResponsivePopover.tsx",
+    "components/overlays/popover/use-floating-context.native.tsx": "ui/popover/src/useFloatingContext.native.tsx",
+    "components/overlays/popover/use-floating-context.tsx": "ui/popover/src/useFloatingContext.tsx",
+    "components/overlays/popover/use-popover-focus.native.ts": "ui/popover/src/usePopoverFocus.native.ts",
+    "components/overlays/popover/use-popover-focus.ts": "ui/popover/src/usePopoverFocus.ts",
+    "components/overlays/presentation/presentation-context.ts": "ui/glass/src/presentationContext.ts",
+    "components/overlays/presentation/presentation-host.native.ts": "ui/glass/src/presentationHost.native.ts",
+    "components/overlays/presentation/presentation-host.ts": "ui/glass/src/presentationHost.ts",
+    "components/overlays/presentation/presentation-metrics.ts": "ui/glass/src/presentationMetrics.ts",
+    "components/overlays/presentation/presentation-surface.tsx": "ui/glass/src/PresentationSurface.tsx",
+    "components/overlays/presentation/presentation-types.ts": "ui/glass/src/presentationTypes.ts",
+    "components/overlays/presentation/presentations.native.tsx": "ui/glass/src/presentations.native.tsx",
+    "components/overlays/presentation/presentations.tsx": "ui/glass/src/presentations.tsx",
+    "components/overlays/presentation/same-style-presentation-portal.native.tsx": "ui/glass/src/sameStylePresentationPortal.native.tsx",
+    "components/overlays/presentation/same-style-presentation-portal.tsx": "ui/glass/src/sameStylePresentationPortal.tsx",
+    "components/overlays/presentation/same-style-presentations.native.tsx": "ui/glass/src/sameStylePresentations.native.tsx",
+    "components/overlays/presentation/system-presentation.native.tsx": "ui/sheet/src/system-presentation.native.tsx",
+    "components/overlays/presentation/system-presentation.tsx": "ui/sheet/src/system-presentation.tsx",
+    "components/overlays/presentation/use-compact-presentation.native.ts": "ui/glass/src/useCompactPresentation.native.ts",
+    "components/overlays/presentation/use-compact-presentation.ts": "ui/glass/src/useCompactPresentation.ts",
+    "components/overlays/sheet/controller.ts": "ui/sheet/src/controller.ts",
+    "components/overlays/sheet/gesture-sheet-context.tsx": "ui/sheet/src/GestureSheetContext.tsx",
+    "components/overlays/sheet/gesture-state.ts": "ui/sheet/src/gestureState.ts",
+    "components/overlays/sheet/index.ts": "ui/sheet/src/index.ts",
+    "components/overlays/sheet/keyboard-avoiding-view.tsx": "ui/sheet/src/KeyboardAvoidingView.tsx",
+    "components/overlays/sheet/keyboard.native.tsx": "ui/sheet/src/keyboard.native.tsx",
+    "components/overlays/sheet/keyboard.ts": "ui/sheet/src/keyboard.ts",
+    "components/overlays/sheet/material-sheet.native.tsx": "ui/sheet/src/materialSheet.native.tsx",
+    "components/overlays/sheet/native-sheet.native.tsx": "ui/sheet/src/nativeSheet.native.tsx",
+    "components/overlays/sheet/native-sheet.ts": "ui/sheet/src/nativeSheet.ts",
+    "components/overlays/sheet/sheet-context.tsx": "ui/sheet/src/SheetContext.tsx",
+    "components/overlays/sheet/sheet-controller.tsx": "ui/sheet/src/SheetController.tsx",
+    "components/overlays/sheet/sheet-drag-surface.native.tsx": "ui/sheet/src/SheetDragSurface.native.tsx",
+    "components/overlays/sheet/sheet-drag-surface.tsx": "ui/sheet/src/SheetDragSurface.tsx",
+    "components/overlays/sheet/sheet-implementation-custom.tsx": "ui/sheet/src/SheetImplementationCustom.tsx",
+    "components/overlays/sheet/sheet-scroll-view.tsx": "ui/sheet/src/SheetScrollView.tsx",
+    "components/overlays/sheet/sheet-section-rail.tsx": "ui/sheet/src/SheetSectionRail.tsx",
+    "components/overlays/sheet/sheet-section-viewport.native.tsx": "ui/sheet/src/SectionScrollView.native.tsx",
+    "components/overlays/sheet/sheet-section-viewport.tsx": "ui/sheet/src/SectionScrollView.tsx",
+    "components/overlays/sheet/sheet.constants.tsx": "ui/sheet/src/constants.tsx",
+    "components/overlays/sheet/sheet.contexts.ts": "ui/sheet/src/contexts.ts",
+    "components/overlays/sheet/sheet.helpers.tsx": "ui/sheet/src/helpers.tsx",
     "components/overlays/sheet/sheet.manifest.ts": "ui/thestralui/src/components/Sheet.manifest.ts",
+    "components/overlays/sheet/sheet.model.ts": "ui/sheet/src/keyboardAvoidance.ts",
+    "components/overlays/sheet/sheet.parts.tsx": "ui/sheet/src/Sheet.tsx",
     "components/overlays/sheet/sheet.skin.tsx": "ui/thestralui/src/components/Sheet.tsx",
+    "components/overlays/sheet/sheet.types.tsx": "ui/sheet/src/types.tsx",
+    "components/overlays/sheet/stable-viewport-height.ts": "ui/sheet/src/stableViewportHeight.ts",
+    "components/overlays/sheet/use-adapted-overlay.ts": "ui/sheet/src/useAdaptedOverlay.ts",
+    "components/overlays/sheet/use-gesture-handler-pan.tsx": "ui/sheet/src/useGestureHandlerPan.tsx",
+    "components/overlays/sheet/use-keyboard-controller-sheet.native.ts": "ui/sheet/src/useKeyboardControllerSheet.native.ts",
+    "components/overlays/sheet/use-keyboard-controller-sheet.ts": "ui/sheet/src/useKeyboardControllerSheet.ts",
+    "components/overlays/sheet/use-safe-area-insets.native.ts": "ui/sheet/src/useSafeAreaInsets.native.ts",
+    "components/overlays/sheet/use-safe-area-insets.ts": "ui/sheet/src/useSafeAreaInsets.ts",
+    "components/overlays/sheet/use-sheet-controller.tsx": "ui/sheet/src/useSheetController.tsx",
+    "components/overlays/sheet/use-sheet-listbox-target.ts": "ui/sheet/src/useSheetListboxTarget.ts",
+    "components/overlays/sheet/use-sheet-offscreen-size.tsx": "ui/sheet/src/useSheetOffscreenSize.tsx",
+    "components/overlays/sheet/use-sheet-open-state.tsx": "ui/sheet/src/useSheetOpenState.tsx",
+    "components/overlays/sheet/use-sheet-provider-props.tsx": "ui/sheet/src/useSheetProviderProps.tsx",
+    "components/overlays/sheet/use-sheet-restoration.ts": "ui/sheet/src/useSheetRestoration.ts",
+    "components/overlays/sheet/use-sheet-reveal.ts": "ui/sheet/src/useSheetReveal.ts",
+    "components/overlays/sheet/use-sheet-scroll-view-gestures.native.ts": "ui/sheet/src/useSheetScrollViewGestures.native.ts",
+    "components/overlays/sheet/use-sheet-scroll-view-gestures.ts": "ui/sheet/src/useSheetScrollViewGestures.ts",
+    "components/overlays/sheet/use-sheet-state.tsx": "ui/sheet/src/useSheetState.tsx",
+    "components/overlays/toast/announce-toast.native.ts": "ui/toast/src/announceToast.native.ts",
+    "components/overlays/toast/announce-toast.ts": "ui/toast/src/announceToast.ts",
+    "components/overlays/toast/create-native-toast.native.tsx": "ui/toast/src/createNativeToast.native.tsx",
+    "components/overlays/toast/dispatch-native-toast.native.ts": "ui/toast/src/dispatchNativeToast.native.ts",
+    "components/overlays/toast/dispatch-native-toast.ts": "ui/toast/src/dispatchNativeToast.ts",
+    "components/overlays/toast/index.ts": "ui/toast/src/index.ts",
+    "components/overlays/toast/toast-composable.tsx": "ui/toast/src/ToastComposable.tsx",
+    "components/overlays/toast/toast-inset-observer.native.tsx": "ui/toast/src/ToastInsetObserver.native.tsx",
+    "components/overlays/toast/toast-inset-observer.tsx": "ui/toast/src/ToastInsetObserver.tsx",
+    "components/overlays/toast/toast-item-frame.tsx": "ui/toast/src/ToastItemFrame.tsx",
+    "components/overlays/toast/toast-overflow.native.tsx": "ui/toast/src/ToastOverflow.native.tsx",
+    "components/overlays/toast/toast-overflow.tsx": "ui/toast/src/ToastOverflow.tsx",
+    "components/overlays/toast/toast-state.ts": "ui/toast/src/ToastState.ts",
     "components/overlays/toast/toast.manifest.ts": "ui/thestralui/src/components/Toast.manifest.ts",
     "components/overlays/toast/toast.skin.tsx": "ui/thestralui/src/components/Toast.tsx",
+    "components/overlays/toast/toast.types.ts": "ui/toast/src/types.ts",
+    "components/overlays/toast/use-toast-animations.ts": "ui/toast/src/useToastAnimations.ts",
+    "components/overlays/tooltip/index.ts": "ui/tooltip/src/index.tsx",
+    "components/overlays/tooltip/tooltip-simple.native.tsx": "ui/tooltip/src/TooltipSimple.native.tsx",
+    "components/overlays/tooltip/tooltip-simple.tsx": "ui/tooltip/src/TooltipSimple.tsx",
+    "components/overlays/tooltip/tooltip.parts.native.tsx": "ui/tooltip/src/Tooltip.native.tsx",
+    "components/overlays/tooltip/tooltip.parts.tsx": "ui/tooltip/src/Tooltip.tsx",
     "components/registry-manifest.ts": "ui/thestralui/src/components/registry-manifest.ts",
     "components/surfaces/card/card-interaction.native.tsx": "ui/glass/src/PlatformBehaviours.native.tsx",
     "components/surfaces/card/card-interaction.tsx": "ui/glass/src/PlatformBehaviours.tsx",
@@ -2213,6 +3156,7 @@
     "components/typography/label/label.skin.tsx": "ui/thestralui/src/components/Label.tsx",
     "components/typography/selectable-text/selectable-text.parts.native.tsx": "ui/glass/src/SelectableText.native.tsx",
     "components/typography/selectable-text/selectable-text.parts.tsx": "ui/glass/src/SelectableText.tsx",
+    "components/typography/selectable-text/selectable-text.types.ts": "ui/glass/src/selectableTextTypes.ts",
     "components/typography/text/body-text-provider.native.tsx": "ui/text/src/BodyTextProvider.native.tsx",
     "components/typography/text/body-text-provider.tsx": "ui/text/src/BodyTextProvider.tsx",
     "components/typography/text/body-text.native.ts": "ui/text/src/bodyText.native.ts",
@@ -2242,9 +3186,19 @@
     "web/src/input/checkbox.ts": "ui/checkbox-headless/src/checkboxKeys.ts",
     "web/src/input/radio.ts": "ui/radio-headless/src/radioKeys.ts",
     "web/src/input/select-events.ts": "ui/select/src/selectEvents.ts",
+    "web/src/input/sheet-scroll.ts": "ui/sheet/src/sheetScrollHost.ts",
     "web/src/input/text-selection.ts": "ui/input/src/textSelection.ts",
+    "web/src/motion/toast-drag.ts": "ui/toast/src/toastMotion.ts",
+    "web/src/overlay/context-menu.ts": "ui/context-menu/src/contextHost.ts",
+    "web/src/overlay/dialog-focus.ts": "ui/dialog/src/dialogFocus.ts",
+    "web/src/overlay/menu-focus.ts": "ui/menu/src/menuHost.ts",
+    "web/src/overlay/tooltip.ts": "ui/tooltip/src/tooltipHost.ts",
     "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts",
     "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts",
+    "web/src/rendering/dialog-labels.ts": [
+      "ui/dialog/src/dialogLabels.ts",
+      "ui/alert-dialog/src/dialogLabels.ts"
+    ],
     "web/src/rendering/document/links.ts": "ui/glass/src/documentHost.ts",
     "web/src/rendering/gradient-color.ts": "ui/linear-gradient/src/gradientColor.ts",
     "web/src/rendering/image-requests.ts": "ui/image/src/imageRequests.ts",

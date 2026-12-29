@@ -1,4 +1,3 @@
-import '@thestralui/polyfill-dev';
 import { type Delay } from '@thestralui/floating';
 import type { NativeValue, ThestralUIElement } from '@thestralui/core';
 import type { PopoverAnchorProps, PopoverContentProps, PopoverTriggerProps } from '@thestralui/popover';
