@@ -150,6 +150,7 @@
 /native/src/pressGesture.ts
 /native/src/pressOwnership.ts
 /native/src/resolveMenuAsset.native.ts
+/native/src/runtime.ts
 /native/src/safeAreaContext.ts
 /native/src/setup-safe-area.web.ts
 /native/src/swiftMenu.tsx

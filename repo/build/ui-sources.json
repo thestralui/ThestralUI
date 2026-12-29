@@ -691,6 +691,7 @@
     "runtime/refs/useRefCache.ts": "core/compose-refs/src/useRefCache.ts",
     "runtime/runtime.ts": [
       "core/web/src/runtime.ts",
+      "core/native/src/runtime.ts",
       "core/animation-helpers/src/runtime.ts"
     ],
     "runtime/start-transition/index.ts": "core/start-transition/src/index.ts",

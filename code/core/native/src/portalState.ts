@@ -1,14 +1,17 @@
-import { createGlobalState } from './globalState'
+import { getRuntime } from './runtime'
 import type { PortalBinding } from './contracts/portal'
 import type { NativePortalState } from './types'
 import type { ComponentType } from 'react'
 
 type Selection = NativePortalState & { binding?: PortalBinding }
 
-const state = createGlobalState<Selection>(`portal`, {
-  enabled: false,
-  type: null,
-})
+function overlay() {
+  return (getRuntime().overlay ??= {}) as { portal?: Selection }
+}
+
+function selection(): Selection {
+  return (overlay().portal ??= { enabled: false, type: null })
+}
 
 export interface PortalAccessor {
   readonly isEnabled: boolean
@@ -20,25 +23,25 @@ export interface PortalAccessor {
 export function getPortal(): PortalAccessor {
   return {
     get isEnabled(): boolean {
-      return state.get().enabled
+      return selection().enabled
     },
     get ready(): boolean {
-      return state.get().enabled && !!portalBinding()
+      return selection().enabled && !!portalBinding()
     },
     get state(): NativePortalState {
-      return state.get()
+      return selection()
     },
     set(newState: NativePortalState): void {
-      state.set(newState)
+      overlay().portal = newState
     },
   }
 }
 
 export function installPortal(create: () => PortalBinding | undefined): void {
-  if (state.get().binding) return
+  if (selection().binding) return
   const binding = create()
   if (!binding) return
-  state.set({ enabled: true, type: 'teleport', binding })
+  overlay().portal = { enabled: true, type: 'teleport', binding }
 }
 
 // Older hosts provide the two raw components. One also supplies the host style.
@@ -50,10 +53,11 @@ type LegacyPortal = {
 }
 
 export function portalBinding(): PortalBinding | LegacyPortal | undefined {
-  const selection = state.get()
-  if (selection.type !== 'teleport') return
-  if (selection.binding) return selection.binding
-  const legacy = (globalThis as typeof globalThis & { __thestralui_teleport?: LegacyPortal })
-    .__thestralui_teleport
+  const selected = selection()
+  if (selected.type !== 'teleport') return
+  if (selected.binding) return selected.binding
+  const legacy = (
+    globalThis as typeof globalThis & { __thestralui_teleport?: LegacyPortal }
+  ).__thestralui_teleport
   if (legacy?.Portal && legacy.PortalHost) return legacy
 }

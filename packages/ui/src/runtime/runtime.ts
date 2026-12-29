@@ -9,6 +9,7 @@ export interface Runtime<Config> {
   evaluationConfig?: Config
   warned?: boolean
   pending?: boolean
+  overlay?: { portal?: object }
   motion?: unknown
   styling?: object
   classes?: WeakMap<object, Record<string, string>>
