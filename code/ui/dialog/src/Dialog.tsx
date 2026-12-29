@@ -43,7 +43,6 @@ import type { FocusScopeProps } from '@thestralui/focus-scope'
 import { FocusScope, FocusScopeController } from '@thestralui/focus-scope'
 import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import {
-  isTeleportEnabled,
   needsPortalRepropagation,
   Portal,
   PortalItem,
@@ -323,12 +322,7 @@ const DialogPortalItem = ({
     )
   }
 
-  if (
-    !isWeb &&
-    isAdapted &&
-    isTeleportEnabled() &&
-    '__thestralui_teleport' in globalThis
-  ) {
+  if (!isWeb && isAdapted && PortalItem.getPlacement?.() === 'linked') {
     return <AdaptedDialogPortal target={adaptContext}>{content}</AdaptedDialogPortal>
   }
 
