@@ -1,7 +1,7 @@
 // Component twins, window tint and map resolve web or native controls.
 // The Expo Modules binding supplies native views that require registration.
 import type { ComponentType, ReactNode } from 'react'
-import type { ControlHost, NativeControl } from '../../../core/src/controls/decide'
+import type { ControlHost, NativeControl } from '@thestralui/core/controls/decide'
 
 export type HostCatalogue<Value> = Readonly<Record<ControlHost, Value>>
 

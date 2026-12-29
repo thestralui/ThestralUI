@@ -1,4 +1,4 @@
-// Generated from packages/core/src/html/tables by @thestralui/dom.
+// Generated from packages/core/src/html/tables by @thestralui/compiler.
 // Run `bun run generate:props` after changing a table. Do not edit by hand.
 
 import type { ReactNode } from 'react'
@@ -10,7 +10,7 @@ import type {
   DOMImageLoadEvent,
   DOMInputEvent,
   DOMKeyEvent,
-} from '../../../../core/src/html/events'
+} from '@thestralui/core/html/events'
 
 /** the aria roles an author may set, excluding the abstract roles */
 export type AriaRole =

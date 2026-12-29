@@ -3,7 +3,7 @@ import { measureViewport, viewport } from './viewport'
 import type {
   WindowSize,
   WindowSizeListener,
-} from '../../../../contracts/src/environment/viewport'
+} from '@thestralui/contracts/environment/viewport'
 
 export function getWindowSize(): WindowSize {
   return measureViewport(viewport(window)).window

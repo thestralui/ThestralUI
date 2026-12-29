@@ -1,4 +1,4 @@
-import type { WindowSize } from '../../../../contracts/src/environment/viewport'
+import type { WindowSize } from '@thestralui/contracts/environment/viewport'
 
 type Target = {
   addEventListener(type: 'resize', listener: () => void): void

@@ -1,4 +1,4 @@
-import type { WindowSize as DisplayMetrics } from '../../../../contracts/src/environment/viewport'
+import type { WindowSize as DisplayMetrics } from '@thestralui/contracts/environment/viewport'
 import { measureViewport, viewport } from './viewport'
 
 type DimensionsValue = { window: DisplayMetrics; screen: DisplayMetrics }

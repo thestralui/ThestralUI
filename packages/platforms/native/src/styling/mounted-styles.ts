@@ -1,7 +1,7 @@
 import type {
   NativeViewStateUpdate,
   NativeStyleEngine,
-} from '../../../../contracts/src/styling/mounted-styles'
+} from '@thestralui/contracts/styling/mounted-styles'
 
 /**
  * CSS-shaped Input color styles lower back to React Native TextInput props.

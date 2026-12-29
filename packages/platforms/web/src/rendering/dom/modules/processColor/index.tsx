@@ -8,7 +8,7 @@
  * @flow
  */
 
-import normalizeColor from '../../../../../../../core/src/color/normalize'
+import normalizeColor from '@thestralui/core/color/normalize'
 
 export const processColor = (
   color?: string | number | null

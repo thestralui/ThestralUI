@@ -1,7 +1,7 @@
 import type { StaticConfig, ThestralUIInternalConfig } from './types/types'
 import type { MakeStylePiece } from './style'
 import type { StyleStaticConfig } from './styleStaticConfig'
-import { partitionStaticStyles } from '../../../core/src/style/resolve/staticConfig'
+import { partitionStaticStyles } from '@thestralui/core/style/resolve/staticConfig'
 
 export function resolveStyleStaticConfig(
   staticConfig: StaticConfig,

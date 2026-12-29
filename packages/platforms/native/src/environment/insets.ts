@@ -1,5 +1,5 @@
-import type { SafeAreaInsets } from '../../../../contracts/src/environment/insets'
-import { expandNativeSafeArea } from '../../../../core/src/style/expand/safeArea'
+import type { SafeAreaInsets } from '@thestralui/contracts/environment/insets'
+import { expandNativeSafeArea } from '@thestralui/core/style/expand/safeArea'
 
 type Edge = keyof SafeAreaInsets
 type InsetsSource = {

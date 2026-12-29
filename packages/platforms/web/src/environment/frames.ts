@@ -1,4 +1,4 @@
-import type { Frames } from '../../../../contracts/src/environment/frames'
+import type { Frames } from '@thestralui/contracts/environment/frames'
 
 export const frames: Frames = {
   requestFrame: (callback) => requestAnimationFrame(callback),

@@ -3,7 +3,7 @@ import type {
   ShareRequest,
   ShareOption,
   ShareResult,
-} from '../../../../contracts/src/device/share'
+} from '@thestralui/contracts/device/share'
 
 export function getDirectShare(
   _request: ShareRequest

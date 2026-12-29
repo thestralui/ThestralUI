@@ -1,4 +1,8 @@
-import type { ShareOption, ShareRequest, OpenAttachments } from '../../../../contracts/src/device/share'
+import type {
+  ShareOption,
+  ShareRequest,
+  OpenAttachments,
+} from '@thestralui/contracts/device/share'
 
 export function shareImages(request: ShareRequest, open: OpenAttachments): ShareOption[] {
   const images = request.items.flatMap((item) =>

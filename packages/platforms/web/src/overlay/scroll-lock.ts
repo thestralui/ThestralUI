@@ -1,4 +1,4 @@
-import type { Layers } from '../../../../contracts/src/overlay/layers'
+import type { Layers } from '@thestralui/contracts/overlay/layers'
 import { useEffect, useRef, type RefObject } from 'react'
 
 type ScrollLock = {

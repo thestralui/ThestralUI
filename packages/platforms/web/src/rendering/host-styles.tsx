@@ -1,7 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
-import type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
+import type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
 import { insertRules } from '../styling/style-output'
-export type { StyleObject } from '../../../../core/src/style/to-css/types'
+export type { StyleObject } from '@thestralui/core/style/to-css/types'
 export { getStyleTags } from '../server/style-tags'
 
 export const HostStyleContext = createContext<{

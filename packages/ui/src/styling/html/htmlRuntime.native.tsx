@@ -18,7 +18,7 @@ import { DOMText } from './primitives'
  * The result has to be what the compiler would have produced for the same
  * source, so every rule here is the runtime twin of one in `nativeDOMProps` in
  * `compilerHost.ts`, and the tables it reads are generated from the same
- * `@thestralui/dom` tables the compiler reads.
+ * `@thestralui/core/html` tables the compiler reads.
  *
  * Nothing here is reachable from a non-`.native` module, so the web bundle
  * never loads it.

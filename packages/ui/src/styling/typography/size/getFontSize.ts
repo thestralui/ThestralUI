@@ -1,6 +1,7 @@
-import { resolveFontSizeKey } from './size'
-import type { FontSizeTokens, FontTokens, Variable } from '@thestralui/core'
-import { getConfig, isVariable } from '@thestralui/core'
+import { resolveFontSizeKey } from '@thestralui/core/typography/size'
+import type { FontSizeTokens, FontTokens, Variable } from '../../types/types'
+import { getConfig } from '../../config'
+import { isVariable } from '../../createVariable'
 
 type GetFontSizeOpts = {
   relativeSize?: number

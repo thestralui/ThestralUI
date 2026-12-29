@@ -11,7 +11,7 @@ import * as React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { act } from '@testing-library/react'
 
-import { testOnly_resetActiveModality } from '../../modality/index'
+import { testOnly_resetActiveModality } from '../../../../../input/modality/index'
 import { useHover } from '..'
 
 describeWithPointerEvent('useHover', () => {

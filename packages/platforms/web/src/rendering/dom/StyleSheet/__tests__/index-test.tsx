@@ -6,10 +6,10 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { atomic } from '../compiler'
-import { createSheet } from '../dom'
-import { StyleSheet } from '../index'
-import { preprocess } from '../preprocess'
+import { atomic } from '../../../../styling/StyleSheet/compiler/index'
+import { createSheet } from '../../../../styling/StyleSheet/dom/index'
+import { StyleSheet } from '../../../../styling/StyleSheet/index'
+import { preprocess } from '../../../../styling/StyleSheet/preprocess'
 import './jestSnapshotStrings'
 
 describe('StyleSheet', () => {

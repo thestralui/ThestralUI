@@ -1,4 +1,4 @@
-import type { CreateNativeToastsFn } from '../../../../contracts/src/system-ui/toasts'
+import type { CreateNativeToastsFn } from '@thestralui/contracts/system-ui/toasts'
 
 export const createNativeToast: CreateNativeToastsFn = (
   title,

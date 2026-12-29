@@ -1,7 +1,10 @@
-import { resolveTransition as resolve, toCSSTransition } from './transitionRules'
-import { setTransitionResolver } from './transitionResolver'
+import {
+  resolveTransition as resolve,
+  toCSSTransition,
+} from '@thestralui/core/motion/resolveTransition'
+import { setTransitionResolver } from '../../runtime/transitionResolver'
 
-export * from './transitionRules'
+export * from '@thestralui/core/motion/resolveTransition'
 
 // Keep this binding and its registration together so a bundler can omit
 // the parser when no driver imports resolveTransition.

@@ -1,6 +1,6 @@
-import type { ViewInstance as View } from '@thestralui/react-native-types'
+import type { ViewInstance as View } from '../../styling/types/native/index'
 
-import type { ThestralUIElementMethods as HostMethods } from './contracts/host'
+import type { ThestralUIElementMethods as HostMethods } from '@thestralui/contracts/rendering/host'
 export type ThestralUIElementMethods = HostMethods<View | WebElement>
 export type ThestralUIElement = (WebElement & ThestralUIElementMethods) | View
 export type WebElement = HTMLElement

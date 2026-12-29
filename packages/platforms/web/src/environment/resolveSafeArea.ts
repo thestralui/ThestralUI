@@ -1,1 +1,1 @@
-export { expandWebSafeArea as expandSafeAreaValue } from '../../../../core/src/style/expand/safeArea'
+export { expandWebSafeArea as expandSafeAreaValue } from '@thestralui/core/style/expand/safeArea'

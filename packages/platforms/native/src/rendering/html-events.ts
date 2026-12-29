@@ -5,7 +5,7 @@ import type {
   DOMImageLoadEvent,
   DOMInputEvent,
   DOMKeyEvent,
-} from '../../../../core/src/html/events'
+} from '@thestralui/core/html/events'
 
 /**
  * Event payload adapters for the native DOM primitives.
@@ -13,7 +13,7 @@ import type {
  * These are the whole reason a primitive exists rather than the compiler
  * emitting a bare react native host: a payload can only be built once the
  * event happens. Each adapter takes the react native event and returns the
- * cross-platform payload in `@thestralui/dom`'s event types.
+ * cross-platform payload in `@thestralui/core/html`'s event types.
  *
  * Every adapter is a module-level function taking the author's handler, so the
  * per-element cost is one closure and only when that handler was passed. An

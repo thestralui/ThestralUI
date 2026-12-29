@@ -1,6 +1,6 @@
 import { isWeb } from '../runtime/environment'
 import { stylePropsAll, stylePropsUnitless } from './helpers'
-import { normalizeValueWithProperty as normalize } from '../../../core/src/style/expand/normalize'
+import { normalizeValueWithProperty as normalize } from '@thestralui/core/style/expand/normalize'
 
 // the properties that take a unit: everything normalize can append `px` to.
 // a Set beats a spread object here, which lands in dictionary mode and makes

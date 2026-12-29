@@ -1,5 +1,5 @@
 import * as React from 'react'
-import type { Placement, Strategy } from '../../../../contracts/src/overlay/positioning'
+import type { Placement, Strategy } from '@thestralui/contracts/overlay/positioning'
 
 interface PositionCallbacks<Refs, Triggers, Props> {
   refs: Refs

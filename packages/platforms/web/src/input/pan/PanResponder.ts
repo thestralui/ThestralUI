@@ -70,7 +70,7 @@ function updateGestureStateOnMove(
 
 /**
  * The same PanResponder react-native ships, over the responder system in
- * `@thestralui/react-native-use-responder-events`, so a drag can be written once
+ * `@thestralui/web/responder-events`, so a drag can be written once
  * and behave the same on both platforms without the web build importing
  * react-native.
  *

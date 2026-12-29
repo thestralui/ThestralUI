@@ -1,4 +1,4 @@
-import { fontRules } from '../../../../core/src/typography/fontRules'
+import { fontRules } from '@thestralui/core/typography/fontRules'
 import { insertFontStyle } from '../../runtime/ports/insertFontStyle'
 import { isWeb } from '../../runtime/environment'
 import { getConfig } from '../public'

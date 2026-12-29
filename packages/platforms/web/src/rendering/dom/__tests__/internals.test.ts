@@ -1,10 +1,16 @@
 import { expect, test, vi } from 'vitest'
-import { ImageLoader, ImageUriCache } from '../modules/ImageLoader'
-import { cancelIdleCallback, requestIdleCallback } from '../modules/requestIdleCallback'
-import { atomic, stringifyValueWithProperty } from '../StyleSheet/compiler'
-import hash from '../StyleSheet/compiler/hash'
-import { resolveShadowValue } from '../StyleSheet/compiler/resolveShadowValue'
-import { preprocess } from '../StyleSheet/preprocess'
+import { ImageLoader, ImageUriCache } from '../modules/ImageLoader/index'
+import {
+  cancelIdleCallback,
+  requestIdleCallback,
+} from '../modules/requestIdleCallback/index'
+import {
+  atomic,
+  stringifyValueWithProperty,
+} from '../../../styling/StyleSheet/compiler/index'
+import hash from '../../../styling/StyleSheet/compiler/hash'
+import { resolveShadowValue } from '../../../styling/StyleSheet/compiler/resolveShadowValue'
+import { preprocess } from '../../../styling/StyleSheet/preprocess'
 import type { ShadowStyles } from '../styleTypes'
 
 test('cache eviction keeps referenced images and drops the oldest released image', async () => {

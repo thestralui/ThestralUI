@@ -3,9 +3,23 @@
   "compilerOptions": {
     "composite": true,
     "rootDir": "./src",
-    "outDir": "./dist",
+    "outDir": "./types",
     "emitDeclarationOnly": true
   },
-  "include": ["src"],
-  "references": [{ "path": "../core" }, { "path": "../contracts" }]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "**/__tests__",
+    "**/*.test.*",
+    "**/*.test-d.*"
+  ],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../core"
+    }
+  ]
 }

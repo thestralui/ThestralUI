@@ -1,4 +1,4 @@
-import { expandShorthand } from '../../../core/src/style/expand/inverseShorthand'
+import { expandShorthand } from '@thestralui/core/style/expand/inverseShorthand'
 import { getConfig } from './config'
 
 // A nullish longhand reads the configured inverse key. The configuration

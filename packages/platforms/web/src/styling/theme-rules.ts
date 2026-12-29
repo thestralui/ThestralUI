@@ -1,10 +1,10 @@
-import { sortString } from '../../../../core/src/theme/sortString'
-import type { Variable } from '../../../../core/src/style/config/schema'
-import { isUnitlessVariableKey } from '../../../../core/src/style/resolve/variableValue'
+import { sortString } from '@thestralui/core/theme/sortString'
+import type { Variable } from '@thestralui/core/style/config/schema'
+import { isUnitlessVariableKey } from '@thestralui/core/style/resolve/variableValue'
 import {
   getHighContrastValues,
   type ContrastThemes,
-} from '../../../../core/src/theme/inheritance'
+} from '@thestralui/core/theme/inheritance'
 import { THEME_CLASSNAME_PREFIX } from './attributes'
 import { getOrCreateVariable, getOrCreateMutatedVariable } from './variables'
 

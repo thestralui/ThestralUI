@@ -1,6 +1,6 @@
 // leaf subpath on purpose: the barrel pulls in the transition parser, which
 // belongs to drivers and the compiler, not to every app that imports core
-import { canonicalTransitionProperty } from '../../../core/src/motion/propertyNames'
+import { canonicalTransitionProperty } from '@thestralui/core/motion/propertyNames'
 import { platformMatches } from '../runtime/environment'
 import { simpleHash } from './helpers'
 import {
@@ -23,13 +23,13 @@ import {
   compositeValue,
   embeddedTokens,
   normalizeTransition,
-} from '../../../core/src/style/expand/compound'
+} from '@thestralui/core/style/expand/compound'
 import { stylePropsUnitless } from './helpers'
 import { resolveVariableValue } from './resolveVariableValue'
 import type { MakeStylePiece } from './style'
 import { resolveStyleStaticConfig } from './styleStaticConfigCore'
 import type { StyleStaticConfig } from './styleStaticConfig'
-import { styleSlot, webStyleProperty } from '../../../core/src/style/resolve/styleSlot'
+import { styleSlot, webStyleProperty } from '@thestralui/core/style/resolve/styleSlot'
 import { getConfigRevisionState, type ConfigWithRevision } from './configRevisionState'
 export { getConfigRevisionState } from './configRevisionState'
 import { conditionFromKey } from './styleCondition'
@@ -39,21 +39,21 @@ import { mediaObjectToString } from './media/mediaObjectToString'
 import {
   configuredTokenCategory,
   type RuntimeTokenCategory,
-} from '../../../core/src/style/vocabulary/runtimeTokens'
+} from '@thestralui/core/style/vocabulary/runtimeTokens'
 import { expandSafeAreaValue } from '../runtime/ports/resolveSafeArea'
 import { resolveSafeAreaVariable } from '../runtime/ports/resolveSafeAreaVariable'
-import type { ConditionModifier } from '../../../core/src/style/resolve/conditions'
-import { compileConditionModifiers } from '../../../core/src/style/config/conditionModifiers'
-import { parseNativeTransform } from '../../../core/src/style/to-native/parseNativeTransform'
-import { webStyleValue } from '../../../core/src/style/to-css/values'
+import type { ConditionModifier } from '@thestralui/core/style/resolve/conditions'
+import { compileConditionModifiers } from '@thestralui/core/style/config/conditionModifiers'
+import { parseNativeTransform } from '@thestralui/core/style/to-native/parseNativeTransform'
+import { webStyleValue } from '@thestralui/core/style/to-css/values'
 import {
   revisionSnapshot,
   type ConfigRevisionSnapshot,
-} from '../../../core/src/style/config/revision'
+} from '@thestralui/core/style/config/revision'
 export type {
   ConfigRevisionParts,
   ConfigRevisionSnapshot,
-} from '../../../core/src/style/config/revision'
+} from '@thestralui/core/style/config/revision'
 
 const webStylePiece = {
   styleSlot,

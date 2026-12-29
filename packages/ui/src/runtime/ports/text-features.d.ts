@@ -1,6 +1,0 @@
-export function hasTextFeature(
-  capabilities: {
-    modules: Readonly<Record<string, unknown>>
-  },
-  feature: 'textRedaction' | 'plainLabels'
-): boolean | undefined

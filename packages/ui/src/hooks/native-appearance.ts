@@ -1,6 +1,6 @@
 import { getNativeCapabilities } from '../runtime/ports/control-mode'
 import { getVariableValue } from '../styling/createVariable'
-import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../runtime/environment'
 import { useTheme } from '../styling/theme/useTheme'
 import { useMedia } from '../styling/media/useMediaSubscription'
 import { useThemeScheme } from '../styling/theme/useThemeName'

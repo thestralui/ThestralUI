@@ -1,4 +1,4 @@
-import { webPressTarget as pressTarget } from '../../../../core/src/style/to-css/webPressTarget'
+import { webPressTarget as pressTarget } from '@thestralui/core/style/to-css/webPressTarget'
 import { getAutoVariableCSS, getVariableGeneration } from './variables'
 import { getAllRules, wrapStyleRules } from './style-output'
 

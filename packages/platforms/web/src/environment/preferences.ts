@@ -2,7 +2,7 @@ import { getDocumentWindow } from '../rendering/document/response'
 import type {
   SystemPreferences,
   PreferenceUpdate,
-} from '../../../../contracts/src/environment/preferences'
+} from '@thestralui/contracts/environment/preferences'
 
 export function observePreferences(receive: PreferenceUpdate) {
   const browser = getDocumentWindow()

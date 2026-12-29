@@ -1,0 +1,31 @@
+/**
+ * Copyright (c) Nicolas Gallagher.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow strict-local
+ */
+type Value = object | Array<any> | string | number;
+type Style = {
+    [K in string]: Value;
+};
+type Rule = string;
+type Rules = Array<Rule>;
+type RulesData = [Rules, number];
+type CompiledStyle = {
+    [K in string]: string | Array<string> | boolean;
+};
+type CompilerOutput = [CompiledStyle, Array<RulesData>];
+export declare function atomic(style: Style): CompilerOutput;
+/**
+ * Compile simple style object to classic CSS rules.
+ * No support for 'placeholderTextColor', 'scrollbarWidth', or 'pointerEvents'.
+ */
+export declare function classic(style: Style, name: string): CompilerOutput;
+export { inline } from './inline';
+/**
+ * Create a value string that normalizes different input values with a common
+ * output.
+ */
+export declare function stringifyValueWithProperty(value: Value, property: string | null): string;

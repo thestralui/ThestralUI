@@ -1,4 +1,4 @@
-import type { StyleObject } from '../../../../core/src/style/to-css/types'
+import type { StyleObject } from '@thestralui/core/style/to-css/types'
 import { getRequestTags, getStyleNonce } from './node/request-store'
 import { wrapStyleRules } from '../styling/style-output'
 

@@ -1,4 +1,4 @@
-import { serializeMediaQuery } from '../../../../core/src/style/config/media'
+import { serializeMediaQuery } from '@thestralui/core/style/config/media'
 import type { MediaQueryObject } from '../types/types'
 
 const cache = new WeakMap<MediaQueryObject, string>()

@@ -1,5 +1,5 @@
 import React from 'react'
-import type { KeyboardMetrics } from '../../../../contracts/src/environment/insets'
+import type { KeyboardMetrics } from '@thestralui/contracts/environment/insets'
 
 type KeyboardEvent = { duration: number; endCoordinates: KeyboardMetrics }
 type Subscription = { remove(): void }

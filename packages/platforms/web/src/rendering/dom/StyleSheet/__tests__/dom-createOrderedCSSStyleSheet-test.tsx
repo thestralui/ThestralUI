@@ -6,7 +6,7 @@
  */
 
 import { beforeEach, describe, expect, test } from 'vitest'
-import { createOrderedCSSStyleSheet } from '../dom/createOrderedCSSStyleSheet'
+import { createOrderedCSSStyleSheet } from '../../../../styling/StyleSheet/dom/createOrderedCSSStyleSheet'
 
 const insertStyleElement = () => {
   const element = document.createElement('style')

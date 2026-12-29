@@ -1,4 +1,4 @@
-import type { RulesToInsert } from '../../../../contracts/src/styling/style-output'
+import type { RulesToInsert } from '@thestralui/contracts/styling/style-output'
 import {
   hasDocument,
   perDocument,

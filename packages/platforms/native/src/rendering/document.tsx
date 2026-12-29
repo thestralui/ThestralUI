@@ -2,7 +2,7 @@ import type { ComponentProps, ComponentType } from 'react'
 import type {
   DocumentHost,
   WebViewNavigationState,
-} from '../../../../contracts/src/rendering/document'
+} from '@thestralui/contracts/rendering/document'
 
 export function renderDocument(
   Host: ComponentType<Record<string, unknown>>,

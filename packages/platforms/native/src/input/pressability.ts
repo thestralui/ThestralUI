@@ -16,3 +16,10 @@ export function resolvePressability<Hook>(
 ): Hook {
   return native.usePressability ?? native.default?.usePressability ?? legacy()
 }
+
+export function getPressability(): typeof import('react-native').usePressability {
+  return resolvePressability(
+    require('react-native'),
+    () => require('react-native/Libraries/Pressability/usePressability').default
+  )
+}

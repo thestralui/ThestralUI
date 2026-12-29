@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { createReactDOMStyle } from '../compiler/createReactDOMStyle'
+import { createReactDOMStyle } from '../../../../styling/StyleSheet/compiler/createReactDOMStyle'
 
 const reactNativeStyle = {
   boxShadow: '1px 1px 1px 1px #000',

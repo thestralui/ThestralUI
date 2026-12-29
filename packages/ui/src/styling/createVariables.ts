@@ -5,8 +5,8 @@ import {
   buildTokenTree,
   type DeepVariableObject,
   type DeepTokenObject,
-} from '../../../core/src/style/config/tokens'
-export type { DeepVariableObject } from '../../../core/src/style/config/tokens'
+} from '@thestralui/core/style/config/tokens'
+export type { DeepVariableObject } from '@thestralui/core/style/config/tokens'
 
 const cache = new WeakMap()
 

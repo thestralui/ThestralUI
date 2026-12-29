@@ -1,5 +1,5 @@
 import type { GenericFonts, GetStyleState } from '../types/types'
-import { getFontsForLanguage } from '../../../../core/src/typography/language'
+import { getFontsForLanguage } from '@thestralui/core/typography/language'
 
 export function getStyleFonts(
   state: GetStyleState & { flatLanguageFonts?: GenericFonts }

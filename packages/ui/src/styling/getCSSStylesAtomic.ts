@@ -10,7 +10,7 @@ import {
   StyleObjectRules,
   simpleHash,
 } from './helpers'
-import { compositionRule, atomicRule } from '../../../core/src/style/to-css/atomicRules'
+import { compositionRule, atomicRule } from '@thestralui/core/style/to-css/atomicRules'
 import { getConfigMaybe } from './config'
 import type { GetStyleState, ViewStyleObject } from './types/types'
 import { getConfigRevisionState } from './grammarConfig'

@@ -1,4 +1,4 @@
-import type { SheetRestoration } from '../../../../contracts/src/system-ui/presentations'
+import type { SheetRestoration } from '@thestralui/contracts/system-ui/presentations'
 
 type MaterialState = Partial<SheetRestoration> & {
   writeSheetState?(key: string, value: string | null): void

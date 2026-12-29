@@ -1,4 +1,4 @@
-import type { ThestralUIElementMethods as ThestralUIElement } from '../../../../contracts/src/rendering/host'
+import type { ThestralUIElementMethods as ThestralUIElement } from '@thestralui/contracts/rendering/host'
 
 /**
  * Narrows a ThestralUIElement to an HTMLElement, with optional generic for further casting.

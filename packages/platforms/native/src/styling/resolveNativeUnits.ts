@@ -3,13 +3,13 @@ import {
   type UnitContext,
   isDynamicUnitValue,
   resolveLength,
-} from '../../../../core/src/style/to-native/units'
+} from '@thestralui/core/style/to-native/units'
 export {
   type UnitContext,
   isDynamicUnitValue,
   resolveSingleUnit,
   resolveClamp,
-} from '../../../../core/src/style/to-native/units'
+} from '@thestralui/core/style/to-native/units'
 
 function getUnitContext(key: string, styleState?: any): UnitContext {
   const window = Dimensions.get('window')

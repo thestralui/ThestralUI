@@ -1,0 +1,2 @@
+import type { Frames } from '@thestralui/contracts/environment/frames';
+export declare const frames: Frames;

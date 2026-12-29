@@ -2,7 +2,7 @@ import type {
   LayoutEvent,
   LayoutObserver,
   LayoutValue,
-} from '../../../../contracts/src/rendering/layout'
+} from '@thestralui/contracts/rendering/layout'
 
 // Observer entries can include other elements. Only an HTML host or its
 // parent supplies offsetWidth, offsetHeight and a box to measure.

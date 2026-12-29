@@ -115,7 +115,7 @@ export function ThestralUIProvider({
 
   // The provider owns the initial stylesheet for this configuration.
   // Mounted runtime rules have their own insertion and cleanup lifecycle.
-  const styleNonce = getStyleNonce()
+  const styleNonce = process.env.THESTRALUI_TARGET === 'native' ? '' : getStyleNonce()
   const css = React.useMemo(
     () =>
       !process.env.THESTRALUI_DID_OUTPUT_CSS &&

@@ -1,5 +1,5 @@
 import type { ComponentProps, JSXElementConstructor } from 'react'
-import type { Hosts } from '../../../../contracts/src/rendering/host'
+import type { Hosts } from '@thestralui/contracts/rendering/host'
 
 type RefreshProps = ComponentProps<Hosts['RefreshControl']>
 

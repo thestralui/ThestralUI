@@ -58,12 +58,12 @@ import {
   classifyBorderComponents,
   splitComponents,
   startsValueFunction,
-} from '../../../core/src/style/expand/families/borderComponents'
+} from '@thestralui/core/style/expand/families/borderComponents'
 import {
   borderTargets,
   expandBorder,
   expandTextDecoration,
-} from '../../../core/src/style/expand/families/decorationRules'
+} from '@thestralui/core/style/expand/families/decorationRules'
 import { fixStyles } from './expandStyles'
 import { getConfigRevisionState } from './grammarConfig'
 import { getMedia } from './media/mediaState'
@@ -98,11 +98,11 @@ import {
   shouldInsertStyleRules,
 } from '../runtime/ports/styleOutput'
 import { log } from './log'
-import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../runtime/environment'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { resolveTextMetrics } from './typography/nativeTextMetrics'
 import { isThestralUIElement } from './isThestralUIElement'
-import { parseNativeStyle } from '../../../core/src/style/to-native/parseNativeStyle'
+import { parseNativeStyle } from '@thestralui/core/style/to-native/parseNativeStyle'
 import { containsAction } from './pressLabels'
 import { resolveNativeUnits } from '../runtime/ports/resolveNativeUnits'
 import { resolveVariableValue } from './resolveVariableValue'
@@ -113,7 +113,7 @@ import {
   type StyleDebugReceipt,
   type StyleTokenProvenance,
 } from './styleProvenance'
-import { THEME_REF_PREFIX } from '../../../core/src/theme/themeRef'
+import { THEME_REF_PREFIX } from '@thestralui/core/theme/themeRef'
 import { transformsToString } from './transformsToString'
 import {
   isStylePiece,
@@ -135,14 +135,14 @@ import {
   recordInline,
   recordCSS,
   recordDefault,
-} from '../../../core/src/style/resolve/precedence'
+} from '@thestralui/core/style/resolve/precedence'
 import {
   isValidStyleKey,
   effectiveLifecycleKeys,
   numericUnitValue,
   resolveNumericValue,
-} from '../../../core/src/style/resolve/style'
-import { styleSlot, webStyleProperty } from '../../../core/src/style/resolve/styleSlot'
+} from '@thestralui/core/style/resolve/style'
+import { styleSlot, webStyleProperty } from '@thestralui/core/style/resolve/styleSlot'
 import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
 
 export type {
@@ -3705,4 +3705,4 @@ const variableToFontNameCache = new WeakMap<Variable, string>()
 
 // the prop -> token-category tables live in their own module; re-exported
 // here because they have always been part of this module's public surface
-export * from '../../../core/src/style/vocabulary/runtimeTokens'
+export * from '@thestralui/core/style/vocabulary/runtimeTokens'

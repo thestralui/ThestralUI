@@ -30,7 +30,7 @@ import { createStyledContext } from '../../styling/createStyledContext'
 import { styled } from '../../styling/styled'
 import { useEvent } from '../../runtime/event'
 import { popupMiddleware } from './middleware'
-import type { Placement, Strategy } from '../../../../contracts/src/overlay/positioning'
+import type { Placement, Strategy } from '@thestralui/contracts/overlay/positioning'
 import type { PopupTriggerMap } from './floating'
 import { FloatingOverrideContext } from './floating'
 import type {
@@ -340,7 +340,7 @@ export function Popper(props: PopperProps) {
       arrowRef={setArrow}
       arrowStyle={middlewareData.arrow}
       onArrowSize={setArrowSize}
-      hasFloating={middlewareData.checkFloating?.hasFloating}
+      hasFloating={middlewareData.checkFloating?.hasFloating ?? false}
       transformOrigin={
         middlewareData.transformOrigin as PopperContextValue['transformOrigin']
       }

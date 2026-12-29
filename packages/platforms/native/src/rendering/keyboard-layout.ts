@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import type { KeyboardMetrics } from '../../../../contracts/src/environment/insets'
+import type { KeyboardMetrics } from '@thestralui/contracts/environment/insets'
 
 type Origin = { x: number; y: number; windowID: string }
 type MeasuredHost = {

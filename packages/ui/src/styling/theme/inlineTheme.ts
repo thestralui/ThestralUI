@@ -25,11 +25,8 @@ import {
   inlineValuesKey,
   inlineSchemes,
   inlineResolver,
-} from '../../../../core/src/theme/inline'
-export {
-  getThemedBucketNames,
-  serializeInlineValue,
-} from '../../../../core/src/theme/inline'
+} from '@thestralui/core/theme/inline'
+export { getThemedBucketNames, serializeInlineValue } from '@thestralui/core/theme/inline'
 
 const isProd = process.env.NODE_ENV === 'production'
 

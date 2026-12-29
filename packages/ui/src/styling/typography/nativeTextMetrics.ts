@@ -4,8 +4,8 @@ import {
   computeTextMetrics,
   type TextContext,
   type NativeTextMetrics,
-} from '../../../../core/src/style/to-native/textMetrics'
-export type { NativeTextMetrics } from '../../../../core/src/style/to-native/textMetrics'
+} from '@thestralui/core/style/to-native/textMetrics'
+export type { NativeTextMetrics } from '@thestralui/core/style/to-native/textMetrics'
 
 export type AnimatedTextChannel = {
   fontSize: unknown

@@ -4,13 +4,13 @@ export {
   canonicalTransitionProperty,
   isTransformProperty,
   styleKeysForProperty,
-} from './propertyNames'
+} from '@thestralui/core/motion/propertyNames'
 
 export {
   getTransitionResolver,
   setTransitionResolver,
   type TransitionResolver,
-} from './transitionResolver'
+} from '../../runtime/transitionResolver'
 
 export {
   easingToBezier,

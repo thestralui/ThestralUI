@@ -1,5 +1,5 @@
 // Styling asks an optional syntax provider, such as Tailwind, to consume each candidate.
-import type { GrammarSourceConfig } from '../../../core/src/style/config/view'
+import type { GrammarSourceConfig } from '@thestralui/core/style/config/view'
 
 export type StyleFrontendConfig = Omit<GrammarSourceConfig, 'media' | 'themes'> & {
   media?: Readonly<Record<string, unknown>>

@@ -1,9 +1,6 @@
 'use client'
 
-import type {
-  LayoutEvent,
-  LayoutObserver,
-} from '../../../../contracts/src/rendering/layout'
+import type { LayoutEvent, LayoutObserver } from '@thestralui/contracts/rendering/layout'
 import {
   createContext,
   useContext,

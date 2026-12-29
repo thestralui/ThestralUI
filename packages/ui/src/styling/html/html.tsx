@@ -1,5 +1,5 @@
-// Generated from packages/core/src/html and devtools/compiler/html.
-// Run `bun run generate:html` in @thestralui/dom after changing a table.
+// Generated from packages/core/src/html and devtools/compiler/src/html.
+// Run `bun run generate:html` in @thestralui/compiler after changing a table.
 // Do not edit by hand.
 
 'use client'
@@ -68,7 +68,7 @@ type HtmlViewProps = StackNonStyleProps & HtmlStyle
  * as atomic defaults so author styles still win over them; undoing the
  * browser's own stylesheet is the zero-specificity `:where(.is_DOM)` reset
  * instead, so page CSS still reaches these hosts. `compatibility.ts` in
- * `@thestralui/dom` records where the defaults differ from React Strict DOM
+ * `@thestralui/core/html` records where the defaults differ from React Strict DOM
  * and why.
  */
 function createTagFactory<Props extends object, Ref extends ThestralUIElement, NonStyle>(

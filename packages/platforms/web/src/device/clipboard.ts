@@ -1,4 +1,4 @@
-import type { CopySelection } from '../../../../contracts/src/device/clipboard'
+import type { CopySelection } from '@thestralui/contracts/device/clipboard'
 
 export const copySelection: CopySelection = async (text) => {
   if (navigator.clipboard) {

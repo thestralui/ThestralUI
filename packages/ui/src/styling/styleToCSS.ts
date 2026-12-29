@@ -1,4 +1,4 @@
-import { styleToCSS as applyShadows } from '../../../core/src/style/to-css/styleToCSS'
+import { styleToCSS as applyShadows } from '@thestralui/core/style/to-css/styleToCSS'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 
 export function styleToCSS(style: Record<string, any>) {

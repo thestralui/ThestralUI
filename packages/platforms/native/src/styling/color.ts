@@ -1,6 +1,6 @@
 import * as normalizeColor from '@react-native/normalize-color'
 
-export { rgba } from '../../../../core/src/color/rgba'
+export { rgba } from '@thestralui/core/color/rgba'
 
 // vite/webpack compat
 const norm = normalizeColor.default || normalizeColor

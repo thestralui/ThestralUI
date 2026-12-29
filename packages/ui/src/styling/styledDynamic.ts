@@ -1,7 +1,7 @@
 import {
   hasDynamicMarker,
   dynamicEnvironment,
-} from '../../../core/src/style/resolve/dynamic'
+} from '@thestralui/core/style/resolve/dynamic'
 import { getSetting } from './config'
 import { getStyleFonts } from './typography/styleFonts'
 import { getVariableValue } from './createVariable'

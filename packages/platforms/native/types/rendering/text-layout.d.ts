@@ -1,0 +1,7 @@
+export declare function renderedText(event: {
+    nativeEvent: {
+        lines: readonly {
+            text: string;
+        }[];
+    };
+}): string;

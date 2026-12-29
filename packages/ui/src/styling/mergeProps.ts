@@ -1,7 +1,7 @@
 import {
   mergeComponentProps as merge,
   mergeProps as mergeDefaults,
-} from '../../../core/src/style/resolve/precedence'
+} from '@thestralui/core/style/resolve/precedence'
 export type GenericProps = Record<string, any>
 export const mergeProps: (defaultProps: object, props: object) => GenericProps =
   mergeDefaults

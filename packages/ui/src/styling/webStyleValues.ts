@@ -1,8 +1,8 @@
 import type { GetStyleState } from './types/types'
 import type { Condition } from './styleCondition'
 import { addComposition } from './getCSSStylesAtomic'
-import { webTransform } from '../../../core/src/style/to-css/values'
-export { webFlex, webShadow } from '../../../core/src/style/to-css/values'
+import { webTransform } from '@thestralui/core/style/to-css/values'
+export { webFlex, webShadow } from '@thestralui/core/style/to-css/values'
 
 export function writeWebTransform(
   state: GetStyleState,

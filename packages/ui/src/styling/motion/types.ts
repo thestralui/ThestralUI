@@ -48,7 +48,7 @@ export type AnimationConfig = {
  * name, or a config object. A nullish input clears the transition.
  */
 export type TransitionPropInput = Parameters<
-  typeof import('./transitionRules').resolveTransition
+  typeof import('@thestralui/core/motion/resolveTransition').resolveTransition
 >[0]
 
 // Private grammar imports used only by the driver resolver.
@@ -64,4 +64,4 @@ export {
   type TransitionEntry,
   type TransitionObjectValue,
   type TransitionTiming,
-} from '@thestralui/style-grammar/transitions'
+} from '@thestralui/core/style/grammar/transitions'

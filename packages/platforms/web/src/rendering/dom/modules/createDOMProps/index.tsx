@@ -7,7 +7,7 @@
  * @noflow
  */
 
-import type { StyleObject } from '../../../../../../../core/src/style/to-css/types'
+import type { StyleObject } from '@thestralui/core/style/to-css/types'
 import { AccessibilityUtil } from '../AccessibilityUtil/index'
 
 const emptyObject = {}

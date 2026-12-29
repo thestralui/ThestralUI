@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createSheet, StyleSheet } from '@thestralui/react-native-web-internals'
+import { createSheet, StyleSheet } from '../../index'
 import { expect, test } from 'vitest'
 
 test('getSheet returns the shared server stylesheet and create leaves it unchanged', () => {

@@ -3,7 +3,7 @@
 import type { Context, ReactNode } from 'react'
 import React from 'react'
 import type { StyledContext, StyledContextOptions } from './types/types'
-import { isPlainObject } from '../../../core/src/style/resolve/isObj'
+import { isPlainObject } from '@thestralui/core/style/resolve/isObj'
 import { mergeProps } from './mergeProps'
 
 type EmptyDefault = Record<PropertyKey, never>

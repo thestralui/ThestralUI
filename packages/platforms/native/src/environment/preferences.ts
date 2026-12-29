@@ -1,7 +1,7 @@
 import type {
   PreferenceUpdate,
   SystemPreferences,
-} from '../../../../contracts/src/environment/preferences'
+} from '@thestralui/contracts/environment/preferences'
 
 type Setting =
   | 'reduceMotionChanged'

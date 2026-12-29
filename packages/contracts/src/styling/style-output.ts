@@ -1,7 +1,7 @@
 // Styling, theme and motion write rules through the browser or server.
 // Text, field, card, list item and anchor ask native styling for semantic colors.
 import type { ReactNode } from 'react'
-import type { StyleObject } from '../../../core/src/style/to-css/types'
+import type { StyleObject } from '@thestralui/core/style/to-css/types'
 
 export type RulesToInsert = Record<string, StyleObject>
 

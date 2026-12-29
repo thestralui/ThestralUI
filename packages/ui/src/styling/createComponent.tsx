@@ -51,7 +51,7 @@ import { type GenericProps, mergeComponentProps } from './mergeProps'
 import { mergeRenderElementProps } from './mergeRenderElementProps'
 import { getMedia } from './media/mediaState'
 import { usePointerEvents } from '../runtime/ports/pointerEvents'
-import { extractPseudoState } from '../../../core/src/style/resolve/extractPseudoState'
+import { extractPseudoState } from '@thestralui/core/style/resolve/extractPseudoState'
 import { subscribeToSafeArea } from '../runtime/ports/resolveSafeAreaVariable'
 import { setElementProps } from '../runtime/ports/setElementProps'
 import {

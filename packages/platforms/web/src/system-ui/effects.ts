@@ -1,5 +1,5 @@
 import { getDocumentWindow } from '../rendering/document/response'
-import type { Backdrop } from '../../../../contracts/src/system-ui/effects'
+import type { Backdrop } from '@thestralui/contracts/system-ui/effects'
 
 // Two passes preserve backdrop alpha in Firefox with the same total blur variance.
 const regularPass = `blur(${24 / Math.SQRT2}px)`

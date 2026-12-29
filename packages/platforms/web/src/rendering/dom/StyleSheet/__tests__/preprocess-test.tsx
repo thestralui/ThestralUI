@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { preprocess } from '../preprocess'
+import { preprocess } from '../../../../styling/StyleSheet/preprocess'
 
 describe('StyleSheet/preprocess', () => {
   describe('preprocesses multiple shadow styles into a single declaration', () => {

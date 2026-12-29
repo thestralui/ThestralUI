@@ -1,4 +1,4 @@
-import { partitionStyleProps } from '../../../core/src/style/resolve/style'
+import { partitionStyleProps } from '@thestralui/core/style/resolve/style'
 import { stylePropsAll } from './helpers'
 import { getConfig } from './config'
 import type { Shorthands } from './types/types'

@@ -8,8 +8,8 @@ import {
   createTokenVariable,
   stringifyVariable,
   type VariableIn,
-} from '../../../core/src/style/config/tokens'
-export { px } from '../../../core/src/style/config/tokens'
+} from '@thestralui/core/style/config/tokens'
+export { px } from '@thestralui/core/style/config/tokens'
 
 const isProd = process.env.NODE_ENV === 'production'
 

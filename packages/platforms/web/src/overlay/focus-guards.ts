@@ -1,6 +1,6 @@
 // Independent bundles in the same document must share both the nodes and
 // their lifetime. A portal in a different document needs its own pair.
-const guardKey = Symbol.for('@thestralui/focus-guard')
+const guardKey = Symbol.for('thestralui/unstyled')
 type GuardDocument = HTMLTemplateElement['ownerDocument'] & {
   [guardKey]?: { owners: number; dispose(): void }
 }

@@ -1,13 +1,13 @@
 import type {
   ControlSnapshot,
   HostCatalogue,
-} from '../../../../contracts/src/system-ui/controls'
+} from '@thestralui/contracts/system-ui/controls'
 import {
   controlDecisions,
   type NativeControl,
   type MobileRule,
   type MobileDecision,
-} from '../../../../core/src/controls/decide'
+} from '@thestralui/core/controls/decide'
 export type ControlCapabilities = ControlSnapshot<any>
 export type ControlPlatform = ControlCapabilities['platform']
 

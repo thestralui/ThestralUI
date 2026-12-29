@@ -9,7 +9,7 @@ import {
   hasNativeRadiusDrawing,
   needsNativeRadiusLayout as needsLayout,
   resolveNativeRadii as resolveRadii,
-} from '../../../core/src/style/to-native/radii'
+} from '@thestralui/core/style/to-native/radii'
 export { hasNativeRadiusDrawing }
 
 export function resolveNativeRadii(

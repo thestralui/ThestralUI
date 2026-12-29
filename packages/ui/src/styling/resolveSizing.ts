@@ -1,5 +1,5 @@
-import { resolveRung, type ResolvedSizing } from '../../../core/src/style/expand/sizing'
-export type { ResolvedSizing } from '../../../core/src/style/expand/sizing'
+import { resolveRung, type ResolvedSizing } from '@thestralui/core/style/expand/sizing'
+export type { ResolvedSizing } from '@thestralui/core/style/expand/sizing'
 import { getConfig } from './config'
 import { getVariableValue } from './createVariable'
 import type {
@@ -25,56 +25,8 @@ export type SizingEnv = {
   font?: [Fonts] extends [never] ? GenericFont : Font
 }
 
-/**
- * the default control ladder, transcribed from the Button frame/text tables
- * so the derived px are identical by construction. v6 re-exports this;
- * resolveSizing falls back to it when a config carries no `sizing`.
- */
-export const defaultSizing = {
-  default: 'md',
-  sizes: {
-    xs: {
-      fontSize: 'xs',
-      controlFontSize: 'xs',
-      paddingInline: '2',
-      paddingBlock: '1',
-      gap: '1',
-      radius: 'sm',
-    },
-    sm: {
-      fontSize: 'sm',
-      controlFontSize: 'sm',
-      paddingInline: '3',
-      paddingBlock: '1.5',
-      gap: '1.5',
-      radius: 'md',
-    },
-    md: {
-      fontSize: 'sm',
-      controlFontSize: 'base',
-      paddingInline: '4',
-      paddingBlock: '2',
-      gap: '2',
-      radius: 'md',
-    },
-    lg: {
-      fontSize: 'base',
-      controlFontSize: 'lg',
-      paddingInline: '6',
-      paddingBlock: '2',
-      gap: '2',
-      radius: 'md',
-    },
-    xl: {
-      fontSize: 'lg',
-      controlFontSize: 'xl',
-      paddingInline: '8',
-      paddingBlock: '2.5',
-      gap: '2.5',
-      radius: 'lg',
-    },
-  },
-} as const satisfies GenericSizing
+import { defaultSizing } from '@thestralui/core/style/expand/sizing'
+export { defaultSizing }
 
 /**
  * a size name -> its rung resolved to pixels, against the sizing in `env`.

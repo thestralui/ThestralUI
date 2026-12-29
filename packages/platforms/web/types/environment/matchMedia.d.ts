@@ -1,0 +1,5 @@
+import type { MatchMedia, MediaQueryList } from '@thestralui/contracts/environment/viewport';
+export declare const matchMedia: typeof matchMediaFallback | (((query: string) => globalThis.MediaQueryList) & typeof globalThis.matchMedia);
+declare function matchMediaFallback(_: string): MediaQueryList;
+export declare function setupMatchMedia(_: MatchMedia): void;
+export {};

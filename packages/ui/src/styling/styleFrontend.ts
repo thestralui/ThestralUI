@@ -2,7 +2,7 @@ export type { GrammarSourceConfig } from '../runtime/grammar'
 import type {
   FrontendStaticConfig,
   StyleFrontend,
-} from '../../../contracts/src/styling/syntax'
+} from '@thestralui/contracts/styling/syntax'
 export type {
   StyleFrontendConfig,
   FrontendStaticConfig,
@@ -11,7 +11,7 @@ export type {
   FrontendClassPlan,
   FrontendClassSink,
   StyleFrontend,
-} from '../../../contracts/src/styling/syntax'
+} from '@thestralui/contracts/styling/syntax'
 import type { FunctionComponent } from 'react'
 
 /**
@@ -24,7 +24,7 @@ export type FrontendComponent = FunctionComponent<any> & {
   staticConfig: FrontendStaticConfig
 }
 
-export { mergeFrontendCondition } from '../../../core/src/style/resolve/conditions'
+export { mergeFrontendCondition } from '@thestralui/core/style/resolve/conditions'
 
 /**
  * The regular ThestralUI frontend: props are already the renderer's input shape, so

@@ -4,7 +4,7 @@ import type {
   resolveTransition,
   ResolvedEntry,
   ResolvedTransition,
-} from '../../../../core/src/motion/resolveTransition'
+} from '@thestralui/core/motion/resolveTransition'
 import type {
   AnimationDriver,
   AnimationText,
@@ -12,7 +12,7 @@ import type {
   UniversalAnimatedNumber,
   UseAnimatedNumberReaction,
   UseAnimatedNumberStyle,
-} from '../../../../contracts/src/motion/animation-driver'
+} from '@thestralui/contracts/motion/animation-driver'
 import React, { useLayoutEffect } from 'react'
 import { Animated, Easing, processColor, TextInput, type ColorValue } from 'react-native'
 import { renderer } from '../environment/renderer'

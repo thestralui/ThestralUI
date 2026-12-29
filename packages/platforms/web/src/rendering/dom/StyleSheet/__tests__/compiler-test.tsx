@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test, vi } from 'vitest'
-import { atomic, classic, inline } from '../compiler'
+import { atomic, classic, inline } from '../../../../styling/StyleSheet/compiler/index'
 import './jestSnapshotStrings'
 
 describe('StyleSheet/compile', () => {
@@ -32,7 +32,7 @@ describe('StyleSheet/compile', () => {
         vi.stubEnv('NODE_ENV', mode)
         try {
           vi.resetModules()
-          const first = await import('../compiler')
+          const first = await import('../../../../styling/StyleSheet/compiler/index')
           const pattern = mode === 'production' ? /^r-[a-z0-9]+$/ : /^r-[\w-]+-[a-z0-9]+$/
           const names = declarations.map(([property, value, declaration]) => {
             const [style, rules] = first.atomic({ [property]: value })
@@ -48,7 +48,7 @@ describe('StyleSheet/compile', () => {
           expect(first.atomic({ opacity: 0 })).toEqual(first.atomic({ opacity: '0' }))
 
           vi.resetModules()
-          const second = await import('../compiler')
+          const second = await import('../../../../styling/StyleSheet/compiler/index')
           const reverse = [...declarations]
             .reverse()
             .map(([property, value]) => second.atomic({ [property]: value })[0][property])

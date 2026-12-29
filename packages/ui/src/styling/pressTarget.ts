@@ -1,10 +1,10 @@
 import { isAndroid } from '../runtime/environment'
-import { insetFor, adjustedHitSlop } from '../../../core/src/geometry/hit-area'
+import { insetFor, adjustedHitSlop } from '@thestralui/core/geometry/hit-area'
 import { hooks } from './hosts'
 import type { Insets, LayoutEvent, ThestralUIComponentStateRef } from './types/types'
 
-export { mergeHitSlop } from '../../../core/src/geometry/hit-area'
-export { webPressTarget } from '../../../core/src/style/to-css/webPressTarget'
+export { mergeHitSlop } from '@thestralui/core/geometry/hit-area'
+export { webPressTarget } from '@thestralui/core/style/to-css/webPressTarget'
 
 const nativeTargetSize = isAndroid ? 48 : 44
 

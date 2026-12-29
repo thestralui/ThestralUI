@@ -3,7 +3,7 @@ import type { GenericVariables, TokensParsed, Variable } from '../types/types'
 import { findVariableToken } from './variableValue'
 import { getAuthoredThemeScheme } from './themes'
 import { warnOnce } from '../../runtime/warnOnce'
-import { mergeConfigVariablesIntoTheme as merge } from '../../../../core/src/theme/configVariables'
+import { mergeConfigVariablesIntoTheme as merge } from '@thestralui/core/theme/configVariables'
 
 export function mergeConfigVariablesIntoTheme(
   theme: Record<string, Variable>,

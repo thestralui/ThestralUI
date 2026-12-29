@@ -1,7 +1,7 @@
 import type {
   SafeAreaFrame,
   SafeAreaInsets,
-} from '../../../../contracts/src/environment/insets'
+} from '@thestralui/contracts/environment/insets'
 
 export function sheetWindow(
   { height, width, scale }: { height: number; width: number; scale: number },

@@ -1,7 +1,7 @@
 import type { TokensParsed, Variable } from '../types/types'
 import { warnOnce } from '../../runtime/warnOnce'
-import { findVariableToken as lookupToken } from '../../../../core/src/style/resolve/variableValue'
-export { isUnitlessVariableKey } from '../../../../core/src/style/resolve/variableValue'
+import { findVariableToken as lookupToken } from '@thestralui/core/style/resolve/variableValue'
+export { isUnitlessVariableKey } from '@thestralui/core/style/resolve/variableValue'
 
 const isProd = process.env.NODE_ENV === 'production'
 

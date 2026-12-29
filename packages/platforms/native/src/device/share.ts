@@ -2,11 +2,11 @@ import type {
   ShareRequest,
   ShareResult,
   ShareOption,
-} from '../../../../contracts/src/device/share'
+} from '@thestralui/contracts/device/share'
 import type {
   AlertRequest,
   DialogResult,
-} from '../../../../contracts/src/system-ui/presentations'
+} from '@thestralui/contracts/system-ui/presentations'
 
 interface ShareHost {
   share?(request: ShareRequest): Promise<ShareResult>

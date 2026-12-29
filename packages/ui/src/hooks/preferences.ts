@@ -1,7 +1,7 @@
 import type {
   SystemPreferences,
   PreferenceUpdate,
-} from '../../../contracts/src/environment/preferences'
+} from '@thestralui/contracts/environment/preferences'
 import { useSyncExternalStore } from 'react'
 
 const defaultPreferences = {

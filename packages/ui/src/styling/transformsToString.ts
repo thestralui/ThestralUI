@@ -1,4 +1,4 @@
-import { transformsToString as stringify } from '../../../core/src/style/expand/normalize'
+import { transformsToString as stringify } from '@thestralui/core/style/expand/normalize'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 
 export function transformsToString(transforms: object[]) {

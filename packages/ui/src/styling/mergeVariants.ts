@@ -1,6 +1,6 @@
 import type { GenericVariantDefinitions } from './types/types'
 import { styledDynamicSymbol } from './types/types'
-import { mergeVariants as merge } from '../../../core/src/style/resolve/variants'
+import { mergeVariants as merge } from '@thestralui/core/style/resolve/variants'
 
 export const mergeVariants = (
   parentVariants?: GenericVariantDefinitions | Record<string, any>,

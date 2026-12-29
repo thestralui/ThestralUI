@@ -9,7 +9,7 @@ import {
   resolveConditionText as resolveText,
   setConditionUnresolved as markUnresolved,
   commitCondition as commit,
-} from '../../../core/src/style/resolve/conditions'
+} from '@thestralui/core/style/resolve/conditions'
 export {
   type Condition,
   conditionValue,
@@ -20,7 +20,7 @@ export {
   conditionExitFlag,
   conditionResolvedFlag,
   conditionPlatformPseudoFlag,
-} from '../../../core/src/style/resolve/conditions'
+} from '@thestralui/core/style/resolve/conditions'
 
 const isProd = process.env.NODE_ENV === 'production'
 

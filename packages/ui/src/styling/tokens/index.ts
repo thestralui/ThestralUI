@@ -1,6 +1,6 @@
-import { lookupToken } from './tokenLookup'
-import type { Variable, VariableValGeneric } from '@thestralui/web'
-import { getTokens } from '@thestralui/web'
+import { lookupToken } from '@thestralui/core/style/config/tokenLookup'
+import type { Variable, VariableValGeneric } from '../types/types'
+import { getTokens } from '../config'
 
 // technically number | undefined just for compat with the generic VariableVal
 type GetTokenBase = Variable | string | number | boolean | undefined | VariableValGeneric
