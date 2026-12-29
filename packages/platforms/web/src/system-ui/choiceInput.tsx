@@ -68,10 +68,13 @@ export function ChoiceInput({
     const position = () => {
       const rect = control.getBoundingClientRect()
       const box = input.getBoundingClientRect()
-      input.style.width = rect.width + 'px'
-      input.style.height = rect.height + 'px'
-      input.style.left = parseFloat(input.style.left) + rect.left - box.left + 'px'
-      input.style.top = parseFloat(input.style.top) + rect.top - box.top + 'px'
+      // DOMRects include ancestor zoom. The anchor's CSS offsets and size do not.
+      const zoom = input.currentCSSZoom || 1
+      input.style.width = rect.width / zoom + 'px'
+      input.style.height = rect.height / zoom + 'px'
+      input.style.left =
+        parseFloat(input.style.left) + (rect.left - box.left) / zoom + 'px'
+      input.style.top = parseFloat(input.style.top) + (rect.top - box.top) / zoom + 'px'
     }
     position()
     const win = control.ownerDocument.defaultView
