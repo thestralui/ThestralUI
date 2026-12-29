@@ -31,9 +31,10 @@ export const usePropsTransform: NonNullable<RuntimeHooks['usePropsTransform']> =
     ? bindPropsTransform(isValidElement, useElementLayout, useResponderEvents)
     : () => undefined
 
-export const useChildren: NonNullable<RuntimeHooks['useChildren']> = bindChildren(
-  baseViews,
-  use,
-  createOptimizedView,
-  () => process.env.NODE_ENV === 'test'
-)
+export const useChildren: NonNullable<RuntimeHooks['useChildren']> =
+  /* @__PURE__ */ bindChildren(
+    baseViews,
+    use,
+    createOptimizedView,
+    () => process.env.NODE_ENV === 'test'
+  )

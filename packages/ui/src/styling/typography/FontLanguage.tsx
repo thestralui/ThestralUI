@@ -7,7 +7,7 @@ import type { FontLanguageProps } from '../types/types'
 
 export const LanguageClasses = createContext<Record<string, string>>({})
 
-export const FontLanguage = defineComponent(
+export const FontLanguage = /* @__PURE__ */ defineComponent(
   ({ children, ...props }: FontLanguageProps) => {
     const classes = { ...useContext(LanguageClasses) }
     for (const [name, language] of Object.entries(props))

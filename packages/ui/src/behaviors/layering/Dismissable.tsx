@@ -239,20 +239,21 @@ const Dismissable = createRefComponent<
  * DismissableBranch
  * -----------------------------------------------------------------------------------------------*/
 
-const DismissableBranch = createRefComponent<ThestralUIElement, DismissableBranchProps>(
-  function DismissableBranch(props, forwardedRef) {
-    const { branches: branchesProp, ...rest } = props
-    const ref = React.useRef<ThestralUIElement>(null)
-    const composedRefs = useComposedRefs(forwardedRef, ref)
+const DismissableBranch = /* @__PURE__ */ createRefComponent<
+  ThestralUIElement,
+  DismissableBranchProps
+>(function DismissableBranch(props, forwardedRef) {
+  const { branches: branchesProp, ...rest } = props
+  const ref = React.useRef<ThestralUIElement>(null)
+  const composedRefs = useComposedRefs(forwardedRef, ref)
 
-    React.useEffect(() => {
-      const node = ref.current as LayerHost | null
-      if (node) return registerBranch(node, branchesProp)
-    }, [branchesProp])
+  React.useEffect(() => {
+    const node = ref.current as LayerHost | null
+    if (node) return registerBranch(node, branchesProp)
+  }, [branchesProp])
 
-    return <View asChild="except-style" {...rest} ref={composedRefs} />
-  }
-)
+  return <View asChild="except-style" {...rest} ref={composedRefs} />
+})
 
 /* -----------------------------------------------------------------------------------------------*/
 
