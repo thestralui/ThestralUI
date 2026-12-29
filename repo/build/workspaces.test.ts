@@ -64,12 +64,12 @@ test('discovers recursive and exact workspaces once and preserves independent la
 })
 
 test('fails closed on empty discovery, ambiguous names and malformed manifests', () => {
-  const { root, add } = fixture(['code/**/*'])
+  const { root, add } = fixture(['packages/**/*', 'devtools/**/*'])
   expect(() => discoverWorkspaces(root)).toThrow('No workspace packages')
   add('devtools/compiler', 'library')
-  add('code/ui/types', 'library')
+  add('packages/ui/types', 'library')
   expect(() => discoverWorkspaces(root)).toThrow('Duplicate workspace')
-  writeFileSync(join(root, 'code/ui/types/package.json'), '{')
+  writeFileSync(join(root, 'packages/ui/types/package.json'), '{')
   expect(() => discoverWorkspaces(root)).toThrow(SyntaxError)
 })
 

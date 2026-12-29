@@ -1,13 +1,15 @@
 {
   "extends": "../../tsconfig.test.json",
   "compilerOptions": {
-    "paths": {
-      "thestralui": ["../../packages/thestralui"],
-      "thestralui/styling": ["../../packages/thestralui/src/setup/styling/index"],
-      "@thestralui/web/types/*": ["../../packages/thestralui/src/*"],
-      "@thestralui/*": ["../../code/core/*", "../../code/ui/*", "../../code/packages/*"]
-    },
-    "types": ["node", "react", "bun"]
+    "types": [
+      "node",
+      "react",
+      "bun"
+    ]
   },
-  "include": ["*.ts", "*.tsx", "*.mts"]
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "*.mts"
+  ]
 }

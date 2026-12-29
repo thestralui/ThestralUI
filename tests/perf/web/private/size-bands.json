@@ -1,5 +1,5 @@
 {
-  "@thestralui/alert": {
+  "@thestralui/private-ui/alert": {
     "band": "simple",
     "marginalGzipBytes": 1217
   }
