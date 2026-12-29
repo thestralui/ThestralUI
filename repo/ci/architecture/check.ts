@@ -3,6 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import ts from 'typescript-ast'
 import {
+  collectImports,
   exportTarget,
   loadProject,
   type Platform,
@@ -11,7 +12,7 @@ import {
   type Workspace,
 } from '../../../ci/probes/architecture/project'
 import ciRoot from './ci-root.json'
-import { compilePortable, emitPortable, parseFile } from './declarations'
+import { compilePortable, emitPortable, parseFile, uiSources } from './declarations'
 import { inspectNative } from './native'
 import {
   allowsExternal,
@@ -75,7 +76,7 @@ export function inspect(root: string, paths: string[]) {
   // The new sources share existing npm identities until the facade switches.
   // Resolve relative imports between these trees by the same ring rules as
   // workspaces, without changing who currently owns a published entry.
-  const pending = ['core', 'contracts', 'platforms/web', 'platforms/native'].map(
+  const pending = ['core', 'contracts', 'ui', 'platforms/web', 'platforms/native'].map(
     (ring) => ({
       name: '@thestralui/' + ring.split('/').at(-1),
       dir: 'packages/' + ring,
@@ -84,7 +85,9 @@ export function inspect(root: string, paths: string[]) {
   )
   const find = (path: string) =>
     packages.find((pkg) => path.startsWith(pkg.dir + '/')) ??
-    pending.find((pkg) => path.startsWith(pkg.dir + '/src/'))
+    pending.find(
+      (pkg) => path.startsWith(pkg.dir + '/src/') || path.startsWith(pkg.dir + '/types/')
+    )
   const findings: Record<string, number> = {}
   function emit(path: string, rule: string, detail: string) {
     const key = [path, rule, detail.replaceAll(root + '/', '').replace(/\s+/g, ' ')].join(
@@ -126,16 +129,26 @@ export function inspect(root: string, paths: string[]) {
     if (ring !== 'devtools') inspectNative(root, pkg, ring, paths, emit)
   }
 
-  function inspectFile(file: Source) {
+  const ui = uiSources(
+    root,
+    paths.filter(
+      (path) =>
+        /^packages\/ui\/(src|types)\/.*\.[cm]?[jt]sx?$/.test(path) && !test.test(path)
+    )
+  )
+
+  function inspectFile(file: Source, emitted = false) {
     const { path, pkg, ast } = file
     const ring = isModel.test(path) ? 'core' : owner(pkg)
     const production = ring !== 'fixture' && !test.test(path)
-    inspectSyntax(
-      sources.has(path) ? project : undefined,
-      file,
-      production ? ring : 'fixture',
-      emit
-    )
+    if (!emitted) {
+      const checker = sources.has(path)
+        ? project.checker
+        : ui.files.has(path)
+          ? ui.checker
+          : undefined
+      inspectSyntax(checker, file, production ? ring : 'fixture', emit)
+    }
     for (const { specifier, runtime, mode, node } of file.imports) {
       // The entire portable subgraph, including type and re-export edges, stays
       // inside core for every resolution condition. Reject unknown edges too.
@@ -177,6 +190,8 @@ export function inspect(root: string, paths: string[]) {
       const targets = new Set([...resolved].map((target) => target.pkg))
       if (fallback) targets.add(fallback)
       for (const target of targets) {
+        if (pkg.dir === 'packages/ui' && target.dir.startsWith('code/'))
+          emit(path, 'legacy-target', specifier + ' → ' + target.dir)
         if (pkg !== target && !allowsPackage(ring, owner(target)))
           emit(path, 'ring', specifier + ' → ' + owner(target))
       }
@@ -187,9 +202,21 @@ export function inspect(root: string, paths: string[]) {
         if (ring === 'ui' && uiLayer(path) >= 0 && uiLayer(target.path) > uiLayer(path))
           emit(path, 'ui-direction', target.path)
       }
+      // Relative edges in a pre-manifest source or a declaration need the
+      // same direction and model rules as resolved workspace edges.
       if (
         physical &&
-        ast.isDeclarationFile &&
+        fallback === pkg &&
+        !resolved.size &&
+        isModel.test(path) &&
+        owner(pkg) === 'ui' &&
+        !/\.model(?:\.d)?(?:\.[cm]?[jt]s)?$/.test(physical)
+      )
+        emit(path, 'model', physical)
+      if (
+        physical &&
+        fallback === pkg &&
+        (ast.isDeclarationFile || !resolved.size) &&
         ring === 'ui' &&
         uiLayer(path) >= 0 &&
         uiLayer(physical) > uiLayer(path)
@@ -246,8 +273,15 @@ export function inspect(root: string, paths: string[]) {
     )
       portable.push(path)
     // Include aliases, generated declarations, entry shims and consumers outside src.
-    const file = parseFile(root, library ? pkg : external, path)
+    const ast = ui.files.get(path)
+    const file =
+      library && ast
+        ? { pkg, path, ast, imports: collectImports(ast) }
+        : parseFile(root, library ? pkg : external, path)
     inspectFile(file)
+  }
+  for (const [path, ast] of ui.declarations) {
+    inspectFile({ path, pkg: find(path)!, ast, imports: collectImports(ast) }, true)
   }
   for (const pkg of packages) {
     if (
