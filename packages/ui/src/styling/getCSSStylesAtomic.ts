@@ -3,24 +3,17 @@
  * Copyright (c) Nicolas Gallagher licensed under the MIT license.
  */
 
-import {
-  cssShorthandLonghands,
-  type StyleObject,
-  StyleObjectIdentifier,
-  StyleObjectRules,
-  simpleHash,
-} from './helpers'
-import { compositionRule, atomicRule } from '@thestralui/core/style/to-css/atomicRules'
+import { cssShorthandLonghands, type StyleObject, simpleHash } from './helpers'
+import { atomicRule } from '@thestralui/core/style/to-css/atomicRules'
 import { getConfigMaybe } from './config'
 import type { GetStyleState, ViewStyleObject } from './types/types'
 import { getConfigRevisionState } from './grammarConfig'
-import { shouldInsertStyleRules, updateRules } from '../runtime/ports/styleOutput'
+export { addComposition, flushDirectStyles } from './webStyleValues'
 import { normalizeValueWithProperty } from './normalizeValueWithProperty'
 import { styleToCSS } from './styleToCSS'
 import { transformsToString } from './transformsToString'
 export { styleToCSS } from './styleToCSS'
 import {
-  canGenerateCSS,
   createAtomicSlotCache,
   getShortProp,
   type DirectAtomicState,
@@ -47,30 +40,6 @@ export function registerAtomicSlot(
     entries,
     normalizeAtomicValue
   )
-}
-
-function queueDirectStyle(state: GetStyleState, style: StyleObject, snapshot = false) {
-  const identifier = style[StyleObjectIdentifier]
-  if (!shouldInsertStyleRules(identifier)) return
-  if (snapshot) style[StyleObjectRules] = style[StyleObjectRules].slice()
-  updateRules(identifier, style[StyleObjectRules])
-  state.flatRulesToInsert![identifier] = style
-}
-
-export function flushDirectStyles(state: GetStyleState, clear = false) {
-  const direct = state as DirectAtomicState
-  const atomics = direct.flatAtomics
-  if (canGenerateCSS && atomics) {
-    for (const style of atomics.values()) queueDirectStyle(state, style, true)
-  }
-  if (clear) direct.flatAtomics = undefined
-}
-
-export function addComposition(state: GetStyleState, property: 'translate' | 'scale') {
-  if (!canGenerateCSS || state.classNames[property]) return
-  const { identifier, rules, value } = compositionRule(property)
-  queueDirectStyle(state, [property, value, identifier, undefined, rules])
-  state.classNames[property] = identifier
 }
 
 export function getCSSStylesAtomic(style: ViewStyleObject) {
