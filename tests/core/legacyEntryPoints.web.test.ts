@@ -15,17 +15,9 @@ const entries = Object.keys(manifest.exports).map((key) => ({
 
 // Resolve from a consumer directory. Node picks conditions in manifest order, so
 // checking only that each target exists would miss shadowed native/compiler maps.
-function resolveEntries(condition?: string): Array<string | null> {
-  const code = `
-    console.log(JSON.stringify(process.argv.slice(1).map(name => {
-      try {
-        return import.meta.resolve(name)
-      } catch (error) {
-        if (name === 'thestralui/reset.css' && error.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED') return null
-        throw error
-      }
-    })))
-  `
+function resolveEntries(condition?: string): string[] {
+  const code =
+    'console.log(JSON.stringify(process.argv.slice(1).map(name => import.meta.resolve(name))))'
   const result = execFileSync(
     process.execPath,
     [
@@ -37,9 +29,7 @@ function resolveEntries(condition?: string): Array<string | null> {
     ],
     { cwd: __dirname, encoding: 'utf8' }
   )
-  return JSON.parse(result).map((url: string | null) =>
-    url === null ? null : fileURLToPath(url)
-  )
+  return JSON.parse(result).map((url: string) => fileURLToPath(url))
 }
 
 const native = resolveEntries('react-native')
@@ -60,15 +50,6 @@ test.each(entries.map((entry, index) => ({ ...entry, index })))(
     }
     const mobile = entry['react-native']
     expect(existsSync(resolve(root, entry.types))).toBe(true)
-    if (name === 'thestralui/reset.css') {
-      expect(mobile).toBeNull()
-      expect(native[index]).toBeNull()
-      expect(require.resolve(name)).toBe(target('./reset.css'))
-      expect([browser[index], compiler[index], standard[index]]).toEqual(
-        Array(3).fill(target('./reset.css'))
-      )
-      return
-    }
     if (typeof mobile !== 'string')
       expect(existsSync(resolve(root, mobile.types))).toBe(true)
     expect(require.resolve(name)).toBe(target(entry.require))

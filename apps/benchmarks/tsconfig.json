@@ -5,7 +5,8 @@
       "node",
       "react",
       "bun"
-    ]
+    ],
+    "allowArbitraryExtensions": true
   },
   "include": [
     "*.ts",

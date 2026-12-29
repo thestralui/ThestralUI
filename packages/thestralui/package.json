@@ -19,7 +19,7 @@
     "!src/**/*.test.*",
     "!src/**/*.test-d.*",
     "reset.css",
-    "reset.css.d.ts"
+    "reset.d.css.ts"
   ],
   "main": "./dist/cjs/entries/index.cjs",
   "module": "./dist/esm/entries/index.mjs",
@@ -1005,12 +1005,7 @@
       "require": "./dist/cjs/entries/surface.cjs",
       "default": "./dist/esm/entries/surface.mjs"
     },
-    "./reset.css": {
-      "types": "./reset.css.d.ts",
-      "react-native": null,
-      "browser": "./reset.css",
-      "default": "./reset.css"
-    }
+    "./reset.css": "./reset.css"
   },
   "publishConfig": {},
   "scripts": {
