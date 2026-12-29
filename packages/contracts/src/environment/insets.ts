@@ -13,6 +13,14 @@ export interface SafeAreaFrame {
   height: number
 }
 
+/** The native keyboard reports a frame relative to the screen, before conversion to window coordinates. */
+export type KeyboardMetrics = Readonly<{
+  screenX: number
+  screenY: number
+  width: number
+  height: number
+}>
+
 export interface SafeAreaMetrics {
   insets: SafeAreaInsets
   frame: SafeAreaFrame

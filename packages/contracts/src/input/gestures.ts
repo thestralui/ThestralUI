@@ -33,3 +33,12 @@ export interface Gestures<Host = unknown> {
     }
   ): () => void
 }
+
+export interface SliderResponderProps {
+  disabled?: boolean
+  isLocked?: () => boolean
+  onResponderGrant(event: { nativeEvent: { identifier: number | string } }): void
+  onResponderMove(event: { nativeEvent: { identifier: number | string } }): void
+  onResponderRelease(event: { nativeEvent: { identifier: number | string } }): void
+  children?: import('react').ReactNode
+}

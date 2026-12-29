@@ -1,0 +1,76 @@
+{
+  "bindings": {
+    "contracts/src/styling/style-output.ts": {
+      "../../../core/src/style/to-css/types": "../types"
+    },
+    "contracts/src/styling/syntax.ts": {
+      "../../../core/src/style/config/view": "../helpers/styleFrontend"
+    }
+  },
+  "contracts": {
+    "device/announcements.ts": [
+      "ui/alert/src/contracts/announcements.ts",
+      "ui/field/src/contracts/announcements.ts",
+      "ui/toast/src/contracts/announcements.ts"
+    ],
+    "device/clipboard.ts": "ui/glass/src/contracts/clipboard.ts",
+    "device/links.ts": [
+      "ui/breadcrumbs/src/contracts/links.ts",
+      "ui/glass/src/contracts/links.ts",
+      "ui/thestralui/src/views/contracts/links.ts"
+    ],
+    "device/share.ts": "ui/glass/src/contracts/share.ts",
+    "environment/frames.ts": [
+      "core/animations-css/src/frameClock.ts",
+      "core/web/src/helpers/frameClock.ts",
+      "ui/glass/src/frameClock.ts"
+    ],
+    "environment/insets.ts": [
+      "core/native/src/contracts/insets.ts",
+      "core/web/src/helpers/insets.ts",
+      "ui/sheet/src/contracts/insets.ts"
+    ],
+    "environment/preferences.ts": "ui/glass/src/contracts/preferences.ts",
+    "environment/viewport.ts": [
+      "core/core/src/contracts/viewport.ts",
+      "core/react-native-media-driver/src/viewport.ts",
+      "core/use-window-dimensions/src/contracts/viewport.ts",
+      "core/web/src/contracts/viewport.ts",
+      "packages/react-native-web-lite/src/Dimensions/contracts/viewport.ts",
+      "ui/react-native-web/src/contracts/viewport.ts",
+      "ui/sheet/src/contracts/viewport.ts"
+    ],
+    "input/gestures.ts": "ui/glass/src/contracts/gestures.ts",
+    "input/hardware-keys.ts": "core/web/src/contracts/hardware-keys.ts",
+    "input/pointer.ts": "core/constants/src/contracts/pointer.ts",
+    "motion/animation-driver.ts": [
+      "core/animations-css/src/animation-driver.ts",
+      "core/animations-react-native/src/animation-driver.ts",
+      "core/web/src/contracts/animation-driver.ts"
+    ],
+    "overlay/focus.ts": "ui/focusable/src/focus-port.ts",
+    "overlay/layers.ts": "ui/remove-scroll/src/contracts/layers.ts",
+    "overlay/portal.ts": "core/native/src/contracts/portal.ts",
+    "overlay/positioning.ts": "ui/popper/src/contracts/positioning.ts",
+    "rendering/document.ts": "ui/glass/src/contracts/document.ts",
+    "rendering/host.ts": [
+      "packages/element/src/contracts/host.ts",
+      "ui/glass/src/contracts/host.ts",
+      "ui/linear-gradient/src/contracts/host.ts"
+    ],
+    "rendering/layout.ts": "core/use-element-layout/src/contracts/layout.ts",
+    "rendering/vector.ts": "packages/react-native-svg/src/contracts/vector.ts",
+    "styling/mounted-styles.ts": "core/web/src/contracts/mounted-styles.ts",
+    "styling/style-output.ts": "core/web/src/contracts/style-output.ts",
+    "styling/syntax.ts": "core/web/src/contracts/syntax.ts",
+    "system-ui/controls.ts": "core/constants/src/contracts/controls.ts",
+    "system-ui/effects.ts": "ui/glass/src/contracts/effects.ts",
+    "system-ui/menus.ts": "core/native/src/menuTypes.ts",
+    "system-ui/presentations.ts": [
+      "ui/alert-dialog/src/contracts/presentations.ts",
+      "ui/glass/src/contracts/presentations.ts"
+    ],
+    "system-ui/toasts.ts": "ui/toast/src/contracts/toasts.ts"
+  },
+  "platforms": {}
+}

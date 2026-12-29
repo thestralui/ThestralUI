@@ -17,10 +17,13 @@ import { dirname, join, relative } from 'node:path'
 import ts from 'typescript-ast'
 import { contentInputs, projectContent } from './content/project.ts'
 import outputs from './core-sources.json' with { type: 'json' }
+import adapters from './platform-sources.json' with { type: 'json' }
 
 const root = join(import.meta.dirname, '../..')
 const sourceRoot = join(root, 'packages/core/src')
-const legacyRoot = join(root, 'code/core')
+const legacyRoot = join(root, 'code')
+const platformRoot = join(root, 'packages/platforms')
+const contractRoot = join(root, 'packages/contracts/src')
 const backing = join(root, 'devtools/compiler/html/nativeBacking.ts')
 const paths = new Map(
   Object.entries(outputs).map(([source, output]) => [
@@ -28,7 +31,7 @@ const paths = new Map(
     output,
   ])
 )
-const withoutExtension = (file: string) => file.replace(/\.tsx?$/, '')
+const withoutExtension = (file: string) => file.replace(/\.[jt]sx?$/, '')
 const packageOf = (path: string) => path.split('/')[0]
 
 function packageImport(from: string, target: string) {
@@ -65,12 +68,18 @@ function project(source: string, output: string) {
   return text
 }
 
-// Only the relocated rules need import formatting. Content factories preserve
-// their package-specific source form, including contextual shorthand types.
+// Reformat rebased imports in one pass. Content factories preserve their
+// package-specific source form, including contextual shorthand types.
 function projectRules(add: (path: string, text: string) => void) {
   const staging = mkdtempSync(join(tmpdir(), 'package-sources-'))
   try {
     const files = new Set<string>()
+    function stage(path: string, text: string) {
+      if (files.has(path)) throw Error('Duplicate source output ' + path)
+      files.add(path)
+      mkdirSync(dirname(join(staging, path)), { recursive: true })
+      writeFileSync(join(staging, path), text)
+    }
     for (const [source, output] of [
       ...Object.entries(outputs).map(([file, output]) => [
         join(sourceRoot, file),
@@ -79,12 +88,9 @@ function projectRules(add: (path: string, text: string) => void) {
       [join(sourceRoot, 'style/hash.ts'), 'style-grammar/programs/hash.ts'],
       [backing, 'dom/tables/nativeBacking.ts'],
     ]) {
-      const path = output.replace('/', '/src/')
-      if (files.has(path)) throw Error('Duplicate rule output ' + path)
-      files.add(path)
-      mkdirSync(dirname(join(staging, path)), { recursive: true })
-      writeFileSync(join(staging, path), project(source, output))
+      stage('core/' + output.replace('/', '/src/'), project(source, output))
     }
+    projectAdapters(stage)
     execFileSync(
       join(root, 'node_modules/.bin/oxfmt'),
       ['-c', join(root, '.oxfmtrc.jsonc'), '.'],
@@ -93,6 +99,69 @@ function projectRules(add: (path: string, text: string) => void) {
     for (const path of files) add(path, readFileSync(join(staging, path), 'utf8'))
   } finally {
     rmSync(staging, { recursive: true, force: true })
+  }
+}
+
+// Subpaths keep their original package identity until the public route switch.
+// Most imports are relative in both trees. Cross-package calls are bound to
+// the existing entry, including conditional exports and compiler aliases.
+type Modules = Record<string, string | string[]>
+type Bindings = Record<string, Record<string, string>>
+const bindings: Bindings = adapters.bindings
+
+function projectAdapters(add: (path: string, text: string) => void) {
+  const modules = new Map<string, string[]>()
+  function register(base: string, entries: Modules) {
+    for (const [file, output] of Object.entries(entries)) {
+      modules.set(join(base, file), [output].flat())
+    }
+  }
+  register(contractRoot, adapters.contracts)
+  register(platformRoot, adapters.platforms)
+  const targets = new Map<string, string[]>()
+  for (const [source, dest] of modules) targets.set(withoutExtension(source), dest)
+  for (const [source, dest] of paths)
+    targets.set(source, ['core/' + dest.replace('/', '/src/')])
+
+  function specifier(source: string, output: string, name: string) {
+    const id = relative(join(root, 'packages'), source)
+    const binding = bindings[id]?.[name]
+    if (binding) return binding
+    if (!name.startsWith('.')) return name
+    const path = withoutExtension(join(dirname(source), name))
+    const candidates = targets.get(path) ?? targets.get(join(path, 'index'))
+    const owner = output.split('/').slice(0, 2).join('/') + '/'
+    const target = candidates?.find((file) => file.startsWith(owner))
+    // A unique, cross-package index has a public package name. Only
+    // conditional entries, subpaths and injected dependencies need overrides.
+    if (
+      !target &&
+      candidates?.length === 1 &&
+      /\/src\/index\.[jt]sx?$/.test(candidates[0])
+    ) {
+      const manifest = join(legacyRoot, dirname(candidates[0]), '../package.json')
+      return JSON.parse(readFileSync(manifest, 'utf8')).name as string
+    }
+    if (!target)
+      throw Error('No package binding for ' + id + ' → ' + name + ' in ' + output)
+    let local = relative(dirname(output), withoutExtension(target))
+    if (!name.endsWith('/index') && local.endsWith('/index')) local = local.slice(0, -6)
+    return local.startsWith('.') ? local : './' + local
+  }
+
+  for (const [source, destinations] of modules) {
+    const input = readFileSync(source, 'utf8')
+    const imports = /\.[jt]sx?$/.test(source)
+      ? ts.preProcessFile(input, true, true).importedFiles.reverse()
+      : []
+    for (const output of destinations) {
+      let text = input
+      for (const { fileName, pos, end } of imports) {
+        const next = specifier(source, output, fileName)
+        text = text.slice(0, pos + 1) + next + text.slice(end + 1)
+      }
+      add(output, text)
+    }
   }
 }
 
@@ -106,26 +175,33 @@ export function preparePackageSources(args: string[] = []) {
     files.set(path, text)
   }
 
-  if (!target) projectRules(add)
+  const addCore = (path: string, text: string) => add('core/' + path, text)
+  if (!target) {
+    projectRules(add)
+  }
 
   // Keep all generated paths explicit. Never ignore handwritten neighbours.
-  const ignorePath = join(legacyRoot, '.gitignore')
   if (!target) {
-    const ignore =
-      '# Generated by repo/build/package-sources.ts until the public routes switch.\n' +
-      [...files.keys()]
-        .sort()
-        .map((path) => '/' + path + '\n')
-        .join('')
-    if (args.includes('--write-ignore')) writeFileSync(ignorePath, ignore)
-    if (readFileSync(ignorePath, 'utf8') !== ignore)
-      throw Error('Run bun run prepare:sources --write-ignore')
+    for (const dir of ['core', 'packages', 'ui']) {
+      const ignorePath = join(legacyRoot, dir, '.gitignore')
+      const ignore =
+        '# Generated by repo/build/package-sources.ts until the public routes switch.\n' +
+        [...files.keys()]
+          .filter((path) => path.startsWith(dir + '/'))
+          .map((path) => path.slice(dir.length + 1))
+          .sort()
+          .map((path) => '/' + path + '\n')
+          .join('')
+      if (args.includes('--write-ignore')) writeFileSync(ignorePath, ignore)
+      if (readFileSync(ignorePath, 'utf8') !== ignore)
+        throw Error('Run bun run prepare:sources --write-ignore')
+    }
   }
 
   // Content outputs are declared by each package's build task. Their root
   // ignore entries also keep the formatter on the authored inputs.
   for (const [name, source] of Object.entries(contentInputs)) {
-    if (!target || target === name) projectContent(name, source, add)
+    if (!target || target === name) projectContent(name, source, addCore)
   }
 
   for (const [path, text] of files) {
@@ -141,7 +217,13 @@ if (import.meta.main) {
   const args = process.argv.slice(2)
   preparePackageSources(args)
   if (args.includes('--watch')) {
-    watch(sourceRoot, { recursive: true }, () => preparePackageSources())
+    for (const dir of [
+      sourceRoot,
+      contractRoot,
+      join(platformRoot, 'web/src'),
+      join(platformRoot, 'native/src'),
+    ])
+      watch(dir, { recursive: true }, () => preparePackageSources())
     watch(backing, () => preparePackageSources())
     for (const [name, source] of Object.entries(contentInputs))
       watch(source, { recursive: true }, () => preparePackageSources([name]))

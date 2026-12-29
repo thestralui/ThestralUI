@@ -6,6 +6,11 @@ type Frame = {
   style?: unknown
 }
 
+export interface Backdrop {
+  subscribe(listener: () => void): () => void
+  getMode(): string
+}
+
 export interface Effects<Host = unknown> {
   BlurTargetView?: ComponentType<Frame & { ref?: Ref<Host> }>
   BlurView?: ComponentType<
@@ -18,5 +23,5 @@ export interface Effects<Host = unknown> {
       blurOverlay?: number
     }
   >
-  supportsBackdropFilter?(): boolean
+  backdrop?: Backdrop
 }

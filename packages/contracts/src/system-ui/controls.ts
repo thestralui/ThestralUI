@@ -3,6 +3,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { ControlHost, NativeControl } from '../../../core/src/controls/decide'
 
+export type HostCatalogue<Value> = Readonly<Record<ControlHost, Value>>
+
 export type ControlEvent<Payload> = { nativeEvent: Payload }
 
 type ControlProps = {

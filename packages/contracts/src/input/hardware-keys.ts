@@ -9,11 +9,12 @@ export type TargetKey = {
   repeat?: boolean
 }
 
-export interface HardwareKeys {
+export interface HardwareKeys<
+  Escape = { defaultPrevented: boolean; preventDefault(): void },
+  Owner = unknown,
+> {
   onBackPress(listener: () => boolean): () => void
-  onEscape(
-    listener: (event: { defaultPrevented: boolean; preventDefault(): void }) => void
-  ): () => void
+  onEscape(listener: (event: Escape) => void, owner?: Owner): void | (() => void)
   onShortcut(listener: (key: string, shift: boolean) => boolean): () => void
   /** The returned callback requests focus for the current binding. */
   useKeyboardTarget(

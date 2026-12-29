@@ -31,23 +31,45 @@ export type UseAnimatedNumberReaction<
 
 export type UseAnimatedNumberStyle<
   V extends UniversalAnimatedNumber<unknown> = UniversalAnimatedNumber<unknown>,
-> = <Style>(value: V, getStyle: (current: number) => Style) => Style
+  Value = number,
+> = <Style>(value: V, getStyle: (current: Value) => Style) => Style
 
 export type UseAnimatedNumbersStyle<
   V extends UniversalAnimatedNumber<unknown> = UniversalAnimatedNumber<unknown>,
 > = <Style>(values: V[], getStyle: (...current: number[]) => Style) => Style
 
+export type AnimationText = { fontSize: unknown; driver: string }
+export type AnimationMetrics = { lineHeight?: number | `${number}px` | 'normal' }
+
 export interface AnimationSnapshot<Host, Transition> {
-  host: Host | null
-  style: Readonly<Record<string, unknown>>
+  // A render can precede attachment or replacement of the host.
+  readonly host: Host | null
+  style: Record<string, unknown>
   transition?: Transition | null
+  isEntering: boolean
   isExiting: boolean
-  onExitComplete(): void
+  isHydrating: boolean
+  isDark?: boolean
+  state?: object
+  classNames?: object
+  exitKeys?: Set<string>
+  inheritedText?: AnimationText | null
+  metrics?: AnimationMetrics
+  debug?: boolean
+  startEnter?(): void
+  commitStyle?(): void
+  onExitComplete?(): void
+  onTransition?(event: {
+    phase: 'start' | 'end'
+    cause: 'enter' | 'exit' | 'update'
+    finished?: boolean
+  }): void
   useStyleEmitter?(
     listener: (
       style: Record<string, unknown>,
       transition?: Transition | null,
-      pseudoActive?: boolean
+      pseudoActive?: boolean,
+      metrics?: AnimationMetrics
     ) => void
   ): void
 }
@@ -61,5 +83,6 @@ export interface AnimationDriver<Config, Host = unknown, Transition = unknown> {
     style?: unknown
     className?: string
     ref?: Ref<Host>
+    textChannel?: AnimationText | null
   } | null
 }

@@ -40,3 +40,5 @@ export interface MaterialToasts {
   }): Promise<string>
   dismissToast(id: string): void
 }
+
+export type CreateNativeToastsFn = Toasts['createNativeToast']

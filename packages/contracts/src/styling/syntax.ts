@@ -10,7 +10,8 @@ export type FrontendStaticConfig = {
   baseClassName?: string
   baseStyle?: Record<string, unknown>
   passthroughClassName?: string
-  variants?: Record<string, Record<string, unknown>>
+  // A variant can also be a callable dynamic descriptor with arbitrary style keys.
+  variants?: Record<string, Record<string, any>>
   styleFrontend?: StyleFrontend
 }
 
