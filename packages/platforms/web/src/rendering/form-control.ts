@@ -48,21 +48,17 @@ export function hasMissingValue(input: { validity: ValidityState }) {
   return input.validity.valueMissing
 }
 
-export function readValidity(input: { validity: ValidityState }) {
+// ValidityState exposes prototype getters. Snapshot only the flags declared
+// by the field so a later browser validation cannot change this result.
+export function readValidity(
+  input: { validity: ValidityState },
+  state: { -readonly [K in keyof ValidityState]: boolean | null }
+) {
   const { validity } = input
-  return {
-    valid: Boolean(validity.valid),
-    badInput: Boolean(validity.badInput),
-    customError: Boolean(validity.customError),
-    patternMismatch: Boolean(validity.patternMismatch),
-    rangeOverflow: Boolean(validity.rangeOverflow),
-    rangeUnderflow: Boolean(validity.rangeUnderflow),
-    stepMismatch: Boolean(validity.stepMismatch),
-    tooLong: Boolean(validity.tooLong),
-    tooShort: Boolean(validity.tooShort),
-    typeMismatch: Boolean(validity.typeMismatch),
-    valueMissing: Boolean(validity.valueMissing),
+  for (const key of Object.keys(state) as (keyof ValidityState)[]) {
+    state[key] = Boolean(validity[key])
   }
+  return state as ValidityState
 }
 
 export function clearInputError(

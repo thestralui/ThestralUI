@@ -19,19 +19,9 @@ export declare function hasMissingValue(input: {
 }): boolean;
 export declare function readValidity(input: {
     validity: ValidityState;
-}): {
-    valid: boolean;
-    badInput: boolean;
-    customError: boolean;
-    patternMismatch: boolean;
-    rangeOverflow: boolean;
-    rangeUnderflow: boolean;
-    stepMismatch: boolean;
-    tooLong: boolean;
-    tooShort: boolean;
-    typeMismatch: boolean;
-    valueMissing: boolean;
-};
+}, state: {
+    -readonly [K in keyof ValidityState]: boolean | null;
+}): ValidityState;
 export declare function clearInputError(input: HTMLInputElement, message: string, formElement: HTMLFormElement | null): void;
 export declare function setInputError(input: unknown, message: string): boolean;
 export declare function restoredText(input: HTMLInputElement | HTMLTextAreaElement | null | undefined): string | undefined;

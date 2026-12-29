@@ -29,23 +29,15 @@ export function normalizeNativeValidity(
   state: FieldValidityState,
   showValueMissing: boolean
 ) {
-  if (showValueMissing || !state.valueMissing) {
-    return { ...state }
-  }
-
-  const hasAnotherError = Object.entries(state).some(
-    ([key, value]) => key !== 'valid' && key !== 'valueMissing' && value
+  if (
+    showValueMissing ||
+    !state.valueMissing ||
+    Object.entries(state).some(
+      ([key, value]) => key !== 'valid' && key !== 'valueMissing' && value
+    )
   )
-
-  if (hasAnotherError) {
-    return { ...state }
-  }
-
-  return {
-    ...state,
-    valueMissing: false,
-    valid: true,
-  }
+    return state
+  return { ...state, valueMissing: false, valid: true }
 }
 
 export function isFilled(value: unknown) {
@@ -65,13 +57,14 @@ export function shouldValidateOnChange(
   return mode === 'onChange' || (mode === 'onSubmit' && submitAttempted)
 }
 
-function isPromiseLike<Value>(value: unknown): value is PromiseLike<Value> {
-  return Boolean(
-    value &&
-    (typeof value === 'object' || typeof value === 'function') &&
-    'then' in value &&
-    typeof value.then === 'function'
-  )
+function mapResult<T, R>(
+  result: T | PromiseLike<T>,
+  convert: (value: T) => R
+): R | Promise<R> {
+  if (typeof (result as PromiseLike<T> | null)?.then === 'function') {
+    return Promise.resolve(result).then(convert)
+  }
+  return convert(result as T)
 }
 
 function normalizeFunctionResult(result: FieldValidationResult) {
@@ -86,9 +79,7 @@ function normalizeSchemaResult(
     | { value: unknown; issues?: undefined }
     | { issues: ReadonlyArray<StandardSchemaIssue> }
 ) {
-  return 'issues' in result && result.issues
-    ? result.issues.map((issue) => issue.message)
-    : []
+  return result.issues?.map((issue) => issue.message) ?? []
 }
 
 export function getValidationResult(
@@ -98,15 +89,11 @@ export function getValidationResult(
 ): string[] | Promise<string[]> {
   if ('~standard' in validator) {
     const result = validator['~standard'].validate(value)
-    return isPromiseLike(result)
-      ? Promise.resolve(result).then(normalizeSchemaResult)
-      : normalizeSchemaResult(result)
+    return mapResult(result, normalizeSchemaResult)
   }
 
   const result = validator(value, formValues)
-  return isPromiseLike(result)
-    ? Promise.resolve(result).then(normalizeFunctionResult)
-    : normalizeFunctionResult(result)
+  return mapResult(result, normalizeFunctionResult)
 }
 
 export function createValidationCommitter<Value>(commit: (value: Value) => void) {
@@ -117,20 +104,11 @@ export function createValidationCommitter<Value>(commit: (value: Value) => void)
       commitId += 1
     },
     run(value: Value | PromiseLike<Value>): Value | Promise<Value> {
-      commitId += 1
-      const nextCommitId = commitId
-
-      if (isPromiseLike<Value>(value)) {
-        return Promise.resolve(value).then((nextValue) => {
-          if (nextCommitId === commitId) {
-            commit(nextValue)
-          }
-          return nextValue
-        })
-      }
-
-      commit(value)
-      return value
+      const nextCommitId = ++commitId
+      return mapResult(value, (nextValue) => {
+        if (nextCommitId === commitId) commit(nextValue)
+        return nextValue
+      })
     },
   }
 }

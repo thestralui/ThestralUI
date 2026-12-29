@@ -459,10 +459,6 @@ function getRegistrationValue(registration?: FieldControlRegistration) {
   return registration?.getValue ? registration.getValue() : registration?.value
 }
 
-function getInput(registration: FieldControlRegistration) {
-  return registration.inputRef?.current
-}
-
 function isEligibleRegistration(
   registration: FieldControlRegistration,
   formElement: HTMLFormElement | null
@@ -470,18 +466,14 @@ function isEligibleRegistration(
   if (registration.disabled) {
     return false
   }
-  const input = getInput(registration)
+  const input = registration.inputRef?.current
   if (isWeb && isDisabledInput(input)) return false
   return !canValidateInput(input) || isEligibleInput(input, formElement)
 }
 
 function getNativeValidity(input: any, showValueMissing: boolean) {
-  const state = readValidity(input)
+  const state = readValidity(input, createDefaultValidityState())
   return normalizeNativeValidity(state, showValueMissing)
-}
-
-function hasValidityError(state: FieldValidityState) {
-  return state.valid === false
 }
 
 function sameValue(a: unknown, b: unknown) {
@@ -695,7 +687,7 @@ const FieldComponent = createStyledHOC(
         let fallback: FieldControlRegistration | undefined
 
         for (const registration of controlsRef.current.values()) {
-          const input = getInput(registration)
+          const input = registration.inputRef?.current
           if (!isEligibleRegistration(registration, formElementRef.current)) {
             continue
           }
@@ -703,7 +695,6 @@ const FieldComponent = createStyledHOC(
           if (
             canValidateInput(input)
               ? shouldValidateInput(input) &&
-                !readValidity(input).valid &&
                 !getNativeValidity(input, showValueMissing).valid
               : registration.required && !isFilled(readControl(registration))
           ) {
@@ -734,7 +725,7 @@ const FieldComponent = createStyledHOC(
       (message: string) => {
         const control = activeValidationControlRef.current
         if (!control || !isEligibleRegistration(control, formElementRef.current)) return
-        const input = getInput(control)
+        const input = control.inputRef?.current
         if (!setInputError(input, message)) return
         ownedError.current = { input: input as HTMLInputElement, message }
       },
@@ -775,7 +766,7 @@ const FieldComponent = createStyledHOC(
 
         const representative = getRepresentativeControl(showValueMissing)
         activeValidationControlRef.current = representative
-        const input = representative && getInput(representative)
+        const input = representative?.inputRef?.current
         let nativeState = createDefaultValidityState(true)
         let nativeMessage = ''
 
@@ -817,7 +808,7 @@ const FieldComponent = createStyledHOC(
             }
           }
 
-          if (hasValidityError(nativeState)) {
+          if (nativeState.valid === false) {
             return {
               state: nativeState,
               error: nativeMessage,
@@ -1039,7 +1030,7 @@ const FieldComponent = createStyledHOC(
         if (isWeb && fromForm) {
           for (const control of controlsRef.current.values()) {
             if (!isEligibleRegistration(control, formElementRef.current)) continue
-            const restored = restoredText(getInput(control))
+            const restored = restoredText(control.inputRef?.current)
             if (restored === undefined) continue
             const draft = getRegistrationValue(control)
             if (typeof draft === 'string' && draft !== restored) {

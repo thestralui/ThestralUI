@@ -20,9 +20,10 @@ export function inputError(input: { validationMessage: string }): string
 export function hasMissingValue(input: {
   validity: ComponentRef<'input'>['validity']
 }): boolean
-export function readValidity(input: {
-  validity: ComponentRef<'input'>['validity']
-}): Readonly<ComponentRef<'input'>['validity']>
+export function readValidity(
+  input: { validity: ComponentRef<'input'>['validity'] },
+  state: { -readonly [K in keyof ComponentRef<'input'>['validity']]: boolean | null }
+): Readonly<ComponentRef<'input'>['validity']>
 export function clearInputError(
   input: ComponentRef<'input'>,
   message: string,
