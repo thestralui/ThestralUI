@@ -107,6 +107,7 @@
 /native-registry/src/reactNativeStyleAttributes.d.ts
 /native-registry/src/specs/ThestralUIRegistry.nitro.ts
 /native-registry/src/types.ts
+/native/android-typography.cjs
 /native/src/commandMenu.tsx
 /native/src/contracts/insets.ts
 /native/src/contracts/pointer.ts
