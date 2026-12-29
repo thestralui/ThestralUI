@@ -6,6 +6,20 @@
     "contracts/src/styling/syntax.ts": {
       "../../../core/src/style/config/view": "../helpers/styleFrontend"
     },
+    "platforms/native/src/environment/viewport.ts": {
+      "../../../../contracts/src/environment/viewport": "./types"
+    },
+    "platforms/native/src/system-ui/controls.ts": {
+      "../../../../core/src/controls/decide": "./controlDecisions"
+    },
+    "platforms/web/src/environment/keyboard-visible.ts": {
+      "../../../../contracts/src/environment/insets": "@thestralui/react-native-types",
+      "./keyboard-frame": "@thestralui/web/keyboard-frame"
+    },
+    "platforms/web/src/environment/window-size.ts": {
+      "../../../../contracts/src/environment/viewport": "./types",
+      "./webEnvironment": "@thestralui/constants"
+    },
     "platforms/web/src/input/pan/types.ts": {
       "./gesture": "@thestralui/react-native-types"
     },
@@ -17,6 +31,9 @@
     },
     "platforms/web/src/rendering/dom/modules/processColor/index.tsx": {
       "../../../../../../../core/src/color/normalize": "@thestralui/normalize-css-color"
+    },
+    "platforms/web/src/rendering/layout.tsx": {
+      "../environment/constants": "@thestralui/constants"
     }
   },
   "contracts": {
@@ -85,7 +102,33 @@
     "system-ui/toasts.ts": "ui/toast/src/contracts/toasts.ts"
   },
   "platforms": {
+    "native/src/environment/constants.ts": "core/constants/src/constants.native.ts",
+    "native/src/environment/match-query.ts": "core/react-native-media-driver/src/matchQuery.ts",
+    "native/src/environment/media.ts": "core/react-native-media-driver/src/nativeMedia.ts",
+    "native/src/environment/readPlatform.ts": "core/constants/src/readPlatform.native.ts",
+    "native/src/environment/viewport.ts": "core/use-window-dimensions/src/helpers.native.ts",
     "native/src/styling/color.ts": "core/normalize-css-color/src/index.native.ts",
+    "native/src/system-ui/controls.ts": "core/constants/src/controlHosts.ts",
+    "web/src/environment/constants.ts": "core/constants/src/constants.ts",
+    "web/src/environment/dimensions-api.ts": [
+      "packages/react-native-web-lite/src/Dimensions/dimensionsApi.ts",
+      "ui/react-native-web/src/dimensionsApi.ts"
+    ],
+    "web/src/environment/keyboard-visible.ts": "core/use-keyboard-visible/src/useKeyboardVisible.ts",
+    "web/src/environment/readPlatform.ts": "core/constants/src/readPlatform.ts",
+    "web/src/environment/sheet-viewport.ts": "ui/sheet/src/webViewport.ts",
+    "web/src/environment/viewport.ts": [
+      "packages/react-native-web-lite/src/Dimensions/viewport.ts",
+      "ui/react-native-web/src/viewport.ts",
+      "ui/sheet/src/viewport.ts",
+      "core/use-window-dimensions/src/viewport.ts"
+    ],
+    "web/src/environment/visual-dimensions.ts": "ui/react-native-web/src/Dimensions.ts",
+    "web/src/environment/webBrowserCapabilities.ts": "core/constants/src/webBrowserCapabilities.ts",
+    "web/src/environment/webDynamicColor.ts": "core/constants/src/webDynamicColor.ts",
+    "web/src/environment/webEnvironment.ts": "core/constants/src/webEnvironment.ts",
+    "web/src/environment/webPlatform.ts": "core/constants/src/webPlatform.ts",
+    "web/src/environment/window-size.ts": "core/use-window-dimensions/src/helpers.ts",
     "web/src/input/createEventHandle/index.tsx": "core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
     "web/src/input/modality/index.tsx": "core/react-native-web-internals/src/modules/modality/index.tsx",
     "web/src/input/pan/PanResponder.ts": "core/react-native-pan-responder/src/PanResponder.ts",
@@ -143,6 +186,8 @@
     "web/src/rendering/dom/modules/useStable/index.tsx": "core/react-native-web-internals/src/modules/useStable/index.tsx",
     "web/src/rendering/dom/styleTypes.ts": "core/react-native-web-internals/src/styleTypes.ts",
     "web/src/rendering/dom/types.ts": "core/react-native-web-internals/src/types.ts",
+    "web/src/rendering/layout.tsx": "core/use-element-layout/src/index.tsx",
+    "web/src/rendering/layout/group-direction.ts": "ui/group/src/rowDirection.ts",
     "web/src/styling/StyleSheet/compiler/createReactDOMStyle.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/createReactDOMStyle.tsx",
     "web/src/styling/StyleSheet/compiler/hash.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/hash.tsx",
     "web/src/styling/StyleSheet/compiler/hyphenateStyleName.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/hyphenateStyleName.tsx",

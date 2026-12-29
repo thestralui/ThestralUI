@@ -1,9 +1,10 @@
-import type { KeyboardMetrics } from '@thestralui/react-native-types'
+import type { KeyboardMetrics } from '../../../../contracts/src/environment/insets'
 import React from 'react'
+import { useKeyboardFrame as useFrame } from './keyboard-frame'
 
 /** Browsers expose a visual viewport, but don't report a native keyboard frame. */
 export function useKeyboardFrame(): KeyboardMetrics | undefined {
-  return undefined
+  return useFrame()
 }
 
 /**
@@ -17,12 +18,6 @@ export function useKeyboardFrame(): KeyboardMetrics | undefined {
  */
 const KEYBOARD_MIN_HEIGHT = 150
 
-const isKeyboardOpen = () => {
-  const viewport = window.visualViewport
-  if (!viewport) return false
-  return document.documentElement.clientHeight - viewport.height > KEYBOARD_MIN_HEIGHT
-}
-
 export const useKeyboardVisible = (): boolean => {
   const [isKeyboardVisible, setKeyboardVisible] = React.useState(false)
 
@@ -30,7 +25,9 @@ export const useKeyboardVisible = (): boolean => {
     const viewport = window.visualViewport
     if (!viewport) return
 
-    const update = () => setKeyboardVisible(isKeyboardOpen())
+    const root = document.documentElement
+    const update = () =>
+      setKeyboardVisible(root.clientHeight - viewport.height > KEYBOARD_MIN_HEIGHT)
     update()
 
     viewport.addEventListener('resize', update)

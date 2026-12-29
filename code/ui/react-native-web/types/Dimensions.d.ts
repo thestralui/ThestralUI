@@ -1,23 +1,22 @@
-export type DisplayMetrics = {
-    fontScale: number;
-    height: number;
-    scale: number;
-    width: number;
-};
-type DimensionsValue = {
-    window: DisplayMetrics;
-    screen: DisplayMetrics;
-};
-type DimensionKey = 'window' | 'screen';
-type DimensionEventListenerType = 'change';
-type Listener = (value: DimensionsValue) => void;
+export type { WindowSize as DisplayMetrics } from './contracts/viewport.js';
 export declare const Dimensions: {
-    get(dimension: DimensionKey, owner?: Window | undefined): DisplayMetrics;
-    set(initialDimensions: DimensionsValue | null): void;
-    addEventListener(type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): {
+    get(dimension: keyof {
+        window: import("./Dimensions.js").DisplayMetrics;
+        screen: import("./Dimensions.js").DisplayMetrics;
+    }, owner?: Window | undefined): import("./Dimensions.js").DisplayMetrics;
+    set(initialDimensions: {
+        window: import("./Dimensions.js").DisplayMetrics;
+        screen: import("./Dimensions.js").DisplayMetrics;
+    } | null): void;
+    addEventListener(type: 'change', handler: (value: {
+        window: import("./Dimensions.js").DisplayMetrics;
+        screen: import("./Dimensions.js").DisplayMetrics;
+    }) => void, owner?: Window | undefined): {
         remove: () => void;
     };
-    removeEventListener(_type: DimensionEventListenerType, handler: Listener, owner?: Window | undefined): void;
+    removeEventListener: (_type: 'change', handler: (value: {
+        window: import("./Dimensions.js").DisplayMetrics;
+        screen: import("./Dimensions.js").DisplayMetrics;
+    }) => void, owner?: Window | undefined) => void;
 };
-export {};
 //# sourceMappingURL=Dimensions.d.ts.map

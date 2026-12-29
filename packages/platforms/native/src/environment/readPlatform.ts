@@ -1,8 +1,7 @@
 import { Platform } from 'react-native'
-import type { ControlPlatform } from './controlCapabilities'
 
 export function readPlatform(): {
-  platform: ControlPlatform
+  platform: 'ios' | 'android'
   version: number | string
   isPad?: boolean
 } {

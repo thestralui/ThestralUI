@@ -1,9 +1,3 @@
-import type { ScaledSize } from "@thestralui/react-native-types";
-export type Size = {
-	width: number;
-	height: number;
-};
-export type WindowSize = ScaledSize;
-export type WindowSizeListener = (size: WindowSize) => void;
+export type { Size, WindowSize, WindowSizeListener } from "./contracts/viewport.js";
 
 //# sourceMappingURL=types.d.ts.map

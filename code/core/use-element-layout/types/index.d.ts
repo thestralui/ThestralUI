@@ -1,3 +1,5 @@
+import type { LayoutValue } from "./contracts/layout.js";
+export type { LayoutValue } from "./contracts/layout.js";
 import { type ReactNode, type RefObject } from "react";
 export declare const LayoutMeasurementController: ({ disable, children }: {
 	disable: boolean;
@@ -5,14 +7,6 @@ export declare const LayoutMeasurementController: ({ disable, children }: {
 }) => ReactNode;
 type ThestralUIComponentStatePartial = {
 	host?: any;
-};
-export type LayoutValue = {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-	pageX: number;
-	pageY: number;
 };
 export type LayoutEvent = {
 	nativeEvent: {
@@ -41,6 +35,5 @@ export declare const measureInWindow: (node: HTMLElement, callback: MeasureInWin
 export declare const createMeasureInWindow: (node: HTMLElement) => ((callback: MeasureInWindowCb) => Promise<WindowLayout | null>);
 export declare const measureLayout: (node: HTMLElement, relativeNode: HTMLElement, callback: MeasureCb) => Promise<LayoutValue | null>;
 export declare const createMeasureLayout: (node: HTMLElement) => ((relativeTo: HTMLElement, callback: MeasureCb) => Promise<LayoutValue | null>);
-export {};
 
 //# sourceMappingURL=index.d.ts.map

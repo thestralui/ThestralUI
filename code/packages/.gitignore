@@ -2,3 +2,5 @@
 /element/src/contracts/host.ts
 /react-native-svg/src/contracts/vector.ts
 /react-native-web-lite/src/Dimensions/contracts/viewport.ts
+/react-native-web-lite/src/Dimensions/dimensionsApi.ts
+/react-native-web-lite/src/Dimensions/viewport.ts

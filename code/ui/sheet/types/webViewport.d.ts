@@ -24,13 +24,23 @@ export declare function isEditableElement(el: Element | null): boolean;
  * visualViewport), so it stays constant while the keyboard animates in/out.
  */
 export declare function getStableLayoutViewportHeight(): number;
+/**
+ * the largest the visible viewport can ever become on this device.
+ *
+ * iOS Safari grows the visible area as its top/bottom chrome (URL bar, toolbar,
+ * the dynamic bottom safe area) retracts on scroll, so the current layout
+ * viewport — document.documentElement.clientHeight — is not an upper bound: the
+ * chrome can collapse and reveal area BELOW it. A sheet whose hidden/below-fold
+ * region is sized against the current viewport then peeks back into view as the
+ * page scrolls and Safari reveals more.
+ *
+ * So we track a session high-water mark across every measured viewport signal,
+ * floored at the device screen height, so we never under-shoot even before any
+ * chrome collapse has been observed. Used to push hidden/minimized sheet content
+ * fully past the maximum the viewport could ever expose.
+ */
 export declare function trackSheetViewport(report?: (height: number) => void): () => void;
 export declare function getMaxViewportHeight(): number;
-/**
- * the visible layout viewport height as of the last resize, cached with the
- * high-water mark so reading it never forces layout. a closed sheet is
- * display:none and never re-measures, so its own screen size goes stale.
- */
 export declare function getVisibleViewportHeight(): number;
 export declare function getWebKeyboardResizeHeight(): number;
 export declare function getWebVisualViewportOffsetTop(): number;

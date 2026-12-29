@@ -17,6 +17,7 @@ import { useDirection } from '@thestralui/use-direction'
 import React from 'react'
 import { controlGroupActions } from './controlGroup'
 import { buttonGroupGap } from './buttonGroupGap'
+import { createRowDirectionRef } from './rowDirection'
 import { mirrorGroupEdges } from './mirrorGroupEdges'
 import { useIndex, useIndexedChildren } from './useIndexedChildren'
 
@@ -106,18 +107,7 @@ function flattenSlots(children: React.ReactNode): React.ReactNode[] {
 // inherited direction when the document or a closer ancestor changes it.
 function useInheritedRowDirection() {
   const [rtl, setRTL] = React.useState(false)
-  const observer = React.useRef<MutationObserver | null>(null)
-  const observe = React.useCallback((row: unknown) => {
-    observer.current?.disconnect()
-    observer.current = null
-    if (!isWeb || !(row instanceof HTMLElement)) return
-    const sync = () => setRTL(getComputedStyle(row).direction === 'rtl')
-    sync()
-    observer.current = new MutationObserver(sync)
-    for (let node: HTMLElement | null = row; node; node = node.parentElement) {
-      observer.current.observe(node, { attributeFilter: ['dir', 'class', 'style'] })
-    }
-  }, [])
+  const [observe] = React.useState(() => createRowDirectionRef(setRTL))
   return { rtl, observe }
 }
 

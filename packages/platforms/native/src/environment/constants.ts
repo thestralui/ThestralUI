@@ -53,11 +53,3 @@ const platforms: Partial<{ [OS in typeof Platform.OS]: OS }> = {
  */
 export const currentPlatform: 'web' | 'ios' | 'native' | 'android' | 'macos' | 'windows' =
   (Platform?.OS ? platforms[Platform.OS] : undefined) || 'native'
-
-// In Metro source mode, THESTRALUI_TARGET may not be set by the build tool.
-// Set it here so all process.env.THESTRALUI_TARGET runtime checks work correctly.
-// In pre-built dist, the build tool inlines THESTRALUI_TARGET as a literal string,
-// making this block dead code (if (!'native') → never executes).
-if (!process.env.THESTRALUI_TARGET) {
-  process.env.THESTRALUI_TARGET = 'native'
-}

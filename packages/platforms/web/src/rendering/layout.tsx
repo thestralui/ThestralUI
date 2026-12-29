@@ -1,6 +1,8 @@
 'use client'
 
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { useIsomorphicLayoutEffect } from '../environment/constants'
+import type { LayoutValue } from '../../../../contracts/src/rendering/layout'
+export type { LayoutValue } from '../../../../contracts/src/rendering/layout'
 import {
   createContext,
   useContext,
@@ -19,20 +21,17 @@ type LayoutSubscription = {
     layout: LayoutValue
   }
 }
-const observedNodes = new Map<HTMLElement, Set<LayoutSubscription>>()
-let sizeObserver: ResizeObserver | undefined
+type LayoutDocument = HTMLElement['ownerDocument']
+const sessions = new WeakMap<LayoutDocument, ReturnType<typeof createLayoutSession>>()
 
 const pretransformDimensionsEnabled = () =>
   (globalThis as any).__THESTRALUI_ONLAYOUT_PRETRANSFORM === true ||
   process.env.THESTRALUI_ONLAYOUT_PRETRANSFORM === '1'
 
-const isDebugLayout = () =>
-  typeof window !== 'undefined' && window.location?.search?.includes('__tamaDebugLayout')
-
-const disabledScopes = new Set<string>()
+// A disabled scope may contain portals. Wake only the documents whose
+// measurement loop paused for that scope.
+const disabledScopes = new Map<string, Set<() => void>>()
 const DisableLayoutContextKey = createContext<string>('')
-
-const canObservePosition = typeof IntersectionObserver !== 'undefined'
 
 export const LayoutMeasurementController = ({
   disable,
@@ -44,10 +43,11 @@ export const LayoutMeasurementController = ({
   const id = useId()
   useIsomorphicLayoutEffect(() => {
     if (!disable) return
-    disabledScopes.add(id)
+    const resume = new Set<() => void>()
+    disabledScopes.set(id, resume)
     return () => {
       disabledScopes.delete(id)
-      measureOnNextFrame?.()
+      resume.forEach((measure) => measure())
     }
   }, [disable, id])
 
@@ -59,94 +59,83 @@ export const LayoutMeasurementController = ({
 }
 
 type ThestralUIComponentStatePartial = { host?: any }
-let resumeLayoutLoop: ((firstNode: boolean) => void) | undefined
-let releaseLayoutWork: (() => void) | undefined
-let measureOnNextFrame: (() => void) | undefined
-
-export type LayoutValue = {
-  x: number
-  y: number
-  width: number
-  height: number
-  pageX: number
-  pageY: number
-}
 
 export type LayoutEvent = {
   nativeEvent: { layout: LayoutValue; target: any }
   timeStamp: number
 }
 
-let avoidUpdates = true
-const queuedUpdates = new Map<LayoutSubscription, LayoutEvent>()
-
+// Existing provider and imperative callers can request a fresh sample.
+// Observation itself lasts exactly as long as the registered nodes.
 export function enable(): void {
-  if (avoidUpdates) {
-    avoidUpdates = false
-    queuedUpdates.forEach((event, owner) => owner.onLayout(event))
-    queuedUpdates.clear()
-  }
+  if (typeof document !== 'undefined') sessions.get(document)?.measureOnNextFrame()
 }
 
 function rectsEqual(a: DOMRectReadOnly, b: DOMRectReadOnly): boolean {
   return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 }
 
-function hasActiveSubscription(owners: Set<LayoutSubscription> | undefined) {
-  if (owners) {
-    for (const owner of owners) {
-      if (!disabledScopes.has(owner.disableKey)) return true
+function createLayoutSession(doc: LayoutDocument) {
+  const view = doc.defaultView!
+  const observedNodes = new Map<HTMLElement, Set<LayoutSubscription>>()
+  function hasActiveSubscription(owners: Set<LayoutSubscription> | undefined) {
+    if (owners) {
+      for (const owner of owners) {
+        const resume = disabledScopes.get(owner.disableKey)
+        if (!resume) return true
+        resume.add(measureOnNextFrame)
+      }
     }
+    return false
   }
-  return false
-}
-
-function initializeLayoutObservers() {
-  if (process.env.THESTRALUI_TARGET !== 'web' || !canObservePosition || resumeLayoutLoop)
-    return
 
   const BoundingRects = new WeakMap<Element, DOMRectReadOnly>()
   // A pending position sample can be older than a size already delivered to a host.
   const sizeReadAt = new WeakMap<Element, number>()
-  function readSize(node: HTMLElement, time: number) {
-    const rect = node.getBoundingClientRect()
-    sizeReadAt.set(node, time)
-    BoundingRects.set(node, rect)
-    return rect
+  function measure(node: HTMLElement, initial?: LayoutSubscription) {
+    const parent = node.parentElement
+    if (!parent) return
+    const time = performance.now()
+    function read(target: HTMLElement) {
+      const rect = target.getBoundingClientRect()
+      sizeReadAt.set(target, time)
+      BoundingRects.set(target, rect)
+      return rect
+    }
+    emitLayoutIfChanged(node, read(node), read(parent), initial)
   }
-
-  if (typeof ResizeObserver !== 'undefined') {
-    sizeObserver = new ResizeObserver((entries) => {
-      if (document.hidden) return
+  const sizeObserver =
+    view.ResizeObserver &&
+    new view.ResizeObserver((entries) => {
+      if (doc.hidden) return
       for (const { target } of entries) {
-        if (
-          !(target instanceof HTMLElement) ||
-          !hasActiveSubscription(observedNodes.get(target))
-        )
-          continue
-        const parent = target.parentElement
-        if (!parent) continue
-        const time = performance.now()
-        emitLayoutIfChanged(target, readSize(target, time), readSize(parent, time))
+        // Only registered layout hosts are observed, never their parents.
+        const node = target as HTMLElement
+        if (hasActiveSubscription(observedNodes.get(node))) measure(node)
       }
     })
-  }
   let finishPositionSample: ((delay?: number) => void) | undefined
   let rectFetchStartTime = 0
 
-  const positionObserver = new IntersectionObserver((entries) => {
-    if (!finishPositionSample) return
-    const delay = Math.round(performance.now() - rectFetchStartTime)
-    for (const entry of entries) {
-      if (entry.time > (sizeReadAt.get(entry.target) ?? -Infinity)) {
-        BoundingRects.set(entry.target, entry.boundingClientRect)
+  const positionObserver =
+    view.IntersectionObserver &&
+    new view.IntersectionObserver((entries) => {
+      if (!finishPositionSample) return
+      const delay = Math.round(performance.now() - rectFetchStartTime)
+      for (const entry of entries) {
+        if (entry.time > (sizeReadAt.get(entry.target) ?? -Infinity)) {
+          BoundingRects.set(entry.target, entry.boundingClientRect)
+        }
       }
-    }
-    if (process.env.NODE_ENV === 'development' && isDebugLayout() && delay > 50) {
-      console.warn('[onLayout-io-delay]', delay + 'ms', entries.length, 'entries')
-    }
-    finishPositionSample(delay)
-  })
+      if (
+        process.env.NODE_ENV === 'development' &&
+        view.location?.search?.includes('__tamaDebugLayout') &&
+        delay > 50
+      ) {
+        console.warn('[onLayout-io-delay]', delay + 'ms', entries.length, 'entries')
+      }
+      finishPositionSample(delay)
+    })
 
   function updateLayoutIfChanged(node: HTMLElement) {
     const nodeRect = BoundingRects.get(node)
@@ -159,7 +148,6 @@ function initializeLayoutObservers() {
   const MAX_SKIP_FRAMES = 20
   const FRAME_MS = 1000 / 60
   let skipFrames = BASE_SKIP_FRAMES
-  let frameScheduled = false
   let frameId: number | undefined
   let waitTimer: ReturnType<typeof setTimeout> | undefined
   // the next measurement skips the wait: the first one, and one asked for by
@@ -170,13 +158,20 @@ function initializeLayoutObservers() {
   // callback on every frame keeps the browser producing main frames (style, paint, and a
   // restyle of every running css animation) even when nothing on the page changes
   function scheduleLayoutFrame() {
-    if (frameScheduled || !observedNodes.size || document.hidden) return
-    frameScheduled = true
+    if (
+      !positionObserver ||
+      waitTimer !== undefined ||
+      frameId !== undefined ||
+      finishPositionSample ||
+      !observedNodes.size ||
+      doc.hidden
+    )
+      return
     waitTimer = setTimeout(
       () => {
         waitTimer = undefined
-        if (typeof requestAnimationFrame === 'function')
-          frameId = requestAnimationFrame(layoutOnAnimationFrame)
+        if (view.requestAnimationFrame)
+          frameId = view.requestAnimationFrame(layoutOnAnimationFrame)
         else layoutOnAnimationFrame()
       },
       measureSoon ? 0 : skipFrames * FRAME_MS
@@ -186,22 +181,20 @@ function initializeLayoutObservers() {
 
   function layoutOnAnimationFrame() {
     frameId = undefined
-    const activeNodes: HTMLElement[] = []
     const targets = new Set<HTMLElement>()
 
     for (const [node, owners] of observedNodes) {
       const parentElement = node.parentElement
-      if (!(parentElement instanceof HTMLElement)) {
+      if (!(parentElement instanceof view.HTMLElement)) {
         for (const owner of owners) releaseLayoutNode(node, owner)
         continue
       }
       if (!hasActiveSubscription(owners)) continue
-      activeNodes.push(node)
       targets.add(node)
       targets.add(parentElement)
     }
 
-    if (activeNodes.length) {
+    if (targets.size) {
       rectFetchStartTime = performance.now()
       for (const target of targets) positionObserver.observe(target)
 
@@ -215,49 +208,108 @@ function initializeLayoutObservers() {
         } else if (delay < 20) {
           skipFrames = Math.max(skipFrames - 1, BASE_SKIP_FRAMES)
         }
-        frameScheduled = false
-        for (const node of activeNodes) updateLayoutIfChanged(node)
+        for (const node of targets)
+          if (observedNodes.has(node)) updateLayoutIfChanged(node)
         scheduleLayoutFrame()
       }
-      return
     }
-
-    frameScheduled = false
   }
 
   function stopLayoutFrame() {
     clearTimeout(waitTimer)
     waitTimer = undefined
-    if (frameId !== undefined) cancelAnimationFrame(frameId)
+    if (frameId !== undefined) view.cancelAnimationFrame(frameId)
     frameId = undefined
     finishPositionSample?.()
-    frameScheduled = false
     measureSoon = true
   }
 
   function onVisibilityChange() {
-    if (document.hidden) stopLayoutFrame()
+    if (doc.hidden) stopLayoutFrame()
     else scheduleLayoutFrame()
   }
 
-  releaseLayoutWork = () => {
-    if (!observedNodes.size) {
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    } else if (!finishPositionSample) return
-    // The outstanding sample also observes parents. Release its whole batch before detach.
-    stopLayoutFrame()
-    scheduleLayoutFrame()
-  }
-
-  resumeLayoutLoop = (firstNode) => {
-    if (firstNode) document.addEventListener('visibilitychange', onVisibilityChange)
-    scheduleLayoutFrame()
-  }
-  measureOnNextFrame = () => {
+  function measureOnNextFrame() {
     if (waitTimer !== undefined) stopLayoutFrame()
     measureSoon = true
     scheduleLayoutFrame()
   }
+
+  function emitLayoutIfChanged(
+    node: HTMLElement,
+    nodeRect: DOMRectReadOnly,
+    parentRect: DOMRectReadOnly,
+    initial?: LayoutSubscription
+  ) {
+    observedNodes.get(node)?.forEach((owner) => {
+      if (typeof owner.onLayout !== 'function') return
+      if (initial ? owner !== initial : disabledScopes.has(owner.disableKey)) return
+      const previous = owner.previous
+      if (
+        !initial &&
+        previous &&
+        rectsEqual(previous.rect, nodeRect) &&
+        rectsEqual(previous.parentRect, parentRect) &&
+        (!pretransformDimensionsEnabled() ||
+          (previous.layout.width === node.offsetWidth &&
+            previous.layout.height === node.offsetHeight))
+      )
+        return
+
+      const event = getElementLayoutEvent(nodeRect, parentRect, node)
+      owner.previous = { rect: nodeRect, parentRect, layout: event.nativeEvent.layout }
+      owner.onLayout(event)
+    })
+  }
+
+  function observe(node: HTMLElement, owner: LayoutSubscription, initial: boolean) {
+    const firstNode = !observedNodes.size
+    let owners = observedNodes.get(node)
+    if (!owners) {
+      observedNodes.set(node, (owners = new Set()))
+      sizeObserver?.observe(node, { box: 'border-box' })
+    }
+    owners.add(owner)
+    if (firstNode) doc.addEventListener('visibilitychange', onVisibilityChange)
+    scheduleLayoutFrame()
+    if (initial) measure(node, owner)
+    return () => releaseLayoutNode(node, owner)
+  }
+
+  function releaseLayoutNode(node: HTMLElement, owner: LayoutSubscription) {
+    const owners = observedNodes.get(node)
+    if (!owners?.delete(owner)) return
+    if (!owners.size) {
+      observedNodes.delete(node)
+      sizeObserver?.unobserve(node)
+      // A pending position sample also observes parents. Release its whole batch.
+      if (!observedNodes.size) {
+        doc.removeEventListener('visibilitychange', onVisibilityChange)
+        stopLayoutFrame()
+        positionObserver?.disconnect?.()
+        sizeObserver?.disconnect()
+        for (const resume of disabledScopes.values()) resume.delete(measureOnNextFrame)
+        sessions.delete(doc)
+      } else if (finishPositionSample) {
+        stopLayoutFrame()
+        scheduleLayoutFrame()
+      }
+    }
+  }
+
+  return { observe, measureOnNextFrame }
+}
+
+function observeLayoutNode(
+  node: HTMLElement,
+  owner: LayoutSubscription,
+  initial = false
+) {
+  const doc = node.ownerDocument
+  if (!doc.defaultView) return () => {}
+  let session = sessions.get(doc)
+  if (!session) sessions.set(doc, (session = createLayoutSession(doc)))
+  return session.observe(node, owner, initial)
 }
 
 export const getElementLayoutEvent = (
@@ -288,58 +340,6 @@ const getRelativeDimensions = (
   }
 }
 
-function emitLayoutIfChanged(
-  node: HTMLElement,
-  nodeRect: DOMRectReadOnly,
-  parentRect: DOMRectReadOnly,
-  initial?: LayoutSubscription
-) {
-  observedNodes.get(node)?.forEach((owner) => {
-    if (typeof owner.onLayout !== 'function') return
-    if (initial ? owner !== initial : disabledScopes.has(owner.disableKey)) return
-    const previous = owner.previous
-    if (
-      !initial &&
-      previous &&
-      rectsEqual(previous.rect, nodeRect) &&
-      rectsEqual(previous.parentRect, parentRect) &&
-      (!pretransformDimensionsEnabled() ||
-        (previous.layout.width === node.offsetWidth &&
-          previous.layout.height === node.offsetHeight))
-    )
-      return
-
-    const event = getElementLayoutEvent(nodeRect, parentRect, node)
-    owner.previous = { rect: nodeRect, parentRect, layout: event.nativeEvent.layout }
-    if (!initial && avoidUpdates) queuedUpdates.set(owner, event)
-    else owner.onLayout(event)
-  })
-}
-
-function observeLayoutNode(node: HTMLElement, owner: LayoutSubscription) {
-  const firstNode = !observedNodes.size
-  let owners = observedNodes.get(node)
-  if (!owners) {
-    initializeLayoutObservers()
-    observedNodes.set(node, (owners = new Set()))
-    sizeObserver?.observe(node, { box: 'border-box' })
-  }
-  owners.add(owner)
-  resumeLayoutLoop?.(firstNode)
-  return () => releaseLayoutNode(node, owner)
-}
-
-function releaseLayoutNode(node: HTMLElement, owner: LayoutSubscription) {
-  const owners = observedNodes.get(node)
-  if (!owners?.delete(owner)) return
-  queuedUpdates.delete(owner)
-  if (!owners.size) {
-    observedNodes.delete(node)
-    sizeObserver?.unobserve(node)
-    releaseLayoutWork?.()
-  }
-}
-
 export function registerLayoutNode(
   node: HTMLElement,
   onChange: () => void,
@@ -364,20 +364,11 @@ export function useElementLayout(
 
   useIsomorphicLayoutEffect(() => {
     const node = ref.current?.host
-    if (!onLayout || typeof HTMLElement === 'undefined' || !(node instanceof HTMLElement))
-      return
+    const view = node?.ownerDocument?.defaultView
+    if (!onLayout || !view || !(node instanceof view.HTMLElement)) return
     const owner = { onLayout, disableKey }
     active.current = owner
-    const release = observeLayoutNode(node, owner)
-    const parent = node.parentElement
-    if (parent) {
-      emitLayoutIfChanged(
-        node,
-        node.getBoundingClientRect(),
-        parent.getBoundingClientRect(),
-        owner
-      )
-    }
+    const release = observeLayoutNode(node, owner, true)
     return () => {
       active.current = null
       release()
@@ -389,11 +380,12 @@ export const getBoundingClientRectAsync = (
   node: HTMLElement | null
 ): Promise<DOMRectReadOnly | false> =>
   new Promise((res) => {
-    if (node?.nodeType !== 1 || typeof IntersectionObserver === 'undefined') {
+    const Observer = node?.ownerDocument?.defaultView?.IntersectionObserver
+    if (node?.nodeType !== 1 || !Observer) {
       res(false)
       return
     }
-    const io = new IntersectionObserver((entries) => {
+    const io = new Observer((entries) => {
       io.disconnect()
       res(entries[0].boundingClientRect)
     })
@@ -405,7 +397,8 @@ export const measureNode = async (
   relativeTo?: HTMLElement | null
 ): Promise<null | LayoutValue> => {
   const relativeNode = relativeTo || node?.parentElement
-  if (typeof HTMLElement !== 'undefined' && relativeNode instanceof HTMLElement) {
+  const view = relativeNode?.ownerDocument.defaultView
+  if (view && relativeNode instanceof view.HTMLElement) {
     const [nodeDim, relativeNodeDim] = await Promise.all(
       [node, relativeNode].map(getBoundingClientRectAsync)
     )
