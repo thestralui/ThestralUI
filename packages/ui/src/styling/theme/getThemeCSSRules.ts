@@ -1,4 +1,4 @@
-import { simpleHash } from '../helpers'
+import { simpleHash } from '@thestralui/core/style/hash'
 import { getSetting } from '../config'
 import { variableToString } from '../createVariable'
 import type { CreateThestralUIProps, ThemeParsed, Variable } from '../types/types'

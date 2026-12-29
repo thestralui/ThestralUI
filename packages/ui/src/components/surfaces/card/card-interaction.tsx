@@ -28,7 +28,7 @@ const moveLabels = {
   'card.dropHere': 'Drop here',
 }
 
-const useCardMove = createUseCardMove(() => cardMoveHost)
+const useCardMove = /* @__PURE__ */ createUseCardMove(() => cardMoveHost)
 
 function CardMoveAction({
   label,

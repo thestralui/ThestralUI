@@ -1,4 +1,4 @@
-import { getThemeScheme as getScheme } from '../helpers'
+import { getThemeScheme as getScheme } from '@thestralui/core/theme/themeClassNames'
 import { getAuthoredThemeScheme } from './themes'
 import { resolveThemeName as resolve } from '@thestralui/core/theme/inheritance'
 

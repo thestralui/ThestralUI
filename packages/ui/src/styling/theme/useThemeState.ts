@@ -14,7 +14,7 @@ import {
   type CSSProperties,
   type ReactElement,
 } from 'react'
-import { getThemeScheme as getScheme } from '../helpers'
+import { getThemeScheme as getScheme } from '@thestralui/core/theme/themeClassNames'
 import { themeUpdateStateKey, type ThemeUpdateLayerInfo } from './themeUpdateState'
 import { getConfig } from '../config'
 import { htmlTemplates } from '../html/htmlHosts'

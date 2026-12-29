@@ -1,6 +1,6 @@
 // A compiled island replays the class emitted by the compiler. Keep the
 // layer resolver independent of the prop parser and CSS rule generator.
-import { reservedThemeProps } from '../helpers'
+import { reservedThemeProps } from '@thestralui/core/theme/reservedThemeProps'
 import { getAuthoredThemeScheme, copyAuthoredThemeScheme } from './themes'
 import { createVariable } from '../createVariable'
 import { getConfigRevisionState, type ConfigRevisionState } from '../grammarConfig'

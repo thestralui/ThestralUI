@@ -1,5 +1,5 @@
 import { isAndroid, isIos } from '../../runtime/environment'
-import { needsDefaultAndroidTypeface } from '../helpers'
+import { needsDefaultAndroidTypeface } from '@thestralui/core/typography/androidTypeface'
 
 type Platform = 'ios' | 'android' | 'web'
 type Weight = '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'

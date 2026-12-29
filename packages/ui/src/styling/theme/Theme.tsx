@@ -8,7 +8,8 @@ import {
   type RefComponent,
 } from '../../runtime/refs'
 import { isWeb } from '../../runtime/environment'
-import { getThemeClassNames, reservedThemeProps } from '../helpers'
+import { getThemeClassNames } from '@thestralui/core/theme/themeClassNames'
+import { reservedThemeProps } from '@thestralui/core/theme/reservedThemeProps'
 import React, { Children, Fragment, cloneElement, isValidElement } from 'react'
 import { variableToString } from '../createVariable'
 import { useNativeThemeScope } from '../compiled/scope'
