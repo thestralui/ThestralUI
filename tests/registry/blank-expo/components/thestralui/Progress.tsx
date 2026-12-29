@@ -6,11 +6,12 @@
 // radius on the track). Single skin definition; the shadcn registry item is
 // generated from this file.
 import { type GetProps, styled, withStaticProperties } from '@thestralui/core'
+
 import {
   Progress as UiProgress,
   ProgressIndicator as UiProgressIndicator,
   type ProgressExtraProps,
-} from '@thestralui/progress'
+} from 'thestralui/unstyled'
 
 // Both paints and the saturated corner stay independent of the spacing scale.
 const progressSkin = { track: 'background', fill: 'color', pill: 100_000 } as const

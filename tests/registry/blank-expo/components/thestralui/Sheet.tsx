@@ -3,22 +3,22 @@
 // styled Sheet = the unstyled @thestralui/ui Sheet behavior primitive + the
 // default v2-look skin, layered here in `thestralui`. Single skin definition; the
 // shadcn registry item is generated from this file.
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import {
+  nativeControlTarget,
+  Sheet as SheetBehavior,
+  SheetSectionRail,
+  type SheetProps,
+  useSheetContext,
+} from 'thestralui/unstyled'
 import {
   type Combined,
+  withStaticProperties,
   createRefComponent,
   createStyledHOC,
   type GetProps,
   type GetRef,
   styled,
-  withStaticProperties,
 } from '@thestralui/core'
-import {
-  Sheet as SheetBehavior,
-  SheetSectionRail,
-  type SheetProps,
-  useSheetContext,
-} from '@thestralui/sheet'
 
 const handleMetrics = {
   height: 10,

@@ -1,10 +1,5 @@
 #!/usr/bin/env bun
-// DRY shadcn registry generator.
-//
-// the skin source (code/ui/<skin-source>/<Component>.tsx, one per primitive) is
-// the single source of truth. this script DERIVES the shadcn registry from it
-// and mechanically checks that every downstream copy stays byte-identical.
-//
+// Build the registry from co-located manifests and compare generated copies.
 //   bun repo/release/generate-registry.ts build      write registry.json + r/*.json
 //   bun repo/release/generate-registry.ts check      fail if generated artifacts are stale (CI)
 //   bun repo/release/generate-registry.ts validate    schema-validate the generated registry

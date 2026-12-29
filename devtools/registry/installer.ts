@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
-import type { RegistryItem } from './types'
+import type { Registry, RegistryItem } from './types'
 
 // minimal shadcn-compatible installer. consumes registry-item JSON exactly per
 // the shadcn schema (resolve registryDependencies, collect npm dependencies,
@@ -61,7 +61,15 @@ export function installItem(opts: {
 }): InstallResult {
   const { registryDir, name, appDir } = opts
   const items: RegistryItem[] = []
-  resolveItems(registryDir, name, new Set(), items)
+  const seen = new Set<string>()
+  if (name === '--all') {
+    const index: Registry = JSON.parse(
+      readFileSync(join(registryDir, 'registry.json'), 'utf8')
+    )
+    for (const item of index.items) resolveItems(registryDir, item.name, seen, items)
+  } else {
+    resolveItems(registryDir, name, seen, items)
+  }
 
   const files: string[] = []
   const deps = new Set<string>()

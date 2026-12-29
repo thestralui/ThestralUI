@@ -9,11 +9,11 @@ import {
   CardFooter as CardFooterBehavior,
   CardFrame as UiCardFrame,
   CardHeader as CardHeaderBehavior,
-} from '@thestralui/card'
+} from 'thestralui/unstyled'
 import {
   type ComponentSize,
-  createStyledContext,
   type GetProps,
+  createStyledContext,
   styled,
   withStaticProperties,
 } from '@thestralui/core'

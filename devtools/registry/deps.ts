@@ -1,19 +1,39 @@
+import ts from 'typescript-ast'
 import { providedPeers } from './config'
 
-// extract every module specifier imported/exported by a source file.
-// handles multi-line imports, `import x from '...'`, `import '...'`,
-// `export ... from '...'`, and dynamic `import('...')`. we only need the
-// specifier string, so a specifier-anchored scan is robust across line breaks.
-export function extractImportSpecifiers(source: string): string[] {
-  const specs = new Set<string>()
-  const fromRe = /\bfrom\s*['"]([^'"]+)['"]/g
-  const bareRe = /\bimport\s*['"]([^'"]+)['"]/g
-  const dynRe = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  for (const re of [fromRe, bareRe, dynRe]) {
-    let m: RegExpExecArray | null
-    while ((m = re.exec(source))) specs.add(m[1])
+// Scan syntax nodes so comments and strings cannot create dependencies.
+// A non-literal loader would escape the install-time dependency check.
+export function importLiterals(source: string, file: string) {
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+  const literals: ts.StringLiteralLike[] = []
+  function add(node: ts.Node | undefined) {
+    if (!node || !ts.isStringLiteralLike(node)) {
+      throw Error(`Non-literal registry import in ${file}`)
+    }
+    literals.push(node)
   }
-  return [...specs]
+  function visit(node: ts.Node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (node.moduleSpecifier) add(node.moduleSpecifier)
+    } else if (ts.isExternalModuleReference(node)) {
+      add(node.expression)
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      add(node.argument.literal)
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+    ) {
+      add(node.arguments[0])
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(ast)
+  return literals
+}
+
+export function extractImportSpecifiers(source: string): string[] {
+  return [...new Set(importLiterals(source, 'skin.tsx').map((node) => node.text))]
 }
 
 // npm package name for a bare/scoped specifier:
@@ -53,7 +73,6 @@ export function classifyDependencies(source: string): ClassifiedDeps {
       relatives.add(spec)
       continue
     }
-    if (providedPeers.has(spec)) continue
     const pkg = packageNameOf(spec)
     if (providedPeers.has(pkg)) continue
     deps.add(pkg)

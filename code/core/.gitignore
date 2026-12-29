@@ -80,6 +80,7 @@
 /get-font-sized/src/index.ts
 /get-token/src/tokenLookup.ts
 /helpers-icon/src/vectorProps.ts
+/helpers-thestralui/src/controlTextSize.ts
 /helpers-thestralui/src/createSystemSymbol.tsx
 /helpers-thestralui/src/performance/frameClock.ts
 /helpers-thestralui/src/performance/measurements.ts

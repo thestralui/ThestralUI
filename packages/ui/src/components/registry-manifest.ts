@@ -1,0 +1,62 @@
+// Imports in the installed copy determine its npm and registry dependencies.
+export type SkinManifest = {
+  /** Stable installed basename. Its lowercase spelling is the registry key. */
+  id: string
+  /** Authored source, relative to this manifest. */
+  source: string
+  /** one-line human description shown in the registry. */
+  description: string
+  /** shadcn registry-item type. defaults to 'registry:ui' (a lib helper uses 'registry:lib'). */
+  type?:
+    | 'registry:lib'
+    | 'registry:block'
+    | 'registry:component'
+    | 'registry:ui'
+    | 'registry:hook'
+    | 'registry:theme'
+    | 'registry:page'
+    | 'registry:file'
+    | 'registry:style'
+    | 'registry:base'
+    | 'registry:font'
+    | 'registry:item'
+  /** human title override. defaults to the skin file basename. */
+  title?: string
+  /** shadcn registry categories (e.g. 'form', 'overlay'). */
+  categories?: string[]
+  /**
+   * theme token keys the skin assumes exist in the active ThestralUI config
+   * (e.g. 'background', 'border-color'). A consumer whose theme lacks these
+   * renders without the intended appearance.
+   */
+  tokens?: string[]
+  /** named sub-themes the skin assumes (e.g. component themes), if any. */
+  themes?: string[]
+  /**
+   * native-platform requirements a consumer must satisfy on React Native
+   * (e.g. "wrap the app in a Portal provider"). Free-form, human-readable.
+   */
+  native?: string[]
+  /**
+   * npm peer dependencies the copied source needs that are NOT inferable from
+   * the skin's imports (e.g. react-native-safe-area-context).
+   */
+  peerDependencies?: string[]
+  /**
+   * Component states that the generator cannot derive from a
+   * canonical-named variant. Use for states
+   * styled through a compatibility prop or a behavior mechanism instead of a
+   * `variants: { <state>: {...} }` block — e.g. ListItem's `active` prop
+   * (`selected`), ToggleGroup's `activeStyle` (`checked`).
+   */
+  extraStates?: string[]
+  /**
+   * enforce the generics-only rule on this skin: the generator fails if the skin
+   * source references the color scale (colorN) directly.
+   * defaults to true. the copied chrome layer (Surface, facets) MUST stay
+   * generics-only so it restyles under any re-bound level. the legacy
+   * component skins that still reference specific palette steps for their look
+   * opt out with `genericsOnly: false`.
+   */
+  genericsOnly?: boolean
+}

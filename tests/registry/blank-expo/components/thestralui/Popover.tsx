@@ -6,11 +6,12 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+
 import {
   Popover as UiPopover,
   usePopoverContext,
   type PopoverProps,
-} from '@thestralui/popover'
+} from 'thestralui/unstyled'
 import * as React from 'react'
 
 const DrawnPopoverContent = styled(UiPopover.Content, {

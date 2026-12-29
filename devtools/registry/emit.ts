@@ -7,48 +7,36 @@ import {
   registryHomepage,
   driftConsumers,
   skinPackagePath,
-  type DriftConsumer,
 } from './config'
-import { discoverSkins, loadSkin, buildItem, renderConsumerCopy, type Skin } from './core'
+import { copySkins } from './copy'
+import { buildItem, renderConsumerCopy, type Skin } from './core'
+import { discoverSkins } from './manifests'
 import { validateRegistry } from './validate'
 import type { StateTables } from './states-derive'
 import type { Registry, RegistryItem } from './types'
-// import the A1 vocabulary from style-grammar's committed source, not the built
-// package: the registry `generate` CI job does pure source reads (no workspace
-// build), and the generator already reads skin SOURCE across packages. states.ts
-// is pure data with no imports.
+// The registry can derive states before any workspace is built.
 import {
   stateToModifier,
   stateNames,
   stateToSelector,
-} from '../../code/core/style-grammar/src/runtime/states'
+} from '../../packages/integrations/styling/tailwind/src/states'
 
 const JSON_INDENT = 2
 
-// the real A1 vocabulary tables from @thestralui/style-grammar (states.ts). wired
-// at reassembly: buildRegistry now defaults to these so build/check/drift/
-// consumers all emit a uniform `meta.states` derived from the skin source.
 const a1StateTables: StateTables = {
   modifiers: stateToModifier,
   allStates: stateNames,
   selectors: stateToSelector,
 }
 
-// `stateTables` (A1 vocabulary) is threaded to buildItem so items carry a
-// uniform `meta.states`; defaults to the real style-grammar tables.
 export async function buildRegistry(
   stateTables: StateTables = a1StateTables
 ): Promise<{ registry: Registry; skins: Skin[] }> {
-  const bases = discoverSkins()
-  if (!bases.length) throw new Error(`no skins found in skin source root`)
-  const skinBases = new Set(bases)
-  const skins: Skin[] = []
-  const items: RegistryItem[] = []
-  for (const base of bases) {
-    const skin = await loadSkin(base)
-    skins.push(skin)
-    items.push(buildItem(skin, skinBases, stateTables))
-  }
+  const entries = await discoverSkins()
+  if (!entries.length) throw new Error('No registry manifests found')
+  const skins = copySkins(entries)
+  const skinBases = new Set(skins.map(({ base }) => base))
+  const items = skins.map((skin) => buildItem(skin, skinBases, stateTables))
   const registry: Registry = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: registryName,
@@ -251,26 +239,3 @@ export async function writeConsumers(): Promise<string[]> {
   }
   return written
 }
-
-// render consumer copies into a sandbox dir instead of real files — used to
-// validate the write path end to end without clobbering live consumer code.
-export async function writeConsumersToSandbox(sandboxDir: string): Promise<string[]> {
-  const { skins } = await buildRegistry()
-  const written: string[] = []
-  for (const consumer of driftConsumers) {
-    const dir = join(sandboxDir, consumer.key)
-    mkdirSync(dir, { recursive: true })
-    for (const skin of skins) {
-      const abs = join(dir, consumer.filename(skin.base))
-      writeFileSync(abs, renderConsumerCopy(skin, consumer.displayNamePrefix))
-      written.push(abs)
-    }
-  }
-  return written
-}
-
-export function loadExpectedConsumer(consumer: DriftConsumer, skin: Skin): string {
-  return renderConsumerCopy(skin, consumer.displayNamePrefix)
-}
-
-export { driftConsumers }

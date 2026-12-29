@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "install:button": "bun ../../../repo/release/registry-install.ts button . --registry ../../../repo/release/registry/json",
+    "install:all": "bun ../../../repo/release/registry-install.ts --all .",
     "typecheck": "tsc --noEmit",
     "build:app": "expo export --platform ios --output-dir dist-native",
     "smoke": "THESTRALUI_TARGET=native NODE_ENV=test bun -e \"const path=require('node:path'); await import(path.join(path.dirname(require.resolve('vitest-native/package.json')),'vitest.mjs'))\" -- --run --config vitest.config.ts tests/smoke.native.test.tsx"

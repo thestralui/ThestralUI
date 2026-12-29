@@ -11,7 +11,7 @@ import {
   type ToastPosition,
   type ToastRootProps,
   type ToastT,
-} from '@thestralui/toast'
+} from 'thestralui/unstyled'
 import { type RefComponent, styled, type ThestralUIElement } from '@thestralui/core'
 
 /* -------------------------------------------------------------------------------------------------
@@ -95,10 +95,14 @@ function ToastList({ renderItem = renderStyledToast }: ToastListProps) {
 const ToastRoot: RefComponent<ThestralUIElement, ToastRootProps> &
   Pick<typeof ToastBehavior, 'Viewport' | 'Icon'> = ToastBehavior
 
-export const Toast = Object.assign(ToastRoot.bind(null), ToastRoot, {
-  List: ToastList,
-  ...parts,
-})
+export const Toast = createToast()
+
+function createToast() {
+  return Object.assign(ToastRoot.bind(null), ToastRoot, {
+    List: ToastList,
+    ...parts,
+  })
+}
 
 // Re-export the non-visual surface so `thestralui/toast` is a drop-in for the
 // styled toast: imperative API, render hooks, and the public types.

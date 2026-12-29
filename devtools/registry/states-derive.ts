@@ -1,17 +1,5 @@
-// A1 registry state contract — DERIVE the states a skin responds to.
-//
-// this is the W5 side of the shared state vocabulary (W4's
-// code/core/style-grammar/src/states.ts). the registry generator emits a
-// uniform `meta.states` on every registry item: the canonical A1 state names
-// (open/checked/pressed/…) the skin styles. downstream (docs, a tailwind
-// bridge) joins those names against the ONE vocabulary — modifier via
-// stateToModifier, selector via stateToSelector — instead of re-deriving.
-//
-// the vocabulary tables are INJECTED (StateTables), never re-declared here: the
-// generator passes the real tables from @thestralui/style-grammar at reassembly;
-// the unit test passes a small fixture. that keeps this module DRY against the
-// single source of truth while remaining testable before the branches merge.
-
+// The registry derives state names using the same vocabulary as the styling
+// tooling. Tests can supply a smaller table.
 export type StateTables = {
   /** canonical state name -> flat value modifier (states.ts stateToModifier). */
   modifiers: Readonly<Record<string, string>>

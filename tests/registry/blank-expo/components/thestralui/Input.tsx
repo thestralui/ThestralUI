@@ -7,19 +7,23 @@
 // definition; the shadcn registry item is generated from this file.
 import {
   type ComponentSize,
-  createStyledHOC,
-  resolveSizing,
   type GetProps,
   type ThestralUIComponent,
+  type ThemeName,
+  createStyledHOC,
+  resolveSizing,
   type Variable,
   isWeb as runtimeIsWeb,
   shouldRenderNativePlatform,
   styled,
   Theme,
-  type ThemeName,
 } from '@thestralui/core'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/input'
+
+import {
+  nativeControlTarget,
+  Input as UiInput,
+  TextArea as UiTextArea,
+} from 'thestralui/unstyled'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
