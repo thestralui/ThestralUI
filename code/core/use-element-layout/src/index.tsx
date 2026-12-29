@@ -8,8 +8,13 @@ import type {
   MeasureCb,
   WindowLayout,
 } from './contracts/layout'
-import { createBrowserLayout } from './browserLayout'
-import { createLayoutHooks } from './useElementLayout'
+import {
+  createBrowserLayout,
+  getLayoutEvent,
+  measureBrowserNode,
+  getBoundingClientRectAsync as getBounds,
+} from './browserLayout'
+import { createLayoutController, createUseElementLayout } from './useElementLayout'
 
 export type {
   LayoutValue,
@@ -24,22 +29,22 @@ export type LayoutEvent = {
   timeStamp: number
 }
 
-const layout = createBrowserLayout(
-  () =>
-    (globalThis as any).__THESTRALUI_ONLAYOUT_PRETRANSFORM === true ||
-    process.env.THESTRALUI_ONLAYOUT_PRETRANSFORM === '1'
-)
-const hooks = createLayoutHooks(useIsomorphicLayoutEffect, layout)
+const pretransformDimensionsEnabled = () =>
+  (globalThis as any).__THESTRALUI_ONLAYOUT_PRETRANSFORM === true ||
+  process.env.THESTRALUI_ONLAYOUT_PRETRANSFORM === '1'
+const layout = createBrowserLayout(pretransformDimensionsEnabled)
 export const LayoutMeasurementController: (props: {
   disable: boolean
   children: ReactNode
-}) => ReactNode = hooks.LayoutMeasurementController
+}) => ReactNode = createLayoutController(useIsomorphicLayoutEffect, layout)
+
+const useObservedLayout = createUseElementLayout(useIsomorphicLayoutEffect, layout)
 
 export function useElementLayout(
   ref: RefObject<ThestralUIComponentStatePartial>,
   onLayout?: ((e: LayoutEvent) => void) | null
 ): void {
-  hooks.useElementLayout(ref, onLayout)
+  useObservedLayout(ref, onLayout)
 }
 
 export function enable(): void {
@@ -58,35 +63,60 @@ export const getElementLayoutEvent: (
   nodeRect: DOMRectReadOnly,
   parentRect: DOMRectReadOnly,
   node?: HTMLElement
-) => LayoutEvent = layout.getElementLayoutEvent
+) => LayoutEvent = (nodeRect, parentRect, node) =>
+  getLayoutEvent(pretransformDimensionsEnabled, nodeRect, parentRect, node)
+
 export const getBoundingClientRectAsync: (
   node: HTMLElement | null
-) => Promise<DOMRectReadOnly | false> = layout.getBoundingClientRectAsync
+) => Promise<DOMRectReadOnly | false> = getBounds
 export const measureNode: (
   node: HTMLElement,
   relativeTo?: HTMLElement | null
-) => Promise<null | LayoutValue> = layout.measureNode
+) => Promise<null | LayoutValue> = (node, relativeTo) =>
+  measureBrowserNode(pretransformDimensionsEnabled, node, relativeTo)
+
+async function measureWithCallback(
+  node: HTMLElement,
+  callback: MeasureCb,
+  relativeNode?: HTMLElement
+) {
+  const out = await measureNode(node, relativeNode)
+  if (out) callback?.(out.x, out.y, out.width, out.height, out.pageX, out.pageY)
+  return out
+}
+
 export const measure: (
   node: HTMLElement,
   callback: MeasureCb
-) => Promise<LayoutValue | null> = layout.measure
-export const createMeasure: (
-  node: HTMLElement
-) => (callback: MeasureCb) => Promise<LayoutValue | null> = layout.createMeasure
-export const measureInWindow: (
+) => Promise<LayoutValue | null> = measureWithCallback
+
+export const createMeasure =
+  (node: HTMLElement): ((callback: MeasureCb) => Promise<LayoutValue | null>) =>
+  (callback: MeasureCb) =>
+    measure(node, callback)
+
+export const measureInWindow = (
   node: HTMLElement,
   callback: MeasureInWindowCb
-) => Promise<WindowLayout | null> = layout.measureInWindow
-export const createMeasureInWindow: (
-  node: HTMLElement
-) => (callback: MeasureInWindowCb) => Promise<WindowLayout | null> =
-  layout.createMeasureInWindow
-export const measureLayout: (
+): Promise<WindowLayout | null> =>
+  measure(node, (_x, _y, width, height, pageX, pageY) =>
+    callback?.(pageX, pageY, width, height)
+  )
+
+export const createMeasureInWindow =
+  (node: HTMLElement): ((callback: MeasureInWindowCb) => Promise<WindowLayout | null>) =>
+  (callback: MeasureInWindowCb) =>
+    measureInWindow(node, callback)
+
+export const measureLayout = (
   node: HTMLElement,
   relativeNode: HTMLElement,
   callback: MeasureCb
-) => Promise<LayoutValue | null> = layout.measureLayout
-export const createMeasureLayout: (
-  node: HTMLElement
-) => (relativeTo: HTMLElement, callback: MeasureCb) => Promise<LayoutValue | null> =
-  layout.createMeasureLayout
+): Promise<LayoutValue | null> => measureWithCallback(node, callback, relativeNode)
+
+export const createMeasureLayout =
+  (
+    node: HTMLElement
+  ): ((relativeTo: HTMLElement, callback: MeasureCb) => Promise<LayoutValue | null>) =>
+  (relativeTo: HTMLElement, callback: MeasureCb) =>
+    measureLayout(node, relativeTo, callback)

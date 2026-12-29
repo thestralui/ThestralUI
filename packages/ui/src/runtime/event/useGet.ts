@@ -15,8 +15,11 @@ export function useGet<A>(
     curRef.current = currentValue
   })
 
-  const [forward] = React.useState(forwardToFunction)
-  return React.useCallback((...args: unknown[]) => {
-    return forward ? curRef.current?.apply(null, args) : curRef.current
-  }, [forward])
+  // Capture the forwarding mode once while always reading the committed value.
+  const [get] = React.useState(() =>
+    forwardToFunction
+      ? (...args: unknown[]) => curRef.current?.apply(null, args)
+      : () => curRef.current
+  )
+  return get
 }

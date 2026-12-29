@@ -183,33 +183,21 @@ export interface PortalProviderProps {
   children: ReactNode | ReactNode[]
 }
 
-const PortalProviderComponent = function PortalProvider({
-  rootHostName = 'root',
-  shouldAddRootHost = true,
-  children,
-}: PortalProviderProps) {
-  const parentDispatch = useContext(PortalDispatchContext)
+// Select once for each build. Browser portals resolve the source document
+// directly, so only native providers need renderer selection and modal counts.
+const isWeb = process.env.THESTRALUI_TARGET === 'web'
+const usePortalRenderer = isWeb ? () => false : useNativeRenderer
+const useManagedHosts = isWeb ? useWebHosts : useNativeHosts
 
-  if (process.env.NODE_ENV === 'development') {
-    if (parentDispatch && shouldAddRootHost && rootHostName === 'root') {
-      console.warn(
-        `[thestralui] Nested PortalProvider with shouldAddRootHost detected. ` +
-          `This causes hydration mismatches. ThestralUIProvider from 'thestralui' already includes PortalProvider - ` +
-          `remove the explicit PortalProvider wrapper or set shouldAddRootHost={false}.`
-      )
-    }
-  }
-
-  const [state, setState] = useState<PortalState>(INITIAL_STATE)
+function useNativeRenderer() {
   const inheritedRenderer = useContext(PortalRendererContext)
   const [teleport] = useState(
     () => inheritedRenderer ?? !!portalBinding?.preservesContext
   )
-  const providerId = React.useId()
-  const destination =
-    teleport && shouldAddRootHost && rootHostName === 'root'
-      ? `root-${providerId}`
-      : rootHostName
+  return teleport
+}
+
+function useRegisteredHosts() {
   // A replacement host can overlap its predecessor during navigation.
   // Keep registrations in order so removing it restores the previous host.
   const [owners, setOwners] = useState<
@@ -228,6 +216,20 @@ const PortalProviderComponent = function PortalProvider({
         return next
       })
   }, [])
+  return { owners, register }
+}
+
+function useWebHosts(rootHostName: string) {
+  const { owners, register } = useRegisteredHosts()
+  return useMemo(
+    () => ({ owners, register, isRoot: rootHostName === 'root' }),
+    [owners, register, rootHostName]
+  )
+}
+
+// A native root host must isolate VoiceOver while a teleported modal is visible.
+function useNativeHosts(rootHostName: string) {
+  const { owners, register } = useRegisteredHosts()
   const [modalCounts, setModalCounts] = useState<ReadonlyMap<string, number>>(
     () => new Map()
   )
@@ -242,34 +244,71 @@ const PortalProviderComponent = function PortalProvider({
         return next
       })
   }, [])
-  const managed = useMemo(
+  return useMemo(
     () => ({ owners, register, modalCounts, markModal, isRoot: rootHostName === 'root' }),
     [owners, register, modalCounts, markModal, rootHostName]
   )
+}
+
+const PortalProviderComponent = function PortalProvider({
+  rootHostName = 'root',
+  shouldAddRootHost = true,
+  children,
+}: PortalProviderProps) {
+  const parentDispatch = useContext(PortalDispatchContext)
+
+  if (process.env.NODE_ENV === 'development') {
+    if (parentDispatch && shouldAddRootHost && rootHostName === 'root') {
+      console.warn(
+        `[thestralui] Nested PortalProvider with shouldAddRootHost detected. ` +
+          `This causes hydration mismatches. ThestralUIProvider from 'thestralui' already includes PortalProvider - ` +
+          `remove the explicit PortalProvider wrapper or set shouldAddRootHost={false}.`
+      )
+    }
+  }
+
+  const [state, setState] = useState<PortalState>(INITIAL_STATE)
+  const teleport = usePortalRenderer()
+  // Keep the same ID allocation for descendants during hydration.
+  const providerId = React.useId()
+  const destination =
+    !isWeb && teleport && shouldAddRootHost && rootHostName === 'root'
+      ? `root-${providerId}`
+      : rootHostName
+  const managed = useManagedHosts(rootHostName)
 
   const body = (
-    <PortalRendererContext.Provider value={teleport}>
-      <ManagedHostsContext.Provider value={managed}>
-        <PortalDispatchContext.Provider value={setState}>
-          <PortalStateContext.Provider value={state}>
-            {children}
-            {shouldAddRootHost && <PortalHost name={destination} />}
-          </PortalStateContext.Provider>
-        </PortalDispatchContext.Provider>
-      </ManagedHostsContext.Provider>
-    </PortalRendererContext.Provider>
+    <ManagedHostsContext.Provider value={managed}>
+      <PortalDispatchContext.Provider value={setState}>
+        <PortalStateContext.Provider value={state}>
+          {children}
+          {shouldAddRootHost && <PortalHost name={destination} />}
+        </PortalStateContext.Provider>
+      </PortalDispatchContext.Provider>
+    </ManagedHostsContext.Provider>
   )
 
-  const content = shouldAddRootHost ? <StackZIndexRoot>{body}</StackZIndexRoot> : body
+  const rendered = isWeb ? (
+    body
+  ) : (
+    <PortalRendererContext.Provider value={teleport}>
+      {body}
+    </PortalRendererContext.Provider>
+  )
+  const content = shouldAddRootHost ? (
+    <StackZIndexRoot>{rendered}</StackZIndexRoot>
+  ) : (
+    rendered
+  )
 
-  if (process.env.THESTRALUI_TARGET === 'web' && shouldAddRootHost) {
+  if (isWeb && shouldAddRootHost) {
     return <WebPortalProvider rootHostName={rootHostName}>{content}</WebPortalProvider>
   }
 
   // The native host registry is global. Shadow the default destination
   // inside each OS window without replacing the app's Teleport provider.
   const scoped =
-    process.env.THESTRALUI_TARGET !== 'web' && destination !== 'root' ? (
+    !isWeb && destination !== 'root' ? (
       <PortalRootContext.Provider value={destination}>
         {content}
       </PortalRootContext.Provider>
@@ -277,7 +316,7 @@ const PortalProviderComponent = function PortalProvider({
       content
     )
 
-  if (teleport && portalBinding && !parentDispatch) {
+  if (!isWeb && teleport && portalBinding && !parentDispatch) {
     return <portalBinding.PortalProvider>{scoped}</portalBinding.PortalProvider>
   }
 
@@ -321,7 +360,7 @@ export interface PortalHostProps {
 const defaultRenderer = (children: React.ReactNode) => <>{children}</>
 
 export const PortalHost = memo(function PortalHost(props: PortalHostProps) {
-  if (process.env.THESTRALUI_TARGET === 'web') {
+  if (isWeb) {
     return <PortalHostWeb {...props} />
   } else {
     return <PortalHostNative {...props} />
@@ -361,7 +400,7 @@ function PortalHostNative(props: PortalHostProps) {
           inset={0}
           pointerEvents="box-none"
           collapsable={false}
-          accessibilityViewIsModal={hosts?.modalCounts.has(props.name)}
+          accessibilityViewIsModal={hosts?.modalCounts?.has(props.name)}
         >
           <portalBinding.PortalHost name={props.name} fill />
         </View>

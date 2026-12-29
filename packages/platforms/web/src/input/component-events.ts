@@ -8,12 +8,12 @@ export function subscribeInput(
   if (!win) return
   const page = win.document
   const track = (event: Event) => interaction(event.type)
-  const releases = ['mouseup', 'touchend', 'touchcancel', 'blur']
-  const inputs = ['keydown', 'mousedown', 'mousemove', 'touchstart']
-  for (const type of releases) win.addEventListener(type, release)
-  for (const type of inputs) page.addEventListener(type, track)
-  return () => {
-    for (const type of releases) win.removeEventListener(type, release)
-    for (const type of inputs) page.removeEventListener(type, track)
+  const listen = (method: 'addEventListener' | 'removeEventListener') => {
+    for (const type of ['mouseup', 'touchend', 'touchcancel', 'blur'])
+      win[method](type, release)
+    for (const type of ['keydown', 'mousedown', 'mousemove', 'touchstart'])
+      page[method](type, track)
   }
+  listen('addEventListener')
+  return () => listen('removeEventListener')
 }

@@ -2,9 +2,6 @@ import type {
   LayoutEvent,
   LayoutObserver,
   LayoutValue,
-  MeasureInWindowCb,
-  MeasureCb,
-  WindowLayout,
 } from '../../../../contracts/src/rendering/layout'
 
 // Observer entries can include other elements. Only an HTML host or its
@@ -22,38 +19,11 @@ type LayoutSubscription = Parameters<LayoutObserver['observeLayout']>[1] & {
 
 interface BrowserLayout extends LayoutObserver {
   enable(page: LayoutDocument | undefined): void
-  getElementLayoutEvent(
-    nodeRect: DOMRectReadOnly,
-    parentRect: DOMRectReadOnly,
-    node?: LayoutNode
-  ): LayoutEvent
   registerLayoutNode(
     node: LayoutNode,
     onChange: () => void,
     disableKey?: string
   ): () => void
-  getBoundingClientRectAsync(node: LayoutNode | null): Promise<DOMRectReadOnly | false>
-  measureNode(
-    node: LayoutNode,
-    relativeTo?: LayoutNode | null
-  ): Promise<LayoutValue | null>
-  measure(node: LayoutNode, callback: MeasureCb): Promise<LayoutValue | null>
-  createMeasure(node: LayoutNode): (callback: MeasureCb) => Promise<LayoutValue | null>
-  measureInWindow(
-    node: LayoutNode,
-    callback: MeasureInWindowCb
-  ): Promise<WindowLayout | null>
-  createMeasureInWindow(
-    node: LayoutNode
-  ): (callback: MeasureInWindowCb) => Promise<WindowLayout | null>
-  measureLayout(
-    node: LayoutNode,
-    relativeNode: LayoutNode,
-    callback: MeasureCb
-  ): Promise<LayoutValue | null>
-  createMeasureLayout(
-    node: LayoutNode
-  ): (relativeTo: LayoutNode, callback: MeasureCb) => Promise<LayoutValue | null>
 }
 
 export function createBrowserLayout(
@@ -76,7 +46,7 @@ export function createBrowserLayout(
   function observeLayout(target: unknown, owner: LayoutSubscription) {
     const node = target as LayoutNode | undefined
     const view = node?.ownerDocument?.defaultView
-    if (!view || !(node instanceof view.HTMLElement)) return
+    if (!view || !(node instanceof view.HTMLElement)) return () => {}
     return observeLayoutNode(node, owner, true)
   }
 
@@ -262,7 +232,12 @@ export function createBrowserLayout(
         )
           return
 
-        const event = getElementLayoutEvent(nodeRect, parentRect, node)
+        const event = getLayoutEvent(
+          pretransformDimensionsEnabled,
+          nodeRect,
+          parentRect,
+          node
+        )
         owner.previous = { rect: nodeRect, parentRect, layout: event.nativeEvent.layout }
         owner.onLayout(event)
       })
@@ -318,34 +293,6 @@ export function createBrowserLayout(
     return session.observe(node, owner, initial)
   }
 
-  const getElementLayoutEvent = (
-    nodeRect: DOMRectReadOnly,
-    parentRect: DOMRectReadOnly,
-    node?: LayoutNode
-  ): LayoutEvent => ({
-    nativeEvent: {
-      layout: getRelativeDimensions(nodeRect, parentRect, node),
-      target: nodeRect,
-    },
-    timeStamp: Date.now(),
-  })
-
-  const getRelativeDimensions = (
-    a: DOMRectReadOnly,
-    b: DOMRectReadOnly,
-    aNode?: LayoutNode
-  ) => {
-    const unscaled = aNode && pretransformDimensionsEnabled()
-    return {
-      x: a.left - b.left,
-      y: a.top - b.top,
-      width: unscaled ? aNode.offsetWidth : a.width,
-      height: unscaled ? aNode.offsetHeight : a.height,
-      pageX: a.left,
-      pageY: a.top,
-    }
-  }
-
   function registerLayoutNode(
     node: LayoutNode,
     onChange: () => void,
@@ -354,85 +301,79 @@ export function createBrowserLayout(
     return observeLayoutNode(node, { onLayout: onChange, disableKey })
   }
 
-  const getBoundingClientRectAsync = (
-    node: LayoutNode | null
-  ): Promise<DOMRectReadOnly | false> =>
-    new Promise((res) => {
-      const Observer = node?.ownerDocument?.defaultView?.IntersectionObserver
-      if (node?.nodeType !== 1 || !Observer) {
-        res(false)
-        return
-      }
-      const io = new Observer((entries) => {
-        io.disconnect()
-        res(entries[0].boundingClientRect)
-      })
-      io.observe(node)
-    })
+  return { suspendLayout, observeLayout, enable, registerLayoutNode }
+}
 
-  const measureNode = async (
-    node: LayoutNode,
-    relativeTo?: LayoutNode | null
-  ): Promise<null | LayoutValue> => {
-    const relativeNode = relativeTo || node?.parentElement
-    const view = relativeNode?.ownerDocument.defaultView
-    if (view && relativeNode instanceof view.HTMLElement) {
-      const [nodeDim, relativeNodeDim] = await Promise.all(
-        [node, relativeNode].map(getBoundingClientRectAsync)
-      )
-      if (relativeNodeDim && nodeDim) {
-        return getRelativeDimensions(nodeDim, relativeNodeDim, node)
-      }
+export const getBoundingClientRectAsync = (
+  node: LayoutNode | null
+): Promise<DOMRectReadOnly | false> =>
+  new Promise((res) => {
+    const Observer = node?.ownerDocument?.defaultView?.IntersectionObserver
+    if (node?.nodeType !== 1 || !Observer) {
+      res(false)
+      return
     }
-    return null
-  }
+    const io = new Observer((entries) => {
+      io.disconnect()
+      res(entries[0].boundingClientRect)
+    })
+    io.observe(node)
+  })
 
-  async function measureWithCallback(
-    node: LayoutNode,
-    callback: MeasureCb,
-    relativeNode?: LayoutNode
-  ) {
-    const out = await measureNode(node, relativeNode)
-    if (out) callback?.(out.x, out.y, out.width, out.height, out.pageX, out.pageY)
-    return out
-  }
+export const getLayoutEvent = (
+  pretransformDimensionsEnabled: () => boolean,
+  nodeRect: DOMRectReadOnly,
+  parentRect: DOMRectReadOnly,
+  node?: LayoutNode
+): LayoutEvent => ({
+  nativeEvent: {
+    layout: getRelativeDimensions(
+      pretransformDimensionsEnabled,
+      nodeRect,
+      parentRect,
+      node
+    ),
+    target: nodeRect,
+  },
+  timeStamp: Date.now(),
+})
 
-  const measure = measureWithCallback
-
-  const createMeasure = (node: LayoutNode) => (callback: MeasureCb) =>
-    measure(node, callback)
-
-  const measureInWindow = (node: LayoutNode, callback: MeasureInWindowCb) =>
-    measure(node, (_x, _y, width, height, pageX, pageY) =>
-      callback?.(pageX, pageY, width, height)
-    )
-
-  const createMeasureInWindow = (node: LayoutNode) => (callback: MeasureInWindowCb) =>
-    measureInWindow(node, callback)
-
-  const measureLayout = (
-    node: LayoutNode,
-    relativeNode: LayoutNode,
-    callback: MeasureCb
-  ) => measureWithCallback(node, callback, relativeNode)
-
-  const createMeasureLayout =
-    (node: LayoutNode) => (relativeTo: LayoutNode, callback: MeasureCb) =>
-      measureLayout(node, relativeTo, callback)
-
+const getRelativeDimensions = (
+  pretransformDimensionsEnabled: () => boolean,
+  a: DOMRectReadOnly,
+  b: DOMRectReadOnly,
+  aNode?: LayoutNode
+) => {
+  const unscaled = aNode && pretransformDimensionsEnabled()
   return {
-    suspendLayout,
-    observeLayout,
-    enable,
-    getElementLayoutEvent,
-    registerLayoutNode,
-    getBoundingClientRectAsync,
-    measureNode,
-    measure,
-    createMeasure,
-    measureInWindow,
-    createMeasureInWindow,
-    measureLayout,
-    createMeasureLayout,
+    x: a.left - b.left,
+    y: a.top - b.top,
+    width: unscaled ? aNode.offsetWidth : a.width,
+    height: unscaled ? aNode.offsetHeight : a.height,
+    pageX: a.left,
+    pageY: a.top,
   }
+}
+
+export const measureBrowserNode = async (
+  pretransformDimensionsEnabled: () => boolean,
+  node: LayoutNode,
+  relativeTo?: LayoutNode | null
+): Promise<null | LayoutValue> => {
+  const relativeNode = relativeTo || node?.parentElement
+  const view = relativeNode?.ownerDocument.defaultView
+  if (view && relativeNode instanceof view.HTMLElement) {
+    const [nodeDim, relativeNodeDim] = await Promise.all(
+      [node, relativeNode].map(getBoundingClientRectAsync)
+    )
+    if (relativeNodeDim && nodeDim) {
+      return getRelativeDimensions(
+        pretransformDimensionsEnabled,
+        nodeDim,
+        relativeNodeDim,
+        node
+      )
+    }
+  }
+  return null
 }

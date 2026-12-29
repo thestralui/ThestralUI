@@ -14,27 +14,19 @@ import {
   type useLayoutEffect,
 } from 'react'
 
-type LayoutHooks = {
-  LayoutMeasurementController(props: { disable: boolean; children: ReactNode }): ReactNode
-  useElementLayout(
-    ref: RefObject<{ host?: unknown }>,
-    onLayout?: ((event: LayoutEvent) => void) | null
-  ): void
-}
+const DisableLayoutContextKey = createContext('')
 
-export function createLayoutHooks(
+export function createLayoutController(
   useIsomorphicLayoutEffect: typeof useLayoutEffect,
   observer: LayoutObserver
-): LayoutHooks {
-  const DisableLayoutContextKey = createContext<string>('')
-
-  const LayoutMeasurementController = ({
+): (props: { disable: boolean; children: ReactNode }) => ReactNode {
+  return function LayoutMeasurementController({
     disable,
     children,
   }: {
     disable: boolean
     children: ReactNode
-  }): ReactNode => {
+  }): ReactNode {
     const id = useId()
     useIsomorphicLayoutEffect(() => {
       if (!disable) return
@@ -47,11 +39,18 @@ export function createLayoutHooks(
       </DisableLayoutContextKey.Provider>
     )
   }
+}
 
-  function useElementLayout(
-    ref: RefObject<{ host?: unknown }>,
-    onLayout?: ((e: LayoutEvent) => void) | null
-  ): void {
+type ObserveLayout = (
+  ref: RefObject<{ host?: unknown }>,
+  onLayout?: ((e: LayoutEvent) => void) | null
+) => void
+
+export function createUseElementLayout(
+  useIsomorphicLayoutEffect: typeof useLayoutEffect,
+  observer: LayoutObserver
+): ObserveLayout {
+  return function useElementLayout(ref, onLayout) {
     const disableKey = useContext(DisableLayoutContextKey)
     const active = useRef<Parameters<LayoutObserver['observeLayout']>[1] | null>(null)
     useIsomorphicLayoutEffect(() => {
@@ -67,16 +66,10 @@ export function createLayoutHooks(
       const owner = { onLayout, disableKey }
       active.current = owner
       const release = observer.observeLayout(ref.current?.host, owner)
-      if (!release) {
-        active.current = null
-        return
-      }
       return () => {
         active.current = null
         release()
       }
     }, [ref, !!onLayout])
   }
-
-  return { LayoutMeasurementController, useElementLayout }
 }

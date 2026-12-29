@@ -1,5 +1,3 @@
-'use client'
-
 import { deliver } from './timings'
 
 import type { Frames } from '../../../contracts/src/environment/frames'

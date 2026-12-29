@@ -4,16 +4,29 @@ import type { RefObject } from 'react'
 import type { createBrowserLayout } from './layout'
 import type { LayoutEvent } from './dom/types'
 
-type Layout = ReturnType<typeof createBrowserLayout>
-export type {
+import type {
   MeasureCb,
   MeasureInWindowCb,
+  WindowLayout,
 } from '../../../../contracts/src/rendering/layout'
-export const measure: Layout['measure']
-export const measureInWindow: Layout['measureInWindow']
-export const createMeasure: Layout['createMeasure']
-export const createMeasureInWindow: Layout['createMeasureInWindow']
-export const createMeasureLayout: Layout['createMeasureLayout']
+export type { MeasureCb, MeasureInWindowCb }
+
+type NodeHost = Parameters<
+  ReturnType<typeof createBrowserLayout>['registerLayoutNode']
+>[0]
+type Dimensions = ReturnType<typeof import('./layout').measureBrowserNode>
+export function measure(node: NodeHost, callback: MeasureCb): Dimensions
+export function measureInWindow(
+  node: NodeHost,
+  callback: MeasureInWindowCb
+): Promise<WindowLayout | null>
+export function createMeasure(node: NodeHost): (callback: MeasureCb) => Dimensions
+export function createMeasureInWindow(
+  node: NodeHost
+): (callback: MeasureInWindowCb) => Promise<WindowLayout | null>
+export function createMeasureLayout(
+  node: NodeHost
+): (relativeTo: NodeHost, callback: MeasureCb) => Dimensions
 export function enable(): void
 export function useElementLayout(
   ref: RefObject<{ host?: unknown }>,

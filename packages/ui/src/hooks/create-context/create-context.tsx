@@ -62,7 +62,7 @@ export interface CreateScope {
 
 export function createContextScope(
   scopeName: string,
-  createContextScopeDeps: CreateScope[] = []
+  createContextScopeDeps: CreateScope[] | undefined = undefined
 ): readonly [
   <ContextValueType extends object | null>(
     rootComponentName: string,
@@ -161,7 +161,9 @@ export function createContextScope(
 
   return [
     createContext,
-    composeContextScopes(createScope, ...createContextScopeDeps),
+    createContextScopeDeps?.length
+      ? composeContextScopes(createScope, ...createContextScopeDeps)
+      : createScope,
   ] as const
 }
 
@@ -171,7 +173,6 @@ export function createContextScope(
 
 function composeContextScopes(...scopes: CreateScope[]) {
   const baseScope = scopes[0]
-  if (scopes.length === 1) return baseScope
 
   const createScope: CreateScope = () => {
     // Compose hooks once when the scope is created. Each returned hook has

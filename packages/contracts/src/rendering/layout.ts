@@ -35,7 +35,7 @@ export interface LayoutObserver {
   observeLayout(
     host: unknown,
     subscription: { onLayout: (event: LayoutEvent) => void; disableKey: string }
-  ): (() => void) | undefined
+  ): () => void
 }
 
 export interface Layout<Host = unknown> {
