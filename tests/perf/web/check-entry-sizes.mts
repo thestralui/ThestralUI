@@ -1,7 +1,7 @@
 // Run on the pinned Node/zlib. All local libraries in the graph come from release tarballs.
 import { execFileSync } from 'node:child_process'
 import {
-  globSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -11,11 +11,15 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { build, type BuildOptions, type Metafile } from 'esbuild'
+import type * as Workspaces from '../../../repo/build/workspaces.ts'
 import type { Violation } from '../../../repo/ci/lib/exceptions.ts'
 
+const { discoverWorkspaces }: typeof Workspaces = await import(
+  new URL('../../../repo/build/workspaces.ts', import.meta.url).href
+)
 const root = process.cwd()
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const pinnedNode = readFileSync(join(root, '.node-version'), 'utf8').trim()
@@ -58,23 +62,20 @@ function emit(path: string, rule: string, snippet: string, message?: string) {
 }
 
 function pack() {
-  for (const file of globSync('code/{compiler,core,packages,ui}/**/package.json', {
-    cwd: root,
-    exclude: ['**/{node_modules,dist,types,.turbo,.git,fixtures,tests}/**'],
-  }).sort()) {
-    const pkg = json(join(root, file))
-    packages.set(pkg.name, dirname(file))
+  const standalone = !existsSync(join(root, 'package.json'))
+  for (const workspace of discoverWorkspaces(root, { includeStandalone: standalone })) {
+    const { name, relativeDir, lane } = workspace
+    packages.set(name, relativeDir)
     if (
-      pkg.private ||
-      !pkg.name ||
+      lane !== 'regular' ||
       !(
-        file.startsWith('code/ui/') ||
-        ['@thestralui/core', '@thestralui/web'].includes(pkg.name)
+        relativeDir === 'packages/thestralui' ||
+        relativeDir.startsWith('packages/thestralui/')
       )
     )
       continue
-    subjects.set(pkg.name, file)
-    if (file.startsWith('code/ui/')) families.push(pkg.name)
+    subjects.set(name, join(relativeDir, 'package.json'))
+    families.push(name)
   }
   if (!subjects.size) throw Error('No public web packages found')
   const closure = new Set(subjects.keys())
@@ -115,7 +116,11 @@ function pack() {
 
 function checkInputs(meta: Metafile) {
   for (const input of Object.keys(meta.inputs)) {
-    if (resolve(stage, input).startsWith(join(root, 'code') + '/'))
+    if (
+      ['packages', 'devtools'].some((dir) =>
+        resolve(stage, input).startsWith(join(root, dir) + '/')
+      )
+    )
       throw Error('Workspace source resolved outside packed install: ' + input)
   }
 }
@@ -180,13 +185,14 @@ function leaks(path: string, subject: string) {
   // The web compatibility entry exposes the browser controls implemented by
   // web-lite. Ordinary component entries must remain independent of both.
   if (
-    subject === '@thestralui/react-native-web' &&
+    subject === 'thestralui/react-native-web' &&
     !path.includes('/node_modules/') &&
     (path.startsWith('node_modules/' + subject + '/') ||
-      path.startsWith('node_modules/@thestralui/react-native-web-lite/'))
+      path.startsWith('node_modules/@thestralui/web/react-native-compat/index/') ||
+      path.startsWith('node_modules/@thestralui/web/dist/esm/react-native-compat/'))
   )
     return false
-  return /(?:^|\/)node_modules\/(?:react-native(?:-web|-reanimated)?|@thestralui\/(?:animations-[^/]+|lucide-icons|react-native-web(?:-lite)?))(?:\/|$)/.test(
+  return /(?:^|\/)node_modules\/(?:react-native(?:-web|-reanimated)?|@thestralui\/(?:motion|reanimated|web\/(?:react-native-compat\/index|dist\/esm\/react-native-compat)|ui\/dist\/esm\/components\/media\/icon\/all))(?:\/|$)/.test(
     path
   )
 }
@@ -217,10 +223,21 @@ async function probeExports(
     join(stage, 'probe.cjs'),
     probe.outputFiles.find((file) => file.path.endsWith('.js'))!.contents
   )
+  // Device JS runs with a production flag and a frame clock, including while
+  // evaluating Reanimated's public module initialization.
+  const setup = preload.length
+    ? `globalThis.__DEV__ = false
+       globalThis.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16)
+       globalThis.cancelAnimationFrame = clearTimeout`
+    : ''
   return JSON.parse(
     execFileSync(
       process.execPath,
-      [...preload, '-e', 'process.stdout.write(JSON.stringify(require("./probe.cjs")))'],
+      [
+        ...preload,
+        '-e',
+        setup + '\nprocess.stdout.write(JSON.stringify(require("./probe.cjs")))',
+      ],
       {
         cwd: stage,
         env: { ...process.env, NODE_ENV: 'production' },
@@ -239,19 +256,35 @@ async function measure() {
   const web: string[] = []
   const native: string[] = []
   const styles = new Map<string, string[]>()
-  for (const name of subjects.keys()) {
+  const packagesToMeasure = Array.from(subjects.keys())
+  for (const name of packagesToMeasure) {
     const manifest = json(join(modules, name, 'package.json'))
     if (!manifest.exports) throw Error('Expected a public export map for ' + name)
     for (const subpath of Object.keys(manifest.exports)) {
       if (!subpath.startsWith('.') || subpath.includes('*'))
         throw Error('Expected a concrete public subpath: ' + name + ' ' + subpath)
       const key = name + (subpath === '.' ? '' : subpath.slice(1))
+      const nativeEntry =
+        subpath === './native' ||
+        subpath.startsWith('./glass/native') ||
+        subpath === './gesture-handler' ||
+        subpath === './animations/reanimated'
+      if (
+        name === 'thestralui' &&
+        subpath !== '.' &&
+        subpath !== './package.json' &&
+        !key.endsWith('.css') &&
+        !nativeEntry
+      ) {
+        subjects.set(key, subjects.get(name)!)
+        families.push(key)
+      }
       if (key.endsWith('.css')) {
         whole.push({ key, css: true, code: `@import ${quoted(key)};` })
         styles.set(name, [...(styles.get(name) ?? []), key])
       } else {
         whole.push({ key, code: `import * as api from ${quoted(key)}; export {api};` })
-        if (subpath === './native' || subpath === './native-test') native.push(key)
+        if (nativeEntry) native.push(key)
         else web.push(key)
       }
     }
@@ -273,6 +306,31 @@ async function measure() {
         code: `export {${quoted(symbol)} as subject} from ${quoted(key)};`,
       })
     }
+  }
+  // A family whose members now share an entry with other families still
+  // measures the same public exports. The complete entry and every name
+  // above are always measured independently.
+  const reference = join(root, 'tests/perf/web/entry-size-baseline.json')
+  const projections: Record<string, Record<string, string[]>> = existsSync(reference)
+    ? (json(reference).familyExports ?? {})
+    : {}
+  const imports = new Map<string, string>()
+  const groups = new Set<string>()
+  for (const [key, members] of Object.entries(projections)) {
+    if (subjects.has(key) || !Object.keys(members).length)
+      throw Error('Invalid packed family ' + key)
+    const source = Object.entries(members).map(([route, names]) => {
+      if (!names.length || !rows.some(([entry]) => entry === route))
+        throw Error('Invalid packed family path ' + route)
+      return `export { ${names.map((name) => quoted(name)).join(', ')} } from ${quoted(route)}`
+    })
+    const path = `./family-${imports.size}.ts`
+    writeFileSync(join(stage, 'measure', path), source.join('\n'))
+    imports.set(key, path)
+    whole.push({ key, code: `export * as api from ${quoted(path)}` })
+    if (Object.keys(members).some((route) => native.includes(route))) continue
+    subjects.set(key, subjects.get('thestralui')!)
+    groups.add(key)
   }
   await batches([...whole, ...named], (row, output, sizes) => {
     entries[row.key] = row.probe ? { ...sizes, probe: row.probe } : sizes
@@ -301,6 +359,7 @@ async function measure() {
     join(root, 'apps/benchmarks/thestralui-bench/src/baseline-styled-view.ts'),
     'utf8'
   )
+  families.push(...groups)
   const sizes: Record<string, number> = {}
   await batches(
     [
@@ -310,7 +369,7 @@ async function measure() {
         code: [
           styled,
           ...(styles.get(name) ?? []).map((key) => `import ${quoted(key)}`),
-          `export * as api from ${quoted(name)};`,
+          `export * as api from ${quoted(imports.get(name) ?? name)};`,
         ].join('\n'),
       })),
     ],
