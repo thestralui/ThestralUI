@@ -1,12 +1,13 @@
+import './configure'
 import { Activity, act, createRef } from 'react'
-import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
+import { SafeAreaInsetsContext } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area'
 import TestRenderer from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
   CollapsingMediaScrollView,
   DisclosureRows,
   SectionScrollView,
-} from '../src/SectionScrollView'
+} from '../../../packages/ui/src/components/layout/section-scroll-view/section-scroll-view.parts'
 
 function rowLabel(props: unknown) {
   return props && typeof props === 'object' && 'children' in props
@@ -29,22 +30,35 @@ vi.mock('react-native', async (load) => ({
     },
   },
 }))
-vi.mock('../src/navigationPrimitives', async () => ({
-  useVoiceOver: (await import('../src/navigationPrimitives.native')).useVoiceOver,
-  Platform: { OS: 'android' },
-  ScrollView: 'main',
-  View: 'div',
-}))
-vi.mock('../src/navigationSafeArea', async () => ({
-  SafeAreaInsetsContext: (await import('react')).createContext(null),
-  SafeAreaProvider: 'section',
-  SafeAreaView: 'aside',
-}))
-vi.mock('../src/scrollFocusRegion', async () => ({
-  mediaLayoutHeight: (await import('../src/scrollFocusRegion.native')).mediaLayoutHeight,
-  ScrollFocusRegion: 'article',
-  SectionReaderGroup: 'section',
-}))
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives',
+  async () => ({
+    useVoiceOver: (
+      await import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives.native')
+    ).useVoiceOver,
+    Platform: { OS: 'android' },
+    ScrollView: 'main',
+    View: 'div',
+  })
+)
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area',
+  async () => ({
+    SafeAreaInsetsContext: (await import('react')).createContext(null),
+    SafeAreaProvider: 'section',
+    SafeAreaView: 'aside',
+  })
+)
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/scroll-focus-region',
+  async () => ({
+    mediaLayoutHeight: (
+      await import('../../../packages/ui/src/components/navigation/navigation-stack/scroll-focus-region.native')
+    ).mediaLayoutHeight,
+    ScrollFocusRegion: 'article',
+    getSectionReaderGroup: () => 'section',
+  })
+)
 
 test('wrapped actions can share a row edge without losing their horizontal gap or hit regions', async () => {
   const scene = (rowSpacing?: number) => (
@@ -1517,7 +1531,8 @@ test('Android paged sections reveal the cover as one row and leave fixed control
 })
 
 test('free section drags keep marked scores clear of pinned tabs without paging', async () => {
-  const { NavigationScrollGroup } = await import('../src/navigationScrollGroups')
+  const { NavigationScrollGroup } =
+    await import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll-groups')
   const host = {
     scrollTo: vi.fn(),
     getBoundingClientRect: () => ({ top: 436, height: 1457 }),
@@ -1578,7 +1593,8 @@ test('free section drags keep marked scores clear of pinned tabs without paging'
 })
 
 test('Android paged sections finish a gesture with the visible price row clear of checkout', async () => {
-  const { NavigationScrollGroup } = await import('../src/navigationScrollGroups')
+  const { NavigationScrollGroup } =
+    await import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll-groups')
   const host = {
     scrollTo: vi.fn(),
     getBoundingClientRect: () => ({ left: 0, top: 811, width: 1080, height: 632 }),

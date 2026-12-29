@@ -1,4 +1,4 @@
-import { RemoveScroll } from '@thestralui/remove-scroll'
+import { RemoveScroll } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, ScrollView, Text, YStack } from 'thestralui'
 

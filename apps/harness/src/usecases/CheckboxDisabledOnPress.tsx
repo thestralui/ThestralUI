@@ -1,4 +1,4 @@
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { useState } from 'react'
 import { Checkbox, Label, Paragraph, XStack, YStack } from 'thestralui'
 

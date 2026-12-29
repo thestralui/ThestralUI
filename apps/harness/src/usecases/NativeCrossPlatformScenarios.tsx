@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { isWeb } from '@thestralui/constants'
+import { isWeb } from 'thestralui/styling'
 import {
   Button,
   Checkbox,
@@ -14,7 +14,7 @@ import {
   View,
   YStack,
 } from 'thestralui'
-import { Toast, toast } from '@thestralui/toast'
+import { Toast, toast } from 'thestralui/unstyled'
 
 export function NativeCrossPlatformButton() {
   const [saves, setSaves] = useState(0)

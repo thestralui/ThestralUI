@@ -1,4 +1,4 @@
-import { Search } from '@thestralui/local-icons'
+import { Search } from 'thestralui/icons'
 import { Button, ListItem, Theme, YStack } from 'thestralui'
 
 export function ButtonIconColor() {

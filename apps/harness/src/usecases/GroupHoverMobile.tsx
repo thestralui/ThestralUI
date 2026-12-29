@@ -1,4 +1,4 @@
-import { Star } from '@thestralui/local-icons'
+import { Star } from 'thestralui/icons'
 import { styled, Text, XStack } from 'thestralui'
 
 // The theme's red text step keeps 4.5:1 contrast on both the light and dark page.

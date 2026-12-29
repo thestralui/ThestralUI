@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Menu, YStack } from 'thestralui'
-import { ChevronRight, FilePlus, Settings, Trash2 } from '@thestralui/local-icons'
+import { ChevronRight, FilePlus, Settings, Trash2 } from 'thestralui/icons'
 
 function CommandRows({ nested = false }: { nested?: boolean }) {
   const labels = nested

@@ -1,6 +1,10 @@
-import { createStackAdapter } from '../../../../apps/harness/src/adapters/stackRouter'
-import type { ControlPlatform, NativeControl } from '@thestralui/constants'
-import { getTypography, TypographyProvider } from '@thestralui/web/typography'
+import './configure'
+import { createStackAdapter } from '@thestralui/private-ui/expo-stack'
+import type {
+  ControlPlatform,
+  NativeControl,
+} from '../../../packages/thestralui/src/setup/constants/controlCapabilities'
+import { getTypography, TypographyProvider } from 'thestralui/styling'
 import {
   act,
   createElement,
@@ -10,7 +14,7 @@ import {
   useState,
   type ReactElement,
 } from 'react'
-import { normalizeColor } from '@thestralui/web'
+import { normalizeColor } from 'thestralui/styling'
 import TestRenderer from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import {
@@ -22,25 +26,28 @@ import {
   NavigationStackProvider,
   NavigationToolbar,
   useNavigationScrollToTop,
-} from '../src/stack.native'
+} from '../../../packages/ui/src/components/navigation/navigation-bar/stack.native'
 import {
   DrawnNavigationBar,
   DrawnNavigationToolbar,
   DrawnSearchField,
-} from '../src/stackFallback'
-import { createNavigationScrollHook } from '../src/navigationScroll'
+} from '../../../packages/ui/src/components/navigation/navigation-stack/stack-fallback'
+import { createNavigationScrollHook } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll'
 import {
   scrollGroupAdjustment,
   scrollRowOffsets,
   type ScrollGroups,
-} from '../src/navigationScrollGroups'
-import { NavigationDirection } from '../src/navigationLayout'
-import { NavigationSplitView as NativeSplitView } from '../src/tabs.native'
-import { NavigationSplitView as WebSplitView } from '../src/tabs.jsx'
-import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
-import { NavigationItemButton, NavigationPortrait } from '../src/navigationTypography'
-import { NavigationHeaderCircle } from '../src/NavigationHeaderCircle.native'
-import { WebSearchField } from '../src/WebSearchField'
+} from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll-groups'
+import { NavigationDirection } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-layout'
+import { NavigationSplitView as NativeSplitView } from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native'
+import { NavigationSplitView as WebSplitView } from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.tsx'
+import { SafeAreaInsetsContext } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area'
+import {
+  NavigationItemButton,
+  NavigationPortrait,
+} from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-typography'
+import { NavigationHeaderCircle } from '../../../packages/ui/src/components/navigation/navigation-bar/navigation-header-circle.native'
+import { WebSearchField } from '../../../packages/ui/src/components/navigation/navigation-search-field/web-search-field'
 
 const platform = vi.hoisted(() => ({
   OS: 'ios' as ControlPlatform,
@@ -58,25 +65,36 @@ const screenFlags = vi.hoisted(() => ({
   },
 }))
 vi.mock('react-native-screens', () => ({ featureFlags: screenFlags }))
-vi.mock('../src/tabHosts.native', () => ({ getTabHosts: () => undefined }))
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native',
+  () => ({ getTabHosts: () => undefined })
+)
 vi.mock('react-native', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native')>()),
   Platform: platform,
   PlatformColor: (name: string) => name,
   Image: 'img',
 }))
-vi.mock('@thestralui/glass', () => ({
+vi.mock('thestralui/glass', () => ({
   Glass: 'material',
   isSystemGlassPlatform: () => true,
 }))
-vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
-vi.mock('../src/navigationSafeArea', async () => ({
-  SafeAreaInsetsContext: (await import('react')).createContext(null),
-  SafeAreaView: 'safe-view',
-  SafeAreaProvider: 'safe-provider',
+vi.mock('@thestralui/react-native-svg', async (load) => ({
+  ...(await load<typeof import('@thestralui/react-native-svg')>()),
+  Svg: 'svg',
+  Path: 'path',
 }))
-vi.mock('@thestralui/web', async (load) => {
-  const api = await load<typeof import('@thestralui/web')>()
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area',
+  async () => ({
+    SafeAreaInsetsContext: (await import('react')).createContext(null),
+    SafeAreaView: 'safe-view',
+    SafeAreaProvider: 'safe-provider',
+  })
+)
+vi.mock('../../../packages/ui/src/runtime/ports/control-mode', async (load) => {
+  const api =
+    await load<typeof import('../../../packages/ui/src/runtime/ports/control-mode')>()
   const getNativeCapabilities = () => ({
     ...api.getNativeCapabilities(),
     platform: platform.OS,
@@ -89,11 +107,12 @@ vi.mock('@thestralui/web', async (load) => {
       api.resolveControl(name, getNativeCapabilities()),
   }
 })
-vi.mock('@thestralui/native', async (load) => {
-  const actual = await load<typeof import('@thestralui/native')>()
+vi.mock('../../../packages/ui/src/styling/ports/native-controls', async (load) => {
+  const actual =
+    await load<typeof import('../../../packages/ui/src/styling/ports/native-controls')>()
   const { resolveControl, controlCapabilities } = await vi.importActual<
-    typeof import('@thestralui/constants')
-  >('@thestralui/constants')
+    typeof import('../../../packages/thestralui/src/setup/constants/controlCapabilities')
+  >('../../../packages/thestralui/src/setup/constants/controlCapabilities')
   return {
     ...actual,
     controlHost: (name: NativeControl, view?: string) => {
@@ -103,43 +122,53 @@ vi.mock('@thestralui/native', async (load) => {
     },
   }
 })
-vi.mock('../src/navigationPrimitives', async () => ({
-  Platform: platform,
-  hideSearchKeyboard,
-  enterKeyType: (
-    await vi.importActual<typeof import('../src/navigationPrimitives.native')>(
-      '../src/navigationPrimitives.native'
-    )
-  ).enterKeyType,
-  PortraitImage: (
-    await vi.importActual<typeof import('../src/navigationPrimitives.native')>(
-      '../src/navigationPrimitives.native'
-    )
-  ).PortraitImage,
-  I18nManager: { isRTL: false },
-  useWindowDimensions: () => ({ width: platform.width, fontScale: platform.fontScale }),
-  StyleSheet: { create: (styles: object) => styles, hairlineWidth: 0.5 },
-  View: 'div',
-  Text: 'span',
-  TextInput: 'input',
-  Pressable: 'button',
-}))
-vi.mock('../src/index', () => ({
-  useNativeNavigationTheme: () => ({
-    surfaces: { hover: '#eee', press: '#ddd', selected: '#eee' },
-    theme: {
-      dark: appearance.dark,
-      fonts: { regular: { fontFamily: 'System' }, bold: { fontFamily: 'System' } },
-      colors: {
-        text: appearance.dark ? 'white' : 'black',
-        primary: 'navy',
-        card: appearance.dark ? 'black' : 'white',
-        inactive: 'gray',
-        border: 'gray',
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives',
+  async () => ({
+    Platform: platform,
+    hideSearchKeyboard,
+    enterKeyType: (
+      await vi.importActual<
+        typeof import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives.native')
+      >(
+        '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives.native'
+      )
+    ).enterKeyType,
+    PortraitImage: (
+      await vi.importActual<
+        typeof import('../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives.native')
+      >(
+        '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives.native'
+      )
+    ).PortraitImage,
+    I18nManager: { isRTL: false },
+    useWindowDimensions: () => ({ width: platform.width, fontScale: platform.fontScale }),
+    StyleSheet: { create: (styles: object) => styles, hairlineWidth: 0.5 },
+    View: 'div',
+    Text: 'span',
+    TextInput: 'input',
+    Pressable: 'button',
+  })
+)
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/use-native-navigation-theme',
+  () => ({
+    useNativeNavigationTheme: () => ({
+      surfaces: { hover: '#eee', press: '#ddd', selected: '#eee' },
+      theme: {
+        dark: appearance.dark,
+        fonts: { regular: { fontFamily: 'System' }, bold: { fontFamily: 'System' } },
+        colors: {
+          text: appearance.dark ? 'white' : 'black',
+          primary: 'navy',
+          card: appearance.dark ? 'black' : 'white',
+          inactive: 'gray',
+          border: 'gray',
+        },
       },
-    },
-  }),
-}))
+    }),
+  })
+)
 
 const element = (type: string) => (props: object) => createElement(type, props)
 const routerHosts = {
@@ -1666,7 +1695,9 @@ test('the host stack preserves the system back gesture and honors reduced motion
   // Neither an explicit root stack nor an implicit nested stack may remount.
   const stack = (screens?: readonly string[]) => (
     <TypographyProvider platform="ios">
-      <NavigationStackProvider value={createStackAdapter({ ...routerHosts, useIsFirstRoute: () => !screens })}>
+      <NavigationStackProvider
+        value={createStackAdapter({ ...routerHosts, useIsFirstRoute: () => !screens })}
+      >
         <NavigationStack screens={screens} reducedMotion />
       </NavigationStackProvider>
     </TypographyProvider>
@@ -1970,7 +2001,8 @@ test('pre-glass iOS uses UIKit navigation, toolbar and search hosts', async () =
   vi.resetModules()
   Object.assign(platform, { OS: 'ios', Version: '18.6' })
   try {
-    const stack = await import('../src/stack.native')
+    const stack =
+      await import('../../../packages/ui/src/components/navigation/navigation-bar/stack.native')
     expect(stack.usesSystemNavigationBar).toBe(true)
     const ref = { current: { scrollTo: vi.fn() } }
     function Scroll() {
@@ -2009,7 +2041,8 @@ test.each([['android', '35']])(
     vi.resetModules()
     Object.assign(platform, { OS, Version })
     try {
-      const stack = await import('../src/stack.native')
+      const stack =
+        await import('../../../packages/ui/src/components/navigation/navigation-bar/stack.native')
       expect(stack.usesSystemNavigationBar).toBe(true)
       const ref = { current: { scrollTo: vi.fn() } }
       function Scroll() {
@@ -3632,14 +3665,15 @@ test.each([
 test('Android navigation mounts no layout, custom items or accessories without its native views', async () => {
   vi.resetModules()
   Object.assign(platform, { OS: 'android', Version: '31' })
-  const native = await import('@thestralui/native')
+  const native = await import('../../../packages/ui/src/styling/ports/native-controls')
   const host = vi.spyOn(native, 'controlHost').mockReturnValue(null)
   const Child = vi.fn(() => <div />)
   const item = { id: 'save', control: <Child /> }
   try {
     const { MaterialHeader, MaterialToolbar, MaterialSearchField, MaterialTabs } =
-      await import('../src/materialNavigation')
-    const { NavigationScrollContent } = await import('../src/tabs.native')
+      await import('../../../packages/ui/src/components/navigation/navigation-tabs/material-navigation')
+    const { NavigationScrollContent } =
+      await import('../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native')
     await act(async () => {
       tree = TestRenderer.create(
         <>
@@ -3684,7 +3718,8 @@ test.each(['transition', 'debounce'])(
     Object.assign(platform, { OS: 'android', Version: '31' })
     if (mode === 'debounce') vi.useFakeTimers()
     try {
-      const { NavigationSearchField } = await import('../src/stack.native')
+      const { NavigationSearchField } =
+        await import('../../../packages/ui/src/components/navigation/navigation-bar/stack.native')
       const commits: { value: string; eventCount: number }[] = []
       let timer: ReturnType<typeof setTimeout>
       function recordConfiguration() {
@@ -3751,7 +3786,7 @@ test('Android search focus changes cannot acknowledge an edit for the owner', as
   Object.assign(platform, { OS: 'android', Version: '31' })
   try {
     const { MaterialSearchScope, MaterialSearchField } =
-      await import('../src/materialNavigation')
+      await import('../../../packages/ui/src/components/navigation/navigation-tabs/material-navigation')
     const onChangeText = vi.fn()
     await render(
       <MaterialSearchScope>
@@ -3790,7 +3825,8 @@ test('Android native navigation routes toolbar commands and search changes throu
   const query = vi.fn()
   const scan = vi.fn()
   try {
-    const stack = await import('../src/stack.native')
+    const stack =
+      await import('../../../packages/ui/src/components/navigation/navigation-bar/stack.native')
     function RejectingSearchOwner() {
       const [, rejectEdit] = useReducer((revision: number) => revision + 1, 0)
       return (

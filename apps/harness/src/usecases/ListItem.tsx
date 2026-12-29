@@ -1,4 +1,4 @@
-import { ChevronRight, Star, Trash } from '@thestralui/local-icons'
+import { ChevronRight, Star, Trash } from 'thestralui/icons'
 import { ListItem, Theme, YStack } from 'thestralui'
 
 const rowLabels: Record<string, [string, string]> = {

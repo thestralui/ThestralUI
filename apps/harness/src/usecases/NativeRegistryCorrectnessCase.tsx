@@ -1,5 +1,5 @@
-import { setNativeStyleEngine } from '@thestralui/core'
-import { getStats } from '@thestralui/native-registry'
+import { setNativeStyleEngine } from 'thestralui/styling'
+import { getStats } from '@thestralui/nitro-style-engine'
 import { memo, useEffect, useRef, useState } from 'react'
 import {
   FlatList,

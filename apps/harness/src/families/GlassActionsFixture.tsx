@@ -7,13 +7,13 @@ import {
   SelectableText,
   ActionPresentationProvider,
   useActionPresentation,
-} from '@thestralui/glass/action'
+} from 'thestralui/glass/action'
 import {
   SystemWindowTint,
   CardInteraction,
   CommandScope,
   SwipeActionRow,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { useState } from 'react'
 import { Button, Paragraph, YStack } from 'thestralui'
 

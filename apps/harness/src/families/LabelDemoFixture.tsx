@@ -1,5 +1,8 @@
-import { Label as PackageLabel, LabelFrame as PackageLabelFrame } from '@thestralui/label'
-import { Label as UiLabel, LabelFrame as UiLabelFrame } from '@thestralui/ui'
+import {
+  Label as PackageLabel,
+  LabelFrame as PackageLabelFrame,
+} from '@thestralui/ui/components/typography/label/index'
+import { Label as UiLabel, LabelFrame as UiLabelFrame } from 'thestralui/unstyled'
 import {
   Label as BundleLabel,
   LabelFrame as BundleLabelFrame,

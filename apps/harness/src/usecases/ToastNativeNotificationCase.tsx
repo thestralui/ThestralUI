@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { requestNotificationPermission, Toast, toast } from '@thestralui/toast'
+import { requestNotificationPermission, Toast, toast } from 'thestralui/unstyled'
 import { Button, Text, YStack } from 'thestralui'
 
 const permission = () =>

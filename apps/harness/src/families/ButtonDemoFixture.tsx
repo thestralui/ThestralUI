@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { Check, Plus } from '@thestralui/local-icons'
+import { Check, Plus } from 'thestralui/icons'
 import {
   ButtonFrame as PackageButtonFrame,
   ButtonIcon as PackageButtonIcon,
   ButtonText as PackageButtonText,
-} from '@thestralui/button'
+} from '@thestralui/ui/components/actions/button/index'
 import {
   ButtonFrame as UiButtonFrame,
   ButtonIcon as UiButtonIcon,
   ButtonText as UiButtonText,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   ButtonFrame as BundleButtonFrame,
   ButtonIcon as BundleButtonIcon,

@@ -1,4 +1,4 @@
-import { View, styled } from '@thestralui/web'
+import { View, styled } from 'thestralui/styling'
 
 const DiscreteSample = styled(View, {
   name: 'DiscreteSample',

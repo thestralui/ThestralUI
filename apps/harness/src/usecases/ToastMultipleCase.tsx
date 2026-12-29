@@ -1,10 +1,4 @@
-import {
-  AlertTriangle,
-  CircleCheck,
-  CircleX,
-  Info,
-  LoaderCircle,
-} from '@thestralui/local-icons'
+import { AlertTriangle, CircleCheck, CircleX, Info, LoaderCircle } from 'thestralui/icons'
 import { useState, type ReactNode } from 'react'
 import {
   Button,

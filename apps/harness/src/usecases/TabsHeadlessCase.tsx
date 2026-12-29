@@ -4,7 +4,7 @@ import {
   useTabs,
   useTabsList,
   type TabsActivationMode,
-} from '@thestralui/tabs-headless'
+} from 'thestralui/unstyled'
 
 const entries = ['alpha', 'beta', 'gamma']
 type TabsState = ReturnType<typeof useTabs>

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Dialog } from '@thestralui/dialog'
-import { Popover } from '@thestralui/popover'
-import { Toast } from '@thestralui/toast'
+import { Dialog, Popover, Toast } from 'thestralui/unstyled'
 import { Paragraph, Sheet, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 

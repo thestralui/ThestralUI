@@ -6,7 +6,7 @@ import {
   link,
   processStyleColors,
   type LinkHandle,
-} from '@thestralui/native-registry'
+} from '@thestralui/nitro-style-engine'
 
 const replacements = { green: '#00ff00', red: '#ff0000', reset: null } as const
 export function NativeRegistryRuntimeClonesCase() {

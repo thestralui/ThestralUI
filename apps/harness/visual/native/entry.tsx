@@ -1,17 +1,21 @@
 // Alternate entry for a prebuilt Expo simulator shell with GlassEffect and RNScreens.
 // The regular Detox app also runs this screen via its directUseCase registry.
 import config from '../../src/thestralui.config'
-import '@thestralui/native/setup-gesture-handler'
-import '@thestralui/native/setup-safe-area'
-import '@thestralui/native/setup-expo-ui-menu'
+import { setupBurnt, setupExpoUIMenu, setupSafeArea } from 'thestralui/native'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 import { registerRootComponent } from 'expo'
 import { useFonts } from 'expo-font'
 import { Platform, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThestralUIProvider } from 'thestralui'
-import { onNativeControlFailure, validateNativeControls } from '@thestralui/core'
+import { onNativeControlFailure, validateNativeControls } from 'thestralui/styling'
 import { NativeControlsCases } from './NativeControlsCases'
+
+setupGestureHandler()
+setupSafeArea()
+setupExpoUIMenu()
+setupBurnt()
 
 // Visual runs use a release bundle, so explicitly fail them on any logged
 // startup error or tripwire hit, even if it happened while evaluating imports.

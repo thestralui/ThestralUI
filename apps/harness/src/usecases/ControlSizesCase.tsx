@@ -1,5 +1,5 @@
-import { isAndroid, isWeb } from '@thestralui/constants'
-import { ChevronRight } from '@thestralui/local-icons'
+import { isAndroid, isWeb } from 'thestralui/styling'
+import { ChevronRight } from 'thestralui/icons'
 import {
   Avatar,
   Button,

@@ -1,9 +1,9 @@
-import { AnimatePresence } from '@thestralui/animate-presence'
+import { AnimatePresence } from 'thestralui/unstyled'
 import {
   useConfiguration,
   type AnimationDriverWithAnimatedNumbers,
   type ThestralUIElement,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Button, Paragraph, Square, YStack } from 'thestralui'
 

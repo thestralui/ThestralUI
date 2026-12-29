@@ -1,24 +1,9 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "composite": true,
-    "paths": {}
+    "noEmit": true
   },
-  "references": [
-    {
-      "path": "../../core/web"
-    },
-    {
-      "path": "../../packages/react-native-web-lite"
-    },
-    {
-      "path": "../stacks"
-    }
-  ],
-  "exclude": [
-    "types",
-    "dist",
-    "test",
-    "**/__tests__"
+  "include": [
+    "../consumers/navigation/navigationOptions.test-d.ts"
   ]
 }

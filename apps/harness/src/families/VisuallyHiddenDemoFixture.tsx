@@ -1,5 +1,5 @@
-import { VisuallyHidden as UIHint } from '@thestralui/ui'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
+import { VisuallyHidden as UIHint } from 'thestralui/unstyled'
+import { VisuallyHidden } from 'thestralui/visually-hidden'
 import { useState } from 'react'
 import { Button, Text, VisuallyHidden as BundleHint, XStack, YStack } from 'thestralui'
 

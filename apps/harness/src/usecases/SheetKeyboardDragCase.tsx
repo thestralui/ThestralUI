@@ -5,7 +5,7 @@ import ActionSheet, {
   type ActionSheetRef,
   ScrollView as ReferenceScroll,
 } from 'react-native-actions-sheet'
-import { getGestureHandler } from '@thestralui/native'
+import { getGestureHandler } from 'thestralui/native'
 import { Button, Input, Sheet, Text, XStack, YStack } from 'thestralui'
 import { SheetIntegrationStatus } from '../components/SheetIntegrationStatus'
 

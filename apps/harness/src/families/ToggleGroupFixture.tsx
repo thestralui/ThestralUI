@@ -1,3 +1,4 @@
+import { ToggleGroupItem } from 'thestralui/toggle-group'
 import { Text, ToggleGroup, XGroup, YGroup, YStack } from 'thestralui'
 
 export function ToggleGroupFixture() {
@@ -16,9 +17,9 @@ export function ToggleGroupFixture() {
               <Group>
                 {['Left', 'Center', 'Right'].map((position) => (
                   <Group.Item key={position}>
-                    <ToggleGroup.Item value={position} aria-label={position + ' aligned'}>
+                    <ToggleGroupItem value={position} aria-label={position + ' aligned'}>
                       <Text>{position}</Text>
-                    </ToggleGroup.Item>
+                    </ToggleGroupItem>
                   </Group.Item>
                 ))}
               </Group>
@@ -31,9 +32,9 @@ export function ToggleGroupFixture() {
               <Group>
                 {['Pin', 'Watch'].map((position) => (
                   <Group.Item key={position}>
-                    <ToggleGroup.Item value={position} aria-label={position}>
+                    <ToggleGroupItem value={position} aria-label={position}>
                       <Text>{position}</Text>
-                    </ToggleGroup.Item>
+                    </ToggleGroupItem>
                   </Group.Item>
                 ))}
               </Group>

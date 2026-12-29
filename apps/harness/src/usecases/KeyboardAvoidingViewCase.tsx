@@ -1,4 +1,4 @@
-import { useKeyboardVisible } from '@thestralui/use-keyboard-visible'
+import { useKeyboardVisible } from 'thestralui/hooks'
 import { useRef, useState, type ComponentRef } from 'react'
 import {
   Button,

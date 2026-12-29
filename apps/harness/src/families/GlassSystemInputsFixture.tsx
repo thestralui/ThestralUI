@@ -6,7 +6,7 @@ import {
   SystemSlider,
   SystemStepper,
   SystemToggle,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { useState } from 'react'
 import { YStack } from 'thestralui'
 

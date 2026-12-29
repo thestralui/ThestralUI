@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Check } from '@thestralui/local-icons'
-import { getPortal } from '@thestralui/native'
+import { Check } from 'thestralui/icons'
+import { getPortal } from 'thestralui/native'
 import { Adapt, Popover, Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 import { Select } from '../components/Select'

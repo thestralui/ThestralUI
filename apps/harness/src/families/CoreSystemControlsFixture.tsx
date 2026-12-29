@@ -12,7 +12,7 @@ import {
   SystemShape,
   SystemTabs,
   SystemTextPlaceholder,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { useId, useState } from 'react'
 
 const filters = [

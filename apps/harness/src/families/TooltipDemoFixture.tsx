@@ -1,6 +1,6 @@
-import { Minus, Plus } from '@thestralui/local-icons'
-import { TooltipSimple } from '@thestralui/tooltip'
-import { TooltipSimple as UITip } from '@thestralui/ui'
+import { Minus, Plus } from 'thestralui/icons'
+import { TooltipSimple } from 'thestralui/tooltip'
+import { TooltipSimple as UITip } from 'thestralui/unstyled'
 import { useState } from 'react'
 import {
   Button,

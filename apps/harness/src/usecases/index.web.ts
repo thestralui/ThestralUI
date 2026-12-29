@@ -14,6 +14,22 @@ import {
 
 const loaders: Record<string, () => ComponentType<any>> = {
   ...demoLoaders,
+  SheetPresentationFixture: () =>
+    require('../families/SheetPresentationFixture').SheetPresentationFixture,
+  NativeViewTextFixture: () =>
+    require('../families/NativeViewTextFixture').NativeViewTextFixture,
+  NativePortalMenuFixture: () =>
+    require('../families/NativePortalMenuFixture').NativePortalMenuFixture,
+  ThemePersistenceFixture: () =>
+    require('../families/ThemePersistenceFixture').ThemePersistenceFixture,
+  GlassReadingsFixture: () =>
+    require('../families/GlassReadingsFixture').GlassReadingsFixture,
+  TailwindViewTextFixture: () =>
+    require('../families/TailwindViewTextFixture').TailwindViewTextFixture,
+  ListItemSurfaceFixture: () =>
+    require('../families/ListItemSurfaceFixture').ListItemSurfaceFixture,
+  CoreProviderFixture: () =>
+    require('../families/CoreProviderFixture').CoreProviderFixture,
   AccordionFixture: () => require('../families/AccordionFixture').AccordionFixture,
   AlertFixture: () => require('../families/AlertFixture').AlertFixture,
   AlertDialogFixture: () => require('../families/AlertDialogFixture').AlertDialogFixture,
@@ -45,6 +61,7 @@ const loaders: Record<string, () => ComponentType<any>> = {
     require('../families/GlassSystemInputsFixture').GlassSystemInputsFixture,
   GroupFixture: () => require('../families/GroupFixture').GroupFixture,
   HeadingsFixture: () => require('../families/HeadingsFixture').HeadingsFixture,
+  IconsFixture: () => require('../families/IconsFixture').IconsFixture,
   ImageFixture: () => require('../families/ImageFixture').ImageFixture,
   InputsFixture: () => require('../families/InputsFixture').InputsFixture,
   KeyboardAvoidingViewFixture: () =>

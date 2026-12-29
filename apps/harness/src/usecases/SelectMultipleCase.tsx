@@ -1,4 +1,4 @@
-import { isWeb } from '@thestralui/constants'
+import { isWeb } from 'thestralui/styling'
 import { useState, type FormEvent } from 'react'
 import { Adapt, Button, Select, Sheet, Text, YStack } from 'thestralui'
 

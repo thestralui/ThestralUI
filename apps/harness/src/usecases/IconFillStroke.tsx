@@ -1,4 +1,4 @@
-import { Heart, Star } from '@thestralui/local-icons'
+import { Heart, Star } from 'thestralui/icons'
 import { XStack, YStack } from 'thestralui'
 
 export function IconFillStroke() {

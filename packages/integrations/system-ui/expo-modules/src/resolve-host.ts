@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { NativeControl } from '../../../../core/src/controls/decide'
+import type { NativeControl } from '@thestralui/core/controls/decide'
 
 type HostResolution = { Host: ComponentType<unknown> } | { Host: null; failure: string }
 type Registration = { module: string; view?: string }

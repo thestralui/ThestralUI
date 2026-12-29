@@ -806,7 +806,7 @@ async function run() {
         // npm answers roughly half of these publishes with `PUT 202 Accepted`
         // instead of 200, and its cli prints `+ name@version` and exits 0 for
         // both. a 202 usually commits within a few minutes, but not always: on
-        // 3.0.0-beta.1173.1 one package of 169, @thestralui/use-escape-keydown,
+        // 3.0.0-beta.1173.1 one package of 169
         // got a 202 the registry never committed. the run went green, the beta
         // looked cut, and every consumer that bumped its pins hit
         // `No version matching "3.0.0-beta.1173.1" found`. the catch block
@@ -857,7 +857,7 @@ async function run() {
 
       // for a non-latest channel (canary/beta/rc/…), point that dist-tag at the
       // latest published version of each skipped package so e.g.
-      // `npm install @thestralui/lucide-icons-2@beta` still resolves
+      // `npm install @thestralui/icons@beta` still resolves
       if (publishTag !== 'latest' && skippedPackages.length > 0 && !process.env.CI) {
         console.info(
           `Updating ${publishTag} dist-tags for ${skippedPackages.length} skipped packages...`
@@ -973,11 +973,15 @@ if (intoIdx !== -1) {
   const targetDir = path.resolve(targetArg.replace(/^~/, process.env.HOME!))
 
   ;(async () => {
-    const packages = discoverWorkspaces().map(({ name, relativeDir, manifest }) => ({
-      name,
-      location: relativeDir,
-      manifest,
-    }))
+    const { destination } =
+      await import('../../devtools/cli/src/package-migration/routes')
+    const packages = discoverWorkspaces()
+      .filter(({ name, lane }) => lane === 'regular' || name === '@thestralui/private-ui')
+      .map(({ name, relativeDir, manifest }) => ({
+        name,
+        location: relativeDir,
+        manifest,
+      }))
     const targetPackages: Array<{
       name: string
       location: string
@@ -1033,7 +1037,22 @@ if (intoIdx !== -1) {
       }
     }
     await visit(join(targetDir, 'node_modules'))
-    for (const name of copies.keys()) {
+    // After a migration the manifest can already name the new family while
+    // node_modules still contains the previous individual components.
+    const consumerFile = join(targetDir, 'package.json')
+    const consumer = (await fs.pathExists(consumerFile))
+      ? await fs.readJSON(consumerFile)
+      : {}
+    const declared = new Set(
+      Object.keys({
+        ...consumer.dependencies,
+        ...consumer.devDependencies,
+        ...consumer.optionalDependencies,
+      })
+    )
+    for (const installed of [...copies.keys(), ...declared]) {
+      const name = installedNames.get(installed)
+      if (!name || selected.has(name)) continue
       selected.add(name)
       queue.push(name)
     }
@@ -1183,6 +1202,22 @@ if (intoIdx !== -1) {
         throw new Error(
           `Local install failed for ${failures.length} of ${targetPackages.length} packages:\n${failures.join('\n')}`
         )
+      }
+
+      // A stale native provider can still be autolinked. Only remove known
+      // retired siblings in the consumer, after every replacement succeeded.
+      const scope = join(targetModulesDir, '@thestralui')
+      if ((await fs.pathExists(scope)) && !(await fs.lstat(scope)).isSymbolicLink()) {
+        for (const folder of await fs.readdir(scope, { withFileTypes: true })) {
+          const name = '@thestralui/' + folder.name
+          if (byName.has(name) || declared.has(name) || destination(name, true) === name)
+            continue
+          const dir = join(scope, folder.name)
+          const file = join(dir, 'package.json')
+          if ((await fs.pathExists(file)) && (await fs.readJSON(file)).name === name) {
+            await fs.remove(dir)
+          }
+        }
       }
 
       console.info(`\n✅ Released ${released} packages into ${targetDir}`)

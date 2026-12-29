@@ -1,3 +1,4 @@
+import './configure'
 import { act, createElement } from 'react'
 import TestRenderer from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -6,26 +7,33 @@ import {
   DisclosureRows,
   MediaMosaic,
   SectionScrollView,
-} from '../src/SectionScrollView'
+} from '../../../packages/ui/src/components/layout/section-scroll-view/section-scroll-view.parts'
 
 const reader = vi.hoisted(() => ({ enabled: false }))
-vi.mock('@thestralui/web', async (load) => {
-  const actual = await load<typeof import('@thestralui/web')>()
+vi.mock('../../../packages/ui/src/runtime/ports/control-mode', async (load) => {
+  const actual =
+    await load<typeof import('../../../packages/ui/src/runtime/ports/control-mode')>()
   return {
     ...actual,
     getNativeCapabilities: () => ({ ...actual.getNativeCapabilities(), platform: 'ios' }),
   }
 })
-vi.mock('../src/navigationPrimitives', () => ({
-  Platform: { OS: 'ios' },
-  ScrollView: 'main',
-  View: 'div',
-  useVoiceOver: () => reader.enabled,
-}))
-vi.mock('../src/navigationSafeArea', () => ({
-  SafeAreaProvider: 'section',
-  SafeAreaView: 'aside',
-}))
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives',
+  () => ({
+    Platform: { OS: 'ios' },
+    ScrollView: 'main',
+    View: 'div',
+    useVoiceOver: () => reader.enabled,
+  })
+)
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area',
+  () => ({
+    SafeAreaProvider: 'section',
+    SafeAreaView: 'aside',
+  })
+)
 
 test('sticky controls and a growing footer each reserve space outside the scrolling body', async () => {
   const scrollTo = vi.fn()

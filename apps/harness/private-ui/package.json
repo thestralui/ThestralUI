@@ -1,0 +1,45 @@
+{
+  "name": "@thestralui/private-ui",
+  "version": "4.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "exports": {
+    "./package.json": "./package.json",
+    "./*/*": null,
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "react-native": "./dist/*.native.js",
+      "browser": "./dist/*.mjs",
+      "require": "./dist/*.cjs",
+      "default": "./dist/*.mjs"
+    }
+  },
+  "scripts": {
+    "build": "bun ../../../repo/build/private-ui.ts && tsc -p tsconfig.json",
+    "clean:build": "bun ../../../repo/build/private-ui.ts --clean"
+  },
+  "dependencies": {
+    "@thestralui/react-native-screens": "workspace:*",
+    "@thestralui/ui": "workspace:*",
+    "@thestralui/web": "workspace:*"
+  },
+  "devDependencies": {
+    "@legendapp/list": "3.9.2",
+    "expo-router": "58.0.23",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "@legendapp/list": "^3.9.2",
+    "expo-router": ">=58",
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "@legendapp/list": { "optional": true },
+    "expo-router": { "optional": true }
+  }
+}

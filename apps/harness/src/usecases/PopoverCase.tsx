@@ -1,9 +1,4 @@
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-} from '@thestralui/local-icons'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'thestralui/icons'
 import { useState } from 'react'
 import {
   Adapt,

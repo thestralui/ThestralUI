@@ -1,4 +1,4 @@
-import { LinearGradient } from '@thestralui/linear-gradient'
+import { LinearGradient } from 'thestralui/gradient'
 import { useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

@@ -1,11 +1,11 @@
-import { SystemSymbol } from '@thestralui/glass/native'
-import { Chart, Gauge, WebView, PageIndicator } from '@thestralui/glass/native'
+import { SystemSymbol } from 'thestralui/glass/native'
+import { Chart, Gauge, WebView, PageIndicator } from 'thestralui/glass/native'
 import {
   LivePhoto,
   Map,
   SystemServiceButton,
   chooseLivePhoto,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { useState } from 'react'
 import { Button, Paragraph, YStack, isWeb } from 'thestralui'
 

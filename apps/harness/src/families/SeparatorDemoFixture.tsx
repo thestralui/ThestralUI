@@ -1,5 +1,5 @@
-import { Separator } from '@thestralui/separator'
-import { Separator as UISeparator } from '@thestralui/ui'
+import { Separator } from '@thestralui/ui/components/layout/separator/index'
+import { Separator as UISeparator } from 'thestralui/unstyled'
 import { Text, XStack, YStack } from 'thestralui'
 
 export function SeparatorDemoFixture() {

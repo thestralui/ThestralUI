@@ -1,5 +1,5 @@
-import { FocusGuards, Root } from '@thestralui/focus-guard'
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusGuards, Root } from 'thestralui/unstyled'
+import { FocusScope } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

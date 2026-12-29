@@ -1,6 +1,9 @@
 import { useState } from 'react'
-import { Input as PackageInput, TextArea as PackageTextArea } from '@thestralui/input'
-import { Input as UiInput, TextArea as UiTextArea } from '@thestralui/ui'
+import {
+  Input as PackageInput,
+  TextArea as PackageTextArea,
+} from '@thestralui/ui/components/forms/input/index'
+import { Input as UiInput, TextArea as UiTextArea } from 'thestralui/unstyled'
 import {
   Input as BundleInput,
   TextArea as BundleTextArea,

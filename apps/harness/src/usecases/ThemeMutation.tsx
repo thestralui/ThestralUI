@@ -1,4 +1,4 @@
-import { addTheme, updateTheme } from '@thestralui/theme'
+import { addTheme, updateTheme } from 'thestralui/styling'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Linking } from '../components/fixtureHosts'
 import {

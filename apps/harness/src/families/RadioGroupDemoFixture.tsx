@@ -4,14 +4,14 @@ import {
   RadioGroupIndicatorFrame as PackageRadioGroupIndicatorFrame,
   RadioGroupItemContext as PackageRadioGroupItemContext,
   RadioGroupItemFrame as PackageRadioGroupItemFrame,
-} from '@thestralui/radio-group'
+} from '@thestralui/ui/components/forms/radio-group/index'
 import {
   RadioGroupContext as UiRadioGroupContext,
   RadioGroupFrame as UiRadioGroupFrame,
   RadioGroupIndicatorFrame as UiRadioGroupIndicatorFrame,
   RadioGroupItemContext as UiRadioGroupItemContext,
   RadioGroupItemFrame as UiRadioGroupItemFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   RadioGroupContext as BundleRadioGroupContext,
   RadioGroupFrame as BundleRadioGroupFrame,

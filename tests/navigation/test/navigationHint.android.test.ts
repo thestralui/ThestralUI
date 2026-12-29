@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { navigationHintColor } from '../src/navigationLabelColor.native'
+import { navigationHintColor } from '../../../packages/platforms/native/src/styling/navigation-color'
 
 // Android processColor supplies signed, packed ARGB values.
 vi.mock('react-native', () => ({

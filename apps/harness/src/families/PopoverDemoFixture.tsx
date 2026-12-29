@@ -9,7 +9,7 @@ import {
   PopoverTriggerContext,
   PopoverContextProvider,
   PopoverZIndexContext,
-} from '@thestralui/popover'
+} from '@thestralui/ui/components/overlays/popover/index'
 import {
   Popover as UiPopover,
   PopoverTrigger as UiPopoverTrigger,
@@ -21,7 +21,7 @@ import {
   PopoverTriggerContext as UiPopoverTriggerContext,
   PopoverContextProvider as UiPopoverContextProvider,
   PopoverZIndexContext as UiPopoverZIndexContext,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Popover as BundlePopover,
   PopoverTrigger as BundlePopoverTrigger,

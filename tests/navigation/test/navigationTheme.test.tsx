@@ -1,13 +1,15 @@
 import {
   getNativeStackScreenOptions,
   getTabScreenOptions,
-} from '../../../../apps/harness/src/adapters/reactNavigation'
-import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
-import { ThemeUpdate } from '@thestralui/web/theme-update'
+} from '@thestralui/private-ui/react-navigation'
+import { createThestralUI, Theme, ThestralUIProvider, ThemeUpdate } from 'thestralui'
 import { act } from 'react'
 import TestRenderer from 'react-test-renderer'
 import { expect, test } from 'vitest'
-import { createNativeNavigationTheme, useNativeNavigationTheme } from '../src'
+import {
+  createNativeNavigationTheme,
+  useNativeNavigationTheme,
+} from '@thestralui/private-ui/navigation-theme'
 
 const light = { background: '#fffdfa', color: '#19202a' }
 const dark = { background: '#171b21', color: '#fafbfc' }
@@ -32,7 +34,7 @@ const config = createThestralUI({
 
 type TestConfig = typeof config
 
-declare module '@thestralui/web' {
+declare module 'thestralui' {
   interface ThestralUICustomConfig extends TestConfig {}
 }
 

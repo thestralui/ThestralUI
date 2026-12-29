@@ -1,9 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "composite": false,
-    "noEmit": true
-  },
-  "include": ["../../../../tests/consumers/navigation/navigationOptions.test-d.ts"],
-  "exclude": []
-}

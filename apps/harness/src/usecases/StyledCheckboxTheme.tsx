@@ -1,4 +1,4 @@
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { Checkbox, styled, Theme, View, withStaticProperties, YStack } from 'thestralui'
 
 const CheckFrame = withStaticProperties(

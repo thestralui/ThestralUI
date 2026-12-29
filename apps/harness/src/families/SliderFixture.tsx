@@ -1,3 +1,4 @@
+import { SliderActiveFrame, SliderTrackFrame, SliderThumbFrame } from 'thestralui/slider'
 import { Slider, YStack } from 'thestralui'
 
 export function SliderFixture() {
@@ -5,6 +6,7 @@ export function SliderFixture() {
     <YStack gap="4" items="center">
       {(['horizontal', 'vertical'] as const).map((orientation) => (
         <Slider
+          aria-label={orientation}
           key={orientation}
           orientation={orientation}
           defaultValue={[50]}
@@ -13,10 +15,10 @@ export function SliderFixture() {
           width={orientation === 'horizontal' ? 220 : 30}
           height={orientation === 'vertical' ? 180 : 30}
         >
-          <Slider.Track testID="slider-track">
-            <Slider.TrackActive testID="slider-track-active" />
-          </Slider.Track>
-          <Slider.Thumb index={0} aria-label={orientation + ' value'} />
+          <SliderTrackFrame testID="slider-track">
+            <SliderActiveFrame testID="slider-track-active" />
+          </SliderTrackFrame>
+          <SliderThumbFrame index={0} aria-label={orientation + ' value'} />
         </Slider>
       ))}
     </YStack>

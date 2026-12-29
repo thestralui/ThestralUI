@@ -6,7 +6,7 @@ import {
   AdaptPortalContents,
   AdaptContext,
   ProvideAdaptContext,
-} from '@thestralui/adapt'
+} from '@thestralui/ui/components/overlays/adapt/index'
 import {
   Adapt as UiAdapt,
   AdaptParent as UiAdaptParent,
@@ -15,7 +15,7 @@ import {
   AdaptPortalContents as UiAdaptPortalContents,
   AdaptContext as UiAdaptContext,
   ProvideAdaptContext as UiProvideAdaptContext,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Adapt as BundleAdapt,
   AdaptParent as BundleAdaptParent,

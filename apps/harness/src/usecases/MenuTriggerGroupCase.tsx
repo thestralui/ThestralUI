@@ -1,4 +1,4 @@
-import { Menu } from '@thestralui/menu'
+import { Menu } from 'thestralui/menu'
 import { useState } from 'react'
 import { Button, Text, YStack } from 'thestralui'
 

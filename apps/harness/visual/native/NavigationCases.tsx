@@ -1,8 +1,8 @@
 import { createTabRouter } from '../../src/adapters/tabRouter'
 import { createStackAdapter } from '../../src/adapters/stackRouter'
-import { screenHosts } from '../../../../packages/integrations/system-ui/react-native-screens/src/navigation.native'
-import { isSystemGlassPlatform } from '@thestralui/glass'
-import { useNativeNavigationTheme } from '@thestralui/native-nav-theme'
+import { screenHosts } from '@thestralui/react-native-screens/navigation'
+import { isSystemGlassPlatform } from 'thestralui/glass'
+import { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
 import {
   NavigationBar,
   NavigationHeaderCircle,
@@ -10,17 +10,15 @@ import {
   NavigationStack,
   NavigationStackProvider,
   NavigationToolbar,
-  type NavigationStackHosts as StackBindings,
-  type NavigationItem,
-} from '@thestralui/native-nav-theme/stack'
+} from '@thestralui/private-ui/navigation-stack'
 import {
   NavigationAccessoryButton,
   NavigationScrollContent,
   NavigationScreenProvider,
   NavigationTabs,
   type NavigationTab,
-  type TabRouter as TabBindings,
-} from '@thestralui/native-nav-theme/tabs'
+  type TabRouter,
+} from '@thestralui/private-ui/navigation-tabs'
 import {
   createContext,
   useContext,
@@ -43,25 +41,6 @@ import {
 } from './BookDocument'
 import { FixtureArtwork, MaterialBookRow, MaterialLabel } from './FixtureArtwork'
 import type { navigationCases } from '../../../../tests/visual/native/roster'
-
-// The package also accepts unadapted Expo hosts. The harness supplies its own bindings.
-type NavigationStackHosts = Extract<StackBindings, { Navigator: unknown }>
-type TabRouter = Extract<TabBindings, { material: unknown }>
-type IconProps = React.ComponentProps<
-  typeof import('expo-router/native-tabs').NativeTabs.Trigger.Icon
->
-export type SFSymbol = Extract<Extract<IconProps, { sf?: unknown }>['sf'], string>
-
-// Keep the private package bindings together at the application entry.
-export type {
-  StackBindings,
-  TabBindings,
-  NavigationStackHosts,
-  NavigationItem,
-  TabRouter,
-  useNativeNavigationTheme,
-  NavigationScreenProvider,
-}
 
 type Case = (typeof navigationCases)[number]
 type Props = { name: Case }
@@ -271,7 +250,7 @@ function RouterNavigation({ name }: Props) {
     const detail =
       Platform.OS === 'ios' &&
       (name === 'NavigationBar' || name === 'NavigationSearchField')
-    const hosts = createStackAdapter<SFSymbol>({
+    const hosts = createStackAdapter({
       Stack,
       ThemeProvider,
       useIsFocused,
@@ -289,7 +268,7 @@ function RouterNavigation({ name }: Props) {
         require('expo-router/js-tabs') as typeof import('expo-router/js-tabs')
       const { NativeTabs } =
         require('expo-router/native-tabs') as typeof import('expo-router/native-tabs')
-      const router = createTabRouter<SFSymbol>({ Tabs, NativeTabs })
+      const router = createTabRouter({ Tabs, NativeTabs })
       routes['./_layout.tsx'] = {
         default: () => <LibraryTabs name={name} router={router} />,
       }

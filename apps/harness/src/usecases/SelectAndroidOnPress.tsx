@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { Adapt, Text, YStack } from 'thestralui'
 import { Select } from '../components/Select'
 import { Sheet } from '../components/Sheet'

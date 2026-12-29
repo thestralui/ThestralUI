@@ -1,19 +1,19 @@
 import { useContext, useState } from 'react'
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import {
   Checkbox as PackageCheckbox,
   CheckboxContext as PackageCheckboxContext,
   CheckboxFrame as PackageCheckboxFrame,
   CheckboxIndicatorFrame as PackageCheckboxIndicatorFrame,
   CheckboxStyledContext as PackageCheckboxStyledContext,
-} from '@thestralui/checkbox'
+} from '@thestralui/ui/components/forms/checkbox/index'
 import {
   Checkbox as UiCheckbox,
   CheckboxContext as UiCheckboxContext,
   CheckboxFrame as UiCheckboxFrame,
   CheckboxIndicatorFrame as UiCheckboxIndicatorFrame,
   CheckboxStyledContext as UiCheckboxStyledContext,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Checkbox as BundleCheckbox,
   CheckboxContext as BundleCheckboxContext,

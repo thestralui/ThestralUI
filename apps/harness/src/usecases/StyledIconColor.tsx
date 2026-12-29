@@ -1,4 +1,4 @@
-import { Check } from '@thestralui/local-icons'
+import { Check } from 'thestralui/icons'
 import { XStack, styled } from 'thestralui'
 
 const ErrorMark = styled(Check, { color: 'red' })

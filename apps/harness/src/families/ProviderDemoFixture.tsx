@@ -1,4 +1,4 @@
-import { PresenceContext, ResetPresence } from '@thestralui/animate-presence'
+import { PresenceContext, ResetPresence } from 'thestralui/unstyled'
 import {
   ClientOnly,
   ClientOnlyContext,
@@ -7,7 +7,7 @@ import {
   GroupContext,
   ThestralUIProvider,
   ThestralUIRoot,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import {
   ClientOnly as UIClient,
   ComponentContext as UIComponent,
@@ -15,7 +15,7 @@ import {
   GroupContext as UIGroup,
   PresenceContext as UIPresence,
   ResetPresence as UIReset,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import { useContext, useState } from 'react'
 import {
   Button,

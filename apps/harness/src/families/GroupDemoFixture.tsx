@@ -1,7 +1,7 @@
-import { Minus, Plus } from '@thestralui/local-icons'
+import { Minus, Plus } from 'thestralui/icons'
 import { useState } from 'react'
-import { GroupFrame as PackageGroupFrame } from '@thestralui/group'
-import { GroupFrame as UiGroupFrame } from '@thestralui/ui'
+import { GroupFrame as PackageGroupFrame } from '@thestralui/ui/components/layout/group/index'
+import { GroupFrame as UiGroupFrame } from 'thestralui/unstyled'
 import { GroupFrame as BundleGroupFrame, Button, Text } from 'thestralui'
 import { DemoVariants } from './DemoVariants'
 

@@ -1,9 +1,16 @@
 import './src/thestralui.config'
-import '@thestralui/native/setup-expo-ui-menu'
-import '@thestralui/native/setup-teleport'
-import '@thestralui/native/setup-gesture-handler'
-import '@thestralui/native/setup-safe-area'
-import '@thestralui/native/setup-burnt'
+import {
+  setupBurnt,
+  setupExpoUIMenu,
+  setupSafeArea,
+  setupTeleport,
+} from 'thestralui/native'
+import { setupGestureHandler } from 'thestralui/gesture-handler'
 import { registerRootComponent } from 'expo'
 
+setupExpoUIMenu()
+setupTeleport()
+setupGestureHandler()
+setupSafeArea()
+setupBurnt()
 registerRootComponent(require('./src/App').default)

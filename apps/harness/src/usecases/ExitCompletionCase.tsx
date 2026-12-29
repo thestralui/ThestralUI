@@ -1,4 +1,4 @@
-import { AnimatePresence } from '@thestralui/animate-presence'
+import { AnimatePresence } from 'thestralui/unstyled'
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { Paragraph, Square, View, XStack, YStack, type ViewProps } from 'thestralui'

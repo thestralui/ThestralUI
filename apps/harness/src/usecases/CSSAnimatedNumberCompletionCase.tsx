@@ -2,7 +2,7 @@ import {
   useConfiguration,
   type AnimationDriverWithAnimatedNumbers,
   type ThestralUIElement,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { useRef, useState } from 'react'
 import { Button, Paragraph, View, YStack } from 'thestralui'
 

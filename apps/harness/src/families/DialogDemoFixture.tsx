@@ -13,7 +13,7 @@ import {
   DialogContext,
   DialogProvider,
   DialogWarningProvider,
-} from '@thestralui/dialog'
+} from '@thestralui/ui/components/overlays/dialog/index'
 import {
   Dialog as UiDialog,
   DialogTrigger as UiDialogTrigger,
@@ -29,7 +29,7 @@ import {
   DialogContext as UiDialogContext,
   DialogProvider as UiDialogProvider,
   DialogWarningProvider as UiDialogWarningProvider,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Dialog as BundleDialog,
   DialogTrigger as BundleDialogTrigger,

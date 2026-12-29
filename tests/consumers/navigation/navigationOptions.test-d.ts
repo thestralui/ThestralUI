@@ -4,12 +4,18 @@ import type { NativeStackNavigationOptions } from '@react-navigation/native-stac
 import {
   getNativeStackScreenOptions,
   getTabScreenOptions,
-} from '../../../apps/harness/src/adapters/reactNavigation'
+} from '@thestralui/private-ui/react-navigation'
 import type {
-  StackBindings as StackHosts,
-  TabBindings as TabHosts,
-  useNativeNavigationTheme,
-} from '../../../apps/harness/visual/native/NavigationCases'
+  ExpoStackHosts as RawStack,
+  createStackAdapter,
+} from '@thestralui/private-ui/expo-stack'
+import type {
+  ExpoTabHosts as RawTabs,
+  createTabRouter,
+} from '@thestralui/private-ui/expo-tabs'
+import type { useNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import type { NavigationStackHosts } from '@thestralui/private-ui/navigation-stack'
+import type { TabRouter } from '@thestralui/private-ui/navigation-tabs'
 
 declare const current: ReturnType<typeof useNativeNavigationTheme>
 const navigation = {
@@ -29,28 +35,20 @@ export type ExpoTabContract = AssertExpoTabs<{
   Tabs: typeof import('expo-router/js-tabs').Tabs
   NativeTabs: typeof import('expo-router/native-tabs').NativeTabs
 }>
-type AssertExpoTabs<
-  T extends import('../../../apps/harness/src/adapters/tabRouter').ExpoTabHosts,
-> = T
+type AssertExpoTabs<T extends RawTabs> = T
 
 export type ExpoStackContract = AssertExpoStack<typeof import('expo-router').Stack>
-type AssertExpoStack<
-  T extends
-    import('../../../apps/harness/src/adapters/stackRouter').ExpoStackHosts['Stack'],
-> = T
+type AssertExpoStack<T extends RawStack['Stack']> = T
 
 export type ScreenContract = AssertScreenHosts<
-  typeof import('../../../packages/integrations/system-ui/react-native-screens/src/navigation.native').screenHosts
+  typeof import('@thestralui/react-native-screens/navigation').screenHosts
 >
 type AssertScreenHosts<
   T extends React.ComponentProps<
-    typeof import('../../../apps/harness/visual/native/NavigationCases').NavigationScreenProvider
+    typeof import('@thestralui/private-ui/navigation-tabs').NavigationScreenProvider
   >['value'],
 > = T
 
-// The private entry also accepts unadapted hosts from existing applications.
-type RawStack = Extract<StackHosts, { Stack: unknown }>
-type RawTabs = Extract<TabHosts, { NativeTabs: unknown }>
 type Accept<T extends true> = T
 type Reject<T extends false> = T
 type ExpoProvider = {
@@ -59,13 +57,13 @@ type ExpoProvider = {
   useIsFocused: typeof import('expo-router/react-navigation').useIsFocused
   useIsFirstRoute(): boolean
 }
-export type StackProviderContract = Accept<ExpoProvider extends StackHosts ? true : false>
-export type TabsRouterContract = Accept<ExpoTabContract extends TabHosts ? true : false>
+export type StackProviderContract = Accept<ExpoProvider extends RawStack ? true : false>
+export type TabsRouterContract = Accept<ExpoTabContract extends RawTabs ? true : false>
 export type RequiresTheme = Reject<
-  Omit<ExpoProvider, 'ThemeProvider'> extends StackHosts ? true : false
+  Omit<ExpoProvider, 'ThemeProvider'> extends RawStack ? true : false
 >
 export type RequiresTabs = Reject<
-  Omit<ExpoTabContract, 'Tabs'> extends TabHosts ? true : false
+  Omit<ExpoTabContract, 'Tabs'> extends RawTabs ? true : false
 >
 export type ButtonSymbol = Reject<
   React.FC<{ icon?: number }> extends RawStack['Stack']['Toolbar']['Button']
@@ -90,3 +88,14 @@ export type UnsupportedProps = Reject<
     ? true
     : false
 >
+
+export type StackBinding = Accept<
+  ReturnType<typeof createStackAdapter> extends NavigationStackHosts ? true : false
+>
+export type TabBinding = Accept<
+  ReturnType<typeof createTabRouter> extends TabRouter ? true : false
+>
+export type RequiresStackAdapter = Reject<
+  ExpoProvider extends NavigationStackHosts ? true : false
+>
+export type RequiresTabAdapter = Reject<ExpoTabContract extends TabRouter ? true : false>

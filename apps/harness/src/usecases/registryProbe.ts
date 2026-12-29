@@ -1,5 +1,5 @@
-import type { NativeStyleEngine } from '@thestralui/core'
-import * as registry from '@thestralui/native-registry'
+import type { NativeStyleEngine } from 'thestralui/styling'
+import * as registry from '@thestralui/nitro-style-engine'
 
 export const nativeEngine = registry as unknown as NativeStyleEngine
 

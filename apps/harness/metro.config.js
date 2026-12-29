@@ -18,7 +18,7 @@ config.resolver.useWatchman = false
 
 // block unnecessary directories from metro file crawling
 config.resolver.blockList = [
-  /(?:code|apps|tests)\/.*\/__tests__\//,
+  /(?:packages|apps|tests)\/.*\/__tests__\//,
   /tests\/e2e\/maestro\/.*\/\.maestro\//,
 ]
 
@@ -119,7 +119,7 @@ module.exports = withThestralUI(config, {
     // native fast path compiler emit. opt in per
     // metro session with THESTRALUI_NATIVE_FAST_PATH=1; with no engine set the
     // emitted wrapper falls back to the normal theme-hook path, so this only
-    // changes behavior for cases that install @thestralui/native-registry
+    // changes behavior for cases that install @thestralui/nitro-style-engine
     nativeFastPath: process.env.THESTRALUI_NATIVE_FAST_PATH === '1',
   },
 })

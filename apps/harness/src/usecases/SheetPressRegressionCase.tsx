@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { getGestureHandler } from '@thestralui/native'
-import { getGestureHandlerConfig } from '@thestralui/native/setup-gesture-handler'
+import { getGestureHandler } from 'thestralui/native'
+import { getGestureHandlerConfig } from 'thestralui/gesture-handler'
 import { Input, Sheet, Text, View, XStack, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 

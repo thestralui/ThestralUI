@@ -1,4 +1,4 @@
-import { FocusScope } from '@thestralui/focus-scope'
+import { FocusScope } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Button, Input, YStack } from 'thestralui'
 

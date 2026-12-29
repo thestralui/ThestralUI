@@ -1,5 +1,5 @@
-import { Animate } from '@thestralui/animate'
-import { Animate as UIAnimate } from '@thestralui/ui'
+import { Animate } from 'thestralui/unstyled'
+import { Animate as UIAnimate } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { Animate as BundleAnimate, Button, Text } from 'thestralui'
 import { DemoVariants } from './DemoVariants'

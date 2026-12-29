@@ -1,5 +1,5 @@
-import { Text as CoreText } from '@thestralui/core'
-import { Text as HostText } from '@thestralui/react-native-web'
+import { Text as CoreText } from 'thestralui/styling'
+import { Text as HostText } from 'thestralui/react-native-web'
 import {
   Em as GuideEm,
   H1 as GuideH1,
@@ -11,7 +11,7 @@ import {
   Heading as GuideHeading,
   Span as GuideSpan,
   Strong as GuideStrong,
-} from '@thestralui/text'
+} from '@thestralui/ui/components/typography/text/index'
 import {
   Em as UIEm,
   H1 as UIH1,
@@ -24,7 +24,7 @@ import {
   Span as UISpan,
   Strong as UIStrong,
   Text as UIText,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Em as BundleEm,
   H1 as BundleH1,

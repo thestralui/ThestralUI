@@ -1,17 +1,18 @@
-import {
-  createTabRouter,
-  materialSelection,
-} from '../../../../apps/harness/src/adapters/tabRouter'
-import { screenHosts } from '../../../../packages/integrations/system-ui/react-native-screens/src/navigation.native'
+import './configure'
+import { createTabRouter, materialSelection } from '@thestralui/private-ui/expo-tabs'
+import { screenHosts } from '@thestralui/react-native-screens/navigation'
 import { Module } from 'node:module'
-import type { ControlPlatform, NativeControl } from '@thestralui/constants'
-import { TypographyProvider } from '@thestralui/web/typography'
+import type {
+  ControlPlatform,
+  NativeControl,
+} from '../../../packages/thestralui/src/setup/constants/controlCapabilities'
+import { TypographyProvider } from 'thestralui/styling'
 import { act, createElement, useContext, type PropsWithChildren } from 'react'
-import { normalizeColor } from '@thestralui/web'
+import { normalizeColor } from 'thestralui/styling'
 import TestRenderer from 'react-test-renderer'
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
-import { SafeAreaInsetsContext } from '../src/navigationSafeArea'
-import { scrollViewportForOverlay } from '../src/navigationScroll'
+import { SafeAreaInsetsContext } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area'
+import { scrollViewportForOverlay } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll'
 import {
   NavigationScrollContent,
   NavigationScreenProvider,
@@ -21,8 +22,8 @@ import {
   NavigationTabs,
   useNavigationStatusBarBackground,
   type NavigationTab,
-} from '../src/tabs.jsx'
-import * as Native from '../src/tabs.native'
+} from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.tsx'
+import * as Native from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native'
 
 const state = vi.hoisted(() => ({
   system: true,
@@ -33,8 +34,9 @@ const state = vi.hoisted(() => ({
   os: 'ios' as ControlPlatform,
   dark: false,
 }))
-vi.mock('@thestralui/web', async (load) => {
-  const api = await load<typeof import('@thestralui/web')>()
+vi.mock('../../../packages/ui/src/runtime/ports/control-mode', async (load) => {
+  const api =
+    await load<typeof import('../../../packages/ui/src/runtime/ports/control-mode')>()
   const getNativeCapabilities = () => ({
     ...api.getNativeCapabilities(),
     platform: state.os,
@@ -47,11 +49,12 @@ vi.mock('@thestralui/web', async (load) => {
       api.resolveControl(name, getNativeCapabilities()),
   }
 })
-vi.mock('@thestralui/native', async (load) => {
-  const actual = await load<typeof import('@thestralui/native')>()
+vi.mock('../../../packages/ui/src/styling/ports/native-controls', async (load) => {
+  const actual =
+    await load<typeof import('../../../packages/ui/src/styling/ports/native-controls')>()
   const { resolveControl, controlCapabilities } = await vi.importActual<
-    typeof import('@thestralui/constants')
-  >('@thestralui/constants')
+    typeof import('../../../packages/thestralui/src/setup/constants/controlCapabilities')
+  >('../../../packages/thestralui/src/setup/constants/controlCapabilities')
   return {
     ...actual,
     controlHost: (name: NativeControl, view?: string) => {
@@ -61,61 +64,77 @@ vi.mock('@thestralui/native', async (load) => {
     },
   }
 })
-vi.mock('../src/navigationPrimitives', () => ({
-  Platform: {
-    get OS() {
-      return state.os
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives',
+  () => ({
+    Platform: {
+      get OS() {
+        return state.os
+      },
+      get isPad() {
+        return state.pad
+      },
     },
-    get isPad() {
-      return state.pad
-    },
-  },
-  I18nManager: { isRTL: false },
-  useWindowDimensions: () => ({ width: state.width, fontScale: state.fontScale }),
-  StyleSheet: { create: (styles: object) => styles },
-  View: 'view',
-  Text: 'text',
-  Pressable: 'pressable',
-  ScrollView: 'scroll-view',
-}))
+    I18nManager: { isRTL: false },
+    useWindowDimensions: () => ({ width: state.width, fontScale: state.fontScale }),
+    StyleSheet: { create: (styles: object) => styles },
+    View: 'view',
+    Text: 'text',
+    Pressable: 'pressable',
+    ScrollView: 'scroll-view',
+  })
+)
 // The controlled Platform mock exercises the web branch in each renderer project.
-vi.mock('../src/searchShortcut', async () => vi.importActual('../src/searchShortcut.ts'))
-vi.mock('../src/navigationSafeArea', async () => {
-  const { createContext, createElement } = await import('react')
-  const SafeAreaInsetsContext = createContext({ top: 0, left: 0, right: 0, bottom: 24 })
-  return {
-    SafeAreaInsetsContext,
-    SafeAreaProvider: ({ children, ...props }: PropsWithChildren) =>
-      createElement(
-        'safe-provider',
-        props,
-        <SafeAreaInsetsContext.Provider value={{ top: 0, left: 4, right: 6, bottom: 48 }}>
-          {children}
-        </SafeAreaInsetsContext.Provider>
-      ),
-    SafeAreaView: 'safe-view',
-  }
-})
-vi.mock('../src/index', () => ({
-  useNativeNavigationTheme: () => ({
-    surfaces: { hover: '#eee', press: '#ddd', selected: '#eee' },
-    theme: {
-      dark: state.dark,
-      fonts: {
-        bold: {},
-        medium: { fontFamily: 'System' },
-        heavy: { fontFamily: 'System' },
-      },
-      colors: {
-        primary: 'navy',
-        text: state.dark ? 'white' : 'black',
-        card: state.dark ? 'black' : 'white',
-        border: 'silver',
-        inactive: state.dark ? '#a4a1a8' : '#6a6872',
-      },
-    },
-  }),
+vi.mock('../../../packages/ui/src/runtime/ports/navigation-shortcut', async (load) => ({
+  ...(await load<typeof import('@thestralui/ui/runtime/ports/navigation-shortcut')>()),
+  ...(await vi.importActual<typeof import('@thestralui/web/input/navigation-shortcut')>(
+    '@thestralui/web/input/navigation-shortcut'
+  )),
 }))
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area',
+  async () => {
+    const { createContext, createElement } = await import('react')
+    const SafeAreaInsetsContext = createContext({ top: 0, left: 0, right: 0, bottom: 24 })
+    return {
+      SafeAreaInsetsContext,
+      SafeAreaProvider: ({ children, ...props }: PropsWithChildren) =>
+        createElement(
+          'safe-provider',
+          props,
+          <SafeAreaInsetsContext.Provider
+            value={{ top: 0, left: 4, right: 6, bottom: 48 }}
+          >
+            {children}
+          </SafeAreaInsetsContext.Provider>
+        ),
+      SafeAreaView: 'safe-view',
+    }
+  }
+)
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-stack/use-native-navigation-theme',
+  () => ({
+    useNativeNavigationTheme: () => ({
+      surfaces: { hover: '#eee', press: '#ddd', selected: '#eee' },
+      theme: {
+        dark: state.dark,
+        fonts: {
+          bold: {},
+          medium: { fontFamily: 'System' },
+          heavy: { fontFamily: 'System' },
+        },
+        colors: {
+          primary: 'navy',
+          text: state.dark ? 'white' : 'black',
+          card: state.dark ? 'black' : 'white',
+          border: 'silver',
+          inactive: state.dark ? '#a4a1a8' : '#6a6872',
+        },
+      },
+    }),
+  })
+)
 const router = {
   Tabs: Object.assign(({ children }: PropsWithChildren) => <>{children}</>, {
     Screen: (props: { name: string }) => createElement('address', props),
@@ -144,17 +163,20 @@ beforeAll(() => {
     else delete require.cache[path]
   }
 })
-vi.mock('../src/tabHosts.native', () => ({
-  SystemSplitContent: (props: PropsWithChildren) => <summary {...props} />,
-  SystemScrollContent: (props: PropsWithChildren) => <figure {...props} />,
-  getTabHosts: () =>
-    state.system
-      ? {
-          bottomAccessory: state.bottomAccessory,
-          split: { Host: 'main', Column: 'aside' },
-        }
-      : undefined,
-}))
+vi.mock(
+  '../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native',
+  () => ({
+    SystemSplitContent: (props: PropsWithChildren) => <summary {...props} />,
+    SystemScrollContent: (props: PropsWithChildren) => <figure {...props} />,
+    getTabHosts: () =>
+      state.system
+        ? {
+            bottomAccessory: state.bottomAccessory,
+            split: { Host: 'main', Column: 'aside' },
+          }
+        : undefined,
+  })
+)
 
 const items: readonly NavigationTab[] = [
   {
@@ -177,8 +199,8 @@ const render = async (node: React.ReactElement) => {
 
 test('a floating notice leaves the iOS scroll marker full-height and releases its inset on dismissal', async () => {
   const { SystemScrollContent } = await vi.importActual<
-    typeof import('../src/tabHosts.native')
-  >('../src/tabHosts.native')
+    typeof import('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
+  >('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
   const scroll = <article />
   const screen = (height: number) => (
     <NavigationScreenProvider value={screenHosts}>
@@ -282,7 +304,13 @@ test('system tabs preserve native gestures and pass local direction, icons, badg
   // Recreating a pair of router hosts must preserve the native navigator.
   const navigator = tree.root.findByType(router.NativeTabs)
   await act(async () =>
-    tree.update(<Native.NavigationTabs router={createTabRouter({ ...router })} items={items} direction="rtl" />)
+    tree.update(
+      <Native.NavigationTabs
+        router={createTabRouter({ ...router })}
+        items={items}
+        direction="rtl"
+      />
+    )
   )
   expect(tree.root.findByType(router.NativeTabs)).toBe(navigator)
   const [hostedHome, hostedSearch] = tree.root.findAllByType('article')
@@ -384,7 +412,9 @@ test('the companion occupies reserved space in the compact drawn tab row', async
   expect(slot.props.style).toMatchObject({ position: 'absolute', left: 8, bottom: 40 })
   expect(slot.props.style.bottom + 48).toBeLessThanOrEqual(bar.height)
 
-  await act(async () => tree.update(<NavigationTabs router={createTabRouter({ ...router })} items={items} />))
+  await act(async () =>
+    tree.update(<NavigationTabs router={createTabRouter({ ...router })} items={items} />)
+  )
   const routes = tree.root.findAllByType('address')
   expect(routes.map((route) => route.props.name)).toEqual(['home', 'search'])
   expect(routes[0].props.options.tabBarButtonTestID).toBe('tab-home')
@@ -543,7 +573,7 @@ test('requires an enabled native build before mounting optional split and scroll
 })
 
 const device = vi.hoisted(() => ({ OS: 'ios', Version: '18.6' as string | number }))
-vi.mock('@thestralui/glass', () => ({
+vi.mock('thestralui/glass', () => ({
   isSystemGlassPlatform: () =>
     (globalThis as any).expo?.modules?.ThestralGlass?.liquidGlassActive === true,
 }))
@@ -553,9 +583,9 @@ vi.mock('react-native', async (importOriginal) => ({
 }))
 
 test('UIKit tabs keep the classic bar and offer a bottom accessory only when Liquid Glass is active', async () => {
-  const { getTabHosts } = await vi.importActual<typeof import('../src/tabHosts.native')>(
-    '../src/tabHosts.native'
-  )
+  const { getTabHosts } = await vi.importActual<
+    typeof import('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
+  >('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
   device.OS = 'ios'
   device.Version = '18.6'
   expect(getTabHosts()).toMatchObject({ bottomAccessory: false })
@@ -576,8 +606,8 @@ test('UIKit tabs keep the classic bar and offer a bottom accessory only when Liq
 
 test('system detail follows the split column’s horizontal safe areas as the sidebar moves', async () => {
   const { SystemSplitContent } = await vi.importActual<
-    typeof import('../src/tabHosts.native')
-  >('../src/tabHosts.native')
+    typeof import('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
+  >('../../../packages/ui/src/components/navigation/navigation-tabs/tab-hosts.native')
   const tree = await render(
     <NavigationScreenProvider value={screenHosts}>
       <SystemSplitContent>
@@ -737,8 +767,8 @@ test.each([false, true])(
 
 test('native sidebar commands leave hardware key handling to the navigation controller', async () => {
   const { listenForSearchShortcut } = await vi.importActual<
-    typeof import('../src/searchShortcut.native')
-  >('../src/searchShortcut.native.ts')
+    typeof import('../../../packages/platforms/native/src/input/navigation-shortcut.native')
+  >('../../../packages/platforms/native/src/input/navigation-shortcut.native.ts')
   const open = vi.fn()
   listenForSearchShortcut(open)
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
@@ -1179,7 +1209,8 @@ test('native Material tabs honor route keys, badges and cancelled tab presses', 
     .mockReturnValue({ defaultPrevented: false })
   let tree: TestRenderer.ReactTestRenderer | undefined
   try {
-    const { MaterialTabs } = await import('../src/materialNavigation')
+    const { MaterialTabs } =
+      await import('../../../packages/ui/src/components/navigation/navigation-tabs/material-navigation')
     tree = await render(
       <MaterialTabs
         items={items}
@@ -1238,7 +1269,8 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
   state.os = 'android'
   state.width = 1080
   vi.resetModules()
-  const navigation = await import('../src/tabs.native')
+  const navigation =
+    await import('../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native')
   const select = vi.fn(),
     press = vi.fn()
   const tree = await render(
@@ -1285,7 +1317,12 @@ test('native Android destinations use Material tabs, a navigation rail and a flo
     expect(tree.root.findAllByType('pressable' as never)).toHaveLength(0)
 
     await act(async () =>
-      tree.update(<navigation.NavigationTabs router={createTabRouter({ ...router })} items={items} />)
+      tree.update(
+        <navigation.NavigationTabs
+          router={createTabRouter({ ...router })}
+          items={items}
+        />
+      )
     )
     expect(tree.root.findByType(router.Tabs).props.tabBar({}).type.name).toBe(
       'MaterialTabs'
@@ -1303,7 +1340,8 @@ test.each(['ltr', 'rtl'] as const)(
   async (direction) => {
     state.os = 'android'
     vi.resetModules()
-    const native = await import('../src/tabs.native')
+    const native =
+      await import('../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native')
     const destinations = (hidden: boolean) => (
       <native.NavigationTabs
         router={tabAdapter}

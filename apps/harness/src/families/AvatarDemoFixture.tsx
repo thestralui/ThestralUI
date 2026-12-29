@@ -5,13 +5,13 @@ import {
   AvatarFallbackFrame as PackageAvatarFallbackFrame,
   AvatarImage as PackageAvatarImage,
   AvatarFallback as PackageAvatarFallback,
-} from '@thestralui/avatar'
+} from '@thestralui/ui/components/media/avatar/index'
 import {
   AvatarFrame as UiAvatarFrame,
   AvatarFallbackFrame as UiAvatarFallbackFrame,
   AvatarImage as UiAvatarImage,
   AvatarFallback as UiAvatarFallback,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   AvatarFrame as BundleAvatarFrame,
   AvatarFallbackFrame as BundleAvatarFallbackFrame,

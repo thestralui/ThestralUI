@@ -7,7 +7,7 @@ import {
   SystemStepper,
   SystemToggle,
   SystemTextField,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { useState } from 'react'
 import { Platform, View } from 'react-native'
 

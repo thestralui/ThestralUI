@@ -1,4 +1,4 @@
-import { getNativeStyleEngine } from '@thestralui/core'
+import { getNativeStyleEngine } from 'thestralui/styling'
 import { Suspense, memo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Square, Theme } from 'thestralui'

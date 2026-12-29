@@ -1,5 +1,5 @@
-import { Accordion as PackageAccordion } from '@thestralui/accordion'
-import { Accordion as UiAccordion } from '@thestralui/ui'
+import { Accordion as PackageAccordion } from '@thestralui/ui/components/data-display/accordion/index'
+import { Accordion as UiAccordion } from 'thestralui/unstyled'
 import { Text } from 'thestralui'
 import { DemoVariants } from './DemoVariants'
 

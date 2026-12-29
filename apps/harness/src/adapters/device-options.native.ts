@@ -11,7 +11,8 @@ export const deviceOptions = {
   afterKeyboardDismiss: () => KeyboardController.dismiss(),
   shareImageFiles(options) {
     const share = TurboModuleRegistry.get<ShareModule>('RNShare')
-    if (!share) throw new Error('Link react-native-share in this build to share image files.')
+    if (!share)
+      throw new Error('Link react-native-share in this build to share image files.')
     return share.open(options)
   },
 } satisfies Pick<CreateThestralUIProps, 'afterKeyboardDismiss' | 'shareImageFiles'>

@@ -1,4 +1,4 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 import config from './thestralui.config'
 
 import React, { useState } from 'react'

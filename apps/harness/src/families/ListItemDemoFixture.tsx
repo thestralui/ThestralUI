@@ -4,14 +4,14 @@ import {
   ListItemSubtitle as PackageListItemSubtitle,
   ListItemText as PackageListItemText,
   ListItemTitle as PackageListItemTitle,
-} from '@thestralui/list-item'
+} from '@thestralui/ui/components/data-display/list-item/index'
 import {
   ListItemContext as UiListItemContext,
   ListItemFrame as UiListItemFrame,
   ListItemSubtitle as UiListItemSubtitle,
   ListItemText as UiListItemText,
   ListItemTitle as UiListItemTitle,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   ListItemContext as BundleListItemContext,
   ListItemFrame as BundleListItemFrame,

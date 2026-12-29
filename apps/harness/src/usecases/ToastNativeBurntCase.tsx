@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Toast, toast } from '@thestralui/toast'
+import { Toast, toast } from 'thestralui/unstyled'
 import { Text, YStack } from 'thestralui'
 import { Button } from '../components/Button'
 

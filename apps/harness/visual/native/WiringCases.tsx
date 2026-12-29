@@ -1,4 +1,3 @@
-import '@thestralui/native/setup-burnt'
 import { useEffect, useRef, useState } from 'react'
 import { Platform, View, type LayoutChangeEvent } from 'react-native'
 import {

@@ -4,13 +4,13 @@ import {
   ProgressFrame as PackageProgressFrame,
   ProgressIndicator as PackageProgressIndicator,
   ProgressIndicatorFrame as PackageProgressIndicatorFrame,
-} from '@thestralui/progress'
+} from '@thestralui/ui/components/feedback/progress/index'
 import {
   Progress as UiProgress,
   ProgressFrame as UiProgressFrame,
   ProgressIndicator as UiProgressIndicator,
   ProgressIndicatorFrame as UiProgressIndicatorFrame,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import {
   Progress as BundleProgress,
   ProgressFrame as BundleProgressFrame,

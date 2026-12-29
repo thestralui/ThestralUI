@@ -1,5 +1,5 @@
-import { setNativeStyleEngine } from '@thestralui/core'
-import { getStats } from '@thestralui/native-registry'
+import { setNativeStyleEngine } from 'thestralui/styling'
+import { getStats } from '@thestralui/nitro-style-engine'
 import { memo, useEffect, useRef, useState } from 'react'
 import {
   FlatList,
@@ -39,7 +39,7 @@ const __ThestralUINativeMapping1469 = {
   borderLeftColor: 'color',
 }
 const __ThestralUINativeHostView = require('react-native').unstable_NativeView
-const __ThestralUINativeFastView1469 = require('@thestralui/core')._withNativeStyle(
+const __ThestralUINativeFastView1469 = require('thestralui/styling')._withNativeStyle(
   __ThestralUINativeHostView,
   __ThestralUINativeStyle1469._ ?? __ThestralUINativeStyle1469(),
   __ThestralUINativeMapping1469,

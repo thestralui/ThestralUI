@@ -23,7 +23,12 @@
       "ThestralAppearanceModule",
       "ThestralPlacesModule",
       "ThestralBehavioursModule",
-      "ThestralComponentsModule"
+      "ThestralComponentsModule",
+      "ThestralNavigationTypographyModule"
+    ],
+    "podspecPath": [
+      "ios/glass/ThestralGlass.podspec",
+      "ios/navigation/ThestralNavigationTypography.podspec"
     ]
   }
 }
