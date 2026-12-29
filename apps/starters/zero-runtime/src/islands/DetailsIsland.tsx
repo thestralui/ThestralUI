@@ -1,4 +1,4 @@
-import { SheetRoot, SheetContainer, SheetOverlay } from 'thestralui/sheet'
+import { SheetRoot, SheetContainer, SheetOverlay } from 'thestralui/unstyled'
 import { useState } from 'react'
 import { styled, Text, View } from 'thestralui/styling'
 import { Button } from 'thestralui/button'
