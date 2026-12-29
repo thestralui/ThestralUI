@@ -454,4 +454,5 @@ export declare function createV6Config<Themes extends AuthoredThemes, Scales ext
     themes: WithColorScales<Themes, Scales>;
     tokens: typeof tokens;
 };
+export { sizingTokens } from './v6-base.js';
 //# sourceMappingURL=create-v6.d.ts.map

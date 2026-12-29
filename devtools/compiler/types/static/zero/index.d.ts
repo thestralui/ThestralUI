@@ -7,4 +7,5 @@ export * from './options.js';
 export * from './ownership.js';
 export * from './theme.js';
 export * from './transform.js';
+export { linkIslandHosts } from './hostLinks.js';
 //# sourceMappingURL=index.d.ts.map
