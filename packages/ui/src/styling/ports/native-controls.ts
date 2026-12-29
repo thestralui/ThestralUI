@@ -15,7 +15,7 @@ import type { NativeControl } from '@thestralui/core/controls/decide'
 
 export let controlHost: <Props extends object = Record<string, unknown>>(
   name: NativeControl
-) => ComponentType<Props> | null
+) => ComponentType<Props> | null = () => null
 
 export let nativeControlView: <Props extends object = Record<string, unknown>>(
   name: NativeControl

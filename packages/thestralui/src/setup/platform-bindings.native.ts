@@ -1,3 +1,11 @@
+import { bindConventions } from '@thestralui/ui/runtime/ports/conventions'
+import * as conventionsHost from '@thestralui/zeego/conventions'
+import { bindIndicatorHost } from '@thestralui/ui/runtime/ports/indicator'
+import * as indicatorHost from '@thestralui/burnt/indicator'
+import { bindStylingPortsGlassModules } from '@thestralui/ui/styling/ports/glass-modules'
+import * as nativeModulesHost from './glass/nativeModules'
+import { bindStylingPortsNativeControls } from '@thestralui/ui/styling/ports/native-controls'
+import * as NativeindexHost from './native/index'
 import { bindNavigationHint } from '@thestralui/ui/runtime/ports/navigation'
 import { navigationHintColor } from '@thestralui/native/styling/navigation-color'
 import { bindDialogBack } from '@thestralui/ui/components/overlays/dialog/use-dialog-back'
@@ -43,6 +51,34 @@ import { bindVector } from '@thestralui/ui/runtime/ports/vector'
 import * as indexNativeHost from '@thestralui/react-native-svg/index.native'
 
 export function installPlatformBindings() {
+  bindConventions({
+    menuConventions: conventionsHost.menuConventions,
+    usesSystemMenuView: conventionsHost.usesSystemMenuView,
+  })
+  bindIndicatorHost({
+    showIndicator: indicatorHost.showIndicator,
+    bindIndicator: indicatorHost.bindIndicator,
+  })
+  bindStylingPortsGlassModules({ loadGlassModules: nativeModulesHost.loadGlassModules })
+  bindStylingPortsNativeControls({
+    controlHost: NativeindexHost.controlHost,
+    nativeControlView: NativeindexHost.nativeControlView,
+    controlText: NativeindexHost.controlText,
+    getNativeMenuAdapter: NativeindexHost.getNativeMenuAdapter,
+    requireNativeMenu: NativeindexHost.requireNativeMenu,
+    usesNativeMenus: NativeindexHost.usesNativeMenus,
+    createExpoUIMenuAdapter: NativeindexHost.createExpoUIMenuAdapter,
+    PressBoundary: NativeindexHost.PressBoundary,
+    unstable_claimExternalPressOwnership:
+      NativeindexHost.unstable_claimExternalPressOwnership,
+    unstable_releaseExternalPressOwnership:
+      NativeindexHost.unstable_releaseExternalPressOwnership,
+    NativePortalHost: NativeindexHost.NativePortalHost,
+    getGestureHandler: NativeindexHost.getGestureHandler,
+    getBurnt: NativeindexHost.getBurnt,
+    getSafeArea: NativeindexHost.getSafeArea,
+    getPortal: NativeindexHost.getPortal,
+  })
   bindNavigationHint(navigationHintColor)
   bindDialogBack(useDialogBack)
   bindBackHandler((listener) => subscribeBack(ReactNative, listener))

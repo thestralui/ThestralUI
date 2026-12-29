@@ -17,13 +17,9 @@ import { bindComponentHost } from '@thestralui/ui/runtime/ports/component-host'
 import { bindControlMode } from '@thestralui/ui/runtime/ports/control-mode'
 import * as ConstantsindexHost from './constants/index'
 import * as shouldRenderNativePlatformHost from './properties/shouldRenderNativePlatform'
-import { bindConventions } from '@thestralui/ui/runtime/ports/conventions'
-import * as conventionsHost from '@thestralui/zeego/conventions'
 import { bindDoesRootSchemeMatchSystem } from '@thestralui/ui/runtime/ports/doesRootSchemeMatchSystem'
 import * as doesRootSchemeMatchSystemHost from './styling/hooks/doesRootSchemeMatchSystem'
 import { bindFrontend } from '@thestralui/ui/runtime/ports/frontend'
-import { bindIndicatorHost } from '@thestralui/ui/runtime/ports/indicator'
-import * as indicatorHost from '@thestralui/burnt/indicator'
 import { bindIsDevTools } from '@thestralui/ui/runtime/ports/isDevTools'
 import * as isDevToolsHost from './styling/constants/isDevTools'
 import { bindSelectionEvent } from '@thestralui/ui/runtime/ports/menu-events'
@@ -55,10 +51,6 @@ import * as setElementPropsHost from './styling/helpers/setElementProps'
 import { bindSheetCommon } from '@thestralui/ui/runtime/ports/sheet'
 import { bindStyleOutput } from '@thestralui/ui/runtime/ports/styleOutput'
 import * as insertStyleRuleHost from './styling/helpers/insertStyleRule'
-import { bindStylingPortsGlassModules } from '@thestralui/ui/styling/ports/glass-modules'
-import * as nativeModulesHost from './glass/nativeModules'
-import { bindStylingPortsNativeControls } from '@thestralui/ui/styling/ports/native-controls'
-import * as NativeindexHost from './native/index'
 import { bindStylingPublic } from '@thestralui/ui/styling/public'
 import * as StylingindexHost from './styling/index'
 import { bindStylingThemeVariableOutput } from '@thestralui/ui/styling/theme/variable-output'
@@ -96,24 +88,24 @@ export function installBindings() {
   })
   bindControlMode({
     getNativeCapabilities: ConstantsindexHost.getNativeCapabilities,
-    resolveControl: ConstantsindexHost.resolveControl,
+    // The web renderer has no registered native controls. Only the direct
+    // resolveControl API accepts a capability snapshot for platform previews.
+    resolveControl:
+      process.env.THESTRALUI_TARGET === 'web'
+        ? () => ({ kind: 'web' })
+        : ConstantsindexHost.resolveControl,
     nativeControlFailure: ConstantsindexHost.nativeControlFailure,
-    validateNativeControls: ConstantsindexHost.validateNativeControls,
+    validateNativeControls:
+      process.env.THESTRALUI_TARGET === 'web'
+        ? () => true
+        : ConstantsindexHost.validateNativeControls,
     guardDrawnControl: ConstantsindexHost.guardDrawnControl,
     shouldRenderNativePlatform: shouldRenderNativePlatformHost.shouldRenderNativePlatform,
   } as Parameters<typeof bindControlMode>[0])
-  bindConventions({
-    menuConventions: conventionsHost.menuConventions,
-    usesSystemMenuView: conventionsHost.usesSystemMenuView,
-  })
   bindDoesRootSchemeMatchSystem({
     doesRootSchemeMatchSystem: doesRootSchemeMatchSystemHost.doesRootSchemeMatchSystem,
   })
   bindFrontend({ createFrontendViews: internalRuntimeHost.createFrontendViews })
-  bindIndicatorHost({
-    showIndicator: indicatorHost.showIndicator,
-    bindIndicator: indicatorHost.bindIndicator,
-  })
   bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
   bindSelectionEvent(selectionEvent)
   bindMenuCommon({ NativeMenuContext: nativeMenuContextHost.NativeMenuContext })
@@ -198,26 +190,6 @@ export function installBindings() {
     getRulesForIdentifier: insertStyleRuleHost.getRulesForIdentifier,
     stopAccumulatingRules: insertStyleRuleHost.stopAccumulatingRules,
     updateRules: insertStyleRuleHost.updateRules,
-  })
-  bindStylingPortsGlassModules({ loadGlassModules: nativeModulesHost.loadGlassModules })
-  bindStylingPortsNativeControls({
-    controlHost: NativeindexHost.controlHost,
-    nativeControlView: NativeindexHost.nativeControlView,
-    controlText: NativeindexHost.controlText,
-    getNativeMenuAdapter: NativeindexHost.getNativeMenuAdapter,
-    requireNativeMenu: NativeindexHost.requireNativeMenu,
-    usesNativeMenus: NativeindexHost.usesNativeMenus,
-    createExpoUIMenuAdapter: NativeindexHost.createExpoUIMenuAdapter,
-    PressBoundary: NativeindexHost.PressBoundary,
-    unstable_claimExternalPressOwnership:
-      NativeindexHost.unstable_claimExternalPressOwnership,
-    unstable_releaseExternalPressOwnership:
-      NativeindexHost.unstable_releaseExternalPressOwnership,
-    NativePortalHost: NativeindexHost.NativePortalHost,
-    getGestureHandler: NativeindexHost.getGestureHandler,
-    getBurnt: NativeindexHost.getBurnt,
-    getSafeArea: NativeindexHost.getSafeArea,
-    getPortal: NativeindexHost.getPortal,
   })
   bindStylingPublic({
     getMutatedAutoVariableCSS: StylingindexHost.getMutatedAutoVariableCSS,
