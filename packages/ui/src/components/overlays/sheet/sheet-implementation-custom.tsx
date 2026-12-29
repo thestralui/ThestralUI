@@ -53,6 +53,7 @@ import {
   getKeyboardAdjustedSheetY,
   getKeyboardOccludedHeight,
   getSheetReleasePosition,
+  getSheetSnapPosition,
 } from './sheet.model'
 import {
   getWebKeyboardResizeHeight,
@@ -1522,23 +1523,12 @@ function resolveSnapPoint(
     return 0
   }
 
-  const mixed = mode === 'mixed'
-  if ((mixed || mode === 'constant') && typeof point === 'number') {
-    return screenSize - Math.min(screenSize, Math.max(0, point))
-  }
-  if (mode === 'fit' || (mixed && point === 'fit')) {
-    return point === 0 ? screenSize : screenSize - Math.min(screenSize, frameSize)
-  }
-
-  const percentString = typeof point === 'string' && point.endsWith('%')
-  const position = mixed
-    ? percentString
-      ? getPercentPosition(point.slice(0, -1), screenSize)
-      : null
-    : getPercentPosition(point, screenSize)
+  const position = getSheetSnapPosition(mode, point, screenSize, frameSize, isWeb)
   if (position !== null) return position
   if (process.env.NODE_ENV === 'production') return 0
 
+  const mixed = mode === 'mixed'
+  const percentString = typeof point === 'string' && point.endsWith('%')
   return () =>
     console.warn(
       formatDiagnostic(
@@ -1556,10 +1546,4 @@ function resolveSnapPoint(
         point
       )
     )
-}
-
-function getPercentPosition(point: string | number, screenSize: number) {
-  const percent = Math.min(100, Math.max(0, Number(point))) / 100
-  const offset = screenSize - percent * screenSize
-  return Number.isNaN(percent) ? null : isWeb ? Math.round(offset) : offset
 }

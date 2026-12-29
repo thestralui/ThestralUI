@@ -1,3 +1,4 @@
+type SnapPointsMode = 'percent' | 'constant' | 'fit' | 'mixed';
 export declare function getKeyboardAdjustedSheetY({ sheetY, screenSize, isKeyboardVisible, keyboardHeight, shouldTranslate, safeAreaTop, }: {
     sheetY: number;
     screenSize: number;
@@ -6,13 +7,14 @@ export declare function getKeyboardAdjustedSheetY({ sheetY, screenSize, isKeyboa
     shouldTranslate: boolean;
     safeAreaTop: number;
 }): number;
+export declare function getSheetSnapPosition(mode: SnapPointsMode, point: string | number, screenSize: number, frameSize: number, roundToPixel: boolean): number | null;
 export declare function getSheetReleasePosition({ positions, projectedEnd, currentPosition, frameSize, dismissOnSnapToBottom, snapPointsMode, isKeyboardVisible, isWeb, }: {
     positions: number[];
     projectedEnd: number;
     currentPosition: number;
     frameSize: number;
     dismissOnSnapToBottom: boolean;
-    snapPointsMode: 'percent' | 'constant' | 'fit' | 'mixed';
+    snapPointsMode: SnapPointsMode;
     isKeyboardVisible: boolean;
     isWeb: boolean;
 }): number;
@@ -23,4 +25,5 @@ export declare function getKeyboardOccludedHeight({ frameSize, isKeyboardVisible
     screenSize: number;
     sheetY: number | undefined;
 }): number;
+export {};
 //# sourceMappingURL=keyboardAvoidance.d.ts.map

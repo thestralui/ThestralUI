@@ -1,3 +1,5 @@
+type SnapPointsMode = 'percent' | 'constant' | 'fit' | 'mixed'
+
 export function getKeyboardAdjustedSheetY({
   sheetY,
   screenSize,
@@ -26,6 +28,31 @@ export function getKeyboardAdjustedSheetY({
   return Math.max(safeAreaTop, sheetY - keyboardHeight)
 }
 
+// Invalid input is reported by the component after a development render commits.
+export function getSheetSnapPosition(
+  mode: SnapPointsMode,
+  point: string | number,
+  screenSize: number,
+  frameSize: number,
+  roundToPixel: boolean
+) {
+  const mixed = mode === 'mixed'
+  if ((mixed || mode === 'constant') && typeof point === 'number') {
+    return screenSize - Math.min(screenSize, Math.max(0, point))
+  }
+  if (mode === 'fit' || (mixed && point === 'fit')) {
+    return point === 0 ? screenSize : screenSize - Math.min(screenSize, frameSize)
+  }
+
+  if (mixed) {
+    if (typeof point !== 'string' || !point.endsWith('%')) return null
+    point = point.slice(0, -1)
+  }
+  const percent = Math.min(100, Math.max(0, Number(point))) / 100
+  const offset = screenSize - percent * screenSize
+  return Number.isNaN(percent) ? null : roundToPixel ? Math.round(offset) : offset
+}
+
 export function getSheetReleasePosition({
   positions,
   projectedEnd,
@@ -41,7 +68,7 @@ export function getSheetReleasePosition({
   currentPosition: number
   frameSize: number
   dismissOnSnapToBottom: boolean
-  snapPointsMode: 'percent' | 'constant' | 'fit' | 'mixed'
+  snapPointsMode: SnapPointsMode
   isKeyboardVisible: boolean
   isWeb: boolean
 }) {
