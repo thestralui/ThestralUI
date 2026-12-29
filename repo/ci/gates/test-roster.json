@@ -10381,6 +10381,7 @@
         "recognizes an inherited first clause without evaluating its payload"
       ],
       "tests/compiler/static/tests/islandTheme.web.test.ts": [
+        "island linking preserves source locations and leaves stateful setup intact",
         "the compiled theme bridge replays layers without shipping the live CSS emitter"
       ],
       "tests/compiler/static/tests/loadThestralUI.web.test.tsx": [
