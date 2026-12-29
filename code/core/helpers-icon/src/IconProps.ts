@@ -4,7 +4,7 @@ import type {
   SizeTokens,
   StackStyleBase,
 } from '@thestralui/core'
-import type { SvgProps } from 'react-native-svg'
+import type { SvgProps } from './vectorProps'
 
 export interface IconStyleProps extends Omit<StackStyleBase, 'strokeWidth'> {
   size?: number | FontSizeTokens

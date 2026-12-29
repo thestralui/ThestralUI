@@ -63,6 +63,7 @@
 /font/src/insertFontStyle.ts
 /get-font-sized/src/fontStyle.ts
 /get-token/src/tokenLookup.ts
+/helpers-icon/src/vectorProps.ts
 /helpers-thestralui/src/createSystemSymbol.tsx
 /helpers-thestralui/src/targetInset.ts
 /helpers/src/androidTypeface.ts

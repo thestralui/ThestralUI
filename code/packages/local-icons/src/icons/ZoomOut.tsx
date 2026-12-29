@@ -1,5 +1,5 @@
 import { memo, type JSX } from 'react'
-import { Svg, Circle, Line, type SvgProps } from 'react-native-svg'
+import { Svg, Circle, Line, type SvgProps } from '../vector'
 import { themed, type IconProps } from '@thestralui/helpers-icon'
 
 export const ZoomOut: (props: IconProps) => JSX.Element = themed(

@@ -76,6 +76,11 @@
     "overlay/floating-ui/src/overlay.native.ts": "ui/popper/src/overlayMiddleware.native.ts",
     "overlay/floating-ui/src/popup.ts": "ui/popper/src/popupMiddleware.ts",
     "overlay/floating-ui/src/rounded.ts": "core/floating/src/middleware/rounded.ts",
+    "rendering/react-native-svg/src/index.native.ts": [
+      "packages/react-native-svg/src/index.native.ts",
+      "packages/local-icons/src/vector.ts"
+    ],
+    "rendering/react-native-svg/src/props.ts": "core/helpers-icon/src/vectorProps.ts",
     "styling/nitro-style-engine/ThestralUIRegistry.podspec": "core/native-registry/ThestralUIRegistry.podspec",
     "styling/nitro-style-engine/android/CMakeLists.txt": "core/native-registry/android/CMakeLists.txt",
     "styling/nitro-style-engine/android/build.gradle": "core/native-registry/android/build.gradle",
