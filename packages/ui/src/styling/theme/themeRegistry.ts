@@ -1,5 +1,5 @@
 import { getRuntime } from '../../runtime/runtime'
-import type { ThemeScope } from '../types/types'
+import type { ThemeScope, ThemeState } from '../types/types'
 
 type ID = string
 
@@ -8,6 +8,9 @@ function createRegistry() {
     allListeners: new Map<ID, { parentId: ID; notify: (forced?: boolean) => void }>(),
     listenersByParent: {} as Record<ID, Set<ID>>,
     providerScopes: new Map<ID, ThemeScope>(),
+    snapshots: new WeakMap<ThemeState, ThemeScope>(),
+    nextSubscriber: 0,
+    palette: undefined as object | undefined,
     themeNameCache: new Map<string, string | null>(),
     revision: 0,
   }

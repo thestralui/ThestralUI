@@ -8,7 +8,7 @@ import { mediaObjectToString } from './mediaObjectToString'
 import {
   getMedia,
   mediaKeyMatch,
-  mediaKeys,
+  setMediaQueries,
   mediaQueryConfig,
   setMediaState,
 } from './mediaState'
@@ -55,20 +55,16 @@ export const configureMedia = (config: ThestralUIInternalConfig) => {
   const mediaQueryDefaultActive = getSetting('mediaQueryDefaultActive')
   store.mediaVersion++
   // touch-tracker getter object depends on the current media key set
-  resetMediaTouchTracker()
+  store.touchTrackerProto = null
   // a replaced key set invalidates the diff baseline
   store.publishedState = null
-  for (const key of mediaKeys) {
-    delete mediaQueryConfig[key]
-  }
-  mediaKeys.clear()
-  setMediaState({} as MediaQueryState)
+  const initial = {} as MediaQueryState
+  setMediaState(initial)
   for (const key in media) {
-    getMedia()[key] = mediaQueryDefaultActive?.[key] || false
-    mediaKeys.add(key)
+    initial[key] = mediaQueryDefaultActive?.[key] || false
   }
-  Object.assign(mediaQueryConfig, media)
-  store.initState = { ...getMedia() }
+  setMediaQueries(media)
+  store.initState = { ...initial }
   setupMediaListeners()
   // Object.keys() and an initially empty spread read no getter. They
   // still depend on the configured key set, independently of matches.
@@ -151,15 +147,16 @@ export const _mediaListenerStats = {
 export function updateMediaListeners() {
   _mediaListenerStats.publishes++
   const media = getMedia()
-  const prev = mediaStore().publishedState
-  mediaStore().publishedState = media
+  const store = mediaStore()
+  const { publishedState: prev, listenersByKey } = store
+  store.publishedState = media
 
-  if (mediaStore().listenersByKey.size) {
+  if (listenersByKey.size) {
     // dedupe: one subscriber can sit in several key buckets
     const woken = new Set<MediaListener>()
-    for (const key of mediaStore().listenersByKey.keys()) {
+    for (const key of listenersByKey.keys()) {
       if (prev !== null && media[key] === prev[key]) continue
-      const bucket = mediaStore().listenersByKey.get(key)
+      const bucket = listenersByKey.get(key)
       if (bucket) {
         for (const cb of bucket) woken.add(cb)
       }
@@ -170,7 +167,7 @@ export function updateMediaListeners() {
     }
   }
 
-  mediaStore().globalListeners.forEach((cb) => {
+  store.globalListeners.forEach((cb) => {
     _mediaListenerStats.notified++
     cb(media)
   })
@@ -201,7 +198,8 @@ type MediaRefSlot = {
   proxyTarget: MediaQueryState
   keys: Set<string>
 }
-const refSlot = Symbol('mediaRefSlot')
+// A subscriber can use an accessor installed by the other module format.
+const refSlot = Symbol.for('thestralui.mediaRefSlot')
 
 function mediaKeyDescriptor(key: string): PropertyDescriptor {
   return {
@@ -219,7 +217,9 @@ function mediaKeyDescriptor(key: string): PropertyDescriptor {
 
 function buildTouchTrackerProto(): object {
   const proto: PropertyDescriptorMap = {}
-  for (const key of mediaKeys) {
+  // The shared defaults have exactly the configured keys, even when a caller
+  // supplies a partial current snapshot through setMediaState.
+  for (const key in mediaStore().initState) {
     proto[key] = mediaKeyDescriptor(key)
   }
   return Object.create(null, proto)
@@ -227,10 +227,6 @@ function buildTouchTrackerProto(): object {
 
 function getTouchTrackerProto(): object {
   return (mediaStore().touchTrackerProto ??= buildTouchTrackerProto())
-}
-
-function resetMediaTouchTracker() {
-  mediaStore().touchTrackerProto = null
 }
 
 export function setMediaShouldUpdate(
@@ -241,10 +237,11 @@ export function setMediaShouldUpdate(
 ) {
   if (optimizeForFirstRender) return
 
-  const cur = mediaStore().states.get(ref)
+  const { states } = mediaStore()
+  const cur = states.get(ref)
 
   if (!cur || cur.enabled !== enabled || keys) {
-    mediaStore().states.set(ref, {
+    states.set(ref, {
       ...cur,
       enabled,
       keys,
@@ -292,20 +289,21 @@ function indexMediaListener(ref: MediaRef) {
 
   unindexMediaListener(ref)
   const cb = ref.onChange!
+  const store = mediaStore()
 
   if (keys === null) {
-    mediaStore().globalListeners.add(cb)
+    store.globalListeners.add(cb)
     ref.listeningTo = null
     return
   }
 
-  if (!keys.size && !ref.uid) mediaStore().configListeners.add(cb)
+  if (!keys.size && !ref.uid) store.configListeners.add(cb)
   ref.listeningTo = new Set(keys)
   for (const key of keys) {
-    let bucket = mediaStore().listenersByKey.get(key)
+    let bucket = store.listenersByKey.get(key)
     if (!bucket) {
       bucket = new Set()
-      mediaStore().listenersByKey.set(key, bucket)
+      store.listenersByKey.set(key, bucket)
     }
     bucket.add(cb)
   }
@@ -317,18 +315,19 @@ export function unindexMediaListener(ref: MediaRef) {
   ref.listeningTo = undefined
 
   const cb = ref.onChange!
+  const store = mediaStore()
   if (keys === null) {
-    mediaStore().globalListeners.delete(cb)
+    store.globalListeners.delete(cb)
     return
   }
 
-  if (!keys.size) mediaStore().configListeners.delete(cb)
+  if (!keys.size) store.configListeners.delete(cb)
   for (const key of keys) {
-    const bucket = mediaStore().listenersByKey.get(key)
+    const bucket = store.listenersByKey.get(key)
     if (!bucket) continue
     bucket.delete(cb)
     // drop empties so a key removed by configureMedia leaves no bucket behind
-    if (!bucket.size) mediaStore().listenersByKey.delete(key)
+    if (!bucket.size) store.listenersByKey.delete(key)
   }
 }
 

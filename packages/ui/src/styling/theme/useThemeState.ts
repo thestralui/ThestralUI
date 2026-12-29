@@ -59,8 +59,6 @@ export const NativeRenderTheme = createContext<{ snapshot?: ThemeState } | null>
 type WebThemeScope = ThemeScope & {
   subscribe?: (notify: () => void) => () => void
 }
-let nextStyleSubscriber = 0
-const scopeBySnapshot = new WeakMap<ThemeState, ThemeScope>()
 
 // A render may never connect its effects. Its children can read the scope through
 // context without giving the module ownership of a hidden or abandoned tree.
@@ -68,7 +66,7 @@ export function getThemeProviderScope(
   value: ID | ThemeState | ThemeScope
 ): WebThemeScope | undefined {
   if (typeof value === 'string') return themeRegistry().providerScopes.get(value)
-  return 'current' in value ? value : scopeBySnapshot.get(value)
+  return 'current' in value ? value : themeRegistry().snapshots.get(value)
 }
 
 export function getThemeDebugProps(
@@ -96,8 +94,6 @@ export function getThemeDebugProps(
     },
   }
 }
-
-let cachedThemes: Record<string, ThemeParsed> | undefined
 
 const getThemeBaseName = (name: string) => name.replace(/^(light|dark)_/, '')
 
@@ -448,13 +444,13 @@ const getSnapshotImpl = (r: SnapshotRef, pendingUpdate?: true | 'force'): ThemeS
     const scope: WebThemeScope = (r.scope ||= { id, current: local })
     if (process.env.THESTRALUI_TARGET === 'web') {
       scope.subscribe ??= (notify) =>
-        subscribeTheme(id, 'style-' + nextStyleSubscriber++, notify)
+        subscribeTheme(id, 'style-' + themeRegistry().nextSubscriber++, notify)
     }
     if (pendingUpdate || scope.current === local) {
       scope.current = local
       scope.layer = props._themeUpdate
     }
-    scopeBySnapshot.set(local, scope)
+    themeRegistry().snapshots.set(local, scope)
   }
   local.rootScheme = isRoot ? local.scheme : parentState?.rootScheme
 
@@ -609,19 +605,19 @@ export function getNewThemeName(
 ): string | null {
   const { name } = props
 
-  if (themes !== cachedThemes) {
-    themeRegistry().themeNameCache.clear()
-    cachedThemes = themes
+  const store = themeRegistry()
+  const cache = store.themeNameCache
+  if (themes !== store.palette) {
+    cache.clear()
+    store.palette = themes
   }
   const cacheKey = `${parentName}|${name || ''}|${forceUpdate ? 1 : 0}`
-  const cached = themeRegistry().themeNameCache.get(cacheKey)
+  const cached = cache.get(cacheKey)
   if (cached !== undefined) return cached
 
   const result = resolveThemeName(parentName, name ?? undefined, themes, forceUpdate)
-  if (themeRegistry().themeNameCache.size >= 10_000) {
-    themeRegistry().themeNameCache.clear()
-  }
-  themeRegistry().themeNameCache.set(cacheKey, result)
+  if (cache.size >= 10_000) cache.clear()
+  cache.set(cacheKey, result)
   return result
 }
 

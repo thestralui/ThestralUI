@@ -32,11 +32,10 @@ export function getRuntime<Config = unknown>(): Runtime<Config> {
     dispose() {
       this.media?.unlisten()
       this.input?.release?.()
-      this.input = this.media = this.queries = this.themes = this.styling = undefined
-      this.config = this.evaluationConfig = undefined
-      this.classes = this.originals = this.tokens = undefined
-      this.profile = this.willPrint = this.avoidTracking = undefined
-      this.warned = this.pending = undefined
+      // Driver registration outlives a mounted app, as does the realm slot itself.
+      for (const key of Object.keys(this) as (keyof Runtime<Config>)[]) {
+        if (key !== 'version' && key !== 'dispose' && key !== 'motion') delete this[key]
+      }
     },
   } as Runtime<Config>)
   if (runtime.version !== 1) throw new Error('Incompatible ThestralUI runtime')
