@@ -17,7 +17,12 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { getStackedZIndexProps } from './helpers'
 import type { PortalProps } from './PortalProps'
-import { registerModal, observeDestination, bindPortalHost } from './modalAccessibility'
+import {
+  initialDestination,
+  registerModal,
+  observeDestination,
+  bindPortalHost,
+} from './modalAccessibility'
 
 const ModalOwner = React.createContext<string | null>(null)
 
@@ -34,9 +39,11 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   // Owners commonly focus a modal field from their opening effect. Mount the
   // content in that same commit so its refs are available to the effect.
   const [destination, setDestination] = React.useState<HTMLElement | null>(() =>
-    propsIn.accessibilityViewIsModal && typeof document !== 'undefined'
-      ? document.body
-      : null
+    initialDestination(
+      propsIn.accessibilityViewIsModal && typeof document !== 'undefined'
+        ? document
+        : undefined
+    )
   )
   const sourceRef = React.useCallback(
     (source: HTMLTemplateElement | null) => {
@@ -65,8 +72,7 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
     [owner, style?.inset, propsIn.accessibilityElementsHidden]
   )
   useIsomorphicLayoutEffect(() => {
-    if (isModal && destination)
-      return registerModal(destination.ownerDocument, { id, parent, zIndex })
+    if (isModal && destination) return registerModal(destination, { id, parent, zIndex })
   }, [id, isModal, parent, zIndex, destination])
 
   if (passThrough) {

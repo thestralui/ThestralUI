@@ -1,13 +1,9 @@
 import { View, type ThestralUIElement } from '@thestralui/core'
 import { PortalHost, PortalItem } from '@thestralui/portal'
 import React from 'react'
-import { createRelocator } from './relocate'
+import { relocate } from './relocate'
 
 const contents = { display: 'contents' } as const
-
-const relocate = createRelocator(
-  (node): node is HTMLElement => node instanceof HTMLElement
-)
 
 // Keep the React portal at its source, inside the original providers.
 // Only the stable host moves between the inline and adapted locations.

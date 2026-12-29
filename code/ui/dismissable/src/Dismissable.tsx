@@ -12,6 +12,25 @@ import {
   useIsomorphicLayoutEffect,
 } from '@thestralui/core'
 import { nextDismissalOrder, registerDismissal, ownsDismissal } from './dismissalOrder'
+import {
+  activeLayers,
+  consumeEscapeRelease,
+  disableOutside,
+  dispatchDiscrete,
+  getDismissableLayerCount,
+  isBranch,
+  isTopLayer,
+  layersAbove,
+  makeInert,
+  observeFocusOutside,
+  observeLayers,
+  observePointerLayer,
+  observePointerOutside,
+  pointerLayer,
+  registerBranch,
+  registerLayer,
+  subscribeToLayerChanges,
+} from './dismissableHost'
 import { useEscapeKeydown } from '@thestralui/use-escape-keydown'
 import { useEvent } from '@thestralui/use-event'
 import * as React from 'react'
@@ -23,66 +42,22 @@ export function dispatchDiscreteCustomEvent<E extends CustomEvent>(
   target: E['target'],
   event: E
 ) {
-  if (target) ReactDOM.flushSync(() => target.dispatchEvent(event))
+  dispatchDiscrete(ReactDOM.flushSync, target, event)
 }
 
 /* -------------------------------------------------------------------------------------------------
  * Dismissable
  * -----------------------------------------------------------------------------------------------*/
 
-function consumeEscapeRelease(view: Window) {
-  const clear = () => {
-    view.removeEventListener('keyup', release, true)
-    view.removeEventListener('keydown', clear, true)
-    view.removeEventListener('blur', clear)
-  }
-  const release = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return
-    event.stopPropagation()
-    clear()
-  }
-  view.addEventListener('keyup', release, true)
-  view.addEventListener('keydown', clear, true)
-  view.addEventListener('blur', clear)
-}
-
 const DISMISSABLE_LAYER_NAME = 'Dismissable'
-const CONTEXT_UPDATE = 'dismissable.update'
 
-const originalBodyPointerEvents = new WeakMap<Document, string>()
-const order = new WeakMap<HTMLElement, number>()
-function orderedLayers(layers: Set<HTMLElement>, doc: Document | undefined) {
-  return Array.from(layers)
-    .filter((node) => node.ownerDocument === doc)
-    .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-}
-
-// global layer tracking
-const globalLayers = new Set<HTMLElement>()
-const layerChangeListeners = new Set<() => void>()
-
-// track if any layer has disableOutsidePointerEvents - only then do we need position updates
-let layersWithPointerEventsDisabledCount = 0
-
-function notifyLayerChange() {
-  for (const listener of layerChangeListeners) {
-    listener()
-  }
-}
-
-/**
- * returns the number of active dismissable layers
- * useful for non-React contexts (e.g. escape key handlers)
- */
-export function getDismissableLayerCount(): number {
-  return globalLayers.size
-}
+export { getDismissableLayerCount }
 
 /**
  * debug helper - logs what elements are registered as dismissable layers
  */
 export function debugDismissableLayers(): HTMLElement[] {
-  const layers = Array.from(globalLayers)
+  const layers = activeLayers()
   if (process.env.NODE_ENV !== 'production') {
     console.log('[Dismissable] Active layers:', layers.length, layers)
   }
@@ -92,7 +67,7 @@ export function debugDismissableLayers(): HTMLElement[] {
 /**
  * hook that returns true when any dismissable layer is active
  * re-renders when the state changes
- * uses module-level globals, not React context, so works anywhere in tree
+ * includes every mounted frame, regardless of its React tree
  */
 export function useHasDismissableLayers(): boolean {
   return (
@@ -104,82 +79,18 @@ export function useHasDismissableLayers(): boolean {
   )
 }
 
-function subscribeToLayerChanges(listener: () => void) {
-  layerChangeListeners.add(listener)
-  return () => {
-    layerChangeListeners.delete(listener)
-  }
-}
-
-const DismissableContext = React.createContext({
-  layers: new Set<HTMLElement>(),
-  layersWithOutsidePointerEventsDisabled: new Set<HTMLElement>(),
-  branches: new Set<HTMLElement>(),
-})
-
-/**
- * hook to check if a DOM element is inside an active dismissable layer
- * useful for custom escape handling - if inside a dismissable, you may want to defer
- */
 export function useIsInsideDismissable(ref: React.RefObject<HTMLElement | null>) {
-  const context = React.useContext(DismissableContext)
-  const [isInside, setIsInside] = React.useState(false)
-
-  React.useEffect(() => {
-    const check = () => {
-      const el = ref.current
-      if (!el) {
-        setIsInside(false)
-        return
-      }
-      for (const layer of context.layers) {
-        if (layer.contains(el)) {
-          setIsInside(true)
-          return
-        }
-      }
-      setIsInside(false)
-    }
-
-    check()
-    const doc = ref.current?.ownerDocument
-    doc?.addEventListener(CONTEXT_UPDATE, check)
-    return () => doc?.removeEventListener(CONTEXT_UPDATE, check)
-  }, [context.layers, ref])
-
-  return isInside
+  return useDismissableLayersAbove(ref) > 0
 }
 
-/**
- * hook to check if there are dismissable layers above a given element
- * returns the count of layers that are ancestors of the element
- */
 export function useDismissableLayersAbove(ref: React.RefObject<HTMLElement | null>) {
-  const context = React.useContext(DismissableContext)
   const [count, setCount] = React.useState(0)
-
   React.useEffect(() => {
-    const check = () => {
-      const el = ref.current
-      if (!el) {
-        setCount(0)
-        return
-      }
-      let above = 0
-      for (const layer of context.layers) {
-        if (layer.contains(el)) {
-          above++
-        }
-      }
-      setCount(above)
-    }
-
+    const check = () => setCount(layersAbove(ref.current))
     check()
     const doc = ref.current?.ownerDocument
-    doc?.addEventListener(CONTEXT_UPDATE, check)
-    return () => doc?.removeEventListener(CONTEXT_UPDATE, check)
-  }, [context.layers, ref])
-
+    if (doc) return observeLayers(doc, check)
+  }, [ref])
   return count
 }
 
@@ -209,7 +120,6 @@ const Dismissable = createRefComponent<
     ...layerProps
   } = props
   const Comp = (asChild ? Slot : View) as React.ComponentType<LayerHostProps>
-  const context = React.useContext(DismissableContext)
   const [node, setNode] = React.useState<HTMLElement | null>(null)
   const [, force] = React.useState({})
   const composedRefs = useComposedRefs<HTMLElement | null>(forwardedRef, setNode)
@@ -224,49 +134,20 @@ const Dismissable = createRefComponent<
     [forceUnmount]
   )
   const doc = node?.ownerDocument
-  const layers = orderedLayers(context.layers, doc)
+  const pointer = pointerLayer(node)
+  const highest = pointer?.highest
+  const enabled = pointer?.enabled ?? true
 
-  const highestLayerWithOutsidePointerEventsDisabled = orderedLayers(
-    context.layersWithOutsidePointerEventsDisabled,
-    doc
-  ).at(-1)
-  const highestLayerWithOutsidePointerEventsDisabledIndex =
-    highestLayerWithOutsidePointerEventsDisabled
-      ? layers.indexOf(highestLayerWithOutsidePointerEventsDisabled)
-      : -1
-
-  const index = node ? layers.indexOf(node) : -1
-  const isBodyPointerEventsDisabled = !!highestLayerWithOutsidePointerEventsDisabled
-  const isPointerEventsEnabled =
-    index >= highestLayerWithOutsidePointerEventsDisabledIndex
-
-  // An explicit pointer-events:auto on a child overrides an inherited none.
-  // Inert also prevents hit testing in that subtree. An ancestor of an active
-  // nested layer must remain interactive so it cannot inert the layer itself.
   useIsomorphicLayoutEffect(() => {
-    if (
-      !node ||
-      !highestLayerWithOutsidePointerEventsDisabled ||
-      isPointerEventsEnabled ||
-      node.contains(highestLayerWithOutsidePointerEventsDisabled) ||
-      node.hasAttribute('inert')
-    )
+    if (node && highest && !enabled) return makeInert(node, highest)
+  }, [node, highest, enabled])
+
+  const isCurrent = useEvent(() => !!node && !forceUnmount && isTopLayer(node))
+  const insidePointer = React.useRef(false)
+  const insideFocus = React.useRef(false)
+  const pointerDownOutside = useEvent((event: PointerEvent) => {
+    if (!isCurrent() || !enabled || isBranch(event.target as HTMLElement, branchesProp))
       return
-    node.setAttribute('inert', '')
-    return () => node.removeAttribute('inert')
-  }, [node, highestLayerWithOutsidePointerEventsDisabled, isPointerEventsEnabled])
-
-  const isCurrent = useEvent(
-    () => !!node && !forceUnmount && orderedLayers(context.layers, doc).at(-1) === node
-  )
-  const isBranch = (target: HTMLElement) =>
-    [...context.branches, ...(branchesProp ?? [])].some((branch) =>
-      branch.contains(target)
-    )
-
-  const pointerDownOutside = usePointerDownOutside(doc, isCurrent, (event) => {
-    const target = event.target as HTMLElement
-    if (!isCurrent() || !isPointerEventsEnabled || isBranch(target)) return
     const details = createChangeEventDetails('outside-press', event, event.target, {
       interaction: 'pointer' as const,
     })
@@ -275,13 +156,8 @@ const Dismissable = createRefComponent<
     if (!details.isCanceled) onDismiss?.(details)
   })
 
-  const focusOutside = useFocusOutside(doc, (event) => {
-    const target = event.target as HTMLElement
-    if (!isCurrent() || isBranch(target)) return
-    // browser focus fixup can move focus to an ancestor of this layer (e.g. the
-    // native <dialog> element when its inner active element blurs). an ancestor
-    // gaining focus is not the user focusing elsewhere — never dismiss for it
-    if (node && target.contains(node)) return
+  const focusOutside = useEvent((event: FocusEvent) => {
+    if (!isCurrent() || isBranch(event.target as HTMLElement, branchesProp)) return
     const details = createChangeEventDetails('focus-out', event, event.target, {
       interaction: 'focus' as const,
     })
@@ -289,6 +165,17 @@ const Dismissable = createRefComponent<
     onInteractOutside?.(details)
     if (!details.isCanceled) onDismiss?.(details)
   })
+
+  useIsomorphicLayoutEffect(() => {
+    if (doc)
+      return observePointerOutside(doc, insidePointer, isCurrent, (event) => {
+        ReactDOM.flushSync(() => pointerDownOutside(event))
+      })
+  }, [doc, isCurrent, pointerDownOutside])
+
+  React.useEffect(() => {
+    if (node) return observeFocusOutside(node, insideFocus, focusOutside)
+  }, [node, focusOutside])
 
   useEscapeKeydown((event) => {
     if (!doc || event.defaultPrevented || !isCurrent() || !ownsDismissal(doc, opened))
@@ -300,93 +187,29 @@ const Dismissable = createRefComponent<
       // matching the pre-details behavior. a canceled dismiss leaves the native
       // event alone; handlers that self-close call preventDefault themselves
       event.preventDefault()
-      // Some external modal hosts (including React Native Web) listen on
-      // keyup. Consume the matching release even if this layer unmounts now.
-      if (node?.closest('[aria-modal="true"]') && doc.defaultView) {
-        consumeEscapeRelease(doc.defaultView)
-      }
+      consumeEscapeRelease(node)
       onDismiss(details)
     }
   }, doc)
 
-  /**
-   * Creation-order layer tracking. This effect only runs on mount/unmount (and
-   * when the node itself changes), NOT when `disableOutsidePointerEvents`
-   * toggles, so a prop change can't remove a layer from the stack and re-add it
-   * at the end - the layering order stays _creation order_.
-   */
+  // Pointer isolation can toggle without changing the layer's creation order.
   React.useEffect(() => {
-    if (!node) return
-    // don't add to layers when force-unmounted (dialog closed but still mounted)
-    if (forceUnmount) return
+    if (!node || forceUnmount) return
     const release = registerDismissal(node.ownerDocument, opened)
-    order.set(node, opened)
-    context.layers.add(node)
-    globalLayers.add(node)
-    dispatchUpdate(node.ownerDocument)
-    notifyLayerChange()
+    const unregister = registerLayer(node, opened)
     return () => {
       release()
-      context.layers.delete(node)
-      globalLayers.delete(node)
-      dispatchUpdate(node.ownerDocument)
-      notifyLayerChange()
+      unregister()
     }
-  }, [node, forceUnmount, context, opened])
+  }, [node, forceUnmount, opened])
 
-  /**
-   * Pointer-events tracking. This owns SYMMETRIC add/remove of the node from
-   * `layersWithOutsidePointerEventsDisabled`, the module count, and the body
-   * pointer-events style. It reruns on every `disableOutsidePointerEvents`
-   * transition, and the cleanup fully reverses the setup, so a true->false->true
-   * toggle never leaves a stale Set entry or a divergent count.
-   * Update the underlying layers in the same commit. A menu can synchronously
-   * release its isolation and focus a field in the dialog beneath it.
-   */
+  // Removing isolation and focusing an underlying field can happen in one commit.
   useIsomorphicLayoutEffect(() => {
-    if (!node) return
-    if (forceUnmount) return
-    if (!disableOutsidePointerEvents) return
-    const document = node.ownerDocument
-    if (!originalBodyPointerEvents.has(document)) {
-      originalBodyPointerEvents.set(document, document.body.style.pointerEvents)
-      document.body.style.pointerEvents = 'none'
-    }
-    context.layersWithOutsidePointerEventsDisabled.add(node)
-    layersWithPointerEventsDisabledCount++
-    dispatchUpdate(node.ownerDocument)
-    notifyLayerChange()
-    return () => {
-      context.layersWithOutsidePointerEventsDisabled.delete(node)
-      // restore the body once this was the last pointer-events-disabling layer
-      if (
-        !orderedLayers(context.layersWithOutsidePointerEventsDisabled, document).length
-      ) {
-        document.body.style.pointerEvents = originalBodyPointerEvents.get(document) ?? ''
-        originalBodyPointerEvents.delete(document)
-      }
-      // dispatch while the count is still > 0 so other layers re-render, then
-      // decrement so they observe the settled count on their next render
-      dispatchUpdate(node.ownerDocument)
-      notifyLayerChange()
-      layersWithPointerEventsDisabledCount--
-    }
-  }, [node, disableOutsidePointerEvents, forceUnmount, context])
+    if (node && !forceUnmount && disableOutsidePointerEvents) return disableOutside(node)
+  }, [node, disableOutsidePointerEvents, forceUnmount])
 
-  // Subscribe in the layout phase so a layer mounted in the same commit as a
-  // modal re-renders, and goes inert, before the first paint. A passive
-  // subscription re-rendered a frame late, leaving the lower layer clickable.
   useIsomorphicLayoutEffect(() => {
-    const handleUpdate = () => {
-      // only force re-render if we need to track layer positions for pointer-events
-      // this avoids N^2 re-renders when multiple dismissables mount/unmount
-      if (layersWithPointerEventsDisabledCount > 0) {
-        force({})
-      }
-    }
-    doc?.addEventListener(CONTEXT_UPDATE, handleUpdate)
-    if (doc) handleUpdate()
-    return () => doc?.removeEventListener(CONTEXT_UPDATE, handleUpdate)
+    if (doc) return observePointerLayer(doc, () => force({}))
   }, [doc])
 
   return (
@@ -396,25 +219,16 @@ const Dismissable = createRefComponent<
       {...(!asChild && {
         display: 'contents',
       })}
-      pointerEvents={
-        isBodyPointerEventsDisabled
-          ? isPointerEventsEnabled
-            ? 'auto'
-            : 'none'
-          : undefined
-      }
-      onFocusCapture={composeEventHandlers(
-        props.onFocusCapture,
-        focusOutside.onFocusCapture
-      )}
-      onBlurCapture={composeEventHandlers(
-        props.onBlurCapture,
-        focusOutside.onBlurCapture
-      )}
-      onPointerDownCapture={composeEventHandlers(
-        props.onPointerDownCapture,
-        pointerDownOutside.onPointerDownCapture
-      )}
+      pointerEvents={pointer ? (enabled ? 'auto' : 'none') : undefined}
+      onFocusCapture={composeEventHandlers(props.onFocusCapture, () => {
+        insideFocus.current = true
+      })}
+      onBlurCapture={composeEventHandlers(props.onBlurCapture, () => {
+        insideFocus.current = false
+      })}
+      onPointerDownCapture={composeEventHandlers(props.onPointerDownCapture, () => {
+        insidePointer.current = true
+      })}
     >
       {children}
     </Comp>
@@ -432,22 +246,13 @@ const BRANCH_NAME = 'DismissableBranch'
 const DismissableBranch = createRefComponent<ThestralUIElement, DismissableBranchProps>(
   (props, forwardedRef) => {
     const { branches: branchesProp, ...rest } = props
-    const context = React.useContext(DismissableContext)
     const ref = React.useRef<ThestralUIElement>(null)
     const composedRefs = useComposedRefs(forwardedRef, ref)
 
     React.useEffect(() => {
       const node = ref.current as HTMLElement | null
-      if (!node) return
-      // use prop-based branches if provided, otherwise fall back to global context
-      const branches = branchesProp || context.branches
-      if (node && branches) {
-        branches.add(node)
-        return () => {
-          branches.delete(node)
-        }
-      }
-    }, [branchesProp, context.branches])
+      if (node) return registerBranch(node, branchesProp)
+    }, [branchesProp])
 
     return <View asChild="except-style" {...rest} ref={composedRefs} />
   }
@@ -456,126 +261,6 @@ const DismissableBranch = createRefComponent<ThestralUIElement, DismissableBranc
 DismissableBranch.displayName = BRANCH_NAME
 
 /* -----------------------------------------------------------------------------------------------*/
-
-/**
- * Listens for `pointerdown` outside a react subtree. We use `pointerdown` rather than `pointerup`
- * to mimic layer dismissing behaviour present in OS.
- * Returns props to pass to the node we want to check for outside events.
- */
-function usePointerDownOutside(
-  document: Document | undefined,
-  isCurrent: () => boolean,
-  onPointerDownOutside?: (event: PointerEvent) => void
-) {
-  const handlePointerDownOutside = useEvent(onPointerDownOutside)
-  const isPointerInsideReactTreeRef = React.useRef(false)
-  const handleClickRef = React.useRef<(event: MouseEvent) => void>(() => {})
-
-  useIsomorphicLayoutEffect(() => {
-    const window = document?.defaultView
-    if (!document || !window) return
-    // A pointerdown that mounts the layer has already reached window capture.
-    // Only handle events whose dispatch began while this layer was mounted.
-    const observedInCapture = new WeakSet<PointerEvent>()
-    const cancelPendingClick = () =>
-      document.removeEventListener('click', handleClickRef.current)
-    const capturePointerDown = (event: PointerEvent) => {
-      cancelPendingClick()
-      isPointerInsideReactTreeRef.current = false
-      if (isCurrent()) observedInCapture.add(event)
-    }
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        observedInCapture.delete(event) &&
-        event.target &&
-        !isPointerInsideReactTreeRef.current
-      ) {
-        function handlePointerDownOutsideEvent() {
-          if (handlePointerDownOutside) {
-            ReactDOM.flushSync(() => handlePointerDownOutside(event))
-          }
-        }
-
-        /**
-         * On touch devices, we need to wait for a click event because browsers implement
-         * a ~350ms delay between the time the user stops touching the display and when the
-         * browser executres events. We need to ensure we don't reactivate pointer-events within
-         * this timeframe otherwise the browser may execute events that should have been prevented.
-         *
-         * Additionally, this also lets us deal automatically with cancellations when a click event
-         * isn't raised because the page was considered scrolled/drag-scrolled, long-pressed, etc.
-         *
-         * This is why we also continuously remove the previous listener, because we cannot be
-         * certain that it was raised, and therefore cleaned-up.
-         */
-        if (event.pointerType === 'touch') {
-          handleClickRef.current = (click: MouseEvent) => {
-            if (click.target === event.target) handlePointerDownOutsideEvent()
-          }
-          document.addEventListener('click', handleClickRef.current, { once: true })
-        } else {
-          handlePointerDownOutsideEvent()
-        }
-      }
-      isPointerInsideReactTreeRef.current = false
-    }
-    window.addEventListener('pointerdown', capturePointerDown, true)
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('pointercancel', cancelPendingClick, true)
-    document.addEventListener('contextmenu', cancelPendingClick, true)
-    return () => {
-      window.removeEventListener('pointerdown', capturePointerDown, true)
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('pointercancel', cancelPendingClick, true)
-      document.removeEventListener('contextmenu', cancelPendingClick, true)
-      cancelPendingClick()
-    }
-  }, [document, handlePointerDownOutside, isCurrent])
-
-  return {
-    // ensures we check React component tree (not just DOM tree)
-    onPointerDownCapture: () => {
-      isPointerInsideReactTreeRef.current = true
-    },
-  }
-}
-
-/**
- * Listens for when focus happens outside a react subtree.
- * Returns props to pass to the root (node) of the subtree we want to check.
- */
-function useFocusOutside(
-  document: Document | undefined,
-  onFocusOutside?: (event: FocusEvent) => void
-) {
-  const handleFocusOutside = useEvent(onFocusOutside)
-  const isFocusInsideReactTreeRef = React.useRef(false)
-
-  React.useEffect(() => {
-    if (!document) return
-    const handleFocus = (event: FocusEvent) => {
-      if (event.target && !isFocusInsideReactTreeRef.current) {
-        handleFocusOutside?.(event)
-      }
-    }
-    document.addEventListener('focusin', handleFocus)
-    return () => document.removeEventListener('focusin', handleFocus)
-  }, [document, handleFocusOutside])
-
-  return {
-    onFocusCapture: () => {
-      isFocusInsideReactTreeRef.current = true
-    },
-    onBlurCapture: () => {
-      isFocusInsideReactTreeRef.current = false
-    },
-  }
-}
-
-function dispatchUpdate(document: Document) {
-  const event = new CustomEvent(CONTEXT_UPDATE)
-  document.dispatchEvent(event)
-}
 
 export { Dismissable, DismissableBranch }
 

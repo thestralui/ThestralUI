@@ -69,10 +69,12 @@ function update(doc: Document) {
   }
 }
 
-export function registerModal(doc: Document, modal: Modal) {
+export function registerModal(destination: PortalHost, modal: Modal) {
+  const doc = destination.ownerDocument
   let state = documents.get(doc)
   if (!state) {
-    const observer = new MutationObserver(() => update(doc))
+    const Observer = doc.defaultView?.MutationObserver ?? MutationObserver
+    const observer = new Observer(() => update(doc))
     state = { modals: new Set(), isolated: new Set(), observer }
     documents.set(doc, state)
     // Portals, including ones owned by the active modal, can mount after it.
@@ -93,6 +95,12 @@ export function registerModal(doc: Document, modal: Modal) {
       documents.delete(doc)
     }
   }
+}
+
+export function initialDestination(
+  doc: PortalHost['ownerDocument'] | undefined
+): PortalHost | null {
+  return doc?.body ?? null
 }
 
 export function observeDestination(

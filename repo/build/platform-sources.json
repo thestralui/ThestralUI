@@ -423,6 +423,7 @@
     "web/src/input/webPressKeys.ts": "core/web/src/helpers/webPressKeys.ts",
     "web/src/motion/animated-number.tsx": "core/animations-css/src/animated-number.tsx",
     "web/src/motion/css-driver.tsx": "core/animations-css/src/css-driver.tsx",
+    "web/src/overlay/dismissable.ts": "ui/dismissable/src/dismissableHost.ts",
     "web/src/overlay/dismissal-order.ts": [
       "ui/dismissable/src/dismissalOrder.ts",
       "ui/sheet/src/dismissalOrder.ts"
@@ -432,10 +433,14 @@
       "core/floating/src/flushSync.ts",
       "ui/popper/src/flushSync.ts"
     ],
+    "web/src/overlay/focus-guards.ts": "ui/focus-guard/src/retainGuards.ts",
     "web/src/overlay/focus-registry.ts": "ui/focusable/src/registerFocusable.ts",
+    "web/src/overlay/focus-trap.ts": "ui/focus-scope/src/trapFocus.ts",
     "web/src/overlay/idle/errors.ts": "packages/use-async/src/errors.ts",
     "web/src/overlay/idle/idle.ts": "packages/use-async/src/idle.ts",
     "web/src/overlay/idle/sleep.ts": "packages/use-async/src/sleep.ts",
+    "web/src/overlay/portal.ts": "ui/portal/src/modalAccessibility.ts",
+    "web/src/overlay/relocate.ts": "ui/adapt/src/relocate.ts",
     "web/src/overlay/roving-focus.ts": "ui/roving-focus/src/rovingFocus.ts",
     "web/src/overlay/scroll-lock.ts": "ui/remove-scroll/src/useDisableScroll.ts",
     "web/src/react-native-compat/Alert/index.tsx": "packages/react-native-web-lite/src/Alert/index.tsx",
