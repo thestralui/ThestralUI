@@ -1,3 +1,5 @@
+'use client'
+
 import { normalizeColor } from './platform/core/style/to-css/normalizeColor'
 import { bindFontVariables } from '@thestralui/ui/runtime/ports/fontVariables'
 import * as fontVariablesHost from '@thestralui/web/styling/font-variables'
