@@ -184,3 +184,57 @@ export function useScrollHost(
 
   return { scrollNodeRef, innerViewRef, setScrollNodeRef, handleScroll }
 }
+
+export function observeScrollPages(
+  node: HTMLElement,
+  content: HTMLElement,
+  trackFocus: boolean,
+  horizontal: boolean | undefined,
+  pagingEnabled: boolean | undefined,
+  setPageCount: (pages: number) => void
+) {
+  const measure = () => {
+    const viewport = horizontal ? node.clientWidth : node.clientHeight
+    if (!viewport) return
+    // The old snap anchors can extend beyond the new content after a list
+    // shrinks. Measuring the scrollport would count those obsolete pages.
+    const extent = pagingEnabled
+      ? pageExtent(node, content, horizontal)
+      : horizontal
+        ? node.scrollWidth
+        : node.scrollHeight
+    if (trackFocus) node.tabIndex = extent > viewport ? 0 : -1
+    if (pagingEnabled) setPageCount(Math.ceil(extent / viewport))
+  }
+  measure()
+  const Observer = node.ownerDocument.defaultView?.ResizeObserver
+  if (!Observer) return
+  const observer = new Observer(measure)
+  observer.observe(node)
+  observer.observe(content)
+  return () => observer.disconnect()
+}
+
+function pageExtent(node: HTMLElement, content: HTMLElement, horizontal = false) {
+  const view = node.ownerDocument.defaultView!
+  const portStyle = view.getComputedStyle(node)
+  const contentStyle = view.getComputedStyle(content)
+  if (horizontal) {
+    const start =
+      portStyle.direction === 'rtl'
+        ? node.clientWidth - content.offsetLeft - content.offsetWidth
+        : content.offsetLeft
+    return (
+      start +
+      Math.max(content.offsetWidth, content.scrollWidth) +
+      parseFloat(contentStyle.marginInlineEnd) +
+      parseFloat(portStyle.paddingInlineEnd)
+    )
+  }
+  return (
+    content.offsetTop +
+    Math.max(content.offsetHeight, content.scrollHeight) +
+    parseFloat(contentStyle.marginBottom) +
+    parseFloat(portStyle.paddingBottom)
+  )
+}

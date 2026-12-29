@@ -129,10 +129,187 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/switch"
     },
+    "ui/src/components/layout/aspect-ratio/aspect-ratio.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/aspect-ratio": "./ratioSupport",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/androidMediaSize": "@thestralui/web/internal-runtime",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/ensure-flexed/ensure-flexed.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core"
+    },
+    "ui/src/components/layout/fast-list/fast-list.parts.native.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/frames": "./frameClock",
+      "../../../runtime/ports/list-native": "./legend.native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../runtime/ports/screen-reader": "./screenReader.native"
+    },
+    "ui/src/components/layout/fast-list/fast-list.parts.tsx": {
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/ports/list": "./legend",
+      "../../../runtime/ports/rail": "./railLayout"
+    },
+    "ui/src/components/layout/fast-list/fast-list.shared.tsx": {
+      "../../../runtime/ports/list": "./legend",
+      "../../../runtime/ports/list-native": "./legend.native",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types"
+    },
+    "ui/src/components/layout/fast-list/horizontal-rail.tsx": {
+      "../../../runtime/ports/list": "./legend",
+      "../../../runtime/ports/rail": "./railLayout",
+      "../../../runtime/ports/reduced-motion": "./reducedMotion",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core"
+    },
+    "ui/src/components/layout/grid/grid-props.ts": {
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/grid/grid.parts.native.tsx": {
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/grid/grid.parts.tsx": {
+      "../../../styling/styled": "@thestralui/core"
+    },
+    "ui/src/components/layout/group/button-group-gap.native.ts": {
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/isThestralUIElement": "@thestralui/core"
+    },
+    "ui/src/components/layout/group/control-group.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/native-controls": "@thestralui/native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/isThestralUIElement": "@thestralui/core"
+    },
+    "ui/src/components/layout/group/group.parts.tsx": {
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/group-direction": "./rowDirection",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/mergeSlotStyleProps": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../stack": "@thestralui/stacks"
+    },
+    "ui/src/components/layout/group/mirror-group-edges.native.ts": {
+      "../../../runtime/ports/native-host": "react-native"
+    },
+    "ui/src/components/layout/scroll-view/scroll-view.parts.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/native-controls": "@thestralui/native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../runtime/ports/scroll-region": "./scrollRegion",
+      "../../../styling/hosts": "@thestralui/web",
+      "../../../styling/isThestralUIComponent": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/GetRef": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/useStyle": "@thestralui/web"
+    },
+    "ui/src/components/layout/scroll-view/scroll-view.parts.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/GetRef": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/layout/scroll-view/web-scroll-view.tsx": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/event": "@thestralui/web",
+      "../../../runtime/ports/scroll-host": "./scrollHost",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/types/RNExclusiveTypes": "@thestralui/web",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/layout/separator/separator.parts.tsx": {
+      "../../../../../core/src/controls/platform": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/systemComponents": "@thestralui/core"
+    },
     "ui/src/components/layout/separator/separator.skin.tsx": {
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
       "./index": "@thestralui/separator"
+    },
+    "ui/src/components/layout/shapes/circle.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/layout/shapes/get-shape-size.tsx": {
+      "../../../styling/resolveSizing": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/layout/shapes/square.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../stack": "@thestralui/stacks"
+    },
+    "ui/src/components/layout/shapes/with-shape.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../styling/config": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/systemComponents": "@thestralui/web",
+      "../../../styling/theme/useTheme": "@thestralui/web",
+      "../../../styling/theme/useThemeName": "@thestralui/web"
+    },
+    "ui/src/components/layout/shapes/with-shape.tsx": {
+      "../../../styling/ComponentContext": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/html/html": "@thestralui/web"
+    },
+    "ui/src/components/layout/spacer/spacer.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/stack/content-container.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/stack/stack.parts.tsx": {
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/layout/stack/x-stack.tsx": {
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core"
+    },
+    "ui/src/components/layout/stack/y-stack.tsx": {
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core"
+    },
+    "ui/src/components/layout/stack/z-stack.tsx": {
+      "../../../styling/styled": "@thestralui/core"
     },
     "ui/src/components/navigation/tabs/tabs.skin.tsx": {
       "../../../styling/Text": "@thestralui/core",
@@ -247,8 +424,51 @@
     "components/forms/slider/slider.skin.tsx": "ui/thestralui/src/components/Slider.tsx",
     "components/forms/switch/switch.manifest.ts": "ui/thestralui/src/components/Switch.manifest.ts",
     "components/forms/switch/switch.skin.tsx": "ui/thestralui/src/components/Switch.tsx",
+    "components/layout/aspect-ratio/aspect-ratio.parts.tsx": "ui/aspect-ratio/src/AspectRatio.tsx",
+    "components/layout/aspect-ratio/index.ts": "ui/aspect-ratio/src/index.ts",
+    "components/layout/ensure-flexed/ensure-flexed.parts.tsx": "ui/thestralui/src/views/EnsureFlexed.tsx",
+    "components/layout/fast-list/fast-list.parts.native.tsx": "ui/fast-list/src/FastList.native.tsx",
+    "components/layout/fast-list/fast-list.parts.tsx": "ui/fast-list/src/FastList.tsx",
+    "components/layout/fast-list/fast-list.shared.tsx": "ui/fast-list/src/shared.tsx",
+    "components/layout/fast-list/horizontal-rail.tsx": "ui/fast-list/src/HorizontalRail.tsx",
+    "components/layout/fast-list/index.ts": "ui/fast-list/src/index.ts",
+    "components/layout/grid/grid-props.ts": "ui/stacks/src/gridProps.ts",
+    "components/layout/grid/grid.model.ts": "ui/stacks/src/fitVisibleItems.ts",
+    "components/layout/grid/grid.parts.native.tsx": "ui/stacks/src/ResponsiveGrid.native.tsx",
+    "components/layout/grid/grid.parts.tsx": "ui/stacks/src/ResponsiveGrid.tsx",
+    "components/layout/group/button-group-gap.native.ts": "ui/group/src/buttonGroupGap.native.ts",
+    "components/layout/group/button-group-gap.ts": "ui/group/src/buttonGroupGap.ts",
+    "components/layout/group/control-group.native.tsx": "ui/group/src/controlGroup.native.tsx",
+    "components/layout/group/control-group.tsx": "ui/group/src/controlGroup.tsx",
+    "components/layout/group/group.parts.tsx": "ui/group/src/Group.tsx",
+    "components/layout/group/index.ts": "ui/group/src/index.ts",
+    "components/layout/group/mirror-group-edges.native.ts": "ui/group/src/mirrorGroupEdges.native.ts",
+    "components/layout/group/mirror-group-edges.ts": "ui/group/src/mirrorGroupEdges.ts",
+    "components/layout/group/use-indexed-children.tsx": "ui/group/src/useIndexedChildren.tsx",
+    "components/layout/scroll-view/index.ts": "ui/scroll-view/src/index.ts",
+    "components/layout/scroll-view/scroll-view.parts.native.tsx": "ui/scroll-view/src/ScrollView.native.tsx",
+    "components/layout/scroll-view/scroll-view.parts.tsx": "ui/scroll-view/src/ScrollView.tsx",
+    "components/layout/scroll-view/web-scroll-view.tsx": "ui/scroll-view/src/WebScrollView.tsx",
+    "components/layout/scroll-view/web.ts": "ui/scroll-view/src/web.ts",
+    "components/layout/separator/index.ts": "ui/separator/src/index.ts",
     "components/layout/separator/separator.manifest.ts": "ui/thestralui/src/components/Separator.manifest.ts",
+    "components/layout/separator/separator.parts.tsx": "ui/separator/src/Separator.tsx",
     "components/layout/separator/separator.skin.tsx": "ui/thestralui/src/components/Separator.tsx",
+    "components/layout/shapes/circle.tsx": "ui/shapes/src/Circle.tsx",
+    "components/layout/shapes/get-shape-size.tsx": "ui/shapes/src/getShapeSize.tsx",
+    "components/layout/shapes/index.ts": "ui/shapes/src/index.ts",
+    "components/layout/shapes/square.tsx": "ui/shapes/src/Square.tsx",
+    "components/layout/shapes/with-shape.native.tsx": "ui/shapes/src/withShape.native.tsx",
+    "components/layout/shapes/with-shape.tsx": "ui/shapes/src/withShape.tsx",
+    "components/layout/spacer/index.ts": "ui/spacer/src/index.ts",
+    "components/layout/spacer/spacer.parts.tsx": "ui/spacer/src/Spacer.tsx",
+    "components/layout/stack/content-column-style.ts": "ui/stacks/src/contentColumnStyle.ts",
+    "components/layout/stack/content-container.tsx": "ui/stacks/src/ContentContainer.tsx",
+    "components/layout/stack/index.ts": "ui/stacks/src/index.ts",
+    "components/layout/stack/stack.parts.tsx": "ui/stacks/src/Stacks.tsx",
+    "components/layout/stack/x-stack.tsx": "ui/stacks/src/XStack.tsx",
+    "components/layout/stack/y-stack.tsx": "ui/stacks/src/YStack.tsx",
+    "components/layout/stack/z-stack.tsx": "ui/stacks/src/ZStack.tsx",
     "components/navigation/tabs/tabs.manifest.ts": "ui/thestralui/src/components/Tabs.manifest.ts",
     "components/navigation/tabs/tabs.skin.tsx": "ui/thestralui/src/components/Tabs.tsx",
     "components/overlays/alert-dialog/alert-dialog.manifest.ts": "ui/thestralui/src/components/AlertDialog.manifest.ts",
@@ -272,5 +492,10 @@
     "components/typography/label/label.skin.tsx": "ui/thestralui/src/components/Label.tsx",
     "components/use-control-size.manifest.ts": "ui/thestralui/src/components/useControlSize.manifest.ts"
   },
-  "platforms": {}
+  "platforms": {
+    "web/src/environment/component-frames.ts": [
+      "ui/fast-list/src/frameClock.ts"
+    ],
+    "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts"
+  }
 }

@@ -41,5 +41,6 @@ export declare function useScrollHost(forwardedRef: React.ForwardedRef<any>, hor
     setScrollNodeRef: (node: any) => void;
     handleScroll: (e: React.UIEvent<ScrollNode>) => void;
 };
+export declare function observeScrollPages(node: HTMLElement, content: HTMLElement, trackFocus: boolean, horizontal: boolean | undefined, pagingEnabled: boolean | undefined, setPageCount: (pages: number) => void): (() => void) | undefined;
 export {};
 //# sourceMappingURL=scrollHost.d.ts.map

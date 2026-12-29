@@ -1,12 +1,12 @@
-import { type RNViewProps, type StackNonStyleProps, type ViewProps, type StylePiece } from '@thestralui/web';
+import { type ViewProps, type RNViewProps, type StackNonStyleProps, type StylePiece } from '@thestralui/web';
 import type { ScrollViewProps as NativeScrollViewProps } from '@thestralui/react-native-types';
 import * as React from 'react';
 export interface ScrollViewMethods {
     getScrollResponder: () => any;
-    getScrollableNode: () => HTMLElement;
-    getInnerViewNode: () => HTMLElement;
-    getInnerViewRef: () => HTMLElement;
-    getNativeScrollRef: () => HTMLElement;
+    getScrollableNode: () => React.ComponentRef<'span'>;
+    getInnerViewNode: () => React.ComponentRef<'span'>;
+    getInnerViewRef: () => React.ComponentRef<'span'>;
+    getNativeScrollRef: () => React.ComponentRef<'span'>;
     scrollTo: (options?: {
         x?: number;
         y?: number;
@@ -17,7 +17,7 @@ export interface ScrollViewMethods {
     }) => void;
     flashScrollIndicators: () => void;
 }
-export type ScrollViewRef = HTMLElement & ScrollViewMethods;
+export type ScrollViewRef = React.ComponentRef<'span'> & ScrollViewMethods;
 export type WebScrollEvent = {
     nativeEvent: {
         contentOffset: {

@@ -1,4 +1,4 @@
-import type { GetProps, GetRef, StylePiece, StackStyleBase, TamaDefer, ThestralUIComponent, ThestralUIComponentPropsBaseBase } from '@thestralui/web';
+import type { GetProps, StylePiece, StackStyleBase, TamaDefer, ThestralUIComponent, ThestralUIComponentPropsBaseBase, GetRef } from '@thestralui/web';
 import React from 'react';
 import { type ScrollViewInstance, type ScrollViewProps as ReactNativeScrollViewProps } from 'react-native';
 type NativeScrollViewProps = Omit<ReactNativeScrollViewProps, 'contentContainerStyle'> & {
