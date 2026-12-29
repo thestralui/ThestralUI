@@ -1,6 +1,6 @@
 /**
  * Generates the regular-ThestralUI `html` namespace into
- * `code/core/web/src/dom/html.tsx`, from the tables.
+ * `packages/ui/src/styling/html/html.tsx`, from the tables.
  *
  *   bun run --cwd code/core/dom generate:html
  *

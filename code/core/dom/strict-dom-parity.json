@@ -399,7 +399,7 @@
       ],
       "thestraluiSources": [
         "code/core/web/src/dom/index.native.ts:1-28",
-        "code/core/web/src/dom/primitives.native.tsx:85-100",
+        "packages/ui/src/styling/html/frames.tsx:94-108",
         "code/core/web/package.json:53-63",
         "code/core/core/package.json:76-87",
         "code/ui/thestralui/package.json:58-69",
@@ -427,8 +427,8 @@
       ],
       "thestraluiSources": [
         "packages/core/src/html/tables/tags.ts:1-546",
-        "code/core/dom/src/props.ts:1-699",
-        "code/core/web/src/dom/html.tsx:93-206"
+        "packages/ui/src/styling/html/props.ts:1-699",
+        "packages/ui/src/styling/html/html.tsx:93-206"
       ],
       "thestraluiTests": [
         "code/core/dom/src/__tests__/conformance.test.ts",
@@ -452,7 +452,7 @@
       "thestraluiSources": [
         "devtools/compiler/static/src/compilerHost.ts:443-473",
         "devtools/compiler/static/src/compilerHost.ts:640-705",
-        "code/core/web/src/dom/html.tsx:70-206"
+        "packages/ui/src/styling/html/html.tsx:70-206"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/domConformance.web.test.tsx",
@@ -478,8 +478,8 @@
         "devtools/compiler/static/src/compilerHost.ts:1450-1455",
         "devtools/compiler/static/src/compilerHost.ts:1925-2042",
         "devtools/compiler/static/src/native-output/dom.ts:34-161",
-        "code/core/web/src/dom/primitives.native.tsx:33-41",
-        "code/core/web/src/dom/primitives.native.tsx:342-376",
+        "packages/ui/src/styling/html/frames.tsx",
+        "packages/ui/src/styling/html/frames.tsx:355-388",
         "packages/platforms/native/src/rendering/html.tsx:213-313"
       ],
       "thestraluiTests": [
@@ -521,7 +521,7 @@
       ],
       "thestraluiSources": [
         "devtools/compiler/static/src/compilerHost.ts:277-441",
-        "code/core/web/src/dom/primitives.native.tsx:360-376",
+        "packages/ui/src/styling/html/frames.tsx:373-388",
         "packages/platforms/native/src/rendering/html.tsx:268-313"
       ],
       "thestraluiTests": [
@@ -545,7 +545,7 @@
         "packages/core/src/html/tables/events.ts:1-175",
         "packages/platforms/native/src/rendering/html-events.ts:1-98",
         "packages/platforms/native/src/rendering/html.tsx:213-313",
-        "code/core/web/src/dom/primitives.native.tsx:342-376"
+        "packages/ui/src/styling/html/frames.tsx:355-388"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx",
@@ -567,8 +567,8 @@
       ],
       "thestraluiSources": [
         "packages/platforms/native/src/rendering/html.tsx:33-211",
-        "code/core/web/src/dom/primitives.native.tsx:102-111",
-        "code/core/web/src/dom/primitives.native.tsx:284-290"
+        "packages/ui/src/styling/html/frames.tsx:110-119",
+        "packages/ui/src/styling/html/frames.tsx:296-302"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx"
@@ -661,8 +661,8 @@
       ],
       "thestraluiSources": [
         "devtools/compiler/static/src/compilerHost.ts:1946-2028",
-        "code/core/web/src/dom/primitives.native.tsx:113-290",
-        "code/core/web/src/dom/primitives.native.tsx:378-484"
+        "packages/ui/src/styling/html/frames.tsx:121-302",
+        "packages/ui/src/styling/html/frames.tsx:390-510"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/domConformance.native.test.tsx",
@@ -690,10 +690,10 @@
         "packages/core/src/style/parse/valueParser.ts:1-169",
         "packages/core/src/style/expand/families/transformFamily.ts:1-575",
         "packages/core/src/style/expand/transition/transition.ts:1-553",
-        "code/core/web/src/helpers/getSplitStyles.tsx:2340-2416",
+        "packages/ui/src/styling/getSplitStyles.tsx:2354-2430",
         "packages/core/src/style/resolve/precedence.ts:220-282",
         "packages/core/src/style/resolve/precedence.ts:284-313",
-        "code/core/web/src/helpers/getSplitStyles.tsx:2637-2647"
+        "packages/ui/src/styling/getSplitStyles.tsx:2651-2661"
       ],
       "thestraluiTests": [
         "tests/compiler/static/tests/flatValues.web.test.tsx",
@@ -760,8 +760,8 @@
       ],
       "thestraluiSources": [
         "packages/platforms/native/src/rendering/html.tsx:213-313",
-        "code/core/web/src/dom/primitives.native.tsx:342-484",
-        "code/core/web/src/views/Slot.tsx:18-69"
+        "packages/ui/src/styling/html/frames.tsx:355-510",
+        "packages/ui/src/styling/Slot.tsx:19-70"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPrimitives.native.test.tsx",
@@ -781,9 +781,9 @@
         "apps/platform-tests/README.md:1-3"
       ],
       "thestraluiSources": [
-        "code/core/web/src/dom/html.tsx:100-206",
+        "packages/ui/src/styling/html/html.tsx:100-206",
         "packages/platforms/native/src/rendering/html.tsx:213-313",
-        "code/core/web/src/dom/primitives.native.tsx:342-484"
+        "packages/ui/src/styling/html/frames.tsx:355-510"
       ],
       "thestraluiTests": [
         "code/core/core-test/domPlatformRuntime.web.test.tsx",
