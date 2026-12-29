@@ -114,7 +114,7 @@ describe('create-thestralui CLI', () => {
     expect(fs.readFileSync(path.join(projectPath, '.npmrc'), 'utf8')).toBe(
       `@thestralui:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}\n`
     )
-    expect(pkg.dependencies['@thestralui/config']).toBe(
+    expect(pkg.dependencies['thestralui/presets/v6']).toBe(
       `^${readManifest(path.join(root, workspaceManifests.config)).version}`
     )
     expect(pkg.devDependencies['@thestralui/vite-plugin']).toBe(
@@ -183,7 +183,7 @@ describe('create-thestralui CLI with --template flag', () => {
     })
     expect(
       readManifest(path.join(projectPath, 'package.json')).dependencies[
-        '@thestralui/config'
+        'thestralui/presets/v6'
       ]
     ).toBe('^99.0.1')
     expect(fs.readFileSync(path.join(projectPath, 'fixture-ref.txt'), 'utf8')).toBe(
@@ -221,14 +221,14 @@ it('scaffolds Expo and Next with a local design workspace and released library v
   }
   expect(
     readManifest(path.join(project, 'apps/next/package.json')).dependencies[
-      '@thestralui/core'
+      'thestralui/styling'
     ]
   ).toBe(readManifest(path.join(root, workspaceManifests.core)).version)
   const design = readManifest(path.join(project, 'packages/design/package.json'))
   expect(design.dependencies.thestralui).toBe(
     `npm:@thestralui/thestralui@${readManifest(path.join(root, workspaceManifests.thestralui)).version}`
   )
-  expect(design.dependencies['@thestralui/config']).toBe(
+  expect(design.dependencies['thestralui/presets/v6']).toBe(
     readManifest(path.join(root, workspaceManifests.config)).version
   )
   expect(fs.readFileSync(path.join(project, '.npmrc'), 'utf8')).toContain(
@@ -294,6 +294,6 @@ it('generates an app from the exact release recorded in the installed CLI', () =
     `\${NODE_AUTH_TOKEN}`
   )
   expect(manifest.dependencies.thestralui).toBe(`npm:@thestralui/thestralui@${release}`)
-  expect(manifest.dependencies['@thestralui/config']).toBe(release)
+  expect(manifest.dependencies['thestralui/presets/v6']).toBe(release)
   expect(manifest.devDependencies['@thestralui/vite-plugin']).toBe(release)
 })
