@@ -1,3 +1,4 @@
+import { attachInput } from '../state/inputState'
 import { isServer, isWeb } from '../../runtime/environment'
 import { getSetting, runtime } from '../config'
 import { formatDiagnostic } from '../../runtime/formatDiagnostic'
@@ -47,6 +48,7 @@ function mediaStore() {
 }
 
 export const configureMedia = (config: ThestralUIInternalConfig) => {
+  if (isWeb && !isServer) attachInput()
   const store = mediaStore()
   store.unlisten()
   const media = config.media ?? {}

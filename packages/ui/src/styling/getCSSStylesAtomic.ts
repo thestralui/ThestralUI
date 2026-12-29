@@ -26,8 +26,8 @@ import {
   type DirectAtomicState,
   type AtomicSlotEntry,
   type SlotIdentity,
-} from './atomicSlotCache'
-export type { AtomicSlotEntry, SlotIdentity } from './atomicSlotCache'
+} from '../runtime/atomicSlotCache'
+export type { AtomicSlotEntry, SlotIdentity } from '../runtime/atomicSlotCache'
 
 function normalizeAtomicValue(value: any, property: string) {
   return normalizeValueWithProperty(
@@ -37,7 +37,7 @@ function normalizeAtomicValue(value: any, property: string) {
 }
 
 export function registerAtomicSlot(
-  state: DirectAtomicState,
+  state: DirectAtomicState & GetStyleState,
   atomicKey: string,
   entries: readonly AtomicSlotEntry[]
 ) {

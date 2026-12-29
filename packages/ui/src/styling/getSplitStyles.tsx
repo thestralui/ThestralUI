@@ -507,7 +507,7 @@ function contributeProp(
         )
         const pieceOriginals =
           process.env.NODE_ENV === 'development' && shouldTrackStyleTokenProvenance
-            ? styleOriginalValues.get(style[stylePieceSymbol].styleObject)
+            ? styleOriginalValues().get(style[stylePieceSymbol].styleObject)
             : undefined
         for (const key in resolvedPiece) {
           if (resolvedPiece[key] == null) continue
@@ -517,7 +517,7 @@ function contributeProp(
       }
       const styleOriginals =
         process.env.NODE_ENV === 'development' && shouldTrackStyleTokenProvenance
-          ? styleOriginalValues.get(style)
+          ? styleOriginalValues().get(style)
           : undefined
       for (const authoredKey in style) {
         const value = style[authoredKey]
@@ -536,7 +536,7 @@ function contributeProp(
         }
         const nativeFontSource =
           process.env.THESTRALUI_TARGET === 'native' && key === 'fontFamily'
-            ? styleOriginalValues.get(style)?.fontFamily
+            ? styleOriginalValues().get(style)?.fontFamily
             : undefined
         // the style prop is the inline style attribute, as in react: a plain
         // value never becomes an atomic class, so element.style reads it back
@@ -1856,7 +1856,7 @@ export const getSplitStyles: StyleSplitter = (
         if (style) {
           // A styled wrapper forwards a resolved RN family, which may contain CSS punctuation.
           if (isHOC && style.fontFamily) {
-            styleOriginalValues.set(style, {
+            styleOriginalValues().set(style, {
               fontFamily: styleState.fontFamily ?? style.fontFamily,
             })
           }
@@ -2227,7 +2227,7 @@ const resolveStyleObject = (
   const { conf, styleProps } = styleState
   const styleOut: TextStyle & Record<string, unknown> = {}
   let originalValues: Record<string, any> | undefined
-  const styleInOriginalValues = styleOriginalValues.get(styleIn)
+  const styleInOriginalValues = styleOriginalValues().get(styleIn)
   const childState: GetStyleState = {
     ...styleState,
     classNames: {},
@@ -2275,7 +2275,7 @@ const resolveStyleObject = (
     fixStyles(styleOut)
   }
   if (originalValues) {
-    styleOriginalValues.set(styleOut, originalValues)
+    styleOriginalValues().set(styleOut, originalValues)
   }
   return styleOut
 }

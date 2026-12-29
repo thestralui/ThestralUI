@@ -11,6 +11,9 @@ export interface Runtime<Config> {
   pending?: boolean
   motion?: unknown
   styling?: object
+  classes?: WeakMap<object, Record<string, string>>
+  originals?: WeakMap<object, Record<string, unknown>>
+  tokens?: object
   input?: { release?(): void }
   media?: { unlisten(): void }
   queries?: object
@@ -31,6 +34,8 @@ export function getRuntime<Config = unknown>(): Runtime<Config> {
       this.input?.release?.()
       this.input = this.media = this.queries = this.themes = this.styling = undefined
       this.config = this.evaluationConfig = undefined
+      this.classes = this.originals = this.tokens = undefined
+      this.profile = this.willPrint = this.avoidTracking = undefined
       this.warned = this.pending = undefined
     },
   } as Runtime<Config>)

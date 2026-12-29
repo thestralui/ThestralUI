@@ -232,6 +232,10 @@
       "../styling/types/types": "@thestralui/web",
       "../styling/useStyle": "@thestralui/web"
     },
+    "ui/src/runtime/atomicSlotCache.ts": {
+      "../../../core/src/style/hash": "@thestralui/helpers",
+      "../../../core/src/style/to-css/types": "@thestralui/helpers"
+    },
     "ui/src/runtime/constants.ts": {
       "./ports/styleAttributes": "../helpers/styleAttributes"
     },
@@ -243,9 +247,6 @@
       "../runtime/ports/eventHandling": "../eventHandling",
       "../runtime/refs": "@thestralui/compose-refs",
       "./hosts": "../setupHooks"
-    },
-    "ui/src/styling/atomicSlotCache.ts": {
-      "./helpers": "@thestralui/helpers"
     },
     "ui/src/styling/compiled/_withNativeStyle.tsx": {
       "../../runtime/environment": "@thestralui/constants",
@@ -676,6 +677,7 @@
     "performance/frames.ts": "core/helpers-thestralui/src/performance/observeFrames.ts",
     "performance/timings.ts": "core/helpers-thestralui/src/performance/measurements.ts",
     "performance/useMeasuredStyle.ts": "core/helpers-thestralui/src/performance/useMeasuredStyle.ts",
+    "runtime/atomicSlotCache.ts": "core/web/src/helpers/atomicSlotCache.ts",
     "runtime/componentDisplayName.ts": "core/web/src/helpers/componentDisplayName.ts",
     "runtime/constants.ts": "core/web/src/constants/constants.ts",
     "runtime/event/index.ts": "core/use-event/src/index.ts",
@@ -707,7 +709,6 @@
     "styling/ThemeConfigContext.ts": "core/web/src/contexts/ThemeConfigContext.ts",
     "styling/View.tsx": "core/web/src/views/View.tsx",
     "styling/androidMediaSize.ts": "core/web/src/helpers/androidMediaSize.ts",
-    "styling/atomicSlotCache.ts": "core/web/src/helpers/atomicSlotCache.ts",
     "styling/compiled/_withNativeStyle.tsx": "core/web/src/_withNativeStyle.tsx",
     "styling/compiled/_withStableStyle.tsx": "core/web/src/_withStableStyle.tsx",
     "styling/compiled/scope.ts": "core/web/src/helpers/scope.ts",

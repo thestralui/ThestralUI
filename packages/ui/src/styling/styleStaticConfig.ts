@@ -25,7 +25,7 @@ export function getStyleStaticConfig(
     conf,
     getComponentStyleProps(staticConfig),
     (definition, layer) => {
-      const piece = createStylePiece(definition, layer)
+      const piece = createStylePiece(definition)
       if (process.env.THESTRALUI_TARGET === 'web')
         compileStylePieceRuntime(piece, layer ?? 'style')
       return piece

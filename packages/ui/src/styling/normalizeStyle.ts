@@ -31,11 +31,12 @@ export function normalizeStyle(
 ) {
   const result = normalize(
     operations,
-    styleOriginalValues.get(style),
+    styleOriginalValues().get(style),
     style,
     disableNormalize,
     mergeTransforms
   )
-  if (result.originalValues) styleOriginalValues.set(result.style, result.originalValues)
+  if (result.originalValues)
+    styleOriginalValues().set(result.style, result.originalValues)
   return result.style
 }

@@ -124,16 +124,13 @@ export const getConfigMaybe = () => {
   return getConfigFromGlobalOrLocal()
 }
 
-let tokens: TokensParsed
 export function setTokens(next: TokensParsed) {
-  tokens = next
+  runtime().tokens = next
 }
 
-// prefer the config over the module local: a project can load two copies of this
-// package, and only the one that ran createThestralUI filled its local. the config
-// travels with the runtime so either copy reaches it
+// During setup, token parsing can precede publication of the completed config.
 const getTokensParsed = (): TokensParsed =>
-  getConfigFromGlobalOrLocal()?.tokensParsed ?? tokens
+  getConfigFromGlobalOrLocal()?.tokensParsed ?? (runtime().tokens as TokensParsed)
 
 export const getTokens = (): TokensParsed => {
   if (!isProd && process.env.NODE_ENV === 'development') {

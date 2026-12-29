@@ -1,5 +1,5 @@
-import { simpleHash, type StyleObject } from './helpers'
-import type { GetStyleState } from './types/types'
+import { simpleHash } from '../../../core/src/style/hash'
+import { type StyleObject } from '../../../core/src/style/to-css/types'
 import {
   directStyleSignature,
   sharedProperty,
@@ -19,7 +19,8 @@ export {
 export const canGenerateCSS =
   process.env.THESTRALUI_TARGET === 'web' && process.env.THESTRALUI_RUNTIME !== 'island'
 
-export type DirectAtomicState = GetStyleState & {
+export type DirectAtomicState = {
+  classNames: Record<string, string>
   flatAtomics?: Map<string, StyleObject>
 }
 

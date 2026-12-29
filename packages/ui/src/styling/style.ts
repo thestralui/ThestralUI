@@ -1,3 +1,4 @@
+import { getRuntime } from '../runtime/runtime'
 import React from 'react'
 
 import type { StaticShapeStyle, StylePiece } from './types/types'
@@ -6,15 +7,15 @@ import { warnOnce } from '../runtime/warnOnce'
 
 const isProd = process.env.NODE_ENV === 'production'
 
-type StylePieceLayer = 'base' | 'style'
 const uncacheablePieces = new WeakSet<StylePiece>()
 const flatClausePattern = /(?:^|\s)@?[A-Za-z][A-Za-z0-9-]*(?:\/[A-Za-z0-9_-]+)?:/
 
 export function commitStyleClasses(piece: StylePiece, classes: Record<string, string>) {
-  const byKey = piece[stylePieceSymbol].byKey
-  for (const key in byKey) delete byKey[key]
-  Object.assign(byKey, classes)
+  const classesByPiece = (getRuntime().classes ??= new WeakMap())
+  classesByPiece.set(piece, classes)
 }
+
+const emptyClasses = Object.freeze({})
 
 export function isStylePiece(value: unknown): value is StylePiece {
   return (
@@ -47,19 +48,22 @@ function canCacheByTheme(definition: StaticShapeStyle) {
   return true
 }
 
-export function createStylePiece(
+export type MakeStylePiece = (
   definition: StaticShapeStyle,
-  _layer: StylePieceLayer = 'style'
-): StylePiece {
-  const byKey: Record<string, string> = {}
+  layer?: 'base' | 'style'
+) => StylePiece
+
+export function createStylePiece(definition: StaticShapeStyle): StylePiece {
   const piece: StylePiece = {
     get className() {
-      return Object.values(byKey).join(' ')
+      return Object.values(piece[stylePieceSymbol].byKey).join(' ')
     },
-    [stylePieceSymbol]: {
-      byKey,
+    [stylePieceSymbol]: Object.freeze({
+      get byKey(): Record<string, string> {
+        return getRuntime().classes?.get(piece) ?? emptyClasses
+      },
       styleObject: definition,
-    },
+    }),
   }
   if (!canCacheByTheme(definition)) {
     uncacheablePieces.add(piece)

@@ -5,7 +5,9 @@ import type { MediaQueries, MediaQueryState } from '../types/types'
 export let mediaState: MediaQueryState = {} as any
 
 export const setMediaState = (next: MediaQueryState) => {
-  snapshots().current = mediaState = next
+  const live = snapshots()
+  live.config = mediaQueryConfig
+  live.current = mediaState = next
 }
 
 export const mediaQueryConfig: MediaQueries = {}

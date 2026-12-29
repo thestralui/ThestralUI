@@ -1,23 +1,17 @@
 import type { StaticConfig, ThestralUIInternalConfig } from './types/types'
-import type { createStylePiece } from './style'
+import type { MakeStylePiece } from './style'
 import type { StyleStaticConfig } from './styleStaticConfig'
 import { partitionStaticStyles } from '../../../core/src/style/resolve/staticConfig'
-
-const styleStaticConfigCache = new WeakMap<
-  StaticConfig,
-  WeakMap<ThestralUIInternalConfig, { revision: number; value: StyleStaticConfig }>
->()
 
 export function resolveStyleStaticConfig(
   staticConfig: StaticConfig,
   conf: ThestralUIInternalConfig,
-  revision: number,
+  cache: WeakMap<StaticConfig, StyleStaticConfig>,
   validStyles: Readonly<Record<string, boolean>>,
-  makePiece: typeof createStylePiece
+  makePiece: MakeStylePiece
 ): StyleStaticConfig {
-  let configCache = styleStaticConfigCache.get(staticConfig)
-  const cached = configCache?.get(conf)
-  if (cached?.revision === revision) return cached.value
+  const cached = cache.get(staticConfig)
+  if (cached) return cached
 
   const normalized = staticConfig.styleFrontend?.normalizeStaticConfig?.(
     staticConfig,
@@ -31,10 +25,6 @@ export function resolveStyleStaticConfig(
     makePiece
   )
 
-  if (!configCache) {
-    configCache = new WeakMap()
-    styleStaticConfigCache.set(staticConfig, configCache)
-  }
-  configCache.set(conf, { revision, value })
+  cache.set(staticConfig, value)
   return value
 }

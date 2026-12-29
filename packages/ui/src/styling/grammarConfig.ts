@@ -26,7 +26,7 @@ import {
 } from '../../../core/src/style/expand/compound'
 import { stylePropsUnitless } from './helpers'
 import { resolveVariableValue } from './resolveVariableValue'
-import type { createStylePiece } from './style'
+import type { MakeStylePiece } from './style'
 import { resolveStyleStaticConfig } from './styleStaticConfigCore'
 import type { StyleStaticConfig } from './styleStaticConfig'
 import { styleSlot, webStyleProperty } from '../../../core/src/style/resolve/styleSlot'
@@ -34,7 +34,7 @@ import { getConfigRevisionState, type ConfigWithRevision } from './configRevisio
 export { getConfigRevisionState } from './configRevisionState'
 import { conditionFromKey } from './styleCondition'
 import { createConfiguredValueResolver } from './configuredValue'
-import { canGenerateCSS, createAtomicSlotCache } from './atomicSlotCache'
+import { canGenerateCSS, createAtomicSlotCache } from '../runtime/atomicSlotCache'
 import { mediaObjectToString } from './media/mediaObjectToString'
 import {
   configuredTokenCategory,
@@ -81,7 +81,7 @@ export interface ConfigRevisionState {
     staticConfig: StaticConfig,
     conf: ThestralUIInternalConfig,
     validStyles: Readonly<Record<string, boolean>>,
-    makePiece: typeof createStylePiece
+    makePiece: MakeStylePiece
   ): StyleStaticConfig
   webStylePiece?: typeof webStylePiece
   propertyKind(property: string): number
@@ -149,6 +149,7 @@ export function prepareConfigRevision(
   // transition strings are re-normalized on every render of every animated
   // element; the result only depends on this revision's shorthands
   const normalizedTransitions = new Map<string, string>()
+  let staticStyles: WeakMap<StaticConfig, StyleStaticConfig> | undefined
   let atomicSlots: ReturnType<typeof createAtomicSlotCache> | undefined
   let configuredValue: ReturnType<typeof createConfiguredValueResolver> | undefined
   const next: ConfigRevisionState = {
@@ -167,7 +168,13 @@ export function prepareConfigRevision(
       return (configuredValue ??= createConfiguredValueResolver(next))
     },
     styleStaticConfig: (staticConfig, conf, validStyles, makePiece) =>
-      resolveStyleStaticConfig(staticConfig, conf, revision, validStyles, makePiece),
+      resolveStyleStaticConfig(
+        staticConfig,
+        conf,
+        (staticStyles ??= new WeakMap()),
+        validStyles,
+        makePiece
+      ),
     webStylePiece: process.env.THESTRALUI_TARGET === 'web' ? webStylePiece : undefined,
     propertyKind,
     compositeValue,

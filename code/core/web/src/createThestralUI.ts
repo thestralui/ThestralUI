@@ -1,4 +1,3 @@
-import { attachInput } from './helpers/inputState'
 import { getConfigMaybe, setConfig, setTokens } from './config'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
@@ -96,7 +95,6 @@ function initializeThestralUIConfig(config: ThestralUIInternalConfig) {
   if (process.env.THESTRALUI_TARGET === 'native') {
     configureNativeStyleEngine(getConfigMaybe()?.settings?.nativeStyleEngine !== false)
   }
-  if (process.env.THESTRALUI_TARGET !== 'native') attachInput()
   configureMedia(config)
 }
 

@@ -58,7 +58,7 @@ function resolveSelection(
   }
   if (!isObj(output)) return
 
-  const originals = styleOriginalValues.get(output)
+  const originals = styleOriginalValues().get(output)
   for (const outputKey in output) {
     if (!state.styleProps.noSkip && outputKey in skipProps) continue
     const raw = output[outputKey]

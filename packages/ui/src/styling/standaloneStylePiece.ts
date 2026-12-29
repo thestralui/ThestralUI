@@ -5,8 +5,8 @@ import { insertStyleRules } from '../runtime/ports/styleOutput'
 import { getConfig } from './config'
 import { commitStyleClasses } from './style'
 import { stylePieceSymbol } from './types/types'
-import type { StylePiece, TextStyle, ThemeParsed } from './types/types'
-import type { AtomicSlotEntry, DirectAtomicState } from './atomicSlotCache'
+import type { StylePiece, TextStyle, ThemeParsed, GetStyleState } from './types/types'
+import type { AtomicSlotEntry, DirectAtomicState } from '../runtime/atomicSlotCache'
 import { getConfigRevisionState } from './grammarConfig'
 import { getMedia } from './media/mediaState'
 import { normalizeColor } from '../../../core/src/style/to-css/normalizeColor'
@@ -62,7 +62,7 @@ export function resolveStandaloneStylePiece(
     classNames: {},
     flatRulesToInsert: {},
     styleProps: { resolveValues: canGenerateCSS ? 'variable' : 'value' },
-  } as DirectAtomicState
+  } as DirectAtomicState & GetStyleState
   const slots = new Map<string, AtomicSlotEntry[]>()
   const transforms = new Map<string, any>()
   const shadow: any[] = []
