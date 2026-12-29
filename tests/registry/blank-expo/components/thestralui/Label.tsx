@@ -31,8 +31,9 @@ export type LabelProps = GetProps<typeof LabelFrame> & { htmlFor?: string }
 
 // iOS lays text at the top of a minimum-height paragraph. Center its actual
 // lines without increasing the line height or changing the press responder.
-const LinkedLabel = isIos
-  ? createStyledHOC(LabelFrame, function LinkedLabel(props, ref) {
+const LinkedLabel = isWeb
+  ? LabelFrame
+  : createStyledHOC(LabelFrame, function LinkedLabel(props, ref) {
       const [inset, setInset] = useState(0)
       if (useInlineText()) return <LabelFrame {...props} ref={ref} />
       return (
@@ -52,7 +53,6 @@ const LinkedLabel = isIos
         />
       )
     })
-  : LabelFrame
 
 export const Label = isWeb
   ? LabelFrame
@@ -68,7 +68,9 @@ export const Label = isWeb
           !props.size &&
           !props.fontFamily
         const Frame =
-          interactive && !props.render && !props.asChild ? LinkedLabel : LabelFrame
+          isIos && interactive && !props.render && !props.asChild
+            ? LinkedLabel
+            : LabelFrame
         return (
           <Frame
             {...(interactive && {

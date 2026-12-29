@@ -55,7 +55,7 @@ function publicRoute(target: string) {
   )
     return
   switch (path) {
-    case 'ui/src/components/actions/button/native-button':
+    case 'ui/src/components/actions/button/glass-button':
     case 'ui/src/components/surfaces/glass/glass.types':
       return 'thestralui/glass/native-button'
     case 'ui/src/runtime/refs/compose-refs':

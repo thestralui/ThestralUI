@@ -85,6 +85,7 @@ export async function writeRegistry(): Promise<Registry> {
 
 type PackageExport = {
   types: string
+  'thestralui-compiler': { import: string; require: string; default: string }
   'react-native': string
   browser: string
   module: string
@@ -105,6 +106,11 @@ export function buildSkinPackageExports(skins: Skin[]): Record<string, PackageEx
           `./${subpath}`,
           {
             types: `./types/entries/${subpath}.d.ts`,
+            'thestralui-compiler': {
+              import: `./dist/esm/entries/${subpath}.mjs`,
+              require: `./dist/cjs/entries/${subpath}.cjs`,
+              default: `./dist/esm/entries/${subpath}.mjs`,
+            },
             'react-native': `./dist/esm/entries/${subpath}.native.js`,
             browser: `./dist/esm/entries/${subpath}.mjs`,
             module: `./dist/esm/entries/${subpath}.mjs`,
