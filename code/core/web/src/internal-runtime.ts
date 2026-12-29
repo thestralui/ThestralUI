@@ -15,7 +15,6 @@ import type {
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
-import { stylePropsUnitless, withStaticProperties } from '@thestralui/helpers'
 import { getGestures } from './runtime'
 import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
@@ -48,6 +47,9 @@ import { setupHooks as setupHooksImpl } from './setupHooks'
 import { createFrontendStyled as createFrontendStyledImpl } from './styled'
 import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
+// Initialize the provider's platform bindings before the helpers barrel.
+// Native platform detection can re-enter the web entry through the host.
+import { stylePropsUnitless, withStaticProperties } from '@thestralui/helpers'
 import { textStaticConfig } from './views/textStaticConfig'
 import { viewStaticConfig } from './views/viewStaticConfig'
 
