@@ -7,7 +7,7 @@ import {
   YStack,
   styled,
 } from 'thestralui'
-import config from '../src/thestralui.config'
+import config from '../../../apps/harness/src/thestralui.config'
 
 const Row = styled(Paragraph, { paddingVertical: 10, fontSize: 16 })
 

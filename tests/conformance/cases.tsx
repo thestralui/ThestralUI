@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 //
 // Each case is authored ONCE using real Tailwind utility classes and rendered three ways:
 //   - real Tailwind (oracle): leaf = DOM 'div'/'span' + tailwind CDN/local JIT
-//   - thestralui web:            leaf = @thestralui/tailwind View/Text
+//   - thestralui web:            leaf = thestralui/tailwind View/Text
 //   - thestralui native:         same frontend components on real iOS
 //
 // The harness screenshots each, crops to #cfm-root, and pixel-diffs thestralui-vs-tailwind.

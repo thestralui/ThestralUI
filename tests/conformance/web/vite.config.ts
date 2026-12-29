@@ -9,7 +9,7 @@ import { defineConfig } from 'vite'
 // never matches thestralui's DOM (safe to load globally).
 export default defineConfig({
   optimizeDeps: {
-    include: ['@thestralui/tailwind', '@thestralui/core/internal-runtime'],
+    include: ['thestralui/tailwind', 'thestralui/compiled'],
   },
   plugins: [
     tailwindcss(),
@@ -21,7 +21,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    dedupe: ['@thestralui/tailwind'],
+    dedupe: ['thestralui/tailwind'],
   },
   server: {
     fs: { allow: ['..', '../..'] },

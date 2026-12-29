@@ -3,7 +3,7 @@
   "description": "native tailwind coverage of thestralui, nativewind and uniwind",
   "scripts": {
     "rivals": "node rivals.cjs",
-    "thestralui": "cd ../../../code/core/tailwind && npx vitest --run --config ../../../tests/conformance/tailwind/vitest.config.ts",
+    "thestralui": "cd ../../../packages/integrations/styling/tailwind && npx vitest --run --config ../../../tests/conformance/tailwind/vitest.config.ts",
     "score": "node score.cjs && node values.cjs",
     "all": "npm run rivals && npm run thestralui && npm run score"
   },
