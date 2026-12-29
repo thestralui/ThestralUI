@@ -38,6 +38,7 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
+    "@babel/plugin-transform-modules-commonjs": "7.29.7",
     "@jridgewell/trace-mapping": "0.3.31",
     "@thestralui/compiler": "workspace:*",
     "get-tsconfig": "^4.14.0",
