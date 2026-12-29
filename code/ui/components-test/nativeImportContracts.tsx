@@ -316,7 +316,6 @@ function mockSetupPeers(missing?: 'expo-ui' | 'zeego') {
     systemUi: undefined,
   })
   vi.stubGlobal('__thestralui_burnt__', undefined)
-  vi.stubGlobal('__thestralui_native_burnt_setup', undefined)
   const toast = vi.fn()
   const peers = {
     burnt: vi.fn(() => ({ toast })),
