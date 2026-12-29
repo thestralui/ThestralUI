@@ -1,6 +1,5 @@
-import { useIsomorphicLayoutEffect } from './layout-effect.js';
 import type { PlatformDriver } from '@thestralui/contracts/input/pointer';
-export { useIsomorphicLayoutEffect };
+export { useIsomorphicLayoutEffect } from './layout-effect.js';
 export declare let platformMatches: (name: string) => boolean;
 export declare let getPlatformDriver: () => PlatformDriver | null;
 export declare let isAndroid: boolean;
@@ -15,7 +14,6 @@ export declare let isTV: boolean;
 export declare let normalizeColor: (color?: string | null, opacity?: number) => string | undefined;
 export declare function bindRuntimeEnvironment(host: {
     normalizeColor: typeof normalizeColor;
-    useIsomorphicLayoutEffect: typeof useIsomorphicLayoutEffect;
     platformMatches: typeof platformMatches;
     getPlatformDriver: typeof getPlatformDriver;
     isAndroid: typeof isAndroid;

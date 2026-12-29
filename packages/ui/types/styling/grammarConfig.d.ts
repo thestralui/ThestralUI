@@ -1,5 +1,5 @@
 import { addTransformValue, finalizeTransformAccumulator, parseFlatValue, type CompiledModifierVocabulary } from '../runtime/grammar.js';
-import type { StaticConfig, ThestralUIInternalConfig } from './types/types.js';
+import type { GetStyleState, StaticConfig, ThestralUIInternalConfig } from './types/types.js';
 import { resolveVariableValue } from './resolveVariableValue.js';
 import type { MakeStylePiece } from './style.js';
 import type { StyleStaticConfig } from './styleStaticConfig.js';
@@ -11,11 +11,17 @@ import { createAtomicSlotCache } from '../runtime/atomicSlotCache.js';
 import { type RuntimeTokenCategory } from '@thestralui/core/style/vocabulary/runtimeTokens';
 import { expandSafeAreaValue } from '../runtime/ports/resolveSafeArea.js';
 import { resolveSafeAreaVariable } from '../runtime/ports/resolveSafeAreaVariable.js';
-import type { ConditionModifier } from '@thestralui/core/style/resolve/conditions';
+import { type Condition, type ConditionModifier } from '@thestralui/core/style/resolve/conditions';
+import { recordContribution, writeStyleSlot, resolveStyleSlots } from '@thestralui/core/style/resolve/precedence';
+import { webFlex, webShadow, writeWebTransform } from './webStyleValues.js';
 import { parseNativeTransform } from '@thestralui/core/style/to-native/parseNativeTransform';
 import { type ConfigRevisionSnapshot } from '@thestralui/core/style/config/revision';
 export type { ConfigRevisionParts, ConfigRevisionSnapshot, } from '@thestralui/core/style/config/revision';
 declare const webStylePiece: {
+    webFlex: typeof webFlex;
+    webShadow: typeof webShadow;
+    writeWebTransform: typeof writeWebTransform;
+    resolveStyleSlots: typeof resolveStyleSlots;
     styleSlot: typeof styleSlot;
     webStyleProperty: typeof webStyleProperty;
     addTransformValue: typeof addTransformValue;
@@ -30,6 +36,9 @@ export interface ConfigRevisionState {
     modifiers: CompiledModifierVocabulary;
     mediaQueries: Readonly<Record<string, string>>;
     resolveCondition(name: string): ConditionModifier | null;
+    resolveConditionText(state: GetStyleState, condition: Condition, text: string): void;
+    recordContribution: typeof recordContribution;
+    writeStyleSlot: typeof writeStyleSlot;
     tokenCategory(property: string): RuntimeTokenCategory | undefined;
     expandSafeArea: typeof expandSafeAreaValue;
     safeAreaVariable: typeof resolveSafeAreaVariable;
