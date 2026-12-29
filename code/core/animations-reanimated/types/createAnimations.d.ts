@@ -1,24 +1,10 @@
-import { type AnimationsConfig } from "@thestralui/animation-helpers";
+import { easingToBezier, getTransitionForKey, resolveTransition, type ResolvedEntry, type ResolvedTransition, type AnimationsConfig } from "@thestralui/animation-helpers";
 import { type AnimationDriverWithAnimatedNumbers } from "@thestralui/core";
-import { type WithSpringConfig, type WithTimingConfig } from "react-native-reanimated";
-/** Spring animation configuration */
-type SpringConfig = {
-	type?: "spring";
-	delay?: number;
-} & Partial<WithSpringConfig>;
-/** Timing animation configuration */
-type TimingConfig = {
-	type: "timing";
-	delay?: number;
-} & Partial<WithTimingConfig>;
-/** Combined animation configuration type */
-export type TransitionConfig = SpringConfig | TimingConfig;
-/** Options for createAnimations (reserved for future use) */
-export type CreateAnimationsOptions = {};
+export type { easingToBezier, getTransitionForKey, resolveTransition, ResolvedEntry, ResolvedTransition };
+export type { TransitionConfig } from "./driver.js";
 /**
 * Create a Reanimated-based animation driver for ThestralUI.
 *
-* This is a native Reanimated implementation without Moti dependency.
 * It provides smooth spring and timing animations with full support for:
 * - Per-property animation configurations
 * - Exit animations with proper completion callbacks
@@ -35,6 +21,5 @@ export type CreateAnimationsOptions = {};
 * ```
 */
 export declare function createAnimations<A extends AnimationsConfig>(animations: A): AnimationDriverWithAnimatedNumbers<A>;
-export {};
 
 //# sourceMappingURL=createAnimations.d.ts.map

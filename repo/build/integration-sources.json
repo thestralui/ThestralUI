@@ -7,6 +7,16 @@
       "../../../../packages/core/src/style/config/view": "@thestralui/style-grammar/runtime",
       "../../../../packages/integrations/styling/tailwind/src/classifier": "@thestralui/style-grammar/tooling"
     },
+    "integrations/motion/motion/src/driver.ts": {
+      "../../../../core/src/motion/propertyNames": "./createAnimations",
+      "../../../../core/src/motion/resolveTransition": "./createAnimations"
+    },
+    "integrations/motion/reanimated/src/driver.ts": {
+      "../../../../core/src/motion/resolveTransition": "./createAnimations"
+    },
+    "integrations/motion/reanimated/src/normalizeColor.ts": {
+      "../../../../core/src/color/normalize": "@thestralui/normalize-css-color"
+    },
     "integrations/styling/tailwind/src/candidate.ts": {
       "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime",
       "../../../../core/src/style/resolve/conditions": "@thestralui/core/internal-runtime",
@@ -27,7 +37,15 @@
       "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime"
     }
   },
-  "contracts": {},
+  "contracts": {
+    "environment/frames.ts": [
+      "core/animations-motion/src/frameClock.ts"
+    ],
+    "motion/animation-driver.ts": [
+      "core/animations-reanimated/src/animation-driver.ts",
+      "core/animations-motion/src/animation-driver.ts"
+    ]
+  },
   "core": {},
   "devtools": {
     "bundlers/vite/tailwind.ts": "core/tailwind/src/vite.ts",
@@ -35,6 +53,16 @@
     "bundlers/vite/tailwind/state.ts": "core/tailwind/src/vite/state.ts"
   },
   "integrations": {
+    "motion/motion/src/driver.ts": "core/animations-motion/src/driver.ts",
+    "motion/reanimated/src/clone.ts": "core/animations-reanimated/src/clone.ts",
+    "motion/reanimated/src/createAnimationsCompiler.ts": "core/animations-reanimated/src/createAnimationsCompiler.ts",
+    "motion/reanimated/src/driver.ts": "core/animations-reanimated/src/driver.ts",
+    "motion/reanimated/src/index.compiler.ts": "core/animations-reanimated/src/index.compiler.ts",
+    "motion/reanimated/src/normalize-colors.d.ts": "core/animations-reanimated/src/normalize-colors.d.ts",
+    "motion/reanimated/src/normalizeColor.native.ts": "core/animations-reanimated/src/normalizeColor.native.ts",
+    "motion/reanimated/src/normalizeColor.ts": "core/animations-reanimated/src/normalizeColor.ts",
+    "motion/reanimated/src/textInputHost.native.ts": "core/animations-reanimated/src/textInputHost.native.ts",
+    "motion/reanimated/src/textInputHost.ts": "core/animations-reanimated/src/textInputHost.ts",
     "styling/tailwind/src/candidate.ts": "core/tailwind/src/candidate.ts",
     "styling/tailwind/src/classifier.ts": "core/style-grammar/src/tooling/candidate.ts",
     "styling/tailwind/src/compose.ts": "core/tailwind/src/compose.ts",
@@ -44,5 +72,9 @@
     "styling/tailwind/src/states.ts": "core/style-grammar/src/runtime/states.ts",
     "styling/tailwind/src/toolingRegistry.ts": "core/style-grammar/src/tooling/toolingRegistry.ts"
   },
-  "platforms": {}
+  "platforms": {
+    "web/src/environment/frames.ts": [
+      "core/animations-motion/src/frames.ts"
+    ]
+  }
 }

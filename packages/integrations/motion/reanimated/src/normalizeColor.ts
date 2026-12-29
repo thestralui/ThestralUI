@@ -1,4 +1,4 @@
-import { normalizeCSSColor } from '@thestralui/normalize-css-color'
+import { normalizeCSSColor } from '../../../../core/src/color/normalize'
 
 // Reanimated has always accepted the native renderer's color syntax. Keep its
 // RGB aliases and HWB alpha handling local to this driver so other CSS callers
