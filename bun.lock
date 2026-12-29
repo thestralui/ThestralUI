@@ -100,22 +100,16 @@
       "dependencies": {
         "@expo/ui": "~58.0.20",
         "@legendapp/list": "3.9.2",
-        "@thestralui/burnt": "workspace:*",
         "@thestralui/expo-modules": "workspace:*",
         "@thestralui/expo-ui": "workspace:*",
         "@thestralui/font-inter": "workspace:*",
-        "@thestralui/gesture-handler": "workspace:*",
-        "@thestralui/motion": "workspace:*",
-        "@thestralui/native": "workspace:*",
         "@thestralui/nitro-style-engine": "workspace:*",
         "@thestralui/private-ui": "workspace:*",
         "@thestralui/react-native-screens": "workspace:*",
         "@thestralui/react-native-svg": "workspace:*",
-        "@thestralui/reanimated": "workspace:*",
-        "@thestralui/safe-area-context": "workspace:*",
-        "@thestralui/teleport": "workspace:*",
         "@thestralui/test-timer": "workspace:*",
         "@thestralui/themes": "workspace:*",
+        "@thestralui/ui": "workspace:*",
         "@thestralui/web": "workspace:*",
         "burnt": "^0.13.0",
         "expo": "58.0.14",
@@ -151,6 +145,7 @@
         "@playwright/test": "1.65.2",
         "@pmmmwh/react-refresh-webpack-plugin": "^0.5.10",
         "@react-native/js-polyfills": "0.88.0",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
         "@types/jest": "29.5.14",
         "@types/pngjs": "^6.0.5",
@@ -348,6 +343,7 @@
         "@thestralui/language-service": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
         "@thestralui/presets": "workspace:*",
+        "@thestralui/tailwind": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "arg": "^5.0.2",
         "chalk": "^4.1.2",
@@ -381,11 +377,11 @@
         "fast-glob": "^3.2.11",
         "fs-extra": "^11.2.0",
         "get-tsconfig": "^4.14.0",
-        "js-yaml": "^4.1.0",
         "lightningcss": "1.33.0",
         "magic-string": "0.30.21",
         "react-native-web": "~0.21.4",
         "thestralui": "workspace:*",
+        "yaml": "2.8.3",
         "yuku-analyzer": "0.6.1",
       },
       "devDependencies": {
@@ -616,7 +612,7 @@
       "name": "@thestralui/font-cherry-bomb",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -626,7 +622,7 @@
       "name": "@thestralui/font-dm-sans",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -636,7 +632,7 @@
       "name": "@thestralui/font-dm-serif-display",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -646,7 +642,7 @@
       "name": "@thestralui/font-fira-mono",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -656,7 +652,7 @@
       "name": "@thestralui/font-glusp",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -666,7 +662,7 @@
       "name": "@thestralui/font-inter",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -676,7 +672,7 @@
       "name": "@thestralui/font-munro",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -686,7 +682,7 @@
       "name": "@thestralui/font-nohemi",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -696,7 +692,7 @@
       "name": "@thestralui/font-silkscreen",
       "version": "4.1.0",
       "dependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -768,6 +764,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "react-native-safe-area-context": "5.10.1",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -786,6 +783,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "react-native-gesture-handler": "3.3.0",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -874,6 +872,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "react-native-teleport": "^1.0.0",
       },
       "peerDependencies": {
         "react-native-teleport": "*",
@@ -941,6 +940,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "burnt": "^0.13.0",
       },
       "peerDependencies": {
         "burnt": "*",
@@ -994,6 +994,7 @@
         "@thestralui/contracts": "workspace:*",
       },
       "devDependencies": {
+        "@expo/ui": "~58.0.20",
         "@thestralui/build": "workspace:*",
       },
       "peerDependencies": {
@@ -1028,6 +1029,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "zeego": "^3.0.0",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -1047,6 +1049,7 @@
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
+        "react-native": "0.88.0",
       },
       "peerDependencies": {
         "react": ">=19",
@@ -1175,6 +1178,7 @@
         "@testing-library/jest-dom": "^6.6.3",
         "@testing-library/react": "^16.1.0",
         "@testing-library/react-native": "12.9.0",
+        "@thestralui/expo-ui": "workspace:*",
         "@thestralui/private-ui": "workspace:*",
         "@thestralui/test-config": "workspace:*",
         "@thestralui/test-native": "workspace:*",
@@ -1209,6 +1213,9 @@
       "dependencies": {
         "@thestralui/cli": "workspace:*",
         "thestralui": "workspace:*",
+      },
+      "devDependencies": {
+        "@thestralui/compiler": "workspace:*",
       },
     },
     "tests/consumers/integration": {
@@ -1252,6 +1259,7 @@
         "@playwright/test": "1.65.2",
         "@thestralui/build": "workspace:*",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "thestralui-loader": "workspace:*",
       },
     },
@@ -1268,6 +1276,7 @@
       "devDependencies": {
         "@playwright/test": "1.65.2",
         "@thestralui/cli": "workspace:*",
+        "@thestralui/compiler": "workspace:*",
         "@types/node": "^22.1.0",
         "@types/react": "~19.3.0",
         "vitest": "4.1.11",
@@ -1281,6 +1290,7 @@
         "thestralui": "workspace:*",
       },
       "devDependencies": {
+        "@thestralui/compiler": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -1348,6 +1358,7 @@
         "@babel/preset-react": "^7.24.7",
         "@babel/preset-typescript": "^7.26.0",
         "@playwright/test": "1.65.2",
+        "@thestralui/compiler": "workspace:*",
         "@thestralui/metro-plugin": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "metro": "0.84.4",
@@ -1392,7 +1403,9 @@
       "name": "@thestralui/navigation-test",
       "version": "4.0.0",
       "dependencies": {
+        "@thestralui/native": "workspace:*",
         "@thestralui/react-native-svg": "workspace:*",
+        "@thestralui/ui": "workspace:*",
         "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
@@ -1432,14 +1445,8 @@
       "name": "@thestralui/config-test",
       "version": "4.1.0",
       "devDependencies": {
-        "@thestralui/core": "workspace:*",
-        "@thestralui/motion": "workspace:*",
-        "@thestralui/native": "workspace:*",
         "@thestralui/presets": "workspace:*",
-        "@thestralui/reanimated": "workspace:*",
         "@thestralui/themes": "workspace:*",
-        "@thestralui/ui": "workspace:*",
-        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
         "vitest": "4.1.11",
       },
@@ -1448,9 +1455,7 @@
       "name": "@thestralui/config-v5-test",
       "version": "4.1.0",
       "devDependencies": {
-        "@thestralui/palettes": "workspace:*",
-        "color2k": "^2.0.2",
-        "thestralui": "workspace:*",
+        "@thestralui/themes": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -1458,8 +1463,7 @@
       "name": "@thestralui/create-system-font-test",
       "version": "4.1.0",
       "devDependencies": {
-        "react": "19.3.0",
-        "thestralui": "workspace:*",
+        "@thestralui/presets": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -1467,7 +1471,7 @@
       "name": "@thestralui/create-theme-test",
       "version": "4.1.0",
       "devDependencies": {
-        "thestralui": "workspace:*",
+        "@thestralui/core": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -1509,8 +1513,8 @@
       "name": "@thestralui/react-native-types-test",
       "version": "4.1.0",
       "devDependencies": {
+        "@thestralui/ui": "workspace:*",
         "react-native": "0.88.0",
-        "thestralui": "workspace:*",
         "typescript": "7.0.2",
         "vitest": "4.1.11",
       },
@@ -1519,9 +1523,7 @@
       "name": "@thestralui/themes-test",
       "version": "4.1.0",
       "devDependencies": {
-        "@thestralui/cli": "workspace:*",
-        "@thestralui/core": "workspace:*",
-        "thestralui": "workspace:*",
+        "@thestralui/themes": "workspace:*",
         "vitest": "4.1.11",
       },
     },
@@ -1558,7 +1560,6 @@
         "@playwright/test": "1.65.2",
         "@react-native/js-polyfills": "0.88.0",
         "@thestralui/metro-plugin": "workspace:*",
-        "@thestralui/test-native": "workspace:*",
         "@thestralui/vite-plugin": "workspace:*",
         "@types/node": "^22.1.0",
         "@types/react": "~19.3.0",
@@ -1624,9 +1625,7 @@
       "version": "4.1.0",
       "dependencies": {
         "@thestralui/presets": "workspace:*",
-        "@thestralui/reanimated": "workspace:*",
         "@thestralui/ui": "workspace:*",
-        "@thestralui/web": "workspace:*",
         "thestralui": "workspace:*",
       },
       "devDependencies": {
@@ -1636,6 +1635,9 @@
     "tests/support/fake-react-native": {
       "name": "@thestralui/test-native",
       "version": "4.1.0",
+      "devDependencies": {
+        "thestralui": "workspace:*",
+      },
       "peerDependencies": {
         "@babel/core": "*",
         "@react-native/babel-preset": "*",
@@ -1714,6 +1716,7 @@
         "@tailwindcss/oxide": "4.3.0",
         "@thestralui/cli": "workspace:*",
         "@thestralui/compiler": "workspace:*",
+        "@thestralui/contracts": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/tailwind": "workspace:*",
         "@thestralui/test-config": "workspace:*",
