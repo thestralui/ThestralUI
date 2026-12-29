@@ -57,5 +57,7 @@ export declare let useWindowDimensions: (typeof webNavigation)['useWindowDimensi
 export declare function bindStylingPortsWebNavigation(host: {
     webNavigation: typeof webNavigation;
 }): void;
+export declare function registerWebNavigation(install: () => void): void;
+export declare function setupWebNavigation(): void;
 export {};
 //# sourceMappingURL=web-navigation.d.ts.map
