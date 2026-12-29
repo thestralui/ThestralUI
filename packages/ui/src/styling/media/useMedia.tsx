@@ -1,3 +1,4 @@
+import { attachInput } from '../state/inputState'
 import { runtimeState } from '../../runtime/runtime'
 import { isServer, isWeb } from '../../runtime/environment'
 import { getSetting } from '../config'
@@ -46,6 +47,12 @@ function mediaStore() {
   return (runtimeState().media ??= createMediaStore()) as ReturnType<
     typeof createMediaStore
   >
+}
+
+// Only application setup owns the browser input subscription.
+export function initializeMedia(config: ThestralUIInternalConfig) {
+  if (isWeb && !isServer) attachInput()
+  configureMedia(config)
 }
 
 export const configureMedia = (config: ThestralUIInternalConfig) => {

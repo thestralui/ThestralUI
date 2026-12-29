@@ -1,4 +1,3 @@
-import { attachInput } from './helpers/inputState'
 import { getConfigMaybe, setConfig, setTokens } from './config'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
@@ -23,7 +22,7 @@ import {
   getAuthoredThemeScheme,
 } from './helpers/themes'
 import { mergeConfigVariablesIntoTheme } from './helpers/configVariables'
-import { configureMedia } from './hooks/useMedia'
+import { initializeMedia } from './hooks/useMedia'
 import { parseFont, registerFontVariables } from './insertFont'
 import type {
   CreateThestralUIProps,
@@ -96,8 +95,7 @@ function initializeThestralUIConfig(config: ThestralUIInternalConfig) {
   if (process.env.THESTRALUI_TARGET === 'native') {
     configureNativeStyleEngine(getConfigMaybe()?.settings?.nativeStyleEngine !== false)
   }
-  attachInput()
-  configureMedia(config)
+  initializeMedia(config)
 }
 
 export function installThestralUIConfig(config: ThestralUIInternalConfig) {

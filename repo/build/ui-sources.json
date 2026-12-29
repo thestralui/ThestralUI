@@ -410,7 +410,6 @@
       "../runtime/ports/styleOutput": "./insertStyleRule"
     },
     "ui/src/styling/state/inputState.ts": {
-      "../../runtime/environment": "@thestralui/constants",
       "../../runtime/ports/inputEvents": "./inputEvents"
     },
     "ui/src/styling/state/subscribeToContextGroup.tsx": {

@@ -1,4 +1,3 @@
-import { isServer, isWeb } from '../../runtime/environment'
 import { runtimeState } from '../../runtime/runtime'
 import type {
   ThestralUIComponentState,
@@ -23,7 +22,6 @@ export function inputState() {
 }
 
 export function attachInput() {
-  if (!isWeb || isServer) return
   const state = inputState()
   if (state.release) return
   state.release = subscribeInput(
