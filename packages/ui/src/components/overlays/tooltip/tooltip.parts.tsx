@@ -1,4 +1,4 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { createFrontendViews } from '../../../runtime/ports/frontend'
 import { observeTooltipScroll } from '../../../runtime/ports/tooltip'
 import type { OpenChangeReason } from '../../../runtime/overlay/positioning'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
@@ -165,7 +165,9 @@ export const TooltipGroup = ({
 }
 
 export const closeOpenTooltips = () => {
-  renderer.getOverlayRuntime().overlay?.tooltips?.forEach((close) => close(false))
+  createFrontendViews('host')
+    .getOverlayRuntime()
+    .overlay?.tooltips?.forEach((close) => close(false))
 }
 
 function TooltipComponent(props: TooltipProps) {
@@ -230,7 +232,7 @@ function TooltipComponent(props: TooltipProps) {
   // Manual dismissal is independent of the optional scroll listener.
   React.useEffect(() => {
     if (!open) return
-    const runtime = renderer.getOverlayRuntime()
+    const runtime = createFrontendViews('host').getOverlayRuntime()
     runtime.overlay ??= {}
     const active = (runtime.overlay.tooltips ??= new Set())
     active.add(setOpen)

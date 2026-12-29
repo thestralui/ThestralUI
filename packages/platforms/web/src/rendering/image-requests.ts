@@ -1,5 +1,6 @@
-import { ThestralUIProvider as renderer } from '../environment/component-host'
+import { createFrontendViews } from '../environment/component-host'
 import { ImageLoader } from './dom'
+
 type LoadImage = (uri: string, headers: Record<string, string>) => Promise<Blob>
 export function createImageRequests(loader: () => LoadImage | undefined) {
   type Dimensions = { width: number; height: number }
@@ -49,7 +50,7 @@ export function createImageRequests(loader: () => LoadImage | undefined) {
     uri: string,
     headers: Record<string, string>
   ): Promise<Dimensions> {
-    if (!uri || !renderer.view()) {
+    if (!uri || !createFrontendViews('host').view()) {
       throw new Error('Image measurement requires a URL and a browser')
     }
     // An img cannot send custom headers. The application owns authenticated
@@ -79,7 +80,7 @@ export function createImageRequests(loader: () => LoadImage | undefined) {
   const images = new Map<string, HTMLImageElement>()
   const pending = new Map<number, () => void>()
   function prefetch(url: string, onRequestId?: (id: number) => void) {
-    if (!url || !renderer.view()) return Promise.resolve(false)
+    if (!url || !createFrontendViews('host').view()) return Promise.resolve(false)
     if (images.has(url)) return Promise.resolve(true)
     return new Promise<boolean>((resolve) => {
       const finish = (image?: HTMLImageElement) => {

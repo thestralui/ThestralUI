@@ -1,3 +1,4 @@
+export declare function scheduleLayout(callback: () => void): () => void;
 type PopupAnchor = NonNullable<ReturnType<PopupSize['frame']['querySelector']>>;
 export declare function isPopupAnchor(node: unknown): node is PopupAnchor;
 export declare function isPopupFrame(node: unknown): node is PopupSize['frame'];

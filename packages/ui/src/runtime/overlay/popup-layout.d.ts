@@ -13,6 +13,7 @@ export function isPopupAnchor(
 ): node is NonNullable<ReturnType<Frame['querySelector']>>
 export function isPopupFrame(node: unknown): node is Frame
 export function popupChild(floating: Frame): Frame | undefined
+export function scheduleLayout(callback: () => void): () => void
 export function observePosition<
   T extends Pick<Frame, 'addEventListener' | 'removeEventListener'>,
 >(

@@ -76,12 +76,14 @@ type RuntimeProviderProps = {
     config?: undefined;
     children: ReactNode;
 });
-export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
-    getSheetGestures(): object;
-    getOverlayRuntime(): Pick<ReturnType<typeof checkedRuntime>, 'overlay' | 'systemUi' | 'presentationContext'>;
+type ViewHost = {
     view: typeof getBrowserWindow;
     requestFrame: typeof requestFrame;
     cancelFrame: typeof cancelFrame;
+    getOverlayRuntime(): Pick<ReturnType<typeof checkedRuntime>, 'overlay' | 'systemUi' | 'presentationContext'>;
+};
+export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & ViewHost & {
+    getSheetGestures(): object;
 };
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
 type SelectHosts = {
@@ -98,6 +100,7 @@ type FrontendViews = {
     View: FrontendComponent;
     Text: FrontendComponent;
 };
+export declare function createFrontendViews(frontend: 'host'): ViewHost;
 export declare function createFrontendViews(frontend: 'select'): SelectHosts;
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons

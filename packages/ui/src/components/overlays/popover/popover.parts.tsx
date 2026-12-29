@@ -1,4 +1,4 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { createFrontendViews } from '../../../runtime/ports/frontend'
 import { returnPopoverFocus, virtualAnchor } from '../../../runtime/ports/placement'
 import { guardDrawnControl } from '../../../runtime/control-mode'
 
@@ -90,7 +90,7 @@ const NativePopoverPlacement = React.createContext<
 >({})
 
 function openPopovers() {
-  const runtime = renderer.getOverlayRuntime()
+  const runtime = createFrontendViews('host').getOverlayRuntime()
   runtime.overlay ??= {}
   return (runtime.overlay.popovers ??= new Set())
 }
@@ -701,7 +701,7 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
-    // Adapt only publishes the body. The selected target owns its renderer.
+    // Adapt only publishes the body. The selected target owns its createFrontendViews('host').
     if (
       !isWeb &&
       !context.breakpointActive &&

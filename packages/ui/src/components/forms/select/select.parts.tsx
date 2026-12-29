@@ -1,4 +1,3 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
 import { selectValue } from '../../../runtime/ports/select-field'
 import { optionLayout } from '../../../runtime/ports/select-layout'
 import { guardDrawnControl } from '../../../runtime/ports/control-mode'
@@ -269,8 +268,8 @@ export const SelectIndicator = createStyledHOC(
     useIsomorphicLayoutEffect(() => {
       const update = (index: number | null) => {
         if (typeof index !== 'number') return
-        renderer.cancelFrame(rafRef.current)
-        rafRef.current = renderer.requestFrame(() => {
+        createFrontendViews('host').cancelFrame(rafRef.current)
+        rafRef.current = createFrontendViews('host').requestFrame(() => {
           const node = itemContext.listRef?.current?.[index]
           if (node) {
             setLayout(optionLayout(node))

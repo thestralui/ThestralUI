@@ -1,16 +1,21 @@
-import { ThestralUIProvider as renderer } from '../environment/component-host'
+import { createFrontendViews } from '../environment/component-host'
+
+export function scheduleLayout(callback: () => void) {
+  const frame = createFrontendViews('host').requestFrame(callback)
+  return () => createFrontendViews('host').cancelFrame(frame)
+}
 
 // A portaled trigger and its floating content may belong to different windows.
 type PopupAnchor = NonNullable<ReturnType<PopupSize['frame']['querySelector']>>
 export function isPopupAnchor(node: unknown): node is PopupAnchor {
-  const host = renderer.view()
+  const host = createFrontendViews('host').view()
   if (!host?.Element) return false
   const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
   return node instanceof (owner?.Element ?? host.Element)
 }
 
 export function isPopupFrame(node: unknown): node is PopupSize['frame'] {
-  const host = renderer.view()
+  const host = createFrontendViews('host').view()
   if (!host?.HTMLElement) return false
   const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
   return node instanceof (owner?.HTMLElement ?? host.HTMLElement)

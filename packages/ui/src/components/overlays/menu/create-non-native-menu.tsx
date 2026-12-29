@@ -1,4 +1,4 @@
-import { ThestralUIProvider as renderer } from '../../../runtime/ports/component-host'
+import { createFrontendViews } from '../../../runtime/ports/frontend'
 import {
   menuOpener,
   menuTriggerContains,
@@ -159,7 +159,7 @@ function createMenuTriggerGroup() {
         next.ref.current?.focus?.()
         if (open) {
           if (activate(next)) next.onOpenChange(true)
-          renderer.requestFrame(() => {
+          createFrontendViews('host').requestFrame(() => {
             if (active.current === next && next.openRef.current) next.focusContent()
           })
         }
@@ -595,7 +595,7 @@ export function createNonNativeMenu() {
           context.restoreFocusRef.current = { trigger: triggerElRef, group }
           if (isWeb && isMenuAnchor(el)) {
             popperCtx.refs?.setReference(el)
-            renderer.requestFrame(() => popperCtx.update?.())
+            createFrontendViews('host').requestFrame(() => popperCtx.update?.())
           }
         }
       })
@@ -871,10 +871,10 @@ export function createNonNativeMenu() {
                 )
                   return
                 restoreMenuTrigger((target?.trigger ?? context.triggerRef).current, () =>
-                  renderer.requestFrame(restore)
+                  createFrontendViews('host').requestFrame(restore)
                 )
               }
-              renderer.requestFrame(restore)
+              createFrontendViews('host').requestFrame(restore)
             }
             hasInteractedOutsideRef.current = false
             // Always prevent auto focus because we either focus manually or want user agent focus
@@ -895,7 +895,7 @@ export function createNonNativeMenu() {
               if (isWeb) {
                 // A controlled menu can reject this close. Do not carry the
                 // rejection into an unrelated keyboard dismissal.
-                renderer.requestFrame(() => {
+                createFrontendViews('host').requestFrame(() => {
                   if (context.openRef.current) hasInteractedOutsideRef.current = false
                 })
               }

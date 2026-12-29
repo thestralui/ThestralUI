@@ -1,9 +1,9 @@
-import { ThestralUIProvider as renderer } from '../../runtime/ports/component-host'
 import {
   isPopupAnchor,
   isPopupFrame,
   popupChild,
   observePosition,
+  scheduleLayout,
   restorePopupSize,
   applyPopupSize,
   publishPopupSize,
@@ -509,11 +509,6 @@ export type PopperContentProps = ViewProps & {
 export const PopperContentFrame = styled(ThestralUIView, {
   displayName: 'PopperContent',
 })
-
-function scheduleLayout(callback: () => void) {
-  const frame = renderer.requestFrame(callback)
-  return () => renderer.cancelFrame(frame)
-}
 
 export const PopperContent = createRefComponent<PopperContentElement, PopperContentProps>(
   function PopperContent(props, forwardedRef) {
