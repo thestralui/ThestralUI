@@ -272,7 +272,7 @@ export const SelectInlineImpl = (
     () => ({
       getReferenceProps(
         props: React.HTMLProps<
-          NonNullable<React.ComponentRef<'span'>['parentElement']>
+          NonNullable<ReturnType<React.ComponentRef<'span'>['querySelector']>>
         > = {}
       ) {
         const toggle = (event: React.MouseEvent) =>

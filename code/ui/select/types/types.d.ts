@@ -4,7 +4,7 @@ import type { FocusScopeProps } from '@thestralui/focus-scope';
 import type { HTMLProps, MutableRefObject, ReactNode, RefObject } from 'react';
 import type { SelectItemRegistry, SelectMode, SelectSelection } from './selectionController.js';
 type ContextData = Record<string, any>;
-type ReferenceType = NonNullable<React.ComponentRef<'span'>['parentElement']>;
+type ReferenceType = NonNullable<ReturnType<React.ComponentRef<'span'>['querySelector']>>;
 type FloatingContext<RT = ReferenceType> = {
     refs: {
         reference: RefObject<RT | null>;
@@ -132,7 +132,7 @@ export interface SelectContextValue {
     onSheetViewportIdChange?(id: string | undefined): void;
     /** web only: the trigger and viewport prop getters; change with the floating element */
     interactions?: {
-        getReferenceProps: (userProps?: HTMLProps<NonNullable<React.ComponentRef<'span'>['parentElement']>> | undefined) => any;
+        getReferenceProps: (userProps?: HTMLProps<ReferenceType> | undefined) => any;
         getFloatingProps: (userProps?: HTMLProps<React.ComponentRef<'span'>> | undefined) => any;
     };
     dir?: SelectDirection;
@@ -146,7 +146,7 @@ export interface SelectContextValue {
     activeIndexRef: MutableRefObject<number | null>;
     setActiveIndex: (index: number | null, details?: SelectActiveChangeDetails) => void;
     open: boolean;
-    valueNode: NonNullable<React.ComponentRef<'span'>['parentElement']> | null;
+    valueNode: ReferenceType | null;
     onValueNodeChange(node: React.ComponentRef<'span'>): void;
     fallback: boolean;
     blockSelection: boolean;

@@ -1,2 +1,2 @@
 export * from './use-checkbox'
-export * from './checkbox.model'
+export { getState, isIndeterminate } from './checkbox.model'

@@ -6,7 +6,7 @@ import type {
   CheckedState,
   CheckboxExtraProps as HeadlessCheckboxExtraProps,
 } from './checkbox.headless'
-import { isIndeterminate, nextChecked, useCheckbox } from './checkbox.headless'
+import { isIndeterminate, useCheckbox } from './checkbox.headless'
 import type { GetProps, StylePiece } from '../../../styling/types/types'
 import type { NativeValue } from '../../../../../core/src/controls/platform'
 import { ControlInput } from '../../../styling/controlInput'
@@ -188,7 +188,7 @@ const CheckboxComponent = createStyledHOC(
       const control = {
         disabled: props.disabled,
         activate: () => {
-          setChecked(nextChecked)
+          setChecked((current) => current !== true)
         },
         focus: () => target.current?.focus?.(),
       }

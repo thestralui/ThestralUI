@@ -1,7 +1,7 @@
 export { createFont } from './createFont'
 export { needsDefaultAndroidTypeface } from './androidTypeface'
 export * from '@thestralui/simple-hash'
-export * from './clamp'
+export { clamp } from './clamp'
 export * from './reservedThemeProps'
 export * from './themeClassNames'
 export * from './composeEventHandlers'
