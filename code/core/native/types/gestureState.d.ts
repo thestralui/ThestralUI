@@ -1,5 +1,6 @@
 import type { PressGestureConfig as PressConfig } from "./contracts/pointer.js";
 import type { GestureState } from "./types.js";
+export declare function getSheetGestureHandlerState(): GestureState;
 export declare function canChangeGestureHandlerEnabled(nextEnabled: boolean, source: string): boolean;
 export type PressGestureConfig = PressConfig<any>;
 export interface GestureHandlerAccessor {
