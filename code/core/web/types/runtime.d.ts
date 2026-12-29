@@ -51,6 +51,7 @@ export interface Runtime<Config> {
 }
 export declare const currentRuntime: <Config = unknown>() => Runtime<Config> | undefined;
 export declare const runtimeState: <Config = unknown>() => Runtime<Config>;
+export declare function checkedRuntime<Config = unknown>(): Runtime<Config>;
 export declare function getRuntime<Config = unknown>(): Runtime<Config> & {
     dispose(): void;
 };

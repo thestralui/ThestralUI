@@ -1,4 +1,4 @@
-import { runtimeState } from './runtime'
+import { checkedRuntime } from './runtime'
 import type { ResolvedTransition } from '../../../core/src/motion/resolveTransition'
 
 export type TransitionResolver = {
@@ -7,9 +7,9 @@ export type TransitionResolver = {
 }
 
 export function setTransitionResolver(next: TransitionResolver): void {
-  runtimeState().motion = next
+  checkedRuntime().motion = next
 }
 
 export function getTransitionResolver(): TransitionResolver | null {
-  return (runtimeState().motion as TransitionResolver | undefined) ?? null
+  return (checkedRuntime().motion as TransitionResolver | undefined) ?? null
 }

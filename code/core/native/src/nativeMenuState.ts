@@ -1,7 +1,7 @@
 import { nativeControlFailure, resolveControl } from '@thestralui/constants'
 import type { ComponentType } from 'react'
 
-import { runtimeState } from './runtime'
+import { checkedRuntime } from './runtime'
 
 export type NativeMenuModule = import('./menuTypes').NativeMenuModule<ComponentType<any>>
 export type NativeMenuAdapter = import('./menuTypes').NativeMenuAdapter<
@@ -15,7 +15,7 @@ type NativeMenuState = {
 }
 
 function systemUi() {
-  return (runtimeState().systemUi ??= {}) as { menus?: NativeMenuState }
+  return (checkedRuntime().systemUi ??= {}) as { menus?: NativeMenuState }
 }
 
 function menus(): NativeMenuState {

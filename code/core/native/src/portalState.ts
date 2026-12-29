@@ -1,4 +1,4 @@
-import { runtimeState } from './runtime'
+import { checkedRuntime } from './runtime'
 import type { PortalBinding } from './contracts/portal'
 import type { NativePortalState } from './types'
 import type { ComponentType } from 'react'
@@ -6,7 +6,7 @@ import type { ComponentType } from 'react'
 type Selection = { state: NativePortalState; binding?: PortalBinding }
 
 function overlay() {
-  return (runtimeState().overlay ??= {}) as { portal?: Selection }
+  return (checkedRuntime().overlay ??= {}) as { portal?: Selection }
 }
 
 function selection(): Selection {
