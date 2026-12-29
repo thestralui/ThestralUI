@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Dimensions, Platform } from 'react-native'
 import { View, type ThestralUIElement } from '@thestralui/core'
+import { measureToastInset } from './toastInsets'
 import type { ToastInsetObserverProps } from './ToastInsetObserver'
 
 // Only the host knows whether tabs already consume the taskbar or system inset.
@@ -34,17 +35,14 @@ export function ToastInsetObserver({ onInset, portalToRoot }: ToastInsetObserver
     >
       <Listener
         onChange={({ insets }) => {
-          const current = ++generation.current
-          if (!portalToRoot) {
-            onInset(insets.bottom)
-            return
-          }
-          host.current?.measureInWindow((_x, y, _width, height) => {
-            if (host.current && current === generation.current && height > 0) {
-              const outside = Math.max(0, Dimensions.get('window').height - y - height)
-              onInset(outside + insets.bottom)
-            }
-          })
+          measureToastInset(
+            host,
+            generation,
+            portalToRoot,
+            insets.bottom,
+            () => Dimensions.get('window').height,
+            onInset
+          )
         }}
       />
     </View>

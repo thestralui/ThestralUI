@@ -8,6 +8,8 @@ import {
   type Ref,
 } from 'react'
 import type { FastListProps } from './shared'
+import { observeRail, scrollRail } from './railLayout'
+import { prefersReducedMotion } from './reducedMotion'
 
 type ScrollRef = NonNullable<LegendListProps<unknown>['refScrollView']>
 type ScrollHost = ScrollRef extends Ref<infer T> ? T : never
@@ -71,36 +73,19 @@ export function HorizontalRail({
 
   useLayoutEffect(() => {
     if (!node) return
-    function update() {
-      if (!node) return
-      const position = Math.abs(node.scrollLeft)
+    return observeRail(node, (position, range) => {
       const previous = position > 1
-      const next = position < node.scrollWidth - node.clientWidth - 1
+      const next = position < range - 1
       setEdges((old) =>
         old.previous === previous && old.next === next ? old : { previous, next }
       )
-    }
-    update()
-    node.addEventListener('scroll', update, { passive: true })
-    const observer =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : undefined
-    observer?.observe(node)
-    if (node.firstElementChild) observer?.observe(node.firstElementChild)
-    return () => {
-      node.removeEventListener('scroll', update)
-      observer?.disconnect()
-    }
+    })
   }, [node, direction])
 
   function page(step: 'previous' | 'next') {
     if (!node || !edges[step]) return
     const sign = (step === 'next') === (direction === 'ltr') ? 1 : -1
-    node.scrollBy({
-      left: sign * node.clientWidth * 0.85,
-      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth',
-    })
+    scrollRail(node, sign * 0.85, prefersReducedMotion(node.ownerDocument.defaultView))
   }
 
   const pageButtons = (['previous', 'next'] as const).map((step) => (

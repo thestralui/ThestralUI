@@ -7,35 +7,18 @@ import { simpleHash } from '@thestralui/helpers'
 import { getSetting } from '../config'
 import { ThemeConfigContext, useThemeConfig } from '../contexts/ThemeConfigContext'
 import { ComponentContext } from '../contexts/ComponentContext'
-import { stopAccumulatingRules, styleNonce } from '../helpers/insertStyleRule'
+import { stopAccumulatingRules } from '../helpers/insertStyleRule'
+import { getStyleNonce } from '../helpers/requestStore'
+import { initialStyles } from '../helpers/themeStyles'
 import { useAccessibleLayout } from '../hooks/useAccessibleLayout'
 import { updateMediaListeners } from '../hooks/useMedia'
-import type {
-  AnimationDriver,
-  ThestralUIInternalConfig,
-  ThestralUIProviderProps,
-} from '../types'
+import type { AnimationDriver, ThestralUIProviderProps } from '../types'
 import { ConfigRevisionCheck } from './ConfigRevisionCheck'
 import { SafeAreaTracker } from './SafeAreaTracker'
 import { ThestralUIRoot } from './ThestralUIRoot'
 import { ThemeProvider } from './ThemeProvider'
 
 const isProd = process.env.NODE_ENV === 'production'
-
-// React retains a managed stylesheet after its provider unmounts. Reuse the
-// initial resource for that configuration instead of appending another copy
-// of every rule collected while the previous root was rendering.
-const browserSheets = new WeakMap<ThestralUIInternalConfig, string>()
-
-function initialStyles(config: ThestralUIInternalConfig) {
-  if (typeof document === 'undefined' || styleNonce) return config.getCSS()
-  let css = browserSheets.get(config)
-  if (css === undefined) {
-    css = config.getCSS()
-    browserSheets.set(config, css)
-  }
-  return css
-}
 
 export function ThestralUIProvider({
   children,
@@ -122,14 +105,15 @@ export function ThestralUIProvider({
 
   // The provider owns the initial stylesheet for this configuration.
   // Mounted runtime rules have their own insertion and cleanup lifecycle.
+  const styleNonce = getStyleNonce()
   const css = React.useMemo(
     () =>
       !process.env.THESTRALUI_DID_OUTPUT_CSS &&
       process.env.THESTRALUI_TARGET !== 'native' &&
       !disableInjectCSS
-        ? initialStyles(resolved)
+        ? initialStyles(resolved, styleNonce)
         : '',
-    [resolved, disableInjectCSS]
+    [resolved, disableInjectCSS, styleNonce]
   )
   return (
     <>

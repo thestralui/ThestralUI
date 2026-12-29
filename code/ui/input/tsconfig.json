@@ -8,15 +8,6 @@
       "path": "../../core/core"
     },
     {
-      "path": "../../core/font-size"
-    },
-    {
-      "path": "../../core/helpers"
-    },
-    {
-      "path": "../../core/helpers-thestralui"
-    },
-    {
       "path": "../../core/react-native-types"
     },
     {
@@ -30,12 +21,6 @@
     },
     {
       "path": "../focusable"
-    },
-    {
-      "path": "../stacks"
-    },
-    {
-      "path": "../text"
     }
   ],
   "exclude": [

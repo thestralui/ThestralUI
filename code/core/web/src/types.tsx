@@ -1,4 +1,11 @@
-import type { StyleObject } from '@thestralui/helpers'
+import type { RulesToInsert } from './contracts/style-output'
+export type { RulesToInsert } from './contracts/style-output'
+export type { MediaQueryList, MatchMedia } from './contracts/viewport'
+import type { UniversalAnimatedNumber } from './contracts/animation-driver'
+export type {
+  AnimatedNumberStrategy,
+  UniversalAnimatedNumber,
+} from './contracts/animation-driver'
 import type {
   CoreStateModifierName,
   TransformAccumulator,
@@ -1550,15 +1557,6 @@ export type GroupNames =
 export type MediaQueries = {
   [key in MediaQueryKey]: MediaQueryObject
 }
-
-export interface MediaQueryList {
-  addListener(listener?: any): void
-  removeListener(listener?: any): void
-  match?: (query: string, dimensions: { width: number; height: number }) => boolean
-  matches: boolean
-}
-
-export type MatchMedia = (query: string) => MediaQueryList
 
 /**
  * Low-level spring physics. A projection of `duration` + `bounce`, not a second
@@ -3510,29 +3508,6 @@ type AnimationConfig = {
   [key: string]: any
 }
 
-// adapter between driver implementations for imperative number => style mapping
-
-export type AnimatedNumberStrategy =
-  // only values shared between reanimated/react-native for now
-  | {
-      type: 'spring'
-      stiffness?: number
-      damping?: number
-      mass?: number
-      overshootClamping?: boolean
-      restSpeedThreshold?: number
-      restDisplacementThreshold?: number
-    }
-  | { type: 'timing'; duration: number }
-  | { type: 'direct' }
-
-export type UniversalAnimatedNumber<A> = {
-  getInstance(): A
-  getValue(): number
-  setValue(next: number, config?: AnimatedNumberStrategy, onFinished?: () => void): void
-  stop(): void
-}
-
 export type UseAnimatedNumberReaction<
   V extends UniversalAnimatedNumber<any> = UniversalAnimatedNumber<any>,
 > = (
@@ -3652,8 +3627,6 @@ export type GestureReponderEvent =
   Exclude<ViewProps['onResponderMove'], void> extends (event: infer Event) => void
     ? Event
     : never
-
-export type RulesToInsert = Record<string, StyleObject>
 
 export type GetStyleResult = {
   style: { -readonly [K in keyof ViewStyle]: ViewStyle[K] } | null

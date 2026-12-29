@@ -1,3 +1,4 @@
+import { observeToastHeight, observeToastShortcut } from './toastViewport'
 import { guardDrawnControl } from '@thestralui/constants'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { htmlTemplates } from '@thestralui/web/internal-runtime'
@@ -554,10 +555,7 @@ const ToastViewport = createStyledHOC(
     const [viewportHeight, setViewportHeight] = React.useState(0)
     React.useEffect(() => {
       if (!isWeb || !hasToasts) return
-      const resize = () => setViewportHeight(window.innerHeight)
-      resize()
-      window.addEventListener('resize', resize)
-      return () => window.removeEventListener('resize', resize)
+      return observeToastHeight(window, setViewportHeight)
     }, [hasToasts])
     const listRef = React.useRef<ThestralUIElement>(null)
     const viewportRef = useComposedRefs(ref, listRef, ctx.rootRef)
@@ -648,25 +646,7 @@ const ToastViewport = createStyledHOC(
       if (!isWeb || !hasToasts || !hotkey.length) return
       const viewport = listRef.current as HTMLElement | null
       if (!viewport) return
-      const doc = viewport.ownerDocument
-      const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.defaultPrevented || event.isComposing || event.repeat) return
-        const target = event.target as HTMLElement | null
-        if (
-          target?.isContentEditable ||
-          target?.closest?.('input, textarea, select, [role="textbox"]')
-        )
-          return
-        if (!hotkey.every((key) => (event as any)[key] || event.code === key)) return
-        if (viewport.closest('[inert], [hidden], [aria-hidden="true"]')) return
-        viewport.focus()
-        if (doc.activeElement !== viewport) return
-        // Claim the shortcut only after this viewport accepted focus.
-        event.preventDefault()
-        setExpanded(true)
-      }
-      doc.addEventListener('keydown', handleKeyDown)
-      return () => doc.removeEventListener('keydown', handleKeyDown)
+      return observeToastShortcut(viewport, hotkey, () => setExpanded(true))
     }, [hotkey, hasToasts, setExpanded])
 
     const collapsedIosStack = nativeIos && ctx.toasts.length > 1 && !ctx.expanded

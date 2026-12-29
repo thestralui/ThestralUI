@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Text, useMessages, View, type ThestralUIElement } from '@thestralui/core'
 import { ButtonFrame } from '@thestralui/button'
 import type { PropsWithChildren } from 'react'
@@ -10,7 +10,7 @@ import type {
 } from './behaviourTypes'
 import { useHistory } from './undoHistory'
 
-const transferType = 'application/x-thestralui-card'
+import { dragTransfer } from './dragTransfer'
 
 /** Reveal a fitting rail and caption together on fresh Android reader focus. */
 export function ReaderRevealGroup({ children }: ReaderRevealGroupProps) {
@@ -153,39 +153,7 @@ export function CardInteraction({
       id={label}
       position="relative"
       testID={testID}
-      {...{ draggable: value ? true : undefined }}
-      onDragStart={
-        value
-          ? (event: DragEvent<HTMLDivElement>) => {
-              event.dataTransfer.setData(transferType, value)
-              event.dataTransfer.effectAllowed = 'move'
-              onDragChange?.(true)
-            }
-          : undefined
-      }
-      onDragEnd={value ? () => onDragChange?.(false) : undefined}
-      onDragOver={
-        onDrop
-          ? (event: DragEvent<HTMLDivElement>) => {
-              if (event.dataTransfer.types.includes(transferType)) {
-                event.preventDefault()
-                event.dataTransfer.dropEffect = 'move'
-              }
-            }
-          : undefined
-      }
-      onDrop={
-        onDrop
-          ? (event: DragEvent<HTMLDivElement>) => {
-              const item = event.dataTransfer.getData(transferType)
-              if (item) {
-                event.preventDefault()
-                event.stopPropagation()
-                onDrop(item)
-              }
-            }
-          : undefined
-      }
+      {...dragTransfer(value, onDrop, onDragChange)}
     >
       {(value || onDrop) && (
         <CardMoveAction

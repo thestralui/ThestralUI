@@ -23,6 +23,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { chartHeight, chartModel, type ChartProps } from './chartModel'
 import { formatControlMessage } from './formatControlMessage'
 import { useControlTypography } from './useControlTypography'
+import { observeChart, hasChartFocus, chartOffset } from './chartLayout'
 
 const chartCSS = `
 .t-content-chart { position:relative; margin:0; width:100%; min-width:0; color:CanvasText; }
@@ -45,18 +46,8 @@ export function Chart(props: ChartProps) {
   const [activeIndex, setActive] = useState<number>()
   useEffect(() => {
     const element = ref.current
-    if (!(element instanceof HTMLElement)) return
-    const measure = () => {
-      const next = element.getBoundingClientRect().width
-      if (next > 0) setWidth(next)
-      const size = parseFloat(getComputedStyle(element).fontSize)
-      if (size > 0) setFontSize(size)
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
+    if (!(element instanceof HTMLDivElement)) return
+    return observeChart(element, setWidth, setFontSize)
   }, [token.size])
   const { points, low, high, ticks } = chartModel(props)
   const height = chartHeight(props.height)
@@ -121,12 +112,12 @@ export function Chart(props: ChartProps) {
         height={height}
         aria-hidden
         onPointerMove={(event) => {
-          const offset = event.clientX - event.currentTarget.getBoundingClientRect().left
+          const offset = chartOffset(event.currentTarget, event.clientX)
           const index = Math.floor((offset - left) / slot)
           setActive(rtl ? points.length - 1 - index : index)
         }}
         onPointerLeave={() => {
-          if (ref.current !== document.activeElement) setActive(undefined)
+          if (!hasChartFocus(ref.current)) setActive(undefined)
         }}
       >
         {ticks.map((tick) => (

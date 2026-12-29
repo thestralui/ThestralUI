@@ -1,6 +1,5 @@
-import type { ControlPlatform } from "./controlCapabilities.js";
 export declare function readPlatform(): {
-	platform: ControlPlatform;
+	platform: "ios" | "android";
 	version: number | string;
 	isPad?: boolean;
 };

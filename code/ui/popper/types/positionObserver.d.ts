@@ -1,0 +1,2 @@
+export declare function observePosition<T extends Pick<HTMLDivElement, 'addEventListener' | 'removeEventListener'>>(floating: NonNullable<ParentNode['parentElement']>, update: () => void, registerReference: () => (() => void) | undefined, getAncestors: () => T[], isDomElement: (target: T) => boolean): () => void;
+//# sourceMappingURL=positionObserver.d.ts.map

@@ -1,21 +1,6 @@
+import type { WebViewSource, WebViewNavigationState } from './contracts/document.js';
+export type { WebViewSource, WebViewNavigationState } from './contracts/document.js';
 import type { ReactNode } from 'react';
-export type WebViewSource = {
-    html: string;
-    uri?: never;
-    /** Opt in for noninteractive text documents. Android can expose each rendered
-     * block directly to assistive services when the entire page fits the reader. */
-    accessibility?: 'staticText';
-} | {
-    uri: string;
-    html?: never;
-    accessibility?: never;
-};
-export type WebViewNavigationState = {
-    status: 'loading' | 'ready' | 'error';
-    url: string;
-    canGoBack: boolean;
-    canGoForward: boolean;
-};
 export type WebViewProps = {
     /** Accessible name for the document. */
     title: string;

@@ -1,3 +1,4 @@
+import { observeLabel, disableLabel } from './labelHost'
 import { useComposedRefs } from '@thestralui/compose-refs'
 import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { createContext } from '@thestralui/create-context'
@@ -73,7 +74,6 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
   const controlRef = React.useRef<HTMLElement | null>(null)
   const ref = React.useRef<any>(null)
-  const composedRefs = useComposedRefs(outerRef, ref)
   const backupId = React.useId()
   const externalId = idProp ?? (!isWeb ? props.nativeID : undefined)
   const id = externalId ?? backupId
@@ -105,88 +105,30 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   }
   const setRendered = useCaption(props, htmlFor, externalId)
 
-  useIsomorphicLayoutEffect(() => {
-    if (!isWeb || !htmlFor) return
-    const root: Document | ShadowRoot = ref.current?.getRootNode() ?? document
-    let owned: HTMLElement | null = null
-    function detach() {
-      if (!owned) return
-      const rest = owned
-        .getAttribute('aria-labelledby')
-        ?.split(/\s+/)
-        .filter((token) => token && token !== id)
-      if (rest?.length) owned.setAttribute('aria-labelledby', rest.join(' '))
-      else owned.removeAttribute('aria-labelledby')
-      owned = null
-    }
-    function associate() {
-      const caption = ref.current as HTMLLabelElement | null
-      const forId = caption?.getAttribute('for') ?? htmlFor!
-      const owner = caption ? root.getElementById(forId) : null
-      const target = owner?.hasAttribute('data-slider-root')
-        ? owner.querySelector<HTMLElement>('[role="slider"]:not([aria-disabled="true"])')
-        : owner
-      if (target !== owned) detach()
-      controlRef.current = target
-      if (!target || !caption) return
-      // The platform already joins native labels. An injected IDREF would
-      // silence a second label or override the control's own aria-label.
-      if (
-        target.hasAttribute('aria-label') ||
-        (caption.control === target &&
-          'labels' in target &&
-          (target as HTMLInputElement).labels &&
-          (target as HTMLInputElement).labels!.length > 1)
-      ) {
-        detach()
-        return
-      }
-      const ids =
-        target.getAttribute('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? []
-      if (!ids.includes(id)) {
-        let index = 0
-        for (const token of ids) {
-          const other = root.getElementById(token)
-          if (
-            other?.getAttribute('for') !== forId ||
-            !(other.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING)
-          )
-            break
-          index++
-        }
-        ids.splice(index, 0, id)
-        target.setAttribute('aria-labelledby', ids.join(' '))
-        owned = target
-      }
-    }
-    associate()
-    const observer = new MutationObserver(associate)
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['id', 'for', 'aria-disabled', 'aria-label', 'aria-labelledby'],
-    })
-    return () => {
-      observer.disconnect()
-      detach()
-      controlRef.current = null
-    }
-  }, [id, htmlFor, props.asChild, props.render])
-
   const disabled =
     props.disabled ||
     props.accessibilityState?.disabled ||
     props['aria-disabled'] === true
-  useIsomorphicLayoutEffect(() => {
-    // Disabled styled hosts can omit their press handler. The HTML label
-    // still has a default action, including for programmatic activation.
-    const caption = ref.current as HTMLElement | null
-    if (!isWeb || !disabled || !caption) return
-    const prevent = (event: Event) => event.preventDefault()
-    caption.addEventListener('click', prevent)
-    return () => caption.removeEventListener('click', prevent)
-  }, [disabled, props.asChild, props.render])
+  // A slotted caption may attach or disappear without rendering Label again.
+  const releaseCaption = React.useRef<(() => void) | undefined>(undefined)
+  const attachCaption = React.useCallback(
+    (node: unknown) => {
+      releaseCaption.current?.()
+      releaseCaption.current = undefined
+      if (!node) return
+      const caption = node as HTMLLabelElement
+      const detach = htmlFor ? observeLabel(caption, controlRef, htmlFor, id) : undefined
+      // Disabled labels still have a native default action on programmatic clicks.
+      const enable = disabled ? disableLabel(caption) : undefined
+      if (!detach && !enable) return
+      releaseCaption.current = () => {
+        detach?.()
+        enable?.()
+      }
+    },
+    [id, htmlFor, disabled]
+  )
+  const composedRefs = useComposedRefs(outerRef, ref, isWeb ? attachCaption : undefined)
 
   return (
     <LabelProvider id={id} controlRef={controlRef}>

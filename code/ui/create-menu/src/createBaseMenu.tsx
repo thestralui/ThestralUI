@@ -1,5 +1,12 @@
 'use client'
 
+import {
+  trackMenuInput,
+  observeDragEnd,
+  observeAnchorScroll,
+  dispatchSelection,
+  beforeSelection,
+} from './menuEvents'
 import { createStyledHOC, createRefComponent } from '@thestralui/core'
 import { htmlTemplates } from '@thestralui/web/internal-runtime'
 import { Animate } from '@thestralui/animate'
@@ -430,27 +437,7 @@ export function createBaseMenu() {
 
     React.useEffect(() => {
       if (!isWeb) return
-      // Capture phase ensures we set the boolean before any side effects execute
-      // in response to the key or pointer event as they might depend on this value.
-
-      const handleKeyDown = () => {
-        isUsingKeyboardRef.current = true
-        document.addEventListener('pointerdown', handlePointer, {
-          capture: true,
-          once: true,
-        })
-        document.addEventListener('pointermove', handlePointer, {
-          capture: true,
-          once: true,
-        })
-      }
-      const handlePointer = () => (isUsingKeyboardRef.current = false)
-      document.addEventListener('keydown', handleKeyDown, { capture: true })
-      return () => {
-        document.removeEventListener('keydown', handleKeyDown, { capture: true })
-        document.removeEventListener('pointerdown', handlePointer, { capture: true })
-        document.removeEventListener('pointermove', handlePointer, { capture: true })
-      }
+      return trackMenuInput(document, isUsingKeyboardRef)
     }, [])
 
     return (
@@ -797,19 +784,9 @@ export function createBaseMenu() {
     const drag = React.useRef<MenuContentContextValue['drag']['current']>(null)
     React.useEffect(() => {
       if (!isWeb || !context.open) return
-      const doc = (contentRef.current as HTMLElement | null)?.ownerDocument
-      const reset = () => {
+      return observeDragEnd(contentRef.current as HTMLElement | null, () => {
         drag.current = null
-      }
-      doc?.addEventListener('pointerdown', reset, true)
-      doc?.addEventListener('pointercancel', reset, true)
-      doc?.addEventListener('pointerup', reset)
-      return () => {
-        reset()
-        doc?.removeEventListener('pointerdown', reset, true)
-        doc?.removeEventListener('pointercancel', reset, true)
-        doc?.removeEventListener('pointerup', reset)
-      }
+      })
     }, [context.open])
     const pointerGraceTimerRef = React.useRef(0)
     const pointerGraceIntentRef = React.useRef<GraceIntent | null>(null)
@@ -855,33 +832,12 @@ export function createBaseMenu() {
     const { onOpenChange } = context
     React.useEffect(() => {
       if (!isWeb || disableDismissOnScroll || !context.open) return
-      const handleScroll = (event: Event) => {
-        const scrolled = event.target as Node | null
-        if (!scrolled) return
-        // never dismiss when scrolling within the menu's own content
-        const content = contentRef.current as unknown as HTMLElement | null
-        if (content?.contains(scrolled)) return
-        // resolve the menu's anchor element (the trigger). a virtual reference
-        // (e.g. a context menu pinned to a point) may expose its DOM origin
-        // via `contextElement`.
-        const reference = popperContext.refs?.reference?.current as
-          | Element
-          | { contextElement?: Element | null }
-          | null
-          | undefined
-        const anchor =
-          reference instanceof Element ? reference : (reference?.contextElement ?? null)
-        // when we can see the anchor element, only dismiss if the scrolled
-        // container actually contains it - i.e. this scroll moved the menu
-        // relative to the viewport. window/document scrolls have `document`
-        // as the target, which contains the anchor, so those still dismiss.
-        if (anchor && !scrolled.contains(anchor)) return
-        onOpenChange(false)
-      }
-      window.addEventListener('scroll', handleScroll, { capture: true, passive: true })
-      return () => {
-        window.removeEventListener('scroll', handleScroll, { capture: true })
-      }
+      return observeAnchorScroll(
+        window,
+        () => contentRef.current as unknown as HTMLElement | null,
+        () => popperContext.refs?.reference?.current,
+        () => onOpenChange(false)
+      )
     }, [disableDismissOnScroll, context.open, onOpenChange, popperContext.refs])
 
     const open = context.open && rootContext.open
@@ -1126,18 +1082,11 @@ export function createBaseMenu() {
         const menuItem = ref.current
         if (!disabled && menuItem) {
           if (isWeb) {
-            const menuItemEl = menuItem as HTMLElement
-            const itemSelectEvent = new CustomEvent(ITEM_SELECT, {
-              bubbles: true,
-              cancelable: true,
-            })
-            menuItemEl.addEventListener(ITEM_SELECT, (event) => onSelect?.(event), {
-              once: true,
-            })
-            // Dispatch synchronously for cancellation, but keep the command's
-            // React updates in the same commit as closing the menu. Flushing
-            // here mounts an autofocus target while its page is still inert.
-            menuItemEl.dispatchEvent(itemSelectEvent)
+            const itemSelectEvent = dispatchSelection(
+              menuItem as HTMLElement,
+              ITEM_SELECT,
+              onSelect
+            )
             // close the menu unless preventCloseOnSelect is set or event.preventDefault() was called
             if (ownsItem && !itemSelectEvent.defaultPrevented && !preventCloseOnSelect) {
               rootContext.onClose()
@@ -1197,9 +1146,7 @@ export function createBaseMenu() {
             // A command can synchronously focus a field behind the menu.
             // Release this portal's isolation before entering user code.
             // Parent modals and the menu's focus trap remain registered.
-            const before = new CustomEvent('menu.beforeSelect')
-            item.addEventListener(before.type, () => setSelecting(true), { once: true })
-            dispatchDiscreteCustomEvent(item, before)
+            beforeSelection(item, () => setSelecting(true), dispatchDiscreteCustomEvent)
             try {
               press?.(event)
             } finally {

@@ -13,6 +13,7 @@ import { composeEventHandlers, withStaticProperties } from '@thestralui/helpers'
 import { useControllableState } from '@thestralui/use-controllable-state'
 import { useDirection } from '@thestralui/use-direction'
 import * as React from 'react'
+import { focusFirst, activeElement, tabDirection } from './rovingFocus'
 import { flushSync } from 'react-dom'
 
 /* -----------------------------------------------------------------------------------------------*/
@@ -250,9 +251,7 @@ const RovingFocusGroupItem = createRefComponent<
               if (event.target !== event.currentTarget) return
 
               if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
-              const tabList = event.currentTarget.closest('[role="tablist"]')
-              const direction =
-                tabList?.ownerDocument.defaultView?.getComputedStyle(tabList).direction
+              const direction = tabDirection(event.currentTarget)
               const focusIntent = getFocusIntent(
                 event,
                 context.orientation,
@@ -410,33 +409,6 @@ function getFocusIntent(
     case 'PageDown':
     case 'End':
       return 'last'
-  }
-}
-
-const keyboardFocus: FocusOptions & { focusVisible: boolean } = { focusVisible: true }
-
-function activeElement(node: HTMLElement) {
-  return (node.getRootNode() as Document | ShadowRoot).activeElement
-}
-
-function focusFirst(
-  candidates: ({ ref: React.RefObject<HTMLElement | null> } | undefined)[],
-  options: FocusOptions = keyboardFocus
-) {
-  for (const item of candidates) {
-    const candidate = item?.ref.current
-    if (
-      !candidate ||
-      !candidate.isConnected ||
-      candidate.closest(
-        '[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],:disabled'
-      )
-    )
-      continue
-    const previous = activeElement(candidate)
-    if (candidate === previous) return
-    candidate.focus(options)
-    if (activeElement(candidate) !== previous) return
   }
 }
 

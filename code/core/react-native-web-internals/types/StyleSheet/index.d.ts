@@ -13,20 +13,6 @@ type Options = {
 declare function create<const T extends {
     [K in keyof T]: object | null | undefined;
 }>(styles: T): T;
-declare const absoluteFillObject: {
-    position: 'absolute';
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-};
-declare const absoluteFill: {
-    position: 'absolute';
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-};
 declare function compose<T, U>(style1: T, style2: U): T | U | [T, U];
 export declare function flatten<T extends object = Style>(style: GenericStyleProp<T>): Partial<T> & Style;
 export declare function flatten(...styles: unknown[]): Style;
@@ -34,16 +20,28 @@ declare function getSheet(): {
     id: string;
     textContent: string;
 };
-export declare function StyleSheet(styles: GenericStyleProp<object>, options?: Options): StyleProps;
-export declare namespace StyleSheet {
-    export { absoluteFill };
-    export { absoluteFillObject };
-    export { create };
-    export { compose };
-    export { flatten };
-    export { getSheet };
-    export var hairlineWidth: number;
-}
+declare function resolveStyle(styles: GenericStyleProp<object>, options?: Options): StyleProps;
+export declare const StyleSheet: typeof resolveStyle & {
+    absoluteFill: {
+        position: 'absolute';
+        left: number;
+        right: number;
+        top: number;
+        bottom: number;
+    };
+    absoluteFillObject: {
+        position: 'absolute';
+        left: number;
+        right: number;
+        top: number;
+        bottom: number;
+    };
+    create: typeof create;
+    compose: typeof compose;
+    flatten: typeof flatten;
+    getSheet: typeof getSheet;
+    hairlineWidth: number;
+};
 export type IStyleSheet = typeof StyleSheet;
 export {};
 //# sourceMappingURL=index.d.ts.map

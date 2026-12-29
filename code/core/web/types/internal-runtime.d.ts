@@ -8,7 +8,7 @@
  * reconnecting the regular root barrel.
  */
 import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
-export declare const getStyleNonce: () => string;
+export { getStyleNonce } from './helpers/requestStore.js';
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
 export declare const createCompiledThemeUpdateState: (values: {

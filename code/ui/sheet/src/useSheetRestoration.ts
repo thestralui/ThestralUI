@@ -3,30 +3,18 @@
 import { getNativeCapabilities } from '@thestralui/constants'
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 
-type MaterialState = {
-  sheetStateOwner?: () => number | null
-  writeOwnedSheetState?: (owner: number, key: string, value: string | null) => void
-  readSheetState?: (key: string) => string | null
-  writeSheetState?: (key: string, value: string | null) => void
-}
+import { openSheetSnapshot, readSheetSnapshot } from './sheetRestorationHost'
 
-function materialHost(): MaterialState | undefined {
+function materialHost() {
   return getNativeCapabilities().modules.ThestralMaterial
-}
-
-function read<T>(host: MaterialState | undefined, key: string): T | null {
-  const data = host?.readSheetState?.(key)
-  if (!data) return null
-  try {
-    return JSON.parse(data)
-  } catch {
-    return null
-  }
 }
 
 /** Let the root restore a destination before its sheet owner mounts. */
 export function hasSheetRestoration(key: string): boolean {
-  return process.env.THESTRALUI_TARGET !== 'web' && read(materialHost(), key) !== null
+  return (
+    process.env.THESTRALUI_TARGET !== 'web' &&
+    readSheetSnapshot(materialHost(), key) !== null
+  )
 }
 
 const observers = new Map<string, Set<() => void>>()
@@ -74,26 +62,16 @@ export function useSheetRestoration<T>(
 
 function useTaskRestoration<T>(key: string) {
   const host = materialHost()
-  // React can unmount a retiring surface after the replacement Activity
-  // becomes current. Bind edits and cleanup to the original task owner.
-  const [restored, owner] = useMemo(
-    () => [read<T>(host, key), host?.sheetStateOwner?.()] as const,
-    [host, key]
-  )
+  const snapshot = useMemo(() => openSheetSnapshot<T>(host, key), [host, key])
   const save = useCallback(
     (value: T | null) => {
-      const data = value === null ? null : JSON.stringify(value)
-      if (host?.writeOwnedSheetState && host.sheetStateOwner) {
-        if (owner != null) host.writeOwnedSheetState(owner, key, data)
-      } else {
-        host?.writeSheetState?.(key, data)
-      }
+      snapshot.save(value)
       observers.get(key)?.forEach((notify) => notify())
     },
-    [host, key, owner]
+    [snapshot, key]
   )
   useLayoutEffect(() => () => save(null), [save])
-  return [restored, save] as const
+  return [snapshot.restored, save] as const
 }
 
 // Select the platform hooks once. Hook order is stable on every render.

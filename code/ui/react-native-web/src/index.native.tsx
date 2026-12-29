@@ -1,11 +1,6 @@
-import {
-  createElement,
-  memo,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ComponentType,
-} from 'react'
+import { resolvePressability } from './pressability'
+import { useResponderPress, createPanResponder } from './nativeResponders'
+import { mobileControl } from './mobileControl'
 import * as Native from 'react-native'
 
 export * from '@thestralui/react-native-use-responder-events'
@@ -44,96 +39,23 @@ export function useResponderEvents(
 }
 
 export function usePressEvents(_hostRef: unknown, config: PressResponderConfig = {}) {
-  const {
-    delayPressStart,
-    delayPressEnd,
-    onPressStart,
-    onPressEnd,
-    onPressChange,
-    ...rest
-  } = config
-  const usePressability: typeof Native.usePressability =
-    Native.usePressability ??
-    (Native as { default?: typeof Native }).default?.usePressability ??
-    require('react-native/Libraries/Pressability/usePressability').default
-  const handlers = usePressability({
-    ...rest,
-    delayPressIn: delayPressStart,
-    delayPressOut: delayPressEnd,
-    onPressIn(event) {
-      onPressStart?.(event)
-      onPressChange?.(true)
-    },
-    onPressOut(event) {
-      onPressEnd?.(event)
-      onPressChange?.(false)
-    },
-  })
-  // Pressability checks disabled when claiming a touch, but an existing grant
-  // keeps its timers until release or termination, even across a re-enable.
-  const grant = useRef<Native.GestureResponderEvent | null>(null)
-  useLayoutEffect(() => {
-    if (!config.disabled || !grant.current) return
-    const event = grant.current
-    grant.current = null
-    handlers?.onResponderTerminate(event)
-  }, [config.disabled, handlers])
-  return useMemo((): typeof handlers => {
-    if (!handlers) return null
-    return {
-      ...handlers,
-      onResponderGrant(event) {
-        if (!handlers.onStartShouldSetResponder()) return false
-        grant.current = event
-        return handlers.onResponderGrant(event)
-      },
-      onResponderMove(event) {
-        if (grant.current) handlers.onResponderMove(event)
-      },
-      onResponderRelease(event) {
-        if (!grant.current) return
-        grant.current = null
-        handlers.onResponderRelease(event)
-      },
-      onResponderTerminate(event) {
-        if (!grant.current) return
-        grant.current = null
-        handlers.onResponderTerminate(event)
-      },
-    }
-  }, [handlers])
+  const usePressability = resolvePressability<typeof Native.usePressability>(
+    Native,
+    () => require('react-native/Libraries/Pressability/usePressability').default
+  )
+  return useResponderPress<
+    Native.GestureResponderEvent,
+    NonNullable<ReturnType<typeof Native.usePressability>>
+  >(config, usePressability)
 }
 
-// Preserve the callable compatibility export. Only the gesture factory
-// needs to load the platform responder.
-export const PanResponder = Object.assign(() => null, {
-  create: (options: Native.PanResponderCallbacks): Native.PanResponderInstance =>
-    Native.PanResponder.create(options),
-})
-
-// React Native exposes its controls through lazy getters. Loading a utility
-// from this entry must not initialize unrelated native view managers. Resolve
-// each control only at render time or when a caller requests one of its APIs.
-type StaticKey<T> = T extends unknown ? keyof T : never
-
-function mobileControl<T extends ComponentType<any>>(
-  load: () => T,
-  statics: StaticKey<T>[] = []
-): T {
-  const Control = memo(function MobileControl(props) {
-    // React 19 forwards the ref with the other props. Keep function styles
-    // intact and leave the imperative handle on the original native child.
-    return createElement(load(), props)
-  })
-  for (const key of statics) {
-    Object.defineProperty(Control, key, {
-      enumerable: true,
-      get: () => Reflect.get(load(), key),
-    })
-  }
-  return Control as unknown as T
-}
-
+// Preserve the callable compatibility export and load the host on first use.
+export const PanResponder: (() => null) & {
+  create: (options: Native.PanResponderCallbacks) => Native.PanResponderInstance
+} = createPanResponder(
+  (options: Native.PanResponderCallbacks): Native.PanResponderInstance =>
+    Native.PanResponder.create(options)
+)
 export const Pressable: typeof Native.Pressable = mobileControl(() => Native.Pressable)
 export const ActivityIndicator: typeof Native.ActivityIndicator = mobileControl(
   () => Native.ActivityIndicator

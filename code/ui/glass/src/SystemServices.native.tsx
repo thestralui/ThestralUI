@@ -1,9 +1,8 @@
 import { controlHost, nativeControlView } from '@thestralui/native'
 import { getNativeCapabilities, isAndroid } from '@thestralui/constants'
-import { settleApplePayment } from './applePayment'
+import { createSystemServices } from './deviceServices.native'
 import { View, useMessages, useThemeScheme } from '@thestralui/core'
 import { formatControlMessage } from './formatControlMessage'
-import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes'
 import { useState } from 'react'
 import { StyleSheet, type NativeSyntheticEvent } from 'react-native'
 import { mapZoom, validMarker } from './mapProjection'
@@ -118,29 +117,10 @@ export function LivePhoto({
   )
 }
 
-export async function signInWithApple(): Promise<{
-  user: string
-  authorizationCode?: string
-  identityToken?: string
-} | null> {
-  return (await services()?.signIn()) ?? null
-}
-
-export async function addWalletPass(signedPassURL?: string): Promise<boolean> {
-  return (await services()?.addPass(signedPassURL ?? null)) ?? false
-}
-
-export async function chooseLivePhoto(): Promise<string | null> {
-  return (await services()?.choosePhoto()) ?? null
-}
-
-export function canMakeApplePayment(supportedNetworks?: readonly string[]): boolean {
-  return services()?.canPay(supportedNetworks ?? null) ?? false
-}
-
-export function authorizeApplePayment(
-  request: ApplePaymentRequest,
-  process: (payment: ApplePaymentAuthorization) => Promise<boolean>
-) {
-  return settleApplePayment(services(), request, process)
-}
+export const {
+  signInWithApple,
+  addWalletPass,
+  chooseLivePhoto,
+  canMakeApplePayment,
+  authorizeApplePayment,
+} = createSystemServices(services)

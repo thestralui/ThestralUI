@@ -13,6 +13,7 @@
     "../../core/helpers-thestralui/src",
     "../../core/native/src",
     "../../core/react-native-media-driver/src",
+    "../../packages/react-native-web-lite/src/hostComponent.ts",
     "../../packages/react-native-web-lite/src/styleTypes.ts",
     "../../packages/react-native-web-lite/src/types.ts",
     "../../packages/react-native-web-lite/src/Text/*.tsx",

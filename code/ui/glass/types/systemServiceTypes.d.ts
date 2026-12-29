@@ -76,18 +76,5 @@ export type SystemServiceButtonProps = {
     /** Another payment or account action provided by the application on other platforms. */
     fallback?: ReactNode;
 };
-export type ApplePaymentRequest = {
-    merchantIdentifier: string;
-    supportedNetworks?: readonly string[];
-    countryCode: string;
-    currencyCode: string;
-    label: string;
-    /** Decimal amount in major units. */
-    amount: string;
-};
-export type ApplePaymentAuthorization = {
-    transactionIdentifier: string;
-    /** PassKit's encrypted payment data, encoded in base64 for the merchant processor. */
-    paymentData: string;
-};
+export type { ApplePaymentRequest, ApplePaymentAuthorization } from './applePayment.js';
 //# sourceMappingURL=systemServiceTypes.d.ts.map

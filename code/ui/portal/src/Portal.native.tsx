@@ -2,7 +2,7 @@ import { useDirection } from '@thestralui/use-direction'
 import { ButtonNestingContext } from '@thestralui/stacks'
 import { createContext, useContext, useId, useLayoutEffect, useState } from 'react'
 import * as ReactNative from 'react-native'
-import { StatusBar, useColorScheme } from 'react-native'
+import { createPortalWindow } from './modalHost'
 import {
   getNativeCapabilities,
   resolveControl,
@@ -36,7 +36,11 @@ const MIN_INT32_Z_INDEX = -2147483648
 type CloseRequest = () => void
 const ParentRequests = createContext<Set<CloseRequest> | null>(null)
 const LayerScope = nativeControlView('CommandScope')
-const RetainedWindow = nativeControlView('PresentationPortal')
+const usePortalWindow = createPortalWindow(
+  ReactNative,
+  nativeControlView('PresentationPortal'),
+  useThemeScheme
+)
 
 export const Portal = (propsIn: PortalProps) => {
   const direction = useDirection(undefined, null)
@@ -130,8 +134,7 @@ export const Portal = (propsIn: PortalProps) => {
     androidRoot &&
     accessibilityViewIsModal &&
     !hidden &&
-    resolveControl('Portal').kind === 'native' &&
-    'Modal' in ReactNative
+    resolveControl('Portal').kind === 'native'
   // A nested sheet temporarily removes reader modality from its parent.
   // Keep the same owner and window while the child is using it.
   const retained =
@@ -144,48 +147,25 @@ export const Portal = (propsIn: PortalProps) => {
   const open = retained
     ? !propsIn.hidden && propsIn.open !== false
     : modal && propsIn.open !== false
-  const [shown, setShown] = useState(false)
-  const [viewport, setViewport] = useState<{ width: number; height: number }>()
-  // A portal may stay mounted between presentations. Each window needs its own onShow.
-  if (!open && shown) setShown(false)
+  const renderWindow = usePortalWindow({
+    modal: !!modal,
+    retained: !!retained,
+    open: !!open,
+    readerHidden: !!hidden,
+    dismiss,
+  })
   // A linked relay moves its existing child inline. Teleport needs a bypass.
   if (passThrough && (teleport || !hasPortalRelay())) return <>{children}</>
-  if (retained) {
-    return (
-      <RetainedWindow
-        open={open}
-        readerHidden={!open || !!hidden}
-        style={{ position: 'absolute', ...(viewport ?? { inset: 0 }) }}
-        pointerEvents="box-none"
-        onViewport={({
-          nativeEvent,
-        }: {
-          nativeEvent: { width: number; height: number }
-        }) => {
-          setViewport({ width: nativeEvent.width, height: nativeEvent.height })
-          setShown(true)
-        }}
-        onRequestClose={dismiss}
-      >
-        {shown && open && <ModalStatusBar />}
-        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
-      </RetainedWindow>
+  if (renderWindow) {
+    return renderWindow(
+      <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>,
+      (props, status, children) => (
+        <ReactNative.Modal {...props}>
+          {status}
+          {children}
+        </ReactNative.Modal>
+      )
     )
-  }
-  if (modal) {
-    return open ? (
-      <ReactNative.Modal
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        visible
-        onRequestClose={dismiss}
-        onShow={() => setShown(true)}
-      >
-        {shown && <ModalStatusBar />}
-        <PortalProvider rootHostName={`modal-${windowId}`}>{contents}</PortalProvider>
-      </ReactNative.Modal>
-    ) : null
   }
 
   // use teleport if available (best option - preserves context)
@@ -199,12 +179,4 @@ export const Portal = (propsIn: PortalProps) => {
       {contents}
     </GorhomPortalItem>
   )
-}
-
-// React Native registers a separate window for Android modals. Apply the surface
-// contrast once that window exists and pop the entry when the modal closes.
-function ModalStatusBar() {
-  const deviceScheme = useColorScheme()
-  const scheme = useThemeScheme() ?? deviceScheme
-  return <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { accessibilityTextScale } from './accessibilityTextScale'
 import { initialLargeText, observeLargeText } from './observeLargeText'
 
 const listeners = new Set<() => void>()
@@ -12,7 +13,7 @@ function subscribe(listener: () => void) {
       if (next === largeText) return
       largeText = next
       listeners.forEach((notify) => notify())
-    })
+    }, accessibilityTextScale)
   }
   return () => {
     listeners.delete(listener)
@@ -24,7 +25,7 @@ function subscribe(listener: () => void) {
   }
 }
 
-const snapshot = () => largeText ?? initialLargeText()
+const snapshot = () => largeText ?? initialLargeText(accessibilityTextScale)
 const serverSnapshot = () => false
 
 export function useAccessibleLayout() {

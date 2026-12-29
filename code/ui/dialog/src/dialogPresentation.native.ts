@@ -1,4 +1,5 @@
 export { NativePortalHost, controlText as dialogTitleText } from '@thestralui/native'
+import { hasTextFeature } from './textFeatures'
 import {
   Keyboard,
   StyleSheet,
@@ -63,7 +64,7 @@ export const dialogContentInset = isAndroid ? { padding: 24 } : {}
 export function dialogSystemTitle(props: Record<string, any>, nativeID: string) {
   if (
     !isIos ||
-    !getNativeCapabilities().modules.ThestralComponents?.plainLabels ||
+    !hasTextFeature(getNativeCapabilities(), 'plainLabels') ||
     typeof props.children !== 'string'
   )
     return

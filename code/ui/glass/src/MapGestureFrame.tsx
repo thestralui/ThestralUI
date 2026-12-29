@@ -1,3 +1,4 @@
+import { captureDrag } from './dragHost'
 import { View, html } from '@thestralui/core'
 import { useRef, type ReactNode } from 'react'
 
@@ -21,7 +22,7 @@ export function MapGestureFrame({ label, pan, zoom }: Props) {
       onPointerDown={(event) => {
         if (event.button !== 0) return
         position.current = { x: event.clientX, y: event.clientY }
-        event.currentTarget.setPointerCapture(event.pointerId)
+        captureDrag(event.currentTarget, event.pointerId, true)
       }}
       onLostPointerCapture={() => {
         position.current = null

@@ -7,7 +7,7 @@ const hosts = {
   // on iOS 26 still uses GlassView even when Liquid Glass is turned off.
   get usesSystemMaterial() {
     const surface = resolveControl('Glass')
-    return surface.kind === 'native' && surface.view === 'SystemMaterialView'
+    return surface.kind === 'native' && surface.usesSystemMaterial === true
   },
 }
 

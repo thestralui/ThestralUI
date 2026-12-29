@@ -1,30 +1,5 @@
 import { getSafeArea } from '@thestralui/native'
+import { createInsetsReader } from './nativeInsets'
 
-const isProd = process.env.NODE_ENV === 'production'
-
-let didWarnMissingSetup = false
-
-export function resolveSafeAreaVariable(name: string): number | undefined {
-  const edge = name.startsWith('safe-area-') ? name.slice(10) : ''
-  if (edge !== 'top' && edge !== 'right' && edge !== 'bottom' && edge !== 'left') {
-    return
-  }
-
-  const safeArea = getSafeArea()
-  const state = safeArea.state
-  if (!state.didSetup) {
-    if (!isProd && process.env.NODE_ENV !== 'production' && !didWarnMissingSetup) {
-      didWarnMissingSetup = true
-      console.warn(
-        '[thestralui] safe-area variables on native require importing @thestralui/native/setup-safe-area and wrapping the app in the SafeAreaProvider from react-native-safe-area-context.'
-      )
-    }
-    return 0
-  }
-
-  return state.enabled ? (state.initialMetrics?.insets[edge] ?? 0) : 0
-}
-
-export function subscribeToSafeArea(listener: () => void): () => void {
-  return getSafeArea().subscribe(listener)
-}
+export const { inset, resolveSafeAreaVariable, subscribeToSafeArea } =
+  createInsetsReader(getSafeArea)

@@ -185,7 +185,6 @@
     "test": "node --test test/*.test.cjs"
   },
   "dependencies": {
-    "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/react-native-types": "workspace:*"
   },

@@ -14,9 +14,7 @@ import type {
   ReactNode,
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
-import { styleNonce } from './helpers/insertStyleRule'
-
-export const getStyleNonce = (): string => styleNonce
+export { getStyleNonce } from './helpers/requestStore'
 import { stylePropsUnitless } from '@thestralui/helpers'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'

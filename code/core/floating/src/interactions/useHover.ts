@@ -12,6 +12,9 @@ import type {
 } from './types'
 import {
   clearTimeoutIfSet,
+  observeHover,
+  observeMouseMove,
+  blockOutsidePointerEvents,
   contains,
   getDocument,
   isElement,
@@ -19,23 +22,6 @@ import {
 } from './utils'
 
 const safePolygonIdentifier = 'data-floating-ui-safe-polygon'
-
-// Only the reference and the popup should receive pointer events while the
-// safe polygon owns the pointer. Restore all three hosts when it closes.
-function blockOutsidePointerEvents(
-  body: HTMLElement,
-  reference: HTMLElement | SVGSVGElement,
-  floating: HTMLElement
-) {
-  body.style.pointerEvents = 'none'
-  reference.style.pointerEvents = 'auto'
-  floating.style.pointerEvents = 'auto'
-  return () => {
-    body.style.pointerEvents = ''
-    reference.style.pointerEvents = ''
-    floating.style.pointerEvents = ''
-  }
-}
 
 function getDelay(
   value: Delay | undefined,
@@ -298,10 +284,7 @@ export function useHover(
 
         const handler = handlerRef.current
 
-        doc.addEventListener('mousemove', handler)
-        unbindMouseMoveRef.current = () => {
-          doc.removeEventListener('mousemove', handler)
-        }
+        unbindMouseMoveRef.current = observeMouseMove(doc, handler)
 
         return
       }
@@ -373,41 +356,18 @@ export function useHover(
       const reference = elements.domReference as unknown as HTMLElement
       const floating = elements.floating
 
-      if (open) {
-        reference.addEventListener('mouseleave', onScrollMouseLeave)
-      }
-
-      if (move) {
-        reference.addEventListener('mousemove', onReferenceMouseMove)
-      }
-
-      reference.addEventListener('mouseenter', onReferenceMouseEnter)
-      reference.addEventListener('mouseleave', onReferenceMouseLeave)
-
-      if (floating) {
-        floating.addEventListener('mouseleave', onScrollMouseLeave)
-        floating.addEventListener('mouseenter', onFloatingMouseEnter)
-        floating.addEventListener('mouseleave', onFloatingMouseLeave)
-      }
-
+      const release = observeHover(reference, floating, {
+        open,
+        move,
+        onScrollMouseLeave,
+        onReferenceMouseMove,
+        onReferenceMouseEnter,
+        onReferenceMouseLeave,
+        onFloatingMouseEnter,
+        onFloatingMouseLeave,
+      })
       return () => {
-        if (open) {
-          reference.removeEventListener('mouseleave', onScrollMouseLeave)
-        }
-
-        if (move) {
-          reference.removeEventListener('mousemove', onReferenceMouseMove)
-        }
-
-        reference.removeEventListener('mouseenter', onReferenceMouseEnter)
-        reference.removeEventListener('mouseleave', onReferenceMouseLeave)
-
-        if (floating) {
-          floating.removeEventListener('mouseleave', onScrollMouseLeave)
-          floating.removeEventListener('mouseenter', onFloatingMouseEnter)
-          floating.removeEventListener('mouseleave', onFloatingMouseLeave)
-        }
-
+        release()
         // clean up safePolygon's document mousemove handler when reference
         // changes — without this, handleCloseActiveRef stays true
         // indefinitely after rapid trigger switching

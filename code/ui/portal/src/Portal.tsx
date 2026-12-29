@@ -17,7 +17,12 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { getStackedZIndexProps } from './helpers'
 import type { PortalProps } from './PortalProps'
-import { registerModal, setModalOwner } from './modalAccessibility'
+import {
+  initialDestination,
+  registerModal,
+  observeDestination,
+  bindPortalHost,
+} from './modalAccessibility'
 
 const ModalOwner = React.createContext<string | null>(null)
 
@@ -34,36 +39,16 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   // Owners commonly focus a modal field from their opening effect. Mount the
   // content in that same commit so its refs are available to the effect.
   const [destination, setDestination] = React.useState<HTMLElement | null>(() =>
-    propsIn.accessibilityViewIsModal && typeof document !== 'undefined'
-      ? document.body
-      : null
+    initialDestination(
+      propsIn.accessibilityViewIsModal && typeof document !== 'undefined'
+        ? document
+        : undefined
+    )
   )
   const sourceRef = React.useCallback(
     (source: HTMLTemplateElement | null) => {
       if (!source) return
-      const doc = source.ownerDocument
-      const resolve = () => {
-        const modal = doc.defaultView?.CSS?.supports?.('selector(dialog:modal)')
-          ? 'dialog:modal'
-          : 'dialog[open]'
-        const dialog =
-          source.closest<HTMLElement>(modal) ??
-          Array.from(doc.querySelectorAll<HTMLElement>(modal)).at(-1)
-        // Keep external modal content inside its focus boundary. Our own
-        // dialogs already share an owner across independent portal branches.
-        const externalModal =
-          !parent &&
-          source.closest<HTMLElement>('[aria-modal="true"]:not([aria-hidden="true"])')
-        const fullscreen = doc.fullscreenElement as HTMLElement | null
-        setDestination(dialog ?? (externalModal || fullscreen) ?? doc.body)
-      }
-      resolve()
-      doc.addEventListener('fullscreenchange', resolve)
-      doc.addEventListener('toggle', resolve, true)
-      return () => {
-        doc.removeEventListener('fullscreenchange', resolve)
-        doc.removeEventListener('toggle', resolve, true)
-      }
+      return observeDestination(source, !!parent, setDestination)
     },
     [parent]
   )
@@ -77,34 +62,17 @@ export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   const hostRef = React.useCallback(
     (host: HTMLSpanElement | null) => {
       if (!host) return
-      if (propsIn.accessibilityElementsHidden) host.setAttribute('aria-hidden', 'true')
-      else host.removeAttribute('aria-hidden')
-      const releaseOwner = owner ? setModalOwner(host, owner) : undefined
-      const view = host.ownerDocument.defaultView
-      const viewport = view?.visualViewport
-      if (!view || !viewport || style?.inset != null) return releaseOwner
-      const update = () => {
-        const { offsetTop, offsetLeft, width, height } = viewport
-        const right = Math.max(0, view.innerWidth - width - offsetLeft)
-        const bottom = Math.max(0, view.innerHeight - height - offsetTop)
-        host.style.inset = [offsetTop, right, bottom, offsetLeft]
-          .map((value) => value + 'px')
-          .join(' ')
-      }
-      update()
-      viewport.addEventListener('resize', update)
-      viewport.addEventListener('scroll', update)
-      return () => {
-        viewport.removeEventListener('resize', update)
-        viewport.removeEventListener('scroll', update)
-        releaseOwner?.()
-      }
+      return bindPortalHost(
+        host,
+        owner,
+        propsIn.accessibilityElementsHidden,
+        style?.inset != null
+      )
     },
     [owner, style?.inset, propsIn.accessibilityElementsHidden]
   )
   useIsomorphicLayoutEffect(() => {
-    if (isModal && destination)
-      return registerModal(destination.ownerDocument, { id, parent, zIndex })
+    if (isModal && destination) return registerModal(destination, { id, parent, zIndex })
   }, [id, isModal, parent, zIndex, destination])
 
   if (passThrough) {

@@ -1,5 +1,6 @@
 import { LegendList, type LegendListProps, useIsLastItem } from '@legendapp/list/react'
 import { HorizontalRail } from './HorizontalRail'
+import { createCellObserver, atScrollStart } from './railLayout'
 import { useDirection } from '@thestralui/use-direction'
 import { useCallback, useRef } from 'react'
 import {
@@ -56,31 +57,12 @@ export function FastList<Item>(props: FastListProps<Item>) {
     (props.style?.height == null || props.style.height === 'auto')
   const { height, measure } = useRowHeights()
   const contentHeight = autoHeight ? height : undefined
-  const observer = useRef<ResizeObserver>(undefined)
-  const measurements =
-    useRef<WeakMap<Element, { active: boolean; height?: number }>>(undefined)
+  const observer = useRef<ReturnType<typeof createCellObserver>>(undefined)
   const observe = useCallback(
     (cell: HTMLDivElement | null) => {
-      if (!cell || typeof ResizeObserver === 'undefined') return
-      const cells = (measurements.current ??= new WeakMap())
-      observer.current ??= new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const saved = cells.get(entry.target)
-          if (!saved?.active) continue
-          saved.height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height
-          measure(entry.target, saved.height)
-        }
-      })
-      const saved = cells.get(cell) ?? { active: true }
-      cells.set(cell, saved)
-      saved.active = true
-      if (saved.height !== undefined) measure(cell, saved.height)
-      observer.current.observe(cell, { box: 'border-box' })
-      return () => {
-        saved.active = false
-        observer.current?.unobserve(cell)
-        measure(cell)
-      }
+      if (!cell) return
+      observer.current ??= createCellObserver(cell, measure)
+      return observer.current?.(cell)
     },
     [measure]
   )
@@ -159,7 +141,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
         canPull
           ? (event) => {
               start.current =
-                event.touches.length === 1 && event.currentTarget.scrollTop <= 0
+                event.touches.length === 1 && atScrollStart(event.currentTarget)
                   ? event.touches[0]
                   : undefined
             }
@@ -177,7 +159,7 @@ export function FastList<Item>(props: FastListProps<Item>) {
           !first ||
           !last ||
           last.identifier !== first.identifier ||
-          event.currentTarget.scrollTop > 0
+          !atScrollStart(event.currentTarget)
         )
           return
         const dy = last.clientY - first.clientY

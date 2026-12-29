@@ -33,15 +33,9 @@ import {
   useMeasureRowHeight,
 } from './shared'
 
-type MaterialOrder = {
-  setRailReadingOrder?(tag: number, rtl: boolean): Promise<void>
-  setTabReadingOrder?(tag: number, rtl: boolean): Promise<void>
-}
+import { createScreenReaderStore, setReadingOrder } from './screenReader.native'
 
-const readerListeners = new Set<() => void>()
-let readerEnabled = false
-let stopReader: (() => void) | undefined
-const getReader = () => readerEnabled
+const { getReader, subscribeReader } = createScreenReaderStore(() => AccessibilityInfo)
 const noReader = () => false
 const skipReader = () => () => {}
 // Leave room for the leading supplement when the first tab fits the viewport.
@@ -52,45 +46,6 @@ const firstTabWithHeader = {
   viewPosition: 1,
   viewPositionFallback: 'start',
 } as const
-
-function publishReader(enabled: boolean) {
-  if (enabled === readerEnabled) return
-  readerEnabled = enabled
-  readerListeners.forEach((notify) => notify())
-}
-
-function subscribeReader(notify: () => void) {
-  readerListeners.add(notify)
-  if (readerListeners.size === 1) {
-    let active = true
-    let pending = true
-    const subscription = AccessibilityInfo.addEventListener(
-      'screenReaderChanged',
-      (value) => {
-        pending = false
-        if (active) publishReader(value)
-      }
-    )
-    void AccessibilityInfo.isScreenReaderEnabled().then(
-      (value) => {
-        if (pending) publishReader(value)
-      },
-      () => {}
-    )
-    stopReader = () => {
-      active = false
-      pending = false
-      subscription.remove()
-    }
-  }
-  return () => {
-    readerListeners.delete(notify)
-    if (!readerListeners.size) {
-      stopReader?.()
-      stopReader = undefined
-    }
-  }
-}
 
 function TrailingSeparator<Item>({
   component: Separator,
@@ -488,17 +443,15 @@ export function FastList<Item>(props: FastListProps<Item>) {
   // The list still lays out and scrolls using physical, left-based offsets.
   const orderChildren = useCallback(() => {
     if (!androidTabs && !androidCards) return
-    const material = getNativeCapabilities().modules.ThestralMaterial as
-      | MaterialOrder
-      | undefined
-    const order = androidTabs
-      ? material?.setTabReadingOrder
-      : material?.setRailReadingOrder
-    if (!order) return
-    const view = listRef.current?.getNativeScrollRef()
-    const tag = view && findNodeHandle(view)
-    // The recycler may unmount while the native UI queue resolves the tag.
-    if (tag != null) void order.call(material, tag, rtl).catch(() => {})
+    setReadingOrder(
+      getNativeCapabilities().modules.ThestralMaterial,
+      !!androidTabs,
+      rtl,
+      () => {
+        const view = listRef.current?.getNativeScrollRef()
+        return view && findNodeHandle(view)
+      }
+    )
   }, [androidCards, androidTabs, rtl])
   // A retained recycler may finish another placement cycle after onLoad.
   // Let Fabric commit the final cell branches before reapplying their order.

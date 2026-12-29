@@ -1,4 +1,4 @@
-import type { ThestralUIElement } from './types.js';
+import type { ThestralUIElementMethods as ThestralUIElement } from './contracts/host.js';
 /**
  * Narrows a ThestralUIElement to an HTMLElement, with optional generic for further casting.
  * Throws if the element is not an instanceof HTMLElement.

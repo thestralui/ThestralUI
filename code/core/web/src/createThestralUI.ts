@@ -1,4 +1,4 @@
-import { getConfigMaybe, setConfig, setTokens, type RuntimeGlobals } from './config'
+import { getConfigMaybe, setConfig, setTokens } from './config'
 import type { DeepVariableObject } from './createVariables'
 import { createVariables } from './createVariables'
 import { configureNativeStyleEngine } from './helpers/nativeStyleEngine'
@@ -24,7 +24,6 @@ import {
 import { mergeConfigVariablesIntoTheme } from './helpers/configVariables'
 import { configureMedia } from './hooks/useMedia'
 import { parseFont, registerFontVariables } from './insertFont'
-import { ThestralUI } from './ThestralUI'
 import type {
   CreateThestralUIProps,
   AnimationDriverLike,
@@ -366,9 +365,6 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (process.env.DEBUG?.startsWith('thestralui')) {
       console.info('ThestralUI config:', config)
-    }
-    if (!(globalThis as RuntimeGlobals)['ThestralUI']) {
-      ;(globalThis as RuntimeGlobals)['ThestralUI'] = ThestralUI
     }
   }
 

@@ -4,9 +4,10 @@ import { View, getStyleTags, type ThestralUIElement } from '@thestralui/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WebViewFrame, type DocumentAction } from './WebViewFrame'
 import {
-  lacksNavigationStatus,
+  needsDocumentRequest,
   documentFrameSource,
-  observeDocumentLinks,
+  followDocumentLinks,
+  hasDocumentError,
 } from './webViewResponse'
 import {
   isWebAddress,
@@ -14,85 +15,13 @@ import {
   type WebViewProps,
 } from './webViewTypes'
 
-const frameStyle =
-  '.t-document-view{display:block;width:100%;height:100%;min-height:0;border:0}.t-document-view:is(:focus-visible,[data-document-focus]){outline:2px solid var(--outline-color,Highlight);outline-offset:-2px}'
-
-const frameObservers = new WeakMap<Document, (frame: Element) => () => void>()
-
-function observeFrameFocus(frame: HTMLIFrameElement) {
-  const owner = frame.ownerDocument
-  const existing = frameObservers.get(owner)
-  if (existing) return existing(frame)
-
-  const view = owner.defaultView!
-  const frames = new Set<Element>()
-  let focused: Element | null = null
-  let pending = 0
-
-  function syncFocus() {
-    view.cancelAnimationFrame(pending)
-    // A focused embedded document may leave every focus pseudo-class on its
-    // iframe false, including when its contents have a different origin.
-    const active = owner.hasFocus() ? owner.activeElement : null
-    const next = active && frames.has(active) ? active : null
-    if (focused !== next) {
-      focused?.removeAttribute('data-document-focus')
-      next?.setAttribute('data-document-focus', '')
-      focused = next
-    }
-    // Direct focus transfers between sibling frames do not refocus their
-    // parent. Watch only while such a transfer is possible.
-    if (frames.size && active?.tagName === 'IFRAME' && view.length > 1) {
-      pending = view.requestAnimationFrame(syncFocus)
-    }
-  }
-
-  function onWindowBlur() {
-    // Firefox assigns the focused iframe after dispatching the parent window's blur.
-    queueMicrotask(syncFocus)
-  }
-
-  function register(element: Element) {
-    frames.add(element)
-    syncFocus()
-    return () => {
-      frames.delete(element)
-      syncFocus()
-      if (!frames.size) {
-        view.removeEventListener('blur', onWindowBlur)
-        view.removeEventListener('focus', syncFocus, true)
-        frameObservers.delete(owner)
-      }
-    }
-  }
-
-  view.addEventListener('blur', onWindowBlur)
-  view.addEventListener('focus', syncFocus, true)
-  frameObservers.set(owner, register)
-  return register(frame)
-}
+import { frameAttributes, frameStyle, observeFrameFocus, scrollToAnchor } from './iframe'
 
 type Entry = { document: string; url: string }
 type Status = WebViewNavigationState['status']
 
 function withoutHash(url: string) {
   return url.split('#', 1)[0]
-}
-
-function scrollToAnchor(doc: Document, url: string) {
-  const hash = new URL(url).hash.slice(1)
-  if (!hash) {
-    if (doc.scrollingElement) doc.scrollingElement.scrollTop = 0
-    return
-  }
-  let id = hash
-  try {
-    id = decodeURIComponent(hash)
-  } catch {
-    // A literal percent sign can be part of the authored anchor ID.
-  }
-  const anchor = doc.getElementById(id) ?? doc.getElementsByName(id)[0]
-  anchor?.scrollIntoView?.({ block: 'start' })
 }
 
 function Reader({ source, loadDocument, ...props }: WebViewProps) {
@@ -171,12 +100,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
     if (frame.current !== element) return
     removeListener.current()
     const doc = element.contentDocument
-    // Browsers isolate foreign documents and withhold their network status.
-    // A readable frame can report HTTP errors and expose individual link visits.
-    const timing = doc?.defaultView?.performance?.getEntriesByType?.('navigation')[0] as
-      | PerformanceNavigationTiming
-      | undefined
-    if (timing && timing.responseStatus >= 400) {
+    if (hasDocumentError(doc)) {
       setStatus('error')
       return
     }
@@ -202,27 +126,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
         }
       })
     }
-    if (lacksNavigationStatus(element.ownerDocument)) {
-      removeListener.current = observeDocumentLinks(doc, visit)
-      return
-    }
-    function follow(event: MouseEvent) {
-      const anchor = (event.target as Element | null)?.closest?.('a[href]')
-      if (
-        !anchor ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return
-      event.preventDefault()
-      visit(anchor.getAttribute('href')!)
-    }
-    doc.addEventListener('click', follow)
-    removeListener.current = () => doc.removeEventListener('click', follow)
+    removeListener.current = followDocumentLinks(element, doc, visit)
   }
 
   useEffect(() => {
@@ -230,12 +134,7 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
     if (!(container instanceof HTMLElement) || !valid) return
     const request = new AbortController()
     const requestDocument = transport.current
-    if (
-      requestDocument &&
-      !inline &&
-      new URL(entry.document).origin === container.ownerDocument.location.origin &&
-      lacksNavigationStatus(container.ownerDocument)
-    ) {
+    if (requestDocument && !inline && needsDocumentRequest(container, entry.document)) {
       Promise.resolve()
         .then(() => requestDocument(entry.document, request.signal))
         .then((response) => documentFrameSource(entry.document, response))
@@ -267,10 +166,10 @@ function Reader({ source, loadDocument, ...props }: WebViewProps) {
           <iframe
             key={frameKey}
             ref={attachFrame}
-            className="t-document-view"
+            className={frameAttributes.className}
             title={props.title}
-            sandbox="allow-same-origin"
-            referrerPolicy="no-referrer"
+            sandbox={frameAttributes.sandbox}
+            referrerPolicy={frameAttributes.referrerPolicy}
             tabIndex={status === 'ready' ? 0 : -1}
             onLoad={(event) => loaded(event.currentTarget)}
             {...content.location}

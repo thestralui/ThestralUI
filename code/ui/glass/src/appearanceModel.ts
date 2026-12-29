@@ -1,3 +1,5 @@
+import type { SystemPreferences, PreferenceUpdate } from './contracts/preferences'
+export type { SystemPreferences, PreferenceUpdate } from './contracts/preferences'
 import { useSyncExternalStore } from 'react'
 
 export type HapticFeedback =
@@ -24,8 +26,6 @@ const defaultPreferences = {
   onOffLabels: false,
   preferCrossFade: false,
 }
-export type SystemPreferences = typeof defaultPreferences
-export type PreferenceUpdate = (values: Partial<SystemPreferences>) => void
 
 export function makePreferenceStore(observe: (receive: PreferenceUpdate) => () => void) {
   const listeners = new Set<() => void>()

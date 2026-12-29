@@ -2,7 +2,6 @@ export * from '@thestralui/react-native-use-responder-events'
 export { usePressEvents } from '@thestralui/react-native-use-pressable'
 import type { PressResponderConfig as PressConfig } from '@thestralui/react-native-use-pressable'
 import { Text as CoreText, View as CoreView } from '@thestralui/core'
-import { enable } from '@thestralui/use-element-layout'
 import type * as Hosts from './Hosts'
 import * as Browser from '@thestralui/react-native-web-lite'
 import type { PanResponderConfig } from '@thestralui/react-native-pan-responder'
@@ -12,9 +11,6 @@ import type {
   GestureResponderHandlers,
 } from '@thestralui/react-native-types'
 
-// Use the platform-backed host bindings so bundlers retain their setup when
-// an application only imports these hosts and supplies a web provider.
-enable()
 export type View = Hosts.View
 export type Text = Hosts.Text
 export const View: typeof Hosts.View = CoreView as typeof Hosts.View

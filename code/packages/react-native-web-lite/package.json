@@ -122,13 +122,9 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/normalize-css-color": "workspace:*",
     "@thestralui/react-native-use-pressable": "workspace:*",
-    "@thestralui/react-native-use-responder-events": "workspace:*",
     "@thestralui/react-native-web-internals": "workspace:*",
-    "@thestralui/web": "workspace:*",
-    "invariant": "^2.2.4",
-    "memoize-one": "^6.0.0"
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

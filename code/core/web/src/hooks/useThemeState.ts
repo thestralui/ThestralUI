@@ -8,6 +8,8 @@ import {
   useReducer,
   useRef,
   type MutableRefObject,
+  type CSSProperties,
+  type ReactElement,
 } from 'react'
 import { getThemeScheme as getScheme } from '@thestralui/helpers'
 import {
@@ -15,6 +17,7 @@ import {
   type ThemeUpdateLayerInfo,
 } from '../helpers/themeUpdateState'
 import { getConfig } from '../config'
+import { htmlTemplates } from '../dom/htmlHosts'
 import { ThemeConfigContext } from '../contexts/ThemeConfigContext'
 import { MISSING_THEME_MESSAGE } from '../constants/constants'
 import type {
@@ -71,7 +74,31 @@ export function getThemeProviderScope(
   return 'current' in value ? value : scopeBySnapshot.get(value)
 }
 
-export const getThemeState = (id: ID) => providerScopes.get(id)?.current
+export function getThemeDebugProps(
+  themeState: ThemeState,
+  props: UseThemeWithStateProps
+) {
+  const parent = themeState.parentId
+    ? providerScopes.get(themeState.parentId)?.current
+    : undefined
+  const templates: Record<
+    'code' | 'div',
+    ReactElement<{ style?: CSSProperties }>
+  > = htmlTemplates
+  return {
+    templates,
+    id: themeState.id,
+    disabled: 'disable-child-theme' in props && !!props['disable-child-theme'],
+    snapshot: {
+      name: themeState.name,
+      'color-1': themeState.theme['color-1']?.val,
+      parentId: themeState.parentId,
+      isNew: themeState.isNew,
+      themeProps: { name: props.name },
+      parentState: { name: parent?.name, isNew: parent?.isNew },
+    },
+  }
+}
 
 let cachedThemes: Record<string, ThemeParsed> | undefined
 

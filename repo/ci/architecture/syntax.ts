@@ -73,11 +73,12 @@ export function inspectSyntax(
         ts.isInterfaceDeclaration(statement) ||
         ts.isTypeAliasDeclaration(statement) ||
         ts.isImportDeclaration(statement) ||
-        ts.isImportEqualsDeclaration(statement) ||
+        (ts.isImportEqualsDeclaration(statement) && statement.isTypeOnly) ||
         (ts.isExportDeclaration(statement) &&
           (statement.isTypeOnly ||
             (statement.exportClause &&
               ts.isNamedExports(statement.exportClause) &&
+              statement.exportClause.elements.length > 0 &&
               statement.exportClause.elements.every((e) => e.isTypeOnly))))
       )
     ) {

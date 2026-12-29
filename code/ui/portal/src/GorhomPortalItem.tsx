@@ -20,6 +20,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { renderPortalItem } from './modalAccessibility'
 import { ManagedHostsContext, WebPortalContext } from './portalRoot'
 import { usePortal } from './GorhomPortal'
 import type { PortalItemProps } from './types'
@@ -69,34 +70,12 @@ function DirectItem({
     [hostName, allPortalHosts]
   )
   const node = useSyncExternalStore(subscribe, getHost, () => undefined)
-  if (!node?.isConnected) return null
-  return createPortal(
+  return renderPortalItem(
+    createPortal,
     <HostedItem payload={{ direction, theme, children }} />,
-    hostName === rootHostName ? rootDestination(node) : node
+    node,
+    hostName === rootHostName
   )
-}
-
-// Named hosts are layout slots. A root host, however, must escape a local
-// containing block or clipping ancestor so a fixed overlay can use the page.
-function rootDestination(host: HTMLElement) {
-  const { ownerDocument: doc } = host
-  const view = doc.defaultView
-  if (!view) return host
-  for (
-    let parent = host.parentElement;
-    parent && parent !== doc.body;
-    parent = parent.parentElement
-  ) {
-    const style = view.getComputedStyle(parent)
-    if (
-      (style.transform && style.transform !== 'none') ||
-      (style.filter && style.filter !== 'none') ||
-      /hidden|clip/.test(style.overflow + style.overflowX + style.overflowY) ||
-      /paint|layout|strict|content/.test(style.contain)
-    )
-      return doc.body
-  }
-  return host
 }
 
 type Payload = {

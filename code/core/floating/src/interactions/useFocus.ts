@@ -16,15 +16,11 @@ import {
   getTarget,
   isElement,
   isHTMLElement,
-  isMac,
-  isSafari,
+  observePopupFocus,
+  isMacSafari,
   isTypeableElement,
   matchesFocusVisible,
 } from './utils'
-
-function isMacSafari() {
-  return isMac() && isSafari()
-}
 
 // focus interaction: opens on focus, closes on blur.
 // ported from floating-ui/react useFocus hook with adaptations for our context.
@@ -45,11 +41,6 @@ export function useFocus(
   useEffect(() => {
     if (!enabled) return
 
-    const win =
-      getDocument(elements.domReference)?.defaultView ??
-      (typeof window === 'undefined' ? undefined : window)
-    if (!win) return
-
     function onBlur() {
       if (
         !open &&
@@ -60,29 +51,9 @@ export function useFocus(
       }
     }
 
-    function onKeyDown() {
-      keyboardModalityRef.current = true
-    }
-
-    function onPointerDown() {
-      keyboardModalityRef.current = false
-    }
-
-    win.addEventListener('blur', onBlur)
-
-    if (isMacSafari()) {
-      win.addEventListener('keydown', onKeyDown, true)
-      win.addEventListener('pointerdown', onPointerDown, true)
-    }
-
-    return () => {
-      win.removeEventListener('blur', onBlur)
-
-      if (isMacSafari()) {
-        win.removeEventListener('keydown', onKeyDown, true)
-        win.removeEventListener('pointerdown', onPointerDown, true)
-      }
-    }
+    return observePopupFocus(elements.domReference, onBlur, (keyboard) => {
+      keyboardModalityRef.current = keyboard
+    })
   }, [elements.domReference, open, enabled])
 
   // block focus after reference-press or escape-key close,

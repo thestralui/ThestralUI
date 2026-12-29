@@ -34,7 +34,6 @@
   },
   "dependencies": {
     "@thestralui/constants": "workspace:*",
-    "@thestralui/core": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
     "@thestralui/react-native-web-internals": "workspace:*",
     "@thestralui/text": "workspace:*",

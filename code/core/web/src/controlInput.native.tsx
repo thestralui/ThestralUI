@@ -1,3 +1,4 @@
+import { createInputHosts, inputKind } from './inputHosts'
 import { getNativeCapabilities } from '@thestralui/constants'
 import { nativeControlView } from '@thestralui/native'
 import type { GestureResponderEvent } from '@thestralui/react-native-types'
@@ -42,16 +43,7 @@ type HostProps = Pick<
   ) => void
 }
 
-const inputHosts = {
-  Select: nativeControlView<HostProps>('Select'),
-  Slider: nativeControlView<HostProps>('Slider'),
-  SliderRange: nativeControlView<HostProps>('SliderRange'),
-  ToggleGroup: nativeControlView<HostProps>('ToggleGroup'),
-  ToggleGroupMultiple: nativeControlView<HostProps>('ToggleGroupMultiple'),
-  Switch: nativeControlView<HostProps>('SystemToggle'),
-  Checkbox: nativeControlView<HostProps>('Checkbox'),
-  RadioGroup: nativeControlView<HostProps>('RadioGroup'),
-} satisfies Record<InputProps['component'], React.ComponentType<HostProps>>
+const inputHosts = createInputHosts<HostProps>(nativeControlView)
 
 // Like the native search field, record the latest edit without scheduling a render.
 function createInputEvents() {
@@ -178,16 +170,7 @@ export function ControlInput({
   const vertical = slider && android && props.orientation === 'vertical'
   const segments = component === 'ToggleGroup' || component === 'ToggleGroupMultiple'
   const stretch = (slider && !vertical) || segments || (radio && !android)
-  const kind = {
-    Select: android ? 'picker' : 'menu',
-    Slider: 'slider',
-    SliderRange: 'range',
-    ToggleGroup: 'segments',
-    ToggleGroupMultiple: 'multiSegments',
-    Switch: 'toggle',
-    Checkbox: 'checkbox',
-    RadioGroup: android ? 'radio' : 'inline',
-  }[component]
+  const kind = inputKind(component, android)
   const configuration = {
     ...props,
     ...(accent != null && {

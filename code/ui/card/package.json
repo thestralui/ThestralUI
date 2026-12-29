@@ -43,8 +43,6 @@
   },
   "dependencies": {
     "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/web": "workspace:*"
   },

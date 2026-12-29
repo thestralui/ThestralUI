@@ -121,7 +121,7 @@
     },
     {
       "files": [
-        "packages/core/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
+        "packages/{core,contracts,platforms/web,platforms/native}/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
         "packages/content/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}",
         "tests/support/config-default/src/**/*.{ts,tsx}",
         "{code/{core,ui,packages},devtools,tests/compiler}/**/src/**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"

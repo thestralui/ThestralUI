@@ -1,3 +1,5 @@
+import type { NativeToastRef } from './contracts/toasts.js';
+export type { NativeToastRef } from './contracts/toasts.js';
 export type SwipeDirection = 'vertical' | 'up' | 'down' | 'horizontal' | 'left' | 'right' | 'auto';
 type BurntLayout = {
     iconSize?: {
@@ -48,14 +50,7 @@ export interface CreateNativeToastOptions {
      */
     notificationOptions?: NotificationOptions;
 }
-export interface NativeToastRef {
-    /**
-     * Used to close web notifications
-     */
-    close: () => void;
-}
 export type CreateNativeToastsFn = (title: string, options: CreateNativeToastOptions) => {
     nativeToastRef?: NativeToastRef;
 } | boolean | Promise<void>;
-export {};
 //# sourceMappingURL=types.d.ts.map

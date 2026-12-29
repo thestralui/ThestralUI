@@ -8,6 +8,9 @@
   },
   "references": [
     { "path": "packages/core" },
+    { "path": "packages/contracts" },
+    { "path": "packages/platforms/web" },
+    { "path": "packages/platforms/native" },
     { "path": "apps/harness" }
   ]
 }

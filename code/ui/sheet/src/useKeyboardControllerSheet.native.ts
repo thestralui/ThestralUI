@@ -10,7 +10,8 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { Keyboard, Platform } from 'react-native'
+import * as Native from 'react-native'
+import { createSheetKeyboard } from './sheetKeyboard'
 import type {
   KeyboardControllerSheetOptions,
   KeyboardControllerSheetResult,
@@ -28,27 +29,7 @@ try {
   // @thestralui/native not available
 }
 
-function observeKeyboard(
-  enabled: boolean,
-  show: (height: number) => void,
-  hide: () => void
-) {
-  const height = enabled ? Keyboard.metrics()?.height : 0
-  if (height) show(height)
-  else hide()
-  if (!enabled) return
-
-  const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
-  const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
-  const showListener = Keyboard.addListener(showEvent, (event) =>
-    show(event.endCoordinates.height)
-  )
-  const hideListener = Keyboard.addListener(hideEvent, hide)
-  return () => {
-    showListener.remove()
-    hideListener.remove()
-  }
-}
+const { observeKeyboard, dismiss } = createSheetKeyboard(Native)
 
 export function useKeyboardControllerSheet(
   options: KeyboardControllerSheetOptions
@@ -68,15 +49,17 @@ export function useKeyboardControllerSheet(
 
   // dismiss keyboard helper
   const dismissKeyboard = useCallback(() => {
-    Keyboard.dismiss()
-    if (keyboardControllerEnabled) {
-      try {
-        const { KeyboardController } = getKeyboardControllerState()
-        KeyboardController?.dismiss?.()
-      } catch {
-        // ignore errors from keyboard-controller
-      }
-    }
+    dismiss(
+      keyboardControllerEnabled
+        ? () => {
+            try {
+              getKeyboardControllerState().KeyboardController?.dismiss?.()
+            } catch {
+              // A missing optional controller does not prevent native dismissal.
+            }
+          }
+        : undefined
+    )
   }, [keyboardControllerEnabled])
 
   // flush any keyboard hide that was suppressed during drag.

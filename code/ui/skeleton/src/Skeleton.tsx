@@ -1,3 +1,4 @@
+import { hasTextFeature } from './textFeatures'
 import {
   createStyledHOC,
   getToken,
@@ -100,7 +101,7 @@ export const Skeleton = createStyledHOC(
       shape === 'text' &&
       lines === 1 &&
       explicitSize == null &&
-      getNativeCapabilities().modules.ThestralComponents?.textRedaction
+      hasTextFeature(getNativeCapabilities(), 'textRedaction')
     const dimension =
       typeof size === 'string' && Object.hasOwn(sizeTokens, size)
         ? sizeTokens[size as keyof typeof sizeTokens]

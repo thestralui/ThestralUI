@@ -1,4 +1,17 @@
-import type { ApplePaymentRequest, ApplePaymentAuthorization } from './systemServiceTypes.js';
+export type ApplePaymentRequest = {
+    merchantIdentifier: string;
+    supportedNetworks?: readonly string[];
+    countryCode: string;
+    currencyCode: string;
+    label: string;
+    /** Decimal amount in major units. */
+    amount: string;
+};
+export type ApplePaymentAuthorization = {
+    transactionIdentifier: string;
+    /** PassKit's encrypted payment data, encoded in base64 for the merchant processor. */
+    paymentData: string;
+};
 type Authorization = ApplePaymentAuthorization & {
     authorizationID: string;
 };

@@ -1,3 +1,5 @@
+import { renderedText } from './textLayout'
+import { announce } from './announcements'
 import { AccessibilityInfo } from 'react-native'
 import type { RNTextProps } from '@thestralui/core'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -12,10 +14,7 @@ export function useFieldText(
 ) {
   const [layout, setLayout] = useState<{ children: ReactNode; text: string }>()
   const collect: RNTextProps['onTextLayout'] = (event) => {
-    const text = event.nativeEvent.lines
-      .map((line) => line.text)
-      .join('')
-      .trim()
+    const text = renderedText(event)
     setLayout((previous) =>
       previous && previous.children === children && previous.text === text
         ? previous
@@ -34,6 +33,6 @@ export function useFieldText(
 
 export function useErrorAnnouncement(message?: string) {
   useEffect(() => {
-    if (message) AccessibilityInfo?.announceForAccessibility?.(message)
+    if (message) announce(AccessibilityInfo, message)
   }, [message])
 }

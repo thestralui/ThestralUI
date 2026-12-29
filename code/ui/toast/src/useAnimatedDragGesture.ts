@@ -3,6 +3,12 @@
  * Uses pointer events for smooth drag tracking, animation driver for transforms.
  */
 
+import {
+  capturePointer,
+  releaseCapture,
+  hasSelection,
+  blockSelection,
+} from './pointerCapture'
 import * as React from 'react'
 import type { SwipeDirection } from './types'
 
@@ -71,49 +77,22 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
   const isVertical =
     direction === 'up' || direction === 'down' || direction === 'vertical'
 
-  // block native text selection during drag — works in Safari where
-  // userSelect style alone doesn't prevent fast-swipe selection
-  const preventSelectRef = React.useRef<((e: Event) => void) | null>(null)
-
-  function startPreventingSelection() {
-    if (typeof document === 'undefined') return
-    // clear any selection that already started
-    window.getSelection()?.removeAllRanges()
-    // block future selection attempts at the event level
-    const handler = (e: Event) => e.preventDefault()
-    preventSelectRef.current = handler
-    document.addEventListener('selectstart', handler, true)
-  }
-
-  function stopPreventingSelection() {
-    if (preventSelectRef.current) {
-      document.removeEventListener('selectstart', preventSelectRef.current, true)
-      preventSelectRef.current = null
-    }
-  }
+  const releaseSelection = React.useRef<(() => void) | undefined>(undefined)
 
   // Cleanup function to reset all drag state
   const cleanup = React.useCallback(() => {
     dragStartRef.current = null
     lockedDirectionRef.current = null
     setIsDragging(false)
-    stopPreventingSelection()
+    releaseSelection.current?.()
+    releaseSelection.current = undefined
   }, [])
 
   // Defensive cleanup on unmount - if toast unmounts while dragging
   React.useEffect(() => {
     return () => {
       if (dragStartRef.current) {
-        // Release pointer capture if we have it
-        if (captureElementRef.current && dragStartRef.current.pointerId) {
-          try {
-            captureElementRef.current.releasePointerCapture(
-              dragStartRef.current.pointerId
-            )
-          } catch {
-            // ignore
-          }
-        }
+        releaseCapture(captureElementRef.current, dragStartRef.current.pointerId)
         cleanup()
         // Note: can't call onCancel here as component is unmounting
       }
@@ -132,13 +111,12 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       }
 
       // don't start drag if user has text selected (let them copy it)
-      const hasSelection = (window.getSelection()?.toString().length ?? 0) > 0
-      if (hasSelection) return
+      if (hasSelection(target)) return
 
       // Use currentTarget (the element with the handler) for stable capture
       const captureElement = event.currentTarget as HTMLElement
       captureElementRef.current = captureElement
-      captureElement.setPointerCapture(event.pointerId)
+      capturePointer(captureElement, event.pointerId)
 
       dragStartRef.current = {
         startX: event.clientX,
@@ -148,7 +126,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
       }
 
       // prevent text selection on the page during drag
-      startPreventingSelection()
+      releaseSelection.current = blockSelection(captureElement)
 
       setIsDragging(true)
       onDragStart?.()
@@ -253,14 +231,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
 
       const shouldDismiss = exitDirection && (passedThreshold || hasVelocity)
 
-      // release pointer capture using stable ref
-      if (captureElementRef.current) {
-        try {
-          captureElementRef.current.releasePointerCapture(event.pointerId)
-        } catch {
-          // ignore if already released
-        }
-      }
+      releaseCapture(captureElementRef.current, event.pointerId)
 
       // reset state
       cleanup()
@@ -286,14 +257,7 @@ export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
   const handlePointerCancel = React.useCallback(
     (event: React.PointerEvent) => {
       if (dragStartRef.current?.pointerId !== event.pointerId) return
-      // release pointer capture using stable ref
-      if (captureElementRef.current) {
-        try {
-          captureElementRef.current.releasePointerCapture(event.pointerId)
-        } catch {
-          // ignore if already released
-        }
-      }
+      releaseCapture(captureElementRef.current, event.pointerId)
 
       cleanup()
       onCancel()

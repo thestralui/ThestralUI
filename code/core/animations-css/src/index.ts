@@ -1,1 +1,1 @@
-export * from './createAnimations'
+export { createAnimations } from './createAnimations'

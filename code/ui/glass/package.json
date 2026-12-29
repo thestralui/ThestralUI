@@ -75,8 +75,6 @@
     "@thestralui/popover": "workspace:*",
     "@thestralui/react-native-svg": "workspace:*",
     "@thestralui/scroll-view": "workspace:*",
-    "@thestralui/slider": "workspace:*",
-    "@thestralui/switch": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-direction": "workspace:*",
     "@thestralui/use-window-dimensions": "workspace:*",

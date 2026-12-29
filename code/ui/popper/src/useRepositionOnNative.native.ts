@@ -3,14 +3,21 @@ import { useConfiguration, type ViewProps } from '@thestralui/core'
 import {
   useFloating as useBaseFloating,
   type Middleware,
-  type Rect,
   type UseFloatingProps,
   type UseFloatingReturn,
 } from '@thestralui/floating'
 import { getSafeArea } from '@thestralui/native'
 import { startTransition } from '@thestralui/start-transition'
 import * as React from 'react'
-import { Keyboard, Platform, StatusBar, useWindowDimensions } from 'react-native'
+import * as Native from 'react-native'
+import { createAnchorObserver } from './nativeAnchor'
+
+const { watchKeyboard, keyboardTop, measureOverlay, relativePosition, observeAnchor } =
+  createAnchorObserver(
+    Native,
+    (callback) => requestAnimationFrame(callback),
+    (frame) => cancelAnimationFrame(frame)
+  )
 
 /**
  * Native has no autoupdate, so the floating position is recomputed by hand
@@ -21,27 +28,13 @@ export const useRepositionOnNative = (
   update: () => void,
   passThrough: boolean | undefined
 ) => {
-  const dimensions = useWindowDimensions()
+  const dimensions = Native.useWindowDimensions()
 
   const [keyboardOpen, setKeyboardOpen] = React.useState(false)
   React.useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
-      startTransition(() => {
-        setKeyboardOpen(true)
-      })
+    return watchKeyboard(update, (open) => {
+      startTransition(() => setKeyboardOpen(open))
     })
-    const frameSubscription = Keyboard.addListener('keyboardDidChangeFrame', update)
-    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
-      startTransition(() => {
-        setKeyboardOpen(false)
-      })
-    })
-
-    return () => {
-      showSubscription.remove()
-      hideSubscription.remove()
-      frameSubscription.remove()
-    }
   }, [update])
 
   useIsomorphicLayoutEffect(() => {
@@ -89,13 +82,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
         // Floating UI creates an empty data object even when there is no
         // overlay. Only a measured rect changes the window coordinate space.
         if (!root || middlewareData.overlayFrame?.rect) return {}
-        const frame = await new Promise<Rect>((resolve) => {
-          root.measureInWindow((x, y, width, height) => {
-            // Match Floating UI's measureInWindow status-bar adjustment.
-            const inset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0
-            resolve({ x, y: y + inset, width, height })
-          })
-        })
+        const frame = await measureOverlay(root)
         return { data: { rect: frame } }
       },
     }
@@ -104,22 +91,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
       async fn({ x, y, middlewareData, elements }) {
         const frame = middlewareData.overlayFrame?.rect
         if (frame) return { x: x - frame.x, y: y - frame.y }
-        // Fabric exposes parentElement for inline (non-portaled) content.
-        // Do not mix viewport-relative coordinates with the parent's origin.
-        const parent = (
-          elements.floating as unknown as {
-            parentElement?: {
-              measureInWindow?: (read: (x: number, y: number) => void) => void
-            }
-          }
-        ).parentElement
-        if (!parent?.measureInWindow) return {}
-        return new Promise<{ x: number; y: number }>((resolve) => {
-          parent.measureInWindow!((left, top) => {
-            const status = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0
-            resolve({ x: x - left, y: y - top - status })
-          })
-        })
+        return relativePosition(elements.floating, x, y)
       },
     }
     const bounded = (props.middleware ?? [])
@@ -134,7 +106,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
               platform: {
                 ...state.platform,
                 async getClippingRect(args) {
-                  const top = Keyboard.metrics?.()?.screenY ?? Infinity
+                  const top = keyboardTop()
                   if (frame)
                     return {
                       ...frame,
@@ -162,32 +134,7 @@ export function useFloating(props: UseFloatingProps): UseFloatingReturn {
   const { update } = result
   const reference = result.elements.reference
   React.useEffect(() => {
-    if (!props.open || !reference || !('measureInWindow' in reference)) return
-    const anchor = reference as unknown as {
-      measureInWindow: (
-        read: (x: number, y: number, width: number, height: number) => void
-      ) => void
-    }
-    let frame = 0,
-      disposed = false
-    let last: string | undefined
-    // Native scroll events belong to the ancestor, which can be a list
-    // outside our tree. Observe the live anchor only while a panel is open.
-    function sample() {
-      if (disposed) return
-      anchor.measureInWindow((x, y, width, height) => {
-        if (disposed) return
-        const position = [x, y, width, height].join(',')
-        if (last !== undefined && last !== position) update()
-        last = position
-        frame = requestAnimationFrame(sample)
-      })
-    }
-    frame = requestAnimationFrame(sample)
-    return () => {
-      disposed = true
-      cancelAnimationFrame(frame)
-    }
+    if (props.open) return observeAnchor(reference, update)
   }, [props.open, reference, update])
   const measurement = result.middlewareData.measurement
   const isPositioned =

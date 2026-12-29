@@ -30,10 +30,6 @@
     "clean": "thestralui-build clean",
     "clean:build": "thestralui-build clean:build"
   },
-  "dependencies": {
-    "@thestralui/constants": "workspace:*",
-    "@thestralui/use-event": "workspace:*"
-  },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
     "next": "16.4.6",

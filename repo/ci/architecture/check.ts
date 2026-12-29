@@ -11,7 +11,7 @@ import {
   type Workspace,
 } from '../../../ci/probes/architecture/project'
 import ciRoot from './ci-root.json'
-import { compilePortable, parseFile } from './declarations'
+import { compilePortable, emitPortable, parseFile } from './declarations'
 import { inspectNative } from './native'
 import {
   allowsExternal,
@@ -72,7 +72,19 @@ export function inspect(root: string, paths: string[]) {
   const native = nativeOnly(project)
   const byName = new Map(project.packages.map((pkg) => [pkg.name, pkg]))
   const packages = [...project.packages].sort((a, b) => b.dir.length - a.dir.length)
-  const find = (path: string) => packages.find((pkg) => path.startsWith(pkg.dir + '/'))
+  // The new sources share existing npm identities until the facade switches.
+  // Resolve relative imports between these trees by the same ring rules as
+  // workspaces, without changing who currently owns a published entry.
+  const pending = ['core', 'contracts', 'platforms/web', 'platforms/native'].map(
+    (ring) => ({
+      name: '@thestralui/' + ring.split('/').at(-1),
+      dir: 'packages/' + ring,
+      manifest: {},
+    })
+  )
+  const find = (path: string) =>
+    packages.find((pkg) => path.startsWith(pkg.dir + '/')) ??
+    pending.find((pkg) => path.startsWith(pkg.dir + '/src/'))
   const findings: Record<string, number> = {}
   function emit(path: string, rule: string, detail: string) {
     const key = [path, rule, detail.replaceAll(root + '/', '').replace(/\s+/g, ' ')].join(
@@ -212,7 +224,7 @@ export function inspect(root: string, paths: string[]) {
     const pkg = find(path)
     // Until the public facade moves, the pure sources have no separate npm
     // identity. Apply the same core rules before the package merger.
-    if (!pkg && path.startsWith('packages/core/src/')) {
+    if (pkg && pending.includes(pkg) && path.startsWith('packages/core/src/')) {
       const file = parseFile(root, external, path)
       inspectSyntax(undefined, file, 'core', emit)
       for (const { specifier } of file.imports) {
@@ -247,6 +259,13 @@ export function inspect(root: string, paths: string[]) {
     }
   }
   if (portable.length) compilePortable(root, portable, emit)
+  const inputs = paths.filter(
+    (path) =>
+      /^packages\/(core|contracts)\/src\/.*\.[cm]?tsx?$/.test(path) &&
+      !/\.d\.[cm]?ts$/.test(path) &&
+      !test.test(path)
+  )
+  if (inputs.length) emitPortable(root, inputs, emit)
   return Object.fromEntries(
     Object.entries(findings).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   )
