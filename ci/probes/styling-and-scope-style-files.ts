@@ -55,10 +55,7 @@ export function styleFiles(root: string, cssOnly = false) {
       }
     }
   }
-  for (const path of [
-    requiredComponent,
-    'packages/thestralui/reset.css',
-  ]) {
+  for (const path of [requiredComponent, 'packages/thestralui/reset.css']) {
     if (
       !existsSync(join(root, path)) ||
       ((!cssOnly || path.endsWith('.css')) && !files.includes(path))
