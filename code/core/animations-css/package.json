@@ -53,6 +53,7 @@
   "dependencies": {
     "@thestralui/animation-helpers": "workspace:*",
     "@thestralui/constants": "workspace:*",
+    "@thestralui/cubic-bezier-animator": "workspace:*",
     "@thestralui/use-presence": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
