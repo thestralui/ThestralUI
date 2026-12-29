@@ -1,4 +1,5 @@
-import { getRuntime } from '../../runtime/runtime'
+import { isServer, isWeb } from '../../runtime/environment'
+import { runtimeState } from '../../runtime/runtime'
 import type {
   ThestralUIComponentState,
   ThestralUIComponentStateRef,
@@ -16,12 +17,13 @@ function createInput() {
 }
 
 export function inputState() {
-  return ((getRuntime().input ??= {}).web ??= createInput()) as ReturnType<
+  return ((runtimeState().input ??= {}).web ??= createInput()) as ReturnType<
     typeof createInput
   >
 }
 
 export function attachInput() {
+  if (!isWeb || isServer) return
   const state = inputState()
   if (state.release) return
   state.release = subscribeInput(

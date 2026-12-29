@@ -1,10 +1,10 @@
 'use client'
 
+import { runtimeState } from '../runtime/runtime'
 import { useContext, useSyncExternalStore } from 'react'
 import type { TextStyle as NativeTextStyle } from './types/native'
 import { MISSING_THEME_MESSAGE } from '../runtime/constants'
 import { resolveStandaloneStylePiece } from './standaloneStylePiece'
-import { runtime } from './config'
 import type { StylePiece, TextStyle } from './types/types'
 import { ThemeStateContext, getThemeProviderScope } from './theme/useThemeState'
 import { themeRegistry } from './theme/themeRegistry'
@@ -24,7 +24,7 @@ export function useStyle(
   if (!piece) return
   const { theme, name } = scope.current
   const resolve = (
-    runtime().styling as { resolve?: typeof resolveStandaloneStylePiece } | undefined
+    runtimeState().styling as { resolve?: typeof resolveStandaloneStylePiece } | undefined
   )?.resolve
   return (resolve || resolveStandaloneStylePiece)(piece, theme, name) as NativeTextStyle &
     TextStyle

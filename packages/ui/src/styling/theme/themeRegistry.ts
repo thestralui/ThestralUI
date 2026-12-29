@@ -1,4 +1,4 @@
-import { getRuntime } from '../../runtime/runtime'
+import { runtimeState } from '../../runtime/runtime'
 import type { ThemeScope, ThemeState } from '../types/types'
 
 type ID = string
@@ -13,11 +13,29 @@ function createRegistry() {
     palette: undefined as object | undefined,
     themeNameCache: new Map<string, string | null>(),
     revision: 0,
+    force() {
+      this.revision++
+      this.themeNameCache.clear()
+      const roots = new Set<ID>()
+      for (const [id, { parentId }] of this.allListeners) {
+        if (!this.allListeners.has(parentId)) roots.add(id)
+      }
+      notifyThemeTree(roots, true)
+    },
+    sizes() {
+      return {
+        layers: Array.from(this.providerScopes.values()).filter((scope) => scope.layer)
+          .length,
+        parents: this.providerScopes.size,
+        listeners: this.allListeners.size,
+        listenerParents: Object.keys(this.listenersByParent).length,
+      }
+    },
   }
 }
 
 export function themeRegistry() {
-  return (getRuntime().themes ??= createRegistry()) as ReturnType<typeof createRegistry>
+  return (runtimeState().themes ??= createRegistry()) as ReturnType<typeof createRegistry>
 }
 
 export function subscribeTheme(
@@ -36,26 +54,21 @@ export function subscribeTheme(
   }
 }
 
-export const forceUpdateThemes = () => {
-  const store = themeRegistry()
-  const { allListeners, themeNameCache } = store
-  store.revision++
-  themeNameCache.clear()
-  const roots = new Set<ID>()
-  for (const [id, { parentId }] of allListeners) {
-    if (!allListeners.has(parentId)) roots.add(id)
-  }
-  notifyThemeTree(roots, true)
+function currentRegistry() {
+  return runtimeState().themes as ReturnType<typeof createRegistry> | undefined
 }
 
+export const forceUpdateThemes = () => currentRegistry()?.force()
+
 export function getThemeProviderChainSizes() {
-  const { providerScopes, allListeners, listenersByParent } = themeRegistry()
-  return {
-    layers: Array.from(providerScopes.values()).filter((scope) => scope.layer).length,
-    parents: providerScopes.size,
-    listeners: allListeners.size,
-    listenerParents: Object.keys(listenersByParent).length,
-  }
+  return (
+    currentRegistry()?.sizes() ?? {
+      layers: 0,
+      parents: 0,
+      listeners: 0,
+      listenerParents: 0,
+    }
+  )
 }
 
 export function scheduleUpdate(id: string) {

@@ -12,10 +12,17 @@ declare function createRegistry(): {
     palette: object | undefined;
     themeNameCache: Map<string, string | null>;
     revision: number;
+    force(): void;
+    sizes(): {
+        layers: number;
+        parents: number;
+        listeners: number;
+        listenerParents: number;
+    };
 };
 export declare function themeRegistry(): ReturnType<typeof createRegistry>;
 export declare function subscribeTheme(parentId: string, id: string, notify: (forced?: boolean) => void): () => void;
-export declare const forceUpdateThemes: () => void;
+export declare const forceUpdateThemes: () => void | undefined;
 export declare function getThemeProviderChainSizes(): {
     layers: number;
     parents: number;

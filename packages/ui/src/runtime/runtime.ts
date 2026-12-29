@@ -27,35 +27,46 @@ export interface Runtime<Config> {
   }
   media?: { unlisten(): void }
   queries?: object
+  matches?: object
+  disableMediaTouch?: boolean
   themes?: object
   profile?: ((parts: TemplateStringsArray, ...args: unknown[]) => void) & {
     print(): void
   }
   willPrint?: boolean
   avoidTracking?: boolean
-  dispose: () => void
+  dispose?: () => void
 }
 
-export function getRuntime<Config = unknown>(): Runtime<Config> {
-  const runtime = ((globalThis as { [key]?: Runtime<Config> })[key] ??= {
-    version: 1,
-    dispose() {
-      this.media?.unlisten()
-      this.input?.web?.release?.()
-      // Driver registration outlives a mounted app, as does the realm slot itself.
-      for (const key of Object.keys(this) as (keyof Runtime<Config>)[]) {
-        if (key !== 'version' && key !== 'dispose' && key !== 'motion') delete this[key]
-      }
-    },
-  } as Runtime<Config>)
+// Querying the active config must not install a runtime during import.
+export const currentRuntime = <Config = unknown>(): Runtime<Config> | undefined =>
+  (globalThis as { [key]?: Runtime<Config> })[key]
+
+// Small readers and driver registrations can run before application setup.
+// Keep the teardown implementation with the owner that acquires the runtime.
+export const runtimeState = <Config = unknown>(): Runtime<Config> =>
+  ((globalThis as { [key]?: Runtime<Config> })[key] ??= { version: 1 })
+
+export function getRuntime<Config = unknown>() {
+  const runtime = runtimeState<Config>()
   if (runtime.version !== 1) throw new Error('Incompatible ThestralUI runtime')
-  return runtime
+  runtime.dispose ??= dispose
+  return runtime as Runtime<Config> & { dispose(): void }
+}
+
+function dispose(this: Runtime<unknown>) {
+  this.media?.unlisten()
+  this.input?.web?.release?.()
+  // Driver registration outlives a mounted app, as does the realm slot itself.
+  for (const key of Object.keys(this) as (keyof Runtime<unknown>)[]) {
+    if (key !== 'version' && key !== 'dispose' && key !== 'motion') delete this[key]
+  }
 }
 
 // Native setup and the provider may come from separate module graphs.
 export function getGestures(): NonNullable<
   NonNullable<Runtime<unknown>['input']>['gestures']
 > {
-  const input: NonNullable<Runtime<unknown>['input']> = (getRuntime().input ??= {})
+  const input: NonNullable<Runtime<unknown>['input']> = (runtimeState().input ??= {})
   return (input.gestures ??= {})
 }

@@ -1,4 +1,4 @@
-import { getRuntime } from '../runtime/runtime'
+import { currentRuntime, getRuntime } from '../runtime/runtime'
 import { isWeb } from '../runtime/environment'
 import { MISSING_THEME_MESSAGE } from '../runtime/constants'
 import type {
@@ -29,20 +29,17 @@ Haven't called createThestralUI yet. ${MISSING_THEME_MESSAGE}
 
 // Bundlers can load multiple copies. Read the most recently published config
 // even when this copy has already initialized its own local config.
-const getConfigFromGlobalOrLocal = (): ThestralUIInternalConfig | null => {
-  const shared = runtime()
-  if (setConfigCalledByThisInstance) return shared.config ?? null
-
-  if (shared.config) {
+export const getConfigMaybe = (): ThestralUIInternalConfig | null => {
+  const shared = currentRuntime<ThestralUIInternalConfig>()
+  if (
+    !isProd &&
+    process.env.NODE_ENV === 'development' &&
+    !setConfigCalledByThisInstance &&
+    shared?.config
+  ) {
     // defer warning - if createThestralUI runs in THIS instance, it's HMR (safe)
     // if it never runs, it's a true duplicate (warn)
-    if (
-      !isProd &&
-      process.env.NODE_ENV === 'development' &&
-      shared.evaluationConfig !== shared.config &&
-      !shared.warned &&
-      !shared.pending
-    ) {
+    if (shared.evaluationConfig !== shared.config && !shared.warned && !shared.pending) {
       shared.pending = true
       setTimeout(() => {
         if (!setConfigCalledByThisInstance && !shared.warned) {
@@ -58,16 +55,14 @@ ThestralUI: Using global config fallback. This may indicate duplicate thestralui
         shared.pending = false
       }, 500)
     }
-    return shared.config
   }
-
-  return null
+  return shared?.config ?? null
 }
 
 export const getSetting = <Key extends keyof GenericThestralUISettings>(
   key: Key
 ): GenericThestralUISettings[Key] => {
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (!config) throw new Error(haventCalledErrorMessage)
   }
@@ -75,7 +70,7 @@ export const getSetting = <Key extends keyof GenericThestralUISettings>(
 }
 
 export function getStyleCompat(): StyleCompat {
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   return config?.settings?.styleCompat || 'web'
 }
 
@@ -92,7 +87,7 @@ export const setConfig = (next: ThestralUIInternalConfig) => {
 }
 
 export const setConfigFont = (name: string, font: any, fontParsed: any) => {
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   if (!isProd && process.env.NODE_ENV === 'development') {
     if (!config) throw new Error(haventCalledErrorMessage)
   }
@@ -102,7 +97,7 @@ export const setConfigFont = (name: string, font: any, fontParsed: any) => {
 }
 
 export const getConfig = () => {
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   if (!config) {
     throw new Error(
       process.env.NODE_ENV === 'development'
@@ -120,21 +115,17 @@ export const getConfig = () => {
   return config
 }
 
-export const getConfigMaybe = () => {
-  return getConfigFromGlobalOrLocal()
-}
-
 export function setTokens(next: TokensParsed) {
   runtime().tokens = next
 }
 
 // During setup, token parsing can precede publication of the completed config.
 const getTokensParsed = (): TokensParsed =>
-  getConfigFromGlobalOrLocal()?.tokensParsed ?? (runtime().tokens as TokensParsed)
+  getConfigMaybe()?.tokensParsed ?? (currentRuntime()?.tokens as TokensParsed)
 
 export const getTokens = (): TokensParsed => {
   if (!isProd && process.env.NODE_ENV === 'development') {
-    if (!getConfigFromGlobalOrLocal()) throw new Error(haventCalledErrorMessage)
+    if (!getConfigMaybe()) throw new Error(haventCalledErrorMessage)
   }
   return getTokensParsed()
 }
@@ -162,11 +153,11 @@ export const getTokenValue = (value: Token | 'unset' | 'auto', group?: keyof Tok
 export const useTokens = getTokens
 
 export const getThemes = (): ThestralUIInternalConfig['themes'] =>
-  getConfigFromGlobalOrLocal()!.themes
+  getConfigMaybe()!.themes
 
 export const updateConfig = (key: string, value: any) => {
   // for usage internally only
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   if (!config || key === '__proto__' || !(key in config)) {
     return
   }
@@ -217,7 +208,7 @@ export function setupDev(conf: DevConfig) {
  * ```
  */
 export function loadAnimationDriver(name: string, driver: AnimationDriver) {
-  const config = getConfigFromGlobalOrLocal()
+  const config = getConfigMaybe()
   if (!config) {
     if (!isProd && process.env.NODE_ENV === 'development') {
       console.warn('loadAnimationDriver called before createThestralUI')

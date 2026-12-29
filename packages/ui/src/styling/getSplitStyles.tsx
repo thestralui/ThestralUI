@@ -1,3 +1,4 @@
+import { runtimeState } from '../runtime/runtime'
 import type { TextStyle as NativeTextStyle } from './types/native'
 import type { TransitionResolver } from '../runtime/transitionResolver'
 import { isAndroid, isClient, supportsDynamicColorIOS } from '../runtime/environment'
@@ -19,7 +20,7 @@ import {
   removeTransformValue,
 } from '../runtime/grammar'
 import { nativeFontFamily } from './insertFont'
-import { getConfig, getConfigMaybe, getFont, getSetting, runtime } from './config'
+import { getConfig, getConfigMaybe, getFont, getSetting } from './config'
 import { isDevTools } from '../runtime/ports/isDevTools'
 import { defaultComponentStateMounted } from './state/defaultComponentState'
 import { getVariableValue, isVariable } from './createVariable'
@@ -306,8 +307,8 @@ function contributeProp(
     return
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`before-prop-${keyInit}`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`before-prop-${keyInit}`
   }
 
   if (!isProd && process.env.NODE_ENV === 'test' && keyInit === 'jestAnimatedStyle') {
@@ -648,7 +649,7 @@ function contributeProp(
       // here and another there. a transition made only of css timings needs no
       // driver and falls through to the ordinary style path, and a bundle with
       // no driver in it has no resolver because it has no presets to resolve.
-      const transitions = runtime().motion as TransitionResolver | undefined
+      const transitions = runtimeState().motion as TransitionResolver | undefined
       const resolved = transitions?.resolve(valInit, { animations: driverAnimations })
       if (resolved?.fused) {
         if (driverOutputStyle === 'css' && process.env.IS_STATIC === 'is_static') {
@@ -947,7 +948,7 @@ function contributeProp(
       !(
         keyInit === 'transition' &&
         typeof valInit === 'string' &&
-        !(runtime().motion as TransitionResolver | undefined)?.resolve(valInit, {
+        !(runtimeState().motion as TransitionResolver | undefined)?.resolve(valInit, {
           animations: driverAnimations,
         }).fused
       )
@@ -1146,8 +1147,8 @@ export const getSplitStyles: StyleSplitter = (
   }
   const validStyles = getComponentStyleProps(staticConfig)
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`split-styles-setup`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`split-styles-setup`
   }
 
   /**
@@ -1187,8 +1188,8 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`style-state`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`style-state`
   }
 
   if (
@@ -1401,8 +1402,8 @@ export const getSplitStyles: StyleSplitter = (
     )
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`split-styles-propsend`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`split-styles-propsend`
   }
 
   const conditionalStates = styleState.flatStateKeys
@@ -1676,8 +1677,8 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`split-styles-pre-result`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`split-styles-pre-result`
   }
 
   // stamp exact token provenance onto the final winning style object. on native
@@ -1901,8 +1902,8 @@ export const getSplitStyles: StyleSplitter = (
     }
   }
 
-  if (!isProd && process.env.NODE_ENV === 'development' && runtime().profile) {
-    void runtime().profile!`split-styles-done`
+  if (!isProd && process.env.NODE_ENV === 'development' && runtimeState().profile) {
+    void runtimeState().profile!`split-styles-done`
   }
 
   return result
@@ -1961,7 +1962,9 @@ function createStyleStore() {
 }
 
 function styleStore() {
-  return (runtime().styling ??= createStyleStore()) as ReturnType<typeof createStyleStore>
+  return (runtimeState().styling ??= createStyleStore()) as ReturnType<
+    typeof createStyleStore
+  >
 }
 
 const compileStylePieceRuntime = (piece: StylePiece, layer: 'base' | 'style') => {

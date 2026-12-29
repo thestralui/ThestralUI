@@ -39,14 +39,20 @@ export interface Runtime<Config> {
         unlisten(): void;
     };
     queries?: object;
+    matches?: object;
+    disableMediaTouch?: boolean;
     themes?: object;
     profile?: ((parts: TemplateStringsArray, ...args: unknown[]) => void) & {
         print(): void;
     };
     willPrint?: boolean;
     avoidTracking?: boolean;
-    dispose: () => void;
+    dispose?: () => void;
 }
-export declare function getRuntime<Config = unknown>(): Runtime<Config>;
+export declare const currentRuntime: <Config = unknown>() => Runtime<Config> | undefined;
+export declare const runtimeState: <Config = unknown>() => Runtime<Config>;
+export declare function getRuntime<Config = unknown>(): Runtime<Config> & {
+    dispose(): void;
+};
 export declare function getGestures(): NonNullable<NonNullable<Runtime<unknown>['input']>['gestures']>;
 //# sourceMappingURL=runtime.d.ts.map

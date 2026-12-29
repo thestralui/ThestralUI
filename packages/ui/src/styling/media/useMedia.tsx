@@ -1,6 +1,6 @@
-import { attachInput } from '../state/inputState'
+import { runtimeState } from '../../runtime/runtime'
 import { isServer, isWeb } from '../../runtime/environment'
-import { getSetting, runtime } from '../config'
+import { getSetting } from '../config'
 import { formatDiagnostic } from '../../runtime/formatDiagnostic'
 import { isOptimizedForFirstRender } from '../state/isOptimizedForFirstRender'
 import { matchMedia } from '../../runtime/ports/matchMedia'
@@ -39,16 +39,16 @@ function createMediaStore() {
     configListeners: new Set<MediaListener>(),
     states: new WeakMap<object, MediaState>(),
     touchTrackerProto: null as object | null,
-    disableMediaTouch: false,
   }
 }
 
 function mediaStore() {
-  return (runtime().media ??= createMediaStore()) as ReturnType<typeof createMediaStore>
+  return (runtimeState().media ??= createMediaStore()) as ReturnType<
+    typeof createMediaStore
+  >
 }
 
 export const configureMedia = (config: ThestralUIInternalConfig) => {
-  if (isWeb && !isServer) attachInput()
   const store = mediaStore()
   store.unlisten()
   const media = config.media ?? {}
@@ -146,8 +146,9 @@ export const _mediaListenerStats = {
 
 export function updateMediaListeners() {
   _mediaListenerStats.publishes++
+  const store = runtimeState().media as ReturnType<typeof createMediaStore> | undefined
+  if (!store) return
   const media = getMedia()
-  const store = mediaStore()
   const { publishedState: prev, listenersByKey } = store
   store.publishedState = media
 
@@ -207,7 +208,7 @@ function mediaKeyDescriptor(key: string): PropertyDescriptor {
     configurable: true,
     get(this: { [refSlot]: MediaRefSlot }) {
       const slot = this[refSlot]
-      if (!mediaStore().disableMediaTouch) {
+      if (!runtimeState().disableMediaTouch) {
         slot.keys.add(key)
       }
       return slot.proxyTarget[key]
@@ -513,11 +514,11 @@ export function readMediaSnapshot(
 }
 
 export function _disableMediaTouch(val: boolean) {
-  mediaStore().disableMediaTouch = val
+  runtimeState().disableMediaTouch = val
 }
 
 export function getMediaState(mediaGroups: Set<string>, layout: WidthHeight) {
-  mediaStore().disableMediaTouch = true
+  runtimeState().disableMediaTouch = true
   let res: Record<string, boolean>
   try {
     res = Object.fromEntries(
@@ -526,7 +527,7 @@ export function getMediaState(mediaGroups: Set<string>, layout: WidthHeight) {
       })
     )
   } finally {
-    mediaStore().disableMediaTouch = false
+    runtimeState().disableMediaTouch = false
   }
   return res
 }

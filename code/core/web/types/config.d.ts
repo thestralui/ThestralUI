@@ -1,12 +1,14 @@
 import type { AnimationDriver, GenericThestralUISettings, ThestralUIInternalConfig, Token, Tokens, TokensParsed } from './types.js';
 export type StyleCompat = 'legacy' | 'react-native' | 'web';
-export declare const runtime: () => import("./runtime.js").Runtime<ThestralUIInternalConfig>;
+export declare const runtime: () => import("./runtime.js").Runtime<ThestralUIInternalConfig> & {
+    dispose(): void;
+};
+export declare const getConfigMaybe: () => ThestralUIInternalConfig | null;
 export declare const getSetting: <Key extends keyof GenericThestralUISettings>(key: Key) => GenericThestralUISettings[Key];
 export declare function getStyleCompat(): StyleCompat;
 export declare const setConfig: (next: ThestralUIInternalConfig) => void;
 export declare const setConfigFont: (name: string, font: any, fontParsed: any) => void;
 export declare const getConfig: () => ThestralUIInternalConfig;
-export declare const getConfigMaybe: () => ThestralUIInternalConfig | null;
 export declare function setTokens(next: TokensParsed): void;
 export declare const getTokens: () => TokensParsed;
 export declare const getTokenObject: (value: Token, group?: keyof Tokens) => import("./types.js").Variable<any>;
