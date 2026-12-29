@@ -4,11 +4,10 @@ export function orderItems<Item extends { ref: { current: unknown } }>(
   items: Item[]
 ): Item[] {
   if (!container) return []
-  const root = container as ParentNode
   return items
     .filter((item) => {
       const node = item.ref.current as ParentNode | undefined
-      return node && root.contains(node)
+      return node && (container as ParentNode).contains(node)
     })
     .sort((left, right) => {
       const a = left.ref.current as ParentNode
