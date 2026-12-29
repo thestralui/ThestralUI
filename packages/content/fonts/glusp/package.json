@@ -21,6 +21,7 @@
     ".": {
       "types": "./types/index.d.ts",
       "thestralui-compiler": {
+        "react-native": "./dist/esm/index.native.js",
         "import": "./dist/esm/index.mjs",
         "require": "./dist/cjs/index.cjs",
         "default": "./dist/esm/index.mjs"

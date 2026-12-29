@@ -250,6 +250,20 @@ export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${devi
           // The compiler evaluates one shared styling implementation per target.
           // Other entries (like thestralui/presets/v6) must be bundled in to avoid
           // ESM race conditions when multiple threads require() them concurrently
+          // A local design system can re-export the whole umbrella. Follow
+          // the native descriptor bundle for those imports as well, so browser
+          // accessibility defaults cannot leak into native host props.
+          if (platform === 'native') {
+            build.onResolve({ filter: /^thestralui$/ }, (args) => {
+              if (args.kind === 'entry-point') return null
+              return {
+                path: nodeRequire.resolve('thestralui/native', {
+                  paths: [args.resolveDir],
+                }),
+                external: true,
+              }
+            })
+          }
           build.onResolve({ filter: /^thestralui\/styling$/ }, (args) => {
             if (args.kind === 'entry-point') {
               return null
