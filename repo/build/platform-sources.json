@@ -279,6 +279,7 @@
       "core/animations-react-native/src/renderer.ts"
     ],
     "native/src/environment/screen-height.ts": "ui/sheet/src/stableViewportHeight.native.ts",
+    "native/src/environment/screen-reader.ts": "ui/fast-list/src/screenReader.native.ts",
     "native/src/environment/setup-media.ts": "core/core/src/registerMedia.ts",
     "native/src/environment/sheet-keyboard.ts": "ui/sheet/src/sheetKeyboard.ts",
     "native/src/environment/toast-insets.ts": "ui/toast/src/toastInsets.ts",
@@ -377,6 +378,7 @@
     "web/src/environment/observe-large-text.ts": "core/web/src/hooks/observeLargeText.ts",
     "web/src/environment/preferences.ts": "ui/glass/src/browserPreferences.ts",
     "web/src/environment/readPlatform.ts": "core/constants/src/readPlatform.ts",
+    "web/src/environment/reduced-motion.ts": "ui/fast-list/src/reducedMotion.ts",
     "web/src/environment/resolveSafeArea.ts": "core/web/src/helpers/resolveSafeArea.ts",
     "web/src/environment/resolveSafeAreaVariable.ts": "core/web/src/helpers/resolveSafeAreaVariable.ts",
     "web/src/environment/sheet-viewport.ts": "ui/sheet/src/webViewport.ts",
@@ -603,6 +605,7 @@
     "web/src/rendering/layout.tsx": "core/use-element-layout/src/index.tsx",
     "web/src/rendering/layout/group-direction.ts": "ui/group/src/rowDirection.ts",
     "web/src/rendering/preprocess.ts": "packages/react-native-web-lite/src/preprocess.ts",
+    "web/src/rendering/rail.ts": "ui/fast-list/src/railLayout.ts",
     "web/src/rendering/render/index.tsx": "packages/react-native-web-lite/src/render/index.tsx",
     "web/src/rendering/sheet-rows.ts": "ui/sheet/src/observeSheetRows.ts",
     "web/src/rendering/styleTypes.ts": "packages/react-native-web-lite/src/styleTypes.ts",

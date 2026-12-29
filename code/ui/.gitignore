@@ -11,6 +11,9 @@
 /dismissable/src/dismissableHost.ts
 /dismissable/src/dismissalOrder.ts
 /dismissable/src/nativeDismissal.ts
+/fast-list/src/railLayout.ts
+/fast-list/src/reducedMotion.ts
+/fast-list/src/screenReader.native.ts
 /field/src/announcements.ts
 /field/src/contracts/announcements.ts
 /field/src/textLayout.ts
