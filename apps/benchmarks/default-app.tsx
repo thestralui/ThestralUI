@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import '@thestralui/web/reset.css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import 'thestralui/reset.css'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {

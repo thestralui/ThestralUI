@@ -154,7 +154,7 @@ function parserClusterBundle(
     }
     if (
       mutation === 'unclosed-private-dependency' &&
-      canonicalSource === '@thestralui/web::helpers/directStyle.mjs'
+      canonicalSource === '@thestralui/ui::styling/directStyle.mjs'
     ) {
       lines.push('function privateConditionHelper(){return 1}')
     }
@@ -196,21 +196,20 @@ afterEach(() => {
 test('--core deletes qualifying spans as one union and preserves marginal attribution', () => {
   const spans = [
     {
-      source: '/repo/node_modules/@thestralui/core/dist/esm/createComponent.mjs',
+      source: '/repo/node_modules/@thestralui/ui/dist/esm/styling/createComponent.mjs',
       code: 'const repeatedCoreValue="shared-shared-shared-alpha";',
     },
     {
-      source:
-        '/repo/node_modules/@thestralui/animations-css/dist/esm/createAnimations.mjs',
+      source: '/repo/node_modules/@thestralui/web/dist/esm/motion/css-driver.mjs',
       code: 'const cssAnimation="shared-shared-shared-css";',
     },
     {
-      source: '/repo/node_modules/@thestralui/web/dist/esm/helpers/getSplitStyles.mjs',
+      source: '/repo/node_modules/@thestralui/core/dist/esm/style/resolve/style.mjs',
       code: 'const repeatedWebValue="shared-shared-shared-beta";',
     },
     {
       source:
-        '/repo/node_modules/@thestralui/animation-helpers/dist/esm/useAnimations.mjs',
+        '/repo/node_modules/@thestralui/ui/dist/esm/styling/motion/useAnimationDriver.mjs',
       code: 'const animationHelper="shared-shared-shared-helper";',
     },
     {
@@ -229,8 +228,8 @@ test('--core deletes qualifying spans as one union and preserves marginal attrib
   const retainedCode = spans
     .filter(
       (span) =>
-        !span.source.includes('/@thestralui/core/') &&
-        !span.source.includes('/@thestralui/web/')
+        !span.source.includes('/styling/createComponent.') &&
+        !span.source.includes('/style/resolve/')
     )
     .map((span) => span.code)
     .join('')
@@ -251,10 +250,10 @@ test('--core deletes qualifying spans as one union and preserves marginal attrib
   const marginalOutput = new TextDecoder().decode(marginalResult.stdout)
   let qualifyingMarginalSum = 0
   for (const [sourceIndex, packageName] of [
-    [0, '@thestralui/core'],
-    [1, '@thestralui/animations-css'],
-    [2, '@thestralui/web'],
-    [3, '@thestralui/animation-helpers'],
+    [0, '@thestralui/ui'],
+    [1, '@thestralui/web'],
+    [2, '@thestralui/core'],
+    [3, '@thestralui/ui'],
   ] as const) {
     const span = spans[sourceIndex]!
     const withoutSpan = spans
@@ -263,7 +262,7 @@ test('--core deletes qualifying spans as one union and preserves marginal attrib
       .join('')
     const expectedMarginal =
       baseGzip - gzipSync(Buffer.from(withoutSpan), { level: 9 }).byteLength
-    if (packageName === '@thestralui/core' || packageName === '@thestralui/web') {
+    if (sourceIndex === 0 || sourceIndex === 2) {
       qualifyingMarginalSum += expectedMarginal
     }
     expect(marginalOutput).toContain(
@@ -275,7 +274,7 @@ test('--core deletes qualifying spans as one union and preserves marginal attrib
 
 test('--members cannot bypass the closed parser cluster manifest', () => {
   const { directory } = writeMappedBundle('bundle-legacy-members-', [
-    { source: '/repo/core/style-grammar/dist/esm/mergeVariants.mjs', code: 'let x=1;' },
+    { source: '/repo/packages/ui/dist/esm/styling/mergeVariants.mjs', code: 'let x=1;' },
   ])
   const result = Bun.spawnSync([
     process.execPath,
@@ -351,19 +350,19 @@ test('parser cluster full-source and declaration negative controls both move the
 test.each([
   [
     'wrong-declaration',
-    'parser cluster declaration directStyle.getCondition has wrong kind in @thestralui/web::helpers/directStyle.mjs: expected function, found variable\n',
+    'parser cluster declaration directStyle.getCondition has wrong kind in @thestralui/ui::styling/directStyle.mjs: expected function, found variable\n',
   ],
   [
     'missing-declaration',
-    'parser cluster declaration directStyle.getCondition is missing from @thestralui/web::helpers/directStyle.mjs\n',
+    'parser cluster declaration directStyle.getCondition is missing from @thestralui/ui::styling/directStyle.mjs\n',
   ],
   [
     'ambiguous-declaration',
-    'parser cluster declaration directStyle.getCondition is ambiguous in @thestralui/web::helpers/directStyle.mjs: found 2\n',
+    'parser cluster declaration directStyle.getCondition is ambiguous in @thestralui/ui::styling/directStyle.mjs: found 2\n',
   ],
   [
     'unclosed-private-dependency',
-    `parser cluster private dependency @thestralui/web::helpers/directStyle.mjs:privateConditionHelper from directStyle.getCondition is not a present manifest selector at ${parserClusterCheckpoint}\n`,
+    `parser cluster private dependency @thestralui/ui::styling/directStyle.mjs:privateConditionHelper from directStyle.getCondition is not a present manifest selector at ${parserClusterCheckpoint}\n`,
   ],
 ] as const)('parser cluster rejects %s', (mutation, expectedError) => {
   const { directory } = parserClusterBundle(`bundle-parser-${mutation}-`, mutation)

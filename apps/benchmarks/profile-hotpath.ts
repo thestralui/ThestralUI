@@ -2,7 +2,7 @@
 /**
  * function-level CPU self-time AND allocation attribution for the web hot path.
  *
- * inside @thestralui/web, WHICH FUNCTIONS burn
+ * inside thestralui/styling, WHICH FUNCTIONS burn
  * time and WHICH LINES allocate, per render. it needs no v2 build.
  *
  * both profiles come from one production build with source maps, so every

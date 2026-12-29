@@ -1,5 +1,5 @@
-import { validStyles } from '@thestralui/helpers'
-import { getSplitStyles, setConfig } from '@thestralui/web'
+import { validStyles } from 'thestralui/styling'
+import { getSplitStyles, setConfig } from 'thestralui/styling'
 
 const color = {
   isVar: true,

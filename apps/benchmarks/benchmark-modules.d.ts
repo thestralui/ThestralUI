@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 
 // The v2 control is a separate npm project. Its dist entries are JS-only.
-declare module '*v2-control/node_modules/@thestralui/config-default/dist/index.cjs' {
+declare module '*v2-control/node_modules/@thestralui/test-config/dist/index.cjs' {
   export function getDefaultThestralUIConfig(platform: 'web' | 'native'): object
 }
 

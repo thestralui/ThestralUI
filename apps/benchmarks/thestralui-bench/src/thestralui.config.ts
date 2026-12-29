@@ -1,4 +1,4 @@
-import { createAnimations } from '@thestralui/animations-css'
+import { createAnimations } from 'thestralui/animations/css'
 import { createThestralUI } from 'thestralui'
 
 const animations = createAnimations({
