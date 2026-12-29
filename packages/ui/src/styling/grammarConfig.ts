@@ -17,7 +17,7 @@ import {
   stateModifierSelectors,
   type CompiledModifierVocabulary,
 } from '../runtime/grammar'
-import type { StaticConfig, ThestralUIInternalConfig } from './types/types'
+import type { GetStyleState, StaticConfig, ThestralUIInternalConfig } from './types/types'
 import {
   propertyKind,
   compositeValue,
@@ -42,7 +42,20 @@ import {
 } from '@thestralui/core/style/vocabulary/runtimeTokens'
 import { expandSafeAreaValue } from '../runtime/ports/resolveSafeArea'
 import { resolveSafeAreaVariable } from '../runtime/ports/resolveSafeAreaVariable'
-import type { ConditionModifier } from '@thestralui/core/style/resolve/conditions'
+import {
+  appendConditionCSS,
+  resolveConditionText,
+  type Condition,
+  type ConditionModifier,
+} from '@thestralui/core/style/resolve/conditions'
+import {
+  recordContribution,
+  writeStyleSlot,
+  resolveStyleSlots,
+} from '@thestralui/core/style/resolve/precedence'
+import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
+import { mediaKeyMatch } from './media/mediaState'
+import { warnOnce } from '../runtime/warnOnce'
 import { compileConditionModifiers } from '@thestralui/core/style/config/conditionModifiers'
 import { parseNativeTransform } from '@thestralui/core/style/to-native/parseNativeTransform'
 import { webStyleValue } from '@thestralui/core/style/to-css/values'
@@ -55,7 +68,20 @@ export type {
   ConfigRevisionSnapshot,
 } from '@thestralui/core/style/config/revision'
 
+const isProd = process.env.NODE_ENV === 'production'
+
+function warnGroup(containerName: string, size: string) {
+  warnOnce(
+    `group-container:${containerName}`,
+    `@${size}/${containerName}: targets group="${containerName}", but groups no longer establish query containers. Add container="${containerName}" to that group.`
+  )
+}
+
 const webStylePiece = {
+  webFlex,
+  webShadow,
+  writeWebTransform,
+  resolveStyleSlots,
   styleSlot,
   webStyleProperty,
   addTransformValue,
@@ -72,6 +98,9 @@ export interface ConfigRevisionState {
   modifiers: CompiledModifierVocabulary
   mediaQueries: Readonly<Record<string, string>>
   resolveCondition(name: string): ConditionModifier | null
+  resolveConditionText(state: GetStyleState, condition: Condition, text: string): void
+  recordContribution: typeof recordContribution
+  writeStyleSlot: typeof writeStyleSlot
   tokenCategory(property: string): RuntimeTokenCategory | undefined
   expandSafeArea: typeof expandSafeAreaValue
   safeAreaVariable: typeof resolveSafeAreaVariable
@@ -148,6 +177,25 @@ export function prepareConfigRevision(
     if (cached !== undefined) return cached
     return (conditionModifiers[authored] = resolveScopedCondition(authored))
   }
+  const conditionInputs = {
+    resolve: (_: GetStyleState, authored: string) => resolveCondition(authored),
+    mediaKeyMatch,
+    get native() {
+      return process.env.THESTRALUI_TARGET === 'native'
+    },
+    get css() {
+      return process.env.THESTRALUI_TARGET === 'web' &&
+        process.env.THESTRALUI_RUNTIME !== 'island'
+        ? appendConditionCSS
+        : undefined
+    },
+    get debug() {
+      return !isProd && process.env.NODE_ENV !== 'production'
+    },
+    get warnGroup() {
+      return !isProd && process.env.NODE_ENV === 'development' ? warnGroup : undefined
+    },
+  }
   // transition strings are re-normalized on every render of every animated
   // element; the result only depends on this revision's shorthands
   const normalizedTransitions = new Map<string, string>()
@@ -159,6 +207,10 @@ export function prepareConfigRevision(
     modifiers,
     mediaQueries,
     resolveCondition,
+    resolveConditionText: (state, condition, text) =>
+      resolveConditionText(conditionInputs, state, condition, text),
+    recordContribution,
+    writeStyleSlot,
     tokenCategory: (property) => configuredTokenCategory(config, property),
     // A second evaluator may see the shared config before its own host is installed.
     expandSafeArea: expandSafeAreaValue ?? previous?.expandSafeArea,

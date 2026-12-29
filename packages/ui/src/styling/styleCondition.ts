@@ -1,12 +1,8 @@
 import type { GetStyleState } from './types/types'
 import { getConfigRevisionState } from './configRevisionState'
-import { mediaKeyMatch } from './media/mediaState'
-import { warnOnce } from '../runtime/warnOnce'
 import {
-  appendConditionCSS,
   createCondition,
   type Condition,
-  resolveConditionText as resolveText,
   setConditionUnresolved as markUnresolved,
   commitCondition as commit,
 } from '@thestralui/core/style/resolve/conditions'
@@ -29,36 +25,8 @@ type DirectState = GetStyleState & {
   flatConditionsClassed?: boolean
 }
 
-function warnGroup(containerName: string, size: string) {
-  warnOnce(
-    `group-container:${containerName}`,
-    `@${size}/${containerName}: targets group="${containerName}", but groups no longer establish query containers. Add container="${containerName}" to that group.`
-  )
-}
-
-const inputs = {
-  resolve: (state: GetStyleState, authored: string) =>
-    getConfigRevisionState(state.conf).resolveCondition(authored),
-  mediaKeyMatch,
-  get native() {
-    return process.env.THESTRALUI_TARGET === 'native'
-  },
-  get css() {
-    return process.env.THESTRALUI_TARGET === 'web' &&
-      process.env.THESTRALUI_RUNTIME !== 'island'
-      ? appendConditionCSS
-      : undefined
-  },
-  get debug() {
-    return !isProd && process.env.NODE_ENV !== 'production'
-  },
-  get warnGroup() {
-    return !isProd && process.env.NODE_ENV === 'development' ? warnGroup : undefined
-  },
-}
-
 export function setConditionUnresolved(condition: Condition, name = '') {
-  markUnresolved(condition, inputs.debug, name)
+  markUnresolved(condition, !isProd && process.env.NODE_ENV !== 'production', name)
 }
 
 export function commitCondition(condition: Condition) {
@@ -75,7 +43,7 @@ export function commitCondition(condition: Condition) {
 }
 
 function resolveConditionText(state: GetStyleState, condition: Condition, text: string) {
-  resolveText(inputs, state, condition, text)
+  getConfigRevisionState(state.conf).resolveConditionText(state, condition, text)
 }
 
 export function conditionFromKey(

@@ -122,11 +122,8 @@ import {
   createStylePiece,
 } from './style'
 import {
-  writeStyleSlot,
   recordNormalize,
   recordRetract,
-  recordContribution,
-  resolveStyleSlots,
   resolveInlineStyleSlots,
   claimStyleLayer,
   styleGroup,
@@ -142,8 +139,6 @@ import {
   numericUnitValue,
   resolveNumericValue,
 } from '@thestralui/core/style/resolve/style'
-import { styleSlot, webStyleProperty } from '@thestralui/core/style/resolve/styleSlot'
-import { webFlex, webShadow, writeWebTransform } from './webStyleValues'
 
 export type {
   StyleDebugReceipt,
@@ -434,6 +429,7 @@ function contributeProp(
       // slot instead of replacing it: styled(Hoc, { flexWrap }) keeps the
       // frame's flexDirection
       if (hocSlots) {
+        const grammar = getConfigRevisionState(styleState.conf)
         const slots = (direct.flatSlots ||= new Map())
         const markerLayer = pass[passSourceLayer]
         for (const [slot, entries] of hocSlots) {
@@ -470,7 +466,7 @@ function contributeProp(
                 contributeValue(styleState, property, value, entry[6], false, entry[3])
               else emitValue(styleState, property, value, null, entry[6], false)
             } else {
-              writeStyleSlot(slots, slot, [...entry], pass[passSourceLayer])
+              grammar.writeStyleSlot(slots, slot, [...entry], pass[passSourceLayer])
             }
           }
         }
@@ -2061,11 +2057,9 @@ function applyStylePieceClasses(
   piece: StylePiece,
   sourceLayer: number
 ) {
+  const grammar = getConfigRevisionState(styleState.conf)
   let compiled = styleStore().compiled.get(piece)
-  if (
-    compiled?.generation !== getConfigRevisionState(styleState.conf) &&
-    canGenerateCSS
-  ) {
+  if (compiled?.generation !== grammar && canGenerateCSS) {
     compileStylePieceRuntime(piece, sourceLayer === sourceLayerBase ? 'base' : 'style')
     compiled = styleStore().compiled.get(piece)
   }
@@ -2077,7 +2071,7 @@ function applyStylePieceClasses(
         const property = entry[0]
         const conditional = !!entry[2]
         if (!ownsSourceLayer(styleState, property, conditional)) continue
-        writeStyleSlot(slots, slot, [...entry], sourceLayer)
+        grammar.writeStyleSlot(slots, slot, [...entry], sourceLayer)
       }
     }
     if (compiled.programStates) {
@@ -2373,7 +2367,7 @@ function writeStyleRecord(
   conditionOverride = -1
 ) {
   const direct = state as DirectState
-  recordContribution(
+  getConfigRevisionState(state.conf).recordContribution(
     (direct.flatSlots ||= new Map()),
     property,
     value,
@@ -2418,7 +2412,11 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
     const offset = shadow[1] || { width: 0, height: 0 }
     const color = normalizeColor(shadow[0], shadow[2] ?? 1)
     if (color) {
-      const next = webShadow(offset, shadow[3], color)
+      const next = getConfigRevisionState(state.conf).webStylePiece!.webShadow(
+        offset,
+        shadow[3],
+        color
+      )
       emitProperty(
         state,
         'boxShadow',
@@ -2466,7 +2464,7 @@ function completeResolvedStyles(state: GetStyleState, merge: MergeStyle = mergeS
       (state.props.asChild && isThestralUIElement(state.props.children))
         ? (direct.flatCapturedSlots ||= new Map())
         : undefined
-    resolveStyleSlots(
+    getConfigRevisionState(state.conf).webStylePiece!.resolveStyleSlots(
       slots,
       state.flatShouldDoClasses,
       capture,
@@ -2844,7 +2842,7 @@ function emitWebTextShadow(
     emitProperty(
       state,
       'textShadow',
-      webShadow(
+      getConfigRevisionState(state.conf).webStylePiece!.webShadow(
         parts.textShadowOffset ?? base.textShadowOffset,
         parts.textShadowRadius ?? base.textShadowRadius,
         color
@@ -2898,7 +2896,7 @@ function emitValue(
   }
 
   if (process.env.THESTRALUI_TARGET === 'web') {
-    property = webStyleProperty(property)
+    property = grammar.webStylePiece!.webStyleProperty(property)
     if (property === 'backdropFilter') {
       emitValue(state, 'WebkitBackdropFilter', raw, cursor, originalValue, contextOnly)
     }
@@ -3090,7 +3088,7 @@ function emitValue(
       emitProperty(state, property, value, cursor, originalValue, contextOnly)
       return
     }
-    writeWebTransform(
+    grammar.webStylePiece!.writeWebTransform(
       state,
       property,
       value,
@@ -3186,7 +3184,7 @@ function emitValue(
     property === 'flex' &&
     typeof value === 'number'
   ) {
-    value = webFlex(value, state.conf.settings.styleCompat)
+    value = grammar.webStylePiece!.webFlex(value, state.conf.settings.styleCompat)
   }
 
   if (
@@ -3636,10 +3634,15 @@ function clearDirectStyle(state: GetStyleState, property: string) {
     state.nativeLineHeight = undefined
   const direct = state as DirectState
   if (direct.flatDynamicColors) delete direct.flatDynamicColors[property]
-  if (process.env.THESTRALUI_TARGET === 'web') property = webStyleProperty(property)
-  const propertyKind = getConfigRevisionState(state.conf).propertyKind(property)
+  const grammar = getConfigRevisionState(state.conf)
+  if (process.env.THESTRALUI_TARGET === 'web')
+    property = grammar.webStylePiece!.webStyleProperty(property)
+  const propertyKind = grammar.propertyKind(property)
   const atomicKey = styleGroup(property, propertyKind)
-  const slot = process.env.THESTRALUI_TARGET === 'web' ? styleSlot(atomicKey) : atomicKey
+  const slot =
+    process.env.THESTRALUI_TARGET === 'web'
+      ? grammar.webStylePiece!.styleSlot(atomicKey)
+      : atomicKey
   direct.flatAtomics?.delete(slot)
   if (direct.flatSlots) clearStyleSlot(direct.flatSlots, atomicKey, slot)
   if (atomicKey === 'transform') state.transformAccumulator = undefined
