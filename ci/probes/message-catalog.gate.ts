@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import type { Violation } from '../../repo/ci/lib/exceptions'
 import type { Gate } from './run'
 
-const directory = 'code/core/core/src/messages'
+const directory = 'packages/ui/src/behaviors/messages'
 // Public IDs and interpolation arguments have to survive edits to the English source too.
 const required: Record<string, string[]> = {
   'dialog.close': [],

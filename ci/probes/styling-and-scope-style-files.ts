@@ -1,19 +1,25 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const requiredComponent = 'code/ui/button/src/Button.tsx'
+export const requiredComponent =
+  'packages/ui/src/components/actions/button/button.parts.tsx'
 export const libraryDirs = [
-  'code/core',
-  'code/ui',
-  'code/packages',
+  'packages',
   'devtools',
   'devtools/bundlers',
   'devtools/cli',
   'devtools/compiler',
-  'devtools/compiler/node',
   'devtools/editor',
   'devtools/package-build',
   'tests/compiler',
+  'packages/platforms',
+  'packages/integrations/environment',
+  'packages/integrations/input',
+  'packages/integrations/motion',
+  'packages/integrations/overlay',
+  'packages/integrations/rendering',
+  'packages/integrations/styling',
+  'packages/integrations/system-ui',
   'packages/content',
   'packages/content/fonts',
 ]
@@ -51,8 +57,7 @@ export function styleFiles(root: string, cssOnly = false) {
   }
   for (const path of [
     requiredComponent,
-    'code/core/web/reset.css',
-    'code/core/core/reset.css',
+    'packages/platforms/web/src/styling/reset.css',
   ]) {
     if (
       !existsSync(join(root, path)) ||

@@ -13,11 +13,7 @@ export async function proveStyleGate(root: string) {
   try {
     for (const family of libraryDirs)
       await mkdir(join(fixture, family), { recursive: true })
-    const targets = [
-      requiredComponent,
-      'code/core/web/reset.css',
-      'code/core/core/reset.css',
-    ]
+    const targets = [requiredComponent, 'packages/platforms/web/src/styling/reset.css']
     for (const path of targets) {
       await mkdir(dirname(join(fixture, path)), { recursive: true })
       await cp(join(root, path), join(fixture, path))

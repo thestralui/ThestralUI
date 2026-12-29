@@ -1,11 +1,11 @@
 import { test } from 'bun:test'
 import { assertViolation } from './fixture'
 
-const foundation = 'code/core/helpers'
-const widget = 'code/ui/widget'
+const foundation = 'packages/core'
+const widget = 'packages/ui/widget'
 const source = foundation + '/src/index.ts'
 const clean = {
-  [foundation + '/package.json']: JSON.stringify({ name: '@thestralui/helpers' }),
+  [foundation + '/package.json']: JSON.stringify({ name: '@thestralui/core' }),
   [source]: 'export const ok = true',
   [widget + '/package.json']: JSON.stringify({
     name: '@thestralui/widget',
@@ -20,12 +20,12 @@ const clean = {
 }
 
 test('S-12 honors explicit, wildcard and excluded package exports', async () => {
-  const consumer = 'code/ui/consumer/src/index.ts'
+  const consumer = 'packages/ui/consumer/src/index.ts'
   await assertViolation(
     'S-12',
     {
       ...clean,
-      'code/ui/consumer/package.json': '{"name":"@thestralui/consumer"}',
+      'packages/ui/consumer/package.json': '{"name":"@thestralui/consumer"}',
       [consumer]: "import '@thestralui/widget/parts/public'",
     },
     {
@@ -37,16 +37,18 @@ test('S-12 honors explicit, wildcard and excluded package exports', async () => 
 })
 
 test('S-12 rejects the private web types directory used by menus and portals', async () => {
-  const portal = 'code/ui/portal/src/index.ts'
+  const portal = 'packages/thestralui/src/setup/behaviors/portal/index.ts'
   await assertViolation(
     'S-12',
     {
       ...clean,
-      'code/ui/portal/package.json': '{"name":"@thestralui/portal"}',
-      'code/core/web/package.json':
-        '{"name":"@thestralui/web","exports":{".":"./src/index.ts"}}',
-      'code/core/web/src/index.ts': 'export type ViewProps = { zIndex?: number }',
-      [portal]: "import type { ViewProps } from '@thestralui/web'",
+      'packages/thestralui/package.json': '{"name":"thestralui"}',
+      'packages/platforms/web/package.json':
+        '{"name":"@thestralui/web","exports":{"./react-native-compat/index":"./src/react-native-compat/index.ts"}}',
+      'packages/platforms/web/src/react-native-compat/index.ts':
+        'export type ViewProps = { zIndex?: number }',
+      [portal]:
+        "import type { ViewProps } from '@thestralui/web/react-native-compat/index'",
     },
     { [portal]: "import type { ViewProps } from '@thestralui/web/types'" },
     /@thestralui\/web\/types/
@@ -57,8 +59,8 @@ test('S-12 rejects cross-workspace relative imports', async () => {
   await assertViolation(
     'S-12',
     clean,
-    { [widget + '/src/index.ts']: "import '../../../core/helpers/src/index'" },
-    /core\/helpers\/src\/index/
+    { [widget + '/src/index.ts']: "import '../../../core/src/index'" },
+    /core\/src\/index/
   )
 })
 
@@ -97,7 +99,7 @@ test('S-15 rejects upward source and package dependencies independently', async 
     {
       [source]: "import type { ButtonProps } from '@thestralui/widget'",
       [foundation + '/package.json']: JSON.stringify({
-        name: '@thestralui/helpers',
+        name: '@thestralui/core',
         peerDependencies: { '@thestralui/widget': '*' },
       }),
     },
@@ -105,7 +107,7 @@ test('S-15 rejects upward source and package dependencies independently', async 
   )
 })
 
-const adapter = 'code/core/frontend'
+const adapter = 'packages/integrations/styling/frontend'
 const viteEntry = adapter + '/src/vite.ts'
 const frontendManifest = {
   name: '@thestralui/frontend',

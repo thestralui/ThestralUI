@@ -5,10 +5,11 @@ import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-te
 
 test('rejects independent glass paint in an iOS consumer with a clean native host', () => {
   withSourceFixture('native-glass', (root) => {
-    const src = join(root, 'code/ui/example/src')
+    const src = join(root, 'packages/ui/src')
     mkdirSync(src, { recursive: true })
     // The clean fixture exercises the installed native library through its public API.
-    symlinkSync(resolve('code/ui/components-test'), join(root, 'code/ui/components-test'))
+    mkdirSync(join(root, 'tests'), { recursive: true })
+    symlinkSync(resolve('tests/components'), join(root, 'tests/components'))
     const file = join(src, 'Action.ios.tsx')
     const prefix = "import { Glass as Surface } from 'thestralui'\n"
     const invalid =

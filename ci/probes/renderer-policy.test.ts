@@ -27,7 +27,7 @@ async function fixture(check: (root: string) => Promise<void>) {
 
 test('production renderer gate rejects seeded network, HTML, evaluation and logging sites', async () => {
   await fixture(async (root) => {
-    const dir = join(root, 'code/core/example/src')
+    const dir = join(root, 'packages/core/src')
     await mkdir(dir, { recursive: true })
     const file = join(dir, 'example.tsx')
     await writeFile(
@@ -70,7 +70,7 @@ test('production renderer gate rejects seeded network, HTML, evaluation and logg
 
 test('bridge logs require the exact deduplicated instruction and keep payloads off-device', async () => {
   await fixture(async (root) => {
-    const path = 'code/core/constants/src/controlCapabilities.ts'
+    const path = 'packages/thestralui/src/setup/constants/controlCapabilities.ts'
     const source = await readFile(path, 'utf8')
     const file = join(root, path)
     await mkdir(dirname(file), { recursive: true })
@@ -98,7 +98,7 @@ test('bridge logs require the exact deduplicated instruction and keep payloads o
 
 test('ImageLoader admits one explicit caller URI and rejects unrelated image loads', async () => {
   await fixture(async (root) => {
-    const path = 'code/core/react-native-web-internals/src/modules/ImageLoader/index.tsx'
+    const path = 'packages/platforms/web/src/rendering/dom/modules/ImageLoader/index.tsx'
     const source = await readFile(path, 'utf8')
     const file = join(root, path)
     await mkdir(dirname(file), { recursive: true })
@@ -157,7 +157,7 @@ test.each([
   'detects development tools with NODE_ENV=%s and window=%s under CSP',
   (environment, browser, expected) => {
     const moduleUrl = new URL(
-      '../../code/core/web/dist/esm/constants/isDevTools.mjs',
+      '../../packages/thestralui/dist/esm/setup/styling/constants/isDevTools.mjs',
       import.meta.url
     ).href
     const program = [

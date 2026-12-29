@@ -43,7 +43,7 @@ test('allows ordinary punctuation, comments and symbol names', () => {
 
 test('rejects a planted native title via the root gate runner', () => {
   withSourceFixture('symbol-indicators', (root) => {
-    const dir = join(root, 'code/ui/example/ios')
+    const dir = join(root, 'packages/integrations/native/example/ios')
     mkdirSync(dir, { recursive: true })
     const source = join(dir, 'LocalTitle.swift')
     writeFileSync(source, 'let title = AttributedString("Location")')
@@ -61,7 +61,7 @@ test('rejects a planted native title via the root gate runner', () => {
 test('checks shared label modules without JSX and generated CSS text', () => {
   expect(
     symbolViolations(
-      'code/packages/example/src/copy.tsx',
+      'packages/content/icons/src/copy.tsx',
       'export const label = "Places ▸"'
     )
   ).toHaveLength(1)

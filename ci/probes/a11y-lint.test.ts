@@ -17,7 +17,7 @@ test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source e
       join(import.meta.dir, 'a11y-lint.gate.ts'),
       join(root, 'ci/probes/a11y-lint.gate.ts')
     )
-    const library = 'code/ui/test/src/Photo.tsx'
+    const library = 'packages/ui/src/Photo.tsx'
     const fixture = 'apps/harness/src/Email.tsx'
     const docs = 'docs/reference/email.mdx'
     const scan = () => runFixtureGate(root, ['a11y-lint'])
@@ -35,7 +35,7 @@ test('a11y-lint rejects seeded JSX, form labels and inline waivers in a source e
         '```',
       ].join('\n')
     )
-    await put('code/ui/test/src/Photo.native.tsx', 'export const Photo = () => <img />')
+    await put('packages/ui/src/Photo.native.tsx', 'export const Photo = () => <img />')
     const clean = scan()
     expect(clean.status, clean.output).toBe(0)
 

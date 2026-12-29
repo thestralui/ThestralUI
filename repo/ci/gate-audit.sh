@@ -179,7 +179,7 @@ run_gate "tailwind web"      "packages/integrations/styling/tailwind"           
 run_gate "tailwind native"   "packages/integrations/styling/tailwind"           "bun run test:native"
 run_gate "tailwind types"    "packages/integrations/styling/tailwind"           "bun run test:types"
 run_gate "to-tailwind"       "devtools/cli/to-tailwind"           "bun run test:web"
-run_gate "web package types" "packages/thestralui"                "bun run test:web"
+run_gate "web package types" "tests/packages/web"                "bun run test:web"
 
 # The gates above each run in one fixed order. That makes them reproducible and
 # blind to ordering bugs by construction, so this runs the same suites in
@@ -203,7 +203,7 @@ run_shuffle_gate() {
     # a fresh seed per iteration explores new orderings; recording it is what
     # makes any red actionable
     local seed=$(( (RANDOM << 15 | RANDOM) + i ))
-    local cmd="$env npx vitest --run --config ../../packages/vite-plugin-internal/src/vite.config.ts --sequence.shuffle --sequence.seed=$seed $glob"
+    local cmd="$env npx vitest --run --config ../support/vite-plugin-internal/src/vite.config.ts --sequence.shuffle --sequence.seed=$seed $glob"
     echo "=== iteration $i, seed $seed ===" >> "$log"
     if ! ( cd "$TREE/$dir" && eval "$cmd" ) >> "$log" 2>&1; then
       failures=$((failures + 1))
@@ -225,7 +225,7 @@ run_shuffle_gate() {
     echo "    a test here depends on another having run first; this is not a behaviour regression"
     for seed in $seeds_failed; do
       echo "    reproduce: cd $dir && $env npx vitest --run \\"
-      echo "                 --config ../../packages/vite-plugin-internal/src/vite.config.ts \\"
+      echo "                 --config ../support/vite-plugin-internal/src/vite.config.ts \\"
       echo "                 --sequence.shuffle --sequence.seed=$seed $glob"
     done
   fi

@@ -8,7 +8,7 @@ From the repository root, run `bun run gates` for every gate or `bun run gates c
 2. Implement `async run()` against the repository at `process.cwd()`. Return `{ violations, notes }`. Give each violation a repository-relative `path` with forward slashes, a stable `rule` and a `snippet` identifying the offending expression. Optional `line` and `message` fields make the diagnostic actionable. Return notes as strings. Throw if a required scan or external tool fails.
 3. Add a root script `"gates:<name>": "bun run gates <name>"`. Register its check and fixtures in the reviewed Studio profile. The local gate scripts are diagnostic helpers. Only `cie run --tier block` runs the complete profile.
 
-The working example scans text files under `code/` for opening or closing Git conflict markers. It includes tracked and non-ignored untracked files. In a plain source export it uses Git's filesystem scan and honors ignore rules. [Gate implementation](./conflict-markers.gate.ts)
+The working example scans text files under `packages/`, `apps/` and `tests/` for opening or closing Git conflict markers. It includes tracked and non-ignored untracked files. In a plain source export it uses Git's filesystem scan and honors ignore rules. [Gate implementation](./conflict-markers.gate.ts)
 
 ## Review a baseline
 
@@ -48,8 +48,8 @@ test('reports an unresolved conflict', async () => {
   await assertGateFails(
     join(import.meta.dir, 'fixtures/source'),
     'conflict-markers',
-    root => appendFile(join(root, 'code/example.ts'), '<<<<<<< local\n'),
-    /new .*code\/example\.ts:2 .*conflict-marker/
+    root => appendFile(join(root, 'apps/example.ts'), '<<<<<<< local\n'),
+    /new .*apps\/example\.ts:2 .*conflict-marker/
   )
 })
 ```

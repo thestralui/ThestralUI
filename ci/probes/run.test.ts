@@ -7,7 +7,7 @@ import { assertGateFails, runFixtureGate, withGateFixture } from './self-test'
 
 const name = 'conflict-markers'
 const fixture = join(import.meta.dir, 'fixtures/source')
-const path = 'code/example.ts'
+const path = 'apps/example.ts'
 const snippet = '<<<<<<< local'
 const site = { path, rule: 'conflict-marker', snippet }
 const entry = {
@@ -30,22 +30,22 @@ test('the example gate fails on a merge marker in a clean source fixture', async
     fixture,
     name,
     (root) => appendFile(join(root, path), snippet + '\n'),
-    /new .*code\/example\.ts:2 .*conflict-marker/
+    /new .*apps\/example\.ts:2 .*conflict-marker/
   )
 })
 
 test('a history-free source export honors ignore rules and reports a new marker', async () => {
   await withGateFixture(fixture, name, async (root) => {
     await rm(join(root, '.git'), { recursive: true, force: true })
-    await writeFile(join(root, '.gitignore'), 'code/generated.ts\n')
-    await writeFile(join(root, 'code/generated.ts'), snippet + '\n')
+    await writeFile(join(root, '.gitignore'), 'apps/generated.ts\n')
+    await writeFile(join(root, 'apps/generated.ts'), snippet + '\n')
     const clean = runFixtureGate(root, [name])
     expect(clean.status, clean.output).toBe(0)
     await appendFile(join(root, path), snippet + '\n')
     const seeded = runFixtureGate(root, [name])
     expect(seeded.status, seeded.output).toBe(1)
-    expect(seeded.output).toMatch(/new .*code\/example\.ts:2 .*conflict-marker/)
-    expect(seeded.output).not.toContain('code/generated.ts')
+    expect(seeded.output).toMatch(/new .*apps\/example\.ts:2 .*conflict-marker/)
+    expect(seeded.output).not.toContain('apps/generated.ts')
   })
 })
 
@@ -54,7 +54,7 @@ test('S-18 fails on a seeded stale exception', async () => {
     fixture,
     name,
     (root) => baseline(root, entry),
-    /stale .*code\/example\.ts/
+    /stale .*apps\/example\.ts/
   )
 })
 
@@ -66,7 +66,7 @@ test('S-18 fails on a seeded expired live exception', async () => {
       await appendFile(join(root, path), snippet + '\n')
       await baseline(root, { ...entry, expires: '2000-01-01' })
     },
-    /expired .*code\/example\.ts/
+    /expired .*apps\/example\.ts/
   )
 })
 
@@ -78,7 +78,7 @@ test('S-22 fails when a counted allowance has a surplus', async () => {
       await appendFile(join(root, path), snippet + '\n')
       await baseline(root, { ...entry, count: 2 })
     },
-    /surplus .*code\/example\.ts/
+    /surplus .*apps\/example\.ts/
   )
 })
 

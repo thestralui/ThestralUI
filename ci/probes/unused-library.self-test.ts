@@ -5,11 +5,11 @@ import { proveGateRejection, runFixtureGate, withSourceFixture } from './self-te
 
 withSourceFixture('unused-library', (root) => {
   const name = 'unused-library'
-  const pkg = join(root, 'code/ui/components-test')
+  const pkg = join(root, 'tests/components')
   mkdirSync(join(pkg, 'src'), { recursive: true })
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ name: 'fixture', workspaces: ['code/ui/*'] })
+    JSON.stringify({ name: 'fixture', workspaces: ['tests/*'] })
   )
   writeFileSync(
     join(pkg, 'package.json'),
@@ -56,12 +56,12 @@ withSourceFixture('unused-library', (root) => {
 console.log('PASS unused-library seeded fixture')
 
 withSourceFixture('unused-library', (root) => {
-  const dir = join(root, 'code/ui/sample')
+  const dir = join(root, 'packages/sample')
   const src = join(dir, 'src')
   mkdirSync(src, { recursive: true })
   writeFileSync(
     join(root, 'package.json'),
-    JSON.stringify({ name: 'fixture', workspaces: ['code/ui/*'] })
+    JSON.stringify({ name: 'fixture', workspaces: ['packages/*'] })
   )
   writeFileSync(
     join(dir, 'package.json'),

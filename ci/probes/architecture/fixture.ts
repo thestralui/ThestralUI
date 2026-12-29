@@ -24,10 +24,14 @@ export async function assertViolation(
     write({
       'package.json': JSON.stringify({
         workspaces: [
-          'code/core/*',
-          'code/ui/*',
+          'packages/integrations/styling/*',
+          'packages/ui/*',
+          'packages/ui',
+          'packages/core',
+          'packages/platforms/*',
+          'packages/thestralui',
           'devtools/bundlers/*',
-          'code/packages/*',
+          'packages/content/*',
           'apps/harness',
         ],
       }),

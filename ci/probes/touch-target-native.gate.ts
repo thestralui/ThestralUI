@@ -21,11 +21,11 @@ export default {
           'vitest',
           'run',
           '--config',
-          '../../packages/vite-plugin-internal/src/vite.config.ts',
+          '../support/vite-plugin-internal/src/vite.config.ts',
           file,
         ],
         {
-          cwd: 'code/ui/components-test',
+          cwd: 'tests/components',
           env: {
             ...process.env,
             THESTRALUI_TARGET: 'native',

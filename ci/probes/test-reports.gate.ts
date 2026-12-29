@@ -37,7 +37,7 @@ import {
 } from './test-report-cases'
 import type { Gate } from './run'
 
-const representative = 'code/core/style-grammar/src/__tests__/spring.test.ts'
+const representative = 'packages/core/src/style/grammar/__tests__/spring.test.ts'
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 
 function expectedCases(
@@ -348,8 +348,7 @@ function executeSuites(
               basename(file)
             ),
         })
-        mkdirSync(join(scratch, 'code'), { recursive: true })
-        symlinkSync(join(root, 'code/core'), join(scratch, 'code/core'), 'dir')
+        symlinkSync(join(root, 'packages'), join(scratch, 'packages'), 'dir')
         if (packagePath === 'tests/consumers/next-webpack') {
           mkdirSync(join(scratch, 'repo/ci/lib'), { recursive: true })
           const helper = 'repo/ci/lib/test-workspace.ts'

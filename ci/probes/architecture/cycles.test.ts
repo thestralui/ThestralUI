@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { assertViolation } from './fixture'
 
 test('VirtualizedList consumes its context without importing the list back', async () => {
-  const pkg = 'code/packages/react-native-web-lite'
-  const dir = pkg + '/src/vendor/react-native/VirtualizedList'
+  const pkg = 'packages/platforms/web'
+  const dir = pkg + '/src/react-native-compat/vendor/react-native/VirtualizedList'
   const files: Record<string, string> = {
-    [pkg + '/package.json']: '{"name":"@thestralui/react-native-web-lite"}',
+    [pkg + '/package.json']: '{"name":"@thestralui/web"}',
   }
   for (const name of [
     'index.jsx',
@@ -27,13 +27,13 @@ test('VirtualizedList consumes its context without importing the list back', asy
 })
 
 test('S-16 distinguishes explicit type imports from cross-package runtime cycles', async () => {
-  const a = 'code/packages/a/src/index.ts'
-  const b = 'code/packages/b/src/internal/b.ts'
+  const a = 'packages/content/a/src/index.ts'
+  const b = 'packages/content/b/src/internal/b.ts'
   await assertViolation(
     'S-16',
     {
-      'code/packages/a/package.json': '{"name":"@thestralui/a"}',
-      'code/packages/b/package.json':
+      'packages/content/a/package.json': '{"name":"@thestralui/a"}',
+      'packages/content/b/package.json':
         '{"name":"@thestralui/b","exports":{"./b":{"import":"./dist/esm/internal/b.mjs"}}}',
       [a]: "export type A = number; export { b } from '@thestralui/b/b'",
       [b]: "import { type A } from '@thestralui/a'; export const b: A = 1",
@@ -46,8 +46,8 @@ test('S-16 distinguishes explicit type imports from cross-package runtime cycles
 })
 
 test('S-16 follows compiler path aliases and CommonJS export conditions', async () => {
-  const a = 'code/packages/a'
-  const b = 'code/packages/b'
+  const a = 'packages/content/a'
+  const b = 'packages/content/b'
   await assertViolation(
     'S-16',
     {
@@ -66,7 +66,7 @@ test('S-16 follows compiler path aliases and CommonJS export conditions', async 
 })
 
 test('S-16 resolves renderer variants independently', async () => {
-  const dir = 'code/packages/example'
+  const dir = 'packages/content/example'
   await assertViolation(
     'S-16',
     {

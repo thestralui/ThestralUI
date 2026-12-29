@@ -32,26 +32,26 @@ async function fixture(
 ) {
   const root = mkdtempSync(join(tmpdir(), 'thestralui-dependencies-'))
   try {
-    mkdirSync(join(root, 'code/stub'), { recursive: true })
+    mkdirSync(join(root, 'packages/ui'), { recursive: true })
     mkdirSync(join(root, 'ci/probes'), { recursive: true })
     for (const gate of ['production-sbom', 'dependency-integrity'])
       symlinkSync(
         join(import.meta.dir, gate + '.gate.ts'),
         join(root, 'ci/probes', gate + '.gate.ts')
       )
-    const rootPkg = { name: 'workspace', private: true, workspaces: ['code/*'] }
-    const pkg = { name: '@thestralui/button', version: '1.0.0', license: 'MIT' }
+    const rootPkg = { name: 'workspace', private: true, workspaces: ['packages/*'] }
+    const pkg = { name: '@thestralui/ui', version: '1.0.0', license: 'MIT' }
     const lock = {
       lockfileVersion: 3,
       configVersion: 1,
       workspaces: {
         '': { name: rootPkg.name },
-        'code/stub': { name: pkg.name, version: pkg.version },
+        'packages/ui': { name: pkg.name, version: pkg.version },
       },
-      packages: { [pkg.name]: [pkg.name + '@workspace:code/stub'] },
+      packages: { [pkg.name]: [pkg.name + '@workspace:packages/ui'] },
     }
     writeFileSync(join(root, 'package.json'), JSON.stringify(rootPkg))
-    writeFileSync(join(root, 'code/stub/package.json'), JSON.stringify(pkg))
+    writeFileSync(join(root, 'packages/ui/package.json'), JSON.stringify(pkg))
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
     await check(root, pkg, lock)
   } finally {
@@ -72,7 +72,7 @@ test('licence gate scans a packed workspace and rejects a new licence', async ()
     expect(bom.components).toHaveLength(1)
     expect(bom.components[0].hashes[0].content).toMatch(/^[0-9a-f]{128}$/)
     writeFileSync(
-      join(root, 'code/stub/package.json'),
+      join(root, 'packages/ui/package.json'),
       JSON.stringify({ ...pkg, license: 'GPL-3.0-only' })
     )
     const after = runFixtureGate(root, ['production-sbom'])
@@ -85,7 +85,7 @@ test('licence gate scans a packed workspace and rejects a new licence', async ()
 test('licence gate accepts an owner-reserved first-party workspace', async () => {
   await fixture(async (root, pkg) => {
     writeFileSync(
-      join(root, 'code/stub/package.json'),
+      join(root, 'packages/ui/package.json'),
       JSON.stringify({ ...pkg, license: 'UNLICENSED' })
     )
     const result = runFixtureGate(root, ['production-sbom'])
@@ -97,8 +97,8 @@ test('rejects registry substitution of a scoped name, unsigned guest packages an
   await fixture(async (root, pkg, lock) => {
     const before = runFixtureGate(root, ['dependency-integrity'])
     expect(before.status, before.output).toBe(0)
-    lock.packages['@thestralui/button'] = [
-      '@thestralui/button@1.0.0',
+    lock.packages['@thestralui/ui'] = [
+      '@thestralui/ui@1.0.0',
       '',
       {},
       'sha512-' + Buffer.alloc(64, 1).toString('base64'),
@@ -106,7 +106,7 @@ test('rejects registry substitution of a scoped name, unsigned guest packages an
     lock.packages['guest'] = ['guest@1.2.3', '', {}, 'sha1-invalid']
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
     writeFileSync(
-      join(root, 'code/stub/package.json'),
+      join(root, 'packages/ui/package.json'),
       JSON.stringify({ ...pkg, dependencies: { guest: '1.2.3' } })
     )
     const after = runFixtureGate(root, ['dependency-integrity'])
@@ -125,8 +125,8 @@ test('rejects registry substitution of a scoped name, unsigned guest packages an
 
 test('a frozen release consumer roots the exact reviewed optional peer', async () => {
   await fixture(async (root, pkg, lock) => {
-    const name = '@thestralui/button'
-    const source = join(root, 'code/stub')
+    const name = '@thestralui/ui'
+    const source = join(root, 'packages/ui')
     const peer = { name: 'guest', version: '2.1.0', license: 'MIT' }
     const guestDir = join(root, 'node_modules/guest')
     mkdirSync(guestDir, { recursive: true })
@@ -172,9 +172,9 @@ test('the frozen canary installs a verified archive with the scope blocked and r
     const dir = join(root, 'consumer')
     mkdirSync(dir)
     mkdirSync(join(root, 'artifacts'))
-    const tarball = join(root, 'artifacts/thestralui-button-1.0.0.tgz')
-    packWorkspace(join(root, 'code/stub'), tarball)
-    const name = '@thestralui/button'
+    const tarball = join(root, 'artifacts/thestralui-ui-1.0.0.tgz')
+    packWorkspace(join(root, 'packages/ui'), tarball)
+    const name = '@thestralui/ui'
     const artifact = {
       name,
       version: '1.0.0',
@@ -297,7 +297,7 @@ test('resolved peers stay in the inventory while non-peer optional paths enforce
       )
     }
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
-    const manifest = join(root, 'code/stub/package.json')
+    const manifest = join(root, 'packages/ui/package.json')
     writeFileSync(manifest, JSON.stringify({ ...pkg, devDependencies: dependencies }))
     const before = runFixtureGate(root, ['production-sbom'])
     // Deliberately leave the workspace lock stale. The shipping manifest
@@ -333,7 +333,7 @@ test('resolved peers stay in the inventory while non-peer optional paths enforce
       'production-sbom',
       before,
       after,
-      /published-runtime-license.*@thestralui\/button -> bridge -> lightningcss/
+      /published-runtime-license.*@thestralui\/ui -> bridge -> lightningcss/
     )
     expect(after.output).toContain('component-license')
   })
@@ -380,7 +380,7 @@ test('licence gate follows the issuer when Bun swaps hoisted and nested versions
     const integrity = 'sha512-' + Buffer.alloc(64, 1).toString('base64')
     const dependencies = { first: '1.0.0', second: '1.0.0' }
     writeFileSync(
-      join(root, 'code/stub/package.json'),
+      join(root, 'packages/ui/package.json'),
       JSON.stringify({ ...pkg, dependencies })
     )
     for (const [key, dir, version, fields] of [
@@ -416,10 +416,10 @@ test('production SBOM rejects an unclassified published package', async () => {
     const before = runFixtureGate(root, ['production-sbom'])
     const name = '@thestralui/unclassified'
     const added = { ...pkg, name }
-    mkdirSync(join(root, 'code/new'))
-    writeFileSync(join(root, 'code/new/package.json'), JSON.stringify(added))
-    lock.workspaces['code/new'] = added
-    lock.packages[name] = [name + '@workspace:code/new']
+    mkdirSync(join(root, 'packages/new'))
+    writeFileSync(join(root, 'packages/new/package.json'), JSON.stringify(added))
+    lock.workspaces['packages/new'] = added
+    lock.packages[name] = [name + '@workspace:packages/new']
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
     const after = runFixtureGate(root, ['production-sbom'])
     proveGateRejection(
@@ -448,11 +448,11 @@ test('production SBOM rejects a runtime LGPL path even when the same binary is a
       'sha512-' + Buffer.alloc(64, 1).toString('base64'),
     ]
     const dependencies = { [name]: version }
-    const tool = { ...pkg, name: '@thestralui/static', dependencies }
-    mkdirSync(join(root, 'code/tool'))
-    writeFileSync(join(root, 'code/tool/package.json'), JSON.stringify(tool))
-    lock.workspaces['code/tool'] = tool
-    lock.packages[tool.name] = [tool.name + '@workspace:code/tool']
+    const tool = { ...pkg, name: '@thestralui/compiler', dependencies }
+    mkdirSync(join(root, 'packages/tool'))
+    writeFileSync(join(root, 'packages/tool/package.json'), JSON.stringify(tool))
+    lock.workspaces['packages/tool'] = tool
+    lock.packages[tool.name] = [tool.name + '@workspace:packages/tool']
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
     const run = () => runFixtureGate(root, ['production-sbom'])
     const before = run()
@@ -471,7 +471,7 @@ test('production SBOM rejects a runtime LGPL path even when the same binary is a
     proveGateRejection('production-sbom', before, run(), /published-tooling-license/)
     writeFileSync(join(root, 'bun.lock'), JSON.stringify(lock))
     writeFileSync(
-      join(root, 'code/stub/package.json'),
+      join(root, 'packages/ui/package.json'),
       JSON.stringify({ ...pkg, dependencies })
     )
     const after = run()
@@ -479,7 +479,7 @@ test('production SBOM rejects a runtime LGPL path even when the same binary is a
       'production-sbom',
       before,
       after,
-      /published-runtime-license.*@thestralui\/button -> @img\/sharp-libvips-darwin-arm64.*LGPL-3.0-or-later/
+      /published-runtime-license.*@thestralui\/ui -> @img\/sharp-libvips-darwin-arm64.*LGPL-3.0-or-later/
     )
   })
 }, 30000)

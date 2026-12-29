@@ -13,7 +13,7 @@ export default {
   description:
     'Exercise cleanup, interaction, ownership and host contracts on web and native renderers.',
   async run() {
-    const cwd = join(process.cwd(), 'code/ui/components-test')
+    const cwd = join(process.cwd(), 'tests/components')
     for (const [target, names] of Object.entries(suites)) {
       const files = names.map((name) => `${name}.${target}.test.tsx`)
       // Vitest accepts several filters even if one of the named suites was deleted.
@@ -26,7 +26,7 @@ export default {
           'vitest',
           'run',
           '--config',
-          '../../packages/vite-plugin-internal/src/vite.config.ts',
+          '../support/vite-plugin-internal/src/vite.config.ts',
           ...files,
         ],
         {

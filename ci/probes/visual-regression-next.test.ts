@@ -9,13 +9,7 @@ test('the Next gate rejects a broken field in the production document', async ()
   await withGateFixture('ci/probes/fixtures/source', name, async (root) => {
     const fixture = 'ci/probes/fixtures/next'
     await cp(fixture, join(root, fixture), { recursive: true })
-    for (const entry of [
-      'code/core',
-      'code/ui',
-      'devtools',
-      'code/packages',
-      'node_modules',
-    ]) {
+    for (const entry of ['packages', 'devtools', 'node_modules']) {
       await symlink(resolve(entry), join(root, entry))
     }
     const before = runFixtureGate(root, [name])

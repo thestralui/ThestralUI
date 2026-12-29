@@ -97,10 +97,10 @@ async function runBudgetFixture(candidate: object, base?: object) {
       join(import.meta.dir, 'web-runtime.gate.ts'),
       join(root, 'ci/probes/web-runtime.gate.ts')
     )
-    await mkdir(join(root, 'apps/benchmarks'), { recursive: true })
+    await mkdir(join(root, 'tests/perf/web'), { recursive: true })
     await writeFile(join(root, path), JSON.stringify(candidate))
     const previous = join(root, 'previous')
-    await mkdir(join(previous, 'apps/benchmarks'), { recursive: true })
+    await mkdir(join(previous, 'tests/perf/web'), { recursive: true })
     if (base) await writeFile(join(previous, path), JSON.stringify(base))
     const env: NodeJS.ProcessEnv = {
       ...process.env,

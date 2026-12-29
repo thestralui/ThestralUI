@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { assertViolation } from './fixture'
 
-const base = 'code/ui/control'
+const base = 'packages/ui'
 const index = base + '/src/index.ts'
 const widget = base + '/src/Widget.tsx'
 const packageJson = JSON.stringify({
@@ -73,10 +73,10 @@ test('a published web module must preserve its source client directive', async (
 
 test('the published Spinner entry keeps its client directive', async () => {
   const manifest = await Bun.file(
-    new URL('../../../code/ui/spinner/package.json', import.meta.url)
+    new URL('../../../packages/thestralui/package.json', import.meta.url)
   ).json()
   const output = new URL(
-    '../../../code/ui/spinner/' + manifest.exports['.'].browser,
+    '../../../packages/thestralui/' + manifest.exports['./spinner'].browser,
     import.meta.url
   )
   const js = await Bun.file(output).text()
