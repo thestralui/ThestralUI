@@ -9,7 +9,8 @@ export let layerOwner: (node: Layer | null) => Owner | undefined
 
 export let activeLayers: () => Layer[]
 
-export let getDismissableLayerCount: () => number
+// No layer can have registered before the first provider mounts.
+export let getDismissableLayerCount = () => 0
 
 export let subscribeToLayerChanges: (listener: Listener) => () => void
 

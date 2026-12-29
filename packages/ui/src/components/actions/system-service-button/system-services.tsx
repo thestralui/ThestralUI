@@ -1,4 +1,4 @@
-import { authorizeApplePayment as unavailable } from '../../../runtime/ports/services'
+import { authorizeApplePayment as unavailable } from './unavailable'
 import type {
   ApplePaymentRequest,
   ApplePaymentAuthorization,
@@ -17,7 +17,7 @@ export {
   addWalletPass,
   chooseLivePhoto,
   canMakeApplePayment,
-} from '../../../runtime/ports/services'
+} from './unavailable'
 export const authorizeApplePayment = unavailable<
   ApplePaymentRequest,
   ApplePaymentAuthorization

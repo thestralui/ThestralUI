@@ -21,11 +21,9 @@ import * as windowSizeHost from '@thestralui/web/environment/window-size'
 import * as keyboardFrameHost from '@thestralui/web/environment/keyboard-frame'
 import * as keyboardVisibleHost from '@thestralui/web/environment/keyboard-visible'
 import { bindRuntimeOverlayCommit } from '@thestralui/ui/runtime/overlay/commit'
-import * as flushSyncHost from '@thestralui/web/overlay/flushSync'
+import * as flushSyncHost from '@thestralui/web/overlay/renderer'
 import { bindRuntimeOverlayRegistry } from '@thestralui/ui/runtime/overlay/registry'
 import * as focusRegistryHost from '@thestralui/web/overlay/focus-registry'
-import { bindServices } from '@thestralui/ui/runtime/ports/services'
-import * as servicesHost from '@thestralui/web/device/services'
 import { bindSheetRows } from '@thestralui/ui/runtime/ports/sheet-rows'
 import * as sheetRowsHost from '@thestralui/web/rendering/sheet-rows'
 import { bindThemeDebug } from '@thestralui/ui/runtime/ports/ThemeDebug'
@@ -46,7 +44,6 @@ export function installPlatformBindings() {
   })
   bindNotifications({
     createNativeToast: notificationsHost.createNativeToast,
-    requestNotificationPermission: notificationsHost.requestNotificationPermission,
   })
   bindObserveLargeText({
     initialLargeText: observeLargeTextHost.initialLargeText,
@@ -69,13 +66,6 @@ export function installPlatformBindings() {
     registerFocusable: focusRegistryHost.registerFocusable,
     focusFocusable: focusRegistryHost.focusFocusable,
   })
-  bindServices({
-    signInWithApple: servicesHost.signInWithApple,
-    addWalletPass: servicesHost.addWalletPass,
-    chooseLivePhoto: servicesHost.chooseLivePhoto,
-    canMakeApplePayment: servicesHost.canMakeApplePayment,
-    authorizeApplePayment: servicesHost.authorizeApplePayment,
-  })
   bindSheetRows({ observeSheetRows: sheetRowsHost.observeSheetRows })
   bindThemeDebug({ ThemeDebug: themeDebugHost.ThemeDebug })
   bindVector({
@@ -90,3 +80,5 @@ export function installPlatformBindings() {
     Path: vectorHost.Path,
   })
 }
+
+export { requestNotificationPermission } from '@thestralui/web/system-ui/notifications'
