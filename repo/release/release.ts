@@ -375,7 +375,7 @@ async function run() {
           type: 'text',
           name: 'version',
           message: 'Version?',
-          initial: nextVersion,
+          initial: nextVersion ?? undefined,
         })
       }
 

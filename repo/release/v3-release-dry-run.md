@@ -76,7 +76,7 @@ An explicit set can replace `--base`:
 
 ```sh
 bun repo/release/v3-release-dry-run.ts \
-  --package @thestralui/compiler-core \
+  --package @thestralui/compiler \
   --package @thestralui/vite-plugin \
   --package thestralui \
   --canary <g0-canary-dir> \

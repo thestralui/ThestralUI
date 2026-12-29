@@ -23,16 +23,16 @@ async function makeTmpDir() {
 describe('release publish cache', () => {
   test('reuses a matching tarball and prepared workspace', async () => {
     const dir = await makeTmpDir()
-    const paths = getPublishArtifactPaths(dir, '@thestralui/button', '2.6.0')
+    const paths = getPublishArtifactPaths(dir, '@thestralui/icons', '2.6.0')
     await fs.ensureDir(paths.workspaceDir)
     await fs.writeFile(paths.tarballPath, 'packed')
     await fs.writeJSON(join(paths.workspaceDir, 'package.json'), {
-      name: '@thestralui/button',
+      name: '@thestralui/icons',
       version: '2.6.0',
     })
 
-    expect(await getReusablePublishWorkspace(dir, '@thestralui/button', '2.6.0')).toBe(
-      'workspaces/@thestralui_button'
+    expect(await getReusablePublishWorkspace(dir, '@thestralui/icons', '2.6.0')).toBe(
+      'workspaces/@thestralui_icons'
     )
   })
 

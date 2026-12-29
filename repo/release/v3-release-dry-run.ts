@@ -466,7 +466,7 @@ function isolatedEnvironment(): NodeJS.ProcessEnv {
 
 async function runProbe(
   consumerDir: string,
-  condition: 'esm' | 'cjs' | 'browser' | 'react-native',
+  condition: 'esm' | 'cjs' | 'browser' | 'react-native' | 'thestralui-compiler',
   specifier: string
 ): Promise<void> {
   const quoted = JSON.stringify(specifier)
@@ -709,7 +709,12 @@ async function main(): Promise<void> {
 
   const probes: ReleasePreviewReport['probes'] = []
   if (!options.packOnly) {
+    const reviewed =
+      options.canary === join(options.repoRoot, 'tests/packed-consumers/v3-canary')
     await cp(options.canary!, consumerDir, {
+      // The reviewed fixture shares its native test doubles with other suites.
+      // Its isolated copy needs real files without a link back to the checkout.
+      dereference: reviewed,
       recursive: true,
       filter: (source) => canaryCopyFilter(options.canary!, source),
     })
@@ -719,8 +724,6 @@ async function main(): Promise<void> {
       new Set(packages.map((pkg) => pkg.name))
     )
     assertInternalDependenciesArePacked(isolatedManifest, packedNames)
-    const reviewed =
-      options.canary === join(options.repoRoot, 'tests/packed-consumers/v3-canary')
     if (reviewed && options.build !== 'skip') {
       // The staged release retains full declaration maps. The reviewed lock pins CI's JS build.
       console.info('\n[G1 build] reviewed CI workspace archives')
@@ -784,7 +787,11 @@ async function main(): Promise<void> {
           await runProbe(consumerDir, 'cjs', specifier)
           probes.push({ package: pkg.name, condition: 'cjs', specifier })
         }
-        for (const condition of ['browser', 'react-native'] as const) {
+        for (const condition of [
+          'thestralui-compiler',
+          'browser',
+          'react-native',
+        ] as const) {
           await runProbe(consumerDir, condition, specifier)
           probes.push({ package: pkg.name, condition, specifier })
         }

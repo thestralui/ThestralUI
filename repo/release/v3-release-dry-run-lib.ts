@@ -586,7 +586,7 @@ export async function auditExtractedPackage(
     ) {
       throw new Error(`${manifest.name} ${relativeFile} imports source-only path`)
     }
-    if (manifest.name !== '@thestralui/style-grammar') {
+    if (manifest.name !== '@thestralui/core') {
       for (const marker of duplicateGrammarMarkers) {
         if (content.includes(marker))
           throw new Error(`${manifest.name} duplicates legacy grammar marker ${marker}`)
