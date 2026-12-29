@@ -4,9 +4,7 @@ import { Text, View } from 'react-native'
 import { createThestralUI } from 'thestralui'
 import { ThestralUIProvider } from 'thestralui/styling'
 import { defaultConfig } from 'thestralui/presets/v6'
-import { ButtonFrame, useButton } from 'thestralui/unstyled'
-import { Checkbox } from 'thestralui/checkbox'
-import { Switch } from 'thestralui/switch'
+import { ButtonFrame, Checkbox, Switch, useButton } from 'thestralui/unstyled'
 
 const config = createThestralUI(defaultConfig)
 
