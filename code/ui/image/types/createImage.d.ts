@@ -45,7 +45,7 @@ type ImageAdapter<C extends ComponentType<any>> = React.FC<ImageAdapterProps<Get
  * @example
  * Using with expo-image
  * import { Image as ExpoImage } from 'expo-image'
- * import { createImage } from '@thestralui/image'
+ * import { createImage } from './index.js'
  *
  * export const Image = createImage({
  *   Component: ExpoImage,

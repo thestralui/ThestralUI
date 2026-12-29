@@ -1,1 +1,2 @@
-export * from './system-service-types'
+export { SystemServiceButton } from './system-services'
+export type { SystemServiceButtonProps } from './system-service-types'

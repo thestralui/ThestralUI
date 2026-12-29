@@ -12,8 +12,8 @@ export type LivePhotoProps = {
 }
 
 export type SystemServiceButtonProps = {
-  style?: import('../../../runtime/ports/native-host').StyleProp<
-    import('../../../runtime/ports/native-host').ViewStyle
+  style?: import('../../../styling/ports/native-host').StyleProp<
+    import('../../../styling/ports/native-host').ViewStyle
   >
   kind: 'applePay' | 'appleSignIn' | 'appleWallet'
   disabled?: boolean

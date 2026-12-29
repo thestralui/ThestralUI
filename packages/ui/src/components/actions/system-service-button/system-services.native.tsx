@@ -1,13 +1,28 @@
-import { nativeControlView } from '../../../runtime/ports/native-controls'
+import { nativeControlView, controlHost } from '../../../styling/ports/native-controls'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { isAndroid } from '../../../runtime/environment'
 import { createSystemServices } from '../../../runtime/ports/device-services'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
-import { StyleSheet } from '../../../runtime/ports/native-host'
+import { StyleSheet } from '../../../styling/ports/native-host'
 import type { SystemServiceButtonProps } from './system-service-types'
-export { Map } from '../../media/map/map.parts.native'
-export { LivePhoto } from '../../media/live-photo/live-photo.parts.native'
+import { createSystemMap } from '../../media/map/map.parts.native'
+import { createLivePhoto } from '../../media/live-photo/live-photo.parts.native'
 
+import { View } from '../../../styling/types/native-view'
+import { useMessages } from '../../../behaviors/messages/MessageProvider'
+
+export const Map = createSystemMap(
+  nativeControlView('Map'),
+  isAndroid,
+  useThemeScheme,
+  useMessages
+)
+export const LivePhoto = createLivePhoto(
+  nativeControlView('LivePhoto'),
+  View,
+  isAndroid,
+  () => controlHost('LivePhoto')
+)
 function services() {
   return getNativeCapabilities().modules.ThestralPlaces
 }

@@ -1,5 +1,15 @@
 {
   "bindings": {
+    "platforms/web/src/rendering/document/links.ts": {
+      "../../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/rendering/gradient-color.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime"
+    },
+    "platforms/web/src/rendering/image-requests.ts": {
+      "../environment/browserMedia": "@thestralui/web/internal-runtime",
+      "./dom": "@thestralui/react-native-web-internals"
+    },
     "ui/src/components/actions/button/button.parts.tsx": {
       "../../../../../core/src/controls/platform": "@thestralui/core",
       "../../../behaviors/accessibility/NestingContext": "@thestralui/stacks",
@@ -129,23 +139,20 @@
     },
     "ui/src/components/actions/system-service-button/system-service-types.ts": {
       "../../../runtime/ports/apple-payment": "./applePayment",
-      "../../../runtime/ports/native-host": "react-native",
-      "../../media/map/map.model": "./mapRules"
+      "../../../styling/ports/native-host": "react-native"
     },
     "ui/src/components/actions/system-service-button/system-services.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/ports/control-mode": "@thestralui/constants",
       "../../../runtime/ports/device-services": "./deviceServices.native",
-      "../../../runtime/ports/native-controls": "@thestralui/native",
-      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native",
       "../../../styling/theme/useThemeName": "@thestralui/core",
-      "../../media/live-photo/live-photo.parts.native": "./livePhoto.native",
-      "../../media/map/map.parts.native": "./systemMap.native"
+      "../../../styling/types/native-view": "@thestralui/core"
     },
     "ui/src/components/actions/system-service-button/system-services.tsx": {
-      "../../../runtime/ports/services": "./deviceServices",
-      "../../media/live-photo/live-photo.parts": "./livePhoto",
-      "../../media/map/portable-map": "./PortableMap"
+      "../../../runtime/ports/services": "./deviceServices"
     },
     "ui/src/components/actions/toggle-group/native-toggle-group.tsx": {
       "../../../hooks/use-direction": "@thestralui/use-direction",
@@ -562,6 +569,9 @@
       "../../native-control-target": "@thestralui/helpers-thestralui",
       "./index": "@thestralui/switch"
     },
+    "ui/src/components/label-truncation.ts": {
+      "../styling/types/types": "@thestralui/web"
+    },
     "ui/src/components/layout/aspect-ratio/aspect-ratio.parts.tsx": {
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/ports/aspect-ratio": "./ratioSupport",
@@ -743,6 +753,174 @@
     },
     "ui/src/components/layout/stack/z-stack.tsx": {
       "../../../styling/styled": "@thestralui/core"
+    },
+    "ui/src/components/media/avatar/avatar.parts.tsx": {
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../runtime/event": "@thestralui/core",
+      "../../../runtime/refs/compose-refs": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/isThestralUIComponent": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/shapes": "@thestralui/shapes",
+      "../../layout/stack": "@thestralui/stacks",
+      "../image": "@thestralui/image"
+    },
+    "ui/src/components/media/gradient/gradient.parts.tsx": {
+      "../../../../../core/src/color/normalize": "@thestralui/normalize-css-color",
+      "../../../../../core/src/style/to-css/normalizeColor": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/gradient-color": "./gradientColor",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/androidMediaSize": "@thestralui/web/internal-runtime",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/media/gradient/linear-gradient.tsx": {
+      "../../../../../core/src/style/to-css/normalizeColor": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/media/gradient/platform-gradient.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/gradient": "./gradientHost",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/media/icon/control-symbol-types.ts": {
+      "../../../styling/View": "@thestralui/web"
+    },
+    "ui/src/components/media/icon/control-symbol.native.tsx": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/theme/useTheme": "@thestralui/web"
+    },
+    "ui/src/components/media/icon/drawn-control-symbol.tsx": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web"
+    },
+    "ui/src/components/media/icon/get-themed-icon-size.ts": {
+      "../../../styling/typography/font-size": "@thestralui/font-size"
+    },
+    "ui/src/components/media/icon/system-symbol.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/symbol": "./createSystemSymbol",
+      "../../../styling/ports/native-controls": "@thestralui/native",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/media/icon/use-current-color.tsx": {
+      "../../../../../core/src/style/config/schema": "@thestralui/web",
+      "../../../styling/createVariable": "@thestralui/web",
+      "../../../styling/theme/useTheme": "@thestralui/web",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/media/image/create-image.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/helpers": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../typography/text": "@thestralui/text",
+      "./index": "@thestralui/image"
+    },
+    "ui/src/components/media/image/fit-image.native.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/image": "./nativeImage",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/androidMediaSize": "@thestralui/web/internal-runtime",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/media/image/image.parts.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/device-image-requests": "./nativeRequests",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/media/image/image.parts.tsx": {
+      "../../../runtime/ports/image-requests": "./imageRequests",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/config": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/html/html": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web"
+    },
+    "ui/src/components/media/image/image.types.ts": {
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/types/native": "@thestralui/react-native-types",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/media/image/resolve-source-set.native.ts": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/ports/image-sources": "./nativeSources",
+      "../../../styling/ports/native-host": "react-native"
+    },
+    "ui/src/components/media/map/map-gesture-frame.native.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/links": "./nativeLinks",
+      "../../../runtime/ports/map-gestures": "./mapGestures",
+      "../../../styling/ports/native-host": "react-native",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/media/map/map-gesture-frame.tsx": {
+      "../../../runtime/ports/drag": "./dragHost",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core"
+    },
+    "ui/src/components/media/map/map-projection.ts": {
+      "../../../runtime/environment": "@thestralui/constants"
+    },
+    "ui/src/components/media/map/map.parts.native.tsx": {
+      "../../../../../core/src/messages": "./formatControlMessage"
+    },
+    "ui/src/components/media/map/portable-map.tsx": {
+      "../../../../../core/src/messages": "./formatControlMessage",
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/vector": "@thestralui/react-native-svg",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography",
+      "../image": "@thestralui/image"
+    },
+    "ui/src/components/media/web-view/web-view-frame.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/typography/useControlTypography": "./useControlTypography"
+    },
+    "ui/src/components/media/web-view/web-view-types.ts": {
+      "../../../runtime/ports/document-links": "./documentHost"
+    },
+    "ui/src/components/media/web-view/web-view.parts.native.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/ports/device-document": "./nativeDocument",
+      "../../../styling/ports/native-controls": "@thestralui/native"
+    },
+    "ui/src/components/media/web-view/web-view.parts.tsx": {
+      "../../../runtime/ports/document-links": "./documentHost",
+      "../../../runtime/ports/iframe": "./iframe",
+      "../../../runtime/ports/response": "./webViewResponse",
+      "../../../runtime/ports/wrapStyleTags": "@thestralui/core",
+      "../../../styling/types/native-view": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/native-control-target.native.tsx": {
+      "../runtime/environment": "@thestralui/web",
+      "../styling/View": "@thestralui/web",
+      "../styling/types/RNExclusiveTypes": "@thestralui/web",
+      "../styling/types/native": "@thestralui/react-native-types"
     },
     "ui/src/components/navigation/tabs/tabs.skin.tsx": {
       "../../../styling/Text": "@thestralui/core",
@@ -1015,6 +1193,7 @@
     "components/forms/slider/slider.skin.tsx": "ui/thestralui/src/components/Slider.tsx",
     "components/forms/switch/switch.manifest.ts": "ui/thestralui/src/components/Switch.manifest.ts",
     "components/forms/switch/switch.skin.tsx": "ui/thestralui/src/components/Switch.tsx",
+    "components/label-truncation.ts": "core/helpers-thestralui/src/labelTruncation.ts",
     "components/layout/aspect-ratio/aspect-ratio.parts.tsx": "ui/aspect-ratio/src/AspectRatio.tsx",
     "components/layout/aspect-ratio/index.ts": "ui/aspect-ratio/src/index.ts",
     "components/layout/ensure-flexed/ensure-flexed.parts.tsx": "ui/thestralui/src/views/EnsureFlexed.tsx",
@@ -1060,6 +1239,49 @@
     "components/layout/stack/x-stack.tsx": "ui/stacks/src/XStack.tsx",
     "components/layout/stack/y-stack.tsx": "ui/stacks/src/YStack.tsx",
     "components/layout/stack/z-stack.tsx": "ui/stacks/src/ZStack.tsx",
+    "components/media/avatar/avatar.parts.tsx": "ui/avatar/src/Avatar.tsx",
+    "components/media/avatar/index.ts": "ui/avatar/src/index.ts",
+    "components/media/gradient/gradient.parts.tsx": "ui/linear-gradient/src/LinearGradient.tsx",
+    "components/media/gradient/index.ts": "ui/linear-gradient/src/index.ts",
+    "components/media/gradient/linear-gradient.tsx": "ui/linear-gradient/src/linear-gradient.tsx",
+    "components/media/gradient/platform-gradient.native.tsx": "ui/linear-gradient/src/platformGradient.native.tsx",
+    "components/media/gradient/platform-gradient.tsx": "ui/linear-gradient/src/platformGradient.tsx",
+    "components/media/icon/control-symbol-types.ts": "core/helpers-thestralui/src/controlSymbolTypes.ts",
+    "components/media/icon/control-symbol.native.tsx": "core/helpers-thestralui/src/ControlSymbol.native.tsx",
+    "components/media/icon/control-symbol.tsx": "core/helpers-thestralui/src/ControlSymbol.tsx",
+    "components/media/icon/drawn-control-symbol.tsx": "core/helpers-thestralui/src/DrawnControlSymbol.tsx",
+    "components/media/icon/get-icon.tsx": "core/helpers-thestralui/src/getIcon.tsx",
+    "components/media/icon/get-themed-icon-size.ts": "core/helpers-thestralui/src/getThemedIconSize.ts",
+    "components/media/icon/prevent.tsx": "core/helpers-thestralui/src/prevent.tsx",
+    "components/media/icon/system-symbol-types.ts": "core/helpers-thestralui/src/systemSymbolTypes.ts",
+    "components/media/icon/system-symbol.native.tsx": "core/helpers-thestralui/src/SystemSymbol.native.tsx",
+    "components/media/icon/system-symbol.tsx": "core/helpers-thestralui/src/SystemSymbol.tsx",
+    "components/media/icon/use-current-color.tsx": "core/helpers-thestralui/src/useCurrentColor.tsx",
+    "components/media/icon/use-get-themed-icon.tsx": "core/helpers-thestralui/src/useGetThemedIcon.tsx",
+    "components/media/image/create-image.tsx": "ui/image/src/createImage.tsx",
+    "components/media/image/fit-image.native.ts": "ui/image/src/fitImage.native.ts",
+    "components/media/image/fit-image.ts": "ui/image/src/fitImage.ts",
+    "components/media/image/image.parts.native.tsx": "ui/image/src/Image.native.tsx",
+    "components/media/image/image.parts.tsx": "ui/image/src/Image.tsx",
+    "components/media/image/image.types.ts": "ui/image/src/types.ts",
+    "components/media/image/index.ts": "ui/image/src/index.ts",
+    "components/media/image/resolve-source-set.native.ts": "ui/image/src/resolveSourceSet.native.ts",
+    "components/media/image/resolve-source-set.ts": "ui/image/src/resolveSourceSet.ts",
+    "components/media/live-photo/live-photo.parts.native.tsx": "ui/glass/src/livePhoto.native.tsx",
+    "components/media/live-photo/live-photo.parts.tsx": "ui/glass/src/livePhoto.tsx",
+    "components/media/map/map-gesture-frame.native.tsx": "ui/glass/src/MapGestureFrame.native.tsx",
+    "components/media/map/map-gesture-frame.tsx": "ui/glass/src/MapGestureFrame.tsx",
+    "components/media/map/map-projection.ts": "ui/glass/src/mapProjection.ts",
+    "components/media/map/map.model.ts": "ui/glass/src/mapRules.ts",
+    "components/media/map/map.parts.native.tsx": "ui/glass/src/systemMap.native.tsx",
+    "components/media/map/portable-map.tsx": "ui/glass/src/PortableMap.tsx",
+    "components/media/map/same-style-map.native.tsx": "ui/glass/src/sameStyleMap.native.tsx",
+    "components/media/web-view/web-view-frame.tsx": "ui/glass/src/WebViewFrame.tsx",
+    "components/media/web-view/web-view-types.ts": "ui/glass/src/webViewTypes.ts",
+    "components/media/web-view/web-view.parts.native.tsx": "ui/glass/src/WebView.native.tsx",
+    "components/media/web-view/web-view.parts.tsx": "ui/glass/src/WebView.tsx",
+    "components/native-control-target.native.tsx": "core/helpers-thestralui/src/nativeControlTarget.native.tsx",
+    "components/native-control-target.ts": "core/helpers-thestralui/src/nativeControlTarget.ts",
     "components/navigation/tabs/tabs.manifest.ts": "ui/thestralui/src/components/Tabs.manifest.ts",
     "components/navigation/tabs/tabs.skin.tsx": "ui/thestralui/src/components/Tabs.tsx",
     "components/overlays/alert-dialog/alert-dialog.manifest.ts": "ui/thestralui/src/components/AlertDialog.manifest.ts",
@@ -1111,6 +1333,9 @@
     ],
     "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
     "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts",
-    "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts"
+    "web/src/rendering/button-label.ts": "ui/button/src/buttonLabel.ts",
+    "web/src/rendering/document/links.ts": "ui/glass/src/documentHost.ts",
+    "web/src/rendering/gradient-color.ts": "ui/linear-gradient/src/gradientColor.ts",
+    "web/src/rendering/image-requests.ts": "ui/image/src/imageRequests.ts"
   }
 }
