@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 
 test('default feedback belongs to the active host and dragging its label leaves no selection', async ({
   page,

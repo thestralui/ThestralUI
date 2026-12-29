@@ -1,15 +1,16 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
   Theme,
   insertStyleRules,
   createVariable,
-} from '@thestralui/web'
-import { createVariables } from '@thestralui/web/internal-runtime'
-import { ThemeUpdate, createThemeUpdateState } from '@thestralui/web/theme-update'
-import { Portal } from '@thestralui/portal'
-import { addTheme, replaceTheme, mutateThemes } from '@thestralui/theme'
+} from 'thestralui/styling'
+import { createVariables } from '@thestralui/ui/styling/createVariables'
+import { ThemeUpdate } from 'thestralui'
+import { createThemeUpdateState } from 'thestralui/styling'
+import { Portal } from 'thestralui/unstyled'
+import { addTheme, replaceTheme, mutateThemes } from 'thestralui/styling'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 const base = getDefaultThestralUIConfig('web')

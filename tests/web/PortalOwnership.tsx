@@ -1,13 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import {
   Portal,
   PortalHost,
   PortalItem,
   PortalProvider,
   usePortal,
-} from '@thestralui/portal'
-import { ThemeUpdate } from '@thestralui/web/theme-update'
+} from 'thestralui/unstyled'
+import { ThemeUpdate } from 'thestralui'
 import { useLayoutEffect } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

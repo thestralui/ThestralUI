@@ -1,5 +1,5 @@
-import { ThemeUpdate } from '@thestralui/web/theme-update'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { ThemeUpdate } from 'thestralui'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
@@ -8,7 +8,7 @@ import {
   useTheme,
   getCSSStylesAtomic,
   insertStyleRules,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { createRoot } from 'react-dom/client'
 import { createPortal, flushSync } from 'react-dom'
 

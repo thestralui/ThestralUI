@@ -4,8 +4,8 @@
  * keyboard opens.
  *
  * Regression: the keyboard shift floored the sheet at getSafeArea().getInsets().top,
- * which returns 0 unless @thestralui/native's safe-area abstraction is enabled against
- * the same module instance the sheet reads (it isn't, when @thestralui/native is
+ * which returns 0 unless thestralui/native's safe-area abstraction is enabled against
+ * the same module instance the sheet reads (it isn't, when thestralui/native is
  * duplicated or setup-safe-area didn't run for that instance). The sheet then slid
  * under the notch. The fix reads the LIVE inset from react-native-safe-area-context.
  *

@@ -1,7 +1,7 @@
-import { Card } from '@thestralui/card'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { CardInteraction } from '@thestralui/glass/native'
+import { Card } from '@thestralui/ui/components/surfaces/card/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { CardInteraction } from 'thestralui/glass/native'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

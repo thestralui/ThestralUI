@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
  * Mount profiler for the StressPage (~200 ThestralUI components).
  *
  * Reloads the page RELOADS times (each a clean, deterministic full-tree MOUNT) and
- * records wall-clock mount time plus the internal @thestralui/timer breakdown
+ * records wall-clock mount time plus the internal @thestralui/test-timer breakdown
  * (getSplitStyles / createComponent checkpoints, incl. per-prop processing).
  *
  * Design notes:

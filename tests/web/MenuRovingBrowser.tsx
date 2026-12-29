@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { RovingFocusGroup as Group } from '@thestralui/roving-focus'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { RovingFocusGroup as Group } from 'thestralui/unstyled'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

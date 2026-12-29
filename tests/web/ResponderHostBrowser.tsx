@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { KeyboardAvoidingView } from '@thestralui/sheet/keyboard-avoiding-view'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { KeyboardAvoidingView } from '@thestralui/ui/components/overlays/sheet/keyboard-avoiding-view'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

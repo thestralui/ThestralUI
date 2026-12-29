@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dismissable, DismissableBranch } from '@thestralui/dismissable'
-import { Sheet } from '@thestralui/sheet'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dismissable, DismissableBranch } from 'thestralui/unstyled'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { flushSync, createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

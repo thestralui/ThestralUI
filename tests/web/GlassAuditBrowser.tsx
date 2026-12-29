@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Glass } from '@thestralui/glass'
-import { ContextMenu, GlassButton, type MenuItem } from '@thestralui/glass/action'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Glass } from 'thestralui/glass'
+import { ContextMenu, GlassButton, type MenuItem } from 'thestralui/glass/action'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 

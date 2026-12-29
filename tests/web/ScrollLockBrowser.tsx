@@ -1,4 +1,4 @@
-import { RemoveScroll } from '@thestralui/remove-scroll'
+import { RemoveScroll } from 'thestralui/unstyled'
 import { createPortal, flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
