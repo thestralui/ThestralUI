@@ -1,4 +1,4 @@
-import type { AlertSize, AlertVariant } from './Alert'
+import type { AlertSize, AlertVariant } from './alert.parts'
 
 const fontSize = { sm: '3', md: '5', lg: '7' } as const
 

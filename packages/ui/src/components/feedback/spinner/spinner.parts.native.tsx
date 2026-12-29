@@ -1,15 +1,20 @@
-import type { ColorTokens, ThemeTokens } from '@thestralui/core'
+import type { ColorTokens, ThemeTokens } from '../../../styling/types/types'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { Slottable } from '../../../styling/Slot'
 import {
-  createStyledHOC,
-  Slottable,
   getNativeCapabilities,
-  getConfig,
-  SystemProgress,
   resolveControl,
-} from '@thestralui/core'
-import type { YStackProps } from '@thestralui/stacks'
-import { YStack } from '@thestralui/stacks'
-import { ActivityIndicator, PixelRatio, StyleSheet, type ViewStyle } from 'react-native'
+} from '../../../runtime/ports/control-mode'
+import { getConfig } from '../../../styling/config'
+import { SystemProgress } from '../../../styling/systemComponents'
+import type { YStackProps } from '../../layout/stack'
+import { YStack } from '../../layout/stack'
+import {
+  ActivityIndicator,
+  PixelRatio,
+  StyleSheet,
+  type ViewStyle,
+} from '../../../runtime/ports/native-host'
 
 type SpinnerExtraProps = {
   size?: 'small' | 'large'

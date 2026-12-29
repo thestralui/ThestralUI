@@ -1,16 +1,14 @@
-import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { isWeb } from '@thestralui/constants'
-import {
-  getConfig,
-  styled,
-  Text,
-  Theme,
-  View,
-  type GetProps,
-  useMessages,
-} from '@thestralui/core'
+import { ControlSymbol } from '../../media/icon/control-symbol'
+import { isWeb } from '../../../runtime/environment'
+import { getConfig } from '../../../styling/config'
+import { styled } from '../../../styling/styled'
+import { Text } from '../../../styling/Text'
+import { Theme } from '../../../styling/theme/Theme'
+import { View } from '../../../styling/View'
+import { type GetProps } from '../../../styling/types/types'
+import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useState, type ReactElement } from 'react'
-import { useAlertStyle } from './alertStyle'
+import { useAlertStyle } from './alert-style'
 
 export type AlertSize = 'sm' | 'md' | 'lg'
 export type AlertVariant = 'info' | 'success' | 'warning' | 'danger'

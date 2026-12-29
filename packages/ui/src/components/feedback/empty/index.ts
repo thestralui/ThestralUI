@@ -6,4 +6,4 @@ export {
   type EmptyProps,
   type EmptySize,
   type EmptyTitleProps,
-} from './Empty'
+} from './empty.parts'

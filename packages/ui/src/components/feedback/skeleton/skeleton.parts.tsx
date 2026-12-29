@@ -1,21 +1,17 @@
-import { hasTextFeature } from './textFeatures'
-import {
-  createStyledHOC,
-  getToken,
-  getNativeCapabilities,
-  SystemTextPlaceholder,
-  useThemeScheme,
-  isWeb,
-  styled,
-  useConfiguration,
-  useMessages,
-  useReducedMotion,
-  View,
-  type GetProps,
-  type SizeTokens,
-  type Token,
-} from '@thestralui/core'
-import { useDirection } from '@thestralui/use-direction'
+import { hasTextFeature } from '../../../runtime/ports/text-features'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { getToken } from '../../../styling/config'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { SystemTextPlaceholder } from '../../../styling/systemComponents'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import { isWeb } from '../../../runtime/environment'
+import { styled } from '../../../styling/styled'
+import { useConfiguration } from '../../../styling/ComponentContext'
+import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useReducedMotion } from '../../../styling/motion/useReducedMotion'
+import { View } from '../../../styling/View'
+import { type GetProps, type SizeTokens, type Token } from '../../../styling/types/types'
+import { useDirection } from '../../../hooks/use-direction'
 import { useEffect, useState } from 'react'
 
 const sizeTokens = { xs: '2', sm: '3', md: '4', lg: '6', xl: '8' } as const

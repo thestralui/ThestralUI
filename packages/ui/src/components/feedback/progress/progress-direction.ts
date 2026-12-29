@@ -1,5 +1,6 @@
-import { documentDirection, elementDirection } from './direction'
-import { useComposedRefs, type ThestralUIElement } from '@thestralui/core'
+import { documentDirection, elementDirection } from '../../../runtime/ports/direction'
+import { useComposedRefs } from '../../../runtime/refs'
+import { type ThestralUIElement } from '../../../styling/types/types'
 import { useCallback, useState, type Ref } from 'react'
 
 export function useProgressDirection<T>(
@@ -9,9 +10,7 @@ export function useProgressDirection<T>(
 ) {
   // Seed the animation on the correct side before the track ref is attached.
   // The computed direction below still wins for a closer ancestor.
-  const [inherited, setInherited] = useState(() =>
-    documentDirection(typeof document === 'undefined' ? undefined : document)
-  )
+  const [inherited, setInherited] = useState(() => documentDirection())
   const readDirection = useCallback((node: unknown) => {
     const direction = elementDirection(node)
     if (direction) setInherited(direction)

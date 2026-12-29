@@ -1,16 +1,14 @@
-import type { ColorTokens, ThemeTokens } from '@thestralui/core'
-import {
-  createStyledHOC,
-  Slottable,
-  html,
-  getConfig,
-  useDidFinishSSR,
-  useReducedMotion,
-} from '@thestralui/core'
-import type { YStackProps } from '@thestralui/stacks'
-import { YStack } from '@thestralui/stacks'
+import type { ColorTokens, ThemeTokens } from '../../../styling/types/types'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { Slottable } from '../../../styling/Slot'
+import { html } from '../../../styling/html/html'
+import { getConfig } from '../../../styling/config'
+import { useDidFinishSSR } from '../../../runtime/hydration'
+import { useReducedMotion } from '../../../styling/motion/useReducedMotion'
+import type { YStackProps } from '../../layout/stack'
+import { YStack } from '../../layout/stack'
 import * as React from 'react'
-import { spinnerSize } from './spinnerSize'
+import { spinnerSize } from './spinner-size'
 
 const activityIndicator = { tint: '#1976D2', turnDuration: 750 }
 

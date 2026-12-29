@@ -1,13 +1,10 @@
-import {
-  getVariableValue,
-  SystemControlFrame,
-  SystemProgress,
-  useTheme,
-  type ThestralUIElement,
-} from '@thestralui/core'
-import { YStack } from '@thestralui/stacks'
+import { getVariableValue } from '../../../styling/createVariable'
+import { SystemControlFrame, SystemProgress } from '../../../styling/systemComponents'
+import { useTheme } from '../../../styling/theme/useTheme'
+import { type ThestralUIElement } from '../../../styling/types/types'
+import { YStack } from '../../layout/stack'
 import { isValidElement, type Ref } from 'react'
-import type { ProgressIndicator, ProgressProps } from './Progress'
+import type { ProgressIndicator, ProgressProps } from './progress.parts'
 
 function NativeProgress({
   tint,

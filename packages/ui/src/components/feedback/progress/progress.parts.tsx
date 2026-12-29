@@ -1,26 +1,23 @@
 // forked from Radix UI
 // https://github.com/radix-ui/primitives/blob/main/packages/react/progress/src/Progress.tsx
 
-import type { ComponentSize, GetProps, SizeTokens } from '@thestralui/core'
-import {
-  createStyledHOC,
-  getVariableValue,
-  type ColorTokens,
-  isWeb as runtimeIsWeb,
-  isAndroid,
-  useReducedMotion,
-  useConfiguration,
-  styled,
-  shouldRenderNativePlatform,
-} from '@thestralui/core'
-import type { Scope } from '@thestralui/create-context'
-import { createContextScope } from '@thestralui/create-context'
-import { getSize } from '@thestralui/get-token'
-import { withStaticProperties } from '@thestralui/helpers'
-import { YStack } from '@thestralui/stacks'
+import type { ComponentSize, GetProps, SizeTokens } from '../../../styling/types/types'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { getVariableValue } from '../../../styling/createVariable'
+import { type ColorTokens } from '../../../styling/types/types'
+import { isWeb as runtimeIsWeb, isAndroid } from '../../../runtime/environment'
+import { useReducedMotion } from '../../../styling/motion/useReducedMotion'
+import { useConfiguration } from '../../../styling/ComponentContext'
+import { styled } from '../../../styling/styled'
+import { shouldRenderNativePlatform } from '../../../runtime/ports/control-mode'
+import type { Scope } from '../../../hooks/create-context'
+import { createContextScope } from '../../../hooks/create-context'
+import { getSize } from '../../../styling/typography/get-size'
+import { withStaticProperties } from '../../../styling/withStaticProperties'
+import { YStack } from '../../layout/stack'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useProgressDirection } from './progressDirection'
-import { renderSystemProgress } from './platformProgress'
+import { useProgressDirection } from './progress-direction'
+import { renderSystemProgress } from './platform-progress'
 
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
 
@@ -222,7 +219,9 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
-  native?: import('@thestralui/core').NativeValue<'mobile' | 'ios' | 'android'>
+  native?: import('../../../styling/types/types').NativeValue<
+    'mobile' | 'ios' | 'android'
+  >
   tintColor?: ColorTokens | string
   trackColor?: ColorTokens | string
   value?: number | null | undefined

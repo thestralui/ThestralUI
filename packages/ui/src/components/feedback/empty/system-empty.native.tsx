@@ -1,14 +1,14 @@
 import {
   getNativeCapabilities,
-  isThestralUIElement,
   shouldRenderNativePlatform,
-  SystemEmpty,
-  useThemeScheme,
-} from '@thestralui/core'
-import { SystemSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
+} from '../../../runtime/ports/control-mode'
+import { isThestralUIElement } from '../../../styling/isThestralUIElement'
+import { SystemEmpty } from '../../../styling/systemComponents'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import { SystemSymbol } from '../../media/icon/control-symbol'
 import { Children, isValidElement, useState, type ReactNode, type Ref } from 'react'
-import type { GestureResponderEvent } from 'react-native'
-import type { EmptyProps } from './Empty'
+import type { GestureResponderEvent } from '../../../runtime/ports/native-host'
+import type { EmptyProps } from './empty.parts'
 
 type Action = {
   title: string

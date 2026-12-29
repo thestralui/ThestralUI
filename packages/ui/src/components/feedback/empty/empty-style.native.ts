@@ -1,17 +1,17 @@
-import { isAndroid, type ResolvedSizing } from '@thestralui/core'
-import {
-  SystemSymbol,
-  type SystemSymbolProps,
-} from '@thestralui/helpers-thestralui/ControlSymbol'
+import { isAndroid } from '../../../runtime/environment'
+import { type ResolvedSizing } from '../../../../../core/src/style/expand/sizing'
+import { SystemSymbol, type SystemSymbolProps } from '../../media/icon/control-symbol'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 
 const titleStyle = { family: 'System', leading: 6 } as const
 const detailStyle = { family: 'System', leading: 5 } as const
 const headings: Record<string, number> = { xs: 17, sm: 18, md: 20, lg: 22, xl: 24 }
 const descriptions: Record<string, number> = { xs: 12, sm: 13, md: 14, lg: 15, xl: 17 }
-const iosColor = isAndroid ? undefined : require('react-native').PlatformColor
-const label = iosColor?.('labelColor')
-const secondary = iosColor?.('secondaryLabelColor')
+function labelColor(name: string) {
+  return isAndroid
+    ? undefined
+    : require('../../../runtime/ports/native-host').PlatformColor?.(name)
+}
 
 // A palette with just one foreground explicitly uses that ink for all text.
 // With distinct text roles, use the system label hierarchy on iOS.
@@ -27,7 +27,10 @@ export function emptyTitle(size: ResolvedSizing, theme: unknown) {
     ? {
         fontSize,
         lineHeight: `${fontSize + titleStyle.leading}px`,
-        ...(!isAndroid && { fontFamily: titleStyle.family, ...labelStyle(theme, label) }),
+        ...(!isAndroid && {
+          fontFamily: titleStyle.family,
+          ...labelStyle(theme, labelColor('labelColor')),
+        }),
       }
     : { fontSize: size.fontSize, lineHeight: size.lineHeight }
 }
@@ -37,7 +40,7 @@ export function emptyDescription(size: ResolvedSizing, theme: unknown) {
   if (isAndroid || !fontSize)
     return { fontSize: size.fontSize, lineHeight: size.lineHeight }
   return {
-    ...labelStyle(theme, secondary),
+    ...labelStyle(theme, labelColor('secondaryLabelColor')),
     fontFamily: detailStyle.family,
     fontSize,
     lineHeight: `${fontSize + detailStyle.leading}px`,
@@ -45,6 +48,7 @@ export function emptyDescription(size: ResolvedSizing, theme: unknown) {
 }
 
 export function emptyIconChild(children: ReactNode) {
+  const secondary = labelColor('secondaryLabelColor')
   if (
     secondary &&
     isValidElement<SystemSymbolProps>(children) &&

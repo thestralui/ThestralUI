@@ -1,7 +1,7 @@
-import { announce } from './announcements'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { announce } from '../../../runtime/ports/announcements'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { useEffect, useRef } from 'react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo } from '../../../runtime/ports/native-host'
 
 export function useAnnouncement(message: string, live: 'assertive' | 'polite') {
   const last = useRef('')

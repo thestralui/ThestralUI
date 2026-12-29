@@ -51,11 +51,143 @@
       "../../typography/text": "@thestralui/text",
       "./index": "@thestralui/list-item"
     },
+    "ui/src/components/feedback/alert/alert-style.native.ts": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core"
+    },
+    "ui/src/components/feedback/alert/alert.parts.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/theme/Theme": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/feedback/alert/use-announcement.native.ts": {
+      "../../../runtime/ports/announcements": "./announcements",
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/native-host": "react-native"
+    },
+    "ui/src/components/feedback/badge/badge-decorator.ts": {
+      "../../../runtime/ports/badge": "./swiftUIBadge"
+    },
+    "ui/src/components/feedback/badge/badge.parts.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/systemLabel": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/feedback/badge/count-style.native.ts": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../data-display/list-item": "@thestralui/list-item"
+    },
+    "ui/src/components/feedback/empty/empty-style.native.ts": {
+      "../../../../../core/src/style/expand/sizing": "@thestralui/core",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/feedback/empty/empty-style.ts": {
+      "../../../../../core/src/style/expand/sizing": "@thestralui/core"
+    },
+    "ui/src/components/feedback/empty/empty.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/createStyledContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/resolveSizing": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/withStaticProperties": "@thestralui/core"
+    },
+    "ui/src/components/feedback/empty/system-empty.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/isThestralUIElement": "@thestralui/core",
+      "../../../styling/systemComponents": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../media/icon/control-symbol": "@thestralui/helpers-thestralui/ControlSymbol"
+    },
+    "ui/src/components/feedback/progress/platform-progress.native.tsx": {
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/systemComponents": "@thestralui/core",
+      "../../../styling/theme/useTheme": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/feedback/progress/progress-direction.native.ts": {
+      "../../../runtime/ports/native-host": "react-native"
+    },
+    "ui/src/components/feedback/progress/progress-direction.ts": {
+      "../../../runtime/ports/direction": "./direction",
+      "../../../runtime/refs": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/feedback/progress/progress.parts.tsx": {
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/createVariable": "@thestralui/core",
+      "../../../styling/motion/useReducedMotion": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../../styling/typography/get-size": "@thestralui/get-token",
+      "../../../styling/withStaticProperties": "@thestralui/helpers",
+      "../../layout/stack": "@thestralui/stacks"
+    },
     "ui/src/components/feedback/progress/progress.skin.tsx": {
       "../../../styling/styled": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
       "../../../styling/withStaticProperties": "@thestralui/core",
       "./index": "@thestralui/progress"
+    },
+    "ui/src/components/feedback/skeleton/skeleton.parts.tsx": {
+      "../../../behaviors/messages/MessageProvider": "@thestralui/core",
+      "../../../hooks/use-direction": "@thestralui/use-direction",
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/text-features": "./textFeatures",
+      "../../../styling/ComponentContext": "@thestralui/core",
+      "../../../styling/View": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/motion/useReducedMotion": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/systemComponents": "@thestralui/core",
+      "../../../styling/theme/useThemeName": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core"
+    },
+    "ui/src/components/feedback/spinner/spinner.parts.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/core",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/systemComponents": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
+    },
+    "ui/src/components/feedback/spinner/spinner.parts.tsx": {
+      "../../../runtime/hydration": "@thestralui/core",
+      "../../../styling/Slot": "@thestralui/core",
+      "../../../styling/config": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/html/html": "@thestralui/core",
+      "../../../styling/motion/useReducedMotion": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../../layout/stack": "@thestralui/stacks"
     },
     "ui/src/components/forms/checkbox/checkbox.skin.tsx": {
       "../../../../../core/src/geometry/compact-target": "./compactTarget",
@@ -410,8 +542,37 @@
     "components/data-display/accordion/accordion.skin.tsx": "ui/thestralui/src/components/Accordion.tsx",
     "components/data-display/list-item/list-item.manifest.ts": "ui/thestralui/src/components/ListItem.manifest.ts",
     "components/data-display/list-item/list-item.skin.tsx": "ui/thestralui/src/components/ListItem.tsx",
+    "components/feedback/alert/alert-style.native.ts": "ui/alert/src/alertStyle.native.ts",
+    "components/feedback/alert/alert-style.ts": "ui/alert/src/alertStyle.ts",
+    "components/feedback/alert/alert.parts.tsx": "ui/alert/src/Alert.tsx",
+    "components/feedback/alert/index.ts": "ui/alert/src/index.ts",
+    "components/feedback/alert/use-announcement.native.ts": "ui/alert/src/useAnnouncement.native.ts",
+    "components/feedback/alert/use-announcement.ts": "ui/alert/src/useAnnouncement.ts",
+    "components/feedback/badge/badge-decorator.ts": "ui/badge/src/badgeDecorator.ts",
+    "components/feedback/badge/badge.parts.tsx": "ui/badge/src/Badge.tsx",
+    "components/feedback/badge/count-style.native.ts": "ui/badge/src/countStyle.native.ts",
+    "components/feedback/badge/count-style.ts": "ui/badge/src/countStyle.ts",
+    "components/feedback/badge/index.ts": "ui/badge/src/index.ts",
+    "components/feedback/empty/empty-style.native.ts": "ui/empty/src/emptyStyle.native.ts",
+    "components/feedback/empty/empty-style.ts": "ui/empty/src/emptyStyle.ts",
+    "components/feedback/empty/empty.parts.tsx": "ui/empty/src/Empty.tsx",
+    "components/feedback/empty/index.ts": "ui/empty/src/index.ts",
+    "components/feedback/empty/system-empty.native.tsx": "ui/empty/src/systemEmpty.native.tsx",
+    "components/feedback/empty/system-empty.tsx": "ui/empty/src/systemEmpty.tsx",
+    "components/feedback/progress/index.ts": "ui/progress/src/index.ts",
+    "components/feedback/progress/platform-progress.native.tsx": "ui/progress/src/platformProgress.native.tsx",
+    "components/feedback/progress/platform-progress.tsx": "ui/progress/src/platformProgress.tsx",
+    "components/feedback/progress/progress-direction.native.ts": "ui/progress/src/progressDirection.native.ts",
+    "components/feedback/progress/progress-direction.ts": "ui/progress/src/progressDirection.ts",
     "components/feedback/progress/progress.manifest.ts": "ui/thestralui/src/components/Progress.manifest.ts",
+    "components/feedback/progress/progress.parts.tsx": "ui/progress/src/Progress.tsx",
     "components/feedback/progress/progress.skin.tsx": "ui/thestralui/src/components/Progress.tsx",
+    "components/feedback/skeleton/index.ts": "ui/skeleton/src/index.ts",
+    "components/feedback/skeleton/skeleton.parts.tsx": "ui/skeleton/src/Skeleton.tsx",
+    "components/feedback/spinner/index.ts": "ui/spinner/src/index.ts",
+    "components/feedback/spinner/spinner-size.ts": "ui/spinner/src/spinnerSize.ts",
+    "components/feedback/spinner/spinner.parts.native.tsx": "ui/spinner/src/Spinner.native.tsx",
+    "components/feedback/spinner/spinner.parts.tsx": "ui/spinner/src/Spinner.tsx",
     "components/forms/checkbox/checkbox.manifest.ts": "ui/thestralui/src/components/Checkbox.manifest.ts",
     "components/forms/checkbox/checkbox.skin.tsx": "ui/thestralui/src/components/Checkbox.tsx",
     "components/forms/input/input.manifest.ts": "ui/thestralui/src/components/Input.manifest.ts",

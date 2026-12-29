@@ -1,4 +1,9 @@
-import { I18nManager, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
+import {
+  I18nManager,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from '../../../runtime/ports/native-host'
 
 export function useProgressDirection<T>(direction: unknown, style: unknown, trackRef: T) {
   const layout = StyleSheet.flatten(style as StyleProp<ViewStyle>)

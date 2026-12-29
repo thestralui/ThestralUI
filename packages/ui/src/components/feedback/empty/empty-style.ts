@@ -1,4 +1,4 @@
-import type { ResolvedSizing } from '@thestralui/core'
+import type { ResolvedSizing } from '../../../../../core/src/style/expand/sizing'
 import type { ReactNode } from 'react'
 
 export function emptyTitle(size: ResolvedSizing, _theme: unknown) {

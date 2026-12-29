@@ -1,5 +1,6 @@
-import { isAndroid, useThemeScheme } from '@thestralui/core'
-import { ListItemAccessoryContext } from '@thestralui/list-item'
+import { isAndroid } from '../../../runtime/environment'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import { ListItemAccessoryContext } from '../../data-display/list-item'
 import { useContext } from 'react'
 
 const listBody = { family: 'System', size: 17, line: 22 } as const

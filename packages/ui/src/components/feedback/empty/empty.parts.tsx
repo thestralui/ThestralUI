@@ -6,20 +6,17 @@ import {
   emptyIcon,
   emptyIconChild,
   emptyActions,
-} from './emptyStyle'
-import { systemEmpty } from './systemEmpty'
-import { isWeb } from '@thestralui/constants'
-import {
-  type ComponentSize,
-  createStyledContext,
-  createStyledHOC,
-  type GetProps,
-  resolveSizing,
-  styled,
-  Text,
-  View,
-  withStaticProperties,
-} from '@thestralui/core'
+} from './empty-style'
+import { systemEmpty } from './system-empty'
+import { isWeb } from '../../../runtime/environment'
+import { type ComponentSize, type GetProps } from '../../../styling/types/types'
+import { createStyledContext } from '../../../styling/createStyledContext'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { resolveSizing } from '../../../styling/resolveSizing'
+import { styled } from '../../../styling/styled'
+import { Text } from '../../../styling/Text'
+import { View } from '../../../styling/View'
+import { withStaticProperties } from '../../../styling/withStaticProperties'
 
 export type EmptySize = ComponentSize | boolean
 

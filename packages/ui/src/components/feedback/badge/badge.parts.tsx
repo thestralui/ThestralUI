@@ -1,16 +1,14 @@
-import {
-  createStyledHOC,
-  getNativeCapabilities,
-  SystemLabel,
-  isWeb,
-  styled,
-  Text,
-  View,
-  type GetProps,
-  useMessages,
-} from '@thestralui/core'
-import { useCountStyle } from './countStyle'
-import { decorateBadge } from './badgeDecorator'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { SystemLabel } from '../../../styling/systemLabel'
+import { isWeb } from '../../../runtime/environment'
+import { styled } from '../../../styling/styled'
+import { Text } from '../../../styling/Text'
+import { View } from '../../../styling/View'
+import { type GetProps } from '../../../styling/types/types'
+import { useMessages } from '../../../behaviors/messages/MessageProvider'
+import { useCountStyle } from './count-style'
+import { decorateBadge } from './badge-decorator'
 
 const BadgeFrame = styled(View, {
   displayName: 'Badge',

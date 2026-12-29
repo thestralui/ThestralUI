@@ -1,4 +1,4 @@
-export function documentDirection(page?: HTMLDivElement['ownerDocument']): 'rtl' | 'ltr' {
+export function documentDirection(page = typeof document === 'undefined' ? undefined : document): 'rtl' | 'ltr' {
   return page?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
 }
 export function elementDirection(node: unknown) {

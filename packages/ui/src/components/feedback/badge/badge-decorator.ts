@@ -1,4 +1,4 @@
-import { createBadgeDecorator } from './swiftUIBadge'
+import { createBadgeDecorator } from '../../../runtime/ports/badge'
 
 // Metro follows lazy require calls. Keep the loader behind the opt-in setup entry.
 export let decorateBadge: ReturnType<typeof createBadgeDecorator> | undefined

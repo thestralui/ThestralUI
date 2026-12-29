@@ -1,5 +1,6 @@
-import { isAndroid, useThemeScheme } from '@thestralui/core'
-import type { AlertSize, AlertVariant } from './Alert'
+import { isAndroid } from '../../../runtime/environment'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
+import type { AlertSize, AlertVariant } from './alert.parts'
 
 // Inline messages keep a quiet surface and neutral reading text. Reserve the
 // stronger semantic ink for the symbol and controls within each message.
