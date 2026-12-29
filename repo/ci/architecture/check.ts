@@ -13,7 +13,8 @@ import {
 } from '../../../ci/probes/architecture/project'
 import ciRoot from './ci-root.json'
 import { compilePortable, emitPortable, parseFile, uiSources } from './declarations'
-import { integrationGraph, integrationOwners, projectedIntegration } from './integrations'
+import { integrationGraph, integrationOwners } from './integrations'
+import { checkLegacyReferences } from './legacy'
 import { inspectNative } from './native'
 import {
   allowsExternal,
@@ -54,11 +55,7 @@ function nativeOnly(project: Project) {
   const other = new Set<Source>()
   const entries = new Map<Workspace, Source>()
   for (const file of project.files) {
-    if (
-      owner(file.pkg).startsWith('integrations/') ||
-      projectedIntegration.has(file.path)
-    )
-      entries.set(file.pkg, file)
+    if (owner(file.pkg).startsWith('integrations/')) entries.set(file.pkg, file)
   }
   for (const condition of platforms) {
     const reached = new Set<Source>()
@@ -90,21 +87,23 @@ export function inspect(root: string, paths: string[]) {
   const native = nativeOnly(project)
   const byName = new Map(project.packages.map((pkg) => [pkg.name, pkg]))
   const packages = [...project.packages].sort((a, b) => b.dir.length - a.dir.length)
-  // The new sources share existing npm identities until the facade switches.
-  // Resolve relative imports between these trees by the same ring rules as
-  // workspaces, without changing who currently owns a published entry.
-  const pending = ['core', 'contracts', 'ui', 'platforms/web', 'platforms/native'].map(
-    (ring) => ({
-      name: '@thestralui/' + ring.split('/').at(-1),
-      dir: 'packages/' + ring,
-      manifest: {},
-    })
-  )
+  // A missing manifest must not let a new source escape its ring checks.
+  const unmanifested = [
+    'core',
+    'contracts',
+    'ui',
+    'platforms/web',
+    'platforms/native',
+  ].map((ring) => ({
+    name: '@thestralui/' + ring.split('/').at(-1),
+    dir: 'packages/' + ring,
+    manifest: {},
+  }))
   const integrations = integrationOwners(paths, packages)
   const authored = integrationGraph(root, paths, integrations)
   const find = (path: string) =>
     packages.find((pkg) => path.startsWith(pkg.dir + '/')) ??
-    pending.find(
+    unmanifested.find(
       (pkg) => path.startsWith(pkg.dir + '/src/') || path.startsWith(pkg.dir + '/types/')
     ) ??
     integrations.find((pkg) => path.startsWith(pkg.dir + '/'))
@@ -269,7 +268,7 @@ export function inspect(root: string, paths: string[]) {
           Boolean(ts.findAncestor(node, ts.isFunctionLike)))
       if (
         !allowsExternal(
-          projectedIntegration.get(path) ?? ring,
+          ring,
           specifier,
           path,
           native.has(file) ||
@@ -291,9 +290,7 @@ export function inspect(root: string, paths: string[]) {
   for (const path of paths) {
     if (!/\.[cm]?[jt]sx?$/.test(path) || sources.has(path)) continue
     const pkg = find(path)
-    // Until the public facade moves, the pure sources have no separate npm
-    // identity. Apply the same core rules before the package merger.
-    if (pkg && pending.includes(pkg) && path.startsWith('packages/core/src/')) {
+    if (pkg && unmanifested.includes(pkg) && path.startsWith('packages/core/src/')) {
       const file = parseFile(root, external, path)
       inspectSyntax(undefined, file, 'core', emit)
       for (const { specifier } of file.imports) {
@@ -395,7 +392,11 @@ if (import.meta.main) {
   )
   const paths = repoPaths(root)
   const findings = inspect(root, paths)
-  const differences = [...checkPolicyRoot(paths), ...compare(findings, baseline)]
+  const differences = [
+    ...checkPolicyRoot(paths),
+    ...checkLegacyReferences(root, paths),
+    ...compare(findings, baseline),
+  ]
   if (differences.length) {
     console.error(differences.join('\n'))
     process.exitCode = 1

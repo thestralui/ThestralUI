@@ -2,39 +2,10 @@ import type { Workspace } from '../../../ci/probes/architecture/project'
 import inventory from './dependencies.json'
 import retired from './retired.json'
 
-// Existing manifests ship in tarballs. Until each package moves, map its current
-// name to its principal responsibility here, keeping all split edges visible.
-const previous = new Map<string, string>()
-for (const [ring, names] of Object.entries({
-  core: 'core animation-helpers calc create-system-font create-theme cubic-bezier-animator dom font font-size get-font-sized get-token helpers normalize-css-color shorthands simple-hash style-grammar',
-  'content/presets': 'config config-v5 config-base',
-  'content/themes': 'themes theme-base',
-  'content/palettes': 'colors',
-  'content/icons': 'local-icons',
-  'platforms/web':
-    'animations-css react-native-web react-native-web-internals react-native-web-lite next-theme',
-  'platforms/native': 'native animations-react-native',
-  'integrations/styling/tailwind': 'tailwind',
-  'integrations/styling/nitro-style-engine': 'native-registry',
-  'integrations/rendering/react-native-svg': 'react-native-svg',
-  'integrations/overlay/floating-ui': 'floating',
-  'integrations/motion/motion': 'animations-motion',
-  'integrations/motion/reanimated': 'animations-reanimated',
-  thestralui: 'glass',
-  devtools: 'generate-themes proxy-worm types',
-  fixture:
-    'config-default core-test monorepo-test test-design-system components-test text-test sandbox-ui timer vite-plugin-internal fake-react-native',
-})) {
-  for (const name of names.split(' ')) previous.set(name, ring)
-}
-
-export function owner({ dir, name }: Workspace) {
+export function owner({ dir }: Workspace) {
   if (dir.startsWith('packages/')) return dir.slice('packages/'.length)
   if (dir.startsWith('devtools/')) return 'devtools'
-  if (!/^code\/(core|ui|packages)\/[^/]+$/.test(dir)) return 'fixture'
-  if (name === 'thestralui') return name
-  const id = name.replace(/^@thestralui\//, '')
-  return previous.get(id) ?? (id.startsWith('font-') ? 'content/' + id : 'ui')
+  return 'fixture'
 }
 
 const reused = new Set([

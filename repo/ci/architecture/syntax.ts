@@ -67,12 +67,7 @@ const browserGlobals = browserValues()
 // The versioned runtime is the single cross-bundle realm slot. Resolve the
 // actual const declaration, so a shadowed key cannot grant access to the host.
 function runtimeSlot(node: ts.Identifier, path: string, checker?: ts.TypeChecker) {
-  if (
-    node.text !== 'globalThis' ||
-    (path !== 'packages/ui/src/runtime/runtime.ts' &&
-      path !== 'code/core/animation-helpers/src/runtime.ts' &&
-      path !== 'code/core/web/src/runtime.ts')
-  )
+  if (node.text !== 'globalThis' || path !== 'packages/ui/src/runtime/runtime.ts')
     return false
   let base: ts.Expression = node
   while (

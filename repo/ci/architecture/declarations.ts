@@ -24,7 +24,6 @@ const options: ts.CompilerOptions = {
   strict: true,
 }
 
-// This tree has no separate workspace identity until the public entry switch.
 // Bind its sources for lexical name checks and inspect declarations emitted from
 // the same inputs. Reading the ignored dist directory would depend on build order.
 export function uiSources(root: string, paths: string[]) {

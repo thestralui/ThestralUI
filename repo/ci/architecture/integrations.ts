@@ -1,26 +1,8 @@
 import { dirname, join } from 'node:path'
 import type { Source, Workspace } from '../../../ci/probes/architecture/project'
-import projections from '../../build/integration-sources.json'
 import { parseFile } from './declarations'
 
-// Until the public route switch, one integration can supply several packages.
-// A generated file (including its declarations) still belongs to the vendor
-// that supplied it. The authored graph is checked independently of rebinding.
-export const projectedIntegration = new Map<string, string>()
-for (const [source, outputs] of Object.entries(projections.integrations)) {
-  const ring = 'integrations/' + source.split('/').slice(0, 2).join('/')
-  for (const output of [outputs].flat()) {
-    const path = 'code/' + output
-    projectedIntegration.set(path, ring)
-    if (/\/src\/.*\.tsx?$/.test(path)) {
-      projectedIntegration.set(
-        path.replace('/src/', '/types/').replace(/\.tsx?$/, '.d.ts'),
-        ring
-      )
-    }
-  }
-}
-
+// Retain ownership checks for new folders even if their manifest is missing.
 export function integrationOwners(paths: string[], packages: Workspace[]): Workspace[] {
   const dirs = new Set<string>()
   for (const path of paths) {
@@ -34,11 +16,11 @@ export function integrationOwners(paths: string[], packages: Workspace[]): Works
   }))
 }
 
-// Before each integration has its own exports map, the projection inputs
-// are entry points. Follow variant resolution inside the authored graph too,
-// including helpers which are never emitted at their own package-local path.
+// Entry points for normal workspaces come from their exports map. For a
+// directory outside discovery, also check its unreferenced roots and variants.
 export function integrationGraph(root: string, paths: string[], packages: Workspace[]) {
   const files = new Map<string, Source>()
+  if (!packages.length) return { files, native: new Set<Source>() }
   for (const path of paths) {
     if (!path.startsWith('packages/integrations/') || !/\.[cm]?[jt]sx?$/.test(path))
       continue
@@ -83,13 +65,7 @@ export function integrationGraph(root: string, paths: string[], packages: Worksp
       const path = stem(file.path)
       const variant = path.match(/\.(native|ios|android|web)$/)?.[0]
       if (variant && !suffixes.includes(variant)) continue
-      const key = file.path.slice('packages/integrations/'.length)
-      if (
-        !referenced.has(file) ||
-        Object.hasOwn(projections.integrations, key) ||
-        path.endsWith('/index')
-      )
-        reached.add(file)
+      if (!referenced.has(file) || path.endsWith('/index')) reached.add(file)
     }
     for (const file of reached) {
       graph.add(file)
