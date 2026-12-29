@@ -94,6 +94,8 @@ function defaultValue(key: string, value: string | number) {
 const structuralTags = [
   'code',
   'div',
+  'optgroup',
+  'option',
   'select',
   'span',
 ] as const satisfies readonly TagName[]
@@ -204,7 +206,7 @@ function htmlSource(): string {
     `  WithThemeAndShorthands,`,
     `} from '../types/types'`,
     `import { htmlTemplates } from './htmlHosts'`,
-    `import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'`,
+    `import { htmlHostConfig, htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'`,
     `import type { ThestralUIStyleProps } from './styleTypes'`,
     '',
     // Embed the Strict DOM defaults while generating the web components.
@@ -246,13 +248,7 @@ function htmlSource(): string {
     '      Ref,',
     '      MergeHTMLProps<DOMProps, NonStyle, NonStyle>,',
     '      ThestralUIStyleProps',
-    '    >({',
-    '      ...base,',
-    '      // The web renderer accepts a literal HTML tag as the host component.',
-    "      Component: component as unknown as StaticConfig['Component'],",
-    '      displayName: name,',
-    '      ...options,',
-    '    })',
+    '    >(htmlHostConfig(base, name, options, component))',
     '  }',
     '}',
     '',

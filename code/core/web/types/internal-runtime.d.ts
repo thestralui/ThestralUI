@@ -75,15 +75,27 @@ type RuntimeProviderProps = {
 });
 export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps>;
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
+type SelectHosts = {
+    option: FunctionComponent<{
+        value: string;
+        children?: ReactNode;
+    }>;
+    optgroup: FunctionComponent<{
+        label: string;
+        children?: ReactNode;
+    }>;
+};
+type FrontendViews = {
+    View: FrontendComponent;
+    Text: FrontendComponent;
+};
+export declare function createFrontendViews(frontend: 'select'): SelectHosts;
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
  * are untouched: only their static configuration is shared, and `createComponent`
  * does not mutate the config it receives.
  */
-export declare function createFrontendViews(frontend: StyleFrontend): {
-    View: FrontendComponent;
-    Text: FrontendComponent;
-};
+export declare function createFrontendViews(frontend: StyleFrontend): FrontendViews;
 /** the tags `createFrontendHTML` builds, which is every tag of the DOM contract */
 export type FrontendHTMLTag = TagName;
 /**

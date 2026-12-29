@@ -29,7 +29,11 @@ import type {
   WithThemeAndShorthands,
 } from '../types/types'
 import { htmlTemplates } from './htmlHosts'
-import { htmlStaticConfig, htmlTextStaticConfig } from './htmlStaticConfig'
+import {
+  htmlHostConfig,
+  htmlStaticConfig,
+  htmlTextStaticConfig,
+} from './htmlStaticConfig'
 import type { ThestralUIStyleProps } from './styleTypes'
 
 const htmlTypography = {
@@ -80,13 +84,7 @@ function createTagFactory<Props extends object, Ref extends ThestralUIElement, N
       Ref,
       MergeHTMLProps<DOMProps, NonStyle, NonStyle>,
       ThestralUIStyleProps
-    >({
-      ...base,
-      // The web renderer accepts a literal HTML tag as the host component.
-      Component: component as unknown as StaticConfig['Component'],
-      displayName: name,
-      ...options,
-    })
+    >(htmlHostConfig(base, name, options, component))
   }
 }
 
@@ -178,8 +176,12 @@ export const html = {
   }),
   nav: viewTag<StrictDOMProps>('nav'),
   ol: viewTag<StrictDOMProps>('ol'),
-  optgroup: viewTag<StrictDOMOptionGroupProps>('optgroup'),
-  option: textTag<StrictDOMOptionProps>('option'),
+  optgroup: viewTag<StrictDOMOptionGroupProps>(
+    'optgroup',
+    undefined,
+    htmlTemplates.optgroup.type
+  ),
+  option: textTag<StrictDOMOptionProps>('option', undefined, htmlTemplates.option.type),
   p: textTag<StrictDOMProps>('p'),
   pre: textTag<StrictDOMProps>('pre', {
     defaultProps: {

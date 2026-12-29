@@ -38,3 +38,19 @@ export const htmlTextStaticConfig: StaticConfig = {
     ...stylePropsTextOnly,
   },
 }
+
+// Keep the literal tag at the DOM boundary. Browser hosts and the complete
+// html namespace share the same display name, reset flags and text defaults.
+export function htmlHostConfig(
+  base: StaticConfig,
+  name: string,
+  options?: Pick<StaticConfig, 'isInput' | 'defaultProps'>,
+  component = name
+): StaticConfig {
+  return {
+    ...base,
+    Component: component as unknown as StaticConfig['Component'],
+    displayName: name,
+    ...options,
+  }
+}

@@ -6,7 +6,7 @@ import {
   type RefAttributes,
 } from 'react'
 
-type StructuralTag = 'code' | 'div' | 'select' | 'span'
+type StructuralTag = 'code' | 'div' | 'optgroup' | 'option' | 'select' | 'span'
 type HostRefs = { [K in StructuralTag]: ComponentRef<K> }
 type HostProps<T> = HTMLAttributes<T> &
   RefAttributes<T> & {
@@ -22,6 +22,8 @@ function template<K extends StructuralTag>(name: K) {
 export const htmlTemplates = {
   code: template('code'),
   div: template('div'),
+  optgroup: template('optgroup'),
+  option: template('option'),
   select: template('select'),
   span: template('span'),
 } as const

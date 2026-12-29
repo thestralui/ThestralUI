@@ -22,6 +22,11 @@ import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
 import { htmlTemplates as domTemplates } from './dom/htmlHosts'
+import {
+  htmlHostConfig,
+  htmlStaticConfig,
+  htmlTextStaticConfig,
+} from './dom/htmlStaticConfig'
 import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
 import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
 import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
@@ -143,15 +148,33 @@ export function createFrontendStyled(
   return createFrontendStyledImpl(frontend)
 }
 
+// A browser select needs just these two hosts. Use the regular HTML configs
+// so the option keeps its text context and both tags retain the is_DOM reset.
+type SelectHosts = {
+  option: FunctionComponent<{ value: string; children?: ReactNode }>
+  optgroup: FunctionComponent<{ label: string; children?: ReactNode }>
+}
+
+type FrontendViews = { View: FrontendComponent; Text: FrontendComponent }
+
+export function createFrontendViews(frontend: 'select'): SelectHosts
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
  * are untouched: only their static configuration is shared, and `createComponent`
  * does not mutate the config it receives.
  */
-export function createFrontendViews(frontend: StyleFrontend): {
-  View: FrontendComponent
-  Text: FrontendComponent
-} {
+export function createFrontendViews(frontend: StyleFrontend): FrontendViews
+export function createFrontendViews(
+  frontend: StyleFrontend | 'select'
+): SelectHosts | FrontendViews {
+  if (frontend === 'select') {
+    const option = domTemplates.option.type
+    const optgroup = domTemplates.optgroup.type
+    return {
+      option: createComponent(htmlHostConfig(htmlTextStaticConfig, option)),
+      optgroup: createComponent(htmlHostConfig(htmlStaticConfig, optgroup)),
+    }
+  }
   return {
     View: createComponent({
       ...viewStaticConfig,
