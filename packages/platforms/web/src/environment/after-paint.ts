@@ -1,3 +1,4 @@
+import { getBrowserWindow } from './browserMedia'
 import type { Frames } from '../../../../contracts/src/environment/frames'
 
 // A layout effect can flush passive effects before paint. Wait for the next
@@ -11,4 +12,13 @@ export function afterPaint(
     frame = request(run)
   })
   return () => cancel(frame)
+}
+
+export function afterNextPaint(run: () => void) {
+  const win = getBrowserWindow()!
+  return afterPaint(
+    win.requestAnimationFrame.bind(win),
+    win.cancelAnimationFrame.bind(win),
+    run
+  )
 }

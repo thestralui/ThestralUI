@@ -6,6 +6,15 @@ const currentDocument = () => (typeof document === 'undefined' ? undefined : doc
 
 export const hasDocument = () => !!currentDocument()
 
+// Overlay effects can start before their ref attaches. After attachment the
+// owner follows the host, even if a portal crosses browsing contexts.
+type Owner = HTMLTemplateElement['ownerDocument']
+export function getCurrentDocument(
+  node?: { ownerDocument: Owner } | null
+): Owner | undefined {
+  return node?.ownerDocument ?? currentDocument()
+}
+
 // Callers capture the selected state in their cleanup. Releasing a provider
 // must work even if a different document has since become active.
 export function perDocument<T extends object>(create: () => T) {
