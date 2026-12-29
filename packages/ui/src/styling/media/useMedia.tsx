@@ -159,26 +159,21 @@ export function updateMediaListeners() {
   const { publishedState: prev, listenersByKey } = store
   store.publishedState = media
 
-  if (listenersByKey.size) {
-    // dedupe: one subscriber can sit in several key buckets
-    const woken = new Set<MediaListener>()
-    for (const key of listenersByKey.keys()) {
-      if (prev !== null && media[key] === prev[key]) continue
-      const bucket = listenersByKey.get(key)
-      if (bucket) {
-        for (const cb of bucket) woken.add(cb)
-      }
-    }
-    for (const cb of woken) {
-      _mediaListenerStats.notified++
-      cb(media)
-    }
-  }
-
-  store.globalListeners.forEach((cb) => {
+  function publish(cb: MediaListener) {
     _mediaListenerStats.notified++
     cb(media)
-  })
+  }
+
+  if (listenersByKey.size) {
+    // One subscriber can sit in several key buckets.
+    const woken = new Set<MediaListener>()
+    for (const [key, bucket] of listenersByKey) {
+      if (prev !== null && media[key] === prev[key]) continue
+      for (const cb of bucket) woken.add(cb)
+    }
+    woken.forEach(publish)
+  }
+  store.globalListeners.forEach(publish)
 }
 
 type MediaState = {
