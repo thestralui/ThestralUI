@@ -1,4 +1,4 @@
-import { createTokens } from '@thestralui/core'
+import { createTokens } from 'thestralui/styling'
 
 const size = {
   0: 0,

@@ -1,8 +1,8 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 
-import { Text, ThestralUIProvider, Theme, View } from '@thestralui/core'
-import { styled, View as TailwindView } from '@thestralui/tailwind'
-import { LinearGradient } from '@thestralui/linear-gradient'
+import { Text, ThestralUIProvider, Theme, View } from 'thestralui/styling'
+import { styled, View as TailwindView } from 'thestralui/tailwind'
+import { LinearGradient } from 'thestralui/gradient'
 import { ThemeUpdate } from 'thestralui'
 
 import config from './thestralui.config'

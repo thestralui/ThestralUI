@@ -1,4 +1,4 @@
-import { thestraluiPlugin } from '@thestralui/tailwind/vite'
+import { thestraluiPlugin } from '@thestralui/vite-plugin/tailwind'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 

@@ -1,4 +1,4 @@
-import { View } from '@thestralui/core'
+import { View } from 'thestralui/styling'
 
 export function Web() {
   return (

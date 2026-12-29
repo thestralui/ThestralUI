@@ -14,5 +14,4 @@ tree, runs Next.js, then restores the source and generated CSS on exit.
 ```
 
 The generated CSS is imported as a normal file, so Turbopack does not need a
-ThestralUI loader or plugin. This fixture intentionally has no dependency on
-`@thestralui/next-plugin`.
+ThestralUI loader or plugin. The fixture imports the precompiled output directly.

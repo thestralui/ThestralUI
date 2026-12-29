@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View as TailwindView } from '@thestralui/tailwind'
+import { View as TailwindView } from 'thestralui/tailwind'
 import { ThestralUIProvider, Text, XStack, YStack } from 'thestralui'
 
 import config from '../thestralui.config'

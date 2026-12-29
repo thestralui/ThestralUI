@@ -1,4 +1,4 @@
-import { AnimatePresence } from '@thestralui/animate-presence'
+import { AnimatePresence } from 'thestralui/unstyled'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Heading, TextProps } from 'thestralui'
 import {

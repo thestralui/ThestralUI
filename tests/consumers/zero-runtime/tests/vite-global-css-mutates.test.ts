@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { simpleHash } from '@thestralui/web'
+import { simpleHash } from 'thestralui/styling'
 
 /**
  * `THESTRALUI_DOES_SSR_CSS='mutates-themes'` declares runtime theme mutation, so

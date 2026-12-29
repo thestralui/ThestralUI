@@ -1,0 +1,1 @@
+../../../../support/fake-react-native/pressEvent.d.ts

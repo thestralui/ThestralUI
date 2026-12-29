@@ -1,4 +1,4 @@
-import { Sheet as SheetBehavior, type SheetProps } from '@thestralui/sheet'
+import { Sheet as SheetBehavior, type SheetProps } from 'thestralui/unstyled'
 import { createRefComponent, styled, type GetRef, withStaticProperties } from 'thestralui'
 
 export const SheetHandle = styled(SheetBehavior.Handle, {

@@ -1,4 +1,5 @@
-import { ThestralUIProvider, Text, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, Text, View } from 'thestralui/styling'
+import { createThestralUI } from 'thestralui'
 
 const config = createThestralUI({ themes: { light: { color: '#125456' } } })
 

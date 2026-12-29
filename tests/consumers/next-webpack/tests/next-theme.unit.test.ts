@@ -5,9 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
 function initialClasses(stored: string | null, dark: boolean, forcedTheme?: string) {
-  const markup = renderToStaticMarkup(
-    createElement(ThemeProvider, { forcedTheme })
-  )
+  const markup = renderToStaticMarkup(createElement(ThemeProvider, { forcedTheme }))
   const script = /^<script>([\s\S]+)<\/script>$/.exec(markup)
   if (!script?.[1]) throw Error('Expected a single inline theme script')
   const classes = new Set(['app', 't_light', 't_dark'])
@@ -45,5 +43,7 @@ test('the Pages Router receives the same pre-paint script as the App Router', ()
   )
   expect(markup).toContain('id="next-themes-script"')
   expect(source).toContain('localStorage')
-  expect(renderToStaticMarkup(createElement(ThemeProvider))).toBe(`<script>${source}</script>`)
+  expect(renderToStaticMarkup(createElement(ThemeProvider))).toBe(
+    `<script>${source}</script>`
+  )
 })

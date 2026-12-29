@@ -1,5 +1,5 @@
 import { createElement, type ComponentProps } from 'react'
-import { styled, View } from '@thestralui/tailwind'
+import { styled, View } from 'thestralui/tailwind'
 
 import { importedMinimumHeight } from './hmrValue'
 

@@ -1,4 +1,4 @@
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 
 import '../app.css'
 import '../public/thestralui.generated.css'
@@ -41,7 +41,9 @@ export default function App(props: AppProps) {
     <>
       <ThemeProvider
         renderScript={(source) => (
-          <Script id="next-themes-script" strategy="beforeInteractive">{source}</Script>
+          <Script id="next-themes-script" strategy="beforeInteractive">
+            {source}
+          </Script>
         )}
         onChangeTheme={setTheme as any}
       >

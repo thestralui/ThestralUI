@@ -7,7 +7,7 @@ import { createReceiptProject } from './receipt-project.mjs'
 import { runReceiptCommand } from '../../../../repo/ci/lib/run-receipt-command.mjs'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { hashZeroIdentity } from '@thestralui/static'
+import { hashZeroIdentity } from '@thestralui/compiler'
 import { assertMultiFileRules } from './multiFileRules.mjs'
 
 const { root, revision, publish, repository } = createReceiptProject()

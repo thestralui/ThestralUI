@@ -1,5 +1,5 @@
 import { thestraluiPlugin } from '@thestralui/vite-plugin'
-import { thestraluiPlugin as tailwindThestralUIPlugin } from '@thestralui/tailwind/vite'
+import { thestraluiPlugin as tailwindThestralUIPlugin } from '@thestralui/vite-plugin/tailwind'
 import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

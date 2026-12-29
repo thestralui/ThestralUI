@@ -2,12 +2,6 @@
   "compilerOptions": {
     "composite": true,
     "paths": {
-      "thestralui": [
-        "../../../code/ui/thestralui"
-      ],
-      "@thestralui/*": [
-        "../../../code/packages/*"
-      ],
       "@components/*": [
         "./components/*"
       ]
@@ -42,9 +36,7 @@
     "thestralui.config.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts",
-    "../../../code/packages/**/*.ts",
-    "../../../code/packages/**/*.tsx"
+    ".next/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

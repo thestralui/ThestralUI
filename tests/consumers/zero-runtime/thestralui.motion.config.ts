@@ -1,5 +1,5 @@
-import { animationsMotion } from '@thestralui/config/animations-motion'
-import { defaultConfig } from '@thestralui/config/v6'
+import { animationsMotion } from 'thestralui/animations/motion'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 // The rule 5 config control: a driver whose outputStyle is not 'css' means every

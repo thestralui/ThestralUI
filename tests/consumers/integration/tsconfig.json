@@ -45,19 +45,19 @@
       "path": "../../../devtools/bundlers/vite"
     },
     {
-      "path": "../../../code/core/animations-css"
+      "path": "../../../packages/content/presets"
     },
     {
-      "path": "../../../code/core/core"
+      "path": "../../../packages/content/themes"
     },
     {
-      "path": "../../../code/core/create-theme"
+      "path": "../../../packages/integrations/rendering/react-native-svg"
     },
     {
-      "path": "../../../code/packages/react-native-svg"
+      "path": "../../../packages/platforms/web"
     },
     {
-      "path": "../../../code/ui/thestralui"
+      "path": "../../../packages/thestralui"
     }
   ]
 }

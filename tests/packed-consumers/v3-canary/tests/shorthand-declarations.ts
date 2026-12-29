@@ -128,9 +128,9 @@ const header = `
 import type * as React from 'react'
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps as NativeScrollViewProps } from 'react-native'
 import type { Combined, GetProps } from 'thestralui'
-import type { Combined as WebCombined } from '@thestralui/web'
+import type { Combined as WebCombined } from 'thestralui/styling'
 import { ${imports.join(', ')}, createThestralUI } from 'thestralui'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { Stack, Compound, Hoc, Restyled, Override, Memo } from './emitted/library'
 `
 

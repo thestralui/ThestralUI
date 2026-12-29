@@ -1,5 +1,5 @@
-import { useAnimatedNumberReaction, useAnimatedNumbersStyle } from '@thestralui/core'
-import type { ThestralUIElement } from '@thestralui/core'
+import { useAnimatedNumberReaction, useAnimatedNumbersStyle } from 'thestralui/styling'
+import type { ThestralUIElement } from 'thestralui/styling'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { useAnimatedNumber, useAnimatedNumberStyle, View } from 'thestralui'

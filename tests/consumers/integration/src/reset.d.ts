@@ -1,1 +1,1 @@
-declare module '@thestralui/core/reset.css' {}
+declare module 'thestralui/reset.css' {}

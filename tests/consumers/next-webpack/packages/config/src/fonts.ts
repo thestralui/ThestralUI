@@ -1,4 +1,4 @@
-import { withTailwindTypeScale } from '@thestralui/config/v6'
+import { withTailwindTypeScale } from 'thestralui/presets/v6'
 import { createInterFont } from '@thestralui/font-inter'
 
 export const headingFont = withTailwindTypeScale(

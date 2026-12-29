@@ -1,8 +1,8 @@
-import { TAG_NAMES } from '@thestralui/dom'
+import { TAG_NAMES } from '@thestralui/core/html'
 import { createRoot } from 'react-dom/client'
 import { html } from 'thestralui'
 
-// The positive control for the `@thestralui/dom` absence receipt: the same client,
+// The positive control for the `@thestralui/core/html` absence receipt: the same client,
 // plus one value import of the generated tables. If the matcher cannot find the
 // package here, its absence from `dom-client` proves nothing.
 const wide = window.innerWidth > 600

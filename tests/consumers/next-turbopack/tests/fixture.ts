@@ -41,7 +41,7 @@ function sweepFixtures(scratch: string) {
 // The CLI compiles in place and Next adds files to the project root. Keep
 // the repository layout for the CLI's relative path and dev command.
 export function createFixture() {
-  sweepFixtures(join(template, '../../../code/.thestralui'))
+  sweepFixtures(join(template, '../../../tests/.thestralui'))
   const workspace = createTestWorkspace('next-turbopack-', {
     nodeModules: join(import.meta.dirname, '../../../../node_modules'),
     maxRetries: 3,

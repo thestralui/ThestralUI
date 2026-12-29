@@ -1,4 +1,4 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { createRoot } from 'react-dom/client'
 import { Theme, View } from 'thestralui'
 

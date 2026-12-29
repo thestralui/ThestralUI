@@ -4,7 +4,7 @@ const Module = require('module')
 
 const originalRequire = Module.prototype.require
 const safeAreaContextMock = require('./tests/native-safe-area.cjs')
-const nativePressability = require('@thestralui/fake-react-native/pressability')
+const nativePressability = require('./tests/native-support/pressability')
 
 const nativeBindings = require('./tests/native-platform.cjs')
 

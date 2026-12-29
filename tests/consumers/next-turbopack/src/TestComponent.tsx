@@ -1,4 +1,4 @@
-import { View, Text, styled } from '@thestralui/core'
+import { View, Text, styled } from 'thestralui/styling'
 import { useState } from 'react'
 
 const YStack = styled(View, { flexDirection: 'column' })

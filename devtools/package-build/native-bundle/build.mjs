@@ -3,7 +3,7 @@ import { build, context } from 'esbuild'
 const isWatch = process.argv.includes('--watch')
 
 const config = {
-  entryPoints: ['src/index.ts', 'src/cli.ts'],
+  entryPoints: ['src/index.ts'],
   bundle: false,
   outdir: 'dist',
   platform: 'node',

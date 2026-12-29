@@ -5,7 +5,7 @@ import { html } from 'thestralui'
 //
 // One tag is authored as JSX and lowers; the other is selected at runtime, so
 // the compiler cannot replace it and the module defining `html.*` stays in the
-// emitted graph. That is what gives the `@thestralui/dom` absence receipt
+// emitted graph. That is what gives the `@thestralui/core/html` absence receipt
 // something to find: the generated tables reach this runtime as types only, so
 // shipping them would take a value import this build would then have to carry.
 const wide = window.innerWidth > 600

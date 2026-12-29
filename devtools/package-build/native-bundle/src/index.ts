@@ -1,8 +1,6 @@
-import { build, type Plugin } from 'vite'
-import { existsSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { build } from 'vite'
 import { fileURLToPath } from 'node:url'
-import { resolve, dirname } from 'node:path'
+import { resolve } from 'node:path'
 
 export interface BundleOptions {
   /**
@@ -52,97 +50,6 @@ export interface BundleOptions {
   external?: Array<string | RegExp>
 }
 
-function workspaceAliases(cwd: string, entryPath: string, plugins: Plugin[]) {
-  const manifest = resolve(cwd, 'package.json')
-  if (!existsSync(manifest)) return []
-  const { name, source } = JSON.parse(readFileSync(manifest, 'utf8'))
-  if (typeof source !== 'string' || resolve(cwd, source) !== entryPath) return []
-
-  // The native afterBuild runs before the package builder publishes dist.
-  // Resolve the UI package's own unstyled entry from the same source tree.
-  if (name === 'thestralui') {
-    // Native and the animation helpers project the same runtime.
-    // Only coalesce these specific, byte-identical leaves.
-    const fromApp = createRequire(entryPath)
-    const sheet = fromApp.resolve('@thestralui/sheet/package.json')
-    const fromSheet = createRequire(sheet)
-    const inputs = [
-      fromSheet.resolve('@thestralui/native/package.json'),
-      fromSheet.resolve('@thestralui/animation-helpers/package.json'),
-    ].map((path) => resolve(dirname(path), 'dist/esm/runtime.native.js'))
-    if (inputs.every(existsSync)) {
-      const [runtime] = inputs
-      const source = readFileSync(runtime)
-      if (inputs.every((path) => readFileSync(path).equals(source))) {
-        plugins.push({
-          name: 'thestralui-shared-runtime',
-          enforce: 'pre',
-          resolveId(id, importer) {
-            if (
-              id === './runtime.native.js' &&
-              importer &&
-              inputs.includes(resolve(dirname(importer), id))
-            )
-              return runtime
-          },
-        })
-      }
-    }
-    return [
-      { find: /^thestralui\/unstyled$/, replacement: resolve(cwd, 'src/unstyled.ts') },
-    ]
-  }
-
-  // Compile both core bundles from the projected sources in one pass.
-  if (name !== '@thestralui/core') return []
-  try {
-    const webManifest = createRequire(entryPath).resolve('@thestralui/web/package.json')
-    const web = resolve(dirname(webManifest), 'src')
-    const fromWeb = createRequire(webManifest)
-    const dependency = (pkg: string) =>
-      resolve(dirname(fromWeb.resolve(`@thestralui/${pkg}/package.json`)), 'src')
-    const native = dependency('native')
-    const runtime = resolve(web, 'runtime.ts')
-    const aliases = [
-      {
-        find: /^@thestralui\/web(?=$|\/(?:internal-runtime|typography)$)/,
-        replacement: web,
-      },
-      { find: /^@thestralui\/native$/, replacement: resolve(native, 'index.ts') },
-      {
-        find: /^@thestralui\/helpers$/,
-        replacement: resolve(dependency('helpers'), 'index.ts'),
-      },
-      {
-        find: /^@thestralui\/style-grammar\/runtime$/,
-        replacement: resolve(dependency('style-grammar'), 'runtime.ts'),
-      },
-    ]
-    if (
-      ![
-        runtime,
-        resolve(web, 'index.ts'),
-        resolve(web, 'internal-runtime.ts'),
-        resolve(web, 'typography.ts'),
-        ...aliases.map(({ replacement }) => replacement),
-      ].every(existsSync)
-    )
-      return []
-
-    // Web and native project the same runtime leaf. Only redirect native's copy.
-    plugins.push({
-      name: 'thestralui-shared-runtime',
-      enforce: 'pre',
-      resolveId(id, importer) {
-        if (id === './runtime' && importer && dirname(importer) === native) return runtime
-      },
-    })
-    return aliases
-  } catch {
-    return []
-  }
-}
-
 /**
  * Bundle a ThestralUI package for React Native using Vite
  */
@@ -158,26 +65,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     external: extraExternal = [],
   } = options
 
-  const resolvePath = (name: string) => {
-    try {
-      return fileURLToPath(import.meta.resolve(name))
-    } catch {
-      // Fallback for packages that might not be resolvable
-      return name
-    }
-  }
-
-  const resolvePackageDir = (name: string) => {
-    try {
-      const pkgJson = fileURLToPath(import.meta.resolve(`${name}/package.json`))
-      return dirname(pkgJson)
-    } catch {
-      return name
-    }
-  }
-
-  const rnwl = resolvePath('@thestralui/react-native-web-lite')
-  const rnwlDir = resolvePackageDir('@thestralui/react-native-web-lite')
+  const lite = fileURLToPath(import.meta.resolve('@thestralui/web/react-native-web-lite'))
   const entryPath = resolve(cwd, entry)
 
   const defaultDefine = {
@@ -203,22 +91,22 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
           /^react-native-safe-area-context($|\/)/,
           // Reanimated's internal code requires react-native/Libraries/Renderer/shims/ReactFabric
           // which doesn't exist in the web bundle. Externalize it so the bundler doesn't try to resolve it.
-          /react-native\/Libraries\//,
+          /^react-native\/(?:Libraries|src)\//,
         ]
   ) as Array<string | RegExp>
   external.push(...extraExternal)
-  const plugins: Plugin[] = []
-  const alias = workspaceAliases(cwd, entryPath, plugins)
-  if (!isTest) {
-    alias.push(
-      { find: /^react-native$/, replacement: rnwl },
-      { find: /^react-native\/(.+)$/, replacement: `${rnwlDir}/src/$1` }
-    )
-  }
+  const alias = isTest
+    ? []
+    : [
+        { find: /^react-native$/, replacement: lite },
+        {
+          find: /^@thestralui\/react-native-svg(?:\/index\.native)?$/,
+          replacement: fileURLToPath(import.meta.resolve('@thestralui/web/svg')),
+        },
+      ]
 
   await build({
     configFile: false,
-    plugins,
     root: cwd,
     build: {
       lib: {
@@ -263,29 +151,4 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     },
     logLevel: 'warn',
   })
-}
-
-/**
- * CLI entry point for running as a script
- */
-export async function runCLI() {
-  const args = process.argv.slice(2)
-
-  if (args.length === 0) {
-    console.error('Usage: native-bundle <entry-file> [output-file]')
-    process.exit(1)
-  }
-
-  const entry = args[0]
-  const fileName = args[1] || 'native.cjs'
-
-  console.log(`Bundling ${entry} -> dist/${fileName}`)
-
-  try {
-    await bundleNative({ entry, fileName })
-    console.log('✓ Bundle created successfully')
-  } catch (error) {
-    console.error('✗ Bundle failed:', error)
-    process.exit(1)
-  }
 }

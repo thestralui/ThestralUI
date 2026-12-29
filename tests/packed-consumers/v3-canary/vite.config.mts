@@ -1,4 +1,4 @@
-import { thestraluiPlugin } from '@thestralui/tailwind/vite'
+import { thestraluiPlugin } from '@thestralui/vite-plugin/tailwind'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     thestraluiPlugin({
-      components: ['thestralui', '@thestralui/select', '@thestralui/sheet'],
+      components: ['thestralui', 'thestralui/select', 'thestralui/sheet'],
       config: './thestralui.config.ts',
       useReactNativeWebLite: true,
     }),

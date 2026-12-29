@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 
 // Load the webpack adapter through the same module system as its loaders.
 const require = createRequire(import.meta.url)
-const { withThestralUI } = require('@thestralui/next-plugin')
+const { thestraluiWebpackPlugins } = require('thestralui-loader')
 
 Error.stackTraceLimit = Infinity
 
@@ -14,11 +14,17 @@ if (process.env.NODE_ENV === 'development') {
 // process.env.THESTRALUI_ENABLE_DYNAMIC_LOAD = '1'
 
 const plugins = [
-  withThestralUI({ useThestralUISVG: true }),
   (config) => {
     return {
       ...config,
       webpack(webpackConfig, options) {
+        const { isServer, dev, webpack } = options
+        webpackConfig.plugins.push(
+          ...thestraluiWebpackPlugins(
+            { isServer, dev, webpack },
+            { useThestralUISVG: true }
+          )
+        )
         webpackConfig.resolve.alias ??= {}
         webpackConfig.resolve.alias['@react-native/assets-registry/registry$'] =
           'react-native-web/dist/modules/AssetRegistry'

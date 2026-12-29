@@ -9,17 +9,17 @@
   "dependencies": {
     "@my/ui": "workspace:^",
     "@react-navigation/native": "8.0.0-alpha.51",
-    "@thestralui/animations-react-native": "workspace:*",
-    "@thestralui/colors": "workspace:*",
     "@thestralui/font-inter": "workspace:*",
-    "@thestralui/local-icons": "workspace:*",
-    "@thestralui/shorthands": "workspace:*",
+    "@thestralui/native": "workspace:*",
+    "@thestralui/palettes": "workspace:*",
+    "@thestralui/presets": "workspace:*",
     "@thestralui/themes": "workspace:*",
     "burnt": "^0.13.0",
     "expo-constants": "~58.0.12",
     "expo-linking": "~58.0.13",
     "react-native-safe-area-context": "5.10.1",
-    "solito": "^4.3.0"
+    "solito": "^4.3.0",
+    "thestralui": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

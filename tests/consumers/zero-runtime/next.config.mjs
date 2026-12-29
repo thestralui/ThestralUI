@@ -1,4 +1,4 @@
-import { withThestralUI } from '@thestralui/next-plugin'
+import { thestraluiWebpackPlugins } from 'thestralui-loader'
 import { unlinkSync, writeFileSync } from 'node:fs'
 
 import { fileURLToPath } from 'node:url'
@@ -43,16 +43,15 @@ class ArtifactAdversary {
 const adversaryMode =
   fixture === 'global-missing' ? 'missing' : fixture === 'global-stale' ? 'stale' : null
 
-export default withThestralUI({
-  // see thestralui.build.ts
-})({
+export default {
   reactStrictMode: false,
   distDir: fixture === 'zero' ? '.next' : `.next-${fixture}`,
   pageExtensions: [`${pageSuffix}.tsx`],
   typescript: { ignoreBuildErrors: true },
-  webpack: (config, { isServer }) => {
+  webpack(config, { isServer, dev, webpack }) {
+    config.plugins.push(...thestraluiWebpackPlugins({ isServer, dev, webpack }))
     if (adversaryMode && !isServer)
       config.plugins.push(new ArtifactAdversary(adversaryMode))
     return config
   },
-})
+}

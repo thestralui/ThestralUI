@@ -1,4 +1,4 @@
-import { Toast, useToasts } from '@thestralui/toast'
+import { Toast, useToasts } from 'thestralui/toast'
 import { XStack, YStack } from 'thestralui'
 
 export const NativeToast = () => {

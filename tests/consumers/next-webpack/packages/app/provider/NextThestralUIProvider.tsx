@@ -1,9 +1,8 @@
 'use client'
 
-import '@thestralui/core/reset.css'
+import 'thestralui/reset.css'
 import '@thestralui/font-inter/css/400.css'
 import '@thestralui/font-inter/css/700.css'
-import '@thestralui/polyfill-dev'
 
 import type { ReactNode } from 'react'
 import { useServerInsertedHTML } from 'next/navigation'

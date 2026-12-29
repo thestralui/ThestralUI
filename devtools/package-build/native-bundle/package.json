@@ -1,5 +1,5 @@
 {
-  "name": "@thestralui/native-bundle",
+  "name": "@thestralui/build-native",
   "version": "4.1.0",
   "description": "Vite-based bundler for creating native CommonJS bundles for ThestralUI packages",
   "license": "UNLICENSED",
@@ -11,7 +11,6 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "src/index.ts",
-  "publishConfig": {},
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch"
@@ -21,5 +20,6 @@
   },
   "devDependencies": {
     "esbuild": "0.28.1"
-  }
+  },
+  "private": true
 }

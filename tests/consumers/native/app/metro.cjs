@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { readFileSync, realpathSync, writeFileSync } = require('node:fs')
+const { readdirSync, readFileSync, realpathSync, writeFileSync } = require('node:fs')
 const { join, resolve } = require('node:path')
 
 function runtimeTarget(conditions, mode) {
@@ -18,6 +18,7 @@ function runtimeTarget(conditions, mode) {
 function rendererTargets(cwd, packages) {
   const targets = new Map()
   for (const name of packages) {
+    const before = targets.size
     const base = join(cwd, 'node_modules', name)
     const manifest = JSON.parse(readFileSync(join(base, 'package.json'), 'utf8'))
     const exports = Object.keys(manifest.exports).some((key) => key.startsWith('.'))
@@ -32,19 +33,44 @@ function rendererTargets(cwd, packages) {
         /\.d\.[cm]?ts$/.test(target)
       )
         continue
-      // This setup entry registers the optional One router's portal and exports no renderer.
-      if (name === '@thestralui/native' && subpath === './setup-one-portal') continue
-      assert(
-        !subpath.includes('*'),
-        'Enumerate wildcard native renderer ' + name + '/' + subpath
+      const mode = requireTarget ? 'require' : 'import'
+      const register = (route, file) => {
+        const specifier = route === '.' ? name : name + '/' + route.slice(2)
+        targets.set(specifier, { path: resolve(base, file), mode })
+      }
+      if (!subpath.includes('*')) {
+        register(subpath, target)
+        continue
+      }
+
+      // Enumerate the packed files, including nested paths. A more specific
+      // export (including a null private subpath) wins over a wildcard.
+      const [prefix, suffix] = target.split('*')
+      assert(prefix && suffix, 'Expected a wildcard native target for ' + name + subpath)
+      const specific = Object.keys(exports).filter(
+        (key) => key.endsWith('*') && key.length > subpath.length
       )
-      const specifier = subpath === '.' ? name : name + '/' + subpath.slice(2)
-      targets.set(specifier, {
-        path: resolve(base, target),
-        mode: requireTarget ? 'require' : 'import',
-      })
+      let matched = 0
+      for (const relative of readdirSync(base, { recursive: true })) {
+        const file = './' + relative
+        if (!file.startsWith(prefix) || !file.endsWith(suffix)) continue
+        const route = subpath.replace('*', file.slice(prefix.length, -suffix.length))
+        if (
+          Object.hasOwn(exports, route) ||
+          specific.some((key) => route.startsWith(key.slice(0, -1)))
+        )
+          continue
+        register(route, file)
+        matched++
+      }
+      assert(matched > 0, 'Empty native export wildcard ' + name + subpath)
     }
-    assert(targets.has(name), name + ' has no native root')
+    if (/^@thestralui\/(core|web|native|ui)$/.test(name)) {
+      assert(!Object.hasOwn(exports, '.'), name + ' must not expose a root')
+      assert(targets.size > before, name + ' has no native entries')
+    } else {
+      assert(targets.has(name), name + ' has no native root')
+    }
   }
   return targets
 }

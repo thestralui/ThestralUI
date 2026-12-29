@@ -1,6 +1,6 @@
 'use client'
 
-import { ThestralUIProvider as Provider } from '@thestralui/core'
+import { ThestralUIProvider as Provider } from 'thestralui/styling'
 import { ThemeProvider, useRootTheme } from 'thestralui/theme-persistence'
 import { useServerInsertedHTML } from 'next/navigation'
 import { StyleSheet } from 'react-native'

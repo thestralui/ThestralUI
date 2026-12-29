@@ -1,5 +1,5 @@
-import { animations } from '@thestralui/config/animations-css'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
+import { animations } from 'thestralui/animations/css'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
 import { createThestralUI } from 'thestralui'
 
 const config = createThestralUI({

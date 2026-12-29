@@ -20,8 +20,8 @@ exports[`Package.json exports support > should build app package for both web an
 } from '@my/ui'
 import { SwitchRouterButton } from '@my/ui/components/SwitchRouterButton'
 import { SwitchThemeButton } from '@my/ui/components/SwitchThemeButton'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons'
+import { LinearGradient } from 'thestralui/gradient'
+import { Activity, Check, ChevronDown, ChevronUp } from 'thestralui/icons'
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'
@@ -33,23 +33,23 @@ function __ThestralUINativeStyle2238() { return __ThestralUINativeStyle2238._ ??
 function __ThestralUINativeStyle3499() { return __ThestralUINativeStyle3499._ ?? (__ThestralUINativeStyle3499._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3499();
 function __ThestralUINativeStyle4052() { return __ThestralUINativeStyle4052._ ?? (__ThestralUINativeStyle4052._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4052();
 function __ThestralUINativeStyle5146() { return __ThestralUINativeStyle5146._ ?? (__ThestralUINativeStyle5146._ = {"flexDirection":"column","flex":1,"flexGrow":1,"flexShrink":1,"flexBasis":0,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5146();
-const __ThestralUIStableView5146 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5146._ ?? __ThestralUINativeStyle5146(), { "backgroundColor": _theme["background"]?.get() }], true, false);
+const __ThestralUIStableView5146 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5146._ ?? __ThestralUINativeStyle5146(), { "backgroundColor": _theme["background"]?.get() }], true, false);
 function __ThestralUINativeStyle5601() { return __ThestralUINativeStyle5601._ ?? (__ThestralUINativeStyle5601._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5601();
 function __ThestralUINativeStyle5866() { return __ThestralUINativeStyle5866._ ?? (__ThestralUINativeStyle5866._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle5866();
 function __ThestralUINativeStyle5891() { return __ThestralUINativeStyle5891._ ?? (__ThestralUINativeStyle5891._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle5891();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText5891 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5891._ ?? __ThestralUINativeStyle5891(), { "color": _theme["color-11"]?.get() }], true, false);
+const __ThestralUIStableText5891 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5891._ ?? __ThestralUINativeStyle5891(), { "color": _theme["color-11"]?.get() }], true, false);
 function __ThestralUINativeStyle5982() { return __ThestralUINativeStyle5982._ ?? (__ThestralUINativeStyle5982._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle5982();
-const __ThestralUIStableText5982 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5982._ ?? __ThestralUINativeStyle5982(), { "color": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableText5982 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5982._ ?? __ThestralUINativeStyle5982(), { "color": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle6134() { return __ThestralUINativeStyle6134._ ?? (__ThestralUINativeStyle6134._ = {"flexShrink":1,"alignSelf":"stretch","borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"flexGrow":1,"flexBasis":0,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6134();
-const __ThestralUIStableView6134 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6134._ ?? __ThestralUINativeStyle6134(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableView6134 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6134._ ?? __ThestralUINativeStyle6134(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle6156() { return __ThestralUINativeStyle6156._ ?? (__ThestralUINativeStyle6156._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6156();
-const __ThestralUIStableText6156 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6156._ ?? __ThestralUINativeStyle6156(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText6156 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6156._ ?? __ThestralUINativeStyle6156(), { "color": _theme["color"]?.get() }], true, false);
 function __ThestralUINativeStyle6281() { return __ThestralUINativeStyle6281._ ?? (__ThestralUINativeStyle6281._ = {"flexShrink":1,"alignSelf":"stretch","borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"flexGrow":1,"flexBasis":0,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6281();
-const __ThestralUIStableView6281 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6281._ ?? __ThestralUINativeStyle6281(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableView6281 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6281._ ?? __ThestralUINativeStyle6281(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle7195() { return __ThestralUINativeStyle7195._ ?? (__ThestralUINativeStyle7195._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7195();
 function __ThestralUINativeStyle7224() { return __ThestralUINativeStyle7224._ ?? (__ThestralUINativeStyle7224._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7224();
-const __ThestralUIStableText7224 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7224._ ?? __ThestralUINativeStyle7224(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText7224 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7224._ ?? __ThestralUINativeStyle7224(), { "color": _theme["color"]?.get() }], true, false);
 
 export function SelectDemo() {
   return (
@@ -364,8 +364,8 @@ import {
 } from '@my/ui'
 import { SwitchRouterButton } from '@my/ui/components/SwitchRouterButton'
 import { SwitchThemeButton } from '@my/ui/components/SwitchThemeButton'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons'
+import { LinearGradient } from 'thestralui/gradient'
+import { Activity, Check, ChevronDown, ChevronUp } from 'thestralui/icons'
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'
@@ -680,8 +680,8 @@ exports[`Package.json exports support > should recognize imports from path-speci
 } from '@my/ui'
 import { SwitchRouterButton } from '@my/ui/components/SwitchRouterButton'
 import { SwitchThemeButton } from '@my/ui/components/SwitchThemeButton'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons'
+import { LinearGradient } from 'thestralui/gradient'
+import { Activity, Check, ChevronDown, ChevronUp } from 'thestralui/icons'
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'
@@ -693,23 +693,23 @@ function __ThestralUINativeStyle2238() { return __ThestralUINativeStyle2238._ ??
 function __ThestralUINativeStyle3499() { return __ThestralUINativeStyle3499._ ?? (__ThestralUINativeStyle3499._ = {"flexDirection":"column","position":"absolute","right":0,"top":0,"bottom":0,"alignItems":"center","justifyContent":"center","width":16,"pointerEvents":"none"}); } __ThestralUINativeStyle3499();
 function __ThestralUINativeStyle4052() { return __ThestralUINativeStyle4052._ ?? (__ThestralUINativeStyle4052._ = {"flexDirection":"column","zIndex":10}); } __ThestralUINativeStyle4052();
 function __ThestralUINativeStyle5146() { return __ThestralUINativeStyle5146._ ?? (__ThestralUINativeStyle5146._ = {"flexDirection":"column","flex":1,"flexGrow":1,"flexShrink":1,"flexBasis":0,"justifyContent":"center","alignItems":"center","gap":32,"padding":16}); } __ThestralUINativeStyle5146();
-const __ThestralUIStableView5146 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5146._ ?? __ThestralUINativeStyle5146(), { "backgroundColor": _theme["background"]?.get() }], true, false);
+const __ThestralUIStableView5146 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle5146._ ?? __ThestralUINativeStyle5146(), { "backgroundColor": _theme["background"]?.get() }], true, false);
 function __ThestralUINativeStyle5601() { return __ThestralUINativeStyle5601._ ?? (__ThestralUINativeStyle5601._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle5601();
 function __ThestralUINativeStyle5866() { return __ThestralUINativeStyle5866._ ?? (__ThestralUINativeStyle5866._ = {"flexDirection":"column","gap":16}); } __ThestralUINativeStyle5866();
 function __ThestralUINativeStyle5891() { return __ThestralUINativeStyle5891._ ?? (__ThestralUINativeStyle5891._ = {"fontFamily":"InterBold","margin":0,"fontSize":46,"letterSpacing":-3,"lineHeight":56,"textTransform":"none","textAlign":"center"}); } __ThestralUINativeStyle5891();
 const __ThestralUINativeText = require('react-native').Text;
-const __ThestralUIStableText5891 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5891._ ?? __ThestralUINativeStyle5891(), { "color": _theme["color-11"]?.get() }], true, false);
+const __ThestralUIStableText5891 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5891._ ?? __ThestralUINativeStyle5891(), { "color": _theme["color-11"]?.get() }], true, false);
 function __ThestralUINativeStyle5982() { return __ThestralUINativeStyle5982._ ?? (__ThestralUINativeStyle5982._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle5982();
-const __ThestralUIStableText5982 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5982._ ?? __ThestralUINativeStyle5982(), { "color": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableText5982 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle5982._ ?? __ThestralUINativeStyle5982(), { "color": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle6134() { return __ThestralUINativeStyle6134._ ?? (__ThestralUINativeStyle6134._ = {"flexShrink":1,"alignSelf":"stretch","borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"flexGrow":1,"flexBasis":0,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6134();
-const __ThestralUIStableView6134 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6134._ ?? __ThestralUINativeStyle6134(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableView6134 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6134._ ?? __ThestralUINativeStyle6134(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle6156() { return __ThestralUINativeStyle6156._ ?? (__ThestralUINativeStyle6156._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle6156();
-const __ThestralUIStableText6156 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6156._ ?? __ThestralUINativeStyle6156(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText6156 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle6156._ ?? __ThestralUINativeStyle6156(), { "color": _theme["color"]?.get() }], true, false);
 function __ThestralUINativeStyle6281() { return __ThestralUINativeStyle6281._ ?? (__ThestralUINativeStyle6281._ = {"flexShrink":1,"alignSelf":"stretch","borderStyle":"solid","borderTopWidth":0,"borderRightWidth":0,"borderBottomWidth":1,"borderLeftWidth":0,"flex":1,"flexGrow":1,"flexBasis":0,"height":0,"maxHeight":0,"transform":[{"translateY":-0.5}]}); } __ThestralUINativeStyle6281();
-const __ThestralUIStableView6281 = require('@thestralui/core')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6281._ ?? __ThestralUINativeStyle6281(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
+const __ThestralUIStableView6281 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeView, (_theme, expressions) => [__ThestralUINativeStyle6281._ ?? __ThestralUINativeStyle6281(), { "borderTopColor": _theme["color-10"]?.get(), "borderRightColor": _theme["color-10"]?.get(), "borderBottomColor": _theme["color-10"]?.get(), "borderLeftColor": _theme["color-10"]?.get() }], true, false);
 function __ThestralUINativeStyle7195() { return __ThestralUINativeStyle7195._ ?? (__ThestralUINativeStyle7195._ = {"flexDirection":"row","gap":8}); } __ThestralUINativeStyle7195();
 function __ThestralUINativeStyle7224() { return __ThestralUINativeStyle7224._ ?? (__ThestralUINativeStyle7224._ = {"fontFamily":"Inter","fontSize":14,"lineHeight":20,"textAlign":"center"}); } __ThestralUINativeStyle7224();
-const __ThestralUIStableText7224 = require('@thestralui/core')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7224._ ?? __ThestralUINativeStyle7224(), { "color": _theme["color"]?.get() }], true, false);
+const __ThestralUIStableText7224 = require('thestralui/compiled')._withStableStyle(__ThestralUINativeText, (_theme, expressions) => [__ThestralUINativeStyle7224._ ?? __ThestralUINativeStyle7224(), { "color": _theme["color"]?.get() }], true, false);
 
 export function SelectDemo() {
   return (
@@ -1022,8 +1022,8 @@ import {
 } from '@my/ui'
 import { SwitchRouterButton } from '@my/ui/components/SwitchRouterButton'
 import { SwitchThemeButton } from '@my/ui/components/SwitchThemeButton'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Activity, Check, ChevronDown, ChevronUp } from '@thestralui/local-icons'
+import { LinearGradient } from 'thestralui/gradient'
+import { Activity, Check, ChevronDown, ChevronUp } from 'thestralui/icons'
 import React, { useState } from 'react'
 import { Platform } from 'react-native'
 import { useLink } from 'solito/navigation'

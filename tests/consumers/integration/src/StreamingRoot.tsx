@@ -1,5 +1,5 @@
 import { Suspense, use, useEffect, useState } from 'react'
-import { ThestralUIProvider, Text, View } from '@thestralui/core'
+import { ThestralUIProvider, Text, View } from 'thestralui/styling'
 
 import config from './thestralui.config'
 
