@@ -284,3 +284,70 @@ test('built-in adapters respect platform boundaries and narrow host exceptions b
   expect(results).toContain('wrong.ts | ring | ../../../ui/src/index → ui')
   expect(results.split('\n').every((line) => line.includes('wrong.ts |'))).toBe(true)
 })
+
+test('each unmanifested integration owns exactly its own peer including types and declarations', () => {
+  const dir = 'packages/integrations/system-ui/'
+  const results = audit({
+    ...transition,
+    [dir + 'burnt/src/index.ts']: "export {toast} from 'burnt'; export * from './local'",
+    [dir + 'burnt/src/local.ts']: "import type {Toast} from 'burnt'",
+    [dir + 'burnt/src/other.ts']:
+      "require('@expo/ui/swift-ui'); export * from '../../zeego/src/index'",
+    [dir + 'burnt/types/index.d.ts']: "export type View = import('expo-blur').BlurView",
+    [dir + 'zeego/src/index.ts']: "export * from 'zeego/dropdown-menu'",
+    [dir + 'zeego/src/ui.ts']: "require('../../../../ui/src/index')",
+    [dir + 'burnt/src/host.ts']:
+      "import type {Host} from '../../../../platforms/native/src/rendering/host'",
+    'packages/integrations/input/burnt/src/index.ts': "require('burnt')",
+  })
+  expect(results).toContain('other.ts | dependency | @expo/ui/swift-ui')
+  expect(results).toContain(
+    'other.ts | ring | ../../zeego/src/index → integrations/system-ui/zeego'
+  )
+  expect(results).toContain('index.d.ts | dependency | expo-blur')
+  expect(results).toContain('ui.ts | ring | ../../../../ui/src/index → ui')
+  expect(results).toContain(
+    'host.ts | ring | ../../../../platforms/native/src/rendering/host → platforms/native'
+  )
+  expect(results).toContain('input/burnt | unclassified')
+  expect(results).not.toContain('system-ui/burnt/src/index.ts |')
+  expect(results).not.toContain('local.ts |')
+  expect(results).not.toContain('zeego/src/index.ts |')
+})
+
+test('a web entry cannot reuse a native-only integration helper or explicitly import its native twin', () => {
+  const dir = 'packages/integrations/rendering/legend-list/src/'
+  const files = {
+    ...transition,
+    [dir + 'index.native.ts']: "export * from './adapter'",
+    [dir + 'adapter.ts']: "export {View} from 'react-native'",
+    [dir + 'browser.native.ts']: "export {Text} from 'react-native'",
+    [dir + 'index.ts']: "export {LegendList} from '@legendapp/list/react'",
+  }
+  expect(audit(files)).toBe('')
+  const results = audit({
+    ...files,
+    [dir + 'index.ts']: "export * from './adapter'; require('./browser.native')",
+  })
+  expect(results).toContain('adapter.ts | dependency | react-native')
+  expect(results).toContain('browser.native.ts | dependency | react-native')
+})
+
+test('native inputs follow the integration inventory before the package switch', () => {
+  const dir = 'packages/integrations/system-ui/expo-modules/'
+  const results = audit({
+    ...transition,
+    [dir + 'ios/Widget.swift']: 'import ExpoModulesCore',
+    [dir + 'ios/WidgetShell.swift']: 'import ExpoModulesCore',
+    [dir + 'android/Widget.kt']: 'import androidx.lifecycle.Lifecycle',
+    [dir + 'cpp/CMakeLists.txt']: 'find_package(fbjni REQUIRED)',
+    [dir + 'ios/Widget.podspec']: "s.dependency 'ExpoModulesCore'",
+    [dir + 'plugin/typography.cjs']: "const expo = require('expo/config-plugins')",
+    'packages/integrations/styling/nitro-style-engine/android/library.cmake':
+      'find_package(react-native-nitro-modules REQUIRED)\nfind_package(Unknown REQUIRED)',
+  })
+  expect(results).toContain('Widget.swift | expo-view-body | ExpoModulesCore')
+  expect(results).toContain('CMakeLists.txt | native-dependency | fbjni')
+  expect(results).toContain('library.cmake | unknown-native-dependency | Unknown')
+  expect(results.split('\n')).toHaveLength(3)
+})

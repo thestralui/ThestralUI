@@ -98,7 +98,7 @@ export function allowsExternal(
     spec.startsWith('react-native/Libraries/') ||
     spec.startsWith('react-native/src/')
   ) {
-    if (ring === 'integrations/styling/nitro-style-engine') return true
+    if (ring === 'integrations/styling/nitro-style-engine') return native
     return (
       ring === 'platforms/native' &&
       file.endsWith('/input/pressability.ts') &&

@@ -38,7 +38,7 @@
     "thestralui": ["react"]
   },
   "native": {
-    "integrations/styling/nitro-style-engine": ["folly", "jsi", "fbjni", "react/renderer", "React-jsi", "React-callinvoker", "NitroModules", "react-native-nitro-modules"],
+    "integrations/styling/nitro-style-engine": ["folly", "jsi", "fbjni", "react/renderer", "React-jsi", "React-callinvoker", "ReactAndroid", "NitroModules", "react-native-nitro-modules"],
     "integrations/system-ui/expo-modules": ["ExpoModulesCore", "expo.modules", "expo-module-gradle-plugin", "androidx", "com.google.android.material", "com.facebook.fresco", "com.facebook.drawee"],
     "platforms/native": ["com.facebook.react", "React-Core"]
   },

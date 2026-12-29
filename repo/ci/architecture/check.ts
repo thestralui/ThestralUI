@@ -12,6 +12,7 @@ import {
 } from '../../../ci/probes/architecture/project'
 import ciRoot from './ci-root.json'
 import { compilePortable, emitPortable, parseFile } from './declarations'
+import { integrationGraph, integrationOwners, projectedIntegration } from './integrations'
 import { inspectNative } from './native'
 import {
   allowsExternal,
@@ -40,7 +41,11 @@ function nativeOnly(project: Project) {
   const other = new Set<Source>()
   const entries = new Map<Workspace, Source>()
   for (const file of project.files) {
-    if (owner(file.pkg).startsWith('integrations/')) entries.set(file.pkg, file)
+    if (
+      owner(file.pkg).startsWith('integrations/') ||
+      projectedIntegration.has(file.path)
+    )
+      entries.set(file.pkg, file)
   }
   for (const condition of platforms) {
     const reached = new Set<Source>()
@@ -82,15 +87,24 @@ export function inspect(root: string, paths: string[]) {
       manifest: {},
     })
   )
+  const integrations = integrationOwners(paths, packages)
+  const authored = integrationGraph(root, paths, integrations)
   const find = (path: string) =>
     packages.find((pkg) => path.startsWith(pkg.dir + '/')) ??
-    pending.find((pkg) => path.startsWith(pkg.dir + '/src/'))
+    pending.find((pkg) => path.startsWith(pkg.dir + '/src/')) ??
+    integrations.find((pkg) => path.startsWith(pkg.dir + '/'))
   const findings: Record<string, number> = {}
   function emit(path: string, rule: string, detail: string) {
     const key = [path, rule, detail.replaceAll(root + '/', '').replace(/\s+/g, ' ')].join(
       ' | '
     )
     findings[key] = (findings[key] ?? 0) + 1
+  }
+
+  for (const pkg of integrations) {
+    const ring = owner(pkg)
+    if (!validOwner(ring)) emit(pkg.dir, 'unclassified', ring)
+    inspectNative(root, pkg, ring, paths, emit)
   }
 
   for (const pkg of packages) {
@@ -202,10 +216,12 @@ export function inspect(root: string, paths: string[]) {
           Boolean(ts.findAncestor(node, ts.isFunctionLike)))
       if (
         !allowsExternal(
-          ring,
+          projectedIntegration.get(path) ?? ring,
           specifier,
           path,
-          native.has(file) || /\.native\.d\.[cm]?ts$/.test(path),
+          native.has(file) ||
+            authored.native.has(file) ||
+            (!authored.files.has(path) && /\.native\.d\.[cm]?ts$/.test(path)),
           lazy
         )
       )
@@ -246,7 +262,8 @@ export function inspect(root: string, paths: string[]) {
     )
       portable.push(path)
     // Include aliases, generated declarations, entry shims and consumers outside src.
-    const file = parseFile(root, library ? pkg : external, path)
+    const file =
+      authored.files.get(path) ?? parseFile(root, library ? pkg : external, path)
     inspectFile(file)
   }
   for (const pkg of packages) {
