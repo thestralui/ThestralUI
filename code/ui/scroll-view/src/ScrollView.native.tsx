@@ -1,3 +1,4 @@
+import { scrollRegion } from './scrollRegion'
 import type {
   GetProps,
   GetRef,
@@ -71,40 +72,16 @@ const ScrollViewNative = React.forwardRef<ScrollViewInstance, NativeScrollViewPr
         ? controlHost('ScrollFocusRegion')
         : null
     )
-    // The outer region receives native reader-focus events from the scroll
-    // pane. Keep parent-facing dimensions and margins on that region only.
-    let frame: ReactNativeScrollViewProps['style']
-    let scrollStyle = props.style
-    if (Region) {
-      const layout: Record<string, unknown> = { flexGrow: 1, flexShrink: 1 }
-      const pane: Record<string, unknown> = {}
-      const style = Object.assign({}, ...([props.style] as unknown[]).flat(Infinity))
-      for (const key in style) {
-        const owner =
-          /^(flex|alignSelf|margin|width|height|minWidth|maxWidth|minHeight|maxHeight|position|inset|top|bottom|left|right|start|end|zIndex)/.test(
-            key
-          )
-            ? layout
-            : pane
-        owner[key] = style[key]
-      }
-      // Keep the scroll pane bounded inside the region as well. A short
-      // menu must be able to opt out of the default growing scroll viewport.
-      if (style.flexGrow != null) pane.flexGrow = style.flexGrow
-      if (style.flexShrink != null) pane.flexShrink = style.flexShrink
-      frame = layout
-      scrollStyle = pane
-    }
+    const { frame, scrollStyle, overScrollMode } = scrollRegion(
+      props,
+      !!Region,
+      Platform.OS
+    )
     const scroll = (
       <ReactNativeScrollView
         {...props}
         style={scrollStyle}
-        // Android's edge stretch can intercept successive taps on a form even
-        // after its scroll offset has settled. Honor the same opt-out as iOS.
-        overScrollMode={
-          props.overScrollMode ??
-          (Platform.OS === 'android' && props.bounces === false ? 'never' : undefined)
-        }
+        overScrollMode={overScrollMode}
         ref={ref}
         contentContainerStyle={
           (piece

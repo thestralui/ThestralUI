@@ -12,9 +12,15 @@
     "platforms/native/src/system-ui/controls.ts": {
       "../../../../core/src/controls/decide": "./controlDecisions"
     },
+    "platforms/web/src/environment/PixelRatio/index.tsx": {
+      "../Dimensions": "../Dimensions/index"
+    },
     "platforms/web/src/environment/keyboard-visible.ts": {
       "../../../../contracts/src/environment/insets": "@thestralui/react-native-types",
       "./keyboard-frame": "@thestralui/web/keyboard-frame"
+    },
+    "platforms/web/src/environment/useWindowDimensions/index.tsx": {
+      "../Dimensions": "../Dimensions/index"
     },
     "platforms/web/src/environment/window-size.ts": {
       "../../../../contracts/src/environment/viewport": "./types",
@@ -22,6 +28,21 @@
     },
     "platforms/web/src/input/pan/types.ts": {
       "./gesture": "@thestralui/react-native-types"
+    },
+    "platforms/web/src/react-native-compat/DeviceInfo/index.tsx": {
+      "../../environment/Dimensions": "../Dimensions/index"
+    },
+    "platforms/web/src/react-native-compat/index.tsx": {
+      "../environment/Dimensions": "./Dimensions/index"
+    },
+    "platforms/web/src/react-native-compat/without-animated.tsx": {
+      "../environment/Dimensions": "./Dimensions/index"
+    },
+    "platforms/web/src/rendering/Text/index.tsx": {
+      "../host-styles": "@thestralui/web/typography"
+    },
+    "platforms/web/src/rendering/createElement/index.tsx": {
+      "../host-styles": "@thestralui/web"
     },
     "platforms/web/src/rendering/dom/index.tsx": {
       "./modules/createDOMProps/index": "./modules/createDOMProps/index"
@@ -34,6 +55,9 @@
     },
     "platforms/web/src/rendering/layout.tsx": {
       "../environment/constants": "@thestralui/constants"
+    },
+    "platforms/web/src/system-ui/controls.tsx": {
+      "./control-props": "@thestralui/react-native-types"
     }
   },
   "contracts": {
@@ -107,8 +131,24 @@
     "native/src/environment/media.ts": "core/react-native-media-driver/src/nativeMedia.ts",
     "native/src/environment/readPlatform.ts": "core/constants/src/readPlatform.native.ts",
     "native/src/environment/viewport.ts": "core/use-window-dimensions/src/helpers.native.ts",
+    "native/src/input/pressability.ts": [
+      "core/web/src/helpers/pressability.ts",
+      "ui/react-native-web/src/pressability.ts"
+    ],
+    "native/src/input/responders.ts": "ui/react-native-web/src/nativeResponders.ts",
+    "native/src/rendering/mobile-control.ts": "ui/react-native-web/src/mobileControl.ts",
+    "native/src/rendering/scroll-region.ts": "ui/scroll-view/src/scrollRegion.ts",
     "native/src/styling/color.ts": "core/normalize-css-color/src/index.native.ts",
     "native/src/system-ui/controls.ts": "core/constants/src/controlHosts.ts",
+    "web/src/device/AccessibilityInfo/index.tsx": "packages/react-native-web-lite/src/AccessibilityInfo/index.tsx",
+    "web/src/device/Clipboard/index.tsx": "packages/react-native-web-lite/src/Clipboard/index.tsx",
+    "web/src/device/Linking/index.tsx": "packages/react-native-web-lite/src/Linking/index.tsx",
+    "web/src/device/Share/index.tsx": "packages/react-native-web-lite/src/Share/index.tsx",
+    "web/src/environment/Appearance/index.tsx": "packages/react-native-web-lite/src/Appearance/index.tsx",
+    "web/src/environment/Dimensions.tsx": "packages/react-native-web-lite/src/Dimensions/index.tsx",
+    "web/src/environment/I18nManager/index.tsx": "packages/react-native-web-lite/src/I18nManager/index.tsx",
+    "web/src/environment/Keyboard/index.tsx": "packages/react-native-web-lite/src/Keyboard/index.tsx",
+    "web/src/environment/PixelRatio/index.tsx": "packages/react-native-web-lite/src/PixelRatio/index.tsx",
     "web/src/environment/constants.ts": "core/constants/src/constants.ts",
     "web/src/environment/dimensions-api.ts": [
       "packages/react-native-web-lite/src/Dimensions/dimensionsApi.ts",
@@ -117,6 +157,8 @@
     "web/src/environment/keyboard-visible.ts": "core/use-keyboard-visible/src/useKeyboardVisible.ts",
     "web/src/environment/readPlatform.ts": "core/constants/src/readPlatform.ts",
     "web/src/environment/sheet-viewport.ts": "ui/sheet/src/webViewport.ts",
+    "web/src/environment/useColorScheme/index.tsx": "packages/react-native-web-lite/src/useColorScheme/index.tsx",
+    "web/src/environment/useWindowDimensions/index.tsx": "packages/react-native-web-lite/src/useWindowDimensions/index.tsx",
     "web/src/environment/viewport.ts": [
       "packages/react-native-web-lite/src/Dimensions/viewport.ts",
       "ui/react-native-web/src/viewport.ts",
@@ -129,6 +171,10 @@
     "web/src/environment/webEnvironment.ts": "core/constants/src/webEnvironment.ts",
     "web/src/environment/webPlatform.ts": "core/constants/src/webPlatform.ts",
     "web/src/environment/window-size.ts": "core/use-window-dimensions/src/helpers.ts",
+    "web/src/input/Pressable/index.tsx": "packages/react-native-web-lite/src/Pressable/index.tsx",
+    "web/src/input/TouchableNativeFeedback.tsx": "packages/react-native-web-lite/src/TouchableNativeFeedback.tsx",
+    "web/src/input/TouchableOpacity.tsx": "packages/react-native-web-lite/src/TouchableOpacity.tsx",
+    "web/src/input/TouchableWithoutFeedback.tsx": "packages/react-native-web-lite/src/TouchableWithoutFeedback.tsx",
     "web/src/input/createEventHandle/index.tsx": "core/react-native-web-internals/src/modules/createEventHandle/index.tsx",
     "web/src/input/modality/index.tsx": "core/react-native-web-internals/src/modules/modality/index.tsx",
     "web/src/input/pan/PanResponder.ts": "core/react-native-pan-responder/src/PanResponder.ts",
@@ -146,6 +192,119 @@
     "web/src/input/responder/utils.ts": "core/react-native-use-responder-events/src/utils.ts",
     "web/src/input/useEvent/index.tsx": "core/react-native-web-internals/src/modules/useEvent/index.tsx",
     "web/src/input/useHover/index.tsx": "core/react-native-web-internals/src/modules/useHover/index.tsx",
+    "web/src/react-native-compat/Alert/index.tsx": "packages/react-native-web-lite/src/Alert/index.tsx",
+    "web/src/react-native-compat/AppState/index.tsx": "packages/react-native-web-lite/src/AppState/index.tsx",
+    "web/src/react-native-compat/BackHandler/index.tsx": "packages/react-native-web-lite/src/BackHandler/index.tsx",
+    "web/src/react-native-compat/DeviceEmitter.ts": "packages/react-native-web-lite/src/DeviceEmitter.ts",
+    "web/src/react-native-compat/DeviceInfo/index.tsx": "packages/react-native-web-lite/src/DeviceInfo/index.tsx",
+    "web/src/react-native-compat/FlatList.tsx": "packages/react-native-web-lite/src/FlatList.tsx",
+    "web/src/react-native-compat/KeyboardAvoidingView/index.tsx": "packages/react-native-web-lite/src/KeyboardAvoidingView/index.tsx",
+    "web/src/react-native-compat/Libraries/Pressability/Pressability.ts": "packages/react-native-web-lite/src/Libraries/Pressability/Pressability.ts",
+    "web/src/react-native-compat/Libraries/Pressability/usePressability.ts": "packages/react-native-web-lite/src/Libraries/Pressability/usePressability.ts",
+    "web/src/react-native-compat/LogBox/index.tsx": "packages/react-native-web-lite/src/LogBox/index.tsx",
+    "web/src/react-native-compat/Modal/ModalAnimation.js": "packages/react-native-web-lite/src/Modal/ModalAnimation.js",
+    "web/src/react-native-compat/Modal/index.js": "packages/react-native-web-lite/src/Modal/index.js",
+    "web/src/react-native-compat/NativeModules/index.tsx": "packages/react-native-web-lite/src/NativeModules/index.tsx",
+    "web/src/react-native-compat/PanResponder/index.tsx": "packages/react-native-web-lite/src/PanResponder/index.tsx",
+    "web/src/react-native-compat/SectionList.tsx": "packages/react-native-web-lite/src/SectionList.tsx",
+    "web/src/react-native-compat/StatusBar/index.tsx": "packages/react-native-web-lite/src/StatusBar/index.tsx",
+    "web/src/react-native-compat/UnimplementedView.tsx": "packages/react-native-web-lite/src/UnimplementedView.tsx",
+    "web/src/react-native-compat/Vibration/index.tsx": "packages/react-native-web-lite/src/Vibration/index.tsx",
+    "web/src/react-native-compat/VirtualizedList.tsx": "packages/react-native-web-lite/src/VirtualizedList.tsx",
+    "web/src/react-native-compat/codegenNativeCommands.ts": "packages/react-native-web-lite/src/codegenNativeCommands.ts",
+    "web/src/react-native-compat/codegenNativeComponent.ts": "packages/react-native-web-lite/src/codegenNativeComponent.ts",
+    "web/src/react-native-compat/index.tsx": "packages/react-native-web-lite/src/index.tsx",
+    "web/src/react-native-compat/navigation.ts": "packages/react-native-web-lite/src/navigation.ts",
+    "web/src/react-native-compat/useLocaleContext/index.tsx": "packages/react-native-web-lite/src/useLocaleContext/index.tsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/Animated.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/Animated.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/AnimatedEvent.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/AnimatedEvent.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/AnimatedImplementation.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/AnimatedImplementation.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/AnimatedMock.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/AnimatedMock.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/Easing.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/Easing.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/NativeAnimatedHelper.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/NativeAnimatedHelper.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/NativeAnimatedModule.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/NativeAnimatedModule.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/NativeAnimatedTurboModule.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/NativeAnimatedTurboModule.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/SpringConfig.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/SpringConfig.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/animations/Animation.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/animations/Animation.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/animations/DecayAnimation.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/animations/DecayAnimation.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/animations/SpringAnimation.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/animations/SpringAnimation.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/animations/TimingAnimation.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/animations/TimingAnimation.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/bezier.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/bezier.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedFlatList.jsx": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedFlatList.jsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedImage.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedImage.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedScrollView.jsx": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedScrollView.jsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedSectionList.jsx": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedSectionList.jsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedText.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedText.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/components/AnimatedView.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/components/AnimatedView.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/createAnimatedComponent.jsx": "packages/react-native-web-lite/src/vendor/react-native/Animated/createAnimatedComponent.jsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedAddition.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedAddition.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedColor.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedColor.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedDiffClamp.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedDiffClamp.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedDivision.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedDivision.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedInterpolation.jsx": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedInterpolation.jsx",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedModulo.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedModulo.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedMultiplication.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedMultiplication.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedNode.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedNode.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedProps.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedProps.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedStyle.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedStyle.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedSubtraction.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedSubtraction.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedTracking.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedTracking.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedTransform.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedTransform.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedValue.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedValue.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedValueXY.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedValueXY.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/nodes/AnimatedWithChildren.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/nodes/AnimatedWithChildren.js",
+    "web/src/react-native-compat/vendor/react-native/Animated/useAnimatedProps.js": "packages/react-native-web-lite/src/vendor/react-native/Animated/useAnimatedProps.js",
+    "web/src/react-native-compat/vendor/react-native/Batchinator/index.js": "packages/react-native-web-lite/src/vendor/react-native/Batchinator/index.js",
+    "web/src/react-native-compat/vendor/react-native/EventEmitter/NativeEventEmitter.js": "packages/react-native-web-lite/src/vendor/react-native/EventEmitter/NativeEventEmitter.js",
+    "web/src/react-native-compat/vendor/react-native/EventEmitter/RCTDeviceEventEmitter.js": "packages/react-native-web-lite/src/vendor/react-native/EventEmitter/RCTDeviceEventEmitter.js",
+    "web/src/react-native-compat/vendor/react-native/FillRateHelper/index.js": "packages/react-native-web-lite/src/vendor/react-native/FillRateHelper/index.js",
+    "web/src/react-native-compat/vendor/react-native/PanResponder/index.js": "packages/react-native-web-lite/src/vendor/react-native/PanResponder/index.js",
+    "web/src/react-native-compat/vendor/react-native/ReactNative/ReactNativeFeatureFlags.js": "packages/react-native-web-lite/src/vendor/react-native/ReactNative/ReactNativeFeatureFlags.js",
+    "web/src/react-native-compat/vendor/react-native/SectionList/index.jsx": "packages/react-native-web-lite/src/vendor/react-native/SectionList/index.jsx",
+    "web/src/react-native-compat/vendor/react-native/TouchHistoryMath/index.js": "packages/react-native-web-lite/src/vendor/react-native/TouchHistoryMath/index.js",
+    "web/src/react-native-compat/vendor/react-native/TurboModule/TurboModuleRegistry.js": "packages/react-native-web-lite/src/vendor/react-native/TurboModule/TurboModuleRegistry.js",
+    "web/src/react-native-compat/vendor/react-native/Utilities/Platform.js": "packages/react-native-web-lite/src/vendor/react-native/Utilities/Platform.js",
+    "web/src/react-native-compat/vendor/react-native/Utilities/useMergeRefs.js": "packages/react-native-web-lite/src/vendor/react-native/Utilities/useMergeRefs.js",
+    "web/src/react-native-compat/vendor/react-native/Utilities/useRefEffect.js": "packages/react-native-web-lite/src/vendor/react-native/Utilities/useRefEffect.js",
+    "web/src/react-native-compat/vendor/react-native/ViewabilityHelper.ts": "packages/react-native-web-lite/src/vendor/react-native/ViewabilityHelper.ts",
+    "web/src/react-native-compat/vendor/react-native/VirtualizeUtils/index.js": "packages/react-native-web-lite/src/vendor/react-native/VirtualizeUtils/index.js",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedList/ChildListCollection.js": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedList/ChildListCollection.js",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedList/StateSafePureComponent.js": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedList/StateSafePureComponent.js",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedList/VirtualizedListCellRenderer.jsx": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedList/VirtualizedListCellRenderer.jsx",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedList/VirtualizedListContext.jsx": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedList/VirtualizedListContext.jsx",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedList/index.jsx": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedList/index.jsx",
+    "web/src/react-native-compat/vendor/react-native/VirtualizedSectionList/index.jsx": "packages/react-native-web-lite/src/vendor/react-native/VirtualizedSectionList/index.jsx",
+    "web/src/react-native-compat/vendor/react-native/deepDiffer/index.js": "packages/react-native-web-lite/src/vendor/react-native/deepDiffer/index.js",
+    "web/src/react-native-compat/vendor/react-native/emitter/EventEmitter.js": "packages/react-native-web-lite/src/vendor/react-native/emitter/EventEmitter.js",
+    "web/src/react-native-compat/vendor/react-native/emitter/_EmitterSubscription.js": "packages/react-native-web-lite/src/vendor/react-native/emitter/_EmitterSubscription.js",
+    "web/src/react-native-compat/vendor/react-native/emitter/_EventEmitter.js": "packages/react-native-web-lite/src/vendor/react-native/emitter/_EventEmitter.js",
+    "web/src/react-native-compat/vendor/react-native/emitter/_EventSubscription.js": "packages/react-native-web-lite/src/vendor/react-native/emitter/_EventSubscription.js",
+    "web/src/react-native-compat/vendor/react-native/emitter/_EventSubscriptionVendor.js": "packages/react-native-web-lite/src/vendor/react-native/emitter/_EventSubscriptionVendor.js",
+    "web/src/react-native-compat/without-animated.tsx": "packages/react-native-web-lite/src/without-animated.tsx",
+    "web/src/rendering/ActivityIndicator/index.tsx": "packages/react-native-web-lite/src/ActivityIndicator/index.tsx",
+    "web/src/rendering/AppRegistry/AppContainer.tsx": "packages/react-native-web-lite/src/AppRegistry/AppContainer.tsx",
+    "web/src/rendering/AppRegistry/index.tsx": "packages/react-native-web-lite/src/AppRegistry/index.tsx",
+    "web/src/rendering/AppRegistry/renderApplication.tsx": "packages/react-native-web-lite/src/AppRegistry/renderApplication.tsx",
+    "web/src/rendering/Image/index.tsx": "packages/react-native-web-lite/src/Image/index.tsx",
+    "web/src/rendering/Image/types.tsx": "packages/react-native-web-lite/src/Image/types.tsx",
+    "web/src/rendering/ImageBackground/index.tsx": "packages/react-native-web-lite/src/ImageBackground/index.tsx",
+    "web/src/rendering/RefreshControl/index.tsx": "packages/react-native-web-lite/src/RefreshControl/index.tsx",
+    "web/src/rendering/SafeAreaView/index.tsx": "packages/react-native-web-lite/src/SafeAreaView/index.tsx",
+    "web/src/rendering/ScrollView/WebScrollView.tsx": "packages/react-native-web-lite/src/ScrollView/WebScrollView.tsx",
+    "web/src/rendering/ScrollView/index.tsx": "packages/react-native-web-lite/src/ScrollView/index.tsx",
+    "web/src/rendering/ScrollView/scroll-host.ts": [
+      "ui/scroll-view/src/scrollHost.ts",
+      "packages/react-native-web-lite/src/ScrollView/scrollHost.ts"
+    ],
+    "web/src/rendering/ScrollView/types.ts": "packages/react-native-web-lite/src/ScrollView/types.ts",
+    "web/src/rendering/Text/index.tsx": "packages/react-native-web-lite/src/Text/index.tsx",
+    "web/src/rendering/Text/types.tsx": "packages/react-native-web-lite/src/Text/types.tsx",
+    "web/src/rendering/TextInput/index.tsx": "packages/react-native-web-lite/src/TextInput/index.tsx",
+    "web/src/rendering/TextInput/types.tsx": "packages/react-native-web-lite/src/TextInput/types.tsx",
+    "web/src/rendering/View/index.tsx": "packages/react-native-web-lite/src/View/index.tsx",
+    "web/src/rendering/View/types.tsx": "packages/react-native-web-lite/src/View/types.tsx",
+    "web/src/rendering/createElement/index.tsx": "packages/react-native-web-lite/src/createElement/index.tsx",
+    "web/src/rendering/createReactDOMStyle.ts": "packages/react-native-web-lite/src/createReactDOMStyle.ts",
     "web/src/rendering/dom/TextAncestorContext.tsx": "core/react-native-web-internals/src/TextAncestorContext.tsx",
     "web/src/rendering/dom/colorProps.tsx": "core/react-native-web-internals/src/colorProps.tsx",
     "web/src/rendering/dom/index.tsx": "core/react-native-web-internals/src/index.tsx",
@@ -186,8 +345,15 @@
     "web/src/rendering/dom/modules/useStable/index.tsx": "core/react-native-web-internals/src/modules/useStable/index.tsx",
     "web/src/rendering/dom/styleTypes.ts": "core/react-native-web-internals/src/styleTypes.ts",
     "web/src/rendering/dom/types.ts": "core/react-native-web-internals/src/types.ts",
+    "web/src/rendering/getWebElement.ts": "packages/element/src/getWebElement.ts",
+    "web/src/rendering/host-component.ts": "packages/react-native-web-lite/src/hostComponent.ts",
     "web/src/rendering/layout.tsx": "core/use-element-layout/src/index.tsx",
     "web/src/rendering/layout/group-direction.ts": "ui/group/src/rowDirection.ts",
+    "web/src/rendering/preprocess.ts": "packages/react-native-web-lite/src/preprocess.ts",
+    "web/src/rendering/render/index.tsx": "packages/react-native-web-lite/src/render/index.tsx",
+    "web/src/rendering/styleTypes.ts": "packages/react-native-web-lite/src/styleTypes.ts",
+    "web/src/rendering/types.ts": "packages/react-native-web-lite/src/types.ts",
+    "web/src/rendering/vector.ts": "packages/react-native-svg/src/index.ts",
     "web/src/styling/StyleSheet/compiler/createReactDOMStyle.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/createReactDOMStyle.tsx",
     "web/src/styling/StyleSheet/compiler/hash.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/hash.tsx",
     "web/src/styling/StyleSheet/compiler/hyphenateStyleName.tsx": "core/react-native-web-internals/src/StyleSheet/compiler/hyphenateStyleName.tsx",
@@ -200,6 +366,7 @@
     "web/src/styling/StyleSheet/dom/createOrderedCSSStyleSheet.tsx": "core/react-native-web-internals/src/StyleSheet/dom/createOrderedCSSStyleSheet.tsx",
     "web/src/styling/StyleSheet/dom/index.tsx": "core/react-native-web-internals/src/StyleSheet/dom/index.tsx",
     "web/src/styling/StyleSheet/index.tsx": "core/react-native-web-internals/src/StyleSheet/index.tsx",
-    "web/src/styling/StyleSheet/preprocess.tsx": "core/react-native-web-internals/src/StyleSheet/preprocess.tsx"
+    "web/src/styling/StyleSheet/preprocess.tsx": "core/react-native-web-internals/src/StyleSheet/preprocess.tsx",
+    "web/src/system-ui/controls.tsx": "ui/react-native-web/src/Controls.tsx"
   }
 }

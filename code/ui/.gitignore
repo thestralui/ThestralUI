@@ -17,11 +17,17 @@
 /group/src/rowDirection.ts
 /linear-gradient/src/contracts/host.ts
 /popper/src/contracts/positioning.ts
+/react-native-web/src/Controls.tsx
 /react-native-web/src/Dimensions.ts
 /react-native-web/src/contracts/viewport.ts
 /react-native-web/src/dimensionsApi.ts
+/react-native-web/src/mobileControl.ts
+/react-native-web/src/nativeResponders.ts
+/react-native-web/src/pressability.ts
 /react-native-web/src/viewport.ts
 /remove-scroll/src/contracts/layers.ts
+/scroll-view/src/scrollHost.ts
+/scroll-view/src/scrollRegion.ts
 /sheet/src/contracts/insets.ts
 /sheet/src/contracts/viewport.ts
 /sheet/src/viewport.ts

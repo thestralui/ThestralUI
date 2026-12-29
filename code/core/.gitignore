@@ -225,6 +225,7 @@
 /web/src/helpers/parseNativeTransform.ts
 /web/src/helpers/parseOutlineShorthand.ts
 /web/src/helpers/precedence.ts
+/web/src/helpers/pressability.ts
 /web/src/helpers/provenanceTypes.ts
 /web/src/helpers/radii.ts
 /web/src/helpers/revisionSnapshot.ts
