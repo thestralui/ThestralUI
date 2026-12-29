@@ -1,3 +1,3 @@
-export { getCurrentDocument, createFrontendHTML, createFrontendStyled, createFrontendViews, mergeFrontendCondition, plainValueToPayload, regularStyleFrontend, } from '@thestralui/web/internal-runtime';
+export { createFrontendHTML, createFrontendStyled, createFrontendViews, mergeFrontendCondition, plainValueToPayload, regularStyleFrontend, } from '@thestralui/web/internal-runtime';
 export type { FrontendComponent, FrontendHTMLTag, FrontendClassPlan, FrontendClassPlanEntry, FrontendClassSink, FrontendStaticConfig, StyleFrontend, StyleFrontendConfig, } from '@thestralui/web/internal-runtime';
 //# sourceMappingURL=internal-runtime.d.ts.map

@@ -5,6 +5,7 @@ import { ButtonNestingContext } from '../../accessibility/NestingContext'
 import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { MessageProvider, useMessages } from '../../messages/MessageProvider'
 import { useEvent } from '../../../runtime/event'
+import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { Theme } from '../../../styling/theme/Theme'
 import { usePortalThemeState } from '../../../styling/theme/usePortalThemeState'
 import {
@@ -37,7 +38,9 @@ function getPlacement(): PortalPlacement {
   return portalBinding?.hasRelay ? 'relay' : 'replay'
 }
 
-export const PortalItem = Object.assign(NativePortalItem, { getPlacement })
+export const PortalItem: typeof NativePortalItem & {
+  getPlacement: typeof getPlacement
+} = withStaticProperties(NativePortalItem, { getPlacement })
 
 function NativePortalItem(props: PortalItemProps) {
   const {

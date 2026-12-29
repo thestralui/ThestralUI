@@ -15,7 +15,6 @@ import { createThestralUI as platformSetup } from './runtime'
 void platformSetup
 
 export {
-  getCurrentDocument,
   createFrontendHTML,
   createFrontendStyled,
   createFrontendViews,

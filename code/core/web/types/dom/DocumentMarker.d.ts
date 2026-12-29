@@ -1,5 +1,12 @@
-import type { Ref } from 'react';
-export declare function DocumentMarker({ ref }: {
+import type { ComponentRef, JSX, Ref } from 'react';
+type Marker = (props: {
     ref: Ref<HTMLTemplateElement>;
-}): import("react").JSX.Element;
+}) => JSX.Element;
+type Owner = ComponentRef<'template'> extends {
+    ownerDocument: infer Doc;
+} ? Doc : never;
+export declare const DocumentMarker: Marker & {
+    owner(): Owner | undefined;
+};
+export {};
 //# sourceMappingURL=DocumentMarker.d.ts.map

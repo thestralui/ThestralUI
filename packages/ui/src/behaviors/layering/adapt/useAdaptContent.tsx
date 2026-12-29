@@ -2,7 +2,7 @@ import { View } from '../../../styling/View'
 import { type ThestralUIElement } from '../../../styling/types/types'
 import { PortalHost } from '../portal/PortalRegistry'
 import { PortalItem } from '../portal/PortalItem'
-import { getCurrentDocument } from '../../../runtime/overlay/document'
+import { hooks } from '../../../runtime/overlay/document'
 import React from 'react'
 import { relocate } from '../../../runtime/overlay/relocate'
 
@@ -23,7 +23,7 @@ export function useAdaptContent(
     () => <View ref={attach} style={contents} />,
     [attach]
   )
-  if (!name || !getCurrentDocument())
+  if (!name || !hooks.currentDocument())
     return { inline: active ? null : children, destination: children }
   return {
     inline: (

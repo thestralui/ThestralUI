@@ -1,6 +1,6 @@
 import * as React from 'react'
 import type { PortalProps } from './PortalProps'
-import { getCurrentDocument } from '../../../runtime/overlay/document'
+import { DocumentMarker } from '../../../runtime/overlay/document'
 import {
   initialDestination,
   registerModal,
@@ -30,7 +30,7 @@ export function usePortalOwner(
     ReturnType<typeof initialDestination>
   >(() =>
     initialDestination(
-      propsIn.accessibilityViewIsModal ? getCurrentDocument() : undefined
+      propsIn.accessibilityViewIsModal ? DocumentMarker.owner() : undefined
     )
   )
   const sourceRef = React.useCallback(

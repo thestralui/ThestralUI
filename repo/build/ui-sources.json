@@ -71,7 +71,7 @@
       "../../../hooks/use-async": "@thestralui/use-async",
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/event": "@thestralui/use-event",
-      "../../../runtime/overlay/document": "@thestralui/core/internal-runtime",
+      "../../../runtime/overlay/document": "@thestralui/core",
       "../../../runtime/overlay/focus": "./trapFocus",
       "../../../runtime/overlay/idle": "@thestralui/use-async",
       "../../../runtime/refs": "@thestralui/compose-refs",
@@ -118,7 +118,7 @@
       "../z-index/StackZIndex": "@thestralui/z-index-stack"
     },
     "ui/src/behaviors/layering/adapt/useAdaptContent.tsx": {
-      "../../../runtime/overlay/document": "@thestralui/core/internal-runtime",
+      "../../../runtime/overlay/document": "@thestralui/core",
       "../../../runtime/overlay/relocate": "./relocate",
       "../../../styling/View": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",
@@ -132,6 +132,7 @@
       "../../../runtime/overlay/provider": "./PortalRelay",
       "../../../styling/theme/Theme": "@thestralui/web",
       "../../../styling/theme/usePortalThemeState": "@thestralui/web",
+      "../../../styling/withStaticProperties": "@thestralui/core",
       "../../accessibility/NestingContext": "@thestralui/stacks",
       "../../messages/MessageProvider": "@thestralui/core"
     },
@@ -409,6 +410,7 @@
       "../runtime/ports/styleOutput": "./insertStyleRule"
     },
     "ui/src/styling/state/inputState.ts": {
+      "../../runtime/environment": "@thestralui/constants",
       "../../runtime/ports/inputEvents": "./inputEvents"
     },
     "ui/src/styling/state/subscribeToContextGroup.tsx": {

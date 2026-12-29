@@ -2,18 +2,10 @@
 
 import { FONT_DATA_ATTRIBUTE_NAME, THEME_CLASSNAME_PREFIX } from './attributes'
 
-const currentDocument = () => (typeof document === 'undefined' ? undefined : document)
+export const currentDocument = (): HTMLTemplateElement['ownerDocument'] | undefined =>
+  typeof document === 'undefined' ? undefined : document
 
 export const hasDocument = () => !!currentDocument()
-
-// Overlay effects can start before their ref attaches. After attachment the
-// owner follows the host, even if a portal crosses browsing contexts.
-type Owner = HTMLTemplateElement['ownerDocument']
-export function getCurrentDocument(
-  node?: { ownerDocument: Owner } | null
-): Owner | undefined {
-  return node?.ownerDocument ?? currentDocument()
-}
 
 // Callers capture the selected state in their cleanup. Releasing a provider
 // must work even if a different document has since become active.

@@ -1,8 +1,11 @@
 import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle'
+import type { DocumentMarker } from './dom/DocumentMarker'
+import { currentDocument } from './helpers/browserStyles'
 import { NativePressLabel } from './helpers/nativeControlLabels'
 import type { ThestralUIComponentStateRef } from './types'
 
-export const hooks: InternalHooks = {
+export const hooks: InternalHooks & { currentDocument: typeof DocumentMarker.owner } = {
+  currentDocument,
   ...(process.env.THESTRALUI_TARGET === 'native' && {
     textStyle: {
       Context: NativeTextStyleContext,

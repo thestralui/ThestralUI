@@ -1,4 +1,4 @@
-import { DocumentMarker, getCurrentDocument } from '../../runtime/overlay/document'
+import { DocumentMarker } from '../../runtime/overlay/document'
 import * as React from 'react'
 import { retainGuards } from '../../runtime/overlay/guards'
 
@@ -7,8 +7,7 @@ function FocusGuards(
 ): React.ReactNode {
   const marker = React.useRef<React.ComponentRef<typeof DocumentMarker>>(null)
   React.useEffect(() => {
-    const owner = marker.current && getCurrentDocument(marker.current)
-    if (owner) return retainGuards(owner)
+    if (marker.current) return retainGuards(DocumentMarker.owner, marker.current)
   }, [])
   return (
     <>
@@ -23,10 +22,7 @@ function FocusGuards(
  * to ensure `focusin` & `focusout` events can be caught consistently.
  */
 function useFocusGuards() {
-  React.useEffect(() => {
-    const owner = getCurrentDocument()
-    if (owner) return retainGuards(owner)
-  }, [])
+  React.useEffect(() => retainGuards(DocumentMarker.owner), [])
 }
 
 const Root = FocusGuards

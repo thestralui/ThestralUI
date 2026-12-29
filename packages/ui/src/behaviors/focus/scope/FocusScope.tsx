@@ -3,7 +3,7 @@ import { useIsomorphicLayoutEffect } from '../../../runtime/environment'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
 import { useAsyncEffect } from '../../../hooks/use-async'
 import { idle } from '../../../runtime/overlay/idle'
-import { getCurrentDocument } from '../../../runtime/overlay/document'
+import { hooks } from '../../../runtime/overlay/document'
 import { useEvent } from '../../../runtime/event'
 import * as React from 'react'
 import {
@@ -14,6 +14,7 @@ import {
   observeTab,
   registerScope,
   rememberFocus,
+  scopeDocument,
 } from '../../../runtime/overlay/focus'
 import { useFocusScopeControllerContext } from './FocusScopeController'
 import type { FocusScopeProps, ScopedProps } from './types'
@@ -130,7 +131,7 @@ export function useFocusScope(
   // ref. Preserve the active element before those layout effects run.
   React.useInsertionEffect(() => {
     if (!active) return
-    const owner = getCurrentDocument(container)
+    const owner = scopeDocument(container, hooks.currentDocument)
     if (owner) opener.current = activeElement(owner)
   }, [active])
 
@@ -180,7 +181,7 @@ export function useFocusScope(
     async (signal) => {
       const current = session.current
       if (!active || !container || !current || noFocus) return
-      const owner = getCurrentDocument(container)
+      const owner = scopeDocument(container, hooks.currentDocument)
       if (!owner) return
       const previous = activeElement(owner)
       const firstActivation = !current.started
