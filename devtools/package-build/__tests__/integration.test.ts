@@ -659,6 +659,12 @@ describe('thestralui-build integration test', () => {
     expect(existsSync(join(jsMainDistPath, 'cjs', 'index.js'))).toBe(true)
     expect(existsSync(join(jsMainDistPath, 'cjs', 'index.mjs'))).toBe(false)
     expect(existsSync(join(jsMainDistPath, 'esm', 'index.mjs'))).toBe(true)
+    expect(readFileSync(join(jsMainPackagePath, 'types/index.d.ts'), 'utf8')).toContain(
+      "from './vendor.js'"
+    )
+    expect(readFileSync(join(jsMainPackagePath, 'types/vendor.d.ts'), 'utf8')).toContain(
+      'vendorWidth = 12'
+    )
   })
 
   it('preserves a flat CommonJS entry when a package also ships ES modules', async () => {

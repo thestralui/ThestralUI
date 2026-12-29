@@ -913,7 +913,7 @@ async function buildUnlocked({ skipTypes, cleanOutput = !shouldWatch } = {}) {
 
     const results = await Promise.allSettled([
       //
-      skipTypes ? null : buildTsc(allFiles.filter((x) => /\.tsx?$/.test(x))),
+      skipTypes ? null : buildTsc(allFiles),
       buildJs(allFiles, distBuild),
     ])
     const failure = results.find((result) => result.status === 'rejected')
@@ -978,7 +978,7 @@ async function runAfterBuild() {
   }
 }
 
-async function buildTsc(allFiles) {
+async function buildTsc(sources) {
   if (!shouldBuildTypes || jsOnly || shouldSkipTypes) return
   if (shouldSkipInitialTypes) {
     shouldSkipInitialTypes = false
@@ -992,6 +992,9 @@ async function buildTsc(allFiles) {
     const { config, error } = await loadTsConfig()
     if (error) throw error
 
+    const allFiles = sources.filter(
+      (name) => /\.tsx?$/.test(name) || (config.options.allowJs && /\.jsx?$/.test(name))
+    )
     if (config.options.isolatedDeclarations) {
       const oxc = await import('oxc-transform')
 
@@ -1087,7 +1090,7 @@ async function pruneStaleDeclarations(targetDir, allFiles) {
   const dir = normalize(targetDir)
   const expected = new Set()
   for (const file of allFiles) {
-    const base = path.join(dir, ...file.split('/').slice(1)).replace(/\.tsx?$/, '')
+    const base = path.join(dir, ...file.split('/').slice(1)).replace(/\.[jt]sx?$/, '')
     expected.add(`${base}.d.ts`)
     expected.add(`${base}.d.ts.map`)
   }
@@ -1188,11 +1191,20 @@ async function normalizeDeclarations(declarationRoot, allFiles) {
       const relativeFile = path.relative(path.resolve('src'), path.resolve(file))
       const declarationPath = path
         .join(declarationRoot, relativeFile)
-        .replace(/\.tsx?$/, '.d.ts')
+        .replace(/\.[jt]sx?$/, '.d.ts')
       const output = await FSE.readFile(declarationPath, 'utf8')
       const normalized = output
+        // Inference follows the generated declarations behind the two native
+        // type-only barrels. Consumers resolve those through their public paths.
+        .replace(
+          /(["'])@thestralui\/ui\/styling\/types\/native\/generated(-legacy)?\1/g,
+          (_, quote, legacy) =>
+            quote +
+            '@thestralui/ui/styling/types/native/' +
+            (legacy ? 'legacy' : 'index') +
+            quote
+        )
         .replace(/(["'])@thestralui\/([^/"']+)\/types\1/g, '$1@thestralui/$2$1')
-
         .replace(
           /(\bfrom\s*|\bimport\s*\(\s*|^import\s+)(["'])(\.\.?(?:\/[^"'\n]*)?)\2/gm,
           (_, prefix, quote, specifier) =>
@@ -1763,13 +1775,17 @@ async function esbuildWriteIfChanged(
     return
   }
 
-  const transformedOutputs = opts.bundle
-    ? new Map()
-    : await fullySpecifyOutputs(outputs, {
-        format: isESM ? 'esm' : 'cjs',
-        outputExtension: platform === 'native' ? (isESM ? '.native.js' : '.native.cjs') : '.mjs',
-        availableOutputPaths: distBuild.available,
-      })
+  const nativeCjs = platform === 'native' && !isESM && !avoidCJS
+  const specify = (outputExtension) =>
+    fullySpecifyOutputs(outputs, {
+      format: isESM ? 'esm' : 'cjs',
+      outputExtension,
+      availableOutputPaths: distBuild.available,
+    })
+  const [transformedOutputs, nativeCjsOutputs] = await Promise.all([
+    opts.bundle ? null : specify(platform === 'native' ? '.native.js' : '.mjs'),
+    nativeCjs && !opts.bundle ? specify('.native.cjs') : null,
+  ])
 
   await Promise.all(
     outputs.map(async (file) => {
@@ -1792,8 +1808,11 @@ async function esbuildWriteIfChanged(
         result.code = result.code.replace(/\b__require(?:\$\d+)?\(/g, 'require(')
       }
 
-      if (platform === 'native' && !isESM && !avoidCJS) {
-        await flush(path.replace(/\.js$/, '.cjs'), result.code)
+      if (nativeCjs) {
+        const cjs = nativeCjsOutputs
+          ? getFullySpecifiedOutput(nativeCjsOutputs, path).code
+          : contents
+        await flush(path.replace(/\.js$/, '.cjs'), cjs)
       }
 
       const shouldPreserveJsAlias =
