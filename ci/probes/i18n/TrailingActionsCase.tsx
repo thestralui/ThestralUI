@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Menu } from '@thestralui/menu'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
 import {
   Button,
   Card,

@@ -100,22 +100,24 @@ export default {
   async run() {
     const paths = globSync(
       [
-        'code/ui/*/src/**/*.{js,jsx,ts,tsx,css}',
-        '{code/core,code/packages,packages/content,packages/content/fonts}/*/src/**/*.{jsx,tsx}',
+        'packages/ui/src/**/*.{js,jsx,ts,tsx,css}',
+        'packages/**/src/**/*.{jsx,tsx}',
         'devtools/**/src/**/*.{jsx,tsx}',
-        'code/ui/*/ios/**/*.swift',
-        'code/ui/*/android/src/main/**/*.{kt,xml}',
-        'code/core/{core,web}/src/views/**/*.{ts,tsx}',
+        'packages/integrations/*/*/ios/**/*.swift',
+        'packages/integrations/*/*/android/src/main/**/*.{kt,xml}',
+        'packages/{thestralui/src/setup/styling/views,ui/src/styling,platforms/web/src/rendering}/**/*.{ts,tsx}',
       ],
       {
         ignore: [
-          '**/{__tests__,tests,__fixtures__,fixtures}/**',
+          '**/{node_modules,dist,build,__tests__,tests,__fixtures__,fixtures}/**',
           '**/*.{d,test,spec}.ts',
           '**/*.test.tsx',
         ],
       }
     ).sort()
-    if (!paths.includes('code/ui/glass/src/Glass.native.tsx'))
+    if (
+      !paths.includes('packages/ui/src/components/surfaces/glass/glass.parts.native.tsx')
+    )
       throw Error('Missing component sources')
     return {
       violations: paths.flatMap((path) =>

@@ -8,7 +8,7 @@ export default {
     'Render confidential text and an invalid avatar source in a production React DOM.',
   async run(root = process.cwd()) {
     const result = spawnSync('bun', ['run', 'test:integrity'], {
-      cwd: join(root, 'code/ui/components-test'),
+      cwd: join(root, 'tests/components'),
       env: { ...process.env, NODE_ENV: 'production' },
       encoding: 'utf8',
     })

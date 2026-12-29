@@ -13,9 +13,9 @@ const { outputFiles } = buildSync({
   stdin: {
     contents: `
       import { createRoot } from 'react-dom/client'
-      import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-      import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-      import { PortalProvider } from '@thestralui/portal'
+      import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+      import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+      import { PortalProvider } from 'thestralui/unstyled'
       import { CombinedFormScreen } from './CombinedFormScreen'
       const config = createThestralUI(getDefaultThestralUIConfig('web'))
       createRoot(document.getElementById('root')).render(

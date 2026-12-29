@@ -108,10 +108,16 @@ function kotlin(metrics: Record<string, number>) {
 }
 
 export const nativeMetricFiles = new Map([
-  ['code/ui/glass/ios/PlatformLayout.swift', swift(glass)],
-  ['code/ui/native-nav-theme/ios/PlatformLayout.swift', swift(navigation)],
   [
-    'code/ui/glass/android/src/main/java/ui/thestral/presentation/PlatformLayout.kt',
+    'packages/integrations/system-ui/expo-modules/ios/glass/PlatformLayout.swift',
+    swift(glass),
+  ],
+  [
+    'packages/integrations/system-ui/expo-modules/ios/navigation/PlatformLayout.swift',
+    swift(navigation),
+  ],
+  [
+    'packages/integrations/system-ui/expo-modules/android/src/main/java/ui/thestral/presentation/PlatformLayout.kt',
     kotlin(material),
   ],
 ])

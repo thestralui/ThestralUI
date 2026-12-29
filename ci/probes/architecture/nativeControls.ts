@@ -4,7 +4,7 @@ import ts from 'typescript-ast'
 import type { Finding, Project, Source } from './project'
 
 const library =
-  /^(?:code\/(?:core|ui)\/[^/]+|devtools\/(?:cli(?:\/[^/]+)?|create-thestralui|editor\/(?:language-service|vscode)|eslint-plugin))\/src\//
+  /^(?:packages\/(?:ui|core|thestralui|platforms\/[^/]+|integrations\/[^/]+\/[^/]+)|devtools\/(?:cli(?:\/[^/]+)?|create-thestralui|editor\/(?:language-service|vscode)|eslint-plugin))\/src\//
 const mobile = /\.(?:ios|android|native)\.[cm]?[jt]sx?$/
 const drawn =
   /(?:^|\/)(?:[^/]*(?:drawn|portable|fallback|same[-_]?style)[^/]*|PresentationSurface|PresentationButton|optionalNativeView|GaugeLabels|WebViewFrame|PlainFrame|SolidFrame)(?:\.[cm]?[jt]sx?)?(?:\/|$)/i
@@ -25,7 +25,8 @@ export function checkNativeControls(project: Project) {
   const sources = project.files.filter((file) => library.test(file.path))
   const implementations = new Set<Source>()
   for (const file of sources) {
-    if (file.path === 'code/core/constants/src/readPlatform.native.ts') continue
+    if (file.path === 'packages/platforms/native/src/environment/readPlatform.ts')
+      continue
     const names = new Set(['Platform'])
     function isPlatform(node: ts.Expression): boolean {
       if (ts.isIdentifier(node)) return names.has(node.text)
@@ -68,8 +69,8 @@ export function checkNativeControls(project: Project) {
           'requireOptionalNativeModule',
         ].includes(node.text) &&
         ![
-          'code/core/native/src/controlHost.native.ts',
-          'code/ui/glass/src/optionalNativeView.ts',
+          'packages/integrations/system-ui/expo-modules/src/resolve-host.ts',
+          'packages/integrations/system-ui/expo-modules/src/optional-view.ts',
         ].includes(file.path)
       ) {
         report(
@@ -96,7 +97,8 @@ export function checkNativeControls(project: Project) {
             node.argumentExpression.text
         const base = node.expression
         if (
-          file.path !== 'code/core/constants/src/controlCapabilities.ts' &&
+          file.path !==
+            'packages/thestralui/src/setup/constants/controlCapabilities.ts' &&
           key === 'modules' &&
           ((ts.isIdentifier(base) && base.text === 'expo') ||
             (ts.isPropertyAccessExpression(base) && base.name.text === 'expo'))
@@ -177,7 +179,9 @@ export function checkNativeControls(project: Project) {
         /\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
         (comment) => comment.replace(/[^\n]/g, ' ')
       )
-      const helper = path === 'code/ui/glass/ios/GlassButtonAppearance.swift'
+      const helper =
+        path ===
+        'packages/integrations/system-ui/expo-modules/ios/glass/GlassButtonAppearance.swift'
       for (const match of text.matchAll(
         /UIDesignRequiresCompatibility|glassButtonsAvailable|(?:if|guard)\s+#(?:un)?available\(\s*iOS\s+26(?:\.\d+)?,\s*\*\s*\)[^{]*\{/g
       )) {

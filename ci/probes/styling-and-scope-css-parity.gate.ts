@@ -113,7 +113,11 @@ export default {
         themes += Object.keys(sheet.themes).length
         tokens += Object.keys(sheet.tokens).length
         violations.push(
-          ...(await parityFindings(page, `code/core/config/src/${edition}.ts`, sheet))
+          ...(await parityFindings(
+            page,
+            `packages/content/presets/src/${edition}.ts`,
+            sheet
+          ))
         )
       }
       return {

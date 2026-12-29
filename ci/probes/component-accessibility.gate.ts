@@ -6,7 +6,7 @@ export default {
   description: 'Verify shipped field, dialog, toast and reduced-motion behavior.',
   async run() {
     const result = spawnSync('bun', ['run', 'test:a11y'], {
-      cwd: 'code/ui/components-test',
+      cwd: 'tests/components',
       stdio: 'inherit',
     })
     if (result.error) throw result.error

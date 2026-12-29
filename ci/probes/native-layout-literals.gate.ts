@@ -172,13 +172,15 @@ export default {
   name: 'native-layout-literals',
   description: 'Use token values or registered platform metrics in native layout.',
   async run() {
-    const paths = globSync('code/{ui,core,packages}/**/*.{swift,kt,m,mm,h}', {
+    const paths = globSync('packages/**/*.{swift,kt,m,mm,h}', {
       ignore: [
         '**/{node_modules,dist,build,Pods,tests,__tests__,fixtures,androidTest}/**',
       ],
     }).sort()
     if (
-      !paths.includes('code/ui/glass/ios/GlassButtonLayout.swift') ||
+      !paths.includes(
+        'packages/integrations/system-ui/expo-modules/ios/glass/GlassButtonLayout.swift'
+      ) ||
       !paths.some((path) => path.endsWith('.kt'))
     )
       throw Error('Native library sources missing')

@@ -14,8 +14,8 @@ export async function mountCase(
     stdin: {
       contents: `
         import { createRoot } from 'react-dom/client'
-        import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-        import { defaultConfig } from '@thestralui/config/v6'
+        import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+        import { defaultConfig } from 'thestralui/presets/v6'
         import Case from './${name}'
         const config = createThestralUI(defaultConfig)
         createRoot(document.getElementById('root')).render(

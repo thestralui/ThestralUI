@@ -29,22 +29,22 @@ export default {
     execFileSync(process.execPath, [
       'run',
       '--cwd',
-      'code/core/themes',
+      'packages/content/themes',
       'generate',
       '--check',
     ])
     execFileSync('node', ['repo/build/types/generate-css-style-props.mjs', '--check'])
-    execFileSync('node', ['repo/build/generate-subpath-fallbacks.mjs', '--check'])
+    execFileSync('node', ['repo/build/check-public-routes.mjs', '--check'])
     execFileSync(process.execPath, [
       'run',
       '--cwd',
-      'code/core/themes',
+      'packages/content/themes',
       'check:v5-color-scales',
     ])
     execFileSync(process.execPath, [
       'run',
       '--cwd',
-      'code/core/config',
+      'packages/content/presets',
       'check:v6-tailwind-defaults',
     ])
     for (const dir of ['tests/consumers/next-turbopack']) {

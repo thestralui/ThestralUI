@@ -23,7 +23,7 @@ export const webCases: WebCase[] = matrix.map(([framework, tier, react, version]
   id: framework + '-' + tier,
   framework,
   dependencies: { react, 'react-dom': react, [framework]: version },
-  packed: ['@thestralui/core'],
+  packed: ['thestralui'],
 }))
 
 export async function prepareWeb(root: string, cwd: string, variant: WebCase) {

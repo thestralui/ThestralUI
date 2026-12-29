@@ -15,7 +15,7 @@ export default {
   async run() {
     const files = globSync(
       [
-        '{code/{core,ui,packages}/*,devtools/**,tests/compiler/*,packages/content/*,packages/content/fonts/*}/src/**/*.{tsx,jsx,ts,js}',
+        '{packages/**,devtools/**,tests/compiler/*,packages/content/*,packages/content/fonts/*}/src/**/*.{tsx,jsx,ts,js}',
         'apps/harness/src/**/*.{tsx,jsx,ts,js}',
       ],
       {
@@ -77,7 +77,7 @@ export default {
     const notes = [`Checked ${paths.length} iOS source modules.`]
     if (!violations.length) {
       const tests = spawnSync(process.execPath, ['run', 'test:native-glass'], {
-        cwd: 'code/ui/components-test',
+        cwd: 'tests/components',
         stdio: 'inherit',
       })
       if (tests.error) throw tests.error

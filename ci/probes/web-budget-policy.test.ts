@@ -28,7 +28,7 @@ const samples = {
       'fixture#Text': { gzip: 20, brotli: 16 },
     },
   },
-  [bands]: { '@thestralui/button': 'simple' },
+  [bands]: { 'thestralui/button': 'simple' },
   [app]: { libraryGzip: 500, coldGzip: 950 },
   [runtime]: { budgets: { mountP95: { baseline: 20, allowance: 5 } } },
 }
@@ -114,7 +114,7 @@ test('P-34 rejects raised or removed budgets, even when the candidate fits its n
       [styled]: { gzip: 31820, ceiling: 31971 },
       [starter]: { thresholds: { jsGzip: 1 }, baseline: {} },
       [entries]: { entries: { 'fixture#Button': { gzip: 81, brotli: 60 } } },
-      [bands]: { '@thestralui/button': 'heavy' },
+      [bands]: { 'thestralui/button': 'heavy' },
       [app]: { libraryGzip: 501, coldGzip: 951 },
       [runtime]: {
         budgets: { mountP95: { baseline: 'PENDING-MEASUREMENT', allowance: 6 } },
