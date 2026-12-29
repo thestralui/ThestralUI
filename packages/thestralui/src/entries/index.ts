@@ -1,70 +1,69 @@
-import './setup'
-
-export * from '@thestralui/spacer'
-export * from '@thestralui/accordion'
-export * from '@thestralui/adapt'
-export * from '@thestralui/alert-dialog'
-export * from '@thestralui/animate'
-export * from '@thestralui/animate-presence'
-export * from '@thestralui/avatar'
-export * from '@thestralui/button'
-export * from '@thestralui/card'
-export * from '@thestralui/checkbox'
-export * from '@thestralui/collapsible'
-export * from '@thestralui/compose-refs'
-export * from '@thestralui/create-context'
-export * from '@thestralui/dialog'
-export * from '@thestralui/font-size'
-export * from '@thestralui/field'
-export * from '@thestralui/form'
+export * from '@thestralui/ui/components/layout/spacer/index'
+export * from '@thestralui/ui/components/data-display/accordion/index'
+export * from '@thestralui/ui/components/overlays/adapt/index'
+export * from '@thestralui/ui/components/overlays/alert-dialog/index'
+export * from '../setup/behaviors/animate/index'
+export * from '../setup/behaviors/animate-presence/index'
+export * from '@thestralui/ui/components/media/avatar/index'
+export * from '@thestralui/ui/components/actions/button/index'
+export * from '@thestralui/ui/components/surfaces/card/index'
+export * from '@thestralui/ui/components/forms/checkbox/index'
+export * from '@thestralui/ui/components/data-display/collapsible/index'
+export * from '@thestralui/ui/runtime/refs/index'
+export * from '@thestralui/ui/hooks/create-context/index'
+export * from '@thestralui/ui/components/overlays/dialog/index'
+export * from '@thestralui/ui/styling/typography/size/index'
+export * from '@thestralui/ui/components/forms/field/index'
+export * from '@thestralui/ui/components/forms/form/index'
 export {
   Glass,
   type GlassExtraProps,
   type GlassGroupExtraProps,
   type GlassGroupProps,
   type GlassProps,
-} from '@thestralui/glass'
-export { GlassButton, type GlassButtonProps } from '@thestralui/glass/action'
-export * from '@thestralui/group'
-export * from '@thestralui/react-native-media-driver'
-export * from '@thestralui/helpers-thestralui'
-export * from '@thestralui/image'
-export * from '@thestralui/sheet/keyboard-avoiding-view'
-export * from '@thestralui/label'
-export * from '@thestralui/list-item'
-export * from '@thestralui/menu'
-export * from '@thestralui/context-menu'
-export * from '@thestralui/create-menu'
-export * from '@thestralui/popover'
-export * from '@thestralui/popper'
-export * from '@thestralui/portal'
-export * from '@thestralui/progress'
-export * from '@thestralui/radio-group'
-export * from '@thestralui/scroll-view'
-export * from '@thestralui/select'
-export * from '@thestralui/separator'
-export * from '@thestralui/shapes'
-export * from '@thestralui/sheet'
-export * from '@thestralui/slider'
-export * from '@thestralui/stacks'
-export * from '@thestralui/switch'
-export * from '@thestralui/tabs'
-export * from '@thestralui/text'
-export * from '@thestralui/theme'
-export * from '@thestralui/toast'
-export * from '@thestralui/toggle-group'
-export * from '@thestralui/tooltip'
-export * from '@thestralui/use-controllable-state'
-export * from '@thestralui/use-debounce'
-export * from '@thestralui/use-force-update'
-export * from '@thestralui/element'
-export * from '@thestralui/use-window-dimensions'
-export * from '@thestralui/visually-hidden'
+} from '../setup/glass/index'
+export { GlassButton, type GlassButtonProps } from '../setup/glass/actions'
+export * from '@thestralui/ui/components/layout/group/index'
+export * from '../setup/media/index'
+export * from '../setup/components/index'
+export * from '@thestralui/ui/components/media/image/index'
+export * from '@thestralui/ui/components/overlays/sheet/keyboard-avoiding-view'
+export * from '@thestralui/ui/components/typography/label/index'
+export * from '@thestralui/ui/components/data-display/list-item/index'
+export * from '@thestralui/ui/components/overlays/menu/index'
+export * from '@thestralui/ui/components/overlays/menu/context-menu'
+export * from '@thestralui/ui/components/overlays/menu/create-menu'
+export * from '@thestralui/ui/components/overlays/popover/index'
+export * from '../setup/behaviors/popper/index'
+export * from '../setup/behaviors/portal/index'
+export * from '@thestralui/ui/components/feedback/progress/index'
+export * from '@thestralui/ui/components/forms/radio-group/index'
+export * from '@thestralui/ui/components/layout/scroll-view/index'
+export * from '@thestralui/ui/components/forms/select/index'
+export * from '@thestralui/ui/components/layout/separator/index'
+export * from '@thestralui/ui/components/layout/shapes/index'
+export * from '@thestralui/ui/components/overlays/sheet/index'
+export * from '@thestralui/ui/components/forms/slider/index'
+export * from '@thestralui/ui/components/layout/stack/index'
+export * from '@thestralui/ui/components/forms/switch/index'
+export * from '@thestralui/ui/components/navigation/tabs/index'
+export * from '@thestralui/ui/components/typography/text/index'
+export * from '@thestralui/ui/styling/theme/index'
+export * from '@thestralui/ui/components/overlays/toast/index'
+export * from '@thestralui/ui/components/actions/toggle-group/index'
+export * from '@thestralui/ui/components/overlays/tooltip/index'
+export * from '@thestralui/ui/hooks/use-controllable-state/index'
+export * from '@thestralui/ui/hooks/use-debounce/index'
+export * from '../setup/hooks/use-force-update'
+export * from '@thestralui/ui/runtime/element/index'
+export * from '@thestralui/web/rendering/getWebElement'
+export * from '@thestralui/ui/hooks/use-window-dimensions/index'
+export * from '@thestralui/ui/components/typography/visually-hidden/index'
 
 // styled default components — the unstyled @thestralui/ui primitives + the default
 // v2-look skins (see ./components). These explicitly shadow the unstyled
 // Button/Select/Sheet re-exported above from @thestralui/{button,select,sheet}, so
-// `import { Button } from 'thestralui'` is styled (v2-compatible). The unstyled
+// `import { Button } from './index'` is styled (v2-compatible). The unstyled
 // primitives remain available via `thestralui/unstyled` (= @thestralui/ui). Each skin
 // file is the single definition the shadcn registry item is generated from.
 export {
@@ -74,7 +73,7 @@ export {
   ButtonText,
   type ButtonProps,
   type ButtonSize,
-} from './components/Button'
+} from '@thestralui/ui/components/actions/button/button.skin'
 export {
   Select,
   SelectGroup,
@@ -94,7 +93,7 @@ export {
   SelectViewport,
   selectParts,
   type SelectSize,
-} from './components/Select'
+} from '@thestralui/ui/components/forms/select/select.skin'
 export {
   Sheet,
   SheetBackground,
@@ -104,54 +103,62 @@ export {
   SheetOverlay,
   SheetRoot,
   SheetScrollView,
-} from './components/Sheet'
+} from '@thestralui/ui/components/overlays/sheet/sheet.skin'
 export {
   Input,
   type InputProps,
   type InputSize,
   TextArea,
   type TextAreaProps,
-} from './components/Input'
+} from '@thestralui/ui/components/forms/input/input.skin'
 export {
   ToggleGroup,
   type ToggleGroupItemProps,
   type ToggleGroupSize,
-} from './components/ToggleGroup'
-export { Accordion } from './components/Accordion'
+} from '@thestralui/ui/components/actions/toggle-group/toggle-group.skin'
+export { Accordion } from '@thestralui/ui/components/data-display/accordion/accordion.skin'
 export {
   AlertDialog,
   AlertDialogContent,
   AlertDialogOverlay,
-} from './components/AlertDialog'
-export { Dialog, DialogContent, DialogOverlay } from './components/Dialog'
-export { Popover, PopoverArrow, PopoverContent } from './components/Popover'
+} from '@thestralui/ui/components/overlays/alert-dialog/alert-dialog.skin'
+export {
+  Dialog,
+  DialogContent,
+  DialogOverlay,
+} from '@thestralui/ui/components/overlays/dialog/dialog.skin'
+export {
+  Popover,
+  PopoverArrow,
+  PopoverContent,
+} from '@thestralui/ui/components/overlays/popover/popover.skin'
 export {
   Slider,
   SliderActive,
   type SliderSize,
   SliderThumb,
   SliderTrack,
-} from './components/Slider'
+} from '@thestralui/ui/components/forms/slider/slider.skin'
 export {
   Switch,
   SwitchFrame,
   type SwitchSize,
   SwitchThumb,
   SwitchThumbFrame,
-} from './components/Switch'
+} from '@thestralui/ui/components/forms/switch/switch.skin'
 export {
   Checkbox,
   CheckboxFrame,
   CheckboxIndicator,
   type CheckboxSize,
-} from './components/Checkbox'
+} from '@thestralui/ui/components/forms/checkbox/checkbox.skin'
 export {
   RadioGroup,
   RadioGroupFrame,
   RadioGroupIndicator,
   RadioGroupItem,
   type RadioGroupSize,
-} from './components/RadioGroup'
+} from '@thestralui/ui/components/forms/radio-group/radio-group.skin'
 export {
   Tabs,
   TabsContent,
@@ -159,8 +166,12 @@ export {
   TabsList,
   type TabsSize,
   TabsTab,
-} from './components/Tabs'
-export { ListItem, type ListItemProps, type ListItemSize } from './components/ListItem'
+} from '@thestralui/ui/components/navigation/tabs/tabs.skin'
+export {
+  ListItem,
+  type ListItemProps,
+  type ListItemSize,
+} from '@thestralui/ui/components/data-display/list-item/list-item.skin'
 export {
   Card,
   CardFrame,
@@ -168,12 +179,22 @@ export {
   CardFooter,
   type CardProps,
   type CardSize,
-} from './components/Card'
-export { Progress, ProgressIndicator, type ProgressProps } from './components/Progress'
-export { Label, type LabelProps } from './components/Label'
-export { Separator, type SeparatorProps } from './components/Separator'
-// styled Toast skin — shadows the unstyled @thestralui/toast composable Toast /
-// toast re-exported above, so `import { Toast, toast } from 'thestralui'` is the
+} from '@thestralui/ui/components/surfaces/card/card.skin'
+export {
+  Progress,
+  ProgressIndicator,
+  type ProgressProps,
+} from '@thestralui/ui/components/feedback/progress/progress.skin'
+export {
+  Label,
+  type LabelProps,
+} from '@thestralui/ui/components/typography/label/label.skin'
+export {
+  Separator,
+  type SeparatorProps,
+} from '@thestralui/ui/components/layout/separator/separator.skin'
+// styled Toast skin — shadows the unstyled thestralui/toast composable Toast /
+// toast re-exported above, so `import { Toast, toast } from './index'` is the
 // styled toast. Also surfaced at the thestralui/toast subpath.
 export {
   Toast,
@@ -188,25 +209,28 @@ export {
   type ExternalToast,
   type ToastPosition,
   type ToastT,
-} from './components/Toast'
+} from '@thestralui/ui/components/overlays/toast/toast.skin'
 // Surface — the copied panel/well/toolbar fixture (YStack + level variant +
 // facets), plus the raw facet set for skins/user code that want to compose the
 // same chrome. See ./components/Surface + ./components/facets.
-export { Surface, type SurfaceProps } from './components/Surface'
-export { facets } from './components/facets'
+export {
+  Surface,
+  type SurfaceProps,
+} from '@thestralui/ui/components/surfaces/surface/surface.skin'
+export { facets } from '@thestralui/ui/components/surfaces/surface/facets.skin'
 
-export * from './createThestralUI'
+export * from '../setup/validate-config'
 export { ThemeUpdate, type ThemeUpdateProps } from './theme-update'
 
 export * from './viewTypes'
-export * from './views/ThestralUIProvider'
+export * from '@thestralui/ui/components/provider'
 
-export * from './views/Anchor'
-export * from './views/EnsureFlexed'
-export * from './views/Fieldset'
-export * from '@thestralui/input'
-export * from '@thestralui/spinner'
-export * from './views/Text'
+export * from '@thestralui/ui/components/navigation/anchor/anchor.parts'
+export * from '@thestralui/ui/components/layout/ensure-flexed/ensure-flexed.parts'
+export * from '@thestralui/ui/components/forms/fieldset/fieldset.parts'
+export * from '@thestralui/ui/components/forms/input/index'
+export * from '@thestralui/ui/components/feedback/spinner/index'
+export * from '@thestralui/ui/components/typography/text/text.skin'
 
 // since we overlap with ViewProps and potentially others
 // lets be explicit on what gets exported
@@ -261,7 +285,6 @@ export type {
   ViewProps,
   StaticConfig,
   ThestralUIBaseTheme,
-  ThestralUIBuildOptions,
   ThestralUIComponent,
   ThestralUIConfig,
   ThestralUICustomConfig,
@@ -286,7 +309,7 @@ export type {
   ZIndexTokens,
   ViewStyle,
   TextStyle,
-} from '@thestralui/core'
+} from './styling'
 
 export {
   ClientOnly,
@@ -360,4 +383,4 @@ export {
   useThemeName,
   variableToString,
   withStaticProperties,
-} from '@thestralui/core'
+} from './styling'

@@ -1,8 +1,6 @@
-import { createBurntPeer } from './burntPeer'
-import { setupBurnt } from './burntState'
+import { createBurntPeer } from '@thestralui/burnt/peer'
+import { setupBurnt as installBurnt } from '../native/burntState'
 
-function setup(): void {
-  setupBurnt(createBurntPeer)
+export function setupBurnt(): void {
+  installBurnt(createBurntPeer)
 }
-
-setup()

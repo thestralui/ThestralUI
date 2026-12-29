@@ -2,8 +2,8 @@ import type {
   FrontendHTMLTag,
   FrontendStaticConfig,
   StyleFrontend,
-} from '@thestralui/core/internal-runtime'
-import type { TransitionObjectBase } from '@thestralui/style-grammar/transitions'
+} from '../internal-runtime'
+import type { TransitionObjectBase } from '@thestralui/core/style/grammar/transitions'
 import type {
   AriaAttributes,
   ComponentPropsWithoutRef,
@@ -23,7 +23,7 @@ import type {
   ViewInstance as ReactNativeView,
   ViewProps as ReactNativeViewProps,
   ViewStyle,
-} from '@thestralui/react-native-types'
+} from '@thestralui/ui/styling/types/native/index'
 
 // Preserve the component transition contract recursively without importing
 // the regular frontend's component and style declarations. Its transition

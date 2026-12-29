@@ -2,21 +2,21 @@ import type {
   NativeStyleEngineLinkHandle,
   NativeStyleThemeMapping,
   NativeStyleEngine,
-} from '../contracts/mounted-styles'
+} from '@thestralui/contracts/styling/mounted-styles'
 export type {
   NativeStyleEngineLinkHandle,
   NativeViewStateUpdate,
   NativeStyleEngineSlots,
   NativeStyleThemeMapping,
   NativeStyleEngine,
-} from '../contracts/mounted-styles'
+} from '@thestralui/contracts/styling/mounted-styles'
 /**
  * Injectable native style engine.
  *
  * When set (native only), eligible leaf components link their
  * host view to the engine and theme changes commit styles straight to the
  * native ShadowTree with zero React re-renders. The engine contract matches
- * `@thestralui/native-registry`; core stays free of any native dependency and
+ * `@thestralui/nitro-style-engine`; core stays free of any native dependency and
  * web builds never set an engine.
  *
  * Batching: one theme cascade fires many per-view updates synchronously; a
@@ -24,11 +24,17 @@ export type {
  * engine commits in one ShadowTree transaction.
  */
 
-import { getVariableValue } from '../createVariable'
+import { getVariableValue } from '@thestralui/ui/styling/createVariable'
 
-import { createHostDiscovery, hostKey } from './nativeStyleDiscovery'
-import { normalizeNativeStyle, createViewStateBatch } from './mountedStyles'
-export { normalizeNativeStyle, nativeTextInputColorProps } from './mountedStyles'
+import { createHostDiscovery, hostKey } from '@thestralui/nitro-style-engine/discovery'
+import {
+  normalizeNativeStyle,
+  createViewStateBatch,
+} from '@thestralui/native/styling/mounted-styles'
+export {
+  normalizeNativeStyle,
+  nativeTextInputColorProps,
+} from '@thestralui/native/styling/mounted-styles'
 
 let enabled = true
 let installedEngine: NativeStyleEngine | null = null

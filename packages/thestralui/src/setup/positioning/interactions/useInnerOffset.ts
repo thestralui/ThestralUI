@@ -1,10 +1,10 @@
 'use client'
 
-import { observeWheel } from './utils'
+import { observeWheel } from '@thestralui/web/overlay/floating'
 
 import * as React from 'react'
-import { flushSync } from '../flushSync'
-import { useEvent } from '@thestralui/use-event'
+import { flushSync } from '../../platform/web/overlay/flushSync'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
 import type {
   ElementProps,
   FloatingInteractionContext,

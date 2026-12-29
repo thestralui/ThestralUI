@@ -1,4 +1,4 @@
-import { nonAnimatableStyleProps } from '@thestralui/web'
+import { nonAnimatableStyleProps } from '../../styling/index'
 
 // truly non-animatable CSS properties (discrete, keyword-based, no
 // interpolation), from the same list the style emitter uses to promote base

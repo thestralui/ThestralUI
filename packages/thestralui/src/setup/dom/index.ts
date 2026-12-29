@@ -1,5 +1,5 @@
 /**
- * `@thestralui/core/dom` and `thestralui/dom` — standalone ThestralUI DOM.
+ * `thestralui/dom` — standalone ThestralUI DOM.
  *
  * The entry is compile-only on web: `html.*` and `style()` are replaced by the
  * compiler, so everything exported here throws if it is reached at runtime.

@@ -12,9 +12,9 @@
  */
 
 import { describe, expectTypeOf, test } from 'vitest'
-import { styled } from './styled'
-import { Text } from './views/Text'
-import type { FlatStyleValue, GetProps } from './types'
+import { styled } from '@thestralui/ui/styling/styled'
+import { Text } from '@thestralui/ui/styling/Text'
+import type { FlatStyleValue, GetProps } from '@thestralui/ui/styling/types/types'
 
 // a variant prop is the branch keys widened with the conditional flat forms
 type Cond<T> = FlatStyleValue<T> | undefined

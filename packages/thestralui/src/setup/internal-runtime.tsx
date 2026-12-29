@@ -1,7 +1,7 @@
 /**
  * Private implementation boundary: what another style frontend package needs to
  * build components on the shared ThestralUI runtime, with the platform setup already
- * applied. Not public API — never reexport it from `@thestralui/core`, `thestralui`, or
+ * applied. Not public API — never reexport it from `thestralui/styling`, `thestralui`, or
  * `@thestralui/tailwind` roots.
  *
  * Reading a real binding from `./runtime` keeps the one platform setup module in
@@ -21,7 +21,7 @@ export {
   mergeFrontendCondition,
   plainValueToPayload,
   regularStyleFrontend,
-} from '@thestralui/web/internal-runtime'
+} from './styling/internal-runtime'
 export type {
   FrontendComponent,
   FrontendHTMLTag,
@@ -31,4 +31,4 @@ export type {
   FrontendStaticConfig,
   StyleFrontend,
   StyleFrontendConfig,
-} from '@thestralui/web/internal-runtime'
+} from './styling/internal-runtime'

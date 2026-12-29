@@ -11,7 +11,7 @@ import {
   type TextStylePropsBase,
   type StackNonStyleProps,
   type StackStyleBase,
-} from '@thestralui/web'
+} from '../styling/index'
 
 type WithChildren<Props> = Omit<Props, 'children'> & { children?: ReactNode }
 

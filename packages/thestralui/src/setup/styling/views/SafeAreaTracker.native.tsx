@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { getSafeArea } from '@thestralui/native'
+import { getSafeArea } from '../../native/index'
 
 function getHook() {
   const { didSetup, enabled, useSafeAreaInsets } = getSafeArea().state

@@ -1,7 +1,8 @@
-import type { Shorthands } from '@thestralui/shorthands/v4'
+import type { Shorthands } from '@thestralui/presets/shorthands/v5'
 import { themes } from '@thestralui/themes/v5'
-import type { GenericSizing, CreateThestralUIProps } from '@thestralui/web'
-import { animations } from './animations-css'
+export { themes }
+import type { GenericSizing, CreateThestralUIProps } from '../../setup/styling/index'
+import { animations } from '../animations/css'
 import {
   defaultSizing,
   fonts,
@@ -14,9 +15,9 @@ import {
   type V5Settings,
   type V5Themes,
   type V5Tokens,
-} from './v5-preset'
+} from '@thestralui/presets/v5-base'
 
-export * from './v5-preset'
+export * from '@thestralui/presets/v5-base'
 
 export type V5DefaultConfig = {
   media: V5Media

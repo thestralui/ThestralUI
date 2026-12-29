@@ -1,12 +1,12 @@
-import { nativeControlFailure, resolveControl } from '@thestralui/constants'
+import { nativeControlFailure, resolveControl } from '../constants/index'
 import type { ComponentType } from 'react'
 
-import { checkedRuntime } from './runtime'
+import { checkedRuntime } from '@thestralui/ui/runtime/runtime'
 
-export type NativeMenuModule = import('./menuTypes').NativeMenuModule<ComponentType<any>>
-export type NativeMenuAdapter = import('./menuTypes').NativeMenuAdapter<
-  ComponentType<any>
->
+export type NativeMenuModule =
+  import('@thestralui/contracts/system-ui/menus').NativeMenuModule<ComponentType<any>>
+export type NativeMenuAdapter =
+  import('@thestralui/contracts/system-ui/menus').NativeMenuAdapter<ComponentType<any>>
 
 type NativeMenuState = {
   enabled: boolean

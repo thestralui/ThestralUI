@@ -5,7 +5,7 @@ import {
   releaseExternalPressOwnership,
 } from './gestureState'
 import type { PressBoundaryProps } from './types'
-import { createPressBoundary } from './createPressBoundary'
+import { createPressBoundary } from '@thestralui/native/input/press-boundary'
 
 export const PressBoundary: (
   props: PressBoundaryProps & { ref?: React.Ref<ViewInstance> }

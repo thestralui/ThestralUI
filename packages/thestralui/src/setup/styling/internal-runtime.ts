@@ -1,6 +1,6 @@
 /**
  * Private implementation boundary shared by ThestralUI workspace packages. Not public
- * API: never reexport it from `@thestralui/web`, `@thestralui/core`, `thestralui`, or
+ * API: never reexport it from `thestralui/styling`, `thestralui/styling`, `thestralui`, or
  * `@thestralui/tailwind` roots. Doing so would expose implementation details again.
  *
  * It deliberately exposes purpose-built, explicitly typed wrappers rather than raw
@@ -13,46 +13,49 @@ import type {
   ReactElement,
   ReactNode,
 } from 'react'
-import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
-export { getStyleNonce } from './helpers/requestStore'
-import { checkedRuntime, getGestures } from './runtime'
-import { plainValueToPayload as toPayload } from './helpers/payload'
-import type { TagName } from '@thestralui/dom'
-import { createComponent } from './createComponent'
-import { createVariables as createVariablesImpl } from './createVariables'
-import { html } from './dom/html'
-import { getBrowserWindow } from './helpers/browserMedia'
-import { requestFrame, cancelFrame } from './helpers/componentFrames'
-import { htmlTemplates as domTemplates } from './dom/htmlHosts'
+import { createThemeUpdateState as createThemeUpdateStateImpl } from '@thestralui/ui/styling/theme/inlineTheme'
+export { getStyleNonce } from '@thestralui/web/server/node/request-store'
+import { checkedRuntime, getGestures } from '@thestralui/ui/runtime/runtime'
+import { plainValueToPayload as toPayload } from '@thestralui/core/style/expand/payload'
+import type { TagName } from '@thestralui/core/html/index'
+import { createComponent } from '@thestralui/ui/styling/createComponent'
+import { createVariables as createVariablesImpl } from '@thestralui/ui/styling/createVariables'
+import { html } from '@thestralui/ui/styling/html/html'
+import { getBrowserWindow } from '@thestralui/web/environment/browserMedia'
+import { requestFrame, cancelFrame } from '@thestralui/web/environment/component-frames'
+import { htmlTemplates as domTemplates } from '@thestralui/ui/styling/html/htmlHosts'
 import {
   htmlHostConfig,
   htmlStaticConfig,
   htmlTextStaticConfig,
-} from './dom/htmlStaticConfig'
-import { fixStyles as fixStylesImpl } from './helpers/expandStyles'
-import { styleToCSS as styleToCSSImpl } from './helpers/styleToCSS'
-import { getThemeCSSRules as getThemeCSSRulesImpl } from './helpers/getThemeCSSRules'
-import { normalizeValueWithProperty as normalizeValueWithPropertyImpl } from './helpers/normalizeValueWithProperty'
-import { proxyThemeToParents as proxyThemeToParentsImpl } from './helpers/proxyThemeToParents'
-import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend'
+} from '@thestralui/ui/styling/html/htmlStaticConfig'
+import { fixStyles as fixStylesImpl } from '@thestralui/ui/styling/expandStyles'
+import { styleToCSS as styleToCSSImpl } from '../platform/ui/styling/styleToCSS'
+import { getThemeCSSRules as getThemeCSSRulesImpl } from '../platform/ui/styling/theme/getThemeCSSRules'
+import { normalizeValueWithProperty as normalizeValueWithPropertyImpl } from '@thestralui/ui/styling/normalizeValueWithProperty'
+import { proxyThemeToParents as proxyThemeToParentsImpl } from '@thestralui/ui/styling/theme/proxyThemeToParents'
+import type {
+  FrontendComponent,
+  StyleFrontend,
+} from '@thestralui/ui/styling/styleFrontend'
 import {
   copyAuthoredThemeScheme as copyAuthoredThemeSchemeImpl,
   ensureThemeVariable as ensureThemeVariableImpl,
-} from './helpers/themes'
-import { transformsToString as transformsToStringImpl } from './helpers/transformsToString'
+} from '@thestralui/ui/styling/theme/themes'
+import { transformsToString as transformsToStringImpl } from '@thestralui/ui/styling/transformsToString'
 import {
   parseFont as parseFontImpl,
   registerFontVariables as registerFontVariablesImpl,
-} from './insertFont'
-import { createThestralUI as createThestralUIImpl } from './createThestralUI'
-import { createFrontendStyled as createFrontendStyledImpl } from './styled'
-import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
-import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
+} from '@thestralui/ui/styling/insertFont'
+import { createThestralUI as createThestralUIImpl } from '../createThestralUI'
+import { createFrontendStyled as createFrontendStyledImpl } from '@thestralui/ui/styling/styled'
+import { useThemeWithState as useThemeWithStateImpl } from '@thestralui/ui/styling/theme/useTheme'
+import { ThestralUIProvider as ThestralUIProviderImpl } from '@thestralui/ui/styling/theme/ThestralUIProvider'
 // Initialize the provider's platform bindings before the helpers barrel.
 // Native platform detection can re-enter the web entry through the host.
-import { stylePropsUnitless, withStaticProperties } from '@thestralui/helpers'
-import { textStaticConfig } from './views/textStaticConfig'
-import { viewStaticConfig } from './views/viewStaticConfig'
+import { stylePropsUnitless, withStaticProperties } from '../properties/index'
+import { textStaticConfig } from '@thestralui/ui/styling/textStaticConfig'
+import { viewStaticConfig } from '@thestralui/ui/styling/viewStaticConfig'
 
 // Generated island entries pass this opaque layer straight to Theme. Keep
 // the regular provider and theme type graph out of the private declaration.
@@ -74,9 +77,12 @@ export const htmlTemplates: {
   readonly span: ReactElement<unknown, string>
   readonly select: ReactElement<unknown, string>
 } = domTemplates
-export { DocumentMarker } from './dom/DocumentMarker'
-export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend'
-export type * from './internalRuntimeTypes'
+export { DocumentMarker } from '@thestralui/web/rendering/document-marker'
+export {
+  mergeFrontendCondition,
+  regularStyleFrontend,
+} from '@thestralui/ui/styling/styleFrontend'
+export type * from '@thestralui/ui/styling/types/internalRuntimeTypes'
 
 export const createVariables: (
   tokens: Record<string, any>,
@@ -114,7 +120,7 @@ export const useThemeWithState: (
 export const plainValueToPayload = (value: unknown, property: string): string | null =>
   toPayload(value, property, stylePropsUnitless)
 
-// shared-runtime pieces the platform setup module in `@thestralui/core` needs. They are
+// shared-runtime pieces the platform setup module in `thestralui/styling` needs. They are
 // explicitly typed here rather than reexported from their source modules, so the
 // private declaration entry does not reconnect those modules' public type graph.
 export const createThestralUI: (config: any) => any = createThestralUIImpl
@@ -270,20 +276,20 @@ export function createFrontendHTML(
   return out
 }
 
-export { androidMediaSize } from './helpers/androidMediaSize'
+export { androidMediaSize } from '../platform/ui/styling/androidMediaSize'
 
 export {
   registerNativeControlLabel,
   useNativeControlLabel,
-} from './helpers/nativeControlLabels'
+} from '@thestralui/ui/behaviors/accessibility/nativeControlLabels'
 
-export { useKeyboardTarget, type TargetKey } from './helpers/keyboardTarget'
+export { useKeyboardTarget, type TargetKey } from '../platform/web/input/keyboardTarget'
 
 import {
   ChoiceInput as ChoiceInputImpl,
   listenForReset as listenForResetImpl,
   type ChoiceInputProps,
-} from './helpers/choiceInput'
+} from '@thestralui/web/system-ui/choiceInput'
 
 export const ChoiceInput: FunctionComponent<ChoiceInputProps> = ChoiceInputImpl
 export const listenForReset: (

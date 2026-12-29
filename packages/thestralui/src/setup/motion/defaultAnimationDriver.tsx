@@ -1,4 +1,4 @@
-import type { AnimationDriver } from '../types'
+import type { AnimationDriver } from '@thestralui/ui/styling/types/types'
 
 const noAnimationDriver = (method: string): any => {
   if (process.env.NODE_ENV !== 'production') {

@@ -1,11 +1,15 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
-import { createStyledHOC } from './createStyledHOC'
-import { styled } from './styled'
+import { createStyledHOC } from '@thestralui/ui/styling/createStyledHOC'
+import { styled } from '@thestralui/ui/styling/styled'
 import type { ComponentProps, ComponentType, ReactNode, Ref } from 'react'
 
-import type { GetProps, ThestralUIElement, TextStyle } from './types'
-import { View } from './views/View'
+import type {
+  GetProps,
+  ThestralUIElement,
+  TextStyle,
+} from '@thestralui/ui/styling/types/types'
+import { View } from '@thestralui/ui/styling/View'
 
 const Frame = styled(View, {
   variants: {

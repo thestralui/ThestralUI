@@ -5,7 +5,7 @@
  *
  * @example
  * ```tsx
- * import '@thestralui/native/setup-safe-area'
+ * import './safe-area'
  * ```
  *
  * This automatically detects and configures react-native-safe-area-context
@@ -23,10 +23,10 @@
  */
 
 import { useLayoutEffect } from 'react'
-import { createSafeAreaContext } from './safeAreaContext'
-import { getSafeArea } from './safeAreaState'
+import { createSafeAreaContext } from '@thestralui/safe-area-context/index'
+import { getSafeArea } from '../native/safeAreaState'
 
-function setup() {
+export function setupSafeArea() {
   const safeArea = getSafeArea()
   const provider = createSafeAreaContext()
   safeArea.set({ didSetup: true })
@@ -57,5 +57,3 @@ function setup() {
     initialMetrics: provider.initialMetrics,
   })
 }
-
-setup()

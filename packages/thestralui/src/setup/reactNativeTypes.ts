@@ -1,1 +1,1 @@
-export type { RNTextProps, RNViewProps } from '@thestralui/web'
+export type { RNTextProps, RNViewProps } from './styling/index'

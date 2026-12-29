@@ -6,10 +6,13 @@ import {
   nativeControlFailure,
   resolveControl,
   validateNativeControls,
-} from '@thestralui/constants'
+} from '../constants/index'
 import type { ReactNode } from 'react'
 import { createControlHosts, type ControlHosts } from './controlHost'
-import { createNativeLayer, type NativeLayerProps } from './createNativeLayer'
+import {
+  createNativeLayer,
+  type NativeLayerProps,
+} from '@thestralui/native/rendering/layer'
 
 const hosts = createControlHosts({
   guardDrawnControl,

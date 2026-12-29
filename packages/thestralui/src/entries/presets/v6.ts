@@ -1,9 +1,9 @@
-import type { CreateThestralUIProps } from '@thestralui/web'
-import { animations } from './animations-css'
-import { createV6Config, type V6Colors } from './v6-base'
-import { colors, highContrastThemes } from './v6-preset'
+import type { CreateThestralUIProps } from '../../setup/styling/index'
+import { animations } from '../animations/css'
+import { createV6Config, type V6Colors } from '@thestralui/presets/create-v6'
+import { colors, highContrastThemes } from '@thestralui/presets/v6'
 
-export * from './v6-base'
+export * from '@thestralui/presets/create-v6'
 export {
   colors,
   tokens,
@@ -12,7 +12,7 @@ export {
   type V6Theme,
   type V6ThemeNames,
   type V6Themes,
-} from './v6-preset'
+} from '@thestralui/presets/v6'
 
 export const defaultConfig = {
   highContrastThemes,

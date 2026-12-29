@@ -3,8 +3,8 @@
  */
 
 import { describe, expectTypeOf, test } from 'vitest'
-import { createThestralUI } from './createThestralUI'
-import type { GenericVariables } from './types'
+import { createThestralUI } from '../createThestralUI'
+import type { GenericVariables } from '@thestralui/ui/styling/types/types'
 
 describe('config variables inference', () => {
   test('variables keys merge into every theme type', () => {

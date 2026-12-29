@@ -2,14 +2,14 @@
 // not produce diagnostics until a caller uses them, so this suite checks every
 // canonical key and the additional thestralui style keys under vitest --typecheck.
 
-import { stylePropsAll, stylePropsText, stylePropsView } from '@thestralui/helpers'
-import type { UnprefixedCSSProperties } from './dom/styleTypes'
+import { stylePropsAll, stylePropsText, stylePropsView } from '../properties/index'
+import type { UnprefixedCSSProperties } from '@thestralui/ui/styling/html/styleTypes'
 import { describe, expect, expectTypeOf, test } from 'vitest'
 import { generatedCSSKeys } from '../test/generatedCSSKeys'
-import { createStyledHOC } from './createStyledHOC'
-import { createStyledContext } from './helpers/createStyledContext'
-import { styled } from './styled'
-import { View } from './views/View'
+import { createStyledHOC } from '@thestralui/ui/styling/createStyledHOC'
+import { createStyledContext } from '@thestralui/ui/styling/createStyledContext'
+import { styled } from '@thestralui/ui/styling/styled'
+import { View } from '@thestralui/ui/styling/View'
 import type {
   GetFinalProps,
   FlatStyleValue,
@@ -19,7 +19,7 @@ import type {
   ThestralUIComponentPropsBase,
   TextNonStyleProps,
   TextStylePropsBase,
-} from './types'
+} from '@thestralui/ui/styling/types/types'
 
 type PublicStackProps = GetFinalProps<StackNonStyleProps, StackStyleBase, {}>
 type PublicTextProps = GetFinalProps<TextNonStyleProps, TextStylePropsBase, {}>

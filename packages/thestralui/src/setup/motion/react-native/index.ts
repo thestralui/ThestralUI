@@ -1,12 +1,12 @@
-import type { AnimationsConfig } from '@thestralui/animation-helpers'
-import type { AnimationDriverWithAnimatedNumbers } from '@thestralui/web'
+import type { AnimationsConfig } from '@thestralui/ui/styling/motion/index'
+import type { AnimationDriverWithAnimatedNumbers } from '../../styling/index'
 
 import type { CreateAnimationsOptions } from './types'
 
 export type { CreateAnimationsOptions }
 
 const unsupportedWebDriverMessage =
-  '[@thestralui/animations-react-native] This animation driver only works on native. On web, use @thestralui/animations-css, @thestralui/animations-motion, or @thestralui/animations-reanimated.'
+  '[thestralui/animations/rn] This animation driver only works on native. On web, use thestralui/animations/css, thestralui/animations/motion, or thestralui/animations/reanimated.'
 
 /**
  * The web half of the native driver. It keeps the same signature so a shared

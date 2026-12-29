@@ -1,5 +1,5 @@
-// Generated from packages/core/src/html and devtools/compiler/html.
-// Run `bun run generate:html` in @thestralui/dom after changing a table.
+// Generated from packages/core/src/html and devtools/compiler/src/html.
+// Run `bun run generate:html` in @thestralui/compiler after changing a table.
 // Do not edit by hand.
 
 import type {
@@ -15,7 +15,7 @@ import type {
   StrictDOMSelectProps,
   StrictDOMTextAreaProps,
   StrictDOMVoidProps,
-} from '@thestralui/dom'
+} from '@thestralui/ui/styling/html/props'
 
 import type { DOMStyleProps } from './standalone'
 import { requireCompiler } from './standalone'
@@ -30,7 +30,7 @@ import { requireCompiler } from './standalone'
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export const html = {

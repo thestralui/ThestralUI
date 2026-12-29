@@ -1,4 +1,4 @@
-import { buildBaseCSS } from '../helpers/baseCSS'
+import { buildBaseCSS } from '@thestralui/web/styling/base-css'
 import { htmlResetCSS } from './htmlReset'
 
 export function getBaseCSS() {

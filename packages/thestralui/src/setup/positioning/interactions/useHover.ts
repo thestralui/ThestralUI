@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useEvent } from '@thestralui/use-event'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
 
 import type {
   Delay,
@@ -19,7 +19,7 @@ import {
   getDocument,
   isElement,
   isMouseLikePointerType,
-} from './utils'
+} from '@thestralui/web/overlay/floating'
 
 const safePolygonIdentifier = 'data-floating-ui-safe-polygon'
 

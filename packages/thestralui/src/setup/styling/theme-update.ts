@@ -1,2 +1,2 @@
-export * from './helpers/variables'
-export * from './views/ThemeUpdate'
+export * from '@thestralui/ui/styling/theme/variables'
+export * from '@thestralui/ui/styling/theme/ThemeUpdate'

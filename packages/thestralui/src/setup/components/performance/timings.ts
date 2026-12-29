@@ -1,4 +1,7 @@
-import { measureStyle as measure, type StyleTiming } from './measurements'
+import {
+  measureStyle as measure,
+  type StyleTiming,
+} from '@thestralui/ui/performance/timings'
 
 export {
   logPerformance,
@@ -6,7 +9,7 @@ export {
   type PerformanceSample,
   type RenderTiming,
   type StyleTiming,
-} from './measurements'
+} from '@thestralui/ui/performance/timings'
 
 export function readClock(): { now(): number } | undefined {
   return globalThis.performance

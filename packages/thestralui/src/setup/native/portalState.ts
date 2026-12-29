@@ -1,5 +1,5 @@
-import { checkedRuntime } from './runtime'
-import type { PortalBinding } from './contracts/portal'
+import { checkedRuntime } from '@thestralui/ui/runtime/runtime'
+import type { PortalBinding } from '@thestralui/contracts/overlay/portal'
 import type { NativePortalState } from './types'
 import type { ComponentType } from 'react'
 

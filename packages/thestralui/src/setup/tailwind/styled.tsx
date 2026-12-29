@@ -1,5 +1,5 @@
-import { createFrontendStyled } from '@thestralui/core/internal-runtime'
-import { tailwindStyleFrontend } from './frontend'
+import { createFrontendStyled } from '../internal-runtime'
+import { tailwindStyleFrontend } from '@thestralui/tailwind/frontend'
 import type {
   GetTailwindNonStyleProps,
   GetTailwindRef,

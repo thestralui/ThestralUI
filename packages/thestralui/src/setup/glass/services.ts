@@ -9,7 +9,7 @@ export {
   signInWithApple,
   addWalletPass,
   chooseLivePhoto,
-} from './SystemServices'
+} from '@thestralui/ui/components/actions/system-service-button/system-services'
 export type {
   ApplePaymentRequest,
   ApplePaymentAuthorization,
@@ -17,4 +17,4 @@ export type {
   MapMarker,
   LivePhotoProps,
   SystemServiceButtonProps,
-} from './systemServiceTypes'
+} from '@thestralui/ui/components/actions/system-service-button/system-service-types'

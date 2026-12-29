@@ -1,3 +1,3 @@
 'use client'
 
-export * from './Collection'
+export * from '@thestralui/ui/behaviors/collection/Collection'

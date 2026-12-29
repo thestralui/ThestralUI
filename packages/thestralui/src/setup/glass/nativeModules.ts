@@ -1,5 +1,5 @@
-import { resolveControl } from '@thestralui/constants'
-import { loadGlassModules as loadHosts } from '@thestralui/native'
+import { resolveControl } from '../constants/index'
+import { loadGlassModules as loadHosts } from '../native/loadGlassModules'
 
 const hosts = {
   ...loadHosts(),

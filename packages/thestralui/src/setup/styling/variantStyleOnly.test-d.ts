@@ -7,10 +7,10 @@
  */
 
 import { expectTypeOf, test } from 'vitest'
-import { createStyledHOC } from './createStyledHOC'
-import type { VariantDefinitions } from './types'
-import { styled } from './styled'
-import { View } from './views/View'
+import { createStyledHOC } from '@thestralui/ui/styling/createStyledHOC'
+import type { VariantDefinitions } from '@thestralui/ui/styling/types/types'
+import { styled } from '@thestralui/ui/styling/styled'
+import { View } from '@thestralui/ui/styling/View'
 
 // Use the inferred literal as the variant argument to exercise styled's
 // exact-key check, including invalid keys beside valid style properties.

@@ -1,8 +1,7 @@
-import type { ThestralUIStyleProps } from './styleTypes'
+import type { ThestralUIStyleProps } from '@thestralui/ui/styling/html/styleTypes'
 
 /**
- * Standalone ThestralUI DOM: the surface behind `thestralui/dom` and
- * `@thestralui/core/dom`.
+ * The standalone `thestralui/dom` entry.
  *
  * This entry is compile-only on **both** platforms, which is the difference
  * between it and the regular-ThestralUI `html`. There, a tag is an ordinary
@@ -27,7 +26,7 @@ declare const handle: unique symbol
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export type CompiledStyle = { readonly [handle]: 'compiled-style' }
@@ -37,7 +36,7 @@ export type CompiledStyle = { readonly [handle]: 'compiled-style' }
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export type ConditionalCompiledStyle = CompiledStyle | false | null | undefined
@@ -47,7 +46,7 @@ export type ConditionalCompiledStyle = CompiledStyle | false | null | undefined
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export type DOMStyleProps = {
@@ -66,7 +65,7 @@ export type DOMStyleProps = {
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export type StyleDefinition = ThestralUIStyleProps
@@ -74,10 +73,10 @@ export type StyleDefinition = ThestralUIStyleProps
 const compileOnly = (what: string) =>
   new Error(
     `${what} reached the runtime, which means the ThestralUI compiler did not run. ` +
-      `thestralui/dom and @thestralui/core/dom are compile-only on both web and native: ` +
+      `thestralui/dom is compile-only on both web and native: ` +
       `a style() handle is an opaque compiled value with no runtime form, and the ` +
       `tags carry no style props to resolve. Add the ThestralUI compiler to the build, ` +
-      `or import from thestralui or @thestralui/core instead, where html.* is an ordinary ` +
+      `or import from thestralui or thestralui/styling instead, where html.* is an ordinary ` +
       `ThestralUI component.`
   )
 
@@ -95,7 +94,7 @@ const compileOnly = (what: string) =>
  *
  * @deprecated The standalone ThestralUI DOM entries are demoted implementation
  * plumbing in V3. They keep working unchanged; new code should import `html`
- * from `thestralui` or `@thestralui/core`, where a tag is an ordinary ThestralUI
+ * from `thestralui` or `thestralui/styling`, where a tag is an ordinary ThestralUI
  * component the compiler optimizes.
  */
 export function style(_definition: StyleDefinition): CompiledStyle {

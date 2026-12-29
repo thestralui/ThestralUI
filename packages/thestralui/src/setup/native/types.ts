@@ -1,11 +1,19 @@
-import type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics } from './contracts/insets'
-export type { SafeAreaInsets, SafeAreaFrame, SafeAreaMetrics } from './contracts/insets'
+import type {
+  SafeAreaInsets,
+  SafeAreaFrame,
+  SafeAreaMetrics,
+} from '@thestralui/contracts/environment/insets'
+export type {
+  SafeAreaInsets,
+  SafeAreaFrame,
+  SafeAreaMetrics,
+} from '@thestralui/contracts/environment/insets'
 export type {
   NativePortalProps,
   NativePortalHostProps,
   NativePortalProviderProps,
-} from './contracts/portal'
-import type { ViewProps } from '@thestralui/react-native-types'
+} from '@thestralui/contracts/overlay/portal'
+import type { ViewProps } from '@thestralui/ui/styling/types/native/index'
 
 export type NativePortalState = {
   enabled: boolean

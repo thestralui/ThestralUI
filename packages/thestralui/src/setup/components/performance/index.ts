@@ -7,4 +7,4 @@ export {
   type RenderTiming,
   type StyleTiming,
 } from './timings'
-export { useMeasuredStyle } from './useMeasuredStyle'
+export { useMeasuredStyle } from '@thestralui/ui/performance/useMeasuredStyle'

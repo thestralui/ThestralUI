@@ -1,8 +1,11 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '../constants/index'
+import { nativeControlView } from '../native/index'
 import { processColor, useColorScheme } from 'react-native'
-import { createInputHosts, inputKind } from './inputHosts'
-import { bindControlInput, type HostProps } from './controlInputFrame'
+import { createInputHosts, inputKind } from '@thestralui/native/system-ui/input-hosts'
+import {
+  bindControlInput,
+  type HostProps,
+} from '@thestralui/ui/styling/controlInputFrame'
 
 export const ControlInput = bindControlInput(
   createInputHosts<HostProps>(nativeControlView),

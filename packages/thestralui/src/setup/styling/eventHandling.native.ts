@@ -2,18 +2,21 @@
  * Native event handling - uses RNGH when available, falls back to responder system
  */
 
-import { composeEventHandlers } from '@thestralui/helpers'
-import { getGestureHandler } from '@thestralui/native'
+import { composeEventHandlers } from '../properties/index'
+import { getGestureHandler } from '../native/index'
 import React from 'react'
 import { Platform, View } from 'react-native'
 import { useMainThreadPressEvents } from './helpers/mainThreadPressEvents.native'
-import type { ThestralUIComponentEvents } from './interfaces/ThestralUIComponentEvents'
-import type { StaticConfig, ThestralUIComponentStateRef } from './types'
+import type { ThestralUIComponentEvents } from '@thestralui/ui/styling/types/ThestralUIComponentEvents'
+import type {
+  StaticConfig,
+  ThestralUIComponentStateRef,
+} from '@thestralui/ui/styling/types/types'
 
-import { observeMenuPress, observePress } from './manualGesture'
-import { wrapGesture } from './gestureDetector'
-import { createInputPress } from './pressState'
-import { renderer } from './helpers/renderer'
+import { observeMenuPress, observePress } from '@thestralui/gesture-handler/manual'
+import { wrapGesture } from '@thestralui/gesture-handler/detector'
+import { createInputPress } from '@thestralui/ui/styling/state/pressState'
+import { renderer } from '@thestralui/native/environment/renderer'
 
 // Android (new arch + RNGH 2.30) freezes the JS thread when many press clauses
 // components each attach a Gesture.Manual()...onTouchesDown observer (e.g. a

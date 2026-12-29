@@ -7,12 +7,12 @@ import type {
   GetProps,
   StaticStyleInput,
   WithDeclaredVariants,
-} from './types'
-import { styled, type StyledOptions } from './styled'
-import { getExpandedShorthand } from './helpers/getExpandedShorthands'
-import { createStyledContext } from './helpers/createStyledContext'
-import { Text } from './views/Text'
-import { View } from './views/View'
+} from '@thestralui/ui/styling/types/types'
+import { styled, type StyledOptions } from '@thestralui/ui/styling/styled'
+import { getExpandedShorthand } from '@thestralui/ui/styling/getExpandedShorthands'
+import { createStyledContext } from '@thestralui/ui/styling/createStyledContext'
+import { Text } from '@thestralui/ui/styling/Text'
+import { View } from '@thestralui/ui/styling/View'
 
 // Parameters<T> alone would test only the last overload. Supplying one type
 // argument to createStyledContext selects three signatures, and two selects two.

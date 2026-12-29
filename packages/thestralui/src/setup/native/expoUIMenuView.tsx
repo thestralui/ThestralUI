@@ -1,7 +1,7 @@
 'use client'
 
 import { resolveMenuAsset } from './resolveMenuAsset'
-import { createSwiftMenu } from './swiftMenu'
+import { createSwiftMenu } from '@thestralui/expo-ui/swift-menu'
 
 export function createExpoUIMenuView(
   options: Parameters<typeof createSwiftMenu>[0]

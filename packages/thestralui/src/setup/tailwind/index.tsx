@@ -9,11 +9,8 @@
  * This entry is runtime-only. The official Tailwind scanner and build integration
  * live behind `@thestralui/tailwind/vite` and are never reachable from here.
  */
-import {
-  createFrontendHTML,
-  createFrontendViews,
-} from '@thestralui/core/internal-runtime'
-import { tailwindStyleFrontend } from './frontend'
+import { createFrontendHTML, createFrontendViews } from '../internal-runtime'
+import { tailwindStyleFrontend } from '@thestralui/tailwind/frontend'
 import type { TailwindHTML, TailwindText, TailwindView } from './types'
 
 const frontendViews = createFrontendViews(tailwindStyleFrontend)
@@ -34,5 +31,5 @@ export const Text = frontendViews.Text as unknown as TailwindText
 export const html = createFrontendHTML(tailwindStyleFrontend) as unknown as TailwindHTML
 
 export { styled } from './styled'
-export { parseStaticStyle, tailwindStyleFrontend } from './frontend'
+export { parseStaticStyle, tailwindStyleFrontend } from '@thestralui/tailwind/frontend'
 export type * from './types'

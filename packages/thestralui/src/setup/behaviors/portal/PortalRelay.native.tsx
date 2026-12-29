@@ -1,13 +1,13 @@
-import { resolveControl } from '@thestralui/core'
+import { resolveControl } from '../../constants/index'
 import {
   getPortal,
   nativeControlView,
   NativePortal,
   NativePortalHost,
   NativePortalProvider,
-} from '@thestralui/native'
-import type { SelectedPortalBinding } from './contracts/portal'
-import { createPortalRelay } from './relay'
+} from '../../native/index'
+import type { SelectedPortalBinding } from '@thestralui/contracts/overlay/portal'
+import { createPortalRelay } from '@thestralui/native/overlay/relay'
 
 export const PortalRelay = createPortalRelay(nativeControlView('Portal'))
 

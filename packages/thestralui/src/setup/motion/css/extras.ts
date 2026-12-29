@@ -1,17 +1,17 @@
 'use client'
 
-import type { AnimationsConfig } from '@thestralui/animation-helpers'
-import type { AnimationDriverWithAnimatedNumbers } from '@thestralui/web'
+import type { AnimationsConfig } from '@thestralui/ui/styling/motion/index'
+import type { AnimationDriverWithAnimatedNumbers } from '../../styling/index'
 
 import {
   useAnimatedNumber,
   useAnimatedNumberReaction,
   useAnimatedNumberStyle,
   useAnimatedNumbersStyle,
-} from './animated-number'
+} from '@thestralui/web/motion/animated-number'
 import { createAnimations as createCoreAnimations } from './createAnimations'
 
-export * from './animated-number'
+export * from '@thestralui/web/motion/animated-number'
 
 export function createAnimations<A extends AnimationsConfig>(
   animations: A

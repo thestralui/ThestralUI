@@ -4,14 +4,14 @@ test('caches strict and readable hashes independently regardless of call order',
   const input = 'cache-order-independent-value'
 
   vi.resetModules()
-  const strictFirstHash = (await import('@thestralui/helpers')).simpleHash
+  const strictFirstHash = (await import('../../properties/index')).simpleHash
   const strictThenReadable = {
     strict: strictFirstHash(input, 'strict'),
     readable: strictFirstHash(input),
   }
 
   vi.resetModules()
-  const readableFirstHash = (await import('@thestralui/helpers')).simpleHash
+  const readableFirstHash = (await import('../../properties/index')).simpleHash
   const readable = readableFirstHash(input)
   const readableThenStrict = {
     strict: readableFirstHash(input, 'strict'),

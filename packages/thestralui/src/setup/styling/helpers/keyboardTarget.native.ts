@@ -1,8 +1,8 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { useEvent } from '@thestralui/use-event'
+import { getNativeCapabilities } from '../../constants/index'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
 import { findNodeHandle } from 'react-native'
-import { useNativeKeyboardTarget } from './nativeKeyboardTarget'
-import { bindKeyboardTarget } from './keyboardTargetPolicy'
+import { useNativeKeyboardTarget } from '@thestralui/native/input/keyboard-target'
+import { bindKeyboardTarget } from '@thestralui/ui/behaviors/focus/keyboardTarget'
 
 function tagFor(host: unknown) {
   return findNodeHandle(host as Parameters<typeof findNodeHandle>[0])

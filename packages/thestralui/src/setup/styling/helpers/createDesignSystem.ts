@@ -1,21 +1,24 @@
-import { isWeb } from '@thestralui/constants'
+import { isWeb } from '../../constants/index'
 import type {
   CreateThestralUIProps,
   DedupedThemes,
   ThemeParsed,
   Variable,
-} from '../types'
+} from '@thestralui/ui/styling/types/types'
 import { registerCSSVariable, variableToCSS } from './registerCSSVariable'
-import { getConfigMaybe } from '../config'
-import { getBaseCSS } from '../dom/baseCSS'
-import { getSharedThemeCSSRule, getThemeCSSRules } from './getThemeCSSRules'
+import { getConfigMaybe } from '@thestralui/ui/styling/config'
+import { getBaseCSS } from '../../dom/baseCSS'
+import {
+  getSharedThemeCSSRule,
+  getThemeCSSRules,
+} from '../../platform/ui/styling/theme/getThemeCSSRules'
 import {
   buildCSSRuleSets as buildRules,
   getCSS as renderCSS,
   type GetCSSState,
   type ThemeConfig,
-} from './designSystemCSS'
-export { createFontCSS, type GetCSSState } from './designSystemCSS'
+} from '@thestralui/web/styling/design-system'
+export { createFontCSS, type GetCSSState } from '@thestralui/web/styling/design-system'
 
 export function buildCSSRuleSets(
   declarations: string[],

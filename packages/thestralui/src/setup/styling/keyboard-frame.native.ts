@@ -1,7 +1,7 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from '../constants/index'
 import * as ReactNative from 'react-native'
 import type { KeyboardMetrics } from 'react-native'
-import { createKeyboardFrame } from './keyboardFrameStore'
+import { createKeyboardFrame } from '@thestralui/native/environment/keyboard-frame'
 
 export const useKeyboardFrame: (
   beforeAnimation?: boolean

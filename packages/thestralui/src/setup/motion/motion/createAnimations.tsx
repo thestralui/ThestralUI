@@ -10,9 +10,9 @@ import {
   type AnimationsConfig,
   type ResolvedEntry,
   type ResolvedTransition,
-} from '@thestralui/animation-helpers'
+} from '@thestralui/ui/styling/motion/index'
 import { disableAnimationProps } from './disableAnimationProps'
-import { ResetPresence, usePresence } from '@thestralui/use-presence'
+import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
 import {
   type AnimationDriverWithAnimatedNumbers,
   getConfig,
@@ -23,22 +23,22 @@ import {
   useIsomorphicLayoutEffect,
   View,
   createRefComponent,
-} from '@thestralui/web'
+} from '../../styling/index'
 import {
   fixStyles,
   normalizeValueWithProperty,
   styleToCSS,
   transformsToString,
   useThemeWithState,
-} from '@thestralui/web/internal-runtime'
+} from '../../styling/internal-runtime'
 import React, { useMemo, useRef, useState, useLayoutEffect } from 'react'
 import {
   createMotionDriver,
   readMotionStyle,
   useMotionValues,
   type MotionAnimatedNumberStyle,
-} from './driver'
-import { frames } from './frames'
+} from '@thestralui/motion/driver'
+import { frames } from '@thestralui/web/environment/frames'
 
 export type {
   easingToBezier,

@@ -1,7 +1,10 @@
-import type { PressGestureConfig as PressConfig } from './contracts/pointer'
-import { isPressStale, type PressOwnershipState } from './pressOwnership'
-import { createPressGesture } from './pressGesture'
-import { getGestures } from './runtime'
+import type { PressGestureConfig as PressConfig } from '@thestralui/contracts/input/pointer'
+import {
+  isPressStale,
+  type PressOwnershipState,
+} from '@thestralui/core/interaction/press'
+import { createPressGesture } from '@thestralui/gesture-handler/press'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
 import type { GestureState } from './types'
 
 function press(): GestureState {

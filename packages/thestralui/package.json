@@ -8,12 +8,8 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "**/setup/initialize.*",
     "**/setup/runtime.*",
-    "**/setup/integrations/**",
-    "**/setup/host-factories.*",
-    "../setup/host-factories",
-    "../../setup/host-factories"
+    "**/setup/integrations/**"
   ],
   "files": [
     "src",

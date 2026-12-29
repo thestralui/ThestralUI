@@ -9,7 +9,8 @@ test('the visible inspector caption follows its local role, scale and browser un
   vi.stubEnv('NODE_ENV', 'development')
   vi.stubEnv('THESTRALUI_TARGET', 'web')
   const { createThestralUI, setupDev, ThestralUIProvider, View } = await import('./index')
-  const { TypographyProvider } = await import('./typography')
+  const { TypographyProvider } =
+    await import('@thestralui/ui/styling/typography/typography')
   setupDev({ visualizer: { delay: 0 } })
   const config = createThestralUI({ tokens: {}, themes: { light: { color: '#111' } } })
 

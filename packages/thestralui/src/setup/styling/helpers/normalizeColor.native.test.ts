@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { normalizeColor } from './normalizeColor.native'
+import { normalizeColor } from '@thestralui/native/styling/normalizeColor'
 
 const shadowToken = {
   dynamic: { light: 'rgba(0,0,0,0.085)', dark: 'rgba(0,0,0,0.35)' },

@@ -1,6 +1,6 @@
-import { getNativeCapabilities } from '@thestralui/web'
+import { getNativeCapabilities } from '../styling/index'
 import * as native from 'react-native'
-import { createMediaQueries } from './nativeMedia'
+import { createMediaQueries } from '@thestralui/native/environment/media'
 
 const Query: ReturnType<typeof createMediaQueries> = createMediaQueries(
   native,

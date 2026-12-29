@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
-import { createThestralUI } from '../createThestralUI'
-import { getExpandedShorthand } from './getExpandedShorthands'
+import { createThestralUI } from '../../createThestralUI'
+import { getExpandedShorthand } from '@thestralui/ui/styling/getExpandedShorthands'
 
 beforeAll(() => {
   createThestralUI({

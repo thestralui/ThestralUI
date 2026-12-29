@@ -15,4 +15,4 @@ export {
   getGestureHandlerConfig,
   setupGestureHandler,
   type GestureHandlerConfig,
-} from './setup-gesture-handler'
+} from '../integrations/gesture-handler'

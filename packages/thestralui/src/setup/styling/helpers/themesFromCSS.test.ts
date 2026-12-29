@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test } from 'vitest'
-import { createThestralUI } from '../createThestralUI'
+import { createThestralUI } from '../../createThestralUI'
 import { scanAllSheets } from './insertStyleRule'
-import { getAuthoredThemeScheme } from './themes'
+import { getAuthoredThemeScheme } from '@thestralui/ui/styling/theme/themes'
 
 const schemeKey = Symbol.for('thestralui.theme.scheme')
 

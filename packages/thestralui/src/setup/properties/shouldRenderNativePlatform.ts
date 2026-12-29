@@ -1,15 +1,15 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from '../constants/index'
 import {
   selectNativePlatform,
   type NativeValue,
   type ExplicitNativePlatform,
-} from './nativePlatform'
+} from '@thestralui/core/controls/platform'
 
 export type {
   NativeValue,
   ExplicitNativePlatform,
   NativePlatform,
-} from './nativePlatform'
+} from '@thestralui/core/controls/platform'
 
 /**
  *

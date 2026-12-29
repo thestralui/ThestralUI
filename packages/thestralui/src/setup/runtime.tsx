@@ -1,33 +1,44 @@
-/**
- * The one platform setup path for `@thestralui/core`: native base views, the element
- * layout/measure hooks, the react-native media driver, and the provider wrapper
- * that enables layout measurement.
- *
- * Importing this module runs `setupHooks` as a side effect. Both the regular root
- * (`@thestralui/core`) and the private `@thestralui/core/internal-runtime` entry import
- * it, so setup happens exactly once and import order never selects behavior.
- *
- * It reaches the shared runtime through `@thestralui/web/internal-runtime` rather than
- * the `@thestralui/web` root, so a frontend package that only needs setup does not also
- * pull in the regular inline-style frontend's public bindings.
- */
-import { measure, measureInWindow, measureLayout } from '@thestralui/use-element-layout'
+import { installBindings } from './bindings'
+import { installPlatformBindings } from './platform-bindings'
+import { installHostBindings } from './host-bindings'
+import { getRuntime } from '@thestralui/ui/runtime/runtime'
+import { initialize } from './initialize'
+import { measure, measureInWindow, measureLayout } from './layout/index'
 import type {
   createThestralUI as createThestralUIWebType,
   setupHooks as setupWebHooks,
-} from '@thestralui/web'
+} from './styling/index'
 import {
   createThestralUI as createThestralUIWeb,
   setupHooks,
-} from '@thestralui/web/internal-runtime'
+} from './styling/internal-runtime'
 import { getBaseViews } from './getBaseViews'
-import { useChildren, usePropsTransform } from './runtimeHooks'
+import { useChildren, usePropsTransform } from './provider'
 import { setupMedia } from './setupMedia'
 
-export { ThestralUIProvider } from './runtimeHooks'
+export { ThestralUIProvider } from './provider'
 
-// automate using the react native media driver
+import { installThestralUIConfig as installConfig } from './createThestralUI'
+
+function prepareRuntime() {
+  installBindings()
+  installPlatformBindings()
+  installHostBindings()
+  getRuntime().requestFrame =
+    typeof requestAnimationFrame === 'function'
+      ? (callback) => requestAnimationFrame(callback)
+      : undefined
+  initialize()
+  installRenderer()
+}
+
+export const installThestralUIConfig: typeof installConfig = (config) => {
+  prepareRuntime()
+  return installConfig(config)
+}
+
 export const createThestralUI: typeof createThestralUIWebType = (conf) => {
+  prepareRuntime()
   // Native reduced-motion queries use the media driver even when the app
   // has not configured any responsive breakpoints.
   if (process.env.THESTRALUI_TARGET === 'native' || conf.media)
@@ -35,22 +46,22 @@ export const createThestralUI: typeof createThestralUIWebType = (conf) => {
   return createThestralUIWeb(conf)
 }
 
-// setup internal hooks:
+function installRenderer() {
+  setupHooks({
+    getBaseViews,
 
-setupHooks({
-  getBaseViews,
-
-  setElementProps: (node) => {
-    if (process.env.THESTRALUI_TARGET === 'web') {
-      // web only
-      if (node && !node['measure']) {
-        node.measure = measure.bind(null, node)
-        node.measureInWindow ||= measureInWindow.bind(null, node)
-        node.measureLayout ||= measureLayout.bind(null, node)
+    setElementProps: (node) => {
+      if (process.env.THESTRALUI_TARGET === 'web') {
+        // web only
+        if (node && !node['measure']) {
+          node.measure = measure.bind(null, node)
+          node.measureInWindow ||= measureInWindow.bind(null, node)
+          node.measureLayout ||= measureLayout.bind(null, node)
+        }
       }
-    }
-  },
+    },
 
-  usePropsTransform,
-  ...(process.env.THESTRALUI_TARGET === 'native' && { useChildren }),
-} satisfies Parameters<typeof setupWebHooks>[0])
+    usePropsTransform,
+    ...(process.env.THESTRALUI_TARGET === 'native' && { useChildren }),
+  } satisfies Parameters<typeof setupWebHooks>[0])
+}

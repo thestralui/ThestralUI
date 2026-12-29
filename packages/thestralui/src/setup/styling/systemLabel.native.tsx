@@ -1,3 +1,3 @@
-import { nativeControlView } from '@thestralui/native'
-import { bindSystemLabel } from './labelFrame'
+import { nativeControlView } from '../native/index'
+import { bindSystemLabel } from '@thestralui/ui/behaviors/accessibility/labelFrame'
 export const SystemLabel = bindSystemLabel(nativeControlView('SystemLabel'))

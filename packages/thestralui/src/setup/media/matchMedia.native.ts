@@ -1,4 +1,4 @@
-import type { MatchMedia } from './viewport'
+import type { MatchMedia } from '@thestralui/contracts/environment/viewport'
 
 import { NativeMediaQueryList } from './mediaQueryList.native'
 

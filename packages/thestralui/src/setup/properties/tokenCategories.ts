@@ -1,9 +1,16 @@
-export * from '@thestralui/style-grammar/token-categories'
+export * from '@thestralui/core/style/grammar/tokenCategories'
 
 import {
-  propToTokenCategoryCode,
+  propToTokenCategoryCode as nativeTokenCategories,
   tokenCategoryNames,
-} from '@thestralui/style-grammar/token-categories'
+} from '@thestralui/core/style/grammar/tokenCategories'
+
+import { createTokenCategoryTable } from '@thestralui/core/style/vocabulary/token-categories'
+
+export const propToTokenCategoryCode =
+  process.env.THESTRALUI_TARGET === 'web'
+    ? createTokenCategoryTable('web')
+    : nativeTokenCategories
 
 type TokenCategories = Record<
   'radius' | 'size' | 'zIndex' | 'color',

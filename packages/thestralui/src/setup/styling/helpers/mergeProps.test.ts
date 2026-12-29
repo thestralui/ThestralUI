@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { mergeComponentProps, mergeProps } from './mergeProps'
+import { mergeComponentProps, mergeProps } from '@thestralui/ui/styling/mergeProps'
 
 describe('mergeProps', () => {
   test('explicit undefined does not clobber a default', () => {

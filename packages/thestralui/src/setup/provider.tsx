@@ -1,17 +1,17 @@
 'use client'
 
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { useIsomorphicLayoutEffect } from './constants/index'
 import { isValidElement, use } from 'react'
-import { useResponderEvents } from '@thestralui/react-native-use-responder-events'
-import { enable, useElementLayout } from '@thestralui/use-element-layout'
+import { useResponderEvents } from '@thestralui/web/input/responder/index'
+import { enable, useElementLayout } from './layout/index'
 import type {
   ThestralUIProviderProps,
   setupHooks as setupWebHooks,
-} from '@thestralui/web'
-import { ThestralUIProvider as WebThestralUIProvider } from '@thestralui/web/internal-runtime'
+} from './styling/index'
+import { ThestralUIProvider as WebThestralUIProvider } from './styling/internal-runtime'
 import { createOptimizedView } from './createOptimizedView'
 import { getBaseViews } from './getBaseViews'
-import { bindPropsTransform, bindChildren } from './hostHooks'
+import { bindPropsTransform, bindChildren } from '@thestralui/ui/runtime/hostHooks'
 
 type RuntimeHooks = Parameters<typeof setupWebHooks>[0]
 

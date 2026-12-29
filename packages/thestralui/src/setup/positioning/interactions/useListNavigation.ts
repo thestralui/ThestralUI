@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useEvent } from '@thestralui/use-event'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
 import type {
   ElementProps,
   FloatingInteractionContext,
@@ -16,7 +16,7 @@ import {
   isVirtualClick,
   isVirtualPointerEvent,
   stopEvent,
-} from './utils'
+} from '@thestralui/web/overlay/floating'
 
 const ARROW_UP = 'ArrowUp'
 const ARROW_DOWN = 'ArrowDown'

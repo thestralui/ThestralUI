@@ -1,7 +1,7 @@
 import { expectTypeOf, test } from 'vitest'
 
-import type { TextProps } from '../types'
-import { html } from './html'
+import type { TextProps } from '@thestralui/ui/styling/types/types'
+import { html } from '@thestralui/ui/styling/html/html'
 
 test('text-backed html elements accept the regular ThestralUI text prop surface', () => {
   type AnchorProps = React.ComponentProps<typeof html.a>

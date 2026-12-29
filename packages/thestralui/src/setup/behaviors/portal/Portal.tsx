@@ -1,23 +1,25 @@
 'use client'
 
-import { DocumentMarker } from '@thestralui/web/internal-runtime'
-import { useDirection } from '@thestralui/use-direction'
-import { ButtonNestingContext } from '@thestralui/stacks'
-import '@thestralui/polyfill-dev'
+import { DocumentMarker } from '../../styling/internal-runtime'
+import { useDirection } from '@thestralui/ui/hooks/use-direction/index'
+import { ButtonNestingContext } from '@thestralui/ui/components/layout/stack/index'
 
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
+import { useIsomorphicLayoutEffect } from '../../constants/index'
 import {
   ThestralUIRoot,
   Theme,
   useDidFinishSSR,
   usePortalThemeState,
-} from '@thestralui/web'
-import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
+} from '../../styling/index'
+import { useStackedZIndex, ZIndexHardcodedContext } from '../z-index-stack/index'
 import * as React from 'react'
 import { createPortal } from 'react-dom'
-import { getStackedZIndexProps } from './helpers'
-import type { PortalProps } from './PortalProps'
-import { ModalOwner, usePortalOwner } from './usePortalOwner'
+import { getStackedZIndexProps } from '@thestralui/ui/behaviors/layering/portal/helpers'
+import type { PortalProps } from '@thestralui/ui/behaviors/layering/portal/PortalProps'
+import {
+  ModalOwner,
+  usePortalOwner,
+} from '@thestralui/ui/behaviors/layering/portal/usePortalOwner'
 
 export const Portal = React.memo((propsIn: PortalProps): React.ReactNode => {
   const { children, passThrough, style, open, hidden } = propsIn

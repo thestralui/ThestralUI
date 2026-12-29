@@ -1,29 +1,29 @@
-import { useDirection } from '@thestralui/use-direction'
-import { ButtonNestingContext } from '@thestralui/stacks'
+import { useDirection } from '@thestralui/ui/hooks/use-direction/index'
+import { ButtonNestingContext } from '@thestralui/ui/components/layout/stack/index'
 import { useContext, useId, useLayoutEffect } from 'react'
 import * as ReactNative from 'react-native'
-import { createPortalWindow } from './modalHost'
-import {
-  getNativeCapabilities,
-  resolveControl,
-  useThemeScheme,
-  useEvent,
-  useMessages,
-  View,
-} from '@thestralui/core'
-import { nativeControlView } from '@thestralui/native'
-import { useStackedZIndex, ZIndexHardcodedContext } from '@thestralui/z-index-stack'
-import { PortalItem } from './GorhomPortalItem'
-import { PortalProvider } from './GorhomPortal'
+import { createPortalWindow } from '@thestralui/native/overlay/modal'
+import { getNativeCapabilities, resolveControl } from '../../constants/index'
+import { useThemeScheme } from '@thestralui/ui/styling/theme/useThemeName'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
+import { useMessages } from '@thestralui/ui/behaviors/messages/MessageProvider'
+import { View } from '@thestralui/ui/styling/View'
+import { nativeControlView } from '../../native/index'
+import { useStackedZIndex, ZIndexHardcodedContext } from '../z-index-stack/index'
+import { PortalItem } from '@thestralui/ui/behaviors/layering/portal/PortalItem'
+import { PortalProvider } from '@thestralui/ui/behaviors/layering/portal/PortalRegistry'
 import { portalBinding } from './PortalRelay'
-import { getStackedZIndexProps } from './helpers'
+import { getStackedZIndexProps } from '@thestralui/ui/behaviors/layering/portal/helpers'
 import {
   ManagedHostsContext,
   PortalRendererContext,
   usePortalHostName,
-} from './portalRoot'
-import type { PortalProps } from './PortalProps'
-import { ParentRequests, usePortalClose } from './usePortalClose'
+} from '@thestralui/ui/behaviors/layering/portal/portalRoot'
+import type { PortalProps } from '@thestralui/ui/behaviors/layering/portal/PortalProps'
+import {
+  ParentRequests,
+  usePortalClose,
+} from '@thestralui/ui/behaviors/layering/portal/usePortalClose'
 
 // react-native parses zIndex as a 32-bit int (RawValue casts number props to
 // `int`), so anything above INT32_MAX wraps around silently — most notably

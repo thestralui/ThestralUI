@@ -1,3 +1,3 @@
 'use client'
 
-export * from './Popper'
+export * from '@thestralui/ui/behaviors/positioning/Popper'

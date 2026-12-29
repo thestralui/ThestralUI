@@ -1,6 +1,6 @@
 import { I18nManager } from 'react-native'
-import type { Edge } from './safeArea'
-import { expandInsets } from './nativeInsets'
+import type { Edge } from '@thestralui/core/style/expand/safeArea'
+import { expandInsets } from '@thestralui/native/environment/insets'
 import { inset } from './resolveSafeAreaVariable.native'
 
 export function expandSafeAreaValue(

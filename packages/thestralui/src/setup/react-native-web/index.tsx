@@ -1,15 +1,15 @@
-export * from '@thestralui/react-native-use-responder-events'
-export { usePressEvents } from '@thestralui/react-native-use-pressable'
-import type { PressResponderConfig as PressConfig } from '@thestralui/react-native-use-pressable'
-import { Text as CoreText, View as CoreView } from '@thestralui/core'
+export * from '@thestralui/web/input/responder/index'
+export { usePressEvents } from '@thestralui/web/input/pressable-hook/index'
+import type { PressResponderConfig as PressConfig } from '@thestralui/web/input/pressable-hook/index'
+import { Text as CoreText, View as CoreView } from '../../entries/styling'
 import type * as Hosts from './Hosts'
-import * as Browser from '@thestralui/react-native-web-lite'
-import type { PanResponderConfig } from '@thestralui/react-native-pan-responder'
+import * as Browser from '@thestralui/web/react-native-compat/index'
+import type { PanResponderConfig } from '@thestralui/web/input/pan/index'
 import type { SyntheticEvent } from 'react'
 import type {
   AnimatedValue,
   GestureResponderHandlers,
-} from '@thestralui/react-native-types'
+} from '@thestralui/ui/styling/types/native/index'
 
 export type View = Hosts.View
 export type Text = Hosts.Text
@@ -44,7 +44,7 @@ export interface PressResponderConfig extends Omit<PressConfig, Contact> {
   onPressMove?(event: WebContact<'onPressMove'>): void
 }
 
-export * from './Dimensions'
+export * from '@thestralui/web/environment/visual-dimensions'
 
 type WebSelection<T> = T extends unknown
   ? 'web' extends keyof T
@@ -70,6 +70,9 @@ export const StyleSheet: {
   absoluteFill: React.CSSProperties
   absoluteFillObject: React.CSSProperties
 } = Object.assign(Browser.StyleSheet.bind(null), Browser.StyleSheet, {
+  create<T>(styles: T): T {
+    return styles
+  },
   compose(first: unknown, second: unknown) {
     return Browser.StyleSheet.flatten([first, second])
   },
@@ -82,7 +85,7 @@ export {
   ActivityIndicator,
   TextInput,
   Switch,
-} from './Controls'
+} from '@thestralui/web/system-ui/controls'
 
 export const Animated: {
   View: typeof import('./Hosts').View

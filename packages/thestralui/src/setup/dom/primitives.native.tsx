@@ -1,7 +1,7 @@
-import { unitlessNumberProperties } from '@thestralui/style-grammar/runtime'
+import { unitlessNumberProperties } from '@thestralui/core/style/grammar/runtime'
 import * as Native from 'react-native'
-import { createHTMLHosts } from './nativeHosts'
-import { createFrames } from './frames'
+import { createHTMLHosts } from '@thestralui/native/rendering/html'
+import { createFrames } from '@thestralui/ui/styling/html/frames'
 
 const hosts = createHTMLHosts(Native, () => globalThis.DOMRect || undefined)
 const renderDOMView = hosts.renderDOMView

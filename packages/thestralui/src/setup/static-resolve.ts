@@ -1,1 +1,1 @@
-export * from '@thestralui/web/static-resolve'
+export * from './styling/static-resolve'

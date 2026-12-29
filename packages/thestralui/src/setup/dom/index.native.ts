@@ -1,9 +1,9 @@
 /**
- * `@thestralui/core/dom` and `thestralui/dom` on native.
+ * `thestralui/dom` on native.
  *
  * Same compile-only surface as web, plus the DOM primitives. Those are not for
  * user code: the compiler injects imports of them when it lowers a tag, which
- * is why `NATIVE_PRIMITIVE_MODULE` in `@thestralui/dom` names this entry.
+ * is why `NATIVE_PRIMITIVE_MODULE` in `@thestralui/core/html` names this entry.
  */
 
 export {

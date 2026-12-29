@@ -10,62 +10,63 @@
 // ThestralUIProvider, and the Anchor/EnsureFlexed/Fieldset/Text views); import those
 // from `thestralui` itself.
 
-export * from '@thestralui/spacer'
-export * from '@thestralui/accordion'
-export * from '@thestralui/adapt'
-export * from '@thestralui/alert-dialog'
-export * from '@thestralui/animate'
-export * from '@thestralui/animate-presence'
-export * from '@thestralui/avatar'
-export * from '@thestralui/button'
-export * from '@thestralui/card'
-export * from '@thestralui/checkbox'
-export * from '@thestralui/collapsible'
-export * from '@thestralui/compose-refs'
-export * from '@thestralui/create-context'
-export * from '@thestralui/dialog'
-export * from '@thestralui/font-size'
-export * from '@thestralui/field'
-export * from '@thestralui/form'
-export * from '@thestralui/group'
-export * from '@thestralui/react-native-media-driver'
-export * from '@thestralui/helpers-thestralui'
-export * from '@thestralui/image'
-export * from '@thestralui/input'
-export * from '@thestralui/label'
-export * from '@thestralui/list-item'
-export * from '@thestralui/menu'
-export * from '@thestralui/context-menu'
-export * from '@thestralui/create-menu'
-export * from '@thestralui/popover'
-export * from '@thestralui/popper'
-export * from '@thestralui/portal'
-export * from '@thestralui/progress'
-export * from '@thestralui/radio-group'
-export * from '@thestralui/scroll-view'
-export * from '@thestralui/select'
-export * from '@thestralui/separator'
-export * from '@thestralui/shapes'
-export * from '@thestralui/sheet'
-export * from '@thestralui/slider'
-export * from '@thestralui/spinner'
-export * from '@thestralui/stacks'
-export * from '@thestralui/switch'
-export * from '@thestralui/tabs'
-export * from '@thestralui/text'
-export * from '@thestralui/theme'
-export * from '@thestralui/toast'
-export * from '@thestralui/toggle-group'
-export * from '@thestralui/tooltip'
-export * from '@thestralui/use-controllable-state'
-export * from '@thestralui/use-debounce'
-export * from '@thestralui/use-force-update'
-export * from '@thestralui/element'
-export * from '@thestralui/use-window-dimensions'
-export * from '@thestralui/visually-hidden'
+export * from '@thestralui/ui/components/layout/spacer/index'
+export * from '@thestralui/ui/components/data-display/accordion/index'
+export * from '@thestralui/ui/components/overlays/adapt/index'
+export * from '@thestralui/ui/components/overlays/alert-dialog/index'
+export * from '../setup/behaviors/animate/index'
+export * from '../setup/behaviors/animate-presence/index'
+export * from '@thestralui/ui/components/media/avatar/index'
+export * from '@thestralui/ui/components/actions/button/index'
+export * from '@thestralui/ui/components/surfaces/card/index'
+export * from '@thestralui/ui/components/forms/checkbox/index'
+export * from '@thestralui/ui/components/data-display/collapsible/index'
+export * from '@thestralui/ui/runtime/refs/index'
+export * from '@thestralui/ui/hooks/create-context/index'
+export * from '@thestralui/ui/components/overlays/dialog/index'
+export * from '@thestralui/ui/styling/typography/size/index'
+export * from '@thestralui/ui/components/forms/field/index'
+export * from '@thestralui/ui/components/forms/form/index'
+export * from '@thestralui/ui/components/layout/group/index'
+export * from '../setup/media/index'
+export * from '../setup/components/index'
+export * from '@thestralui/ui/components/media/image/index'
+export * from '@thestralui/ui/components/forms/input/index'
+export * from '@thestralui/ui/components/typography/label/index'
+export * from '@thestralui/ui/components/data-display/list-item/index'
+export * from '@thestralui/ui/components/overlays/menu/index'
+export * from '@thestralui/ui/components/overlays/menu/context-menu'
+export * from '@thestralui/ui/components/overlays/menu/create-menu'
+export * from '@thestralui/ui/components/overlays/popover/index'
+export * from '../setup/behaviors/popper/index'
+export * from '../setup/behaviors/portal/index'
+export * from '@thestralui/ui/components/feedback/progress/index'
+export * from '@thestralui/ui/components/forms/radio-group/index'
+export * from '@thestralui/ui/components/layout/scroll-view/index'
+export * from '@thestralui/ui/components/forms/select/index'
+export * from '@thestralui/ui/components/layout/separator/index'
+export * from '@thestralui/ui/components/layout/shapes/index'
+export * from '@thestralui/ui/components/overlays/sheet/index'
+export * from '@thestralui/ui/components/forms/slider/index'
+export * from '@thestralui/ui/components/feedback/spinner/index'
+export * from '@thestralui/ui/components/layout/stack/index'
+export * from '@thestralui/ui/components/forms/switch/index'
+export * from '@thestralui/ui/components/navigation/tabs/index'
+export * from '@thestralui/ui/components/typography/text/index'
+export * from '@thestralui/ui/styling/theme/index'
+export * from '@thestralui/ui/components/overlays/toast/index'
+export * from '@thestralui/ui/components/actions/toggle-group/index'
+export * from '@thestralui/ui/components/overlays/tooltip/index'
+export * from '@thestralui/ui/hooks/use-controllable-state/index'
+export * from '@thestralui/ui/hooks/use-debounce/index'
+export * from '../setup/hooks/use-force-update'
+export * from '@thestralui/ui/runtime/element/index'
+export * from '@thestralui/web/rendering/getWebElement'
+export * from '@thestralui/ui/hooks/use-window-dimensions/index'
+export * from '@thestralui/ui/components/typography/visually-hidden/index'
 
 // Category-qualified tokens disambiguate names shared by multiple scales.
-type TokenGroups = import('@thestralui/core').Tokens
+type TokenGroups = import('./styling').Tokens
 export type SpecificTokens = {
   [K in keyof TokenGroups & string]: `${K}.${keyof TokenGroups[K] & (string | number)}`
 }[keyof TokenGroups & string]
@@ -120,7 +121,6 @@ export type {
   ViewProps,
   StaticConfig,
   ThestralUIBaseTheme,
-  ThestralUIBuildOptions,
   ThestralUIComponent,
   ThestralUIConfig,
   ThestralUICustomConfig,
@@ -145,7 +145,7 @@ export type {
   ZIndexTokens,
   ViewStyle,
   TextStyle,
-} from '@thestralui/core'
+} from './styling'
 
 export {
   ClientOnly,
@@ -158,7 +158,7 @@ export {
   View,
   // the raw, unstyled text primitive (no font scale) — the atomic pair for View
   // on the unstyled surface. Paragraph/SizableText (with the font scale) come
-  // from @thestralui/text above.
+  // from thestralui/text above.
   Text,
   createComponent,
   createFont,
@@ -215,4 +215,28 @@ export {
   useThemeName,
   variableToString,
   withStaticProperties,
-} from '@thestralui/core'
+} from './styling'
+
+export * from './hooks'
+export * from '@thestralui/ui/components/typography/text/body-text-provider'
+export * from '@thestralui/ui/components/surfaces/card/surface'
+export * from '@thestralui/ui/components/label-truncation'
+export { ControlSymbol } from '@thestralui/ui/components/media/icon/control-symbol'
+export * from '../setup/behaviors/collection/index'
+export * from '@thestralui/ui/behaviors/layering/Dismissable'
+export * from '../setup/behaviors/focus-guard/index'
+export * from '../setup/behaviors/focus-scope/index'
+export * from '../setup/behaviors/focusable/index'
+export { RemoveScroll } from '../setup/behaviors/remove-scroll/index'
+export * from '../setup/behaviors/roving-focus/index'
+export * from '../setup/behaviors/z-index-stack/index'
+export * from '@thestralui/ui/components/navigation/tabs/tabs.headless'
+export { useSwitch, type SwitchState } from '@thestralui/ui/components/forms/switch/switch.headless'
+export { useCheckbox, isIndeterminate, type CheckboxExtraProps } from '@thestralui/ui/components/forms/checkbox/checkbox.headless'
+export {
+  useRadioGroup,
+  useRadioGroupItem,
+  useRadioGroupItemIndicator,
+  type RadioGroupContextValue,
+  type RadioGroupItemContextValue,
+} from '@thestralui/ui/components/forms/radio-group/radio-group.headless'

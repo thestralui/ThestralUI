@@ -1,4 +1,4 @@
-import { acceptsDrawnControl } from './controlDecisions'
+import { acceptsDrawnControl } from '@thestralui/core/controls/decide'
 import {
   nativeControlFailure,
   resolveControl,

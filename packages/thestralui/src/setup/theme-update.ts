@@ -1,1 +1,1 @@
-export * from '@thestralui/web/theme-update'
+export * from './styling/theme-update'

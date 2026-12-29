@@ -1,7 +1,7 @@
-import type { MatchMedia, MediaQueryList } from '../types'
-import { formatDiagnostic } from './formatDiagnostic'
-import { mediaObjectToString } from './mediaObjectToString'
-import { mediaQueryConfig } from './mediaState'
+import type { MatchMedia, MediaQueryList } from '@thestralui/ui/styling/types/types'
+import { formatDiagnostic } from '@thestralui/ui/runtime/formatDiagnostic'
+import { mediaObjectToString } from '@thestralui/ui/styling/media/mediaObjectToString'
+import { mediaQueryConfig } from '@thestralui/ui/styling/media/mediaState'
 
 const isProd = process.env.NODE_ENV === 'production'
 

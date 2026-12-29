@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { getTypography } from './typography'
+import { getTypography } from '@thestralui/ui/styling/typography/typography'
 
 test('a native control and an RN label share one base size, family, weight and scaling curve', () => {
   const type = getTypography('label', {

@@ -11,8 +11,12 @@
  */
 
 import { describe, expectTypeOf, test } from 'vitest'
-import { defaultSizing } from './helpers/resolveSizing'
-import type { ComponentSize, GenericSizing, InferThestralUIConfig } from './types'
+import { defaultSizing } from '@thestralui/ui/styling/resolveSizing'
+import type {
+  ComponentSize,
+  GenericSizing,
+  InferThestralUIConfig,
+} from '@thestralui/ui/styling/types/types'
 
 describe('ComponentSize', () => {
   test('is the five default rungs when unconfigured', () => {

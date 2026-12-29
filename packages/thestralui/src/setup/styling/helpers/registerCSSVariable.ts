@@ -1,7 +1,10 @@
-import { createCSSVariable, getVariableValue } from '../createVariable'
-import type { Variable, VariableVal } from '../types'
+import {
+  createCSSVariable,
+  getVariableValue,
+} from '@thestralui/ui/styling/createVariable'
+import type { Variable, VariableVal } from '@thestralui/ui/styling/types/types'
 
-import { registerVariable } from './cssVariables'
+import { registerVariable } from '@thestralui/web/styling/variables'
 export {
   autoVariables,
   mutatedAutoVariables,
@@ -11,7 +14,7 @@ export {
   getOrCreateVariable,
   getVariableGeneration,
   getCSSVariableCacheStats,
-} from './cssVariables'
+} from '@thestralui/web/styling/variables'
 
 export const registerCSSVariable = (v: Variable | VariableVal) => {
   if (!process.env.THESTRALUI_DID_OUTPUT_CSS) registerVariable(getVariableValue(v), v)

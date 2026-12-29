@@ -1,7 +1,7 @@
-import type { NativeControl } from '@thestralui/constants'
+import type { NativeControl } from '../constants/index'
 import type { ComponentType } from 'react'
 import { controlHost, selectTriggerHost, NativeLayer } from './NativeLayer'
-import { createControlView } from './createControlView'
+import { createControlView } from '@thestralui/native/rendering/control-view'
 
 export const nativeControlView: <Props extends object = any>(
   name: NativeControl

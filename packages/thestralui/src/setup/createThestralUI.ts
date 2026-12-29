@@ -1,10 +1,10 @@
-import { getConfigMaybe, setConfig, setTokens } from './config'
-import type { DeepVariableObject } from './createVariables'
-import { createVariables } from './createVariables'
-import { configureNativeStyleEngine } from './helpers/nativeStyleEngine'
-import { defaultAnimationDriver } from './helpers/defaultAnimationDriver'
-import { resolveAnimationDriver } from './helpers/resolveAnimationDriver'
-import { defaultSizing } from './helpers/resolveSizing'
+import { getConfigMaybe, setConfig, setTokens } from '@thestralui/ui/styling/config'
+import type { DeepVariableObject } from '@thestralui/ui/styling/createVariables'
+import { createVariables } from '@thestralui/ui/styling/createVariables'
+import { configureNativeStyleEngine } from './styling/helpers/nativeStyleEngine'
+import { defaultAnimationDriver } from './motion/defaultAnimationDriver'
+import { resolveAnimationDriver } from '@thestralui/ui/styling/motion/resolveAnimationDriver'
+import { defaultSizing } from '@thestralui/ui/styling/resolveSizing'
 import {
   buildCSSRuleSets,
   createFontCSS,
@@ -12,18 +12,18 @@ import {
   createTokenCSS,
   getCSS as getCSSHelper,
   type GetCSSState,
-} from './helpers/createDesignSystem'
-import { scanAllSheets, getCSSState } from './helpers/insertStyleRule'
-import { proxyThemesToParents } from './helpers/proxyThemeToParents'
+} from './styling/helpers/createDesignSystem'
+import { scanAllSheets, getCSSState } from './styling/helpers/insertStyleRule'
+import { proxyThemesToParents } from '@thestralui/ui/styling/theme/proxyThemeToParents'
 import {
   addHighContrastThemes,
   copyAuthoredThemeScheme,
   ensureThemeVariable,
   getAuthoredThemeScheme,
-} from './helpers/themes'
-import { mergeConfigVariablesIntoTheme } from './helpers/configVariables'
-import { initializeMedia } from './hooks/useMedia'
-import { parseFont, registerFontVariables } from './insertFont'
+} from '@thestralui/ui/styling/theme/themes'
+import { mergeConfigVariablesIntoTheme } from '@thestralui/ui/styling/theme/configVariables'
+import { initializeMedia } from '@thestralui/ui/styling/media/useMedia'
+import { parseFont, registerFontVariables } from '@thestralui/ui/styling/insertFont'
 import type {
   CreateThestralUIProps,
   AnimationDriverLike,
@@ -36,7 +36,7 @@ import type {
   ThestralUIInternalConfig,
   ThemeParsed,
   TokensParsed,
-} from './types'
+} from '@thestralui/ui/styling/types/types'
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -363,7 +363,7 @@ export function createThestralUI<Conf extends CreateThestralUIProps>(
   initializeThestralUIConfig(config)
 
   if (!isProd && process.env.NODE_ENV === 'development') {
-    if (process.env.DEBUG?.startsWith('thestralui')) {
+    if (process.env.DEBUG?.startsWith('../entries/index')) {
       console.info('ThestralUI config:', config)
     }
   }

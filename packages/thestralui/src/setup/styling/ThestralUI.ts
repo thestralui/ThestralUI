@@ -1,8 +1,8 @@
-import * as Helpers from '@thestralui/helpers'
+import * as Helpers from '../properties/index'
 
-import { getConfig } from './config'
+import { getConfig } from '@thestralui/ui/styling/config'
 import { getAllRules, getAllSelectors } from './helpers/insertStyleRule'
-import { mediaState } from './helpers/mediaState'
+import { mediaState } from '@thestralui/ui/styling/media/mediaState'
 
 const isProd = process.env.NODE_ENV === 'production'
 

@@ -18,6 +18,6 @@ export type {
   SystemStepperProps,
   SystemToggleProps,
   SystemColorWellProps,
-} from './inputControlTypes'
-export { SystemTextField } from './SystemTextField.native'
-export type { SystemTextFieldProps } from './inputControlTypes'
+} from '@thestralui/ui/components/forms/input/input-control-types'
+export { SystemTextField } from '@thestralui/ui/components/forms/input/system-text-field.native'
+export type { SystemTextFieldProps } from '@thestralui/ui/components/forms/input/input-control-types'

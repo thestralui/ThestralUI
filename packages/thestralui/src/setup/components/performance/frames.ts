@@ -1,8 +1,8 @@
 'use client'
 
-import type { Frames } from './frameClock'
-import { observeFrames, type FrameDrop } from './observeFrames'
-export type { FrameDrop } from './observeFrames'
+import type { Frames } from '@thestralui/contracts/environment/frames'
+import { observeFrames, type FrameDrop } from '@thestralui/ui/performance/frames'
+export type { FrameDrop } from '@thestralui/ui/performance/frames'
 
 function readFrames(): Frames | undefined {
   if (

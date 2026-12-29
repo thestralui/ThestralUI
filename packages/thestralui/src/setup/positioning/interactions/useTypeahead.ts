@@ -1,9 +1,9 @@
 'use client'
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useEvent } from '@thestralui/use-event'
+import { useEvent } from '@thestralui/ui/runtime/event/index'
 import type { ElementProps, FloatingInteractionContext, UseTypeaheadProps } from './types'
-import { stopEvent } from './utils'
+import { stopEvent } from '@thestralui/web/overlay/floating'
 
 // typeahead: character buffer matching against list items
 // ported from floating-ui/react useTypeahead

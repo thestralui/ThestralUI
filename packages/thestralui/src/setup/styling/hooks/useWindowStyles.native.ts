@@ -1,6 +1,6 @@
-import { getSafeArea } from '@thestralui/native'
+import { getSafeArea } from '../../native/index'
 import { Dimensions } from 'react-native'
-import { bindWindowStyles } from './windowStyles'
+import { bindWindowStyles } from '@thestralui/ui/styling/media/windowStyles'
 
 function subscribe(update: () => void) {
   const sub = Dimensions.addEventListener('change', update)

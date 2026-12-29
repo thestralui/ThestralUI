@@ -1,4 +1,4 @@
-import type { SelectedPortalBinding } from './contracts/portal'
+import type { SelectedPortalBinding } from '@thestralui/contracts/overlay/portal'
 import type { ReactNode } from 'react'
 
 export type PortalRelayProps = {

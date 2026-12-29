@@ -1,9 +1,9 @@
 import { describe, expectTypeOf, test } from 'vitest'
 import type { StyleProp as NativeStyleProp, ViewStyle } from 'react-native'
 
-import { style } from './style'
-import type { GetProps, StylePiece } from './types'
-import { View } from './views/View'
+import { style } from '@thestralui/ui/styling/style'
+import type { GetProps, StylePiece } from '@thestralui/ui/styling/types/types'
+import { View } from '@thestralui/ui/styling/View'
 
 describe('style() pieces', () => {
   test('accepts native readonly style arrays and void values', () => {

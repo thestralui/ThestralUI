@@ -6,15 +6,13 @@
  *
  * @example
  * ```tsx
- * import '@thestralui/native/setup-one-portal'
+ * import './one-portal'
  * ```
  */
 
-import { createOnePortal } from './onePortal'
-import { installPortal } from './portalState'
+import { createOnePortal } from '@thestralui/one-portal/index'
+import { installPortal } from '../native/portalState'
 
-function setup(): void {
+export function setupOnePortal(): void {
   installPortal(createOnePortal)
 }
-
-setup()

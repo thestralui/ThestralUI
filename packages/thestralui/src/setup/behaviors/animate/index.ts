@@ -1,3 +1,3 @@
 'use client'
 
-export * from './Animate'
+export * from '@thestralui/ui/behaviors/presence/Animate'

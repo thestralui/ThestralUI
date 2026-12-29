@@ -1,5 +1,5 @@
-// Generated from packages/core/src/html and devtools/compiler/html.
-// Run `bun run generate:html` in @thestralui/dom after changing a table.
+// Generated from packages/core/src/html and devtools/compiler/src/html.
+// Run `bun run generate:html` in @thestralui/compiler after changing a table.
 // Do not edit by hand.
 
 /**

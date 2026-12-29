@@ -1,7 +1,7 @@
 import {
   createThestralUI as createThestralUICore,
   type CreateThestralUIProps,
-} from '@thestralui/core'
+} from '../entries/styling'
 
 /**
  * Adds some helpful validation at dev time only for `thestralui` specifically

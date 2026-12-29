@@ -1,7 +1,11 @@
 'use client'
 
 import { useMemo, useRef } from 'react'
-import { isHTMLElement, isMouseLikePointerType, isTypeableElement } from './utils'
+import {
+  isHTMLElement,
+  isMouseLikePointerType,
+  isTypeableElement,
+} from '@thestralui/web/overlay/floating'
 import type { ElementProps, FloatingInteractionContext, UseClickProps } from './types'
 
 function isButtonTarget(event: React.KeyboardEvent<Element>) {

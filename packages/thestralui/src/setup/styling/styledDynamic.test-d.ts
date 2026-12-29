@@ -6,9 +6,9 @@ import type {
   StyledDynamicEnv,
   VariantDefinitionFromProps,
   VariantDefinitions,
-} from './types'
-import { styled } from './styled'
-import { View } from './views/View'
+} from '@thestralui/ui/styling/types/types'
+import { styled } from '@thestralui/ui/styling/styled'
+import { View } from '@thestralui/ui/styling/View'
 
 type Cond<T> = FlatStyleValue<T> | undefined
 

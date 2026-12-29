@@ -1,4 +1,6 @@
-import { setupNativeMenu } from './nativeMenuState'
-import { loadZeego } from './zeegoMenu'
+import { setupNativeMenu } from '../native/nativeMenuState'
+import { loadZeego } from '@thestralui/zeego/menu'
 
-setupNativeMenu('zeego', loadZeego)
+export function setupZeego() {
+  setupNativeMenu('zeego', loadZeego)
+}

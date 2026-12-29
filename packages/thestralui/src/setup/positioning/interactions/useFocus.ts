@@ -20,7 +20,7 @@ import {
   isMacSafari,
   isTypeableElement,
   matchesFocusVisible,
-} from './utils'
+} from '@thestralui/web/overlay/floating'
 
 // focus interaction: opens on focus, closes on blur.
 // ported from floating-ui/react useFocus hook with adaptations for our context.

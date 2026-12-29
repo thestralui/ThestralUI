@@ -1,10 +1,13 @@
-import { resolvePressability } from './pressability'
-import { useResponderPress, createPanResponder } from './nativeResponders'
-import { mobileControl } from './mobileControl'
+import { getPressability } from '@thestralui/native/input/pressability'
+import {
+  useResponderPress,
+  createPanResponder,
+} from '@thestralui/native/input/responders'
+import { mobileControl } from '@thestralui/native/rendering/mobile-control'
 import * as Native from 'react-native'
 
-export * from '@thestralui/react-native-use-responder-events'
-import { getResponderConfigIfDefined } from '@thestralui/react-native-use-responder-events'
+export * from '@thestralui/web/input/responder/index'
+import { getResponderConfigIfDefined } from '@thestralui/web/input/responder/index'
 export { View, Text } from './Hosts'
 export {
   Animated,
@@ -14,7 +17,7 @@ export {
   Platform,
   StyleSheet,
 } from 'react-native'
-export type { DisplayMetrics } from './Dimensions'
+export type { DisplayMetrics } from '@thestralui/web/environment/visual-dimensions'
 
 export type PressResponderConfig = Pick<
   Native.PressabilityConfig,
@@ -39,10 +42,7 @@ export function useResponderEvents(
 }
 
 export function usePressEvents(_hostRef: unknown, config: PressResponderConfig = {}) {
-  const usePressability = resolvePressability<typeof Native.usePressability>(
-    Native,
-    () => require('react-native/Libraries/Pressability/usePressability').default
-  )
+  const usePressability = getPressability()
   return useResponderPress<
     Native.GestureResponderEvent,
     NonNullable<ReturnType<typeof Native.usePressability>>

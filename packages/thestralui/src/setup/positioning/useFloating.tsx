@@ -2,8 +2,8 @@
 
 import React from 'react'
 
-import * as Floating from './Floating'
-import { rounded } from './middleware/rounded'
+import * as Floating from '@thestralui/floating-ui/Floating'
+import { rounded } from '@thestralui/floating-ui/rounded'
 import type { PopupTriggerMap } from './interactions/PopupTriggerMap'
 import type { FloatingInteractionContext } from './interactions/types'
 

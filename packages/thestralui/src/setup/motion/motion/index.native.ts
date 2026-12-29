@@ -1,7 +1,7 @@
 // native stub - animations-motion only works on web (uses framer-motion/motion library)
-// on native, use @thestralui/animations-react-native or @thestralui/animations-reanimated
+// on native, use thestralui/animations/rn or thestralui/animations/reanimated
 
-import type { AnimationDriverStub } from '@thestralui/web'
+import type { AnimationDriverStub } from '../../styling/index'
 
 let hasWarnedOnce = false
 
@@ -12,7 +12,7 @@ export function createAnimations<A extends Record<string, any>>(
     if (!hasWarnedOnce) {
       hasWarnedOnce = true
       console.warn(
-        '[@thestralui/animations-motion] This animation driver only works on web. On native, use @thestralui/animations-react-native or @thestralui/animations-reanimated instead.'
+        '[thestralui/animations/motion] This animation driver only works on web. On native, use thestralui/animations/rn or thestralui/animations/reanimated instead.'
       )
     }
   }

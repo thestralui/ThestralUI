@@ -1,7 +1,7 @@
 import { describe, test } from 'vitest'
 
-import { styled } from './styled'
-import { View } from './views/View'
+import { styled } from '@thestralui/ui/styling/styled'
+import { View } from '@thestralui/ui/styling/View'
 
 describe('variant props take conditional flat forms', () => {
   const Frame = styled(View, {

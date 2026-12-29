@@ -1,4 +1,6 @@
 export {
   animationsReanimated as animations,
   animationsReanimated as animationsCSS,
-} from './animations-reanimated'
+} from './reanimated'
+
+export * from '../../setup/motion/reanimated/index'

@@ -41,7 +41,7 @@ export type {
   UseFloatingData,
   UseFloatingOptions,
   VirtualElement,
-} from './Floating'
+} from '@thestralui/floating-ui/Floating'
 
 export {
   arrow,
@@ -57,7 +57,7 @@ export {
   platform,
   shift,
   size,
-} from './Floating'
+} from '@thestralui/floating-ui/Floating'
 
 export {
   useFloating,
@@ -70,7 +70,7 @@ export {
 
 // raw useFloating without FloatingOverrideContext — use when building
 // override context factories to avoid infinite recursion
-export { useFloating as useFloatingRaw } from './Floating'
+export { useFloating as useFloatingRaw } from '@thestralui/floating-ui/Floating'
 
 // event emitter for hook coordination
 export { createFloatingEvents } from './interactions/createFloatingEvents'

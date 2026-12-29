@@ -1,6 +1,6 @@
-import type { RefComponent } from '@thestralui/compose-refs'
-import type { ReservedThemePropName, VariableValIn } from '@thestralui/core'
-import { ThemeUpdate as ThemeUpdateImplementation } from '@thestralui/core/theme-update'
+import type { RefComponent } from '@thestralui/ui/runtime/refs/index'
+import type { ReservedThemePropName, VariableValIn } from './styling'
+import { ThemeUpdate as ThemeUpdateImplementation } from '../setup/theme-update'
 import type { ReactNode } from 'react'
 import type { ThemeKeys } from '.'
 

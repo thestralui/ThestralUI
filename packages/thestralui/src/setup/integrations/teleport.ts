@@ -5,18 +5,16 @@
  *
  * @example
  * ```tsx
- * import '@thestralui/native/setup-teleport'
+ * import './teleport'
  * ```
  *
  * This automatically detects and configures react-native-teleport for portals.
  * Falls back to legacy RN shims if teleport is not installed.
  */
 
-import { createTeleport } from './teleport'
-import { installPortal } from './portalState'
+import { createTeleport } from '@thestralui/teleport/index'
+import { installPortal } from '../native/portalState'
 
-function setup(): void {
+export function setupTeleport(): void {
   installPortal(createTeleport)
 }
-
-setup()

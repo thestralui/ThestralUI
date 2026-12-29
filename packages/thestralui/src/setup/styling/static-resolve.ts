@@ -13,7 +13,7 @@ import {
   stylePropsInput,
   stylePropsText,
   validStyles as validStylesView,
-} from '@thestralui/helpers'
+} from '../properties/index'
 import {
   getConfig,
   getConfigMaybe,
@@ -23,18 +23,18 @@ import {
   getTokenValue,
   setConfig,
   updateConfig,
-} from './config'
-import { createThestralUI, installThestralUIConfig } from './createThestralUI'
-import { getSplitStyles } from './helpers/getSplitStyles'
-import { getStyleStaticConfig } from './helpers/styleStaticConfig'
-import { mergeComponentProps } from './helpers/mergeProps'
+} from '@thestralui/ui/styling/config'
+import { createThestralUI, installThestralUIConfig } from '../runtime'
+import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
+import { getStyleStaticConfig } from '@thestralui/ui/styling/styleStaticConfig'
+import { mergeComponentProps } from '@thestralui/ui/styling/mergeProps'
 import type {
   SplitStyleProps,
   StaticConfig,
   ThestralUIComponentState,
   ThestralUIInternalConfig,
   ThemeParsed,
-} from './types'
+} from '@thestralui/ui/styling/types/types'
 
 export {
   createThestralUI,
@@ -328,9 +328,12 @@ export function resolveStaticElement(
     }
   }
 
-  const classNames = split.classNames || {}
+  // A compiler running in the browser graph may receive a generated host class
+  // even when resolving inline styles for a native target.
+  const classNames = target === 'native' ? {} : split.classNames || {}
   const classNamesList = Object.values(classNames).filter(Boolean)
-  const fullClassName = (split.viewProps?.className as string) || undefined
+  const fullClassName =
+    target === 'native' ? undefined : (split.viewProps?.className as string) || undefined
   const className =
     fullClassName || (classNamesList.length > 0 ? classNamesList.join(' ') : undefined)
 

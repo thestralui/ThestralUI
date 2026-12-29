@@ -1,3 +1,3 @@
 'use client'
 
-export * from './RovingFocusGroup'
+export * from '@thestralui/ui/behaviors/focus/RovingFocusGroup'

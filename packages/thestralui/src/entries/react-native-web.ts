@@ -1,3 +1,3 @@
 'use client'
 
-export * from '@thestralui/react-native-web'
+export * from '../setup/react-native-web/index'

@@ -9,7 +9,7 @@ import type {
   RootThemeName,
   StackStyle,
   TextStylePropsBase,
-} from './types'
+} from '@thestralui/ui/styling/types/types'
 
 declare const accepts: <T>(value: T) => void
 

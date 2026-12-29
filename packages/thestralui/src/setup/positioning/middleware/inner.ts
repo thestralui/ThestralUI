@@ -1,6 +1,6 @@
-import { flushSync } from '../flushSync'
-import { alignItem, type InnerProps } from './align'
-import type { Middleware } from '../Floating'
+import { flushSync } from '../../platform/web/overlay/flushSync'
+import { alignItem, type InnerProps } from '@thestralui/floating-ui/inner'
+import type { Middleware } from '@thestralui/floating-ui/Floating'
 
 const scrollHost = {
   flush: flushSync,

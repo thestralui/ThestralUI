@@ -1,7 +1,7 @@
 import { describe, expectTypeOf, test } from 'vitest'
 
-import { splitStyleProps } from './splitStyleProps'
-import type { SplitStylePropsResult } from './splitStyleProps'
+import { splitStyleProps } from '@thestralui/ui/styling/splitStyleProps'
+import type { SplitStylePropsResult } from '@thestralui/ui/styling/splitStyleProps'
 
 describe('splitStyleProps types', () => {
   test('default splitting separates known style keys', () => {

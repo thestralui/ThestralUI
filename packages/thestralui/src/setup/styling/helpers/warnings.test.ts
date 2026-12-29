@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { validStyles } from '@thestralui/helpers'
-import { createThestralUI } from '../createThestralUI'
-import { runtime } from '../config'
-import { getSplitStyles } from './getSplitStyles'
-import { resetWarned } from './warnOnce'
+import { validStyles } from '../../properties/index'
+import { createThestralUI } from '../../createThestralUI'
+import { runtime } from '@thestralui/ui/styling/config'
+import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
+import { resetWarned } from '@thestralui/ui/runtime/warnOnce'
 
 describe('v3 flat-value typo warnings', () => {
   const originalEnv = process.env.NODE_ENV
@@ -75,7 +75,7 @@ describe('v3 flat-value typo warnings', () => {
       delete shared.pending
       shared.config = conf
       vi.resetModules()
-      const unmarkedDuplicate = await import('../config')
+      const unmarkedDuplicate = await import('@thestralui/ui/styling/config')
       unmarkedDuplicate.getConfigMaybe()
       await vi.advanceTimersByTimeAsync(501)
       expect(warnSpy).toHaveBeenCalledTimes(1)
@@ -84,15 +84,15 @@ describe('v3 flat-value typo warnings', () => {
       delete shared.config
       delete shared.warned
       delete shared.pending
-      process.env.THESTRALUI_ENVIRONMENT = 'thestralui'
+      process.env.THESTRALUI_ENVIRONMENT = '../../../entries/index'
       vi.resetModules()
-      const evaluationInstance = await import('../config')
+      const evaluationInstance = await import('@thestralui/ui/styling/config')
       evaluationInstance.setConfig(conf)
       expect(shared.evaluationConfig).toBe(conf)
 
       process.env.THESTRALUI_ENVIRONMENT = originalThestralUIEnvironment
       vi.resetModules()
-      const runtimeDuplicate = await import('../config')
+      const runtimeDuplicate = await import('@thestralui/ui/styling/config')
       runtimeDuplicate.getConfigMaybe()
       await vi.advanceTimersByTimeAsync(501)
       expect(warnSpy).not.toHaveBeenCalled()

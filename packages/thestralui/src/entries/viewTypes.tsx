@@ -1,4 +1,4 @@
-import type { TextStyle, ViewStyle } from '@thestralui/react-native-types'
+import type { TextStyle, ViewStyle } from '@thestralui/ui/styling/types/native/index'
 
 export type ShorthandViewStyleProps = {
   w?: ViewStyle['width']

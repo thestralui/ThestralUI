@@ -6,10 +6,10 @@
  * @example
  * ```tsx
  * // auto-setup with all features enabled
- * import '@thestralui/native/setup-gesture-handler'
+ * import './gesture-handler'
  *
  * // or configure selectively
- * import { setupGestureHandler } from '@thestralui/native/setup-gesture-handler'
+ * import { setupGestureHandler } from './gesture-handler'
  * setupGestureHandler({ pressEvents: true, sheet: false })
  * ```
  *
@@ -17,11 +17,14 @@
  * for use with Sheet and other gesture-aware components.
  */
 
-import { getGestures } from './runtime'
-import { canChangeGestureHandlerEnabled, getGestureHandler } from './gestureState'
-import { createGestureHandler, type GestureHandlerConfig } from './gestureHandler'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import { canChangeGestureHandlerEnabled, getGestureHandler } from '../native/gestureState'
+import {
+  createGestureHandler,
+  type GestureHandlerConfig,
+} from '@thestralui/gesture-handler/index'
 
-export type { GestureHandlerConfig } from './gestureHandler'
+export type { GestureHandlerConfig } from '@thestralui/gesture-handler/index'
 
 let currentConfig: GestureHandlerConfig = {
   pressEvents: true,

@@ -1,7 +1,13 @@
 'use client'
 
 import type { HandleCloseFn, SafePolygonOptions } from './types'
-import { contains, getTarget, measurePopup, debugDrawPolygon, debugClear } from './utils'
+import {
+  contains,
+  getTarget,
+  measurePopup,
+  debugDrawPolygon,
+  debugClear,
+} from '@thestralui/web/overlay/floating'
 
 import {
   isInside,
@@ -9,7 +15,7 @@ import {
   placementPolygons,
   type Point,
   type Side,
-} from './placement'
+} from '@thestralui/core/geometry/placement'
 
 // generates a safe polygon area that the user can traverse without closing the
 // floating element once leaving the reference element.

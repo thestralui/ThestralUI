@@ -1,7 +1,7 @@
 'use client'
 
-import { createAnimations } from '@thestralui/animations-reanimated'
-import { animationPresets } from '@thestralui/animation-helpers'
+import { createAnimations } from './reanimated/index'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
 
 export const {
   ResetPresence,

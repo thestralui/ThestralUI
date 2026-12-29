@@ -1,12 +1,12 @@
-import { getNativeCapabilities, nativeControlFailure } from '@thestralui/constants'
+import { getNativeCapabilities, nativeControlFailure } from '../constants/index'
 import React, { type ComponentType, useLayoutEffect, useRef, useState } from 'react'
 import { createComposeMenu } from './expoComposeMenu.native'
-import { loadComposeMenu } from './composeMenu.native'
+import { loadComposeMenu } from '@thestralui/expo-ui/compose-menu.native'
 import { PressBoundary } from './PressBoundary'
 import type { ExpoMenuViewProps } from './expoUIMenuAdapter'
 import { nativeControlView } from './nativeControlView'
 
-import { createCommandMenu, menuItems } from './commandMenu'
+import { createCommandMenu, menuItems } from '@thestralui/native/system-ui/menus'
 
 const CommandMenu = createCommandMenu(nativeControlView('ContextMenu'))
 

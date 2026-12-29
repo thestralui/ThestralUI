@@ -1,6 +1,6 @@
 'use client'
 
-export { useStackedZIndex } from './useStackedZIndex'
-export * from './StackZIndex'
-export * from './context'
-export type * from './types'
+export { useStackedZIndex } from '@thestralui/ui/behaviors/layering/z-index/useStackedZIndex'
+export * from '@thestralui/ui/behaviors/layering/z-index/StackZIndex'
+export * from '@thestralui/ui/behaviors/layering/z-index/context'
+export type * from '@thestralui/ui/behaviors/layering/z-index/types'

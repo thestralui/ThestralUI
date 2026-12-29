@@ -1,12 +1,12 @@
 'use client'
 
-import { isAndroid } from '@thestralui/constants'
+import { isAndroid } from '../constants/index'
 import type { ComponentType } from 'react'
-import { createMenuAdapter } from './expoMenu'
-import { SubmenuNavigation } from './SubmenuNavigation'
+import { createMenuAdapter } from '@thestralui/expo-ui/menu'
+import { SubmenuNavigation } from '@thestralui/ui/components/overlays/menu/submenu-navigation'
 import type { NativeMenuAdapter } from './nativeMenuState'
 
-export type { ExpoMenuAction, ExpoMenuViewProps } from './expoMenu'
+export type { ExpoMenuAction, ExpoMenuViewProps } from '@thestralui/expo-ui/menu'
 export type ExpoUIMenuAdapterOptions = {
   MenuView: ComponentType<any>
 }

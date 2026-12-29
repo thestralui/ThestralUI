@@ -1,4 +1,4 @@
 'use client'
 
-export * from './FocusScope'
-export * from './FocusScopeController'
+export * from '@thestralui/ui/behaviors/focus/scope/FocusScope'
+export * from '@thestralui/ui/behaviors/focus/scope/FocusScopeController'

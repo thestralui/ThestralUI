@@ -1,3 +1,3 @@
 'use client'
 
-export * from './FocusGuard'
+export * from '@thestralui/ui/behaviors/focus/FocusGuard'

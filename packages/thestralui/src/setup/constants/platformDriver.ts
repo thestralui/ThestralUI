@@ -1,5 +1,8 @@
-import type { PlatformDriver } from './contracts/pointer'
-export type { PlatformDriverPseudoState, PlatformDriver } from './contracts/pointer'
+import type { PlatformDriver } from '@thestralui/contracts/input/pointer'
+export type {
+  PlatformDriverPseudoState,
+  PlatformDriver,
+} from '@thestralui/contracts/input/pointer'
 
 let platformDriver: PlatformDriver | null = null
 

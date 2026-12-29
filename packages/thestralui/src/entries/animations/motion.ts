@@ -1,4 +1,4 @@
-import { animationPresets } from '@thestralui/animation-helpers'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
 import {
   ResetPresence,
   usePresence,
@@ -10,10 +10,10 @@ import {
   View,
   Text,
   onMount,
-} from './motion-animation-hooks'
+} from '../../setup/motion/motion-animation-hooks'
 
 // Keep preset data available on the server and resolve the driver hooks on the client.
-const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
+const driver: import('../../setup/styling/index').AnimationDriverWithAnimatedNumbers<
   typeof animationPresets
 > = {
   animations: animationPresets,
@@ -34,3 +34,5 @@ const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
 
 export const animationsMotion = driver
 export const animations = driver
+
+export * from '../../setup/motion/motion/index'

@@ -1,5 +1,5 @@
-import { isAndroid } from '@thestralui/constants'
-import { webOnlyStylePropsText, webOnlyStylePropsView } from '@thestralui/helpers'
+import { isAndroid } from '../../constants/index'
+import { webOnlyStylePropsText, webOnlyStylePropsView } from '../../properties/index'
 
 // textOverflow is in webOnlyStylePropsText for web CSS, but on native we map
 // textOverflow="ellipsis" to numberOfLines={1} + ellipsizeMode="tail" on Text.

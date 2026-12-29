@@ -5,13 +5,17 @@ import type {
   ViewStyle,
 } from 'react-native'
 
-import type { StackStyleBase, TextStylePropsBase, Variable } from '../types'
-import type { ThestralUIStyleProps } from './styleTypes'
+import type {
+  StackStyleBase,
+  TextStylePropsBase,
+  Variable,
+} from '@thestralui/ui/styling/types/types'
+import type { ThestralUIStyleProps } from '@thestralui/ui/styling/html/styleTypes'
 
 /**
  * The drift alarm for `styleTypes.ts`.
  *
- * `@thestralui/core/dom` has to typecheck in a project with no react-native
+ * `thestralui/dom` has to typecheck in a project with no react-native
  * installed, so the web style contract behind `style()` and `html.*` is
  * defined from scratch there. This file keeps that definition honest: it runs
  * here, where react-native *is* available, and checks the owned property set

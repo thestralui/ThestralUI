@@ -1,8 +1,13 @@
-import { NativeTextStyleContext, useNativeTextStyle } from '../contexts/NativeTextStyle'
-import { NativePressLabel } from './nativeControlLabels'
-import { currentRuntime } from '../runtime'
+import {
+  NativeTextStyleContext,
+  useNativeTextStyle,
+} from '@thestralui/ui/styling/NativeTextStyle'
+import { NativePressLabel } from '@thestralui/ui/behaviors/accessibility/nativeControlLabels'
+import { currentRuntime } from '@thestralui/ui/runtime/runtime'
 
-export const hooks: object = {
+import { hooks } from '@thestralui/ui/styling/hosts'
+export { hooks }
+const base = {
   ...(process.env.THESTRALUI_TARGET === 'native' && {
     textStyle: {
       Context: NativeTextStyleContext,
@@ -19,4 +24,4 @@ export const setupHooks: {
   (next: Record<string, any>): void
   (): { presentationContext?: object } | undefined
 } = (next?: Record<string, unknown>) =>
-  next ? void Object.assign(hooks, next) : currentRuntime()
+  next ? void Object.assign(hooks, base, next) : currentRuntime()

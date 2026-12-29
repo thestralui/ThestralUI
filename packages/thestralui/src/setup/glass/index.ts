@@ -1,10 +1,10 @@
 'use client'
 
 export const isSystemGlassPlatform = () => false
-export { Glass } from './Glass'
+export { Glass } from '@thestralui/ui/components/surfaces/glass/glass.parts'
 export type {
   GlassExtraProps,
   GlassGroupExtraProps,
   GlassGroupProps,
   GlassProps,
-} from './types'
+} from '@thestralui/ui/components/surfaces/glass/glass.types'

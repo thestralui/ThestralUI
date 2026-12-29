@@ -1,17 +1,20 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { loadGlassModules } from '@thestralui/native'
+import { getNativeCapabilities } from '../constants/index'
+import { loadGlassModules } from '../native/index'
 import { type ComponentType } from 'react'
-import { bindSystemComponents } from './systemFrames'
+import { bindSystemComponents } from '@thestralui/ui/styling/systemFrames'
 import * as Native from 'react-native'
-import { createSystemComponents, useRowSize } from './nativeComponents'
-import { View, type ViewProps } from './views/View'
+import {
+  createSystemComponents,
+  useRowSize,
+} from '@thestralui/native/system-ui/components'
+import { View, type ViewProps } from '@thestralui/ui/styling/View'
 import { hooks } from './setupHooks'
 import type {
   SystemControlFrameProps,
   SystemEmptyProps,
   SystemShapeProps,
   SystemTextPlaceholderProps,
-} from './systemComponents'
+} from '../platform/ui/styling/systemComponents'
 
 const { NativeAccordion, NativeCollapsible, NativeListItem, NativeTabs, NativeSegments } =
   loadGlassModules()

@@ -9,7 +9,7 @@ import {
   type ResolvedEntry,
   type ResolvedTransition,
   type AnimationsConfig,
-} from '@thestralui/animation-helpers'
+} from '@thestralui/ui/styling/motion/index'
 import {
   getSplitStyles,
   hooks,
@@ -21,11 +21,14 @@ import {
   View,
   type AnimationDriverWithAnimatedNumbers,
   createRefComponent,
-} from '@thestralui/core'
-import { useThemeWithState } from '@thestralui/web/internal-runtime'
-import { ResetPresence, usePresence } from '@thestralui/use-presence'
+} from '../../../entries/styling'
+import { useThemeWithState } from '../../styling/internal-runtime'
+import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
 import React, { useRef } from 'react'
-import { createAnimatedComponent, createReanimatedDriver } from './driver'
+import {
+  createAnimatedComponent,
+  createReanimatedDriver,
+} from '@thestralui/reanimated/driver'
 
 export type {
   easingToBezier,
@@ -34,7 +37,7 @@ export type {
   ResolvedEntry,
   ResolvedTransition,
 }
-export type { TransitionConfig } from './driver'
+export type { TransitionConfig } from '@thestralui/reanimated/driver'
 
 function createWebAnimatedComponent(defaultTag: 'div' | 'span') {
   const isText = defaultTag === 'span'

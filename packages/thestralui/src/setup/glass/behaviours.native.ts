@@ -7,14 +7,21 @@ export {
   CommandScope,
   useUndoHistory,
   usePullToRefresh,
-} from './PlatformBehaviours.native'
-export type { AppCommand, RowAction } from './behaviourTypes'
-export { SystemWindowTint } from './SystemWindowTint.native'
+} from '@thestralui/ui/components/surfaces/card/card-interaction.native'
+export type {
+  AppCommand,
+  RowAction,
+} from '@thestralui/ui/components/surfaces/card/card-interaction.types'
+export { SystemWindowTint } from '@thestralui/ui/components/surfaces/glass/system-window-tint.native'
 export {
   SystemSymbol,
   performHaptic,
   requestReaderFocus,
   useMaterialSelectionReveal,
   useSystemPreferences,
-} from './SystemAppearance'
-export type { HapticFeedback, SymbolEffect, SystemSymbolProps } from './appearanceModel'
+} from '@thestralui/ui/components/surfaces/glass/system-appearance'
+export type {
+  HapticFeedback,
+  SymbolEffect,
+  SystemSymbolProps,
+} from '@thestralui/ui/components/surfaces/glass/appearance'

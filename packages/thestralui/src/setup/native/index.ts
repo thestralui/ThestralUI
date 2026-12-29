@@ -1,21 +1,3 @@
-/**
- * @thestralui/native
- *
- * Native setup modules for ThestralUI. Import these at the top of your app entry point.
- *
- * @example
- * ```tsx
- * // In your app entry (index.js or App.tsx)
- * import '@thestralui/native/setup-teleport'
- * import '@thestralui/native/setup-gesture-handler'
- * import '@thestralui/native/setup-safe-area'
- * import '@thestralui/native/setup-keyboard-controller'
- *
- * // Then use ThestralUI components normally
- * // Sheet will automatically use native gestures when available
- * ```
- */
-
 // types
 export type {
   NativePortalState,
@@ -49,19 +31,11 @@ export type {
 } from './gestureState'
 // NOTE: setupGestureHandler is exported from setup-gesture-handler.ts entry point,
 // not here, to avoid bundler pulling in RNGH require during tree-shaking
-export type { GestureHandlerConfig } from './setup-gesture-handler'
+export type { GestureHandlerConfig } from '../integrations/gesture-handler'
 
 // safe area
 export { getSafeArea, hasSafeAreaSetup } from './safeAreaState'
 export type { SafeAreaAccessor } from './safeAreaState'
-
-// keyboard controller state exports (safe - no side effects)
-export {
-  isKeyboardControllerEnabled,
-  getKeyboardControllerState,
-  setKeyboardControllerState,
-} from './keyboardControllerState'
-export type { KeyboardControllerState } from './keyboardControllerState'
 
 // native menus
 export {
@@ -72,7 +46,7 @@ export {
 } from './nativeMenuState'
 export { createExpoUIMenuAdapter } from './expoUIMenuAdapter'
 export type { ExpoUIMenuAdapterOptions } from './expoUIMenuAdapter'
-export { NativeMenuContext } from './nativeMenuContext'
+export { NativeMenuContext } from '@thestralui/ui/components/overlays/menu/native-menu-context'
 
 // burnt (native toasts)
 export { getBurnt } from './burntState'
@@ -83,7 +57,7 @@ export { NativePortal, NativePortalHost, NativePortalProvider } from './componen
 
 export { controlHost } from './NativeLayer'
 export { nativeControlView } from './nativeControlView'
-export { controlText } from './controlText'
+export { controlText } from '@thestralui/native/system-ui/control-text'
 export { loadGlassModules } from './loadGlassModules'
 
 export { PressBoundary } from './PressBoundary'

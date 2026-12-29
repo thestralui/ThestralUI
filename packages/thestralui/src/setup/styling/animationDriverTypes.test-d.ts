@@ -20,7 +20,7 @@ import type {
   TransitionKeys,
   TypeOverride,
   ThestralUIComponentPropsBaseBase,
-} from './types'
+} from '@thestralui/ui/styling/types/types'
 
 // =============================================================================
 // Mock types for testing

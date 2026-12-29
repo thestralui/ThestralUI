@@ -1,4 +1,4 @@
-import type { NativeControl } from './controlDecisions'
+import type { NativeControl } from '@thestralui/core/controls/decide'
 import { controlImplementations, type Peer } from './controlCatalogue'
 import {
   controlModules,
@@ -6,17 +6,20 @@ import {
   type ControlPlatform,
   type Mobile,
   type Web,
-} from './controlHosts'
-import { readPlatform } from './readPlatform'
+} from '@thestralui/native/system-ui/controls'
+import { readPlatform } from '../platform/web/environment/readPlatform'
 import {
   createViewLookup,
   expoModules,
   missingRegistration,
   snapshotControls,
-} from './registry'
+} from '@thestralui/expo-modules/registry'
 export { controlImplementations }
-export type { NativeControl } from './controlDecisions'
-export type { ControlCapabilities, ControlPlatform } from './controlHosts'
+export type { NativeControl } from '@thestralui/core/controls/decide'
+export type {
+  ControlCapabilities,
+  ControlPlatform,
+} from '@thestralui/native/system-ui/controls'
 
 function registeredModules() {
   return [...controlModules, ...Object.values(expoModules)]

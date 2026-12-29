@@ -1,3 +1,3 @@
 'use client'
 
-export * from './RemoveScroll'
+export * from '@thestralui/ui/behaviors/layering/RemoveScroll'

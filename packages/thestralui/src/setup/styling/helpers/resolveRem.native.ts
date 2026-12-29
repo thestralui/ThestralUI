@@ -1,7 +1,7 @@
 import { PixelRatio } from 'react-native'
-import { getConfig } from '../config'
-import { remToPixels } from './nativeUnits'
-export { isRemValue } from './nativeUnits'
+import { getConfig } from '@thestralui/ui/styling/config'
+import { remToPixels } from '@thestralui/core/style/to-native/units'
+export { isRemValue } from '@thestralui/core/style/to-native/units'
 /**
  * Resolves rem values to pixel values on native platforms.
  * Uses PixelRatio.getFontScale() for layout props (margin, padding, radius).

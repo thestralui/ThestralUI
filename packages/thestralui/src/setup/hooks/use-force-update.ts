@@ -1,6 +1,6 @@
 'use client'
 
-import { useForceUpdate as useForceUpdateWithEnvironment } from './useForceUpdate'
+import { useForceUpdate as useForceUpdateWithEnvironment } from '@thestralui/ui/hooks/use-force-update/index'
 
 export const isServerSide: boolean =
   process.env.THESTRALUI_TARGET === 'web' && typeof window === 'undefined'

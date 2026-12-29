@@ -1,6 +1,5 @@
 import { hooks } from '../setupHooks'
-import type { ThestralUIElement } from '../types'
 
-export const setElementProps = (node: ThestralUIElement | null) => {
+export const setElementProps = (node: unknown) => {
   hooks.setElementProps?.(node)
 }

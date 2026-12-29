@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { createThestralUI } from '../createThestralUI'
-import { splitStyleProps } from './splitStyleProps'
+import { createThestralUI } from '../../createThestralUI'
+import { splitStyleProps } from '@thestralui/ui/styling/splitStyleProps'
 
 beforeAll(() => {
   createThestralUI({

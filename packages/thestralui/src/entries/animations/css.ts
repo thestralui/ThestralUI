@@ -1,4 +1,4 @@
-import { animationPresets } from '@thestralui/animation-helpers'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
 import {
   ResetPresence,
   useAnimations,
@@ -7,10 +7,10 @@ import {
   useAnimatedNumberReaction,
   useAnimatedNumberStyle,
   useAnimatedNumbersStyle,
-} from './css-animation-hooks'
+} from '../../setup/motion/css-animation-hooks'
 
 // RSC can inspect the presets and style formats while the hooks stay client references.
-const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
+const driver: import('../../setup/styling/index').AnimationDriverWithAnimatedNumbers<
   typeof animationPresets
 > = {
   animations: animationPresets,
@@ -27,3 +27,5 @@ const driver: import('@thestralui/web').AnimationDriverWithAnimatedNumbers<
 
 export const animationsCSS = driver
 export const animations = driver
+
+export * from '../../setup/motion/css/extras'

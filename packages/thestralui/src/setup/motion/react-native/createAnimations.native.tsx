@@ -6,16 +6,16 @@ import {
   type AnimationsConfig,
   type ResolvedEntry,
   type ResolvedTransition,
-} from '@thestralui/animation-helpers'
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { ResetPresence, usePresence } from '@thestralui/use-presence'
+} from '@thestralui/ui/styling/motion/index'
+import { useIsomorphicLayoutEffect } from '../../constants/index'
+import { ResetPresence, usePresence } from '@thestralui/ui/hooks/use-presence/index'
 import type {
   AnimationDriverWithAnimatedNumbers,
   UseAnimatedNumberStyle,
   UseAnimatedNumberReaction,
   UniversalAnimatedNumber,
-} from '@thestralui/web'
-import { useThemeWithState } from '@thestralui/web/internal-runtime'
+} from '../../styling/index'
+import { useThemeWithState } from '../../styling/internal-runtime'
 import { Animated } from 'react-native'
 import {
   AnimatedText,
@@ -26,7 +26,7 @@ import {
   useAnimatedNumberReaction as useNativeReaction,
   useAnimatedNumberStyle as useNativeStyle,
   useAnimatedNumbersStyle,
-} from './animated-driver.native'
+} from '@thestralui/native/motion/animated-driver'
 import type { CreateAnimationsOptions } from './types'
 
 export type {
