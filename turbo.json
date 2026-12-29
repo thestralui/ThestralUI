@@ -1,18 +1,24 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["TMPDIR"],
+  "globalPassThroughEnv": [
+    "TMPDIR"
+  ],
   "tasks": {
-    "//#prepare:sources": {
-      "inputs": ["packages/core/src/**", "packages/ui/src/**", "repo/build/ui-sources.json", "repo/build/component-sources.json", "packages/contracts/src/**", "packages/platforms/*/src/**", "repo/build/platform-sources.json", "packages/integrations/*/*/**", "repo/build/integration-sources.json", "devtools/bundlers/vite/tailwind.ts", "devtools/bundlers/vite/tailwind/**", "code/{packages,ui}/.gitignore", "devtools/compiler/html/nativeBacking.ts", "repo/build/core-sources.json", "repo/build/package-sources.ts", "repo/build/content/project.ts", "code/core/.gitignore", "packages/content/{themes,presets}/src/**", "tests/support/config-default/src/**", "code/core/*/turbo.json", ".oxfmtrc.jsonc"],
-      "cache": false
-    },
     "build:js": {
-      "dependsOn": ["//#prepare:sources"],
-      "inputs": ["package.json", "src/**", "thestralui-build.js"],
-      "outputs": ["dist/**"]
+      "dependsOn": [],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "thestralui-build.js"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
     },
     "build": {
-      "dependsOn": ["^build", "//#prepare:sources"],
+      "dependsOn": [
+        "^build"
+      ],
       "inputs": [
         "tsconfig.json",
         "package.json",
@@ -20,29 +26,67 @@
         "thestralui-build.js",
         "externalNodePlugin.js"
       ],
-      "outputs": [".next/**/*", "dist/**/*", "types/**/*"]
+      "outputs": [
+        ".next/**/*",
+        "dist/**/*",
+        "types/**/*"
+      ]
     },
     "check": {
       "cache": false,
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^build"],
-      "inputs": ["src/**/*.ts", "src/**/*.tsx", "tsconfig.json", "tsconfig.*.json", "$TURBO_ROOT$/tsconfig.json", "$TURBO_ROOT$/tsconfig.build.json"],
-      "outputs": ["types/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "tsconfig.json",
+        "tsconfig.*.json",
+        "$TURBO_ROOT$/tsconfig.json",
+        "$TURBO_ROOT$/tsconfig.build.json"
+      ],
+      "outputs": [
+        "types/**"
+      ]
     },
     "typecheck:root": {
-      "dependsOn": ["^build"],
-      "inputs": ["code/**/src/**/*.ts", "code/**/src/**/*.tsx", "apps/**/src/**/*", "tests/**/*", "packages/**/src/**/*", "devtools/**/src/**/*", "**/tsconfig.json", "tsconfig.build.json"],
-      "outputs": ["code/**/types/**", "devtools/**/types/**", "tests/compiler/**/types/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "apps/**/src/**/*",
+        "tests/**/*",
+        "packages/**/src/**/*",
+        "devtools/**/src/**/*",
+        "**/tsconfig.json",
+        "tsconfig.build.json"
+      ],
+      "outputs": [
+        "devtools/**/types/**",
+        "tests/compiler/**/types/**"
+      ]
     },
     "start": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_ROOT$/bun.lock", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_ROOT$/bun.lock",
+        "src/**",
+        "test/**",
+        "tests/**",
+        "__tests__/**",
+        "*.config.*"
+      ],
       "outputs": [],
       "env": [
         "THESTRALUI_TARGET",
@@ -67,8 +111,17 @@
       ]
     },
     "test:web": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_ROOT$/bun.lock", "src/**", "test/**", "tests/**", "__tests__/**", "*.config.*"],
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_ROOT$/bun.lock",
+        "src/**",
+        "test/**",
+        "tests/**",
+        "__tests__/**",
+        "*.config.*"
+      ],
       "outputs": [],
       "env": [
         "THESTRALUI_TARGET",
@@ -85,18 +138,30 @@
       ]
     },
     "test:native": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_ROOT$/bun.lock", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_ROOT$/bun.lock",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.js",
+        "**/*.jsx"
+      ],
       "outputs": [],
       "cache": false
     },
     "test:android": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "outputs": [],
       "cache": false
     },
     "clean": {
-      "outputs": ["dist/**/*"],
+      "outputs": [
+        "dist/**/*"
+      ],
       "cache": false
     },
     "clean:build": {

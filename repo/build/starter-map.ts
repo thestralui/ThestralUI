@@ -52,7 +52,7 @@ export function starterMap(root: string) {
 
 // The package builder bundles this JSON into the CLI and prunes the input from dist.
 if (import.meta.main) {
-  const map = starterMap(join(import.meta.dir, '../..'))
+  const map = starterMap(join(import.meta.dirname, '../..'))
   mkdirSync('dist', { recursive: true })
   writeFileSync('dist/starter-map.json', JSON.stringify(map))
 }

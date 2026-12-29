@@ -6,7 +6,7 @@ import { parseSync } from 'oxc-parser'
 
 // the runtime must recognize the same css keys its public types accept.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
-const require = createRequire(resolve(root, 'code/core/web/package.json'))
+const require = createRequire(resolve(root, 'packages/thestralui/package.json'))
 const manifest = require.resolve('csstype/package.json')
 const version = JSON.parse(await readFile(manifest, 'utf8')).version
 const path = resolve(dirname(manifest), 'index.d.ts')
@@ -154,7 +154,7 @@ const output = `// generated from csstype ${version}; run node repo/build/types/
 const fixture = `// generated from csstype ${version}; run node repo/build/types/generate-css-style-props.mjs.\n\nexport const generatedCSSKeys = [\n${keys.map((key) => `  '${key}',`).join('\n')}\n] as const\n`
 for (const [file, contents] of [
   ['packages/core/src/style/vocabulary/cssStyleProps.ts', output],
-  ['code/core/web/test/generatedCSSKeys.ts', fixture],
+  ['tests/packages/web/test/generatedCSSKeys.ts', fixture],
 ]) {
   const destination = resolve(root, file)
   if (process.argv.includes('--check')) {

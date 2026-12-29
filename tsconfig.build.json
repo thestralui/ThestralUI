@@ -1,18 +1,94 @@
 {
   "files": [],
   "compilerOptions": {
-    "typeRoots": ["node_modules/@types"],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
     "skipDefaultLibCheck": true,
     "skipLibCheck": true,
     "noEmit": true
   },
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/contracts" },
-    { "path": "packages/ui" },
-    { "path": "packages/platforms/web" },
-    { "path": "packages/platforms/native" },
-    { "path": "packages/integrations" },
-    { "path": "apps/harness" }
+    {
+      "path": "apps/harness"
+    },
+    {
+      "path": "packages/content/icons"
+    },
+    {
+      "path": "packages/content/palettes"
+    },
+    {
+      "path": "packages/content/presets"
+    },
+    {
+      "path": "packages/content/themes"
+    },
+    {
+      "path": "packages/contracts"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/integrations/environment/safe-area-context"
+    },
+    {
+      "path": "packages/integrations/input/gesture-handler"
+    },
+    {
+      "path": "packages/integrations/motion/motion"
+    },
+    {
+      "path": "packages/integrations/motion/reanimated"
+    },
+    {
+      "path": "packages/integrations/overlay/floating-ui"
+    },
+    {
+      "path": "packages/integrations/overlay/one-portal"
+    },
+    {
+      "path": "packages/integrations/overlay/teleport"
+    },
+    {
+      "path": "packages/integrations/rendering/react-native-svg"
+    },
+    {
+      "path": "packages/integrations/styling/nitro-style-engine"
+    },
+    {
+      "path": "packages/integrations/styling/tailwind"
+    },
+    {
+      "path": "packages/integrations/system-ui/burnt"
+    },
+    {
+      "path": "packages/integrations/system-ui/expo-blur"
+    },
+    {
+      "path": "packages/integrations/system-ui/expo-modules"
+    },
+    {
+      "path": "packages/integrations/system-ui/expo-ui"
+    },
+    {
+      "path": "packages/integrations/system-ui/react-native-screens"
+    },
+    {
+      "path": "packages/integrations/system-ui/zeego"
+    },
+    {
+      "path": "packages/platforms/native"
+    },
+    {
+      "path": "packages/platforms/web"
+    },
+    {
+      "path": "packages/thestralui"
+    },
+    {
+      "path": "packages/ui"
+    }
   ]
 }

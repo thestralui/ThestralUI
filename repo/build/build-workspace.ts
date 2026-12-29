@@ -14,12 +14,6 @@ const { discoverWorkspaces } = requireModule(
 const args = process.argv.slice(2)
 const index = args.indexOf('--root')
 const root = index === -1 ? process.cwd() : args.splice(index, 2)[1]
-if (index === -1 && !args.includes('--list')) {
-  const { preparePackageSources } = requireModule(
-    './package-sources.ts'
-  ) as typeof import('./package-sources')
-  preparePackageSources()
-}
 const packages = discoverWorkspaces(root)
 const tools =
   index === -1 ? packages : discoverWorkspaces(join(import.meta.dirname, '../..'))
