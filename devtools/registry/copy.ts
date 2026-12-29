@@ -72,10 +72,9 @@ function rewrite(entry: SkinEntry, siblings: Map<string, string>, routes: Set<st
   const imports = importLiterals(source, file)
   for (const literal of imports.reverse()) {
     const spec = literal.text
+    const ring = /^@thestralui\/(core|ui)\/(.+)$/.exec(spec)
     const target = withoutExtension(
-      spec.startsWith('@thestralui/core/')
-        ? join(packages, 'core/src', spec.slice('@thestralui/core/'.length))
-        : resolve(dirname(file), spec)
+      ring ? join(packages, ring[1], 'src', ring[2]) : resolve(dirname(file), spec)
     )
     const sibling = siblings.get(target)
     // The size table has no runtime dependencies. Copy its declarations into
