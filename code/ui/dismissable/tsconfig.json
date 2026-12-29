@@ -11,9 +11,6 @@
       "path": "../../core/core"
     },
     {
-      "path": "../../core/helpers"
-    },
-    {
       "path": "../../core/native"
     },
     {

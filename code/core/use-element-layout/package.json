@@ -32,8 +32,7 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/constants": "workspace:*",
-    "@thestralui/is-equal-shallow": "workspace:*"
+    "@thestralui/constants": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

@@ -37,7 +37,6 @@
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/create-context": "workspace:*",
-    "@thestralui/start-transition": "workspace:*",
     "@thestralui/use-async": "workspace:*",
     "@thestralui/use-event": "workspace:*"
   },

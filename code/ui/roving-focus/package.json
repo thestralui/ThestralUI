@@ -36,11 +36,9 @@
     "@thestralui/collection": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
     "@thestralui/use-direction": "workspace:*",
-    "@thestralui/use-event": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

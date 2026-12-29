@@ -1087,7 +1087,6 @@
       "version": "4.1.0",
       "dependencies": {
         "@thestralui/constants": "workspace:*",
-        "@thestralui/is-equal-shallow": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -1180,7 +1179,6 @@
       "version": "4.1.0",
       "dependencies": {
         "@thestralui/constants": "workspace:*",
-        "@thestralui/react-native-types": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -1580,8 +1578,6 @@
       "name": "@thestralui/animate-presence",
       "version": "4.1.0",
       "dependencies": {
-        "@thestralui/constants": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
         "@thestralui/use-constant": "workspace:*",
         "@thestralui/use-force-update": "workspace:*",
         "@thestralui/use-presence": "workspace:*",
@@ -1801,10 +1797,6 @@
         "@thestralui/compose-refs": "workspace:*",
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
-        "@thestralui/polyfill-dev": "workspace:*",
-        "@thestralui/stacks": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",
@@ -1941,7 +1933,6 @@
       "dependencies": {
         "@thestralui/compose-refs": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/helpers": "workspace:*",
         "@thestralui/native": "workspace:*",
         "@thestralui/use-escape-keydown": "workspace:*",
         "@thestralui/use-event": "workspace:*",
@@ -2021,8 +2012,6 @@
       "name": "@thestralui/focus-guard",
       "version": "4.1.0",
       "dependencies": {
-        "@thestralui/compose-refs": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -2041,7 +2030,6 @@
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
         "@thestralui/create-context": "workspace:*",
-        "@thestralui/start-transition": "workspace:*",
         "@thestralui/use-async": "workspace:*",
         "@thestralui/use-event": "workspace:*",
       },
@@ -2403,7 +2391,6 @@
         "@thestralui/floating": "workspace:*",
         "@thestralui/native": "workspace:*",
         "@thestralui/start-transition": "workspace:*",
-        "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
       },
       "devDependencies": {
@@ -2427,7 +2414,6 @@
         "@thestralui/polyfill-dev": "workspace:*",
         "@thestralui/stacks": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
         "@thestralui/z-index-stack": "workspace:*",
       },
@@ -2548,11 +2534,9 @@
         "@thestralui/collection": "workspace:*",
         "@thestralui/constants": "workspace:*",
         "@thestralui/core": "workspace:*",
-        "@thestralui/create-context": "workspace:*",
         "@thestralui/helpers": "workspace:*",
         "@thestralui/use-controllable-state": "workspace:*",
         "@thestralui/use-direction": "workspace:*",
-        "@thestralui/use-event": "workspace:*",
         "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
@@ -2783,7 +2767,6 @@
       "version": "4.1.0",
       "dependencies": {
         "@thestralui/core": "workspace:*",
-        "@thestralui/web": "workspace:*",
       },
       "devDependencies": {
         "@thestralui/build": "workspace:*",

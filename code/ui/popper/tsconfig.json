@@ -17,13 +17,7 @@
       "path": "../../core/floating"
     },
     {
-      "path": "../../core/get-token"
-    },
-    {
       "path": "../../core/start-transition"
-    },
-    {
-      "path": "../../core/use-controllable-state"
     }
   ],
   "exclude": [
