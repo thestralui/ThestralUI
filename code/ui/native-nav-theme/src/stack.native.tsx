@@ -89,8 +89,9 @@ function nativeItem(Stack: NavigationStackHosts['Stack'], item: NavigationItem) 
 }
 
 function SystemNavigationBar(props: NavigationBarProps) {
-  const { Stack, useIsFirstRoute } = useStackHosts()
+  const { Stack, useIsFirstRoute, useIsFocused } = useStackHosts()
   const first = useIsFirstRoute()
+  const focused = useIsFocused()
   const leading =
     first && props.back && !props.hideBackButton
       ? [{ ...props.back, systemImage: 'xmark' as const }, ...(props.leading ?? [])]
@@ -107,8 +108,10 @@ function SystemNavigationBar(props: NavigationBarProps) {
   const trailing = pinned ? props.trailing?.slice(0, -1) : props.trailing
   const routeTitle = props.historyTitle ?? props.title
   const largeTitle = props.titlePlacement === 'content' || !!props.largeTitle
-  // Switching to an asChild title mounts a center subview while UIKit can be
-  // laying out the header. Keep the native history title and change only its color.
+  // A custom title adds a center subview that can unmount during header layout.
+  // Even transparent text changes the iOS scroll edge, so leave the native title
+  // empty over the photo and restore its name for the back menu on blur.
+  const title = props.title || (focused ? '' : routeTitle)
   const titleColor = !props.title && routeTitle ? 'transparent' : props.foregroundColor
   const titleStyle = useMemo(
     () => (titleColor ? { color: titleColor } : undefined),
@@ -126,7 +129,7 @@ function SystemNavigationBar(props: NavigationBarProps) {
       />
       {historyOptions && <Stack.Screen options={historyOptions} />}
       <Stack.Title style={titleStyle} largeStyle={titleStyle} large={largeTitle}>
-        {props.title || routeTitle}
+        {title}
       </Stack.Title>
       {(props.subtitle || props.titleMenu || props.titleAlignment) && (
         <NavigationItemTitle

@@ -2420,9 +2420,11 @@ test('a section may replace the system back item with its category switcher', as
 })
 
 test('a media header preserves its destination name while its visual title is absent', async () => {
+  let focused = true
+  const routeHosts = { ...hosts, useIsFocused: () => focused }
   const bar = (compact: boolean, foregroundColor?: string) => (
     <TypographyProvider platform="ios">
-      <NavigationStackProvider value={hosts}>
+      <NavigationStackProvider value={routeHosts}>
         <NavigationBar
           title={compact ? 'Riverside' : ''}
           historyTitle="Riverside"
@@ -2453,7 +2455,7 @@ test('a media header preserves its destination name while its visual title is ab
     // Expo adds a center header subview only for an asChild title.
     expect(tree.root.findByType('h1')).toBe(title)
     expect(title.props.asChild).toBeUndefined()
-    expect(title.props.children).toBe('Riverside')
+    expect(title.props.children).toBe(compact ? 'Riverside' : '')
     expect(title.props.style).toEqual(style)
     expect(title.props.largeStyle).toEqual(style)
     expect(title.props.large).toBe(false)
@@ -2464,6 +2466,14 @@ test('a media header preserves its destination name while its visual title is ab
     expect(tree.root.findByType('article').props.options).toEqual({ title: 'Riverside' })
     expect(tree.root.findByType('nav').props.children).toBeUndefined()
   }
+  focused = false
+  await update(false)
+  expect(title.props.children).toBe('Riverside')
+  expect(title.props.style).toEqual({ color: 'transparent' })
+  focused = true
+  await update(false)
+  expect(title.props.children).toBe('')
+  expect(title.props.asChild).toBeUndefined()
 })
 
 test('a mounted system stack leaves the global screen synchronization policy untouched', async () => {
