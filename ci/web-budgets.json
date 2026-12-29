@@ -218,7 +218,6 @@
         "code/ui/group/dist/esm/controlGroup.mjs",
         "code/ui/group/dist/esm/mirrorGroupEdges.mjs",
         "code/ui/portal/dist/esm/portalRoot.mjs",
-        "code/ui/portal/dist/esm/teleport.mjs",
         "code/ui/select/dist/esm/nativeSelectParts.mjs",
         "code/ui/sheet/dist/esm/dismissalOrder.mjs",
         "code/ui/sheet/dist/esm/observeSheetRows.mjs",
