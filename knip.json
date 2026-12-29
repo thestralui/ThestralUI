@@ -8,13 +8,15 @@
         "repo/ci/architecture/check.ts",
         "repo/build/types/*.mjs",
         "repo/build/content/*.{ts,mjs}",
-        "tests/perf/native-timing/*.ts"
+        "tests/perf/native-timing/*.ts",
+        "tests/web/stylesheet/*.ts"
       ],
       "project": [
         "repo/**/*.{ts,js,mjs}",
         "devtools/registry/**/*.ts",
         "ci/**/*.{ts,js,mjs}",
-        "tests/perf/native-timing/**/*.ts"
+        "tests/perf/native-timing/**/*.ts",
+        "tests/web/stylesheet/**/*.ts"
       ],
       "ignore": [
         "tsconfig.json",

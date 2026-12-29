@@ -22,6 +22,13 @@
     "platforms/native/src/environment/viewport.ts": {
       "../../../../contracts/src/environment/viewport": "./types"
     },
+    "platforms/native/src/input/back.ts": {
+      "../environment/constants": "@thestralui/constants"
+    },
+    "platforms/native/src/input/slider.tsx": {
+      "../../../../contracts/src/input/gestures": "./types",
+      "../environment/constants": "@thestralui/constants"
+    },
     "platforms/native/src/motion/animated-driver.tsx": {
       "../../../../core/src/motion/resolveTransition": "./createAnimations.native"
     },
@@ -167,6 +174,9 @@
     },
     "platforms/web/src/system-ui/controls.tsx": {
       "./control-props": "@thestralui/react-native-types"
+    },
+    "platforms/web/src/system-ui/notifications.ts": {
+      "../../../../contracts/src/system-ui/toasts": "./types"
     }
   },
   "contracts": {
@@ -235,6 +245,11 @@
     "system-ui/toasts.ts": "ui/toast/src/contracts/toasts.ts"
   },
   "platforms": {
+    "native/src/device/announcements.ts": [
+      "ui/alert/src/announcements.ts",
+      "ui/field/src/announcements.ts",
+      "ui/toast/src/announcements.ts"
+    ],
     "native/src/device/apple-payment.ts": "ui/glass/src/applePayment.ts",
     "native/src/device/clipboard.ts": "ui/glass/src/nativeClipboard.ts",
     "native/src/device/haptics.ts": "ui/glass/src/haptics.ts",
@@ -264,6 +279,7 @@
     "native/src/environment/setup-media.ts": "core/core/src/registerMedia.ts",
     "native/src/environment/transparency.ts": "ui/glass/src/transparency.ts",
     "native/src/environment/viewport.ts": "core/use-window-dimensions/src/helpers.native.ts",
+    "native/src/input/back.ts": "ui/dialog/src/useDialogBack.native.ts",
     "native/src/input/keyboard-target.ts": "core/web/src/helpers/nativeKeyboardTarget.ts",
     "native/src/input/main-thread-press.ts": "core/web/src/helpers/mainThreadPress.ts",
     "native/src/input/map-gestures.ts": "ui/glass/src/mapGestures.ts",
@@ -274,6 +290,7 @@
       "ui/react-native-web/src/pressability.ts"
     ],
     "native/src/input/responders.ts": "ui/react-native-web/src/nativeResponders.ts",
+    "native/src/input/slider.tsx": "ui/slider/src/SliderResponder.native.tsx",
     "native/src/motion/animated-driver.tsx": "core/animations-react-native/src/animated-driver.native.tsx",
     "native/src/overlay/focus-registry.ts": "ui/focusable/src/focusRegistry.native.ts",
     "native/src/overlay/reader-focus.ts": "ui/glass/src/readerFocus.ts",
@@ -282,8 +299,12 @@
     "native/src/rendering/androidMediaSize.ts": "core/web/src/helpers/androidMediaSize.native.ts",
     "native/src/rendering/base-views.ts": "core/core/src/getBaseViews.native.ts",
     "native/src/rendering/control-view.ts": "core/native/src/createControlView.ts",
+    "native/src/rendering/gradient.tsx": "ui/linear-gradient/src/gradientHost.tsx",
     "native/src/rendering/html-events.ts": "core/web/src/dom/adapters.ts",
     "native/src/rendering/html.tsx": "core/web/src/dom/nativeHosts.tsx",
+    "native/src/rendering/image-requests.ts": "ui/image/src/nativeRequests.ts",
+    "native/src/rendering/image-sources.ts": "ui/image/src/nativeSources.ts",
+    "native/src/rendering/image.ts": "ui/image/src/nativeImage.ts",
     "native/src/rendering/keyboard-layout.ts": "ui/sheet/src/keyboardLayout.ts",
     "native/src/rendering/layer.tsx": "core/native/src/createNativeLayer.tsx",
     "native/src/rendering/mobile-control.ts": "ui/react-native-web/src/mobileControl.ts",
@@ -293,8 +314,11 @@
     "native/src/rendering/selection-reveal.ts": "ui/glass/src/selectionReveal.ts",
     "native/src/rendering/setElementProps.tsx": "core/web/src/helpers/setElementProps.native.tsx",
     "native/src/rendering/sheet-rows.ts": "ui/sheet/src/observeSheetRows.native.ts",
+    "native/src/rendering/text-input.ts": "ui/input/src/nativeEditor.ts",
+    "native/src/rendering/text-layout.ts": "ui/field/src/textLayout.ts",
     "native/src/styling/color.ts": "core/normalize-css-color/src/index.native.ts",
     "native/src/styling/font-family.ts": "core/web/src/helpers/nativeFontFamily.ts",
+    "native/src/styling/material-surface.ts": "ui/card/src/materialSurface.ts",
     "native/src/styling/mounted-styles.ts": "core/web/src/helpers/mountedStyles.ts",
     "native/src/styling/navigation-color.ts": "ui/native-nav-theme/src/navigationLabelColor.native.ts",
     "native/src/styling/normalizeColor.ts": "core/web/src/helpers/normalizeColor.native.ts",
@@ -303,6 +327,7 @@
     "native/src/styling/stack-theme.ts": "ui/native-nav-theme/src/nativeStackTheme.ts",
     "native/src/styling/system-colors.ts": "ui/glass/src/semanticColors.ts",
     "native/src/styling/text-metrics.ts": "ui/glass/src/textMetrics.ts",
+    "native/src/system-ui/alerts.ts": "ui/alert-dialog/src/alertHost.ts",
     "native/src/system-ui/control-text.ts": "core/native/src/controlText.ts",
     "native/src/system-ui/controls.ts": "core/constants/src/controlHosts.ts",
     "native/src/system-ui/glass-hosts.ts": "core/native/src/glassHosts.ts",
@@ -611,6 +636,7 @@
     "web/src/system-ui/choiceInput.tsx": "core/web/src/helpers/choiceInput.tsx",
     "web/src/system-ui/controls.tsx": "ui/react-native-web/src/Controls.tsx",
     "web/src/system-ui/effects.ts": "ui/glass/src/glassEffects.ts",
+    "web/src/system-ui/notifications.ts": "ui/toast/src/createNativeToast.tsx",
     "web/src/theme-persistence/ThemeSettingContext.tsx": "packages/next-theme/src/ThemeSettingContext.tsx",
     "web/src/theme-persistence/UseThemeProps.tsx": "packages/next-theme/src/UseThemeProps.tsx",
     "web/src/theme-persistence/constants.tsx": "packages/next-theme/src/constants.tsx",

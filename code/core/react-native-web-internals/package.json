@@ -41,11 +41,9 @@
     "@thestralui/react-native-use-pressable": "workspace:*",
     "@thestralui/react-native-use-responder-events": "workspace:*",
     "@thestralui/use-element-layout": "workspace:*",
-    "@thestralui/web": "workspace:*",
-    "postcss-value-parser": "^4.2.0"
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
-    "@jest/globals": "29.7.0",
     "@testing-library/react": "^16.1.0",
     "@thestralui/build": "workspace:*",
     "jsdom": "28.1.0",

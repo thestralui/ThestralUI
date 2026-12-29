@@ -1,8 +1,8 @@
-import { isAndroid } from '@thestralui/constants'
+import { isAndroid } from '../environment/constants'
 import { useLayoutEffect, useRef } from 'react'
 import { type GestureResponderEvent, View } from 'react-native'
 
-import type { SliderResponderProps } from './types'
+import type { SliderResponderProps } from '../../../../contracts/src/input/gestures'
 
 export const SliderResponder = ({
   disabled = false,

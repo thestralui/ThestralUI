@@ -1,3 +1,4 @@
+import { openLink } from './nativeLinks'
 import {
   createStyledHOC,
   getNativeCapabilities,
@@ -55,7 +56,7 @@ export const Anchor = createStyledHOC(
         !event?.defaultPrevented &&
         resolveControl('Anchor').kind === 'native'
       )
-        void Linking.openURL(href).catch(() => {
+        void openLink(Linking, href, () => {
           Alert.alert(messages['anchor.error'])
         })
     }

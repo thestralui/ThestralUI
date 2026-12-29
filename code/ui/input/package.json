@@ -44,14 +44,8 @@
     "@thestralui/element": "workspace:*",
     "@thestralui/field": "workspace:*",
     "@thestralui/focusable": "workspace:*",
-    "@thestralui/font-size": "workspace:*",
-    "@thestralui/get-font-sized": "workspace:*",
-    "@thestralui/helpers": "workspace:*",
-    "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/react-native-types": "workspace:*",
-    "@thestralui/stacks": "workspace:*",
-    "@thestralui/text": "workspace:*",
     "@thestralui/web": "workspace:*"
   },
   "devDependencies": {

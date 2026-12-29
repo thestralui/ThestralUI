@@ -5,12 +5,6 @@
   },
   "references": [
     {
-      "path": "../../core/create-context"
-    },
-    {
-      "path": "../../core/helpers"
-    },
-    {
       "path": "../../core/web"
     },
     {

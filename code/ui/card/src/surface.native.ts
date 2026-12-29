@@ -1,3 +1,4 @@
+import { surfaceFills } from './materialSurface'
 import { getNativeCapabilities, shouldRenderNativePlatform } from '@thestralui/web'
 import type { CardProps } from './Card'
 import type { SurfaceCardProps } from './surface'
@@ -46,8 +47,5 @@ export function getSurfaceFill(
     shouldRenderNativePlatform(props.native) !== 'android'
   )
     return
-  const controls = getNativeCapabilities().modules.ThestralMaterialControls
-  const light = controls?.systemColors?.(false)?.systemSurface
-  const dark = controls?.systemColors?.(true)?.systemSurface
-  return light && dark ? `${light} dark:${dark}` : undefined
+  return surfaceFills(getNativeCapabilities().modules.ThestralMaterialControls)
 }

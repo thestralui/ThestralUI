@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { isAndroid } from '../environment/constants'
 import { BackHandler } from 'react-native'
 
 export function useDialogBack(
@@ -8,7 +8,7 @@ export function useDialogBack(
   cancelable = true
 ) {
   useEffect(() => {
-    if (!active || getNativeCapabilities().platform !== 'android') return
+    if (!active || !isAndroid) return
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (cancelable) setOpen(false)
       return true

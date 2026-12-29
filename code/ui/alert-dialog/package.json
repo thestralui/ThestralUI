@@ -33,20 +33,11 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/animate-presence": "workspace:*",
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/create-context": "workspace:*",
     "@thestralui/dialog": "workspace:*",
-    "@thestralui/dismissable": "workspace:*",
-    "@thestralui/focus-scope": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/native": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
-    "@thestralui/portal": "workspace:*",
-    "@thestralui/remove-scroll": "workspace:*",
-    "@thestralui/stacks": "workspace:*",
     "@thestralui/text": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*"
   },

@@ -1,3 +1,5 @@
+import type { NativeToastRef } from './contracts/toasts'
+export type { NativeToastRef } from './contracts/toasts'
 // swipe-to-dismiss direction for the composable toast viewport (relocated here
 // from the removed v1 ToastProvider so the v2 drag-gesture code can share it).
 export type SwipeDirection =
@@ -61,13 +63,6 @@ export interface CreateNativeToastOptions {
    * Options for the notification API if you're using native toasts on web
    */
   notificationOptions?: NotificationOptions
-}
-
-export interface NativeToastRef {
-  /**
-   * Used to close web notifications
-   */
-  close: () => void
 }
 
 export type CreateNativeToastsFn = (
