@@ -1,2 +1,2 @@
 /** Native type/runtime forwarding for the standalone ThestralUI DOM entry. */
-export * from '../setup/dom/index'
+export * from '../setup/dom/index.native'
