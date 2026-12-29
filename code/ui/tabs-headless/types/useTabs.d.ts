@@ -1,6 +1,6 @@
 import { type UseTabContentProps, type Direction, type TabsOrientation, type TabsActivationMode, type UseTabProps } from './tabTrigger.js';
 import * as React from 'react';
-export { makeTriggerId, makeContentId, type Direction, type TabsOrientation, type TabsActivationMode, type TabPressEvent, type UseTabProps, type UseTabContentProps, } from './tabTrigger.js';
+export { type Direction, type TabsOrientation, type TabsActivationMode, type TabPressEvent, type UseTabProps, type UseTabContentProps, } from './tabTrigger.js';
 export interface UseTabsProps {
     /** The value for the selected tab, if controlled */
     value?: string;

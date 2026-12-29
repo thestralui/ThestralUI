@@ -1029,8 +1029,36 @@ type DialogContentImplExtraProps = Omit<
 
 type DialogContentImplProps = DialogContentFrameProps & DialogContentImplExtraProps
 
+// FocusScope owns web entry. Only the native content and title need to
+// share a ref for the initial accessibility focus target.
 const NativeDialogTitleRef =
-  React.createContext<React.RefObject<ThestralUIElement | null> | null>(null)
+  /* @__PURE__ */ React.createContext<React.RefObject<ThestralUIElement | null> | null>(
+    null
+  )
+const useContentTitle = isWeb ? () => null : useNativeContentTitle
+const useTitleRef = isWeb ? () => null : useNativeTitleRef
+
+function useNativeContentTitle(
+  context: DialogContextValue,
+  isAdapted: boolean,
+  contentRef: React.RefObject<ThestralUIElement | null>,
+  onOpenAutoFocus: DialogContentImplProps['onOpenAutoFocus']
+) {
+  const titleRef = React.useRef<ThestralUIElement>(null)
+  useNativeFocusEnter(
+    !!context.open && !context.native && !isAdapted,
+    titleRef,
+    contentRef,
+    onOpenAutoFocus
+  )
+  return titleRef
+}
+
+function useNativeTitleRef(forwardedRef: React.Ref<ThestralUIElement>) {
+  const titleRef = React.useContext(NativeDialogTitleRef)
+  const composed = useComposedRefs(forwardedRef, titleRef)
+  return titleRef ? composed : forwardedRef
+}
 
 const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImplProps>(
   (props, forwardedRef) => {
@@ -1053,13 +1081,7 @@ const DialogContentImpl = createRefComponent<ThestralUIElement, DialogContentImp
     const composedRefs = useComposedRefs(forwardedRef, contentRef)
     const adaptContext = useAdaptContext(context.adaptScope)
     const isAdapted = adaptContext.active
-    const titleRef = React.useRef<ThestralUIElement>(null)
-    useNativeFocusEnter(
-      !!context.open && !context.native && !isAdapted,
-      titleRef,
-      contentRef,
-      onOpenAutoFocus
-    )
+    const titleRef = useContentTitle(context, isAdapted, contentRef, onOpenAutoFocus)
 
     if (isAdapted) {
       if (
@@ -1174,8 +1196,7 @@ const DialogTitle = createStyledHOC(
     const { scope, ...titleProps } = props
     const context = useDialogContext(scope)
     useDialogLabel(context.setTitlePresent)
-    const titleRef = React.useContext(NativeDialogTitleRef)
-    const composed = useComposedRefs(forwardedRef, titleRef)
+    const titleRef = useTitleRef(forwardedRef)
     if (!isWeb && context.native && !forwardedRef) {
       const label = dialogSystemTitle(titleProps, context.titleId)
       if (label) return label
@@ -1185,7 +1206,7 @@ const DialogTitle = createStyledHOC(
         id={context.titleId}
         {...(!isWeb && context.native && dialogTitleStyle)}
         {...titleProps}
-        ref={titleRef ? composed : forwardedRef}
+        ref={isWeb ? forwardedRef : titleRef}
       />
     )
   }

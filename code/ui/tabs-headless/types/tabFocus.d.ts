@@ -1,14 +1,3 @@
-type Target = NonNullable<React.ComponentRef<'div'>['ownerDocument']['activeElement']>;
 export declare function syncTabStop(host: unknown): void;
-export declare function tabList(current: Target): {
-    vertical: boolean;
-    order(dir?: string): {
-        count: number;
-        index: number;
-        preceding: number;
-        rtl: boolean;
-        focus: (target: number) => void;
-    } | undefined;
-} | undefined;
-export {};
+export declare function focusTab(event: React.KeyboardEvent, dir: string | undefined, action: (vertical: boolean) => 'Home' | 'End' | -1 | 0 | 1): void;
 //# sourceMappingURL=tabFocus.d.ts.map

@@ -26,6 +26,7 @@ export interface UseTabProps {
     keyboardNavigation?: boolean;
     dir?: Direction;
 }
+export declare function hasModifier(event?: Partial<Pick<React.KeyboardEvent, 'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey'>>): boolean | undefined;
 type KeyboardNavigation = {
     props(active: boolean): {
         tabIndex: 0 | -1;
@@ -33,7 +34,7 @@ type KeyboardNavigation = {
     };
     moveFocus(event: React.KeyboardEvent, dir?: Direction): void;
 };
-export declare function useTabActivation(web: boolean, props: UseTabProps, navigation?: KeyboardNavigation): {
+export declare function useTabActivation(isWeb: boolean, props: UseTabProps, navigation?: KeyboardNavigation): {
     isSelected: boolean;
     triggerId: string;
     contentId: string;

@@ -1,4 +1,4 @@
-import { disabledTabList, activateTab } from '../../../runtime/ports/tab-press'
+import { tabPressBlocked, activateTab } from '../../../runtime/ports/tab-press'
 import * as React from 'react'
 
 export type TabsActivationMode = 'automatic' | 'manual'
@@ -45,12 +45,12 @@ export interface UseTabProps {
   dir?: Direction
 }
 
-function ignoreActivation(web: boolean, event: unknown) {
-  const press = event as TabPressEvent | undefined
-  if (press?.defaultPrevented || press?.isCanceled || press?.isDefaultPrevented?.()) {
-    return true
-  }
-  return web && disabledTabList(event)
+export function hasModifier(
+  event?: Partial<
+    Pick<React.KeyboardEvent, 'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey'>
+  >
+) {
+  return event && (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey)
 }
 
 // A standalone trigger supplies its own arrow keys and tab stop. Inside a
@@ -61,7 +61,7 @@ type KeyboardNavigation = {
 }
 
 export function useTabActivation(
-  web: boolean,
+  isWeb: boolean,
   props: UseTabProps,
   navigation?: KeyboardNavigation
 ) {
@@ -70,41 +70,42 @@ export function useTabActivation(
     value,
     selectedValue,
     disabled = false,
-    activationMode = 'automatic',
+    activationMode,
     onChange,
     dir,
   } = props
 
+  // The build can drop web checks while source consumers supply the runtime target.
+  const web = process.env.THESTRALUI_TARGET === 'web' || isWeb
   const isSelected = value === selectedValue
-  const canSelect = !disabled && !isSelected
   const requested = React.useRef(false)
-  React.useLayoutEffect(() => {
+  const pressing = React.useRef(false)
+  const clearRequest = () => {
     requested.current = false
-  })
-  function requestSelection() {
-    if (!canSelect || requested.current) return
+  }
+  React.useLayoutEffect(clearRequest)
+  function requestSelection(event?: unknown) {
+    if (disabled || isSelected || tabPressBlocked(web, event) || requested.current) return
     requested.current = true
-    queueMicrotask(() => {
-      requested.current = false
-    })
+    queueMicrotask(clearRequest)
     onChange(value)
   }
   const triggerId = makeTriggerId(baseId, value)
   const contentId = makeContentId(baseId, value)
 
-  const pressing = React.useRef(false)
   // A pointer press focuses before its cancelable click. Clear the intent
   // after this browser turn if the press never moved focus.
-  const hostState: Record<string, unknown> = {}
-  if (web) {
-    hostState.onMouseDownCapture = () => {
-      pressing.current = true
-      setTimeout(() => {
-        pressing.current = false
-      }, 0)
-    }
-    if (disabled) hostState['aria-disabled'] = true
-  }
+  const hostState: Record<string, unknown> = web
+    ? {
+        onMouseDownCapture() {
+          pressing.current = true
+          setTimeout(() => {
+            pressing.current = false
+          })
+        },
+        ...(disabled && { 'aria-disabled': true }),
+      }
+    : {}
 
   return {
     isSelected,
@@ -120,34 +121,21 @@ export function useTabActivation(
       'data-disabled': disabled ? ('' as const) : undefined,
       disabled,
       onPress: (event?: TabPressEvent) => {
-        // ignore secondary and ctrl-clicks on web; native has no such notion
-        const modifiers = event as React.MouseEvent | undefined
-        const isPrimaryPointer =
-          !web ||
-          ((event?.button ?? 0) === 0 &&
-            !event?.ctrlKey &&
-            !modifiers?.shiftKey &&
-            !modifiers?.altKey &&
-            !modifiers?.metaKey)
-        if (canSelect && isPrimaryPointer && !ignoreActivation(web, event)) {
-          requestSelection()
+        if (!web || ((event?.button ?? 0) === 0 && !hasModifier(event))) {
+          requestSelection(event)
         }
       },
       ...(web && {
         ...navigation?.props(!disabled && isSelected),
         onKeyDown: (event: React.KeyboardEvent | { nativeEvent: unknown }) => {
-          if (!('key' in event) || ignoreActivation(web, event)) return
+          if (!('key' in event) || tabPressBlocked(web, event)) return
           navigation?.moveFocus(event, dir)
           if (!disabled && [' ', 'Enter'].includes(event.key)) {
-            if (!activateTab(event, requestSelection)) return
-            event.preventDefault()
+            activateTab(event, requestSelection)
           }
         },
         onFocus: (event?: unknown) => {
-          if (pressing.current) return
-          if (canSelect && activationMode !== 'manual' && !ignoreActivation(web, event)) {
-            requestSelection()
-          }
+          if (!pressing.current && activationMode !== 'manual') requestSelection(event)
         },
       }),
     },
@@ -182,7 +170,7 @@ export function tabContent(web: boolean, props: UseTabContentProps) {
       'data-orientation': orientation,
       hidden: !isSelected,
       // A focusable native panel groups its children into one accessibility element.
-      tabIndex: web ? 0 : -1,
+      tabIndex: process.env.THESTRALUI_TARGET === 'web' || web ? 0 : -1,
     },
   }
 }

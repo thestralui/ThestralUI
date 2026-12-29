@@ -1,9 +1,3 @@
-type Target = NonNullable<React.ComponentRef<'div'>['ownerDocument']['activeElement']>;
-export declare function disabledTabList(event: unknown): boolean;
-export declare function activateTab(event: {
-    key: string;
-    currentTarget: Target;
-    target: React.SyntheticEvent['target'];
-}, requestSelection: () => void): boolean;
-export {};
+export declare function tabPressBlocked(web: boolean, event: unknown): boolean | undefined;
+export declare function activateTab(event: React.KeyboardEvent, requestSelection: () => void): void;
 //# sourceMappingURL=tabPress.d.ts.map

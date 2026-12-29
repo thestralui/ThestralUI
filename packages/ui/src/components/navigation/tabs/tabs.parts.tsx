@@ -29,7 +29,7 @@ import { isEqualShallow } from '../../../styling/state/is-equal-shallow'
 import { useEvent } from '../../../runtime/event'
 import * as React from 'react'
 import type { LayoutRectangle } from '../../../styling/types/native'
-import { TabsProvider, useTabsContext } from './styled-context'
+import { TabsProvider, useTabsContext, type TabsContextValue } from './styled-context'
 
 const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
@@ -137,7 +137,7 @@ type TabsContentExtraProps = TabsScopeProps & {
 
 export type TabsContentProps = GetProps<typeof TabsContentFrame> & TabsContentExtraProps
 
-type Choice = { value: string; disabled: boolean; labelId?: string; panelId?: string }
+type Choice = { value: string; disabled?: boolean; labelId?: string; panelId?: string }
 
 function choiceId(
   choices: Choice[],
@@ -249,11 +249,14 @@ function tabOptions(children: React.ReactNode) {
 const useListOptions = isWeb ? () => null : useSystemOptions
 
 function useSystemOptions(
-  native: boolean | undefined,
+  { native }: TabsContextValue,
   orientation: TabsProps['orientation'],
   listProps: TabsListProps,
-  disabled: boolean
+  disabled: boolean,
+  forwardedRef: React.Ref<ThestralUIElement>
 ) {
+  const listRef = React.useRef<ThestralUIElement | null>(null)
+  const ref = useComposedRefs(forwardedRef, listRef)
   const register = React.useContext(RegisterChoices)
   const options = React.useMemo(
     () =>
@@ -269,7 +272,7 @@ function useSystemOptions(
       )
   }, [register, options, disabled])
 
-  return options
+  return { options, listRef, ref }
 }
 
 export const TabsList = createStyledHOC(
@@ -278,17 +281,22 @@ export const TabsList = createStyledHOC(
     const props: TabsListProps = propsIn
     const { __scopeTabs, loop = true, disabled = false, ...listProps } = props
     const context = useTabsContext(__scopeTabs)
-    const listRef = React.useRef<ThestralUIElement | null>(null)
-    const composedListRef = useComposedRefs(forwardedRef, listRef)
     const orientation = listProps.orientation ?? context.orientation
     const { listProps: headlessListProps } = useTabsList({
       orientation,
       disabled,
     })
 
-    const options = useListOptions(context.native, orientation, listProps, disabled)
+    const platform = useListOptions(
+      context,
+      orientation,
+      listProps,
+      disabled,
+      forwardedRef
+    )
 
     if (!isWeb && context.native) {
+      const options = platform?.options
       const { testID, 'aria-label': ariaLabel, accessibilityLabel, ...frame } = listProps
       if (options) {
         // UIKit extends one point beyond the alignment rectangle.
@@ -327,7 +335,11 @@ export const TabsList = createStyledHOC(
     const customHost = render && !frameProps.asChild
     return (
       <TabsListContext.Provider
-        value={{ disabled, listRef, groupScope: (listProps as any).__scopeGroup }}
+        value={{
+          disabled,
+          ...(!isWeb && { listRef: platform?.listRef }),
+          groupScope: (listProps as any).__scopeGroup,
+        }}
       >
         <RovingFocusGroup
           __scopeRovingFocusGroup={context.rootScope || TABS_CONTEXT}
@@ -339,7 +351,7 @@ export const TabsList = createStyledHOC(
           <TabsListFrame
             {...headlessListProps}
             orientation={orientation}
-            ref={isWeb ? forwardedRef : composedListRef}
+            ref={isWeb ? forwardedRef : platform?.ref}
             {...frameProps}
             asChild={customHost ? true : frameProps.asChild}
           >
@@ -389,12 +401,12 @@ function linkTabs(children: React.ReactNode, baseId: string, selected?: string) 
       triggers.set(value, index + 1)
       const labelId =
         authoredId(props) ?? makeTriggerId(index ? `${baseId}-${index}` : baseId, value)
-      choices.push({ value, disabled: false, labelId })
+      choices.push({ value, labelId })
       return React.cloneElement(child, { id: labelId })
     }
-    if (name === 'TabsContent' && (props.forceMount || selected === value)) {
+    if (props.forceMount || selected === value) {
       const panelId = authoredId(props) ?? makeContentId(baseId, value)
-      choices.push({ value, disabled: false, panelId })
+      choices.push({ value, panelId })
     }
     return child
   }
@@ -404,11 +416,31 @@ function linkTabs(children: React.ReactNode, baseId: string, selected?: string) 
   if (composed && selected !== undefined && !choiceId(choices, selected, 'panelId')) {
     choices.push({
       value: selected,
-      disabled: false,
       panelId: makeContentId(baseId, selected),
     })
   }
   return { children: linked, choices }
+}
+
+// Browser geometry is already observed by the layout adapter.
+const useTriggerMeasurement = isWeb ? () => null : useNativeTriggerMeasurement
+
+function useNativeTriggerMeasurement(
+  layout: TabLayout | null,
+  setLayout: (next: TabLayout) => void,
+  subscribed: boolean,
+  listRef: React.RefObject<ThestralUIElement | null> | undefined,
+  props: TabsTabProps,
+  context: TabsContextValue
+) {
+  const nativeTrigger = React.useRef<ThestralUIElement | null>(null)
+  // A transform or wrapper can move without firing another trigger onLayout.
+  React.useLayoutEffect(() => {
+    if (!layout || !subscribed) return
+    const next = nativeTabBounds(nativeTrigger.current, listRef?.current)
+    if (next && !isEqualShallow(layout, next)) setLayout(next)
+  }, [layout, setLayout, subscribed, listRef, props, context])
+  return nativeTrigger
 }
 
 export const TabsTab = createStyledHOC(
@@ -455,16 +487,17 @@ export const TabsTab = createStyledHOC(
     })
     const [layout, setLayout] = React.useState<TabLayout | null>(null)
     const [host, setHost] = React.useState<ThestralUIElement | null>(null)
-    const nativeTrigger = React.useRef<ThestralUIElement | null>(null)
-    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : nativeTrigger)
     const subscribed = !!onInteraction
+    const nativeTrigger = useTriggerMeasurement(
+      layout,
+      setLayout,
+      subscribed,
+      listRef,
+      props,
+      context
+    )
+    const triggerRef = useComposedRefs(forwardedRef, isWeb ? setHost : nativeTrigger)
     const emitInteraction = useEvent(onInteraction)
-    // A transform or wrapper can move without firing another trigger onLayout.
-    React.useLayoutEffect(() => {
-      if (isWeb || !layout || !subscribed) return
-      const next = nativeTabBounds(nativeTrigger.current, listRef?.current)
-      if (next && !isEqualShallow(layout, next)) setLayout(next)
-    }, [layout, subscribed, listRef, props, context])
     // Focus can arrive before the first layout, and a removed host need not
     // send blur or mouseleave. Keep each interaction until its own end.
     const active = React.useRef({ focus: false, hover: false })
@@ -509,7 +542,7 @@ export const TabsTab = createStyledHOC(
     }, [registerTrigger, unregisterTrigger])
 
     React.useEffect(() => {
-      if (!host || !isWeb) return
+      if (!isWeb || !host) return
 
       return observeTabLayout(host, subscribed, (next) => {
         setLayout((previous) =>
@@ -542,7 +575,7 @@ export const TabsTab = createStyledHOC(
               ? onLayout
               : composeEventHandlers(onLayout, (event) => {
                   setLayout(
-                    nativeTabBounds(nativeTrigger.current, listRef?.current) ??
+                    nativeTabBounds(nativeTrigger?.current, listRef?.current) ??
                       event.nativeEvent.layout
                   )
                 })
@@ -601,7 +634,7 @@ export const TabsContent = createStyledHOC(
     const register = React.useContext(RegisterChoices)
     const panelId = authoredId(contentProps) ?? headlessContentProps.id
     React.useLayoutEffect(() => {
-      if (isWeb && shouldMount) return register?.([{ value, disabled: false, panelId }])
+      if (isWeb && shouldMount) return register?.([{ value, panelId }])
     }, [value, register, shouldMount, panelId])
     const selectedTriggerId = choiceId(choices, context.value, 'labelId')
     const restoreFocus = React.useRef<((id: string) => void) | null>(null)

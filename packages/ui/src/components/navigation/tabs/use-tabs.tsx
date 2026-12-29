@@ -1,5 +1,6 @@
-import { syncTabStop, tabList } from '../../../runtime/ports/tab-focus'
+import { syncTabStop, focusTab } from '../../../runtime/ports/tab-focus'
 import {
+  hasModifier,
   useTabActivation,
   tabContent,
   type UseTabContentProps,
@@ -14,8 +15,6 @@ import { useDirection } from '../../../hooks/use-direction'
 import * as React from 'react'
 
 export {
-  makeTriggerId,
-  makeContentId,
   type Direction,
   type TabsOrientation,
   type TabsActivationMode,
@@ -113,7 +112,7 @@ export interface UseTabsListProps {
 }
 
 export function useTabsList(props: UseTabsListProps) {
-  const { orientation = 'horizontal', disabled = false } = props
+  const { orientation = 'horizontal', disabled } = props
 
   return {
     listProps: {
@@ -127,38 +126,17 @@ export function useTabsList(props: UseTabsListProps) {
   }
 }
 
-function moveFocus(event: React.KeyboardEvent, dir?: Direction) {
-  if (
-    event.defaultPrevented ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey
-  )
-    return
-  const list = tabList(event.currentTarget)
-  if (!list) return
-  const { vertical } = list
-  const { key } = event
-  const next = vertical ? 'ArrowDown' : 'ArrowRight'
-  const previous = vertical ? 'ArrowUp' : 'ArrowLeft'
-  if (key !== next && key !== previous && key !== 'Home' && key !== 'End') return
-  const order = list.order(dir)
-  if (!order) return
-  const { count, index, preceding, rtl } = order
-  const delta = (key === next ? 1 : -1) * (!vertical && rtl ? -1 : 1)
-  const target =
-    key === 'Home'
-      ? 0
-      : key === 'End'
-        ? count - 1
-        : (preceding + (index < 0 && delta > 0 ? 0 : delta) + count) % count
-  event.preventDefault()
-  order.focus(target)
-}
-
 const navigation = {
-  moveFocus,
+  moveFocus(event: React.KeyboardEvent, dir?: Direction) {
+    if (hasModifier(event)) return
+    const { key } = event
+    focusTab(event, dir, (vertical) => {
+      if (key === 'Home' || key === 'End') return key
+      if (key === (vertical ? 'ArrowDown' : 'ArrowRight')) return 1
+      if (key === (vertical ? 'ArrowUp' : 'ArrowLeft')) return -1
+      return 0
+    })
+  },
   props: (active: boolean) => ({
     tabIndex: active ? (0 as const) : (-1 as const),
     ref: (node: unknown) => syncTabStop(node),
@@ -166,8 +144,11 @@ const navigation = {
 }
 
 export function useTab(props: UseTabProps) {
-  const { keyboardNavigation = true } = props
-  return useTabActivation(web, props, keyboardNavigation ? navigation : undefined)
+  return useTabActivation(
+    web,
+    props,
+    props.keyboardNavigation === false ? undefined : navigation
+  )
 }
 
 export function useTabContent(props: UseTabContentProps) {

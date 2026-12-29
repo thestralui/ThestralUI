@@ -13,29 +13,30 @@ export function observeTabLayout(
   emit: (layout: { x: number; y: number; width: number; height: number }) => void
 ) {
   const element = host as Host
-  const list = element.closest<Host>('[role="tablist"]') ?? element.parentElement
+  const list = element.closest<Host>('[role=tablist]') ?? element.parentElement
   if (!list) return
-  function updateTriggerSize() {
-    if (!list) return
+  const updateTriggerSize = () => {
     const origin = list.getBoundingClientRect()
     const rect = element.getBoundingClientRect()
-    const next = element.getClientRects().length
-      ? {
-          width: rect.width,
-          height: rect.height,
-          x: rect.left - origin.left,
-          y: rect.top - origin.top,
-        }
-      : {
-          width: element.offsetWidth,
-          height: element.offsetHeight,
-          x: element.offsetLeft,
-          y: element.offsetTop,
-        }
-    emit(next)
+    emit(
+      element.getClientRects().length
+        ? {
+            width: rect.width,
+            height: rect.height,
+            x: rect.left - origin.left,
+            y: rect.top - origin.top,
+          }
+        : {
+            width: element.offsetWidth,
+            height: element.offsetHeight,
+            x: element.offsetLeft,
+            y: element.offsetTop,
+          }
+    )
   }
   updateTriggerSize()
-  const view = list.ownerDocument.defaultView!
+  const doc = list.ownerDocument
+  const view = doc.defaultView!
   const observer = new view.ResizeObserver(updateTriggerSize)
   observer.observe(element)
   if (!subscribed) return () => observer.disconnect()
@@ -48,7 +49,6 @@ export function observeTabLayout(
     attributeFilter: ['class', 'style'],
   })
   // Sticky tabs move in the viewport without changing their layout box.
-  const doc = list.ownerDocument
   doc.addEventListener('scroll', updateTriggerSize, true)
   list.addEventListener('transitionend', updateTriggerSize)
   list.addEventListener('animationend', updateTriggerSize)

@@ -1,11 +1,4 @@
-import type { ComponentRef, SyntheticEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 
-export function disabledTabList(event: unknown): boolean
-export function activateTab(
-  event: {
-    key: string
-    currentTarget: NonNullable<ReturnType<ComponentRef<'span'>['querySelector']>>
-    target: SyntheticEvent['target']
-  },
-  requestSelection: () => void
-): boolean
+export function tabPressBlocked(web: boolean, event: unknown): boolean | undefined
+export function activateTab(event: KeyboardEvent, requestSelection: () => void): void
