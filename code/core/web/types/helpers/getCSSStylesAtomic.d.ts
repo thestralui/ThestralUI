@@ -7,7 +7,7 @@ import type { GetStyleState, ViewStyleObject } from '../types.js';
 export { styleToCSS } from './styleToCSS.js';
 import { type DirectAtomicState, type AtomicSlotEntry, type SlotIdentity } from './atomicSlotCache.js';
 export type { AtomicSlotEntry, SlotIdentity } from './atomicSlotCache.js';
-export declare function registerAtomicSlot(state: DirectAtomicState, atomicKey: string, entries: readonly AtomicSlotEntry[]): void;
+export declare function registerAtomicSlot(state: DirectAtomicState & GetStyleState, atomicKey: string, entries: readonly AtomicSlotEntry[]): void;
 export declare function flushDirectStyles(state: GetStyleState, clear?: boolean): void;
 export declare function addComposition(state: GetStyleState, property: 'translate' | 'scale'): void;
 export declare function getCSSStylesAtomic(style: ViewStyleObject): StyleObject[];

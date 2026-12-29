@@ -1,5 +1,5 @@
 import { type HTMLAttributes, type RefAttributes } from 'react';
-type HostProps<T extends HTMLElement> = HTMLAttributes<T> & RefAttributes<T> & {
+type HostProps<T> = HTMLAttributes<T> & RefAttributes<T> & {
     [key: `data-${string}`]: string | boolean | undefined;
 };
 export declare const htmlTemplates: {

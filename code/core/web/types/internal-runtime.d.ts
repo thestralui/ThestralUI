@@ -7,7 +7,7 @@
  * module reexports. That keeps the private declaration entry narrow and avoids
  * reconnecting the regular root barrel.
  */
-import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ComponentRef, FunctionComponent, ReactElement, ReactNode } from 'react';
 export { getStyleNonce } from './helpers/requestStore.js';
 import type { TagName } from '@thestralui/dom';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
@@ -23,6 +23,12 @@ export declare const htmlTemplates: {
     readonly select: ReactElement<unknown, string>;
 };
 export { DocumentMarker } from './dom/DocumentMarker.js';
+type OwnerDocument = ComponentRef<'template'> extends {
+    ownerDocument: infer Owner;
+} ? Owner : never;
+export declare const getCurrentDocument: (node?: {
+    ownerDocument: OwnerDocument;
+} | null) => OwnerDocument | undefined;
 export { mergeFrontendCondition, regularStyleFrontend } from './helpers/styleFrontend.js';
 export type * from './internalRuntimeTypes.js';
 export declare const createVariables: (tokens: Record<string, any>, parentPath?: string, isFont?: boolean) => any;

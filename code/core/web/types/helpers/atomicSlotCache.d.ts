@@ -1,9 +1,9 @@
 import { type StyleObject } from '@thestralui/helpers';
-import type { GetStyleState } from '../types.js';
 import { type AtomicSlotEntry, type SlotIdentity } from './atomicRules.js';
 export { getShortProp, type AtomicSlotEntry, type SlotIdentity } from './atomicRules.js';
 export declare const canGenerateCSS: boolean;
-export type DirectAtomicState = GetStyleState & {
+export type DirectAtomicState = {
+    classNames: Record<string, string>;
     flatAtomics?: Map<string, StyleObject>;
 };
 export declare function createAtomicSlotCache(): {

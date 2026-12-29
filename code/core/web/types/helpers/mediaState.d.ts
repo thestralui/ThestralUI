@@ -3,7 +3,7 @@ export declare let mediaState: MediaQueryState;
 export declare const setMediaState: (next: MediaQueryState) => void;
 export declare const mediaQueryConfig: MediaQueries;
 export declare const getMedia: () => MediaQueryState;
-export declare const mediaKeys: Set<string>;
+export declare function setMediaQueries(media: MediaQueries): void;
 export declare function mediaKeyMatch(key: string, dimensions: {
     width: number;
     height: number;

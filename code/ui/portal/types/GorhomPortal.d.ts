@@ -64,9 +64,7 @@ export interface PortalHostProps {
     name: string;
     forwardProps?: Record<string, any>;
     /**
-     * Useful when trying to animate children with AnimatePresence.
-     *
-     * Not a part of gorhom/react-native-portal
+     * Wrap the hosted children, for example to animate them with AnimatePresence.
      */
     render?: (children: React.ReactNode) => React.ReactElement;
 }

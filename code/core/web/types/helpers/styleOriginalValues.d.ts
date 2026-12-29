@@ -1,2 +1,2 @@
-export declare const styleOriginalValues: WeakMap<object, Record<string, any>>;
+export declare function styleOriginalValues(): WeakMap<object, Record<string, unknown>>;
 //# sourceMappingURL=styleOriginalValues.d.ts.map

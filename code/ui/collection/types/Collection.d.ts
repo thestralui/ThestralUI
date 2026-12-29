@@ -1,5 +1,5 @@
-import type { ThestralUIElement } from '@thestralui/core';
 import { Slot } from '@thestralui/core';
+import type { ThestralUIElement } from '@thestralui/core';
 import React from 'react';
 type SlotProps = React.ComponentPropsWithoutRef<typeof Slot>;
 interface CollectionProps extends SlotProps {

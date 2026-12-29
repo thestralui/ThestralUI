@@ -1,5 +1,7 @@
 import type React from 'react';
+import type { activeLayers } from './dismissableHost.js';
 import type { ThestralUIChangeEventDetails, ThestralUIEventDetails } from '@thestralui/core';
+type LayerHost = ReturnType<typeof activeLayers>[number];
 export type PointerDownOutsideDetails = ThestralUIChangeEventDetails<'outside-press', PointerEvent, {
     interaction: 'pointer';
 }>;
@@ -23,7 +25,7 @@ export interface DismissableProps {
      * Optional Set of branch elements that should not trigger dismissal.
      * Pass the same Set to DismissableBranch components to scope them to this Dismissable.
      */
-    branches?: Set<HTMLElement>;
+    branches?: Set<LayerHost>;
     /**
      * Event handler called when the escape key is down.
      * Can be canceled.
@@ -53,9 +55,9 @@ export interface DismissableProps {
      * When using animations on exit, may want to simualte force unmount early
      */
     forceUnmount?: boolean;
-    onPointerDownCapture?: React.PointerEventHandler<HTMLElement>;
-    onBlurCapture?: React.FocusEventHandler<HTMLElement>;
-    onFocusCapture?: React.FocusEventHandler<HTMLElement>;
+    onPointerDownCapture?: React.PointerEventHandler<LayerHost>;
+    onBlurCapture?: React.FocusEventHandler<LayerHost>;
+    onFocusCapture?: React.FocusEventHandler<LayerHost>;
     children?: React.ReactNode;
 }
 export interface DismissableBranchProps {
@@ -64,6 +66,7 @@ export interface DismissableBranchProps {
      * Optional Set to register this branch with.
      * Pass the same Set to the Dismissable to scope this branch to that specific layer.
      */
-    branches?: Set<HTMLElement>;
+    branches?: Set<LayerHost>;
 }
+export {};
 //# sourceMappingURL=DismissableProps.d.ts.map

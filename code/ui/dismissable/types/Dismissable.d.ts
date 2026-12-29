@@ -1,21 +1,22 @@
-import { ThestralUIElement } from '@thestralui/core';
-import { getDismissableLayerCount } from './dismissableHost.js';
+import { type ThestralUIElement } from '@thestralui/core';
+import { activeLayers, getDismissableLayerCount } from './dismissableHost.js';
 import * as React from 'react';
 import type { DismissableBranchProps, DismissableProps } from './DismissableProps.js';
 export declare function dispatchDiscreteCustomEvent<E extends CustomEvent>(target: E['target'], event: E): void;
+type LayerHost = ReturnType<typeof activeLayers>[number];
 export { getDismissableLayerCount };
 /**
  * debug helper - logs what elements are registered as dismissable layers
  */
-export declare function debugDismissableLayers(): HTMLElement[];
+export declare function debugDismissableLayers(): LayerHost[];
 /**
  * hook that returns true when any dismissable layer is active
  * re-renders when the state changes
  * includes every mounted frame, regardless of its React tree
  */
 export declare function useHasDismissableLayers(): boolean;
-export declare function useIsInsideDismissable(ref: React.RefObject<HTMLElement | null>): boolean;
-export declare function useDismissableLayersAbove(ref: React.RefObject<HTMLElement | null>): number;
+export declare function useIsInsideDismissable(ref: React.RefObject<LayerHost | null>): boolean;
+export declare function useDismissableLayersAbove(ref: React.RefObject<LayerHost | null>): number;
 declare const Dismissable: import("@thestralui/compose-refs").RefComponent<HTMLElement, DismissableProps & {
     asChild?: boolean;
 }>;

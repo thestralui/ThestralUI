@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { FocusScopeProps } from './types.js';
-type FocusScopeElement = HTMLDivElement;
+type FocusScopeElement = React.ComponentRef<'div'>;
 declare const FocusScope: import("@thestralui/compose-refs").RefComponent<HTMLDivElement, FocusScopeProps>;
 export declare function useFocusScope(props: FocusScopeProps, forwardedRef?: React.Ref<FocusScopeElement>): {
     ref: (node: HTMLElement) => (() => void) | undefined;
