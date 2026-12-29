@@ -6,10 +6,11 @@ type HostRefs = {
 type HostProps<T> = HTMLAttributes<T> & RefAttributes<T> & {
     [key: `data-${string}`]: string | boolean | undefined;
 };
-export declare const htmlTemplates: {
+type Templates = {
     [K in StructuralTag]: DetailedReactHTMLElement<HostProps<HostRefs[K]>, HostRefs[K]> & {
         type: K;
     };
 };
+export declare const htmlTemplates: Templates;
 export {};
 //# sourceMappingURL=htmlHosts.d.ts.map

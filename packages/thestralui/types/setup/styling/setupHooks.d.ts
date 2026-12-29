@@ -1,6 +1,4 @@
-import { hooks as rendererHooks } from './helpers/rendererHooks.js';
-export declare const hooks: InternalHooks;
-export declare const setupHooks: (next: InternalHooks) => void;
-type InternalHooks = typeof rendererHooks;
-export {};
+import { hooks } from '@thestralui/ui/styling/hosts';
+export { hooks };
+export declare const setupHooks: (next: typeof hooks) => void;
 //# sourceMappingURL=setupHooks.d.ts.map

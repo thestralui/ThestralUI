@@ -125,7 +125,13 @@ export const plainValueToPayload = (value: unknown, property: string): string | 
 // explicitly typed here rather than reexported from their source modules, so the
 // private declaration entry does not reconnect those modules' public type graph.
 export const createThestralUI: (config: any) => any = createThestralUIImpl
-export { setupHooks } from './helpers/rendererHooks'
+import { setupHooks as installHooks } from './setupHooks'
+
+// Only internal callers use the read overload before the provider mounts.
+export const setupHooks = installHooks as {
+  (next: Record<string, any>): void
+  (): { presentationContext?: object } | undefined
+}
 
 // Frontends pass the initialized config through unchanged. Describe the provider's
 // inputs here so importing the private entry doesn't load the full style graph.

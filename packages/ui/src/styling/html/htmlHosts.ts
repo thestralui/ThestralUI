@@ -33,32 +33,16 @@ type HostProps<T> = HTMLAttributes<T> &
 
 // Preserve intrinsic element identity for refs and animated render targets.
 // Consumers clone a template instead of instantiating another styled component.
-function template<K extends StructuralTag>(name: K) {
-  return createElement<HostProps<HostRefs[K]>, HostRefs[K]>(
-    name
-  ) as DetailedReactHTMLElement<HostProps<HostRefs[K]>, HostRefs[K]> & { type: K }
-}
-
-export const htmlTemplates: {
+type Templates = {
   [K in StructuralTag]: DetailedReactHTMLElement<HostProps<HostRefs[K]>, HostRefs[K]> & {
     type: K
   }
-} = {
-  code: template('code'),
-  div: template('div'),
-  optgroup: template('optgroup'),
-  option: template('option'),
-  select: template('select'),
-  span: template('span'),
-  bdi: template('bdi'),
-  button: template('button'),
-  h2: template('h2'),
-  img: template('img'),
-  input: template('input'),
-  kbd: template('kbd'),
-  li: template('li'),
-  nav: template('nav'),
-  ol: template('ol'),
-  p: template('p'),
-  style: template('style'),
-} as const
+}
+
+export const htmlTemplates = {} as Templates
+for (const name of 'code div optgroup option select span bdi button h2 img input kbd li nav ol p style'.split(
+  ' '
+) as StructuralTag[]) {
+  const templates: Record<StructuralTag, ReturnType<typeof createElement>> = htmlTemplates
+  templates[name] = createElement(name)
+}

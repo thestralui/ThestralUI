@@ -49,7 +49,12 @@ export declare const styleToCSS: (style: Record<string, any>) => void;
 export declare const useThemeWithState: (props: any, isRoot?: boolean, forThemeView?: boolean) => [any, any];
 export declare const plainValueToPayload: (value: unknown, property: string) => string | null;
 export declare const createThestralUI: (config: any) => any;
-export { setupHooks } from './helpers/rendererHooks.js';
+export declare const setupHooks: {
+    (next: Record<string, any>): void;
+    (): {
+        presentationContext?: object;
+    } | undefined;
+};
 type RuntimeProviderConfig = {
     parsed: boolean;
     themes: Record<string, object>;
