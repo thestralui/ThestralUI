@@ -52,7 +52,12 @@ describe('package migration', () => {
     }
   })
 
-  test.each(Object.entries(packages))('migrates or diagnoses %s', (old, target) => {
+  const rows = Object.entries(packages).map(([old, target]) => ({
+    name: old.replace('@thestralui/', ''),
+    old,
+    target,
+  }))
+  test.each(rows)('migrates or diagnoses $name', ({ old, target }) => {
     const notices: string[] = []
     const input = 'import * as before from "' + old + '"'
     const result = migrateSource('app.tsx', input, {}, (n) => notices.push(n))
