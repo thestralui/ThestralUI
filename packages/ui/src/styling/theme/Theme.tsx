@@ -2,7 +2,11 @@
 
 import { defineComponent } from '../defineComponent'
 import { RenderTheme } from './RenderTheme'
-import { createRefComponent, useComposedRefs } from '../../runtime/refs'
+import {
+  createRefComponent,
+  useComposedRefs,
+  type RefComponent,
+} from '../../runtime/refs'
 import { isWeb } from '../../runtime/environment'
 import { getThemeClassNames, reservedThemeProps } from '../helpers'
 import React, { Children, Fragment, cloneElement, isValidElement } from 'react'
@@ -22,7 +26,7 @@ const isProd = process.env.NODE_ENV === 'production'
 
 type ThemeComponentPropsOnly = UseThemeWithStateProps & { contain?: boolean }
 
-export const Theme = defineComponent(
+export const Theme: RefComponent<unknown, ThemeComponentPropsOnly> = defineComponent(
   createRefComponent(function Theme(props: ThemeComponentPropsOnly, ref) {
     // Keep the provider and its descendants mounted while bypassing the override.
     return (

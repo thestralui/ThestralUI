@@ -71,6 +71,16 @@ export class MenuPressObserver {
   }
 }
 
+type Touch = (event: GestureResponderEvent) => void
+type InputHandlers = {
+  onPressIn: Touch
+  onPressOut: Touch
+  onPress: Touch
+  onTouchMove?: Touch
+  onTouchCancel?: Touch
+  onTouchEnd?: Touch
+}
+
 // TextInput owns its responder and reports successful taps separately
 // from releases. It does not recognize long presses for us.
 export function createInputPress(
@@ -79,7 +89,6 @@ export function createInputPress(
     second?: (event: E) => void
   ) => ((event: E) => void) | undefined
 ) {
-  type Touch = (event: GestureResponderEvent) => void
   let start: GestureResponderEvent['nativeEvent'] | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let held = false
@@ -112,7 +121,7 @@ export function createInputPress(
         onTouchCancel?: Touch
         onTouchEnd?: Touch
       }
-    ) {
+    ): InputHandlers {
       return {
         onPressIn(event: GestureResponderEvent) {
           cancel()
