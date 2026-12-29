@@ -1,11 +1,10 @@
 import type { NativeControl } from './controlDecisions'
+import { controlImplementations, type Peer } from './controlCatalogue'
 import {
-  createControlImplementations,
   controlModules,
   type ControlCapabilities,
   type ControlPlatform,
   type Mobile,
-  type Table,
   type Web,
 } from './controlHosts'
 import { readPlatform } from './readPlatform'
@@ -15,13 +14,13 @@ import {
   missingRegistration,
   snapshotControls,
 } from './registry'
+export { controlImplementations }
 export type { NativeControl } from './controlDecisions'
 export type { ControlCapabilities, ControlPlatform } from './controlHosts'
 
-type Peer = (typeof expoModules)[keyof typeof expoModules]
-const registered = [...controlModules, ...Object.values(expoModules)]
-export const controlImplementations: Readonly<Record<NativeControl, Table<Peer>>> =
-  createControlImplementations<Peer>(expoModules.glass)
+function registeredModules() {
+  return [...controlModules, ...Object.values(expoModules)]
+}
 
 export function controlCapabilities(
   platform: ControlPlatform,
@@ -29,7 +28,7 @@ export function controlCapabilities(
   registry?: Record<string, any>,
   isPad?: boolean
 ): ControlCapabilities {
-  return snapshotControls(registered, platform, osVersion, registry, isPad)
+  return snapshotControls(registeredModules(), platform, osVersion, registry, isPad)
 }
 
 // The core bundle and an external package can load different copies of this
@@ -140,13 +139,14 @@ export function validateNativeControls(
 ): boolean {
   if (process.env.THESTRALUI_TARGET === 'web') return true
   const { capabilities, viewExists } = runtime()
+  const modules = registeredModules()
   let valid = true
   for (const name of components) {
     const entry = resolveControl(name, capabilities)
     if (
       entry.kind === 'unavailable' ||
       entry.kind === 'web' ||
-      !registered.some((key) => key === entry.module)
+      !modules.some((key) => key === entry.module)
     )
       continue
     const missing = missingRegistration(capabilities.modules, entry, viewExists)
