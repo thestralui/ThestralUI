@@ -1,5 +1,12 @@
 import { animationsCSS } from './animations'
-import { createV6Config } from '@thestralui/presets/v6-base'
+import {
+  defaultSizing,
+  fonts,
+  media,
+  settings,
+  shorthands,
+  sizingTokens,
+} from '@thestralui/presets/v6-base'
 import { createThestralUI } from 'thestralui'
 
 /**
@@ -41,14 +48,16 @@ const themes = {
   },
 }
 
-const base = createV6Config({ themes, colorTokens })
 // The dashboard uses literal dimensions. Its Sheet and Button island uses
 // the standard sizing and spacing scales alongside the theme colors.
-const { color, radius, size, space } = base.tokens
-
 export const config = createThestralUI({
-  ...base,
-  tokens: { color, radius, size, space },
+  media,
+  shorthands,
+  fonts,
+  settings,
+  sizing: defaultSizing,
+  themes,
+  tokens: { color: colorTokens, ...sizingTokens },
   animations: animationsCSS,
 })
 

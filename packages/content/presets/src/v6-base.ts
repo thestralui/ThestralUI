@@ -41,6 +41,29 @@ const tailwindContainerSize = {
   '7xl': 1280,
 } as const
 
+// The standard control scales can be composed without loading width, border,
+// shadow and perspective values into an otherwise compact island.
+export const sizingTokens = {
+  radius: {
+    0: 0,
+    1: 3,
+    2: 5,
+    3: 7,
+    4: 9,
+    5: 10,
+    6: 16,
+    7: 19,
+    8: 22,
+    9: 26,
+    10: 34,
+    11: 42,
+    12: 50,
+    ...tailwindRadius,
+  },
+  size: tailwindSize,
+  space: tailwindSpace,
+} as const
+
 export const tokens = {
   space: tailwindSpace,
   size: tailwindSize,
@@ -96,22 +119,7 @@ export const tokens = {
     midrange: 800,
     distant: 1200,
   },
-  radius: {
-    0: 0,
-    1: 3,
-    2: 5,
-    3: 7,
-    4: 9,
-    5: 10,
-    6: 16,
-    7: 19,
-    8: 22,
-    9: 26,
-    10: 34,
-    11: 42,
-    12: 50,
-    ...tailwindRadius,
-  },
+  radius: sizingTokens.radius,
 } as const
 
 /** v6 theme keys are hyphenated, so the v5 spelling in ./settings does not apply */

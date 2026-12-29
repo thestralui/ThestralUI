@@ -16,7 +16,8 @@ import { transformsToString } from '@thestralui/ui/styling/transformsToString'
 // This app has a static dashboard transition and a single spring-driven sheet.
 // Use the same solver for the CSS transition and the animated position, so the
 // island doesn't need to parse arbitrary transition expressions in the browser.
-const { quick, medium } = animationPresets
+const quick = animationPresets.quick
+const medium = animationPresets.medium
 const { durationMs, easing } = springToLinearEasing(quick)
 export const sheetTransition = `all ${Math.round(durationMs)}ms ${easing}`
 export const sheetSpring = { type: 'spring', ...springFromDurationBounce(quick) } as const

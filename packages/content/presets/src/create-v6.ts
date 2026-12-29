@@ -169,3 +169,5 @@ export function createV6Config(colors: V6Colors) {
     tokens: colors.colorTokens ? { ...tokens, color: colors.colorTokens } : tokens,
   }
 }
+
+export { sizingTokens } from './v6-base'
