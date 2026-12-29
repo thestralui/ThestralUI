@@ -12,7 +12,7 @@ import {
   measureInWindow,
   type MeasureCb,
   type MeasureInWindowCb,
-} from '../../../layout'
+} from '../../../layout-binding'
 import { setValueForStyles } from '../setValueForStyles'
 import type { StyleValue } from '../setValueForStyles/dangerousStyleValue'
 

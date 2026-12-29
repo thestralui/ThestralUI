@@ -1,5 +1,10 @@
 export * from './useNativeRef'
-export * from './types'
+export type {
+  ThestralUIElementMethods,
+  ThestralUIElement,
+  ThestralUIWebElement,
+  ThestralUINativeElement,
+} from './types'
 
 // stub for bundler consistency - on native, this is a no-op that just returns ref and composedRef
 export { useNativeRef as useWebRef } from './useNativeRef'
