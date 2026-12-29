@@ -18,10 +18,12 @@ import ts from 'typescript-ast'
 import { contentInputs, projectContent } from './content/project.ts'
 import outputs from './core-sources.json' with { type: 'json' }
 import adapters from './platform-sources.json' with { type: 'json' }
+import ui from './ui-sources.json' with { type: 'json' }
 
 const root = join(import.meta.dirname, '../..')
 const sourceRoot = join(root, 'packages/core/src')
 const legacyRoot = join(root, 'code')
+const uiRoot = join(root, 'packages/ui/src')
 const platformRoot = join(root, 'packages/platforms')
 const contractRoot = join(root, 'packages/contracts/src')
 const backing = join(root, 'devtools/compiler/html/nativeBacking.ts')
@@ -107,7 +109,7 @@ function projectRules(add: (path: string, text: string) => void) {
 // the existing entry, including conditional exports and compiler aliases.
 type Modules = Record<string, string | string[]>
 type Bindings = Record<string, Record<string, string>>
-const bindings: Bindings = adapters.bindings
+const bindings: Bindings = { ...adapters.bindings, ...ui.bindings }
 
 function projectAdapters(add: (path: string, text: string) => void) {
   const modules = new Map<string, string[]>()
@@ -117,7 +119,14 @@ function projectAdapters(add: (path: string, text: string) => void) {
     }
   }
   register(contractRoot, adapters.contracts)
-  register(platformRoot, adapters.platforms)
+  for (const [file, output] of Object.entries(ui.contracts)) {
+    const source = join(contractRoot, file)
+    const previous = modules.get(source)
+    if (!previous) throw Error('Unknown UI contract ' + file)
+    modules.set(source, previous.concat(output))
+  }
+  register(platformRoot, { ...adapters.platforms, ...ui.platforms })
+  register(uiRoot, ui.modules)
   const targets = new Map<string, string[]>()
   for (const [source, dest] of modules) targets.set(withoutExtension(source), dest)
   for (const [source, dest] of paths)
@@ -156,13 +165,54 @@ function projectAdapters(add: (path: string, text: string) => void) {
       : []
     for (const output of destinations) {
       let text = input
+      const origins = new Map<string, string>()
+      const shared = new Set<string>()
       for (const { fileName, pos, end } of imports) {
         const next = specifier(source, output, fileName)
+        if (source.startsWith(uiRoot + '/') && !next.startsWith('.')) {
+          if (origins.has(next) && origins.get(next) !== fileName) shared.add(next)
+          origins.set(next, fileName)
+        }
         text = text.slice(0, pos + 1) + next + text.slice(end + 1)
       }
-      add(output, text)
+      add(output, shared.size ? groupImports(text, output, shared) : text)
     }
   }
+}
+
+// Several UI subpaths can be supplied by a single published entry. Preserve
+// type-only imports separately and keep the first occurrence's evaluation order.
+function groupImports(text: string, output: string, shared: Set<string>) {
+  if (output.endsWith('.d.ts')) return text
+  const ast = ts.createSourceFile(output, text, ts.ScriptTarget.Latest, true)
+  const groups = new Map<string, ts.NamedImports[]>()
+  for (const node of ast.statements) {
+    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier))
+      continue
+    if (!shared.has(node.moduleSpecifier.text)) continue
+    const clause = node.importClause
+    const names = clause?.namedBindings
+    if (!names || !ts.isNamedImports(names) || clause.name) continue
+    const key = (clause.isTypeOnly ? 'type:' : '') + node.moduleSpecifier.text
+    const group = groups.get(key)
+    if (group) group.push(names)
+    else groups.set(key, [names])
+  }
+  const edits: [number, number, string][] = []
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const [first, ...rest] = group
+    const list = group.flatMap((item) => item.elements.map((e) => e.getText(ast)))
+    edits.push([first.getStart(ast), first.end, '{ ' + list.join(', ') + ' }'])
+    for (const item of rest) {
+      const statement = item.parent.parent
+      edits.push([statement.getStart(ast), statement.end, ''])
+    }
+  }
+  for (const [start, end, value] of edits.sort((a, b) => b[0] - a[0])) {
+    text = text.slice(0, start) + value + text.slice(end)
+  }
+  return text
 }
 
 export function preparePackageSources(args: string[] = []) {
@@ -220,6 +270,7 @@ if (import.meta.main) {
     for (const dir of [
       sourceRoot,
       contractRoot,
+      uiRoot,
       join(platformRoot, 'web/src'),
       join(platformRoot, 'native/src'),
     ])
