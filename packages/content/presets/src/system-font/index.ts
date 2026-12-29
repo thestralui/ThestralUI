@@ -1,5 +1,5 @@
-import type { FillInFont, GenericFont } from '@thestralui/core'
-import { createFont } from '@thestralui/core'
+import type { FillInFont, GenericFont } from '@thestralui/core/style/config/schema'
+import { createFont } from '@thestralui/core/typography/create-family'
 
 import {
   webSystemFontSizes,
@@ -8,7 +8,7 @@ import {
   v5LineHeight,
   systemFontMetrics,
   type SystemFontScale,
-} from './system'
+} from '@thestralui/core/typography/system'
 export { webSystemFontSizes, nativeSystemFontSizes, type SystemFontScale }
 
 type SystemFontSizes = Record<string | number, number>

@@ -1,7 +1,7 @@
 import {
   v6RemovedThemeNames,
   v6ThemeNameReplacements,
-} from '@thestralui/style-grammar/v6-themes'
+} from '@thestralui/core/style-grammar/v6-themes'
 
 type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 

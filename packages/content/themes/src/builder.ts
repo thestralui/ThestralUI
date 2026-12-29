@@ -5,14 +5,17 @@ import {
   type ThemeDefinitionContext,
   type ThemeDefinitionObject,
   type ThemeInputValue,
-} from '@thestralui/create-theme'
+} from '@thestralui/core/theme/index'
 
 import type { Theme, ThemeNames } from './generated'
 import type { AuthoredTheme } from './themeTypes'
 import { colorTokens as baseColorTokens, tokens } from './tokens'
 
-export { createThemes } from '@thestralui/create-theme'
-export type { GetThemeContext, ThemeDefinitionContext } from '@thestralui/create-theme'
+export { createThemes } from '@thestralui/core/theme/index'
+export type {
+  GetThemeContext,
+  ThemeDefinitionContext,
+} from '@thestralui/core/theme/index'
 export { colorTokens, tailwindColors, tokens } from './tokens'
 
 import {
@@ -552,38 +555,16 @@ type LevelDefinition<Depth extends number> = (
   context: ThemeDefinitionContext<LevelParent>
 ) => { level: Level; children: LevelChildren<Depth> } | null
 
-export type LevelChildren<Depth extends number = 4> = Depth extends 4
+// Each child increases the current level by 1, 2 or 3. At the cap the
+// callback returns null, so those impossible names must not enter the union.
+export type LevelChildren<Remaining extends number = 4> = Remaining extends 2 | 3 | 4
   ? {
-      level2: LevelDefinition<3>
-      level3: LevelDefinition<3>
-      level4: LevelDefinition<3>
+      level2: LevelDefinition<Remaining extends 4 ? 3 : Remaining extends 3 ? 2 : 1>
+      level3: LevelDefinition<Remaining extends 4 ? 2 : 1>
+      level4: LevelDefinition<1>
     }
-  : Depth extends 3
-    ? {
-        level2: LevelDefinition<2>
-        level3: LevelDefinition<2>
-        level4: LevelDefinition<2>
-      }
-    : Depth extends 2
-      ? {
-          level2: LevelDefinition<1>
-          level3: LevelDefinition<1>
-          level4: LevelDefinition<1>
-        }
-      : Depth extends 1
-        ? {
-            level2: LevelDefinition<0>
-            level3: LevelDefinition<0>
-            level4: LevelDefinition<0>
-          }
-        : {}
+  : {}
 
-function createLevels(max: Level, depth: 4): LevelChildren<4>
-function createLevels(max: Level, depth: 3): LevelChildren<3>
-function createLevels(max: Level, depth: 2): LevelChildren<2>
-function createLevels(max: Level, depth: 1): LevelChildren<1>
-function createLevels(max: Level, depth: 0): LevelChildren<0>
-function createLevels(max: Level, depth: number): ThemeChildren
 function createLevels(max: Level, depth: number): ThemeChildren {
   if (depth === 0) return {}
 
@@ -603,11 +584,16 @@ function createLevels(max: Level, depth: number): ThemeChildren {
   }
 }
 
-export function levels(max: Level = 4): LevelChildren {
+export function levels(): LevelChildren
+export function levels(max: 3): LevelChildren<3>
+export function levels<Max extends Level>(max: Max): LevelChildren<Max>
+export function levels(max: Level = 4): ThemeChildren {
   return createLevels(max, 4)
 }
 
-export const tree = defaultTree<LevelChildren, ThemeDefinitionContext>(levels)
+export const tree = defaultTree<LevelChildren, ThemeDefinitionContext, LevelChildren<3>>(
+  levels
+)
 
 export const themes = createThemes<
   { color: Record<string, string> },

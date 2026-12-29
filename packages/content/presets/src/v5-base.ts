@@ -7,7 +7,7 @@ export {
   type V5ThemeNames,
   type V5Themes,
   type V5Tokens,
-} from '../../themes/src/v5'
+} from '@thestralui/themes/v5'
 export { createSystemFont, fonts } from './v5-fonts'
 export type { V5Fonts } from './v5-fonts'
 export { breakpoints, media, mediaQueryDefaultActive } from './media'

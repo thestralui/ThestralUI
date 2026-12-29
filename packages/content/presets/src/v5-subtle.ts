@@ -1,2 +1,2 @@
-export * from '../../themes/src/v5-subtle'
+export * from '@thestralui/themes/v5-subtle'
 export * from './v5-base'

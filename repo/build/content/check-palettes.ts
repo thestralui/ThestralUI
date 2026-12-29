@@ -1,5 +1,5 @@
 import { deepStrictEqual } from 'node:assert'
-import { themes as authoredThemes } from '../../../code/core/themes/src/themes.generate'
+import { themes as authoredThemes } from '../../../packages/content/themes/src/themes.generate'
 import { colors, themes } from '../../../packages/content/themes/src/generated'
 import {
   colors as v5Colors,

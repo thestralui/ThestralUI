@@ -1,4 +1,4 @@
-import type { FillInFont, GenericFont } from "@thestralui/core";
+import type { FillInFont, GenericFont } from "@thestralui/core/style/config/schema";
 export declare const createSilkscreenFont: <A extends GenericFont>(font?: Partial<A>) => FillInFont<A, keyof typeof size>;
 declare const size: {
 	readonly 1: 11;

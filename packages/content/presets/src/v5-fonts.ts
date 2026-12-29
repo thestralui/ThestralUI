@@ -2,7 +2,7 @@ import {
   createSystemFont,
   v5SystemFontLineHeight,
   v5SystemFontSizes,
-} from '@thestralui/create-system-font'
+} from './system-font/index'
 const isNative = process.env.THESTRALUI_TARGET === 'native'
 
 export { createSystemFont }

@@ -1,4 +1,4 @@
-// Lucide Static v1.49.0. Regenerate the themed wrappers with the local-icons generate script.
+// Lucide Static v1.49.0.
 import type { Icon } from '../icon'
 
 export const Activity: Icon = [

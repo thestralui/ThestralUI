@@ -5,10 +5,10 @@ import {
   type Theme,
   type ThemeNames,
   type Themes,
-} from '../../themes/src'
-import { tokens as baseTokens } from './v6-base'
+} from '@thestralui/themes'
+import { tokens as baseTokens } from './create-v6'
 
-export * from './v6-base'
+export * from './create-v6'
 export { tailwindColors, themes }
 export type { Theme as V6Theme, ThemeNames as V6ThemeNames, Themes as V6Themes }
 

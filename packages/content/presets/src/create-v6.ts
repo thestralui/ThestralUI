@@ -1,8 +1,8 @@
 // the aligned v6 base: Tailwind-aligned shorthands, scales, fonts, media and settings.
 // colors and themes are deliberately separate so createV6Config can accept any pack.
-import { defaultSizing } from '@thestralui/web'
-import { copyAuthoredThemeScheme } from '@thestralui/web/internal-runtime'
-import type { CreateThestralUIProps } from '@thestralui/web'
+import { defaultSizing } from '@thestralui/core/style/expand/sizing'
+import { copyAuthoredThemeScheme } from '@thestralui/core/theme/scheme'
+import type { GenericFont, StyleConfig } from '@thestralui/core/style/config/schema'
 import {
   shorthands,
   tokens,
@@ -12,11 +12,11 @@ import {
   media,
   tailwindFontSize,
   tailwindLineHeight,
-} from './v6-base-preset'
+} from './v6-base'
 import {
   v6RemovedThemeNames,
   v6ThemeNameReplacements,
-} from '@thestralui/style-grammar/v6-themes'
+} from '@thestralui/core/style-grammar/v6-themes'
 
 export { shorthands, tokens, selectionStyles, settings }
 export { defaultSizing }
@@ -42,16 +42,19 @@ export function withTailwindTypeScale<F extends { size: object; lineHeight: obje
 export const fonts = {
   body: withTailwindTypeScale(systemFonts.body),
   heading: withTailwindTypeScale(systemFonts.heading),
-} satisfies NonNullable<CreateThestralUIProps['fonts']>
+} satisfies Record<string, GenericFont>
 
 export type V6Settings = typeof settings
+type AuthoredThemes = NonNullable<
+  StyleConfig<never, never, never, V6Settings, object>['themes']
+>
 
 /**
  * A v6 colors pack: the one seam where color choice enters the config.
  * Themes should be generated from the same palette as the color tokens.
  */
 export type V6Colors = {
-  themes: NonNullable<CreateThestralUIProps['themes']>
+  themes: AuthoredThemes
   /** flat named colors added at tokens.color */
   colorTokens?: Record<string, string>
   /** extra 12-step color scales merged into the light and dark base themes */
@@ -129,13 +132,13 @@ const alignedConfig = {
   media,
   shorthands,
   fonts,
-  settings: settings satisfies CreateThestralUIProps['settings'],
+  settings,
   sizing: defaultSizing,
 }
 
 /** Compose the aligned v6 base with a colors pack into a createThestralUI-ready config. */
 export function createV6Config<
-  Themes extends NonNullable<CreateThestralUIProps['themes']>,
+  Themes extends AuthoredThemes,
   ColorTokens extends Record<string, string>,
   Scales extends V6ColorScales = Record<never, V6ColorScale>,
 >(colors: {
@@ -147,7 +150,7 @@ export function createV6Config<
   tokens: typeof tokens & { color: ColorTokens }
 }
 export function createV6Config<
-  Themes extends NonNullable<CreateThestralUIProps['themes']>,
+  Themes extends AuthoredThemes,
   Scales extends V6ColorScales = Record<never, V6ColorScale>,
 >(colors: {
   themes: Themes

@@ -93,6 +93,7 @@
   },
   "publishConfig": {},
   "scripts": {
+    "check:v6-tailwind-defaults": "bun ../../../repo/build/content/tailwind-scales.ts --check",
     "build": "thestralui-build",
     "watch": "thestralui-build --watch",
     "clean:build": "thestralui-build clean:build"
