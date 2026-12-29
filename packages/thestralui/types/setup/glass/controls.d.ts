@@ -5,5 +5,5 @@ export * from './inputs.js';
 export { getMaterialChoiceInsets, getMaterialTextPreview, } from '@thestralui/ui/components/surfaces/glass/material-text-preview';
 export { getMaterialTextFocusInset, minimumControlSize, minimumNestedControlSize, } from '@thestralui/ui/components/overlays/presentation/presentation-metrics';
 export * from './services.js';
-export * from '@thestralui/ui/styling/theme/resolve-system-colors';
+export * from './resolve-system-colors.js';
 //# sourceMappingURL=controls.d.ts.map

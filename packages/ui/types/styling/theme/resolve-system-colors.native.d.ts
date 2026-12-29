@@ -1,2 +1,0 @@
-export declare function systemColorTokens(scheme: 'light' | 'dark'): Partial<Record<"systemLabel" | "systemLink" | "systemSecondaryLabel" | "systemSecondarySurface" | "systemSeparator" | "systemSurface", import("../types/native/index.js").____ColorValue_Internal>> | Record<"systemLabel" | "systemLink" | "systemSecondaryLabel" | "systemSecondarySurface" | "systemSeparator" | "systemSurface", string>;
-//# sourceMappingURL=resolve-system-colors.native.d.ts.map

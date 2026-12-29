@@ -10,7 +10,7 @@ export declare function addFont(props: {
     fontFamilyToken?: undefined;
     fontDeclaration?: undefined;
 } | {
-    readonly fontFamily?: undefined;
+    fontFamily?: undefined;
     fontFamilyToken: import("@thestralui/core/style/config/schema").GenericFont;
     fontDeclaration: {
         [x: string]: {
