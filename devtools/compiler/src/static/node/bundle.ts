@@ -264,15 +264,43 @@ export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${devi
               }
             })
           }
+          // Native descriptors own the active config. Keep their live bindings
+          // for shared names while retaining the entire public styling surface.
+          const stylingNamespace = 'thestralui-native-styling'
           build.onResolve({ filter: /^thestralui\/styling$/ }, (args) => {
-            if (args.kind === 'entry-point') {
-              return null
+            if (args.kind === 'entry-point') return null
+            if (platform === 'web') return { path: args.path, external: true }
+            return { path: args.resolveDir, namespace: stylingNamespace }
+          })
+          build.onLoad({ filter: /.*/, namespace: stylingNamespace }, (args) => {
+            const options = {
+              paths: [args.path],
+              conditions: new Set([
+                'node',
+                'require',
+                'thestralui-compiler',
+                'react-native',
+              ]),
             }
+            const styling = nodeRequire.resolve('thestralui/styling', options)
+            const native = nodeRequire.resolve('thestralui/native', options)
             return {
-              path: platform === 'native' ? 'thestralui/native' : args.path,
-              external: true,
+              contents: `const styling = require(${JSON.stringify(styling)})
+const native = require(${JSON.stringify(native)})
+const bindings = Object.getOwnPropertyDescriptors(styling)
+for (const name of Object.keys(bindings)) {
+  if (Object.hasOwn(native, name)) bindings[name] = Object.getOwnPropertyDescriptor(native, name)
+}
+bindings.isIos = { enumerable: true, value: ${device} === 'ios' }
+bindings.isAndroid = { enumerable: true, value: ${device} === 'android' }
+module.exports = Object.defineProperties({}, bindings)`,
+              loader: 'js',
             }
           })
+          build.onResolve({ filter: /.*/, namespace: stylingNamespace }, (args) => ({
+            path: args.path,
+            external: true,
+          }))
 
           build.onResolve({ filter: /react-native\/package.json$/ }, () => {
             return {

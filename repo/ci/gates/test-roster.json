@@ -10435,6 +10435,7 @@
         "the last matching native clause wins"
       ],
       "tests/compiler/static/tests/nativeConfigIdentity.native.test.tsx": [
+        "native configuration reads typography and device flags from the styling entry",
         "the same native config resolves the Glass control target for each device platform"
       ],
       "tests/compiler/static/tests/nativeShorthands.native.test.tsx": [

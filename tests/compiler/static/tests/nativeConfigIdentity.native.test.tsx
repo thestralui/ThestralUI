@@ -48,3 +48,42 @@ module.exports = {
     dispose()
   }
 })
+
+test('native configuration reads typography and device flags from the styling entry', async () => {
+  const { root, dispose } = createTestWorkspace('native-styling-config-', {
+    nodeModules: join(import.meta.dirname, '../../../../node_modules'),
+  })
+  try {
+    const config = join(root, 'thestralui.config.cjs')
+    writeFileSync(
+      config,
+      `const { getTypography, isIos, isAndroid, isWeb, createThestralUI } = require('thestralui/styling')
+const app = require('thestralui')
+module.exports = {
+  tokens: {
+    minWidth: {
+      device: isWeb ? 0 : isIos ? 44 : isAndroid ? 48 : 1,
+      shared: Number(createThestralUI === app.createThestralUI),
+      spacing: getTypography('display').letterSpacing,
+    },
+  },
+}
+`
+    )
+    for (const nativePlatform of ['android', 'ios'] as const) {
+      const project = await getBundledConfig({
+        root,
+        config,
+        components: [],
+        platform: 'native',
+        nativePlatform,
+      })
+      const widths = project?.thestraluiConfig?.tokens.minWidth
+      expect(widths?.device.val).toBe(nativePlatform === 'ios' ? 44 : 48)
+      expect(widths?.shared.val).toBe(1)
+      expect(widths?.spacing.val).toBe(-0.4)
+    }
+  } finally {
+    dispose()
+  }
+})
