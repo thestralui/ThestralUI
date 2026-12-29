@@ -12,6 +12,9 @@
     },
     {
       "path": "../../core/helpers"
+    },
+    {
+      "path": "../../core/web"
     }
   ],
   "exclude": [

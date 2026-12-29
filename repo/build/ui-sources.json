@@ -71,7 +71,7 @@
       "../../../hooks/use-async": "@thestralui/use-async",
       "../../../runtime/environment": "@thestralui/constants",
       "../../../runtime/event": "@thestralui/use-event",
-      "../../../runtime/overlay/document": "@thestralui/core",
+      "../../../runtime/overlay/document": "@thestralui/web/internal-runtime",
       "../../../runtime/overlay/focus": "./trapFocus",
       "../../../runtime/overlay/idle": "@thestralui/use-async",
       "../../../runtime/refs": "@thestralui/compose-refs",
@@ -118,7 +118,7 @@
       "../z-index/StackZIndex": "@thestralui/z-index-stack"
     },
     "ui/src/behaviors/layering/adapt/useAdaptContent.tsx": {
-      "../../../runtime/overlay/document": "@thestralui/core",
+      "../../../runtime/overlay/document": "@thestralui/web/internal-runtime",
       "../../../runtime/overlay/relocate": "./relocate",
       "../../../styling/View": "@thestralui/core",
       "../../../styling/types/types": "@thestralui/core",

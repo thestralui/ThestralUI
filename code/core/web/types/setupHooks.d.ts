@@ -1,10 +1,7 @@
 import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle.js';
-import type { DocumentMarker } from './dom/DocumentMarker.js';
 import { NativePressLabel } from './helpers/nativeControlLabels.js';
 import type { ThestralUIComponentStateRef } from './types.js';
-export declare const hooks: InternalHooks & {
-    currentDocument: typeof DocumentMarker.owner;
-};
+export declare const hooks: InternalHooks;
 export declare function setupHooks(next: InternalHooks): void;
 type InternalHooks = {
     textStyle?: {

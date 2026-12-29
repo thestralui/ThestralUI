@@ -36,6 +36,7 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/helpers": "workspace:*",
     "@thestralui/portal": "workspace:*",
+    "@thestralui/web": "workspace:*",
     "@thestralui/z-index-stack": "workspace:*"
   },
   "devDependencies": {

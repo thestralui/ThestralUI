@@ -11,6 +11,9 @@
       "path": "../../core/use-event"
     },
     {
+      "path": "../../core/web"
+    },
+    {
       "path": "../../packages/use-async"
     }
   ],

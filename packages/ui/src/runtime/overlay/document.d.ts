@@ -5,4 +5,3 @@ type CurrentDocument = () => object | undefined
 export const DocumentMarker: FunctionComponent<{ ref: Ref<Marker> }> & {
   owner: CurrentDocument
 }
-export const hooks: { currentDocument: CurrentDocument }

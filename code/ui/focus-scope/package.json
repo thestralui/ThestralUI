@@ -38,7 +38,8 @@
     "@thestralui/core": "workspace:*",
     "@thestralui/create-context": "workspace:*",
     "@thestralui/use-async": "workspace:*",
-    "@thestralui/use-event": "workspace:*"
+    "@thestralui/use-event": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",
