@@ -3,7 +3,10 @@
   "compilerOptions": {
     "composite": true,
     "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
-    "preserveSymlinks": false
+    "preserveSymlinks": false,
+    "customConditions": [
+      "thestralui-compiler"
+    ]
   },
   "include": [
     "*.ts",

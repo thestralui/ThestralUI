@@ -4,18 +4,19 @@ import {
   createPanResponder,
 } from '@thestralui/native/input/responders'
 import { mobileControl } from '@thestralui/native/rendering/mobile-control'
-import type * as Device from 'react-native'
 import { nativeHost as Native } from '@thestralui/native/rendering/primitives.native'
 
 export * from '@thestralui/web/input/responder/index'
 import { getResponderConfigIfDefined } from '@thestralui/web/input/responder/index'
 export { View, Text } from './Hosts'
-export const Animated: typeof Device.Animated = Native.Animated
-export const Dimensions: typeof Device.Dimensions = Native.Dimensions
-export const Keyboard: typeof Device.Keyboard = Native.Keyboard
-export const Linking: typeof Device.Linking = Native.Linking
-export const Platform: typeof Device.Platform = Native.Platform
-export const StyleSheet: typeof Device.StyleSheet = Native.StyleSheet
+export {
+  Animated,
+  Dimensions,
+  Keyboard,
+  Linking,
+  Platform,
+  StyleSheet,
+} from '@thestralui/native/rendering/primitives.native'
 export type { DisplayMetrics } from '@thestralui/web/environment/visual-dimensions'
 
 export type PressResponderConfig = Partial<
@@ -51,7 +52,7 @@ export function usePressEvents(_hostRef: unknown, config: PressResponderConfig =
   const usePressability = getPressability()
   return useResponderPress<
     Native.GestureResponderEvent,
-    NonNullable<ReturnType<typeof Device.usePressability>>
+    NonNullable<ReturnType<typeof Native.usePressability>>
   >(config, usePressability)
 }
 
@@ -62,20 +63,20 @@ export const PanResponder: (() => null) & {
   (options: Native.PanResponderCallbacks): Native.PanResponderInstance =>
     Native.PanResponder.create(options)
 )
-export const Pressable: typeof Device.Pressable = mobileControl(() => Native.Pressable)
-export const ActivityIndicator: typeof Device.ActivityIndicator = mobileControl(
+export const Pressable: typeof Native.Pressable = mobileControl(() => Native.Pressable)
+export const ActivityIndicator: typeof Native.ActivityIndicator = mobileControl(
   () => Native.ActivityIndicator
 )
-export const Switch: typeof Device.Switch = mobileControl(() => Native.Switch)
-export const TextInput: typeof Device.TextInput = mobileControl(
+export const Switch: typeof Native.Switch = mobileControl(() => Native.Switch)
+export const TextInput: typeof Native.TextInput = mobileControl(
   () => Native.TextInput,
   ['State']
 )
-export const ScrollView: typeof Device.ScrollView = mobileControl(
+export const ScrollView: typeof Native.ScrollView = mobileControl(
   () => Native.ScrollView,
   ['Context']
 )
-export const Image: typeof Device.Image = mobileControl(
+export const Image: typeof Native.Image = mobileControl(
   () => Native.Image,
   [
     'getSize',

@@ -1,4 +1,5 @@
 import { createElement, type ComponentProps } from 'react'
+import { withStaticProperties } from '@thestralui/ui/styling/withStaticProperties'
 import { Image as PlatformImage } from './image'
 
 export * from './index'
@@ -46,7 +47,7 @@ import { View as PlatformView, Text as PlatformText } from './styling'
 export const Image: typeof PlatformImage =
   process.env.THESTRALUI_TARGET === 'native'
     ? PlatformImage
-    : Object.assign(function Image(props: ComponentProps<typeof PlatformImage>) {
+    : withStaticProperties(function Image(props: ComponentProps<typeof PlatformImage>) {
         return createElement(PlatformImage, props)
       }, PlatformImage)
 

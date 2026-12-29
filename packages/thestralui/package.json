@@ -1007,7 +1007,7 @@
     },
     "./reset.css": {
       "types": "./reset.css.d.ts",
-      "react-native": "./reset.css",
+      "react-native": null,
       "browser": "./reset.css",
       "default": "./reset.css"
     }
