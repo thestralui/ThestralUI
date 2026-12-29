@@ -8528,7 +8528,8 @@
         "E4 Metro compiler frontend > publishes raw-source lowering plans for isolated workers and invalidates exact edges",
         "E4 Metro compiler frontend > reports an unresolvable import in a file the entry reaches",
         "E4 Metro compiler frontend > reuses per-file plans across processes and recompiles only what an edit reached",
-        "E4 Metro compiler frontend > warns loudly when CommonJS interop hides every component from the analyzer"
+        "E4 Metro compiler frontend > warns loudly when CommonJS interop hides every component from the analyzer",
+        "E4 Metro compiler frontend > web islands keep bindings live when setup runs after module evaluation"
       ],
       "devtools/bundlers/metro/test/islandCSS.test.ts": [
         "island CSS follows the serialized dependencies and prelude in module order"
@@ -17036,6 +17037,7 @@
       ],
       "tests/core/publicEntries.native.test.tsx": [
         "all native entries share a single module graph before setup",
+        "constructs both system color palettes before native setup",
         "loads the native thestralui entry in isolation",
         "loads the native thestralui/accordion entry in isolation",
         "loads the native thestralui/adapt entry in isolation",
