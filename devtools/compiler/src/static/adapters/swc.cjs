@@ -10,7 +10,12 @@ async function compactIslandScript(code, filename, sourceMap, reserved) {
     inputSourceMap: sourceMap || false,
     jsc: {
       target: 'esnext',
-      minify: { compress: true, mangle: { reserved }, format: { comments: 'some' } },
+      // Linked host imports expose constants after the first inlining pass.
+      minify: {
+        compress: { passes: 4 },
+        mangle: { reserved },
+        format: { comments: 'some' },
+      },
     },
   })
 }

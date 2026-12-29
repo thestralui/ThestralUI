@@ -1,4 +1,5 @@
 import Static from '@thestralui/compiler'
+import { linkedModuleLoaderPath } from './linkedModule'
 import type {
   IslandThemeBridge,
   ThestralUIOptions,
@@ -252,6 +253,7 @@ export async function buildWebpackIsland(input: {
   defines: { define: Record<string, unknown>; provide: Record<string, unknown> }
 }): Promise<{ file: string; hash: string }> {
   const { controller, island } = input
+  const linked = Static.linkIslandHosts(controller.root)
   const outputPath = path.join(controller.publicDir, ZERO_ISLAND_DIRNAME)
   controller.islandBuild = island.id
   try {
@@ -264,7 +266,24 @@ export async function buildWebpackIsland(input: {
           context: controller.root,
           target: 'web',
           resolve: input.resolve as any,
-          module: { rules: input.moduleRules as any },
+          module: {
+            rules: [
+              {
+                enforce: 'pre',
+                include: (file: string) => linked.has(file),
+                use({ resource }: { resource: string }) {
+                  const { code, map } = linked.get(resource)!
+                  return [
+                    {
+                      loader: linkedModuleLoaderPath,
+                      options: { code, map: JSON.stringify(map) },
+                    },
+                  ]
+                },
+              },
+              ...(input.moduleRules as any),
+            ],
+          },
           // 'global' plus segment arrays, because webpack treats a dotted
           // external string as one literal property name
           externalsType: 'global',
@@ -278,6 +297,9 @@ export async function buildWebpackIsland(input: {
           plugins: [
             new input.webpack.ProvidePlugin(input.defines.provide as any),
             new input.webpack.DefinePlugin({
+              // The island handoff already requires globalThis. Resolve browser
+              // global references without pulling in webpack's legacy fallback.
+              global: 'globalThis',
               // the parent compilation's env surface first, so the island sees the
               // same `process.env` shape the zero entry was built against
               ...input.defines.define,

@@ -138,6 +138,7 @@ export async function buildIsland(input: {
 }): Promise<{ file: string; hash: string }> {
   const { build } = await import('vite')
 
+  const linked = Static.linkIslandHosts(input.root)
   const islandOutDir = path.join(input.outDir, ZERO_ISLAND_DIRNAME)
   await build({
     configFile: false,
@@ -153,6 +154,14 @@ export async function buildIsland(input: {
     },
     esbuild: { jsx: 'automatic', jsxDev: false },
     plugins: [
+      {
+        name: 'thestralui-island-hosts',
+        enforce: 'pre',
+        load(id) {
+          const output = linked.get(id)
+          if (output) return { code: output.code, map: JSON.stringify(output.map) }
+        },
+      },
       input.createPlugins({
         ...input.controller.options,
         outputCSS: null,

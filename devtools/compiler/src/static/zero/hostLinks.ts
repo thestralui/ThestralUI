@@ -1,0 +1,243 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import {
+  childNode,
+  childNodes,
+  identifierName,
+  literalValue,
+  parseModuleAst,
+  resolvedModuleId,
+  unwrapExpression,
+  type AppliedLoweredModule,
+  type AstNode,
+  type SourceEdit,
+} from '../../index'
+import { applySourceEdits } from '../../adapters/source-edits'
+
+interface Imported {
+  from: string
+  name: string | null
+}
+
+// Setup imports the published web entries. Consult the installed package's
+// browser condition, including the rings' subpath wildcard, in that same tree.
+function browserFile(request: string, importer: string): string | undefined {
+  if (request.startsWith('.')) {
+    const path = resolve(dirname(importer), request)
+    return existsSync(path) ? path : undefined
+  }
+  const match = /^(thestralui|@thestralui\/[^/]+)(?:\/(.+))?$/.exec(request)
+  if (!match) return
+  const from = createRequire(importer)
+  let manifest: string
+  try {
+    manifest = from.resolve(match[1] + '/package.json')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND') return
+    throw error
+  }
+  const routes = from(manifest).exports
+  if (!routes) return
+  const key = match[2] ? './' + match[2] : '.'
+  const entry = Object.hasOwn(routes, key) ? routes[key] : routes['./*']
+  if (typeof entry?.browser === 'string') {
+    const path = resolve(dirname(manifest), entry.browser.replace('*', match[2]))
+    return existsSync(path) ? path : undefined
+  }
+}
+
+function nameOf(node: AstNode, key: string) {
+  return identifierName(childNode(node, key))
+}
+
+function inspect(file: string) {
+  const source = readFileSync(file, 'utf8')
+  const module = parseModuleAst(source, file)
+  const imports = new Map<string, Imported>()
+  const functions = new Map<string, AstNode>()
+  const slots = new Map<string, AstNode>()
+  for (const statement of childNodes(module, 'body')) {
+    const node =
+      statement.type === 'ExportNamedDeclaration'
+        ? childNode(statement, 'declaration')
+        : statement
+    if (!node) continue
+    if (node.type === 'ImportDeclaration') {
+      const from = literalValue(childNode(node, 'source'))
+      if (typeof from !== 'string') continue
+      for (const spec of childNodes(node, 'specifiers')) {
+        const local = nameOf(spec, 'local')
+        if (!local || spec.type === 'ImportDefaultSpecifier') continue
+        imports.set(local, { from, name: nameOf(spec, 'imported') })
+      }
+    } else if (node.type === 'FunctionDeclaration') {
+      const name = nameOf(node, 'id')
+      if (name) functions.set(name, node)
+    } else if (node.type === 'VariableDeclaration' && node.kind === 'let') {
+      for (const local of childNodes(node, 'declarations')) {
+        const name = nameOf(local, 'id')
+        if (name) slots.set(name, local)
+      }
+    }
+  }
+  return { imports, functions, slots, source, edits: [] as SourceEdit[] }
+}
+
+type Module = ReturnType<typeof inspect>
+
+function statements(fn: AstNode) {
+  return childNodes(childNode(fn, 'body')!, 'body').filter(
+    (node) => node.type !== 'EmptyStatement'
+  )
+}
+
+// Only link a single assignment to module locals. Setters that register
+// callbacks, build objects lazily or perform other work still run at setup.
+function assignments(fn: AstNode | undefined): [string, string | null][] | undefined {
+  if (!fn || childNodes(fn, 'params').length !== 1) return
+  const param = identifierName(childNodes(fn, 'params')[0])
+  const body = statements(fn)
+  if (!param || body.length !== 1) return
+  const expr = childNode(body[0], 'expression')
+  const assign = expr && unwrapExpression(expr)
+  if (assign?.type !== 'AssignmentExpression' || assign.operator !== '=') return
+  const left = childNode(assign, 'left')!
+  const right = childNode(assign, 'right')!
+  const local = identifierName(left)
+  if (local) {
+    if (identifierName(right) === param) return [[local, null]]
+    if (
+      right.type === 'MemberExpression' &&
+      !right.computed &&
+      nameOf(right, 'object') === param
+    ) {
+      const key = nameOf(right, 'property')
+      if (key) return [[local, key]]
+    }
+  }
+  if (left.type !== 'ObjectPattern' || identifierName(right) !== param) return
+  const pairs: [string, string][] = []
+  for (const prop of childNodes(left, 'properties')) {
+    const key = nameOf(prop, 'key')
+    const name = nameOf(prop, 'value')
+    if (!key || !name || prop.computed) return
+    pairs.push([name, key])
+  }
+  return pairs
+}
+
+function initializer(node: AstNode, owner: Module): Imported | string | undefined {
+  if (node.type === 'Identifier') return owner.imports.get(String(node.name))
+  if (node.type === 'MemberExpression' && !node.computed) {
+    const host = owner.imports.get(nameOf(node, 'object') ?? '')
+    if (host && !host.name) return { ...host, name: nameOf(node, 'property') }
+  }
+  // The web control defaults return constants without closing over a value.
+  if (node.type === 'ArrowFunctionExpression' && !childNodes(node, 'params').length) {
+    const body = unwrapExpression(childNode(node, 'body')!)
+    if (
+      body.type === 'Literal' ||
+      (body.type === 'ObjectExpression' &&
+        childNodes(body, 'properties').every(
+          (p) =>
+            p.type === 'Property' &&
+            !p.computed &&
+            childNode(p, 'value')?.type === 'Literal'
+        ))
+    ) {
+      return owner.source.slice(node.start, node.end)
+    }
+  }
+}
+
+function linkCall(
+  file: string,
+  owner: Module,
+  stmt: AstNode,
+  open: (path: string) => Module
+) {
+  const call = childNode(stmt, 'expression')
+  if (call?.type !== 'CallExpression' || childNodes(call, 'arguments').length !== 1)
+    return
+  const binder = owner.imports.get(nameOf(call, 'callee') ?? '')
+  if (!binder?.name?.startsWith('bind')) return
+  const receiver = browserFile(binder.from, file)
+  if (!receiver) return
+  const target = open(receiver)
+  const slots = assignments(target.functions.get(binder.name))
+  if (!slots?.length) return
+  const arg = childNodes(call, 'arguments')[0]
+  const props = childNodes(arg, 'properties')
+  if (
+    slots[0][1] !== null &&
+    (arg.type !== 'ObjectExpression' || props.length !== slots.length)
+  )
+    return
+  const edits: SourceEdit[] = []
+  for (const [key, prop] of slots) {
+    const local = target.slots.get(key)
+    const pair = props.find((p) => !p.computed && nameOf(p, 'key') === prop)
+    const value = prop === null ? arg : pair && childNode(pair, 'value')
+    if (!local || !value) return
+    const host = initializer(value, owner)
+    if (!host) return
+    const origin = { id: resolvedModuleId(receiver), start: local.start, end: local.end }
+    const id = '__host_' + key
+    if (typeof host !== 'string') {
+      const provider = browserFile(host.from, file)
+      if (!provider || !host.name) return
+      edits.push({
+        start: 0,
+        end: 0,
+        origin,
+        content: `import { ${host.name} as ${id} } from ${JSON.stringify(provider)};\n`,
+      })
+    }
+    edits.push({
+      start: local.start,
+      end: local.end,
+      origin,
+      content: key + ' = ' + (typeof host === 'string' ? host : id),
+    })
+  }
+  target.edits.push(...edits)
+  owner.edits.push({
+    start: stmt.start,
+    end: stmt.end,
+    content: '',
+    origin: { id: resolvedModuleId(file), start: stmt.start, end: stmt.end },
+  })
+}
+
+/**
+ * Link the host selected by setup directly into an island's in-memory graph.
+ * The application still owns every installation and all stateful operations.
+ * Static imports let the bundler discard providers without any island readers.
+ */
+export function linkIslandHosts(root: string): Map<string, AppliedLoweredModule> {
+  const result = new Map<string, AppliedLoweredModule>()
+  const entry = browserFile('thestralui', resolve(root, 'package.json'))
+  if (!entry) return result
+  const setup = resolve(dirname(entry), '../setup/runtime.mjs')
+  if (!existsSync(setup)) return result
+  const modules = new Map<string, Module>()
+  function open(file: string) {
+    if (!modules.has(file)) modules.set(file, inspect(file))
+    return modules.get(file)!
+  }
+  for (const { name, from } of open(setup).imports.values()) {
+    if (!name?.startsWith('install') || !name.endsWith('Bindings')) continue
+    const file = browserFile(from, setup)
+    if (!file) continue
+    const owner = open(file)
+    const fn = owner.functions.get(name)
+    if (!fn) continue
+    for (const stmt of statements(fn)) linkCall(file, owner, stmt, open)
+  }
+  for (const [file, { source, edits }] of modules) {
+    if (edits.length)
+      result.set(file, applySourceEdits(source, resolvedModuleId(file), edits))
+  }
+  return result
+}
