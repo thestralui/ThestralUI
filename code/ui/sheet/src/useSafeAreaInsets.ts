@@ -12,7 +12,8 @@ export interface SafeAreaInsets {
 // viewport offset instead. this stub keeps the import resolvable on web (where
 // react-native-safe-area-context isn't a dependency) and is the canonical type
 // source for both platform variants.
-export const SafeAreaInsetsContext = React.createContext<SafeAreaInsets | null>(null)
+export const SafeAreaInsetsContext =
+  /* @__PURE__ */ React.createContext<SafeAreaInsets | null>(null)
 
 export function useSafeAreaInsets(): SafeAreaInsets | null {
   return null
