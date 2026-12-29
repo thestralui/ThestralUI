@@ -20,6 +20,6 @@ type SwipeHost = ComponentType<PropsWithChildren<{
     onTouchCancelCapture?(): void;
     onTouchEndCapture?(event: TouchSample): void;
 }>>;
-export declare function createSwipeActionRow(Swipe: SwipeHost | null, isAndroid: boolean): ({ children, action, fallback, onOpen, label, testID, }: SwipeActionProps) => import("react").JSX.Element;
+export declare function createSwipeActionRow(Swipe: SwipeHost, isAndroid: boolean): ({ children, action, fallback, onOpen, label, testID, }: SwipeActionProps) => import("react").JSX.Element;
 export {};
 //# sourceMappingURL=SwipeActionRow.d.ts.map

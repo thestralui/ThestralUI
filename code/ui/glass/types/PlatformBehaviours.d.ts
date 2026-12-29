@@ -1,10 +1,14 @@
+import { type PropsWithChildren } from 'react';
+import { type AppCommand } from './CommandScope.js';
 import type { CardInteractionProps } from './behaviourTypes.js';
-export declare const ReaderRevealGroup: ({ children, revealFromStart, keepRowsVisible, }: import("./ReaderRevealGroup.js").ReaderRevealGroupProps) => import("react").JSX.Element;
-export declare const SwipeActionRow: ({ children, action, fallback, onOpen, label, testID, }: import("./gestureTypes.js").SwipeActionProps) => import("react").JSX.Element;
+import type { ReaderRevealGroupProps } from './ReaderRevealGroup.js';
+import type { SwipeActionProps } from './gestureTypes.js';
+export declare function ReaderRevealGroup({ children }: ReaderRevealGroupProps): import("react").JSX.Element;
+export declare function SwipeActionRow({ fallback, onOpen }: SwipeActionProps): import("react").JSX.Element;
 export declare function CardInteraction({ children, value, testID, onDragChange, onDrop, }: CardInteractionProps): import("react").JSX.Element;
-export declare const CommandScope: ({ children, commands, }: import("react").PropsWithChildren<{
-    commands: readonly import("./CommandScope.js").AppCommand[];
-}>) => import("react").JSX.Element;
+export declare function CommandScope({ children, commands, }: PropsWithChildren<{
+    commands: readonly AppCommand[];
+}>): import("react").JSX.Element;
 export declare function useUndoHistory(): {
     history: import("./undoHistory.js").UndoHistory;
     canUndo: boolean;

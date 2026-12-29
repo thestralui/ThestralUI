@@ -1,4 +1,4 @@
-import { type ComponentType, type PropsWithChildren } from 'react';
+import type { ComponentType, PropsWithChildren } from 'react';
 export interface AppCommand {
     id: string;
     title: string;
@@ -24,13 +24,9 @@ type CommandsHost = ComponentType<PropsWithChildren<{
 export declare function createCommandScope(Commands: CommandsHost, isAndroid: boolean): ({ children, commands, }: PropsWithChildren<{
     commands: readonly AppCommand[];
 }>) => import("react").JSX.Element;
-type Shortcut = {
-    key: string;
+export declare function dispatchShortcut(commands: readonly AppCommand[], key: string, event: {
     shiftKey: boolean;
     preventDefault(): void;
-};
-export declare function createShortcutScope(subscribe: (dispatch: (shortcut: Shortcut) => void) => () => void): ({ children, commands, }: PropsWithChildren<{
-    commands: readonly AppCommand[];
-}>) => import("react").JSX.Element;
+}): void;
 export {};
 //# sourceMappingURL=CommandScope.d.ts.map
