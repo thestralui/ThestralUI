@@ -1,2 +1,2 @@
-export declare function observeSheetRows(frame: Element): (() => void) | undefined;
+export declare function observeSheetRows(frame: Element): () => void;
 //# sourceMappingURL=observeSheetRows.d.ts.map

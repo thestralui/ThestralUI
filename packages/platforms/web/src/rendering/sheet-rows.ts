@@ -3,7 +3,7 @@
 // accessible subtree without overwriting inert set by the application.
 export function observeSheetRows(frame: Element) {
   const Observer = frame.ownerDocument?.defaultView?.IntersectionObserver
-  if (!Observer || !('children' in frame)) return
+  if (!Observer || !('children' in frame)) return () => {}
   const hidden = new Set<Element>()
   function restore(row: Element) {
     if (hidden.delete(row)) row.removeAttribute('inert')
