@@ -2,6 +2,7 @@ import fs, { ensureDir, writeJSON } from 'fs-extra'
 import * as proc from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -1036,6 +1037,46 @@ if (intoIdx !== -1) {
         }
       }
     }
+    // Packing replaces the workspace packages without running an install. A new
+    // runtime dependency can be absent from the previous consumer's lockfile.
+    function installedDependency(from: string, name: string, root: string) {
+      const paths = createRequire(join(from, 'package.json')).resolve.paths(name) ?? []
+      for (const dir of paths) {
+        if (dir !== root && !dir.startsWith(root + path.sep)) continue
+        const candidate = join(dir, name)
+        if (fs.existsSync(join(candidate, 'package.json'))) return candidate
+      }
+    }
+
+    async function supplyDependencies(source: string, target: string) {
+      const { dependencies } = await fs.readJSON(join(target, 'package.json'))
+      for (const name of Object.keys(dependencies ?? {})) {
+        if (
+          installedNames.has(name) ||
+          installedDependency(target, name, targetModulesDir)
+        )
+          continue
+        // Keep the app's existing resolutions, including all peer dependencies.
+        // Missing packages stay local to the package that actually needs them.
+        const origin = installedDependency(source, name, process.cwd())
+        if (!origin) throw new Error(`Missing runtime dependency ${name} in ${source}`)
+        const modules = join(target, 'node_modules')
+        const dest = join(modules, name)
+        for (const dir of new Set([modules, path.dirname(dest), dest])) {
+          if (fs.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink()) {
+            throw new Error(`Cannot install ${name} through symlink ${dir}`)
+          }
+        }
+        const resolved = await fs.realpath(origin)
+        await fs.copy(resolved, dest, {
+          overwrite: false,
+          errorOnExist: true,
+          filter: (file) => path.basename(file) !== 'node_modules',
+        })
+        await supplyDependencies(resolved, dest)
+      }
+    }
+
     await visit(join(targetDir, 'node_modules'))
     // After a migration the manifest can already name the new family while
     // node_modules still contains the previous individual components.
@@ -1186,6 +1227,7 @@ if (intoIdx !== -1) {
               }
               await fs.remove(destDir)
               await fs.move(copyDir, destDir)
+              await supplyDependencies(cwd, await fs.realpath(destDir))
             }
             released++
             console.info(`  ✓ ${name}`)
