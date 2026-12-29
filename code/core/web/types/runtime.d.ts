@@ -50,7 +50,6 @@ export interface Runtime<Config> {
         print(): void;
     };
     willPrint?: boolean;
-    avoidTracking?: boolean;
     dispose?: () => void;
 }
 export declare const currentRuntime: <Config = unknown>() => Runtime<Config> | undefined;

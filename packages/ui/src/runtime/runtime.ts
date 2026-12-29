@@ -40,7 +40,6 @@ export interface Runtime<Config> {
     print(): void
   }
   willPrint?: boolean
-  avoidTracking?: boolean
   dispose?: () => void
 }
 

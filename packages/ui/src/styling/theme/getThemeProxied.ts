@@ -1,4 +1,3 @@
-import { runtimeState } from '../../runtime/runtime'
 import { supportsDynamicColorIOS } from '../../runtime/environment'
 import type { MutableRefObject } from 'react'
 import { getConfig } from '../config'
@@ -257,11 +256,8 @@ export function getThemeProxied(
         : {
             ...value,
             get val() {
-              // when they touch the actual value we only track it if its a variable (web), its ignored!
-              if (!runtimeState().avoidTracking) {
-                // always track .val - not scheme optimized since they're getting raw value
-                track(key, false)
-              }
+              // Reading the raw value always tracks the key, regardless of scheme.
+              track(key, false)
               return value.val
             },
             get,
