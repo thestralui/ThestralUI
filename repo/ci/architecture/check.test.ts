@@ -210,3 +210,77 @@ test('compiler core can only reach portable modules and the compiler cannot call
   expect(results).toContain('package.json | compiler-direction | @thestralui/cli')
   expect(results).not.toContain('index.ts | compiler-portability')
 })
+
+const transition = {
+  'packages/ui/package.json': '{"name":"@thestralui/ui","thestralui":{"ring":"ui"}}',
+  'packages/ui/src/index.ts': 'export function render() {}',
+  'packages/core/src/rule.ts': 'export type Value = string | number',
+  'packages/contracts/src/rendering/host.ts':
+    "import type { Value } from '../../../core/src/rule'; export interface Host { read(): Value }",
+}
+
+test('the authored contracts are type only before they acquire a package manifest', () => {
+  expect(audit(transition)).toBe('')
+  const results = audit({
+    ...transition,
+    'packages/contracts/src/rendering/view.ts':
+      "import {useState} from 'react'; export const useView = useState; export enum Kind {View}",
+    'packages/contracts/src/input/pointer.ts':
+      "export type Event = import('react-native').GestureResponderEvent",
+    'packages/contracts/src/input/browser.ts': 'export type Browser = HTMLAnchorElement',
+  })
+  expect(results).toContain('view.ts | contracts-runtime | react')
+  expect(results).toContain('view.ts | contracts-runtime | EnumDeclaration')
+  expect(results).toContain('pointer.ts | dependency | react-native')
+  expect(results).toContain(
+    "browser.d.ts | declarations | Cannot find name 'HTMLAnchorElement'"
+  )
+  expect(results).not.toContain('host.ts |')
+})
+
+test('React types cannot smuggle ambient browser interfaces into the emitted API', () => {
+  const results = audit({
+    ...transition,
+    'node_modules/@types/react/index.d.ts':
+      '/// <reference path="./global.d.ts" />\nexport type ReactNode = string',
+    'node_modules/@types/react/global.d.ts': 'interface HTMLInputElement {}',
+    'packages/contracts/src/rendering/view.ts':
+      "import type {ReactNode} from 'react'; export type View = () => ReactNode",
+    'packages/contracts/src/rendering/field.ts': 'export type Field = HTMLInputElement',
+  })
+  expect(results).toContain('field.d.ts | declarations | DOM type HTMLInputElement')
+  expect(results).not.toContain('view.')
+})
+
+test('built-in adapters respect platform boundaries and narrow host exceptions before publication', () => {
+  const web = 'packages/platforms/web/src/'
+  const native = 'packages/platforms/native/src/'
+  const pressability = 'react-native/Libraries/Pressability/usePressability'
+  const results = audit({
+    ...transition,
+    [web + 'rendering/view.ts']:
+      "import type {Host} from '../../../../contracts/src/rendering/host'; export {createPortal} from 'react-dom'",
+    [web + 'rendering/document/base-rewrite.ts']:
+      "export function load() { return import('parse5') }",
+    [web + 'server/node/request-store.ts']:
+      "export {AsyncLocalStorage} from 'node:async_hooks'",
+    [native + 'input/pressability.ts']: `export {default} from '${pressability}'`,
+    [native + 'styling/color.ts']:
+      "export {default} from '@react-native/normalize-colors'",
+    [native + 'rendering/view.ts']: "export {View} from 'react-native'",
+    [native + 'wrong.ts']:
+      `export {default} from '${pressability}'; require('react-dom'); import type {Host} from '../../web/src/rendering/view'`,
+    [web + 'wrong.ts']:
+      "import {parse} from 'parse5'; export * from 'node:async_hooks'; require('react-native'); require('../../../ui/src/index')",
+  })
+  expect(results).toContain('wrong.ts | dependency | ' + pressability)
+  expect(results).toContain('wrong.ts | dependency | react-dom')
+  expect(results).toContain('wrong.ts | dependency | react-native')
+  expect(results).toContain('wrong.ts | dependency | parse5')
+  expect(results).toContain('wrong.ts | dependency | node:async_hooks')
+  expect(results).toContain(
+    'wrong.ts | ring | ../../web/src/rendering/view → platforms/web'
+  )
+  expect(results).toContain('wrong.ts | ring | ../../../ui/src/index → ui')
+  expect(results.split('\n').every((line) => line.includes('wrong.ts |'))).toBe(true)
+})
