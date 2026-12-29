@@ -9,7 +9,7 @@ import type { ComponentType } from 'react'
 import type { ImageResizeMode } from '../../../styling/types/native'
 import type { ImageProps, ImageStatics } from './image.types'
 import { resolveSourceSet } from './resolve-source-set'
-import { fitImage, isNativeImage, IntrinsicImage } from './fit-image'
+import { fitImage, isNativeImage, IntrinsicImage, imageHost } from './fit-image'
 
 const imageStyles = { ...stylePropsView, objectFit: true, objectPosition: true }
 
@@ -237,7 +237,7 @@ export function createImage<C extends ComponentType<any>>(
   }
   const ImageHost = Object.assign(imageAdapter(Component), {
     createAnimatedHost(wrap: (host: ComponentType<any>) => ComponentType<any>) {
-      return imageAdapter(wrap(Component))
+      return imageAdapter(wrap(imageHost?.(Component) ?? Component))
     },
   })
 

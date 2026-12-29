@@ -1,19 +1,27 @@
-// The package entry binds these frames to the current host renderers.
+// Tag descriptors are constructed when the module loads. Resolve their host
+// when React renders them, after setup has supplied the native frames.
+import { createElement } from 'react'
+
 type Frames = ReturnType<typeof import('./frames').createFrames>
+type Primitives = Pick<Frames, 'DOMImage' | 'DOMText' | 'DOMTextInput' | 'DOMView'>
+let frames: Primitives
 
-export let DOMImage: Frames['DOMImage']
+export function bindStylingHtmlPrimitives(host: Primitives) {
+  frames = host
+}
 
-export let DOMText: Frames['DOMText']
+export function DOMImage(props: Parameters<Frames['DOMImage']>[0]) {
+  return createElement(frames.DOMImage, props)
+}
 
-export let DOMTextInput: Frames['DOMTextInput']
+export function DOMText(props: Parameters<Frames['DOMText']>[0]) {
+  return createElement(frames.DOMText, props)
+}
 
-export let DOMView: Frames['DOMView']
+export function DOMTextInput(props: Parameters<Frames['DOMTextInput']>[0]) {
+  return createElement(frames.DOMTextInput, props)
+}
 
-export function bindStylingHtmlPrimitives(host: {
-  DOMImage: typeof DOMImage
-  DOMText: typeof DOMText
-  DOMTextInput: typeof DOMTextInput
-  DOMView: typeof DOMView
-}) {
-  ;({ DOMImage, DOMText, DOMTextInput, DOMView } = host)
+export function DOMView(props: Parameters<Frames['DOMView']>[0]) {
+  return createElement(frames.DOMView, props)
 }

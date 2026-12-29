@@ -7,3 +7,7 @@ export const isNativeImage: ((component: unknown) => boolean) | undefined = unde
 
 export const IntrinsicImage: React.ComponentType<Record<string, any>> | undefined =
   undefined
+
+export const imageHost:
+  | ((component: React.ComponentType<any>) => React.ComponentType<any>)
+  | undefined = undefined

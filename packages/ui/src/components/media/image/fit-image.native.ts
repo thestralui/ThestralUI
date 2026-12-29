@@ -26,6 +26,10 @@ export function NativeImage(props: ComponentProps<typeof Image>) {
   return createElement(Image, props)
 }
 
+export function imageHost(component: React.ComponentType<any>) {
+  return component === NativeImage ? Image : component
+}
+
 export function isNativeImage(component: unknown) {
   return component === NativeImage || component === Image
 }
