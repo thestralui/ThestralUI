@@ -11,7 +11,9 @@ export function formHost(node: unknown) {
   return view && node instanceof view.HTMLFormElement ? node : null
 }
 
-export function requestFormSubmission(form: HTMLFormElement) {
+export function requestFormSubmission(
+  form: HTMLFormElement
+): (submitter?: Host | null) => void {
   return form.ownerDocument.defaultView!.HTMLFormElement.prototype.requestSubmit?.bind(
     form
   )

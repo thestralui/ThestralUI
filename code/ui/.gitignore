@@ -35,7 +35,6 @@
 /avatar/src/Avatar.tsx
 /avatar/src/index.ts
 /badge/src/Badge.tsx
-/badge/src/badgeDecorator.ts
 /badge/src/countStyle.native.ts
 /badge/src/countStyle.ts
 /badge/src/index.ts
@@ -130,10 +129,10 @@
 /fast-list/src/FastList.native.tsx
 /fast-list/src/FastList.tsx
 /fast-list/src/HorizontalRail.tsx
-/fast-list/src/frameClock.ts
 /fast-list/src/index.ts
 /fast-list/src/legend.native.ts
 /fast-list/src/legend.ts
+/fast-list/src/listTypes.ts
 /fast-list/src/railLayout.ts
 /fast-list/src/reducedMotion.ts
 /fast-list/src/screenReader.native.ts
@@ -168,6 +167,7 @@
 /focusable/src/focusableInputHOC.tsx
 /focusable/src/registerFocusable.ts
 /form/src/Form.tsx
+/form/src/formControl.ts
 /form/src/formHost.ts
 /form/src/index.ts
 /glass/android/build.gradle
@@ -645,6 +645,7 @@
 /popover/src/useFloatingContext.tsx
 /popover/src/usePopoverFocus.native.ts
 /popover/src/usePopoverFocus.ts
+/popper/src/Popper.tsx
 /popper/src/contracts/positioning.ts
 /popper/src/flushSync.native.ts
 /popper/src/flushSync.ts
@@ -653,6 +654,8 @@
 /popper/src/popupMiddleware.ts
 /popper/src/positionObserver.ts
 /popper/src/usePosition.ts
+/popper/src/useRepositionOnNative.native.ts
+/popper/src/useRepositionOnNative.ts
 /portal/src/GorhomPortal.tsx
 /portal/src/GorhomPortalItem.native.tsx
 /portal/src/GorhomPortalItem.tsx
@@ -851,12 +854,16 @@
 /switch/src/useSwitchNative.tsx
 /tabs-headless/src/index.ts
 /tabs-headless/src/tabFocus.ts
+/tabs-headless/src/tabPress.ts
+/tabs-headless/src/tabTrigger.ts
 /tabs-headless/src/useTabs.tsx
 /tabs/src/StyledContext.tsx
 /tabs/src/Tabs.tsx
 /tabs/src/index.ts
 /tabs/src/tabBounds.ts
 /tabs/src/tabLayout.ts
+/tabs/src/tabPress.ts
+/tabs/src/tabTrigger.ts
 /text/src/BodyTextProvider.native.tsx
 /text/src/BodyTextProvider.tsx
 /text/src/Emphasis.tsx
@@ -922,6 +929,7 @@
 /thestralui/src/views/EnsureFlexed.tsx
 /thestralui/src/views/Fieldset.tsx
 /thestralui/src/views/Text.tsx
+/thestralui/src/views/ThestralUIProvider.tsx
 /thestralui/src/views/contracts/links.ts
 /thestralui/src/views/nativeLinks.ts
 /toast/src/ToastComposable.tsx

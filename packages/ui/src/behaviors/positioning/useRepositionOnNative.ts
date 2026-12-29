@@ -22,7 +22,7 @@ export {
   type OffsetOptions,
   type SizeOptions,
   type UseFloatingOptions,
-} from '@thestralui/floating'
+} from './floating'
 
 export const getAnchorPressProps = (
   _props: unknown,

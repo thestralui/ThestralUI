@@ -1,6 +1,9 @@
+import { getBrowserWindow } from './browserMedia'
 export function appleKeyboard() {
-  if (typeof navigator === 'undefined') return false
-  const browser = navigator as Navigator & { userAgentData?: { platform?: string } }
+  const browser = getBrowserWindow()?.navigator as
+    | (Navigator & { userAgentData?: { platform?: string } })
+    | undefined
+  if (!browser) return false
   return /mac|iphone|ipad|ipod|ios/i.test(
     browser.userAgentData?.platform || browser.platform
   )

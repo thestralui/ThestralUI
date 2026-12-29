@@ -1,5 +1,7 @@
-import { useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { useConfiguration, type ViewProps } from '@thestralui/core'
+import { useIsomorphicLayoutEffect } from '../../runtime/environment'
+import { useConfiguration } from '../../styling/ComponentContext'
+import { type ViewProps } from '../../styling/types/native-view'
+import { requestFrame, cancelFrame } from '../../runtime/ports/frames'
 import {
   useFloating as useBaseFloating,
   arrow,
@@ -10,22 +12,18 @@ import {
   size,
   type UseFloatingProps,
   type UseFloatingReturn,
-} from '@thestralui/floating'
-import { getSafeArea } from '@thestralui/native'
-import { startTransition } from '@thestralui/start-transition'
+} from './floating'
+import { getSafeArea } from '../../styling/ports/native-controls'
+import { startTransition } from '../../runtime/start-transition'
 import * as React from 'react'
-import * as Native from 'react-native'
-import { createAnchorObserver } from './nativeAnchor'
-import { overlayMiddleware } from './overlayMiddleware.native'
+import * as Native from '../../styling/ports/native-host'
+import { createAnchorObserver } from '../../runtime/overlay/popup-anchor'
+import { overlayMiddleware } from './middleware'
 
 export { arrow, flip, hide, offset, shift, size }
 
 const { watchKeyboard, keyboardTop, measureOverlay, relativePosition, observeAnchor } =
-  createAnchorObserver(
-    Native,
-    (callback) => requestAnimationFrame(callback),
-    (frame) => cancelAnimationFrame(frame)
-  )
+  createAnchorObserver(Native, requestFrame, cancelFrame)
 
 /**
  * Native has no autoupdate, so the floating position is recomputed by hand

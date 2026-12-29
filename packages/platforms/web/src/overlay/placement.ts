@@ -61,7 +61,7 @@ export function observePlacement(
   }
 }
 
-export function placementView(trigger: Host | null, panel: Host | null) {
+export function placementView(trigger: Host | null, panel: Host | null): Viewport {
   return (
     trigger?.ownerDocument.defaultView ??
     panel?.ownerDocument.defaultView ??
@@ -70,7 +70,7 @@ export function placementView(trigger: Host | null, panel: Host | null) {
 }
 
 export function virtualAnchor(rect: DOMRectInit) {
-  return DOMRect.fromRect(rect)
+  return placementView(null, null).DOMRect.fromRect(rect)
 }
 
 export function activeAnchor(anchor: Anchor | null | undefined) {

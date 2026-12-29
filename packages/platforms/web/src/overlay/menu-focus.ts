@@ -8,7 +8,7 @@ export function menuDirection(node: unknown) {
     return view.getComputedStyle(node).direction === 'rtl' ? 'rtl' : 'ltr'
 }
 
-export function menuOpener() {
+export function menuOpener(): Host['ownerDocument']['activeElement'] {
   const doc = DocumentMarker.owner()
   const opener = doc?.activeElement
   return opener && opener !== doc?.body ? opener : null

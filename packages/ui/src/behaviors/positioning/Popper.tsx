@@ -1,35 +1,38 @@
 import {
+  isPopupAnchor,
+  isPopupFrame,
+  popupChild,
   observePosition,
   restorePopupSize,
   applyPopupSize,
   publishPopupSize,
   type PopupSize,
-} from './positionObserver'
-import { flushSync } from './flushSync'
+} from '../../runtime/overlay/popup-layout'
+import { flushSync } from '../../runtime/overlay/commit'
 import {
   physicalPlacementFor,
   usePositionCallbacks,
   bindPositionHooks,
 } from './usePosition'
-import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import type { ThestralUIElement, ViewProps } from '@thestralui/core'
+import { useComposedRefs } from '../../runtime/refs'
 import {
-  createStyledHOC,
-  getTokenValue,
-  type Token,
-  LayoutMeasurementController,
-  View as ThestralUIView,
-  createRefComponent,
-  createStyledContext,
-  registerLayoutNode,
-  styled,
-  useEvent,
-} from '@thestralui/core'
-import { popupMiddleware } from './popupMiddleware'
-import type { Placement, Strategy } from './contracts/positioning'
-import type { PopupTriggerMap } from '@thestralui/floating'
-import { FloatingOverrideContext } from '@thestralui/floating'
+  isWeb as runtimeIsWeb,
+  useIsomorphicLayoutEffect,
+} from '../../runtime/environment'
+import type { ThestralUIElement, Token } from '../../styling/types/types'
+import { View as ThestralUIView, type ViewProps } from '../../styling/types/native-view'
+import { createStyledHOC } from '../../styling/createStyledHOC'
+import { getTokenValue } from '../../styling/config'
+import { LayoutMeasurementController, registerLayoutNode } from '../../runtime/hook-ports'
+import { createRefComponent } from '../../runtime/refs/compose-refs'
+import { createStyledContext } from '../../styling/createStyledContext'
+import { styled } from '../../styling/styled'
+import { useEvent } from '../../runtime/event'
+import { requestFrame, cancelFrame } from '../../runtime/ports/frames'
+import { popupMiddleware } from './middleware'
+import type { Placement, Strategy } from '../../../../contracts/src/overlay/positioning'
+import type { PopupTriggerMap } from './floating'
+import { FloatingOverrideContext } from './floating'
 import type {
   Coords,
   Middleware,
@@ -37,11 +40,11 @@ import type {
   ReferenceType,
   SizeOptions,
   UseFloatingReturn,
-} from '@thestralui/floating'
-import { flip, getOverflowAncestors, platform, shift } from '@thestralui/floating'
-import { startTransition } from '@thestralui/start-transition'
+} from './floating'
+import { flip, getOverflowAncestors, platform, shift } from './floating'
+import { startTransition } from '../../runtime/start-transition'
 import * as React from 'react'
-import { useDirection } from '@thestralui/use-direction'
+import { useDirection } from '../../hooks/use-direction'
 
 import {
   getAnchorPressProps,
@@ -53,17 +56,10 @@ const isWeb =
   process.env.THESTRALUI_TARGET === 'web' ||
   (process.env.THESTRALUI_TARGET !== 'native' && runtimeIsWeb)
 
-// A portaled trigger and its floating content may belong to different windows.
-function isDomElement(node: unknown): node is Element {
-  if (!isWeb || typeof Element === 'undefined') return false
-  const owner = (node as Node | null)?.ownerDocument?.defaultView
-  return node instanceof (owner?.Element ?? Element)
-}
-
-function isHtmlElement(node: unknown): node is HTMLElement {
-  if (!isWeb || typeof HTMLElement === 'undefined') return false
-  const owner = (node as Node | null)?.ownerDocument?.defaultView
-  return node instanceof (owner?.HTMLElement ?? HTMLElement)
+function isDomElement(
+  node: unknown
+): node is NonNullable<ReturnType<React.ComponentRef<'span'>['querySelector']>> {
+  return isWeb && isPopupAnchor(node)
 }
 
 type ShiftProps = typeof shift extends (options: infer Opts) => void ? Opts : never
@@ -99,12 +95,16 @@ export const PopperPositionContext: typeof createStyledContext &
   Pick<
     typeof PopperContextFast,
     'context' | 'Provider' | 'Consumer' | 'useStyledContext'
-  > = Object.assign(createStyledContext.bind(null), {
-  context: PopperContextFast.context,
-  Provider: PopperContextFast.Provider,
-  Consumer: PopperContextFast.Consumer,
-  useStyledContext: PopperContextFast.useStyledContext,
-})
+  > = createPositionContext()
+
+function createPositionContext() {
+  return Object.assign(createStyledContext.bind(null), {
+    context: PopperContextFast.context,
+    Provider: PopperContextFast.Provider,
+    Consumer: PopperContextFast.Consumer,
+    useStyledContext: PopperContextFast.useStyledContext,
+  })
+}
 
 export const { useStyledContext: usePopperContext, Provider: PopperProviderFast } =
   PopperContextFast
@@ -214,13 +214,16 @@ export function setupPopper(options?: PopperSetupOptions) {
 // ResizeObserver + IntersectionObserver with the shared layoutOnAnimationFrame loop
 function thestraluiAutoUpdate(
   reference: ReferenceType,
-  floating: HTMLElement,
+  floating: React.ComponentRef<'span'>,
   update: () => void
 ): () => void {
   return observePosition(
     floating,
     update,
-    () => (isHtmlElement(reference) ? registerLayoutNode(reference, update) : undefined),
+    () =>
+      isWeb && isPopupFrame(reference)
+        ? registerLayoutNode(reference, update)
+        : undefined,
     () => [
       ...(isDomElement(reference) ? getOverflowAncestors(reference) : []),
       ...getOverflowAncestors(floating),
@@ -273,8 +276,8 @@ export function Popper(props: PopperProps) {
   const applyResize = useEvent<NonNullable<SizeOptions['apply']>>(
     ({ availableHeight, availableWidth, elements }) => {
       if (!resizeEnabled.current) return
-      const frame = elements.floating.firstChild
-      if (!isHtmlElement(frame)) return
+      const frame = isWeb && popupChild(elements.floating)
+      if (!frame) return
       applyPopupSize(resizeState, frame, availableHeight, availableWidth)
     }
   )
@@ -395,7 +398,15 @@ export const PopperAnchor = createStyledHOC(
         ref,
       }) || null
 
-    const interactionProps = refProps ?? rest
+    // A compatibility mouse entry can supply the missing pointer entry.
+    const interactionProps: Pick<
+      ViewProps,
+      'onFocus' | 'onMouseEnter' | 'onMouseLeave'
+    > & {
+      onPointerEnter?(
+        event: Parameters<NonNullable<ViewProps['onPointerEnter']>>[0] | React.MouseEvent
+      ): void
+    } = refProps ?? rest
 
     const isScopedWeb = isWeb && scope
     const pointerEntry = React.useRef<{
@@ -417,7 +428,7 @@ export const PopperAnchor = createStyledHOC(
         {...(scope &&
           !virtualRef &&
           getAnchorPressProps(interactionProps, () => {
-            if (ref.current) refs.setReference(ref.current as Element)
+            if (ref.current) refs.setReference(ref.current as React.ComponentRef<'span'>)
           }))}
         {...(isScopedWeb && {
           onPointerEnter: (e) => {
@@ -500,8 +511,8 @@ export const PopperContentFrame = styled(ThestralUIView, {
 })
 
 function scheduleLayout(callback: () => void) {
-  const frame = requestAnimationFrame(callback)
-  return () => cancelAnimationFrame(frame)
+  const frame = requestFrame(callback)
+  return () => cancelFrame(frame)
 }
 
 export const PopperContent = createRefComponent<PopperContentElement, PopperContentProps>(
@@ -544,14 +555,22 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
       }),
     }
 
-    const { style, ...floatingProps } = getFloatingProps
-      ? getFloatingProps(frameProps)
-      : frameProps
+    type DialogProps = Pick<
+      React.AriaAttributes,
+      'aria-label' | 'aria-labelledby' | 'aria-describedby'
+    > & { role?: ViewProps['role']; 'aria-modal'?: boolean }
+    const {
+      style,
+      ...floatingProps
+    }: DialogProps & {
+      style?: object
+      ref?: React.Ref<ThestralUIElement>
+    } = getFloatingProps ? getFloatingProps(frameProps) : frameProps
 
     // The positioning host owns the dialog role and its relationships.
     // Naming just the painted inner frame leaves an unnamed dialog.
     if (isWeb && floatingProps.role === 'dialog') {
-      const dialog: React.AriaAttributes = rest
+      const dialog: DialogProps = rest
       for (const key of [
         'aria-label',
         'aria-labelledby',
@@ -559,10 +578,14 @@ export const PopperContent = createRefComponent<PopperContentElement, PopperCont
         'aria-modal',
       ] as const) {
         if (dialog[key] != null) {
-          floatingProps[key] = dialog[key]
-          // The forwarded frame also keeps the host props its caller supplied.
-          // Only the host with the dialog role can declare itself modal.
-          if (key === 'aria-modal') delete dialog[key]
+          if (key === 'aria-modal') {
+            // Only the host with the dialog role can declare itself modal.
+            floatingProps[key] = dialog[key]
+            delete dialog[key]
+          } else {
+            // The painted frame also keeps its caller-supplied labels.
+            floatingProps[key] = dialog[key]
+          }
         }
       }
     }

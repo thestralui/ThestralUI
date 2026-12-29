@@ -16,11 +16,15 @@ import type {
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
 import { getGestures } from './runtime'
+export { checkedRuntime } from './runtime'
 import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
+export { html }
+export { getBrowserWindow } from './helpers/browserMedia'
+export { requestFrame, cancelFrame } from './helpers/componentFrames'
 import { htmlTemplates as domTemplates } from './dom/htmlHosts'
 import {
   htmlHostConfig,

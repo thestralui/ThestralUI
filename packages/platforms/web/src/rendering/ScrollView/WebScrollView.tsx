@@ -8,7 +8,7 @@ const View = LiteView as any
 export type { ScrollViewMethods, ScrollViewRef } from './types'
 import type { ScrollViewRef } from './types'
 
-import { useScrollHost } from './scroll-host'
+import { compatScrollEvent, useScrollHost } from './scroll-host'
 
 // thestralui hands styled(non-thestralui) bases react-native-web style objects: real
 // style values are plain keys, resolved atomic styles arrive as { $$css: true,
@@ -159,7 +159,7 @@ export const WebScrollView = hostComponent(
       horizontal,
       scrollEventThrottle,
       onScroll,
-      true
+      compatScrollEvent
     )
 
     const handleContentLayout = onContentSizeChange

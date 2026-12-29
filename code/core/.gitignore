@@ -415,6 +415,7 @@
 /web/src/helpers/choiceInput.tsx
 /web/src/helpers/clippedText.ts
 /web/src/helpers/componentDisplayName.ts
+/web/src/helpers/componentFrames.ts
 /web/src/helpers/compoundValues.ts
 /web/src/helpers/conditionModifiers.ts
 /web/src/helpers/conditionRules.ts

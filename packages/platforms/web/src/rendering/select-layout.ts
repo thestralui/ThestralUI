@@ -12,11 +12,8 @@ export function arrowHeight(arrow: Host | null) {
   return arrow?.offsetHeight ?? 0
 }
 
-export function selectOverflow(list: Host) {
-  return {
-    above: list.scrollTop,
-    below: list.scrollHeight - list.clientHeight - list.scrollTop,
-  }
+export function selectOverflow(list: Host, up: boolean) {
+  return up ? list.scrollTop : list.scrollHeight - list.clientHeight - list.scrollTop
 }
 
 export function observeSelectPosition(reference: unknown, update: () => void) {
@@ -93,9 +90,7 @@ export function scrollSelectList(
   pixelsToScroll: number,
   scrollUp: boolean
 ) {
-  const remainingPixels = scrollUp
-    ? element.scrollTop
-    : element.scrollHeight - element.clientHeight - element.scrollTop
+  const remainingPixels = selectOverflow(element, scrollUp)
   const distance = Math.min(pixelsToScroll, remainingPixels)
 
   // the viewport's own scroll handler flips the arrows

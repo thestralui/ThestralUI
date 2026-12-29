@@ -28,7 +28,7 @@ function normalizeScrollEvent(e: React.UIEvent<ScrollNode>) {
 
 // The compatibility entry exposes live measurements, while styled hosts
 // capture logical offsets during dispatch so the payload can be retained.
-function compatScrollEvent(e: React.UIEvent<ScrollNode>) {
+export function compatScrollEvent(e: React.UIEvent<ScrollNode>) {
   const target = e.currentTarget
   return {
     nativeEvent: {
@@ -77,7 +77,7 @@ export function useScrollHost(
           | ReturnType<typeof compatScrollEvent>
       ) => void)
     | undefined,
-  compat = false
+  compat?: typeof compatScrollEvent
 ) {
   const scrollNodeRef = React.useRef<any>(null)
   const innerViewRef = React.useRef<any>(null)
@@ -165,7 +165,7 @@ export function useScrollHost(
     e.stopPropagation()
     if (!tracksScroll || e.target !== scrollNodeRef.current) return
     const scroll = scrollRef.current
-    const event = compat ? compatScrollEvent(e) : normalizeScrollEvent(e)
+    const event = compat ? compat(e) : normalizeScrollEvent(e)
     const first = scroll.timer === undefined
     clearTimeout(scroll.timer)
     scroll.timer = setTimeout(() => {
@@ -186,8 +186,8 @@ export function useScrollHost(
 }
 
 export function observeScrollPages(
-  node: HTMLElement,
-  content: HTMLElement,
+  node: React.ComponentRef<'span'>,
+  content: React.ComponentRef<'span'>,
   trackFocus: boolean,
   horizontal: boolean | undefined,
   pagingEnabled: boolean | undefined,
@@ -215,7 +215,11 @@ export function observeScrollPages(
   return () => observer.disconnect()
 }
 
-function pageExtent(node: HTMLElement, content: HTMLElement, horizontal = false) {
+function pageExtent(
+  node: React.ComponentRef<'span'>,
+  content: React.ComponentRef<'span'>,
+  horizontal?: boolean
+) {
   const view = node.ownerDocument.defaultView!
   const portStyle = view.getComputedStyle(node)
   const contentStyle = view.getComputedStyle(content)

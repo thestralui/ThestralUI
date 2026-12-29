@@ -1,5 +1,6 @@
-export function documentDirection(page = typeof document === 'undefined' ? undefined : document): 'rtl' | 'ltr' {
-  return page?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+import { getBrowserWindow } from './browserMedia'
+export function documentDirection(): 'rtl' | 'ltr' {
+  return getBrowserWindow()?.document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
 }
 export function elementDirection(node: unknown) {
   if (!node || typeof node !== 'object' || !('ownerDocument' in node)) return

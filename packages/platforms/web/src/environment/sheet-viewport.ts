@@ -1,3 +1,5 @@
+import { getBrowserWindow as sheetView } from './browserMedia'
+import { DocumentMarker } from '../rendering/document-marker'
 import { viewport } from './viewport'
 
 /**
@@ -23,9 +25,6 @@ import { viewport } from './viewport'
 // don't read as a full keyboard. a real soft keyboard is well above this.
 export const MIN_KEYBOARD_HEIGHT = 80
 
-const sheetView = () => (typeof window === 'undefined' ? undefined : window)
-const sheetDocument = () => globalThis.document
-
 export function isEditableElement(el: Element | null): boolean {
   return !!(
     el &&
@@ -42,7 +41,7 @@ export function isEditableElement(el: Element | null): boolean {
 export function getStableLayoutViewportHeight(): number {
   const view = sheetView()
   if (!view) return 0
-  const ch = sheetDocument()?.documentElement?.clientHeight || 0
+  const ch = DocumentMarker.owner()?.documentElement?.clientHeight || 0
   if (ch > 0) return ch
   // fallback when clientHeight is unavailable (SSR / detached): best effort
   return Math.max(view.innerHeight || 0, view.visualViewport?.height || 0)
@@ -66,7 +65,7 @@ export function getStableLayoutViewportHeight(): number {
 export function trackSheetViewport(report?: (height: number) => void) {
   const owner = sheetView()
   if (!owner) return () => {}
-  const root = owner.document?.documentElement ?? sheetDocument()?.documentElement
+  const root = owner.document?.documentElement ?? DocumentMarker.owner()?.documentElement
   const state = viewport(owner)
   const sheet = state.sheet
   let previous: number | undefined
@@ -92,25 +91,27 @@ export function trackSheetViewport(report?: (height: number) => void) {
 }
 
 export function getMaxViewportHeight(): number {
-  if (typeof window === 'undefined') return 0
-  const sheet = viewport(window).sheet
+  const view = sheetView()
+  if (!view) return 0
+  const sheet = viewport(view).sheet
   return sheet.mounted
     ? sheet.peak
     : Math.max(
         sheet.peak,
-        window.screen?.height || 0,
-        window.innerHeight || 0,
-        window.visualViewport?.height || 0
+        view.screen?.height || 0,
+        view.innerHeight || 0,
+        view.visualViewport?.height || 0
       )
 }
 
 // Closed sheets can read the last resize without forcing layout.
 export function getVisibleViewportHeight(): number {
-  return typeof window === 'undefined' ? 0 : viewport(window).sheet.visible
+  const view = sheetView()
+  return view ? viewport(view).sheet.visible : 0
 }
 
 function getViewportInset(offsetTop: number): number {
-  const viewport = globalThis.window?.visualViewport
+  const viewport = sheetView()?.visualViewport
   return viewport
     ? Math.max(
         0,
@@ -124,8 +125,7 @@ export function getWebKeyboardResizeHeight(): number {
 }
 
 export function getWebVisualViewportOffsetTop(): number {
-  if (typeof window === 'undefined') return 0
-  return Math.max(0, Math.round(window.visualViewport?.offsetTop || 0))
+  return Math.max(0, Math.round(sheetView()?.visualViewport?.offsetTop || 0))
 }
 
 /**
@@ -137,7 +137,7 @@ export function getWebKeyboardBottomInset(): number {
 }
 
 export function dismissEditable() {
-  const active = sheetDocument()?.activeElement as NonNullable<
+  const active = DocumentMarker.owner()?.activeElement as NonNullable<
     ParentNode['parentElement']
   > | null
   if (isEditableElement(active)) active?.blur?.()
@@ -147,7 +147,7 @@ export function observeSheetKeyboard(update: (editable: boolean) => void) {
   const view = sheetView()
   const vv = view?.visualViewport
   if (!view || !vv) return
-  const notify = () => update(isEditableElement(sheetDocument().activeElement))
+  const notify = () => update(isEditableElement(DocumentMarker.owner()!.activeElement))
   // Safari pans the visual viewport during focus even after its height has settled.
   vv.addEventListener('resize', notify)
   vv.addEventListener('scroll', notify)
@@ -172,23 +172,36 @@ export function observeFocusedInput(schedule: () => void) {
   }
 }
 
-export function measureFocusedInput(host: unknown) {
-  const node = host as NonNullable<ParentNode['parentElement']> | undefined
+export function revealFocusedInput(host: unknown, occludedHeight: number) {
+  const node = host as SheetScroller | undefined
   const active = node?.ownerDocument.activeElement
   if (!node || !active || !isEditableElement(active) || !node.contains(active)) return
-  return {
-    activeRect: active.getBoundingClientRect(),
-    nodeRect: node.getBoundingClientRect(),
-    top: node.scrollTop,
-    max: Math.max(0, node.scrollHeight - node.clientHeight),
-    scroll(top: number) {
-      node.scrollTop = top
-    },
+  const activeRect = active.getBoundingClientRect()
+  const nodeRect = node.getBoundingClientRect()
+  const top = node.scrollTop
+  const max = Math.max(0, node.scrollHeight - node.clientHeight)
+  const keyboardHeight = Math.max(occludedHeight, getWebKeyboardBottomInset())
+  if (keyboardHeight <= 0) return
+
+  const margin = 12
+  const keyboardTop = getStableLayoutViewportHeight() - keyboardHeight
+  const visibleTop = nodeRect.top + margin
+  const visibleBottom = Math.min(nodeRect.bottom, keyboardTop) - margin
+  let next = top
+  if (activeRect.bottom > visibleBottom) {
+    next += Math.ceil(activeRect.bottom - visibleBottom)
+  } else if (activeRect.top < visibleTop) {
+    next -= Math.ceil(visibleTop - activeRect.top)
   }
+
+  next = Math.max(0, Math.min(max, next))
+  if (next === top) return
+  node.scrollTop = next
+  return next
 }
 
 export function suspendSheetSelection() {
-  const doc = sheetDocument()
+  const doc = DocumentMarker.owner()!
   const style = doc.createElement('style')
   style.textContent =
     ':root * { user-select: none !important; -webkit-user-select: none !important; }'
@@ -200,7 +213,7 @@ export function sheetEscapeTarget(host: unknown): {
   doc: React.ComponentRef<'span'>['ownerDocument']
   listen(escape: (event: KeyboardEvent) => void): () => void
 } {
-  const doc = (host as ParentNode | null)?.ownerDocument ?? sheetDocument()
+  const doc = (host as ParentNode | null)?.ownerDocument ?? DocumentMarker.owner()!
   const view = doc.defaultView
   return {
     doc,

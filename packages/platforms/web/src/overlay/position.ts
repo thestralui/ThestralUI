@@ -1,3 +1,26 @@
+import { getBrowserWindow } from '../environment/browserMedia'
+
+// A portaled trigger and its floating content may belong to different windows.
+type PopupAnchor = NonNullable<ReturnType<PopupSize['frame']['querySelector']>>
+export function isPopupAnchor(node: unknown): node is PopupAnchor {
+  const host = getBrowserWindow()
+  if (!host?.Element) return false
+  const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.Element ?? host.Element)
+}
+
+export function isPopupFrame(node: unknown): node is PopupSize['frame'] {
+  const host = getBrowserWindow()
+  if (!host?.HTMLElement) return false
+  const owner = (node as PopupAnchor | null)?.ownerDocument?.defaultView
+  return node instanceof (owner?.HTMLElement ?? host.HTMLElement)
+}
+
+export function popupChild(floating: PopupSize['frame']): PopupSize['frame'] | undefined {
+  const frame = floating.firstChild
+  return isPopupFrame(frame) ? frame : undefined
+}
+
 export function observePosition<
   T extends Pick<HTMLDivElement, 'addEventListener' | 'removeEventListener'>,
 >(

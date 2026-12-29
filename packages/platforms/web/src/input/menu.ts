@@ -133,7 +133,7 @@ export function selectionEvent(type: string, target: unknown) {
   return event
 }
 
-export function activeMenuItem(host: unknown) {
+export function activeMenuItem(host: unknown): Anchor | null | undefined {
   const root = (host as MenuItem | null)?.getRootNode() as Owner | ShadowRoot | undefined
   return root?.activeElement
 }
