@@ -701,7 +701,7 @@ export const PopoverContent = createStyledHOC(
       )
     }
 
-    // Adapt only publishes the body. The selected target owns its createFrontendViews('host').
+    // Adapt only publishes the body. The selected target owns its renderer.
     if (
       !isWeb &&
       !context.breakpointActive &&
