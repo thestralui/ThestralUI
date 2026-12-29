@@ -251,17 +251,17 @@ export const App = () => (
       outputStyle: 'inline',
     }
     // Another project finishes loading before the first project's host is made.
-    const runtime = globalThis as typeof globalThis & {
-      __thestraluiConfig?: ThestralUIProjectInfo['thestraluiConfig']
-    }
-    const previous = runtime.__thestraluiConfig
+    const runtime = (
+      globalThis as Record<symbol, { config?: ThestralUIProjectInfo['thestraluiConfig'] }>
+    )[Symbol.for('thestralui.runtime')]
+    const previous = runtime.config
     expect(previous).toBeDefined()
     onTestFinished(async () => {
       await loadThestralUIFromModules(
         { platform: 'web', components: [] },
         { config: { default: previous }, components: [] }
       )
-      expect(runtime.__thestraluiConfig).toBe(previous)
+      expect(runtime.config).toBe(previous)
     })
     const other = await loadThestralUIFromModules(
       { platform: 'web', components: [] },
@@ -276,7 +276,7 @@ export const App = () => (
         components: [],
       }
     )
-    expect(runtime.__thestraluiConfig).toBe(other.thestraluiConfig)
+    expect(runtime.config).toBe(other.thestraluiConfig)
     expect(other.thestraluiConfig!.media.sm).toEqual({ maxWidth: 4321 })
     const { plan, output } = compile(source, 'web', {
       animationDriver: nonCssDriver,
@@ -307,7 +307,7 @@ export const App = () => (
     expect(plan.css).toContain('padding:16px')
     expect(plan.css).toContain('@media (min-width: 640px)')
     expect(plan.css).not.toContain('4321px')
-    expect(runtime.__thestraluiConfig).toBe(other.thestraluiConfig)
+    expect(runtime.config).toBe(other.thestraluiConfig)
   })
 
   test('extracts static styles while retaining a dynamic style prop on the ThestralUI component', () => {
