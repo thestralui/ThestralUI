@@ -30,6 +30,7 @@ import { bindNativeStyleEngine } from '@thestralui/ui/runtime/ports/nativeStyleE
 import * as nativeStyleEngineHost from './styling/helpers/nativeStyleEngine'
 import { bindResolveNativeUnits } from '@thestralui/ui/runtime/ports/resolveNativeUnits'
 import * as resolveNativeUnitsHost from './styling/helpers/resolveNativeUnits'
+import { bindLayoutEffect } from '@thestralui/ui/runtime/layout-effect'
 import { bindRuntimeEnvironment } from '@thestralui/ui/runtime/environment'
 import { bindRuntimeHookPortsCommon } from '@thestralui/ui/runtime/hook-ports'
 import * as defaultDirectionHost from './direction/defaultDirection'
@@ -129,9 +130,9 @@ export function installBindings() {
     resolveNativeUnits: resolveNativeUnitsHost.resolveNativeUnits,
   })
   bindFontVariables({ fontVariables: fontVariablesHost.fontVariables })
+  bindLayoutEffect(ConstantsindexHost.useIsomorphicLayoutEffect)
   bindRuntimeEnvironment({
     normalizeColor,
-    useIsomorphicLayoutEffect: ConstantsindexHost.useIsomorphicLayoutEffect,
     platformMatches: ConstantsindexHost.platformMatches,
     getPlatformDriver: ConstantsindexHost.getPlatformDriver,
     isAndroid: ConstantsindexHost.isAndroid,
