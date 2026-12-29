@@ -565,7 +565,7 @@ mod tests {
 
     #[test]
     fn parses_the_shape_the_skins_are_authored_in() {
-        // straight from code/ui/thestralui/src/components/Button.tsx
+        // straight from packages/ui/src/components/actions/button/button.skin.tsx
         assert_eq!(
             parts("background hover:background-hover press:background-press"),
             (

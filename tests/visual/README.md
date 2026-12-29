@@ -107,7 +107,7 @@ The explicit update writes `../../tests/visual/baselines-native/<set>/<configura
 | `@thestralui/native-nav-theme/tabs` — `NavigationTabs`, `NavigationAccessoryButton`, `NavigationScrollContent` | Tab bar with badge, separate accessory case and registered list content. The navigation package selects system bars and native tabs on iOS 26 and drawn bars and JS tabs on Android. |
 | `thestralui` — `Sheet` with `native`, `Input` | Presented medium (50%), large (100%) and fit-to-content sheets. `TextFieldFocused` shows the focused editor and software keyboard. |
 
-The glass package’s `InputControls` and `InteractionMenu` modules expose the named controls above. Its internal `PresentationSurface` and `PresentationPortal` implement the provider’s fallback dialogs and compact sheets. Only the public `Sheet` API exposes configurable detents. The phone single-select cases are `SystemPickerMenu` and `PopUpButton`. Neither package exports a standalone phone `Select`. The [styled Select’s native option](../../code/ui/select/src/types.tsx) targets the web.
+The glass package exposes the named input controls and menus above. Its internal `PresentationSurface` and `PresentationPortal` implement the provider’s fallback dialogs and compact sheets. Only the public `Sheet` API exposes configurable detents. The phone single-select cases are `SystemPickerMenu` and `PopUpButton`. Neither package exports a standalone phone `Select`. The [styled Select’s native option](../../packages/ui/src/components/forms/select/select.types.tsx) targets the web.
 
 The remaining runtime exports have no independent system control to capture on these phones.
 
