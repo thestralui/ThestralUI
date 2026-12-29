@@ -387,8 +387,8 @@ export class ThestralUIPlugin {
 
           ...(this.options.useReactNativeWebLite
             ? [
-                ['react-native$', '@thestralui/web/react-native-web-lite'],
-                ['react-native-web$', '@thestralui/web/react-native-web-lite'],
+                ['react-native$', '@thestralui/web/react-native-compat/index'],
+                ['react-native-web$', '@thestralui/web/react-native-compat/index'],
               ]
             : [
                 ['react-native$', 'react-native-web'],

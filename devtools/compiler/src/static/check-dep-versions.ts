@@ -568,11 +568,7 @@ function check(path: string): {
   dependencies: Dependencies
 } {
   const options: Options = {
-    includeDepPattern: [
-      'thestralui',
-      'react-native-web-lite',
-      'react-native-web-internals',
-    ],
+    includeDepPattern: ['thestralui'],
   }
 
   if (

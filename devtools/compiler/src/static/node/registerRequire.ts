@@ -246,7 +246,7 @@ export function registerRequire(
 
     if (platform === 'native' && path === 'react-native') {
       if (!nativeModule) {
-        const host = og.apply(this, ['@thestralui/web/react-native-web-lite'])
+        const host = og.apply(this, ['@thestralui/web/react-native-compat/index'])
         const device = nativePlatform || process.env.EXPO_OS || 'ios'
         nativeModule = {
           ...host,
@@ -258,7 +258,7 @@ export function registerRequire(
     }
 
     if (
-      path === '@thestralui/web/react-native-web-lite' ||
+      path === '@thestralui/web/react-native-compat/index' ||
       path === 'react-native' ||
       path.startsWith('react-native/') ||
       path === 'react-native-web' ||
@@ -267,7 +267,7 @@ export function registerRequire(
       try {
         return og.apply('react-native')
       } catch {
-        return og.apply(this, ['@thestralui/web/react-native-web-lite'])
+        return og.apply(this, ['@thestralui/web/react-native-compat/index'])
       }
     }
 

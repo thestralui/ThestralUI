@@ -553,8 +553,8 @@ export async function esbuildWatchFiles(entry: string, onChanged: () => void) {
     write: false,
 
     alias: {
-      'react-native-web': '@thestralui/web/react-native-web-lite',
-      'react-native': '@thestralui/web/react-native-web-lite',
+      'react-native-web': '@thestralui/web/react-native-compat/index',
+      'react-native': '@thestralui/web/react-native-compat/index',
     },
 
     plugins: [

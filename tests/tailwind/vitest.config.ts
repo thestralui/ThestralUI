@@ -6,7 +6,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'react-native': '@thestralui/web/react-native-web-lite',
+      'react-native': '@thestralui/web/react-native-compat/index',
     },
   },
   test: {

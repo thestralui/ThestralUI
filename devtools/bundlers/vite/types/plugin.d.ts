@@ -3,7 +3,7 @@ import type { Plugin, PluginOption } from 'vite';
 import type { ViteThestralUILoader } from './loadThestralUI.js';
 import { type ZeroIslandBuildContext } from './zeroRuntime.js';
 type AliasOptions = {
-    /** use @thestralui/web/react-native-web-lite, 'without-animated' for smaller bundle */
+    /** use @thestralui/web/react-native-compat/index, 'without-animated' for smaller bundle */
     rnwLite?: boolean | 'without-animated';
     /** alias both React Native SVG spellings to @thestralui/web/svg */
     svg?: boolean;

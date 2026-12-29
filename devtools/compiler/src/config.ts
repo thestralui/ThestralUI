@@ -138,7 +138,7 @@ export interface ThestralUIBuildOptions {
   inlineProps?: Set<string>
 
   /**
-   * Use react-native-web-lite for better tree shaking on web.
+   * Use the browser compatibility entry for better tree shaking on web.
    * Set to 'without-animated' to exclude animated components.
    */
   useReactNativeWebLite?: boolean | 'without-animated'

@@ -70,7 +70,8 @@ function resolvePackageEntry(packageName: string, format: 'esm' | 'cjs') {
   const packageJsonPath = nodeRequire.resolve(`${scope}/${name}/package.json`)
   const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf-8'))
   const packageRoot = dirname(packageJsonPath)
-  const exportEntry = packageJson.exports?.[`./${subpath.join('/')}`]
+  const route = subpath.join('/')
+  const exportEntry = packageJson.exports?.[`./${route}`] ?? packageJson.exports?.['./*']
 
   const esmEntry =
     exportEntry?.import ||
@@ -79,7 +80,7 @@ function resolvePackageEntry(packageName: string, format: 'esm' | 'cjs') {
     packageJson.module
 
   if (typeof esmEntry === 'string') {
-    return join(packageRoot, esmEntry)
+    return join(packageRoot, esmEntry.replace('*', route))
   }
 
   return nodeRequire.resolve(packageName)
@@ -936,11 +937,11 @@ export async function loadComponentsInner(
             },
             alias: {
               'react-native': resolvePackageEntry(
-                '@thestralui/web/react-native-web-lite',
+                '@thestralui/web/react-native-compat/index',
                 format
               ),
-              '@thestralui/web/react-native-web-lite': resolvePackageEntry(
-                '@thestralui/web/react-native-web-lite',
+              '@thestralui/web/react-native-compat/index': resolvePackageEntry(
+                '@thestralui/web/react-native-compat/index',
                 format
               ),
               '@thestralui/web/react-native-web-internals': resolvePackageEntry(
@@ -1086,11 +1087,11 @@ export function loadComponentsInnerSync(
             },
             alias: {
               'react-native': resolvePackageEntry(
-                '@thestralui/web/react-native-web-lite',
+                '@thestralui/web/react-native-compat/index',
                 'esm'
               ),
-              '@thestralui/web/react-native-web-lite': resolvePackageEntry(
-                '@thestralui/web/react-native-web-lite',
+              '@thestralui/web/react-native-compat/index': resolvePackageEntry(
+                '@thestralui/web/react-native-compat/index',
                 'esm'
               ),
               '@thestralui/web/react-native-web-internals': resolvePackageEntry(

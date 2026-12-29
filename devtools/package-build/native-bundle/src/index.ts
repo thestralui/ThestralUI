@@ -65,7 +65,9 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
     external: extraExternal = [],
   } = options
 
-  const lite = fileURLToPath(import.meta.resolve('@thestralui/web/react-native-web-lite'))
+  const lite = fileURLToPath(
+    import.meta.resolve('@thestralui/web/react-native-compat/index')
+  )
   const entryPath = resolve(cwd, entry)
 
   const defaultDefine = {
@@ -75,7 +77,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
   }
 
   // For test bundles, the test runner supplies react-native.
-  // For production bundles, bundle react-native-web-lite
+  // For production bundles, bundle the browser compatibility layer
   // Note: react and all its subpaths (jsx-runtime, compiler-runtime, etc.) must be external
   const external = (
     isTest
@@ -86,7 +88,7 @@ export async function bundleNative(options: BundleOptions): Promise<void> {
           /^react-native-worklets($|\/)/,
           // safe-area-context is a native runtime dep provided by the app; its
           // source imports TurboModuleRegistry from react-native, which the
-          // react-native-web-lite alias doesn't export. externalize so the bundler
+          // browser alias doesn't export. externalize so the bundler
           // doesn't try to resolve it (same as reanimated/worklets above).
           /^react-native-safe-area-context($|\/)/,
           // Reanimated's internal code requires react-native/Libraries/Renderer/shims/ReactFabric

@@ -226,7 +226,7 @@ function getESBuildConfig(
         setup(build) {
           if (platform === 'native') {
             const lite = JSON.stringify(
-              nodeRequire.resolve('@thestralui/web/react-native-web-lite')
+              nodeRequire.resolve('@thestralui/web/react-native-compat/index')
             )
             build.onResolve({ filter: /^react-native$/ }, () => ({
               path: 'react-native',
@@ -271,7 +271,7 @@ export const { PlatformColor, DynamicColorIOS } = getNativeColorFactories(${devi
             return {
               path: args.path.replace(
                 /^react-native/,
-                '@thestralui/web/react-native-web-lite'
+                '@thestralui/web/react-native-compat/index'
               ),
               external: true,
             }

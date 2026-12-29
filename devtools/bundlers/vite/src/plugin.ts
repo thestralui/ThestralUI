@@ -461,7 +461,7 @@ function createNativeEvaluationPlugin(
 ): Plugin {
   const facadeId = '\0thestralui-native-evaluation'
   const modules = new Map([
-    [facadeId, '@thestralui/web/react-native-web-lite'],
+    [facadeId, '@thestralui/web/react-native-compat/index'],
     [`${facadeId}:core`, 'thestralui/native'],
     [`${facadeId}:thestralui`, 'thestralui/native'],
   ])
@@ -557,7 +557,7 @@ function addIfInstalled(
 }
 
 type AliasOptions = {
-  /** use @thestralui/web/react-native-web-lite, 'without-animated' for smaller bundle */
+  /** use @thestralui/web/react-native-compat/index, 'without-animated' for smaller bundle */
   rnwLite?: boolean | 'without-animated'
   /** alias both React Native SVG spellings to @thestralui/web/svg */
   svg?: boolean
@@ -569,10 +569,14 @@ type AliasEntry = { find: string | RegExp; replacement: string }
 // the web export map because require.resolve would select its CommonJS build.
 function webEntry(route: string) {
   const manifest = resolve('@thestralui/web/package.json')
-  const target = _pluginRequire(manifest).exports[`./${route}`]
+  const routes = _pluginRequire(manifest).exports
+  const target = routes[`./${route}`] ?? routes['./*']
   const esm = target.browser ?? target.import
   return normalizePath(
-    path.resolve(path.dirname(manifest), typeof esm === 'string' ? esm : esm.import)
+    path.resolve(
+      path.dirname(manifest),
+      (typeof esm === 'string' ? esm : esm.import).replace('*', route)
+    )
   )
 }
 
@@ -618,8 +622,8 @@ export function thestraluiAliases(options: AliasOptions = {}): AliasEntry[] {
   if (options.rnwLite) {
     const rnwl = webEntry(
       options.rnwLite === 'without-animated'
-        ? 'react-native-web-lite/without-animated'
-        : 'react-native-web-lite'
+        ? 'react-native-compat/without-animated'
+        : 'react-native-compat/index'
     )
     const base = path.dirname(rnwl)
     // Only redirect deep modules that the lightweight implementation supplies.
