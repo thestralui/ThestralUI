@@ -41,7 +41,7 @@ The root reads the active background color. The title and description read the a
 
 ## API
 
-[Packed declaration table](./props.generated.md) · [Package signatures](../../../../repo/ci/gates/api/reports/thestralui--empty.api) · [Measured size band](../../../../tests/perf/web/private-size-bands.json)
+[Packed declaration table](./props.generated.md) · [Private entry](../../../../packages/ui/src/components/feedback/empty/index.ts) · [Measured size band](../../../../tests/perf/web/private-size-bands.json)
 
 ## Evidence
 

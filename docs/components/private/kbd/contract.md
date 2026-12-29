@@ -35,7 +35,7 @@ The enclosing theme supplies foreground, background and border colors. Size vari
 
 ## API
 
-[Packed declaration table](./props.generated.md) · [Export signatures](../../../../repo/ci/gates/api/reports/thestralui--kbd.api)
+[Packed declaration table](./props.generated.md) · [Private entry](../../../../packages/ui/src/components/typography/kbd/index.ts)
 
 ## Evidence
 

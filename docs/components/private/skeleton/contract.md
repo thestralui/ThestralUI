@@ -38,7 +38,7 @@ The active theme provides the surface and highlight colors. Size tokens control 
 ## API
 
 - [Packed declaration table](props.generated.md)
-- [Export signatures](../../../../repo/ci/gates/api/reports/thestralui--skeleton.api)
+- [Private entry](../../../../packages/ui/src/components/feedback/skeleton/index.ts)
 
 ## Evidence
 

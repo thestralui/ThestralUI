@@ -47,7 +47,7 @@ TagGroup has two selection signatures. Omitting `type` or specifying
 with the empty string representing an empty selection.
 
 - [Packed declaration table](props.generated.md)
-- [Package API report](../../../../repo/ci/gates/api/reports/thestralui--chip.api)
+- [Private entry](../../../../packages/ui/src/components/actions/chip/index.ts)
 
 ## Evidence
 

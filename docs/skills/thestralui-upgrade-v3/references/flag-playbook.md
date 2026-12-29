@@ -2,7 +2,7 @@
 
 Every row in the flat-values report is one of four assessments or a flag
 code. This is what each one means operationally and what you do about it.
-See the [codemod README](https://github.com/thestralui/ThestralUI/blob/main/devtools/cli/codemod-flat-values/README.md)
+See the [codemod README](https://github.com/thestralui/ThestralUI/blob/main/docs/reference/guides/codemod-flat-values.md)
 for the complete flag definitions.
 
 ## Assessments

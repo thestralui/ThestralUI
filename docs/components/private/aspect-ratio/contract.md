@@ -35,7 +35,7 @@ The size variant resolves a width from the configured size scale. The frame uses
 
 ## API
 
-[Packed declaration table](props.generated.md) and [entry signatures](../../../../repo/ci/gates/api/reports/thestralui--aspect-ratio.api).
+[Packed declaration table](props.generated.md) and [Private entry](../../../../packages/ui/src/components/layout/aspect-ratio/index.ts).
 
 ## Evidence
 

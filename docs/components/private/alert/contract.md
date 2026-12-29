@@ -39,7 +39,7 @@ The active light or dark theme supplies the severity palette. The message and di
 
 ## API
 
-[Packed declaration table](props.generated.md) and [package export report](../../../../repo/ci/gates/api/reports/thestralui--alert.api).
+[Packed declaration table](props.generated.md) and [Private entry](../../../../packages/ui/src/components/feedback/alert/index.ts).
 
 ## Evidence
 

@@ -40,7 +40,7 @@ Trail text uses the active theme, including nested themes. The size prop selects
 
 ## API
 
-[Packed declaration table](props.generated.md) · [Package signatures](../../../../repo/ci/gates/api/reports/thestralui--breadcrumbs.api)
+[Packed declaration table](props.generated.md) · [Private entry](../../../../packages/ui/src/components/navigation/breadcrumbs/index.ts)
 
 ## Evidence
 
