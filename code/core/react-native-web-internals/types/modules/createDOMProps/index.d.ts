@@ -1,12 +1,5 @@
-/**
- * Copyright (c) Nicolas Gallagher.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- *
- * @noflow
- */
 import { type StyleObject } from '@thestralui/web';
-export declare const stylesFromProps: WeakMap<any, StyleObject[]>;
-export declare const createDOMProps: (elementType: any, props: any, options?: any) => any;
+export type { StyleObject };
+export { stylesFromProps } from './convert.js';
+export declare function createDOMProps(elementType: any, props: any, options?: any): Record<string, any>;
 //# sourceMappingURL=index.d.ts.map

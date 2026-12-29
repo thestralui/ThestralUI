@@ -7,6 +7,7 @@
  * @flow
  */
 export type Modality = 'keyboard' | 'mouse' | 'touch' | 'pen';
+export declare function retainModality(): () => void;
 export declare function getActiveModality(): Modality;
 export declare function getModality(): Modality;
 export declare function addModalityListener(listener: (arg0: {
