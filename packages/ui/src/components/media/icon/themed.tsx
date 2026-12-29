@@ -1,14 +1,11 @@
 'use client'
 
-import {
-  getTokenValue,
-  getVariable,
-  isWeb,
-  useTheme,
-  type FontSizeTokens,
-  type ResolveVariableAs,
-} from '@thestralui/core'
-import { getFontSize } from '@thestralui/font-size'
+import { getTokenValue } from '../../../styling/config'
+import { getVariable } from '../../../styling/createVariable'
+import { isWeb } from '../../../runtime/environment'
+import { useTheme } from '../../../styling/theme/useTheme'
+import type { FontSizeTokens, ResolveVariableAs } from '../../../styling/types/types'
+import { getFontSize } from '../../../styling/typography/size/index'
 
 import type { FC } from 'react'
 import type { IconProps } from './IconProps'

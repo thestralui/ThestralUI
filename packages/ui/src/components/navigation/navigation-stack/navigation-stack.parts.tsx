@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { ExpandedSplit } from './navigation-layout'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { systemStackTheme } from './system-stack-theme'
-import { screenLayout } from './screen-layout'
+import { getScreenLayout } from './screen-layout'
 import { useStackHosts } from './stack-hosts'
 import { useNativeNavigationTheme } from './use-native-navigation-theme'
 
@@ -28,7 +28,7 @@ export function NavigationStack({
     <Navigator
       theme={systemStackTheme(theme)}
       screens={screens}
-      layout={screenLayout}
+      layout={getScreenLayout()}
       transition={preferCrossFade ? 'fade' : reducedMotion ? 'none' : transition}
     />
   )

@@ -1,4 +1,4 @@
-import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../../../runtime/environment'
 import { Platform } from './navigation-primitives'
 
 export function navigationCapsuleBackground(card: string) {

@@ -43,7 +43,13 @@ export function hasSystemPresentation(control: 'Sheet' | 'Popover' = 'Sheet') {
   return getNativeCapabilities().platform === 'ios' && !!controlHost(control)
 }
 
-const presentations = createPresentationHosts((name) => nativeControlView(name))
+function presentationHosts() {
+  return createPresentationHosts((name) => nativeControlView(name))
+}
+let hosts: ReturnType<typeof presentationHosts> | undefined
+function presentations() {
+  return (hosts ??= presentationHosts())
+}
 function readTag(source: unknown) {
   return findNodeHandle(source as Parameters<typeof findNodeHandle>[0])
 }
@@ -51,7 +57,7 @@ function readTag(source: unknown) {
 export function SystemPresentation(props: SystemPresentationProps) {
   // Report a missing registration before looking up the theme or mounting
   // any children in the presenting window.
-  if (!controlHost(presentations[props.kind].name)) return null
+  if (!controlHost(presentations()[props.kind].name)) return null
   return <MountedPresentation {...props} />
 }
 
@@ -185,7 +191,7 @@ function MountedPresentation({
       if (!open) onDismiss?.()
     }
   }, [revision, open, onDismiss])
-  const { Host } = presentations[kind]
+  const { Host } = presentations()[kind]
   const width = viewport?.width ?? window.width
   const height = viewport?.height ?? window.height
   // PopupWindow measures its content. Give Yoga the available width on the

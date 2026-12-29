@@ -12,7 +12,7 @@ import {
   type GetProps,
   type ThestralUIElement,
 } from '../../../styling/types/types'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { CloseMark } from '../../media/icon/control-symbol'
 import { RovingFocusGroup } from '../../../behaviors/focus/RovingFocusGroup'

@@ -1,4 +1,4 @@
-import { GlassButton } from '../button/glass-button'
+import { GlassButton } from './glass-button'
 import type { SystemFilterChipProps } from './system-filter-chip'
 export type { SystemFilterChipProps } from './system-filter-chip'
 

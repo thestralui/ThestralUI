@@ -38,12 +38,12 @@ import {
   SafeAreaInsetsContext,
 } from './use-safe-area-insets.native'
 
-const safeArea = getSafeArea()
 function useLocalFrame() {
   return useContext(SafeAreaFrameContext)
 }
 
 function useSafeBottom() {
+  const safeArea = getSafeArea()
   // Providers are scoped to individual windows. Prefer their pair of values
   // over a snapshot last published by a sibling or a dismissed modal.
   const [useFrame] = useState(() => safeArea.state.useSafeAreaFrame ?? useLocalFrame)

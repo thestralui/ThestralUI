@@ -13,3 +13,9 @@ export function bindRuntimeOverlayDismissal(host: {
 }) {
   ;({ nextDismissalOrder, registerDismissal, ownsDismissal } = host)
 }
+
+export let subscribeBack: (listener: () => boolean) => (() => void) | undefined
+
+export function bindBackHandler(subscribe: typeof subscribeBack) {
+  subscribeBack = subscribe
+}

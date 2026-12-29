@@ -4,8 +4,13 @@ import { processColor } from '../../../styling/ports/native-host'
 
 import { createGradient } from '../../../runtime/ports/gradient'
 
-export const platformGradient = createGradient(
+type Gradient = ReturnType<typeof createGradient>
+let gradient: Gradient | undefined
+export const platformGradient: Gradient = (...args) => {
+  gradient ??= createGradient(
   nativeControlView('Gradient'),
   () => !!getNativeCapabilities().modules.ThestralComponents?.linearBrush,
   (color) => processColor(color)
 )
+  return gradient(...args)
+}

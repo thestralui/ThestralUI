@@ -9,7 +9,6 @@ import { TouchPageIndicator } from './touch-page-indicator.native'
 import { loadGlassModules } from '../../../styling/ports/glass-modules'
 import { pageRange, type PageIndicatorProps } from './page-indicator.types'
 
-const { NativePageControl } = loadGlassModules()
 
 export function PageIndicator(props: PageIndicatorProps) {
   const { total, index } = pageRange(props.count, props.page)
@@ -17,6 +16,7 @@ export function PageIndicator(props: PageIndicatorProps) {
 }
 
 function VisiblePageIndicator(props: PageIndicatorProps) {
+    const { NativePageControl } = loadGlassModules()
   const [size, setSize] = useState<{ width: number; height: number }>()
   const direction = useDirection(props.direction, I18nManager.isRTL ? 'rtl' : 'ltr')
   const latest = useRef(0)

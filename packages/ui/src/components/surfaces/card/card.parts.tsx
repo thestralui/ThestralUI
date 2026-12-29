@@ -4,7 +4,7 @@ import { styled } from '../../../styling/styled'
 import { withStaticProperties } from '../../../styling/withStaticProperties'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import { isWeb } from '../../../runtime/environment'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import {
   shouldRenderNativePlatform,
   guardDrawnControl,

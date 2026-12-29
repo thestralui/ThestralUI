@@ -312,7 +312,10 @@ const NativeSelectFrame = styled(Text, {
   overflowWrap: 'anywhere',
 })
 const NativeSelect = NativeSelectFrame as any
-const selectHosts = isWeb ? /* @__PURE__ */ createFrontendViews('select') : null
+let hosts: ReturnType<typeof createFrontendViews> | undefined
+function getSelectHosts() {
+  return isWeb ? (hosts ??= createFrontendViews('select')) : null
+}
 
 type SelectGroupProps = SelectScopedProps<GetProps<typeof SelectGroupFrame>>
 
@@ -327,6 +330,7 @@ function NativeField({
 }: SelectScopedProps<{ children?: React.ReactNode; controlled: boolean }>) {
   const context = useSelectContext(scope)
   const itemParentContext = useSelectItemParentContext(scope)
+  const selectHosts = getSelectHosts()
   const [trigger, setTrigger] = React.useState<NativeTriggerState | null>(null)
   // Preserve the control props on a single group used as the native field.
   const groups = React.Children.toArray(children).filter(
@@ -414,6 +418,7 @@ function createSelectGroup() {
       const props: SelectGroupProps = propsIn
       const { scope, ...groupProps } = props
       const groupId = React.useId()
+      const selectHosts = getSelectHosts()
       const native = React.useContext(WebNativeGroup)
       const label =
         native &&

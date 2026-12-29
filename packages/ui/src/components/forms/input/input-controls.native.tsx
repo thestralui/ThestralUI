@@ -12,8 +12,8 @@ import {
   useState,
 } from 'react'
 import type { NativeSyntheticEvent } from '../../../styling/ports/native-host'
-import { formatControlMessage } from '../../../../../core/src/messages'
-import { inputRange } from '../../../../../core/src/controls/range'
+import { formatControlMessage } from '@thestralui/core/messages'
+import { inputRange } from '@thestralui/core/controls/range'
 import type {
   SystemDatePickerProps,
   SystemPickerProps,

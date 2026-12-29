@@ -1,4 +1,4 @@
-import { formatControlMessage } from '../../../../../core/src/messages'
+import { formatControlMessage } from '@thestralui/core/messages'
 import { useState } from 'react'
 import { mapZoom, validMarker } from './map-projection'
 import type { MapProps } from '../../actions/system-service-button/system-service-types'

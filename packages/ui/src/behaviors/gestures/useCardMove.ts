@@ -14,7 +14,7 @@ type Move<Control> = { source: Control; value: string; finish(): void }
 export function createUseCardMove<
   Control extends { focus(): void },
   Owner extends object,
->(host: {
+>(getHost: () => {
   ownerOf(control: Control): Owner
   observe(owner: Owner, sync: () => void): () => void
   announce(owner: Owner): void
@@ -26,6 +26,7 @@ export function createUseCardMove<
     control: Control | null,
     { value, onDrop, onDragChange }: CardMoveOptions
   ) {
+    const host = getHost()
     const [move, setMove] = useState<Move<Control>>()
     const source = move?.source === control
     const action = source

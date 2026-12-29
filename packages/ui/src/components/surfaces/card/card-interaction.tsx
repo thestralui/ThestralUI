@@ -20,7 +20,6 @@ export function SwipeActionRow({ fallback, onOpen }: SwipeActionProps) {
   return <>{fallback(onOpen)}</>
 }
 
-const useCardMove = /* @__PURE__ */ createUseCardMove(cardMoveHost)
 // These web-only actions accept provider overrides without requiring new keys
 // from applications that supply their own message catalog.
 const moveLabels = {
@@ -28,6 +27,8 @@ const moveLabels = {
   'card.cancelMove': 'Cancel move',
   'card.dropHere': 'Drop here',
 }
+
+const useCardMove = createUseCardMove(() => cardMoveHost)
 
 function CardMoveAction({
   label,

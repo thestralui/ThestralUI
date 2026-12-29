@@ -1,5 +1,5 @@
 'use client'
-import { inputRange } from '../../../../../core/src/controls/range'
+import { inputRange } from '@thestralui/core/controls/range'
 import { fieldValue } from '../../../runtime/ports/input-controls'
 import { controlElements as html, Frame, common } from '../input/input-controls'
 import type { SystemSliderProps } from './system-slider.types'

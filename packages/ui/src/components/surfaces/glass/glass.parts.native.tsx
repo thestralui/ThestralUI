@@ -16,8 +16,6 @@ import { nativeGlassLayout, useMaterialColor } from '../../../hooks/native-appea
 import { useReduceTransparency } from '../../../hooks/material-transparency.native'
 import type { GlassComponent, GlassGroupProps, GlassProps } from './glass.types'
 
-const hosts = loadGlassModules()
-const { GlassView, GlassContainer } = hosts
 const Frame = styled(YStack, { displayName: 'Glass' })
 const Group = styled(YStack, { displayName: 'GlassGroup' })
 
@@ -31,6 +29,7 @@ const LiquidFrame = materialFrame(
     nativePressFeedback: _nativePressFeedback,
     ...props
   }) {
+    const { GlassView, usesSystemMaterial } = loadGlassModules()
     const reduced = useReduceTransparency(solidColor != null)
     const tintColor = useMaterialColor(
       reduced && solidColor != null ? solidColor : materialColor
@@ -40,7 +39,7 @@ const LiquidFrame = materialFrame(
     return (
       <GlassView
         {...props}
-        {...(hosts.usesSystemMaterial && { materialCorners })}
+        {...(usesSystemMaterial && { materialCorners })}
         tintColor={tintColor}
         colorScheme={materialAppearance}
       />
@@ -62,6 +61,7 @@ const LiquidFrame = materialFrame(
 )
 
 function NativeGlassGroup({ style, ...props }: any) {
+  const { GlassContainer } = loadGlassModules()
   return (
     <GlassContainer
       {...props}
@@ -110,7 +110,7 @@ export const Glass: GlassComponent = withStaticProperties(
       ...rest
     } = props
     const responds = interactive && hasGlassAction(rest, children) && isGlassEnabled(rest)
-    const systemMaterial = hosts.usesSystemMaterial
+    const systemMaterial = loadGlassModules().usesSystemMaterial
     return (
       <LiquidFrame
         {...withPressFeedback(rest, responds && systemMaterial)}

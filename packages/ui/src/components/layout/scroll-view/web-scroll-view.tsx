@@ -18,7 +18,7 @@ function pageOffset(index: number) {
 // clean-room web ScrollView: an overflow-scrolling thestralui View that maps the
 // subset of the react-native ScrollView API that thestralui + its consumers use.
 // this replaces the previous dependency on react-native (aliased to
-// react-native-web-lite) so @thestralui/scroll-view no longer pulls react-native
+// react-native-web-lite) so thestralui/scroll-view no longer pulls react-native
 // into web bundles. the native implementation lives in ScrollView.native.tsx.
 
 export interface ScrollViewMethods {

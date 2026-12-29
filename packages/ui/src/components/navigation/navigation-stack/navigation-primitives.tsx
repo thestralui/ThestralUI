@@ -1,5 +1,14 @@
 import { containsLinkSelection } from '../../../runtime/ports/navigation-focus'
-import * as Browser from '../../../styling/ports/web-navigation'
+import { navigation as web } from '../../../styling/ports/web-navigation'
+export {
+  I18nManager,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from '../../../styling/ports/web-navigation'
 import {
   createElement,
   forwardRef,
@@ -15,8 +24,7 @@ import {
 
 import { wideNavigationWidth } from './navigation-layout'
 
-type Primitives = typeof Browser.navigation
-const web: Primitives = Browser.navigation
+type Primitives = typeof web
 type HoldEvent = Parameters<
   NonNullable<ComponentProps<Primitives['Pressable']>['onLongPress']>
 >[0]
@@ -42,8 +50,6 @@ export function PortraitImage({ uri, onError }: { uri: string; onError: () => vo
     },
   })
 }
-export const I18nManager: Primitives['I18nManager'] = web.I18nManager
-export const Platform: Primitives['Platform'] = web.Platform
 export const hideSearchKeyboard:
   | ((row: ComponentRef<Primitives['View']>, restoring?: boolean) => boolean)
   | undefined = undefined
@@ -107,8 +113,6 @@ export const Pressable: LinkComponent = forwardRef<
     </span>
   )
 })
-export const ScrollView: Primitives['ScrollView'] = web.ScrollView
-export const StyleSheet: Primitives['StyleSheet'] = web.StyleSheet
 type TextProps = ComponentProps<typeof web.Text>
 const headingDirection = { direction: 'inherit' } as const
 
@@ -129,7 +133,3 @@ export function Text(props: TextProps): ReactElement {
 export function enterKeyType() {
   return 'enter' as const
 }
-export const TextInput: Primitives['TextInput'] = web.TextInput
-export const View: Primitives['View'] = web.View
-export const useWindowDimensions: Primitives['useWindowDimensions'] =
-  web.useWindowDimensions

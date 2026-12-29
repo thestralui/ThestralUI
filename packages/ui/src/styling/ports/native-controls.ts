@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import type { NativePortalHostProps } from '@thestralui/contracts/overlay/portal'
 import type {
   NativeMenuAdapter as MenuAdapter,
@@ -18,7 +19,13 @@ export let controlHost: <Props extends object = Record<string, unknown>>(
 
 export let nativeControlView: <Props extends object = Record<string, unknown>>(
   name: NativeControl
-) => ComponentType<Props>
+) => ComponentType<Props> = function deferredControl<Props extends object>(name: NativeControl) {
+  let Host: ComponentType<Props> | undefined
+  return function NativeControlView(props: Props) {
+    Host ??= nativeControlView<Props>(name)
+    return createElement(Host, props)
+  }
+}
 
 export let controlText: (node: ReactNode) => string
 
@@ -83,13 +90,6 @@ export let getSafeArea: () => {
 }
 
 export let getPortal: () => { readonly state: { type: 'teleport' | 'legacy' | null } }
-
-export function bindControlViews(views: {
-  controlHost: typeof controlHost
-  nativeControlView: typeof nativeControlView
-}) {
-  ;({ controlHost, nativeControlView } = views)
-}
 
 export function bindStylingPortsNativeControls(host: {
   controlHost: typeof controlHost

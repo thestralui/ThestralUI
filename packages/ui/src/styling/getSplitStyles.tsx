@@ -1073,7 +1073,7 @@ function contributeProp(
 
   if (!isProd && process.env.NODE_ENV === 'development' && debug === 'verbose') {
     try {
-      log(` ✔️ expand complete`, keyInit)
+      log(` expand complete`, keyInit)
       log('style', { ...styleState.style })
       log('viewProps', { ...viewProps })
       log('transforms', styleState.transformAccumulator)

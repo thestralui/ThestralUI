@@ -1,6 +1,6 @@
 import { getTokenValue } from '../../../styling/config'
 import { type Token } from '../../../styling/types/types'
-import { GlassButton } from '../button/glass-button'
+import { GlassButton } from './glass-button'
 import type { GlassButtonProps } from '../../surfaces/glass/glass.types'
 
 export type SystemFilterChipProps = GlassButtonProps & {

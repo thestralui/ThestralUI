@@ -1,4 +1,4 @@
-import { inputRange } from '../../../../../core/src/controls/range'
+import { inputRange } from '@thestralui/core/controls/range'
 
 // Track thickness is shared with the native meter, including flat-color fallbacks.
 export const gaugeTrack = { linear: 4, capacity: 8 } as const

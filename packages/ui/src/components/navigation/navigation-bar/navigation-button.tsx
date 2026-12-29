@@ -1,5 +1,5 @@
 import { navRadius } from '../navigation-stack/navigation-stack.model'
-import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../../../runtime/environment'
 import {
   useCallback,
   useEffect,
@@ -20,12 +20,7 @@ import type {
   ViewStyle,
 } from '../../../styling/ports/native-host'
 import { useNativeNavigationTheme } from '../navigation-stack/use-native-navigation-theme'
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-} from '../navigation-stack/navigation-primitives'
+import { Platform, Pressable, View } from '../navigation-stack/navigation-primitives'
 
 export type {
   ColorValue,
@@ -225,7 +220,7 @@ export function NavigationButton({
   )
 }
 
-const styles = StyleSheet.create({
+const styles = {
   roundedClip: { borderRadius: navRadius.action, overflow: 'hidden', flexShrink: 1 },
   control: {
     alignItems: 'center',
@@ -236,4 +231,4 @@ const styles = StyleSheet.create({
     minHeight: 48,
     minWidth: 48,
   },
-})
+} as const

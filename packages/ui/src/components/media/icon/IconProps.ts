@@ -3,8 +3,10 @@ import type {
   GetFinalProps,
   SizeTokens,
   StackStyleBase,
-} from '@thestralui/core'
-import type { SvgProps } from './vectorProps'
+} from '../../../styling/types/types'
+import type { ComponentProps } from 'react'
+import type { Svg } from '../../../runtime/ports/vector'
+type SvgProps = ComponentProps<typeof Svg> & Pick<ComponentProps<'svg'>, 'style'>
 
 export interface IconStyleProps extends Omit<StackStyleBase, 'strokeWidth'> {
   size?: number | FontSizeTokens

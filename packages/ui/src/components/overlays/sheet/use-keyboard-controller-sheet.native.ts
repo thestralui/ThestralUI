@@ -19,11 +19,10 @@ import type {
 
 import { getConfigMaybe } from '../../../styling/config'
 
-const { observeKeyboard, dismiss } = createSheetKeyboard(Native)
-
 export function useKeyboardControllerSheet(
   options: KeyboardControllerSheetOptions
 ): KeyboardControllerSheetResult {
+  const [{ observeKeyboard, dismiss }] = useState(() => createSheetKeyboard(Native))
   const { enabled } = options
 
   const [keyboardHeight, setKeyboardHeight] = useState(0)

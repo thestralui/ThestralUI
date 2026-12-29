@@ -8,7 +8,7 @@ export const createNativeToast: CreateNativeToastsFn = (title, options) => {
   if (!burnt.isEnabled || !burnt.state.toast) {
     nativeControlFailure(
       'Toast',
-      "Missing native module Burnt. Import '@thestralui/native/setup-burnt' and rebuild the app."
+      "Missing native module Burnt. Call setupBurnt() and rebuild the app."
     )
     return false
   }

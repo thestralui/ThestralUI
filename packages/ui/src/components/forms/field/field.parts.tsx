@@ -468,7 +468,7 @@ function isEligibleRegistration(
   }
   const input = registration.inputRef?.current
   if (isWeb && isDisabledInput(input)) return false
-  return !canValidateInput(input) || isEligibleInput(input, formElement)
+  return !isWeb || !canValidateInput(input) || isEligibleInput(input, formElement)
 }
 
 function getNativeValidity(input: any, showValueMissing: boolean) {
@@ -693,7 +693,7 @@ const FieldComponent = createStyledHOC(
           }
           fallback ??= registration
           if (
-            canValidateInput(input)
+            isWeb && canValidateInput(input)
               ? shouldValidateInput(input) &&
                 !getNativeValidity(input, showValueMissing).valid
               : registration.required && !isFilled(readControl(registration))
@@ -726,7 +726,7 @@ const FieldComponent = createStyledHOC(
         const control = activeValidationControlRef.current
         if (!control || !isEligibleRegistration(control, formElementRef.current)) return
         const input = control.inputRef?.current
-        if (!setInputError(input, message)) return
+        if (!isWeb || !setInputError(input, message)) return
         ownedError.current = { input: input as HTMLInputElement, message }
       },
       [formElementRef]
@@ -770,7 +770,7 @@ const FieldComponent = createStyledHOC(
         let nativeState = createDefaultValidityState(true)
         let nativeMessage = ''
 
-        if (canValidateInput(input)) {
+        if (isWeb && canValidateInput(input)) {
           if (shouldValidateInput(input)) {
             nativeState = getNativeValidity(input, showValueMissing)
             nativeMessage = nativeState.valid === false ? inputError(input) : ''
@@ -789,7 +789,7 @@ const FieldComponent = createStyledHOC(
 
         const missingSuppressed =
           !showValueMissing &&
-          (canValidateInput(input)
+          (isWeb && canValidateInput(input)
             ? hasMissingValue(input) && nativeState.valid
             : representative?.required && !isFilled(readControl(representative)))
         const initialValue = initialValueRef.current

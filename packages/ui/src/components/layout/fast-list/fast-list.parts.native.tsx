@@ -36,7 +36,7 @@ import {
   setReadingOrder,
 } from '../../../runtime/ports/screen-reader'
 
-const { getReader, subscribeReader } = createScreenReaderStore(() => AccessibilityInfo)
+let readerStore: ReturnType<typeof createScreenReaderStore> | undefined
 const noReader = () => false
 const skipReader = () => () => {}
 // Leave room for the leading supplement when the first tab fits the viewport.
@@ -342,6 +342,8 @@ export function FastList<Item>(props: FastListProps<Item>) {
     rtl &&
     (!!list.snapToInterval || indexedStart) &&
     !list.onLoad
+  const { getReader, subscribeReader } =
+    readerStore ??= createScreenReaderStore(() => AccessibilityInfo)
   const systemReader = useSyncExternalStore(
     list.horizontal ? subscribeReader : skipReader,
     list.horizontal ? getReader : noReader,

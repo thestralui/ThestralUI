@@ -1,6 +1,6 @@
 import type { SystemStepperProps } from './system-stepper.types'
 import { InputHost } from '../segmented-control/system-segmented-control.ios'
-import { inputRange } from '../../../../../core/src/controls/range'
+import { inputRange } from '@thestralui/core/controls/range'
 export function SystemStepper(props: SystemStepperProps) {
   const range = inputRange(props.value, props.min, props.max, props.step ?? 1)
   return (

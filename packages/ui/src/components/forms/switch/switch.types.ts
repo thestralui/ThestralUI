@@ -1,5 +1,5 @@
 import type { GetProps } from '../../../styling/types/types'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type { ViewProps } from '../../../styling/types/native-view'
 import type { SwitchExtraProps as HeadlessSwitchExtraProps } from './switch.headless'
 import type {

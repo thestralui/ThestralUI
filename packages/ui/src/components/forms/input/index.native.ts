@@ -1,6 +1,6 @@
-export * from './Input.native'
-export * from './TextArea.native'
-export type { InputRef, InputTextContentType } from './types'
+export * from './input.parts.native'
+export * from './text-area.native'
+export type { InputRef, InputTextContentType } from './input.types'
 export type {
   InputNativeProps,
   InputIOSProps,
@@ -8,4 +8,4 @@ export type {
   InputDataDetectorTypes,
   InputReturnKeyType,
   InputKeyboardType,
-} from './InputNativeProps'
+} from './input-native-props'

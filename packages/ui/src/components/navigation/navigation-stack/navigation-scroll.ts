@@ -48,7 +48,7 @@ type ScrollTarget = {
 }
 type ScrollEvent = { nativeEvent: { contentOffset: { x: number; y: number } } }
 
-export function createNavigationScrollHook(systemHeader: boolean) {
+export function createNavigationScrollHook(useSystemHeader: boolean) {
   return function useNavigationScrollToTop(
     scrollRef: RefObject<ScrollTarget | null>,
     headerHeight = 0,
@@ -57,6 +57,7 @@ export function createNavigationScrollHook(systemHeader: boolean) {
      * Use 'rows' for consecutive, fully measured rows without separate paging. */
     alignGroups?: 'animated' | 'immediate' | 'rows'
   ) {
+    const systemHeader = useSystemHeader && Platform.OS === 'ios'
     const expandedTop = useRef(0)
     const draggingStarted = useRef(false)
     const align = Platform.OS === 'android' && !!alignGroups

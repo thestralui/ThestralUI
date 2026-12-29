@@ -9,11 +9,11 @@ export let platformMatches: (name: string) => boolean = (name) =>
 
 export let getPlatformDriver: () => PlatformDriver | null = () => null
 
-export let isAndroid: boolean
+export let isAndroid: boolean = process.env.EXPO_OS === 'android'
 
 export let isClient: boolean
 
-export let isIos: boolean
+export let isIos: boolean = process.env.EXPO_OS === 'ios'
 
 export let isNativeDesktop: boolean
 

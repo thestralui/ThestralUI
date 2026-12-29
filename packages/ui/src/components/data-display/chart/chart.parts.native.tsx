@@ -5,7 +5,7 @@ import { I18nManager, PixelRatio, processColor } from '../../../styling/ports/na
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { nativeControlView } from '../../../styling/ports/native-controls'
 import { chartHeight, chartModel, type ChartProps } from './chart.model'
-import { formatControlMessage } from '../../../../../core/src/messages'
+import { formatControlMessage } from '@thestralui/core/messages'
 
 const NativeChart = nativeControlView('Chart')
 

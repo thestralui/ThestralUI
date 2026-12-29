@@ -10,7 +10,7 @@ import * as Vector from '../../../runtime/ports/vector'
 import { useDirection } from '../../../hooks/use-direction'
 import { useEffect, useId, useRef, useState } from 'react'
 import { chartHeight, chartModel, type ChartProps } from './chart.model'
-import { formatControlMessage } from '../../../../../core/src/messages'
+import { formatControlMessage } from '@thestralui/core/messages'
 import { useControlTypography } from '../../../styling/typography/useControlTypography'
 import {
   observeChart,

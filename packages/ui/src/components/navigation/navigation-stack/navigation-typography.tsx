@@ -9,7 +9,7 @@ import type {
 
 const hiddenHost = { position: 'absolute', width: 0, height: 0 } as const
 
-const SearchFontHost = navigationHost<{
+const getSearchFontHost = navigationHost<{
   groups?: readonly (readonly object[])[]
   submitKey?: string
   autoCorrect?: boolean
@@ -20,7 +20,7 @@ const SearchFontHost = navigationHost<{
   style: typeof hiddenHost
 }>('NavigationSearchField', 'ios')
 
-const TitleHost = navigationHost<{
+const getTitleHost = navigationHost<{
   details: {
     subtitle?: string
     alignment?: string
@@ -39,6 +39,7 @@ export function NavigationItemTitle({
   menu?: NavigationMenu
   alignment?: NavigationBarProps['titleAlignment']
 }) {
+  const TitleHost = getTitleHost()
   if (!TitleHost) return null
   const actions = menu?.actions.map(({ id, label, systemImage, selected, disabled }) => ({
     id,
@@ -58,7 +59,7 @@ export function NavigationItemTitle({
   )
 }
 
-const AccessoryHost = navigationHost<{
+const getAccessoryHost = navigationHost<{
   symbol: string
   name: string
   style: typeof hiddenHost
@@ -74,13 +75,14 @@ export function SystemAccessoryButton({
   label: string
   onPress: () => void
 }) {
+  const AccessoryHost = getAccessoryHost()
   if (!AccessoryHost) return null
   return (
     <AccessoryHost symbol={symbol} name={label} style={hiddenHost} onSelect={onPress} />
   )
 }
 
-const ItemButtonHost = navigationHost<{
+const getItemButtonHost = navigationHost<{
   details: {
     liquidGlassActive: boolean
     symbol?: string
@@ -106,6 +108,7 @@ export function NavigationItemButton({
   tint,
   foregroundColor,
 }: NonNullable<NavigationAction['symbolGlass']> & { action: NavigationAction }) {
+  const ItemButtonHost = getItemButtonHost()
   if (!ItemButtonHost) return null
   const side = Math.max(44, diameter)
   return (
@@ -129,7 +132,7 @@ export function NavigationItemButton({
   )
 }
 
-const PortraitHost = navigationHost<{
+const getPortraitHost = navigationHost<{
   cornerRadius?: number
   size?: number
   uri?: string
@@ -149,6 +152,7 @@ export function NavigationPortrait({
   action: NavigationAction
   pinned?: boolean
 }) {
+  const PortraitHost = getPortraitHost()
   if (!PortraitHost || !action.portrait) return null
   return (
     <PortraitHost
@@ -174,6 +178,7 @@ export function NavigationSearchFont({
   spellCheck?: boolean
   accessory?: Pick<NavigationAction, 'id' | 'label' | 'systemImage' | 'onPress'>
 }) {
+  const SearchFontHost = getSearchFontHost()
   if (!SearchFontHost) return null
   return (
     <SearchFontHost
@@ -200,6 +205,7 @@ export function systemActionToolbar({ groups }: NavigationToolbarProps) {
     )
   )
     return null
+  const SearchFontHost = getSearchFontHost()
   if (!SearchFontHost) return <></>
   const actions = new Map<string, () => void>()
   const descriptors = groups.map((group) =>

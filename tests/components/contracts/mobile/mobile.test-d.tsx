@@ -1,9 +1,9 @@
 import { createRef, type ComponentProps } from 'react'
-import { Input, TextArea } from '@thestralui/input'
+import { Input, TextArea } from '@thestralui/ui/components/forms/input/index'
 import { Input as StyledInput, TextArea as StyledTextArea } from 'thestralui'
 import { Input as DirectInput } from 'thestralui/input'
-import { ScrollView, type ScrollViewRef } from '@thestralui/scroll-view'
-import { useTab } from '@thestralui/tabs-headless'
+import { ScrollView, type ScrollViewRef } from '@thestralui/ui/components/layout/scroll-view/index'
+import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { Pressable, type ScrollViewInstance, type TextInputProps } from 'react-native'
 
 const scrollRef = createRef<ScrollViewRef>()
@@ -78,8 +78,8 @@ declare const handlers: Pick<
 />
 ;<TextArea onScroll={(event) => event.nativeEvent.contentOffset.y} />
 
-import { Accordion } from '@thestralui/accordion'
-import { Collapsible } from '@thestralui/collapsible'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
+import { Collapsible } from '@thestralui/ui/components/data-display/collapsible/index'
 ;<Collapsible onLayout={(event) => event.nativeEvent.layout.width}>
   <Collapsible.Trigger onLayout={(event) => event.nativeEvent.layout.height}>
     {({ open }) => (open ? 'Close' : 'Open')}
@@ -87,8 +87,8 @@ import { Collapsible } from '@thestralui/collapsible'
 </Collapsible>
 ;<Accordion.Trigger>{({ open }) => (open ? 'Hide' : 'Show')}</Accordion.Trigger>
 
-import { createSwitch } from '@thestralui/switch'
-import { styled, View } from '@thestralui/core'
+import { createSwitch } from '@thestralui/ui/components/forms/switch/index'
+import { styled, View } from 'thestralui/styling'
 const BrandedSwitch = createSwitch({
   Frame: styled(View, {
     variants: { trackIntent: { danger: { opacity: 0.8 } } } as const,

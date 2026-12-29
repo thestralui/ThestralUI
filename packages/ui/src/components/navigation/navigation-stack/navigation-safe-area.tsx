@@ -1,5 +1,5 @@
 import { createContext, type CSSProperties, type PropsWithChildren } from 'react'
-import type { SafeAreaInsets as EdgeInsets } from '../../../../../contracts/src/environment/insets'
+import type { SafeAreaInsets as EdgeInsets } from '@thestralui/contracts/environment/insets'
 import type { StyleProp, ViewStyle } from '../../../styling/ports/native-host'
 import { StyleSheet } from './navigation-primitives'
 

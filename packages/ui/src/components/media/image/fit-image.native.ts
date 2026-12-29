@@ -1,3 +1,4 @@
+import { createElement, type ComponentProps } from 'react'
 import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
 import { isAndroid } from '../../../runtime/environment'
 import { androidMediaSize } from '../../../styling/androidMediaSize'
@@ -21,8 +22,16 @@ export function fitImage(component: unknown, props: Record<string, any>) {
   )
 }
 
-export function isNativeImage(component: unknown) {
-  return component === Image
+export function NativeImage(props: ComponentProps<typeof Image>) {
+  return createElement(Image, props)
 }
 
-export const IntrinsicImage = createIntrinsicImage(View)
+export function isNativeImage(component: unknown) {
+  return component === NativeImage || component === Image
+}
+
+let intrinsic: ReturnType<typeof createIntrinsicImage> | undefined
+export function IntrinsicImage(props: Record<string, unknown>) {
+  intrinsic ??= createIntrinsicImage(View)
+  return intrinsic(props)
+}

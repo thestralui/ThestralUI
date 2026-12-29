@@ -49,10 +49,15 @@ export function SystemServiceButton({
   )
 }
 
-export const {
-  signInWithApple,
-  addWalletPass,
-  chooseLivePhoto,
-  canMakeApplePayment,
-  authorizeApplePayment,
-} = createSystemServices(services)
+type Handlers = ReturnType<typeof createSystemServices>
+let active: Handlers | undefined
+function systemServices(): Handlers {
+  return (active ??= createSystemServices(services))
+}
+
+export const signInWithApple: Handlers['signInWithApple'] = (...args) => systemServices().signInWithApple(...args)
+export const addWalletPass: Handlers['addWalletPass'] = (...args) => systemServices().addWalletPass(...args)
+export const chooseLivePhoto: Handlers['chooseLivePhoto'] = (...args) => systemServices().chooseLivePhoto(...args)
+export const canMakeApplePayment: Handlers['canMakeApplePayment'] = (...args) => systemServices().canMakeApplePayment(...args)
+export const authorizeApplePayment: Handlers['authorizeApplePayment'] = (...args) => systemServices().authorizeApplePayment(...args)
+

@@ -68,7 +68,7 @@ export interface SliderProps
     Omit<SliderHorizontalProps, keyof SliderOrientationPrivateProps | 'defaultValue'>,
     SliderEventProps {
   size?: string | number | boolean
-  native?: import('../../../../../core/src/controls/platform').NativeValue
+  native?: import('@thestralui/core/controls/platform').NativeValue
   name?: string
   disabled?: boolean
   orientation?: React.AriaAttributes['aria-orientation']

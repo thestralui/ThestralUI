@@ -6,7 +6,7 @@ import {
   guardDrawnControl,
   shouldRenderNativePlatform,
 } from '../../../runtime/ports/control-mode'
-import { type NativeValue } from '../../../../../core/src/controls/platform'
+import { type NativeValue } from '@thestralui/core/controls/platform'
 import { SystemControlFrame, SystemDisclosure } from '../../../styling/systemComponents'
 import { Text } from '../../../styling/types/native-view'
 import type { AnimatePresenceProps } from '../../../behaviors/presence/types'

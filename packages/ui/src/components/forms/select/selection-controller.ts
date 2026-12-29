@@ -1,3 +1,4 @@
+import { isWeb } from '../../../runtime/environment'
 import { compareOrder, hasOrder } from '../../../runtime/ports/option-order'
 import type { ReactNode } from 'react'
 import type { SelectActiveChangeDetails } from './select.types'
@@ -151,7 +152,7 @@ export function createSelectItemRegistry(onChange?: () => void) {
       },
       setNode(node) {
         if (registration.node === (node ?? null)) {
-          if (!hasOrder(node)) return
+          if (!isWeb || !hasOrder(node)) return
           // React can move a keyed DOM node without replacing its ref.
           const index = findIndex(id)
           if (
@@ -162,7 +163,7 @@ export function createSelectItemRegistry(onChange?: () => void) {
             return
         }
         registration.node = node || null
-        if (node) items.sort((a, b) => compareOrder(getNode(a), getNode(b)))
+        if (isWeb && node) items.sort((a, b) => compareOrder(getNode(a), getNode(b)))
         notify()
       },
       unregister() {

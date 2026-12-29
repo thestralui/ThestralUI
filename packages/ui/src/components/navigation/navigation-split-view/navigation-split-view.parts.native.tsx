@@ -9,7 +9,6 @@ import {
 import {
   I18nManager,
   Platform,
-  StyleSheet,
   View,
   useWindowDimensions,
 } from '../navigation-stack/navigation-primitives'
@@ -81,6 +80,6 @@ export function NavigationSplitView({
   )
 }
 
-const styles = StyleSheet.create({
+const styles = {
   detail: { flex: 1, minWidth: 0 },
-})
+} as const

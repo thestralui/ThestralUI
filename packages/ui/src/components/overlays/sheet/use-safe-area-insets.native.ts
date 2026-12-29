@@ -4,16 +4,18 @@ import * as React from 'react'
 import type { SafeAreaInsets } from './use-safe-area-insets'
 
 import { loadContexts } from '../../../runtime/ports/contexts'
-import type { SafeAreaFrame } from '../../../../../contracts/src/environment/insets'
+import type { SafeAreaFrame } from '@thestralui/contracts/environment/insets'
 
-const contexts = loadContexts()
+export let SafeAreaInsetsContext = React.createContext<SafeAreaInsets | null>(null)
+export let SafeAreaFrameContext = React.createContext<SafeAreaFrame | null>(null)
 
-export const SafeAreaInsetsContext =
-  contexts?.SafeAreaInsetsContext ?? React.createContext<SafeAreaInsets | null>(null)
-export const SafeAreaFrameContext =
-  contexts?.SafeAreaFrameContext ?? React.createContext<SafeAreaFrame | null>(null)
-
-const safeArea = getSafeArea()
+export function installSafeAreaContexts() {
+  const contexts = loadContexts()
+  if (contexts) {
+    SafeAreaInsetsContext = contexts.SafeAreaInsetsContext
+    SafeAreaFrameContext = contexts.SafeAreaFrameContext
+  }
+}
 
 function useContextInsets(): SafeAreaInsets | null {
   return React.useContext(SafeAreaInsetsContext)
@@ -27,6 +29,7 @@ function useContextInsets(): SafeAreaInsets | null {
  * lets Sheet work independently.
  */
 export function useSafeAreaInsets(): SafeAreaInsets | null {
+  const safeArea = getSafeArea()
   const [useFeed] = React.useState(() => safeArea.state.useSafeAreaInsets)
   const contextInsets = (useFeed || useContextInsets)()
   const storeInsets = React.useSyncExternalStore(

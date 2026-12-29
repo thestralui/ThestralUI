@@ -2,15 +2,14 @@ import {
   navigationHost,
   navigationPlatform,
 } from '../navigation-stack/native-navigation-host'
-import { Platform } from '../navigation-stack/navigation-primitives'
 import { useNativeNavigationTheme } from '../navigation-stack/use-native-navigation-theme'
 import type { NavigationSidebarProps } from './navigation-sidebar.types'
-const Sidebar = navigationHost<{
+const getSidebar = navigationHost<{
   testID?: string
   style: { width: number } | { flex: number }
   configuration: object
   onAction: (event: { nativeEvent: { id: string } }) => void
-}>('NavigationSidebar', Platform.OS === 'android' ? 'android' : 'ios')
+}>('NavigationSidebar')
 
 export function NavigationSidebar({
   items,
@@ -21,6 +20,7 @@ export function NavigationSidebar({
 }: NavigationSidebarProps) {
   const { theme } = useNativeNavigationTheme()
   const android = navigationPlatform() === 'android'
+  const Sidebar = getSidebar()
   if (!Sidebar) return null
   return (
     <Sidebar

@@ -18,7 +18,10 @@ import {
   StyleSheet,
   type TextInputProps as RNTextInputProps,
 } from '../../../styling/ports/native-host'
-import type { TextInputInstance } from '../../../styling/types/native'
+import type {
+  TextInputInstance,
+  TextInputProps as NativeEditorProps,
+} from '../../../styling/types/native'
 import { useConfiguration } from '../../../styling/ComponentContext'
 import { useMessages } from '../../../behaviors/messages/MessageProvider'
 import { useThemeScheme } from '../../../styling/theme/useThemeName'
@@ -67,7 +70,7 @@ export type InputExtraProps = Omit<
   | 'onFocus'
   | 'onBlur'
 > &
-  Pick<RNTextInputProps, 'onScroll' | 'onKeyPress' | 'onFocus' | 'onBlur'> & {
+  Pick<NativeEditorProps, 'onScroll' | 'onKeyPress' | 'onFocus' | 'onBlur'> & {
     children?: React.ReactNode
     onSelect?: RNTextInputProps['onSelectionChange']
     onInvalid?: (event: {
@@ -147,7 +150,7 @@ type EditorDraft = {
 
 const NativeTextInput: React.ComponentType<
   RNTextInputProps & React.RefAttributes<TextInputInstance>
-> = TextInput
+> = (props) => <TextInput {...props} />
 
 const StyledInput = styled(
   NativeTextInput,

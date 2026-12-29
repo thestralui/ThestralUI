@@ -5,6 +5,10 @@ export let MIN_KEYBOARD_HEIGHT: 80
 
 export let getStableLayoutViewportHeight: () => number
 
+export function bindSheetViewportHeight(measure: typeof getStableLayoutViewportHeight) {
+  getStableLayoutViewportHeight = measure
+}
+
 export let trackSheetViewport: (report?: (height: number) => void) => () => void
 
 export let getMaxViewportHeight: () => number

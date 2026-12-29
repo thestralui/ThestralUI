@@ -33,7 +33,7 @@ import { NavigationScrollGroups } from '../../navigation/navigation-stack/naviga
 import {
   mediaLayoutHeight,
   ScrollFocusRegion,
-  SectionReaderGroup,
+  getSectionReaderGroup,
 } from '../../navigation/navigation-stack/scroll-focus-region'
 
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>
@@ -69,13 +69,12 @@ export interface SectionScrollViewProps {
 
 const fill = { position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' } as const
 const fixed = { position: 'absolute', left: 0, right: 0 } as const
-const iosMedia = Platform.OS === 'ios'
 const useSectionGesture = createNavigationScrollHook(false)
 
 /** Let iOS scroll under a fixed footer and still bring the final row above it. */
 function useScrollFooter(footer: ReactNode) {
   const [height, setHeight] = useState(0)
-  const overlay = iosMedia && footer != null
+  const overlay = Platform.OS === 'ios' && footer != null
   const bottom = overlay ? height : 0
   return {
     bottom,
@@ -291,7 +290,7 @@ export function SectionScrollView({
   // Reader focus uses native rectangle requests, independent of the
   // gesture snap points. Treat a fitting cover and its pager as one row
   // when a reveal would otherwise leave a strip above the floating tabs.
-  const Reader = paged ? SectionReaderGroup : undefined
+  const Reader = paged ? getSectionReaderGroup() : undefined
   const cover = (
     <View onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
       {typeof hero === 'function'
@@ -532,8 +531,6 @@ export interface CollapsingMediaScrollViewProps {
   testID?: string
 }
 
-const MediaViewport = iosMedia ? SafeAreaProvider : ScrollFocusRegion
-const MediaControlBounds = iosMedia ? SafeAreaView : View
 const mediaControlEdges = ['left', 'right'] as const
 
 // Keep the entire system inset at a constant opacity, then fade into the
@@ -571,6 +568,9 @@ export function CollapsingMediaScrollView({
   children,
   testID,
 }: CollapsingMediaScrollViewProps) {
+  const iosMedia = Platform.OS === 'ios'
+  const MediaViewport = iosMedia ? SafeAreaProvider : ScrollFocusRegion
+  const MediaControlBounds = iosMedia ? SafeAreaView : View
   const [headerHeight, setHeaderHeight] = useState(0)
   const [compact, setCompact] = useState(false)
   const [controlHeight, setControlHeight] = useState(0)

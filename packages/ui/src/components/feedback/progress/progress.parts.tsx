@@ -219,7 +219,7 @@ export const ProgressFrame = styled(YStack, {
 })
 
 export interface ProgressExtraProps {
-  native?: import('../../../../../core/src/controls/platform').NativeValue<
+  native?: import('@thestralui/core/controls/platform').NativeValue<
     'mobile' | 'ios' | 'android'
   >
   tintColor?: ColorTokens | string

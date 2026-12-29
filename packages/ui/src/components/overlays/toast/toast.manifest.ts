@@ -4,7 +4,7 @@ export const manifest = {
   id: 'Toast',
   source: './toast.skin.tsx',
   description:
-    'v2-look Toast (v2 composable API): card background/border/radius/padding/shadow/focus outline, styled title/description text, rounded close button, action/cancel buttons, and the styled parts used by the default Toast.List renderer, over the unstyled @thestralui/toast behavior (state engine, stacking, drag-to-dismiss, timers).',
+    'v2-look Toast (v2 composable API): card background/border/radius/padding/shadow/focus outline, styled title/description text, rounded close button, action/cancel buttons, and the styled parts used by the default Toast.List renderer, over the unstyled thestralui/toast behavior (state engine, stacking, drag-to-dismiss, timers).',
   categories: ['feedback'],
   tokens: [
     'background',

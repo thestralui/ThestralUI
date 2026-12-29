@@ -8,7 +8,7 @@
 
 import { html } from '../../../styling/html/html'
 import { View } from '../../../styling/types/native-view'
-import { normalizeColor } from '../../../../../core/src/style/to-css/normalizeColor'
+import { normalizeColor } from '../../../runtime/environment'
 import { isWeb } from '../../../runtime/environment'
 import * as React from 'react'
 import { platformGradient } from './platform-gradient'

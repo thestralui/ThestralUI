@@ -1,5 +1,5 @@
 import { isAndroid } from '../../../runtime/environment'
-import { type ResolvedSizing } from '../../../../../core/src/style/expand/sizing'
+import { type ResolvedSizing } from '@thestralui/core/style/expand/sizing'
 import { SystemSymbol, type SystemSymbolProps } from '../../media/icon/control-symbol'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
 

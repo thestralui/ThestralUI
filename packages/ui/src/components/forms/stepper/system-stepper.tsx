@@ -1,5 +1,5 @@
 'use client'
-import { inputRange } from '../../../../../core/src/controls/range'
+import { inputRange } from '@thestralui/core/controls/range'
 import {
   controlElements as html,
   Frame,

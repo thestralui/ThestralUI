@@ -1,6 +1,6 @@
 'use client'
 
-import { compactTarget } from '../../../../../core/src/geometry/compact-target'
+import { compactTarget } from '@thestralui/core/geometry/compact-target'
 import { nativeControlTarget } from '../../native-control-target'
 import {
   createSwitch,

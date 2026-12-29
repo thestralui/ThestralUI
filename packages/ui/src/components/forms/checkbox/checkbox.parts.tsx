@@ -8,7 +8,7 @@ import type {
 } from './checkbox.headless'
 import { isIndeterminate, useCheckbox } from './checkbox.headless'
 import type { GetProps, StylePiece } from '../../../styling/types/types'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import { ControlInput } from '../../../styling/controlInput'
 import { createStyledHOC } from '../../../styling/createStyledHOC'
 import {

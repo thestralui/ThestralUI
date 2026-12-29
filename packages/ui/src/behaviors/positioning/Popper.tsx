@@ -376,11 +376,12 @@ function isAnchorEventPrevented(event: { defaultPrevented?: boolean }) {
 const { useAnchorReference, useAnchoredPanel } = bindPositionHooks({
   isWeb,
   isReference: isDomElement,
-  commit: flushSync,
+  // Host operations are installed after the component modules are evaluated.
+  commit: (callback) => flushSync(callback),
   transition: startTransition,
-  useIsomorphicLayoutEffect,
+  useIsomorphicLayoutEffect: (effect, deps) => useIsomorphicLayoutEffect(effect, deps),
   useEvent,
-  scheduleLayout,
+  scheduleLayout: (callback) => scheduleLayout(callback),
 })
 
 export const PopperAnchor = createStyledHOC(

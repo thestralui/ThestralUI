@@ -24,9 +24,12 @@ const GlassFrame = styled(YStack, {
 })
 const GlassGroupFrame = styled(YStack, { displayName: 'GlassGroup' })
 
-const { subscribe, getMode } = glassEffects()
 // Default to opaque until the client can read reduced-transparency preferences.
-const useGlassMode = () => useSyncExternalStore(subscribe, getMode, () => 'solid')
+let effects: ReturnType<typeof glassEffects> | undefined
+function useGlassMode() {
+  const { subscribe, getMode } = (effects ??= glassEffects())
+  return useSyncExternalStore(subscribe, getMode, () => 'solid')
+}
 
 const useTintWarning: (
   tint: GlassProps['tint'],

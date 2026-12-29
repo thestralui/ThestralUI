@@ -36,13 +36,12 @@ export function navigationPlatform(required?: NavigationControl) {
 /** Declare platform hosts without resolving a native registration until mount. */
 export function navigationHost<Props extends object>(
   component: NavigationControl,
-  platform: 'ios' | 'android'
-): ComponentType<Props> | undefined {
-  if (Platform.OS !== platform) return
-
-  return function NavigationHost(props: Props) {
+  platform?: 'ios' | 'android'
+): () => ComponentType<Props> | undefined {
+  function NavigationHost(props: Props) {
     if (resolveControl(component).kind !== 'native') return null
     const Host = controlHost<Props>(component)
     return Host ? createElement(Host, props) : null
   }
+  return () => (!platform || Platform.OS === platform ? NavigationHost : undefined)
 }

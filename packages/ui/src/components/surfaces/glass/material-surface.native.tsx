@@ -12,7 +12,6 @@ import { warnIfOpaqueGlassTint } from './warn-if-opaque-glass-tint'
 import { loadGlassModules } from '../../../styling/ports/glass-modules'
 import type { GlassProps } from './glass.types'
 
-const Surface = loadGlassModules().GlassView
 const MaterialFrame = materialFrame(
   function MaterialSurface({
     glassEffectStyle,
@@ -25,6 +24,7 @@ const MaterialFrame = materialFrame(
     style,
     ...props
   }) {
+    const Surface = loadGlassModules().GlassView
     const scheme = useThemeScheme()
     // Only an authored fallback changes the opaque card when transparency is reduced.
     const reduced = useReduceTransparency(solidColor != null)

@@ -25,7 +25,7 @@ import type {
   OnTransition,
   ThestralUIElement,
 } from '../../../styling/types/types'
-import type { NativeValue } from '../../../../../core/src/controls/platform'
+import type { NativeValue } from '@thestralui/core/controls/platform'
 import type { ViewProps } from '../../../styling/types/native-view'
 import { htmlTemplates } from '../../../styling/html/htmlHosts'
 import { createChangeEventDetails } from '../../../styling/eventDetails'
@@ -47,7 +47,7 @@ import { createContext } from '../../../hooks/create-context'
 import type { DismissableProps } from '../../../behaviors/layering/DismissableProps'
 import { Dismissable } from '../../../behaviors/layering/Dismissable'
 import type { FocusScopeProps } from '../../../behaviors/focus/scope/types'
-import { FocusScope } from '../../../behaviors/focus/scope/FocusScope.native'
+import { FocusScope } from '../../../behaviors/focus/scope/FocusScope'
 import { FocusScopeController } from '../../../behaviors/focus/scope/FocusScopeController'
 import { composeEventHandlers } from '../../../styling/composeEventHandlers'
 import { withStaticProperties } from '../../../styling/withStaticProperties'

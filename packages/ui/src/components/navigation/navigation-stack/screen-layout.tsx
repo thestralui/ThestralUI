@@ -15,6 +15,10 @@ function ScreenLayout({ children }: { children: ReactElement }) {
 }
 
 // Each mounted route owns its host, including retained screens in a nested stack.
-export function screenLayout({ children }: { children: ReactElement }) {
+function screenLayout({ children }: { children: ReactElement }) {
   return <ScreenLayout>{children}</ScreenLayout>
+}
+
+export function getScreenLayout() {
+  return screenLayout
 }

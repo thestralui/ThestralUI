@@ -21,7 +21,7 @@ import { API } from 'typescript/unstable/sync'
 import * as ts from 'typescript/unstable/ast'
 
 const PKG = resolve(import.meta.dirname, '..')
-const output = resolve(PKG, '../../../packages/ui/src/styling/types/native')
+const output = resolve(PKG, '../../packages/ui/src/styling/types/native')
 
 /**
  * The react-native to read. Resolved, not pinned here: the repo root `overrides`
@@ -59,6 +59,7 @@ const ROOTS = [
   'SwitchProps',
   'TextInstance',
   'TextInputInstance',
+  'TextInputProps',
   'TextLayoutEvent',
   'TextProps',
   'TextStyle',
@@ -634,7 +635,7 @@ export type ImageAndroid = typeof import('./generated-legacy.js').Image
 // react-native's own formatting is not the repo's, and a file that lands
 // unformatted turns every regenerate into a red `bun run lint` at the root
 execFileSync(
-  resolve(PKG, '../../../node_modules/.bin/oxfmt'),
+  resolve(PKG, '../../node_modules/.bin/oxfmt'),
   [out, legacyOut, legacyEntry],
   {
     stdio: 'inherit',
