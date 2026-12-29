@@ -6,8 +6,6 @@ import { bindEventHandling } from '@thestralui/ui/runtime/ports/eventHandling'
 import * as eventHandlingHost from '@thestralui/web/input/eventHandling'
 import { bindMatchMedia } from '@thestralui/ui/runtime/ports/matchMedia'
 import * as matchMediaHost from '@thestralui/web/environment/matchMedia'
-import { bindNavigationShortcut } from '@thestralui/ui/runtime/ports/navigation-shortcut'
-import * as navigationShortcutHost from '@thestralui/web/input/navigation-shortcut'
 import { bindNotifications } from '@thestralui/ui/runtime/ports/notifications'
 import * as notificationsHost from '@thestralui/web/system-ui/notifications'
 import { bindObserveLargeText } from '@thestralui/ui/runtime/ports/observeLargeText'
@@ -41,9 +39,6 @@ export function installPlatformBindings() {
     wrapWithGestureDetector: eventHandlingHost.wrapWithGestureDetector,
   })
   bindMatchMedia({ matchMedia: matchMediaHost.matchMedia })
-  bindNavigationShortcut({
-    listenForSearchShortcut: navigationShortcutHost.listenForSearchShortcut,
-  })
   bindNotifications({
     createNativeToast: notificationsHost.createNativeToast,
   })

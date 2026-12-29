@@ -9,6 +9,7 @@
     "noEmitOnError": true
   },
   "include": [
+    "navigation.ts",
     "../src/adapters/stackRouter.tsx",
     "../src/adapters/tabRouter.tsx",
     "../../../packages/integrations/rendering/legend-list/src/*"

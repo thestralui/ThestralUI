@@ -87,16 +87,33 @@ function build() {
   mkdirSync(dist, { recursive: true })
   const write = (name: string, code: string) =>
     writeFileSync(join(dist, name), code + '\n')
+  // The browser adapter belongs to this private package, including in a release
+  // installed outside the workspace. The nested path is not a package export.
+  for (const format of ['esm', 'cjs'] as const) {
+    buildSync({
+      entryPoints: [join(workspace, 'navigation.ts')],
+      outfile: join(dist, 'web/navigation.' + (format === 'esm' ? 'mjs' : 'cjs')),
+      bundle: true,
+      packages: 'external',
+      format,
+      target: 'es2020',
+    })
+  }
   // Both apps/harness/private-ui and node_modules/@thestralui/private-ui
   // are three directories below the root of their respective installation.
   const ui = '../../../../node_modules/@thestralui/ui'
   for (const [route, entry] of Object.entries(components)) {
     const esm = ui + '/dist/esm/components/' + entry
-    write(route + '.mjs', `export * from '${esm}.mjs'`)
+    const navigation = route.startsWith('navigation-')
+    write(
+      route + '.mjs',
+      (navigation ? "import './web/navigation.mjs'\n" : '') + `export * from '${esm}.mjs'`
+    )
     write(route + '.native.js', `export * from '${esm}.native.js'`)
     write(
       route + '.cjs',
-      `module.exports = require('${ui}/dist/cjs/components/${entry}.cjs')`
+      (navigation ? "require('./web/navigation.cjs')\n" : '') +
+        `module.exports = require('${ui}/dist/cjs/components/${entry}.cjs')`
     )
     write(route + '.d.ts', `export * from '${ui}/types/components/${entry}'`)
   }

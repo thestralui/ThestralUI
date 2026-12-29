@@ -87,3 +87,17 @@ export function bindStylingPortsWebNavigation(host: {
     useWindowDimensions,
   } = webNavigation)
 }
+
+// The private navigation package and public setup may load in either order.
+// Keep the adapter dormant until setup and release its closure once installed.
+let navigationSetup: (() => void) | 'ready' | undefined
+
+export function registerWebNavigation(install: () => void) {
+  if (navigationSetup === 'ready') install()
+  else navigationSetup = install
+}
+
+export function setupWebNavigation() {
+  if (typeof navigationSetup === 'function') navigationSetup()
+  navigationSetup = 'ready'
+}

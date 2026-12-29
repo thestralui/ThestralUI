@@ -53,7 +53,8 @@ import { useThemeWithState as useThemeWithStateImpl } from '@thestralui/ui/styli
 import { ThestralUIProvider as ThestralUIProviderImpl } from '@thestralui/ui/styling/theme/ThestralUIProvider'
 // Initialize the provider's platform bindings before the helpers barrel.
 // Native platform detection can re-enter the web entry through the host.
-import { stylePropsUnitless, withStaticProperties } from '../properties/index'
+import { withStaticProperties } from '@thestralui/ui/styling/withStaticProperties'
+import { stylePropsUnitless } from '../properties/index'
 import { textStaticConfig } from '@thestralui/ui/styling/textStaticConfig'
 import { viewStaticConfig } from '@thestralui/ui/styling/viewStaticConfig'
 

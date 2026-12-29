@@ -4,7 +4,11 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/navigation-*.mjs",
+    "./dist/navigation-*.cjs",
+    "./dist/web/navigation.*"
+  ],
   "files": ["dist"],
   "exports": {
     "./package.json": "./package.json",

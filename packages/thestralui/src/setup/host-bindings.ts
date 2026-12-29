@@ -1,3 +1,4 @@
+import { setupWebNavigation } from '@thestralui/ui/styling/ports/web-navigation'
 import { getCSSStylesAtomic } from '@thestralui/ui/styling/getCSSStylesAtomic'
 import { bindHostStyles } from '@thestralui/web/rendering/host-styles'
 import { useTypography } from '@thestralui/ui/styling/typography/typographyContext'
@@ -70,8 +71,6 @@ import { bindMenuEvents } from '@thestralui/ui/runtime/ports/menu-events'
 import * as menuHost from '@thestralui/web/input/menu'
 import { bindMenuFocus } from '@thestralui/ui/runtime/ports/menu-focus'
 import * as menuFocusHost from '@thestralui/web/overlay/menu-focus'
-import { bindNavigationFocus } from '@thestralui/ui/runtime/ports/navigation-focus'
-import * as navigationFocusHost from '@thestralui/web/overlay/navigation-focus'
 import { bindNotificationLifetime } from '@thestralui/ui/runtime/ports/notification-lifetime'
 import * as notificationLifetimeHost from '@thestralui/web/system-ui/notification-lifetime'
 import { bindOptionOrder } from '@thestralui/ui/runtime/ports/option-order'
@@ -136,8 +135,6 @@ import { bindStylingPortsScrollHost } from '@thestralui/ui/styling/ports/scroll-
 import * as scrollHostHost from '@thestralui/web/rendering/ScrollView/scroll-host'
 import { bindStylingPortsSheetViewport } from '@thestralui/ui/styling/ports/sheet-viewport'
 import * as sheetViewportHost from '@thestralui/web/environment/sheet-viewport'
-import { bindStylingPortsWebNavigation } from '@thestralui/ui/styling/ports/web-navigation'
-import * as navigationHost from '@thestralui/web/react-native-compat/navigation'
 import { bindSwitch } from '@thestralui/ui/runtime/ports/switch'
 import * as switchHost from '@thestralui/web/rendering/switch'
 import { bindSymbolMetrics } from '@thestralui/ui/runtime/ports/symbol-metrics'
@@ -158,8 +155,6 @@ import { bindToastDrag } from '@thestralui/ui/runtime/ports/toast-drag'
 import * as toastDragHost from '@thestralui/web/motion/toast-drag'
 import { bindToastViewport } from '@thestralui/ui/runtime/ports/toast-viewport'
 import * as toastViewportHost from '@thestralui/web/environment/toast-viewport'
-import { bindToolbar } from '@thestralui/ui/runtime/ports/toolbar'
-import * as toolbarHost from '@thestralui/web/overlay/toolbar'
 import { bindTooltip } from '@thestralui/ui/runtime/ports/tooltip'
 import * as tooltipHost from '@thestralui/web/overlay/tooltip'
 import { bindTrigger } from '@thestralui/ui/runtime/ports/trigger'
@@ -172,6 +167,7 @@ import { bindWrapStyleTags } from '@thestralui/ui/runtime/ports/wrapStyleTags'
 import * as styleTagsHost from '@thestralui/web/server/style-tags'
 
 export function installHostBindings() {
+  setupWebNavigation()
   bindHostStyles({ useTypography, useDidFinishSSR, hostAtomicStyles: getCSSStylesAtomic })
   bindAfterPaint({ afterNextPaint: afterPaintHost.afterNextPaint })
   bindAspectRatio({ supportsRatio: aspectRatioHost.supportsRatio })
@@ -312,14 +308,6 @@ export function installHostBindings() {
     menuTriggerOrder: menuFocusHost.menuTriggerOrder,
     menuKeyTarget: menuFocusHost.menuKeyTarget,
     restoreMenuTrigger: menuFocusHost.restoreMenuTrigger,
-  })
-  bindNavigationFocus({
-    blurSearch: navigationFocusHost.blurSearch,
-    focusVisibleSearch: navigationFocusHost.focusVisibleSearch,
-    restoreSearch: navigationFocusHost.restoreSearch,
-    isSearchTarget: navigationFocusHost.isSearchTarget,
-    containsSearchFocus: navigationFocusHost.containsSearchFocus,
-    containsLinkSelection: navigationFocusHost.containsLinkSelection,
   })
   bindNotificationLifetime({
     observeNotification: notificationLifetimeHost.observeNotification,
@@ -508,9 +496,6 @@ export function installHostBindings() {
     sheetScrollEvent: sheetViewportHost.sheetScrollEvent,
     sheetContains: sheetViewportHost.sheetContains,
   })
-  bindStylingPortsWebNavigation({
-    webNavigation: navigationHost.navigation,
-  } as Parameters<typeof bindStylingPortsWebNavigation>[0])
   bindSwitch({
     inheritedDirection: switchHost.inheritedDirection,
     trackWidth: switchHost.trackWidth,
@@ -550,10 +535,6 @@ export function installHostBindings() {
     toastContains: toastViewportHost.toastContains,
     toastFocused: toastViewportHost.toastFocused,
     focusAdjacentToast: toastViewportHost.focusAdjacentToast,
-  })
-  bindToolbar({
-    toolbarSlot: toolbarHost.toolbarSlot,
-    toolbarPortal: toolbarHost.toolbarPortal,
   })
   bindTooltip({ observeTooltipScroll: tooltipHost.observeTooltipScroll })
   bindTrigger({ canFocusTrigger: triggerHost.canFocusTrigger })
