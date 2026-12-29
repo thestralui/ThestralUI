@@ -1,13 +1,10 @@
-import {
-  getNativeCapabilities,
-  hooks,
-  isAndroid,
-  isIos,
-  SystemLabel,
-  useThemeScheme,
-} from '@thestralui/web'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { hooks } from '../../../styling/hosts'
+import { isAndroid, isIos } from '../../../runtime/environment'
+import { SystemLabel } from '../../../styling/systemLabel'
+import { useThemeScheme } from '../../../styling/theme/useThemeName'
 import { use, useMemo, type ReactNode } from 'react'
-import { getTypography } from '@thestralui/web/typography'
+import { getTypography } from '../../../styling/typography/typographyTokens'
 
 const iosBody = getTypography('body', { platform: 'ios' })
 const materialBody = getTypography('body', {
@@ -21,7 +18,7 @@ function appearance(dark: boolean, surface: boolean) {
   if (isIos)
     return {
       color:
-        require('react-native').PlatformColor?.('labelColor') ??
+        require('../../../runtime/ports/native-host').PlatformColor?.('labelColor') ??
         (dark ? '#ffffff' : '#000000'),
       fontSize: iosBody.size,
     }

@@ -1,6 +1,7 @@
 'use client'
 
-import { styled, Text } from '@thestralui/web'
+import { styled } from '../../../styling/styled'
+import { Text } from '../../../styling/Text'
 
 export const Strong = styled(Text, {
   render: 'strong',

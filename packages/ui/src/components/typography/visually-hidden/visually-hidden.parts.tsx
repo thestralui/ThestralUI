@@ -8,19 +8,19 @@ import {
   type ReactNode,
   type FocusEvent,
 } from 'react'
-import { isAndroid, isWeb } from '@thestralui/constants'
+import { isAndroid, isWeb } from '../../../runtime/environment'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { isThestralUIElement } from '../../../styling/isThestralUIElement'
 import {
-  createStyledHOC,
-  isThestralUIElement,
   type TamaDefer,
   type ThestralUIComponent,
   type ThestralUITextElement,
-  Text,
-  View,
   type TextNonStyleProps,
   type TextStylePropsBase,
-  styled,
-} from '@thestralui/web'
+} from '../../../styling/types/types'
+import { Text } from '../../../styling/Text'
+import { View } from '../../../styling/View'
+import { styled } from '../../../styling/styled'
 
 const hiddenBox = { side: 1 } as const
 

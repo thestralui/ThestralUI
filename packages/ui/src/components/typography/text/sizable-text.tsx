@@ -1,8 +1,12 @@
 'use client'
 
-import { getFontSized, type GetFontSizedInput } from '@thestralui/get-font-sized'
-import type { GetProps } from '@thestralui/web'
-import { Text, styled } from '@thestralui/web'
+import {
+  getFontSized,
+  type GetFontSizedInput,
+} from '../../../styling/typography/get-font-sized'
+import type { GetProps } from '../../../styling/types/types'
+import { Text } from '../../../styling/Text'
+import { styled } from '../../../styling/styled'
 
 const SizableTextFrame = styled(Text, {
   displayName: 'SizableText',

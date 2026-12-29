@@ -1,7 +1,7 @@
 import React from 'react'
 
-import { getConfigMaybe } from '@thestralui/web/static-resolve'
-import { textParentProps, type TextParentStyles } from './types'
+import { getConfigMaybe } from '../../../styling/config'
+import { textParentProps, type TextParentStyles } from './text.types'
 
 type Props = TextParentStyles & {
   children?: React.ReactNode

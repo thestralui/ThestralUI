@@ -1,14 +1,12 @@
-import {
-  createStyledHOC,
-  type GetProps,
-  isIos,
-  isWeb,
-  styled,
-  Text,
-  useDidFinishSSR,
-} from '@thestralui/core'
-import { keyStyle } from './keyStyle'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
+import { appleKeyboard } from '../../../runtime/ports/keyboard-layout'
+import { createStyledHOC } from '../../../styling/createStyledHOC'
+import { type GetProps } from '../../../styling/types/types'
+import { isIos, isWeb } from '../../../runtime/environment'
+import { styled } from '../../../styling/styled'
+import { Text } from '../../../styling/Text'
+import { useDidFinishSSR } from '../../../runtime/hydration'
+import { keyStyle } from './key-style'
+import { VisuallyHidden } from '../visually-hidden'
 
 const KbdFrame = styled(Text, {
   displayName: 'Kbd',
@@ -72,11 +70,7 @@ function keyNames(key: string, apple: boolean): [symbol: string, spoken: string]
 
 function usesAppleKeyboard(hydrated: boolean) {
   if (!isWeb) return isIos
-  if (!hydrated || typeof navigator === 'undefined') return false
-  const browser = navigator as Navigator & { userAgentData?: { platform?: string } }
-  return /mac|iphone|ipad|ipod|ios/i.test(
-    browser.userAgentData?.platform || browser.platform
-  )
+  return hydrated && appleKeyboard()
 }
 
 export const Kbd = createStyledHOC(KbdFrame, function Kbd(options: KeyOptions, ref) {

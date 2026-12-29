@@ -517,6 +517,28 @@
       "../card": "@thestralui/card",
       "../card/surface": "@thestralui/card/surface"
     },
+    "ui/src/components/typography/kbd/kbd.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../runtime/hydration": "@thestralui/core",
+      "../../../runtime/ports/keyboard-layout": "./keyboardLayout",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "../visually-hidden": "@thestralui/visually-hidden"
+    },
+    "ui/src/components/typography/label/label.parts.tsx": {
+      "../../../behaviors/accessibility/nativeControlLabels": "@thestralui/web/internal-runtime",
+      "../../../hooks/create-context": "@thestralui/create-context",
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../runtime/overlay/registry": "@thestralui/focusable",
+      "../../../runtime/ports/label": "./labelHost",
+      "../../../runtime/refs": "@thestralui/compose-refs",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../text": "@thestralui/text"
+    },
     "ui/src/components/typography/label/label.skin.tsx": {
       "../../../runtime/environment": "@thestralui/core",
       "../../../styling/createStyledHOC": "@thestralui/core",
@@ -526,6 +548,74 @@
       "../text": "@thestralui/text",
       "../text/body-text-provider": "@thestralui/text/internal-runtime",
       "./index": "@thestralui/label"
+    },
+    "ui/src/components/typography/selectable-text/selectable-text.parts.native.tsx": {
+      "../../../runtime/ports/control-mode": "@thestralui/constants",
+      "../../../runtime/ports/native-controls": "@thestralui/native",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/Text": "@thestralui/core",
+      "../../forms/input": "@thestralui/input",
+      "./selectable-text.types": "./interactionTypes"
+    },
+    "ui/src/components/typography/selectable-text/selectable-text.parts.tsx": {
+      "../../../styling/Text": "@thestralui/core",
+      "./selectable-text.types": "./interactionTypes"
+    },
+    "ui/src/components/typography/text/body-text-provider.native.tsx": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/native-host": "react-native",
+      "../../../styling/hosts": "@thestralui/web",
+      "../../../styling/systemLabel": "@thestralui/web",
+      "../../../styling/theme/useThemeName": "@thestralui/web",
+      "../../../styling/typography/typographyTokens": "@thestralui/web/typography"
+    },
+    "ui/src/components/typography/text/body-text.native.ts": {
+      "../../../runtime/environment": "@thestralui/web",
+      "../../../runtime/ports/control-mode": "@thestralui/web",
+      "../../../runtime/ports/native-host": "react-native"
+    },
+    "ui/src/components/typography/text/emphasis.tsx": {
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web"
+    },
+    "ui/src/components/typography/text/headings.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/typography/text/paragraph.tsx": {
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/typography/text/sizable-text.tsx": {
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web",
+      "../../../styling/typography/get-font-sized": "@thestralui/get-font-sized"
+    },
+    "ui/src/components/typography/text/text.skin.tsx": {
+      "../../../runtime/environment": "@thestralui/core",
+      "../../../styling/Text": "@thestralui/core",
+      "../../../styling/createStyledHOC": "@thestralui/core",
+      "../../../styling/styled": "@thestralui/core",
+      "../../../styling/types/types": "@thestralui/core",
+      "./body-text-provider": "@thestralui/text/internal-runtime"
+    },
+    "ui/src/components/typography/text/text.types.ts": {
+      "../../../styling/helpers": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
+    },
+    "ui/src/components/typography/text/wrap-children-in-text.tsx": {
+      "../../../styling/config": "@thestralui/web/static-resolve"
+    },
+    "ui/src/components/typography/visually-hidden/visually-hidden.parts.tsx": {
+      "../../../runtime/environment": "@thestralui/constants",
+      "../../../styling/Text": "@thestralui/web",
+      "../../../styling/View": "@thestralui/web",
+      "../../../styling/createStyledHOC": "@thestralui/web",
+      "../../../styling/isThestralUIElement": "@thestralui/web",
+      "../../../styling/styled": "@thestralui/web",
+      "../../../styling/types/types": "@thestralui/web"
     }
   },
   "core": {
@@ -649,14 +739,37 @@
     "components/surfaces/surface/facets.skin.tsx": "ui/thestralui/src/components/facets.tsx",
     "components/surfaces/surface/surface.manifest.ts": "ui/thestralui/src/components/Surface.manifest.ts",
     "components/surfaces/surface/surface.skin.tsx": "ui/thestralui/src/components/Surface.tsx",
+    "components/typography/kbd/index.ts": "ui/kbd/src/index.ts",
+    "components/typography/kbd/kbd.parts.tsx": "ui/kbd/src/Kbd.tsx",
+    "components/typography/kbd/key-style.native.ts": "ui/kbd/src/keyStyle.native.ts",
+    "components/typography/kbd/key-style.ts": "ui/kbd/src/keyStyle.ts",
+    "components/typography/label/index.ts": "ui/label/src/index.ts",
     "components/typography/label/label.manifest.ts": "ui/thestralui/src/components/Label.manifest.ts",
+    "components/typography/label/label.parts.tsx": "ui/label/src/Label.tsx",
     "components/typography/label/label.skin.tsx": "ui/thestralui/src/components/Label.tsx",
+    "components/typography/selectable-text/selectable-text.parts.native.tsx": "ui/glass/src/SelectableText.native.tsx",
+    "components/typography/selectable-text/selectable-text.parts.tsx": "ui/glass/src/SelectableText.tsx",
+    "components/typography/text/body-text-provider.native.tsx": "ui/text/src/BodyTextProvider.native.tsx",
+    "components/typography/text/body-text-provider.tsx": "ui/text/src/BodyTextProvider.tsx",
+    "components/typography/text/body-text.native.ts": "ui/text/src/bodyText.native.ts",
+    "components/typography/text/body-text.ts": "ui/text/src/bodyText.ts",
+    "components/typography/text/emphasis.tsx": "ui/text/src/Emphasis.tsx",
+    "components/typography/text/headings.tsx": "ui/text/src/Headings.tsx",
+    "components/typography/text/index.ts": "ui/text/src/index.tsx",
+    "components/typography/text/paragraph.tsx": "ui/text/src/Paragraph.tsx",
+    "components/typography/text/sizable-text.tsx": "ui/text/src/SizableText.tsx",
+    "components/typography/text/text.skin.tsx": "ui/thestralui/src/views/Text.tsx",
+    "components/typography/text/text.types.ts": "ui/text/src/types.ts",
+    "components/typography/text/wrap-children-in-text.tsx": "ui/text/src/wrapChildrenInText.tsx",
+    "components/typography/visually-hidden/index.ts": "ui/visually-hidden/src/index.ts",
+    "components/typography/visually-hidden/visually-hidden.parts.tsx": "ui/visually-hidden/src/VisuallyHidden.tsx",
     "components/use-control-size.manifest.ts": "ui/thestralui/src/components/useControlSize.manifest.ts"
   },
   "platforms": {
     "web/src/environment/component-frames.ts": [
       "ui/fast-list/src/frameClock.ts"
     ],
+    "web/src/environment/keyboard-layout.ts": "ui/kbd/src/keyboardLayout.ts",
     "web/src/rendering/aspect-ratio.ts": "ui/aspect-ratio/src/ratioSupport.ts"
   }
 }

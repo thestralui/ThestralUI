@@ -1,9 +1,9 @@
 'use client'
 
-import type { GetProps } from '@thestralui/web'
-import { styled } from '@thestralui/web'
+import type { GetProps } from '../../../styling/types/types'
+import { styled } from '../../../styling/styled'
 
-import { Paragraph } from './Paragraph'
+import { Paragraph } from './paragraph'
 
 export const Heading = styled(Paragraph, {
   render: 'span',

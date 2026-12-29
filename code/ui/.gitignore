@@ -234,6 +234,8 @@
 /glass/ios/TooltipCallout.swift
 /glass/src/CommandScope.tsx
 /glass/src/ReaderRevealGroup.tsx
+/glass/src/SelectableText.native.tsx
+/glass/src/SelectableText.tsx
 /glass/src/SwipeActionRow.tsx
 /glass/src/applePayment.ts
 /glass/src/browserPreferences.ts
@@ -299,6 +301,13 @@
 /image/src/nativeRequests.ts
 /image/src/nativeSources.ts
 /input/src/nativeEditor.ts
+/kbd/src/Kbd.tsx
+/kbd/src/index.ts
+/kbd/src/keyStyle.native.ts
+/kbd/src/keyStyle.ts
+/kbd/src/keyboardLayout.ts
+/label/src/Label.tsx
+/label/src/index.ts
 /label/src/labelHost.ts
 /linear-gradient/src/contracts/host.ts
 /linear-gradient/src/gradientHost.tsx
@@ -418,6 +427,17 @@
 /stacks/src/fitVisibleItems.ts
 /stacks/src/gridProps.ts
 /stacks/src/index.ts
+/text/src/BodyTextProvider.native.tsx
+/text/src/BodyTextProvider.tsx
+/text/src/Emphasis.tsx
+/text/src/Headings.tsx
+/text/src/Paragraph.tsx
+/text/src/SizableText.tsx
+/text/src/bodyText.native.ts
+/text/src/bodyText.ts
+/text/src/index.tsx
+/text/src/types.ts
+/text/src/wrapChildrenInText.tsx
 /thestralui/src/components/Accordion.manifest.ts
 /thestralui/src/components/Accordion.tsx
 /thestralui/src/components/AlertDialog.manifest.ts
@@ -468,6 +488,7 @@
 /thestralui/src/components/useControlSize.manifest.ts
 /thestralui/src/components/useControlSize.ts
 /thestralui/src/views/EnsureFlexed.tsx
+/thestralui/src/views/Text.tsx
 /thestralui/src/views/contracts/links.ts
 /thestralui/src/views/nativeLinks.ts
 /toast/src/announcements.ts
@@ -484,6 +505,8 @@
 /toast/src/swipeGesture.ts
 /toast/src/toastInsets.ts
 /toast/src/toastViewport.ts
+/visually-hidden/src/VisuallyHidden.tsx
+/visually-hidden/src/index.ts
 /z-index-stack/src/StackZIndex.tsx
 /z-index-stack/src/context.ts
 /z-index-stack/src/scopedZIndices.ts

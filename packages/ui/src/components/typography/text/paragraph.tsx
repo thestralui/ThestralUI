@@ -1,9 +1,9 @@
 'use client'
 
-import type { GetProps } from '@thestralui/web'
-import { styled } from '@thestralui/web'
+import type { GetProps } from '../../../styling/types/types'
+import { styled } from '../../../styling/styled'
 
-import { SizableText } from './SizableText'
+import { SizableText } from './sizable-text'
 
 export const Paragraph = styled(SizableText, {
   displayName: 'Paragraph',

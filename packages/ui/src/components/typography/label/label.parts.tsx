@@ -1,12 +1,16 @@
-import { observeLabel, disableLabel } from './labelHost'
-import { useComposedRefs } from '@thestralui/compose-refs'
-import { isWeb as runtimeIsWeb, useIsomorphicLayoutEffect } from '@thestralui/constants'
-import { createContext } from '@thestralui/create-context'
-import { focusFocusable } from '@thestralui/focusable'
-import { SizableText } from '@thestralui/text'
-import type { GetProps } from '@thestralui/web'
-import { createStyledHOC as styledHOC, styled } from '@thestralui/web'
-import { registerNativeControlLabel } from '@thestralui/web/internal-runtime'
+import { observeLabel, disableLabel } from '../../../runtime/ports/label'
+import { useComposedRefs } from '../../../runtime/refs'
+import {
+  isWeb as runtimeIsWeb,
+  useIsomorphicLayoutEffect,
+} from '../../../runtime/environment'
+import { createContext } from '../../../hooks/create-context'
+import { focusFocusable } from '../../../runtime/overlay/registry'
+import { SizableText } from '../text'
+import type { GetProps } from '../../../styling/types/types'
+import { createStyledHOC as styledHOC } from '../../../styling/createStyledHOC'
+import { styled } from '../../../styling/styled'
+import { registerNativeControlLabel } from '../../../behaviors/accessibility/nativeControlLabels'
 import * as React from 'react'
 
 const isWeb = process.env.THESTRALUI_TARGET === 'web' || runtimeIsWeb
@@ -15,7 +19,7 @@ const NAME = 'Label'
 
 type LabelContextValue = {
   id?: string
-  controlRef: React.MutableRefObject<HTMLElement | null>
+  controlRef: React.MutableRefObject<React.ComponentRef<'span'> | null>
 }
 
 const [LabelProvider, useLabelContextImpl] = createContext<LabelContextValue>(NAME, {
@@ -72,7 +76,7 @@ function useNativeCaption(props: LabelProps, htmlFor?: string, externalId?: stri
 
 export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, outerRef) {
   const { htmlFor: explicitTarget, id: idProp, ...labelProps } = props
-  const controlRef = React.useRef<HTMLElement | null>(null)
+  const controlRef = React.useRef<React.ComponentRef<'span'> | null>(null)
   const ref = React.useRef<any>(null)
   const backupId = React.useId()
   const externalId = idProp ?? (!isWeb ? props.nativeID : undefined)
@@ -160,7 +164,9 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
             ? (event) => {
                 props.onMouseDown?.(event)
                 // prevent text selection when double clicking label
-                const target = event.target as unknown as Element
+                const target = event.target as unknown as NonNullable<
+                  React.ComponentRef<'span'>['parentElement']
+                >
                 if (
                   !event.defaultPrevented &&
                   event.detail > 1 &&
@@ -183,7 +189,9 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
                 }
 
                 const caption = ref.current as HTMLLabelElement | null
-                const target = event.target as unknown as Element
+                const target = event.target as unknown as NonNullable<
+                  React.ComponentRef<'span'>['parentElement']
+                >
                 const control = controlRef.current ?? caption?.control
                 // React portals bubble through the component tree. Browser
                 // label activation only originates in the label's own tree.
@@ -227,7 +235,7 @@ export const Label = /*#__PURE__*/ styledHOC(LabelFrame, function Label(props, o
   )
 })
 
-export const useLabelContext = (element?: HTMLElement | null) => {
+export const useLabelContext = (element?: React.ComponentRef<'span'> | null) => {
   const context = useLabelContextImpl('LabelConsumer')
   const { controlRef } = context
 

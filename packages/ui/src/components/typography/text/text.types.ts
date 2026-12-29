@@ -1,12 +1,12 @@
+import { stylePropsTextOnly } from '../../../styling/helpers'
 import {
-  stylePropsTextOnly,
   type Shorthands,
   type TextStyle,
   type TextStylePropsBase,
   type WithShorthands,
-} from '@thestralui/web'
+} from '../../../styling/types/types'
 
-import type { SizableTextProps } from './SizableText'
+import type { SizableTextProps } from './sizable-text'
 
 export const textParentProps = {
   ...stylePropsTextOnly,

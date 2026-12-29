@@ -1,4 +1,5 @@
-import { getNativeCapabilities, isAndroid } from '@thestralui/web'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { isAndroid } from '../../../runtime/environment'
 
 const uiLabel = { family: 'System', size: 17, line: 22 } as const
 const materialText = { family: 'sans-serif', size: 14 } as const
@@ -20,7 +21,12 @@ export const labelText = isAndroid
       letterSpacing: 0,
     } as const)
   : ({
-      color: require('react-native').PlatformColor?.('labelColor') ?? 'color',
+      get color() {
+        return (
+          require('../../../runtime/ports/native-host').PlatformColor?.('labelColor') ??
+          'color'
+        )
+      },
       fontFamily: uiLabel.family,
       fontSize: uiLabel.size,
       lineHeight: uiLabel.line / uiLabel.size,

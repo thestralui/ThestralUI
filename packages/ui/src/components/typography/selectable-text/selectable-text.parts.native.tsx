@@ -1,15 +1,15 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { Text } from '@thestralui/core'
-import { Input, type InputProps } from '@thestralui/input'
-import { nativeControlView } from '@thestralui/native'
+import { getNativeCapabilities } from '../../../runtime/ports/control-mode'
+import { Text } from '../../../styling/Text'
+import { Input, type InputProps } from '../../forms/input'
+import { nativeControlView } from '../../../runtime/ports/native-controls'
 import { useState } from 'react'
 import {
   processColor,
   StyleSheet,
   type NativeSyntheticEvent,
   type TextProps,
-} from 'react-native'
-import type { SelectableTextProps } from './interactionTypes'
+} from '../../../runtime/ports/native-host'
+import type { SelectableTextProps } from './selectable-text.types'
 
 const Label = nativeControlView('SelectableText')
 
