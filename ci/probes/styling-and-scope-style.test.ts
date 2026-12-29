@@ -13,7 +13,7 @@ const cleanButton = `export const ButtonFrame = styled(View, {
   color: '$foreground',
   gap: 0,
 })`
-const cssPath = 'packages/platforms/web/src/styling/reset.css'
+const cssPath = 'packages/thestralui/reset.css'
 
 async function fixture(
   name: string,

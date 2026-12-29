@@ -172,7 +172,7 @@ async function publishedSheets() {
       dir = dirname(dir)
     }
   }
-  if (!published.includes('packages/platforms/web/src/styling/reset.css'))
+  if (!published.includes('packages/thestralui/reset.css'))
     throw Error('Missing published web reset')
   return published
 }

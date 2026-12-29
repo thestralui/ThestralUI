@@ -57,7 +57,7 @@ export function styleFiles(root: string, cssOnly = false) {
   }
   for (const path of [
     requiredComponent,
-    'packages/platforms/web/src/styling/reset.css',
+    'packages/thestralui/reset.css',
   ]) {
     if (
       !existsSync(join(root, path)) ||
