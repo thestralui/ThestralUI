@@ -44,7 +44,7 @@ import {
 import { isValidElement } from 'react'
 
 // Only the native skin delegates to the system button.
-const GlassButton = isWeb ? undefined : DeviceButton
+const GlassButton = process.env.THESTRALUI_TARGET === 'native' ? DeviceButton : undefined
 
 export type ButtonSize = ComponentSize | boolean
 

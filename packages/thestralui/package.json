@@ -322,7 +322,10 @@
         "require": "./dist/cjs/entries/glass/native-button.cjs",
         "default": "./dist/esm/entries/glass/native-button.mjs"
       },
-      "react-native": "./dist/esm/entries/glass/native-button.native.js",
+      "react-native": {
+        "types": "./types/entries/glass/native-button.native.d.ts",
+        "default": "./dist/esm/entries/glass/native-button.native.js"
+      },
       "types": "./types/entries/glass/native-button.d.ts",
       "browser": "./dist/esm/entries/glass/native-button.mjs",
       "module": "./dist/esm/entries/glass/native-button.mjs",
