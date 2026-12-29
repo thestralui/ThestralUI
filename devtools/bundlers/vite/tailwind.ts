@@ -13,10 +13,7 @@
  * grammar does not claim. Nothing here is reachable from the `@thestralui/tailwind`
  * root: the runtime package never imports the Tailwind engine or Vite.
  */
-import {
-  createThestralUIPlugins,
-  type ThestralUIVitePluginOptions,
-} from '@thestralui/vite-plugin'
+import { createThestralUIPlugins, type ThestralUIVitePluginOptions } from './src/index'
 import path from 'node:path'
 import type {
   Environment,
@@ -33,9 +30,13 @@ import {
   TAILWIND_VIRTUAL_ID,
   updateTailwindForWatchChange,
   wrapWithThestralUILayer,
-} from './vite/state'
+} from './tailwind/state'
 
-export { TAILWIND_RESOLVED_ID, TAILWIND_VERSION, TAILWIND_VIRTUAL_ID } from './vite/state'
+export {
+  TAILWIND_RESOLVED_ID,
+  TAILWIND_VERSION,
+  TAILWIND_VIRTUAL_ID,
+} from './tailwind/state'
 
 function isNative(environment?: Environment) {
   return environment?.name === 'ios' || environment?.name === 'android'

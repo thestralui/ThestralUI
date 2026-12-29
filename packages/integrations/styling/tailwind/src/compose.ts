@@ -7,22 +7,19 @@
 // Fully stateless: no mutable bags or WeakMaps.
 
 import {
-  plainValueToPayload,
   type FrontendClassPlanEntry,
   type FrontendClassSink,
-} from '@thestralui/core/internal-runtime'
-import {
-  canonicalClauseModifier,
-  splitColorOpacitySuffix,
-} from '@thestralui/style-grammar/runtime'
+} from '../../../../contracts/src/styling/syntax'
+import { canonicalClauseModifier, splitColorOpacitySuffix } from './grammar'
 import {
   classifyCandidate,
   decodeArbitrary,
   hasTokenName,
   splitCandidate,
   type GrammarConfigView,
-} from '@thestralui/style-grammar/tooling/candidate'
-import { isAndroid, isWeb } from '@thestralui/constants'
+} from './classifier'
+import { isAndroid, isWeb } from './target'
+import { plainValueToPayload } from './values'
 
 const transformOrder = [
   'perspective',

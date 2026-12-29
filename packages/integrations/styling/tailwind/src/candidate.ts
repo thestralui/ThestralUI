@@ -1,13 +1,13 @@
-import { isWeb } from '@thestralui/constants'
-import { stylePropsUnitless } from '@thestralui/helpers'
+import { mergeFrontendCondition } from '../../../../core/src/style/resolve/conditions'
+import { plainValueToPayload } from './values'
+import { isWeb } from './target'
+import { stylePropsUnitless } from './units'
 import {
-  mergeFrontendCondition,
-  plainValueToPayload,
   type FrontendClassPlan,
   type FrontendClassPlanEntry,
   type FrontendClassSink,
   type StyleFrontendConfig,
-} from '@thestralui/core/internal-runtime'
+} from '../../../../contracts/src/styling/syntax'
 import { noteBoxShadow, noteTailwindTransform, tryCompose } from './compose'
 import { composedResolver } from './composedResolver'
 import {
@@ -20,7 +20,7 @@ import {
   radiusCornerProps,
   sizeUtilityProps,
   splitColorOpacitySuffix,
-} from '@thestralui/style-grammar/runtime'
+} from './grammar'
 import {
   classifyCandidate,
   decodeArbitrary,
@@ -30,17 +30,15 @@ import {
   resolveTokenName,
   tailwindLeadingRatios,
   tailwindTrackingEms,
-} from '@thestralui/style-grammar/tooling/candidate'
+} from './classifier'
 
 /**
  * Class-string tokenization and candidate adaptation. This is the Tailwind
  * frontend's private half of the pipeline: everything here is about how a
  * candidate is SPELLED (brackets, slashes, fractions, keywords, negatives).
  *
- * The semantic parser itself stays in `@thestralui/style-grammar`, shared with the
- * converter and build tooling, and everything downstream of the props this module
- * produces — value programs, merging, lowering, evaluation — is core's shared
- * renderer.
+ * The classifier also serves the converter and build tools. Core owns value
+ * parsing, merging, lowering and evaluation.
  */
 
 const styleGrammarConfigCache = new WeakMap<

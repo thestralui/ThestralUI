@@ -1,17 +1,17 @@
-import { namedCssColors } from '../runtime/namedCssColors'
+import { namedCssColors } from '../../../../core/src/color/namedCssColors'
 import {
   propTokenGroupFallbacks,
   hasName,
   hasTokenDomain,
   hasTokenName,
   type GrammarConfigView,
-} from './config'
+} from '../../../../core/src/style/config/view'
 export {
   hasTokenName,
   resolveTokenName,
   decimalHalfTokenAlias,
   type GrammarConfigView,
-} from './config'
+} from '../../../../core/src/style/config/view'
 import {
   grammarEntries,
   fontWeightNames,
@@ -26,19 +26,19 @@ import {
   wholeClassUtilities,
   type GrammarEntry,
   type TokenCategory,
-} from './registry'
+} from '../../../../core/src/style/tooling/registry'
+import { canonicalClauseModifier } from './stateModifiers'
 import {
-  canonicalClauseModifier,
   containerModifierSizeEnd,
   parseGroupModifier,
-} from '../runtime/clauseIdentity'
+} from '../../../../core/src/style/parse/clauseIdentity'
 import {
   compileModifierVocabulary,
   modifierKindMedia,
   type CompiledModifierVocabulary,
-} from '../runtime/modifierVocabulary'
-import { splitColorOpacitySuffix } from '../runtime/colorOpacity'
-import { getSafeAreaEdge } from '../runtime/safeAreaVariables'
+} from '../../../../core/src/style/vocabulary/modifiers'
+import { splitColorOpacitySuffix } from '../../../../core/src/style/parse/colorOpacity'
+import { getSafeAreaEdge } from '../../../../core/src/style/expand/safeAreaVariables'
 
 type Names = readonly string[] | ReadonlySet<string> | Readonly<Record<string, unknown>>
 

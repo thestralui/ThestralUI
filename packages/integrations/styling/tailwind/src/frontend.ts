@@ -2,7 +2,7 @@ import {
   type FrontendStaticConfig,
   type StyleFrontend,
   type StyleFrontendConfig,
-} from '@thestralui/core/internal-runtime'
+} from '../../../../contracts/src/styling/syntax'
 import { resolveTailwindCandidate, resolveTailwindClassName } from './candidate'
 import { composedResolver } from './composedResolver'
 

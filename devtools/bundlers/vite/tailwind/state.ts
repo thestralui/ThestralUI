@@ -2,8 +2,8 @@ import { Scanner } from '@tailwindcss/oxide'
 import {
   createGrammarConfigView,
   type GrammarSourceConfig,
-} from '@thestralui/style-grammar/runtime'
-import { classifyCandidate } from '@thestralui/style-grammar/tooling'
+} from '../../../../packages/core/src/style/config/view'
+import { classifyCandidate } from '../../../../packages/integrations/styling/tailwind/src/classifier'
 import { readFile, realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'

@@ -1,14 +1,14 @@
 import {
   canonicalClauseModifier as canonical,
   coreStateModifierNames,
-} from './canonicalStates'
+} from '../../../../core/src/style/vocabulary/states'
 export {
   coreStateModifierNames,
   canonicalStateModifierNames,
   stateModifierSelectors,
   isModifierName,
   type CoreStateModifierName,
-} from './canonicalStates'
+} from '../../../../core/src/style/vocabulary/states'
 
 // The published grammar still accepts alternate spellings. Keep these at
 // its boundary so core only needs the canonical state vocabulary.

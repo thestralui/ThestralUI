@@ -1,8 +1,48 @@
 {
-  "bindings": {},
+  "bindings": {
+    "../devtools/bundlers/vite/tailwind.ts": {
+      "./src/index": "@thestralui/vite-plugin"
+    },
+    "../devtools/bundlers/vite/tailwind/state.ts": {
+      "../../../../packages/core/src/style/config/view": "@thestralui/style-grammar/runtime",
+      "../../../../packages/integrations/styling/tailwind/src/classifier": "@thestralui/style-grammar/tooling"
+    },
+    "integrations/styling/tailwind/src/candidate.ts": {
+      "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime",
+      "../../../../core/src/style/resolve/conditions": "@thestralui/core/internal-runtime",
+      "./classifier": "@thestralui/style-grammar/tooling/candidate",
+      "./grammar": "@thestralui/style-grammar/runtime",
+      "./target": "@thestralui/constants",
+      "./units": "@thestralui/helpers",
+      "./values": "@thestralui/core/internal-runtime"
+    },
+    "integrations/styling/tailwind/src/compose.ts": {
+      "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime",
+      "./classifier": "@thestralui/style-grammar/tooling/candidate",
+      "./grammar": "@thestralui/style-grammar/runtime",
+      "./target": "@thestralui/constants",
+      "./values": "@thestralui/core/internal-runtime"
+    },
+    "integrations/styling/tailwind/src/frontend.ts": {
+      "../../../../contracts/src/styling/syntax": "@thestralui/core/internal-runtime"
+    }
+  },
   "contracts": {},
   "core": {},
-  "devtools": {},
-  "integrations": {},
+  "devtools": {
+    "bundlers/vite/tailwind.ts": "core/tailwind/src/vite.ts",
+    "bundlers/vite/tailwind/audit.ts": "core/tailwind/scripts/auditDesignSystem.ts",
+    "bundlers/vite/tailwind/state.ts": "core/tailwind/src/vite/state.ts"
+  },
+  "integrations": {
+    "styling/tailwind/src/candidate.ts": "core/tailwind/src/candidate.ts",
+    "styling/tailwind/src/classifier.ts": "core/style-grammar/src/tooling/candidate.ts",
+    "styling/tailwind/src/compose.ts": "core/tailwind/src/compose.ts",
+    "styling/tailwind/src/composedResolver.ts": "core/tailwind/src/composedResolver.ts",
+    "styling/tailwind/src/frontend.ts": "core/tailwind/src/frontend.ts",
+    "styling/tailwind/src/stateModifiers.ts": "core/style-grammar/src/runtime/stateModifiers.ts",
+    "styling/tailwind/src/states.ts": "core/style-grammar/src/runtime/states.ts",
+    "styling/tailwind/src/toolingRegistry.ts": "core/style-grammar/src/tooling/toolingRegistry.ts"
+  },
   "platforms": {}
 }

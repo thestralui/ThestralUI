@@ -172,6 +172,8 @@
 /style-grammar/src/runtime/namedCssColors.ts
 /style-grammar/src/runtime/safeAreaVariables.ts
 /style-grammar/src/runtime/spring.ts
+/style-grammar/src/runtime/stateModifiers.ts
+/style-grammar/src/runtime/states.ts
 /style-grammar/src/runtime/tokenTable.ts
 /style-grammar/src/runtime/transformAccumulator.ts
 /style-grammar/src/runtime/unitlessNumbers.ts
@@ -187,6 +189,7 @@
 /style-grammar/src/shorthands/transitionLegacy.ts
 /style-grammar/src/shorthands/transitionNative.ts
 /style-grammar/src/shorthands/transitionObject.ts
+/style-grammar/src/tooling/candidate.ts
 /style-grammar/src/tooling/candidateTarget.ts
 /style-grammar/src/tooling/config.ts
 /style-grammar/src/tooling/formatTable.ts
@@ -194,7 +197,15 @@
 /style-grammar/src/tooling/toolingAnnotations.ts
 /style-grammar/src/tooling/toolingDiagnostics.ts
 /style-grammar/src/tooling/toolingFormat.ts
+/style-grammar/src/tooling/toolingRegistry.ts
 /style-grammar/src/v6ThemeNames.ts
+/tailwind/scripts/auditDesignSystem.ts
+/tailwind/src/candidate.ts
+/tailwind/src/compose.ts
+/tailwind/src/composedResolver.ts
+/tailwind/src/frontend.ts
+/tailwind/src/vite.ts
+/tailwind/src/vite/state.ts
 /theme/src/restoreInheritance.ts
 /theme/src/updateStyle.ts
 /use-element-layout/src/contracts/layout.ts
