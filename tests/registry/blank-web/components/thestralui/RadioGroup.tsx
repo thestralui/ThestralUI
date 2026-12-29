@@ -1,16 +1,18 @@
 'use client'
 
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import {
+  nativeControlTarget,
+  RadioGroup as RadioGroupBehavior,
+} from 'thestralui/unstyled'
 import {
   type ComponentSize,
-  createStyledHOC,
   type GetProps,
+  createStyledHOC,
   isWeb,
   resolveSizing,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
-import { RadioGroup as RadioGroupBehavior } from '@thestralui/radio-group'
 
 export type RadioGroupSize = ComponentSize | boolean
 

@@ -1,4 +1,1 @@
-import { registerSwiftUI } from './badgeDecorator'
-import { loadSwiftUI } from './loadSwiftUI'
-
-registerSwiftUI(loadSwiftUI)
+export { decorateBadge } from './swiftUIBadge'

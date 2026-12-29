@@ -7,14 +7,14 @@
   "files": [
     {
       "path": "components/thestralui/Separator.tsx",
-      "content": "'use client'\n\n// Styled Separator = the unstyled @thestralui/ui Separator behavior (orientation +\n// layout + the collapsed 1px rule, transparent by default) + the default v2-look\n// skin (theme line color). Single skin definition; the shadcn registry item is\n// generated from this file.\nimport { type GetProps, styled } from '@thestralui/core'\nimport { Separator as UiSeparator } from '@thestralui/separator'\n\nexport const Separator = styled(UiSeparator, {\n  displayName: 'Separator',\n  borderColor: 'color-10',\n})\n\nexport type SeparatorProps = GetProps<typeof Separator>\n",
+      "content": "'use client'\n\n// Styled Separator = the unstyled @thestralui/ui Separator behavior (orientation +\n// layout + the collapsed 1px rule, transparent by default) + the default v2-look\n// skin (theme line color). Single skin definition; the shadcn registry item is\n// generated from this file.\nimport { type GetProps, styled } from '@thestralui/core'\n\nimport { Separator as UiSeparator } from 'thestralui/unstyled'\n\nexport const Separator = styled(UiSeparator, {\n  displayName: 'Separator',\n  borderColor: 'color-10',\n})\n\nexport type SeparatorProps = GetProps<typeof Separator>\n",
       "type": "registry:ui",
       "target": "components/thestralui/Separator.tsx"
     }
   ],
   "dependencies": [
     "@thestralui/core",
-    "@thestralui/separator"
+    "thestralui"
   ],
   "categories": [
     "layout"

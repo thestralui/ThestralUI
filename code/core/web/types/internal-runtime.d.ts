@@ -9,7 +9,10 @@
  */
 import type { ComponentPropsWithRef, FunctionComponent, ReactElement, ReactNode } from 'react';
 export { getStyleNonce } from './helpers/requestStore.js';
+import { checkedRuntime } from './runtime.js';
 import type { TagName } from '@thestralui/dom';
+import { getBrowserWindow } from './helpers/browserMedia.js';
+import { requestFrame, cancelFrame } from './helpers/componentFrames.js';
 import type { FrontendComponent, StyleFrontend } from './helpers/styleFrontend.js';
 export declare const createCompiledThemeUpdateState: (values: {
     values: Record<string, string | number>;
@@ -46,7 +49,7 @@ export declare const styleToCSS: (style: Record<string, any>) => void;
 export declare const useThemeWithState: (props: any, isRoot?: boolean, forThemeView?: boolean) => [any, any];
 export declare const plainValueToPayload: (value: unknown, property: string) => string | null;
 export declare const createThestralUI: (config: any) => any;
-export declare const setupHooks: (hooks: Record<string, any>) => void;
+export { setupHooks } from './helpers/rendererHooks.js';
 type RuntimeProviderConfig = {
     parsed: boolean;
     themes: Record<string, object>;
@@ -73,7 +76,13 @@ type RuntimeProviderProps = {
     config?: undefined;
     children: ReactNode;
 });
-export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
+type ViewHost = {
+    view: typeof getBrowserWindow;
+    requestFrame: typeof requestFrame;
+    cancelFrame: typeof cancelFrame;
+    getOverlayRuntime(): Pick<ReturnType<typeof checkedRuntime>, 'overlay' | 'systemUi' | 'presentationContext'>;
+};
+export declare const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & ViewHost & {
     getSheetGestures(): object;
 };
 export declare function createFrontendStyled(frontend: StyleFrontend): (ComponentIn: any, optionsOrBaseClassName?: any, configOrOptions?: any, maybeConfig?: any) => FrontendComponent;
@@ -91,6 +100,7 @@ type FrontendViews = {
     View: FrontendComponent;
     Text: FrontendComponent;
 };
+export declare function createFrontendViews(frontend: 'host'): ViewHost;
 export declare function createFrontendViews(frontend: 'select'): SelectHosts;
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons

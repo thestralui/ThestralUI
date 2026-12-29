@@ -1,4 +1,4 @@
-import { type GetProps, type RNThestralUIViewNonStyleProps, type StackStyleBase, type StaticConfigPublic, type TamaDefer, type ThestralUIComponent, type ThestralUIElement } from '@thestralui/core';
+import { type RNThestralUIViewNonStyleProps, type GetProps, type StackStyleBase, type StaticConfigPublic, type TamaDefer, type ThestralUIComponent, type ThestralUIElement } from '@thestralui/core';
 import type { ReactNode } from 'react';
 type ContainerProps = Omit<RNThestralUIViewNonStyleProps, 'children' | 'rel' | 'download'> & {
     children?: ReactNode;

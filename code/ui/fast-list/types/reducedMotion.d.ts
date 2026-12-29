@@ -1,2 +1,2 @@
-export declare function prefersReducedMotion(host: HTMLDivElement['ownerDocument']['defaultView']): boolean;
+export declare function prefersReducedMotion(node: React.ComponentRef<'span'>): boolean;
 //# sourceMappingURL=reducedMotion.d.ts.map

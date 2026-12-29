@@ -19,6 +19,7 @@ import { contentInputs, projectContent } from './content/project.ts'
 import outputs from './core-sources.json' with { type: 'json' }
 import integrations from './integration-sources.json' with { type: 'json' }
 import adapters from './platform-sources.json' with { type: 'json' }
+import components from './component-sources.json' with { type: 'json' }
 import ui from './ui-sources.json' with { type: 'json' }
 
 const root = join(import.meta.dirname, '../..')
@@ -118,6 +119,7 @@ const bindings: Bindings = {
   ...adapters.bindings,
   ...integrations.bindings,
   ...ui.bindings,
+  ...components.bindings,
 }
 
 function projectAdapters(stage: (path: string, text: string) => void, add: AddSource) {
@@ -149,6 +151,10 @@ function projectAdapters(stage: (path: string, text: string) => void, add: AddSo
     modules.set(source, previous.concat(output))
   }
   register(uiRoot, ui.modules)
+  register(uiRoot, components.modules)
+  register(sourceRoot, components.core)
+  register(platformRoot, components.platforms)
+  register(join(root, 'apps/harness/src/adapters'), components.applications)
   const targets = new Map<string, string[]>()
   for (const [source, dest] of modules) targets.set(withoutExtension(source), dest)
   for (const [source, dest] of paths)
@@ -204,7 +210,7 @@ function projectAdapters(stage: (path: string, text: string) => void, add: AddSo
 
 // Several UI subpaths can be supplied by a single published entry. Preserve
 // type-only imports separately and keep the first occurrence's evaluation order.
-function groupImports(text: string, output: string, shared: Set<string>) {
+export function groupImports(text: string, output: string, shared: Set<string>) {
   if (output.endsWith('.d.ts')) return text
   const ast = ts.createSourceFile(output, text, ts.ScriptTarget.Latest, true)
   const groups = new Map<string, ts.NamedImports[]>()

@@ -19,9 +19,6 @@
       "path": "../../core/core"
     },
     {
-      "path": "../../core/create-context"
-    },
-    {
       "path": "../../core/use-controllable-state"
     },
     {

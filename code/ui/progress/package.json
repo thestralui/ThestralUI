@@ -33,12 +33,12 @@
     "clean:build": "thestralui-build clean:build"
   },
   "dependencies": {
-    "@thestralui/compose-refs": "workspace:*",
     "@thestralui/core": "workspace:*",
     "@thestralui/create-context": "workspace:*",
     "@thestralui/get-token": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/stacks": "workspace:*"
+    "@thestralui/stacks": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

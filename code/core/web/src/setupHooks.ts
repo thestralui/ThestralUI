@@ -1,22 +1,19 @@
-import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle'
-import { NativePressLabel } from './helpers/nativeControlLabels'
+import type {
+  NativeTextStyleContext,
+  useNativeTextStyle,
+} from './contexts/NativeTextStyle'
+import type { NativePressLabel } from './helpers/nativeControlLabels'
 import type { ThestralUIComponentStateRef } from './types'
 
-export const hooks: InternalHooks = {
-  ...(process.env.THESTRALUI_TARGET === 'native' && {
-    textStyle: {
-      Context: NativeTextStyleContext,
-      PressLabel: NativePressLabel,
-      useStyle: useNativeTextStyle,
-      compiled: new WeakSet<object>(),
-    },
-  }),
-}
+import {
+  hooks as rendererHooks,
+  setupHooks as installHooks,
+} from './helpers/rendererHooks'
 
-// internal hooks setup
-export function setupHooks(next: InternalHooks) {
-  Object.assign(hooks, next)
-}
+// Keep the public hooks typed against the full renderer without pulling the
+// regular frontend declarations into the private entry.
+export const hooks: InternalHooks = rendererHooks
+export const setupHooks: (next: InternalHooks) => void = installHooks
 
 type InternalHooks = {
   // Keep the context and its reader on the same runtime as compiled hosts.

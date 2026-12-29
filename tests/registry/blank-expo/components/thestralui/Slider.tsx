@@ -4,20 +4,20 @@
 // skin (track color, fill color, thumb border/background) and the size table.
 // The behavior frames keep fill/clip/positioning and the thumb math. Single skin
 // definition; the shadcn registry item is generated from this file.
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget, Slider as UiSlider } from 'thestralui/unstyled'
 import {
   type ComponentSize,
   type WithDeclaredVariants,
+  type ThestralUIElement,
   createStyledHOC,
   createRefComponent,
   createStyledContext,
   isWeb,
   shouldRenderNativePlatform,
   styled,
-  type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
-import { Slider as UiSlider } from '@thestralui/slider'
+
 import type * as React from 'react'
 
 export type SliderSize = ComponentSize | boolean

@@ -1,4 +1,8 @@
 export type SkinManifest = {
+    /** Stable installed basename. Its lowercase spelling is the registry key. */
+    id: string;
+    /** Authored source, relative to this manifest. */
+    source: string;
     /** one-line human description shown in the registry. */
     description: string;
     /** shadcn registry-item type. defaults to 'registry:ui' (a lib helper uses 'registry:lib'). */
@@ -26,17 +30,13 @@ export type SkinManifest = {
      */
     peerDependencies?: string[];
     /**
-     * A1 component-tier states the skin responds to that W5 CANNOT derive from a
+     * Component states that the generator cannot derive from a
      * canonical-named variant. Use for states
      * styled through a compatibility prop or a behavior mechanism instead of a
      * `variants: { <state>: {...} }` block — e.g. ListItem's `active` prop
      * (`selected`), ToggleGroup's `activeStyle` (`checked`).
      */
     extraStates?: string[];
-    /** escape hatch: npm deps a static import scan cannot see. rare. */
-    extraDependencies?: string[];
-    /** escape hatch: registry deps a static import scan cannot see. rare. */
-    extraRegistryDependencies?: string[];
     /**
      * enforce the generics-only rule on this skin: the generator fails if the skin
      * source references the color scale (colorN) directly.

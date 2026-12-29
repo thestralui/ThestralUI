@@ -54,13 +54,13 @@ export function UnreadMessages() {
 
 ## Show a count in a SwiftUI list
 
-On iOS with `@expo/ui` linked, import the optional setup in your iOS entry
+On iOS with `@expo/ui` linked, pass the optional `decorateBadge` prop
 and wrap a SwiftUI `Text` or `Label` row in `Badge asChild`. The list positions
 the count at the trailing edge. The row keeps its own modifiers and name.
 VoiceOver receives the full count or the accessible label you supply.
 
 ```tsx
-import '@thestralui/badge/setup-swift-ui'
+import { decorateBadge } from '@thestralui/badge/setup-swift-ui'
 import { Host, List, Text } from '@expo/ui/swift-ui'
 import { Badge } from '@thestralui/badge'
 
@@ -68,7 +68,7 @@ export function ReadingList({ saved }: { saved: number }) {
   return (
     <Host style={{ flex: 1 }}>
       <List>
-        <Badge asChild count={saved}>
+        <Badge asChild count={saved} decorateBadge={decorateBadge}>
           <Text>Saved</Text>
         </Badge>
       </List>

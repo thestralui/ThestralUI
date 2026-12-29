@@ -24,6 +24,9 @@
     },
     {
       "path": "../../core/use-direction"
+    },
+    {
+      "path": "../../core/web"
     }
   ],
   "exclude": [

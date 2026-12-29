@@ -1,14 +1,13 @@
+import {
+  getNativeStackScreenOptions,
+  getTabScreenOptions,
+} from '../../../../apps/harness/src/adapters/reactNavigation'
 import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
 import { ThemeUpdate } from '@thestralui/web/theme-update'
 import { act } from 'react'
 import TestRenderer from 'react-test-renderer'
 import { expect, test } from 'vitest'
-import {
-  createNativeNavigationTheme,
-  getNativeStackScreenOptions,
-  getTabScreenOptions,
-  useNativeNavigationTheme,
-} from '../src'
+import { createNativeNavigationTheme, useNativeNavigationTheme } from '../src'
 
 const light = { background: '#fffdfa', color: '#19202a' }
 const dark = { background: '#171b21', color: '#fafbfc' }
@@ -154,7 +153,13 @@ test('a mounted navigator follows scheme changes and nested palettes', async () 
     return theme.colors.text
   }
   function Navigator() {
-    return <Screen {...useNativeNavigationTheme()} />
+    const current = useNativeNavigationTheme()
+    const navigation = {
+      ...current,
+      nativeStackScreenOptions: getNativeStackScreenOptions(current.theme),
+      tabScreenOptions: getTabScreenOptions(current.theme),
+    }
+    return <Screen {...navigation} />
   }
 
   const navigator = <Navigator />

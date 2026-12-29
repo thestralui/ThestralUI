@@ -617,7 +617,10 @@
     "web/src/rendering/dom/modules/useStable/index.tsx": "core/react-native-web-internals/src/modules/useStable/index.tsx",
     "web/src/rendering/dom/styleTypes.ts": "core/react-native-web-internals/src/styleTypes.ts",
     "web/src/rendering/dom/types.ts": "core/react-native-web-internals/src/types.ts",
-    "web/src/rendering/form-control.ts": "ui/field/src/formControl.ts",
+    "web/src/rendering/form-control.ts": [
+      "ui/field/src/formControl.ts",
+      "ui/form/src/formControl.ts"
+    ],
     "web/src/rendering/getWebElement.ts": "packages/element/src/getWebElement.ts",
     "web/src/rendering/host-component.ts": "packages/react-native-web-lite/src/hostComponent.ts",
     "web/src/rendering/label.ts": "ui/label/src/labelHost.ts",

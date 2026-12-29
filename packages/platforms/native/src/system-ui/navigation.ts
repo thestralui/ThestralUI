@@ -81,3 +81,21 @@ export function dismissSearchKeyboard<Host>(
   void hide(tag).catch(() => {})
   return true
 }
+
+type Bounds = { top: number; height: number; left?: number; width?: number }
+export type ScrollMeasure = {
+  getBoundingClientRect?: () => Bounds
+  readonly scrollTop?: number
+}
+
+export function measurePane(host: ScrollMeasure) {
+  const pane = host.getBoundingClientRect?.()
+  if (!pane || pane.height <= 0) return
+  // DOMRect exposes its coordinates through getters, so read each one by name.
+  const { top, height, left, width } = pane
+  return { top, height, left, width, scrollTop: host.scrollTop }
+}
+
+export function measureGroup(host: ScrollMeasure) {
+  return host.getBoundingClientRect?.()
+}

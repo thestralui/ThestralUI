@@ -1,0 +1,271 @@
+/**
+ * Native drag gesture handling for toast swipe-to-dismiss.
+ *
+ * Uses react-native-gesture-handler (RNGH) when available for proper gesture
+ * coordination with ScrollView and navigation. Falls back to PanResponder.
+ *
+ * Pattern: same as Sheet — RNGH is accessed through @thestralui/native global
+ * registry, never imported directly. The gesture is created in useMemo and
+ * returns null when RNGH is not set up.
+ */
+
+import { useEvent } from '../../runtime/event'
+import { getGestureHandler } from '../../styling/ports/native-controls'
+import * as React from 'react'
+import type { PanResponderGestureState } from '../../styling/ports/native-host'
+import { PanResponder } from '../../styling/ports/native-host'
+import { swipeGesture } from '../../runtime/ports/swipe'
+import type { SwipeDirection } from './swipe-direction'
+
+export interface UseAnimatedDragGestureOptions {
+  direction: SwipeDirection
+  threshold: number
+  disabled?: boolean
+  expanded?: boolean
+  onDragMove: (x: number, y: number) => void
+  onDragStart?: () => void
+  onDismiss: (exitDirection: 'left' | 'right' | 'up' | 'down', velocity: number) => void
+  onCancel: () => void
+}
+
+const VELOCITY_THRESHOLD = 0.11
+const GESTURE_GRANT_THRESHOLD = 10
+
+function resisted(delta: number, maxResist = 25): number {
+  if (delta >= 0) return delta
+  const pastBoundary = Math.abs(delta)
+  const resistedDistance = Math.sqrt(pastBoundary) * 2
+  return -Math.min(resistedDistance, maxResist)
+}
+
+const EXIT_DRAG_CAP = 80
+
+function cappedExit(delta: number): number {
+  if (Math.abs(delta) <= EXIT_DRAG_CAP) return delta
+  const sign = delta > 0 ? 1 : -1
+  const overshoot = Math.abs(delta) - EXIT_DRAG_CAP
+  return sign * (EXIT_DRAG_CAP + Math.sqrt(overshoot) * 2)
+}
+
+function computeOffset(
+  direction: SwipeDirection,
+  dx: number,
+  dy: number
+): { offsetX: number; offsetY: number } {
+  let offsetX = 0
+  let offsetY = 0
+
+  if (direction === 'right') {
+    offsetX = dx > 0 ? cappedExit(dx) : resisted(dx)
+  } else if (direction === 'left') {
+    offsetX = dx < 0 ? cappedExit(dx) : -resisted(-dx)
+  } else if (direction === 'down') {
+    offsetY = dy > 0 ? cappedExit(dy) : resisted(dy)
+  } else if (direction === 'up') {
+    offsetY = dy < 0 ? cappedExit(dy) : -resisted(-dy)
+  } else if (direction === 'horizontal') {
+    offsetX = cappedExit(dx)
+  } else if (direction === 'vertical') {
+    offsetY = cappedExit(dy)
+  }
+
+  return { offsetX, offsetY }
+}
+
+function computeExitDirection(
+  direction: SwipeDirection,
+  dx: number,
+  dy: number
+): 'left' | 'right' | 'up' | 'down' | null {
+  if (direction === 'right' && dx > 0) return 'right'
+  if (direction === 'left' && dx < 0) return 'left'
+  if (direction === 'horizontal') {
+    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left'
+  }
+  if (direction === 'down' && dy > 0) return 'down'
+  if (direction === 'up' && dy < 0) return 'up'
+  if (direction === 'vertical') {
+    if (Math.abs(dy) > Math.abs(dx)) return dy > 0 ? 'down' : 'up'
+  }
+  return null
+}
+
+function shouldGrantGestureMove(
+  dir: SwipeDirection,
+  dx: number,
+  dy: number,
+  activation: number
+): boolean {
+  const absDx = Math.abs(dx)
+  const absDy = Math.abs(dy)
+  if (
+    (dir === 'horizontal' || dir === 'left' || dir === 'right') &&
+    absDx > activation &&
+    absDx > absDy
+  ) {
+    return true
+  }
+  if (
+    (dir === 'vertical' || dir === 'up' || dir === 'down') &&
+    absDy > activation &&
+    absDy > absDx
+  ) {
+    return true
+  }
+  return false
+}
+
+/**
+ * Single hook — always calls the same hooks in the same order.
+ * Creates RNGH gesture in useMemo (returns null if unavailable).
+ * Creates PanResponder in useMemo (returns null if RNGH is used).
+ * Consumer checks `gesture` to decide whether to wrap with GestureDetector.
+ */
+export function useAnimatedDragGesture(options: UseAnimatedDragGestureOptions) {
+  const { direction, threshold, disabled } = options
+  // RNGH activeOffset is inclusive. Start tracking before the first point
+  // that qualifies for dismissal, including thresholds under ten points.
+  const activation = Math.min(GESTURE_GRANT_THRESHOLD, Math.max(0, threshold - 1))
+
+  const [isDragging, setIsDragging] = React.useState(false)
+
+  const isHorizontal =
+    direction === 'left' || direction === 'right' || direction === 'horizontal'
+
+  const onDragMove = useEvent(options.onDragMove)
+  const onDragStart = useEvent(options.onDragStart)
+  const onDismiss = useEvent(options.onDismiss)
+  const onCancel = useEvent(options.onCancel)
+
+  // check once — RNGH availability is set at app init and never changes
+  const rnghEnabled = getGestureHandler().isEnabled
+
+  // RNGH gesture (null if not available)
+  const gesture = React.useMemo(() => {
+    if (!rnghEnabled || disabled) return null
+
+    const { Gesture } = getGestureHandler().state
+    if (!Gesture) return null
+
+    return swipeGesture(Gesture, isHorizontal, activation, {
+      start() {
+        setIsDragging(true)
+        onDragStart?.()
+      },
+      change(event) {
+        const { offsetX, offsetY } = computeOffset(
+          direction,
+          event.translationX,
+          event.translationY
+        )
+        onDragMove(offsetX, offsetY)
+      },
+      end(event, success) {
+        if (success === false) {
+          setIsDragging(false)
+          onCancel()
+          return
+        }
+        const dx = event.translationX
+        const dy = event.translationY
+        const relevantDelta = isHorizontal ? dx : dy
+        const relevantVelocity = isHorizontal
+          ? Math.abs(event.velocityX / 1000)
+          : Math.abs(event.velocityY / 1000)
+
+        const passedThreshold = Math.abs(relevantDelta) >= threshold
+        const hasVelocity = relevantVelocity > VELOCITY_THRESHOLD
+        const exitDirection = computeExitDirection(direction, dx, dy)
+        const shouldDismiss = exitDirection && (passedThreshold || hasVelocity)
+
+        setIsDragging(false)
+
+        if (shouldDismiss && exitDirection) {
+          onDismiss(exitDirection, relevantVelocity)
+        } else {
+          onCancel()
+        }
+      },
+      finalize() {
+        setIsDragging(false)
+      },
+    })
+  }, [
+    disabled,
+    direction,
+    threshold,
+    activation,
+    isHorizontal,
+    rnghEnabled,
+    onDragMove,
+    onDragStart,
+    onDismiss,
+    onCancel,
+  ])
+
+  // PanResponder fallback (null if RNGH is used)
+  const panResponder = React.useMemo(() => {
+    if (rnghEnabled || disabled) return null
+
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => {
+        return shouldGrantGestureMove(direction, g.dx, g.dy, activation)
+      },
+      onMoveShouldSetPanResponderCapture: (_e, g) => {
+        return shouldGrantGestureMove(direction, g.dx, g.dy, activation)
+      },
+      onPanResponderTerminationRequest: () => false,
+
+      onPanResponderGrant: () => {
+        setIsDragging(true)
+        onDragStart?.()
+      },
+
+      onPanResponderMove: (_e, g: PanResponderGestureState) => {
+        const { offsetX, offsetY } = computeOffset(direction, g.dx, g.dy)
+        onDragMove(offsetX, offsetY)
+      },
+
+      onPanResponderRelease: (_e, g: PanResponderGestureState) => {
+        const { dx, dy, vx, vy } = g
+        const relevantDelta = isHorizontal ? dx : dy
+        const relevantVelocity = isHorizontal ? Math.abs(vx) : Math.abs(vy)
+
+        const passedThreshold = Math.abs(relevantDelta) >= threshold
+        const hasVelocity = relevantVelocity > VELOCITY_THRESHOLD
+        const exitDirection = computeExitDirection(direction, dx, dy)
+        const shouldDismiss = exitDirection && (passedThreshold || hasVelocity)
+
+        setIsDragging(false)
+
+        if (shouldDismiss && exitDirection) {
+          onDismiss(exitDirection, relevantVelocity)
+        } else {
+          onCancel()
+        }
+      },
+
+      onPanResponderTerminate: () => {
+        setIsDragging(false)
+        onCancel()
+      },
+    })
+  }, [
+    disabled,
+    direction,
+    threshold,
+    activation,
+    isHorizontal,
+    rnghEnabled,
+    onDragMove,
+    onDragStart,
+    onDismiss,
+    onCancel,
+  ])
+
+  return {
+    isDragging,
+    gestureHandlers: panResponder?.panHandlers ?? {},
+    gesture,
+  }
+}

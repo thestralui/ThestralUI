@@ -1,3 +1,4 @@
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
 import { FastList } from '@thestralui/fast-list'
 import { useState } from 'react'
 import { Button, Text, View, YStack } from 'thestralui'
@@ -20,6 +21,7 @@ function Route() {
       </Button>
       <YStack role="list" aria-label="Route checkpoints">
         <FastList
+          renderList={renderList}
           horizontal={horizontal}
           dir={horizontal ? 'rtl' : 'ltr'}
           style={{ height: horizontal ? 64 : 200, width: '100%' }}

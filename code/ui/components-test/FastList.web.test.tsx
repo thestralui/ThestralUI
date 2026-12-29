@@ -1,8 +1,10 @@
+import * as renderList from '../fast-list/src/legend'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
 import { act, fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList'
+import { FastList as PackageList, type FastListProps } from '../fast-list/src/index'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const rows = ['A', 'B', 'C']
@@ -16,6 +18,7 @@ test('a downward pull from the start refreshes once and respects the controlled 
     return (
       <ThestralUIProvider config={config} defaultTheme="dark">
         <FastList
+          renderList={renderList}
           data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
@@ -78,6 +81,7 @@ test('uses measured ticket edges for mandatory browser snap positions', async ()
     const view = render(
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           data={rows}
           renderItem={renderItem}
@@ -107,6 +111,7 @@ test('horizontal headers and footers keep their intrinsic width as the rail fill
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal={horizontal}
           data={rows}
           renderItem={renderItem}
@@ -130,6 +135,23 @@ test('horizontal headers and footers keep their intrinsic width as the rail fill
   for (const label of ['Filter · Family friendly', 'Explore all places']) {
     expect(slot(label).style.flexShrink).toBe('')
   }
+  const existingRail = {
+    horizontal: true,
+    data: rows,
+    renderItem,
+    keyExtractor,
+    ItemSeparatorComponent: null,
+    ListHeaderComponent: <button type="button">Filter · Family friendly</button>,
+    ListFooterComponent: <button type="button">Explore all places</button>,
+  } satisfies FastListProps<string>
+  view.rerender(
+    <ThestralUIProvider config={config} defaultTheme="light">
+      <PackageList {...existingRail} />
+    </ThestralUIProvider>
+  )
+  for (const label of ['Filter · Family friendly', 'Explore all places']) {
+    expect(slot(label).style.flexShrink).toBe('0')
+  }
 })
 
 test.each(['rtl', 'ltr'] as const)(
@@ -146,6 +168,7 @@ test.each(['rtl', 'ltr'] as const)(
       return (
         <ThestralUIProvider config={config} defaultTheme="light">
           <FastList
+            renderList={renderList}
             horizontal
             role="tablist"
             accessibilityLabel="Sections"
@@ -226,6 +249,7 @@ test('remeasures wrapped, translated and scaled rows in the same horizontal scro
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           accessibilityLabel="Chips"
           style={{ height }}
@@ -320,6 +344,7 @@ test.each(['ltr', 'rtl'] as const)(
     const view = render(
       <ThestralUIProvider config={config} defaultTheme="dark">
         <FastList
+          renderList={renderList}
           horizontal
           dir={dir}
           data={rows}
@@ -364,6 +389,7 @@ test('below-rail paging controls occupy a separate sibling after the scroll view
   const screen = render(
     <ThestralUIProvider config={config} defaultTheme="dark">
       <FastList
+        renderList={renderList}
         horizontal
         data={rows}
         renderItem={renderItem}
@@ -394,6 +420,7 @@ test('initializes a measured viewport before item widths resolve and repositions
     return (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           data={rows}
           renderItem={renderItem}

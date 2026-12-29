@@ -5,7 +5,8 @@
 // skin (theme line color). Single skin definition; the shadcn registry item is
 // generated from this file.
 import { type GetProps, styled } from '@thestralui/core'
-import { Separator as UiSeparator } from '@thestralui/separator'
+
+import { Separator as UiSeparator } from 'thestralui/unstyled'
 
 export const Separator = styled(UiSeparator, {
   displayName: 'Separator',

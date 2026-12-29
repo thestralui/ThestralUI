@@ -1,4 +1,3 @@
-import '@thestralui/polyfill-dev';
 import type { OpenChangeReason, UseHoverProps } from '@thestralui/floating';
 import type { FrameFocusCaptureProps, NativeValue, ThestralUIElement, ViewProps } from '@thestralui/core';
 import { type DismissableProps } from '@thestralui/dismissable';
@@ -76,7 +75,7 @@ type PopoverContextValue = {
     disableDismissable?: boolean;
     hoverable?: boolean | object;
     anchorTo?: Rect;
-    branches: Set<HTMLElement>;
+    branches: Set<React.ComponentRef<'span'>>;
     closeReasonRef?: React.RefObject<OpenChangeReason | undefined>;
 };
 type PopoverTriggerStateSetter = React.Dispatch<React.SetStateAction<boolean>>;
@@ -84,7 +83,7 @@ type PopoverTriggerContextValue = {
     triggerRef: React.RefObject<any>;
     hasCustomAnchor: boolean;
     anchorTo?: Rect;
-    branches: Set<HTMLElement>;
+    branches: Set<React.ComponentRef<'span'>>;
     onOpenToggle(): void;
     setActiveTrigger(id: string | null): void;
     registerTrigger(id: string, setOpen: PopoverTriggerStateSetter): void;

@@ -7,11 +7,18 @@ export interface Runtime<Config> {
 	evaluationConfig?: Config;
 	warned?: boolean;
 	pending?: boolean;
+	menuContext?: object;
+	presentationContext?: object;
 	systemUi?: {
 		menus?: object;
+		toasts?: {
+			dispose(): void;
+		};
 	};
 	overlay?: {
 		portal?: object;
+		popovers?: Set<(open: boolean) => void>;
+		tooltips?: Set<(open: boolean) => void>;
 	};
 	motion?: unknown;
 	styling?: object;

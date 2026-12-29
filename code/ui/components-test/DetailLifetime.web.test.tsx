@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   createThestralUI,
@@ -168,6 +169,7 @@ test('fifty detail visits and fifty retained reveals release browser resources a
           <ListItem title="Opening hours" />
           <Profiler id="rail" onRender={listCommit}>
             <FastList
+              renderList={renderList}
               horizontal
               data={['Cafe', 'Hours']}
               accessibilityLabel="Sections"

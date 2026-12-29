@@ -1,5 +1,5 @@
 import { RovingFocusGroup } from '@thestralui/roving-focus';
-import type { GetProps, NativeValue, RNViewProps, ThestralUIElement } from '@thestralui/web';
+import type { GetProps, ThestralUIElement, NativeValue, RNViewProps } from '@thestralui/web';
 import React from 'react';
 import type { ToggleActiveProps } from './Toggle.js';
 import { ToggleFrame } from './Toggle.js';

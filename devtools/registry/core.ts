@@ -1,78 +1,21 @@
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { join, basename } from 'node:path'
-import {
-  skinSourceRoot,
-  installTargetDir,
-  registryBaseUrl,
-  canonicalDisplayNamePrefix,
-} from './config'
+import { basename } from 'node:path'
+import { installTargetDir, canonicalDisplayNamePrefix } from './config'
+import { copySkins } from './copy'
 import { classifyDependencies } from './deps'
+import { discoverSkins, type SkinEntry } from './manifests'
 import { deriveStates, type StateTables } from './states-derive'
-import type { SkinManifest, RegistryItem, RegistryFile } from './types'
+import type { RegistryItem, RegistryFile } from './types'
 
-export type Skin = {
-  base: string // 'Button'
-  name: string // 'button' (registry item name)
-  file: string // absolute path to the skin or its shared support module
-  source: string // raw skin source
-  manifest: SkinManifest
-}
-
-// All TSX skins require a manifest. Plain TS modules are private support
-// files and become installable only with their own library or hook manifest.
-export function discoverSkins(): string[] {
-  const files = new Set(readdirSync(skinSourceRoot))
-  const bases = []
-  for (const file of files) {
-    if (file.includes('.manifest.') || file.startsWith('registry-manifest.')) continue
-    if (file.endsWith('.tsx') && file !== 'index.tsx') {
-      bases.push(basename(file, '.tsx'))
-    } else if (
-      file.endsWith('.ts') &&
-      files.has(basename(file, '.ts') + '.manifest.ts')
-    ) {
-      bases.push(basename(file, '.ts'))
-    }
-  }
-  return bases.sort()
-}
-
-async function loadManifest(base: string): Promise<SkinManifest> {
-  const path = join(skinSourceRoot, `${base}.manifest.ts`)
-  if (!existsSync(path)) {
-    throw new Error(
-      `missing manifest for skin "${base}": expected ${base}.manifest.ts next to the skin`
-    )
-  }
-  const mod = await import(path)
-  const manifest: SkinManifest = mod.manifest ?? mod.default
-  if (!manifest || typeof manifest.description !== 'string') {
-    throw new Error(
-      `manifest for "${base}" must export \`manifest\` (or default) with a string \`description\``
-    )
-  }
-  return manifest
-}
+export type Skin = SkinEntry & { source: string }
 
 export async function loadSkin(base: string): Promise<Skin> {
-  const manifest = await loadManifest(base)
-  let file = join(skinSourceRoot, `${base}.tsx`)
-  if (!existsSync(file)) {
-    if (manifest.type !== 'registry:lib' && manifest.type !== 'registry:hook') {
-      throw new Error(
-        `Only registry libraries and hooks can use a plain TypeScript module: ${base}`
-      )
-    }
-    file = join(skinSourceRoot, `${base}.ts`)
-  }
-  const source = readFileSync(file, 'utf8')
-  return { base, name: base.toLowerCase(), file, source, manifest }
+  const entries = await discoverSkins()
+  const entry = entries.find((skin) => skin.base === base)
+  if (!entry) throw Error(`Missing registry skin: ${base}`)
+  return copySkins(entries, [entry])[0]
 }
 
-// rewrite styled() `displayName:` strings from one prefix to another. this is
-// the ONLY transform applied to skin source — it is what legitimately varies
-// between the canonical skin, the shipped registry copy, and each downstream
-// consumer copy. everything else is byte-identical.
+// Consumer copies can customize the styled component's display name.
 export function reprefixDisplayNames(source: string, from: string, to: string): string {
   if (from === to) return source
   if (from) {
@@ -83,11 +26,6 @@ export function reprefixDisplayNames(source: string, from: string, to: string): 
   // from === '' : prepend `to` to component-identity names (start uppercase)
   const re = /(displayName:\s*['"])([A-Z][A-Za-z0-9_]*)(['"])/g
   return source.replace(re, (_all, pre, ident, post) => `${pre}${to}${ident}${post}`)
-}
-
-// the shipped registry copy uses neutral (unprefixed) identity names.
-function renderRegistryCopy(skin: Skin): string {
-  return reprefixDisplayNames(skin.source, canonicalDisplayNamePrefix, '')
 }
 
 // a downstream consumer copy uses that consumer's own name prefix.
@@ -102,16 +40,8 @@ function siblingSkinBase(spec: string, skinBases: Set<string>): string | null {
   return skinBases.has(b) ? b : null
 }
 
-// `stateTables` injects the A1 vocabulary from @thestralui/style-grammar (states.ts)
-// so every item carries a uniform `meta.states` — the canonical A1 state names
-// the skin styles. left undefined until the style-grammar branch merges at
-// reassembly; when absent no states are emitted (registry unchanged).
-// the generics-only rule: a skin styles against theme
-// GENERICS (background, border-color, background-hover, …), never the color
-// SCALE (color-1..color-12) directly. that is what makes levels/facets compose —
-// anything that re-binds generics restyles every skin beneath it. enforced by
-// default; the grandfathered v2-compat skins that still reference palette steps
-// opt out with `genericsOnly: false` in their manifest.
+// Styling against theme generics lets components follow the current level.
+// Explicit palette steps require an opt-out in the manifest.
 const SCALE_REF = /(?:^|[\s"'`])(color-(?:1[0-2]|[1-9]))(?=$|[\s/"'`])/gm
 
 function assertGenericsOnly(skin: Skin): void {
@@ -123,7 +53,7 @@ function assertGenericsOnly(skin: Skin): void {
     throw new Error(
       `skin "${skin.base}" violates the generics-only rule: references the color scale directly (${hits.join(', ')}). ` +
         `style against theme generics (background/border-color/…) so it restyles under any re-bound level, ` +
-        `or set \`genericsOnly: false\` in ${skin.base}.manifest.ts if this skin intentionally uses palette steps.`
+        `or set \`genericsOnly: false\` in the skin manifest if this skin intentionally uses palette steps.`
     )
   }
 }
@@ -138,30 +68,20 @@ export function buildItem(
   const type = skin.manifest.type ?? 'registry:ui'
   const target = `${installTargetDir}/${skin.base}.tsx`
 
-  // cross-skin relative imports become registryDependencies; any other relative
-  // import is a hard error here (it would need bundling — add support when a
-  // real skin needs it rather than silently dropping a file).
-  const registryDeps = new Set<string>(skin.manifest.extraRegistryDependencies ?? [])
+  // After copying, every relative import must resolve to an installed sibling.
+  const registryDeps = new Set<string>()
   for (const rel of relatives) {
     const sib = siblingSkinBase(rel, skinBases)
     if (!sib) {
-      throw new Error(
-        `skin "${skin.base}" imports non-skin relative "${rel}"; bundling of extra local files is not supported yet`
-      )
+      throw new Error(`skin "${skin.base}" imports non-skin relative "${rel}"`)
     }
-    const depName = sib.toLowerCase()
-    registryDeps.add(registryBaseUrl ? `${registryBaseUrl}/r/${depName}.json` : depName)
+    registryDeps.add(sib.toLowerCase())
   }
-
-  const deps = new Set<string>([
-    ...dependencies,
-    ...(skin.manifest.extraDependencies ?? []),
-  ])
 
   const files: RegistryFile[] = [
     {
       path: target,
-      content: renderRegistryCopy(skin),
+      content: renderConsumerCopy(skin, ''),
       type: type as RegistryFile['type'],
       target,
     },
@@ -189,7 +109,7 @@ export function buildItem(
     description: skin.manifest.description,
     files,
   }
-  if (deps.size) item.dependencies = [...deps].sort()
+  if (dependencies.length) item.dependencies = dependencies
   if (registryDeps.size) item.registryDependencies = [...registryDeps].sort()
   if (skin.manifest.categories?.length) item.categories = skin.manifest.categories
   if (Object.keys(meta).length) item.meta = meta

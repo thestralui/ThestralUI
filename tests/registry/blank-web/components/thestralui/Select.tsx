@@ -5,9 +5,27 @@
 // shadcn registry item is generated from this file. Consumers can replace the default symbols.
 //
 // Each named size projects the shared control sizing table into static variants.
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import {
+  nativeControlTarget,
+  Select as SelectBehavior,
+  SelectNativeComponentContext,
+  type SelectProps as SelectBehaviorProps,
+  type SelectScopedProps,
+  SizableText,
+} from 'thestralui/unstyled'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { controlTextSize } from '@thestralui/helpers-thestralui/controlTextSize'
+const small = { fontSize: 'sm', lineHeight: 'sm' } as const
+
+// The label size variant shared by Select options, native Select and tab triggers.
+const controlTextSize = {
+  xs: { fontSize: 'xs', lineHeight: 'xs' },
+  sm: small,
+  md: small,
+  lg: { fontSize: 'base', lineHeight: 'base' },
+  xl: { fontSize: 'lg', lineHeight: 'lg' },
+  true: small,
+} as const
+
 import { labelTruncation } from '@thestralui/helpers-thestralui/labelTruncation'
 import {
   type ComponentSize,
@@ -17,14 +35,8 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+
 import { htmlTemplates } from '@thestralui/web/internal-runtime'
-import {
-  Select as SelectBehavior,
-  SelectNativeComponentContext,
-  type SelectProps as SelectBehaviorProps,
-  type SelectScopedProps,
-} from '@thestralui/select'
-import { SizableText } from '@thestralui/text'
 
 export type SelectSize = ComponentSize | boolean
 

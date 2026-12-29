@@ -2,14 +2,17 @@ import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import {
   NavigationBar,
+  NavigationSearchField,
   NavigationStack,
   NavigationStackProvider,
   NavigationToolbar,
-  type NavigationStackHosts,
+  type NavigationStackHosts as StackBindings,
 } from '@thestralui/native-nav-theme/stack'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
+
+type NavigationStackHosts = Extract<StackBindings, { Navigator: unknown }>
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
@@ -19,11 +22,11 @@ test('each wide route hosts its own toolbar actions beside its title and moves t
     .spyOn(document.documentElement, 'clientWidth', 'get')
     .mockImplementation(() => width)
   const pay = vi.fn()
-  const Host = ({ screenLayout }: ComponentProps<NavigationStackHosts['Stack']>) => (
+  const Host = ({ layout }: ComponentProps<NavigationStackHosts['Navigator']>) => (
     <>
       {['Venue', 'Settings'].map((title) => (
         <section key={title}>
-          {screenLayout!({
+          {layout!({
             children: (
               <>
                 <NavigationBar title={title} />
@@ -39,12 +42,14 @@ test('each wide route hosts its own toolbar actions beside its title and moves t
       ))}
     </>
   )
-  const hosts = {
-    Stack: Host,
-    ThemeProvider: ({ children }) => children,
+  const hosts: NavigationStackHosts = {
+    Navigator: Host,
+    Header: NavigationBar,
+    Toolbar: NavigationToolbar,
+    Search: NavigationSearchField,
     useIsFirstRoute: () => true,
     useIsFocused: () => true,
-  } as NavigationStackHosts
+  }
   const page = render(
     <ThestralUIProvider config={config}>
       <NavigationStackProvider value={hosts}>

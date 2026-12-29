@@ -49,3 +49,8 @@ const conventions = {
 export function menuConventions(name?: string) {
   return name === 'zeego' ? conventions : undefined
 }
+
+// Only the adapter with the native MenuView protocol can substitute a system trigger.
+export function usesSystemMenuView(name?: string) {
+  return name === 'expo-ui'
+}

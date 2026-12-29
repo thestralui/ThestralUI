@@ -1,0 +1,95 @@
+'use client'
+
+import {
+  useAdaptContext,
+  useAdaptTarget,
+  useAdaptTargetScope,
+} from '../../../behaviors/layering/adapt/Adapt'
+import React from 'react'
+import type { ThestralUIChangeEventDetails } from '../../../styling/eventDetails'
+import { useControllableState } from '../../../hooks/use-controllable-state'
+
+import type { SheetProps } from './sheet.types'
+import { useSheetReveal } from './use-sheet-reveal'
+import type { SheetControllerContextValue } from './use-sheet-controller'
+import { useSheetController } from './use-sheet-controller'
+
+export const useSheetOpenState = (
+  props: SheetProps,
+  strategy: 'prop-wins' | 'most-recent-wins' = 'prop-wins'
+) => {
+  const adaptTargetScope = useAdaptTargetScope()
+  const adapt = useAdaptTarget(adaptTargetScope ?? undefined)
+  const adaptContext = useAdaptContext(adaptTargetScope ?? undefined)
+  const { isHidden: controllerIsHidden, controller: legacyController } =
+    useSheetController(props.scope)
+  // an adapt parent can wrap unrelated sheets; only its <Adapt> child owns the handoff.
+  const shouldUseAdapt =
+    adaptTargetScope === adaptContext.scopeName &&
+    Boolean(adaptContext.open !== undefined || adaptContext.onOpenChange)
+  // Dialog no longer mounts SheetController while Adapt is inactive, so the
+  // hidden state must come from the Adapt parent context even before a target
+  // can register through useAdaptTarget().
+  const isHidden = shouldUseAdapt ? !adaptContext.active : controllerIsHidden
+  // when the adapt target is exiting (media flipped off while the dialog stays
+  // open), Adapt keeps `active` true so the sheet stays mounted, and signals
+  // the close through handoff.hidden: drive the sheet's open state to false so
+  // it plays its exit animation and reports onTransition back to Adapt
+  const controllerOpen = shouldUseAdapt
+    ? Boolean(adaptContext.open) && !adaptContext.handoff.hidden
+    : legacyController?.open
+  const localSkipNextAnimation = useSheetReveal(isHidden, controllerOpen)
+  const skipNextAnimation =
+    (shouldUseAdapt ? adapt?.handoff.skipNextAnimation : undefined) ??
+    localSkipNextAnimation
+
+  const adaptController = React.useMemo<SheetControllerContextValue | null>(() => {
+    if (!adapt || !shouldUseAdapt) return null
+
+    return {
+      open: adaptContext.open,
+      hidden: isHidden,
+      onOpenChange: adaptContext.active ? adaptContext.onOpenChange : undefined,
+      onTransition: adapt?.handoff.onTransition,
+      skipNextAnimation,
+    }
+  }, [adapt, adaptContext, isHidden, shouldUseAdapt, skipNextAnimation])
+
+  const controller = adaptController ?? legacyController
+  const onOpenChangeInternal = (val: boolean, details?: ThestralUIChangeEventDetails) => {
+    if (shouldUseAdapt && adaptContext.active && adaptContext.onOpenChange) {
+      // Select consumes the cause of an adapted dismissal. Ordinary Adapt
+      // consumers continue to receive the public boolean callback.
+      const notify: (open: boolean, details?: ThestralUIChangeEventDetails) => void =
+        adaptContext.onOpenChange
+      if (details) notify(val, details)
+      else notify(val)
+    } else legacyController?.onOpenChange?.(val)
+    if (!details?.isCanceled) props.onOpenChange?.(val)
+  }
+
+  const propVal = props.preferAdaptParentOpenState
+    ? (controllerOpen ?? props.open)
+    : (props.open ?? controllerOpen)
+
+  const [open, setOpen] = useControllableState({
+    prop: propVal,
+    defaultProp: props.defaultOpen ?? false,
+    onChange: onOpenChangeInternal,
+    strategy,
+  })
+
+  return {
+    open,
+    setOpen,
+    isHidden,
+    controller,
+    strategy,
+    onNativeDismiss: shouldUseAdapt
+      ? () =>
+          adapt?.handoff.onTransition({ phase: 'end', cause: 'close', finished: true })
+      : undefined,
+  }
+}
+
+export type SheetOpenState = ReturnType<typeof useSheetOpenState>

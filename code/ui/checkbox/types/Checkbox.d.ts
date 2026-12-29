@@ -1,5 +1,5 @@
 import type { CheckedState, CheckboxExtraProps as HeadlessCheckboxExtraProps } from '@thestralui/checkbox-headless';
-import type { GetProps, NativeValue, StylePiece } from '@thestralui/core';
+import type { GetProps, StylePiece, NativeValue } from '@thestralui/core';
 import React from 'react';
 export declare const CheckboxIndicatorFrame: import("@thestralui/core").ThestralUIComponent<import("@thestralui/core").TamaDefer, import("@thestralui/core").ThestralUIElement, import("@thestralui/core").RNThestralUIViewNonStyleProps, import("@thestralui/core").StackStyleBase, {
     active?: boolean | undefined;

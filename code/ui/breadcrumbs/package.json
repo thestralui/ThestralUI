@@ -38,7 +38,8 @@
     "@thestralui/helpers-thestralui": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/text": "workspace:*",
-    "@thestralui/use-direction": "workspace:*"
+    "@thestralui/use-direction": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

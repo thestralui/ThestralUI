@@ -1,5 +1,5 @@
-import type { ThestralUIElement, ViewProps } from '@thestralui/core';
-import { createStyledContext } from '@thestralui/core';
+import type { ThestralUIElement } from '@thestralui/core';
+import { type ViewProps, createStyledContext } from '@thestralui/core';
 import type { Placement, Strategy } from './contracts/positioning.js';
 import type { PopupTriggerMap } from '@thestralui/floating';
 import type { Coords, OffsetOptions, SizeOptions, UseFloatingReturn } from '@thestralui/floating';

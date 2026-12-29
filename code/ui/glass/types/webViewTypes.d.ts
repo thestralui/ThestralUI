@@ -22,5 +22,5 @@ export type WebViewProps = {
     labels?: Partial<Record<'back' | 'forward' | 'retry' | 'error' | 'loading', string>>;
     onNavigationStateChange?: (state: WebViewNavigationState) => void;
 };
-export declare function isWebAddress(value: string): boolean;
+export { isWebAddress } from './documentHost.js';
 //# sourceMappingURL=webViewTypes.d.ts.map

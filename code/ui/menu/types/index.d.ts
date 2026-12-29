@@ -1,4 +1,3 @@
-import '@thestralui/polyfill-dev';
 export declare const Menu: import("@thestralui/helpers").Combined<import("react").FC<import("./createNonNativeMenu.js").MenuProps & {
     scope?: string;
 } & Partial<Omit<import("@thestralui/create-menu").NativeMenuProps, keyof import("./createNonNativeMenu.js").MenuProps>>>, {

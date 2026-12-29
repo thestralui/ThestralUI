@@ -1,7 +1,7 @@
 import { type NativeValue } from '@thestralui/core';
 import type { AnimatePresenceProps } from '@thestralui/animate-presence';
 import type { YStackProps } from '@thestralui/stacks';
-import type { GetProps, ViewProps, ThestralUIElement } from '@thestralui/web';
+import type { GetProps, ThestralUIElement, ViewProps } from '@thestralui/web';
 import { View } from '@thestralui/web';
 import * as React from 'react';
 interface CollapsibleProps extends ViewProps, Pick<YStackProps, 'onLayout'> {

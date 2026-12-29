@@ -1,12 +1,15 @@
 import { expect, test } from 'bun:test'
-import { readdirSync } from 'node:fs'
-import { skins, resolveSkinTokens } from '../scripts/registry'
+import { readFileSync } from 'node:fs'
+import { skins, resolveSkinTokens } from '../../../../devtools/registry/tokens'
 
 test('every registry skin has one manifest and a nonempty description', () => {
-  const source = readdirSync(new URL('../src/components/', import.meta.url))
-  const components = source
-    .filter((file) => file.endsWith('.tsx') && file !== 'index.tsx')
-    .map((file) => file.slice(0, -4))
+  const pkg = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+  )
+  const components = Object.values<{ types?: string }>(pkg.exports)
+    .map((entry) => entry.types?.match(/^\.\/types\/components\/(.+)\.d\.ts$/)?.[1])
+    .filter((name) => name !== undefined)
+  expect(components).toHaveLength(22)
   expect(Object.keys(skins).sort()).toEqual(components.sort())
   for (const [name, skin] of Object.entries(skins)) {
     expect(skin.description.trim(), name).not.toBe('')

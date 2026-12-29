@@ -28,7 +28,7 @@ function normalizeScrollEvent(e: React.UIEvent<ScrollNode>) {
 
 // The compatibility entry exposes live measurements, while styled hosts
 // capture logical offsets during dispatch so the payload can be retained.
-function compatScrollEvent(e: React.UIEvent<ScrollNode>) {
+export function compatScrollEvent(e: React.UIEvent<ScrollNode>) {
   const target = e.currentTarget
   return {
     nativeEvent: {
@@ -77,7 +77,7 @@ export function useScrollHost(
           | ReturnType<typeof compatScrollEvent>
       ) => void)
     | undefined,
-  compat = false
+  compat?: typeof compatScrollEvent
 ) {
   const scrollNodeRef = React.useRef<any>(null)
   const innerViewRef = React.useRef<any>(null)
@@ -165,7 +165,7 @@ export function useScrollHost(
     e.stopPropagation()
     if (!tracksScroll || e.target !== scrollNodeRef.current) return
     const scroll = scrollRef.current
-    const event = compat ? compatScrollEvent(e) : normalizeScrollEvent(e)
+    const event = compat ? compat(e) : normalizeScrollEvent(e)
     const first = scroll.timer === undefined
     clearTimeout(scroll.timer)
     scroll.timer = setTimeout(() => {
@@ -183,4 +183,62 @@ export function useScrollHost(
   }
 
   return { scrollNodeRef, innerViewRef, setScrollNodeRef, handleScroll }
+}
+
+export function observeScrollPages(
+  node: React.ComponentRef<'span'>,
+  content: React.ComponentRef<'span'>,
+  trackFocus: boolean,
+  horizontal: boolean | undefined,
+  pagingEnabled: boolean | undefined,
+  setPageCount: (pages: number) => void
+) {
+  const measure = () => {
+    const viewport = horizontal ? node.clientWidth : node.clientHeight
+    if (!viewport) return
+    // The old snap anchors can extend beyond the new content after a list
+    // shrinks. Measuring the scrollport would count those obsolete pages.
+    const extent = pagingEnabled
+      ? pageExtent(node, content, horizontal)
+      : horizontal
+        ? node.scrollWidth
+        : node.scrollHeight
+    if (trackFocus) node.tabIndex = extent > viewport ? 0 : -1
+    if (pagingEnabled) setPageCount(Math.ceil(extent / viewport))
+  }
+  measure()
+  const Observer = node.ownerDocument.defaultView?.ResizeObserver
+  if (!Observer) return
+  const observer = new Observer(measure)
+  observer.observe(node)
+  observer.observe(content)
+  return () => observer.disconnect()
+}
+
+function pageExtent(
+  node: React.ComponentRef<'span'>,
+  content: React.ComponentRef<'span'>,
+  horizontal?: boolean
+) {
+  const view = node.ownerDocument.defaultView!
+  const portStyle = view.getComputedStyle(node)
+  const contentStyle = view.getComputedStyle(content)
+  if (horizontal) {
+    const start =
+      portStyle.direction === 'rtl'
+        ? node.clientWidth - content.offsetLeft - content.offsetWidth
+        : content.offsetLeft
+    return (
+      start +
+      Math.max(content.offsetWidth, content.scrollWidth) +
+      parseFloat(contentStyle.marginInlineEnd) +
+      parseFloat(portStyle.paddingInlineEnd)
+    )
+  }
+  return (
+    content.offsetTop +
+    Math.max(content.offsetHeight, content.scrollHeight) +
+    parseFloat(contentStyle.marginBottom) +
+    parseFloat(portStyle.paddingBottom)
+  )
 }

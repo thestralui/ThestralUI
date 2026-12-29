@@ -1,3 +1,4 @@
+import { createStackAdapter } from '../../../../apps/harness/src/adapters/stackRouter'
 import type { ControlPlatform, NativeControl } from '@thestralui/constants'
 import { getTypography, TypographyProvider } from '@thestralui/web/typography'
 import {
@@ -21,7 +22,6 @@ import {
   NavigationStackProvider,
   NavigationToolbar,
   useNavigationScrollToTop,
-  type NavigationStackHosts,
 } from '../src/stack.native'
 import {
   DrawnNavigationBar,
@@ -58,7 +58,7 @@ const screenFlags = vi.hoisted(() => ({
   },
 }))
 vi.mock('react-native-screens', () => ({ featureFlags: screenFlags }))
-vi.mock('../src/tabHosts', () => ({ getTabHosts: () => undefined }))
+vi.mock('../src/tabHosts.native', () => ({ getTabHosts: () => undefined }))
 vi.mock('react-native', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-native')>()),
   Platform: platform,
@@ -142,7 +142,7 @@ vi.mock('../src/index', () => ({
 }))
 
 const element = (type: string) => (props: object) => createElement(type, props)
-const hosts = {
+const routerHosts = {
   Stack: Object.assign(element('main'), {
     Screen: Object.assign(element('article'), { BackButton: element('nav') }),
     Header: element('header'),
@@ -159,7 +159,8 @@ const hosts = {
   ThemeProvider: element('aside'),
   useIsFirstRoute: () => false,
   useIsFocused: () => true,
-} satisfies NavigationStackHosts
+}
+const hosts = createStackAdapter(routerHosts)
 const action = {
   id: 'save',
   label: 'Save',
@@ -1660,6 +1661,29 @@ test('the host stack preserves the system back gesture and honors reduced motion
     'home',
     'detail',
   ])
+
+  // Existing applications provide the router components directly. Both a
+  // root stack with explicit routes and a nested implicit stack must work.
+  const stack = (screens?: readonly string[]) => (
+    <TypographyProvider platform="ios">
+      <NavigationStackProvider value={routerHosts}>
+        <NavigationStack screens={screens} reducedMotion />
+      </NavigationStackProvider>
+    </TypographyProvider>
+  )
+  await act(async () => tree.update(stack(['home', 'detail'])))
+  expect(tree.root.findByType('main').props).toMatchObject({
+    activityEnabled: 1,
+    screenOptions: { animation: 'none', gestureEnabled: true, headerShown: false },
+  })
+  expect(tree.root.findAllByType('article').map((item) => item.props.name)).toEqual([
+    'home',
+    'detail',
+  ])
+  expect(tree.root.findByType(routerHosts.ThemeProvider).props.value.colors).toBeDefined()
+  await act(async () => tree.update(stack()))
+  expect(tree.root.findByType('main').props.screenOptions.gestureEnabled).toBe(true)
+  expect(tree.root.findAllByType('article')).toHaveLength(0)
 })
 
 test('native large titles and trailing actions preserve the system scroll edge and back controls', async () => {

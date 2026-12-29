@@ -1,4 +1,4 @@
-import { View, type ComponentSize, type GetProps, type NativeValue, type ThestralUIElement } from '@thestralui/core';
+import { View, type ComponentSize, type GetProps, type ThestralUIElement, type NativeValue } from '@thestralui/core';
 import * as React from 'react';
 export type ChipProps = Omit<GetProps<typeof View>, 'size' | 'dir'> & {
     /** A unique, nonempty value identifies this chip in a TagGroup. */

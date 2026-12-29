@@ -1,7 +1,6 @@
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, Text, styled } from '@thestralui/core'
-import { EnsureFlexed } from '../../code/ui/thestralui/src/views/EnsureFlexed'
-import { Anchor } from '../../code/ui/thestralui/src/views/Anchor'
+import { Anchor, EnsureFlexed } from 'thestralui'
 import { Circle, Square } from '@thestralui/shapes'
 import { Spacer } from '@thestralui/spacer'
 import { Separator } from '@thestralui/separator'

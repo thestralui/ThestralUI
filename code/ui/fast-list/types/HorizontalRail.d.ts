@@ -1,7 +1,7 @@
-import type { ListProps } from './legend.js';
-import { type ReactElement } from 'react';
+import type { ScrollHost } from './listTypes.js';
 import type { FastListProps } from './shared.js';
-type ScrollRef = NonNullable<ListProps<unknown>['refScrollView']>;
+import { type ReactElement, type Ref } from 'react';
+type ScrollRef = Ref<ScrollHost>;
 export declare function HorizontalRail({ children, controls, direction, }: {
     children: ReactElement<{
         refScrollView?: ScrollRef;

@@ -10,7 +10,8 @@ export { ContextMenu, EditMenu } from './InteractionMenu'
 export type { ContextMenuProps, EditMenuProps } from './interactionTypes'
 export { SelectableText } from './SelectableText'
 export type { SelectableTextProps } from './interactionTypes'
-export { ActionPresentationProvider, useActionPresentation } from './presentations'
+export { ActionPresentationProvider } from './presentations'
+export { useActionPresentation } from './presentationContext'
 export type {
   ShareRequest,
   ShareResult,

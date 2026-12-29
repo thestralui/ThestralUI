@@ -39,7 +39,8 @@
     "@thestralui/floating": "workspace:*",
     "@thestralui/native": "workspace:*",
     "@thestralui/start-transition": "workspace:*",
-    "@thestralui/use-direction": "workspace:*"
+    "@thestralui/use-direction": "workspace:*",
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

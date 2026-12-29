@@ -1,18 +1,8 @@
 import { type ReactNode } from 'react';
-type Bounds = {
-    top: number;
-    height: number;
-    left?: number;
-    width?: number;
-};
-type Measurable = {
-    getBoundingClientRect?: () => Bounds;
-};
-type Group = {
-    view: Measurable;
-    minimumVisibleHeight?: number | 'full';
-    preserveOnExpand?: boolean;
-    clearance: number;
+import { type ScrollMeasure } from './navigationHosts.js';
+import { type RowVisibility } from './navigationMetrics.js';
+type Group = RowVisibility & {
+    view: ScrollMeasure;
 };
 export type ScrollGroups = Set<Group>;
 export declare const NavigationScrollGroups: import("react").Context<ScrollGroups | null>;
@@ -25,11 +15,7 @@ export declare function NavigationScrollGroup({ children, minimumVisibleHeight, 
     preserveOnExpand?: boolean;
     clearance?: number;
 }): import("react").JSX.Element;
-export declare function scrollRowOffsets(host: Measurable & {
-    readonly scrollTop?: number;
-}, groups: ScrollGroups, offset: number): number[] | undefined;
-export declare function scrollGroupAdjustment(host: Measurable & {
-    readonly scrollTop?: number;
-}, groups: ScrollGroups, direction: boolean | 'expand', offset: number): number;
+export declare function scrollRowOffsets(host: ScrollMeasure, groups: ScrollGroups, offset: number): number[] | undefined;
+export declare function scrollGroupAdjustment(host: ScrollMeasure, groups: ScrollGroups, direction: boolean | 'expand', offset: number): number;
 export {};
 //# sourceMappingURL=navigationScrollGroups.d.ts.map

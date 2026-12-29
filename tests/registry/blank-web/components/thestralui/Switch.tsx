@@ -1,16 +1,17 @@
 'use client'
 
 import { compactTarget } from './compactTarget'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
 import {
+  nativeControlTarget,
   createSwitch,
   SwitchFrame as SwitchBehaviorFrame,
   SwitchThumbFrame as SwitchBehaviorThumbFrame,
-} from '@thestralui/switch'
+} from 'thestralui/unstyled'
+
 import {
   type ComponentSize,
-  createStyledHOC,
   type GetProps,
+  createStyledHOC,
   isWeb,
   resolveSizing,
   styled,

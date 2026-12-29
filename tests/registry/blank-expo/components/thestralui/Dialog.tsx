@@ -11,7 +11,8 @@
 // `<Dialog.Content elevate bordered>` keeps working; this skin only adds the
 // static background/border/padding/radius.
 import { createStyledHOC, styled, withStaticProperties } from '@thestralui/core'
-import { Dialog as UiDialog, useDialogContext } from '@thestralui/dialog'
+
+import { Dialog as UiDialog, useDialogContext } from 'thestralui/unstyled'
 import type * as React from 'react'
 
 export const dialogOverlayStyles = {

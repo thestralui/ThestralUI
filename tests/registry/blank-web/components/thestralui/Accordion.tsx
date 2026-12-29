@@ -5,13 +5,14 @@
 // and hover/focus/press color styling). The behavior frames keep only the
 // Collapsible trigger/content behavior. Single skin definition; the shadcn
 // registry item is generated from this file.
-import { Accordion as UiAccordion, withAccordionTriggerSkin } from '@thestralui/accordion'
+import { Accordion as UiAccordion, withAccordionTriggerSkin } from 'thestralui/unstyled'
 import {
   createRefComponent,
   styled,
   type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
+
 import type * as React from 'react'
 
 const DrawnAccordionTrigger = styled(UiAccordion.Trigger, {

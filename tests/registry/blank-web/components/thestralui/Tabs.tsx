@@ -1,21 +1,25 @@
 'use client'
 
 import * as React from 'react'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import {
+  nativeControlTarget,
+  wrapChildrenInText,
+  textParentInlineProps,
+  Tabs as TabsBehavior,
+  useTabsContext,
+} from 'thestralui/unstyled'
 import {
   type ComponentSize,
+  stylePieceSymbol,
   createStyledContext,
   isThestralUIElement,
   resolveSizing,
   createStyledHOC,
   Text,
   style,
-  stylePieceSymbol,
   styled,
   withStaticProperties,
 } from '@thestralui/core'
-import { wrapChildrenInText, textParentInlineProps } from '@thestralui/text'
-import { Tabs as TabsBehavior, useTabsContext } from '@thestralui/tabs'
 
 export type TabsSize = ComponentSize | boolean
 

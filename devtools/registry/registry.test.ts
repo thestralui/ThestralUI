@@ -1,14 +1,20 @@
 import { describe, expect, test } from 'bun:test'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { copySkins } from './copy'
+import { discoverSkins } from './manifests'
+import { installItem } from './installer'
 // the real A1 vocabulary from style-grammar's committed source (see emit.ts) —
 // pure source read so the registry CI job needs no workspace build.
 import {
   stateNames,
   stateToSelector,
   stateToModifier,
-} from '../../code/core/style-grammar/src/runtime/states'
+} from '../../packages/integrations/styling/tailwind/src/states'
 import { extractImportSpecifiers, classifyDependencies, packageNameOf } from './deps'
 import { reprefixDisplayNames, buildItem, loadSkin, type Skin } from './core'
-import { buildRegistry, buildSkinPackageExports } from './emit'
+import { buildRegistry, buildSkinPackageExports, writeRegistryTo } from './emit'
 import { deriveStates, type StateTables } from './states-derive'
 
 describe('extractImportSpecifiers', () => {
@@ -97,7 +103,7 @@ function fakeSkin(base: string, source: string): Skin {
     name: base.toLowerCase(),
     file: `${base}.tsx`,
     source,
-    manifest: { description: 'x' },
+    manifest: { id: base, source: './' + base + '.skin.tsx', description: 'x' },
   }
 }
 
@@ -133,6 +139,7 @@ styled(F, { displayName: 'ComboFrame' })
   test('surfaces manifest meta (tokens/themes/native/peers)', () => {
     const skin = fakeSkin('B', `styled(F, { displayName: 'BFrame' })`)
     skin.manifest = {
+      ...skin.manifest,
       description: 'b',
       tokens: ['background'],
       themes: ['accent'],
@@ -324,6 +331,90 @@ describe('A1 reassembly join (real style-grammar tables + real skins)', () => {
       for (const state of states) {
         expect(stateToModifier[state], `${item.name} state ${state}`).toBeTruthy()
       }
+    }
+  })
+})
+
+describe('registry copies', () => {
+  test('discovers nested manifests and rejects duplicate ids', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'registry-manifests-'))
+    try {
+      const folder = join(root, 'forms', 'combo')
+      mkdirSync(folder, { recursive: true })
+      writeFileSync(join(folder, 'combo.skin.tsx'), 'export const Combo = 1')
+      writeFileSync(join(folder, 'combo.parts.tsx'), 'throw Error("not a manifest")')
+      writeFileSync(
+        join(folder, 'combo.manifest.ts'),
+        "export const manifest = { id: 'Combo', source: './combo.skin.tsx', description: 'Select an option' }"
+      )
+      expect((await discoverSkins(root)).map(({ name }) => name)).toEqual(['combo'])
+      writeFileSync(
+        join(folder, 'duplicate.manifest.ts'),
+        "export const manifest = { id: 'combo', source: './duplicate.skin.tsx', description: 'Duplicate' }"
+      )
+      await expect(discoverSkins(root)).rejects.toThrow(/Duplicate registry item/)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('rejects unpublished and non-literal imports', () => {
+    const root = mkdtempSync(join(tmpdir(), 'registry-imports-'))
+    try {
+      const entry = { ...fakeSkin('Combo', ''), file: join(root, 'combo.skin.tsx') }
+      for (const source of [
+        "export * from '../private'",
+        "import type { T } from 'thestralui/private'",
+        "const helper = require('./unlisted')",
+        "const load = () => import('workspace:private')",
+      ]) {
+        writeFileSync(entry.file, source)
+        expect(() => copySkins([entry])).toThrow(/No public registry import/)
+      }
+      expect(() => extractImportSpecifiers('import(path)')).toThrow(/Non-literal/)
+      expect(() => extractImportSpecifiers('require(path)')).toThrow(/Non-literal/)
+      expect(
+        extractImportSpecifiers(
+          "// import 'ignored'\nexport type T = import('react').ReactNode"
+        )
+      ).toEqual(['react'])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('installs all 22 skins and their support files without workspace aliases', async () => {
+    const { registry, skins } = await buildRegistry()
+    const root = mkdtempSync(join(tmpdir(), 'registry-install-'))
+    try {
+      const registryDir = join(root, 'registry')
+      writeRegistryTo(registryDir, registry)
+      const publicSkins = skins.filter(({ file }) => file.endsWith('.tsx'))
+      expect(publicSkins).toHaveLength(22)
+      const appDir = join(root, 'empty-app')
+      const result = installItem({ registryDir, name: '--all', appDir })
+      expect(result.items.sort()).toEqual(skins.map(({ name }) => name).sort())
+      expect(result.files).toHaveLength(24)
+      const files = new Set(result.files.map((file) => basename(file)))
+      for (const file of result.files) {
+        const copy = readFileSync(file, 'utf8')
+        for (const spec of extractImportSpecifiers(copy)) {
+          if (spec.startsWith('.')) {
+            expect(files.has(spec.slice(2) + '.tsx'), spec).toBe(true)
+          } else {
+            expect(spec).toMatch(/^(react$|thestralui\/|@thestralui\/)/)
+          }
+        }
+      }
+      const source = (base: string) =>
+        readFileSync(join(appDir, 'components/thestralui', base + '.tsx'), 'utf8')
+      expect(source('AlertDialog')).toContain("from './Dialog'")
+      expect(source('Surface')).toContain("from './facets'")
+      expect(source('Button')).toContain("from 'thestralui/unstyled'")
+      expect(source('Select')).toContain('const controlTextSize =')
+      expect(source('Select')).not.toContain('/controlTextSize')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
     }
   })
 })

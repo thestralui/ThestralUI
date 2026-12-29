@@ -1,19 +1,7 @@
 import type { FormValues } from '@thestralui/form';
 import type { FieldValidationMode, FieldValidator, FieldValidityState } from './types.js';
 export declare function createDefaultValidityState(valid?: boolean | null): FieldValidityState;
-export declare function normalizeNativeValidity(state: FieldValidityState, showValueMissing: boolean): {
-    badInput: boolean;
-    customError: boolean;
-    patternMismatch: boolean;
-    rangeOverflow: boolean;
-    rangeUnderflow: boolean;
-    stepMismatch: boolean;
-    tooLong: boolean;
-    tooShort: boolean;
-    typeMismatch: boolean;
-    valueMissing: boolean;
-    valid: boolean | null;
-};
+export declare function normalizeNativeValidity(state: FieldValidityState, showValueMissing: boolean): FieldValidityState;
 export declare function isFilled(value: unknown): boolean;
 export declare function shouldValidateOnChange(mode: FieldValidationMode, submitAttempted: boolean): boolean;
 export declare function getValidationResult(validator: FieldValidator, value: unknown, formValues: FormValues): string[] | Promise<string[]>;

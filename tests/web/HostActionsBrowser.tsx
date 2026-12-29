@@ -1,5 +1,4 @@
-import { Anchor } from '../../code/ui/thestralui/src/views/Anchor'
-import { Fieldset } from '../../code/ui/thestralui/src/views/Fieldset'
+import { Anchor, Fieldset } from 'thestralui'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
 import { createPortal, flushSync } from 'react-dom'

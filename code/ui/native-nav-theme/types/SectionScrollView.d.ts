@@ -63,29 +63,6 @@ export interface CollapsingMediaScrollViewProps {
 /** The card travels over a fixed media plane. Its handle pins just below the measured
  * navigation bar and the footer has its own space even when text size changes. */
 export declare function CollapsingMediaScrollView({ ref, media, mediaHeight, controls, statusBarProtection, handle, collapseOffset, renderHeader, footer, children, testID, }: CollapsingMediaScrollViewProps): import("react").JSX.Element;
-/** Group photos inside a bounded media frame. The centered layout keeps a narrow trailing preview. */
-export declare function MediaMosaic({ primary, secondary, tertiary, gap, layout, trailing, cornerRadius, columnWeights, }: {
-    primary: ReactNode;
-    secondary?: ReactNode;
-    tertiary?: ReactNode;
-    gap?: number;
-    layout?: 'leading' | 'centered';
-    trailing?: ReactNode;
-    cornerRadius?: number;
-    columnWeights?: {
-        primary?: number;
-        supporting?: number;
-        trailing?: number;
-    };
-}): import("react").JSX.Element;
-/** Bound expanded native hit regions to each row, including its share of the inter-row space. */
-export declare function DisclosureRows({ children, spacing, rowSpacing, wrap, }: {
-    children: ReactNode;
-    spacing?: number;
-    /** Vertical gap for wrapped lines when each action already reserves a full touch target. */
-    rowSpacing?: number;
-    /** Allow complete actions to share a line when there is room for their touch targets. */
-    wrap?: boolean;
-}): import("react").JSX.Element;
-export {};
+export { MediaMosaic } from './mediaMosaic.js';
+export { DisclosureRows } from './disclosureRows.js';
 //# sourceMappingURL=SectionScrollView.d.ts.map

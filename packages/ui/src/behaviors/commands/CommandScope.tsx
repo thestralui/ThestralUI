@@ -51,18 +51,3 @@ export function createCommandScope(Commands: CommandsHost, isAndroid: boolean) {
     )
   }
 }
-
-export function dispatchShortcut(
-  commands: readonly AppCommand[],
-  key: string,
-  event: { shiftKey: boolean; preventDefault(): void }
-) {
-  const command = commands.find(
-    (item) =>
-      item.key === key && !!item.shift === event.shiftKey && item.enabled !== false
-  )
-  if (command) {
-    event.preventDefault()
-    command.onPress()
-  }
-}

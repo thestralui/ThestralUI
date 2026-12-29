@@ -5,19 +5,19 @@
 // color styling, the default active appearance) and the size table: a minimum
 // hit target that can grow with its label.
 // Single skin definition; the shadcn registry item is generated from this file.
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import { nativeControlTarget, ToggleGroup as UiToggleGroup } from 'thestralui/unstyled'
 import {
   type ComponentSize,
-  createRefComponent,
   type GetProps,
+  type ThestralUIElement,
+  createRefComponent,
   isWeb,
   resolveSizing,
   style,
   styled,
-  type ThestralUIElement,
   withStaticProperties,
 } from '@thestralui/core'
-import { ToggleGroup as UiToggleGroup } from '@thestralui/toggle-group'
+
 import type * as React from 'react'
 
 export type ToggleGroupSize = ComponentSize | boolean

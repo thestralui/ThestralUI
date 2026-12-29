@@ -14,28 +14,30 @@ import {
   type ButtonBehaviorProps,
   type ButtonIconProps as ButtonBehaviorIconProps,
   useButton,
-} from '@thestralui/button'
+  nativeControlTarget,
+  textParentInlineProps,
+} from 'thestralui/unstyled'
 import {
   type ComponentSize,
   type FlatStyleValue,
   type WithDeclaredVariants,
+  type GetProps,
+  type ThemeProps,
   createStyledContext,
   createStyledHOC,
-  type GetProps,
   isAndroid,
   isWeb,
   useThemeScheme,
   resolveSizing,
-  type ResolvedSizing,
   type SizingEnv,
+  type ResolvedSizing,
   styled,
   Theme,
-  type ThemeProps,
   withStaticProperties,
 } from '@thestralui/core'
+
 import { GlassButton, type GlassButtonProps } from '@thestralui/glass/native-button'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { textParentInlineProps } from '@thestralui/text'
+
 import { isValidElement } from 'react'
 
 export type ButtonSize = ComponentSize | boolean

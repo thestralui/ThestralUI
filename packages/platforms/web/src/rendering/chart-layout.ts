@@ -1,8 +1,11 @@
 export function observeChart(
-  element: HTMLDivElement,
+  element: unknown,
   setWidth: (width: number) => void,
   setFontSize: (size: number) => void
 ) {
+  if (!element || typeof element !== 'object' || !('ownerDocument' in element)) return
+  const owner = (element as React.ComponentRef<'div'>).ownerDocument.defaultView
+  if (!owner || !(element instanceof owner.HTMLDivElement)) return
   const view = element.ownerDocument.defaultView
   if (!view) return
   const measure = () => {

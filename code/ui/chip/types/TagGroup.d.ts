@@ -23,7 +23,7 @@ type GroupContext = {
     selection: string | string[];
     changeSelection(value: string, selected: boolean): void;
     onRemove?: (value: string) => void;
-    register(id: string, node: HTMLElement): () => void;
+    register(id: string, node: React.ComponentRef<'span'>): () => void;
 };
 export declare const TagGroupContext: React.Context<GroupContext | null>;
 export declare const TagGroup: import("@thestralui/core").RefComponent<ThestralUIElement, TagGroupProps>;

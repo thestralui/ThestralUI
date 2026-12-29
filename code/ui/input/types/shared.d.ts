@@ -5,7 +5,7 @@ export declare const textAreaDefaults: {
     readonly height: 'auto';
     readonly rows: 3;
 };
-export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
+export declare const resolveMultilineInputSize: (props: Record<string, any>, env: {
     font?: {
         size: Record<string, any>;
         lineHeight?: Record<string, any>;
@@ -15,9 +15,6 @@ export declare const resolveTextAreaSize: (props: Record<string, any>, env: {
         lineHeight?: Record<string, any>;
     }>;
 }, fontScale: number) => {
-    height: number | undefined;
-} | undefined;
-export declare const resolveMultilineInputSize: (props: Record<string, any>, env: Parameters<typeof resolveTextAreaSize>[1], fontScale: number) => {
     height: number | undefined;
 } | undefined;
 export declare const styledBody: readonly [{

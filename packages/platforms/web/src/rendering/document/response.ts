@@ -1,14 +1,10 @@
-const browserPolicyHeaders = [
-  'content-disposition',
-  'content-security-policy',
-  'content-security-policy-report-only',
-  'cross-origin-embedder-policy',
-  'cross-origin-opener-policy',
-  'document-policy',
-  'permissions-policy',
-  'referrer-policy',
-  'x-frame-options',
-]
+type DocumentWindow = NonNullable<
+  React.ComponentRef<'span'>['ownerDocument']['defaultView']
+>
+
+// The embedding page owns the clock, including when it observes a sandboxed frame.
+export const getDocumentWindow = (): DocumentWindow | undefined =>
+  typeof window === 'undefined' ? undefined : window
 
 function lacksNavigationStatus(owner: Document) {
   const timing = owner.defaultView?.PerformanceResourceTiming
@@ -30,36 +26,13 @@ function observeDocumentLinks(doc: Document, visit: (href: string) => void) {
     anchor.href = address + hash
     anchor.target = '_self'
   })
-  const timer = window.setInterval(() => {
+  const timer = getDocumentWindow()!.setInterval(() => {
     const href = links.get(doc.location.hash)
     if (href === undefined) return
     view.history.replaceState(null, '', address)
     visit(href)
   }, 100)
-  return () => window.clearInterval(timer)
-}
-
-/** WebKit does not expose a same-origin iframe's HTTP status in navigation timing. */
-export async function documentFrameSource(
-  url: string,
-  response: Response
-): Promise<{ src: string } | { srcDoc: string }> {
-  if (!response.ok) throw new Error('Document request failed')
-  const address = response.url || url
-  const type = response.headers.get('content-type') ?? ''
-  if (
-    new URL(address).origin !== new URL(url).origin ||
-    type.split(';')[0].trim().toLowerCase() !== 'text/html' ||
-    browserPolicyHeaders.some((header) => response.headers.has(header))
-  ) {
-    // Let the browser apply the original response policies or its native viewer.
-    await response.body?.cancel()
-    return { src: address }
-  }
-  const charset = /charset\s*=\s*["']?([^;"'\s]+)/i.exec(type)?.[1]
-  const html = new TextDecoder(charset).decode(await response.arrayBuffer())
-  const { resolveDocumentBase } = await import('./base-rewrite')
-  return { srcDoc: await resolveDocumentBase(html, address) }
+  return () => getDocumentWindow()!.clearInterval(timer)
 }
 
 export function needsDocumentRequest(

@@ -1,7 +1,7 @@
+import { type GetProps } from '@thestralui/core';
 import React from 'react';
 import { type TextInputProps as RNTextInputProps } from 'react-native';
 import type { TextInputInstance } from '@thestralui/react-native-types';
-import { type GetProps } from '@thestralui/core';
 import type { InputExtraProps as SharedInputExtraProps } from './types.js';
 type MobileKey = {
     shiftKey?: boolean;

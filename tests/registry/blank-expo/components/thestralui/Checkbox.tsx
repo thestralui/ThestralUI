@@ -2,13 +2,17 @@
 
 import { compactTarget } from './compactTarget'
 import { cloneElement, isValidElement, type ReactNode } from 'react'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
+import {
+  nativeControlTarget,
+  Checkbox as CheckboxBehavior,
+  CheckboxStyledContext,
+} from 'thestralui/unstyled'
 import { ControlSymbol } from '@thestralui/helpers-thestralui/ControlSymbol'
-import { Checkbox as CheckboxBehavior, CheckboxStyledContext } from '@thestralui/checkbox'
+
 import {
   type ComponentSize,
-  createStyledHOC,
   type GetProps,
+  createStyledHOC,
   isWeb,
   resolveSizing,
   style,

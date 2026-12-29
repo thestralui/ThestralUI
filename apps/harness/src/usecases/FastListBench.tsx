@@ -1,3 +1,4 @@
+import * as renderList from '../../../../packages/integrations/rendering/legend-list/src/list'
 import { FastList } from '@thestralui/fast-list'
 import { startFrameObserver } from '@thestralui/helpers-thestralui/performance'
 import { useEffect, useRef, useState } from 'react'
@@ -92,6 +93,7 @@ function MeasureList({ kind, run }: Trial) {
           />
         ) : (
           <FastList
+            renderList={renderList}
             {...props}
             estimatedItemSize={rowHeight}
             getFixedItemSize={() => rowHeight}

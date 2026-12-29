@@ -31,3 +31,67 @@ export function observeReset(owner: HTMLFormElement, reset: () => void) {
   owner.addEventListener('reset', restore)
   return () => owner.removeEventListener('reset', restore)
 }
+
+export function isDisabledInput(input: HTMLInputElement | undefined) {
+  return input && (input.disabled || input.matches?.(':disabled'))
+}
+
+export function shouldValidateInput(input: { willValidate?: boolean }) {
+  return input.willValidate !== false
+}
+
+export function inputError(input: { validationMessage: string }) {
+  return input.validationMessage
+}
+
+export function hasMissingValue(input: { validity: ValidityState }) {
+  return input.validity.valueMissing
+}
+
+// ValidityState exposes prototype getters. Snapshot only the flags declared
+// by the field so a later browser validation cannot change this result.
+export function readValidity(
+  input: { validity: ValidityState },
+  state: { -readonly [K in keyof ValidityState]: boolean | null }
+) {
+  const { validity } = input
+  for (const key of Object.keys(state) as (keyof ValidityState)[]) {
+    state[key] = Boolean(validity[key])
+  }
+  return state as ValidityState
+}
+
+export function clearInputError(
+  input: HTMLInputElement,
+  message: string,
+  formElement: HTMLFormElement | null
+) {
+  if (
+    input.validity.customError &&
+    input.validationMessage === message &&
+    isEligibleInput(input, formElement)
+  ) {
+    input.setCustomValidity('')
+  }
+}
+
+export function setInputError(input: unknown, message: string) {
+  if (
+    !canValidateInput(input) ||
+    !shouldValidateInput(input) ||
+    input.validity.customError
+  )
+    return false
+  input.setCustomValidity(message)
+  return true
+}
+
+export function restoredText(
+  input: HTMLInputElement | HTMLTextAreaElement | null | undefined
+) {
+  if (
+    input?.localName === 'textarea' ||
+    (input?.localName === 'input' && !['checkbox', 'radio', 'file'].includes(input.type))
+  )
+    return input.value
+}

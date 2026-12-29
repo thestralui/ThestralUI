@@ -1,7 +1,7 @@
 import type { NavigationBarProps, NavigationSearchFieldProps, NavigationToolbarProps } from './stackTypes.js';
 export { NavigationHeaderCircle } from './NavigationHeaderCircle.native.js';
 export { NavigationStack, type NavigationStackProps } from './NavigationStack.js';
-export { NavigationStackProvider, type NavigationStackHosts } from './stackHosts.js';
+export { NavigationStackProvider, type NavigationStackHosts } from './stackEntry.js';
 export type * from './stackTypes.js';
 export { NavigationScrollGroup, NavigationScrollGroups } from './navigationScrollGroups.js';
 export declare const usesSystemNavigationBar: boolean;

@@ -10,9 +10,14 @@ import {
   isWeb,
   styled,
 } from '@thestralui/core'
-import { nativeControlTarget } from '@thestralui/helpers-thestralui'
-import { Label as UiLabel } from '@thestralui/label'
-import { getBodyTextColor, labelText } from '@thestralui/text'
+
+import {
+  nativeControlTarget,
+  Label as UiLabel,
+  getBodyTextColor,
+  labelText,
+} from 'thestralui/unstyled'
+
 import { useInlineText, withPlainLabel } from '@thestralui/text/internal-runtime'
 import { useState } from 'react'
 

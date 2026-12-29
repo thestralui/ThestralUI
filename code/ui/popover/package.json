@@ -39,12 +39,10 @@
     "@thestralui/compose-refs": "workspace:*",
     "@thestralui/constants": "workspace:*",
     "@thestralui/core": "workspace:*",
-    "@thestralui/dialog": "workspace:*",
     "@thestralui/dismissable": "workspace:*",
     "@thestralui/floating": "workspace:*",
     "@thestralui/focus-scope": "workspace:*",
     "@thestralui/helpers": "workspace:*",
-    "@thestralui/polyfill-dev": "workspace:*",
     "@thestralui/popper": "workspace:*",
     "@thestralui/portal": "workspace:*",
     "@thestralui/remove-scroll": "workspace:*",
@@ -52,8 +50,7 @@
     "@thestralui/sheet": "workspace:*",
     "@thestralui/stacks": "workspace:*",
     "@thestralui/use-controllable-state": "workspace:*",
-    "@thestralui/z-index-stack": "workspace:*",
-    "react-freeze": "^1.0.3"
+    "@thestralui/web": "workspace:*"
   },
   "devDependencies": {
     "@thestralui/build": "workspace:*",

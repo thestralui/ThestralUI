@@ -1,8 +1,8 @@
-import { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle.js';
-import { NativePressLabel } from './helpers/nativeControlLabels.js';
+import type { NativeTextStyleContext, useNativeTextStyle } from './contexts/NativeTextStyle.js';
+import type { NativePressLabel } from './helpers/nativeControlLabels.js';
 import type { ThestralUIComponentStateRef } from './types.js';
 export declare const hooks: InternalHooks;
-export declare function setupHooks(next: InternalHooks): void;
+export declare const setupHooks: (next: InternalHooks) => void;
 type InternalHooks = {
     textStyle?: {
         Context: typeof NativeTextStyleContext;

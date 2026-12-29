@@ -1,3 +1,5 @@
+import type { GetProps, Text } from '@thestralui/core';
+export type SystemTextProps = GetProps<typeof Text>;
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { MenuItem } from './menuModel.js';
@@ -22,8 +24,5 @@ export type EditMenuProps = InteractionProps & {
     /** Localized Copy action for drawn menus. UIKit supplies its own translation. */
     copyLabel?: string;
 };
-export type SelectableTextProps = Omit<import('@thestralui/core').GetProps<typeof import('@thestralui/core').Text>, 'children' | 'render'> & {
-    children: string;
-};
-export {};
+export type { SelectableTextProps } from './selectableTextTypes.js';
 //# sourceMappingURL=interactionTypes.d.ts.map

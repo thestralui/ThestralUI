@@ -1,6 +1,7 @@
-import { navigation as web } from '@thestralui/react-native-web-lite/navigation';
+import * as Browser from '@thestralui/react-native-web-lite/navigation';
 import { type ComponentProps, type ComponentPropsWithoutRef, type ComponentRef, type ForwardRefExoticComponent, type RefAttributes, type ReactElement } from 'react';
-type Primitives = typeof web;
+type Primitives = typeof Browser.navigation;
+declare const web: Primitives;
 export declare function useVoiceOver(): boolean;
 export declare function PortraitImage({ uri, onError }: {
     uri: string;

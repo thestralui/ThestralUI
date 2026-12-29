@@ -10,8 +10,8 @@ import { useControlSize } from './useControlSize'
 // single skin definition — the shadcn registry item is generated from this file.
 import {
   type ComponentSize,
-  createStyledHOC,
   type GetProps,
+  createStyledHOC,
   isAndroid,
   isWeb,
   useThemeScheme,
@@ -22,9 +22,10 @@ import {
   styled,
   withStaticProperties,
 } from '@thestralui/core'
+
 import { Children, Fragment, isValidElement } from 'react'
-import { useGetThemedIcon } from '@thestralui/helpers-thestralui'
 import {
+  useGetThemedIcon,
   type ListItemBehaviorProps,
   ListItemContext,
   ListItemFrame as ListItemBehaviorFrame,
@@ -33,8 +34,9 @@ import {
   ListItemText as ListItemBehaviorText,
   ListItemTitle as ListItemBehaviorTitle,
   useListItem,
-} from '@thestralui/list-item'
-import { textParentInlineProps, wrapChildrenInText } from '@thestralui/text'
+  textParentInlineProps,
+  wrapChildrenInText,
+} from 'thestralui/unstyled'
 
 export type ListItemSize = ComponentSize | boolean
 

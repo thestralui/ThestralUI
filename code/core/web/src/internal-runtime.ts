@@ -15,12 +15,14 @@ import type {
 } from 'react'
 import { createThemeUpdateState as createThemeUpdateStateImpl } from './helpers/inlineTheme'
 export { getStyleNonce } from './helpers/requestStore'
-import { getGestures } from './runtime'
+import { checkedRuntime, getGestures } from './runtime'
 import { plainValueToPayload as toPayload } from './helpers/payload'
 import type { TagName } from '@thestralui/dom'
 import { createComponent } from './createComponent'
 import { createVariables as createVariablesImpl } from './createVariables'
 import { html } from './dom/html'
+import { getBrowserWindow } from './helpers/browserMedia'
+import { requestFrame, cancelFrame } from './helpers/componentFrames'
 import { htmlTemplates as domTemplates } from './dom/htmlHosts'
 import {
   htmlHostConfig,
@@ -43,7 +45,6 @@ import {
   registerFontVariables as registerFontVariablesImpl,
 } from './insertFont'
 import { createThestralUI as createThestralUIImpl } from './createThestralUI'
-import { setupHooks as setupHooksImpl } from './setupHooks'
 import { createFrontendStyled as createFrontendStyledImpl } from './styled'
 import { useThemeWithState as useThemeWithStateImpl } from './hooks/useTheme'
 import { ThestralUIProvider as ThestralUIProviderImpl } from './views/ThestralUIProvider'
@@ -117,7 +118,7 @@ export const plainValueToPayload = (value: unknown, property: string): string | 
 // explicitly typed here rather than reexported from their source modules, so the
 // private declaration entry does not reconnect those modules' public type graph.
 export const createThestralUI: (config: any) => any = createThestralUIImpl
-export const setupHooks: (hooks: Record<string, any>) => void = setupHooksImpl
+export { setupHooks } from './helpers/rendererHooks'
 
 // Frontends pass the initialized config through unchanged. Describe the provider's
 // inputs here so importing the private entry doesn't load the full style graph.
@@ -137,13 +138,39 @@ type RuntimeProviderProps = {
   | { config: RuntimeProviderConfig; children?: ReactNode }
   | { config?: undefined; children: ReactNode }
 )
+type ViewHost = {
+  view: typeof getBrowserWindow
+  requestFrame: typeof requestFrame
+  cancelFrame: typeof cancelFrame
+  getOverlayRuntime(): Pick<
+    ReturnType<typeof checkedRuntime>,
+    'overlay' | 'systemUi' | 'presentationContext'
+  >
+}
+
+// Both host surfaces share the same live operations. Acquiring the host
+// must not touch the document, start a clock or install a runtime.
+const viewHost: ViewHost = {
+  view: getBrowserWindow,
+  requestFrame,
+  cancelFrame,
+  getOverlayRuntime: checkedRuntime,
+}
+
 // The provider owns the gesture-mode freeze. Sheet reads the same selection
 // on every render, including an injected scroll host on the web.
-export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> & {
-  getSheetGestures(): object
-} = /* @__PURE__ */ withStaticProperties(
-  ThestralUIProviderImpl as FunctionComponent<RuntimeProviderProps>,
+export const ThestralUIProvider: FunctionComponent<RuntimeProviderProps> &
+  ViewHost & {
+    getSheetGestures(): object
+  } = /* @__PURE__ */ withStaticProperties(
+  /* @__PURE__ */ ThestralUIProviderImpl.bind(
+    null
+  ) as FunctionComponent<RuntimeProviderProps>,
   {
+    view: getBrowserWindow,
+    requestFrame,
+    cancelFrame,
+    getOverlayRuntime: checkedRuntime,
     getSheetGestures() {
       const { sheet, press } = getGestures()
       return sheet ?? press
@@ -171,6 +198,9 @@ type SelectHosts = {
 
 type FrontendViews = { View: FrontendComponent; Text: FrontendComponent }
 
+// Layout can run before a provider mounts. Return the renderer operations
+// without reading a browser or capturing its scheduler during module loading.
+export function createFrontendViews(frontend: 'host'): ViewHost
 export function createFrontendViews(frontend: 'select'): SelectHosts
 /**
  * Distinct View/Text component objects carrying `frontend`. The regular singletons
@@ -179,8 +209,9 @@ export function createFrontendViews(frontend: 'select'): SelectHosts
  */
 export function createFrontendViews(frontend: StyleFrontend): FrontendViews
 export function createFrontendViews(
-  frontend: StyleFrontend | 'select'
-): SelectHosts | FrontendViews {
+  frontend: StyleFrontend | 'select' | 'host'
+): SelectHosts | FrontendViews | ViewHost {
+  if (frontend === 'host') return viewHost
   if (frontend === 'select') {
     const option = domTemplates.option.type
     const optgroup = domTemplates.optgroup.type

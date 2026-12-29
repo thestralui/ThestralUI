@@ -17,9 +17,6 @@
       "path": "../../core/native"
     },
     {
-      "path": "../../core/use-controllable-state"
-    },
-    {
       "path": "../stacks"
     }
   ],

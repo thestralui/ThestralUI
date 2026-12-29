@@ -1,9 +1,34 @@
-import type { SystemColorWellProps, SystemDatePickerProps, SystemPickerProps, SystemSegmentedControlProps, SystemSliderProps, SystemStepperProps, SystemToggleProps } from './inputControlTypes.js';
-export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
-export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
-export declare function SystemDatePicker(props: SystemDatePickerProps): import("react").JSX.Element;
-export declare function SystemSlider(props: SystemSliderProps): import("react").JSX.Element;
-export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-export declare function SystemToggle(props: SystemToggleProps): import("react").JSX.Element;
-export declare function SystemColorWell(props: SystemColorWellProps): import("react").JSX.Element;
+import type { FunctionComponent, JSX, ReactNode } from 'react';
+import type { SystemPickerProps } from './systemPickerTypes.js';
+type ControlTag = 'button' | 'div' | 'input' | 'label' | 'option' | 'select' | 'span' | 'strong';
+type ControlData = {
+    [key: `data-${string}`]: string | number | boolean | undefined;
+};
+type ControlElements = {
+    [K in ControlTag]: FunctionComponent<JSX.IntrinsicElements[K] & ControlData>;
+};
+export declare const controlElements: ControlElements;
+type FrameProps = Pick<SystemPickerProps, 'style' | 'direction' | 'typographyRole'> & {
+    children: ReactNode | ((scheme: 'light' | 'dark' | undefined) => ReactNode);
+};
+export declare function Frame({ style, direction, children, typographyRole }: FrameProps): JSX.Element;
+export declare function common(props: {
+    label: string;
+    disabled?: boolean;
+    testID?: string;
+}): {
+    'aria-label': string;
+    disabled: boolean | undefined;
+    'data-testid': string | undefined;
+};
+export declare function useCalendarSettings(direction?: 'ltr' | 'rtl'): {
+    locale?: string;
+    direction: 'ltr' | 'rtl';
+};
+export declare function useStepperLabels(label: string): {
+    increase: string;
+    decrease: string;
+};
+export declare function controlSymbol(name: 'left' | 'right' | 'minus' | 'plus'): JSX.Element;
+export {};
 //# sourceMappingURL=InputControls.d.ts.map

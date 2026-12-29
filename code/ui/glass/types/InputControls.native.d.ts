@@ -1,9 +1,34 @@
-import type { SystemColorWellProps, SystemDatePickerProps, SystemPickerProps, SystemSegmentedControlProps, SystemSliderProps, SystemStepperProps, SystemToggleProps } from './inputControlTypes.js';
-export declare function SystemPicker(props: SystemPickerProps): import("react").JSX.Element;
-export declare function SystemSegmentedControl(props: SystemSegmentedControlProps): import("react").JSX.Element;
-export declare function SystemSlider(props: SystemSliderProps): import("react").JSX.Element;
-export declare function SystemStepper(props: SystemStepperProps): import("react").JSX.Element;
-export declare function SystemToggle({ onValueChange, ...props }: SystemToggleProps): import("react").JSX.Element;
-export declare function SystemColorWell({ onValueChange, ...props }: SystemColorWellProps): import("react").JSX.Element;
-export declare function SystemDatePicker({ onValueChange, minimumDate, maximumDate, ...props }: SystemDatePickerProps): import("react").JSX.Element;
+import type { SystemDatePickerProps, SystemPickerProps, SystemSliderProps } from './inputControlTypes.js';
+type Common = Pick<SystemPickerProps, 'typographyRole' | 'label' | 'disabled' | 'testID' | 'style' | 'direction'>;
+type Configuration = Common & {
+    kind: 'picker' | 'segments' | 'date' | 'toggle' | 'color' | 'slider' | 'stepper';
+    value: string;
+    options?: SystemPickerProps['options'];
+    mode?: SystemDatePickerProps['mode'];
+    presentation?: string;
+    min?: number;
+    max?: number;
+    step?: number;
+    showValue?: boolean;
+    increaseLabel?: string;
+    decreaseLabel?: string;
+    androidValueText?: string;
+    androidFitContent?: boolean;
+    androidInlineColumns?: SystemPickerProps['androidInlineColumns'];
+    inlineIndicator?: SystemPickerProps['inlineIndicator'];
+    fullWidth?: boolean;
+};
+type InputChange = (value: string, previousValue?: string) => string | undefined;
+export declare function InputHost({ style, onChange, typographyRole, ...config }: Configuration & {
+    onChange: InputChange;
+}): import("react").JSX.Element;
+export declare function ChoiceInput({ kind, props, }: {
+    kind: 'picker' | 'segments';
+    props: SystemPickerProps;
+}): import("react").JSX.Element;
+export declare function NumericInput({ kind, props, }: {
+    kind: 'stepper' | 'slider';
+    props: SystemSliderProps;
+}): import("react").JSX.Element;
+export {};
 //# sourceMappingURL=InputControls.native.d.ts.map

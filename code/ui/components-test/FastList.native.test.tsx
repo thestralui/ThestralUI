@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend.native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import {
   createThestralUI,
@@ -10,6 +11,7 @@ import { AccessibilityInfo } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { FastList } from '../fast-list/src/FastList.native'
+import { FastList as PackageList, type FastListProps } from '../fast-list/src/index'
 
 const reader = vi.hoisted(() => ({
   enabled: false,
@@ -105,7 +107,7 @@ function separatorStyle() {
 }
 
 test('resolves sizing, separators and indicators through the active theme', async () => {
-  const list = await render(<FastList {...rows} />)
+  const list = await render(<FastList renderList={renderList} {...rows} />)
   expect(list.recycleItems).toBe(true)
   expect(list.estimatedItemSize).toBe(61)
   expect(list.ItemSeparatorComponent).toEqual(expect.any(Function))
@@ -114,7 +116,7 @@ test('resolves sizing, separators and indicators through the active theme', asyn
     height: 1,
     backgroundColor: '#1a2b3c',
   })
-  const dark = await render(<FastList {...rows} />, 'dark')
+  const dark = await render(<FastList renderList={renderList} {...rows} />, 'dark')
   expect(dark.indicatorStyle).toBe('white')
   expect(separatorStyle()).toMatchObject({
     height: 1,
@@ -128,9 +130,13 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
     tokens: { ...base.tokens, borderWidth: { 1: 3 } },
   })
   try {
-    await render(<FastList {...rows} />, 'light', wide)
+    await render(<FastList renderList={renderList} {...rows} />, 'light', wide)
     expect(separatorStyle().height).toBe(3)
-    const rail = await render(<FastList {...rows} horizontal />, 'light', wide)
+    const rail = await render(
+      <FastList renderList={renderList} {...rows} horizontal />,
+      'light',
+      wide
+    )
     expect(rail.ItemSeparatorComponent).toBeUndefined()
     expect(
       tree!.root.findAll(
@@ -139,6 +145,15 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
           [node.props.style].flat(Infinity).some((style) => style?.backgroundColor)
       )
     ).toHaveLength(0)
+    const existingRail = {
+      ...rows,
+      horizontal: true,
+      ItemSeparatorComponent: null,
+    } satisfies FastListProps<string>
+    const packaged = await render(<PackageList {...existingRail} />, 'light', wide)
+    expect(packaged.horizontal).toBe(true)
+    expect(packaged.data).toEqual(data)
+    expect(packaged.ItemSeparatorComponent).toBeUndefined()
   } finally {
     installThestralUIConfig(config)
   }
@@ -147,7 +162,13 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
 test('lets measured ticket pages own their resting offsets after a data or viewport change', async () => {
   const indices = [0, 1, 2]
   const list = await render(
-    <FastList {...rows} horizontal snapToIndices={indices} getFixedItemSize={() => 358} />
+    <FastList
+      renderList={renderList}
+      {...rows}
+      horizontal
+      snapToIndices={indices}
+      getFixedItemSize={() => 358}
+    />
   )
   expect(list.snapToIndices).toEqual(indices)
   expect(list.maintainVisibleContentPosition).toBe(false)
@@ -156,6 +177,7 @@ test('lets measured ticket pages own their resting offsets after a data or viewp
 test('measures natural horizontal items without constraining them to the provisional lane width', async () => {
   const list = await render(
     <FastList
+      renderList={renderList}
       data={['Performances', 'Reserved width']}
       renderItem={rows.renderItem}
       horizontal
@@ -194,6 +216,7 @@ test('forwards caller sizing, separator, inset, indicator and refresh choices', 
   const fixedSize = () => 48
   const list = await render(
     <FastList
+      renderList={renderList}
       {...rows}
       estimatedItemSize={46}
       getFixedItemSize={fixedSize}
@@ -217,22 +240,24 @@ test('forwards caller sizing, separator, inset, indicator and refresh choices', 
 })
 
 test('uses the native RTL direction while preserving data order and accepts a local direction', async () => {
-  const system = await render(<FastList {...rows} horizontal />)
+  const system = await render(<FastList renderList={renderList} {...rows} horizontal />)
   expect(system.rtl).toBe(true)
   expect(system.data).toBe(data)
   expect(system.inverted).toBeFalsy()
-  const local = await render(<FastList {...rows} horizontal dir="ltr" />)
+  const local = await render(
+    <FastList renderList={renderList} {...rows} horizontal dir="ltr" />
+  )
   expect(local.rtl).toBe(false)
   expect(local.data).toBe(data)
   const inherited = await render(
     <DirectionProvider dir="ltr">
-      <FastList {...rows} horizontal />
+      <FastList renderList={renderList} {...rows} horizontal />
     </DirectionProvider>
   )
   expect(inherited.rtl).toBe(false)
   const override = await render(
     <DirectionProvider dir="ltr">
-      <FastList {...rows} horizontal dir="rtl" />
+      <FastList renderList={renderList} {...rows} horizontal dir="rtl" />
     </DirectionProvider>
   )
   expect(override.rtl).toBe(true)
@@ -240,7 +265,7 @@ test('uses the native RTL direction while preserving data order and accepts a lo
 
 test('keeps every horizontal item mounted while the screen reader is active', async () => {
   reader.enabled = true
-  let list = await render(<FastList {...rows} horizontal />)
+  let list = await render(<FastList renderList={renderList} {...rows} horizontal />)
   expect(list.alwaysRender.top).toBe(data.length)
   expect(list.recycleItems).toBe(false)
   expect(list.data).toBe(data)
@@ -252,7 +277,9 @@ test('keeps every horizontal item mounted while the screen reader is active', as
 
   await act(async () => reader.listener!(true))
   const more = [...data, 'fourth']
-  list = await render(<FastList {...rows} data={more} horizontal />)
+  list = await render(
+    <FastList renderList={renderList} {...rows} data={more} horizontal />
+  )
   expect(list.alwaysRender.top).toBe(more.length)
   expect(list.recycleItems).toBe(false)
   expect(list.data).toBe(more)
@@ -272,7 +299,7 @@ test('discarded reader events and pending queries cannot change a remounted rail
         })
     )
   try {
-    await render(<FastList {...rows} horizontal />)
+    await render(<FastList renderList={renderList} {...rows} horizontal />)
     const previous = reader.listener!
     await act(async () => previous(true))
     expect(
@@ -280,7 +307,10 @@ test('discarded reader events and pending queries cannot change a remounted rail
     ).toBe(false)
     await act(async () => tree!.unmount())
     tree = undefined
-    expect((await render(<FastList {...rows} horizontal />)).recycleItems).toBe(true)
+    expect(
+      (await render(<FastList renderList={renderList} {...rows} horizontal />))
+        .recycleItems
+    ).toBe(true)
     await act(async () => {
       previous(true)
       resolve(true)
@@ -296,7 +326,7 @@ test('discarded reader events and pending queries cannot change a remounted rail
 test('a retained rail keeps its reading host while rechecking the native preference', async () => {
   const list = (mode: 'hidden' | 'visible') => (
     <Activity mode={mode}>
-      <FastList {...rows} horizontal />
+      <FastList renderList={renderList} {...rows} horizontal />
     </Activity>
   )
   reader.enabled = true
@@ -347,8 +377,8 @@ test('the shared reader listener set returns to its baseline on 50 disconnects',
     })
   const rails = (
     <>
-      <FastList {...rows} horizontal />
-      <FastList {...rows} horizontal />
+      <FastList renderList={renderList} {...rows} horizontal />
+      <FastList renderList={renderList} {...rows} horizontal />
     </>
   )
   const scene = (mode: 'visible' | 'hidden') => (
@@ -387,6 +417,7 @@ test('measures unusable fixed extents and adopts a measured size on resize', asy
   })
   const original = await render(
     <FastList
+      renderList={renderList}
       {...rows}
       data={data}
       getItemType={getItemType}
@@ -398,6 +429,7 @@ test('measures unusable fixed extents and adopts a measured size on resize', asy
   ).toEqual([undefined, undefined, undefined, undefined, undefined, 17.5])
   const unchanged = await render(
     <FastList
+      renderList={renderList}
       {...rows}
       data={data}
       getItemType={getItemType}
@@ -407,7 +439,7 @@ test('measures unusable fixed extents and adopts a measured size on resize', asy
   expect(unchanged.getFixedItemSize).toBe(original.getFixedItemSize)
   const measured = () => 92
   const resized = await render(
-    <FastList {...rows} data={data} getFixedItemSize={measured} />
+    <FastList renderList={renderList} {...rows} data={data} getFixedItemSize={measured} />
   )
   expect(resized.getFixedItemSize).toBe(measured)
   expect(resized.getFixedItemSize(data[0], 0, '')).toBe(92)
@@ -416,7 +448,9 @@ test('measures unusable fixed extents and adopts a measured size on resize', asy
 test('checks virtualized fixed extents on demand, including beyond the initial sample', async () => {
   const data = Array.from({ length: 500 }, (_, i) => String(i))
   const getSize = vi.fn((_: string, index: number) => (index === 403 ? Number.NaN : 52))
-  const list = await render(<FastList {...rows} data={data} getFixedItemSize={getSize} />)
+  const list = await render(
+    <FastList renderList={renderList} {...rows} data={data} getFixedItemSize={getSize} />
+  )
   expect(getSize.mock.calls.length).toBeLessThan(data.length)
   expect(list.getFixedItemSize(data[403], 403, '')).toBeUndefined()
   expect(list.getFixedItemSize(data[404], 404, '')).toBe(52)
@@ -426,7 +460,14 @@ test('rechecks a stable sizing callback after its external measurement changes',
   let extent = 48
   const fixedSize = () => extent
   function list() {
-    return <FastList {...rows} extraData={extent} getFixedItemSize={fixedSize} />
+    return (
+      <FastList
+        renderList={renderList}
+        {...rows}
+        extraData={extent}
+        getFixedItemSize={fixedSize}
+      />
+    )
   }
   expect((await render(list())).getFixedItemSize).toBe(fixedSize)
   extent = 0
@@ -439,14 +480,18 @@ test('rechecks a stable sizing callback after its external measurement changes',
 })
 
 test('the iOS list supplies a system viewport while rails and custom backgrounds stay independent', async () => {
-  const column = await render(<FastList {...rows} />)
+  const column = await render(<FastList renderList={renderList} {...rows} />)
   expect(column.style.backgroundColor).toEqual(
     require('react-native').PlatformColor?.('systemBackgroundColor')
   )
-  const rail = await render(<FastList horizontal {...rows} />)
+  const rail = await render(<FastList renderList={renderList} horizontal {...rows} />)
   expect(rail.style.backgroundColor).toBeUndefined()
   const overlay = await render(
-    <FastList {...rows} style={{ backgroundColor: 'transparent' }} />
+    <FastList
+      renderList={renderList}
+      {...rows}
+      style={{ backgroundColor: 'transparent' }}
+    />
   )
   expect(overlay.style.backgroundColor).toBe('transparent')
 })

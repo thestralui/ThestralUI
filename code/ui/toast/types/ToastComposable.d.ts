@@ -1,4 +1,4 @@
-import type { GetProps, NativeValue, ThestralUIElement } from '@thestralui/core';
+import type { GetProps, ThestralUIElement, NativeValue } from '@thestralui/core';
 import { SizableText } from '@thestralui/text';
 import * as React from 'react';
 import type { SwipeDirection } from './types.js';

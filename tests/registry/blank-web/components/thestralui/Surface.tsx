@@ -18,7 +18,7 @@
 // Generics-only: never references the color scale (colorN) directly, so it
 // restyles under any re-bound level. Single definition; the registry item is
 // generated from this file.
-import { CardFrame } from '@thestralui/card'
+import { CardFrame, YStack } from 'thestralui/unstyled'
 import {
   getSurfaceCardProps,
   getSurfaceFill,
@@ -33,8 +33,9 @@ import {
   Theme,
   useHighContrast,
 } from '@thestralui/core'
+
 import { BodyTextProvider } from '@thestralui/text/internal-runtime'
-import { YStack } from '@thestralui/stacks'
+
 import { forwardRef, cloneElement, isValidElement, type ReactNode } from 'react'
 
 import { elevated, filled, interactive, outlined, rounded } from './facets'

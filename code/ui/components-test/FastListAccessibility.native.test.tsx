@@ -1,3 +1,4 @@
+import * as renderList from '../fast-list/src/legend.native'
 import { LegendList, type LegendListRef } from '@legendapp/list/react-native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
@@ -109,6 +110,7 @@ function contents(
   return (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         data={data}
         {...layout}
         style={size}
@@ -249,6 +251,7 @@ export async function verifyAndroidRailSupplements() {
   const strip = (dir: 'rtl' | 'ltr', role?: 'tablist') => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         role={role}
         dir={dir}
@@ -394,6 +397,7 @@ test('starts Android RTL tabs by logical index and honors explicit scroll positi
     <DirectionProvider dir="rtl">
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           role="tablist"
           data={items}
@@ -477,6 +481,7 @@ export async function mountMeasuredTabStrip(
   ) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         role="tablist"
         selectedTabIndex={selectedTabIndex}
@@ -642,6 +647,7 @@ export async function verifyMeasuredPager(
     <ThestralUIProvider config={config} defaultTheme="light">
       <Activity mode={mode}>
         <FastList
+          renderList={renderList}
           horizontal
           ref={ref}
           dir={dir}
@@ -750,6 +756,7 @@ export async function verifyMirroredPagerReflow(
       tree = TestRenderer.create(
         <ThestralUIProvider config={config} defaultTheme="light">
           <FastList
+            renderList={renderList}
             horizontal
             ref={ref}
             dir="rtl"
@@ -843,6 +850,7 @@ export async function verifySnappingRailStart() {
   const pager = (props: Partial<FastListProps<string>>) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir="rtl"
         snapToInterval={viewport.width}
@@ -896,6 +904,7 @@ export async function verifyCallerRailPosition() {
   const rail = (props: Partial<FastListProps<string>>) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir="rtl"
         data={items}
@@ -1213,6 +1222,7 @@ test('installs a controlled refresh control on the native scroll view', async ()
   const contents = (refreshing: boolean) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         data={items}
         renderItem={({ item }) => <Text>{item}</Text>}
         onRefresh={refresh}
@@ -1271,6 +1281,7 @@ test('measures the latest horizontal row heights without replacing the scroll vi
   const list = (locale: string, scale: number, rows = data, header = false) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir="ltr"
         data={rows}
@@ -1356,6 +1367,7 @@ export async function verifyInitialRailHeight() {
     <ThestralUIProvider config={config} defaultTheme="light">
       {loaded ? (
         <FastList
+          renderList={renderList}
           horizontal
           dir="ltr"
           data={items.slice(0, 2)}
@@ -1415,6 +1427,7 @@ export async function verifyReaderRailHeight() {
   const scene = (data: string[], dir: 'ltr' | 'rtl' = 'rtl') => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir={dir}
         data={data}
@@ -1480,6 +1493,7 @@ export async function verifyPageHeight(direction: 'ltr' | 'rtl') {
   const scene = (index?: number) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir={direction}
         data={pages}
@@ -1534,6 +1548,7 @@ export async function verifyGrowingRowContainer() {
     tree = TestRenderer.create(
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           data={['Explore']}
           dir="ltr"
@@ -1595,6 +1610,7 @@ test('the horizontal scroll host hides its vertical indicator and keeps row cont
     tree.update(
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           showsVerticalScrollIndicator
           data={rows}
@@ -1630,6 +1646,7 @@ test('scroll events within a recycled window leave its item renders stable', asy
       <ThestralUIProvider config={config} defaultTheme="light">
         <Profiler id="rail" onRender={commit}>
           <FastList
+            renderList={renderList}
             horizontal
             dir="ltr"
             data={items}
@@ -1750,6 +1767,7 @@ test('equivalent key extractors preserve row contents across parent updates', as
     <ThestralUIProvider config={config} defaultTheme="light">
       <Profiler id="rail" onRender={commit}>
         <FastList
+          renderList={renderList}
           horizontal
           dir="ltr"
           data={items}
@@ -1793,6 +1811,7 @@ test.each([false, true])(
           {Array.from({ length: count }, (_, i) => (
             <Profiler key={i} id={String(i)} onRender={commit}>
               <FastList
+                renderList={renderList}
                 horizontal
                 dir="ltr"
                 refScrollView={attach}
@@ -1851,6 +1870,7 @@ test('publishes the first height immediately and coalesces later cell layouts in
       <Profiler id="root" onRender={commit}>
         <ThestralUIProvider config={config} defaultTheme="light">
           <FastList
+            renderList={renderList}
             horizontal
             dir="ltr"
             data={items}
@@ -1950,6 +1970,7 @@ test('uses cell heights delivered while a native route is hidden when it reappea
     <ThestralUIProvider config={config} defaultTheme="light">
       <Activity mode={mode}>
         <FastList
+          renderList={renderList}
           horizontal
           data={items.slice(0, 2)}
           renderItem={({ item }) => <Text>{item}</Text>}
@@ -2000,6 +2021,7 @@ test('revealing a retained rail restores measured rows and supplements without a
     <ThestralUIProvider config={config} defaultTheme="light">
       <Activity mode={mode}>
         <FastList
+          renderList={renderList}
           horizontal
           dir="ltr"
           data={data}
@@ -2065,6 +2087,7 @@ test.each(['unmount', 'hide'] as const)(
     const rail = (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           dir="rtl"
           data={data}

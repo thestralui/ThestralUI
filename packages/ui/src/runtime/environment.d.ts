@@ -11,3 +11,4 @@ export const isServer: boolean
 export const isTouchable: boolean
 export const isWeb: boolean
 export const supportsDynamicColorIOS: boolean
+export const isTV: boolean

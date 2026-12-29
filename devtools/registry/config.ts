@@ -3,16 +3,7 @@ import { join } from 'node:path'
 // repo root (this file is devtools/registry/config.ts)
 export const repoRoot = join(import.meta.dir, '../..')
 
-// ---------------------------------------------------------------------------
-// skin source root — the single source of truth.
-//
-// the styled components live in `thestralui` (code/ui/thestralui) = the unstyled
-// `@thestralui/ui` primitive + ONE default skin definition layered on top
-// (one <Component>.tsx skin + co-located <Component>.manifest.ts per
-// primitive). the registry generates FROM that styled skin source.
-// ---------------------------------------------------------------------------
-
-export const skinSourceRoot = join(repoRoot, 'code/ui/thestralui/src/components')
+export const skinSourceRoot = join(repoRoot, 'packages/ui/src/components')
 export const skinPackagePath = join(repoRoot, 'code/ui/thestralui/package.json')
 
 // where generated registry artifacts are written (checked in, served in CI)
@@ -22,12 +13,6 @@ export const outDir = join(repoRoot, 'repo/release/registry/json')
 export const registryName = 'thestralui'
 export const registryHomepage = 'https://github.com/roopism/thestralUI'
 
-// base url the served registry items live at. when set, cross-skin
-// registryDependencies are emitted as absolute urls (real shadcn CLI, cross
-// registry). left empty → bare item names (our own installer resolves them
-// within this registry).
-export const registryBaseUrl = ''
-
 // target path prefix for installed skin files inside a consumer app. shadcn
 // `registry:ui` items default to the app's ui dir; we pin an explicit,
 // thestralui-namespaced target so the installer is unambiguous on web AND expo.
@@ -35,28 +20,13 @@ export const installTargetDir = 'components/thestralui'
 
 // import specifiers that are PEER responsibilities of the consuming app, not
 // npm deps shadcn installs per-item. excluded from derived `dependencies`.
-export const providedPeers = new Set([
-  'react',
-  'react-dom',
-  'react/jsx-runtime',
-  'react-native',
-])
+export const providedPeers = new Set(['react', 'react-dom', 'react-native'])
 
-// ---------------------------------------------------------------------------
-// drift consumers — the checked-in copies of each skin that live in
-// downstream apps. the SAME generator emits these; a CI drift check fails if
-// any real copy diverges from what the skin source would generate. the ONLY legitimate
-// per-consumer variation is the styled() `displayName:` prefix (used for React
-// identity / debugging); everything else must be byte-identical to the skin source.
-//
-// `canonicalDisplayNamePrefix` is the prefix the skin source uses in its `displayName:`
-// fields. each consumer swaps it for its own prefix. the real styled source
-// uses bare names, so the canonical prefix is empty.
-// ---------------------------------------------------------------------------
-
+// The shipped copy uses bare display names. Downstream site and canary
+// copies have their own display name prefix.
 export const canonicalDisplayNamePrefix = ''
 
-export type DriftConsumer = {
+type DriftConsumer = {
   key: string
   // styled() displayName: prefix this consumer uses
   displayNamePrefix: string
@@ -64,10 +34,7 @@ export type DriftConsumer = {
   dir: string
   // filename for a given skin basename (e.g. 'Button' -> 'Button.tsx')
   filename: (skinBase: string) => string
-  // whether the generator is authorized to WRITE this consumer's real files.
-  // held false until the skin source lands + the campaign signs off on flipping consumers
-  // to generated copies (avoids clobbering other workers' active files). the
-  // drift CHECK still runs against real files regardless — it only reads.
+  // Only the blank fixture apps are generator-owned.
   writeAuthorized: boolean
 }
 

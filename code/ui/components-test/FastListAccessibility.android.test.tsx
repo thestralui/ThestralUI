@@ -14,13 +14,15 @@ import {
   verifySnappingRailStart,
 } from './FastListAccessibility.native.test'
 import { LegendList } from '@legendapp/list/react-native'
+import * as renderList from '../fast-list/src/legend.native'
 import { getDefaultThestralUIConfig } from '@thestralui/config-default'
 import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
 import { AccessibilityInfo, Text, View } from 'react-native'
 import { createRef } from 'react'
 import { act, create } from 'react-test-renderer'
 import { FastList } from '../fast-list/src/FastList.native'
-import type { FastListProps, FastListRef } from '../fast-list/src/shared'
+import type { FastListProps } from '../fast-list/src/shared'
+import type { FastListRef } from '../fast-list/src/listTypes'
 
 test.each([false, true])(
   'places short intrinsic Android chips on the reading edge with reader enabled = %s',
@@ -32,6 +34,7 @@ test.each([false, true])(
     const chips = (props: Partial<FastListProps<string>> = {}) => (
       <ThestralUIProvider config={config} defaultTheme="light">
         <FastList
+          renderList={renderList}
           horizontal
           dir="rtl"
           data={['Similar', 'Nearby']}
@@ -93,6 +96,7 @@ test('a short fixed Android rail anchors its cell layer at the reading edge with
   const cards = (options: Partial<FastListProps<string>> = {}) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir="rtl"
         data={['first', 'second', 'third']}
@@ -364,6 +368,7 @@ test.each(['initial', 'request', 'drag', 'next'] as const)(
         mounted = create(
           <ThestralUIProvider config={config} defaultTheme="light">
             <FastList
+              renderList={renderList}
               horizontal
               dir="rtl"
               ref={ref}
@@ -437,6 +442,7 @@ test('keeps a bounded Android reader page mounted through touch passthrough', as
   const scene = (size: number) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <FastList
+        renderList={renderList}
         horizontal
         dir="rtl"
         data={entries}

@@ -1,7 +1,6 @@
-import { type NativeValue } from '@thestralui/core';
+import { type NativeValue, View } from '@thestralui/core';
 import { Collapsible } from '@thestralui/collapsible';
-import type { GetProps, GetRef, ThestralUIElement } from '@thestralui/core';
-import { View } from '@thestralui/core';
+import type { GetProps, ThestralUIElement, GetRef } from '@thestralui/core';
 import { H1 } from '@thestralui/text';
 import * as React from 'react';
 type Direction = 'ltr' | 'rtl';
