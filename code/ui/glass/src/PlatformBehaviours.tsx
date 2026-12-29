@@ -1,19 +1,24 @@
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState, type PropsWithChildren } from 'react'
 import { Text, useMessages, View, type ThestralUIElement } from '@thestralui/core'
 import { ButtonFrame } from '@thestralui/button'
-import { createReaderRevealGroup } from './ReaderRevealGroup'
-import { createShortcutScope } from './CommandScope'
-import { createSwipeActionRow } from './SwipeActionRow'
+import { dispatchShortcut, type AppCommand } from './CommandScope'
 import type { CardInteractionProps } from './behaviourTypes'
+import type { ReaderRevealGroupProps } from './ReaderRevealGroup'
+import type { SwipeActionProps } from './gestureTypes'
 import { useHistory } from './undoHistory'
 import { dragTransfer } from './dragTransfer'
 import { createUseCardMove } from './useCardMove'
 
-export const ReaderRevealGroup = createReaderRevealGroup(null, () => 0)
-export const SwipeActionRow = createSwipeActionRow(null, false)
+export function ReaderRevealGroup({ children }: ReaderRevealGroupProps) {
+  return <>{children}</>
+}
+
+export function SwipeActionRow({ fallback, onOpen }: SwipeActionProps) {
+  return <>{fallback(onOpen)}</>
+}
 
 const moveChanged = 'thestralui:card-move'
-const useCardMove = createUseCardMove({
+const useCardMove = /* @__PURE__ */ createUseCardMove({
   ownerOf: (control: HTMLElement) => control.ownerDocument,
   observe(doc, sync) {
     doc.addEventListener(moveChanged, sync)
@@ -124,32 +129,38 @@ export function CardInteraction({
   )
 }
 
-export const CommandScope = createShortcutScope((dispatch) => {
-  function onKey(event: KeyboardEvent) {
-    if (
-      event.defaultPrevented ||
-      event.isComposing ||
-      event.repeat ||
-      event.altKey ||
-      !(event.metaKey || event.ctrlKey) ||
-      document.querySelector('[aria-modal="true"]')
-    )
-      return
-    const key = event.key.toLowerCase()
-    // Text editors own their local undo manager.
-    if (
-      key === 'z' &&
-      event.target instanceof Element &&
-      event.target.closest(
-        'input,textarea,[contenteditable]:not([contenteditable="false"])'
+export function CommandScope({
+  children,
+  commands,
+}: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        event.altKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        document.querySelector('[aria-modal="true"]')
       )
-    )
-      return
-    dispatch(event)
-  }
-  window.addEventListener('keydown', onKey, true)
-  return () => window.removeEventListener('keydown', onKey, true)
-})
+        return
+      const key = event.key.toLowerCase()
+      // Text editors own their local undo manager.
+      if (
+        key === 'z' &&
+        event.target instanceof Element &&
+        event.target.closest(
+          'input,textarea,[contenteditable]:not([contenteditable="false"])'
+        )
+      )
+        return
+      dispatchShortcut(commands, key, event)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [commands])
+  return <>{children}</>
+}
 
 export function useUndoHistory() {
   return useHistory()

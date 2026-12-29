@@ -1,4 +1,4 @@
-import { useEffect, type ComponentType, type PropsWithChildren } from 'react'
+import type { ComponentType, PropsWithChildren } from 'react'
 
 export interface AppCommand {
   id: string
@@ -52,36 +52,17 @@ export function createCommandScope(Commands: CommandsHost, isAndroid: boolean) {
   }
 }
 
-type Shortcut = {
-  key: string
-  shiftKey: boolean
-  preventDefault(): void
-}
-
-export function createShortcutScope(
-  subscribe: (dispatch: (shortcut: Shortcut) => void) => () => void
+export function dispatchShortcut(
+  commands: readonly AppCommand[],
+  key: string,
+  event: { shiftKey: boolean; preventDefault(): void }
 ) {
-  return function CommandScope({
-    children,
-    commands,
-  }: PropsWithChildren<{ commands: readonly AppCommand[] }>) {
-    useEffect(
-      () =>
-        subscribe((event) => {
-          const key = event.key.toLowerCase()
-          const command = commands.find(
-            (item) =>
-              item.key === key &&
-              !!item.shift === event.shiftKey &&
-              item.enabled !== false
-          )
-          if (command) {
-            event.preventDefault()
-            command.onPress()
-          }
-        }),
-      [commands]
-    )
-    return <>{children}</>
+  const command = commands.find(
+    (item) =>
+      item.key === key && !!item.shift === event.shiftKey && item.enabled !== false
+  )
+  if (command) {
+    event.preventDefault()
+    command.onPress()
   }
 }

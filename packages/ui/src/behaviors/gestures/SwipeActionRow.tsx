@@ -89,7 +89,7 @@ function AndroidSwipeActionRow({
   )
 }
 
-export function createSwipeActionRow(Swipe: SwipeHost | null, isAndroid: boolean) {
+export function createSwipeActionRow(Swipe: SwipeHost, isAndroid: boolean) {
   return function SwipeActionRow({
     children,
     action,
@@ -98,7 +98,6 @@ export function createSwipeActionRow(Swipe: SwipeHost | null, isAndroid: boolean
     label,
     testID,
   }: SwipeActionProps) {
-    if (!Swipe) return <>{fallback(onOpen)}</>
     if (isAndroid) {
       // Material can finish settling after a cell has been rebound. Give a
       // replacement its own native tag and retire queued callbacks from the
