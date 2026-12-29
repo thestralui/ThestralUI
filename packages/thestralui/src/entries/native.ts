@@ -1,5 +1,3 @@
-'use client'
-
 import { createElement, type ComponentProps } from 'react'
 import { Image as PlatformImage } from './image'
 
