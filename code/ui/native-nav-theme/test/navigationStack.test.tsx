@@ -2420,10 +2420,50 @@ test('a section may replace the system back item with its category switcher', as
 })
 
 test('a media header preserves its destination name while its visual title is absent', async () => {
-  await render(<NavigationBar title="" historyTitle="Riverside" back={back} />)
-  expect(tree.root.findByType('article').props.options).toEqual({ title: 'Riverside' })
-  expect(tree.root.findByType('h1').props.asChild).toBe(true)
-  expect(tree.root.findByType('nav').props.children).toBeUndefined()
+  const bar = (compact: boolean, foregroundColor?: string) => (
+    <TypographyProvider platform="ios">
+      <NavigationStackProvider value={hosts}>
+        <NavigationBar
+          title={compact ? 'Riverside' : ''}
+          historyTitle="Riverside"
+          foregroundColor={foregroundColor}
+          back={back}
+          trailing={[
+            { id: 'save', control: <button type="button">Save</button> },
+            { id: 'share', control: <button type="button">Share</button> },
+          ]}
+        />
+      </NavigationStackProvider>
+    </TypographyProvider>
+  )
+  await act(() => {
+    tree = TestRenderer.create(bar(false))
+  })
+  const title = tree.root.findByType('h1')
+  const [save, share] = tree.root.findAllByType('aside')
+  const update = (compact: boolean, tint?: string) =>
+    act(() => tree.update(bar(compact, tint)))
+  for (const [compact, tint, style] of [
+    [true, undefined, undefined],
+    [false, '#123456', { color: 'transparent' }],
+    [true, '#123456', { color: '#123456' }],
+    [false, undefined, { color: 'transparent' }],
+  ] as const) {
+    await update(compact, tint)
+    // Expo adds a center header subview only for an asChild title.
+    expect(tree.root.findByType('h1')).toBe(title)
+    expect(title.props.asChild).toBeUndefined()
+    expect(title.props.children).toBe('Riverside')
+    expect(title.props.style).toEqual(style)
+    expect(title.props.largeStyle).toEqual(style)
+    expect(title.props.large).toBe(false)
+    const controls = tree.root.findAllByType('aside')
+    expect(controls).toHaveLength(2)
+    expect(controls[0]).toBe(save)
+    expect(controls[1]).toBe(share)
+    expect(tree.root.findByType('article').props.options).toEqual({ title: 'Riverside' })
+    expect(tree.root.findByType('nav').props.children).toBeUndefined()
+  }
 })
 
 test('a mounted system stack leaves the global screen synchronization policy untouched', async () => {
