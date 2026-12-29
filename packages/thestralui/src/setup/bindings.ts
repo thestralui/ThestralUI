@@ -107,7 +107,8 @@ export function installBindings() {
     doesRootSchemeMatchSystem: doesRootSchemeMatchSystemHost.doesRootSchemeMatchSystem,
   })
   bindFrontend({ createFrontendViews: internalRuntimeHost.createFrontendViews })
-  bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
+  if (process.env.NODE_ENV === 'development')
+    bindIsDevTools({ isDevTools: isDevToolsHost.isDevTools })
   bindSelectionEvent(selectionEvent)
   bindMenuCommon({ NativeMenuContext: nativeMenuContextHost.NativeMenuContext })
   bindNativeStyleEngine({

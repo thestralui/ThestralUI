@@ -267,10 +267,11 @@ export function installHostBindings() {
   })
   bindInputEvents({ subscribeInput: componentEventsHost.subscribeInput })
   bindInsertFontStyle({ insertFontStyle: insertFontStyleHost.insertFontStyle })
-  bindInspector({
-    inspectStyles: inspectorHost.inspectStyles,
-    inspectComponent: inspectorHost.inspectComponent,
-  })
+  if (process.env.NODE_ENV === 'development')
+    bindInspector({
+      inspectStyles: inspectorHost.inspectStyles,
+      inspectComponent: inspectorHost.inspectComponent,
+    })
   bindKeyboardLayout({ appleKeyboard: keyboardLayoutHost.appleKeyboard })
   bindLabel({
     observeLabel: labelHost.observeLabel,

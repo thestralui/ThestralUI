@@ -64,7 +64,8 @@ export function installPlatformBindings() {
     focusFocusable: focusRegistryHost.focusFocusable,
   })
   bindSheetRows({ observeSheetRows: sheetRowsHost.observeSheetRows })
-  bindThemeDebug({ ThemeDebug: themeDebugHost.ThemeDebug })
+  if (process.env.NODE_ENV === 'development')
+    bindThemeDebug({ ThemeDebug: themeDebugHost.ThemeDebug })
   bindVector({
     Svg: vectorHost.Svg,
     Circle: vectorHost.Circle,
