@@ -4,6 +4,10 @@ import { createHTMLHosts } from './nativeHosts'
 import { createFrames } from './frames'
 
 const hosts = createHTMLHosts(Native, () => globalThis.DOMRect || undefined)
+const renderDOMView = hosts.renderDOMView
+const renderDOMText = hosts.renderDOMText
+const renderDOMImage = hosts.renderDOMImage
+const renderDOMTextInput = hosts.renderDOMTextInput
 export const createDOMRefCallback = hosts.createDOMRefCallback
 export const {
   DOMViewportProvider,
@@ -16,4 +20,14 @@ export const {
   DOMRuntimeText,
   DOMRuntimeImage,
   DOMRuntimeTextInput,
-} = createFrames(hosts, Native.useWindowDimensions, unitlessNumberProperties)
+} = createFrames(
+  {
+    renderDOMView,
+    renderDOMText,
+    renderDOMImage,
+    renderDOMTextInput,
+    createDOMRefCallback,
+  },
+  Native.useWindowDimensions,
+  unitlessNumberProperties
+)
