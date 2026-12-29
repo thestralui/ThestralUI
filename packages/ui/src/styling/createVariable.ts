@@ -1,5 +1,5 @@
 import { isWeb } from '../runtime/environment'
-import { simpleHash } from './helpers'
+import { simpleHash } from '@thestralui/core/style/hash'
 import { getConfig } from './config'
 import { isVariable } from './resolveVariableValue'
 export { isVariable } from './resolveVariableValue'
