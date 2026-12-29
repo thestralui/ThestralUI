@@ -256,57 +256,70 @@ function findAdaptConfigs(children: React.ReactNode, scope: string): AdaptProps[
 }
 
 function createRegistrations(scope: string) {
-  const counts = { target: 0, contents: 0, render: 0 }
-  function unregister(kind: keyof typeof counts) {
-    counts[kind] = Math.max(0, counts[kind] - 1)
-  }
-
-  return {
-    isCallbackOnly: () => counts.render > 0 && counts.target === 0,
-    isEmpty: () => counts.target === 0 && counts.contents === 0 && counts.render === 0,
-    callbacks: {
-      registerTarget() {
-        counts.target += 1
-        if (process.env.NODE_ENV === 'development' && counts.target > 1) {
-          console.error(
-            `Adapt expected exactly one target in scope "${scope}", but ${counts.target} targets registered.`
-          )
-        }
-      },
-      unregisterTarget: () => unregister('target'),
-      registerContents() {
-        counts.contents += 1
-      },
-      unregisterContents: () => unregister('contents'),
-      registerRenderCallback() {
-        counts.render += 1
-      },
-      unregisterRenderCallback: () => unregister('render'),
-    },
-  }
-}
-
-function useRegistrations(
-  scope: string,
-  active: boolean,
-  rawActiveRef: React.RefObject<boolean>
-) {
-  const registrations = React.useMemo(() => createRegistrations(scope), [scope])
-  React.useEffect(() => {
-    if (process.env.NODE_ENV !== 'development' || !active) return
-
-    const timer = setTimeout(() => {
-      if (rawActiveRef.current && registrations.isEmpty()) {
+  // Target and render registrations drive callback-only transitions. Content
+  // markers are needed only for the development warning about empty targets.
+  let targets = 0
+  let renders = 0
+  let contents = 0
+  const callbacks = {
+    ...emptyRegistrations,
+    registerTarget() {
+      targets++
+      if (process.env.NODE_ENV === 'development' && targets > 1) {
         console.error(
-          `Adapt is active in scope "${scope}" but no target registered with useAdaptTarget(), Adapt.Contents marker, or render callback consumed it.`
+          `Adapt expected exactly one target in scope "${scope}", but ${targets} targets registered.`
         )
       }
-    })
-
-    return () => clearTimeout(timer)
-  }, [active, rawActiveRef, registrations, scope])
-  return registrations
+    },
+    unregisterTarget() {
+      if (targets) targets--
+    },
+    registerRenderCallback() {
+      renders++
+    },
+    unregisterRenderCallback() {
+      if (renders) renders--
+    },
+  }
+  if (process.env.NODE_ENV === 'development') {
+    callbacks.registerContents = () => {
+      contents++
+    }
+    callbacks.unregisterContents = () => {
+      if (contents) contents--
+    }
+  }
+  return {
+    isCallbackOnly: () => renders > 0 && !targets,
+    isEmpty:
+      process.env.NODE_ENV === 'development'
+        ? () => !targets && !contents && !renders
+        : undefined,
+    callbacks,
+  }
 }
+
+const useRegistrationWarning =
+  process.env.NODE_ENV !== 'development'
+    ? ignoreRegistration
+    : function useRegistrationWarning(
+        scope: string,
+        active: boolean,
+        rawActiveRef: React.RefObject<boolean>,
+        registrations: ReturnType<typeof createRegistrations>
+      ) {
+        React.useEffect(() => {
+          if (!active) return
+          const timer = setTimeout(() => {
+            if (rawActiveRef.current && registrations.isEmpty?.()) {
+              console.error(
+                `Adapt is active in scope "${scope}" but no target registered with useAdaptTarget(), Adapt.Contents marker, or render callback consumed it.`
+              )
+            }
+          })
+          return () => clearTimeout(timer)
+        }, [active, rawActiveRef, registrations, scope])
+      }
 
 export const AdaptParent = ({
   children,
@@ -407,7 +420,8 @@ export const AdaptParent = ({
     [skipNextAnimation, targetHidden]
   )
 
-  const registry = useRegistrations(scope, active, rawActiveRef)
+  const registry = React.useMemo(() => createRegistrations(scope), [scope])
+  useRegistrationWarning(scope, active, rawActiveRef, registry)
   const registrations = registry.callbacks
   // A plain render callback has no transition owner. After child effects
   // run, finish immediately unless a target or a close animation took over.
