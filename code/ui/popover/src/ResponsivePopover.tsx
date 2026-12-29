@@ -1,3 +1,11 @@
+import {
+  externalAnchor,
+  readViewport,
+  readAnchor,
+  readPanelHeight,
+  isRightToLeft,
+  observePlacement,
+} from './placement'
 import { useIsomorphicLayoutEffect } from '@thestralui/constants'
 import { LayoutMeasurementController, useTheme, View } from '@thestralui/core'
 import { Dismissable } from '@thestralui/dismissable'
@@ -12,16 +20,6 @@ export const popoverContentInset = {}
 const margin = 16
 const compactWidth = 640
 const arrowSize = 12
-
-function externalAnchor(id: string | undefined) {
-  if (!id) return null
-  return (
-    document.getElementById(id) ??
-    Array.from(document.querySelectorAll<HTMLElement>('[data-testid]')).find(
-      (node) => node.dataset.testid === id
-    )
-  )
-}
 
 export function ResponsivePopover({
   open,
@@ -51,21 +49,20 @@ export function ResponsivePopover({
   const surface = theme.surface ? 'surface' : 'background'
   useIsomorphicLayoutEffect(() => {
     if (!open) return
-    const trigger = externalAnchor(anchorID) ?? (anchorRef.current as HTMLElement | null)
+    const trigger =
+      externalAnchor(document, anchorID) ?? (anchorRef.current as HTMLElement | null)
+    const view =
+      trigger?.ownerDocument.defaultView ?? panel?.ownerDocument.defaultView ?? window
     returnFocus.current = trigger
     const layout = () => {
-      const viewport = window.visualViewport
-      const height = viewport?.height || window.innerHeight
-      const width = viewport?.width || window.innerWidth
-      const top = viewport?.offsetTop || 0
-      const left = viewport?.offsetLeft || 0
+      const { height, width, top, left, bottom } = readViewport(view)
       if (width < compactWidth) {
         setPosition({
           frame: {
             position: 'fixed',
             left,
             width,
-            bottom: Math.max(0, window.innerHeight - height - top),
+            bottom,
             maxHeight: height - margin,
             borderRadius: '20px 20px 0 0',
             paddingBottom: 'env(safe-area-inset-bottom)',
@@ -73,12 +70,11 @@ export function ResponsivePopover({
         })
         return
       }
-      const rect = anchorRect ?? trigger?.getBoundingClientRect()
+      const rect = anchorRect ?? readAnchor(trigger)
       const panelWidth = Math.min(requestedWidth, width - 2 * margin)
-      const panelHeight = Math.min(panel?.offsetHeight || 0, height - 2 * margin)
+      const panelHeight = Math.min(readPanelHeight(panel), height - 2 * margin)
       const [side, align] = placement.split('-')
-      const rtl =
-        getComputedStyle(trigger ?? document.documentElement).direction === 'rtl'
+      const rtl = isRightToLeft(view, trigger)
       const alignLeft = align === (rtl ? 'end' : 'start')
       const anchorX = !rect
         ? left + (width - panelWidth) / 2
@@ -132,22 +128,7 @@ export function ResponsivePopover({
         },
       })
     }
-    layout()
-    const observer =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(layout) : undefined
-    if (panel) observer?.observe(panel)
-    if (trigger) observer?.observe(trigger)
-    window.addEventListener('resize', layout)
-    window.addEventListener('scroll', layout, true)
-    window.visualViewport?.addEventListener('resize', layout)
-    window.visualViewport?.addEventListener('scroll', layout)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', layout)
-      window.removeEventListener('scroll', layout, true)
-      window.visualViewport?.removeEventListener('resize', layout)
-      window.visualViewport?.removeEventListener('scroll', layout)
-    }
+    return observePlacement(view, trigger, panel, layout)
   }, [open, anchorID, anchorRect, anchorRef, panel, placement, requestedWidth, gap])
 
   if (!open && !keepMounted) return null

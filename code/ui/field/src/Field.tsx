@@ -1,3 +1,5 @@
+import { hasTextFeature } from './textFeatures'
+import { canValidateInput, isEligibleInput, observeReset } from './formControl'
 import type { GetProps } from '@thestralui/core'
 import {
   createStyledHOC,
@@ -464,31 +466,6 @@ function getRegistrationValue(registration?: FieldControlRegistration) {
 
 function getInput(registration: FieldControlRegistration) {
   return registration.inputRef?.current
-}
-
-function canValidateInput(input: any): input is {
-  disabled?: boolean
-  willValidate?: boolean
-  validity: ValidityState
-  validationMessage: string
-  setCustomValidity: (message: string) => void
-} {
-  return Boolean(
-    input &&
-    input.validity &&
-    typeof input.setCustomValidity === 'function' &&
-    !input.disabled
-  )
-}
-
-function isEligibleInput(input: any, formElement: HTMLFormElement | null) {
-  if (input.matches?.(':disabled')) {
-    return false
-  }
-  if (!formElement || input.form === formElement) {
-    return true
-  }
-  return input.form === null && !input.hasAttribute?.('form')
 }
 
 function isEligibleRegistration(
@@ -1130,13 +1107,9 @@ const FieldComponent = createStyledHOC(
       if (!isWeb) return
       const owner = formElementRef.current
       if (!owner) return
-      const restore = (event: Event) =>
-        queueMicrotask(() => {
-          if (!event.defaultPrevented && formElementRef.current === owner)
-            resetField(true)
-        })
-      owner.addEventListener('reset', restore)
-      return () => owner.removeEventListener('reset', restore)
+      return observeReset(owner, () => {
+        if (formElementRef.current === owner) resetField(true)
+      })
     }, [formElementRef, resetField])
 
     const focusTarget = React.useCallback(() => {
@@ -1310,7 +1283,7 @@ const FieldLabel = createStyledHOC(
       plain &&
       association.horizontal &&
       association.embeddedLabel &&
-      getNativeCapabilities().modules.ThestralComponents?.plainLabels
+      hasTextFeature(getNativeCapabilities(), 'plainLabels')
     ) {
       return (
         <View
