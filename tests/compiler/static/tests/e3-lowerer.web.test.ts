@@ -551,6 +551,17 @@ export const Card = () => tree
     expect(output.code.startsWith("\n'use client'")).toBe(true)
   })
 
+  test('uses a native token resolver for a web-loaded configuration', () => {
+    const source = `
+import { View } from 'thestralui/styling'
+export const Card = () => <View padding="4" />
+`
+    const native = compile(source, 'native')
+    expect(native.plan.stats).toMatchObject({ lowered: 1, bailed: 0 })
+    expect(native.output.code).toContain('"padding":16')
+    expect(compile(source, 'web').plan.css).toContain('var(--c-space-4)')
+  })
+
   test('leaves native dynamic candidates byte-identical', () => {
     const source = `
 import { View } from 'thestralui/styling'

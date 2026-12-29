@@ -932,6 +932,7 @@ export function createThestralUICompilerHost(
     return staticConfig.validStyles?.[expanded] ? expanded : null
   }
 
+  let nativeConfig: ThestralUIInternalConfig | undefined
   const resolveSplitStyles = (
     props: Record<string, unknown>,
     staticConfig: StaticConfig,
@@ -940,10 +941,14 @@ export function createThestralUICompilerHost(
   ) => {
     // Another project can load its platform config while this project awaits
     // source files. Bind the owning config only for this synchronous split.
-    const runtime = (globalThis as Record<symbol, { config?: ThestralUIInternalConfig }>)[
-      Symbol.for('thestralui.runtime')
-    ]
+    const runtime = (
+      globalThis as Record<
+        symbol,
+        { config?: ThestralUIInternalConfig; evaluationConfig?: ThestralUIInternalConfig }
+      >
+    )[Symbol.for('thestralui.runtime')]
     const previousConfig = runtime.config
+    const previousEvaluationConfig = runtime.evaluationConfig
     const previousStatic = process.env.IS_STATIC
     const previousTarget = process.env.THESTRALUI_TARGET
     if (platform === 'native') {
@@ -953,7 +958,17 @@ export function createThestralUICompilerHost(
     }
     process.env.THESTRALUI_TARGET = platform
     try {
-      runtime.config = options.thestraluiConfig
+      if (platform === 'native' && !nativeConfig) {
+        // A web-loaded project carries web token resolvers in its grammar
+        // revision. Prepare the native revision on a copy for this host only.
+        const copy = Object.defineProperties(
+          {},
+          Object.getOwnPropertyDescriptors(options.thestraluiConfig)
+        ) as ThestralUIInternalConfig
+        core.setConfig(copy)
+        nativeConfig = copy
+      }
+      runtime.config = nativeConfig ?? options.thestraluiConfig
       const split = core.getSplitStyles(
         props,
         staticConfig,
@@ -983,6 +998,8 @@ export function createThestralUICompilerHost(
     } finally {
       if (previousConfig === undefined) delete runtime.config
       else runtime.config = previousConfig
+      if (previousEvaluationConfig === undefined) delete runtime.evaluationConfig
+      else runtime.evaluationConfig = previousEvaluationConfig
       if (previousStatic === undefined) delete process.env.IS_STATIC
       else process.env.IS_STATIC = previousStatic
       if (previousTarget === undefined) delete process.env.THESTRALUI_TARGET
