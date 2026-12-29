@@ -43,11 +43,11 @@ export function wrapChildrenInText(
   // "Text strings must be rendered within a <Text>" on native.
   function wrap(children: React.ReactNode): React.ReactNode[] {
     const out: React.ReactNode[] = []
-    let run: (string | number)[] = []
+    let run: string | number | undefined
     let runKey = 0
 
     const flushRun = () => {
-      if (!run.length) return
+      if (run === undefined) return
       const runProps: Record<string, unknown> = { ...props, ...textProps }
       if (attached) {
         delete runProps.id
@@ -58,17 +58,17 @@ export function wrapChildrenInText(
       attached = true
       out.push(
         <TextComponent key={`text-${runKey++}`} {...runProps}>
-          {run.length === 1 ? run[0] : run.join('')}
+          {run}
         </TextComponent>
       )
-      run = []
+      run = undefined
     }
 
-    React.Children.toArray(children).forEach((child) => {
-      if (child === '') return
+    for (const child of React.Children.toArray(children)) {
+      if (child === '') continue
       if (typeof child === 'string' || typeof child === 'number') {
-        run.push(child)
-        return
+        run = run === undefined ? child : `${run}${child}`
+        continue
       }
       flushRun()
       if (
@@ -79,7 +79,7 @@ export function wrapChildrenInText(
       } else {
         out.push(child)
       }
-    })
+    }
     flushRun()
 
     return out
