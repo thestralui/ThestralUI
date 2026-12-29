@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Skeleton } from '@thestralui/skeleton'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Skeleton } from '@thestralui/private-ui/skeleton'
+import { DirectionProvider } from 'thestralui/hooks'
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 

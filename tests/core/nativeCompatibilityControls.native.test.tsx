@@ -11,7 +11,7 @@ vi.mock('react-native', async (importOriginal) => ({
 import { createElement, type ComponentType } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import * as native from 'react-native'
-import * as compat from '@thestralui/react-native-web'
+import * as compat from 'thestralui/react-native-web'
 
 test.each([
   'Pressable',

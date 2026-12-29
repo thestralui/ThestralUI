@@ -1,18 +1,18 @@
-import { Text, View, createThestralUI } from '@thestralui/core'
+import { Text, View, createThestralUI } from 'thestralui/styling'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
-import type { TextStyle } from '@thestralui/react-native-types'
-import { isColorStyleKey } from '../web/src/helpers/getDynamicVal'
+import type { TextStyle } from '@thestralui/ui/styling/types/native/index'
+import { isColorStyleKey } from '@thestralui/ui/styling/theme/getDynamicVal'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
 process.env.THESTRALUI_TARGET = 'native'
 
 // Import directly from source so mocks apply
-import { getSplitStyles } from '../web/src/helpers/getSplitStyles'
+import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
 
 // Mock modules before imports
 // It's important to include all needed constants, including isAndroid
-vi.mock('@thestralui/constants', async () => {
-  const actual = await vi.importActual('@thestralui/constants')
+vi.mock('@thestralui/ui/runtime/environment', async () => {
+  const actual = await vi.importActual('@thestralui/ui/runtime/environment')
   return {
     ...actual,
     isIos: true,
@@ -24,8 +24,8 @@ vi.mock('@thestralui/constants', async () => {
 })
 
 // Now import from mocked modules
-import * as configModule from '../web/src/config'
-import config from '../config-default'
+import * as configModule from '@thestralui/ui/styling/config'
+import config from '@thestralui/test-config'
 
 // Create mock for getSetting that always returns true for fastSchemeChange
 const mockGetSetting = vi.fn((key) => {

@@ -1,9 +1,9 @@
 import { beforeAll, expect, test } from 'vitest'
-import { StyleObjectIdentifier, StyleObjectRules } from '@thestralui/helpers'
+import { StyleObjectIdentifier, StyleObjectRules } from 'thestralui/styling'
 
-import config from '../config-default'
-import { createThestralUI, getCSSStylesAtomic } from '../web/src'
-import { expandStyle } from '../web/src/helpers/expandStyle'
+import config from '@thestralui/test-config'
+import { createThestralUI, getCSSStylesAtomic } from 'thestralui/styling'
+import { expandStyle } from '@thestralui/ui/styling/expandStyle'
 
 type StyleCompat = 'legacy' | 'react-native' | 'web'
 

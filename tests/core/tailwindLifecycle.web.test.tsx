@@ -1,10 +1,10 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { render } from '@testing-library/react'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { View as TailwindView } from '@thestralui/tailwind'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { View as TailwindView } from 'thestralui/tailwind'
 import { describe, expect, test } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import { createMockAnimationDriver } from './mockAnimationDriver'
 
 const renderedStyles: Record<string, unknown>[] = []

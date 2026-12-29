@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import type { RefProp, ThestralUIElement } from '@thestralui/core'
-import type { GlassProps } from '@thestralui/glass'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import type { RefProp, ThestralUIElement } from 'thestralui/styling'
+import type { GlassProps } from 'thestralui/glass'
 import { createElement, type FunctionComponent, type ReactNode } from 'react'
 import { beforeEach, expect, onTestFinished, vi } from 'vitest'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
@@ -69,7 +69,7 @@ export function mockGlassPlatform(os: 'android' | 'ios') {
 
 vi.mock('react-native', async (load) => {
   const rn = await load<typeof import('react-native')>()
-  const { normalizeCSSColor } = await import('@thestralui/normalize-css-color')
+  const { normalizeCSSColor } = await import('@thestralui/core/color/normalize')
   return {
     ...rn,
     AccessibilityInfo: require('react-native').AccessibilityInfo,
@@ -108,7 +108,7 @@ type ConfiguredGlassProps = GlassProps &
   RefProp<ThestralUIElement> & {
     [Key in keyof typeof radiusShorthand]?: GlassProps[(typeof radiusShorthand)[Key]]
   }
-type ConfiguredGlass = typeof import('@thestralui/glass').Glass &
+type ConfiguredGlass = typeof import('thestralui/glass').Glass &
   FunctionComponent<ConfiguredGlassProps>
 
 // Use a fresh component graph for each simulated native registry.
@@ -123,11 +123,11 @@ async function renderDesign(
     | ConfiguredGlassProps
     | ((
         Glass: ConfiguredGlass,
-        View: typeof import('@thestralui/core').View
+        View: typeof import('thestralui/styling').View
       ) => ReactNode) = { tint: 'ink/80', surface: 'ink' },
-  entry?: Pick<typeof import('@thestralui/glass'), 'Glass'> &
+  entry?: Pick<typeof import('thestralui/glass'), 'Glass'> &
     Pick<
-      typeof import('@thestralui/core'),
+      typeof import('thestralui/styling'),
       'ThestralUIProvider' | 'createThestralUI' | 'View'
     >,
   createNodeMock?: TestRenderer.TestRendererOptions['createNodeMock']
@@ -135,43 +135,49 @@ async function renderDesign(
   vi.resetModules()
   const sameStyle = design === 'same-style'
   if (sameStyle) {
-    vi.doMock('../glass/dist/esm/sameStyleEffects.native.js', () => ({
-      loadStyleEffects: () => natives ?? {},
-    }))
+    vi.doMock(
+      '../../packages/ui/dist/esm/components/surfaces/glass/same-style-effects.native.js',
+      () => ({
+        loadStyleEffects: () => natives ?? {},
+      })
+    )
   }
   if (
     natives &&
     !sameStyle &&
     Object.keys(natives).some((name) => name !== 'BlurTargetView' && name !== 'BlurView')
   ) {
-    vi.doMock('../glass/dist/esm/nativeModules.native.js', () => ({
-      // Expo exports components which forward their props and children to native views.
-      loadGlassModules: () =>
-        Object.fromEntries(
-          Object.entries({
-            ...(natives.GlassView && { GlassContainer: 'GlassContainer' }),
-            ...natives,
-          }).map(([name, host]) => [
-            name,
-            (props: Record<string, unknown>) => createElement(host, props),
-          ])
-        ),
-    }))
+    vi.doMock(
+      '../../packages/thestralui/dist/esm/setup/glass/nativeModules.native.js',
+      () => ({
+        // Expo exports components which forward their props and children to native views.
+        loadGlassModules: () =>
+          Object.fromEntries(
+            Object.entries({
+              ...(natives.GlassView && { GlassContainer: 'GlassContainer' }),
+              ...natives,
+            }).map(([name, host]) => [
+              name,
+              (props: Record<string, unknown>) => createElement(host, props),
+            ])
+          ),
+      })
+    )
   } else {
-    vi.doUnmock('../glass/dist/esm/nativeModules.native.js')
+    vi.doUnmock('../../packages/thestralui/dist/esm/setup/glass/nativeModules.native.js')
   }
   // Keep the provider and component in the same module instance after a reset.
   const { ThestralUIProvider, createThestralUI, View } =
-    entry ?? (await import('@thestralui/core'))
+    entry ?? (await import('thestralui/styling'))
   const { Glass } =
     entry ??
     (sameStyle
-      ? await import('@thestralui/glass/same-style')
-      : await import('@thestralui/glass'))
+      ? await import('thestralui/glass/same-style')
+      : await import('thestralui/glass'))
   const nativeControls = natives?.BlurTargetView
     ? sameStyle
-      ? await import('@thestralui/glass/same-style')
-      : await import('@thestralui/glass/native')
+      ? await import('thestralui/glass/same-style')
+      : await import('thestralui/glass/native')
     : undefined
   const config = createThestralUI({
     ...base,

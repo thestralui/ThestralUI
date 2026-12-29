@@ -1,7 +1,7 @@
 import { render, fireEvent } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
-import { Collapsible } from '@thestralui/collapsible'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
+import { Collapsible } from '@thestralui/ui/components/data-display/collapsible/index'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)

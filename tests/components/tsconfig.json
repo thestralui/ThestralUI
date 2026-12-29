@@ -1,45 +1,45 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "composite": true
+    "composite": true,
+    "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
+    "preserveSymlinks": false
   },
   "include": [
     "*.ts",
     "*.tsx",
-    "../../../ci/probes/i18n/TrailingActionsCase.tsx",
-    "../../../repo/ci/lib/exceptions.ts",
-    "../../../devtools/bundlers/metro/src",
-    "../../../tests/consumers/web/shared/Screen.tsx",
-    "../../core/helpers-thestralui/src",
-    "../../core/native/src",
-    "../../core/react-native-media-driver/src",
-    "../../packages/react-native-web-lite/src/hostComponent.ts",
-    "../../packages/react-native-web-lite/src/styleTypes.ts",
-    "../../packages/react-native-web-lite/src/types.ts",
-    "../../packages/react-native-web-lite/src/Text/*.tsx",
-    "../../packages/react-native-web-lite/src/View/types.tsx",
-    "../../packages/react-native-web-lite/src/createElement/index.tsx",
-    "../../../tests/support/scenarios/contract.ts",
-    "../../../apps/harness/src/usecases/CombinedFormScreen.tsx",
-    "../../../apps/harness/src/usecases/NativeCrossPlatformScenarios.tsx",
-    "../animate-presence/src",
-    "../dialog/src",
-    "../fast-list/src",
-    "../glass/src",
-    "../native-nav-theme/src",
-    "../popover/src",
-    "../remove-scroll/src",
-    "../sheet/src",
-    "../skeleton/src",
-    "../slider/src",
-    "../spinner/src",
-    "../thestralui/src",
-    "../toast/src",
-    "../z-index-stack/src"
+    "../../ci/probes/i18n/TrailingActionsCase.tsx",
+    "../../repo/ci/lib/exceptions.ts",
+    "../../devtools/bundlers/metro/src",
+    "../consumers/web/shared/Screen.tsx",
+    "../support/scenarios/contract.ts",
+    "../../apps/harness/src/usecases/CombinedFormScreen.tsx",
+    "../../apps/harness/src/usecases/NativeCrossPlatformScenarios.tsx",
+    "../../packages/integrations/rendering/legend-list/src"
   ],
-  "references": [{ "path": "../../core/react-native-use-responder-events" }],
   "exclude": [
     "types",
-    "dist"
+    "dist",
+    "**/__tests__"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/platforms/web"
+    },
+    {
+      "path": "../../packages/platforms/native"
+    },
+    {
+      "path": "../../packages/thestralui"
+    },
+    {
+      "path": "../../tests/support/config-default"
+    }
   ]
 }

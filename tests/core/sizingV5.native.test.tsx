@@ -5,8 +5,8 @@ process.env.THESTRALUI_TARGET = 'native'
 
 import { expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v5'
-import { createThestralUI, getConfig, resolveSizing } from '../web/src'
+import { defaultConfig } from 'thestralui/presets/v5'
+import { createThestralUI, getConfig, resolveSizing } from 'thestralui/styling'
 
 createThestralUI(defaultConfig as any)
 

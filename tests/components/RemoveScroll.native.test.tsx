@@ -1,4 +1,4 @@
-import * as scroll from '@thestralui/remove-scroll'
+import * as scroll from '@thestralui/ui/behaviors/layering/RemoveScroll'
 import { expect, test } from 'vitest'
 
 test('native RemoveScroll exposes the declared public surface and preserves children', () => {

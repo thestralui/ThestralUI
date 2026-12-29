@@ -1,12 +1,12 @@
 import { createRef, useImperativeHandle } from 'react'
-import { Adapt } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Popover } from '@thestralui/popover'
+import { Adapt } from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
-import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
+import { useSheetOpenState } from '@thestralui/ui/components/overlays/sheet/use-sheet-open-state'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
 function adaptedSheet() {

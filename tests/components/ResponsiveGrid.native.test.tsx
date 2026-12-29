@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { ResponsiveGrid, YStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { ResponsiveGrid, YStack } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

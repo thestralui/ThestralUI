@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, act, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { RadioGroup } from '@thestralui/radio-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 import { flushSync } from 'react-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 

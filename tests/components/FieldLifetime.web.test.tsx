@@ -1,9 +1,13 @@
 import { cleanup, act, render, waitFor } from '@testing-library/react'
-import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { Field, useFieldControl, useFieldState } from '@thestralui/field'
-import { Label, useLabelContext } from '@thestralui/label'
-import { Checkbox } from '@thestralui/checkbox'
+import { createThestralUI, styled, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  Field,
+  useFieldControl,
+  useFieldState,
+} from '@thestralui/ui/components/forms/field/index'
+import { Label, useLabelContext } from '@thestralui/ui/components/typography/label/index'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'

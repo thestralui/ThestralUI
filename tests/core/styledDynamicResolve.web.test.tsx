@@ -2,8 +2,8 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { View, createThestralUI, styled } from '../web/src'
-import { getDefaultThestralUIConfig } from '../config-default'
+import { View, createThestralUI, styled } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { getStyleValue, simplifiedGetSplitStyles } from './utils'
 
 createThestralUI(getDefaultThestralUIConfig('web'))

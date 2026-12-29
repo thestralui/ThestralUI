@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   Configuration,
   createThestralUI,
@@ -8,7 +8,7 @@ import {
   Theme,
   useConfiguration,
   useThemeName,
-} from '../web/src'
+} from 'thestralui/styling'
 
 test('explicit undefined in a nested configuration preserves the parent settings', () => {
   const config = createThestralUI(getDefaultThestralUIConfig('web'))

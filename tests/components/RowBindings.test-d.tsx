@@ -1,7 +1,7 @@
 import { expectTypeOf, test } from 'vitest'
-import type { GlassButtonProps } from '@thestralui/glass/action'
-import type { ThestralUIElement } from '@thestralui/core'
-import type { useListItem } from '@thestralui/list-item'
+import type { GlassButtonProps } from 'thestralui/glass/action'
+import type { ThestralUIElement } from 'thestralui/styling'
+import type { useListItem } from '@thestralui/ui/components/data-display/list-item/index'
 
 test('glass controls accept a typed native host ref', () => {
   expectTypeOf<GlassButtonProps['ref']>().toEqualTypeOf<

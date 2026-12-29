@@ -1,10 +1,10 @@
 import { Module } from 'node:module'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Dismissable } from '@thestralui/dismissable'
-import { Popover } from '@thestralui/popover'
-import { Portal, PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Dismissable } from 'thestralui/unstyled'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { Portal, PortalProvider } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterAll, afterEach, expect, test, vi } from 'vitest'
 
@@ -182,7 +182,7 @@ test('the dialog command consults its content before dismissing and honors a loc
 })
 
 test('a portaled menu routes Escape through the cancelable menu handler exactly once', async () => {
-  const { Menu } = await import('@thestralui/menu')
+  const { Menu } = await import('@thestralui/ui/components/overlays/menu/index')
   const close = vi.fn()
   const before = vi.fn((event: { cancel(): void }) => event.cancel())
   const scene = (cancel: boolean) => (

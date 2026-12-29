@@ -1,5 +1,6 @@
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -43,8 +44,8 @@ test('a linked ExpoUI installation keeps its configured context menu host', asyn
 
 test('Compose context menus use Material roles and close the entire submenu on selection', async () => {
   const { createComposeMenu } =
-    await import('../../core/native/src/expoComposeMenu.native')
-  const { pressEvent } = await import('@thestralui/fake-react-native/pressEvent')
+    await import('../../packages/thestralui/src/setup/native/expoComposeMenu.native')
+  const { pressEvent } = await import('@thestralui/test-native/pressEvent')
   const container = ({ children }: { children?: React.ReactNode }) => <>{children}</>
   const DropdownMenu = Object.assign(
     ({ children }: { children?: React.ReactNode }) => <>{children}</>,

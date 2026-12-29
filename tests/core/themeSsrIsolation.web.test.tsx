@@ -3,7 +3,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, test, vi } from 'vitest'
 
-vi.mock('../web/src/config', () => ({
+vi.mock('@thestralui/ui/styling/config', () => ({
   getConfig: () => ({
     themes: {
       light: { color: 'black' },
@@ -17,7 +17,7 @@ import {
   getThemeProviderScope,
   ThemeStateContext,
   useThemeState,
-} from '../web/src/hooks/useThemeState'
+} from '@thestralui/ui/styling/theme/useThemeState'
 
 function Scope({
   name,

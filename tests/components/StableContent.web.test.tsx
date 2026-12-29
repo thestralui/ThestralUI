@@ -1,9 +1,9 @@
 import { cleanup, render } from '@testing-library/react'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { wrapChildrenInText } from '@thestralui/text'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { wrapChildrenInText } from '@thestralui/ui/components/typography/text/index'
 import { afterEach, expect, test } from 'vitest'
-import { Surface } from '../thestralui/src/components/Surface'
+import { Surface } from '@thestralui/ui/components/surfaces/surface/surface.skin'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)

@@ -9,14 +9,14 @@ process.env.THESTRALUI_TARGET = 'web'
 import { act, render } from '@testing-library/react'
 import { useLayoutEffect, memo, useState } from 'react'
 import { describe, expect, test } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   View,
   createThestralUI,
   setMediaState,
   updateMediaListeners,
-} from '../web/src'
+} from 'thestralui/styling'
 
 const conf = createThestralUI(config.getDefaultThestralUIConfig())
 

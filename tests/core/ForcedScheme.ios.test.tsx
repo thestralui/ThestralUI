@@ -1,11 +1,11 @@
 import { vi, expect, test } from 'vitest'
 import { render } from '@testing-library/react-native'
-import { Theme, View, createThestralUI, ThestralUIProvider } from '../web/src'
-import { getDefaultThestralUIConfig } from '../config-default'
+import { Theme, View, createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { simplifiedGetSplitStyles } from './utils'
-vi.mock('@thestralui/constants', async () => ({
-  ...(await vi.importActual<typeof import('@thestralui/constants')>(
-    '@thestralui/constants'
+vi.mock('@thestralui/ui/runtime/environment', async () => ({
+  ...(await vi.importActual<typeof import('@thestralui/ui/runtime/environment')>(
+    '@thestralui/ui/runtime/environment'
   )),
   isIos: true,
   isWeb: false,
@@ -13,9 +13,12 @@ vi.mock('@thestralui/constants', async () => ({
   isAndroid: false,
   supportsDynamicColorIOS: true,
 }))
-vi.mock('../web/src/hooks/doesRootSchemeMatchSystem', () => ({
-  doesRootSchemeMatchSystem: (scheme: string) => scheme === 'light',
-}))
+vi.mock(
+  '../../packages/thestralui/src/setup/styling/hooks/doesRootSchemeMatchSystem',
+  () => ({
+    doesRootSchemeMatchSystem: (scheme: string) => scheme === 'light',
+  })
+)
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),
   settings: { fastSchemeChange: true },

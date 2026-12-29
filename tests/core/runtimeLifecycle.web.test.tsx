@@ -2,8 +2,8 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { runtime } from '../web/src/config'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { runtime } from '@thestralui/ui/styling/config'
 import {
   ThestralUIProvider,
   View,
@@ -12,7 +12,7 @@ import {
   style,
   stylePieceSymbol,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 
 const Surface = styled(View, { backgroundColor: 'red' })
 
@@ -81,7 +81,7 @@ test('an existing component uses the next setup across independent provider root
 test('another module copy shares the realm and refuses an incompatible owner', async () => {
   const current = runtime()
   vi.resetModules()
-  const second = await import('../web/src/config')
+  const second = await import('@thestralui/ui/styling/config')
   expect(second.runtime()).toBe(current)
   const realm = globalThis as Record<symbol, unknown>
   const key = Symbol.for('thestralui.runtime')

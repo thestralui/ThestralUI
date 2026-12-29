@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseNativeTransform } from '../web/src/helpers/parseNativeTransform'
+import { parseNativeTransform } from '../../packages/core/src/style/to-native/parseNativeTransform'
 test('single translations and skews retain their axis', () => {
   expect(parseNativeTransform('translate(12px) skew(16deg)')).toEqual([
     { translateX: 12 },

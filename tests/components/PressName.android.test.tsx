@@ -5,7 +5,7 @@ import { loadGlass } from './glassNativeFixture'
 test('an Android loop copy opts out of keyboard focus and a named button can explicitly opt in', async () => {
   const save = vi.fn()
   const scene = await loadGlass({}, 'light', undefined, async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <View>
         <View importantForAccessibility="no-hide-descendants">

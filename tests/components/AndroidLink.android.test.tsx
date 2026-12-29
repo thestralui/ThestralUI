@@ -1,14 +1,14 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   getNativeCapabilities,
   ThestralUIProvider,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { Anchor, YStack } from 'thestralui'
 import { Linking } from 'react-native'
 import { afterAll, expect, test, vi } from 'vitest'
-import { ControlSymbol } from '../../core/helpers-thestralui/src/ControlSymbol.native'
+import { ControlSymbol } from '@thestralui/ui/components/media/icon/control-symbol.native'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = 'android'

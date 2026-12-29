@@ -1,5 +1,5 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ClientOnly,
   ClientOnlyContext,
@@ -14,8 +14,8 @@ import {
   configureMedia,
   setMediaState,
   updateMediaListeners,
-} from '@thestralui/core'
-import { mutateThemes } from '@thestralui/theme'
+} from 'thestralui/styling'
+import { mutateThemes } from '@thestralui/ui/styling/theme/index'
 import { useMemo, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -214,7 +214,7 @@ test('media spread and memo snapshots stay subscribed across reconfiguration', (
 })
 
 test('disabled views still observe container sizing', async () => {
-  const { GroupContext, View } = await import('@thestralui/core')
+  const { GroupContext, View } = await import('thestralui/styling')
   const subscribe = vi.fn(() => () => {})
   const groups = {
     '@row': { state: { pseudo: {}, layout: { width: 400, height: 200 } }, subscribe },

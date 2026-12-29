@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 import {
@@ -9,7 +9,7 @@ import {
   createStyledHOC,
   createThestralUI,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 
 // a styled HOC's own styles (styled(Input, { backgroundColor: 'background' }))
 // resolve to values in the wrapper on native, so the wrapper has to follow a

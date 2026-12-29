@@ -6,31 +6,26 @@ import {
   createThestralUI,
   setMediaState,
   updateMediaListeners,
-} from '../web/src'
+} from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
-import configDefault from '../config-default'
-import { skipProps } from '../web/src/helpers/skipProps'
-import { setupHooks } from '../web/src/setupHooks'
+import configDefault from '@thestralui/test-config'
+import { skipProps } from '@thestralui/ui/styling/skipProps'
+import { setupHooks } from '../../packages/thestralui/src/setup/styling/setupHooks'
 import {
   Text as NativeText,
   TextInput as NativeTextInput,
   View as NativeView,
 } from 'react-native'
-import { ComponentContext } from '../web/src/contexts/ComponentContext'
-import { webPropsToSkip } from '../web/src/helpers/webPropsToSkip.native'
+import { ComponentContext } from '@thestralui/ui/styling/ComponentContext'
 import {
   DOMRuntimeImage,
   DOMRuntimeText,
   DOMRuntimeTextInput,
   DOMRuntimeView,
   DOMText,
-} from '../web/src/dom/primitives.native'
-
-// vitest currently resolves skipProps' extensionless import to the web module.
-// apply the table a real native bundle loads so this file exercises native prop filtering.
-Object.assign(skipProps, webPropsToSkip)
+} from '../../packages/thestralui/src/setup/dom/primitives.native'
 
 test('native hosts exclude raw markup and label targets', () => {
   expect(skipProps).toMatchObject({ htmlFor: 1, dangerouslySetInnerHTML: 1 })
@@ -57,8 +52,8 @@ vi.mock('react-native', async (importOriginal) => {
   }
 })
 
-vi.mock('@thestralui/constants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@thestralui/constants')>()),
+vi.mock('@thestralui/ui/runtime/environment', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@thestralui/ui/runtime/environment')>()),
   isNativeDesktop: true,
   isWeb: false,
 }))

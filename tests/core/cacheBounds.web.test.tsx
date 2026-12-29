@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { beforeAll, expect, test } from 'vitest'
-import { createThestralUI } from '../web/src/createThestralUI'
-import { createVariable } from '../web/src/createVariable'
+import { createThestralUI } from 'thestralui/styling'
+import { createVariable } from '@thestralui/ui/styling/createVariable'
 import {
   autoVariables,
   getAutoVariableCSS,
@@ -12,12 +12,12 @@ import {
   getVariableGeneration,
   mutatedAutoVariables,
   registerCSSVariable,
-} from '../web/src/helpers/registerCSSVariable'
+} from '../../packages/thestralui/src/setup/styling/helpers/registerCSSVariable'
 import {
   forceUpdateThemes,
   getNewThemeName,
   getThemeNameCacheSize,
-} from '../web/src/hooks/useThemeState'
+} from '@thestralui/ui/styling/theme/useThemeState'
 
 beforeAll(() => {
   createThestralUI(getDefaultThestralUIConfig())

@@ -16,8 +16,8 @@ test.each([
   async (theme, muted, active) => {
     const remove = vi.fn()
     const { tree, find, style } = await loadSameStyle({}, theme, 'regular', async () => {
-      const { PortalProvider } = await import('@thestralui/portal')
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <PortalProvider shouldAddRootHost>
           <GlassButton
@@ -62,8 +62,8 @@ test('same-style · Android hands a committed menu choice to the next sheet befo
   })
   const open = vi.fn()
   const { tree, find } = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { PortalProvider } = await import('thestralui/unstyled')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <GlassButton

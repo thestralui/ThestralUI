@@ -23,7 +23,7 @@ test('UIButton keeps its primary and long-press actions distinct and only loads 
     'light',
     'regular',
     async () => {
-      const { GlassButton, PullDownButton } = await import('@thestralui/glass/action')
+      const { GlassButton, PullDownButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton
@@ -95,7 +95,7 @@ test.each([
       'light',
       'regular',
       async () => {
-        const { PopUpButton } = await import('@thestralui/glass/action')
+        const { PopUpButton } = await import('thestralui/glass/action')
         return (
           <PopUpButton
             title="Choose a list"
@@ -138,7 +138,7 @@ test('deferred actions use the originally presented row across renders and relea
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       function Row() {
         const [page, setPage] = useState(1)
         const onPress = page === 1 ? first : second

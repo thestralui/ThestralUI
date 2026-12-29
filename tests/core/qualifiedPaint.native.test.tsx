@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { createThestralUI, getConfig } from '../web/src'
-import { getConfigRevisionState } from '../web/src/helpers/grammarConfig'
-import { createConfiguredValueResolver } from '../web/src/helpers/configuredValue'
-import type { GetStyleState } from '../web/src/types'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, getConfig } from 'thestralui/styling'
+import { getConfigRevisionState } from '@thestralui/ui/styling/grammarConfig'
+import { createConfiguredValueResolver } from '@thestralui/ui/styling/configuredValue'
+import type { GetStyleState } from '@thestralui/ui/styling/types/types'
 
 const base = getDefaultThestralUIConfig('native')
 createThestralUI({

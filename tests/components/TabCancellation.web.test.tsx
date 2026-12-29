@@ -1,5 +1,6 @@
+import './configure'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { useTab } from '@thestralui/tabs-headless'
+import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { afterEach, expect, test, vi } from 'vitest'
 
 afterEach(cleanup)

@@ -1,10 +1,10 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { Menu } from '@thestralui/menu'
-import { Toast as UnstyledToast } from '@thestralui/toast'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { Toast as UnstyledToast } from '@thestralui/ui/components/overlays/toast/index'
 import type { ReactElement } from 'react'
-import { createRequire } from 'node:module'
+import { Dimensions } from 'react-native'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
 import {
   Adapt,
@@ -32,10 +32,6 @@ afterEach(async () => {
 })
 
 function watchDimensions() {
-  // The native core test bundle loads its platform host through CommonJS.
-  const { Dimensions } = createRequire(import.meta.url)(
-    '@thestralui/fake-react-native'
-  ) as typeof import('react-native')
   const window = { width: 320, height: 800, scale: 2, fontScale: 1 }
   const listeners = new Set<Parameters<typeof Dimensions.addEventListener>[1]>()
   vi.spyOn(Dimensions, 'get').mockImplementation(() => window)

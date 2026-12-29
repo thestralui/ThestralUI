@@ -1,11 +1,11 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   ThestralUIProvider,
   MessageProvider,
   View,
-} from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+} from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 import { Dialog, Popover, Sheet, Slider } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, test, expect } from 'vitest'

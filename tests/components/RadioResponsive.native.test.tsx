@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { RadioGroup } from '@thestralui/radio-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 import { render } from '@testing-library/react-native'
 import { test, expect } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

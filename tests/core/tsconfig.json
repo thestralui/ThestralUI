@@ -1,49 +1,16 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "composite": true,
     "tsBuildInfoFile": "./dist/fixtures.tsbuildinfo",
-    "paths": {
-      "thestralui": [
-        "../../ui/thestralui"
-      ],
-      "@thestralui/*": [
-        "../*",
-        "../../ui/*",
-        "../../packages/*"
-      ],
-      "@thestralui/web": [
-        "../web/src"
-      ],
-      "@thestralui/web/types/*": [
-        "../web/src/*"
-      ],
-      "@thestralui/web/theme-update": [
-        "../web/src/theme-update"
-      ]
-    }
+    "preserveSymlinks": false
   },
   "include": [
     "*.ts",
     "*.tsx",
-    "../../ui/progress/src",
-    "../../ui/select/src",
-    "../../ui/text/src",
-    "../../ui/thestralui/src",
-    "../animations-css/src",
-    "../animations-motion/src",
-    "../config/src",
-    "../core/src/**/*",
-    "../create-theme/src",
-    "../get-font-sized/src",
-    "../helpers-icon/src",
-    "../native/src",
-    "../react-native-use-pressable/src",
-    "../tailwind/src/*",
-    "../tailwind/src/vite",
+    "../../packages/core/src/style/grammar/__tests__/valueCorpus.ts",
     "../tailwind/src/__tests__/utils.tsx",
-    "../theme/src",
-    "../../../devtools/cli/to-tailwind/src"
+    "../../devtools/cli/src/tailwind"
   ],
   "exclude": [
     "types",
@@ -52,7 +19,22 @@
   ],
   "references": [
     {
-      "path": "../core"
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/platforms/web"
+    },
+    {
+      "path": "../../packages/platforms/native"
+    },
+    {
+      "path": "../../packages/thestralui"
+    },
+    {
+      "path": "../../tests/support/config-default"
     }
   ]
 }

@@ -1,13 +1,13 @@
 import { act, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   Theme,
   ThestralUIProvider,
   useTheme,
   useThemeName,
-} from '../web/src'
-import { ThemeUpdate } from '../web/src/theme-update'
+} from 'thestralui/styling'
+import { ThemeUpdate } from '../../packages/thestralui/src/setup/styling/theme-update'
 import { Text } from 'react-native'
 import { expect, test } from 'vitest'
 const base = getDefaultThestralUIConfig('native')

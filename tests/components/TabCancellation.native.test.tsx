@@ -1,5 +1,6 @@
+import './configure'
 import { renderHook } from '@testing-library/react-native'
-import { useTab } from '@thestralui/tabs-headless'
+import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { expect, test, vi } from 'vitest'
 
 test.each([

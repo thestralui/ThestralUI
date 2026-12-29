@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '../config/src/v6'
-import { View, createThestralUI, styled } from '../web/src'
+import { defaultConfig } from '../../packages/thestralui/src/entries/presets/v6'
+import { View, createThestralUI, styled } from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 
 // these cases read tokens and themes only: keep the animation-free v6 config they were

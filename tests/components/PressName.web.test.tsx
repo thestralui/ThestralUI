@@ -1,14 +1,14 @@
 import '@testing-library/jest-dom'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   MessageProvider,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { Button, Input, ListItem, SizableText, XStack } from 'thestralui'
-import { Dialog } from '@thestralui/dialog'
-import { Select } from '@thestralui/select'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Select } from '@thestralui/ui/components/forms/select/index'
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 

@@ -8,7 +8,7 @@ import {
   registerLayoutNode,
   useElementLayout,
   type LayoutEvent,
-} from '@thestralui/use-element-layout'
+} from 'thestralui/hooks'
 
 const lastId = vi.hoisted(() => ({ current: '' }))
 vi.mock('react', async (importOriginal) => {
@@ -278,8 +278,9 @@ test('a controller disabled during a position sample skips its queued geometry',
 })
 
 test('intrinsic JSX hosts deliver layout to grouped controls without leaking onLayout to the DOM', async () => {
-  const { createThestralUI, ThestralUIProvider, View } = await import('@thestralui/core')
-  const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+  const { createThestralUI, ThestralUIProvider, View } =
+    await import('thestralui/styling')
+  const { getDefaultThestralUIConfig } = await import('@thestralui/test-config')
   const config = createThestralUI(getDefaultThestralUIConfig('web'))
   const error = vi.spyOn(console, 'error')
   const first = vi.fn()
@@ -323,9 +324,9 @@ test('intrinsic JSX hosts deliver layout to grouped controls without leaking onL
 })
 
 test('a scaled switch travels the untransformed distance and still calls the thumb listener', async () => {
-  const { Switch } = await import('@thestralui/switch')
-  const { createThestralUI, ThestralUIProvider } = await import('@thestralui/core')
-  const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+  const { Switch } = await import('@thestralui/ui/components/forms/switch/index')
+  const { createThestralUI, ThestralUIProvider } = await import('thestralui/styling')
+  const { getDefaultThestralUIConfig } = await import('@thestralui/test-config')
   const config = createThestralUI(getDefaultThestralUIConfig('web'))
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] })
   enable()

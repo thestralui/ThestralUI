@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
-import { Portal, PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Theme, ThestralUIProvider } from 'thestralui/styling'
+import { Portal, PortalProvider } from 'thestralui/unstyled'
 import { Modal, StatusBar } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -69,7 +69,7 @@ test('an Android modal portal extends behind both system bars', async () => {
 })
 
 test('a retained Android sheet keeps one Fabric body while hidden, nested and reopened', async () => {
-  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { getNativeCapabilities } = await import('thestralui/styling')
   const { useEffect } = await import('react')
   const module = getNativeCapabilities().modules.ThestralMaterial
   const previous = module.retainedPortals

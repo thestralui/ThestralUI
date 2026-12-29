@@ -1,6 +1,10 @@
-import { Adapt, AdaptParent, AdaptPortalContents } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import {
+  Adapt,
+  AdaptParent,
+  AdaptPortalContents,
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { createContext, useContext } from 'react'
 import { test, expect } from 'vitest'

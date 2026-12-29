@@ -2,8 +2,8 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { requireStyleResult } from './utils'
 import { describe, expect, test } from 'vitest'
-import { Text, createThestralUI, fluid, getSplitStyles } from '@thestralui/core'
-import configDefault from '../config-default'
+import { Text, createThestralUI, fluid, getSplitStyles } from 'thestralui/styling'
+import configDefault from '@thestralui/test-config'
 
 describe('fluid() and dynamic units on web', () => {
   const config = createThestralUI(configDefault.getDefaultThestralUIConfig('web'))

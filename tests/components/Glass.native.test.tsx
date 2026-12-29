@@ -19,9 +19,9 @@ import {
   pressControl,
 } from './glassNativeFixture'
 // The native accessibility fixture must be installed before the public entry loads.
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
-import { Glass } from '@thestralui/glass'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
+import { Glass } from 'thestralui/glass'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 
 const full = {
   GlassView: 'GlassView',
@@ -38,7 +38,7 @@ test('production LivePhoto does not mount its poster without the native photo ho
   let screen: Awaited<ReturnType<typeof loadGlass>> | undefined
   try {
     screen = await loadGlass(undefined, 'light', undefined, async () => {
-      const { LivePhoto } = await import('@thestralui/glass/native')
+      const { LivePhoto } = await import('thestralui/glass/native')
       vi.stubEnv('NODE_ENV', 'production')
       failures = await collectNativeFailures()
       return (
@@ -737,7 +737,7 @@ test.each([
       'light',
       undefined,
       async (Glass, View) => {
-        const { GlassBackdrop } = await import('@thestralui/glass/native')
+        const { GlassBackdrop } = await import('thestralui/glass/native')
         function Preview() {
           const [clear, setClear] = useState(true)
           return (
@@ -767,7 +767,7 @@ test.each([
       }
     )
     try {
-      const { getNativeCapabilities } = await import('@thestralui/constants')
+      const { getNativeCapabilities } = await import('thestralui/styling')
       expect(getNativeCapabilities()).toMatchObject({
         platform: 'ios',
         version: Number(version),

@@ -1,13 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   createThestralUI,
   MessageProvider,
   View,
-} from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { Menu } from '@thestralui/menu'
-import { PortalProvider } from '@thestralui/portal'
+} from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { PortalProvider } from 'thestralui/unstyled'
 import { Popover, Sheet } from 'thestralui'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'

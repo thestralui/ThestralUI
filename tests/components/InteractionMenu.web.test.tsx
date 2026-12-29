@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI, Text } from '@thestralui/core'
-import { ContextMenu, EditMenu } from '@thestralui/glass/action'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI, Text } from 'thestralui/styling'
+import { ContextMenu, EditMenu } from 'thestralui/glass/action'
 import { fireEvent, render, cleanup } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 

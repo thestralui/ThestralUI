@@ -4,7 +4,7 @@ process.env.THESTRALUI_TARGET = 'native'
 // v6 defaultConfig with $-prefixed tokens — the shape every real app uses.
 // regression: on-device parity found cold pushes carrying the literal
 // "$background" instead of the resolved theme value under this config.
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   ThestralUIProvider,
   Theme,
@@ -15,7 +15,7 @@ import {
   supportsDynamicColorIOS,
   type NativeStyleEngine,
   type NativeViewStateUpdate,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, render } from '@testing-library/react-native'
 import React, { useLayoutEffect, useMemo, useState } from 'react'
 import { afterEach, beforeEach, expect, test } from 'vitest'

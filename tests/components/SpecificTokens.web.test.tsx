@@ -1,4 +1,4 @@
-import type { SpecificTokens } from '@thestralui/ui'
+import type { SpecificTokens } from 'thestralui/unstyled'
 import type { SpecificTokens as UnstyledTokens } from 'thestralui/unstyled'
 import { expectTypeOf, test } from 'vitest'
 

@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   createThestralUI,
   type ThestralUIElement,
-} from '@thestralui/core'
-import { Accordion } from '@thestralui/accordion'
+} from 'thestralui/styling'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
 import { createRef } from 'react'
 import { renderToString } from 'react-dom/server'
 import { render } from '@testing-library/react'

@@ -1,7 +1,15 @@
 import { expect, test, beforeEach } from 'vitest'
-import { createThestralUI, getConfig } from '@thestralui/web'
-import { addTheme, mutateThemes, replaceTheme, updateTheme } from '../theme/src'
-import { getAuthoredThemeScheme, setAuthoredThemeScheme } from '../web/src/helpers/themes'
+import { createThestralUI, getConfig } from 'thestralui/styling'
+import {
+  addTheme,
+  mutateThemes,
+  replaceTheme,
+  updateTheme,
+} from '@thestralui/ui/styling/theme/index'
+import {
+  getAuthoredThemeScheme,
+  setAuthoredThemeScheme,
+} from '@thestralui/ui/styling/theme/themes'
 beforeEach(() => {
   createThestralUI({
     tokens: { color: { fallback: '#aac' } },

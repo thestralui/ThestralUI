@@ -1,11 +1,11 @@
-import { StyleObjectValue } from '@thestralui/helpers'
-import { safeAreaVariableNames } from '@thestralui/style-grammar/runtime'
+import { StyleObjectValue } from 'thestralui/styling'
+import { safeAreaVariableNames } from '@thestralui/core/style/grammar/runtime'
 import { render } from '@testing-library/react'
 import React from 'react'
 import { beforeAll, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { ThestralUIProvider, View, createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { findRule, simplifiedGetSplitStyles } from './utils'
 
 let thestraluiConfig: ReturnType<typeof createThestralUI>

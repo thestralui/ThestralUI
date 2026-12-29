@@ -1,5 +1,5 @@
 import { checkDrawnDialogWidth } from './nativeDialogContracts'
-import { resolveControl } from '@thestralui/constants'
+import { resolveControl } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 
 test('Android Popover shares the Material window host with Dialog independently of Sheet', () => {

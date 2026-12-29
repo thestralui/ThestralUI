@@ -3,11 +3,11 @@ process.env.THESTRALUI_TARGET = 'native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { describe, expect, test, vi } from 'vitest'
 
-import configDefault from '../config-default'
-import { ThestralUIProvider, createThestralUI } from '../web/src'
+import configDefault from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 // the same module a native bundler picks for `html` from @thestralui/core; the
 // vitest resolver does not do the platform extension swap for this pair
-import { html } from '../web/src/dom/html.native'
+import { html } from '@thestralui/ui/styling/html/html.native'
 
 vi.mock('react-native', async (importOriginal) => {
   const original = await importOriginal<typeof import('react-native')>()
@@ -30,8 +30,8 @@ vi.mock('react-native', async (importOriginal) => {
   }
 })
 
-vi.mock('@thestralui/constants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@thestralui/constants')>()),
+vi.mock('@thestralui/ui/runtime/environment', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@thestralui/ui/runtime/environment')>()),
   isNativeDesktop: true,
   isWeb: false,
 }))

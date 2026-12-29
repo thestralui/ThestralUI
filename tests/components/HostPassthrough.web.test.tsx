@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { createRef, type ComponentType, type ReactElement } from 'react'
 import * as ui from 'thestralui'

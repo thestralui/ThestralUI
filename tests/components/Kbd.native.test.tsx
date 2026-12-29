@@ -1,13 +1,17 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
-import { Kbd } from '@thestralui/kbd'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Theme, ThestralUIProvider } from 'thestralui/styling'
+import { Kbd } from '@thestralui/private-ui/kbd'
 import type { ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = 'ios'
 })
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  Platform: require('react-native').Platform,
+}))
 
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),

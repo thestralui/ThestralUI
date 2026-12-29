@@ -1,18 +1,18 @@
-import * as renderList from '../fast-list/src/legend.native'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list.native'
 import { Session } from 'node:inspector/promises'
-import { createAnimations } from '@thestralui/animations-reanimated'
-import { defaultConfig } from '@thestralui/config/v6'
+import { createAnimations } from 'thestralui/animations/reanimated'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   forceUpdateThemes,
   getThemeProviderChainSizes,
   Theme,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { Glass } from '@thestralui/glass'
-import { FastList } from '@thestralui/fast-list'
-import { PortalProvider } from '@thestralui/portal'
-import { Sheet } from '@thestralui/sheet'
+} from 'thestralui/styling'
+import { Glass } from 'thestralui/glass'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import { PortalProvider } from 'thestralui/unstyled'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { Activity, Profiler } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 import {

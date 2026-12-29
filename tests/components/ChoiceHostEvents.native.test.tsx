@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect, vi } from 'vitest'
-import { Checkbox } from '@thestralui/checkbox'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
 import { render, renderHook, act } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const mount = (children: React.ReactNode) =>
@@ -28,7 +28,10 @@ test('a system checkbox reports focus and blur and forwards host accessibility d
   expect(host.props['aria-required']).toBe(true)
 })
 
-import { useCheckbox, type CheckedState } from '@thestralui/checkbox-headless'
+import {
+  useCheckbox,
+  type CheckedState,
+} from '@thestralui/ui/components/forms/checkbox/checkbox.headless'
 import { useState } from 'react'
 
 test('headless checkbox notifies once per accepted press including the mixed transition', () => {

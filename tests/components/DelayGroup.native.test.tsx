@@ -3,7 +3,7 @@ import {
   FloatingDelayGroup,
   useDelayGroup,
   useDelayGroupContext,
-} from '@thestralui/floating'
+} from '../../packages/thestralui/src/setup/positioning/index'
 import { useEffect } from 'react'
 import { expect, test, vi } from 'vitest'
 

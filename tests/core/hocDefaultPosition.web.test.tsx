@@ -10,8 +10,8 @@ import {
   createStyledHOC,
   createThestralUI,
   styled,
-} from '../web/src'
-import { getDefaultThestralUIConfig } from '../config-default'
+} from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 const defaults = getDefaultThestralUIConfig('web')
 const config = createThestralUI({

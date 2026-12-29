@@ -1,6 +1,6 @@
-import { runtime } from '../web/src/config'
+import { runtime } from '@thestralui/ui/styling/config'
 import { describe, expect, test, beforeEach } from 'vitest'
-import { createThestralUI } from '@thestralui/core'
+import { createThestralUI } from 'thestralui/styling'
 
 describe('custom color tokens', () => {
   beforeEach(() => {

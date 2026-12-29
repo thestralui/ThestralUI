@@ -1,5 +1,5 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { Separator } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'

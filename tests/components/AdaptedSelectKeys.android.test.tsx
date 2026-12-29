@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Adapt } from '@thestralui/adapt'
-import { Select } from '@thestralui/select'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Adapt } from '@thestralui/ui/components/overlays/adapt/index'
+import { Select } from '@thestralui/ui/components/forms/select/index'
 import { render, act } from '@testing-library/react-native'
 import { test, expect, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

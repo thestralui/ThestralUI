@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { defaultConfig as v5Config } from '@thestralui/config/v5'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { defaultConfig as v5Config } from 'thestralui/presets/v5'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { Button } from 'thestralui'
 import { describe, expect, it } from 'vitest'

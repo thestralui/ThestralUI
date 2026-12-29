@@ -1,10 +1,11 @@
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { isValidElement, type ReactNode } from 'react'
 import { Image, View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
 vi.hoisted(() => {
   vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
 })
@@ -82,7 +83,8 @@ test('a menu image resolves src or the first supplied image candidate', async ()
 })
 test('ContextMenu renders the requested React Native preview in the SwiftUI preview slot', async () => {
   const { Menu, render } = menu('ContextMenu')
-  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const { createExpoUIMenuView } =
+    await import('../../packages/thestralui/src/setup/native/expoUIMenuView')
   const props = await render(
     <Menu.Item key="a">A</Menu.Item>,
     {},
@@ -115,7 +117,7 @@ test('the native wrapper receives the width and flex of its trigger', async () =
     style: { flexGrow: 2 },
   })
   const { platformMenuView } =
-    await import('../../core/native/src/platformMenuView.native')
+    await import('../../packages/thestralui/src/setup/native/platformMenuView.native')
   const PlatformMenu = platformMenuView(() => null)
   await act(async () => tree.update(<PlatformMenu {...props} />))
   const frame = tree.root.findAll(
@@ -127,7 +129,8 @@ test('the native wrapper receives the width and flex of its trigger', async () =
   })
 })
 test('SwiftUI menu buttons host a configured local image alongside the title', async () => {
-  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const { createExpoUIMenuView } =
+    await import('../../packages/thestralui/src/setup/native/expoUIMenuView')
   const box = ({ children }: { children?: ReactNode }) => <>{children}</>
   const image = vi.fn(() => null)
   const swiftUI = {
@@ -164,7 +167,8 @@ test('bundled menu artwork reaches the SwiftUI label from either source prop', a
       </Menu.Item>
     </>
   )
-  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const { createExpoUIMenuView } =
+    await import('../../packages/thestralui/src/setup/native/expoUIMenuView')
   const box = ({ children }: { children?: ReactNode }) => <>{children}</>
   const icon = vi.fn(() => null)
   const previous = Object.getOwnPropertyDescriptor(Image, 'resolveAssetSource')

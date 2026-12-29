@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { RadioGroup } from '@thestralui/radio-group'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { act, fireEvent, render } from '@testing-library/react'
 import { useLayoutEffect, useRef } from 'react'
 import { expect, test } from 'vitest'

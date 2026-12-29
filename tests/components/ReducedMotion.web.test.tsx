@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
-import { createAnimations } from '@thestralui/animations-css/extras'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
-import { Spinner } from '@thestralui/spinner'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 
 const preference = vi.hoisted(() => {
   let reduced = true

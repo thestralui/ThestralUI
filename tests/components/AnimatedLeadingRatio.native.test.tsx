@@ -156,18 +156,18 @@ vi.mock('react-native', async (importOriginal) => {
   }
 })
 
-// the driver reads isDark through the theme runtime, which resolves to a
-// different @thestralui/web instance than @thestralui/core/native-test in this
-// environment and would report "Missing theme". the scheme is unrelated to
-// anything under test here.
-vi.mock('@thestralui/web/internal-runtime', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, any>>()),
-  useThemeWithState: () => [null, { scheme: 'light', name: 'light' }],
-}))
+// Keep the driver on the same light scheme throughout the transition.
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/styling/internal-runtime.native.js',
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, any>>()),
+    useThemeWithState: () => [null, { scheme: 'light', name: 'light' }],
+  })
+)
 
-const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
-const { createAnimations } = await import('@thestralui/animations-react-native')
-const { ThestralUIProvider, Text, createThestralUI } = await import('@thestralui/core')
+const { getDefaultThestralUIConfig } = await import('@thestralui/test-config')
+const { createAnimations } = await import('thestralui/animations/rn')
+const { ThestralUIProvider, Text, createThestralUI } = await import('thestralui/styling')
 
 const timings = { slow: 'ease 400ms', quick: 'ease 100ms' }
 const { useAnimatedNumber } = createAnimations(timings)

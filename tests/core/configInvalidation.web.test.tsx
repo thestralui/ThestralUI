@@ -1,11 +1,11 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { StyleObjectRules } from '@thestralui/helpers'
-import { configRevisionSymbol } from '@thestralui/style-grammar/runtime'
+import { StyleObjectRules } from 'thestralui/styling'
+import { configRevisionSymbol } from '@thestralui/core/style/grammar/runtime'
 import { beforeEach, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { addTheme, mutateThemes } from '../theme/src'
+import config from '@thestralui/test-config'
+import { addTheme, mutateThemes } from '@thestralui/ui/styling/theme/index'
 import {
   createThestralUI,
   getConfig,
@@ -13,15 +13,15 @@ import {
   setConfig,
   updateConfig,
   View,
-} from '../web/src'
+} from 'thestralui/styling'
 import {
   getConfigRevisionSnapshot,
   getConfigRevisionState,
-} from '../web/src/helpers/grammarConfig'
+} from '@thestralui/ui/styling/grammarConfig'
 import {
   buildAtomicSlotCSS,
   getCSSStyleAtomic,
-} from '../web/src/helpers/getCSSStylesAtomic'
+} from '@thestralui/ui/styling/getCSSStylesAtomic'
 import { simplifiedGetSplitStyles } from './utils'
 
 const rulesFor = (result: any): string[] =>

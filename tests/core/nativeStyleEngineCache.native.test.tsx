@@ -9,7 +9,7 @@ import {
   setNativeStyleEngine,
   updateNativeStyleScope,
   type NativeStyleEngine,
-} from '../web/src/helpers/nativeStyleEngine'
+} from '../../packages/thestralui/src/setup/styling/helpers/nativeStyleEngine'
 
 test('native mapping generations keep linked mappings and bound memo maps', () => {
   const tableUpdates: { tableId: number; state: string; props: object }[] = []

@@ -5,16 +5,14 @@ import {
   DOMView,
   DOMViewportProvider,
   createDOMRefCallback,
-  // the @thestralui/core alias in the native test config rewrites deep imports,
-  // so this reaches the source directly
-} from '../web/src/dom/primitives.native'
+} from '../../packages/thestralui/src/setup/dom/primitives.native'
 import type {
   clickFromPress,
   errorFromImage,
   keyFromKeyPress,
   loadFromImage,
   textEntryChange,
-} from '../web/src/dom/adapters'
+} from '../../packages/platforms/native/src/rendering/html-events'
 import * as React from 'react'
 import { Image, Pressable, Text, TextInput, View } from 'react-native'
 import { act, create } from 'react-test-renderer'

@@ -1,5 +1,6 @@
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import type { ReactNode } from 'react'
 import React from 'react'
 import { View } from 'react-native'
@@ -151,8 +152,9 @@ describe('native menu adapters', () => {
 test.each(['press', 'longPress'] as const)(
   'native %s menus mount the configured host without a second drawn panel',
   async (mode) => {
-    const { Menu } = await import('@thestralui/menu')
-    const { ContextMenu } = await import('@thestralui/context-menu')
+    const { Menu } = await import('@thestralui/ui/components/overlays/menu/index')
+    const { ContextMenu } =
+      await import('@thestralui/ui/components/overlays/menu/context-menu')
     const Root = mode === 'press' ? Menu : ContextMenu
     const error = vi.spyOn(console, 'error')
     onTestFinished(() => {

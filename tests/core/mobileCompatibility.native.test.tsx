@@ -1,11 +1,11 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { usePressEvents } from '@thestralui/react-native-use-pressable'
-import * as Compat from '@thestralui/react-native-web'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { usePressEvents } from '@thestralui/web/input/pressable-hook/index'
+import * as Compat from 'thestralui/react-native-web'
 import { useRef } from 'react'
 import * as RN from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import type * as Mobile from '../../ui/react-native-web/types/index.native'
+import type * as Mobile from '../../packages/thestralui/types/setup/react-native-web/index.native'
 
 vi.mock('react-native', async (original) => ({
   ...(await original<typeof import('react-native')>()),

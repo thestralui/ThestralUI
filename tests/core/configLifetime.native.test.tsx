@@ -1,9 +1,17 @@
 import { act, renderHook } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { createThestralUI, useMedia, configureMedia } from '../web/src'
-import { setupMatchMedia } from '../web/src/helpers/matchMedia'
-import { setAuthoredThemeScheme } from '../web/src/helpers/themes'
-import { getMedia, mediaQueryConfig } from '../web/src/helpers/mediaState'
+import {
+  createThestralUI as setup,
+  useMedia,
+  configureMedia,
+  setupMatchMedia,
+} from 'thestralui/styling'
+import { createThestralUI } from '../../packages/thestralui/src/setup/createThestralUI'
+import { setAuthoredThemeScheme } from '@thestralui/ui/styling/theme/themes'
+import { getMedia, mediaQueryConfig } from '@thestralui/ui/styling/media/mediaState'
+
+// This suite exercises the config reader with a custom media driver.
+setup({ tokens: {} })
 
 test('a token-only app can start without a themes table', () => {
   const config = createThestralUI({ tokens: { size: { small: 5 } } })

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { LinearGradient } from '@thestralui/linear-gradient'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { LinearGradient } from '@thestralui/ui/components/media/gradient/index'
 import { render, cleanup } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 

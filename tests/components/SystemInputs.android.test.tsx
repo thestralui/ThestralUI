@@ -1,4 +1,5 @@
-import { MessageProvider } from '@thestralui/core'
+import './configure'
+import { MessageProvider } from 'thestralui/styling'
 import { createElement, useLayoutEffect, useState } from 'react'
 import {
   act,
@@ -7,16 +8,16 @@ import {
   type ReactTestRenderer,
 } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { SystemColorWell } from '../glass/src/systemColorWell.native'
-import { SystemDatePicker } from '../glass/src/systemDatePicker.native'
-import { SystemPicker } from '../glass/src/systemPicker.native'
-import { SystemSegmentedControl } from '../glass/src/systemSegmentedControl.native'
-import { SystemSlider } from '../glass/src/systemSlider.native'
-import { SystemStepper } from '../glass/src/systemStepper.native'
-import { SystemToggle } from '../glass/src/systemToggle.native'
+import { SystemColorWell } from '@thestralui/ui/components/forms/color-well/system-color-well.native'
+import { SystemDatePicker } from '@thestralui/ui/components/forms/date-picker/system-date-picker.native'
+import { SystemPicker } from '@thestralui/ui/components/forms/select/system-picker.native'
+import { SystemSegmentedControl } from '@thestralui/ui/components/forms/segmented-control/system-segmented-control.native'
+import { SystemSlider } from '@thestralui/ui/components/forms/slider/system-slider.native'
+import { SystemStepper } from '@thestralui/ui/components/forms/stepper/system-stepper.native'
+import { SystemToggle } from '@thestralui/ui/components/forms/switch/system-toggle.native'
 
 const displayed = new Map<string, string>()
-vi.mock('@thestralui/native', async (load) => {
+vi.mock('@thestralui/ui/styling/ports/native-controls', async (load) => {
   const MaterialInput = (props: { configuration: { kind: string; value: string } }) => {
     const encoded = JSON.stringify(props.configuration)
     useLayoutEffect(() => {
@@ -27,12 +28,12 @@ vi.mock('@thestralui/native', async (load) => {
     return createElement('MaterialInput', props)
   }
   return {
-    ...(await load<typeof import('@thestralui/native')>()),
+    ...(await load<typeof import('@thestralui/ui/styling/ports/native-controls')>()),
     nativeControlView: () => MaterialInput,
   }
 })
-vi.mock('@thestralui/core', async (load) => ({
-  ...(await load<typeof import('@thestralui/core')>()),
+vi.mock('@thestralui/ui/styling/theme/useThemeName', async (load) => ({
+  ...(await load<typeof import('@thestralui/ui/styling/theme/useThemeName')>()),
   useThemeScheme: () => 'dark',
 }))
 
@@ -1453,7 +1454,7 @@ test('inline columns and a fitted swatch keep their Android measurements local t
 })
 
 test('Material text receives the custom family and the unscaled sp role', async () => {
-  const { TypographyProvider } = await import('@thestralui/web/typography')
+  const { TypographyProvider } = await import('thestralui/styling')
   let tree!: ReactTestRenderer
   await act(async () => {
     tree = create(
@@ -1482,7 +1483,7 @@ test('Material text receives the custom family and the unscaled sp role', async 
 })
 
 test('Android Arabic role metrics update when the system font scale changes', async () => {
-  const { TypographyProvider } = await import('@thestralui/web/typography')
+  const { TypographyProvider } = await import('thestralui/styling')
   const { Dimensions } = await import('react-native')
   const screen = { width: 1280, height: 800, scale: 2, fontScale: 1 }
   const listeners = new Set<Parameters<typeof Dimensions.addEventListener>[1]>()

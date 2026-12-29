@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { cleanup, render } from '@testing-library/react'
 import { Card } from 'thestralui'
 import { afterEach, expect, test } from 'vitest'

@@ -1,5 +1,5 @@
-import { defaultConfig, defaultSizing } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { defaultConfig, defaultSizing } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { cleanup, render } from '@testing-library/react'
 import { Input, TextArea, ToggleGroup } from 'thestralui'
 import { afterEach, expect, test } from 'vitest'

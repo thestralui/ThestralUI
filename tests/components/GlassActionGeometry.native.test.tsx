@@ -14,8 +14,9 @@ test.each(['ios', 'android'] as const)(
       'light',
       undefined,
       async () => {
-        const { XGroup, YGroup } = await import('@thestralui/group')
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { XGroup, YGroup } =
+          await import('@thestralui/ui/components/layout/group/index')
+        const { GlassButton } = await import('thestralui/glass/action')
         const item = (title: string) => (
           <GlassButton
             title={title}
@@ -83,7 +84,7 @@ test('Android ordinary actions retain a standalone leading symbol and both discl
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const activate = vi.fn()
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         <GlassButton title="Save" leadingSystemImage="star.fill" />
@@ -125,7 +126,7 @@ test('a spaced Material group keeps each outlined button’s native contour', as
   mockGlassPlatform('android')
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { Group } = await import('@thestralui/group')
+    const { Group } = await import('@thestralui/ui/components/layout/group/index')
     const { Button } = await import('thestralui/button')
     return (
       <Group orientation="horizontal">
@@ -153,7 +154,7 @@ test('Android standalone glass actions use the requested symbol size without a v
   mockGlassPlatform('android')
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         <GlassButton title="Pin" systemImage="star.fill" systemImageSize={25} />
@@ -176,7 +177,7 @@ test('an extra large UIKit action uses a larger title without overriding explici
   mockGlassPlatform('ios')
   vi.stubGlobal('expo', { modules: { ThestralGlass: {} } })
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         <GlassButton title="Large" size="lg" />
@@ -201,7 +202,7 @@ test('Android passes each symbol replacement effect to the Material action', asy
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const effects = ['bounce', 'pulse', 'replace', undefined] as const
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         {effects.map((effect) => (

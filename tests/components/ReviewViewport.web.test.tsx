@@ -1,11 +1,11 @@
 import { cleanup, render } from '@testing-library/react'
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ContextMenu } from '@thestralui/context-menu'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Menu } from '@thestralui/menu'
-import { FloatingOverrideContext } from '@thestralui/floating'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { FloatingOverrideContext } from '../../packages/thestralui/src/setup/positioning/index'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

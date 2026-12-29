@@ -1,7 +1,7 @@
 import { act, render, renderHook } from '@testing-library/react'
-import { useConstant } from '@thestralui/use-constant'
-import { useDebounce, useDebounceValue } from '@thestralui/use-debounce'
-import { useGet } from '@thestralui/use-event'
+import { useConstant } from 'thestralui/hooks'
+import { useDebounce, useDebounceValue } from 'thestralui/hooks'
+import { useGet } from 'thestralui/hooks'
 import { StrictMode, Suspense, startTransition, useLayoutEffect } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 

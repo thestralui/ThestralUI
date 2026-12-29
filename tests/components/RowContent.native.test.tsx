@@ -1,4 +1,4 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   ComponentContext,
   createThestralUI,
@@ -7,7 +7,7 @@ import {
   resolveSizing,
   useThemeName,
   useTheme,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { Button, ListItem, Surface } from 'thestralui'
 import {
   act,

@@ -1,9 +1,9 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, styled } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View, styled } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 import { StyleSheet } from 'react-native'
-import { facets } from '../../ui/thestralui/src/components/facets'
+import { facets } from '@thestralui/ui/components/surfaces/surface/facets.skin'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const Panel = styled(View, { variants: facets })
 test('a conditional false can turn off a default facet', () => {

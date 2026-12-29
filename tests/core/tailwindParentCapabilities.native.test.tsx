@@ -1,20 +1,20 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { matchMedia as matchNativeMedia } from '@thestralui/react-native-media-driver'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { matchMedia as matchNativeMedia } from '../../packages/thestralui/src/setup/media/matchMedia.native'
 import {
   ThestralUIProvider as CoreThestralUIProvider,
   View as CoreView,
   configureMedia as configureCoreMedia,
   createThestralUI as createCoreThestralUI,
   setupMatchMedia as setupCoreMatchMedia,
-} from '@thestralui/core'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/web/internal-runtime'
+} from 'thestralui/styling'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import { Dimensions } from 'react-native'
 import { expect, test, vi } from 'vitest'
-import { View as TailwindView } from '../tailwind/src'
+import { View as TailwindView } from 'thestralui/tailwind'
 import { splitTailwindStyles } from '../tailwind/src/__tests__/utils'
 
 const RuntimeView = TailwindView as any

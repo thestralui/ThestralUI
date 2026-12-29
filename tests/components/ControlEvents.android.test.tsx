@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { registerFocusable } from '@thestralui/focusable'
-import { Label } from '@thestralui/label'
-import { Switch } from '@thestralui/switch'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { registerFocusable } from 'thestralui/unstyled'
+import { Label } from '@thestralui/ui/components/typography/label/index'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 

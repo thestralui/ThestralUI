@@ -1,5 +1,5 @@
-import { mergeSlotStyleProps } from '../web/src/helpers/mergeSlotStyleProps'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { mergeSlotStyleProps } from '@thestralui/ui/styling/mergeSlotStyleProps'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   Slot,
@@ -8,7 +8,7 @@ import {
   Theme,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { type ReactNode, useState } from 'react'
 import { Pressable, View as Host } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'

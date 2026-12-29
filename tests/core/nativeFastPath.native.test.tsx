@@ -1,12 +1,12 @@
 process.env.THESTRALUI_TARGET = 'native'
 
 // runtime fast path integration: a mock engine
-// stands in for @thestralui/native-registry, the rest is the real pipeline —
+// stands in for @thestralui/nitro-style-engine, the rest is the real pipeline —
 // createComponent eligibility + linking, useThemeState interception, warm
 // cache, dropped-key null semantics, disableNativeStyle opt-out. the theme
 // listener path only engages for memoized children (same as real apps): the
 // provider re-renders on toggle but square elements keep identity.
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Theme,
@@ -26,7 +26,7 @@ import {
   type NativeStyleEngine,
   type NativeStyleEngineSlots,
   type NativeViewStateUpdate,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, cleanup, render } from '@testing-library/react-native'
 import React, { useLayoutEffect, Suspense, forwardRef, useMemo, useState } from 'react'
 import { setFlagsFromString } from 'node:v8'

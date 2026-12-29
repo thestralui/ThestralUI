@@ -4,7 +4,7 @@ import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Text,
@@ -12,7 +12,7 @@ import {
   createThestralUI,
   getSplitStyles,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 import {
   flatValuePrecedenceFixtures,
   reverseFixtureProgram,

@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { createAnimations } from '@thestralui/animations-css'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Menu } from '@thestralui/menu'
-import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { Tooltip, TooltipGroup } from '@thestralui/ui/components/overlays/tooltip/index'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const animations = createAnimations({ fade: 'opacity 200ms linear' })

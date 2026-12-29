@@ -6,7 +6,7 @@ import {
   setResponderId,
   usePressEvents,
   useResponderEvents,
-} from '@thestralui/react-native-web'
+} from 'thestralui/react-native-web'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'

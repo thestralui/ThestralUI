@@ -23,8 +23,8 @@ async function button(props: Record<string, unknown> = {}, drawn = false) {
     'regular',
     async () => {
       const { GlassButton } = drawn
-        ? await import('@thestralui/glass/same-style')
-        : await import('@thestralui/glass/action')
+        ? await import('thestralui/glass/same-style')
+        : await import('thestralui/glass/action')
       return <GlassButton testID="target" {...props} />
     }
   )

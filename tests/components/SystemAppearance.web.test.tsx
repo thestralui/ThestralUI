@@ -1,7 +1,8 @@
+import './configure'
 import { act, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { SystemSymbol, useSystemPreferences } from '@thestralui/glass/native'
-import { systemColorTokens } from '@thestralui/glass/native'
+import { SystemSymbol, useSystemPreferences } from 'thestralui/glass/native'
+import { systemColorTokens } from 'thestralui/glass/native'
 
 test('live contrast updates share a single subscription and symbols retain their browser artwork', () => {
   const changes = new Map<string, (value: boolean) => void>()

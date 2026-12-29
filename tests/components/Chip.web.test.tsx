@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 
-import { Chip, TagGroup } from '@thestralui/chip'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { Chip, TagGroup } from '@thestralui/private-ui/chip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { useState, type PropsWithChildren } from 'react'
 import { expect, it, vi } from 'vitest'

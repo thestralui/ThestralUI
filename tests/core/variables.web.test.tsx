@@ -1,8 +1,9 @@
+import { ThemeUpdate as ThemeUpdateHost, type ThemeUpdateProps } from 'thestralui'
 process.env.THESTRALUI_TARGET = 'web'
 
 import type { ComponentType } from 'react'
-import type { VariableValIn } from '../web/src/types'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import type { VariableValIn } from '@thestralui/ui/styling/types/types'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
@@ -12,22 +13,20 @@ import {
   Theme,
   useTheme,
   View,
-} from '@thestralui/core'
-import { getConfig, updateConfig } from '../web/src'
-import { createCompiledThemeUpdateState } from '@thestralui/web/internal-runtime'
+} from 'thestralui/styling'
+import { getConfig, updateConfig } from 'thestralui/styling'
+import { createCompiledThemeUpdateState } from 'thestralui/compiled'
 import {
   getConfigRevisionState,
   prepareConfigRevision,
-} from '../web/src/helpers/grammarConfig'
+} from '@thestralui/ui/styling/grammarConfig'
 import {
   createThemeUpdateState,
   getInlineValuesFromProps,
   getMergedInlineTheme,
   getVariablesCSSRules,
-  ThemeUpdate as ThemeUpdateHost,
-  type ThemeUpdateProps,
   type InlineValueIssue,
-} from '@thestralui/web/theme-update'
+} from 'thestralui/styling'
 
 const conf = createThestralUI({
   ...getDefaultThestralUIConfig(),

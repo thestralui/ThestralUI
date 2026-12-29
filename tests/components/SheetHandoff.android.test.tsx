@@ -1,6 +1,6 @@
-import { Adapt, AdaptParent } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Adapt, AdaptParent } from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -15,7 +15,8 @@ vi.mock('react-native', async (load) => {
 })
 
 test('a Material handoff skips entry once after the editor mounts', async () => {
-  const { getNativeSheet } = await import('../sheet/src/nativeSheet.native')
+  const { getNativeSheet } =
+    await import('@thestralui/ui/components/overlays/sheet/native-sheet.native')
   const path = require.resolve('react-native-screens/experimental')
   const previous = require.cache[path]
   const { Module } = require('node:module')

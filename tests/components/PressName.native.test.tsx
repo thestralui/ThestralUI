@@ -1,12 +1,11 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createStyledHOC, createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createStyledHOC, createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer'
 import { Button, Text, View } from 'thestralui'
 import { expect, test } from 'vitest'
 
 const config = createThestralUI(defaultConfig)
-// Use the same native host implementation as the built native-test entry.
-const { Text: NativeText }: typeof import('react-native') = require('react-native')
+import { Text as NativeText } from 'react-native'
 
 test('a native press host owns the current visible label and preserves explicit names', async () => {
   const render = (count: number, name?: string) => (

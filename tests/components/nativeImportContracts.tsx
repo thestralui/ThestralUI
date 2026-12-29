@@ -1,7 +1,7 @@
-import { getRuntime } from '../../core/native/src/runtime'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { Module } from 'node:module'
-import { join } from 'node:path'
+import { getRuntime } from '@thestralui/ui/runtime/runtime'
+import { readdirSync, readFileSync } from 'node:fs'
+import { createRequire, Module } from 'node:module'
+import { dirname, join } from 'node:path'
 import { act, create } from 'react-test-renderer'
 import { afterAll, expect, onTestFinished, test, vi } from 'vitest'
 import {
@@ -10,23 +10,45 @@ import {
   nativeFailureSignal,
 } from './nativeControlDiagnostics'
 
-// Discover the actual package exports, including the umbrella's subpaths and
-// the standalone action, presentation, navigation and same-style entries.
-const ui = join(import.meta.dirname, '..')
-const entries = readdirSync(ui).flatMap((directory) => {
-  const manifest = join(ui, directory, 'package.json')
-  if (!existsSync(manifest)) return []
+// Include both export maps and the unstyled modules composed by the app entry.
+// That also covers behavior packages folded into the UI ring in this release.
+const resolvePackage = createRequire(import.meta.url).resolve
+function nativeEntries(name: string) {
+  const manifest = resolvePackage(name + '/package.json')
   const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
-  return Object.keys(pkg.exports ?? {})
+  return Object.keys(pkg.exports)
     .filter((key) => pkg.exports[key]?.['react-native'])
-    .map((key) => {
+    .flatMap((key) => {
       const target = pkg.exports[key]['react-native']
-      return {
-        name: pkg.name + key.slice(1),
-        path: join(ui, directory, target.default ?? target),
-      }
+      const path = join(dirname(manifest), target.default ?? target)
+      if (!key.includes('*')) return [{ name: name + key.slice(1), path }]
+      const suffix = path.slice(path.indexOf('*') + 1)
+      return readdirSync(dirname(path))
+        .filter((file) => file.endsWith(suffix))
+        .map((file) => ({
+          name: name + key.slice(1).replace('*', file.slice(0, -suffix.length)),
+          path: join(dirname(path), file),
+        }))
     })
-})
+}
+const publicEntries = nativeEntries('thestralui')
+const unstyled = publicEntries.find(({ name }) => name === 'thestralui/unstyled')!
+const behaviors = new Set(
+  [
+    ...readFileSync(unstyled.path, 'utf8').matchAll(
+      /from ["'](@thestralui\/ui\/[^"']+)["']/g
+    ),
+  ].map((match) => match[1])
+)
+const entries = [
+  ...Array.from(behaviors, (name) => ({ name, path: name })),
+  ...nativeEntries('@thestralui/private-ui'),
+  ...publicEntries,
+  ...['@thestralui/expo-ui/badge', '@thestralui/test-native/entry'].map((name) => ({
+    name,
+    path: name,
+  })),
+]
 
 const platform = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
 
@@ -64,18 +86,18 @@ test.each(entries)(
 
 test('the public entries expose the same styled components before any host is linked', async () => {
   const { Glass, GlassButton, styled } = await import('thestralui')
-  await import('@thestralui/native')
-  await import('@thestralui/constants')
-  await import('@thestralui/core')
-  await import('@thestralui/web')
-  await import('@thestralui/helpers')
-  await import('@thestralui/helpers-thestralui/ControlSymbol')
-  await import('@thestralui/glass/native')
-  await import('@thestralui/sheet')
-  await import('@thestralui/toast')
-  await import('@thestralui/select')
-  expect(Glass).toBe((await import('@thestralui/glass')).Glass)
-  expect(GlassButton).toBe((await import('@thestralui/glass/action')).GlassButton)
+  await import('thestralui/native')
+  await import('thestralui/styling')
+  await import('thestralui/unstyled')
+  await import('thestralui/hooks')
+  await import('thestralui/compiled')
+  await import('@thestralui/ui/components/media/icon/control-symbol')
+  await import('thestralui/glass/native')
+  await import('@thestralui/ui/components/overlays/sheet/index')
+  await import('@thestralui/ui/components/overlays/toast/index')
+  await import('@thestralui/ui/components/forms/select/index')
+  expect(Glass).toBe((await import('thestralui/glass')).Glass)
+  expect(GlassButton).toBe((await import('thestralui/glass/action')).GlassButton)
   for (const Control of [Glass, Glass.Group, GlassButton]) {
     expect(Control).toHaveProperty('staticConfig')
     expect(styled(Control, { displayName: 'Custom' }).staticConfig).toBeDefined()
@@ -87,16 +109,17 @@ test('the public entries expose the same styled components before any host is li
 test('native controls report their own missing host on render', async () => {
   const { ThestralUIProvider, createThestralUI, Glass, GlassButton, Button } =
     await import('thestralui')
-  const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
-  const { getNativeCapabilities } = await import('@thestralui/constants')
+  const { getDefaultThestralUIConfig } = await import('@thestralui/test-config')
+  const { getNativeCapabilities } = await import('thestralui/styling')
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
-  const { Toast } = await import('@thestralui/toast')
-  const { Sheet } = await import('@thestralui/sheet')
-  const { Select } = await import('@thestralui/select')
-  const { Popover } = await import('@thestralui/popover')
-  const { Dialog } = await import('@thestralui/dialog')
-  const { Menu } = await import('@thestralui/menu')
-  const { ContextMenu } = await import('@thestralui/context-menu')
+  const { Toast } = await import('@thestralui/ui/components/overlays/toast/index')
+  const { Sheet } = await import('@thestralui/ui/components/overlays/sheet/index')
+  const { Select } = await import('@thestralui/ui/components/forms/select/index')
+  const { Popover } = await import('@thestralui/ui/components/overlays/popover/index')
+  const { Dialog } = await import('@thestralui/ui/components/overlays/dialog/index')
+  const { Menu } = await import('@thestralui/ui/components/overlays/menu/index')
+  const { ContextMenu } =
+    await import('@thestralui/ui/components/overlays/menu/context-menu')
   const { version } = getNativeCapabilities()
   const android = platform === 'android'
   const surface = android
@@ -181,7 +204,7 @@ test('native controls report their own missing host on render', async () => {
     'Toast',
     android
       ? missing('ThestralMaterialControls')
-      : "Missing native module Burnt. Import '@thestralui/native/setup-burnt' and rebuild the app."
+      : 'Missing native module Burnt. Call setupBurnt() and rebuild the app.'
   )
 })
 
@@ -192,9 +215,9 @@ test('production multiple Select leaves no labels or press targets without its n
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   let tree: ReturnType<typeof create> | undefined
   try {
-    const { Select } = await import('@thestralui/select')
-    const { ThestralUIProvider, createThestralUI } = await import('@thestralui/core')
-    const { getDefaultThestralUIConfig } = await import('@thestralui/config-default')
+    const { Select } = await import('@thestralui/ui/components/forms/select/index')
+    const { ThestralUIProvider, createThestralUI } = await import('thestralui/styling')
+    const { getDefaultThestralUIConfig } = await import('@thestralui/test-config')
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     vi.stubEnv('NODE_ENV', 'production')
     const failures = await collectNativeFailures()
@@ -228,7 +251,9 @@ test('a linked CommandScope gives a flex-only navigator the full screen', async 
   vi.stubGlobal('expo', { modules: { ThestralBehaviours: {} } })
   let tree: ReturnType<typeof create> | undefined
   try {
-    const { CommandScope } = await import('../glass/src/PlatformBehaviours.native')
+    await import('./configure')
+    const { CommandScope } =
+      await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
     const { View } = await import('react-native')
     const navigator = <View testID="navigator" style={{ flex: 1 }} />
     await act(async () => {
@@ -255,7 +280,7 @@ test.each(['module', 'view', 'loader'])(
       modules: missing === 'module' ? {} : { [bridge]: {} },
       getViewConfig: lookup,
     })
-    const { controlHost } = await import('@thestralui/native')
+    const { controlHost } = await import('thestralui/native')
     const load = vi.fn(() => {
       throw new Error('View manager unavailable')
     })
@@ -352,13 +377,19 @@ test.each(['expo-ui', 'zeego'])(
   'native menu and toast setup imports defer optional peers until use (%s)',
   async (adapter) => {
     const { peers, toast } = mockSetupPeers()
-    const { usesNativeMenus, getNativeMenuAdapter, getBurnt } =
-      await import('@thestralui/native')
+    const {
+      usesNativeMenus,
+      getNativeMenuAdapter,
+      getBurnt,
+      setupExpoUIMenu,
+      setupZeego,
+      setupBurnt,
+    } = await import('thestralui/native')
     registry.mockClear()
     getViewConfig.mockClear()
-    if (adapter === 'expo-ui') await import('@thestralui/native/setup-expo-ui-menu')
-    else await import('@thestralui/native/setup-zeego')
-    await import('@thestralui/native/setup-burnt')
+    if (adapter === 'expo-ui') setupExpoUIMenu()
+    else setupZeego()
+    setupBurnt()
     expect(usesNativeMenus()).toBe(true)
     expect(registry).not.toHaveBeenCalled()
     expect(getViewConfig).not.toHaveBeenCalled()
@@ -389,9 +420,10 @@ test.each(['expo-ui', 'zeego'])(
 
 test('conflicting menu adapters fail on every request without publishing the first', async () => {
   mockSetupPeers()
-  const { getNativeMenuAdapter, requireNativeMenu } = await import('@thestralui/native')
-  await import('@thestralui/native/setup-expo-ui-menu')
-  await import('@thestralui/native/setup-zeego')
+  const { getNativeMenuAdapter, requireNativeMenu, setupExpoUIMenu, setupZeego } =
+    await import('thestralui/native')
+  setupExpoUIMenu()
+  setupZeego()
   const conflict = 'A native menu adapter named "expo-ui" is already registered.'
   expect(getNativeMenuAdapter).toThrow(conflict)
   expect(getNativeMenuAdapter).toThrow(conflict)
@@ -402,9 +434,10 @@ test.each(['expo-ui', 'zeego'] as const)(
   'a missing configured %s peer fails on every request even with another adapter',
   async (missing) => {
     mockSetupPeers(missing)
-    const { getNativeMenuAdapter, requireNativeMenu } = await import('@thestralui/native')
-    await import('@thestralui/native/setup-expo-ui-menu')
-    await import('@thestralui/native/setup-zeego')
+    const { getNativeMenuAdapter, requireNativeMenu, setupExpoUIMenu, setupZeego } =
+      await import('thestralui/native')
+    setupExpoUIMenu()
+    setupZeego()
     const peer = missing === 'expo-ui' ? '@expo/ui' : 'zeego'
     const message = `Missing native module NativeMenuAdapter. Link the configured ${peer} peer and rebuild the app.`
     expect(getNativeMenuAdapter).toThrow(message)
@@ -420,9 +453,10 @@ test('production reports a missing configured menu peer once and never falls thr
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubEnv('NODE_ENV', 'production')
   try {
-    const { getNativeMenuAdapter, requireNativeMenu } = await import('@thestralui/native')
-    await import('@thestralui/native/setup-expo-ui-menu')
-    await import('@thestralui/native/setup-zeego')
+    const { getNativeMenuAdapter, requireNativeMenu, setupExpoUIMenu, setupZeego } =
+      await import('thestralui/native')
+    setupExpoUIMenu()
+    setupZeego()
     const failures = await collectNativeFailures()
     expect(requireNativeMenu('Menu')).toBeNull()
     expect(getNativeMenuAdapter()).toBeNull()

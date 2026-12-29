@@ -1,10 +1,13 @@
-import * as renderList from '../fast-list/src/legend'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { FastList } from '../fast-list/src/FastList'
-import { FastList as PackageList, type FastListProps } from '@thestralui/private-ui/fast-list'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import {
+  FastList as PackageList,
+  type FastListProps,
+} from '@thestralui/private-ui/fast-list'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const rows = ['A', 'B', 'C']

@@ -1,5 +1,5 @@
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   getPressLabelProps,
@@ -8,14 +8,18 @@ import {
   ThestralUIProvider,
   Text,
   View,
-} from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Field, useFieldControl, useFieldState } from '@thestralui/field'
-import { Input } from '@thestralui/input'
-import { ScrollView } from '@thestralui/scroll-view'
-import { PortalProvider } from '@thestralui/portal'
-import { Slider } from '@thestralui/slider'
-import { Spinner } from '@thestralui/spinner'
+} from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import {
+  Field,
+  useFieldControl,
+  useFieldState,
+} from '@thestralui/ui/components/forms/field/index'
+import { Input } from '@thestralui/ui/components/forms/input/index'
+import { ScrollView } from '@thestralui/ui/components/layout/scroll-view/index'
+import { PortalProvider } from 'thestralui/unstyled'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 import { Alert } from 'react-native'
 import {
   createRef,
@@ -27,7 +31,7 @@ import {
 } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { Map } from '../glass/src/SystemServices.native'
+import { Map } from '@thestralui/ui/components/actions/system-service-button/system-services.native'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),

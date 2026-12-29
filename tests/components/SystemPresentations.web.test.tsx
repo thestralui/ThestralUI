@@ -1,15 +1,15 @@
 import { expectPresentationColors } from './presentationColorFixture'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { Sheet } from '@thestralui/sheet'
-import { Text, ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
+import { Text, ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { createRef, useImperativeHandle } from 'react'
 import { expect, test, vi } from 'vitest'
 import {
   ActionPresentationProvider,
   useActionPresentation,
   type PresentationActions,
-} from '@thestralui/glass/action'
+} from 'thestralui/glass/action'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 

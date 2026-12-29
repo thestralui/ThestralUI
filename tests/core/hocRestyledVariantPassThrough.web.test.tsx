@@ -8,7 +8,7 @@ import { render } from '@testing-library/react'
 import React from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   View,
@@ -16,7 +16,7 @@ import {
   createStyledHOC,
   createThestralUI,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

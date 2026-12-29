@@ -14,9 +14,9 @@ import {
   style,
   stylePieceSymbol,
   styled,
-} from '../web/src'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { getStyleStaticConfig } from '../web/src/helpers/styleStaticConfig'
+} from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getStyleStaticConfig } from '@thestralui/ui/styling/styleStaticConfig'
 import { getStyleValue, simplifiedGetSplitStyles } from './utils'
 
 const card = style({

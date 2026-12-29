@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom'
 import { fireEvent, render, within } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, test } from 'vitest'
-import { Chart } from '../glass/src/Chart'
-import { chartModel, type ChartMark, type ChartProps } from '../glass/src/chartModel'
+import { Chart } from '@thestralui/ui/components/data-display/chart/chart.parts'
+import {
+  chartModel,
+  type ChartMark,
+  type ChartProps,
+} from '@thestralui/ui/components/data-display/chart/chart.model'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const props: ChartProps = {

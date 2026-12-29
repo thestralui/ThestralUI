@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
   View,
   type ThestralUIElement,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { View as Host } from 'react-native'
 import { createRef } from 'react'
 import { render } from '@testing-library/react-native'

@@ -11,7 +11,7 @@ test('a controlled scrub reconciles refused pages and drops stale events after a
     'light',
     undefined,
     async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+      const { PageIndicator } = await import('thestralui/glass/native')
       function Rail() {
         const [count, setCount] = useState(4)
         const [page, setPage] = useState(1)
@@ -64,7 +64,7 @@ test('one UIKit page control owns the page, value, direction and change event', 
     'light',
     undefined,
     async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+      const { PageIndicator } = await import('thestralui/glass/native')
       return (
         <PageIndicator
           compact

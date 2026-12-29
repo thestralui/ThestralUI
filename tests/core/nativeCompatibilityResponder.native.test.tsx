@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
-import type * as Mobile from '../../ui/react-native-web/types/index.native'
+import type * as Mobile from '../../packages/thestralui/types/setup/react-native-web/index.native'
 import type { PanResponderCallbacks, PanResponderInstance } from 'react-native'
 import { expect, expectTypeOf, test, vi } from 'vitest'
 
@@ -26,7 +26,7 @@ test('PanResponder preserves its callable surface and forwards creation to the p
   const create = vi.fn(() => responder)
   vi.doMock('react-native', () => ({ ...native, PanResponder: { create } }))
   try {
-    const PanResponder = (await import('@thestralui/react-native-web'))
+    const PanResponder = (await import('thestralui/react-native-web'))
       .PanResponder as typeof Mobile.PanResponder
     expect(PanResponder()).toBeNull()
     expect(create).not.toHaveBeenCalled()

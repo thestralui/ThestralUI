@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { EditMenu, GlassButton, SystemFilterChip } from '@thestralui/glass/action'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { EditMenu, GlassButton, SystemFilterChip } from 'thestralui/glass/action'
 import { StyleSheet, Text } from 'react-native'
 import { expect, test, vi } from 'vitest'
 

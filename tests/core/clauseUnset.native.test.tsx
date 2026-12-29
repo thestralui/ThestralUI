@@ -2,8 +2,8 @@
 // active. native has no `unset` keyword, so the key drops out of the merged
 // style entirely while the clause is active; resting values are untouched.
 import { beforeAll, expect, test } from 'vitest'
-import config from '../config-default'
-import { View, createThestralUI, styled } from '../web/src'
+import config from '@thestralui/test-config'
+import { View, createThestralUI, styled } from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 
 beforeAll(() => {

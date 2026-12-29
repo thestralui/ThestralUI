@@ -1,14 +1,14 @@
-import * as renderList from '../fast-list/src/legend.native'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list.native'
 import { LegendList } from '@legendapp/list/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { Activity, createRef, type Ref } from 'react'
 import { View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
-import { FastList } from '../fast-list/src/FastList.native'
-import type { FastListProps } from '../fast-list/src/shared'
-import type { FastListRef } from '../fast-list/src/listTypes'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import type { FastListProps } from '@thestralui/private-ui/fast-list'
+import type { FastListRef } from '../../packages/ui/src/components/layout/fast-list/fast-list.types'
 
 const { scrollToEnd, scrollToOffset, scrollToIndex, native, firstPosition } = vi.hoisted(
   () => ({
@@ -1156,13 +1156,17 @@ test.each(['drag', 'caller', 'selection', 'reader'] as const)(
 )
 
 // Each fixture models a separate activity launch with its own native registry.
-vi.mock('@thestralui/core', async (load) => {
-  const actual = await load<typeof import('@thestralui/core')>()
-  return {
-    ...actual,
-    getNativeCapabilities: () => ({
-      ...actual.getNativeCapabilities(),
-      modules: (globalThis as any).expo?.modules ?? {},
-    }),
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => {
+    const actual =
+      await load<typeof import('../../packages/thestralui/src/setup/constants/index')>()
+    return {
+      ...actual,
+      getNativeCapabilities: () => ({
+        ...actual.getNativeCapabilities(),
+        modules: (globalThis as any).expo?.modules ?? {},
+      }),
+    }
   }
-})
+)

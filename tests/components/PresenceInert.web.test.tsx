@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react'
-import { AnimatePresence } from '@thestralui/animate-presence'
-import { createAnimations } from '@thestralui/animations-css'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { AnimatePresence } from 'thestralui/unstyled'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 
 test('an exiting region is inert until it re-enters', () => {

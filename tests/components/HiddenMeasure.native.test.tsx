@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect } from 'vitest'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
-import { getMedia, setMediaState } from '@thestralui/core'
+import { VisuallyHidden } from '@thestralui/ui/components/typography/visually-hidden/index'
+import { getMedia, setMediaState } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const mount = (children: React.ReactNode) =>

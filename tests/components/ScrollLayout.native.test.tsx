@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   getMedia,
@@ -7,8 +7,8 @@ import {
   ThestralUIProvider,
   updateMediaListeners,
   View,
-} from '@thestralui/core'
-import { ScrollView } from '@thestralui/scroll-view'
+} from 'thestralui/styling'
+import { ScrollView } from '@thestralui/ui/components/layout/scroll-view/index'
 import { Profiler } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'

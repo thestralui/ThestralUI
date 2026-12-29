@@ -10,24 +10,24 @@
  * ios, tvos, and web do not.
  */
 
-import { createThestralUI } from '@thestralui/core'
-import type { TextStyle } from '@thestralui/react-native-types'
+import { createThestralUI } from 'thestralui/styling'
+import type { TextStyle } from '@thestralui/ui/styling/types/native/index'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 
 // Set THESTRALUI_TARGET before importing getSplitStyles
 process.env.THESTRALUI_TARGET = 'native'
 
-// Import directly from source so mocks apply
-import { getSplitStyles } from '../web/src/helpers/getSplitStyles'
-import { Text } from '../web/src/views/Text'
-import { View } from '../web/src/views/View'
+// Exercise the same UI modules as the public entry.
+import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
+import { Text } from '@thestralui/ui/styling/Text'
+import { View } from '@thestralui/ui/styling/View'
 
-// Mock @thestralui/constants to simulate Android TV environment:
+// Mock platform constants to simulate Android TV environment:
 // - isAndroid: true (Platform.OS === 'android')
 // - isTV: true (Platform.isTV === true)
 // - isIos: false
-vi.mock('@thestralui/constants', async () => {
-  const actual = await vi.importActual('@thestralui/constants')
+vi.mock('@thestralui/native/environment/constants', async () => {
+  const actual = await vi.importActual('@thestralui/native/environment/constants')
   return {
     ...actual,
     isAndroid: true,
@@ -39,7 +39,7 @@ vi.mock('@thestralui/constants', async () => {
   }
 })
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

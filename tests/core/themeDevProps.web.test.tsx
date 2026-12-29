@@ -3,8 +3,8 @@
 // those as inline theme values, while a real unknown key still warns.
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, Theme, View, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, Theme, View, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 

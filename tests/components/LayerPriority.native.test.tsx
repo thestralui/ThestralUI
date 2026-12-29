@@ -3,14 +3,14 @@ import {
   StackZIndexContext,
   useStackedZIndex,
   type StackZIndexProp,
-} from '@thestralui/z-index-stack'
-import type { PortalProps } from '@thestralui/portal'
+} from 'thestralui/unstyled'
+import type { PortalProps } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, test, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 const { getStackedZIndexProps } = await vi.importActual<{
   getStackedZIndexProps: (props: PortalProps) => Parameters<typeof useStackedZIndex>[0]
-}>('../portal/dist/esm/helpers.native.js')
+}>('../../packages/ui/dist/esm/behaviors/layering/portal/helpers.native.js')
 let tree: ReactTestRenderer | undefined
 const levels = new Map<string, number>()
 function Layer({

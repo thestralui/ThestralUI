@@ -1,3 +1,4 @@
+import './configure'
 import { createRef, useImperativeHandle } from 'react'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -5,7 +6,7 @@ import {
   hasSheetRestoration,
   useHasSheetRestoration,
   useSheetRestoration,
-} from '../sheet/src/useSheetRestoration'
+} from '@thestralui/ui/components/overlays/sheet/use-sheet-restoration'
 
 test('the saved draft seeds a sheet once, tracks committed edits and clears on dismissal', async () => {
   const readSheetState = vi.fn(() => '{"sort":"price"}')
@@ -169,13 +170,16 @@ test('navigation observes a restored editor through dismissal without taking own
 })
 
 // Each fixture models a separate activity launch with its own native registry.
-vi.mock('@thestralui/constants', async (load) => {
-  const actual = await load<typeof import('@thestralui/constants')>()
-  return {
-    ...actual,
-    getNativeCapabilities: () => ({
-      ...actual.getNativeCapabilities(),
-      modules: (globalThis as any).expo?.modules ?? {},
-    }),
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => {
+    const actual = await load<typeof import('thestralui/styling')>()
+    return {
+      ...actual,
+      getNativeCapabilities: () => ({
+        ...actual.getNativeCapabilities(),
+        modules: (globalThis as any).expo?.modules ?? {},
+      }),
+    }
   }
-})
+)

@@ -1,11 +1,14 @@
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Dialog, type DialogContentProps } from '@thestralui/dialog'
-import { PortalProvider } from '@thestralui/portal'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  Dialog,
+  type DialogContentProps,
+} from '@thestralui/ui/components/overlays/dialog/index'
+import { PortalProvider } from 'thestralui/unstyled'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { useNativeFocusReturn } from '../dialog/src/useNativeFocusReturn.native'
+import { useNativeFocusReturn } from '@thestralui/ui/components/overlays/dialog/use-native-focus-return.native'
 
 const sendAccessibilityEvent = vi.hoisted(() => vi.fn())
 vi.mock('react-native', async (original) => ({

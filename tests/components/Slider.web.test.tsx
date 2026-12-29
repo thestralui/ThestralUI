@@ -1,10 +1,10 @@
 import { createRef } from 'react'
-import type { ThestralUIElement } from '@thestralui/core'
-import { Label } from '@thestralui/label'
+import type { ThestralUIElement } from 'thestralui/styling'
+import { Label } from '@thestralui/ui/components/typography/label/index'
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, cleanup, render, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -60,7 +60,7 @@ describe('Slider measurement interval', () => {
   it('is lazy, shared, and scoped to intersecting sliders', async () => {
     const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval')
-    const { Slider } = await import('@thestralui/slider')
+    const { Slider } = await import('@thestralui/ui/components/forms/slider/index')
 
     expect(setIntervalSpy).not.toHaveBeenCalled()
 
@@ -106,7 +106,7 @@ describe('Slider measurement interval', () => {
   it('respects the interval disable guard when a slider becomes active', async () => {
     process.env.THESTRALUI_DISABLE_SLIDER_INTERVAL = '1'
     const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
-    const { Slider } = await import('@thestralui/slider')
+    const { Slider } = await import('@thestralui/ui/components/forms/slider/index')
 
     render(
       <ThestralUIProvider config={conf} defaultTheme="light">
@@ -123,7 +123,7 @@ describe('Slider measurement interval', () => {
   })
 
   it('a label and root focus move focus to the adjustable slider thumb', async () => {
-    const { Slider } = await import('@thestralui/slider')
+    const { Slider } = await import('@thestralui/ui/components/forms/slider/index')
     const ref = createRef<ThestralUIElement>()
     const page = render(
       <ThestralUIProvider config={conf}>
@@ -142,8 +142,10 @@ describe('Slider measurement interval', () => {
   })
 
   it('a press on a nested mark focuses its thumb and starts a thumb drag', async () => {
-    const { SliderProvider } = await import('../slider/src/constants')
-    const { SliderImpl } = await import('../slider/src/SliderImpl')
+    const { SliderProvider } =
+      await import('@thestralui/ui/components/forms/slider/slider.constants')
+    const { SliderImpl } =
+      await import('@thestralui/ui/components/forms/slider/slider-impl')
     const start = vi.fn()
     const thumbs = new Map()
     const page = render(
@@ -177,7 +179,7 @@ describe('Slider measurement interval', () => {
     expect(page.getByRole('button')).toHaveFocus()
   })
   it('preserves page scrolling and declines disabled gestures', async () => {
-    const { Slider } = await import('@thestralui/slider')
+    const { Slider } = await import('@thestralui/ui/components/forms/slider/index')
     const grant = vi.fn()
     const scene = (disabled: boolean) => (
       <ThestralUIProvider config={conf}>
@@ -204,7 +206,7 @@ describe('Slider measurement interval', () => {
   })
 
   it('Home and End change the thumb the user is operating', async () => {
-    const { Slider } = await import('@thestralui/slider')
+    const { Slider } = await import('@thestralui/ui/components/forms/slider/index')
     const view = render(
       <ThestralUIProvider config={conf}>
         <Slider defaultValue={[10, 60]}>

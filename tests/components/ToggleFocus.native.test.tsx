@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect, vi } from 'vitest'
-import { ToggleGroup } from '@thestralui/toggle-group'
-import { focusFocusable } from '@thestralui/focusable'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import { focusFocusable } from 'thestralui/unstyled'
 import { render, act } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

@@ -1,4 +1,5 @@
-import { useKeyboardFrame } from '@thestralui/web/keyboard-frame'
+import './configure'
+import { useKeyboardFrame } from '@thestralui/ui/runtime/hook-ports'
 import { act, cleanup, renderHook } from '@testing-library/react-native'
 import { AppState, Dimensions, Keyboard, type KeyboardEventName } from 'react-native'
 import { afterEach, expect, test, vi } from 'vitest'

@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect, vi } from 'vitest'
-import { Tabs } from '@thestralui/tabs'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 import { render } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

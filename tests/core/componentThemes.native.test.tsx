@@ -1,7 +1,7 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI, styled } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { TextInput } from 'react-native'
 import { expect, test } from 'vitest'

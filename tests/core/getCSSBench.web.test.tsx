@@ -6,9 +6,12 @@
 import { appendFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI } from '../web/src'
-import { getAllRules, updateRules } from '../web/src/helpers/insertStyleRule'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI } from 'thestralui/styling'
+import {
+  getAllRules,
+  updateRules,
+} from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 
 const LOG = process.env.GETCSS_BENCH_OUT
 const out = (line: string) =>

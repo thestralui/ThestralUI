@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { usePointerEvents } from '../web/src/helpers/pointerEvents.native'
+import { usePointerEvents } from '../../packages/thestralui/src/setup/styling/helpers/pointerEvents.native'
 
 type Host = {
   setPointerCapture(id: number): void

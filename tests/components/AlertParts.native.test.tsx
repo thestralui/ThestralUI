@@ -1,7 +1,7 @@
-import { AlertDialog as AlertUI } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, Text } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+import { AlertDialog as AlertUI } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View, Text } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 import { Alert } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -170,7 +170,7 @@ test('the native alert opener exposes its button role and expanded state', async
 })
 
 test('the dismissable layer and its child share the live host and native inspection is empty', async () => {
-  const { Dismissable, debugDismissableLayers } = await import('@thestralui/dismissable')
+  const { Dismissable, debugDismissableLayers } = await import('thestralui/unstyled')
   const layer = vi.fn()
   const child = vi.fn()
   await mount(

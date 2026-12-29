@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   View,
   StyleObjectProperty,
@@ -12,8 +12,8 @@ import {
   getConfig,
   insertFont,
   styled,
-} from '../web/src'
-import { defaultComponentState } from '../web/src/defaultComponentState'
+} from 'thestralui/styling'
+import { defaultComponentState } from '@thestralui/ui/styling/state/defaultComponentState'
 import {
   splitFixtureStyles,
   getStyleValue,

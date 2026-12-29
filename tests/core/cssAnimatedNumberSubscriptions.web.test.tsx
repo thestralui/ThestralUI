@@ -5,7 +5,7 @@ import {
   useAnimatedNumber,
   useAnimatedNumberStyle,
   type CSSAnimatedNumber,
-} from '../animations-css/src/animated-number'
+} from '../../packages/platforms/web/src/motion/animated-number'
 
 const readStyle = (x: number) => ({ left: x })
 const Linked = memo(function Linked({ value }: { value: CSSAnimatedNumber }) {

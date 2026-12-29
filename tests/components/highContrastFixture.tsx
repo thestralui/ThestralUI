@@ -1,7 +1,13 @@
 import { expect } from 'vitest'
 import { a11y, loadSameStyle } from './glassNativeFixture'
-import { defaultConfig } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI, Theme, View, Text } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import {
+  ThestralUIProvider,
+  createThestralUI,
+  Theme,
+  View,
+  Text,
+} from 'thestralui/styling'
 import Renderer, { act } from 'react-test-renderer'
 import { Button } from 'thestralui'
 

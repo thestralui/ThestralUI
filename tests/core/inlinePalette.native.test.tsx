@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
-import { createThestralUI } from '../web/src'
+import { createThestralUI } from 'thestralui/styling'
 import {
   getInlineValuesFromProps,
   getMergedInlineTheme,
-} from '../web/src/helpers/variables'
-import { setAuthoredThemeScheme } from '../web/src/helpers/themes'
-import { themeUpdateStateKey } from '../web/src/helpers/themeUpdateState'
+} from '@thestralui/ui/styling/theme/variables'
+import { setAuthoredThemeScheme } from '@thestralui/ui/styling/theme/themes'
+import { themeUpdateStateKey } from '@thestralui/ui/styling/theme/themeUpdateState'
 const colors = { color: '#111', source: '#abb', width: 4 }
 const config = createThestralUI({
   tokens: { size: { '8': 80 } },

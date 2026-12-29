@@ -2,8 +2,8 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { createComponent, createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { createComponent, createThestralUI } from 'thestralui/styling'
 
 /**
  * The two zero-runtime guards.

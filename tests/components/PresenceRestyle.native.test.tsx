@@ -31,11 +31,14 @@ vi.mock('react-native', async (importOriginal) => {
     Easing: { bezier: () => (t: number) => t },
   }
 })
-vi.mock('@thestralui/web/internal-runtime', async (original) => ({
-  ...(await original<Record<string, unknown>>()),
-  useThemeWithState: () => [null, { scheme: 'light', name: 'light' }],
-}))
-const { createAnimations } = await import('@thestralui/animations-react-native')
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/styling/internal-runtime.native.js',
+  async (original) => ({
+    ...(await original<Record<string, unknown>>()),
+    useThemeWithState: () => [null, { scheme: 'light', name: 'light' }],
+  })
+)
+const { createAnimations } = await import('thestralui/animations/rn')
 const { useAnimations } = createAnimations({ quick: 'ease 100ms' })
 test('an interrupted exit waits for the replacement style animation', async () => {
   const complete = vi.fn()

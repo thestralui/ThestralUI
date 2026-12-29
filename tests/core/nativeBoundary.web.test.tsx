@@ -2,8 +2,8 @@ import {
   controlCapabilities,
   getNativeCapabilities,
   resolveControl,
-} from '@thestralui/constants'
-import { _withNativeStyle } from '@thestralui/web'
+} from 'thestralui/styling'
+import { _withNativeStyle } from 'thestralui/styling'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'

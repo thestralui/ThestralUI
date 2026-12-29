@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities, resolveControl } from '@thestralui/constants'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { focusFocusable } from '@thestralui/focusable'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities, resolveControl } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { focusFocusable } from 'thestralui/unstyled'
 import type { ReactNode } from 'react'
 import {
   act,
@@ -33,6 +33,11 @@ const { I18nManager } = vi.hoisted(() => {
   rn.I18nManager ??= { isRTL: false }
   return rn
 })
+
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  I18nManager,
+}))
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const android = getNativeCapabilities().platform === 'android'

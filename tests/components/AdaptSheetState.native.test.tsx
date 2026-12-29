@@ -1,14 +1,18 @@
 import { createContext, createRef, useContext, useImperativeHandle } from 'react'
-import { Adapt, useAdaptTarget, type AdaptTarget } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI, View } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Select } from '@thestralui/select'
-import { getPortal } from '@thestralui/native'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import {
+  Adapt,
+  useAdaptTarget,
+  type AdaptTarget,
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI, View } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Select } from '@thestralui/ui/components/forms/select/index'
+import { getPortal } from 'thestralui/native'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
-import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
+import { useSheetOpenState } from '@thestralui/ui/components/overlays/sheet/use-sheet-open-state'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 
@@ -150,7 +154,7 @@ test('a drawn Sheet stays open when its owner declines a close request', async (
   }
 })
 
-import { createChangeEventDetails } from '@thestralui/core'
+import { createChangeEventDetails } from 'thestralui/styling'
 test.each([
   ['escape-key', false, 'escape-key'],
   ['keyboard', false, 'keyboard'],

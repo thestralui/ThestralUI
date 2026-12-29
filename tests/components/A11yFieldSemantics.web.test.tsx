@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { cleanup, render } from '@testing-library/react'
 import { Button, Checkbox, RadioGroup, Switch } from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'

@@ -1,8 +1,8 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expect, test } from 'vitest'
-import { createThestralUI } from '../core/src'
-import { isVariable } from '../web/src/createVariable'
+import { createThestralUI } from '../../packages/thestralui/src/entries/styling'
+import { isVariable } from '@thestralui/ui/styling/createVariable'
 
 function parsedScaleValue(value: unknown) {
   if (!isVariable(value)) throw new Error('Expected a parsed scale variable')

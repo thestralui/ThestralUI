@@ -1,4 +1,4 @@
-import type { Variable } from '@thestralui/core'
+import type { Variable } from 'thestralui/styling'
 
 type Token = Pick<Variable<unknown>, 'val' | 'variable'> | number | string | undefined
 

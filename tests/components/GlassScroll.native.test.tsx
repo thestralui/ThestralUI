@@ -2,13 +2,13 @@ import { Profiler, createElement } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import './glassNativeFixture'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Glass } from '@thestralui/glass'
-import { ScrollView } from '@thestralui/scroll-view'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Glass } from 'thestralui/glass'
+import { ScrollView } from '@thestralui/ui/components/layout/scroll-view/index'
 
 const renders = vi.fn()
-vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
+vi.mock('../../packages/thestralui/dist/esm/setup/glass/nativeModules.native.js', () => ({
   loadGlassModules: () => ({
     GlassView: (props: Record<string, unknown>) => {
       renders(props.testID)

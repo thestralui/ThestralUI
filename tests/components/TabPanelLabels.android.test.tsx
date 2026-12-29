@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Tabs } from '@thestralui/tabs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 import { afterEach, expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

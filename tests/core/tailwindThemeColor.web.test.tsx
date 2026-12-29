@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, getConfig, StyleObjectValue } from '../web/src'
-import { Text, View } from '../tailwind/src'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, getConfig, StyleObjectValue } from 'thestralui/styling'
+import { Text, View } from '../../packages/thestralui/src/setup/tailwind/index'
 import {
   findRule,
   resolvedStyle,

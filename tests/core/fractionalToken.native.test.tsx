@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { createThestralUI, View } from '../web/src'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, View } from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 const base = getDefaultThestralUIConfig('native')
 

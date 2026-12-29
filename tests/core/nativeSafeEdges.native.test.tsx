@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, style, ThestralUIProvider, View } from '@thestralui/core'
-import { getSafeArea } from '@thestralui/native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, style, ThestralUIProvider, View } from 'thestralui/styling'
+import { getSafeArea } from 'thestralui/native'
 import { StyleSheet } from 'react-native'
 import { beforeEach, expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

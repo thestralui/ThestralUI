@@ -22,7 +22,7 @@ import {
   NavigationTabs,
   useNavigationStatusBarBackground,
   type NavigationTab,
-} from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.tsx'
+} from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.js'
 import * as Native from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native'
 
 const state = vi.hoisted(() => ({

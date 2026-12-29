@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react-native'
-import { Badge } from '@thestralui/badge'
-import { defaultConfig } from '@thestralui/config/v6'
+import { Badge } from '@thestralui/private-ui/badge'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   getNativeCapabilities,
   ThestralUIProvider,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { ListItem } from 'thestralui'
 import { expect, test } from 'vitest'
 

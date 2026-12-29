@@ -1,14 +1,14 @@
-import { RovingFocusGroup, RovingFocusGroupItem } from '@thestralui/roving-focus'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { RovingFocusGroup, RovingFocusGroupItem } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import {
   createFocusScopeControllerScope,
   useFocusScope,
   FocusScopeController,
   useFocusScopeControllerContext,
-} from '@thestralui/focus-scope'
-import { focusFocusable } from '@thestralui/focusable'
-import { Select } from '@thestralui/select'
+} from 'thestralui/unstyled'
+import { focusFocusable } from 'thestralui/unstyled'
+import { Select } from '@thestralui/ui/components/forms/select/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { createRef, type ReactNode } from 'react'

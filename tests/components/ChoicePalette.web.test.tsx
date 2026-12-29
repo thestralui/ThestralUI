@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Checkbox } from '@thestralui/checkbox'
-import { RadioGroup } from '@thestralui/radio-group'
-import { Slider } from '@thestralui/slider'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { expect, test, vi, afterEach } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { YStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { YStack } from '@thestralui/ui/components/layout/stack/index'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -20,7 +20,7 @@ vi.mock('react-native-reanimated', async (importOriginal) => {
   }
 })
 
-const { createAnimations } = await import('@thestralui/animations-reanimated')
+const { createAnimations } = await import('thestralui/animations/reanimated')
 
 const animations = createAnimations({
   medium: {

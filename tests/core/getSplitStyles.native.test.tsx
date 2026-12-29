@@ -6,13 +6,13 @@ import {
   insertFont,
   getSplitStyles,
   styled,
-} from '@thestralui/core'
-import { DialogPortalFrame } from '@thestralui/dialog'
-import type { ComponentContextI } from '../web/src/types'
+} from 'thestralui/styling'
+import { DialogPortalFrame } from '@thestralui/ui/components/overlays/dialog/index'
+import type { ComponentContextI } from '@thestralui/ui/styling/types/types'
 import { requireStyleResult } from './utils'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

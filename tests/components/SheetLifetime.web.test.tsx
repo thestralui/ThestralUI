@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Sheet, useSheetContext } from '@thestralui/sheet'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Sheet, useSheetContext } from '@thestralui/ui/components/overlays/sheet/index'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { Activity, useLayoutEffect } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -358,7 +358,8 @@ test('a row below a partial sheet cannot receive focus until it comes into view'
 })
 
 test('a visible row wrapper cannot expose nested controls below the partial stop', async () => {
-  const { observeSheetRows } = await import('../sheet/src/observeSheetRows')
+  const { observeSheetRows } =
+    await import('../../packages/platforms/web/src/rendering/sheet-rows')
   const { rows, report } = captureSheetObserver()
   const frame = document.createElement('section')
   frame.innerHTML = '<div><button>Start</button><div><button>End</button></div></div>'

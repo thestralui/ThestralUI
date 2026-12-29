@@ -1,7 +1,8 @@
+import './configure'
 import { render } from '@testing-library/react'
-import { TypographyProvider } from '@thestralui/web/typography'
+import { TypographyProvider } from 'thestralui/styling'
 import { expect, test } from 'vitest'
-import Text from '../../packages/react-native-web-lite/src/Text'
+import Text from '@thestralui/web/rendering/Text/index'
 
 test('a web text root uses the app body role while nested text inherits its parent', () => {
   const view = render(

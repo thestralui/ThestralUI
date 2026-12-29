@@ -6,8 +6,8 @@
 // the CSS keyword instead of the configured value.
 
 import { expect, test } from 'vitest'
-import config from '../config-default'
-import { createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 
 const withToken = (category: string, name: string, value: string | number) => {
   const base = config.getDefaultThestralUIConfig() as any

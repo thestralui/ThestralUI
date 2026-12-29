@@ -1,8 +1,8 @@
-import * as renderList from '../fast-list/src/legend.native'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list.native'
 import { LegendList, type LegendListRef } from '@legendapp/list/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { DirectionProvider } from 'thestralui/hooks'
 import { Activity, Profiler, createRef, useId } from 'react'
 import {
   AccessibilityInfo,
@@ -14,8 +14,8 @@ import {
 } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { FastList } from '../fast-list/src/FastList.native'
-import type { FastListProps } from '../fast-list/src/shared'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import type { FastListProps } from '@thestralui/private-ui/fast-list'
 
 const { reader, viewport } = vi.hoisted(() => {
   vi.stubGlobal('nativeFabricUIManager', {})

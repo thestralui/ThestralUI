@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
-import { createAnimations as createAnimationsCSS } from '@thestralui/animations-css/extras'
-import { defaultConfig } from '@thestralui/config/v6'
+import { createAnimations as createAnimationsCSS } from 'thestralui/animations/css'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   getConfig,
@@ -8,7 +8,7 @@ import {
   resolveStaticBatch,
   type StaticResolveBatchPlan,
   type StaticResolveElementPlan,
-} from '../web/src/static-resolve'
+} from '../../packages/thestralui/src/setup/styling/static-resolve'
 
 const animations = createAnimationsCSS({
   fast: '100ms ease-out',

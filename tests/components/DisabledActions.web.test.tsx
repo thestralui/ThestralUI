@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, act } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Accordion } from '@thestralui/accordion'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
 import { ListItem } from 'thestralui'
-import { ToggleGroup } from '@thestralui/toggle-group'
-import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
-import { useDelayGroupContext } from '@thestralui/floating'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import { Tooltip, TooltipGroup } from '@thestralui/ui/components/overlays/tooltip/index'
+import { useDelayGroupContext } from '../../packages/thestralui/src/setup/positioning/index'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig())

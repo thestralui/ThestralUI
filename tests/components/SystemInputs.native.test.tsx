@@ -2,7 +2,7 @@ import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { loadGlass, mockGlassPlatform } from './glassNativeFixture'
 import { createRef, useImperativeHandle, useState } from 'react'
-import { inputRange } from '../glass/src/inputControlModel'
+import { inputRange } from '../../packages/core/src/controls/range'
 
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
 const inputHost = android ? 'MaterialInputView' : 'SystemInputView'
@@ -21,7 +21,7 @@ test('late native inputs cannot select removed options or edit a fixed range', a
     'dark',
     undefined,
     async () => {
-      const { SystemPicker, SystemStepper } = await import('@thestralui/glass/native')
+      const { SystemPicker, SystemStepper } = await import('thestralui/glass/native')
       function Inputs() {
         const [values, setValues] = useState(['one', 'two'])
         useImperativeHandle(owner, () => ({ replace: setValues }), [])
@@ -77,8 +77,8 @@ test('the native input receives the authored weight when the typography provider
     'light',
     undefined,
     async () => {
-      const { TypographyProvider } = await import('@thestralui/web/typography')
-      const { SystemSegmentedControl } = await import('@thestralui/glass/native')
+      const { TypographyProvider } = await import('thestralui/styling')
+      const { SystemSegmentedControl } = await import('thestralui/glass/native')
       const selector = (
         <SystemSegmentedControl
           typographyRole="label"
@@ -122,8 +122,8 @@ test('Material controls track the nested colour scheme and restore the outer the
     'light',
     undefined,
     async () => {
-      const { Theme } = await import('@thestralui/core')
-      const { SystemToggle, SystemWindowTint } = await import('@thestralui/glass/native')
+      const { Theme } = await import('thestralui/styling')
+      const { SystemToggle, SystemWindowTint } = await import('thestralui/glass/native')
       function Content() {
         const [dark, setDark] = useState(false)
         useImperativeHandle(owner, () => ({ setDark }), [])
@@ -164,11 +164,11 @@ test('only the explicit window tint follows authored accents and native inputs i
     'light',
     undefined,
     async () => {
-      const { Theme } = await import('@thestralui/core')
+      const { Theme } = await import('thestralui/styling')
       const { Pressable } = await import('react-native')
-      const { SystemToggle } = await import('@thestralui/glass/native')
-      const { SystemWindowTint } = await import('@thestralui/glass/native')
-      const { PageIndicator } = await import('@thestralui/glass/native')
+      const { SystemToggle } = await import('thestralui/glass/native')
+      const { SystemWindowTint } = await import('thestralui/glass/native')
+      const { PageIndicator } = await import('thestralui/glass/native')
       const toggle = <SystemToggle label="Updates" value onValueChange={() => {}} />
       function Content() {
         const [theme, setTheme] = useState<'light' | 'dark' | 'bare' | 'v6'>('bare')
@@ -251,7 +251,7 @@ test('UIKit input hosts carry controlled values, layout, appearance and native e
         SystemStepper,
         SystemToggle,
         SystemColorWell,
-      } = await import('@thestralui/glass/native')
+      } = await import('thestralui/glass/native')
       const choices = { options, value: 'pm', onValueChange: changed, label: 'Period' }
       return (
         <>
@@ -339,7 +339,7 @@ test('system slider measurements cannot acknowledge a drag before the owner comm
     'light',
     undefined,
     async () => {
-      const { SystemSlider } = await import('@thestralui/glass/native')
+      const { SystemSlider } = await import('thestralui/glass/native')
       function Volume() {
         const [value, commit] = useState(40)
         useImperativeHandle(owner, () => ({ commit }), [])
@@ -383,7 +383,7 @@ test('the UIKit slider stops at its last reachable step and disables a one-value
     'light',
     undefined,
     async () => {
-      const { SystemSlider } = await import('@thestralui/glass/native')
+      const { SystemSlider } = await import('thestralui/glass/native')
       const guests = { label: 'Guests', value: 8, max: 10, onValueChange: change }
       return (
         <>
@@ -428,7 +428,7 @@ test.each([true, false])(
       'light',
       undefined,
       async () => {
-        const { SystemPicker } = await import('@thestralui/glass/native')
+        const { SystemPicker } = await import('thestralui/glass/native')
         function Seats() {
           const [person, edit] = useState('Alice')
           useImperativeHandle(owner, () => ({ edit }), [])

@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   createThestralUI,
   getNativeCapabilities,
-} from '@thestralui/core'
-import { createImage } from '@thestralui/image'
+} from 'thestralui/styling'
+import { createImage } from '@thestralui/ui/components/media/image/index'
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -63,7 +63,8 @@ test('Android image styles override packaged dimensions on entry and resize', as
 })
 
 test('Android passes srcSet dimensions to the loader and resolves relative frames by density', async () => {
-  const { Image: PlatformImage } = await import('@thestralui/image')
+  const { Image: PlatformImage } =
+    await import('@thestralui/ui/components/media/image/index')
   const { Image: Host } = await import('react-native')
   const pair = 'asset:/matrix.png 1x, asset:/matrix2.png 2x'
   const data = 'data:image/png;base64,AAAA'
@@ -93,7 +94,8 @@ test('Android passes srcSet dimensions to the loader and resolves relative frame
 })
 
 test('contained native photos keep the loader and receive Android fit geometry on load', async () => {
-  const { Image: PlatformImage } = await import('@thestralui/image')
+  const { Image: PlatformImage } =
+    await import('@thestralui/ui/components/media/image/index')
   const { Image: Host } = await import('react-native')
   const module = getNativeCapabilities().modules.ThestralComponents
   const previous = module.fitImage

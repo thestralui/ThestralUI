@@ -1,8 +1,8 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { focusFocusable } from '@thestralui/focusable'
-import { Switch } from '@thestralui/switch'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { focusFocusable } from 'thestralui/unstyled'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
+import { DirectionProvider } from 'thestralui/hooks'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 

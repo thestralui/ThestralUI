@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { Chip } from '@thestralui/chip'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Chip } from '@thestralui/private-ui/chip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
 
 test('a Material filter keeps its disclosure in the chip and updates selected state', () => {

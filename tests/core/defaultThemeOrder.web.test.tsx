@@ -1,7 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { useLayoutEffect } from 'react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
@@ -10,7 +10,7 @@ import {
   View,
   createThestralUI,
   useThemeName,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 /**
  * Regression for GitHub issue #3764.

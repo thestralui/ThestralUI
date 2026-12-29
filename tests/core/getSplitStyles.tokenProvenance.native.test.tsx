@@ -1,9 +1,9 @@
 process.env.THESTRALUI_TARGET = 'native'
 
 import { splitFixtureStyles } from './utils'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { View, Text, createThestralUI, styled } from '../web/src'
-import { getStyleTokenProvenance } from '../web/src/helpers/styleProvenance'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { View, Text, createThestralUI, styled } from 'thestralui/styling'
+import { getStyleTokenProvenance } from '@thestralui/ui/styling/styleProvenance'
 import { describe, expect, test } from 'vitest'
 
 // config-default themes used here:

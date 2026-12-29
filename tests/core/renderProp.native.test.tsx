@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Text,
@@ -8,7 +8,7 @@ import {
   createThestralUI,
   hooks,
   setupHooks,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import React, { forwardRef } from 'react'
 import { View as NativeView } from 'react-native'

@@ -1,6 +1,7 @@
+import * as native from 'react-native'
 import { render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {
@@ -9,8 +10,7 @@ vi.hoisted(() => {
 
 test('a nested Android system font clears the branded ancestor but a root retains exact numeric weights', () => {
   const config = createThestralUI(defaultConfig)
-  const Ancestor = require('react-native')
-    .unstable_TextAncestorContext as React.Context<boolean>
+  const Ancestor = native.unstable_TextAncestorContext as React.Context<boolean>
   const page = render(
     <ThestralUIProvider config={config}>
       <Text fontFamily="body" fontWeight="500" testID="root">

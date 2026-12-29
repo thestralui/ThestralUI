@@ -6,6 +6,7 @@ afterEach(() => {
 })
 
 test('retains the largest viewport without measuring layout on each sheet render', async () => {
+  await import('./configure')
   const viewport = Object.assign(new EventTarget(), { height: 700 })
   const browser = Object.assign(new EventTarget(), {
     innerHeight: 700,
@@ -22,7 +23,7 @@ test('retains the largest viewport without measuring layout on each sheet render
     },
   })
   const { getMaxViewportHeight, trackSheetViewport } =
-    await import('../sheet/src/webViewport')
+    await import('@thestralui/web/environment/sheet-viewport')
   const release = trackSheetViewport()
 
   expect(getMaxViewportHeight()).toBe(852)
@@ -50,6 +51,7 @@ test('retains the largest viewport without measuring layout on each sheet render
 })
 
 test('the visible viewport follows the larger of layout and inner height without reading layout', async () => {
+  await import('./configure')
   const viewport = Object.assign(new EventTarget(), { height: 735 })
   const browser = Object.assign(new EventTarget(), {
     innerHeight: 695,
@@ -67,7 +69,7 @@ test('the visible viewport follows the larger of layout and inner height without
     },
   })
   const { getVisibleViewportHeight, trackSheetViewport } =
-    await import('../sheet/src/webViewport')
+    await import('@thestralui/web/environment/sheet-viewport')
   const release = trackSheetViewport()
 
   expect(getVisibleViewportHeight()).toBe(695)

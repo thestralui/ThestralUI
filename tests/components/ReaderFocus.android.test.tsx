@@ -20,7 +20,7 @@ afterEach(() => {
 })
 
 test('reader text keeps its origin when Android floors padding and rounds the frame', async () => {
-  const { getMaterialTextFocusInset } = await import('@thestralui/glass/native')
+  const { getMaterialTextFocusInset } = await import('thestralui/glass/native')
   for (const density of [1, 1.5, 2, 410 / 160, 420 / 160, 2.75, 3.5]) {
     const inset = getMaterialTextFocusInset(6, density)
     const pixels = Math.fround(Math.fround(inset) * density)
@@ -41,9 +41,11 @@ test.each([true, false])(
       modules: { ThestralMaterial: { readerGroupAvailable: available } },
     })
     vi.resetModules()
+    await import('./configure')
     const { act, create } = await import('react-test-renderer')
     const { View } = await import('react-native')
-    const { ReaderRevealGroup } = await import('../glass/src/PlatformBehaviours.native')
+    const { ReaderRevealGroup } =
+      await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
     let tree!: ReturnType<typeof create>
     try {
       await act(async () => {
@@ -108,22 +110,27 @@ test.each([2, 420 / 160])(
       },
     })
     vi.resetModules()
-    vi.doMock('../glass/src/optionalNativeView', () => ({
+    vi.doMock('@thestralui/expo-modules/optional-view', () => ({
       optionalNativeView: (ready: boolean, module: string, name: string) =>
         ready && module === 'ThestralMaterial' ? name : undefined,
     }))
-    vi.doMock('@thestralui/core', async (load) => ({
-      ...(await load<typeof import('@thestralui/core')>()),
+    vi.doMock('@thestralui/ui/styling/theme/useThemeName', async (load) => ({
+      ...(await load<typeof import('@thestralui/ui/styling/theme/useThemeName')>()),
       useThemeScheme: () => 'dark',
     }))
+    await import('./configure')
     const { PixelRatio } = await import('react-native')
     using ratio = vi.spyOn(PixelRatio, 'get')
     ratio.mockReturnValue(density)
     const { act, create } = await import('react-test-renderer')
-    const { ReaderRevealGroup } = await import('../glass/src/PlatformBehaviours.native')
-    const { SystemColorWell } = await import('../glass/src/systemColorWell.native')
-    const { SystemSlider } = await import('../glass/src/systemSlider.native')
-    const { SystemStepper } = await import('../glass/src/systemStepper.native')
+    const { ReaderRevealGroup } =
+      await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
+    const { SystemColorWell } =
+      await import('@thestralui/ui/components/forms/color-well/system-color-well.native')
+    const { SystemSlider } =
+      await import('@thestralui/ui/components/forms/slider/system-slider.native')
+    const { SystemStepper } =
+      await import('@thestralui/ui/components/forms/stepper/system-stepper.native')
     let tree!: ReturnType<typeof create>
     try {
       const stepper = <SystemStepper label="Guests" value={2} onValueChange={vi.fn()} />
@@ -156,8 +163,8 @@ test.each([2, 420 / 160])(
       await act(async () => color.props.onInputSize({ nativeEvent: { height: 81.2 } }))
       expect(color.props.style[0].height).toBe(82)
     } finally {
-      vi.doUnmock('@thestralui/core')
-      vi.doUnmock('../glass/src/optionalNativeView')
+      vi.doUnmock('@thestralui/ui/styling/theme/useThemeName')
+      vi.doUnmock('@thestralui/expo-modules/optional-view')
       if (tree) await act(async () => tree.unmount())
     }
   }
@@ -169,7 +176,9 @@ test('reader moves use the Android accessibility action on a mounted target only
     modules: { ThestralMaterial: { requestReaderFocus: request } },
   })
   vi.resetModules()
-  const { requestReaderFocus } = await import('../glass/src/SystemAppearance.native')
+  await import('./configure')
+  const { requestReaderFocus } =
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const target = {} as Parameters<typeof requestReaderFocus>[0]
   nodeHandle
     .mockReturnValueOnce(17)
@@ -186,7 +195,9 @@ test('reader moves use the Android accessibility action on a mounted target only
 test('older Android hosts retain the focus announcement', async () => {
   vi.stubGlobal('expo', { modules: { ThestralMaterial: {} } })
   vi.resetModules()
-  const { requestReaderFocus } = await import('../glass/src/SystemAppearance.native')
+  await import('./configure')
+  const { requestReaderFocus } =
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const target = {} as Parameters<typeof requestReaderFocus>[0]
   requestReaderFocus(target)
   expect(AccessibilityInfo.sendAccessibilityEvent).toHaveBeenCalledWith(target, 'focus')
@@ -199,14 +210,15 @@ test('a changed Material selection reveals the latest committed control once wit
   })
   const pending = new Map<number, FrameRequestCallback>()
   let sequence = 0
+  vi.resetModules()
+  await import('./configure')
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     pending.set(++sequence, callback)
     return sequence
   })
   vi.stubGlobal('cancelAnimationFrame', (id: number) => pending.delete(id))
-  vi.resetModules()
   const { useMaterialSelectionReveal } =
-    await import('../glass/src/SystemAppearance.native')
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
   function Options({ value }: { value?: string }) {
@@ -245,13 +257,15 @@ test('a changed Material selection reveals the latest committed control once wit
 test('a reused swipe row names the current item and its localized action on Android', async () => {
   vi.stubGlobal('expo', { modules: { ThestralBehaviours: {} } })
   vi.resetModules()
-  vi.doMock('../glass/src/optionalNativeView', () => ({
+  vi.doMock('@thestralui/expo-modules/optional-view', () => ({
     optionalNativeView: (ready: unknown, module: string, name: string) =>
       ready && module === 'ThestralBehaviours' ? name : undefined,
   }))
+  await import('./configure')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
-  const { SwipeActionRow } = await import('../glass/src/PlatformBehaviours.native')
+  const { SwipeActionRow } =
+    await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
   const remove = vi.fn()
   const scene = (label: string, title: string) => (
     <SwipeActionRow
@@ -285,7 +299,7 @@ test('a reused swipe row names the current item and its localized action on Andr
     await act(async () => row().props.onActivate())
     expect(remove.mock.calls).toEqual([['مقهى']])
   } finally {
-    vi.doUnmock('../glass/src/optionalNativeView')
+    vi.doUnmock('@thestralui/expo-modules/optional-view')
     if (tree) await act(async () => tree.unmount())
   }
 })
@@ -293,13 +307,15 @@ test('a reused swipe row names the current item and its localized action on Andr
 test('a pending Android swipe cannot remove a replacement or act after the row returns', async () => {
   vi.stubGlobal('expo', { modules: { ThestralBehaviours: {} } })
   vi.resetModules()
-  vi.doMock('../glass/src/optionalNativeView', () => ({
+  vi.doMock('@thestralui/expo-modules/optional-view', () => ({
     optionalNativeView: (ready: unknown, module: string, name: string) =>
       ready && module === 'ThestralBehaviours' ? name : undefined,
   }))
+  await import('./configure')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
-  const { SwipeActionRow } = await import('../glass/src/PlatformBehaviours.native')
+  const { SwipeActionRow } =
+    await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
   const events: string[] = []
   let open: (() => void) | undefined
   const scene = (id: string | undefined, value: string, label = 'Saved place') => (
@@ -348,7 +364,7 @@ test('a pending Android swipe cannot remove a replacement or act after the row r
     await act(async () => tree.update(scene(undefined, 'two', 'Second place')))
     expect(row() === anonymous).toBe(false)
   } finally {
-    vi.doUnmock('../glass/src/optionalNativeView')
+    vi.doUnmock('@thestralui/expo-modules/optional-view')
     if (tree) await act(async () => tree.unmount())
   }
 })
@@ -356,13 +372,15 @@ test('a pending Android swipe cannot remove a replacement or act after the row r
 test('a long drag cannot activate its child and later reader clicks and taps still work', async () => {
   vi.stubGlobal('expo', { modules: { ThestralBehaviours: {} } })
   vi.resetModules()
-  vi.doMock('../glass/src/optionalNativeView', () => ({
+  vi.doMock('@thestralui/expo-modules/optional-view', () => ({
     optionalNativeView: (ready: unknown, module: string, name: string) =>
       ready && module === 'ThestralBehaviours' ? name : undefined,
   }))
+  await import('./configure')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
-  const { SwipeActionRow } = await import('../glass/src/PlatformBehaviours.native')
+  const { SwipeActionRow } =
+    await import('@thestralui/ui/components/surfaces/card/card-interaction.native')
   const open = vi.fn()
   const remove = vi.fn()
   const time = vi.spyOn(Date, 'now').mockReturnValue(1000)
@@ -411,7 +429,7 @@ test('a long drag cannot activate its child and later reader clicks and taps sti
     expect(open).toHaveBeenCalledTimes(2)
   } finally {
     time.mockRestore()
-    vi.doUnmock('../glass/src/optionalNativeView')
+    vi.doUnmock('@thestralui/expo-modules/optional-view')
     if (tree) await act(async () => tree.unmount())
   }
 })
@@ -422,11 +440,12 @@ test('a selection waits for its native layout and drops a superseded measurement
     modules: { ThestralMaterial: { revealSelection: reveal } },
   })
   const frames: FrameRequestCallback[] = []
+  vi.resetModules()
+  await import('./configure')
   vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => frames.push(fn))
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
-  vi.resetModules()
   const { useMaterialSelectionReveal } =
-    await import('../glass/src/SystemAppearance.native')
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
   function Option({ value }: { value: string }) {
@@ -462,11 +481,12 @@ test('an unmeasured selection follows its replacement host through the same refl
   const reveal = vi.fn().mockResolvedValue(true)
   vi.stubGlobal('expo', { modules: { ThestralMaterial: { revealSelection: reveal } } })
   const frames: FrameRequestCallback[] = []
+  vi.resetModules()
+  await import('./configure')
   vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => frames.push(fn))
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
-  vi.resetModules()
   const { useMaterialSelectionReveal } =
-    await import('../glass/src/SystemAppearance.native')
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const { act, create } = await import('react-test-renderer')
   const { View } = await import('react-native')
   function Option({ value, row }: { value: string; row: string }) {
@@ -515,11 +535,12 @@ test.each([true, false])(
       },
     })
     const frames: FrameRequestCallback[] = []
+    vi.resetModules()
+    await import('./configure')
     vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => frames.push(fn))
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
-    vi.resetModules()
     const { useMaterialSelectionReveal } =
-      await import('../glass/src/SystemAppearance.native')
+      await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
     const { act, create } = await import('react-test-renderer')
     const { View } = await import('react-native')
     const { useRef } = await import('react')
@@ -570,11 +591,12 @@ test.each([50, 1000])(
     const reveal = vi.fn().mockResolvedValue(true)
     vi.stubGlobal('expo', { modules: { ThestralMaterial: { revealSelection: reveal } } })
     const frames: FrameRequestCallback[] = []
+    vi.resetModules()
+    await import('./configure')
     vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => frames.push(fn))
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
-    vi.resetModules()
     const { useMaterialSelectionReveal } =
-      await import('../glass/src/SystemAppearance.native')
+      await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
     const { act, create } = await import('react-test-renderer')
     const { View } = await import('react-native')
     function Option({ value, mounted = true }: { value: string; mounted?: boolean }) {

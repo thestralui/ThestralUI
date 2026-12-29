@@ -1,8 +1,8 @@
 import './SystemControlEvents.native.test'
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Switch } from '@thestralui/switch'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
 import { expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

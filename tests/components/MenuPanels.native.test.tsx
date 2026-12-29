@@ -1,13 +1,13 @@
 import { createRef, useImperativeHandle, useState } from 'react'
-import { createBaseMenu } from '@thestralui/create-menu'
+import { createBaseMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
 vi.hoisted(() => {
   vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')
 })
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
-import { Menu } from '@thestralui/menu'
-import { usePopperContextSlow } from '@thestralui/popper'
-import { PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui/styling'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { usePopperContextSlow } from 'thestralui/unstyled'
+import { PortalProvider } from 'thestralui/unstyled'
 import { type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -167,8 +167,9 @@ test('a submenu dispatches selection before opening and honors cancellation', as
 })
 test('native Menu reports each impending open and close before committing it', async () => {
   const { createExpoUIMenuAdapter, registerNativeMenuAdapter } =
-    await import('@thestralui/native')
-  const { createNativeMenu } = await import('@thestralui/create-menu')
+    await import('thestralui/native')
+  const { createNativeMenu } =
+    await import('@thestralui/ui/components/overlays/menu/create-menu')
   const host = vi.fn((_props: { onOpenMenu(): void; onCloseMenu(): void }) => null)
   registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView: host }))
   const { Menu: Native } = createNativeMenu('Menu')
@@ -321,7 +322,8 @@ test('checked menu choices expose native control roles', async () => {
   expect(host('radio').props.role).toBe('radio')
 })
 test('a native context opener keeps nested controls available individually', async () => {
-  const { ContextMenu } = await import('@thestralui/context-menu')
+  const { ContextMenu } =
+    await import('@thestralui/ui/components/overlays/menu/context-menu')
   await mount(
     <ContextMenu native={false}>
       <ContextMenu.Trigger testID="trigger">
@@ -333,7 +335,8 @@ test('a native context opener keeps nested controls available individually', asy
   expect(host('trigger').props.accessible).toBe(false)
 })
 test('a screen reader can invoke the native context-menu action', async () => {
-  const { ContextMenu } = await import('@thestralui/context-menu')
+  const { ContextMenu } =
+    await import('@thestralui/ui/components/overlays/menu/context-menu')
   const open = vi.fn()
   await mount(
     <ContextMenu native={false} onOpenChange={open}>
@@ -493,7 +496,7 @@ test('drawn menus deliver the impending change before the open change', async ()
 
 test('a drawn menu can opt out of the registered application adapter', async () => {
   const { createExpoUIMenuAdapter, registerNativeMenuAdapter } =
-    await import('@thestralui/native')
+    await import('thestralui/native')
   const MenuView = vi.fn(() => null)
   registerNativeMenuAdapter(createExpoUIMenuAdapter({ MenuView }))
   await mount(

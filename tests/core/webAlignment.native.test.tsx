@@ -15,13 +15,13 @@ import {
   createThestralUI,
   getSplitStyles,
   isAndroid,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { describe, expect, test } from 'vitest'
 
-import { createOptimizedView } from '../core/src/createOptimizedView.native'
-import config from '../config-default'
-import { domEventProps } from '../web/src/dom/domEventProps.native'
+import { createOptimizedView } from '../../packages/platforms/native/src/rendering/optimized-view'
+import config from '@thestralui/test-config'
+import { domEventProps } from '@thestralui/ui/styling/html/domEventProps.native'
 
 const nativeConfig = createThestralUI(config.getDefaultThestralUIConfig('native'))
 

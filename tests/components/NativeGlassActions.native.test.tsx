@@ -1,6 +1,6 @@
 import './nativeMenuContracts'
 import './nativePresentationContracts'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {

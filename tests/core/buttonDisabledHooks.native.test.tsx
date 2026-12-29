@@ -1,17 +1,21 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getGestures } from '../native/src/runtime'
-import { ButtonFrame, ButtonText, useButton } from '@thestralui/button'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import {
+  ButtonFrame,
+  ButtonText,
+  useButton,
+} from '@thestralui/ui/components/actions/button/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   createRefComponent,
   createThestralUI,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { getGestureHandler } from '../native/src/gestureState'
+import { getGestureHandler } from '../../packages/thestralui/src/setup/native/gestureState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

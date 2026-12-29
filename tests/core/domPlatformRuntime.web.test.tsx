@@ -3,12 +3,12 @@ import {
   type ThestralUIWebElement,
   createThestralUI,
   html,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { expect, test, vi } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

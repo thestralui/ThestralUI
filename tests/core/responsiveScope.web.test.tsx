@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { createThestralUI, Text } from '../web/src'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { Spacer } from '@thestralui/spacer'
+import { createThestralUI, Text } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { Spacer } from '@thestralui/ui/components/layout/spacer/index'
 import { simplifiedGetSplitStyles as split } from './utils'
 
 createThestralUI(getDefaultThestralUIConfig('web'))

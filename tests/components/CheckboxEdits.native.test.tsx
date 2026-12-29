@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { Checkbox } from '@thestralui/checkbox'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
 

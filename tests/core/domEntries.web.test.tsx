@@ -1,9 +1,9 @@
-import * as core from '@thestralui/core'
-import * as dom from '@thestralui/core/dom'
+import * as core from 'thestralui/styling'
+import * as dom from 'thestralui/dom'
 import { describe, expect, test } from 'vitest'
 
 /**
- * The standalone DOM entry, `@thestralui/core/dom` (and its `thestralui/dom` alias).
+ * The standalone DOM entry, `thestralui/dom`.
  *
  * Two things matter here and they pull in opposite directions. The entry has to
  * exist and be importable, because import provenance is how the compiler tells
@@ -42,13 +42,13 @@ describe('being compile-only', () => {
   })
 
   test('says which entry to use instead', () => {
-    expect(() => dom.style({})).toThrow(/@thestralui\/core/)
+    expect(() => dom.style({})).toThrow(/thestralui\/styling/)
   })
 })
 
 describe('the regular namespace, by contrast', () => {
   test('is a real component and does not throw', () => {
-    // the same tag name from `@thestralui/core` renders on web; only the
+    // the same tag name from `thestralui/styling` renders on web; only the
     // standalone entry is compile-only there
     expect(typeof core.html.div).toBe('object')
     expect(core.html.div).not.toBe(dom.html.div)

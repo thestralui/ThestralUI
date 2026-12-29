@@ -1,12 +1,12 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { isVariable } from '../web/src/createVariable'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { simpleHash } from '@thestralui/helpers'
+import { isVariable } from '@thestralui/ui/styling/createVariable'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { simpleHash } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 
-import { createThestralUI } from '@thestralui/web'
-import { updateTheme } from '../theme/src'
+import { createThestralUI } from 'thestralui/styling'
+import { updateTheme } from '@thestralui/ui/styling/theme/index'
 
 const alias = (key: string) => `--${simpleHash(key, 40)}:`
 

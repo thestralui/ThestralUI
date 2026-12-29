@@ -6,9 +6,9 @@ process.env.THESTRALUI_TARGET = 'native'
 
 import { expect, test } from 'vitest'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { ProgressFrame } from '../../ui/progress/src/Progress'
-import { createThestralUI } from '../web/src'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { ProgressFrame } from '@thestralui/ui/components/feedback/progress/progress.parts'
+import { createThestralUI } from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 
 createThestralUI(defaultConfig as any)

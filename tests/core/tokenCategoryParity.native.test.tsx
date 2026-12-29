@@ -5,8 +5,8 @@
 
 import { splitFixtureStyles } from './utils'
 import { beforeAll, expect, test } from 'vitest'
-import config from '../config-default'
-import { Text, View, createThestralUI, isAndroid } from '../web/src'
+import config from '@thestralui/test-config'
+import { Text, View, createThestralUI, isAndroid } from 'thestralui/styling'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig() as any)

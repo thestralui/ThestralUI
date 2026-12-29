@@ -1,11 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Progress } from '@thestralui/progress'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Progress } from '@thestralui/ui/components/feedback/progress/index'
 import { render } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'
-import { Progress as StyledProgress } from '../thestralui/src/components/Progress'
+import { Progress as StyledProgress } from '@thestralui/ui/components/feedback/progress/progress.skin'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const android = getNativeCapabilities().platform === 'android'

@@ -11,7 +11,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 test('nested Material controls keep 48 dp when a fractional-density edge loses a pixel', async () => {
-  const { minimumNestedControlSize } = await import('@thestralui/glass/native')
+  const { minimumNestedControlSize } = await import('thestralui/glass/native')
   for (const density of [420 / 160, 1.5, 3.5]) {
     const pixels = Math.round(minimumNestedControlSize(density) * density)
     expect(pixels - 1).toBe(48 * density)
@@ -22,7 +22,7 @@ test('nested Material controls keep 48 dp when a fractional-density edge loses a
 })
 
 test('mirrored list cells retain the full target after independent cell and separator rounding', async () => {
-  const { minimumNestedControlSize } = await import('@thestralui/glass/native')
+  const { minimumNestedControlSize } = await import('thestralui/glass/native')
   const density = 420 / 160
   const width = minimumNestedControlSize(density, 'list-cell')
   expect(width).toBe(49)
@@ -33,7 +33,7 @@ test('mirrored list cells retain the full target after independent cell and sepa
 test('TalkBack increments and decrements a bounded carousel with one adjustable control', async () => {
   const select = vi.fn()
   const scene = await loadSameStyle({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/same-style')
+    const { PageIndicator } = await import('thestralui/glass/same-style')
     return (
       <PageIndicator
         count={4}
@@ -76,7 +76,7 @@ test('TalkBack increments and decrements a bounded carousel with one adjustable 
 test('RTL touch scrubbing selects each crossed dot once in the original visible window', async () => {
   const select = vi.fn()
   const scene = await loadSameStyle({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/same-style')
+    const { PageIndicator } = await import('thestralui/glass/same-style')
     return (
       <PageIndicator
         count={10}
@@ -111,7 +111,7 @@ test('RTL touch scrubbing selects each crossed dot once in the original visible 
 test('a second pointer, termination or rotation ends a scrub until a fresh grant', async () => {
   const select = vi.fn()
   const scene = await loadSameStyle({}, 'dark', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/same-style')
+    const { PageIndicator } = await import('thestralui/glass/same-style')
     return (
       <PageIndicator
         count={5}
@@ -152,7 +152,7 @@ test('a second pointer, termination or rotation ends a scrub until a fresh grant
 
 test('a compact two-page control keeps one Material target around the centered dots', async () => {
   const scene = await loadSameStyle({}, 'light', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/same-style')
+    const { PageIndicator } = await import('thestralui/glass/same-style')
     return (
       <PageIndicator
         compact
@@ -193,7 +193,7 @@ test('the Material page control owns the reader action and keeps touch scrubbing
   vi.stubGlobal('expo', { modules: { ThestralMaterial: { pageControlAvailable: true } } })
   try {
     const scene = await loadSameStyle({}, 'dark', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/same-style')
+      const { PageIndicator } = await import('thestralui/glass/same-style')
       return (
         <PageIndicator
           count={1000}
@@ -277,7 +277,7 @@ test('the Material page control owns the reader action and keeps touch scrubbing
 
 test('compact Material marks keep sufficient contrast against a light surface', async () => {
   const scene = await loadSameStyle({}, 'light', undefined, async () => {
-    const { PageIndicator } = await import('@thestralui/glass/same-style')
+    const { PageIndicator } = await import('thestralui/glass/same-style')
     return (
       <PageIndicator
         compact
@@ -307,7 +307,7 @@ test.each(['ltr', 'rtl'] as const)(
   async (direction) => {
     const select = vi.fn()
     const scene = await loadSameStyle({}, 'dark', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/same-style')
+      const { PageIndicator } = await import('thestralui/glass/same-style')
       return (
         <PageIndicator
           compact
@@ -362,7 +362,7 @@ test.each(['pointer', 'responder', 'record', 'direction', 'count', 'shape'] as c
     const select = vi.fn()
     let replace!: (value: boolean) => void
     const { find, tree } = await loadSameStyle({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/same-style')
+      const { PageIndicator } = await import('thestralui/glass/same-style')
       function Carousel() {
         const [changed, setChanged] = useState(false)
         useLayoutEffect(() => {
@@ -437,7 +437,7 @@ test('a queued Material adjustment cannot change a recycled carousel or consume 
   })
   try {
     const { find, tree } = await loadSameStyle({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/same-style')
+      const { PageIndicator } = await import('thestralui/glass/same-style')
       function Carousel() {
         const [record, update] = useState('a')
         useLayoutEffect(() => {
@@ -518,8 +518,8 @@ async function adjustableCarousel(mode: CarouselMode) {
     const { tree, find } = await mount({}, 'light', undefined, async () => {
       const { PageIndicator } =
         mode === 'native'
-          ? await import('@thestralui/glass/native')
-          : await import('@thestralui/glass/same-style')
+          ? await import('thestralui/glass/native')
+          : await import('thestralui/glass/same-style')
       function Carousel() {
         const [count, setCount] = useState(5)
         const [page, setPage] = useState(2)
@@ -685,7 +685,7 @@ test.each(['ltr', 'rtl'] as const)(
   async (direction) => {
     const select = vi.fn()
     const { tree, find } = await loadSameStyle({}, 'light', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/same-style')
+      const { PageIndicator } = await import('thestralui/glass/same-style')
       return (
         <PageIndicator
           compact
@@ -851,7 +851,7 @@ test.each(['MaterialPageTabs', 'MaterialPageControl'])(
     })
     await expect(
       loadGlass({}, 'light', undefined, async () => {
-        const { PageIndicator } = await import('@thestralui/glass/native')
+        const { PageIndicator } = await import('thestralui/glass/native')
         return (
           <PageIndicator
             page={1}
@@ -881,7 +881,7 @@ test('the Material tab strip receives all seven dots and the selected zero-based
   const change = vi.fn()
   try {
     const scene = await loadGlass({}, 'dark', undefined, async () => {
-      const { PageIndicator } = await import('@thestralui/glass/native')
+      const { PageIndicator } = await import('thestralui/glass/native')
       return (
         <PageIndicator
           count={7}

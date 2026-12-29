@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 
-import { Avatar } from '@thestralui/avatar'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { Avatar } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { useLayoutEffect, useRef } from 'react'
 import { describe, expect, it } from 'vitest'

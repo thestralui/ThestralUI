@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { noteOnce } from '../web/src/helpers/noteOnce'
+import { noteOnce } from '@thestralui/ui/runtime/noteOnce'
 
 test('dedupes exact messages until the bounded cache clears', () => {
   const warnings: string[] = []

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { ResponsiveGrid, YStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { ResponsiveGrid, YStack } from '@thestralui/ui/components/layout/stack/index'
 import {
   act,
   create,

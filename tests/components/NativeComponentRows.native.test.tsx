@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { DirectionProvider } from 'thestralui/hooks'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import {
   Card,

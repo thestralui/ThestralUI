@@ -1,8 +1,14 @@
 import { expect, test, vi } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { createThestralUI, createTokens, getConfig, getTokens, View } from '../web/src'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  createThestralUI,
+  createTokens,
+  getConfig,
+  getTokens,
+  View,
+} from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
-import { getMergedInlineTheme } from '../web/src/theme-update'
+import { getMergedInlineTheme } from '../../packages/thestralui/src/setup/styling/theme-update'
 
 const base = getDefaultThestralUIConfig('native')
 const conf = createThestralUI({
@@ -49,7 +55,7 @@ test('a second initialized config supersedes removed tokens in the first module'
   const before = getConfig()
   expect(getTokens().poster.caption.val).toBe(65)
   vi.resetModules()
-  const other = await import('../web/src/config')
+  const other = await import('@thestralui/ui/styling/config')
   try {
     const remaining = { ...before.tokensParsed }
     delete remaining.poster

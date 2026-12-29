@@ -1,5 +1,5 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { Anchor, Field, Input, Label, TextArea } from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'

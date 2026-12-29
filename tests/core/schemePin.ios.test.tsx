@@ -5,14 +5,12 @@ import {
   View,
   createThestralUI,
   useThemeName,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { Activity, createRef, useImperativeHandle, useState } from 'react'
 import { act, render } from '@testing-library/react-native'
-import { createRequire } from 'node:module'
+import { Appearance } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
-import { defaultConfig as v6 } from '../config/src/v6'
-
-const { Appearance } = createRequire(import.meta.url)('react-native')
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
 
 // fastSchemeChange is what lets ios hand back a DynamicColorIOS pair instead of a
 // concrete color, so it has to be on for any of this to be observable.

@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
   type ThestralUIElement,
-} from '@thestralui/core'
-import { Toast } from '@thestralui/toast'
+} from 'thestralui/styling'
+import { Toast } from '@thestralui/ui/components/overlays/toast/index'
 import { render } from '@testing-library/react'
 import { createRef } from 'react'
 import { expect, test } from 'vitest'

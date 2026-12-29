@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test } from 'vitest'
 
-import { createTokens } from '../core/src'
+import { createTokens } from '../../packages/thestralui/src/entries/styling'
 
 test('snapshot', () => {
   expect(createTokens(getDefaultThestralUIConfig().tokens)).toMatchSnapshot()

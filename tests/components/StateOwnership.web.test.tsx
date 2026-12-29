@@ -1,5 +1,5 @@
-import { Checkbox } from '@thestralui/checkbox'
-import { useControllableState } from '@thestralui/use-controllable-state'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { useControllableState } from 'thestralui/hooks'
 import {
   act,
   cleanup,

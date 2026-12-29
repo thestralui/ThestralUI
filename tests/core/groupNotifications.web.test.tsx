@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
@@ -11,7 +11,7 @@ import {
   Text,
   View,
   createThestralUI,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const DEPTH = 64

@@ -6,7 +6,7 @@ import {
   guardDrawnControl,
   resolveControl,
   type NativeControl,
-} from '@thestralui/constants'
+} from 'thestralui/styling'
 
 // The expected registrations are independent of the resolver. A moved host or
 // an added component needs a deliberate update to the contract on both systems.
@@ -301,7 +301,7 @@ for (const setup of ['ios-glass', 'ios-compat', 'android'] as const) {
     const getViewConfig = vi.fn(() => null)
     vi.stubGlobal('expo', { modules, getViewConfig })
     try {
-      const { nativeControlView } = await import('@thestralui/native')
+      const { nativeControlView } = await import('thestralui/native')
       for (const { name, ios, android } of contracts) {
         if (setup === 'ios-compat' && name === 'NavigationAccessoryButton') continue
         const key = (platform === 'android' ? android : ios).replace(/^drawn:/, '')
@@ -358,7 +358,7 @@ for (const setup of ['ios-glass', 'ios-compat', 'android'] as const) {
       Object.assign(Platform, { OS: platform, Version: platform === 'ios' ? '26.2' : 31 })
       let tree: ReturnType<typeof create> | undefined
       try {
-        const { nativeControlView } = await import('@thestralui/native')
+        const { nativeControlView } = await import('thestralui/native')
         const controls = views.map(({ name }) => {
           const View = nativeControlView<{ testID: string }>(name)
           return <View key={name} testID={name} />
@@ -414,10 +414,10 @@ test('a registry is read once across entry points and an absent module cannot re
   vi.stubGlobal('expo', { modules })
   try {
     vi.resetModules()
-    const a = await import('@thestralui/constants')
+    const a = await import('thestralui/styling')
     const snapshot = a.getNativeCapabilities()
     vi.resetModules()
-    const b = await import('@thestralui/constants')
+    const b = await import('thestralui/styling')
     expect(b.getNativeCapabilities()).toBe(snapshot)
     expect(read).toHaveBeenCalledOnce()
     expect(Object.isFrozen(snapshot.modules)).toBe(true)
@@ -439,7 +439,7 @@ test('production reports a missing bridge only once and never authorizes a drawn
   vi.stubGlobal('expo', { modules: {} })
   try {
     vi.resetModules()
-    const controls = await import('@thestralui/constants')
+    const controls = await import('thestralui/styling')
     controls.validateNativeControls(['Alert', 'ActionSheet', 'ShareSheet'])
     controls.nativeControlFailure(
       'ShareSheet',
@@ -472,7 +472,7 @@ test('a linked module with a missing native view fails before Expo can return an
   vi.stubGlobal('expo', { modules: { ThestralGlass: {} }, getViewConfig })
   try {
     vi.resetModules()
-    const controls = await import('@thestralui/constants')
+    const controls = await import('thestralui/styling')
     for (const name of ['Slider', 'Select'] as const)
       expect(() => controls.validateNativeControls([name])).toThrow(
         /ThestralGlass\.SystemInputView.*rebuild/

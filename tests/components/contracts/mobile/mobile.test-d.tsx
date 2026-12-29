@@ -2,7 +2,10 @@ import { createRef, type ComponentProps } from 'react'
 import { Input, TextArea } from '@thestralui/ui/components/forms/input/index'
 import { Input as StyledInput, TextArea as StyledTextArea } from 'thestralui'
 import { Input as DirectInput } from 'thestralui/input'
-import { ScrollView, type ScrollViewRef } from '@thestralui/ui/components/layout/scroll-view/index'
+import {
+  ScrollView,
+  type ScrollViewRef,
+} from '@thestralui/ui/components/layout/scroll-view/index'
 import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { Pressable, type ScrollViewInstance, type TextInputProps } from 'react-native'
 

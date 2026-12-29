@@ -1,7 +1,14 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { useRole, useDelayGroupContext } from '@thestralui/floating'
-import { Tooltip, TooltipGroup, TooltipSimple } from '@thestralui/tooltip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  useRole,
+  useDelayGroupContext,
+} from '../../packages/thestralui/src/setup/positioning/index'
+import {
+  Tooltip,
+  TooltipGroup,
+  TooltipSimple,
+} from '@thestralui/ui/components/overlays/tooltip/index'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'

@@ -1,5 +1,5 @@
-import { ScrollView } from '@thestralui/scroll-view'
-import { YStack } from '@thestralui/stacks'
+import { ScrollView } from '@thestralui/ui/components/layout/scroll-view/index'
+import { YStack } from '@thestralui/ui/components/layout/stack/index'
 import { describe, expect, test } from 'vitest'
 
 function variantNames(component: any) {

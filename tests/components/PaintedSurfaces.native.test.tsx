@@ -1,14 +1,14 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   ThestralUIProvider,
   View,
   getNativeCapabilities,
   Text,
-} from '@thestralui/core'
-import { Spinner } from '@thestralui/spinner'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { normalizeCSSColor } from '@thestralui/normalize-css-color'
+} from 'thestralui/styling'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
+import { LinearGradient } from '@thestralui/ui/components/media/gradient/index'
+import { normalizeCSSColor } from '@thestralui/core/color/normalize'
 import * as ReactNative from 'react-native'
 import { Card, CardHeader, CardFooter, Button } from 'thestralui'
 import {

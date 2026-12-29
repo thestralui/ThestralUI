@@ -1,9 +1,9 @@
-import { animationPresets } from '@thestralui/animation-helpers'
-import { animationsCSS } from '@thestralui/config/animations-css'
-import { defaultConfig as v5Config } from '@thestralui/config/v5'
-import { defaultConfig as v5SubtleConfig } from '@thestralui/config/v5-subtle'
-import { defaultConfig } from '@thestralui/config/v6'
-import configDefault, { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { animationPresets } from '@thestralui/ui/styling/motion/index'
+import { animationsCSS } from 'thestralui/animations/css'
+import { defaultConfig as v5Config } from 'thestralui/presets/v5'
+import { defaultConfig as v5SubtleConfig } from 'thestralui/presets/v5-subtle'
+import { defaultConfig } from 'thestralui/presets/v6'
+import configDefault, { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test } from 'vitest'
 
 test('v6 selects the CSS driver with the shared motion presets', () => {

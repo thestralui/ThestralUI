@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   createThestralUI,
   getConfig,
@@ -7,7 +7,7 @@ import {
   resolveStaticElement,
   type StaticResolveBatchPlan,
   type StaticResolveElementPlan,
-} from '../web/src/static-resolve'
+} from '../../packages/thestralui/src/setup/styling/static-resolve'
 
 describe('static-resolve native entry', () => {
   beforeAll(() => {

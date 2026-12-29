@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { createThestralUI, ThestralUIProvider, View } from '../web/src'
-import { getAllRules } from '../web/src/helpers/insertStyleRule'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { getAllRules } from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 
 test('SSR scopes an authored fade to the entering host and releases it without hydration', () => {
   const config = createThestralUI(getDefaultThestralUIConfig())

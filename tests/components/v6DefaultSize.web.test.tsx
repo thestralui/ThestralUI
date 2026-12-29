@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI, resolveSizing } from '@thestralui/core'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
+import { ThestralUIProvider, createThestralUI, resolveSizing } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { Avatar, Button, Circle, Input, Square } from 'thestralui'
 import { describe, expect, test } from 'vitest'

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Collapsible } from '@thestralui/collapsible'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Collapsible } from '@thestralui/ui/components/data-display/collapsible/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

@@ -1,6 +1,6 @@
-import { mergeSlotStyleProps } from '../web/src/helpers/mergeSlotStyleProps'
-import { composeRefs } from '@thestralui/compose-refs'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { mergeSlotStyleProps } from '@thestralui/ui/styling/mergeSlotStyleProps'
+import { composeRefs } from 'thestralui/hooks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   Slot,
@@ -8,12 +8,12 @@ import {
   Slottable,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { createRef, type ReactNode } from 'react'
 import { Pressable, Text, View as Host } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ResponsiveGrid } from '@thestralui/stacks'
+import { ResponsiveGrid } from '@thestralui/ui/components/layout/stack/index'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 let tree: ReactTestRenderer | undefined

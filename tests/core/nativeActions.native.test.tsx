@@ -1,9 +1,14 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, setupHooks } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  createThestralUI,
+  ThestralUIProvider,
+  View,
+  setupHooks,
+} from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { getBaseViews } from '../core/src/getBaseViews.native'
+import { getBaseViews } from '../../packages/platforms/native/src/rendering/base-views'
 setupHooks({ getBaseViews })
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 function mount(props: Record<string, unknown>) {

@@ -9,7 +9,7 @@ test('a symbol replacement sends both images to the same iPhone button', async (
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       function Bookmark() {
         const [saved, setSaved] = useState(false)
         return (
@@ -47,7 +47,7 @@ test('a regular titled button passes its symbol ink to its single native control
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <GlassButton
           title="Ask"
@@ -78,7 +78,7 @@ test('a system button exposes its current value on the control that receives foc
     'dark',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton
@@ -116,7 +116,7 @@ test.each(['capsule', 'roundedRectangle', 'circle'] as const)(
       'light',
       'regular',
       async (_Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('thestralui/glass/action')
         return (
           <GlassButton
             testID="save"
@@ -194,7 +194,7 @@ test('a photo action can keep a dark native material within a light page', async
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton
@@ -232,7 +232,7 @@ test('a filter chip keeps both symbols on one compact native control without a f
     'light',
     'regular',
     async () => {
-      const { SystemFilterChip } = await import('@thestralui/glass/action')
+      const { SystemFilterChip } = await import('thestralui/glass/action')
       return (
         <SystemFilterChip
           title="Filters"
@@ -271,7 +271,7 @@ test('an opaque action uses one filled system button with its requested ink', as
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return <GlassButton title="Pay" filled foregroundColor="color" tint="background" />
     }
   )
@@ -291,7 +291,7 @@ test('a new titled control leaves room for UIKit to supply its first measured si
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton title="دفع الفاتورة" />
@@ -339,7 +339,7 @@ test('a native Button uses UIKit height inside its touch target unless sized exp
     'regular',
     async () => {
       const { Button } = await import('thestralui/button')
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       const menu = [{ id: 'save', title: 'Save', onPress: vi.fn() }]
       return (
         <>
@@ -388,7 +388,7 @@ test('a compact capsule keeps the full host bounds for touches', async () => {
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <GlassButton title="Explore now" compactHeight={26} width={100} height={44} />
       )
@@ -406,7 +406,7 @@ test('UIKit alone supplies compact insets and strokes for every button shape', a
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton
@@ -452,7 +452,7 @@ test('a disabled native button has no activation callback', async () => {
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return <GlassButton title="Next" disabled onPress={vi.fn()} />
     }
   )
@@ -470,7 +470,7 @@ test('a pre-glass iOS runtime keeps the title and press on its native UIButton',
     'light',
     'regular',
     async (_Glass, View) => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <GlassButton title="Save" testID="action" onPress={action}>
           <View testID="fallback-label" />
@@ -498,7 +498,7 @@ test('a missing UIKit bridge fails on first button render and never draws a subs
   try {
     await expect(
       loadGlass(undefined, 'light', undefined, async () => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('thestralui/glass/action')
         return <GlassButton title="Save" />
       })
     ).rejects.toThrow(/GlassButton on ios: Missing native module ThestralGlass.*rebuild/)
@@ -526,7 +526,7 @@ test.each([true, false])(
         'dark',
         'regular',
         async (Glass) => {
-          const { GlassButton } = await import('@thestralui/glass/action')
+          const { GlassButton } = await import('thestralui/glass/action')
           return (
             <Glass.Group>
               <Glass backgroundColor="ink" borderWidth={4}>
@@ -583,9 +583,9 @@ test('button and picker send the same themed role to their UIKit controls', asyn
     'light',
     undefined,
     async () => {
-      const { TypographyProvider } = await import('@thestralui/web/typography')
-      const { GlassButton } = await import('@thestralui/glass/action')
-      const { SystemPicker } = await import('@thestralui/glass/native')
+      const { TypographyProvider } = await import('thestralui/styling')
+      const { GlassButton } = await import('thestralui/glass/action')
+      const { SystemPicker } = await import('thestralui/glass/native')
       return (
         <TypographyProvider platform="ios" scale={1.5} bodyFamily="Avenir Next">
           <GlassButton title="Save" size="xl" typographyRole="footnote" />
@@ -623,8 +623,8 @@ test('button and picker send the same themed role to their UIKit controls', asyn
 
 test('a title stays inside the native button when a custom typography provider is present', async () => {
   const scene = await loadGlass(undefined, 'light', 'regular', async () => {
-    const { TypographyProvider } = await import('@thestralui/web/typography')
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { TypographyProvider } = await import('thestralui/styling')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <TypographyProvider platform="ios" bodyFamily="Avenir Next" scale={1.5}>
         <GlassButton title="Open menu" size="sm" />
@@ -648,7 +648,7 @@ test('the inner UIKit control handles link traits and named accessibility action
   const action = vi.fn()
   const actions = [{ name: 'bookmark', label: 'Save for later' }]
   const scene = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <GlassButton
         title="Trip"
@@ -677,7 +677,7 @@ test('a selected glass title and its backing resolve in the same palette', async
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       return (
         <>
           <GlassButton title="Save" aria-pressed />
@@ -732,7 +732,7 @@ test('older iPhones receive the four fitted material corners without clipping ba
 
 test('UIKit gets optical dimensions, a full hit frame, accessible fallback and contact policy', async () => {
   const scene = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         <GlassButton
@@ -788,7 +788,7 @@ test('UIKit gets optical dimensions, a full hit frame, accessible fallback and c
 test('VoiceOver gets only supported adjustments, current state, and opt-outs on the child', async () => {
   const action = vi.fn()
   const scene = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     return (
       <>
         <GlassButton

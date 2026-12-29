@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createThestralUI, ThestralUIProvider, ToggleGroup } from 'thestralui'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'

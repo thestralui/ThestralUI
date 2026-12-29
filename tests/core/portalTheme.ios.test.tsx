@@ -4,11 +4,11 @@ import {
   View,
   createThestralUI,
   useThemeName,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, render } from '@testing-library/react-native'
 import { useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 const defaultConfig = getDefaultThestralUIConfig('native')
 const config = createThestralUI({

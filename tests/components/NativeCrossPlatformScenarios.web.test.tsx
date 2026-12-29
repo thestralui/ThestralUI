@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { cleanup, fireEvent, isInaccessible, render } from '@testing-library/react'
 import { join } from 'node:path'
 import { afterAll, afterEach, test, vi } from 'vitest'
@@ -7,8 +7,8 @@ import {
   readScenarios,
   runScenario,
   type Target,
-} from '../../../tests/support/scenarios/contract'
-import * as fixtures from '../../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
+} from '../../tests/support/scenarios/contract'
+import * as fixtures from '../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 class LayoutObserver {
@@ -26,9 +26,7 @@ afterAll(() => {
 afterAll(() => vi.unstubAllGlobals())
 afterEach(cleanup)
 
-for (const scenario of readScenarios(
-  join(__dirname, '../../../tests/support/scenarios')
-)) {
+for (const scenario of readScenarios(join(__dirname, '../../tests/support/scenarios'))) {
   test(scenario.id, async () => {
     const Fixture = fixtures[scenario.fixture as keyof typeof fixtures]
     const app = render(

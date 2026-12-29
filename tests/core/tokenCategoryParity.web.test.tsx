@@ -3,11 +3,11 @@ process.env.THESTRALUI_TARGET = 'web'
 // the runtime's compact classifier and tooling registry must bind every
 // property to the same token category.
 
-import { getTokenCategory, grammarEntries } from '@thestralui/style-grammar/tooling'
+import { getTokenCategory, grammarEntries } from '@thestralui/tailwind/tooling'
 import { beforeAll, expect, test } from 'vitest'
-import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
-import { getTokenCategoryForProperty } from '../web/src/helpers/tokenCategories'
+import config from '@thestralui/test-config'
+import { Text, View, createThestralUI, getSplitStyles } from 'thestralui/styling'
+import { getTokenCategoryForProperty } from '../../packages/core/src/style/vocabulary/runtimeTokens'
 import { exposeClassProperties } from './utils'
 
 beforeAll(() => {

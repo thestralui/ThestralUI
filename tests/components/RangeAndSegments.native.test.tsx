@@ -1,5 +1,5 @@
 import './rangeAndSegmentContracts'
-import { resolveControl } from '@thestralui/constants'
+import { resolveControl } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
 
 test('UIKit has system hosts for single values and declares both multi-value exceptions', () => {
@@ -14,10 +14,14 @@ test('UIKit has system hosts for single values and declares both multi-value exc
   }
 })
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ComponentContext, createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  ComponentContext,
+  createThestralUI,
+  ThestralUIProvider,
+} from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { fireEvent, render } from '@testing-library/react-native'
 const conf = createThestralUI(getDefaultThestralUIConfig('native'))
 test('native slider thumbs preserve individual disabled flags', () => {

@@ -1,7 +1,8 @@
+import './configure'
 import { createElement } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import type { SystemPreferences } from '../glass/src/appearanceModel'
+import type { SystemPreferences } from '@thestralui/ui/components/surfaces/glass/appearance'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
@@ -40,9 +41,11 @@ test('each UIKit preference reaches the subscriber, live settings win the initia
     },
   })
   vi.resetModules()
+  await import('./configure')
   const { performHaptic, useSystemPreferences } =
-    await import('../glass/src/SystemAppearance.native')
-  const { systemColorTokens } = await import('../glass/src/systemColors.native')
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
+  const { systemColorTokens } =
+    await import('@thestralui/ui/styling/theme/resolve-system-colors.native')
   const renders: SystemPreferences[] = []
   function Reader() {
     renders.push(useSystemPreferences())

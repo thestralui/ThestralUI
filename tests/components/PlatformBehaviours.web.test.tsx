@@ -1,9 +1,9 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, MessageProvider, ThestralUIProvider } from '@thestralui/core'
-import { CardInteraction, CommandScope } from '@thestralui/glass/native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, MessageProvider, ThestralUIProvider } from 'thestralui/styling'
+import { CardInteraction, CommandScope } from 'thestralui/glass/native'
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { UndoHistory } from '../glass/src/undoHistory'
+import { UndoHistory } from '@thestralui/ui/behaviors/undo/undoHistory'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 

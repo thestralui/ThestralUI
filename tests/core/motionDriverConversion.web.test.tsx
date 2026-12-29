@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { View, createThestralUI, getSplitStyles } from '../web/src'
-import { fixStyles } from '../web/src/helpers/expandStyles'
-import { styleToCSS } from '../web/src/helpers/getCSSStylesAtomic'
+import config from '@thestralui/test-config'
+import { View, createThestralUI, getSplitStyles } from 'thestralui/styling'
+import { fixStyles } from '@thestralui/ui/styling/expandStyles'
+import { styleToCSS } from '@thestralui/ui/styling/getCSSStylesAtomic'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig())

@@ -7,9 +7,9 @@ import { render } from '@testing-library/react'
 import React from 'react'
 import { expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI, styled } from '@thestralui/core'
-import { Button } from '../../ui/thestralui/src/components/Button'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI, styled } from 'thestralui/styling'
+import { Button } from '@thestralui/ui/components/actions/button/button.skin'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

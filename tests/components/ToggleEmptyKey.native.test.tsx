@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect } from 'vitest'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { render, fireEvent } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const mount = (children: React.ReactNode) =>

@@ -1,11 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { isAndroid } from '@thestralui/constants'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { SheetSectionRail } from '@thestralui/sheet'
-import { YStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { isAndroid } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { SheetSectionRail, YStack } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { Sheet } from '../thestralui/src/components/Sheet'
+import { Sheet } from 'thestralui/sheet'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

@@ -13,7 +13,7 @@ test('Android native meters receive finite progress and expose the same fraction
     [0, 4, 3, 75],
   ]
   const scene = await loadGlass({}, 'light', undefined, async () => {
-    const { Gauge } = await import('@thestralui/glass/native')
+    const { Gauge } = await import('thestralui/glass/native')
     return cases.map(([min, max, value], index) => (
       <Gauge
         key={index}
@@ -58,7 +58,7 @@ test('Android native meters receive finite progress and expose the same fraction
 
 test('Android meter focus clears the RTL label without consuming its text column', async () => {
   const scene = await loadGlass({}, 'dark', undefined, async () => {
-    const { Gauge } = await import('@thestralui/glass/native')
+    const { Gauge } = await import('thestralui/glass/native')
     return (
       <Gauge
         direction="rtl"
@@ -102,7 +102,7 @@ test('Android meter focus clears the RTL label without consuming its text column
 
 test('a native gauge group keeps a Material host and an accessibility range per reading', async () => {
   const scene = await loadGlass({}, 'light', undefined, async () => {
-    const { GaugeGroup } = await import('@thestralui/glass/native')
+    const { GaugeGroup } = await import('thestralui/glass/native')
     return (
       <GaugeGroup
         spacing={12}

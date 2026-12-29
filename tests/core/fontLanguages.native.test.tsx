@@ -1,8 +1,8 @@
 import { createElement } from 'react'
 import { render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { FontLanguage } from '../web/src/views/FontLanguage.native'
-import { useConfiguration } from '../web/src/contexts/ComponentContext'
+import { FontLanguage } from '@thestralui/ui/styling/typography/FontLanguage.native'
+import { useConfiguration } from '@thestralui/ui/styling/ComponentContext'
 test('nested language overrides keep the other configured families', () => {
   const language = vi.fn()
   function Read() {

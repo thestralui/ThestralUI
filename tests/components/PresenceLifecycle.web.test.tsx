@@ -1,12 +1,8 @@
 import { act, cleanup, render } from '@testing-library/react'
-import {
-  AnimatePresence,
-  ResetPresence,
-  useIsPresent,
-} from '@thestralui/animate-presence'
-import { createAnimations } from '@thestralui/animations-css'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, styled } from '@thestralui/core'
+import { AnimatePresence, ResetPresence, useIsPresent } from 'thestralui/unstyled'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View, styled } from 'thestralui/styling'
 import { afterEach, expect, test, vi } from 'vitest'
 
 afterEach(() => {

@@ -1,7 +1,7 @@
-import { Adapt } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Select } from '@thestralui/select'
+import { Adapt } from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Select } from '@thestralui/ui/components/forms/select/index'
 import { act, create } from 'react-test-renderer'
 import { afterAll, expect, test, vi } from 'vitest'
 

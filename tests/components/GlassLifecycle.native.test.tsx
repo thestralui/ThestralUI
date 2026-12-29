@@ -1,20 +1,23 @@
 import { a11y } from './glassNativeFixture'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, useHighContrast } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, useHighContrast } from 'thestralui/styling'
 import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
 import { Activity, createElement } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { Glass } from '@thestralui/glass'
-import { GlassBackdrop, Glass as FallbackGlass } from '@thestralui/glass/same-style'
+import { Glass } from 'thestralui/glass'
+import { GlassBackdrop, Glass as FallbackGlass } from 'thestralui/glass/same-style'
 
-vi.mock('../glass/dist/esm/sameStyleEffects.native.js', () => ({
-  loadStyleEffects: () => ({ BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }),
-}))
+vi.mock(
+  '../../packages/ui/dist/esm/components/surfaces/glass/same-style-effects.native.js',
+  () => ({
+    loadStyleEffects: () => ({ BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }),
+  })
+)
 
-vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
+vi.mock('../../packages/thestralui/dist/esm/setup/glass/nativeModules.native.js', () => ({
   loadGlassModules: () => ({
     GlassView: (props: object) => createElement('GlassView', props),
     BlurView: (props: object) => createElement('BlurView', props),

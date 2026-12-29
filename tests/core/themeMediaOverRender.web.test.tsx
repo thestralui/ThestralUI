@@ -12,7 +12,7 @@
 // must not re-render when the media state changes.
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Theme,
@@ -23,7 +23,7 @@ import {
   updateMediaListeners,
   useMedia,
   useTheme,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, render } from '@testing-library/react'
 import { useLayoutEffect, memo, useState } from 'react'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'

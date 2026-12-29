@@ -2,8 +2,8 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { afterEach, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { createThestralUI, getConfig, updateConfig } from '../web/src'
+import config from '@thestralui/test-config'
+import { createThestralUI, getConfig, updateConfig } from 'thestralui/styling'
 
 const pollutionKey = '__thestraluiPolluted'
 

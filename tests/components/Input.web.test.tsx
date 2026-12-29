@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
-import { Input, TextArea } from '@thestralui/input'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { View, ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { Input, TextArea } from '@thestralui/ui/components/forms/input/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { View, ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 

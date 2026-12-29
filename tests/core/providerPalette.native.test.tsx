@@ -7,8 +7,8 @@ import {
   useTheme,
   useThemeName,
   Theme,
-} from '../web/src'
-import { setAuthoredThemeScheme } from '../web/src/helpers/themes'
+} from 'thestralui/styling'
+import { setAuthoredThemeScheme } from '@thestralui/ui/styling/theme/themes'
 function Read() {
   const theme = useTheme()
   return <Text>{useThemeName() + '/' + theme.color?.val}</Text>

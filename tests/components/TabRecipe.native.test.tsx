@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect } from 'vitest'
 import { Tabs } from 'thestralui'
-import { defaultSizing, getVariableValue, getTokens } from '@thestralui/core'
+import { defaultSizing, getVariableValue, getTokens } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),

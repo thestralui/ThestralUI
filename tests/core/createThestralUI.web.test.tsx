@@ -2,13 +2,13 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   createThemes,
   type ThemeDefinitionContext,
-} from '../create-theme/src/createThemes'
-import { isVariable } from '../web/src/createVariable'
-import { createThestralUI } from '../web/src'
+} from '../../packages/core/src/theme/createThemes'
+import { isVariable } from '@thestralui/ui/styling/createVariable'
+import { createThestralUI } from 'thestralui/styling'
 
 describe('createThestralUI', () => {
   test('ignores invalid authored scheme metadata without changing theme values', () => {

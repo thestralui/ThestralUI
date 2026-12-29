@@ -1,7 +1,7 @@
 process.env.THESTRALUI_TARGET = 'native'
 import { expect, test } from 'vitest'
-import { normalizeValueWithProperty } from '../web/src/helpers/normalizeValueWithProperty'
-import { resolveTextMetrics } from '../web/src/helpers/nativeTextMetrics'
+import { normalizeValueWithProperty } from '@thestralui/ui/styling/normalizeValueWithProperty'
+import { resolveTextMetrics } from '@thestralui/ui/styling/typography/nativeTextMetrics'
 
 test('native parses "Npx" font size to a number', () => {
   expect(normalizeValueWithProperty('17px', 'fontSize')).toBe(17)

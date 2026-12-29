@@ -1,4 +1,4 @@
-import { mergeVariants } from '../web/src/helpers/mergeVariants'
+import { mergeVariants } from '@thestralui/ui/styling/mergeVariants'
 import { describe, expect, test } from 'vitest'
 
 describe('mergeVariants', () => {

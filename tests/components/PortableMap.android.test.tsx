@@ -1,17 +1,21 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { Map as PortableMap } from '../glass/src/sameStyle.native'
+import { Map as PortableMap } from '@thestralui/ui/components/actions/button/same-style-button.native'
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   BackHandler: { addEventListener: () => ({ remove() {} }) },
 }))
 
-import { clusterCenter, visibleMapPins, mapPoint } from '../glass/src/mapProjection'
+import {
+  clusterCenter,
+  visibleMapPins,
+  mapPoint,
+} from '@thestralui/ui/components/media/map/map-projection'
 
-vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
+vi.mock('@thestralui/web/rendering/vector', () => ({ Svg: 'svg', Path: 'path' }))
 
 test('Android groups only inseparable locations at the zoom limit and keeps every ID', () => {
   const zoom = 15
@@ -568,7 +572,8 @@ test('at maximum zoom, shifting a pin away from zoom preserves every adjacent ve
 })
 
 test('replacing a second finger without moving the first starts a new pinch span', async () => {
-  const { MapGestureFrame } = await import('../glass/src/MapGestureFrame.native')
+  const { MapGestureFrame } =
+    await import('@thestralui/ui/components/media/map/map-gesture-frame.native')
   const zoom = vi.fn()
   const pan = vi.fn()
   const config = createThestralUI(getDefaultThestralUIConfig('native'))

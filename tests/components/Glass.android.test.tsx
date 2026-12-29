@@ -1,7 +1,7 @@
 import { assertReducedGlass } from './assertReducedGlass'
 import { useLayoutEffect, useState } from 'react'
-import type { Token } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import type { Token } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
@@ -25,8 +25,8 @@ const blur = { BlurView: 'BlurView', BlurTargetView: 'BlurTargetView' }
 
 test('Chart speaks localized samples independently of the plotted labels', async () => {
   const { tree, find } = await loadGlass(undefined, 'light', undefined, async () => {
-    const { MessageProvider } = await import('@thestralui/core')
-    const { Chart } = await import('@thestralui/glass/native')
+    const { MessageProvider } = await import('thestralui/styling')
+    const { Chart } = await import('thestralui/glass/native')
     return (
       <MessageProvider messages={{ 'chart.dataPoint': '{value} um {label}' }}>
         <Chart
@@ -89,7 +89,7 @@ test.each([
       'dark',
       undefined,
       async (Glass) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('thestralui/glass/action')
         function Actions() {
           const [editing, setEditing] = useState(false)
           return (
@@ -117,7 +117,7 @@ test.each([
       }
     )
     try {
-      const { getNativeCapabilities } = await import('@thestralui/constants')
+      const { getNativeCapabilities } = await import('thestralui/styling')
       expect(getNativeCapabilities()).toMatchObject({ platform: 'android', version: sdk })
       const [effect] = find('MaterialSurfaceView')
       const [edit, submit] = find('MaterialActionView')
@@ -181,7 +181,7 @@ test.each(['MaterialSurfaceView', 'MaterialBackdropView', 'MaterialActionView'])
     })
     await expect(
       loadGlass(blur, 'light', undefined, async (Glass) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('thestralui/glass/action')
         return (
           <Glass>
             <GlassButton title="Continue" onPress={vi.fn()} />
@@ -213,7 +213,7 @@ test.each([
     try {
       screen = await loadGlass(undefined, 'light', undefined, async (Glass) => {
         const { GlassBackdrop, LivePhoto, PageIndicator } =
-          await import('@thestralui/glass/native')
+          await import('thestralui/glass/native')
         vi.stubEnv('NODE_ENV', 'production')
         failures = await collectNativeFailures()
         if (control === 'Glass')
@@ -379,7 +379,7 @@ test('GlassButton preserves the icon and label content in Android blur', async (
     'dark',
     'clear',
     async (_Glass, View) => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <GlassButton
           title="Find"
@@ -414,7 +414,7 @@ test.each(themes)(
 
 test('Android titled controls keep a minimum inset after token shorthands and logical overrides resolve', async () => {
   const screen = await loadSameStyle(blur, 'dark', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <>
         <GlassButton testID="plain" title="Pay" />
@@ -444,7 +444,7 @@ test('Android titled controls keep a minimum inset after token shorthands and lo
     )
   })
   try {
-    const { getTokenValue } = await import('@thestralui/core')
+    const { getTokenValue } = await import('thestralui/styling')
     const minimum = getTokenValue('2' as Token, 'space')
     const authored = getTokenValue('3' as Token, 'space')
     const face = (id: string) =>
@@ -472,7 +472,7 @@ test('Android regular Save keeps light text on a dark tonal surface while enable
     'dark',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <GlassButton
           testID="save"
@@ -515,7 +515,7 @@ test('same-style Android below API 31 keeps a tonal surface when the Expo peer a
 test('Android prominent actions use one filled target with a sampling target present', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="pay"
@@ -543,7 +543,7 @@ test.each(themes)(
   'Android preserves the disabled ink and surface of a filled action in $theme',
   async ({ theme, surface, background }) => {
     const screen = await loadSameStyle(blur, theme, 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <>
           <GlassButton
@@ -589,8 +589,8 @@ test.each(themes)(
   'Android composites disabled custom labels once over the whole $theme action',
   async ({ theme }) => {
     const screen = await loadSameStyle({}, theme, 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
-      const { Text } = await import('@thestralui/core')
+      const { GlassButton } = await import('thestralui/glass/same-style')
+      const { Text } = await import('thestralui/styling')
       return (
         <>
           <GlassButton title="Unavailable" testID="regular" disabled>
@@ -618,7 +618,7 @@ test.each(themes)(
 
 test('a Material action exposes its new enabled state to accessibility after editing', async () => {
   const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     const { useState } = await import('react')
     function FormAction() {
       const [disabled, setDisabled] = useState(true)
@@ -661,7 +661,7 @@ test('a Material action exposes its new enabled state to accessibility after edi
 test('Android gives a compact filled action one full target and expands its fill for large text', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle(blur, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="sort"
@@ -701,7 +701,7 @@ test('Android gives a compact filled action one full target and expands its fill
 
 test('Android keeps enlarged labels inside the outline of a compact filled action', async () => {
   const screen = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="family"
@@ -740,7 +740,7 @@ test.each([undefined, 32])(
   async (compactHeight) => {
     const activate = vi.fn()
     const screen = await loadSameStyle({}, 'light', 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <GlassButton
           title="Pay"
@@ -782,7 +782,7 @@ test.each(themes)(
   async ({ theme, surface }) => {
     const activate = vi.fn()
     const screen = await loadSameStyle(blur, theme, 'regular', async (_Glass, View) => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return (
         <GlassButton
           testID="settings"
@@ -839,7 +839,7 @@ test.each(themes)(
 test('a compact icon respects an authored highlight and clears contact on disable', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     const { useState } = await import('react')
     function Actions() {
       const [disabled, setDisabled] = useState(false)
@@ -891,7 +891,7 @@ test('a compact icon respects an authored highlight and clears contact on disabl
 test('Android keeps a compact circular material inside one full-size selection target', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="follow"
@@ -981,7 +981,7 @@ test('Android uses an explicit material highlight without fading the title over 
   const down = vi.fn()
   const up = vi.fn()
   const screen = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         title="Photos"
@@ -1017,7 +1017,7 @@ test('Android uses an explicit material highlight without fading the title over 
 test('a compact rectangular bookmark keeps a single 48 dp Android press target', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="bookmark"
@@ -1047,7 +1047,7 @@ test('a compact rectangular bookmark keeps a single 48 dp Android press target',
 test('a compact Android title keeps its material and contrast through press and release', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         testID="gallery"
@@ -1089,7 +1089,7 @@ test.each(['solid', 'blur'])(
       'light',
       'regular',
       async (Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/same-style')
+        const { GlassButton } = await import('thestralui/glass/same-style')
         return (
           <Glass.Group>
             <GlassButton testID="details" title="Details" onPress={activate} />
@@ -1126,8 +1126,8 @@ test.each(['bookmark', 'row'])(
     const toggle = vi.fn(),
       share = vi.fn()
     const { tree } = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
-      const { ContextMenu, GlassButton } = await import('@thestralui/glass/same-style')
-      const { PortalProvider } = await import('@thestralui/portal')
+      const { ContextMenu, GlassButton } = await import('thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
       return (
         <PortalProvider shouldAddRootHost>
           <ContextMenu
@@ -1213,8 +1213,8 @@ test.each(['timer', 'release'])(
     const tap = vi.fn()
     const share = vi.fn()
     const { tree } = await loadSameStyle({}, 'light', 'regular', async (_Glass, View) => {
-      const { ContextMenu } = await import('@thestralui/glass/same-style')
-      const { PortalProvider } = await import('@thestralui/portal')
+      const { ContextMenu } = await import('thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
       return (
         <PortalProvider shouldAddRootHost>
           <ContextMenu
@@ -1296,7 +1296,7 @@ test.each(['solid', 'blur'])(
       'light',
       'regular',
       async (_Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/same-style')
+        const { GlassButton } = await import('thestralui/glass/same-style')
         return (
           <GlassButton
             testID="directions"
@@ -1329,7 +1329,7 @@ test.each(['solid', 'blur'])(
 
 test('a rectangular Android title reserves its authored width and can grow to fit translations', async () => {
   const scene = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <GlassButton
         title="Visited?"
@@ -1358,7 +1358,7 @@ test('a rectangular Android title reserves its authored width and can grow to fi
 test('an Android circular action can share its row height without stretching its face', async () => {
   const activate = vi.fn()
   const screen = await loadSameStyle(blur, 'dark', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <View flexDirection="row" alignItems="center" flexWrap="wrap">
         <View minHeight={56} />
@@ -1399,7 +1399,7 @@ test('an Android circular action can share its row height without stretching its
 
 test('Android reserves the compact rectangular icon width beside a wrapping RTL title', async () => {
   const screen = await loadSameStyle(blur, 'light', 'regular', async (_Glass, View) => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <View direction="rtl" flexDirection="row" alignItems="flex-start">
         <View flex={1} minWidth={0} height={112} />
@@ -1455,8 +1455,8 @@ test.each([
     const tap = vi.fn()
     const hold = vi.fn()
     const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
-      const { ContextMenu } = await import('@thestralui/glass/same-style')
-      const { PortalProvider } = await import('@thestralui/portal')
+      const { ContextMenu } = await import('thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
       return (
         <PortalProvider shouldAddRootHost>
           <ContextMenu
@@ -1544,8 +1544,8 @@ test('the Android menu respects the child delay captured on grant', async () => 
   const hold = vi.fn()
   let change!: (ms: number) => void
   const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
-    const { ContextMenu } = await import('@thestralui/glass/same-style')
-    const { PortalProvider } = await import('@thestralui/portal')
+    const { ContextMenu } = await import('thestralui/glass/same-style')
+    const { PortalProvider } = await import('thestralui/unstyled')
     function Child() {
       const [ms, setMs] = useState(250)
       useLayoutEffect(() => {
@@ -1596,8 +1596,8 @@ test.each(['timer', 'queued'])(
   'nested Android menus have a single owner for the %s hold',
   async (delivery) => {
     const { tree } = await loadSameStyle({}, 'light', 'regular', async (_, View) => {
-      const { ContextMenu, EditMenu } = await import('@thestralui/glass/same-style')
-      const { PortalProvider } = await import('@thestralui/portal')
+      const { ContextMenu, EditMenu } = await import('thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
       return (
         <PortalProvider shouldAddRootHost>
           <ContextMenu
@@ -1650,7 +1650,7 @@ test('Material buttons and filter chips keep platform layout, symbols and native
     'regular',
     async () => {
       const { GlassButton, PopUpButton, SystemFilterChip } =
-        await import('@thestralui/glass/action')
+        await import('thestralui/glass/action')
       return (
         <>
           <GlassButton
@@ -1706,14 +1706,10 @@ test('Material buttons and filter chips keep platform layout, symbols and native
 })
 
 test('native context and edit menus keep their localized hold labels and primary commands', async () => {
-  vi.doMock('../glass/dist/esm/materialControls.native.js', () => ({
-    materialControl: (name: string) =>
-      name === 'MaterialInteractionView' ? name : undefined,
-  }))
   vi.stubGlobal('expo', { modules: { ThestralMaterialControls: {} } })
   const open = vi.fn()
   const screen = await loadGlass({}, 'light', 'regular', async (_Glass, View) => {
-    const { ContextMenu, EditMenu } = await import('@thestralui/glass/action')
+    const { ContextMenu, EditMenu } = await import('thestralui/glass/action')
     return (
       <>
         <ContextMenu
@@ -1851,7 +1847,7 @@ test('Android sends the tint to the blur drawable and keeps controls as direct c
 
 test('default and variant Material buttons receive size, typography, shape, inks, and press policy', async () => {
   const scene = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     const props = {
       title: 'Read',
       shape: 'roundedRectangle',
@@ -1899,7 +1895,7 @@ test('default and variant Material buttons receive size, typography, shape, inks
 test('TalkBack actions and value belong to the named Material child on chips and buttons', async () => {
   const action = vi.fn()
   const scene = await loadGlass(undefined, 'light', undefined, async () => {
-    const { GlassButton } = await import('@thestralui/glass/action')
+    const { GlassButton } = await import('thestralui/glass/action')
     const props = {
       title: 'Read',
       accessibilityState: { selected: false, busy: false },

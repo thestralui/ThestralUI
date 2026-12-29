@@ -1,12 +1,12 @@
-import { Badge } from '@thestralui/badge'
-import { defaultConfig } from '@thestralui/config/v6'
+import { Badge } from '@thestralui/private-ui/badge'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   supportsDynamicColorIOS,
   Text,
   Theme,
   ThestralUIProvider,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { ListItem } from 'thestralui'
 import Module from 'node:module'
 import { createElement, type ReactNode } from 'react'
@@ -92,7 +92,7 @@ test('SwiftUI lists receive the badge on the original row and retain its modifie
     )
   }
   try {
-    ;({ decorateBadge } = await import('@thestralui/badge/setup-swift-ui'))
+    ;({ decorateBadge } = await import('@thestralui/expo-ui/badge'))
     expect(swiftUI).not.toHaveBeenCalled()
     expect(swiftUIModifiers).not.toHaveBeenCalled()
     await renderBadges(rows(3))

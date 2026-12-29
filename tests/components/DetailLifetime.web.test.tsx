@@ -1,13 +1,13 @@
-import * as renderList from '../fast-list/src/legend'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   forceUpdateThemes,
   getThemeProviderChainSizes,
   Theme,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { FastList } from '@thestralui/fast-list'
+} from 'thestralui/styling'
+import { FastList } from '@thestralui/private-ui/fast-list'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { Activity, Profiler } from 'react'
 import {
@@ -25,8 +25,9 @@ import {
 import { afterEach, expect, test, vi } from 'vitest'
 
 const readSnapshot = vi.hoisted(() => vi.fn())
-vi.mock('../../core/web/dist/esm/hooks/useThemeState.mjs', async (load) => {
-  const original = await load<typeof import('../../core/web/types/hooks/useThemeState')>()
+vi.mock('../../packages/ui/dist/esm/styling/theme/useThemeState.mjs', async (load) => {
+  const original =
+    await load<typeof import('../../packages/ui/types/styling/theme/useThemeState')>()
   return {
     ...original,
     useThemeState(...args: Parameters<typeof original.useThemeState>) {

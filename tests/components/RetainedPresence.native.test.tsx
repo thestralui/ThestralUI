@@ -1,7 +1,7 @@
-import { Animate } from '@thestralui/animate'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import type { ViewProps as RNViewProps } from '@thestralui/react-native-types'
+import { Animate } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import type { ViewProps as RNViewProps } from '@thestralui/ui/styling/types/native/index'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 const nativeFocus: Pick<RNViewProps, 'focusable'> = { focusable: true }

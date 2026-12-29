@@ -1,7 +1,7 @@
 import React from 'react'
 import { expect, test } from 'vitest'
 
-import { wrapChildrenInText } from '../text/src/wrapChildrenInText'
+import { wrapChildrenInText } from '@thestralui/ui/components/typography/text/wrap-children-in-text'
 
 const Comp = () => {}
 const re = <div data-id={Math.random()} />

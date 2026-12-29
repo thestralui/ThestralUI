@@ -1,5 +1,5 @@
 import { checkDrawnDialogWidth } from './nativeDialogContracts'
-import { resolveControl } from '@thestralui/constants'
+import { resolveControl } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 
 test('iOS Dialog and Popover use the same UIKit presentation host as Sheet', () => {

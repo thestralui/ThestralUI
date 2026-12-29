@@ -1,11 +1,11 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { splitFixtureStyles } from './utils'
-import { transformsToString } from '../web/src/helpers/transformsToString'
+import { transformsToString } from '@thestralui/ui/styling/transformsToString'
 import { beforeAll, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
-import config from '../config-default'
-import { ThestralUIProvider, View, createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 
 // The transform family through contribution and lowering. `x`/`y` and the two
 // scale axes write per-axis custom properties; one composing rule turns them into

@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react'
-import { usePrevious } from '@thestralui/use-previous'
+import { usePrevious } from 'thestralui/hooks'
 import { expect, test } from 'vitest'
 
 test('repeated NaN and signed zero keep the previous distinct value', () => {

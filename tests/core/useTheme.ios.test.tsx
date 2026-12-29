@@ -5,14 +5,12 @@ import {
   View,
   createThestralUI,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
-import { createRequire } from 'node:module'
+import { Appearance } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
-// the native test bundle loads react-native through commonjs.
-const { Appearance } = createRequire(import.meta.url)('react-native')
 const defaultConfig = getDefaultThestralUIConfig('native')
 
 const config = createThestralUI({

@@ -1,12 +1,16 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { RadioGroup } from '@thestralui/radio-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 import { render } from '@testing-library/react-native'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
 })
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  processColor: (color: string) => require('react-native').processColor(color),
+}))
 beforeEach(() => {
   vi.spyOn(require('react-native'), 'processColor').mockImplementation((value: unknown) =>
     value === '#df2222' ? 0xffdf2222 : undefined

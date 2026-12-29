@@ -19,7 +19,7 @@ test(
       return original.call(this, name)
     })
     try {
-      expect((await import('@thestralui/ui')).View).toBeDefined()
+      expect((await import('thestralui/unstyled')).View).toBeDefined()
     } finally {
       lookup.mockRestore()
     }

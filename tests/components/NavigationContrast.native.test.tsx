@@ -1,6 +1,7 @@
+import './configure'
 import { expect, test, vi } from 'vitest'
-import { createNativeNavigationTheme } from '@thestralui/native-nav-theme'
-import { systemStackTheme } from '../native-nav-theme/src/systemStackTheme.native'
+import { createNativeNavigationTheme } from '@thestralui/private-ui/navigation-theme'
+import { systemStackTheme } from '../../packages/ui/src/components/navigation/navigation-stack/system-stack-theme.native'
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),
   Platform: { OS: 'ios', Version: 26 },

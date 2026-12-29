@@ -1,24 +1,23 @@
 process.env.THESTRALUI_TARGET = 'native'
 
 import { useLayoutEffect } from 'react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { safeAreaVariableNames } from '@thestralui/style-grammar/runtime'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { safeAreaVariableNames } from '@thestralui/core/style/grammar/runtime'
 import { act, render } from '@testing-library/react-native'
 import React from 'react'
-import {
-  SafeAreaFrameContext,
-  SafeAreaInsetsContext,
-} from 'react-native-safe-area-context'
+const { SafeAreaFrameContext, SafeAreaInsetsContext } =
+  require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
 import { afterEach, expect, test, vi } from 'vitest'
 
 // keep the built runtime import before setup: the resolver and tracker must observe
 // setup performed after their modules were first evaluated.
-import * as NativeCore from '../core/dist/test.native.cjs'
-import { getSafeArea } from '../native/src/safeAreaState'
-import '../native/src/setup-safe-area.ts'
+import * as NativeCore from '@thestralui/test-native/styling'
+import { getSafeArea } from '../../packages/thestralui/src/setup/native/safeAreaState'
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 
 const { ThestralUIProvider, View, createThestralUI } =
-  NativeCore as typeof import('@thestralui/core')
+  NativeCore as typeof import('thestralui/styling')
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const safeArea = getSafeArea()
 const initialInsets = { top: 12, right: 13, bottom: 14, left: 15 }
@@ -154,6 +153,6 @@ test('missing native setup reports the required setup and provider once', () => 
   )
 
   expect(warn).toHaveBeenCalledTimes(1)
-  expect(warn.mock.calls[0][0]).toContain('@thestralui/native/setup-safe-area')
+  expect(warn.mock.calls[0][0]).toContain('setupSafeArea()')
   expect(warn.mock.calls[0][0]).toContain('SafeAreaProvider')
 })

@@ -1,4 +1,4 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import { loadGlass, mockGlassPlatform, pressControl } from './glassNativeFixture'

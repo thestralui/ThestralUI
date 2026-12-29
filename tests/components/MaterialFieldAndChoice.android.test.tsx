@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Input } from '@thestralui/input'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Input } from '@thestralui/ui/components/forms/input/index'
+import { DirectionProvider } from 'thestralui/hooks'
 import { expect, test, vi } from 'vitest'
-import { SystemPicker } from '../glass/src/systemPicker.native'
-import { SystemTextField } from '../glass/src/SystemTextField.native'
+import { SystemPicker } from '@thestralui/ui/components/forms/select/system-picker.native'
+import { SystemTextField } from '@thestralui/ui/components/forms/input/system-text-field.native'
 
 vi.hoisted(() => {
   require('react-native').Platform.OS = 'android'

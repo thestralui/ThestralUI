@@ -15,7 +15,7 @@ import {
   Dialog as UiDialog,
   Slider as UiSlider,
   ToggleGroup as UiToggleGroup,
-} from '@thestralui/ui'
+} from 'thestralui/unstyled'
 import { Accordion, Dialog, Slider, ToggleGroup } from 'thestralui'
 
 test('styled skins do not replace the unstyled parts on @thestralui/ui', () => {

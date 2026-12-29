@@ -1,8 +1,7 @@
-import { createThestralUI, useReducedMotion } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, useReducedMotion } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterAll, expect, test, vi } from 'vitest'
-// The prebuilt native core uses CommonJS for its platform host.
 const notify = vi.hoisted(() => {
   const runtime = require('react-native')
   const previous = runtime.AccessibilityInfo
@@ -21,6 +20,10 @@ const notify = vi.hoisted(() => {
     },
   }
 })
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  AccessibilityInfo: require('react-native').AccessibilityInfo,
+}))
 afterAll(notify.restore)
 test('a native config without media still observes reduced motion', async () => {
   const config = { ...getDefaultThestralUIConfig('native') }

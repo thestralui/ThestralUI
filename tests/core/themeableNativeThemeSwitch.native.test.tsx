@@ -1,13 +1,13 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createStyledHOC,
   ThestralUIProvider,
   View,
   createThestralUI,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { View as NativeView } from 'react-native'
 import type { ComponentPropsWithoutRef } from 'react'

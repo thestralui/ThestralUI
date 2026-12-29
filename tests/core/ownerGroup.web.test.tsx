@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { createPortal } from 'react-dom'
 import { afterEach, expect, test } from 'vitest'
 

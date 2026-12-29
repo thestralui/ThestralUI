@@ -5,9 +5,9 @@ import {
   createFont,
   createThestralUI,
   styled,
-} from '@thestralui/core'
-import { Input, TextArea } from '../../ui/thestralui/src/components/Input'
-import { getDefaultThestralUIConfig } from '../config-default'
+} from 'thestralui/styling'
+import { Input, TextArea } from '@thestralui/ui/components/forms/input/input.skin'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render } from '@testing-library/react-native'
 
 const defaults = getDefaultThestralUIConfig('native')

@@ -1,14 +1,14 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   Theme,
   ThestralUIProvider,
   createThestralUI,
   setupMatchMedia,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/mediaQueryList.native'
-import { Skeleton } from '../skeleton/src'
+import { NativeMediaQueryList } from '../../packages/thestralui/src/setup/media/mediaQueryList.native'
+import { Skeleton } from '@thestralui/private-ui/skeleton'
 
 const motion = vi.hoisted(() => ({ changed: (_enabled: boolean) => {} }))
 vi.mock('react-native', async (load) => ({

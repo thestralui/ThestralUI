@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   createThestralUI,
   styled,
   getConfig,
-} from '../web/src'
+} from 'thestralui/styling'
 import { getStyleValue, simplifiedGetSplitStyles } from './utils'
 
 function findRuleValue(rulesToInsert: Record<string, any>, property: string): any {

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ContextMenu } from '@thestralui/context-menu'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 

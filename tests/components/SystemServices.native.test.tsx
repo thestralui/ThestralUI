@@ -1,13 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { TypographyProvider } from '@thestralui/web/typography'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { TypographyProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { SameStyle } from '../glass/src/drawnDesign'
-import { PortableMap } from '../glass/src/PortableMap'
-import { settleApplePayment } from '../glass/src/applePayment'
+import { SameStyle } from '@thestralui/ui/behaviors/control-mode/drawnDesign'
+import { PortableMap } from '@thestralui/ui/components/media/map/portable-map'
+import { settleApplePayment } from '../../packages/platforms/native/src/device/apple-payment'
 
-vi.mock('@thestralui/react-native-svg', () => ({ Svg: 'svg', Path: 'path' }))
+vi.mock('@thestralui/web/rendering/vector', () => ({ Svg: 'svg', Path: 'path' }))
 
 const request = {
   merchantIdentifier: 'merchant.example.test',
@@ -70,7 +70,8 @@ test('the native bridge preserves service, map and photo identities across actio
   Object.assign(servicesModule, { signIn, addPass, choosePhoto })
   let tree: ReturnType<typeof create> | undefined
   try {
-    const services = await import('../glass/src/SystemServices.native')
+    const services =
+      await import('@thestralui/ui/components/actions/system-service-button/system-services.native')
     const select = vi.fn(),
       press = vi.fn(),
       load = vi.fn()

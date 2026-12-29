@@ -4,13 +4,13 @@
 // its t_light class span) light inside an otherwise dark dialog.
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Theme,
   createThestralUI,
   useThemeName,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, render } from '@testing-library/react'
 import { useLayoutEffect, useState } from 'react'
 import { describe, expect, test } from 'vitest'

@@ -1,11 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { Slider } from '../slider/src/Slider'
+import { Slider } from '@thestralui/ui/components/forms/slider/slider.parts'
 
-vi.mock('@thestralui/constants', async (load) => ({
-  ...(await load<typeof import('@thestralui/constants')>()),
+vi.mock('@thestralui/ui/runtime/environment', async (load) => ({
+  ...(await load<typeof import('@thestralui/ui/runtime/environment')>()),
   isIos: true,
 }))
 

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI, isIos } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI, isIos } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 import { cleanup, fireEvent, render, within } from '@testing-library/react-native'
 import { join } from 'node:path'
 import type { ReactTestInstance } from 'react-test-renderer'
@@ -10,8 +10,8 @@ import {
   readScenarios,
   runScenario,
   type Target,
-} from '../../../tests/support/scenarios/contract'
-import * as fixtures from '../../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
+} from '../../tests/support/scenarios/contract'
+import * as fixtures from '../../apps/harness/src/usecases/NativeCrossPlatformScenarios'
 
 // The renderer has no hardware back dispatcher. A mounted Android modal
 // subscribes to it even in scenarios that only inspect the accessibility tree.
@@ -27,7 +27,7 @@ vi.mock('react-native', async (load) => ({
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 // RNTL uses the CommonJS RN mock to check whether an ancestor's style hides its descendants.
-const stylesheet = require('@thestralui/fake-react-native').StyleSheet
+const stylesheet = require('@thestralui/test-native').StyleSheet
 const originalFlatten = stylesheet.flatten
 stylesheet.flatten = require('react-native-web/dist/cjs/exports/StyleSheet').flatten
 afterAll(() => {
@@ -110,9 +110,7 @@ test.each([true, false])(
   }
 )
 
-for (const scenario of readScenarios(
-  join(__dirname, '../../../tests/support/scenarios')
-)) {
+for (const scenario of readScenarios(join(__dirname, '../../tests/support/scenarios'))) {
   test(scenario.id, async () => {
     const Fixture = fixtures[scenario.fixture as keyof typeof fixtures]
     const app = render(

@@ -1,8 +1,8 @@
-import { Alert, type AlertProps } from '@thestralui/alert'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { normalizeCSSColor, rgba } from '@thestralui/normalize-css-color'
+import { Alert, type AlertProps } from '@thestralui/private-ui/alert'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { normalizeCSSColor, rgba } from '@thestralui/core/color/normalize'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

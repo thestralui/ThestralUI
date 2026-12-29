@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -39,9 +39,9 @@ vi.mock('react-native-reanimated', async (importOriginal) => {
   }
 })
 
-const { createAnimations } = await import('@thestralui/animations-reanimated')
+const { createAnimations } = await import('thestralui/animations/reanimated')
 const { ThestralUIProvider, View, Text, createThestralUI } =
-  await import('@thestralui/core')
+  await import('thestralui/styling')
 
 const config = createThestralUI({
   ...getDefaultThestralUIConfig('native'),

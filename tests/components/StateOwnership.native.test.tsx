@@ -1,4 +1,4 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { families, tree, type Family, type Props } from './stateOwnershipCases'

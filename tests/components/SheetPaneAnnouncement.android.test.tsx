@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -15,7 +15,7 @@ vi.mock('react-native', async (load) => {
 
 test('only a Material renderer that names its pane owns the title announcement', async () => {
   const { getNativeSheet, hasNativeSheetPaneTitle, setupNativeSheet } =
-    await import('../sheet/src/nativeSheet.native')
+    await import('@thestralui/ui/components/overlays/sheet/native-sheet.native')
   const path = require.resolve('react-native-screens/experimental')
   const previous = require.cache[path]
   const { Module } = require('node:module')
@@ -24,6 +24,7 @@ test('only a Material renderer that names its pane owns the title announcement',
   require.cache[path] = screens
   let tree: ReturnType<typeof create> | undefined
   try {
+    const config = createThestralUI(getDefaultThestralUIConfig('native'))
     expect(hasNativeSheetPaneTitle()).toBe(false)
     expect(hasViewManagerConfig).toHaveBeenCalledWith('RNSFormSheetHost')
     hasViewManagerConfig.mockReturnValue(true)
@@ -32,7 +33,6 @@ test('only a Material renderer that names its pane owns the title announcement',
     expect(hasNativeSheetPaneTitle({ position: 0 })).toBe(true)
     expect(hasNativeSheetPaneTitle({ disableDrag: true })).toBe(true)
 
-    const config = createThestralUI(getDefaultThestralUIConfig('native'))
     const Sheet = getNativeSheet('android', { position: 0, disableDrag: true })!
     const scene = (position: number, disableDrag: boolean, title: string) => (
       <ThestralUIProvider config={config}>

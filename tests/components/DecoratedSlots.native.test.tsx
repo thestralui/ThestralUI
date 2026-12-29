@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui/styling'
+import { LinearGradient } from '@thestralui/ui/components/media/gradient/index'
+import { Toast } from '@thestralui/ui/components/overlays/toast/index'
 import { ListItem } from 'thestralui'
 import { expect, test, vi } from 'vitest'
 

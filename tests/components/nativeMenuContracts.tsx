@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import {
   ContextMenu,
   EditMenu,
@@ -8,10 +8,10 @@ import {
   PopUpButton,
   PullDownButton,
   type MenuItem,
-} from '@thestralui/glass/action'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
-import { Menu } from '@thestralui/menu'
-import { ContextMenu as CompoundContextMenu } from '@thestralui/context-menu'
+} from 'thestralui/glass/action'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { ContextMenu as CompoundContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -433,9 +433,9 @@ test.each(['ContextMenu', 'EditMenu'] as const)(
     const Child = vi.fn(() => null)
     try {
       vi.resetModules()
-      const Root = (await import('@thestralui/glass/action'))[name]
+      const Root = (await import('thestralui/glass/action'))[name]
       const { ThestralUIProvider: Provider, createThestralUI: makeConfig } =
-        await import('@thestralui/core')
+        await import('thestralui/styling')
       const fresh = makeConfig(getDefaultThestralUIConfig('native'))
       await expect(
         act(async () => {

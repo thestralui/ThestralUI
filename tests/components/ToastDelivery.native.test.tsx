@@ -1,9 +1,10 @@
+import './configure'
 import { act, renderHook } from '@testing-library/react-native'
-import { getBurnt, getGestureHandler } from '@thestralui/native'
+import { getBurnt, getGestureHandler } from 'thestralui/native'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
-import { ToastState, toast } from '../toast/src/ToastState'
-import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
+import { ToastState, toast } from '@thestralui/ui/components/overlays/toast/toast-state'
+import { useAnimatedDragGesture } from '@thestralui/ui/behaviors/gestures/use-animated-drag-gesture.native'
 
 const original = { ...getBurnt().state }
 const show = vi.fn()

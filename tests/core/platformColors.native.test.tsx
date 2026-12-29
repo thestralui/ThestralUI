@@ -7,11 +7,11 @@ import {
   getVariable,
   useTheme,
   variableToString,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { describe, expect, test } from 'vitest'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { themed } from '../helpers-icon/src/themed'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { themed } from '@thestralui/ui/components/media/icon/themed'
 
 // these are the opaque shapes returned by react native's platform color factories.
 const semantic = { semantic: ['labelColor'] }

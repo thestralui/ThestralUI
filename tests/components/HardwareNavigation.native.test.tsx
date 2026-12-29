@@ -1,9 +1,9 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
-import { Slider } from '@thestralui/slider'
-import { Tabs } from '@thestralui/tabs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { RovingFocusGroup } from 'thestralui/unstyled'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
 import { act, cleanup, render } from '@testing-library/react-native'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -160,7 +160,8 @@ if (process.env.TEST_NATIVE_PLATFORM === 'android') {
 }
 
 test('the focused accordion trigger sends Home, End and arrows through its native binding', async () => {
-  const { Accordion } = await import('@thestralui/accordion')
+  const { Accordion } =
+    await import('@thestralui/ui/components/data-display/accordion/index')
   const change = vi.fn()
   mount(
     <Accordion type="single" onKeyDown={change}>

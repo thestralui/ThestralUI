@@ -1,11 +1,11 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   ThestralUIProvider,
   getVariableValue,
   useTheme,
   View,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { Checkbox, RadioGroup } from 'thestralui'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'

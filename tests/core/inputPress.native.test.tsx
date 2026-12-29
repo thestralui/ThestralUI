@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { useEvents } from '../web/src/eventHandling.native'
+import { useEvents } from '../../packages/thestralui/src/setup/styling/eventHandling.native'
 
 test('text input releases do not activate a cancelled press and holds suppress taps', () => {
   vi.useFakeTimers()

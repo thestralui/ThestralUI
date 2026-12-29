@@ -1,11 +1,11 @@
-import type { ThestralUIElement } from '@thestralui/core'
-import { Label } from '@thestralui/label'
-import { focusFocusable } from '@thestralui/focusable'
+import type { ThestralUIElement } from 'thestralui/styling'
+import { Label } from '@thestralui/ui/components/typography/label/index'
+import { focusFocusable } from 'thestralui/unstyled'
 import { createRef } from 'react'
 import { act, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)

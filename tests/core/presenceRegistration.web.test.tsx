@@ -1,7 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { PresenceContext, usePresence } from '@thestralui/use-presence'
-import type { PresenceContextProps } from '@thestralui/web'
+import { PresenceContext, usePresence } from 'thestralui/hooks'
+import type { PresenceContextProps } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { memo, useMemo } from 'react'
 import { describe, expect, test, vi } from 'vitest'

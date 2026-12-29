@@ -1,10 +1,11 @@
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { type ReactNode, Children, isValidElement } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
 
 vi.hoisted(() => {
   vi.stubEnv('TEST_NATIVE_PLATFORM', 'ios')

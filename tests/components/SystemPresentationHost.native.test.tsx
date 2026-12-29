@@ -1,6 +1,6 @@
 import { isNativeHost } from './nativeRendererHost'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import {
@@ -10,7 +10,7 @@ import {
 import {
   hasSystemPresentation,
   SystemPresentation,
-} from '../sheet/src/system-presentation.native'
+} from '@thestralui/ui/components/overlays/presentation/system-presentation.native'
 
 vi.mock('react-native', async (original) => {
   const native = await original<typeof import('react-native')>()
@@ -25,11 +25,12 @@ vi.mock('react-native', async (original) => {
 test('production does not mount a positioning frame without the native presentation host', async () => {
   vi.resetModules()
   vi.stubGlobal('expo', { modules: {} })
+  await import('./configure')
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   let tree: ReturnType<typeof create> | undefined
   try {
     const { SystemPresentation: Presentation } =
-      await import('../sheet/src/system-presentation.native')
+      await import('@thestralui/ui/components/overlays/presentation/system-presentation.native')
     vi.stubEnv('NODE_ENV', 'production')
     const failures = await collectNativeFailures()
     await act(async () => {
@@ -50,6 +51,7 @@ test('production does not mount a positioning frame without the native presentat
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     vi.resetModules()
+    await import('./configure')
   }
 })
 

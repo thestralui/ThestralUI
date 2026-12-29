@@ -1,17 +1,20 @@
-import * as renderList from '../fast-list/src/legend.native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list.native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   installThestralUIConfig,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { DirectionProvider } from '@thestralui/use-direction'
+} from 'thestralui/styling'
+import { DirectionProvider } from 'thestralui/hooks'
 import { Activity, createElement } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { FastList } from '../fast-list/src/FastList.native'
-import { FastList as PackageList, type FastListProps } from '@thestralui/private-ui/fast-list'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import {
+  FastList as PackageList,
+  type FastListProps,
+} from '@thestralui/private-ui/fast-list'
 
 const reader = vi.hoisted(() => ({
   enabled: false,
@@ -146,7 +149,7 @@ test('uses the configured vertical separator and leaves horizontal chip rails cl
       )
     ).toHaveLength(0)
     const existingRail = {
-    renderList,
+      renderList,
       ...rows,
       horizontal: true,
       ItemSeparatorComponent: null,

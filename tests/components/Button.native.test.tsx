@@ -1,18 +1,18 @@
 /// <reference path="./fixtureTypes.d.ts" />
-import { getGestures } from '../../core/native/src/runtime'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { Button } from 'thestralui'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import {
   getGestureHandler,
   unstable_claimExternalPressOwnership,
   unstable_hasExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
-} from '@thestralui/native'
+} from 'thestralui/native'
 import type { ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { isNativeHost } from './nativeRendererHost'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())

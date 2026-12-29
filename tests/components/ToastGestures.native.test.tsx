@@ -1,9 +1,10 @@
+import './configure'
 import { renderHook } from '@testing-library/react-native'
-import { getBurnt, getGestureHandler } from '@thestralui/native'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getBurnt, getGestureHandler } from 'thestralui/native'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
-import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
+import { useAnimatedDragGesture } from '@thestralui/ui/behaviors/gestures/use-animated-drag-gesture.native'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),

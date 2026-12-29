@@ -2,7 +2,7 @@ import { useState, createElement, createRef, useImperativeHandle } from 'react'
 import { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import { loadGlass, loadSameStyle, pressControl } from './glassNativeFixture'
-import type { GlassButtonProps } from '@thestralui/glass/action'
+import type { GlassButtonProps } from 'thestralui/glass/action'
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'
 let scene: Awaited<ReturnType<typeof loadGlass>> | undefined
 afterEach(async () => {
@@ -21,8 +21,8 @@ const item = (id: string) =>
 async function drawn(props: GlassButtonProps = {}) {
   const change = createRef<(next: GlassButtonProps) => void>()
   scene = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { PortalProvider } = await import('thestralui/unstyled')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     function Row() {
       const [extra, set] = useState<GlassButtonProps>(props)
       useImperativeHandle(change, () => set, [])
@@ -50,7 +50,7 @@ async function presented() {
     'light',
     'regular',
     async () => {
-      const { GlassButton } = await import('@thestralui/glass/action')
+      const { GlassButton } = await import('thestralui/glass/action')
       function Row() {
         const [disabled, set] = useState(false)
         useImperativeHandle(change, () => set, [])
@@ -85,7 +85,7 @@ async function presented() {
 if (!android)
   test('the generated iPad anchor identifies its actual trigger', async () => {
     scene = await loadSameStyle({}, 'light', 'regular', async () => {
-      const { GlassButton } = await import('@thestralui/glass/same-style')
+      const { GlassButton } = await import('thestralui/glass/same-style')
       return <GlassButton title="Open menu" menu={[action]} />
     })
     const trigger = scene.tree.root.find(
@@ -152,7 +152,7 @@ test('a reinserted submenu starts closed', async () => {
 
 test('material paint selects the active conditional token and fractional alpha', async () => {
   scene = await loadGlass({ GlassView: 'GlassView' }, 'light', 'regular', async () => {
-    const { useMaterialColor } = await import('../glass/src/nativeAppearance')
+    const { useMaterialColor } = await import('@thestralui/ui/hooks/native-appearance')
     function Paint() {
       return createElement('paint-result', {
         value: useMaterialColor('ink/50 native:ink/37.5' as never),
@@ -165,8 +165,8 @@ test('material paint selects the active conditional token and fractional alpha',
 
 test('menu anchors remain unique when analytics test IDs repeat', async () => {
   scene = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { PortalProvider } = await import('@thestralui/portal')
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { PortalProvider } = await import('thestralui/unstyled')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     return (
       <PortalProvider shouldAddRootHost>
         <GlassButton title="Open first" testID="shared" menu={[action]} />
@@ -194,7 +194,7 @@ test('the drawn menu inherits a trigger-specific RTL override', async () => {
 
 test('inherited RTL is used to fit distinct logical glass corners', async () => {
   scene = await loadSameStyle({}, 'light', 'regular', async (Glass) => {
-    const { DirectionProvider } = await import('@thestralui/use-direction')
+    const { DirectionProvider } = await import('thestralui/hooks')
     return (
       <DirectionProvider dir="rtl">
         <Glass testID="corners" borderTopStartRadius={16} borderEndEndRadius={8} />
@@ -221,7 +221,7 @@ test('single-choice drawn menu entries advertise radio semantics', async () => {
 test('a variant update preserves the drawn trigger host', async () => {
   const update = createRef<(filled: boolean) => void>()
   scene = await loadSameStyle({}, 'light', 'regular', async () => {
-    const { GlassButton } = await import('@thestralui/glass/same-style')
+    const { GlassButton } = await import('thestralui/glass/same-style')
     function Row() {
       const [filled, set] = useState(false)
       useImperativeHandle(update, () => set, [])

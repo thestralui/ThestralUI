@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 import { test, expect } from 'vitest'
-import { createOptimizedView } from '../core/src/createOptimizedView.native'
+import { createOptimizedView } from '../../packages/platforms/native/src/rendering/optimized-view'
 test('Android resolves each whitespace-separated aria-labelledby ID and keeps legacy comma lists', () => {
   const props: Record<string, unknown> = {
     'aria-labelledby': '  heading  amount, help  ',

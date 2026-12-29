@@ -5,9 +5,9 @@ import {
   ComponentContext,
   ThestralUIProvider,
   useConfiguration,
-} from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getSafeArea } from '@thestralui/native'
+} from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getSafeArea } from 'thestralui/native'
 import { expect, test, vi } from 'vitest'
 import Renderer, { act } from 'react-test-renderer'
 

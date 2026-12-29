@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect } from 'vitest'
-import { XGroup } from '@thestralui/group'
+import { XGroup } from '@thestralui/ui/components/layout/group/index'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

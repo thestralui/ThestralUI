@@ -9,11 +9,11 @@ import {
   useAdaptContext,
   useAdaptTarget,
   useAdaptedCapabilities,
-} from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { isWeb } from '@thestralui/constants'
-import { createThestralUI } from '@thestralui/core'
-import { getPortal } from '@thestralui/native'
+} from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { isWeb } from 'thestralui/styling'
+import { createThestralUI } from 'thestralui/styling'
+import { getPortal } from 'thestralui/native'
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, describe, expect, test } from 'vitest'

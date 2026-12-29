@@ -1,13 +1,13 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   isAndroid,
   styled,
   Text,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
+} from 'thestralui/styling'
+import { VisuallyHidden } from '@thestralui/ui/components/typography/visually-hidden/index'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'
 import { passiveAndroidCaption } from './passiveAndroidCaption'

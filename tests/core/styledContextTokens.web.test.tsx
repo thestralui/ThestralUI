@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { View, createStyledContext, createThestralUI, styled } from '@thestralui/core'
+import config from '@thestralui/test-config'
+import { View, createStyledContext, createThestralUI, styled } from 'thestralui/styling'
 import { getStyleValue, rulesForProperty, simplifiedGetSplitStyles } from './utils'
 
 beforeAll(() => {

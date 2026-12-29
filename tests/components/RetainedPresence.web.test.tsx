@@ -1,4 +1,4 @@
-import { Animate } from '@thestralui/animate'
+import { Animate } from 'thestralui/unstyled'
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 test('an unanimated DOM child cannot be focused when retained after exit', () => {

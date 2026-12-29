@@ -1,4 +1,4 @@
-import { fitTabPages } from '@thestralui/stacks'
+import { fitTabPages } from '@thestralui/ui/components/layout/stack/index'
 import { expect, test } from 'vitest'
 test('a missing measurement cannot enter the full-width page path', () => {
   const sparse = new Array<number>(4)

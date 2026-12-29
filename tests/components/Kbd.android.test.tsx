@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Kbd } from '@thestralui/kbd'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Kbd } from '@thestralui/private-ui/kbd'
 import { expect, test, vi } from 'vitest'
 
 vi.hoisted(() => {

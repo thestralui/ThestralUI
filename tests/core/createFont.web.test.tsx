@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, test } from 'vitest'
 
-import { createFont } from '../core/src'
-import type { GenericFont } from '../core/src'
-import { getFontSized } from '../get-font-sized/src'
+import { createFont } from '../../packages/thestralui/src/entries/styling'
+import type { GenericFont } from '../../packages/thestralui/src/entries/styling'
+import { getFontSized } from '@thestralui/ui/styling/typography/get-font-sized'
 
 const font: GenericFont = {
   family: 'Inter',
@@ -131,10 +131,11 @@ describe('createFont', () => {
 
 describe('getFontSized', () => {
   test('the published dynamic size accepts font keys, pixels and the default', () => {
-    type Published = typeof import('@thestralui/get-font-sized').getFontSized
+    type Published =
+      typeof import('@thestralui/ui/styling/typography/get-font-sized').getFontSized
     expectTypeOf<Published>().not.toBeAny()
     expectTypeOf<Parameters<Published>[0]>().toEqualTypeOf<
-      import('@thestralui/get-font-sized').GetFontSizedInput
+      import('@thestralui/ui/styling/typography/get-font-sized').GetFontSizedInput
     >()
   })
 

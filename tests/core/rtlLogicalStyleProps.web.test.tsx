@@ -1,10 +1,10 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 
 const conf = createThestralUI(getDefaultThestralUIConfig())
 

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Toast, toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Toast, toast } from '@thestralui/ui/components/overlays/toast/index'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test } from 'vitest'
 

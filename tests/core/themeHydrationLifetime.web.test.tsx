@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { act, cleanup, render } from '@testing-library/react'
 import { useContext, useLayoutEffect, Suspense, startTransition } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -11,10 +11,16 @@ import {
   ThestralUIProvider,
   FontLanguage,
   installThestralUIConfig,
-} from '../web/src'
-import { getThemeProxied } from '../web/src/hooks/getThemeProxied'
-import { forceUpdateThemes, ThemeStateContext } from '../web/src/hooks/useThemeState'
-import { scanAllSheets, updateRules } from '../web/src/helpers/insertStyleRule'
+} from 'thestralui/styling'
+import { getThemeProxied } from '@thestralui/ui/styling/theme/getThemeProxied'
+import {
+  forceUpdateThemes,
+  ThemeStateContext,
+} from '@thestralui/ui/styling/theme/useThemeState'
+import {
+  scanAllSheets,
+  updateRules,
+} from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 const base = getDefaultThestralUIConfig()
 const key = 'theme key with spaces and a very long name that must be hashed'
 const config = createThestralUI({

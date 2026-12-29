@@ -1,10 +1,10 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import {
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
-} from '@thestralui/native'
+} from 'thestralui/native'
 import type { ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, describe, expect, test, vi } from 'vitest'

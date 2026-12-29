@@ -1,6 +1,7 @@
+import './configure'
 import { act, renderHook } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { useAnimatedDragGesture } from '../toast/src/useAnimatedDragGesture'
+import { useAnimatedDragGesture } from '@thestralui/ui/behaviors/gestures/use-animated-drag-gesture'
 
 const pointer = (target: HTMLElement, init: Record<string, number>) =>
   ({

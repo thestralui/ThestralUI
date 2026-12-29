@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   NavigationBar,
   NavigationSearchField,
@@ -7,7 +7,7 @@ import {
   NavigationStackProvider,
   NavigationToolbar,
   type NavigationStackHosts as StackBindings,
-} from '@thestralui/native-nav-theme/stack'
+} from '@thestralui/private-ui/navigation-stack'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'

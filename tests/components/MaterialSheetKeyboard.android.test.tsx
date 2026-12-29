@@ -1,9 +1,9 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
-import { SafeAreaInsetsContext } from '../sheet/src/useSafeAreaInsets.native'
+import { SafeAreaInsetsContext } from '@thestralui/ui/components/overlays/sheet/use-safe-area-insets.native'
 
 vi.mock('react-native', async (original) => {
   const native = await original<typeof import('react-native')>()
@@ -32,7 +32,8 @@ test('a Material editor respects the dialog keyboard edge without subtracting ba
   const Host = ({ children }: FormSheetProps) => <>{children}</>
   let tree!: ReturnType<typeof create>
   try {
-    const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
+    const { MaterialSheet } =
+      await import('@thestralui/ui/components/overlays/sheet/material-sheet.native')
     const scene = (position: number, adjust = true) => (
       <ThestralUIProvider config={config}>
         <SafeAreaInsetsContext.Provider
@@ -113,7 +114,8 @@ test('a collapsed sheet keeps its navigation allowance until Android reports the
   const Host = ({ children }: FormSheetProps) => <>{children}</>
   let tree!: ReturnType<typeof create>
   try {
-    const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
+    const { MaterialSheet } =
+      await import('@thestralui/ui/components/overlays/sheet/material-sheet.native')
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
     await act(async () => {
       tree = create(
@@ -186,7 +188,8 @@ test('the live dialog restores its full peek even when the activity misses the s
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   let tree!: ReturnType<typeof create>
   try {
-    const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
+    const { MaterialSheet } =
+      await import('@thestralui/ui/components/overlays/sheet/material-sheet.native')
     const native = await import('react-native')
     using dimensions = vi.spyOn(native, 'useWindowDimensions')
     dimensions.mockReturnValue({
@@ -250,13 +253,17 @@ test('the live dialog restores its full peek even when the activity misses the s
 })
 
 // Each fixture models a separate activity launch with its own native registry.
-vi.mock('@thestralui/core', async (load) => {
-  const actual = await load<typeof import('@thestralui/core')>()
-  return {
-    ...actual,
-    getNativeCapabilities: () => ({
-      ...actual.getNativeCapabilities(),
-      modules: (globalThis as any).expo?.modules ?? {},
-    }),
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => {
+    const actual =
+      await load<typeof import('../../packages/thestralui/src/setup/constants/index')>()
+    return {
+      ...actual,
+      getNativeCapabilities: () => ({
+        ...actual.getNativeCapabilities(),
+        modules: (globalThis as any).expo?.modules ?? {},
+      }),
+    }
   }
-})
+)

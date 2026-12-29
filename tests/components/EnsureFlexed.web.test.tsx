@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { isInaccessible, render } from '@testing-library/react'
 import { EnsureFlexed, ThestralUIProvider, createThestralUI } from 'thestralui'
 import { expect, test } from 'vitest'

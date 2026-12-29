@@ -1,9 +1,9 @@
-import { PanResponder } from '@thestralui/react-native-pan-responder'
+import { PanResponder } from '@thestralui/web/input/pan/index'
 import {
   getResponderPaths,
   type ResponderConfig,
   useResponderEvents,
-} from '@thestralui/react-native-use-responder-events'
+} from '@thestralui/web/input/responder/index'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { Activity, type ReactNode, useRef } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'

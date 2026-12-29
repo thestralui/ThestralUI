@@ -9,8 +9,8 @@ export async function selectOnDrawnMenu() {
     'light',
     'regular',
     async () => {
-      const { PortalProvider } = await import('@thestralui/portal')
-      const { PopUpButton } = await import('@thestralui/glass/same-style')
+      const { PortalProvider } = await import('thestralui/unstyled')
+      const { PopUpButton } = await import('thestralui/glass/same-style')
       return (
         <PortalProvider shouldAddRootHost>
           <PopUpButton

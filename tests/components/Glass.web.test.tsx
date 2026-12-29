@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom'
 import { renderToString } from 'react-dom/server'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Glass, type GlassProps } from '@thestralui/glass'
-import { GlassButton } from '@thestralui/glass/action'
-import { GlassBackdrop } from '@thestralui/glass/native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Glass, type GlassProps } from 'thestralui/glass'
+import { GlassButton } from 'thestralui/glass/action'
+import { GlassBackdrop } from 'thestralui/glass/native'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -303,7 +303,7 @@ test('a light theme uses its custom solid surface when blur is unavailable', () 
 })
 
 test('GlassButton exposes the fallback title, click and disabled state on web', async () => {
-  const { GlassButton } = await import('@thestralui/glass/action')
+  const { GlassButton } = await import('thestralui/glass/action')
   const action = vi.fn()
   const scene = (disabled?: boolean) => (
     <ThestralUIProvider config={conf} defaultTheme="light">

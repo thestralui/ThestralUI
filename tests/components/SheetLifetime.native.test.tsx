@@ -1,8 +1,8 @@
-import { createAnimations } from '@thestralui/animations-reanimated'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
-import { Sheet } from '@thestralui/sheet'
+import { createAnimations } from 'thestralui/animations/reanimated'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { Activity, useMemo } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -170,8 +170,10 @@ test('ignores a queued layout delivered to the detached sheet surface', async ()
 test('reads current keyboard geometry on reveal after missing a change while hidden', async () => {
   const { Keyboard } = await import('react-native')
   const { useKeyboardControllerSheet } = await vi.importActual<
-    typeof import('../sheet/src/useKeyboardControllerSheet.native')
-  >('../sheet/dist/esm/useKeyboardControllerSheet.native.js')
+    typeof import('@thestralui/ui/components/overlays/sheet/use-keyboard-controller-sheet.native')
+  >(
+    '../../packages/ui/dist/esm/components/overlays/sheet/use-keyboard-controller-sheet.native.js'
+  )
   const metrics = vi.spyOn(Keyboard, 'metrics')
   metrics.mockReturnValue(undefined)
   function Observer() {

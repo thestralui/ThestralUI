@@ -1,18 +1,18 @@
-import { createNativeMenu } from '@thestralui/create-menu'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
+import { DirectionProvider } from 'thestralui/hooks'
 import { useImperativeHandle, useState, type Ref } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, onTestFinished, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
 import {
   androidMenuView,
   platformMenuView,
-} from '../../core/native/src/platformMenuView.native'
+} from '../../packages/thestralui/src/setup/native/platformMenuView.native'
 
-vi.mock('../../core/native/src/nativeControlView', () => ({
+vi.mock('../../packages/thestralui/src/setup/native/nativeControlView', () => ({
   nativeControlView: () => 'InteractionMenuView',
 }))
 

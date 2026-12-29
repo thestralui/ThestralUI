@@ -1,8 +1,12 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Field, useFieldControl, useFieldState } from '@thestralui/field'
-import { Form } from '@thestralui/form'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  Field,
+  useFieldControl,
+  useFieldState,
+} from '@thestralui/ui/components/forms/field/index'
+import { Form } from '@thestralui/ui/components/forms/form/index'
 import { useLayoutEffect, useRef } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 

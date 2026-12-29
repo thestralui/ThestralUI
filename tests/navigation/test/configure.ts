@@ -11,7 +11,9 @@ import { scrollFocus } from '@thestralui/native/overlay/scroll-focus'
 // The controlled Platform mock deliberately mounts both kinds of host in
 // every project. Install the additional host functions for those branches.
 createThestralUI({ themes: { light: { color: 'black', background: 'white' } } })
-bindStylingPortsNativeHost({ ...native })
+bindStylingPortsNativeHost({ ...native } as Parameters<
+  typeof bindStylingPortsNativeHost
+>[0])
 bindNavigation(navigation)
 bindNavigationFocus(focus)
 bindScrollFocus({ scrollFocus })

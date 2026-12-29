@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   Theme,
   ThestralUIProvider,
@@ -6,8 +6,8 @@ import {
   forceUpdateThemes,
   style,
   useStyle,
-} from '@thestralui/core'
-import { defaultConfig } from '@thestralui/config/v6'
+} from 'thestralui/styling'
+import { defaultConfig } from 'thestralui/presets/v6'
 import { act, render } from '@testing-library/react-native'
 import { Activity, StrictMode } from 'react'
 import { View } from 'react-native'

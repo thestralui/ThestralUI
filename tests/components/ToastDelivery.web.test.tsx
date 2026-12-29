@@ -1,7 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createAnimations } from '@thestralui/animations-css'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { toast, Toast, type ToastRootProps } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createAnimations } from 'thestralui/animations/css'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  toast,
+  Toast,
+  type ToastRootProps,
+} from '@thestralui/ui/components/overlays/toast/index'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'

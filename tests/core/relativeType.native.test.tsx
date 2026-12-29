@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 test('native em measures the final font regardless of argument order', () => {

@@ -1,7 +1,7 @@
 import { a11y } from './glassNativeFixture'
 import { render, act } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { Surface } from 'thestralui'
 import { expect, test } from 'vitest'
 

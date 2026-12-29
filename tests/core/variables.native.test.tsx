@@ -2,10 +2,10 @@ process.env.THESTRALUI_TARGET = 'native'
 
 import { describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
-import { createThestralUI, px } from '../web/src'
-import { themeUpdateStateKey } from '../web/src/helpers/themeUpdateState'
-import { getMergedInlineTheme } from '../web/src/theme-update'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, px } from 'thestralui/styling'
+import { themeUpdateStateKey } from '@thestralui/ui/styling/theme/themeUpdateState'
+import { getMergedInlineTheme } from '../../packages/thestralui/src/setup/styling/theme-update'
 
 const conf = createThestralUI({
   ...getDefaultThestralUIConfig('native'),

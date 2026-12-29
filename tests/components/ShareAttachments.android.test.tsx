@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { shareImages } from '../glass/src/shareImages.android'
+import { shareImages } from '../../packages/platforms/native/src/device/share-images'
 
 test('Android sends local and inline image attachments separately from the URL and text in one chooser', async () => {
   const open = vi.fn().mockResolvedValue({ success: true })

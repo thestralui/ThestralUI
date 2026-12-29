@@ -1,19 +1,19 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   isAndroid,
   setupHooks,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { NativeMenuContext } from '@thestralui/native'
+} from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { NativeMenuContext } from 'thestralui/native'
 import type { ComponentProps } from 'react'
 import { PixelRatio, Pressable, Text, TextInput, type ViewProps } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, expectTypeOf, test, vi } from 'vitest'
-import { getBaseViews } from '../core/src/getBaseViews.native'
-import { applyNativePressTarget } from '../web/src/helpers/pressTarget'
+import { getBaseViews } from '../../packages/platforms/native/src/rendering/base-views'
+import { applyNativePressTarget } from '@thestralui/ui/styling/pressTarget'
 
 setupHooks({ getBaseViews })
 const config = createThestralUI(defaultConfig)

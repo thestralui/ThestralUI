@@ -1,15 +1,15 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { SelectViewportFrame } from '../../ui/select/src/SelectViewport'
+import { SelectViewportFrame } from '@thestralui/ui/components/forms/select/select-viewport'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   StyleObjectProperty,
   StyleObjectValue,
   createThestralUI,
   getConfig,
-} from '../web/src'
+} from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 
 let lightTheme: any

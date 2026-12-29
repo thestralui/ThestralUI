@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest'
 test('importing a mobile compatibility utility does not initialize any native controls', async () => {
   // The shared renderer performs its own setup before the compatibility
   // entry is loaded. Only count platform lookups made by this entry.
-  await import('@thestralui/web')
+  await import('thestralui/styling')
   const reads = new Set<string>()
   const native = await import('react-native')
   const controls = [
@@ -33,7 +33,7 @@ test('importing a mobile compatibility utility does not initialize any native co
   })
   let tree: ReactTestRenderer | undefined
   try {
-    const compat = await import('@thestralui/react-native-web')
+    const compat = await import('thestralui/react-native-web')
     expect(compat.Platform).toBe(native.Platform)
     expect([...reads]).toEqual([])
     const Photo = compat.Image

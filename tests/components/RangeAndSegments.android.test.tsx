@@ -1,8 +1,8 @@
 import './rangeAndSegmentContracts'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, MessageProvider, ThestralUIProvider } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, MessageProvider, ThestralUIProvider } from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

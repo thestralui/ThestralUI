@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
-import { createAnimations } from '@thestralui/animations-css'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { createAnimations } from 'thestralui/animations/css'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   FloatingOverrideContext,
   PopupTriggerMap,
   useHover,
   type Middleware,
-} from '@thestralui/floating'
+} from '../../packages/thestralui/src/setup/positioning/index'
 import {
   Popper,
   PopperAnchor,
@@ -15,7 +15,7 @@ import {
   PopperProviderFast,
   PopperProviderSlow,
   usePopperContext,
-} from '@thestralui/popper'
+} from 'thestralui/unstyled'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI({

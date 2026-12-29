@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { createVariable } from '../web/src/createVariable'
-import { variableToCSS } from '../web/src/helpers/registerCSSVariable'
+import { createVariable } from '@thestralui/ui/styling/createVariable'
+import { variableToCSS } from '../../packages/thestralui/src/setup/styling/helpers/registerCSSVariable'
 
 test(`ensures unitless variables in CSS don't add px suffix`, () => {
   expect(

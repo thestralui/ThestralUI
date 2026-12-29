@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 
-import { defaultConfig } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { themed } from '@thestralui/helpers-icon'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { themed } from '@thestralui/ui/components/media/icon/themed-icon'
 import { render } from '@testing-library/react'
 import type { FC } from 'react'
 import { Button } from 'thestralui'

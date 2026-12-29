@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { createImage, Image } from '@thestralui/image'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { createImage, Image } from '@thestralui/ui/components/media/image/index'
 import { Image as Host, PixelRatio } from 'react-native'
 import { expect, test, vi } from 'vitest'
 
@@ -71,7 +71,9 @@ test('iOS queues each prefetch before reporting the ID and aborts only that requ
     const first = Image.prefetch('https://example.org/a', (id) => ids.push(id))
     // Both package entries can have requests outstanding on the same loader.
     vi.resetModules()
-    const { Image: secondEntry } = await import('@thestralui/image')
+    await import('./configure')
+    const { Image: secondEntry } =
+      await import('@thestralui/ui/components/media/image/index')
     const second = secondEntry.prefetch('https://example.org/b', (id) => {
       ids.push(id)
       Image.abortPrefetch(id)

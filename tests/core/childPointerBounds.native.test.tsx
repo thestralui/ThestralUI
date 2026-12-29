@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
-import { usePointerEvents } from '../web/src/helpers/pointerEvents.native'
+import { usePointerEvents } from '../../packages/thestralui/src/setup/styling/helpers/pointerEvents.native'
 test('a child-originating contact exits and reenters against its measured parent', async () => {
   const enter = vi.fn(),
     leave = vi.fn()

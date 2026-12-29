@@ -1,7 +1,10 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { makeTriggerId, useTabContent } from '@thestralui/tabs-headless'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  makeTriggerId,
+  useTabContent,
+} from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { Tabs } from 'thestralui'
 import { afterEach, expect, test } from 'vitest'
 

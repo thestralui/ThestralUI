@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider, View } from '@thestralui/core'
-import { Progress } from '@thestralui/progress'
-import { RadioGroup } from '@thestralui/radio-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider, View } from 'thestralui/styling'
+import { Progress } from '@thestralui/ui/components/feedback/progress/index'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 

@@ -1,9 +1,9 @@
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
-import { PortalProvider } from '@thestralui/portal'
-import { Sheet } from '@thestralui/sheet'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { PortalProvider } from 'thestralui/unstyled'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { Alert, Keyboard } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -95,7 +95,7 @@ test.each([true, false])(
 )
 
 test('a drawn modal menu isolates its portal while the menu is open', async () => {
-  const { Menu } = await import('@thestralui/menu')
+  const { Menu } = await import('@thestralui/ui/components/overlays/menu/index')
   await act(async () => {
     tree = create(
       <ThestralUIProvider config={config}>

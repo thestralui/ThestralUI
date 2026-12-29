@@ -4,15 +4,15 @@ import { render } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   View,
   createStyledHOC,
   createThestralUI,
   styled,
-} from '../web/src'
-import { getAllRules } from '../web/src/helpers/insertStyleRule'
+} from 'thestralui/styling'
+import { getAllRules } from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 
@@ -82,7 +82,7 @@ describe('styled over a styled HOC shares atomic slots per property', () => {
   })
 })
 
-import { Slot } from '../web/src/views/Slot'
+import { Slot } from '@thestralui/ui/styling/Slot'
 import { vi } from 'vitest'
 
 test('one owner supplied through both sides of a slot attaches and disposes once', () => {

@@ -3,14 +3,14 @@ import {
   StyleObjectProperty,
   StyleObjectPseudo,
   StyleObjectRules,
-} from '@thestralui/helpers'
-import type { TextStyle } from '@thestralui/react-native-types'
+} from 'thestralui/styling'
+import type { TextStyle } from '@thestralui/ui/styling/types/native/index'
 import type { CSSProperties } from 'react'
-import type { GetStyleResult, SplitStyleProps } from '../web/src'
-import { getConfig, getSplitStyles } from '../web/src'
-import { getStyleStaticConfig } from '../web/src/helpers/styleStaticConfig'
-import { defaultComponentState } from '../web/src/defaultComponentState'
-import { mergeComponentProps } from '../web/src/helpers/mergeProps'
+import type { GetStyleResult, SplitStyleProps } from 'thestralui/styling'
+import { getConfig, getSplitStyles } from 'thestralui/styling'
+import { getStyleStaticConfig } from '@thestralui/ui/styling/styleStaticConfig'
+import { defaultComponentState } from '@thestralui/ui/styling/state/defaultComponentState'
+import { mergeComponentProps } from '@thestralui/ui/styling/mergeProps'
 
 const emptyObj = {} as any
 

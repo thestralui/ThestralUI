@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   SystemCard,
@@ -13,7 +13,7 @@ import {
   SystemTabs,
   SystemTextPlaceholder,
   ThestralUIProvider,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -150,7 +150,7 @@ test('core system hosts forward label, shape, placeholder and empty state config
   }
 })
 
-import { ControlInput } from '@thestralui/core'
+import { ControlInput } from 'thestralui/styling'
 test('a standalone iOS radio identifies its actionable cell instead of the list wrapper', async () => {
   let tree!: ReactTestRenderer
   await act(async () => {

@@ -2,12 +2,12 @@ import { Activity, createElement } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 import './glassNativeFixture'
-import { ThestralUIProvider, Theme, createThestralUI } from '@thestralui/core'
-import { defaultConfig } from '@thestralui/config/v6'
-import { Glass } from '@thestralui/glass'
+import { ThestralUIProvider, Theme, createThestralUI } from 'thestralui/styling'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { Glass } from 'thestralui/glass'
 import { SizableText } from 'thestralui'
 
-vi.mock('../glass/dist/esm/nativeModules.native.js', () => ({
+vi.mock('../../packages/thestralui/dist/esm/setup/glass/nativeModules.native.js', () => ({
   loadGlassModules: () => ({
     GlassContainer: (props: Record<string, unknown>) =>
       createElement('GlassContainer', props),

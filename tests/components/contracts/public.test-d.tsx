@@ -16,20 +16,20 @@ import {
   createTokens,
   px,
   type ThestralUIElement,
-} from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
-import { Dismissable } from '@thestralui/dismissable'
-import { focusFocusable, useFocusable } from '@thestralui/focusable'
-import { Image } from '@thestralui/image'
-import { Menu } from '@thestralui/menu'
-import { Input, TextArea } from '@thestralui/input'
-import { Popover } from '@thestralui/popover'
-import { Sheet } from '@thestralui/sheet'
-import { Spacer } from '@thestralui/spacer'
-import { Spinner } from '@thestralui/spinner'
-import { useSwitch } from '@thestralui/switch-headless'
-import { SizableText, Paragraph } from '@thestralui/text'
-import { Tooltip, TooltipGroup } from '@thestralui/tooltip'
+} from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { Dismissable } from 'thestralui/unstyled'
+import { focusFocusable, useFocusable } from 'thestralui/unstyled'
+import { Image } from '@thestralui/ui/components/media/image/index'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { Input, TextArea } from '@thestralui/ui/components/forms/input/index'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
+import { Spacer } from '@thestralui/ui/components/layout/spacer/index'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
+import { useSwitch } from '@thestralui/ui/components/forms/switch/switch.headless'
+import { SizableText, Paragraph } from '@thestralui/ui/components/typography/text/index'
+import { Tooltip, TooltipGroup } from '@thestralui/ui/components/overlays/tooltip/index'
 
 const host = createRef<ThestralUIElement>()
 const wrongHost = createRef<{ unrelated: string }>()
@@ -175,15 +175,12 @@ export const hairline: number = tokens.custom.hairline.val
 const artwork = createTokens({ artwork: { thumbnail: 57 } } as const)
 export const thumbnail: 57 = artwork.artwork.thumbnail.val
 
-type PopupProps = ComponentProps<typeof import('@thestralui/popper').PopperProvider>
-type SelectionProps = ComponentProps<typeof import('@thestralui/select').SelectProvider>
-type PresenceProps = ComponentProps<
-  typeof import('@thestralui/animate-presence').PresenceChild
+type PopupProps = ComponentProps<typeof import('thestralui/unstyled').PopperProvider>
+type SelectionProps = ComponentProps<
+  typeof import('@thestralui/ui/components/forms/select/index').SelectProvider
 >
-type LogoProps = ComponentProps<typeof import('@thestralui/logo').ThestralUILogo>
-type RuntimeProps = ComponentProps<
-  typeof import('@thestralui/web/internal-runtime').ThestralUIProvider
->
+type PresenceProps = ComponentProps<typeof import('thestralui/unstyled').PresenceChild>
+type RuntimeProps = ComponentProps<typeof import('thestralui/styling').ThestralUIProvider>
 
 // Check the installed skin entry as well as the behavior package. An inaccessible
 // deep import in a generated declaration can erase both indexed access types.
@@ -204,7 +201,6 @@ export type InvalidForwardedProps = [
       : false
   >,
   Reject<Includes<ComponentProps<typeof StyledDialog.FocusScope>, 'asChild'>>,
-  Reject<typeof wrongHost extends LogoProps['ref'] ? true : false>,
   Reject<typeof wrongHost extends PopupProps['arrowRef'] ? true : false>,
   Reject<string extends PopupProps['context'] ? true : false>,
   Reject<number extends SelectionProps['value'] ? true : false>,
@@ -215,7 +211,6 @@ export type InvalidForwardedProps = [
 ]
 
 export const arrowHost: PopupProps['arrowRef'] = host
-export const logoHost: LogoProps['ref'] = host
 export const single: SelectionProps['value'] = 'a'
 export const multiple: SelectionProps['value'] = ['a', 'b']
 export const exitProps: PresenceProps['custom'] = { direction: 1 }

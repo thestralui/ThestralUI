@@ -1,12 +1,12 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Portal, PortalProvider } from '@thestralui/portal'
-import { Sheet } from '@thestralui/sheet'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Portal, PortalProvider } from 'thestralui/unstyled'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/index'
 import { Modal } from 'react-native'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { MaterialSheet } from '../sheet/src/materialSheet.native'
+import { MaterialSheet } from '@thestralui/ui/components/overlays/sheet/material-sheet.native'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),

@@ -1,11 +1,12 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import 'thestralui'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   type Font,
   type FontSizeTokens,
   type FontStyleTokens,
   type SizingEnv,
-} from '@thestralui/web'
+} from 'thestralui/styling'
 
 // This consumer checks the built declarations. Keep its app registration
 // separate from the fixture project that tests unregistered sizing.
@@ -16,7 +17,7 @@ const config = createThestralUI({
 })
 
 type LocalConfig = typeof config
-declare module '@thestralui/web' {
+declare module 'thestralui' {
   interface ThestralUICustomConfig extends LocalConfig {}
 }
 

@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   getMedia,
@@ -8,7 +8,7 @@ import {
   View,
   setMediaState,
   updateMediaListeners,
-} from '../web/src'
+} from 'thestralui/styling'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { createImage } from '@thestralui/image'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { createImage } from '@thestralui/ui/components/media/image/index'
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 

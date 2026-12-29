@@ -1,4 +1,7 @@
-import { makeTriggerId, useTabContent } from '@thestralui/tabs-headless'
+import {
+  makeTriggerId,
+  useTabContent,
+} from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { expect, test } from 'vitest'
 
 test('a tab value containing whitespace remains a single label reference', () => {

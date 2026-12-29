@@ -1,12 +1,12 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ContextMenu } from '@thestralui/context-menu'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
 import {
   createThestralUI,
   type ThestralUIElement,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { Menu } from '@thestralui/menu'
-import { DirectionProvider } from '@thestralui/use-direction'
+} from 'thestralui/styling'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { DirectionProvider } from 'thestralui/hooks'
 import { cleanup, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'

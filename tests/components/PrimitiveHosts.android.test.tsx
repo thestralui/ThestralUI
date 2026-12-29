@@ -1,19 +1,19 @@
 import './primitiveHostContracts'
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   MessageProvider,
   Text,
   ThestralUIProvider,
   View,
   createThestralUI,
-} from '@thestralui/core'
-import { Select } from '@thestralui/select'
-import { Toast, toast } from '@thestralui/toast'
+} from 'thestralui/styling'
+import { Select } from '@thestralui/ui/components/forms/select/index'
+import { Toast, toast } from '@thestralui/ui/components/overlays/toast/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
 
 test.each(['light', 'dark'] as const)(
   'Material AlertDialog preserves the %s theme, action roles and dismissal policy',

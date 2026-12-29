@@ -1,4 +1,5 @@
-import { usePullToRefresh } from '@thestralui/glass/native'
+import './configure'
+import { usePullToRefresh } from 'thestralui/glass/native'
 import Renderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

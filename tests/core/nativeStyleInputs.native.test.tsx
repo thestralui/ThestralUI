@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, style, ThestralUIProvider, View } from '../web/src'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, style, ThestralUIProvider, View } from 'thestralui/styling'
 import { Dimensions, PixelRatio, StyleSheet } from 'react-native'
 import { afterEach, expect, test, vi } from 'vitest'
 const base = getDefaultThestralUIConfig('native')

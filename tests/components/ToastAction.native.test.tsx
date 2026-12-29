@@ -1,7 +1,8 @@
-import { getNativeCapabilities } from '@thestralui/constants'
-import { getBurnt } from '@thestralui/native'
+import './configure'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { getBurnt } from 'thestralui/native'
 import { expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),

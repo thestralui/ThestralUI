@@ -1,7 +1,12 @@
-import { createFont, style } from '@thestralui/core'
-import { Paragraph, H1, Heading, SizableText } from '@thestralui/text'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { createFont, style } from 'thestralui/styling'
+import {
+  Paragraph,
+  H1,
+  Heading,
+  SizableText,
+} from '@thestralui/ui/components/typography/text/index'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, test, expect, vi } from 'vitest'
 vi.hoisted(() => {

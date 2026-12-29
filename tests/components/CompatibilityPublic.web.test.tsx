@@ -7,7 +7,7 @@ import {
   type usePressEvents,
   type PressResponderConfig,
 } from 'thestralui/react-native-web'
-import { Text as HostText, View as HostView } from '@thestralui/web'
+import { Text as HostText, View as HostView } from 'thestralui/styling'
 import { expect, expectTypeOf, test } from 'vitest'
 
 test('the compatibility subpath keeps the shared hosts and their renderable child types', () => {

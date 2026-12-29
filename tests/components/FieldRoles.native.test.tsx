@@ -1,8 +1,8 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { GlassButton } from '@thestralui/glass/same-style'
-import { Spinner } from '@thestralui/spinner'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { GlassButton } from 'thestralui/glass/same-style'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 import { afterEach, expect, test, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 afterEach(cleanup)

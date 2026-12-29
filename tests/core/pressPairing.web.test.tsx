@@ -1,9 +1,9 @@
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { Activity } from 'react'
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

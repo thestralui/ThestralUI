@@ -1,7 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { focusFocusable, registerFocusable, useFocusable } from '@thestralui/focusable'
-import { Form, useFormRegistryContext, useFormContext } from '@thestralui/form'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { focusFocusable, registerFocusable, useFocusable } from 'thestralui/unstyled'
+import {
+  Form,
+  useFormRegistryContext,
+  useFormContext,
+} from '@thestralui/ui/components/forms/form/index'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'

@@ -1,14 +1,14 @@
-import type { GetStyleResult } from '@thestralui/web'
+import type { GetStyleResult } from 'thestralui/styling'
 import {
   View,
   createThestralUI,
   createVariable,
   getSplitStyles,
   styled,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { YStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { YStack } from '@thestralui/ui/components/layout/stack/index'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -20,7 +20,8 @@ test('Material section panes retain independent scroll refs inside their own nat
   const options = { scrollTo: vi.fn() }
   let tree!: ReturnType<typeof create>
   try {
-    const { SheetSectionRail } = await import('@thestralui/sheet')
+    const { SheetSectionRail } =
+      await import('@thestralui/ui/components/overlays/sheet/index')
     await act(async () => {
       tree = create(
         <ThestralUIProvider config={config}>

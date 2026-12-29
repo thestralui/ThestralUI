@@ -1,13 +1,13 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { isNativeHost } from './nativeRendererHost'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   ActionPresentationProvider,
   useActionPresentation,
   type PresentationActions,
-} from '@thestralui/glass/same-style'
-import { PortalProvider } from '@thestralui/portal'
+} from 'thestralui/glass/same-style'
+import { PortalProvider } from 'thestralui/unstyled'
 import { createRef, useImperativeHandle } from 'react'
 import { act, create, type ReactTestInstance } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'

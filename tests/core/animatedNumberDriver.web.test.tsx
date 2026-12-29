@@ -2,9 +2,13 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { render } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { createAnimations } from '../animations-css/src'
-import { getDefaultThestralUIConfig } from '../config-default'
-import { ThestralUIProvider, createThestralUI, useAnimatedNumber } from '../web/src'
+import { createAnimations } from '../../packages/thestralui/src/setup/motion/css/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  ThestralUIProvider,
+  createThestralUI,
+  useAnimatedNumber,
+} from 'thestralui/styling'
 
 const config = createThestralUI({
   ...getDefaultThestralUIConfig(),
@@ -23,5 +27,5 @@ test('core CSS driver rejects animated-number hooks with the extras migration', 
         <AnimatedNumberConsumer />
       </ThestralUIProvider>
     )
-  ).toThrow(/@thestralui\/animations-css\/extras/)
+  ).toThrow(/thestralui\/animations\/css/)
 })

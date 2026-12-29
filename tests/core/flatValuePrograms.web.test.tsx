@@ -6,9 +6,9 @@
 // unparseable colon-free strings keep the legacy path.
 
 import { beforeAll, expect, test, vi } from 'vitest'
-import { H4 } from '../../ui/text/src/Headings'
-import config from '../config-default'
-import { Text, View, createThestralUI, styled } from '../web/src'
+import { H4 } from '@thestralui/ui/components/typography/text/headings'
+import config from '@thestralui/test-config'
+import { Text, View, createThestralUI, styled } from 'thestralui/styling'
 import {
   flatValuePrecedenceFixtures,
   reverseFixtureProgram,

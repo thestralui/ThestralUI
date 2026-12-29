@@ -1,8 +1,8 @@
 import { requireStyleResult } from './utils'
-import { Text, View, createThestralUI, getSplitStyles } from '@thestralui/core'
+import { Text, View, createThestralUI, getSplitStyles } from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

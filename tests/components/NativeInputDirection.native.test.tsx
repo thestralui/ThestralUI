@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Select } from '@thestralui/select'
-import { ToggleGroup } from '@thestralui/toggle-group'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Select } from '@thestralui/ui/components/forms/select/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import { DirectionProvider } from 'thestralui/hooks'
 import {
   act,
   create,

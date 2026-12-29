@@ -1,12 +1,20 @@
 import '@testing-library/jest-dom'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render, fireEvent, waitFor } from '@testing-library/react'
 import { test, expect, vi } from 'vitest'
-import { MapGestureFrame } from '../glass/src/MapGestureFrame'
-import { PortableMap } from '../glass/src/PortableMap'
-import { mapPoint, mapZoom, tileWindow, validMarker } from '../glass/src/mapProjection'
-import { LivePhoto, SystemServiceButton } from '../glass/src/SystemServices'
+import { MapGestureFrame } from '@thestralui/ui/components/media/map/map-gesture-frame'
+import { PortableMap } from '@thestralui/ui/components/media/map/portable-map'
+import {
+  mapPoint,
+  mapZoom,
+  tileWindow,
+  validMarker,
+} from '@thestralui/ui/components/media/map/map-projection'
+import {
+  LivePhoto,
+  SystemServiceButton,
+} from '@thestralui/ui/components/actions/system-service-button/system-services'
 
 test('portable media and services render the supplied accessible alternatives', () => {
   const choose = vi.fn()
@@ -74,7 +82,8 @@ test('map tiles wrap the date line, clamp to the poles and reject invalid places
 })
 
 test('a bundled service area fills a wide viewport and constrains pan and zoom to its bounds', async () => {
-  const { fitMapCamera } = await import('../glass/src/mapProjection')
+  const { fitMapCamera } =
+    await import('@thestralui/ui/components/media/map/map-projection')
   const image = {
     source: 'area.webp',
     columns: 4,
@@ -95,7 +104,8 @@ test('a bundled service area fills a wide viewport and constrains pan and zoom t
 })
 
 test('visible pins group at browse scale and can be opened individually after zooming', async () => {
-  const { visibleMapPins } = await import('../glass/src/mapProjection')
+  const { visibleMapPins } =
+    await import('@thestralui/ui/components/media/map/map-projection')
   const camera = { ...mapPoint(19, 72, 13), zoom: 13 }
   const marker = { id: 'a', title: 'A', latitude: 19, longitude: 72 }
   const markers = [
@@ -112,7 +122,8 @@ test('visible pins group at browse scale and can be opened individually after zo
 })
 
 test('browse map clusters merge diagonal touch bounds and remain distinct from adjacent pins', async () => {
-  const { visibleMapPins } = await import('../glass/src/mapProjection')
+  const { visibleMapPins } =
+    await import('@thestralui/ui/components/media/map/map-projection')
   const zoom = 13
   const camera = { ...mapPoint(0, 0, zoom), zoom }
   const units = 360 / (256 * 2 ** zoom)

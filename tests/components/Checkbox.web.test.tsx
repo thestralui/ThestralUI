@@ -2,8 +2,8 @@
 import '@testing-library/jest-dom'
 import 'vitest-axe/extend-expect'
 
-import { Checkbox } from '@thestralui/checkbox'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   View,
   ThestralUIProvider,
@@ -11,7 +11,7 @@ import {
   style,
   styled,
   withStaticProperties,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import type { RenderResult } from '@testing-library/react'
 import { fireEvent, render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vitest } from 'vitest'

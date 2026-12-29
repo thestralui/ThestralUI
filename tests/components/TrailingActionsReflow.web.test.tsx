@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
-import { defaultConfig } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { fireEvent, render, waitFor, within } from '@testing-library/react'
 import { ListItem } from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -8,7 +8,7 @@ import TrailingActionsCase, {
   region,
   subtitle,
   title,
-} from '../../../ci/probes/i18n/TrailingActionsCase'
+} from '../../ci/probes/i18n/TrailingActionsCase'
 
 const config = createThestralUI(defaultConfig)
 

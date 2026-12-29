@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
@@ -27,7 +27,8 @@ test('the drag-aware Material frame preserves the sheet ref and the original lay
   const ref = vi.fn()
   let tree!: ReturnType<typeof create>
   try {
-    const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
+    const { MaterialSheet } =
+      await import('@thestralui/ui/components/overlays/sheet/material-sheet.native')
     const scene = (props: { modal?: boolean; disableRemoveScroll?: boolean }) => (
       <ThestralUIProvider config={config}>
         <MaterialSheet

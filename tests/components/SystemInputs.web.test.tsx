@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 import { render, fireEvent } from '@testing-library/react'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   SystemColorWell,
   SystemDatePicker,
@@ -10,9 +10,9 @@ import {
   SystemSlider,
   SystemStepper,
   SystemToggle,
-} from '@thestralui/glass/native'
+} from 'thestralui/glass/native'
 import { expect, test, vi } from 'vitest'
-import { inputRange } from '../glass/src/inputControlModel'
+import { inputRange } from '../../packages/core/src/controls/range'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 const options = [
@@ -133,7 +133,7 @@ test('numeric values clamp, snap to fractional intervals and tolerate degenerate
 })
 
 test('web inputs inherit the shared family and the wide role in rem', async () => {
-  const { TypographyProvider } = await import('@thestralui/web/typography')
+  const { TypographyProvider } = await import('thestralui/styling')
   const scene = render(
     <ThestralUIProvider config={config}>
       <TypographyProvider platform="web" wide bodyFamily="Georgia">
@@ -156,7 +156,7 @@ test('web inputs inherit the shared family and the wide role in rem', async () =
 })
 
 test('a switch keeps a full touch target as the app enlarges label text', async () => {
-  const { TypographyProvider } = await import('@thestralui/web/typography')
+  const { TypographyProvider } = await import('thestralui/styling')
   const scene = render(
     <ThestralUIProvider config={config}>
       <TypographyProvider platform="web" scale={3}>
@@ -171,7 +171,7 @@ test('a switch keeps a full touch target as the app enlarges label text', async 
 })
 
 test('a closed picker leaves room for enlarged labels and keeps the native RTL selection', async () => {
-  const { TypographyProvider } = await import('@thestralui/web/typography')
+  const { TypographyProvider } = await import('thestralui/styling')
   const scene = render(
     <ThestralUIProvider config={config}>
       <TypographyProvider platform="web" scale={3}>

@@ -1,11 +1,14 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Form } from '@thestralui/form'
-import { Collapsible } from '@thestralui/collapsible'
-import { Dialog } from '@thestralui/dialog'
-import { ToggleGroup } from '@thestralui/toggle-group'
-import { ToastCloseFrame, ToastActionFrame } from '../toast/src/ToastItemFrame'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Form } from '@thestralui/ui/components/forms/form/index'
+import { Collapsible } from '@thestralui/ui/components/data-display/collapsible/index'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import {
+  ToastCloseFrame,
+  ToastActionFrame,
+} from '@thestralui/ui/components/overlays/toast/toast-item-frame'
 import { createPortal } from 'react-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 

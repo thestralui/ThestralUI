@@ -16,6 +16,9 @@ export default mergeConfig(
         async resolveId(id, importer) {
           if (!importer || !id.startsWith('.')) return
           const path = relative(ui, resolve(dirname(importer), id))
+          if (path.endsWith('/navigation-tabs/tabs.js')) {
+            return resolve(ui, path.slice(0, -3) + '.tsx')
+          }
           // Explicit browser tab imports exercise the drawn branches even in
           // the native projects. Preserve their browser implementation siblings.
           if (importer.endsWith('/navigation-tabs/tabs.tsx')) {

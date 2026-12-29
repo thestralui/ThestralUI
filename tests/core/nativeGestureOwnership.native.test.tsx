@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { expect, test, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 test('press feedback alone does not claim an actionable ancestor’s responder', () => {

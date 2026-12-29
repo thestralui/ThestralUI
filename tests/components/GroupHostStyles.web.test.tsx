@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { test, expect } from 'vitest'
-import { XGroup } from '@thestralui/group'
+import { XGroup } from '@thestralui/ui/components/layout/group/index'
 const config = createThestralUI(getDefaultThestralUIConfig())
 
 test('raw DOM controls receive connecting edges through style', () => {

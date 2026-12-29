@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
 import { useEffect, useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
-import { MaterialSheet } from '../sheet/src/materialSheet.native'
+import { MaterialSheet } from '@thestralui/ui/components/overlays/sheet/material-sheet.native'
 
 test('a refused Material dismissal reissues isOpen without remounting the editor', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))

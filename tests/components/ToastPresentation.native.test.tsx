@@ -1,22 +1,26 @@
-import { getBurnt } from '@thestralui/native'
+import './configure'
+import { getBurnt } from 'thestralui/native'
 import { expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
 
 const addListener = vi.hoisted(() => vi.fn())
 const dismissToastAsync = vi.hoisted(() => vi.fn())
-vi.mock('@thestralui/constants', async (load) => {
-  const original = await load<typeof import('@thestralui/constants')>()
-  return {
-    ...original,
-    getNativeCapabilities() {
-      const capabilities = original.getNativeCapabilities()
-      return {
-        ...capabilities,
-        modules: { ...capabilities.modules, Burnt: { addListener, dismissToastAsync } },
-      }
-    },
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => {
+    const original = await load<typeof import('thestralui/styling')>()
+    return {
+      ...original,
+      getNativeCapabilities() {
+        const capabilities = original.getNativeCapabilities()
+        return {
+          ...capabilities,
+          modules: { ...capabilities.modules, Burnt: { addListener, dismissToastAsync } },
+        }
+      },
+    }
   }
-})
+)
 
 test('replacement and root disposal dismiss the matching iOS indicator without closing alerts', () => {
   const burnt = getBurnt()

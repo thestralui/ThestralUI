@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, Theme, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, Theme, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

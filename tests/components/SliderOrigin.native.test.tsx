@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)

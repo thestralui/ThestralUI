@@ -3,9 +3,9 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test } from 'vitest'
 const load = createRequire(import.meta.url)
 test('the prebuilt native bundle and individual packages share theme and portal providers', async () => {
-  const native = load('thestralui/native-test') as typeof import('thestralui')
-  const core = load('@thestralui/core') as typeof import('@thestralui/core')
-  const portal = load('@thestralui/portal') as typeof import('@thestralui/portal')
+  const native = load('@thestralui/test-native/entry') as typeof import('thestralui')
+  const core = load('thestralui/styling') as typeof import('thestralui/styling')
+  const portal = load('thestralui/unstyled') as typeof import('thestralui/unstyled')
   const config = native.createThestralUI({
     themes: { light: { background: '#fff' }, dark: { background: '#111' } },
   })

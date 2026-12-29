@@ -1,14 +1,17 @@
 import { act, render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { createThestralUI, ThestralUIProvider, useTheme, Theme } from '../web/src'
-import { ThemeUpdate } from '../web/src/theme-update'
-vi.mock('@thestralui/constants', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@thestralui/constants')>()),
+import { createThestralUI, ThestralUIProvider, useTheme, Theme } from 'thestralui/styling'
+import { ThemeUpdate } from '../../packages/thestralui/src/setup/styling/theme-update'
+vi.mock('@thestralui/ui/runtime/environment', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@thestralui/ui/runtime/environment')>()),
   supportsDynamicColorIOS: true,
 }))
-vi.mock('../web/src/hooks/doesRootSchemeMatchSystem', () => ({
-  doesRootSchemeMatchSystem: () => true,
-}))
+vi.mock(
+  '../../packages/thestralui/src/setup/styling/hooks/doesRootSchemeMatchSystem',
+  () => ({
+    doesRootSchemeMatchSystem: () => true,
+  })
+)
 const config = createThestralUI({
   settings: { optimizeFor: 'updates', fastSchemeChange: true },
   themes: {

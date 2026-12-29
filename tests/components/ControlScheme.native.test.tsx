@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Select } from '@thestralui/select'
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Select } from '@thestralui/ui/components/forms/select/index'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 vi.mock('react-native', async (load) => ({

@@ -1,8 +1,8 @@
-import { createModifierRegistry } from '@thestralui/style-grammar/tooling'
+import { createModifierRegistry } from '@thestralui/tailwind/tooling'
 import { beforeAll, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { View, createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { View, createThestralUI } from 'thestralui/styling'
 import { simplifiedGetSplitStyles } from './utils'
 
 beforeAll(() => {

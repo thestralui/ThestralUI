@@ -1,13 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import {
   ActionPresentationProvider,
   useActionPresentation,
   type DialogResult,
   type PresentationActions,
   type ShareResult,
-} from '@thestralui/glass/action'
+} from 'thestralui/glass/action'
 import { createRef, useImperativeHandle } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -188,9 +188,9 @@ test('each native presentation fails on first request without drawing a substitu
   try {
     vi.resetModules()
     const { ActionPresentationProvider: Provider, useActionPresentation: useActions } =
-      await import('@thestralui/glass/action')
+      await import('thestralui/glass/action')
     const { ThestralUIProvider: Root, createThestralUI: makeConfig } =
-      await import('@thestralui/core')
+      await import('thestralui/styling')
     const fresh = makeConfig(getDefaultThestralUIConfig('native'))
     const handle = createRef<PresentationActions>()
     function Consumer() {

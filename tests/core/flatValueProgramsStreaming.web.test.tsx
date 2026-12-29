@@ -5,8 +5,13 @@ import { Suspense } from 'react'
 import { renderToPipeableStream } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { ThestralUIProvider, Text, createThestralUI, getSplitStyles } from '../web/src'
+import config from '@thestralui/test-config'
+import {
+  ThestralUIProvider,
+  Text,
+  createThestralUI,
+  getSplitStyles,
+} from 'thestralui/styling'
 import { exposeClassProperties } from './utils'
 
 /**

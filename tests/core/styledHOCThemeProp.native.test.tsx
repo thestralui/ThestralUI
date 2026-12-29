@@ -1,6 +1,6 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 import {
@@ -9,7 +9,7 @@ import {
   createStyledHOC,
   createThestralUI,
   styled,
-} from '../web/src'
+} from 'thestralui/styling'
 
 // a theme prop on a styled HOC (styled(Button, ...)) themes the wrapper's own
 // styles too. on native they resolve to values in the wrapper, so it has to

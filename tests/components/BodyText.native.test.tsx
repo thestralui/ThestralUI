@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   ThestralUIProvider,
@@ -7,7 +7,7 @@ import {
   getNativeCapabilities,
   _withStableStyle,
   Theme,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import {
   Anchor,
   Label,
@@ -24,6 +24,10 @@ const android = vi.hoisted(() => {
   require('react-native').Platform.OS = os
   return os === 'android'
 })
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  Platform: require('react-native').Platform,
+}))
 
 test('plain labels use system type and text keeps app-supplied metrics', () => {
   const app = render(

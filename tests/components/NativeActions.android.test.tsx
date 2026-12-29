@@ -1,7 +1,7 @@
 import './nativeMenuContracts'
 import { mountPresentation } from './nativePresentationContracts'
-import { getNativeCapabilities } from '@thestralui/constants'
-import type { DialogResult } from '@thestralui/glass/action'
+import { getNativeCapabilities } from 'thestralui/styling'
+import type { DialogResult } from 'thestralui/glass/action'
 import { expect, test } from 'vitest'
 
 test('the action hosts are mounted against Android', () => {

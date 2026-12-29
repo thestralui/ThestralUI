@@ -4,17 +4,17 @@
  */
 
 import { describe, expect, test } from 'vitest'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
 
-import { thestraluiToTailwind } from '../../../devtools/cli/to-tailwind/src/transform'
-import { defaultMediaKeys } from '@thestralui/style-grammar/tooling'
+import { thestraluiToTailwind } from '../../devtools/cli/src/tailwind/transform'
+import { defaultMediaKeys } from '@thestralui/tailwind/tooling'
 
 const cls = (out: string) => /className="([^"]*)"/.exec(out)?.[1] ?? ''
 const convert = (s: string, o?: any) =>
   cls(thestraluiToTailwind(s, { renameComponents: false, ...o }))
 
 describe('media default keys parity — fallback set covers the canonical config media', () => {
-  test('every @thestralui/config v6 media key is in defaultMediaKeys (no silent drop)', () => {
+  test('every thestralui/presets/v6 media key is in defaultMediaKeys (no silent drop)', () => {
     const missing = Object.keys((v6 as any).media).filter(
       (k) => !defaultMediaKeys.includes(k)
     )

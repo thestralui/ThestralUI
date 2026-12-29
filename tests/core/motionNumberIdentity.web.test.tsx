@@ -1,4 +1,4 @@
-import { createAnimations } from '@thestralui/animations-motion'
+import { createAnimations } from 'thestralui/animations/motion'
 import { renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
 

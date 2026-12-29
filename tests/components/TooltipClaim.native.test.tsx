@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Tooltip } from '@thestralui/tooltip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Tooltip } from '@thestralui/ui/components/overlays/tooltip/index'
 import { test, expect, vi } from 'vitest'
 
 vi.hoisted(() => {

@@ -1,9 +1,9 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { getSafeArea } from '@thestralui/native'
-import { KeyboardAvoidingView as SheetKeyboardAvoidingView } from '@thestralui/sheet/keyboard-avoiding-view'
-import { useKeyboardFrame } from '@thestralui/web/keyboard-frame'
-import { useKeyboardVisible } from '@thestralui/use-keyboard-visible'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { getSafeArea } from 'thestralui/native'
+import { KeyboardAvoidingView as SheetKeyboardAvoidingView } from '@thestralui/ui/components/overlays/sheet/keyboard'
+import { useKeyboardFrame } from '@thestralui/ui/runtime/hook-ports'
+import { useKeyboardVisible } from 'thestralui/hooks'
 import {
   act,
   cleanup,

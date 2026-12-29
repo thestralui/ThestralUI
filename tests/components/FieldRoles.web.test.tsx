@@ -1,8 +1,8 @@
 import { cleanup, render } from '@testing-library/react'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { H1, Spinner } from 'thestralui'
-import { Form } from '@thestralui/form'
+import { Form } from '@thestralui/ui/components/forms/form/index'
 import { afterEach, expect, test, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig())
 afterEach(cleanup)

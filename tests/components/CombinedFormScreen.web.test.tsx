@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
-import { toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
+import { toast } from '@thestralui/ui/components/overlays/toast/index'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { CombinedFormScreen } from '../../../apps/harness/src/usecases/CombinedFormScreen'
+import { CombinedFormScreen } from '../../apps/harness/src/usecases/CombinedFormScreen'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
-import { Toast, toast, useToasts } from '@thestralui/toast'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
+import { Toast, toast, useToasts } from '@thestralui/ui/components/overlays/toast/index'
 import { expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)

@@ -1,5 +1,5 @@
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   allPortalHosts,
   portalListeners,
@@ -7,7 +7,7 @@ import {
   PortalHost,
   PortalItem,
   PortalProvider,
-} from '@thestralui/portal'
+} from 'thestralui/unstyled'
 import { cleanup, render } from '@testing-library/react'
 import { Activity, useEffect, useLayoutEffect, useRef } from 'react'
 import { afterEach, expect, test } from 'vitest'
@@ -158,7 +158,7 @@ test('pauses portaled child effects when only the host Activity hides', () => {
 })
 
 test('hides content portaled to the document when the owning route hides', async () => {
-  const { Portal } = await import('@thestralui/portal')
+  const { Portal } = await import('thestralui/unstyled')
   const content = (visible: boolean) => (
     <ThestralUIProvider config={config} defaultTheme="light">
       <Activity mode={visible ? 'visible' : 'hidden'}>
@@ -177,7 +177,7 @@ test('hides content portaled to the document when the owning route hides', async
 })
 
 test('a button in a portaled panel is independent of its trigger button', async () => {
-  const { Portal } = await import('@thestralui/portal')
+  const { Portal } = await import('thestralui/unstyled')
   const { Button } = await import('thestralui')
   const view = render(
     <ThestralUIProvider config={config}>
@@ -213,8 +213,8 @@ test('removing the latest same-name host restores the previous destination', () 
   expect(view.getByTestId('first').textContent).toBe('Hours')
 })
 test('a body portal replays the local RTL direction on its host', async () => {
-  const { DirectionProvider } = await import('@thestralui/use-direction')
-  const { Portal } = await import('@thestralui/portal')
+  const { DirectionProvider } = await import('thestralui/hooks')
+  const { Portal } = await import('thestralui/unstyled')
   const view = render(
     <ThestralUIProvider config={config}>
       <DirectionProvider dir="rtl">

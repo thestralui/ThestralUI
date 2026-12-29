@@ -1,12 +1,15 @@
 import React from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test } from 'vitest'
-import { SheetProvider, useSheetContext } from '../sheet/src/SheetContext'
-import { SheetController } from '../sheet/src/SheetController'
-import type { SheetProps } from '../sheet/src/types'
-import type { SheetContextValue } from '../sheet/src/useSheetProviderProps'
-import { useSheetOpenState } from '../sheet/src/useSheetOpenState'
-import { useSheetController } from '../sheet/src/useSheetController'
+import {
+  SheetProvider,
+  useSheetContext,
+} from '@thestralui/ui/components/overlays/sheet/sheet-context'
+import { SheetController } from '@thestralui/ui/components/overlays/sheet/sheet-controller'
+import type { SheetProps } from '@thestralui/ui/components/overlays/sheet/sheet.types'
+import type { SheetContextValue } from '@thestralui/ui/components/overlays/sheet/use-sheet-provider-props'
+import { useSheetOpenState } from '@thestralui/ui/components/overlays/sheet/use-sheet-open-state'
+import { useSheetController } from '@thestralui/ui/components/overlays/sheet/use-sheet-controller'
 
 function createSheetContextValue(open: boolean): SheetContextValue {
   return {

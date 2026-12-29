@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Tooltip } from '@thestralui/tooltip'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Tooltip } from '@thestralui/ui/components/overlays/tooltip/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ReactNode } from 'react'
@@ -74,7 +74,7 @@ test('a passive wrapper delegates the hint to the actual control', async () => {
   expect(target().accessibilityHint).toBe('Print report')
 })
 
-import { TooltipSimple } from '@thestralui/tooltip'
+import { TooltipSimple } from '@thestralui/ui/components/overlays/tooltip/index'
 
 test('the number zero supplies a tooltip just like any other count', async () => {
   await mount(

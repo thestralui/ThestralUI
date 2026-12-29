@@ -1,10 +1,10 @@
 import { beforeAll, expect, test } from 'vitest'
 
-import { disableAnimationProps } from '@thestralui/animations-motion'
-import config from '../config-default'
-import { Text, View, createThestralUI, getSplitStyles } from '../web/src'
-import { defaultComponentState } from '../web/src/defaultComponentState'
-import { styleToCSS } from '../web/src/helpers/getCSSStylesAtomic'
+import { disableAnimationProps } from 'thestralui/animations/motion'
+import config from '@thestralui/test-config'
+import { Text, View, createThestralUI, getSplitStyles } from 'thestralui/styling'
+import { defaultComponentState } from '@thestralui/ui/styling/state/defaultComponentState'
+import { styleToCSS } from '@thestralui/ui/styling/getCSSStylesAtomic'
 import { createMockAnimationDriver } from './mockAnimationDriver'
 import { getStyleValue, simplifiedGetSplitStyles } from './utils'
 

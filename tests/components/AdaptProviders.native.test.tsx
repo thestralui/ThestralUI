@@ -1,6 +1,10 @@
-import { Adapt, AdaptParent, AdaptPortalContents } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, MessageProvider, useMessages } from '@thestralui/core'
+import {
+  Adapt,
+  AdaptParent,
+  AdaptPortalContents,
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, MessageProvider, useMessages } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect } from 'vitest'
 createThestralUI(getDefaultThestralUIConfig('native'))

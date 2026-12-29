@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
 import { ScrollView } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test } from 'vitest'
@@ -40,7 +40,8 @@ test('a fitted dialog requests presentation immediately but distinguishes pendin
 })
 
 test('an empty fitted dialog commits an explicit zero instead of waiting for missing content', async () => {
-  const { SystemPresentation } = await import('../sheet/src/system-presentation.native')
+  const { SystemPresentation } =
+    await import('@thestralui/ui/components/overlays/presentation/system-presentation.native')
   let tree!: ReactTestRenderer
   try {
     await act(async () => {
@@ -65,7 +66,8 @@ test('an empty fitted dialog commits an explicit zero instead of waiting for mis
 })
 
 test('each presentation owner accepts one physical removal per window lifetime', async () => {
-  const { SystemPresentation } = await import('../sheet/src/system-presentation.native')
+  const { SystemPresentation } =
+    await import('@thestralui/ui/components/overlays/presentation/system-presentation.native')
   const removals: string[] = []
   const scene = (lowerOpen: boolean, upperOpen: boolean) => (
     <ThestralUIProvider config={config}>

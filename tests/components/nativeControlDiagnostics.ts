@@ -5,7 +5,7 @@ export const nativeFailureSignal =
 
 // Subscribe after the fixture resets modules and installs its device registry.
 export async function collectNativeFailures() {
-  const { onNativeControlFailure } = await import('@thestralui/constants')
+  const { onNativeControlFailure } = await import('thestralui/styling')
   const messages: string[] = []
   const stop = onNativeControlFailure(({ message }) => {
     messages.push(message)

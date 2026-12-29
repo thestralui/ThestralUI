@@ -1,11 +1,11 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { PortalProvider, PortalItem } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { PortalProvider, PortalItem } from 'thestralui/unstyled'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
 const pending = vi.hoisted(() => [] as Array<() => void>)
-vi.mock('@thestralui/start-transition', () => ({
+vi.mock('thestralui/hooks', () => ({
   startTransition: (next: () => void) => pending.push(next),
 }))
 

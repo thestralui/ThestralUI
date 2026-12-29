@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { createCSSVariable } from '../core/src'
-import { variableToString } from '../web/src/createVariable'
+import { createCSSVariable } from '../../packages/thestralui/src/entries/styling'
+import { variableToString } from '@thestralui/ui/styling/createVariable'
 
 test('name with .', () => {
   expect(createCSSVariable('yellow.10')).toBe('var(--yellow--10)')

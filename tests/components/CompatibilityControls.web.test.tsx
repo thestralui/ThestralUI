@@ -1,3 +1,4 @@
+import './configure'
 import { createRef, type ComponentRef } from 'react'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import {
@@ -8,7 +9,7 @@ import {
   StyleSheet,
   Switch,
   TextInput,
-} from '@thestralui/react-native-web'
+} from 'thestralui/react-native-web'
 import { afterEach, expect, test, vi } from 'vitest'
 
 afterEach(cleanup)

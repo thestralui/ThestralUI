@@ -11,12 +11,12 @@ import { beforeAll, describe, expect, test, vi } from 'vitest'
 process.env.THESTRALUI_TARGET = 'native'
 
 // Import directly from source so mocks apply
-import { View, createThestralUI } from '../web/src'
-import { getSplitStyles } from '../web/src/helpers/getSplitStyles'
+import { View, createThestralUI } from 'thestralui/styling'
+import { getSplitStyles } from '@thestralui/ui/styling/getSplitStyles'
 
-// Mock @thestralui/constants to simulate Android environment
-vi.mock('@thestralui/constants', async () => {
-  const actual = await vi.importActual('@thestralui/constants')
+// Mock thestralui/styling to simulate Android environment
+vi.mock('@thestralui/ui/runtime/environment', async () => {
+  const actual = await vi.importActual('@thestralui/ui/runtime/environment')
   return {
     ...actual,
     isAndroid: true,
@@ -29,7 +29,7 @@ vi.mock('@thestralui/constants', async () => {
   }
 })
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { render, fireEvent } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
 

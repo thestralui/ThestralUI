@@ -1,12 +1,13 @@
-import { Menu as Compound } from '@thestralui/menu'
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { Menu as Compound } from '@thestralui/ui/components/overlays/menu/index'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { createRef, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
-import { createComposeMenu } from '../../core/native/src/expoComposeMenu.native'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
+import { createComposeMenu } from '../../packages/thestralui/src/setup/native/expoComposeMenu.native'
 let tree: ReactTestRenderer
 afterEach(async () => {
   await act(async () => tree?.unmount())

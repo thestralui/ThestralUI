@@ -14,7 +14,7 @@ test.each(['ios', 'android'] as const)(
       'light',
       undefined,
       async (_Glass, View) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
+        const { GlassButton } = await import('thestralui/glass/action')
         return (
           <View width={124}>
             <GlassButton

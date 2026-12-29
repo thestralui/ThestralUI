@@ -1,20 +1,27 @@
 import { fireEvent, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
-import { PortalProvider } from '@thestralui/portal'
-import { Sheet, setupNativeSheet, useSheetContext } from '@thestralui/sheet'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { PortalProvider } from 'thestralui/unstyled'
+import {
+  Sheet,
+  setupNativeSheet,
+  useSheetContext,
+} from '@thestralui/ui/components/overlays/sheet/index'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { Text as NativeText } from 'react-native'
-import { SheetProvider } from '../sheet/src/SheetContext'
-import { SheetScrollView } from '../sheet/src/SheetScrollView'
-import { SafeAreaInsetsContext } from '../sheet/src/useSafeAreaInsets.native'
-import { getDirectShare, getWindowAlert } from '../glass/src/presentationHost.native'
+import { SheetProvider } from '@thestralui/ui/components/overlays/sheet/sheet-context'
+import { SheetScrollView } from '@thestralui/ui/components/overlays/sheet/sheet-scroll-view'
+import { SafeAreaInsetsContext } from '@thestralui/ui/components/overlays/sheet/use-safe-area-insets.native'
+import {
+  getDirectShare,
+  getWindowAlert,
+} from '@thestralui/ui/components/overlays/presentation/presentation-host.native'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { act, create, type ReactTestInstance } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
-import { MaterialSheet } from '../sheet/src/materialSheet.native'
+import { MaterialSheet } from '@thestralui/ui/components/overlays/sheet/material-sheet.native'
 // The native test harness provides separate ESM and CommonJS context objects.
 // Mount the same optional peer instance that Metro resolves for MaterialSheet.
 const { SafeAreaFrameContext } =
@@ -1150,13 +1157,17 @@ test('the default Android chooser receives the preview title and all text items'
 })
 
 // Each fixture models a separate activity launch with its own native registry.
-vi.mock('@thestralui/core', async (load) => {
-  const actual = await load<typeof import('@thestralui/core')>()
-  return {
-    ...actual,
-    getNativeCapabilities: () => ({
-      ...actual.getNativeCapabilities(),
-      modules: (globalThis as any).expo?.modules ?? {},
-    }),
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => {
+    const actual =
+      await load<typeof import('../../packages/thestralui/src/setup/constants/index')>()
+    return {
+      ...actual,
+      getNativeCapabilities: () => ({
+        ...actual.getNativeCapabilities(),
+        modules: (globalThis as any).expo?.modules ?? {},
+      }),
+    }
   }
-})
+)

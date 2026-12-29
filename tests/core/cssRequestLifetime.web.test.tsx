@@ -1,11 +1,14 @@
 // @vitest-environment node
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { AsyncResource } from 'node:async_hooks'
 import { setTimeout as delay } from 'node:timers/promises'
 import { expect, test } from 'vitest'
-import { createThestralUI, withCSSRequest } from '../web/src'
-import { getAllRules, updateRules } from '../web/src/helpers/insertStyleRule'
-import { mutateThemes } from '../theme/src/_mutateTheme'
+import { createThestralUI, withCSSRequest } from 'thestralui/styling'
+import {
+  getAllRules,
+  updateRules,
+} from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
+import { mutateThemes } from '@thestralui/ui/styling/theme/_mutateTheme'
 
 test('interleaved server extractions cannot consume one another’s styles', () => {
   const config = createThestralUI(getDefaultThestralUIConfig('web'))

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Slot, ThestralUIProvider, View } from '@thestralui/core'
-import { Image } from '@thestralui/image'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Slot, ThestralUIProvider, View } from 'thestralui/styling'
+import { Image } from '@thestralui/ui/components/media/image/index'
 import { AlertDialog, Fieldset, Form } from 'thestralui'
 import { afterEach, expect, test, vi } from 'vitest'
 

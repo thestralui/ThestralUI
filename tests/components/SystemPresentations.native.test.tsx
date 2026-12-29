@@ -1,13 +1,13 @@
 import { createRef, useImperativeHandle, type Ref } from 'react'
 import { act, create } from 'react-test-renderer'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getNativeCapabilities } from 'thestralui/styling'
 import {
   ActionPresentationProvider,
   useActionPresentation,
   type PresentationActions,
-} from '@thestralui/glass/action'
+} from 'thestralui/glass/action'
 import { expect, test, vi } from 'vitest'
 
 vi.mock('react-native', async (original) => {
@@ -25,7 +25,7 @@ test('missing UIKit presentation hosts fail before an action can draw a JS surfa
   vi.resetModules()
   vi.stubGlobal('expo', { modules: { ThestralGlass: { liquidGlassActive: false } } })
   try {
-    const { validateNativeControls } = await import('@thestralui/constants')
+    const { validateNativeControls } = await import('thestralui/styling')
     for (const name of ['Alert', 'AlertTextField', 'ActionSheet', 'ShareSheet'] as const)
       expect(() => validateNativeControls([name])).toThrow(
         new RegExp(name + '.*ios.*ThestralPresentation')

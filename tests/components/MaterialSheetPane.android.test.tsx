@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import type { FormSheetProps } from 'react-native-screens/experimental'
 import { expect, test, vi } from 'vitest'
@@ -20,7 +20,8 @@ test('Material sheet names its pane without repeating the heading as a focusable
   const Host = ({ children }: FormSheetProps) => <>{children}</>
   let tree!: ReturnType<typeof create>
   try {
-    const { MaterialSheet } = await import('../sheet/src/materialSheet.native')
+    const { MaterialSheet } =
+      await import('@thestralui/ui/components/overlays/sheet/material-sheet.native')
     const scene = (title?: string) => (
       <ThestralUIProvider config={config}>
         <MaterialSheet

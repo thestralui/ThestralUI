@@ -1,7 +1,10 @@
 import { createRef, type ComponentProps, type SyntheticEvent } from 'react'
-import type { ThestralUIElement } from '@thestralui/core'
-import { createImage, Image } from '@thestralui/image'
-import type { ImageErrorEvent, ImageLoadEvent } from '@thestralui/react-native-types'
+import type { ThestralUIElement } from 'thestralui/styling'
+import { createImage, Image } from '@thestralui/ui/components/media/image/index'
+import type {
+  ImageErrorEvent,
+  ImageLoadEvent,
+} from '@thestralui/ui/styling/types/native/index'
 
 const measured = createRef<ThestralUIElement>()
 ;<Image ref={measured} />
@@ -14,12 +17,13 @@ const measured = createRef<ThestralUIElement>()
 />
 Image.prefetch('/poster.png', (id: number) => Image.abortPrefetch(id))
 
-const Poster = createImage({
-  Component: (_props: {
-    token: string
-    source?: { uri: string; cacheKey: string } | string
-    cachePolicy?: 'disk'
-  }) => null,
+const PosterComponent = (_props: {
+  token: string
+  source?: { uri: string; cacheKey: string } | string
+  cachePolicy?: 'disk'
+}) => null
+const Poster: ReturnType<typeof createImage<typeof PosterComponent>> = createImage({
+  Component: PosterComponent,
 })
 ;<Poster token="secret" source={{ uri: 'photo', cacheKey: 'local' }} cachePolicy="disk" />
 ;<Poster token="secret" source="photo" />

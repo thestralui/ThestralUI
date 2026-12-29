@@ -1,16 +1,16 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getGestures } from '../native/src/runtime'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 // ThestralUIProvider must come from the same built module as View/createThestralUI —
 // importing it from ../core/src/index loads a second copy of the package whose
 // setupHooks overwrites the built one's hooks with closures over a broken
 // (web-resolved, null) baseViews. gesture freeze state belongs to the runtime so the
 // built provider works with the source gestureState import below.
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { getGestureHandler } from '../native/src/gestureState'
+import { getGestureHandler } from '../../packages/thestralui/src/setup/native/gestureState'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 

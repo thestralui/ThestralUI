@@ -1,6 +1,6 @@
-import { Alert, type AlertProps } from '@thestralui/alert'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Alert, type AlertProps } from '@thestralui/private-ui/alert'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import TestRenderer, { act } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 const announce = vi.hoisted(() => vi.fn())

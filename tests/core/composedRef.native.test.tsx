@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { createRef, type ComponentRef } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test } from 'vitest'

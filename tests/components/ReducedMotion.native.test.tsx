@@ -1,8 +1,8 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { useSyncExternalStore } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/mediaQueryList.native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { NativeMediaQueryList } from '../../packages/thestralui/src/setup/media/mediaQueryList.native'
 
 const motion = vi.hoisted(() => {
   let changed!: (value: boolean) => void
@@ -39,8 +39,10 @@ vi.mock('react-native', async (load) => {
     },
     AccessibilityInfo: {
       isReduceMotionEnabled: motion.read,
-      addEventListener: (_event: string, cb: (value: boolean) => void) =>
-        motion.subscribe(cb),
+      addEventListener: (event: string, cb: (value: boolean) => void) => {
+        if (event === 'reduceMotionChanged') motion.subscribe(cb)
+        return { remove() {} }
+      },
     },
   }
 })
@@ -95,8 +97,9 @@ test.each(['ios', 'android'])(
       getNativeCapabilities,
       setupMatchMedia,
       useReducedMotion,
-    } = await import('@thestralui/core')
-    const { Spinner } = await import('../spinner/src/Spinner.native')
+    } = await import('thestralui/styling')
+    const { Spinner } =
+      await import('@thestralui/ui/components/feedback/spinner/spinner.parts.native')
     expect(getNativeCapabilities().platform).toBe(platform)
     const config = createThestralUI(getDefaultThestralUIConfig())
     setupMatchMedia((query) => new NativeMediaQueryList(query))

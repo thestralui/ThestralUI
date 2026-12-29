@@ -1,20 +1,20 @@
-import { Accordion } from '@thestralui/accordion'
-import { Checkbox } from '@thestralui/checkbox'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   isWeb,
   style,
   ThestralUIProvider,
   Text,
-} from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
-import { RadioGroup } from '@thestralui/radio-group'
-import { Select } from '@thestralui/select'
-import { Slider } from '@thestralui/slider'
-import { Switch } from '@thestralui/switch'
-import { Tabs } from '@thestralui/tabs'
-import { ToggleGroup } from '@thestralui/toggle-group'
+} from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
+import { Select } from '@thestralui/ui/components/forms/select/index'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import type { ReactElement } from 'react'
 
 const config = createThestralUI(getDefaultThestralUIConfig())

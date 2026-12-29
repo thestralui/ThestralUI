@@ -1,4 +1,4 @@
-import type { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import type { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import type { AxeMatchers } from 'vitest-axe/matchers'
 import 'vitest'
 
@@ -6,7 +6,7 @@ import 'vitest'
 // NativeMediaLifetime supplies a custom wide query when testing window changes.
 type Defaults = ReturnType<typeof getDefaultThestralUIConfig>
 
-declare module '@thestralui/web' {
+declare module 'thestralui' {
   interface ThestralUICustomConfig {
     shorthands: Defaults['shorthands']
     media: Defaults['media'] & { wide: { minWidth: number } }

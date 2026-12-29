@@ -1,6 +1,6 @@
 import { render, fireEvent } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
 import { Tabs } from 'thestralui'
 import { expect, test, vi } from 'vitest'
 

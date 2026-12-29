@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, styled, ThestralUIProvider } from 'thestralui/styling'
 import type { ReactElement } from 'react'
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer'
 import { Button, Checkbox, Input, RadioGroup, Switch, View } from 'thestralui'

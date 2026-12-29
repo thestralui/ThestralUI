@@ -1,5 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { buildCSSRuleSets, createFontCSS } from '../web/src/helpers/createDesignSystem'
+import {
+  buildCSSRuleSets,
+  createFontCSS,
+} from '../../packages/thestralui/src/setup/styling/helpers/createDesignSystem'
 afterEach(() => vi.unstubAllEnvs())
 
 test('the shared font reads the same configured prefix as the font declarations', () => {

@@ -4,7 +4,7 @@ import { expect, expectTypeOf, test, vi } from 'vitest'
 import {
   usePressEvents,
   type PressResponderConfig,
-} from '../react-native-use-pressable/src'
+} from '../../packages/platforms/web/src/input/pressable-hook/index'
 
 test('press configuration types the contact, click and activation callbacks', () => {
   expectTypeOf<PressResponderConfig>().not.toBeAny()

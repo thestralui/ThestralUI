@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   getMedia,
   setMediaState,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { createImage, Image } from '@thestralui/image'
+} from 'thestralui/styling'
+import { createImage, Image } from '@thestralui/ui/components/media/image/index'
 import { Image as Host } from 'react-native'
 import { expect, test } from 'vitest'
 

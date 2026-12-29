@@ -1,12 +1,12 @@
-import { getGestures } from '../native/src/runtime'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI, styled } from 'thestralui/styling'
 import {
   getGestureHandler,
   unstable_claimExternalPressOwnership,
   unstable_releaseExternalPressOwnership,
-} from '@thestralui/native'
+} from 'thestralui/native'
 import type { ReactNode } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'

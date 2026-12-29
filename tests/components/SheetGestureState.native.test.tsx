@@ -1,11 +1,12 @@
-import { getGestures } from '../../core/native/src/runtime'
-import { getGestureHandler } from '@thestralui/native'
+import './configure'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
+import { getGestureHandler } from 'thestralui/native'
 import Module from 'node:module'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   getGestureHandlerState,
   isGestureHandlerEnabled,
-} from '../sheet/src/gestureState'
+} from '@thestralui/ui/components/overlays/sheet/gesture-state'
 
 function resetGlobals() {
   delete getGestures().sheet
@@ -70,7 +71,7 @@ describe('Sheet gesture state', () => {
 
     try {
       const { setupGestureHandler: setupNativeGestureHandler } =
-        await import('../../core/native/src/setup-gesture-handler')
+        await import('thestralui/gesture-handler')
 
       setupNativeGestureHandler({ pressEvents: false, sheet: true })
 
@@ -103,7 +104,7 @@ describe('Sheet gesture state', () => {
 
     try {
       const { setupGestureHandler: setupNativeGestureHandler } =
-        await import('../../core/native/src/setup-gesture-handler')
+        await import('thestralui/gesture-handler')
 
       setupNativeGestureHandler({ pressEvents: false, sheet: true })
 

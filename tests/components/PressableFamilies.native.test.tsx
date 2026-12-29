@@ -1,6 +1,6 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
 import TestRenderer, { act } from 'react-test-renderer'
 import {
   Button,

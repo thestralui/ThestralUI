@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createStyledHOC,
   createThestralUI,
@@ -7,12 +7,12 @@ import {
   setupHooks,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { View as NativeView, Pressable, StyleSheet } from 'react-native'
 import { expect, test, vi } from 'vitest'
 import { createMockAnimationDriver } from './mockAnimationDriver'
 
-import { getBaseViews } from '../core/src/getBaseViews.native'
+import { getBaseViews } from '../../packages/platforms/native/src/rendering/base-views'
 setupHooks({ getBaseViews })
 
 const AnimatedView = (props: React.ComponentProps<typeof NativeView>) => (

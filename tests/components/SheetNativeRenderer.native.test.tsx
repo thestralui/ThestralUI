@@ -1,21 +1,30 @@
-import * as systemPresentation from '../sheet/src/system-presentation'
-import { Adapt, AdaptParent } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import * as systemPresentation from '@thestralui/ui/components/overlays/presentation/system-presentation'
+import { Adapt, AdaptParent } from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { useLayoutEffect, useEffect } from 'react'
 import TestRenderer, { act } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { Sheet } from '../sheet/src/Sheet'
-import { useSheetContext } from '../sheet/src/SheetContext'
-import { getNativeSheet, setupNativeSheet } from '../sheet/src/nativeSheet.native'
-import type { NativeSheetRendererProps, SheetProps } from '../sheet/src/types'
+import { Sheet } from '@thestralui/ui/components/overlays/sheet/sheet.parts'
+import { useSheetContext } from '@thestralui/ui/components/overlays/sheet/sheet-context'
+import {
+  getNativeSheet,
+  setupNativeSheet,
+} from '@thestralui/ui/components/overlays/sheet/native-sheet.native'
+import type {
+  NativeSheetRendererProps,
+  SheetProps,
+} from '@thestralui/ui/components/overlays/sheet/sheet.types'
 
 vi.mock('react-native', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-native')>()
   return { ...actual, Platform: { ...actual.Platform, OS: 'ios' } }
 })
 
-vi.mock('../sheet/src/nativeSheet', () => import('../sheet/src/nativeSheet.native'))
+vi.mock(
+  '@thestralui/ui/components/overlays/sheet/native-sheet',
+  () => import('@thestralui/ui/components/overlays/sheet/native-sheet.native')
+)
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const rendered: TestRenderer.ReactTestRenderer[] = []

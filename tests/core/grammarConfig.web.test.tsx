@@ -2,9 +2,9 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { expect, test } from 'vitest'
 
-import config from '../config-default'
-import { createThestralUI } from '../web/src'
-import { getConfigRevisionSnapshot } from '../web/src/helpers/grammarConfig'
+import config from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
+import { getConfigRevisionSnapshot } from '@thestralui/ui/styling/grammarConfig'
 
 test('config revisions are stable and content-derived', () => {
   const base = config.getDefaultThestralUIConfig()

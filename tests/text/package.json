@@ -7,10 +7,11 @@
   "main": "dist/cjs",
   "module": "dist/esm",
   "scripts": {
-    "test": "THESTRALUI_TARGET=web vitest --config ../../packages/vite-plugin-internal/src/vite.config.ts --run"
+    "test": "THESTRALUI_TARGET=web vitest --config ../support/vite-plugin-internal/src/vite.config.ts --run"
   },
   "devDependencies": {
-    "@thestralui/text": "workspace:*",
+    "@thestralui/private-ui": "workspace:*",
+    "thestralui": "workspace:*",
     "vitest": "4.1.11"
   }
 }

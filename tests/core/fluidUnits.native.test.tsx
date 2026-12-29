@@ -3,14 +3,17 @@ process.env.THESTRALUI_TARGET = 'native'
 import { requireStyleResult } from './utils'
 import { Dimensions } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'
-import { fluid } from '../web/src/helpers/fluid'
+import { fluid } from '../../packages/core/src/style/expand/fluid'
 import {
   isDynamicUnitValue,
   resolveClamp,
   resolveSingleUnit,
   type UnitContext,
-} from '../web/src/helpers/resolveNativeUnits.native'
-import { isRemValue, resolveRem } from '../web/src/helpers/resolveRem.native'
+} from '../../packages/platforms/native/src/styling/resolveNativeUnits'
+import {
+  isRemValue,
+  resolveRem,
+} from '../../packages/thestralui/src/setup/styling/helpers/resolveRem.native'
 
 describe('fluid() helper', () => {
   test('generates expected clamp() string with object options', () => {
@@ -151,8 +154,9 @@ describe('resolveRem.native bugfixes', () => {
 
 describe('getSplitStyles integration on native', () => {
   test('resolves rem, vw, and container clamp styles', async () => {
-    const { Text, createThestralUI, getSplitStyles } = await import('@thestralui/core')
-    const configDefault = (await import('../config-default')).default
+    const { Text, createThestralUI, getSplitStyles } =
+      await import('@thestralui/test-native/styling')
+    const configDefault = (await import('@thestralui/test-config')).default
     const config = createThestralUI(configDefault.getDefaultThestralUIConfig('native'))
 
     vi.spyOn(Dimensions, 'get').mockReturnValue({
@@ -195,8 +199,9 @@ describe('getSplitStyles integration on native', () => {
   })
 
   test('resolves em against fontSize on the same component', async () => {
-    const { Text, createThestralUI, getSplitStyles } = await import('@thestralui/core')
-    const configDefault = (await import('../config-default')).default
+    const { Text, createThestralUI, getSplitStyles } =
+      await import('@thestralui/test-native/styling')
+    const configDefault = (await import('@thestralui/test-config')).default
     const config = createThestralUI(configDefault.getDefaultThestralUIConfig('native'))
 
     const split = requireStyleResult(
@@ -219,9 +224,9 @@ describe('getSplitStyles integration on native', () => {
 
   test('mounted tree integration: container layout event updates child fluid fontSize', async () => {
     const { Text, View, createThestralUI, ThestralUIProvider } =
-      await import('@thestralui/core')
+      await import('@thestralui/test-native/styling')
     const { render, fireEvent, waitFor } = await import('@testing-library/react-native')
-    const configDefault = (await import('../config-default')).default
+    const configDefault = (await import('@thestralui/test-config')).default
     const config = createThestralUI(configDefault.getDefaultThestralUIConfig('native'))
 
     const fontSize = (element: any) => {

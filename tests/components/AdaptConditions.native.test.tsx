@@ -1,6 +1,6 @@
-import { Adapt, AdaptParent } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI } from '@thestralui/core'
+import { Adapt, AdaptParent } from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect } from 'vitest'
 createThestralUI(getDefaultThestralUIConfig('native'))

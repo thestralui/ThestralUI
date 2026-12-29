@@ -1,9 +1,8 @@
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Accordion } from '@thestralui/accordion'
-import { Collapsible } from '@thestralui/collapsible'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Accordion, Collapsible } from 'thestralui/unstyled'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 

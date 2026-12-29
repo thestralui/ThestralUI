@@ -13,12 +13,12 @@
 // name-resolution divergences pass for the wrong reason.
 
 import { requireStyleResult } from './utils'
-import { defaultConfig as v6 } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI, getSplitStyles } from '@thestralui/core'
+import { defaultConfig as v6 } from 'thestralui/presets/v6'
+import { ThestralUIProvider, createThestralUI, getSplitStyles } from 'thestralui/styling'
 import { renderToString } from 'react-dom/server'
 import { beforeAll, expect, test } from 'vitest'
-import { getTailwindClassPlan } from '../tailwind/src/candidate'
-import { View as TailwindView } from '../tailwind/src'
+import { getTailwindClassPlan } from '../../packages/integrations/styling/tailwind/src/candidate'
+import { View as TailwindView } from '../../packages/thestralui/src/setup/tailwind/index'
 
 let CFG: any
 

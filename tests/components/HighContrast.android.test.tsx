@@ -53,10 +53,10 @@ test('live contrast and transparency changes preserve the native button and opaq
       'dark',
       undefined,
       async (Glass) => {
-        const { GlassButton } = await import('@thestralui/glass/action')
-        const { useHighContrast } = await import('@thestralui/core')
+        const { GlassButton } = await import('thestralui/glass/action')
+        const { useHighContrast } = await import('thestralui/styling')
         const { useReduceTransparency } =
-          await import('../glass/src/materialTransparency.native')
+          await import('@thestralui/ui/hooks/material-transparency.native')
         function Save() {
           const high = useHighContrast()
           reduced(useReduceTransparency())

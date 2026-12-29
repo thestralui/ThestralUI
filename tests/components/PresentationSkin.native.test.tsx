@@ -1,13 +1,16 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { createElement } from 'react'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { Popover } from '../thestralui/src/components/Popover'
-import type { SystemPresentationProps } from '../sheet/src/system-presentation'
+import { Popover } from '@thestralui/ui/components/overlays/popover/popover.skin'
+import type { SystemPresentationProps } from '@thestralui/ui/components/overlays/presentation/system-presentation'
 
-vi.mock('@thestralui/popover', () => import('../popover/src/Popover'))
-vi.mock('@thestralui/sheet/system-presentation', () => ({
+vi.mock(
+  '@thestralui/ui/components/overlays/popover/index',
+  () => import('@thestralui/ui/components/overlays/popover/popover.parts')
+)
+vi.mock('@thestralui/ui/components/overlays/sheet/index', () => ({
   hasSystemPresentation: () => true,
   SystemPresentation: (props: SystemPresentationProps) =>
     createElement('SystemContent', { kind: props.kind }, props.children),

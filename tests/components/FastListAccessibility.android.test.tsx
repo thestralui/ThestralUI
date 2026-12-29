@@ -14,15 +14,15 @@ import {
   verifySnappingRailStart,
 } from './FastListAccessibility.native.test'
 import { LegendList } from '@legendapp/list/react-native'
-import * as renderList from '../fast-list/src/legend.native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import * as renderList from '../../packages/integrations/rendering/legend-list/src/list.native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { AccessibilityInfo, Text, View } from 'react-native'
 import { createRef } from 'react'
 import { act, create } from 'react-test-renderer'
-import { FastList } from '../fast-list/src/FastList.native'
-import type { FastListProps } from '../fast-list/src/shared'
-import type { FastListRef } from '../fast-list/src/listTypes'
+import { FastList } from '@thestralui/private-ui/fast-list'
+import type { FastListProps } from '@thestralui/private-ui/fast-list'
+import type { FastListRef } from '../../packages/ui/src/components/layout/fast-list/fast-list.types'
 
 test.each([false, true])(
   'places short intrinsic Android chips on the reading edge with reader enabled = %s',

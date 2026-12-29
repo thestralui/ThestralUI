@@ -1,4 +1,8 @@
-import { fitItemEdge, fitTabPages, fitVisibleItems } from '@thestralui/stacks'
+import {
+  fitItemEdge,
+  fitTabPages,
+  fitVisibleItems,
+} from '@thestralui/ui/components/layout/stack/index'
 import { expect, test } from 'vitest'
 
 test('complete Android rows use the measured space above the keyboard', () => {

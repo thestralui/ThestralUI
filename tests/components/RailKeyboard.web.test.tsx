@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { test, expect, vi, afterEach } from 'vitest'
-import { Slider } from '@thestralui/slider'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { fireEvent } from '@testing-library/react'
 afterEach(() => vi.unstubAllGlobals())
 const config = createThestralUI(getDefaultThestralUIConfig())

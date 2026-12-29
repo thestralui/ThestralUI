@@ -40,7 +40,7 @@ import {
 } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-scroll-groups'
 import { NavigationDirection } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-layout'
 import { NavigationSplitView as NativeSplitView } from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.native'
-import { NavigationSplitView as WebSplitView } from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.tsx'
+import { NavigationSplitView as WebSplitView } from '../../../packages/ui/src/components/navigation/navigation-tabs/tabs.js'
 import { SafeAreaInsetsContext } from '../../../packages/ui/src/components/navigation/navigation-stack/navigation-safe-area'
 import {
   NavigationItemButton,
@@ -3683,10 +3683,9 @@ test('Android navigation mounts no layout, custom items or accessories without i
           <MaterialSearchField label="Search" value="" onChangeText={vi.fn()} />
           <MaterialTabs
             items={[]}
-            state={{ index: 0, routes: [] }}
-            insets={{ bottom: 4 }}
-            emitter={{ emit: vi.fn() }}
-            navigateToTab={vi.fn()}
+            selected={() => false}
+            bottomInset={4}
+            select={vi.fn()}
             accessory={<Child />}
           />
           <NavigationScrollContent>

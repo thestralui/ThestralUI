@@ -1,18 +1,22 @@
+import './configure'
 import { afterEach, expect, test, vi } from 'vitest'
-import { getTypography } from '@thestralui/web/typography'
+import { getTypography } from 'thestralui/styling'
 import {
   getMaterialChoiceInsets,
   getMaterialTextPreview,
-} from '../glass/src/materialTextPreview'
+} from '@thestralui/ui/components/surfaces/glass/material-text-preview'
 
 // Each fixture supplies the startup registry of its own simulated activity.
-vi.mock('@thestralui/constants', async (load) => ({
-  ...(await load<typeof import('@thestralui/constants')>()),
-  getNativeCapabilities: () => ({
-    platform: 'android',
-    modules: (globalThis as any).expo.modules,
-  }),
-}))
+vi.mock(
+  '../../packages/thestralui/dist/esm/setup/constants/index.native.js',
+  async (load) => ({
+    ...(await load<typeof import('thestralui/styling')>()),
+    getNativeCapabilities: () => ({
+      platform: 'android',
+      modules: (globalThis as any).expo.modules,
+    }),
+  })
+)
 afterEach(() => vi.unstubAllGlobals())
 
 test('a reading preview resolves text and line independently and retains native scaling', () => {

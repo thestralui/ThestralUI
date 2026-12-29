@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, Text } from '@thestralui/core'
-import { Accordion } from '@thestralui/accordion'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View, Text } from 'thestralui/styling'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
 import { afterEach, expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

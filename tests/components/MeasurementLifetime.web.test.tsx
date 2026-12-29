@@ -1,13 +1,13 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, FontLanguage } from '@thestralui/core'
-import { LinearGradient } from '@thestralui/linear-gradient'
-import { Dimensions } from '@thestralui/react-native-web'
-import { Portal } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, FontLanguage } from 'thestralui/styling'
+import { LinearGradient } from '@thestralui/ui/components/media/gradient/index'
+import { Dimensions } from 'thestralui/react-native-web'
+import { Portal } from 'thestralui/unstyled'
 import { render, cleanup, fireEvent } from '@testing-library/react'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'
-import { GlassButton } from '@thestralui/glass/action'
+import { GlassButton } from 'thestralui/glass/action'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 afterEach(() => {

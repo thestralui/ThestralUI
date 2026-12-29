@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { XGroup, useGroupItem } from '@thestralui/group'
-import { DirectionProvider } from '@thestralui/use-direction'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { XGroup, useGroupItem } from '@thestralui/ui/components/layout/group/index'
+import { DirectionProvider } from 'thestralui/hooks'
 import { StyleSheet } from 'react-native'
 import { expect, test } from 'vitest'
 

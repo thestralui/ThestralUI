@@ -1,13 +1,13 @@
 import { cleanup, render } from '@testing-library/react'
 import { Activity } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { useStackedZIndex, ZIndexStackContext } from '@thestralui/z-index-stack'
-import type { ZIndicesByContext as Registry } from '../z-index-stack/src/scopedZIndices'
+import { useStackedZIndex, ZIndexStackContext } from 'thestralui/unstyled'
+import type { ZIndicesByContext as Registry } from '@thestralui/ui/behaviors/layering/z-index/scopedZIndices'
 
 // Observe the same registry instance as the installed useStackedZIndex hook.
 const { ZIndicesByContext } = await vi.importActual<{
   ZIndicesByContext: typeof Registry
-}>('../z-index-stack/dist/esm/scopedZIndices.mjs')
+}>('../../packages/ui/dist/esm/behaviors/layering/z-index/scopedZIndices.mjs')
 
 afterEach(cleanup)
 

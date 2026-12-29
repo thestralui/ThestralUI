@@ -1,16 +1,16 @@
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   ThestralUIProvider,
   Theme,
   View,
   useTheme,
-} from '@thestralui/core'
-import { createThemeUpdateState } from '@thestralui/web/theme-update'
-import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
-import { Dialog } from '@thestralui/dialog'
-import { getPortal } from '@thestralui/native'
-import { useStackedZIndex } from '@thestralui/z-index-stack'
+} from 'thestralui/styling'
+import { createThemeUpdateState } from 'thestralui/styling'
+import { Portal, PortalHost, PortalItem, PortalProvider } from 'thestralui/unstyled'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
+import { getPortal } from 'thestralui/native'
+import { useStackedZIndex } from 'thestralui/unstyled'
 import { type ReactNode, useEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -134,7 +134,7 @@ test('teleport hosts retain imperative items, lifecycle callbacks and render pro
     Portal: ({ children }: { children: ReactNode }) => children,
   })
   getPortal().set({ enabled: true, type: 'teleport' })
-  const { usePortal } = await import('@thestralui/portal')
+  const { usePortal } = await import('thestralui/unstyled')
   function Imperative() {
     const { addPortal, removePortal } = usePortal('side')
     useEffect(() => {
@@ -347,7 +347,8 @@ test('fallback item names and overlapping host lifetimes keep independent owners
 })
 
 test('native teleport releases the nesting state of a button around a panel', async () => {
-  const { ButtonNestingContext } = await import('@thestralui/stacks')
+  const { ButtonNestingContext } =
+    await import('@thestralui/ui/components/layout/stack/index')
   const { useContext } = await import('react')
   function Reading() {
     return (
@@ -376,7 +377,7 @@ test('native teleport releases the nesting state of a button around a panel', as
   }
 })
 test('a fallback portal restores local RTL direction for descendants', async () => {
-  const { DirectionProvider, useDirection } = await import('@thestralui/use-direction')
+  const { DirectionProvider, useDirection } = await import('thestralui/hooks')
   function Reading() {
     return <View testID="reading" accessibilityLabel={useDirection()} />
   }

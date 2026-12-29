@@ -1,10 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect, vi } from 'vitest'
-import { Switch } from '@thestralui/switch'
-import { ToggleGroup } from '@thestralui/toggle-group'
-import { Checkbox } from '@thestralui/checkbox'
-import { RadioGroup } from '@thestralui/radio-group'
+import { Switch } from '@thestralui/ui/components/forms/switch/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
+import { Checkbox } from '@thestralui/ui/components/forms/checkbox/index'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
 import { render, fireEvent, act } from '@testing-library/react-native'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 const mount = (children: React.ReactNode) =>

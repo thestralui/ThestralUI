@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { ContextMenu } from '@thestralui/context-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
-import { type ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
+import { type ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

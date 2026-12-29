@@ -1,9 +1,9 @@
-import { ThestralUIProvider, View, createThestralUI, styled } from '@thestralui/core'
-import { DialogPortalFrame } from '@thestralui/dialog'
+import { ThestralUIProvider, View, createThestralUI, styled } from 'thestralui/styling'
+import { DialogPortalFrame } from '@thestralui/ui/components/overlays/dialog/index'
 import { render } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))
 

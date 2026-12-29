@@ -1,7 +1,7 @@
 import { act, render, renderHook } from '@testing-library/react'
 import { startTransition, Suspense, useMemo } from 'react'
 import { expect, test } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   _mediaListenerStats,
   configureMedia,
@@ -9,7 +9,7 @@ import {
   setMediaState,
   updateMediaListeners,
   useMedia,
-} from '../web/src'
+} from 'thestralui/styling'
 
 const conf = createThestralUI(config.getDefaultThestralUIConfig())
 const replace = (media?: Record<string, { minWidth: number }>) =>

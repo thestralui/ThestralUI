@@ -1,7 +1,10 @@
 import { render } from '@testing-library/react-native'
 import { expect, test, vi } from 'vitest'
-import { createThestralUI, ThestralUIProvider } from '../web/src'
-import { ComponentContext, useConfiguration } from '../web/src/contexts/ComponentContext'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  ComponentContext,
+  useConfiguration,
+} from '@thestralui/ui/styling/ComponentContext'
 
 test('a nested provider retains the focus notification from the enclosing control', () => {
   const config = createThestralUI({ themes: { light: { color: 'red' } } })

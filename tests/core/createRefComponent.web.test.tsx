@@ -1,13 +1,13 @@
 process.env.THESTRALUI_TARGET = 'web'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   type ThestralUIWebElement,
   createRefComponent,
   createThestralUI,
-} from '@thestralui/core'
-import { Dialog } from '@thestralui/dialog'
+} from 'thestralui/styling'
+import { Dialog } from '@thestralui/ui/components/overlays/dialog/index'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import type { Ref } from 'react'

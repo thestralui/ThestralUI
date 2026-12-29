@@ -1,7 +1,7 @@
 process.env.THESTRALUI_TARGET = 'web'
 
 import { describe, expectTypeOf, test } from 'vitest'
-import type { StackStyleBase } from '../web/src'
+import type { StackStyleBase } from 'thestralui/styling'
 
 // the default config has onlyShorthandStyleProps unset (false),
 // so the type-level behavior is: longhands are available.

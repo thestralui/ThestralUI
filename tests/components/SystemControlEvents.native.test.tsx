@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { RadioGroup } from '@thestralui/radio-group'
-import { Slider } from '@thestralui/slider'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { RadioGroup } from '@thestralui/ui/components/forms/radio-group/index'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { expect, test, vi } from 'vitest'
 
 const android = process.env.TEST_NATIVE_PLATFORM === 'android'

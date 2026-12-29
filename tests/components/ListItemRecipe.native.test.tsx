@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   defaultSizing,
   ThestralUIProvider,
   Text,
-} from '@thestralui/core'
-import { wrapChildrenInText } from '@thestralui/text'
+} from 'thestralui/styling'
+import { wrapChildrenInText } from '@thestralui/ui/components/typography/text/index'
 import { ListItem } from 'thestralui'
 import { expect, test } from 'vitest'
 

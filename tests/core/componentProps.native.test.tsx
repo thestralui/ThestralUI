@@ -1,8 +1,8 @@
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
 import { describe, expect, test } from 'vitest'
 
-import { getDefaultThestralUIConfig } from '../config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { createMockAnimationDriver } from './mockAnimationDriver'
 
 // Vitest resolves config-default's CJS entry with a CSS driver. Feed the

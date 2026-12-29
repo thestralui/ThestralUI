@@ -1,6 +1,6 @@
 // Parser agreement.
 //
-// `@thestralui/style-grammar`'s `parseValue` owns what a flat value means, and
+// `@thestralui/core/style-grammar`'s `parseValue` owns what a flat value means, and
 // since item 12 the three runtime scanners no longer re-implement the split:
 //
 //   - `directStyle.ts`'s `contributeStyleString`, for ordinary style props
@@ -18,12 +18,21 @@
 // The `agreement` block pins the cases that used to diverge, so a scanner that
 // forks again fails here rather than in an app. The `divergences` block pins
 // what still differs, with the reason each one is not a scanner fork.
-import { createModifierRegistry, parseValue } from '@thestralui/style-grammar/tooling'
+import { createModifierRegistry, parseValue } from '@thestralui/tailwind/tooling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { createThestralUI, getConfig, StyleObjectRules, styled, View } from '../web/src'
-import { constructCase, mulberry32 } from '../style-grammar/src/__tests__/valueCorpus'
+import config from '@thestralui/test-config'
+import {
+  createThestralUI,
+  getConfig,
+  StyleObjectRules,
+  styled,
+  View,
+} from 'thestralui/styling'
+import {
+  constructCase,
+  mulberry32,
+} from '../../packages/core/src/style/grammar/__tests__/valueCorpus'
 import { simplifiedGetSplitStyles } from './utils'
 
 // backgroundImage is the probe property on purpose: on web it carries a raw CSS

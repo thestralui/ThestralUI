@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { useCheckbox, type CheckedState } from '@thestralui/checkbox-headless'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import {
+  useCheckbox,
+  type CheckedState,
+} from '@thestralui/ui/components/forms/checkbox/checkbox.headless'
 import { useState } from 'react'
 import { afterEach, expect, test } from 'vitest'
 

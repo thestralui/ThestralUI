@@ -1,5 +1,5 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer'
@@ -13,19 +13,19 @@ import {
   ToggleGroup,
 } from 'thestralui'
 import { expect, test } from 'vitest'
-import { compare, loadBaseline, type Violation } from '../../../repo/ci/lib/exceptions'
+import { compare, loadBaseline, type Violation } from '../../repo/ci/lib/exceptions'
 
 const config = createThestralUI(defaultConfig)
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-const families = [
-  'Button',
-  'Checkbox',
-  'Switch',
-  'RadioGroup',
-  'Slider',
-  'Tabs',
-  'ToggleGroup',
-] as const
+const families = {
+  Button: 'actions/button/button',
+  Checkbox: 'forms/checkbox/checkbox',
+  Switch: 'forms/switch/switch',
+  RadioGroup: 'forms/radio-group/radio-group',
+  Slider: 'forms/slider/slider',
+  Tabs: 'navigation/tabs/tabs',
+  ToggleGroup: 'actions/toggle-group/toggle-group',
+} as const
 
 function host(tree: TestRenderer.ReactTestRenderer, id: string) {
   return tree.root.find(
@@ -63,7 +63,7 @@ function effectiveTarget(node: ReactTestInstance, content = 0) {
 
 function finding(
   node: ReactTestInstance,
-  family: string,
+  family: keyof typeof families,
   size: string,
   content = 0
 ): Violation[] {
@@ -72,7 +72,7 @@ function finding(
   const snippet = `${family} ${size} ${box.width}x${box.height}`
   return [
     {
-      path: `code/ui/thestralui/src/components/${family}.tsx`,
+      path: `packages/ui/src/components/${families[family]}.skin.tsx`,
       rule: 'T-14/native-touch-target',
       snippet,
       message: `${snippet} pt, minimum 44 pt including hitSlop`,
@@ -155,7 +155,7 @@ test('T-14 measures fixed native frames plus hitSlop at every control size', asy
   })
   try {
     const findings = sizes.flatMap((size) =>
-      families.flatMap((family) =>
+      (Object.keys(families) as (keyof typeof families)[]).flatMap((family) =>
         finding(
           host(renderer, `${family}-${size}`),
           family,
@@ -169,7 +169,7 @@ test('T-14 measures fixed native frames plus hitSlop at every control size', asy
     else {
       const baseline = await loadBaseline(
         'touch-target-native',
-        resolve(__dirname, '../../..')
+        resolve(__dirname, '../..')
       )
       const diff = compare(findings, baseline)
       expect(diff).toEqual({ new: [], expired: [], stale: [], surplus: [] })

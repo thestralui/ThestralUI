@@ -1,13 +1,13 @@
 import './primitiveHostContracts'
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { getBurnt } from '@thestralui/native'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { getBurnt } from 'thestralui/native'
 import { Alert } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
 
 test('the native primitive contracts ran in the iOS compatibility startup configuration', () => {
   expect(getNativeCapabilities()).toMatchObject({
@@ -24,7 +24,7 @@ test('an unlinked iOS toast host fails immediately and a linked host updates and
     dismissAllAlerts = vi.fn()
   try {
     burnt.set({ enabled: false, toast: null, dismissAllAlerts: null })
-    expect(() => createNativeToastQueue()).toThrow(/Toast on ios.*setup-burnt/)
+    expect(() => createNativeToastQueue()).toThrow(/Toast on ios.*setupBurnt\(\)/)
     burnt.set({ enabled: true, toast, dismissAllAlerts })
     const queue = createNativeToastQueue()
     const options = { duration: 4500 }

@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react'
 import {
   createChangeEventDetails,
   type ThestralUIChangeEventDetails,
-} from '@thestralui/core'
-import { useControllableState } from '@thestralui/use-controllable-state'
+} from 'thestralui/styling'
+import { useControllableState } from 'thestralui/hooks'
 import { describe, expect, test, vi } from 'vitest'
 
 describe('event callback details', () => {

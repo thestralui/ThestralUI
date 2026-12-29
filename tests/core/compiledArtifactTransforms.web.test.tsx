@@ -2,8 +2,8 @@
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-let runtime: typeof import('../web/src')
-let config: typeof import('../config-default')
+let runtime: typeof import('thestralui/styling')
+let config: typeof import('@thestralui/test-config')
 let React: typeof import('react')
 let server: typeof import('react-dom/server')
 
@@ -12,8 +12,8 @@ beforeEach(async () => {
   vi.stubEnv('THESTRALUI_DID_OUTPUT_CSS', '1')
   vi.resetModules()
   ;[runtime, config, React, server] = await Promise.all([
-    import('../web/src'),
-    import('../config-default'),
+    import('thestralui/styling'),
+    import('@thestralui/test-config'),
     import('react'),
     import('react-dom/server'),
   ])

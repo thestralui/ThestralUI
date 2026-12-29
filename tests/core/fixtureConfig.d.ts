@@ -1,7 +1,7 @@
-import type { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import type { getDefaultThestralUIConfig } from '@thestralui/test-config'
 
 // The default fixture configuration registers these shorthand keys at runtime.
-declare module '@thestralui/web' {
+declare module 'thestralui' {
   interface ThestralUICustomConfig {
     shorthands: ReturnType<typeof getDefaultThestralUIConfig>['shorthands']
   }

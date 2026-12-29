@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui/styling'
 import { Fieldset } from 'thestralui'
 import { afterEach, expect, test } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

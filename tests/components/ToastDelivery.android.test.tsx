@@ -1,6 +1,7 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import './configure'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
-import { createNativeToastQueue } from '../toast/src/dispatchNativeToast.native'
+import { createNativeToastQueue } from '@thestralui/ui/components/overlays/toast/dispatch-native-toast.native'
 
 test('number and string toast IDs can be dismissed independently', () => {
   const material = getNativeCapabilities().modules.ThestralMaterialControls

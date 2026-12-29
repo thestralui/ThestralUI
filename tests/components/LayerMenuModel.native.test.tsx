@@ -1,18 +1,18 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, styled, ThestralUIProvider } from '@thestralui/core'
-import { createNativeMenu } from '@thestralui/create-menu'
-import { ContextMenu } from '@thestralui/context-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
-import { Menu as DrawnMenu } from '@thestralui/menu'
-import { PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, styled, ThestralUIProvider } from 'thestralui/styling'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { ContextMenu } from '@thestralui/ui/components/overlays/menu/context-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
+import { Menu as DrawnMenu } from '@thestralui/ui/components/overlays/menu/index'
+import { PortalProvider } from 'thestralui/unstyled'
 import { useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
-import { platformMenuView } from '../../core/native/src/platformMenuView.native'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
+import { platformMenuView } from '../../packages/thestralui/src/setup/native/platformMenuView.native'
 
-vi.mock('../../core/native/src/nativeControlView', () => ({
+vi.mock('../../packages/thestralui/src/setup/native/nativeControlView', () => ({
   nativeControlView: () => 'InteractionMenuView',
 }))
 

@@ -1,8 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native'
-import { Breadcrumbs, type BreadcrumbsProps } from '@thestralui/breadcrumbs'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Theme, ThestralUIProvider } from '@thestralui/core'
-import { normalizeCSSColor, rgba } from '@thestralui/normalize-css-color'
+import { Breadcrumbs, type BreadcrumbsProps } from '@thestralui/private-ui/breadcrumbs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Theme, ThestralUIProvider } from 'thestralui/styling'
+import { normalizeCSSColor, rgba } from '@thestralui/core/color/normalize'
 import type { ReactTestInstance } from 'react-test-renderer'
 import { beforeEach, expect, test, vi } from 'vitest'
 

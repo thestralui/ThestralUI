@@ -1,11 +1,12 @@
-import { Menu as Compound } from '@thestralui/menu'
-import { createNativeMenu } from '@thestralui/create-menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import './configure'
+import { Menu as Compound } from '@thestralui/ui/components/overlays/menu/index'
+import { createNativeMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { type ReactNode } from 'react'
 import { View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ExpoMenuViewProps } from '../../core/native/src/expoUIMenuAdapter'
+import type { ExpoMenuViewProps } from '../../packages/thestralui/src/setup/native/expoUIMenuAdapter'
 
 let tree: ReactTestRenderer
 afterEach(async () => {
@@ -106,7 +107,8 @@ test('Expo invokes both checkbox handlers and keeps the menu open', async () => 
   expect(changed).toHaveBeenCalledExactlyOnceWith(true)
 })
 test('SwiftUI distinguishes destructive checks and disables automatic dismissal on request', async () => {
-  const { createExpoUIMenuView } = await import('../../core/native/src/expoUIMenuView')
+  const { createExpoUIMenuView } =
+    await import('../../packages/thestralui/src/setup/native/expoUIMenuView')
   const box = ({ children }: { children?: ReactNode }) => <>{children}</>
   const Button = vi.fn(() => null)
   const View = createExpoUIMenuView({

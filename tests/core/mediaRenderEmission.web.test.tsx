@@ -2,14 +2,14 @@ process.env.THESTRALUI_TARGET = 'web'
 
 import { act, renderHook } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import config from '../config-default'
+import config from '@thestralui/test-config'
 import {
   createThestralUI,
   setMediaState,
   updateMediaListeners,
   useMedia,
-} from '../web/src'
-import { setMediaShouldUpdate } from '../web/src/hooks/useMedia'
+} from 'thestralui/styling'
+import { setMediaShouldUpdate } from '@thestralui/ui/styling/media/useMedia'
 
 test.each(['updates', 'first-render'] as const)(
   '%s defers render emissions and keeps subscription emissions synchronous',

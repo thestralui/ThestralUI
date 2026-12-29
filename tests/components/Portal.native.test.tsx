@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
-import { getPortal } from '@thestralui/native'
-import { Portal, PortalProvider } from '@thestralui/portal'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
+import { getPortal } from 'thestralui/native'
+import { Portal, PortalProvider } from 'thestralui/unstyled'
 import * as React from 'react'
 import { Modal } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'
@@ -85,7 +85,7 @@ describe('native Portal zIndex', () => {
 })
 
 test('moves native fallback content when a mounted portal changes name, host, or pass-through', async () => {
-  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const { PortalHost, PortalItem } = await import('thestralui/unstyled')
   const show = (name: string, host: string, passThrough = false) => (
     <ThestralUIProvider config={conf} defaultTheme="light">
       <PortalProvider shouldAddRootHost={false}>
@@ -122,7 +122,7 @@ test('moves native fallback content when a mounted portal changes name, host, or
 })
 
 test('reconnects an external portal when its native host Activity returns', async () => {
-  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const { PortalHost, PortalItem } = await import('thestralui/unstyled')
   let active = 0
   function Content() {
     React.useLayoutEffect(() => {
@@ -164,7 +164,7 @@ test('reconnects an external portal when its native host Activity returns', asyn
 })
 
 test('ignores deferred fallback publications from a disconnected item', async () => {
-  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const { PortalHost, PortalItem } = await import('thestralui/unstyled')
   const pending: Array<() => void> = []
   const hold = (publish: () => void) => {
     pending.push(publish)
@@ -212,7 +212,7 @@ test('ignores deferred fallback publications from a disconnected item', async ()
 })
 
 test('a deferred removal cannot delete a replacement in the same native host', async () => {
-  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const { PortalHost, PortalItem } = await import('thestralui/unstyled')
   const removals: Array<() => void> = []
   const scene = (key: string) => (
     <ThestralUIProvider config={conf} defaultTheme="light">
@@ -251,8 +251,8 @@ test('clamps the native portal z-index at the lower signed boundary', async () =
 })
 
 test('a linked pass-through change moves one native child without replacing the registration', async () => {
-  const { getNativeCapabilities } = await import('@thestralui/core')
-  const { PortalHost, PortalItem } = await import('@thestralui/portal')
+  const { getNativeCapabilities } = await import('thestralui/styling')
+  const { PortalHost, PortalItem } = await import('thestralui/unstyled')
   const capabilities = getNativeCapabilities()
   const module =
     capabilities.modules[
@@ -316,9 +316,10 @@ test('a linked pass-through change moves one native child without replacing the 
 })
 
 test('a linked portal only inherits its surrounding button while inline', async () => {
-  const { getNativeCapabilities } = await import('@thestralui/core')
-  const { ButtonNestingContext } = await import('@thestralui/stacks')
-  const { PortalItem } = await import('@thestralui/portal')
+  const { getNativeCapabilities } = await import('thestralui/styling')
+  const { ButtonNestingContext } =
+    await import('@thestralui/ui/components/layout/stack/index')
+  const { PortalItem } = await import('thestralui/unstyled')
   const capabilities = getNativeCapabilities()
   const module =
     capabilities.modules[

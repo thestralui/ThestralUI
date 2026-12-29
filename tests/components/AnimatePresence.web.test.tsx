@@ -1,8 +1,8 @@
 import { fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { AnimatePresence } from '../animate-presence/src/AnimatePresence'
-import { LayoutGroupContext } from '../animate-presence/src/LayoutGroupContext'
-import { PresenceChild } from '../animate-presence/src/PresenceChild'
+import { AnimatePresence } from '@thestralui/ui/behaviors/presence/AnimatePresence'
+import { LayoutGroupContext } from '@thestralui/ui/behaviors/presence/LayoutGroupContext'
+import { PresenceChild } from '@thestralui/ui/behaviors/presence/PresenceChild'
 
 test('passThrough can be toggled while the visible child changes', () => {
   const onExitComplete = vi.fn()
@@ -34,8 +34,8 @@ test('an updated layout group receives the next completed exit', () => {
 })
 
 import { act } from '@testing-library/react'
-import { Animate } from '@thestralui/animate'
-import { usePresence } from '@thestralui/use-presence'
+import { Animate } from 'thestralui/unstyled'
+import { usePresence } from 'thestralui/hooks'
 import { useState } from 'react'
 
 function participants() {

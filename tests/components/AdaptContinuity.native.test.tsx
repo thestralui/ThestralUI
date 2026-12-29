@@ -4,17 +4,17 @@ import {
   AdaptPortalContents,
   useAdaptTarget,
   type AdaptTarget,
-} from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   MessageProvider,
   ThestralUIProvider,
   useMessages,
   View,
-} from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
-import { getPortal } from '@thestralui/native'
+} from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { getPortal } from 'thestralui/native'
 import {
   createContext,
   createRef,
@@ -70,7 +70,7 @@ test('native teleport moves the same mounted editor within its source provider',
 })
 
 test('the linked fallback keeps context and the editor owner across two in-flow targets', async () => {
-  const { getNativeCapabilities } = await import('@thestralui/core')
+  const { getNativeCapabilities } = await import('thestralui/styling')
   const capabilities = getNativeCapabilities()
   const module =
     capabilities.modules[

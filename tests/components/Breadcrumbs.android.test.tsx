@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native'
-import { Breadcrumbs } from '@thestralui/breadcrumbs'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { Breadcrumbs } from '@thestralui/private-ui/breadcrumbs'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
 
 test('Material breadcrumb overflow has a named 48 dp target and dispatches the chosen ancestor', () => {

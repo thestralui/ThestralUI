@@ -4,14 +4,14 @@ import { describe, expectTypeOf, test } from 'vitest'
 import type {
   resolveTransition,
   TransitionPropInput,
-} from '@thestralui/animation-helpers'
-import { createAnimations } from '@thestralui/animations-css/extras'
+} from '@thestralui/ui/styling/motion/index'
+import { createAnimations } from 'thestralui/animations/css'
 import {
   createThestralUI,
   type AnimationDriver,
   type TransitionProp,
-} from '@thestralui/core'
-import config from '../config-default'
+} from 'thestralui/styling'
+import config from '@thestralui/test-config'
 
 describe('transition type inference', () => {
   test('the public transition input matches the resolver and accepts web props', () => {

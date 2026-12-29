@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { PopperArrow, PopperProviderFast } from '@thestralui/popper'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { PopperArrow, PopperProviderFast } from 'thestralui/unstyled'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
@@ -30,7 +30,7 @@ test.each([
 })
 
 test('token border widths extend the arrow clip by the same amount as numeric widths', async () => {
-  const { getTokenValue } = await import('@thestralui/core')
+  const { getTokenValue } = await import('thestralui/styling')
   const stroke = Number(getTokenValue('1' as never, 'space'))
   expect(stroke).toBeGreaterThan(0)
   const view = render(

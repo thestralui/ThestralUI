@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { getNativeCapabilities } from '@thestralui/constants'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getBurnt } from '@thestralui/native'
-import { Toast, toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { getNativeCapabilities } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getBurnt } from 'thestralui/native'
+import { Toast, toast } from '@thestralui/ui/components/overlays/toast/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

@@ -1,12 +1,12 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import {
   Popper,
   PopperAnchor,
   PopperContent,
   PopperProviderFast,
   PopperProviderSlow,
-} from '@thestralui/popper'
+} from 'thestralui/unstyled'
 import { useLayoutEffect } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
@@ -40,8 +40,11 @@ test('native positioning enables the animation driver when measurement succeeds 
   }
 })
 
-import { FloatingOverrideContext, type Middleware } from '@thestralui/floating'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import {
+  FloatingOverrideContext,
+  type Middleware,
+} from '../../packages/thestralui/src/setup/positioning/index'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 
 test('pressing a scoped native anchor selects it instead of the last mounted trigger', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
@@ -177,7 +180,7 @@ test('a stable virtual ref follows point replacements without acquiring the real
 })
 
 test('position context exposes live coordinates and handles a resized content frame', async () => {
-  const { PopperPositionContext } = await import('@thestralui/popper')
+  const { PopperPositionContext } = await import('thestralui/unstyled')
   const observed = vi.fn()
   function ObservePosition() {
     const position = PopperPositionContext.useStyledContext()
@@ -230,7 +233,7 @@ test('position context exposes live coordinates and handles a resized content fr
 })
 
 test('removing the last arrow resets the implicit gap', async () => {
-  const { PopperArrow } = await import('@thestralui/popper')
+  const { PopperArrow } = await import('thestralui/unstyled')
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   const size = vi.fn()
   const scene = (shown: boolean) => (
@@ -257,7 +260,8 @@ test.each(['offset', 'allowFlip', 'stayInFrame', 'resize'] as const)(
   'a replaced %s callback supplies the current geometry',
   async (option) => {
     const config = createThestralUI(getDefaultThestralUIConfig('native'))
-    const { useFloatingRaw } = await import('@thestralui/floating')
+    const { useFloatingRaw } =
+      await import('../../packages/thestralui/src/setup/positioning/index')
     const seen = vi.fn()
     const measure = (read: (x: number, y: number, w: number, h: number) => void) =>
       read(30, 40, 80, 35)

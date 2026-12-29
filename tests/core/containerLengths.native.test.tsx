@@ -1,8 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, Text, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, Text, ThestralUIProvider, View } from 'thestralui/styling'
 import { expect, test } from 'vitest'
-import { resolveNativeUnits } from '../web/src/helpers/resolveNativeUnits.native'
+import { resolveNativeUnits } from '../../packages/platforms/native/src/styling/resolveNativeUnits'
 
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 function scene(name: string, width?: '50%') {

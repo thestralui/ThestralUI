@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { ZStack } from '@thestralui/stacks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { ZStack } from '@thestralui/ui/components/layout/stack/index'
 import { expect, test } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

@@ -4,8 +4,8 @@
 // precedence key against live conditions and land in the plain style object.
 
 import { beforeAll, expect, test, vi } from 'vitest'
-import config from '../config-default'
-import { Text, View, createThestralUI, styled } from '../web/src'
+import config from '@thestralui/test-config'
+import { Text, View, createThestralUI, styled } from 'thestralui/styling'
 import {
   flatValuePrecedenceFixtures,
   reverseFixtureProgram,
@@ -16,8 +16,8 @@ import { splitFixtureStyles, simplifiedGetSplitStyles } from './utils'
 
 // Exercise the table on a concrete native platform so both `native:` and the
 // more-specific `ios:` containment level are covered in this exact surface.
-vi.mock('@thestralui/constants', async () => ({
-  ...(await vi.importActual<any>('@thestralui/constants')),
+vi.mock('@thestralui/ui/runtime/environment', async () => ({
+  ...(await vi.importActual<any>('@thestralui/ui/runtime/environment')),
   isIos: true,
   isWeb: false,
   platformMatches: (name: string) => name === 'native' || name === 'ios',

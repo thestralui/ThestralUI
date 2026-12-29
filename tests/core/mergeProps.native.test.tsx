@@ -1,7 +1,7 @@
-import { createThestralUI, mergeProps } from '@thestralui/core'
+import { createThestralUI, mergeProps } from 'thestralui/styling'
 import { beforeAll, describe, expect, test } from 'vitest'
 
-import config from '../config-default'
+import config from '@thestralui/test-config'
 
 beforeAll(() => {
   createThestralUI(config.getDefaultThestralUIConfig('native'))

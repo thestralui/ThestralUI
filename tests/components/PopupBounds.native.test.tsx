@@ -1,13 +1,16 @@
 import { computePosition, type ComputePositionConfig } from '@floating-ui/core'
-import { detectOverflow } from '@thestralui/floating'
-import { getSafeArea } from '@thestralui/native'
-import type { Middleware } from '@thestralui/floating'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { createBaseMenu } from '@thestralui/create-menu'
-import { FloatingOverrideContext, type UseFloatingProps } from '@thestralui/floating'
-import { Popper, PopperContent, setupPopper, type PopperProps } from '@thestralui/popper'
-import { useDirection } from '@thestralui/use-direction'
+import { detectOverflow } from '../../packages/thestralui/src/setup/positioning/index'
+import { getSafeArea } from 'thestralui/native'
+import type { Middleware } from '../../packages/thestralui/src/setup/positioning/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { createBaseMenu } from '@thestralui/ui/components/overlays/menu/create-menu'
+import {
+  FloatingOverrideContext,
+  type UseFloatingProps,
+} from '../../packages/thestralui/src/setup/positioning/index'
+import { Popper, PopperContent, setupPopper, type PopperProps } from 'thestralui/unstyled'
+import { useDirection } from 'thestralui/hooks'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 const keyboard = vi.hoisted(() => ({

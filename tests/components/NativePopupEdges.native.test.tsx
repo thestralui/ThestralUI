@@ -1,16 +1,16 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import {
   detectOverflow,
   FloatingOverrideContext,
   type Middleware,
   type UseFloatingProps,
-} from '@thestralui/floating'
-import { getPortal } from '@thestralui/native'
-import { Popover } from '@thestralui/popover'
-import { Popper, PopperContent } from '@thestralui/popper'
-import { PortalProvider } from '@thestralui/portal'
-import { DirectionProvider } from '@thestralui/use-direction'
+} from '../../packages/thestralui/src/setup/positioning/index'
+import { getPortal } from 'thestralui/native'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { Popper, PopperContent } from 'thestralui/unstyled'
+import { PortalProvider } from 'thestralui/unstyled'
+import { DirectionProvider } from 'thestralui/hooks'
 import { type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'

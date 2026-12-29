@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native'
 import { test, expect, vi } from 'vitest'
-import { createThestralUI, ThestralUIProvider } from '../web/src'
-import { useThemeWithState } from '../web/src/hooks/useTheme'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { useThemeWithState } from '@thestralui/ui/styling/theme/useTheme'
 const config = createThestralUI({
   settings: { optimizeFor: 'updates' },
   themes: {

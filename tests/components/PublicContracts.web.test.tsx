@@ -1,26 +1,28 @@
 import '@testing-library/jest-dom'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   ThestralUIProvider,
   View,
   resolveSizing,
-} from '@thestralui/core'
-import { Slot } from '@thestralui/web'
+} from 'thestralui/styling'
+import { Slot } from 'thestralui/styling'
 import {
   useRadioGroup,
   useRadioGroupItem,
   type RadioGroupContextValue,
-} from '@thestralui/radio-headless'
-import { createCollection } from '@thestralui/collection'
-import { Input, TextArea } from '@thestralui/input'
-import { createSwitch } from '@thestralui/switch'
-import { useTab, useTabsList } from '@thestralui/tabs-headless'
-import { Square, getShapeSize } from '@thestralui/shapes'
-import { wrapChildrenInText } from '@thestralui/text'
-import { Spinner } from '@thestralui/spinner'
+} from '@thestralui/ui/components/forms/radio-group/radio-group.headless'
+import { createCollection, Input, TextArea } from 'thestralui/unstyled'
+import { createSwitch } from '@thestralui/ui/components/forms/switch/index'
+import {
+  useTab,
+  useTabsList,
+} from '@thestralui/ui/components/navigation/tabs/tabs.headless'
+import { Square, getShapeSize } from '@thestralui/ui/components/layout/shapes/index'
+import { wrapChildrenInText } from '@thestralui/ui/components/typography/text/index'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, expectTypeOf, test, vi } from 'vitest'
 import { createContext, isValidElement, type ReactNode } from 'react'
@@ -36,9 +38,10 @@ afterEach(() => {
 
 test('the focus guard package resolves its declared source entry', () => {
   const require = createRequire(import.meta.url)
-  const manifest = require.resolve('@thestralui/focus-guard/package.json')
-  const { source } = require(manifest)
-  const entry = resolve(dirname(manifest), source)
+  const manifest = require.resolve('thestralui/package.json')
+  const route = require(manifest).exports['./unstyled']
+  const entry = resolve(dirname(manifest), route.require)
+  expect(require.resolve('thestralui/unstyled')).toBe(entry)
   expect(require.resolve(entry)).toBe(entry)
 })
 
@@ -217,7 +220,7 @@ test('Spinner preserves its optional caption beside the indicator', () => {
 test('the published shape variant accepts size tokens and pixels', () => {
   expectTypeOf(getShapeSize).not.toBeAny()
   expectTypeOf<Parameters<typeof getShapeSize>[0]>().toEqualTypeOf<
-    import('@thestralui/web').SizeTokens | number
+    import('thestralui/styling').SizeTokens | number
   >()
 })
 

@@ -1,14 +1,14 @@
 /**
- * Verifies that @thestralui/constants exports the isTV constant on web.
+ * Verifies that thestralui/styling exports the isTV constant on web.
  *
  * This guards against the regression where isTV existed in constants.ts source
  * but was missing from the compiled type declaration, causing TS2305 errors in
  * packages that imported it (e.g. createComponent.tsx).
  */
-import { isAndroid, isIos, isTV, isWeb } from '@thestralui/constants'
+import { isAndroid, isIos, isTV, isWeb } from 'thestralui/styling'
 import { describe, expect, test } from 'vitest'
 
-describe('@thestralui/constants web exports', () => {
+describe('thestralui/styling web exports', () => {
   test('isTV is exported and false on web', () => {
     expect(isTV).toBe(false)
   })

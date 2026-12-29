@@ -3,9 +3,9 @@ import {
   AdaptParent,
   AdaptPortalContents,
   useAdaptTargetScope,
-} from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI } from '@thestralui/core'
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect } from 'vitest'
 createThestralUI(getDefaultThestralUIConfig('native'))
@@ -32,7 +32,8 @@ test('sheets in render-callback contents do not register as the adapting target'
 })
 
 test('a plain render callback releases closed content without a transition driver', async () => {
-  const { useAdaptContext } = await import('@thestralui/adapt')
+  const { useAdaptContext } =
+    await import('@thestralui/ui/components/overlays/adapt/index')
   function Status() {
     return <>{useAdaptContext().targetFullyHidden ? 'hidden' : 'live'}</>
   }

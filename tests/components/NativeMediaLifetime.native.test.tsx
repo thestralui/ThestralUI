@@ -4,10 +4,10 @@ import {
   getMedia,
   setupMatchMedia,
   useReducedMotion,
-} from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+} from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { afterEach, expect, test, vi } from 'vitest'
-import { matchMedia } from '@thestralui/react-native-media-driver'
+import { matchMedia } from '../../packages/thestralui/src/setup/media/matchMedia.native'
 import { Activity } from 'react'
 import Renderer, { act } from 'react-test-renderer'
 
@@ -128,6 +128,7 @@ test('standalone reduced-motion reads share a single refresh without retaining a
 })
 
 test('hidden React consumers read the confirmed preference without starting a platform request', async () => {
+  createThestralUI(getDefaultThestralUIConfig('native'))
   setupMatchMedia(matchMedia)
   function Preference({ label }: { label: string }) {
     return label + String(useReducedMotion())

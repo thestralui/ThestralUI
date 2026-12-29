@@ -1,7 +1,8 @@
+import './configure'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, test, vi } from 'vitest'
-import { Pressable } from '../native-nav-theme/src/navigationPrimitives'
+import { Pressable } from '../../packages/ui/src/components/navigation/navigation-stack/navigation-primitives'
 
 test('a consumed mouse hold suppresses route selection on release', async () => {
   const host = document.createElement('div')

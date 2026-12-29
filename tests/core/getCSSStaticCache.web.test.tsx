@@ -7,20 +7,20 @@
 // legitimately differs from call 1, and what has to hold is that both
 // implementations differ in the same way at the same step.
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test } from 'vitest'
 
-import { createThestralUI, installThestralUIConfig } from '../web/src'
+import { createThestralUI, installThestralUIConfig } from 'thestralui/styling'
 import {
   getAllRules,
   updateRules,
   wrapStyleRules,
-} from '../web/src/helpers/insertStyleRule'
-import { htmlResetCSS } from '../web/src/dom/htmlReset'
+} from '../../packages/thestralui/src/setup/styling/helpers/insertStyleRule'
+import { htmlResetCSS } from '../../packages/thestralui/src/setup/dom/htmlReset'
 import {
   getAutoVariableCSS,
   getOrCreateVariable,
-} from '../web/src/helpers/registerCSSVariable'
+} from '../../packages/thestralui/src/setup/styling/helpers/registerCSSVariable'
 
 type Opts = {
   separator?: string

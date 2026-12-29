@@ -1,6 +1,7 @@
+import './configure'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { RemoveScroll } from '../remove-scroll/src/RemoveScroll'
+import { RemoveScroll } from '@thestralui/ui/behaviors/layering/RemoveScroll'
 
 afterEach(() => {
   cleanup()

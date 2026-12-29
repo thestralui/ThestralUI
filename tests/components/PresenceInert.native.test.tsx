@@ -1,8 +1,8 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { AnimatePresence } from '@thestralui/animate-presence'
-import { usePresence, ResetPresence } from '@thestralui/use-presence'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { AnimatePresence } from 'thestralui/unstyled'
+import { usePresence, ResetPresence } from 'thestralui/hooks'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { expect, test } from 'vitest'
 
 test('an exiting native subtree cannot receive input or screen reader focus', async () => {

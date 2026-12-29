@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test } from 'vitest'
 import { simplifiedGetSplitStyles } from './utils'
-import { View, createThestralUI } from '../web/src'
+import { View, createThestralUI } from 'thestralui/styling'
 
 createThestralUI(getDefaultThestralUIConfig('web'))
 

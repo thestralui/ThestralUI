@@ -1,7 +1,7 @@
-import { getNativeCapabilities } from '@thestralui/constants'
+import { getNativeCapabilities } from 'thestralui/styling'
 import { expect, test, vi } from 'vitest'
-import { media } from '@thestralui/config/v6-base'
-import { NativeMediaQueryList } from '../../core/react-native-media-driver/src/mediaQueryList.native'
+import { media } from 'thestralui/presets/v6'
+import { NativeMediaQueryList } from '../../packages/thestralui/src/setup/media/mediaQueryList.native'
 
 test('native pointer and touch media follow device changes at a constant viewport', () => {
   const bridge = getNativeCapabilities().modules.ThestralBehaviours
@@ -54,7 +54,7 @@ test('media configured before Expo starts subscribes once the registry is ready'
   const controls = {}
   try {
     const { NativeMediaQueryList } =
-      await import('../../core/react-native-media-driver/src/mediaQueryList.native')
+      await import('../../packages/thestralui/src/setup/media/mediaQueryList.native')
     const query = new NativeMediaQueryList('(hover:hover)')
     expect(query.matches).toBe(false)
     query.addListener(change)
@@ -76,7 +76,7 @@ test('media configured before Expo starts subscribes once the registry is ready'
     expect(addListener).toHaveBeenCalledOnce()
     expect(change).toHaveBeenCalled()
     expect(query.matches).toBe(true)
-    const runtime = await import('@thestralui/constants')
+    const runtime = await import('thestralui/styling')
     expect(runtime.getNativeCapabilities().modules.ThestralMaterialControls).toBe(
       controls
     )

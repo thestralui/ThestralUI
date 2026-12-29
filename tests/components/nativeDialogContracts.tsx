@@ -1,17 +1,17 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createThestralUI,
   getNativeCapabilities,
   Theme,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
-import { ResetPresence, usePresence } from '@thestralui/use-presence'
-import { Dialog, type DialogProps } from '@thestralui/dialog'
-import { Input } from '@thestralui/input'
-import { getPortal } from '@thestralui/native'
-import { Popover } from '@thestralui/popover'
-import { Portal, PortalHost, PortalItem, PortalProvider } from '@thestralui/portal'
+} from 'thestralui/styling'
+import { ResetPresence, usePresence } from 'thestralui/hooks'
+import { Dialog, type DialogProps } from '@thestralui/ui/components/overlays/dialog/index'
+import { Input } from '@thestralui/ui/components/forms/input/index'
+import { getPortal } from 'thestralui/native'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
+import { Portal, PortalHost, PortalItem, PortalProvider } from 'thestralui/unstyled'
 import { Dialog as StyledDialog, Popover as StyledPopover } from 'thestralui'
 import type { ReactNode } from 'react'
 import {

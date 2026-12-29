@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react-native'
-import { Avatar, createAvatarScope } from '@thestralui/avatar'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, Text } from '@thestralui/core'
-import { Circle, Square } from '@thestralui/shapes'
+import { Avatar, createAvatarScope } from '@thestralui/ui/components/media/avatar/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, Text } from 'thestralui/styling'
+import { Circle, Square } from '@thestralui/ui/components/layout/shapes/index'
 import { Image as Host } from 'react-native'
 import { expect, test, vi } from 'vitest'
 

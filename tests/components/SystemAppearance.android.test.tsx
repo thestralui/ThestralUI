@@ -1,6 +1,7 @@
+import './configure'
 import { act, create } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { SystemPreferences } from '../glass/src/appearanceModel'
+import type { SystemPreferences } from '@thestralui/ui/components/surfaces/glass/appearance'
 
 const reads = vi.hoisted(() => ({
   contrast: vi.fn(() => Promise.resolve(false)),
@@ -43,7 +44,9 @@ test('a queued blur event from a detached window cannot override the new window 
     },
   })
   vi.resetModules()
-  const { useSystemPreferences } = await import('../glass/src/SystemAppearance.native')
+  await import('./configure')
+  const { useSystemPreferences } =
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const frames: SystemPreferences[] = []
   function Reader() {
     frames.push(useSystemPreferences())
@@ -74,7 +77,9 @@ test('a queued blur event from a detached window cannot override the new window 
 test('a failed initial contrast read leaves live Android preferences connected', async () => {
   reads.contrast.mockRejectedValueOnce(new Error('Activity unavailable'))
   vi.resetModules()
-  const { useSystemPreferences } = await import('../glass/src/SystemAppearance.native')
+  await import('./configure')
+  const { useSystemPreferences } =
+    await import('@thestralui/ui/components/surfaces/glass/system-appearance.native')
   const frames: SystemPreferences[] = []
   function Reader() {
     frames.push(useSystemPreferences())

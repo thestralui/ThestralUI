@@ -2,8 +2,8 @@ import { splitFixtureStyles } from './utils'
 import { render } from '@testing-library/react-native'
 import { beforeAll, expect, test } from 'vitest'
 
-import config from '../config-default'
-import { ThestralUIProvider, View, createThestralUI } from '../web/src'
+import config from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 
 // React Native transform arrays are matrix-multiplied in authored order, so the
 // runtime keeps the authored order rather than imposing a canonical one.

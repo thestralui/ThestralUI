@@ -1,6 +1,10 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, type OnTransition } from '@thestralui/core'
-import { Accordion } from '@thestralui/accordion'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  createThestralUI,
+  ThestralUIProvider,
+  type OnTransition,
+} from 'thestralui/styling'
+import { Accordion } from '@thestralui/ui/components/data-display/accordion/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { test, expect, vi } from 'vitest'
 

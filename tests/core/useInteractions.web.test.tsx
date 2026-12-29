@@ -1,5 +1,5 @@
 import { act, render, renderHook } from '@testing-library/react'
-import { useInteractions } from '@thestralui/floating'
+import { useInteractions } from '../../packages/thestralui/src/setup/positioning/index'
 import { Suspense, startTransition, useEffect } from 'react'
 import { expect, test } from 'vitest'
 

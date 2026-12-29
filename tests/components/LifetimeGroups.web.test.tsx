@@ -1,17 +1,20 @@
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   createStyledContext,
   createThestralUI,
   ThestralUIProvider,
   View,
-} from '@thestralui/core'
-import { Group, createGroupScope } from '@thestralui/group'
-import { Form } from '@thestralui/form'
-import { Tabs } from '@thestralui/tabs'
-import { useTab } from '@thestralui/tabs-headless'
-import { ToggleGroup, useToggleGroupItem } from '@thestralui/toggle-group'
-import { RovingFocusGroup } from '@thestralui/roving-focus'
+} from 'thestralui/styling'
+import { Group, createGroupScope } from '@thestralui/ui/components/layout/group/index'
+import { Form } from '@thestralui/ui/components/forms/form/index'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
+import { useTab } from '@thestralui/ui/components/navigation/tabs/tabs.headless'
+import {
+  ToggleGroup,
+  useToggleGroupItem,
+} from '@thestralui/ui/components/actions/toggle-group/index'
+import { RovingFocusGroup } from 'thestralui/unstyled'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, test, vi } from 'vitest'

@@ -1,4 +1,4 @@
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { createRef, type ComponentRef } from 'react'
 import { Pressable, Text } from 'react-native'
 import TestRenderer, { act } from 'react-test-renderer'

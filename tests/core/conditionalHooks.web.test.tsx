@@ -1,4 +1,4 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ThestralUIProvider,
   Theme,
@@ -10,7 +10,7 @@ import {
   getThemeProviderChainSizes,
   hooks,
   useThemeName,
-} from '@thestralui/core'
+} from 'thestralui/styling'
 import { render, renderHook } from '@testing-library/react'
 import { useRef, useState } from 'react'
 import { expect, test } from 'vitest'

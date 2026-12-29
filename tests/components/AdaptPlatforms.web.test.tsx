@@ -3,15 +3,19 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
 
-vi.mock('@thestralui/constants', async (load) => ({
-  ...(await load<typeof import('@thestralui/constants')>()),
+vi.mock('@thestralui/ui/runtime/environment', async (load) => ({
+  ...(await load<typeof import('@thestralui/ui/runtime/environment')>()),
   isTouchable: true,
   platformMatches: (name: string) => ['tv', 'tvos'].includes(name),
 }))
 
-import { Adapt, AdaptParent, type AdaptPlatform } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI } from '@thestralui/core'
+import {
+  Adapt,
+  AdaptParent,
+  type AdaptPlatform,
+} from '@thestralui/ui/components/overlays/adapt/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI } from 'thestralui/styling'
 
 createThestralUI(getDefaultThestralUIConfig())
 function Device({ platform }: { platform: AdaptPlatform }) {

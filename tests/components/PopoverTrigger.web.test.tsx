@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Popover } from '@thestralui/popover'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Popover } from '@thestralui/ui/components/overlays/popover/index'
 import { act, fireEvent, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { XGroup } from '@thestralui/group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { XGroup } from '@thestralui/ui/components/layout/group/index'
 import { StyleSheet } from 'react-native'
 import { expect, test, vi } from 'vitest'
 

@@ -1,11 +1,7 @@
 /// <reference path="./fixtureTypes.d.ts" />
-import { Adapt } from '@thestralui/adapt'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Input } from '@thestralui/input'
-import { PortalProvider } from '@thestralui/portal'
-import { Select } from '@thestralui/select'
-import { Sheet } from '@thestralui/sheet'
+import { Adapt, Input, PortalProvider, Select, Sheet } from 'thestralui/unstyled'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import TestRenderer, { act } from 'react-test-renderer'
 import { describe, expect, test } from 'vitest'
 

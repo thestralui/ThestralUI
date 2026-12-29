@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
+import { defaultConfig } from 'thestralui/presets/v6'
 import {
   createThestralUI,
   getNativeCapabilities,
   ThestralUIProvider,
-} from '@thestralui/core'
-import { Spinner } from '@thestralui/spinner'
+} from 'thestralui/styling'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 import { PixelRatio, View } from 'react-native'
 import { expect, test, vi } from 'vitest'
 
@@ -43,7 +43,7 @@ test('a circular indicator measures its ring and two insets in physical pixels',
 })
 
 test('Spinner advertises its native host peer without requiring a web shim', () => {
-  const manifest = require('@thestralui/spinner/package.json')
+  const manifest = require('@thestralui/native/package.json')
   expect(manifest.peerDependencies['react-native']).toBeTruthy()
   expect(manifest.peerDependenciesMeta['react-native'].optional).toBe(true)
   expect(manifest.peerDependencies['react-native-web']).toBeUndefined()

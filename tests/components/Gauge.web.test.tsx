@@ -1,10 +1,10 @@
 import '@testing-library/jest-dom'
 import { render } from '@testing-library/react'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test } from 'vitest'
-import { Gauge } from '../glass/src/Gauge'
-import { gaugeReading } from '../glass/src/gaugeModel'
+import { Gauge } from '@thestralui/ui/components/data-display/gauge/gauge.parts'
+import { gaugeReading } from '@thestralui/ui/components/data-display/gauge/gauge.model'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 

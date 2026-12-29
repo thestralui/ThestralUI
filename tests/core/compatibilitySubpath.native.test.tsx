@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
 test('umbrella package ships the native, browser and legacy compatibility targets', () => {
-  const root = resolve(__dirname, '../../ui/thestralui')
+  const root = resolve(__dirname, '../../packages/thestralui')
   const entry = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).exports[
     './react-native-web'
   ]
@@ -17,10 +17,7 @@ test('umbrella package ships the native, browser and legacy compatibility target
   ]) {
     expect(existsSync(resolve(root, path)), path).toBe(true)
   }
-  for (const extension of ['.js', '.native.js', '.cjs', '.native.cjs']) {
-    const file = readFileSync(resolve(root, 'react-native-web/index' + extension), 'utf8')
-    const target = file.match(/require\('(.+?)'\)/)?.[1]
-    expect(target).toBeTruthy()
-    expect(existsSync(resolve(root, 'react-native-web', target!))).toBe(true)
-  }
+  expect(entry.browser).toBe(entry.import)
+  expect(entry.default).toBe(entry.import)
+  expect(entry['react-native'].default).not.toBe(entry.browser)
 })

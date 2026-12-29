@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Toast, toast } from '@thestralui/toast'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Toast, toast } from '@thestralui/ui/components/overlays/toast/index'
 import { act, render } from '@testing-library/react'
 import { expect, test } from 'vitest'
 test('an expanded stack that exceeds the window exposes a bounded scroll area', () => {

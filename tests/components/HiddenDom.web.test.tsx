@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { render } from '@testing-library/react'
 import { test, expect } from 'vitest'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
+import { VisuallyHidden } from '@thestralui/ui/components/typography/visually-hidden/index'
 const config = createThestralUI(getDefaultThestralUIConfig())
 
 test('slotted text retains the visually hidden clip and reveals it on request', () => {

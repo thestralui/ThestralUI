@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom'
 import { act, render, fireEvent, waitFor } from '@testing-library/react'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import { expect, test, vi } from 'vitest'
-import { WebView } from '../glass/src/WebView'
-import type { WebViewProps, WebViewSource } from '../glass/src/webViewTypes'
+import { WebView } from 'thestralui/glass/native'
+import type {
+  WebViewProps,
+  WebViewSource,
+} from '@thestralui/ui/components/media/web-view/web-view-types'
 
 const config = createThestralUI(getDefaultThestralUIConfig())
 

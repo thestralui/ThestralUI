@@ -1,7 +1,7 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View, Text } from '@thestralui/core'
-import { PortalProvider } from '@thestralui/portal'
-import { SystemPresentation } from '../sheet/src/system-presentation.native'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View, Text } from 'thestralui/styling'
+import { PortalProvider } from 'thestralui/unstyled'
+import { SystemPresentation } from '@thestralui/ui/components/overlays/presentation/system-presentation.native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 

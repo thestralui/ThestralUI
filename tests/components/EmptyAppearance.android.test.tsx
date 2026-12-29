@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
-import { Empty } from '@thestralui/empty'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
+import { Empty } from '@thestralui/private-ui/empty'
 import { afterEach, expect, test } from 'vitest'
 
 afterEach(cleanup)

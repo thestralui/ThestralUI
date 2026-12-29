@@ -1,14 +1,14 @@
-import { AlertDialog } from '@thestralui/alert-dialog'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Menu } from '@thestralui/menu'
-import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from '@thestralui/native'
+import { AlertDialog } from '@thestralui/ui/components/overlays/alert-dialog/index'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Menu } from '@thestralui/ui/components/overlays/menu/index'
+import { createExpoUIMenuAdapter, registerNativeMenuAdapter } from 'thestralui/native'
 import { Button } from 'thestralui'
 import type { ReactNode } from 'react'
 import { Alert, View } from 'react-native'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
-import { createExpoUIMenuView } from '../../core/native/src/expoUIMenuView'
+import { createExpoUIMenuView } from '../../packages/thestralui/src/setup/native/expoUIMenuView'
 
 vi.mock('react-native', async (load) => ({
   ...(await load<typeof import('react-native')>()),

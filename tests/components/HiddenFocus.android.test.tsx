@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
 import { test, expect } from 'vitest'
-import { VisuallyHidden } from '@thestralui/visually-hidden'
-import type { ViewProps as RNViewProps } from '@thestralui/react-native-types'
+import { VisuallyHidden } from '@thestralui/ui/components/typography/visually-hidden/index'
+import type { ViewProps as RNViewProps } from '@thestralui/ui/styling/types/native/index'
 import { render } from '@testing-library/react-native'
 const nativeFocus: Pick<RNViewProps, 'focusable'> = { focusable: true }
 const config = createThestralUI(getDefaultThestralUIConfig('native'))

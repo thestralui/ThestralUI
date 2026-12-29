@@ -1,5 +1,5 @@
-import { styled, View } from '@thestralui/core'
-import { createSwitch } from '@thestralui/switch'
+import { styled, View } from 'thestralui/styling'
+import { createSwitch } from '@thestralui/ui/components/forms/switch/index'
 import { expect, test } from 'vitest'
 test('creating a switch leaves the shared frame and thumb contexts intact', () => {
   const Frame = styled(View, {})

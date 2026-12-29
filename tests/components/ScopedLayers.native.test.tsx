@@ -3,7 +3,7 @@ import {
   StackZIndexContext,
   StackZIndexRoot,
   useStackedZIndex,
-} from '@thestralui/z-index-stack'
+} from 'thestralui/unstyled'
 import { Activity, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { expect, test } from 'vitest'

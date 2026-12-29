@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render } from '@testing-library/react-native'
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, Text, ThestralUIProvider } from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
-import { Group } from '@thestralui/group'
-import { Square, Circle } from '@thestralui/shapes'
-import { Tabs } from '@thestralui/tabs'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, Text, ThestralUIProvider } from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
+import { Group } from '@thestralui/ui/components/layout/group/index'
+import { Square, Circle } from '@thestralui/ui/components/layout/shapes/index'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(defaultConfig)

@@ -1,6 +1,6 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Spinner } from '@thestralui/spinner'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Spinner } from '@thestralui/ui/components/feedback/spinner/index'
 import { render, cleanup, fireEvent } from '@testing-library/react'
 import { test, expect, vi, afterEach } from 'vitest'
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

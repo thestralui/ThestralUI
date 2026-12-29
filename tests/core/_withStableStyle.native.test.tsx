@@ -1,9 +1,13 @@
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, _withStableStyle, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import {
+  ThestralUIProvider,
+  _withStableStyle,
+  createThestralUI,
+} from 'thestralui/styling'
 import { render } from '@testing-library/react-native'
-import { runtime } from '../web/src/config'
+import { runtime } from '@thestralui/ui/styling/config'
 import { cloneElement } from 'react'
 import { View } from 'react-native'
 import { describe, expect, test, vi } from 'vitest'

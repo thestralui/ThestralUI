@@ -1,6 +1,6 @@
-import { defaultConfig } from '@thestralui/config/v6'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
-import { createSwitch } from '@thestralui/switch'
+import { defaultConfig } from 'thestralui/presets/v6'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
+import { createSwitch } from '@thestralui/ui/components/forms/switch/index'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 

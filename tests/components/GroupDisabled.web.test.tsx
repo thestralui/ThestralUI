@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Tabs } from '@thestralui/tabs'
-import { useTab, useTabsList } from '@thestralui/tabs-headless'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Tabs } from '@thestralui/ui/components/navigation/tabs/index'
+import {
+  useTab,
+  useTabsList,
+} from '@thestralui/ui/components/navigation/tabs/tabs.headless'
 import { afterEach, expect, test, vi } from 'vitest'
 
 const config = createThestralUI(getDefaultThestralUIConfig('web'))

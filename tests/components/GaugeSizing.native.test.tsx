@@ -1,5 +1,5 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, createThestralUI } from 'thestralui/styling'
 import { act, create } from 'react-test-renderer'
 import { expect, test, vi } from 'vitest'
 
@@ -17,7 +17,8 @@ test('the native gauge owns its labels and receives full width for every track v
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
   let tree: ReturnType<typeof create> | undefined
   try {
-    const { Gauge } = await import('../glass/src/Gauge.native')
+    const { Gauge } =
+      await import('@thestralui/ui/components/data-display/gauge/gauge.parts.native')
     const element = (variant: 'linear' | 'capacity' | 'circular') => (
       <ThestralUIProvider config={config} defaultTheme="light">
         <Gauge label="Cashback" value={1} max={1} variant={variant} />
@@ -60,7 +61,8 @@ test('the native gauge owns its labels and receives full width for every track v
 
 test('a gauge group lays out all readings in one SwiftUI host with independent labels', async () => {
   const config = createThestralUI(getDefaultThestralUIConfig('native'))
-  const { GaugeGroup } = await import('../glass/src/Gauge.native')
+  const { GaugeGroup } =
+    await import('@thestralui/ui/components/data-display/gauge/gauge.parts.native')
   let tree: ReturnType<typeof create> | undefined
   try {
     await act(async () => {

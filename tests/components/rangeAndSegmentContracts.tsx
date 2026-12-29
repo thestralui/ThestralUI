@@ -1,8 +1,8 @@
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { resolveControl } from '@thestralui/constants'
-import { createThestralUI, ThestralUIProvider, Text, View } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
-import { ToggleGroup } from '@thestralui/toggle-group'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { resolveControl } from 'thestralui/styling'
+import { createThestralUI, ThestralUIProvider, Text, View } from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
+import { ToggleGroup } from '@thestralui/ui/components/actions/toggle-group/index'
 import { useState } from 'react'
 import {
   act,

@@ -1,13 +1,13 @@
 /// <reference path="./fixtureTypes.d.ts" />
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
 import {
   ComponentContext,
   ThestralUIProvider,
   View,
   createFont,
   createThestralUI,
-} from '@thestralui/core'
-import { pressEvent } from '@thestralui/fake-react-native/pressEvent'
+} from 'thestralui/styling'
+import { pressEvent } from '@thestralui/test-native/pressEvent'
 import { useContext } from 'react'
 import { Dimensions } from 'react-native'
 import { ListItem, ListItemAccessoryContext } from 'thestralui'
@@ -18,6 +18,10 @@ import { isNativeHost } from './nativeRendererHost'
 vi.hoisted(() => {
   require('react-native').Platform.OS = process.env.TEST_NATIVE_PLATFORM ?? 'ios'
 })
+vi.mock('react-native', async (load) => ({
+  ...(await load<typeof import('react-native')>()),
+  Platform: require('react-native').Platform,
+}))
 
 const baseConfig = getDefaultThestralUIConfig('native')
 const testFont = createFont({

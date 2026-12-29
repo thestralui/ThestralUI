@@ -1,7 +1,7 @@
 import './SliderConfiguration.native.test'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider } from '@thestralui/core'
-import { Slider } from '@thestralui/slider'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider } from 'thestralui/styling'
+import { Slider } from '@thestralui/ui/components/forms/slider/index'
 import { render } from '@testing-library/react-native'
 import { expect, test } from 'vitest'
 

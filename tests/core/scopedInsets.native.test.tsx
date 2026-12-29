@@ -1,13 +1,12 @@
 import { render } from '@testing-library/react-native'
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { createThestralUI, ThestralUIProvider, View } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { createThestralUI, ThestralUIProvider, View } from 'thestralui/styling'
 import { StyleSheet } from 'react-native'
-import {
-  SafeAreaFrameContext,
-  SafeAreaInsetsContext,
-} from 'react-native-safe-area-context'
+const { SafeAreaFrameContext, SafeAreaInsetsContext } =
+  require('react-native-safe-area-context') as typeof import('react-native-safe-area-context')
 import { expect, test } from 'vitest'
-import '../native/src/setup-safe-area'
+import { setupSafeArea } from 'thestralui/native'
+setupSafeArea()
 const config = createThestralUI(getDefaultThestralUIConfig('native'))
 test('a nested native safe area overrides root metrics without changing its siblings', () => {
   const insets = { top: 21, bottom: 17, left: 2, right: 3 }

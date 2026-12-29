@@ -1,5 +1,5 @@
-import { PortalProvider } from '@thestralui/portal'
-import { StackZIndexRoot, useStackedZIndex } from '@thestralui/z-index-stack'
+import { PortalProvider } from 'thestralui/unstyled'
+import { StackZIndexRoot, useStackedZIndex } from 'thestralui/unstyled'
 import { act, cleanup, render } from '@testing-library/react'
 import { Activity } from 'react'
 import { hydrateRoot } from 'react-dom/client'

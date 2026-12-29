@@ -16,8 +16,8 @@
 // runs in test builds since it sits above that return.
 process.env.THESTRALUI_TARGET = 'native'
 
-import { getDefaultThestralUIConfig } from '@thestralui/config-default'
-import { ThestralUIProvider, View, createThestralUI } from '@thestralui/core'
+import { getDefaultThestralUIConfig } from '@thestralui/test-config'
+import { ThestralUIProvider, View, createThestralUI } from 'thestralui/styling'
 import { act, render } from '@testing-library/react-native'
 import { useLayoutEffect, Profiler, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'

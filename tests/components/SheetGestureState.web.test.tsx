@@ -1,8 +1,9 @@
-import { getGestures } from '../../core/native/src/runtime'
+import './configure'
+import { getGestures } from '@thestralui/ui/runtime/runtime'
 import { renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { getGestureHandlerState } from '../sheet/src/gestureState'
-import { useWebSheetPan as useGestureHandlerPan } from '../sheet/src/GestureSheetContext'
+import { getGestureHandlerState } from '@thestralui/ui/components/overlays/sheet/gesture-state'
+import { useWebSheetPan as useGestureHandlerPan } from '@thestralui/ui/components/overlays/sheet/gesture-sheet-context'
 
 afterEach(() => {
   delete getGestures().sheet
