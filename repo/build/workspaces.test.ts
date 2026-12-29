@@ -34,7 +34,7 @@ test('discovers recursive and exact workspaces once and preserves independent la
       '!apps/isolated',
     ],
   })
-  add('packages/core', '@thestralui/core')
+  add('packages/core', 'thestralui/styling')
   add('packages/integrations/motion/motion', '@thestralui/motion')
   add('packages/core/dist', 'output')
   add('packages/core/node_modules/dep', 'dep')
@@ -51,7 +51,7 @@ test('discovers recursive and exact workspaces once and preserves independent la
     ['@thestralui/lsp', 'lsp'],
     ['@thestralui/lsp-darwin-arm64', 'lsp'],
     ['thestralui-language-service', 'vscode'],
-    ['@thestralui/core', 'regular'],
+    ['thestralui/styling', 'regular'],
     ['@thestralui/motion', 'regular'],
   ])
   expect(packages[0]).toMatchObject({
@@ -66,7 +66,7 @@ test('discovers recursive and exact workspaces once and preserves independent la
 test('fails closed on empty discovery, ambiguous names and malformed manifests', () => {
   const { root, add } = fixture(['code/**/*'])
   expect(() => discoverWorkspaces(root)).toThrow('No workspace packages')
-  add('code/core/types', 'library')
+  add('devtools/compiler', 'library')
   add('code/ui/types', 'library')
   expect(() => discoverWorkspaces(root)).toThrow('Duplicate workspace')
   writeFileSync(join(root, 'code/ui/types/package.json'), '{')
@@ -76,7 +76,7 @@ test('fails closed on empty discovery, ambiguous names and malformed manifests',
 test('maps standalone starters without adding their nested packages to the release', () => {
   const { root, add } = fixture(['packages/**/*', 'apps/*', 'apps/starters/remix'])
   add('packages/library/ui', 'thestralui')
-  add('packages/library/config', '@thestralui/config')
+  add('packages/library/config', 'thestralui/presets/v6')
   add('apps/starters/remix', '@thestralui/remix-starter', true, {
     dependencies: { thestralui: 'workspace:*' },
   })
@@ -88,11 +88,11 @@ test('maps standalone starters without adding their nested packages to the relea
     dependencies: { design: 'workspace:*' },
   })
   add('apps/starters/expo-next/packages/design', 'design', true, {
-    devDependencies: { '@thestralui/config': 'workspace:*' },
+    devDependencies: { 'thestralui/presets/v6': 'workspace:*' },
   })
   expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
     '@thestralui/remix-starter',
-    '@thestralui/config',
+    'thestralui/presets/v6',
     'thestralui',
   ])
   expect(() => starterMap(root)).toThrow('Missing starter patch')
@@ -106,7 +106,7 @@ test('maps standalone starters without adding their nested packages to the relea
   })
   expect(manifests).toEqual({
     thestralui: 'packages/library/ui/package.json',
-    '@thestralui/config': 'packages/library/config/package.json',
+    'thestralui/presets/v6': 'packages/library/config/package.json',
   })
 })
 
@@ -120,7 +120,7 @@ test('root globs admit new nested suites while preserving independent fixtures',
   add('tests/conformance/new-suite', 'conformance', true)
   add('tests/conformance/tailwind', 'tailwind', true)
   add('tests/conformance/web', 'web', true)
-  add('tests/perf/web/v2-control', 'control', true)
+  add('devtools/cli/tests/package-migration/v2-control', 'control', true)
   expect(discoverWorkspaces(root).map((pkg) => pkg.name)).toEqual([
     'conformance',
     'nested',

@@ -15,7 +15,7 @@
     "./tests/**/*",
     "!./tests/conformance/tailwind",
     "!./tests/conformance/web",
-    "!./tests/perf/web/v2-control"
+    "!./devtools/cli/tests/package-migration/v2-control"
   ],
   "scripts": {
     "postinstall": "bun ./repo/bootstrap/postinstall.ts",

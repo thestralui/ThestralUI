@@ -35,6 +35,23 @@ describe('package migration', () => {
     ).toEqual([])
   })
 
+  test('recognizes the retired configuration in the frozen v2 comparison project', () => {
+    const fixture = join(import.meta.dirname, 'v2-control')
+    const project = JSON.parse(readFileSync(join(fixture, 'package.json'), 'utf8'))
+    const lock = JSON.parse(readFileSync(join(fixture, 'package-lock.json'), 'utf8'))
+    expect(lock.packages[''].dependencies).toEqual(project.dependencies)
+    for (const [name, version] of Object.entries(project.dependencies)) {
+      expect(lock.packages['node_modules/' + name].version).toBe(version)
+      if (name === 'thestralui') continue
+      const input = 'import { getDefaultThestralUIConfig } from "' + name + '"'
+      const notices: string[] = []
+      expect(migrateSource('config.ts', input, {}, (note) => notices.push(note))).toBe(
+        input
+      )
+      expect(notices.join(' ')).toContain(name)
+    }
+  })
+
   test.each(Object.entries(packages))('migrates or diagnoses %s', (old, target) => {
     const notices: string[] = []
     const input = 'import * as before from "' + old + '"'

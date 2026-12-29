@@ -1,11 +1,11 @@
 /// <reference types="bun" />
 
 // The v2 control is a separate npm project. Its dist entries are JS-only.
-declare module '*v2-control/node_modules/@thestralui/test-config/dist/index.cjs' {
+declare module '*node_modules/@thestralui/config-default/dist/index.cjs' {
   export function getDefaultThestralUIConfig(platform: 'web' | 'native'): object
 }
 
-declare module '*v2-control/node_modules/@thestralui/web/dist/esm/index.mjs' {
+declare module '*node_modules/@thestralui/web/dist/esm/index.mjs' {
   export function getSplitStyles(
     props: Record<string, unknown>,
     staticConfig: object,
@@ -25,7 +25,7 @@ declare module '*v2-control/node_modules/@thestralui/web/dist/esm/index.mjs' {
   } | null
 }
 
-declare module '*v2-control/node_modules/thestralui/dist/esm/index.mjs' {
+declare module '*node_modules/thestralui/dist/esm/index.mjs' {
   export function createThestralUI(config: object): object
   type Component = { readonly staticConfig: object }
   export const View: Component
