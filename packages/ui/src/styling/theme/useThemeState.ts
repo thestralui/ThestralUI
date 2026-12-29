@@ -34,12 +34,7 @@ import {
   removeNativeStyleScope,
 } from '../../runtime/ports/nativeStyleEngine'
 
-import {
-  themeRegistry,
-  subscribeTheme,
-  notifyThemeTree,
-  scheduleUpdate,
-} from './themeRegistry'
+import { themeRegistry, subscribeTheme, scheduleUpdate } from './themeRegistry'
 
 export { forceUpdateThemes } from './themeRegistry'
 
@@ -219,7 +214,8 @@ export const useThemeState = (
           notify(true)
           // Descendant effects reconnect first and may have read the old palette.
           if (providesTheme && previous?.theme !== r.lastSnap?.theme) {
-            notifyThemeTree(new Set(themeRegistry().listenersByParent[id]), true)
+            const store = themeRegistry()
+            store.notify(new Set(store.listenersByParent[id]), true)
           }
         }
       }

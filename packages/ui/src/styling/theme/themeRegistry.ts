@@ -1,4 +1,4 @@
-import { runtimeState } from '../../runtime/runtime'
+import { currentRuntime, runtimeState } from '../../runtime/runtime'
 import type { ThemeScope, ThemeState } from '../types/types'
 
 type ID = string
@@ -13,23 +13,12 @@ function createRegistry() {
     palette: undefined as object | undefined,
     themeNameCache: new Map<string, string | null>(),
     revision: 0,
-    force() {
-      this.revision++
-      this.themeNameCache.clear()
-      const roots = new Set<ID>()
-      for (const [id, { parentId }] of this.allListeners) {
-        if (!this.allListeners.has(parentId)) roots.add(id)
+    notify(descendants: Set<ID>, forced?: boolean) {
+      // Set iteration visits newly added entries once, in parent-before-child order.
+      for (const child of descendants) {
+        this.listenersByParent[child]?.forEach((nested) => descendants.add(nested))
       }
-      notifyThemeTree(roots, true)
-    },
-    sizes() {
-      return {
-        layers: Array.from(this.providerScopes.values()).filter((scope) => scope.layer)
-          .length,
-        parents: this.providerScopes.size,
-        listeners: this.allListeners.size,
-        listenerParents: Object.keys(this.listenersByParent).length,
-      }
+      for (const child of descendants) this.allListeners.get(child)?.notify(forced)
     },
   }
 }
@@ -54,34 +43,34 @@ export function subscribeTheme(
   }
 }
 
-function currentRegistry() {
-  return runtimeState().themes as ReturnType<typeof createRegistry> | undefined
+type Registry = ReturnType<typeof createRegistry>
+
+export const forceUpdateThemes = () => {
+  const store = currentRuntime()?.themes as Registry | undefined
+  if (!store) return
+  store.revision++
+  store.themeNameCache.clear()
+  const roots = new Set<ID>()
+  for (const [id, { parentId }] of store.allListeners) {
+    if (!store.allListeners.has(parentId)) roots.add(id)
+  }
+  store.notify(roots, true)
 }
 
-export const forceUpdateThemes = () => currentRegistry()?.force()
-
 export function getThemeProviderChainSizes() {
-  return (
-    currentRegistry()?.sizes() ?? {
-      layers: 0,
-      parents: 0,
-      listeners: 0,
-      listenerParents: 0,
-    }
-  )
+  const store = currentRuntime()?.themes as Registry | undefined
+  return {
+    layers: store
+      ? [...store.providerScopes.values()].filter((scope) => scope.layer).length
+      : 0,
+    parents: store?.providerScopes.size ?? 0,
+    listeners: store?.allListeners.size ?? 0,
+    listenerParents: store ? Object.keys(store.listenersByParent).length : 0,
+  }
 }
 
 export function scheduleUpdate(id: string) {
   const store = themeRegistry()
   store.revision++
-  notifyThemeTree(new Set(store.listenersByParent[id]))
-}
-
-export function notifyThemeTree(descendants: Set<ID>, forced?: boolean) {
-  const { listenersByParent, allListeners } = themeRegistry()
-  // Set iteration visits newly added entries once, in parent-before-child order.
-  for (const child of descendants) {
-    listenersByParent[child]?.forEach((nested) => descendants.add(nested))
-  }
-  for (const child of descendants) allListeners.get(child)?.notify(forced)
+  store.notify(new Set(store.listenersByParent[id]))
 }
