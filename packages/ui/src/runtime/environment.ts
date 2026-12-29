@@ -1,8 +1,8 @@
 import { normalizeColor as defaultNormalizeColor } from '@thestralui/core/style/to-css/normalizeColor'
-import { useEffect } from 'react'
+import { bindLayoutEffect, useIsomorphicLayoutEffect } from './layout-effect'
 import type { PlatformDriver } from '@thestralui/contracts/input/pointer'
 
-export let useIsomorphicLayoutEffect: typeof import('react').useLayoutEffect = useEffect
+export { useIsomorphicLayoutEffect }
 
 export let platformMatches: (name: string) => boolean = (name) =>
   name === (isWeb ? 'web' : 'native')
@@ -47,9 +47,9 @@ export function bindRuntimeEnvironment(host: {
   supportsDynamicColorIOS: typeof supportsDynamicColorIOS
   isTV: typeof isTV
 }) {
+  bindLayoutEffect(host.useIsomorphicLayoutEffect)
   ;({
     normalizeColor,
-    useIsomorphicLayoutEffect,
     platformMatches,
     getPlatformDriver,
     isAndroid,

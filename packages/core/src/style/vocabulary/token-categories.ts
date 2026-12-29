@@ -152,7 +152,7 @@ export function createTokenCategoryTable(
   })
 }
 export const propToTokenCategoryCode: Readonly<Record<string, number>> =
-  createTokenCategoryTable('native')
+  /* @__PURE__ */ createTokenCategoryTable('native')
 
 export function getTokenCategoryName(code: number): TokenCategoryName | undefined {
   return tokenCategoryNames[code] || undefined

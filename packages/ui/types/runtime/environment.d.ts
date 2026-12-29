@@ -1,5 +1,6 @@
+import { useIsomorphicLayoutEffect } from './layout-effect.js';
 import type { PlatformDriver } from '@thestralui/contracts/input/pointer';
-export declare let useIsomorphicLayoutEffect: typeof import('react').useLayoutEffect;
+export { useIsomorphicLayoutEffect };
 export declare let platformMatches: (name: string) => boolean;
 export declare let getPlatformDriver: () => PlatformDriver | null;
 export declare let isAndroid: boolean;
